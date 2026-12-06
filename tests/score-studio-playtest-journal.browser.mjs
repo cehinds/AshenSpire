@@ -526,6 +526,7 @@ async function assertAdoptedReplayRebuildsMarks(browser, server)
     const result = await page.evaluate(async (def) =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.MarkReplayLoad();
         state.SetDefValue(def.registry, def.id, def.path, def.edited, def.original);
         state.AdoptReplay({ patches: [] }, 0);
         const afterEmpty = state.LiveChanges().defs.length;
@@ -640,13 +641,13 @@ async function assertJournalHoldsOnlyConfirmedEdits(browser, server)
         answer({ requestId: early, at: 1, sequence: 1, failed: [] });
         answer({ requestId: late, at: 2, sequence: 2, failed: [] });
         const ordered = state.LiveJournal().map((entry) => [entry.at, entry.changes[0].value]);
-        state.SetLiveValue('${BLOCK_PATH}', 5, 0);
-        state.RestoreLiveValues();
+        const journaled = state.LiveJournal().length;
+        state.SendUndo({ kind: 'live', path: '${BLOCK_PATH}', value: 5, before: 0 });
         const restore = state.PendingApplyIds().at(-1);
         answer({ requestId: restore, at: 2, sequence: 3, failed: [
-            { id: '${BLOCK_PATH}', index: 1, reason: protocol.patch.reasons.unknownField },
+            { id: '${BLOCK_PATH}', index: 0, reason: protocol.patch.reasons.unknownField },
         ] });
-        const partial = state.LiveJournal().at(-1).changes.map((change) => change.path);
+        const partial = state.LiveJournal().length - journaled;
         return { pendingBefore, sentOnly, afterTimeout, afterReplaced, ordered, partial };
     `,
     );
@@ -659,7 +660,7 @@ async function assertJournalHoldsOnlyConfirmedEdits(browser, server)
         [[1, SECOND_VALUE], [2, FIRST_VALUE]],
         'the journal is in the order the game applied the edits, so a replay ends at the last one',
     );
-    assert.deepEqual(result.partial, [HP_PATH], 'only the changes that applied are journaled');
+    assert.equal(result.partial, 0, 'a change the game refused is not journaled');
     assert.deepEqual(errors, []);
     await page.close();
 }
@@ -1108,6 +1109,71 @@ async function assertRevertAllAfterRewind(browser, server)
     await page.close();
 }
 
+const DESTROY_HP = 0;
+
+async function setHpAndWaitForAnswer(page, value, before)
+{
+    await page.evaluate(async (call) =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        window.liveState.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value,
+        before,
+    });
+    await page.waitForFunction(() => window.liveState.PendingApplyIds().length === 0, null, {
+        timeout: 30000,
+    });
+}
+
+function revertAllInState(page)
+{
+    return page.evaluate(async () =>
+    {
+        const actions = await import('/tools/score-studio/studio/playDebug/liveEditActions.js');
+        actions.RevertLiveChanges();
+    });
+}
+
+function openLiveMarks(page)
+{
+    return page.evaluate(() => window.liveState.LiveChanges().live.map((mark) => mark.value));
+}
+
+// A change the game refuses is no mark and no undo: Revert all must not undo what it never did.
+async function assertRejectedEditIsNotUndone(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await setHpAndWaitForAnswer(page, DESTROY_HP, full);
+    assert.deepEqual(await openLiveMarks(page), [], 'a refused edit leaves no mark');
+    await PlayCard(page);
+    const damaged = (await EngineFight(page)).enemyHp;
+    assert.ok(damaged < full, 'the played card did damage');
+    await revertAllInState(page);
+    await Pause(1500);
+    assert.equal((await EngineFight(page)).enemyHp, damaged, 'Revert all does not heal the damage');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+async function assertRejectedEditAfterSuccessReverts(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await setHpAndWaitForAnswer(page, EDITED_GAME_HP, full);
+    await setHpAndWaitForAnswer(page, DESTROY_HP, EDITED_GAME_HP);
+    assert.deepEqual(await openLiveMarks(page), [EDITED_GAME_HP], 'the refused edit adds no mark');
+    assert.equal((await EngineFight(page)).enemyHp, EDITED_GAME_HP);
+    await revertAllInState(page);
+    await Pause(1500);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'Revert all returns to the original');
+    assert.deepEqual(await openLiveMarks(page), [], 'and nothing stays marked');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -1131,6 +1197,8 @@ async function run()
         await assertValueSetDuringLoadSurvives(browser, server);
         await assertAdoptedEditsRevert(browser, server);
         await assertRevertAllAfterRewind(browser, server);
+        await assertRejectedEditIsNotUndone(browser, server);
+        await assertRejectedEditAfterSuccessReverts(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

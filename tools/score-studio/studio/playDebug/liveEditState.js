@@ -42,9 +42,8 @@ const store = {
     fightBaseline: new Map(),
     changes: new Map(),
     sent: new Map(),
-    liveValues: new Map(),
-    defValues: new Map(),
-    acted: [],
+    held: [],
+    undoLog: [],
     journal: [],
     sessionBaselines: new Map(),
     pending: new Map(),
@@ -53,6 +52,7 @@ const store = {
     rewinding: false,
     keptAt: 0,
     keptEntries: new WeakSet(),
+    settledEntries: new WeakSet(),
     requests: 0,
     busy: false,
 };
@@ -173,7 +173,7 @@ function patchChange(change, record)
     };
 }
 
-function send(changes)
+function send(changes, { settled = false } = {})
 {
     if (changes.length === NONE || !PlayDebugState().ready || store.rewinding || store.holding)
     {
@@ -182,7 +182,10 @@ function send(changes)
     // An edit is journaled only when the game says it applied, so it waits here until then.
     captureSessionBaselines(changes);
     store.requests += 1;
-    store.pending.set(store.requests, { changes: structuredClone(changes) });
+    store.pending.set(store.requests, {
+        changes: structuredClone(changes),
+        settled,
+    });
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
         changes,
@@ -289,6 +292,9 @@ function startJournal()
     store.sessionBaselines = new Map();
     store.pending = new Map();
     store.keptEntries = new WeakSet();
+    store.settledEntries = new WeakSet();
+    store.undoLog = [];
+    store.held = [];
     store.fightBaseline = store.baseline;
 }
 
@@ -304,9 +310,8 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
     ]));
     store.changes = new Map();
     store.sent = new Map();
-    store.liveValues = new Map();
-    store.defValues = new Map();
-    store.acted = [];
+    store.held = [];
+    store.undoLog = [];
     if (!keepJournal)
     {
         startJournal();
@@ -326,8 +331,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
  */
 export function AdoptReplay(record, count)
 {
-    const openDefs = [...store.defValues.values()];
-    const openLive = [...store.liveValues.values()];
+    const open = store.held;
     startJournal();
     const carried = (record.baselines ?? []).filter((entry) => !IsDefBaseline(entry)).map((
         entry,
@@ -346,48 +350,13 @@ export function AdoptReplay(record, count)
         )
     );
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
+    store.undoLog = [...store.journal];
     store.keptAt = NONE;
-    deriveValueMarks(store.journal);
     store.holding = false;
-    keepOpenValues(openLive, openDefs);
+    // The edits open before the load are sent now as ordinary changes, journaled where applied.
+    send(open);
     notify();
     RecomputeLiveChanges();
-}
-
-// The edits open before the load (a definition field, a fight value made during playback) stay
-// open over the replay's own, and are sent now as ordinary changes, journaled where the game
-// applies them.
-function keepOpenValues(openLive, openDefs)
-{
-    openDefs.forEach((entry) =>
-    {
-        const key = BaselineKey(entry);
-        const own = store.defValues.get(key);
-        pushUndo({
-            ...defChange(entry),
-            before: own?.value ?? entry.before,
-        });
-        store.defValues.set(key, {
-            ...entry,
-            before: own?.before ?? entry.before,
-        });
-    });
-    openLive.forEach((entry) =>
-    {
-        const own = store.liveValues.get(entry.path);
-        pushUndo({
-            ...liveChange(entry),
-            before: own?.value ?? entry.before,
-        });
-        store.liveValues.set(entry.path, {
-            ...entry,
-            before: own?.before ?? entry.before,
-        });
-    });
-    send([
-        ...openLive.map(liveChange),
-        ...openDefs.map(defChange),
-    ]);
 }
 
 /** The next fight is a replay being loaded: it takes its edits from the replay, not from Studio. */
@@ -411,10 +380,9 @@ export function ReleaseReplayHold()
         return;
     }
     store.holding = false;
-    send([
-        ...[...store.liveValues.values()].map(liveChange),
-        ...[...store.defValues.values()].map(defChange),
-    ]);
+    const open = store.held;
+    store.held = [];
+    send(open);
     RecomputeLiveChanges();
 }
 
@@ -446,58 +414,89 @@ function liveChange(entry)
     };
 }
 
-/** Sets a live value on the fight (a fighter's HP) and remembers its old value for Revert. */
+// An edit is only a mark once the game confirms it (the journal) or while it is on its way (the
+// pending list); during a replay load it waits in the held list. Nothing writes a mark directly.
+function submitValueChange(change)
+{
+    if (store.holding)
+    {
+        store.held.push(change);
+    }
+    else
+    {
+        send([change]);
+    }
+    notify();
+}
+
+/** Sets a live value on the fight (a fighter's HP); `before` is what the fight held. */
 export function SetLiveValue(path, value, before)
 {
-    const known = store.liveValues.get(path);
-    const original = known?.before ?? before;
-    pushUndo({
-        kind: UNDO_LIVE,
+    submitValueChange(liveChange({
         path,
-        before: known?.value ?? before,
         value,
-    });
-    store.liveValues.set(path, {
-        path,
-        before: original,
-        value,
-    });
-    send([liveChange(store.liveValues.get(path))]);
-    notify();
+        before,
+    }));
 }
 
-/** Sends the old value of every live value, and forgets them. */
-export function RestoreLiveValues()
+function isOpenEntry(entry)
 {
-    dropUndo(UNDO_LIVE);
-    send([...store.liveValues.values()].map((entry) => (
-        {
-            kind: patch.kinds.live,
-            path: entry.path,
-            value: entry.before,
-            before: entry.value,
-        }
-    )));
-    store.liveValues = new Map();
-    notify();
+    return !store.keptEntries.has(entry) && !store.settledEntries.has(entry);
 }
 
-/** Forgets the live values without restoring them: Keep on a fight value only drops the mark. */
-export function ForgetLiveValues()
+function isValueChange(change)
 {
-    dropUndo(UNDO_LIVE);
-    store.liveValues = new Map();
-    notify();
+    return change.kind === UNDO_LIVE || change.kind === UNDO_DEF;
+}
+
+function isSending(request)
+{
+    return !request.kept && !request.settled;
+}
+
+// The value edits not yet kept or taken back: the confirmed ones, those on their way, and those
+// held for a replay load.
+function openValueChanges()
+{
+    const confirmed = store.journal.filter(isOpenEntry).flatMap((entry) => entry.changes);
+    const sending = [...store.pending.values()].filter(isSending).flatMap((request) =>
+        request.changes
+    );
+    return [...confirmed, ...sending, ...store.held].filter(isValueChange);
+}
+
+// The marks of the open value edits: each field keeps the value it had before the first and the
+// value of the last.
+function valueMarks()
+{
+    const live = new Map();
+    const defs = new Map();
+    openValueChanges().forEach((change) =>
+    {
+        const marks = change.kind === UNDO_DEF
+            ? defs
+            : live;
+        const key = change.kind === UNDO_DEF
+            ? DefKey(change)
+            : change.path;
+        marks.set(key, {
+            ...change,
+            before: marks.get(key)?.before ?? change.before,
+        });
+    });
+    return {
+        live: [...live.values()],
+        defs: [...defs.values()],
+    };
 }
 
 /** The changes now: { records, live, counts }. */
 export function LiveChanges()
 {
     const records = [...store.changes.values()];
-    const live = [...store.liveValues.values()];
+    const { live, defs } = valueMarks();
     const counts = CountChanges(records);
-    const acted = store.acted.filter(isAction);
-    const defs = [...store.defValues.values()];
+    const acted = store.undoLog.filter(isAction);
     return {
         records,
         live,
@@ -550,6 +549,11 @@ function journalConfirmed(payload)
     {
         store.keptEntries.add(entry);
     }
+    if (request.settled)
+    {
+        store.settledEntries.add(entry);
+    }
+    store.undoLog.push(entry);
     store.journal.splice(insertPoint(entry), NONE, entry);
 }
 
@@ -563,11 +567,6 @@ function insertPoint(entry)
     return later === -1
         ? store.journal.length
         : later;
-}
-
-function unkeptEntries(entries)
-{
-    return entries.filter((entry) => !store.keptEntries.has(entry));
 }
 
 /** The ids of the edits sent that the game has not answered yet. */
@@ -611,30 +610,32 @@ function onFight()
     store.replayLoading = false;
     // A fight that is not the replay's own ends the wait: its open edits are an ordinary fight's.
     store.holding = store.holding && loading;
+    const { live, defs } = valueMarks();
     const nothingOpen = store.changes.size === NONE
-        && store.liveValues.size === NONE
-        && store.defValues.size === NONE;
+        && live.length === NONE
+        && defs.length === NONE;
     if (nothingOpen)
     {
         store.keptAt = NONE;
         CaptureLiveBaseline();
         return;
     }
+    // A fight value belongs to the fight it was set in; a definition edit stays open.
+    const openDefs = defs.map(defChange);
     startJournal();
     store.keptAt = NONE;
     store.sent = new Map();
-    store.liveValues = new Map();
-    store.acted = store.acted.filter((entry) => entry.kind === UNDO_DEF);
     // A fight a replay load starts gets the replay's own baselines and edits, never what Studio
     // has open: nothing is sent, and every open edit (a record or a definition) waits for the
     // replay to be adopted.
     if (loading)
     {
+        store.held = openDefs;
         store.changes = recordChanges();
         notify();
         return;
     }
-    send([...store.defValues.values()].map(defChange));
+    send(openDefs);
     RecomputeLiveChanges();
 }
 
@@ -664,7 +665,7 @@ export { KIND_CARD, KIND_LIVE, KIND_RULES };
 /** True when this fight value (a Watch path like e1.hp) was set from Studio and not yet kept. */
 export function IsLiveValue(path)
 {
-    return store.liveValues.has(path);
+    return valueMarks().live.some((mark) => mark.path === path);
 }
 
 /** Marks a slow action (Keep writes files) as running, so the bar says so. */
@@ -680,71 +681,69 @@ export function IsLiveBusy()
     return store.busy;
 }
 
-function pushUndo(entry)
+function isAction(item)
 {
-    store.acted = [
-        ...store.acted,
-        {
-            ...entry,
-            at: RecordedCount(),
-        },
-    ];
-}
-
-function dropUndo(kind)
-{
-    store.acted = store.acted.filter((entry) => entry.kind !== kind);
-}
-
-function isAction(entry)
-{
-    return entry.kind === undefined;
+    return item.revert !== undefined;
 }
 
 /** Remembers an action done to the fight that can be taken back: { action, args, revert }. */
 export function RecordActed(entry)
 {
-    pushUndo(entry);
+    store.undoLog.push({
+        ...entry,
+        at: RecordedCount(),
+    });
     notify();
 }
 
-/**
- * The one undo history, newest first, and forgets it: Watch edits and tracked actions in the
- * order they were made, so Revert all takes them back in the opposite order.
- */
+// Whether a log item is still there to undo: an action stays until Keep or a rewind past it, a
+// journal entry while it is in the journal, not kept and not already taken back.
+function isUndoable(item)
+{
+    return isAction(item) || (store.journal.includes(item) && isOpenEntry(item));
+}
+
+// The one undo history, newest first: tracked actions and confirmed value edits in the order the
+// game confirmed them. A rejected edit never reached the journal, so it is never in here.
+function undoHistory()
+{
+    return store.undoLog.filter(isUndoable).flatMap((item) =>
+        isAction(item)
+            ? [item]
+            : item.changes.filter(isValueChange)
+    ).reverse();
+}
+
+/** The undo history, newest first; taking it settles every edit so far, so none undoes twice. */
 export function TakeUndoHistory()
 {
-    const taken = [...store.acted].reverse();
-    store.acted = [];
-    store.liveValues = new Map();
-    store.defValues = new Map();
+    const history = undoHistory();
+    store.journal.forEach((entry) => store.settledEntries.add(entry));
+    store.pending.forEach((request) =>
+    {
+        request.settled = true;
+    });
+    store.undoLog = [];
     notify();
-    return taken;
+    return history;
 }
 
-/** Sends the change that takes one Watch edit of the history back. */
-export function SendUndo(entry)
+/** Sends the change that takes one value edit of the history back, as settled. */
+export function SendUndo(change)
 {
     send([
-        entry.kind === UNDO_DEF
-            ? {
-                ...defChange(entry),
-                value: entry.before,
-                before: entry.value,
-            }
-            : {
-                kind: patch.kinds.live,
-                path: entry.path,
-                value: entry.before,
-                before: entry.value,
-            },
-    ]);
+        {
+            ...change,
+            value: change.before,
+            before: change.value,
+        },
+    ], { settled: true });
 }
 
 /** Forgets the acted changes without taking them back (Keep). */
 export function ForgetActed()
 {
-    store.acted = store.acted.filter((entry) => !isAction(entry));
+    store.undoLog = store.undoLog.filter((item) => !isAction(item));
     notify();
 }
 
@@ -752,65 +751,6 @@ export function ForgetActed()
 export function LiveJournal()
 {
     return structuredClone(store.journal);
-}
-
-// One undo entry per unkept value change, in journal order, each holding the value it replaced.
-function undoEntriesOf(unkept)
-{
-    const last = new Map();
-    return unkept.flatMap((entry) =>
-        entry.changes
-            .filter((change) => change.kind === UNDO_LIVE || change.kind === UNDO_DEF)
-            .map((change) =>
-            {
-                const key = change.kind === UNDO_DEF
-                    ? DefKey(change)
-                    : change.path;
-                const undo = {
-                    ...change,
-                    before: last.has(key)
-                        ? last.get(key)
-                        : change.before,
-                    at: entry.at,
-                };
-                last.set(key, change.value);
-                return undo;
-            })
-    );
-}
-
-// The marks and the undo entries of edits not yet kept are what the journal says after the last
-// Keep, as of its end: one pass, so Revert all and the marks never drift apart.
-function deriveValueMarks(unkept)
-{
-    store.acted = [
-        ...store.acted.filter(isAction),
-        ...undoEntriesOf(unkept),
-    ].sort((left, right) => left.at - right.at);
-    const changes = unkept.flatMap((entry) => entry.changes);
-    const live = new Map();
-    const defs = new Map();
-    changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
-    {
-        live.set(change.path, {
-            path: change.path,
-            before: live.get(change.path)?.before ?? change.before,
-            value: change.value,
-        });
-    });
-    changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
-    {
-        const key = DefKey(change);
-        defs.set(key, {
-            registry: change.registry,
-            id: change.id,
-            path: change.path,
-            before: defs.get(key)?.before ?? change.before,
-            value: change.value,
-        });
-    });
-    store.liveValues = live;
-    store.defValues = defs;
 }
 
 /**
@@ -824,8 +764,7 @@ export function PrepareRewind(target)
     store.pending = new Map();
     const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
     store.journal = kept;
-    store.acted = store.acted.filter((entry) => entry.at <= target);
-    deriveValueMarks(unkeptEntries(kept));
+    store.undoLog = store.undoLog.filter((item) => !isAction(item) || item.at <= target);
     return {
         journal: structuredClone(kept),
         records,
@@ -883,61 +822,29 @@ function defChange(entry)
 /** Changes a field of a definition in the running fight (a boss phase's threshold or cards). */
 export function SetDefValue(registry, id, path, value, before)
 {
-    const key = DefKey({
+    submitValueChange(defChange({
         registry,
         id,
         path,
-    });
-    const known = store.defValues.get(key);
-    pushUndo({
-        kind: UNDO_DEF,
-        registry,
-        id,
-        path,
-        before: known?.value ?? before,
         value,
-    });
-    store.defValues.set(key, {
-        registry,
-        id,
-        path,
-        before: known?.before ?? before,
-        value,
-    });
-    send([defChange(store.defValues.get(key))]);
-    notify();
-}
-
-/** Sends the old value of every changed definition field, and forgets them. */
-export function RestoreDefValues()
-{
-    dropUndo(UNDO_DEF);
-    send([...store.defValues.values()].map((entry) => (
-        {
-            ...defChange(entry),
-            value: entry.before,
-        }
-    )));
-    store.defValues = new Map();
-    notify();
+        before,
+    }));
 }
 
 /** The definition fields changed in this fight and not yet kept. */
 export function DefValues()
 {
-    return [...store.defValues.values()];
-}
-
-/** Forgets the changed definition fields without restoring them: Keep wrote them. */
-export function ForgetDefValues()
-{
-    dropUndo(UNDO_DEF);
-    store.defValues = new Map();
-    notify();
+    return valueMarks().defs;
 }
 
 /** True when this definition field was changed from Studio and not yet kept. */
 export function IsDefValue(registry, id, path)
 {
-    return store.defValues.has(`${registry}:${id}:${path}`);
+    return valueMarks().defs.some((mark) =>
+        DefKey(mark) === DefKey({
+            registry,
+            id,
+            path,
+        })
+    );
 }

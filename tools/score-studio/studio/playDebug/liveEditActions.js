@@ -23,7 +23,6 @@ import {
     LiveChanges,
     MarkKeptNow,
     RecomputeLiveChanges,
-    ForgetDefValues,
     SameRecord,
     SetLiveBusy,
     SendUndo,
@@ -131,7 +130,7 @@ export function RevertLiveChanges()
         SaveDraft(KEEP_DRAFT);
     }
     TakeUndoHistory().forEach((entry) => (
-        entry.kind === undefined
+        entry.revert
             ? RunDebugAction(entry.revert.action, entry.revert.args)
             : SendUndo(entry)
     ));
@@ -160,7 +159,6 @@ export async function KeepLiveChanges()
             reportKeepRefused(bossKeep.problems);
             return false;
         }
-        ForgetDefValues();
         if (records.some((change) => change.kind === KIND_RULES))
         {
             await ExportGameContent();
