@@ -26,35 +26,15 @@
       },
       "targetArg": "targetId",
       "derive": {
-        "delta": {
-          "set": "value",
-          "field": "hp",
+        "wanted": {
+          "clamp": "value",
           "max": "maxHp"
         }
       },
       "steps": [
         {
-          "when": "negative",
-          "of": "delta",
-          "effect": {
-            "op": "loseHp",
-            "target": "enemy",
-            "amount": {
-              "abs": "delta"
-            },
-            "cause": "debug"
-          }
-        },
-        {
-          "when": "positive",
-          "of": "delta",
-          "effect": {
-            "op": "heal",
-            "target": "enemy",
-            "amount": {
-              "abs": "delta"
-            }
-          }
+          "call": "setHp",
+          "cause": "debug"
         }
       ],
       "revert": {

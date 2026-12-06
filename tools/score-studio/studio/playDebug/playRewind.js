@@ -14,6 +14,7 @@ import {
     KeptAt,
     BaselineValueOf,
     KeptActions,
+    RevertedActions,
     LiveJournal,
     SessionBaselines,
     PrepareRewind,
@@ -158,6 +159,7 @@ function replayRecord(recording, target, journal)
         patches: journal,
         baselines: SessionBaselines(),
         keptActions: KeptActions(),
+        revertedActions: RevertedActions(),
     };
 }
 

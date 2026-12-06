@@ -58,7 +58,8 @@
     },
     {
       "field": "startingHand",
-      "param": "shotCards"
+      "param": "shotCards",
+      "emptyIsValue": true
     },
     {
       "field": "handSize",
