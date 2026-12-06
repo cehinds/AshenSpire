@@ -80,6 +80,7 @@
       "label": "Where the caret is",
       "crumbTip": "Go to {name}. Click the arrow for the values beside it.",
       "menuLabel": "Values beside {name}",
+      "moreLabel": "Crumbs that do not fit",
       "empty": "No JSON path (the text is not valid JSON)."
     },
     "previewTip": "Preview: the next selection replaces this tab. Edit it or double-click the tab to keep it."

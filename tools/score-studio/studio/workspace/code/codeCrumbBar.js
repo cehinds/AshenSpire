@@ -13,6 +13,8 @@ const { tags, attributes } = explorer;
 const SEPARATOR = explorer.paths.separator;
 const NOT_FOUND = -1;
 const START = 0;
+const LAST_OFFSET = 1;
+const fits = new WeakMap();
 const MENU_TOKEN = 'name';
 
 function words(name, tokens)
@@ -100,6 +102,28 @@ function jsonCrumb(crumb, text, onJump, isCurrent)
     return group;
 }
 
+// The "…" that stands for the crumbs hidden to fit; it starts hidden.
+function moreCrumbs(bar)
+{
+    const divider = separator();
+    const button = El(tags.button, classes.crumbMore, breadcrumbs.collapseGlyph);
+    button.title = words('moreLabel');
+    button.hidden = true;
+    divider.hidden = true;
+    BindMenu(button, () => fits.get(bar).collapsible
+        .filter(entry => entry.part.hidden)
+        .map(entry => (
+            {
+                label: entry.crumb.label,
+                run: () => fits.get(bar).onJump(entry.crumb.path),
+            }
+        )));
+    return {
+        divider,
+        button,
+    };
+}
+
 /**
  * The bar for the shown file: { file, text, caret, listed (the explorer's files), onJump(path) }.
  * A text that is not JSON shows the file's crumbs and a note instead of the JSON path.
@@ -117,17 +141,73 @@ export function BuildCrumbBar({ file, text, caret, listed, onJump })
         onJump,
         at === jsonCrumbs.length - 1,
     )));
+    const firstJson = parts.length - (jsonCrumbs?.length ?? START);
+    const more = moreCrumbs(bar);
+    const collapsible = [];
     parts.forEach((part, at) =>
     {
-        if (at > START)
+        const divider = at > START
+            ? separator()
+            : null;
+        if (at === firstJson)
         {
-            bar.append(separator());
+            bar.append(more.divider, more.button);
+        }
+        if (divider)
+        {
+            bar.append(divider);
         }
         bar.append(part);
+        if (at >= firstJson)
+        {
+            collapsible.push({
+                part,
+                divider,
+                crumb: jsonCrumbs[at - firstJson],
+            });
+        }
+    });
+    fits.set(bar, {
+        collapsible,
+        more,
+        onJump,
     });
     if (!jsonCrumbs)
     {
         bar.append(El(tags.span, classes.crumbSeparator, words('empty')));
     }
     return bar;
+}
+
+function setHidden(entry, hidden)
+{
+    entry.part.hidden = hidden;
+    if (entry.divider)
+    {
+        entry.divider.hidden = hidden;
+    }
+}
+
+/**
+ * Hides the JSON crumbs that do not fit the bar, oldest first and never the last, and shows a …
+ * menu for them. Call it once the bar is on the page; it measures the bar as it stands.
+ */
+export function FitCrumbBar(bar)
+{
+    const state = fits.get(bar);
+    if (!state || bar.clientWidth === START)
+    {
+        return;
+    }
+    const { collapsible, more } = state;
+    collapsible.forEach(entry => setHidden(entry, false));
+    more.button.hidden = true;
+    more.divider.hidden = true;
+    const hideable = collapsible.length - LAST_OFFSET;
+    for (let at = START; at < hideable && bar.scrollWidth > bar.clientWidth; at += 1)
+    {
+        setHidden(collapsible[at], true);
+        more.button.hidden = false;
+        more.divider.hidden = false;
+    }
 }

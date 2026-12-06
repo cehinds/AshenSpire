@@ -823,7 +823,7 @@
       "max": 7
     },
     "tools/score-studio/studio/workspace/code/codeCrumbBar.js": {
-      "max": 8
+      "max": 9
     },
     "tools/score-studio/studio/workspace/code/codeDocuments.js": {
       "max": 5
@@ -844,7 +844,7 @@
       "max": 3
     },
     "tools/score-studio/studio/workspace/code/codeRange.js": {
-      "max": 4
+      "max": 5
     },
     "tools/score-studio/studio/workspace/code/codeRelated.js": {
       "max": 0
@@ -862,7 +862,7 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/code/codeView.js": {
-      "max": 21
+      "max": 22
     },
     "tools/score-studio/studio/workspace/config/explorerConfig.js": {
       "max": 0

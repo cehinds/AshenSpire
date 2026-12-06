@@ -11,7 +11,7 @@ import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
 import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
-import { BuildCrumbBar } from './codeCrumbBar.js';
+import { BuildCrumbBar, FitCrumbBar } from './codeCrumbBar.js';
 import { DocumentOf } from './codeDocuments.js';
 import { PathRange } from './codeJsonPath.js';
 import {
@@ -270,11 +270,23 @@ function buildCrumbs()
     });
 }
 
+// A pane resized after the bar was drawn fits it again.
+function watchCrumbWidth(crumbs)
+{
+    if (typeof ResizeObserver === 'undefined')
+    {
+        return;
+    }
+    new ResizeObserver(() => FitCrumbBar(crumbs)).observe(crumbs);
+}
+
 function paintCrumbs()
 {
     const crumbs = buildCrumbs();
     view.crumbs.replaceWith(crumbs);
     view.crumbs = crumbs;
+    FitCrumbBar(crumbs);
+    watchCrumbWidth(crumbs);
 }
 
 function paintStatus()
