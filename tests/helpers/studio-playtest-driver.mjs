@@ -16,6 +16,9 @@ const MENU_ITEM = '.menu .mi';
 const FRAME_ID = 'play-game-frame';
 const HAND_CARD = '.card[data-instance-id]';
 const ENEMY_BODY = '.combatant.enemy-target-hitbox';
+const LINE_BREAK = '\n';
+const GALLERY_TAB = 'Gallery';
+const GALLERY_SEARCH = /Search gallery/;
 const WELL_TAB = '.well-strip .well-tab';
 const INSPECT_BUTTON = '[aria-label="Inspect"]';
 const SETTLE_MS = 1200;
@@ -157,4 +160,63 @@ export function FightSignature(page)
         frame: FRAME_ID,
         card: HAND_CARD,
     });
+}
+
+/** The cards in the hand, in order, as { id, name }; a card shows its name on its first line. */
+export function HandCards(page)
+{
+    return GameFrame(page).evaluate(
+        (options) => [...document.querySelectorAll(options.selector)].map((card) => (
+            {
+                id: card.dataset.cardId,
+                name: card.innerText.split(options.lineBreak)[0],
+            }
+        )),
+        {
+            selector: HAND_CARD,
+            lineBreak: LINE_BREAK,
+        },
+    );
+}
+
+/** Selects a card the way a gallery tile does: search for its name, then press its tile. */
+export async function PressGalleryCard(page, card)
+{
+    await ShowWellTab(page, GALLERY_TAB);
+    await page.getByPlaceholder(GALLERY_SEARCH).fill(card.name);
+    await Pause();
+    await page.locator(`#frame .tile[data-tile-kind="card"][data-key="${card.id}"]`).first().click();
+    await Pause(SETTLE_MS / 2);
+}
+
+/** The card ids the game outlines now, as instance id to card id. */
+export function OutlinedCards(page)
+{
+    return GameFrame(page).evaluate(() => Object.fromEntries(
+        [...document.querySelectorAll('[data-studio-selected]')]
+            .map((card) => [card.dataset.instanceId, card.dataset.cardId]),
+    ));
+}
+
+/** Presses the first hand card, as a player would. */
+export async function PressHandCard(page, index = 0)
+{
+    await GameFrame(page).locator(HAND_CARD).nth(index).click();
+    await Pause();
+}
+
+/** The card Studio has selected now. */
+export function SelectedStudioCard(page)
+{
+    return page.evaluate(async () =>
+    {
+        const studio = await import('/tools/score-studio/studio/studioState.js');
+        return studio.state.selectedCardId;
+    });
+}
+
+/** What the page has focused: the frame's id while the game keeps the keyboard. */
+export function FocusedId(page)
+{
+    return page.evaluate(() => document.activeElement?.id ?? null);
 }
