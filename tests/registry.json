@@ -21673,6 +21673,7 @@
         "a path reads nested values and a $ segment reads the scope": true,
         "a template fills only when every value is plain": true,
         "the innermost object under the pointer wins, then the order of the targets": true,
+        "a generic part of the screen never hides an object inside it": true,
         "a fixed-value target and a generic part of the screen are found": true,
         "an enemy shows its live values and the name of its definition": true,
         "a card in hand shows its zone and effects, found by its instance id": true,

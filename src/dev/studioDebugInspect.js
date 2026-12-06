@@ -10,6 +10,8 @@ import {
 } from './studioDebugPath.js';
 
 const { targets, live } = config;
+const mainTargets = targets.filter((rule) => !rule.fallback);
+const fallbackTargets = targets.filter((rule) => rule.fallback);
 const SEPARATOR = '.';
 const NO_TEXT = '';
 
@@ -52,18 +54,26 @@ function targetOf(element, rule)
     };
 }
 
-/** The game object under `element`, innermost first, as { kind, id, instance, owner, element }. */
-export function FindTarget(element)
+function findAmong(element, rules)
 {
     for (let current = element; current; current = current.parentElement)
     {
-        const rule = targets.find((candidate) => current.matches(candidate.selector));
+        const rule = rules.find((candidate) => current.matches(candidate.selector));
         if (rule)
         {
             return targetOf(current, rule);
         }
     }
     return null;
+}
+
+/**
+ * The game object under `element` as { kind, id, instance, owner, element }: the innermost one,
+ * and among targets on one element the first in the list. Fallback targets count last.
+ */
+export function FindTarget(element)
+{
+    return findAmong(element, mainTargets) ?? findAmong(element, fallbackTargets);
 }
 
 function listOf(combat, path)

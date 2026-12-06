@@ -125,6 +125,20 @@ test('the innermost object under the pointer wins, then the order of the targets
     assert.equal(FindTarget(fakeElement({})), null);
 });
 
+test('a generic part of the screen never hides an object inside it', () =>
+{
+    const holder = fakeElement({
+        selectors: [selectorOf('enemy'), '[data-eid]'],
+        attributes: { 'data-eid': 'e1' },
+    });
+    const part = fakeElement({
+        selectors: [selectorOf('hud', 1)],
+        attributes: { 'data-ui-component': 'some-part' },
+        parent: holder,
+    });
+    assert.equal(FindTarget(part).kind, 'enemy');
+});
+
 test('a fixed-value target and a generic part of the screen are found', () =>
 {
     const orb = fakeElement({ selectors: [selectorOf('hud')] });

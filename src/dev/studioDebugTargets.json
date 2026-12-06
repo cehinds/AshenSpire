@@ -44,12 +44,15 @@
       "instance": { "attribute": "data-eid" }
     },
     {
+      "$note": "A fallback target is used only when no other target is found anywhere above the pointer.",
       "kind": "hud",
+      "fallback": true,
       "selector": ".energy-orb",
       "id": { "value": "energy-orb" }
     },
     {
       "kind": "hud",
+      "fallback": true,
       "selector": "[data-ui-component]",
       "id": { "attribute": "data-ui-component" }
     }
