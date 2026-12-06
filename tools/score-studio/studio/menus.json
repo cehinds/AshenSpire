@@ -1,0 +1,37 @@
+{
+  "$note": "The Studio menus' listeners, read by studio/menus.js. menuBindings are wired in order on each menu, where target button is its heading button and panel its dropdown panel; pageBindings then close every menu on a click or focus outside one.",
+  "menuBindings": [
+    {
+      "target": "button",
+      "event": "click",
+      "action": "open"
+    },
+    {
+      "target": "button",
+      "event": "keydown",
+      "action": "headingKey"
+    },
+    {
+      "target": "panel",
+      "event": "click",
+      "action": "panelClick"
+    },
+    {
+      "target": "panel",
+      "event": "keydown",
+      "action": "panelKey"
+    }
+  ],
+  "pageBindings": [
+    {
+      "global": "document",
+      "event": "click",
+      "action": "closeOutside"
+    },
+    {
+      "global": "document",
+      "event": "focusin",
+      "action": "closeOutside"
+    }
+  ]
+}
