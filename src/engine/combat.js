@@ -1063,7 +1063,7 @@ function UpgradeInstance(combat, instanceId)
 export function ForceEnemyMove(combat, enemy, moveId)
 {
     const def = EnemyDefinitionOf(combat.registries, enemy);
-    if (enemy.kind !== 'enemy' || !enemy.alive || !def.moves[moveId])
+    if (enemy.kind !== 'enemy' || !enemy.alive || !Object.hasOwn(def.moves, moveId))
     {
         throw new Error(`Cannot force move '${moveId}'`);
     }
