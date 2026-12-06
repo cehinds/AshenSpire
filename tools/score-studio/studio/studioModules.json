@@ -20,6 +20,12 @@
       "$note": "Every localStorage key by name from config/storage.json: StorageKeys.<name>, and StorageKey(name) for a name held in data. An unknown name throws. No listeners."
     },
     {
+      "id": "kitText",
+      "path": "./kit/text.js",
+      "enabled": true,
+      "$note": "The shared StudioText toolkit: TextGroup(prefix) replaces per-module key tables, Notify(keyOrEntry, tokens, options) toasts a StudioText line, and CountText picks none/one/many forms. No listeners."
+    },
+    {
       "id": "kitControlBinder",
       "path": "./kit/controlBinder.js",
       "enabled": true,
