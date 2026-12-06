@@ -19,12 +19,10 @@ import { dispatch } from '../../../src/engine/combat.js';
 import { ById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 
-const FieldId = Object.freeze({
-    activeLabel: 'ab-active-label',
-});
-const sandboxText = TextGroup('sandboxTab.controls');
-const END_TURN_ACTION = 'endTurn';
-const CHOOSE_REACTION_ACTION = 'chooseReaction';
+const FieldId = Object.freeze(controlTable.fieldIds);
+const sandboxText = TextGroup(controlTable.textGroup);
+const END_TURN_ACTION = controlTable.actions.endTurn;
+const CHOOSE_REACTION_ACTION = controlTable.actions.chooseReaction;
 const SandboxActions = Object.freeze({
     saveSlot: (event, slot) => saveSlot(slot),
     loadSlot: (event, slot) => loadSlot(slot),

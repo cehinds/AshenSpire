@@ -54,9 +54,9 @@ import {
     FillConfigTemplate,
 } from './kit/studioConfig.js';
 
-const ID_RADIX = 36;
+const ID_RADIX = commandTable.idRadix;
 const buttonIds = commandTable.buttonIds;
-const commandText = TextGroup('cardsTab.cardCommands');
+const commandText = TextGroup(commandTable.textGroup);
 
 // One Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
 function insertNewCard(build, { autoName = false, message })

@@ -35,7 +35,7 @@ import {
 
 const tileAttributes = tileConfig.attributes;
 const PANE_ACTIONS = new Set(registry.paneActions);
-const tileText = TextGroup('contextMenu.tile');
+const tileText = TextGroup(registry.tileTextGroup);
 
 function cardTileFacts(hit)
 {

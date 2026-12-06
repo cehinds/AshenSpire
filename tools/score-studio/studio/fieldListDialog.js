@@ -13,13 +13,14 @@ import {
 import { OpenGameRules } from './fieldMenuNavigation.js';
 import { StudioText } from '../studioText.js';
 import { TextGroup } from './kit/text.js';
+import dialogConfig from './fieldListDialog.json' with { type: 'json' };
 
-const dialogText = TextGroup('contextMenu.listDialog');
-const OPEN_VALUE = 'open';
-const CLOSE_VALUE = 'close';
-const LIST_CLASS = 'studio-list-options';
-const ROW_CLASS = 'studio-list-option';
-const VALUE_CLASS = 'studio-muted';
+const dialogText = TextGroup(dialogConfig.textGroup);
+const OPEN_VALUE = dialogConfig.openValue;
+const CLOSE_VALUE = dialogConfig.closeValue;
+const LIST_CLASS = dialogConfig.listClass;
+const ROW_CLASS = dialogConfig.rowClass;
+const VALUE_CLASS = dialogConfig.valueClass;
 
 function optionRows(list)
 {

@@ -7,6 +7,10 @@
     "container": "weights-container",
     "descriptionGaps": "weights-desc-gaps"
   },
+  "weightsView": "weights",
+  "scoringNotePrefix": "$",
+  "tagFeature": "tag",
+  "gapsTextGroup": "weightsTab.descriptionGaps",
   "bindings": [
     {
       "idPath": "search",

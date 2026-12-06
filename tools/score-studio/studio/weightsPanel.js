@@ -27,10 +27,10 @@ import { BindControls } from './kit/controlBinder.js';
 import panelTable from './weightsPanel.json' with { type: 'json' };
 
 const panelIds = panelTable.ids;
-const WEIGHTS_VIEW = 'weights';
-const SCORING_NOTE_PREFIX = '$';
-const TAG_FEATURE = 'tag';
-const GAPS_TEXT_PREFIX = 'weightsTab.descriptionGaps';
+const WEIGHTS_VIEW = panelTable.weightsView;
+const SCORING_NOTE_PREFIX = panelTable.scoringNotePrefix;
+const TAG_FEATURE = panelTable.tagFeature;
+const GAPS_TEXT_PREFIX = panelTable.gapsTextGroup;
 
 // How many scoring tags have no description from the game or the scoring table.
 function renderDescriptionGaps()

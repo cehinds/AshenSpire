@@ -10,29 +10,15 @@ import { TextGroup } from './kit/text.js';
 import { Capitalise } from './studioCore.js';
 import { MenuPosition } from './workspace/kit/menuPlace.js';
 
-const popoverText = TextGroup('contextMenu.weightPopover');
-const DomEvent = Object.freeze({
-    change: 'change',
-    click: 'click',
-    keyDown: 'keydown',
-    pointerDown: 'pointerdown',
-});
-const Tag = Object.freeze({
-    div: 'div',
-    span: 'span',
-    label: 'label',
-    input: 'input',
-    button: 'button',
-});
-const Attr = Object.freeze({
-    role: 'role',
-    ariaLabel: 'aria-label',
-});
-const ESCAPE_KEY = 'Escape';
-const ENTER_KEY = 'Enter';
-const BUTTON_TYPE = 'button';
-const NO_CLASS = '';
-const CAPTURE = true;
+const popoverText = TextGroup(config.textGroup);
+const DomEvent = Object.freeze(config.events);
+const Tag = Object.freeze(config.tags);
+const Attr = Object.freeze(config.attributes);
+const ESCAPE_KEY = config.keys.escape;
+const ENTER_KEY = config.keys.enter;
+const BUTTON_TYPE = config.buttonType;
+const NO_CLASS = config.noClass;
+const CAPTURE = config.capture;
 
 function make(
     tag,

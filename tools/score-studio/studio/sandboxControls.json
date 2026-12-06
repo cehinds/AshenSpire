@@ -70,5 +70,13 @@
     "fallbackMaximum": 3,
     "minimum": 10
   },
-  "endTurnReactionLimit": 8
+  "endTurnReactionLimit": 8,
+  "fieldIds": {
+    "activeLabel": "ab-active-label"
+  },
+  "textGroup": "sandboxTab.controls",
+  "actions": {
+    "endTurn": "endTurn",
+    "chooseReaction": "chooseReaction"
+  }
 }

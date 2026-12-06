@@ -20,15 +20,16 @@ import {
     TextGroup,
 } from './kit/text.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import stagingConfig from './weightStaging.json' with { type: 'json' };
 
-const APPLY_BUTTON_ID = 'btn-weights-apply';
-const DISCARD_BUTTON_ID = 'btn-weights-discard';
-const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
-const WEIGHTS_TAB = 'weights';
+const APPLY_BUTTON_ID = stagingConfig.buttonIds.apply;
+const DISCARD_BUTTON_ID = stagingConfig.buttonIds.discard;
+const ACCEPT_RANKS_BUTTON_ID = stagingConfig.buttonIds.acceptRanks;
+const WEIGHTS_TAB = stagingConfig.weightsTab;
 const WEIGHTS_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: WEIGHTS_TAB });
-const ERROR_SEPARATOR = ' ';
-const actionsText = TextGroup('weightsTab.actions');
-const stagingText = TextGroup('weightsTab.staging');
+const ERROR_SEPARATOR = stagingConfig.errorSeparator;
+const actionsText = TextGroup(stagingConfig.textGroups.actions);
+const stagingText = TextGroup(stagingConfig.textGroups.staging);
 
 // Runs fn with state.scoring swapped for another config, so the rows' setters write into it.
 export function WithScoring(scoring, fn)
