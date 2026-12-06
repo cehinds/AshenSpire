@@ -2,7 +2,7 @@
 // this load in and the parent page is on the same origin; otherwise nothing is installed.
 // It watches combat commands through the engine's one dispatch observer and obeys Pause, Step
 // and Run. docs/score-studio/PLAYTEST-DEBUGGER.md describes every message.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 import { dispatch } from '../engine/combat.js';
 import {
     CombatScreenOf,
@@ -20,7 +20,7 @@ import {
 } from './studioDebugGate.js';
 import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
-import debugActions from '../engine/debugActions.json' with { type: 'json' };
+import { debugActions } from '../content/generated/debugActions.js';
 import { DebugActionSpec, RevertOf } from '../engine/debugActions.js';
 import { serializeCombatSnapshot } from '../engine/combatSnapshot.js';
 import { CreateDescriber } from './studioDebugDescribe.js';

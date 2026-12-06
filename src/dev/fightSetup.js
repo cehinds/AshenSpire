@@ -1,7 +1,7 @@
 // A Fight setup: one record that says who fights whom, where, with which seed.
 // Pure and game-agnostic: it names no content id.
 // The game's own ?shot=combat poses do the work.
-import setupConfig from './fightSetup.json' with { type: 'json' };
+import { fightSetupConfig as setupConfig } from '../content/generated/fightSetupConfig.js';
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
 
 const { messages, limits, paramNames, paths } = setupConfig;

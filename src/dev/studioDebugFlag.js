@@ -1,6 +1,6 @@
 // Whether this load was opted into Score Studio's debug bridge. It is the only part of the bridge
 // a normal load evaluates: a few lines and one small JSON file.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
 const { flag } = protocol;
 

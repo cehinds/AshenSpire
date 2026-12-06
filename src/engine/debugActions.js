@@ -1,7 +1,7 @@
 // Debug actions, the engine's half: one command that does what a person at a debug console would,
 // through the engine's own opcodes and card-zone moves, so it makes events, causes and replays like
 // any other command. What each action does is src/engine/debugActions.json.
-import registry from './debugActions.json' with { type: 'json' };
+import { debugActions as registry } from '../content/generated/debugActions.js';
 import { MoveCardsById } from './cardZones.js';
 
 const ARG_MARK = '$';

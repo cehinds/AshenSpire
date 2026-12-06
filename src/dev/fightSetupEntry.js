@@ -1,6 +1,6 @@
 // Reads the fightSetup address parameter at a ?shot= boot and turns it into the fight's poses.
 // Loaded only for a ?shot= boot, so a normal boot never fetches it.
-import savedSetups from '../../games/ashenspire/studio/fightSetups.json' with { type: 'json' };
+import { savedFightSetups as savedSetups } from '../content/generated/savedFightSetups.js';
 import {
     ApplyPlanToParams,
     FightSetupParamName,

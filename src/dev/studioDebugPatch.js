@@ -1,7 +1,7 @@
 // Live edits, the game's half: one message changes a running fight. A record change swaps a
 // definition in the fight's registries (built the game's own way from what Studio authored); a
 // live change sets a fighter's value. Both wait for a safe point. Nothing here names a card.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 import { SetDebugRecord } from '../model/debugOverlay.js';
 import { applyHeal, applyLoseHp } from '../engine/actions.js';
 import { getCap } from '../engine/statuses.js';

@@ -1,6 +1,6 @@
 // The Pause, Step and Run state of the Studio debugger: which commands run, which are held.
 // It holds no page state and draws nothing, so the bridge and the tests share it.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
 const { modes, gate } = protocol;
 const NO_PERMITS = 0;

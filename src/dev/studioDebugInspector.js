@@ -1,8 +1,8 @@
 // Inspect, wired to the game window: while the game is paused, Studio's Inspect is on or Alt is
 // held, it reports the object under the pointer to Studio, which draws the outline and the tip.
 // A right-click on an object asks Studio for its menu instead of the game's own.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
-import config from './studioDebugTargets.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
+import { studioDebugTargets as config } from '../content/generated/studioDebugTargets.js';
 import { DescribeTarget, FindTarget } from './studioDebugInspect.js';
 
 const { toGame, toStudio } = protocol.inspectMessages;

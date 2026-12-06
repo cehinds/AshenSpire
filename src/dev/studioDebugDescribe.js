@@ -1,7 +1,7 @@
 // Boss tools, the game's half: describes the fight on screen as plain data (class, deck, hand,
 // pools, enemies and what they hold), so Studio can save it as a Fight setup. It reads the fight
 // and never changes it.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
 const { toGame, toStudio } = protocol.boss;
 const PILES = protocol.watch.snapshot.piles;

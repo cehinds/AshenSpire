@@ -1,7 +1,7 @@
 // Selection sync, the game's half: a press on a game object tells Studio which object it is, and
 // the objects Studio has selected are outlined wherever they show in the fight. Nothing here
 // names a card, an enemy or a screen; the objects are studioDebugTargets.json.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 import {
     DescribeTarget,
     FindTarget,

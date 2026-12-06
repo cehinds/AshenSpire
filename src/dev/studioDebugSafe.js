@@ -1,6 +1,6 @@
 // Turns an engine value (an intent or an event) into plain data that can cross postMessage:
 // depth, list length and key count are capped, cycles and functions are marked.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
 const { limits } = protocol;
 const FUNCTION_TYPE = 'function';

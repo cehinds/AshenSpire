@@ -1,6 +1,6 @@
 // The live state of a fight as plain data, for Studio's Watch panel and Breakpoints. Reads the
 // combat by the paths in the protocol's `watch.snapshot` block and never changes it.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
 const config = protocol.watch.snapshot;
 const PATH_SEPARATOR = '.';

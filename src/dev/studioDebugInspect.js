@@ -1,7 +1,7 @@
 // Inspect, the game's half: finds the game object under an element and reads its live values
 // from the fight. Which objects exist and which rows show is data in studioDebugTargets.json,
 // so nothing here names a card, an enemy or a screen.
-import config from './studioDebugTargets.json' with { type: 'json' };
+import { studioDebugTargets as config } from '../content/generated/studioDebugTargets.js';
 import {
     FillList,
     FillPairs,

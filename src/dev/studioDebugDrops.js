@@ -1,7 +1,7 @@
 // Drop targets, the game's half: where in the game something dragged from Studio can land. Studio
 // asks when a drag starts and draws the drop areas itself, so the game only reports rects.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
-import config from './studioDebugTargets.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
+import { studioDebugTargets as config } from '../content/generated/studioDebugTargets.js';
 
 const { toGame, toStudio } = protocol.act;
 const { zones } = config.drops;

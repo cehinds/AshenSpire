@@ -1,6 +1,6 @@
 // What caused an event, for the debugger's rows: the direct cause, and the nearest cause that has
 // a row of its own (a command or an event). It only reads the engine's debug-only cause records.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 import {
     CauseIdOf,
     CauseRecord,

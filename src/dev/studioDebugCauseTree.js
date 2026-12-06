@@ -1,8 +1,8 @@
 // The cause chain view, the game's half: describes cause records for the Causes pane and answers
 // its two questions, the path from the root command to an event and one page of a record's
 // children. It only reads the engine's debug-only cause records.
-import protocol from './studioDebugProtocol.json' with { type: 'json' };
-import config from './studioDebugCauseNodes.json' with { type: 'json' };
+import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
+import { studioDebugCauseNodes as config } from '../content/generated/studioDebugCauseNodes.js';
 import { CauseChain, CauseChildren, CauseRecord } from '../engine/causeTracking.js';
 import { RowAncestor } from './studioDebugCauses.js';
 import { DescribeTarget } from './studioDebugInspect.js';
