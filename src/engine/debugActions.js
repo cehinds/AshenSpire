@@ -170,7 +170,7 @@ function runStep(combat, spec, step, scope, hooks)
     }
     if (step.call)
     {
-        hooks.calls[step.call](combat, scope);
+        hooks.calls[step.call](combat, scope, step);
         return;
     }
     runEffect(combat, step, scope, hooks);
