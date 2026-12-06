@@ -8,6 +8,7 @@ const { toStudio } = protocol;
 const { replay } = config;
 const HEX_BASE = 16;
 const MASK = 0xFFFFFFFF;
+const recordedUngated = new Set(protocol.gate.recordedUngatedIntents);
 const NO_DIGEST = '';
 const START = 0;
 
@@ -23,6 +24,12 @@ export function DigestEvents(events)
     return (hash >>> START).toString(HEX_BASE);
 }
 
+/** True when the intent is one the player's step counts: not an ungated one. */
+export function IsGatedIntent(intent)
+{
+    return !protocol.gate.ungatedIntents.includes(intent?.type);
+}
+
 /** A collector of the commands of one fight. */
 export function CreateCollector()
 {
@@ -35,7 +42,8 @@ export function CreateCollector()
         {
             if (kind === toStudio.command)
             {
-                if (payload.housekeeping || payload.error)
+                const skipped = payload.housekeeping && !recordedUngated.has(payload.intent?.type);
+                if (skipped || payload.error)
                 {
                     lastSeq = null;
                     return false;

@@ -27,6 +27,7 @@ import {
 import {
     CurrentRecording,
     HasRecording,
+    LastGatedIndex,
     RecordedCount,
     TruncateRecording,
 } from './replayRecorder.js';
@@ -99,7 +100,7 @@ function rewindWhyNot(target)
     {
         return 'rebuilding';
     }
-    if (!HasRecording())
+    if (!HasRecording() || target < NONE)
     {
         return 'nothingToUndo';
     }
@@ -115,7 +116,7 @@ function rewindWhyNot(target)
 /** Why Step back cannot run now, as a words key, or null when it can. */
 export function StepBackWhyNot()
 {
-    const why = rewindWhyNot(RecordedCount() - ONE_STEP);
+    const why = rewindWhyNot(LastGatedIndex());
     if (why)
     {
         return why;
@@ -292,7 +293,7 @@ export function StepBack()
         return;
     }
     const recording = CurrentRecording();
-    const target = recording.commands.length - ONE_STEP;
+    const target = LastGatedIndex();
     remember(recording, target, true);
     say('stepBack');
     rebuildAt(recording, target);

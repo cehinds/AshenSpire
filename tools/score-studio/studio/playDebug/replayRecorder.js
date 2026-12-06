@@ -3,7 +3,10 @@
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import config from './playWatch.json' with { type: 'json' };
 import { AddressParts } from './replayAddress.js';
-import { CreateCollector } from './replayCollector.js';
+import {
+    CreateCollector,
+    IsGatedIntent,
+} from './replayCollector.js';
 import { ObservePlayDebug } from './playDebugChannel.js';
 import { SessionState } from './fightSession.js';
 
@@ -72,6 +75,12 @@ export function CurrentRecording()
         commands: commands.map((command) => command.intent),
         checks: commands.map((command) => command.digest),
     };
+}
+
+/** The index of the last command a player stepped (not an ungated one), or -1 when none. */
+export function LastGatedIndex()
+{
+    return collector.Commands().findLastIndex((command) => IsGatedIntent(command.intent));
 }
 
 /** True when a recording has at least one command. */

@@ -198,3 +198,34 @@ test('the release retry budget is per command, so a long replay plays to the end
     assert.equal(done?.payload.played, commandCount);
     UnregisterCombatScreen(combat);
 });
+
+test('a replay plays a recorded ungated rules switch in order, before the command after it', () =>
+{
+    const fake = FakeWindow();
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    combat.reactionRulesVersion = 1;
+    const calls = [];
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: (intent) => calls.push(intent.type),
+        Settle: () => calls.push('settled'),
+        Abort: () => calls.push('aborted'),
+    });
+    const commands = [
+        {
+            type: 'setReactions',
+            enabled: false,
+        },
+        {
+            type: 'endTurn',
+        },
+    ];
+    SendToGame(fake, watch.toGame.replay, { commands });
+    assert.equal(combat.player.reactionsEnabled, false, 'the switch was played');
+    assert.deepEqual(calls, ['endTurn', 'settled'], 'only the stepped command animates');
+    const done = fake.posted.find((message) => message.kind === watch.toStudio.replayDone);
+    assert.equal(done?.payload.played, commands.length);
+    UnregisterCombatScreen(combat);
+});

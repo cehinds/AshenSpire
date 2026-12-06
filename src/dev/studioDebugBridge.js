@@ -416,17 +416,29 @@ function createBridge(win, params, builders)
             return true;
         }
         view.releasing = entry.id;
-        screen.Prepare(entry.intent);
+        // An ungated command (a rules switch) never animates, so it skips the screen's steps.
+        const animated = !ungated.has(entry.intent.type);
+        if (animated)
+        {
+            screen.Prepare(entry.intent);
+        }
         let failure = null;
         try
         {
-            screen.Settle(dispatch(entry.combat, entry.intent).events);
+            const { events } = dispatch(entry.combat, entry.intent);
+            if (animated)
+            {
+                screen.Settle(events);
+            }
         }
         catch (error)
         {
             // The refusal is already in Output, posted by the observer's Failed.
             failure = error;
-            screen.Abort();
+            if (animated)
+            {
+                screen.Abort();
+            }
         }
         view.releasing = null;
         entry.report?.(failure);

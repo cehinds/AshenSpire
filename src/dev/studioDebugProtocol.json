@@ -34,6 +34,10 @@
       "predictIntent",
       "setReactions"
     ],
+    "$note_recordedUngatedIntents": "Ungated intents that change state later commands depend on: a replay records and replays them, but Step back does not count them as steps.",
+    "recordedUngatedIntents": [
+      "setReactions"
+    ],
     "heldMessage": "Held by the Studio debugger",
     "release": {
       "$note": "A released command waits for the screen to be ready (no play still animating) and gives up after maxTries.",

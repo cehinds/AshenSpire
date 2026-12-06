@@ -19,6 +19,7 @@ import {
 } from '../tools/score-studio/studio/playDebug/replayAddress.js';
 import {
     CreateCollector,
+    IsGatedIntent,
     DigestEvents,
 } from '../tools/score-studio/studio/playDebug/replayCollector.js';
 
@@ -356,4 +357,26 @@ test('a replay added before the store is read gets an id no stored replay has', 
     assert.deepEqual(reloaded.Replays().map((record) => record.name), ['one', 'two', 'renamed']);
     reloaded.RemoveReplay(added.id);
     assert.deepEqual(reloaded.Replays().map((record) => record.name), ['one', 'two']);
+});
+
+test('a recording keeps an ungated rules switch but not a prediction, and a step skips it', () =>
+{
+    const collector = CreateCollector();
+    const feed = (intent, seq) => collector.Feed('command', {
+        seq,
+        intent,
+        housekeeping: true,
+    });
+    feed({ type: 'predictIntent' }, 1);
+    feed({
+        type: 'setReactions',
+        enabled: false,
+    }, 2);
+    collector.Feed('command', {
+        seq: 3,
+        intent: END_TURN,
+    });
+    assert.deepEqual(collector.Commands().map((command) => command.intent.type), ['setReactions', 'endTurn']);
+    assert.equal(IsGatedIntent(END_TURN), true);
+    assert.equal(IsGatedIntent({ type: 'setReactions' }), false);
 });
