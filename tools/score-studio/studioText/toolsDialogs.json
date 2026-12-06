@@ -312,5 +312,17 @@
     "apply": "Apply",
     "cancel": "Cancel",
     "applied": "Updated Card Type on {count} card(s). Press Save to write to the game."
+  },
+  "contentRefactor": {
+    "$note": "Tools > Refactor content modal labels, live preview, validation, and toast.",
+    "heading": "Refactor content",
+    "intro": "Apply a JSON refactor plan to remap attributes/statuses or strip disabled ops and tags across cards and items. Undo reverts the whole pass.",
+    "planLabel": "Refactor plan (JSON)",
+    "summary": "Will update {changedCards} card(s) and {changedItems} item(s) ({attributesRenamed} attribute/status remap(s), {effectsRemoved} effect(s) removed).",
+    "summaryEmpty": "No cards or items match this refactor plan.",
+    "invalidJson": "Invalid JSON: {error}",
+    "apply": "Apply refactor",
+    "cancel": "Cancel",
+    "applied": "Refactored {changedCards} card(s) and {changedItems} item(s) ({effectsRemoved} effect(s) removed)."
   }
 }

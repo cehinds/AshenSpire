@@ -1,0 +1,77 @@
+{
+  "$note": "Tools > Refactor content modal and pure refactor engine config (studio/contentRefactor.js and contentRefactorModel.js).",
+  "statPrefix": "stat.",
+  "ops": {
+    "changeAttribute": "changeAttribute",
+    "applyStatus": "applyStatus"
+  },
+  "fields": {
+    "effects": "effects",
+    "upgrade": "upgrade",
+    "tags": "tags",
+    "modifiers": "modifiers",
+    "triggers": "triggers",
+    "eventTriggers": "eventTriggers"
+  },
+  "jsonIndent": 2,
+  "rows": 14,
+  "zero": 0,
+  "one": 1,
+  "empty": "",
+  "tokenOpen": "{",
+  "tokenClose": "}",
+  "dom": {
+    "dialogId": "studio-content-refactor-dialog",
+    "tags": {
+      "dialog": "dialog",
+      "heading": "h3",
+      "paragraph": "p",
+      "label": "label",
+      "textarea": "textarea",
+      "div": "div",
+      "button": "button"
+    },
+    "classes": {
+      "dialog": "s-modal s-modal-wide",
+      "intro": "s-muted",
+      "field": "s-field",
+      "textarea": "s-json-area",
+      "summary": "s-muted",
+      "actions": "s-modal-actions",
+      "button": "s-btn",
+      "primary": "s-btn s-btn-primary"
+    },
+    "buttonType": "button"
+  },
+  "defaultPlan": {
+    "renameAttributes": {
+      "strength": "might",
+      "dexterity": "agility",
+      "constitution": "con",
+      "wisdom": "mind",
+      "intelligence": "mind"
+    },
+    "renameStatuses": {
+      "strength": "might",
+      "dexterity": "agility"
+    },
+    "removeOps": [
+      "poiseDamage",
+      "gainPoise",
+      "restorePoise",
+      "gainBarrier"
+    ],
+    "removeTags": []
+  },
+  "text": {
+    "heading": "toolsDialogs.contentRefactor.heading",
+    "intro": "toolsDialogs.contentRefactor.intro",
+    "planLabel": "toolsDialogs.contentRefactor.planLabel",
+    "summary": "toolsDialogs.contentRefactor.summary",
+    "summaryEmpty": "toolsDialogs.contentRefactor.summaryEmpty",
+    "invalidJson": "toolsDialogs.contentRefactor.invalidJson",
+    "apply": "toolsDialogs.contentRefactor.apply",
+    "cancel": "toolsDialogs.contentRefactor.cancel",
+    "applied": "toolsDialogs.contentRefactor.applied"
+  }
+}
