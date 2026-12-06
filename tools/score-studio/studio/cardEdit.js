@@ -3,7 +3,6 @@
 import { RefreshSubclassCard } from '../../../src/model/subclassCardGenerator.js';
 import { CreateEditBursts } from '../workingContext.js';
 import { state } from './studioState.js';
-import { Clone } from './studioCore.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
@@ -14,6 +13,7 @@ import { RefreshInspectorScoreInPlace } from './inspectorScore.js';
 import { TextFromEffects } from './effectText.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { KeepAuthoredUpgrade } from './upgradeBlock.js';
+import { EntityEditor } from './kit/entityEditor.js';
 import { StorageKeys } from './kit/storage.js';
 import { StudioSettings } from './kit/studioConfig.js';
 import cardEditConfig from './cardEdit.json' with { type: 'json' };
@@ -26,11 +26,6 @@ const TEXT_INPUT_ID = cardEditConfig.ids.textInput;
 const INSPECTOR_PREVIEW_ID = cardEditConfig.ids.inspectorPreview;
 const SUBCLASS_PREFIX = cardEditConfig.subclassPrefix;
 const TEXT_EDIT_BURST_MS = StudioSettings.timing.textEditBurstMs;
-
-export function SelectedCardDef()
-{
-    return state.cards.find(card => card.id === state.selectedCardId);
-}
 
 // One undo step per typing burst. A change of active entity ends every open burst.
 export const editBursts = CreateEditBursts({
@@ -118,29 +113,96 @@ export function PrepareCardEdit(def)
     RefreshSubclassEdit(def);
 }
 
+function markEdited(def, beforeEdit)
+{
+    if (JSON.stringify(def) === beforeEdit)
+    {
+        return;
+    }
+    ClearNewDraft(def);
+    def._edited = true;
+}
+
+function cardOverridesMap(create)
+{
+    if (create)
+    {
+        state.scoring.overrides ||= {};
+    }
+    return state.scoring.overrides;
+}
+
+/** Card gallery editor extending EntityEditor with Auto text, Auto-name and subclass refresh. */
+export class CardEditor extends EntityEditor
+{
+    constructor()
+    {
+        super({
+            list: () => state.cards,
+            keyField: cardEditConfig.keyField,
+            selectedKey: () => state.selectedCardId,
+            pushHistory: PushHistory,
+            saveDraft: SaveDraft,
+            overrideRules: () => StudioSettings.overrides.card,
+            overridesMap: cardOverridesMap,
+            entityOverrideField: cardEditConfig.overrideField,
+            defaultAutoName: true,
+            liveAutoName: true,
+            overrideThroughEdit: true,
+        });
+    }
+
+    afterEdit(
+        def,
+        beforeEdit,
+        {
+            autoText = true,
+            autoName = true,
+        } = {},
+    )
+    {
+        markEdited(def, beforeEdit);
+        // Auto text and Auto-name run in the same step as the edit, so one undo reverts all three.
+        if (autoText)
+        {
+            applyAutoText(def);
+        }
+        if (autoName)
+        {
+            SyncAutoNames({ render: false });
+        }
+        RefreshSubclassEdit(def);
+    }
+
+    renderAfterEdit(def)
+    {
+        // Targeted update: refresh only the inspector and this one card tile.
+        RenderInspector();
+        UpdateCardTileInPlace(def.id);
+        ComputeShiftCount();
+    }
+
+    afterLiveEdit(def)
+    {
+        ClearNewDraft(def);
+        def._edited = true;
+        applyAutoText(def);
+        RefreshSubclassEdit(def);
+        RefreshInspectorScoreInPlace(def);
+    }
+}
+
+export const cardEditor = new CardEditor();
+
+export function SelectedCardDef()
+{
+    return cardEditor.Selected() ?? undefined;
+}
+
 // Applies a typed or spun number without rebuilding the inspector, then rescores in place.
 export function ApplyLiveCardEdit(burst, applyEdit)
 {
-    const def = SelectedCardDef();
-    if (!def)
-    {
-        return;
-    }
-    // A change event that repeats the value the input already applied records no undo step.
-    const probe = Clone(def);
-    applyEdit(probe);
-    if (JSON.stringify(probe) === JSON.stringify(def))
-    {
-        return;
-    }
-    burst.begin();
-    applyEdit(def);
-    ClearNewDraft(def);
-    def._edited = true;
-    applyAutoText(def);
-    RefreshSubclassEdit(def);
-    RefreshInspectorScoreInPlace(def);
-    SaveDraft();
+    cardEditor.EditLive(burst, applyEdit);
 }
 
 // Refreshes what sits outside the feature list once a number edit is committed.
@@ -161,50 +223,7 @@ export function CommitLiveCardEdit()
     ComputeShiftCount();
 }
 
-function markEdited(def, beforeEdit)
+export function MutateSelectedCard(applyEdit, options = {})
 {
-    if (JSON.stringify(def) === beforeEdit)
-    {
-        return;
-    }
-    ClearNewDraft(def);
-    def._edited = true;
-}
-
-export function MutateSelectedCard(
-    applyEdit,
-    {
-        recordHistory = true,
-        autoName = true,
-        autoText = true,
-    } = {},
-)
-{
-    const def = SelectedCardDef();
-    if (!def)
-    {
-        return;
-    }
-    if (recordHistory)
-    {
-        PushHistory();
-    }
-    const beforeEdit = JSON.stringify(def);
-    applyEdit(def);
-    markEdited(def, beforeEdit);
-    // Auto text and Auto-name run in the same step as the edit, so one undo reverts all three.
-    if (autoText)
-    {
-        applyAutoText(def);
-    }
-    if (autoName)
-    {
-        SyncAutoNames({ render: false });
-    }
-    RefreshSubclassEdit(def);
-    // Targeted update: refresh only the inspector and this one card tile.
-    RenderInspector();
-    UpdateCardTileInPlace(def.id);
-    ComputeShiftCount();
-    SaveDraft({ autoName });
+    cardEditor.Edit(applyEdit, options);
 }

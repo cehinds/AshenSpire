@@ -1,5 +1,6 @@
 {
-  "$note": "Item inspector edits, read by studio/itemEdits.js: the selector a new trait takes when none is picked, the numbers an unreadable entry falls back to, the field ids, and the bindings Wire() adds in order. An idPath or idListPath is a path into field (fieldIds), filters (the Items entry of filterPanel.json) or gallerySearch; optional rows skip a missing element. editField's arg names an item field edit in itemEdits.js.",
+  "$note": "Item inspector edits, read by studio/itemEdits.js: entity key field, the selector a new trait takes when none is picked, the numbers an unreadable entry falls back to, the field ids, and the bindings Wire() adds in order. An idPath or idListPath is a path into field (fieldIds), filters (the Items entry of filterPanel.json) or gallerySearch; optional rows skip a missing element. editField's arg names an item field edit in itemEdits.js.",
+  "keyField": "key",
   "fieldIds": {
     "$note": "The item inspector's fields and buttons, and the Items gallery's name buttons.",
     "renameAll": "btn-rename-all-items",

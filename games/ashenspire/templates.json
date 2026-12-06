@@ -35,6 +35,19 @@
           "textTemplate": "",
           "flavor": ""
         },
+        "blank": {
+          "$note": "A blank card for Score Studio New > Blank: 1 Stamina colourless common skill on self with no effects.",
+          "extends": "cardBase",
+          "name": "New card",
+          "type": "skill",
+          "icon": "skill",
+          "damageSchool": "physical",
+          "tags": [
+            "camp:physical",
+            "classification.skill",
+            "targeting.self"
+          ]
+        },
         "attack": {
           "$note": "Deals damage to the enemy.",
           "extends": "cardBase",

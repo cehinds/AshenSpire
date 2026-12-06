@@ -25,8 +25,8 @@ import { TextGroup } from './kit/text.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
 import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { EntityEditor } from './kit/entityEditor.js';
 import { StudioSettings } from './kit/studioConfig.js';
-import { ReadNumberFields } from './kit/numberField.js';
 
 const FieldId = Object.freeze(itemTable.fieldIds);
 const QUICK_TRAIT_SELECTOR = itemTable.quickTraitSelector;
@@ -56,30 +56,64 @@ const ItemActions = Object.freeze({
     updateOverride: updateItemOverride,
 });
 
-function selectedItem()
+function itemOverridesMap(create)
 {
-    return state.items.find(item => item.key === state.selectedItemKey) || null;
+    if (create)
+    {
+        state.scoring.overrides ||= {};
+    }
+    return state.scoring.overrides;
 }
 
-function finishItemEdit(item)
+/** Item gallery editor extending EntityEditor with item grid, inspector and weight refresh. */
+export class ItemEditor extends EntityEditor
 {
-    item._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
+    constructor()
+    {
+        super({
+            list: () => state.items,
+            keyField: itemTable.keyField,
+            selectedKey: () => state.selectedItemKey,
+            pushHistory: PushHistory,
+            saveDraft: SaveDraft,
+            overrideRules: () => StudioSettings.overrides.item,
+            overridesMap: itemOverridesMap,
+            defaultAutoName: false,
+            overrideAutoName: false,
+            overrideThroughEdit: false,
+        });
+    }
+
+    afterEdit(item)
+    {
+        item._edited = true;
+    }
+
+    renderAfterEdit()
+    {
+        RenderItemsGrid();
+        RenderItemInspector();
+    }
+
+    renderAfterOverride()
+    {
+        RenderItemsGrid();
+        RenderItemInspector();
+        RenderWeights();
+    }
+}
+
+export const itemEditor = new ItemEditor();
+
+function selectedItem()
+{
+    return itemEditor.Selected();
 }
 
 // One Undo step for an edit `canEdit` allows on the selected item.
 function editSelectedItem(canEdit, mutate)
 {
-    const item = selectedItem();
-    if (!item || !canEdit(item))
-    {
-        return;
-    }
-    PushHistory();
-    mutate(item);
-    finishItemEdit(item);
+    itemEditor.Edit(mutate, { canEdit });
 }
 
 /** Sets one item field (rarity, type, poiseDamage, range or poise) on the selected item. */
@@ -279,11 +313,6 @@ const ItemFieldEdits = Object.freeze({
 
 function addTrait()
 {
-    const item = selectedItem();
-    if (!item || item.kind === ItemKind.relic)
-    {
-        return;
-    }
     const selector = ById(FieldId.traitSelector).value || itemTable.defaultTraitSelector;
     const field = ById(FieldId.traitField).value;
     const amount = SafeNum(ById(FieldId.traitAmount).value, fallbacks.traitAmount);
@@ -291,9 +320,14 @@ function addTrait()
     {
         return;
     }
-    PushHistory();
-    addOrRaiseMod(item, formatModString(`${selector}${FIELD_SEPARATOR}${field}`, amount));
-    finishItemEdit(item);
+    editSelectedItem(
+        item => item.kind !== ItemKind.relic,
+        item =>
+        {
+            const mod = formatModString(`${selector}${FIELD_SEPARATOR}${field}`, amount);
+            addOrRaiseMod(item, mod);
+        },
+    );
 }
 
 function modKey(mod)
@@ -322,15 +356,14 @@ function addOrRaiseMod(item, mod)
 /** Sets the amount of the selected item's trait at the index, as one Undo step. */
 export function SetItemTraitAmount(index, amount)
 {
-    const item = selectedItem();
-    const [key] = String(item?.mods?.[index] || '').split(MOD_SEPARATOR);
-    if (!key)
-    {
-        return;
-    }
-    PushHistory();
-    item.mods[index] = formatModString(key, SafeNum(amount, fallbacks.traitAmount));
-    finishItemEdit(item);
+    editSelectedItem(
+        item => Boolean(String(item?.mods?.[index] || '').split(MOD_SEPARATOR)[FIRST_PART]),
+        item =>
+        {
+            const [key] = String(item.mods[index]).split(MOD_SEPARATOR);
+            item.mods[index] = formatModString(key, SafeNum(amount, fallbacks.traitAmount));
+        },
+    );
 }
 
 function changeTraitAmount(event)
@@ -373,43 +406,21 @@ function removeTrait(event)
     RemoveItemTrait(event.target.dataset.itemModDel);
 }
 
-function readItemOverride()
-{
-    return ReadNumberFields({
-        rank: ById(FieldId.overrideRank).value,
-        cp: ById(FieldId.overrideCp).value,
-    }, StudioSettings.overrides.item);
-}
-
 /** Fixes the selected item's rank or CP with the override, or clears it with null. */
 export function SetItemOverride(override)
 {
-    const item = selectedItem();
-    if (!item)
-    {
-        return;
-    }
-    PushHistory();
-    state.scoring.overrides ||= {};
-    if (!override)
-    {
-        delete state.scoring.overrides[item.key];
-    }
-    else
-    {
-        state.scoring.overrides[item.key] = override;
-    }
-    RenderItemsGrid();
-    RenderItemInspector();
-    RenderWeights();
-    SaveDraft({ autoName: false });
+    itemEditor.ApplyOverride(override);
 }
 
 function updateItemOverride()
 {
-    SetItemOverride(ById(FieldId.overrideEnabled).checked
-        ? readItemOverride()
-        : null);
+    const override = ById(FieldId.overrideEnabled).checked
+        ? itemEditor.ReadOverride({
+            rank: ById(FieldId.overrideRank).value,
+            cp: ById(FieldId.overrideCp).value,
+        })
+        : null;
+    SetItemOverride(override);
 }
 
 /** The Items filters dialog and search, then every item inspector edit, in the page's order. */
