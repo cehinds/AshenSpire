@@ -104,3 +104,8 @@ export function cardChoiceForSeat(ctx,playerId) {
  const pending=ctx.pendingCardChoice;
  return pending && pending.playerId===playerId ? structuredClone(pending) : null;
 }
+
+/** Moves these cards (by instance id) from one zone to another through the same move the zone opcodes use. */
+export function MoveCardsById(ctx, ids, from, to, position) {
+  applyMove(ctx, { op: 'moveCards', from, to, position }, ids);
+}
