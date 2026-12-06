@@ -548,6 +548,7 @@ function restoreAfterOpeningTurn(plan, combat)
     ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
     SetFighterStatusTotals(combat, FighterStatusRows(plan));
     Object.assign(combat.player, plan.playerCurrent);
+    combat.player.hp = Math.min(combat.player.hp, combat.player.maxHp);
 }
 
 /**

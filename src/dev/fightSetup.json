@@ -99,7 +99,9 @@
   ],
   "$note_paramNames": "Which existing ?shot= pose (param) each setup field sets.",
   "listSeparator": ",",
+  "$note_playerCurrentFields": "Player values a setup saves as they stood; 0 is allowed.",
   "playerCurrentFields": ["hp", "energy"],
+  "$note_playerRestoredFields": "Player values set by plain assignment after the opening turn.",
   "playerRestoredFields": ["maxHp", "hp", "energy"],
   "messages": {
     "notObject": "A fight setup is a JSON object.",

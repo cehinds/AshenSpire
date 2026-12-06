@@ -306,3 +306,17 @@ test('a saved status that decays at turn start reloads at its saved total', () =
     const loaded = fight([SOLDIER_ID], hooks, FIX_CORE_PROFILE);
     assert.equal(getStacks(loaded.player, TURN_START_STATUS), SAVED_TURN_START_TOTAL);
 });
+
+const EXCESS_HP = 90;
+const SMALL_MAX_HP = 50;
+
+test('a saved hp above its max loads at the max', () =>
+{
+    const source = fight([SOLDIER_ID]);
+    const setup = FightSetupOf(DescribeFight(source), RECORDING, 'fight_x', 'Saved');
+    setup.player.maxHp = SMALL_MAX_HP;
+    setup.player.hp = EXCESS_HP;
+    const loaded = fight([SOLDIER_ID], FightSetupHooks(FightSetupPlan(setup)));
+    assert.equal(loaded.player.maxHp, SMALL_MAX_HP);
+    assert.equal(loaded.player.hp, SMALL_MAX_HP);
+});
