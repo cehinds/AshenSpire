@@ -71,7 +71,7 @@ All paths are from the repo folder. `core` means `games/ashenspire/packs/core/`.
 | Starting deck per class | `core/starterDeck.json` (`classDecks`) |
 | Card pools (what rewards can offer) | `core/cardPools.json` |
 | A card's cost, effects, text | `core/cards.json` |
-| Enemy attributes, level, deck, behaviour | `core/enemies/<enemy>.json` (above the `derived` block) |
+| Enemy attributes, level, deck, behaviour | `core/characters/<enemy>.json` (above the `derived` block) |
 | Enemy cards and abilities | `core/enemyCards.json` |
 | Relics | `content/source/relics.json` |
 | Words the game says (buttons, tooltips, messages) | `content/source/uiStrings.csv` |
