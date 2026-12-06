@@ -885,7 +885,13 @@
     "tools/score-studio/studio/workspace/debug/labels/labelCopy.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsMerge.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/debug/labels/labelParentsSave.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsSync.js": {
       "max": 5
     },
     "tools/score-studio/studio/workspace/debug/labels/labelPicker.js": {
@@ -902,6 +908,9 @@
     },
     "tools/score-studio/studio/workspace/debug/labels/labelScan.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScanGate.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/debug/labels/labelScanner.js": {
       "max": 0
