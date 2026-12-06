@@ -1,5 +1,6 @@
 {
   "id": "wickerHind",
+  "order": 42,
   "name": "Wicker Hind",
   "tags": [
     "character.enemy",

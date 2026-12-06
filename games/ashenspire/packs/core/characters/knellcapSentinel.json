@@ -1,5 +1,6 @@
 {
   "id": "knellcapSentinel",
+  "order": 52,
   "name": "Knellcap Sentinel",
   "tags": [
     "character.enemy",

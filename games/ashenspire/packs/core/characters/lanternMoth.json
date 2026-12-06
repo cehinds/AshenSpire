@@ -1,5 +1,6 @@
 {
   "id": "lanternMoth",
+  "order": 10,
   "name": "Lantern Moth",
   "tags": [
     "character.enemy",

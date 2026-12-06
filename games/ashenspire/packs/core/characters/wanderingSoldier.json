@@ -1,5 +1,6 @@
 {
   "id": "wanderingSoldier",
+  "order": 4,
   "name": "Wandering Soldier",
   "tags": [
     "character.enemy",

@@ -16,11 +16,12 @@ const clone = () => {
   return dir;
 };
 const edit = (dir, id, fn) => { const f = join(dir, 'characters', `${id}.json`); const s = JSON.parse(readFileSync(f, 'utf8')); fn(s); writeFileSync(f, `${JSON.stringify(s, null, 2)}\n`); };
+const sheetFiles = dir => readdirSync(join(dir, 'characters')).filter(f => !f.startsWith('_'));
 const rows = dir => JSON.parse(readFileSync(join(dir, 'characters.json'), 'utf8'));
 
 test('committed sheets agree with characters.json and every ref resolves', () => {
   assert.deepEqual(check(), []);
-  assert.equal(readdirSync(join(DEFAULT_PACK, 'characters')).filter(f => !f.startsWith('_')).length, 65);
+  assert.equal(sheetFiles(DEFAULT_PACK).length, rows(DEFAULT_PACK).length);
 });
 
 test('extract then write is byte-identical', () => {
@@ -28,7 +29,7 @@ test('extract then write is byte-identical', () => {
   try {
     const before = readFileSync(join(dir, 'characters.json'), 'utf8');
     rmSync(join(dir, 'characters'), { recursive: true });
-    assert.equal(extract(dir).length, 65);
+    assert.equal(extract(dir).length, rows(dir).length);
     assert.deepEqual(write(dir).problems, []);
     assert.equal(readFileSync(join(dir, 'characters.json'), 'utf8'), before);
     assert.deepEqual(check(dir), []);
@@ -49,11 +50,11 @@ test('unknown refs are rejected with a clear message', () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a duplicate enemy id is rejected', () => {
+test('a duplicate character id is rejected', () => {
   const dir = clone();
   try {
     cpSync(join(dir, 'characters', 'blightHound.json'), join(dir, 'characters', 'copy.json'));
-    assert.match(check(dir).join('\n'), /duplicate enemy id "blightHound"/);
+    assert.match(check(dir).join('\n'), /duplicate character id "blightHound"/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -88,8 +89,9 @@ test('the reference table lists every referenced id', () => {
   const md = readFileSync(join(DEFAULT_PACK, 'characters', '_reference.md'), 'utf8');
   for (const f of readdirSync(join(DEFAULT_PACK, 'characters')).filter(f => !f.startsWith('_'))) {
     const s = ReadResolvedContent(join(DEFAULT_PACK, 'characters', f));
-    assert.ok(ref.enemies[`enemy:${s.id}`], s.id);
-    for (const c of [...s.deck, ...s.reserve, ...Object.keys(s.ai)]) { assert.ok(ref.cards[c], c); assert.ok(md.includes(`| ${c} |`), c); }
+    const isEnemy = s.tags.includes('character.enemy');
+    assert.equal(Boolean(ref.enemies[`enemy:${s.id}`]), isEnemy, s.id);
+    for (const c of isEnemy ? [...s.deck, ...s.reserve, ...Object.keys(s.ai)] : []) { assert.ok(ref.cards[c], c); assert.ok(md.includes(`| ${c} |`), c); }
     for (const g of s.equipment) assert.ok(ref.gear[g.ref], g.ref);
     for (const g of s.relics) assert.ok(ref.relics[g.ref], g.ref);
   }
@@ -176,7 +178,7 @@ test('a deleted sheet is reported as missing, with the removal warning', () => {
   const dir = clone();
   try {
     rmSync(join(dir, 'characters', 'huskBrute.json'));
-    assert.match(check(dir).join('\n'), /characters\/huskBrute\.json is missing; restore it, or run --write to REMOVE enemy huskBrute from characters\.json/);
+    assert.match(check(dir).join('\n'), /characters\/huskBrute\.json is missing; restore it, or run --write to REMOVE character huskBrute from characters\.json/);
     assert.equal(rows(dir).some(r => r.id === 'huskBrute'), true);
     write(dir);
     assert.equal(rows(dir).some(r => r.id === 'huskBrute'), false);
@@ -260,4 +262,90 @@ test('WriteSheetIfUnchanged leaves an unchanged file untouched and refuses a cha
     {
         rmSync(dir, { recursive: true, force: true });
     }
+});
+
+const ENEMY_TAG = 'character.enemy';
+const firstPlayerId = () => rows(DEFAULT_PACK).find(row => !row.tags.includes(ENEMY_TAG)).id;
+const SHEET_FILE_COUNT_MESSAGE = 'one sheet per character row';
+
+test('characters.json is fully generated: writing with the file removed gives the same bytes', () =>
+{
+  const dir = clone();
+  try
+  {
+    const before = readFileSync(join(dir, 'characters.json'), 'utf8');
+    rmSync(join(dir, 'characters.json'));
+    assert.deepEqual(write(dir).problems, []);
+    assert.equal(readFileSync(join(dir, 'characters.json'), 'utf8'), before);
+    assert.deepEqual(check(dir), []);
+  }
+  finally
+  {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('every character row, player or enemy, has one sheet', () =>
+{
+  const ids = rows(DEFAULT_PACK).map(row => row.id).sort();
+  const sheetIds = sheetFiles(DEFAULT_PACK).map(file => file.replace(/\.json$/, '')).sort();
+  assert.deepEqual(sheetIds, ids, SHEET_FILE_COUNT_MESSAGE);
+  assert.ok(rows(DEFAULT_PACK).some(row => !row.tags.includes(ENEMY_TAG)), 'a player row exists');
+});
+
+test('a sheet order decides its row position; a sheet without one follows by id', () =>
+{
+  const dir = clone();
+  try
+  {
+    const [first, second] = rows(dir).map(row => row.id);
+    edit(dir, first, sheet => { sheet.order = 1000; });
+    edit(dir, second, sheet => { delete sheet.order; });
+    assert.deepEqual(write(dir).problems, []);
+    const ids = rows(dir).map(row => row.id);
+    assert.equal(ids.at(-2), first);
+    assert.equal(ids.at(-1), second);
+    edit(dir, first, sheet => { sheet.order = -1; });
+    assert.match(check(dir).join('\n'), /order must be a whole number of 0 or more/);
+  }
+  finally
+  {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a player sheet is checked for its own fields', () =>
+{
+  const dir = clone();
+  const id = firstPlayerId();
+  try
+  {
+    edit(dir, id, sheet => { sheet.behaviour = {}; });
+    assert.match(plan(dir).problems.join('\n'), new RegExp(`${id}\\.json: unknown key "behaviour"`));
+    edit(dir, id, sheet => { delete sheet.behaviour; sheet.deck[0].copies = 0; });
+    assert.match(plan(dir).problems.join('\n'), /deck\[0\]: copies must be a whole number of 1 or more/);
+    edit(dir, id, sheet => { sheet.deck[0].copies = 1; sheet.equipment[0].ref = 'gear:noSuchGear'; });
+    assert.match(plan(dir).problems.join('\n'), /equipment\[0\]: unknown gear id "noSuchGear"/);
+  }
+  finally
+  {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('editing a player sheet changes its built row', () =>
+{
+  const dir = clone();
+  const id = firstPlayerId();
+  try
+  {
+    edit(dir, id, sheet => { sheet.stats.level = 7; });
+    assert.notEqual(rows(dir).find(row => row.id === id).level, 7);
+    assert.deepEqual(write(dir).problems, []);
+    assert.equal(rows(dir).find(row => row.id === id).level, 7);
+  }
+  finally
+  {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

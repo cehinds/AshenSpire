@@ -1,5 +1,6 @@
 {
   "id": "charredColossus",
+  "order": 29,
   "name": "Charred Colossus",
   "tags": [
     "character.enemy",

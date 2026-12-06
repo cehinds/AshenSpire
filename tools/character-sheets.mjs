@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // tools/character-sheets.mjs - one editable character sheet per Core character, players and enemies.
 //
-// The sheets in games/ashenspire/packs/core/characters/<enemyId>.json are the source of truth for the enemy
-// rows of characters.json. Each sheet holds the enemy's name, stats, equipment, current deck, reserve deck,
-// AI hints and behaviour, written with typed reference tags (card:..., gear:..., relic:...).
+// The sheets in games/ashenspire/packs/core/characters/<id>.json are the source of truth for every row of
+// characters.json, which is fully generated (rows sorted by each sheet's `order`, then by id). An enemy sheet
+// holds name, stats, equipment, current deck, reserve deck, AI hints and behaviour; a player sheet holds name,
+// stats, equipment, relics, deck entries, presentation and the player block. Gear, relic and enemy cards are
+// written with typed reference tags (card:..., gear:..., relic:...).
 // _reference.json / _reference.md (generated) say what every id maps to.
 //
 //   node tools/character-sheets.mjs --extract [--force]   create the sheets once from today's characters.json
@@ -24,6 +26,7 @@ import {
 } from '../src/model/enemyHpOverride.js';
 import { EXTENDS_KEY } from '../src/config/extendsMerge.js';
 import { ResolveContentEntry, UsesTemplates } from './lib/content-templates.mjs';
+import * as PlayerSheet from './lib/player-sheets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_PACK = join(ROOT, 'games/ashenspire/packs/core');
@@ -63,7 +66,7 @@ export const ref = (type, id) => `${type}:${id}`;
 export function loadPack(pack = DEFAULT_PACK) {
   return {
     pack,
-    rows: json(join(pack, 'characters.json')),
+    rows: existsSync(join(pack, 'characters.json')) ? json(join(pack, 'characters.json')) : [],
     cards: json(join(pack, 'enemyCards.json')),
     gear: json(join(pack, 'gear.json')),
     relics: json(join(pack, 'enemyRelics.json')),
@@ -74,7 +77,11 @@ export function loadPack(pack = DEFAULT_PACK) {
 // ---- extract: characters.json enemy row -> sheet ----
 const mapPhases = (phases, fn) => phases.map(p => (Array.isArray(p.unlockCards) ? { ...p, unlockCards: p.unlockCards.map(fn) } : p));
 
-export function sheetFromRow(row) {
+const isEnemyTags = tags => (tags || []).includes(ENEMY_TAG);
+export const isEnemySheet = sheet => isEnemyTags(sheet.tags);
+
+export function sheetFromRow(row, order) {
+  if (!isEnemyTags(row.tags)) return PlayerSheet.SheetFromRow(row, { ref, display, order });
   const e = row.enemy || {};
   if (rowName(display(row.name)) !== row.name) throw new Error(`${row.id}: name "${row.name}" is not reversible (contains a space)`);
   const card = id => ref('card', id);
@@ -93,6 +100,7 @@ export function sheetFromRow(row) {
   if (row[HP_OVERRIDE_ROW_KEY] !== undefined) stats.hp = row[HP_OVERRIDE_ROW_KEY];
   const sheet = {
     id: row.id,
+    order,
     name: display(row.name),
     tags: row.tags,
     stats,
@@ -110,6 +118,7 @@ export function sheetFromRow(row) {
 }
 
 export function deriveFor(sheet) {
+  if (!isEnemySheet(sheet)) return PlayerSheet.Derive(sheet, GENERATED);
   const tier = (sheet.tags.find(t => t.startsWith('tier.')) || '').slice(5) || null;
   return {
     _note: `${GENERATED}. Everything above this block is the part to edit.`,
@@ -148,7 +157,7 @@ export function checkRef(tag, want, where, catalog) {
   return [];
 }
 
-const SHEET_KEYS = ['id', 'name', 'tags', 'stats', 'derived', 'equipment', 'relics', 'deck', 'reserve', 'ai', 'behaviour', 'keyOrder'];
+const SHEET_KEYS = ['id', 'order', 'name', 'tags', 'stats', 'derived', 'equipment', 'relics', 'deck', 'reserve', 'ai', 'behaviour', 'keyOrder'];
 const STATS_KEYS = [
   'attributes',
   'attributePriority',
@@ -178,6 +187,7 @@ function hpOverrideProblems(sheet, file)
 }
 
 export function validateSheet(sheet, file, catalog) {
+  if (!isEnemySheet(sheet)) return PlayerSheet.Problems(sheet, file, { unknownKeys, checkRef, catalog });
   const problems = [];
   const at = path => `${file} ${path}`;
   problems.push(...unknownKeys(sheet, SHEET_KEYS, file, ' Extra enemy fields go under "behaviour".'));
@@ -226,6 +236,7 @@ const inOrder = (obj, order) => {
 };
 
 export function rowFromSheet(sheet) {
+  if (!isEnemySheet(sheet)) return PlayerSheet.ToRow(sheet, { bare, rowName, inOrder });
   const { firstCard, phases, presentation, ...restBehaviour } = sheet.behaviour;
   const enemy = { poiseMax: sheet.stats.poiseMax, cardHints: Object.fromEntries(Object.entries(sheet.ai).map(([c, h]) => [bare(c), h])), ...restBehaviour };
   if (sheet.reserve.length) enemy.unlockCards = sheet.reserve.map(bare);
@@ -323,24 +334,30 @@ export function WriteSheetIfUnchanged(path, readText, newText)
     return true;
 }
 
-// Merge built rows into the existing array: non-enemy rows and order untouched, new enemies appended by id.
-export function mergeRows(rows, sheets) {
-  const built = new Map(sheets.map(({ sheet }) => [sheet.id, rowFromSheet(sheet)]));
-  const out = [];
-  for (const r of rows) {
-    if (!r.tags.includes(ENEMY_TAG)) out.push(r);
-    else if (built.has(r.id)) { out.push(built.get(r.id)); built.delete(r.id); }
-  }
-  for (const id of [...built.keys()].sort()) out.push(built.get(id));
-  return out;
+// characters.json is fully generated: one row per sheet, in sheet `order`, then by id.
+const sheetOrder = ({ sheet }) => sheet.order ?? Number.POSITIVE_INFINITY;
+const compareSheets = (left, right) => {
+  const byOrder = sheetOrder(left) === sheetOrder(right)
+    ? 0
+    : sheetOrder(left) - sheetOrder(right);
+  return byOrder || left.sheet.id.localeCompare(right.sheet.id, 'en');
+};
+
+export function buildRows(sheets)
+{
+  return [...sheets].sort(compareSheets).map(({ sheet }) => rowFromSheet(sheet));
 }
 
 // ---- reference table ----
 const short = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 export function buildReference(pack, sheets) {
   const used = { card: new Set(), gear: new Set(), relic: new Set() };
-  for (const { sheet } of sheets) {
+  for (const { sheet } of sheets.filter(loaded => isEnemySheet(loaded.sheet))) {
     [...sheet.deck, ...sheet.reserve, ...Object.keys(sheet.ai)].forEach(t => used.card.add(bare(t)));
+    sheet.equipment.forEach(g => used.gear.add(bare(g.ref)));
+    sheet.relics.forEach(g => used.relic.add(bare(g.ref)));
+  }
+  for (const { sheet } of sheets.filter(loaded => !isEnemySheet(loaded.sheet))) {
     sheet.equipment.forEach(g => used.gear.add(bare(g.ref)));
     sheet.relics.forEach(g => used.relic.add(bare(g.ref)));
   }
@@ -348,7 +365,7 @@ export function buildReference(pack, sheets) {
   for (const c of pack.cards) cards[ref('card', c.id)] = { name: display(c.name), type: c.type, cost: { stamina: c.staminaCost ?? c.cost, mana: c.manaCost ?? 0 }, text: short(c.textTemplate), usedBy: [...used.card].includes(c.id) ? 'enemy sheet' : 'unused' };
   for (const g of pack.gear) gear[ref('gear', g.id)] = { name: display(g.name), slot: g.slot, kind: g.kind, rarity: g.rarity, tags: g.tags, ...(g.range ? { range: g.range } : {}), ...(g.points && Object.keys(g.points).length ? { points: g.points } : {}) };
   for (const r of pack.relics) relics[ref('relic', r.id)] = { name: display(r.name), text: short(r.text), modifiers: r.modifiers };
-  for (const { sheet } of sheets) enemies[ref('enemy', sheet.id)] = { name: sheet.name, tier: sheet.derived?.tier ?? deriveFor(sheet).tier };
+  for (const { sheet } of sheets.filter(loaded => isEnemySheet(loaded.sheet))) enemies[ref('enemy', sheet.id)] = { name: sheet.name, tier: sheet.derived?.tier ?? deriveFor(sheet).tier };
   for (const t of ['card', 'gear', 'relic']) for (const id of used[t]) if (!{ card: cards, gear, relic: relics }[t][ref(t, id)]) throw new Error(`reference: ${t}:${id} missing`);
   return { _generated: `${GENERATED}. Edit games/ashenspire/packs/core/characters/<id>.json instead.`, enemies, cards, gear, relics };
 }
@@ -372,13 +389,21 @@ export function extract(pack = DEFAULT_PACK, { force = false } = {}) {
   const dir = sheetsDir(pack);
   mkdirSync(dir, { recursive: true });
   const written = [];
-  for (const row of data.rows.filter(r => r.tags.includes(ENEMY_TAG))) {
+  for (const [order, row] of data.rows.entries()) {
     const file = join(dir, `${row.id}.json`);
     if (existsSync(file) && !force) throw new Error(`${row.id}.json exists; --extract --force overwrites sheets`);
-    writeFileSync(file, text(sheetFromRow(row)));
+    writeFileSync(file, text(sheetFromRow(row, order)));
     written.push(row.id);
   }
   return written;
+}
+
+function orderProblems(sheet, file)
+{
+  const valid = sheet.order === undefined || (Number.isInteger(sheet.order) && sheet.order >= 0);
+  return valid
+    ? []
+    : [`${file}: order must be a whole number of 0 or more, or left out to sort by id after the ordered sheets`];
 }
 
 // Returns { problems, rows, sheets, reference } without touching disk.
@@ -389,14 +414,15 @@ export function plan(pack = DEFAULT_PACK) {
   const problems = [];
   const seen = new Map();
   for (const { file, sheet } of sheets) {
-    if (seen.has(sheet.id)) problems.push(`${file}: duplicate enemy id "${sheet.id}" (also ${seen.get(sheet.id)})`);
+    if (seen.has(sheet.id)) problems.push(`${file}: duplicate character id "${sheet.id}" (also ${seen.get(sheet.id)})`);
     seen.set(sheet.id, file);
-    catalog.enemy.add(sheet.id);
+    if (isEnemySheet(sheet)) catalog.enemy.add(sheet.id);
+    problems.push(...orderProblems(sheet, file));
   }
   for (const { file, sheet } of sheets) problems.push(...validateSheet(sheet, file, catalog));
   if (problems.length) return { problems, rows: data.rows, sheets, data };
   for (const s of sheets) s.sheet.derived = deriveFor(s.sheet);
-  const rows = mergeRows(data.rows, sheets);
+  const rows = buildRows(sheets);
   const reference = buildReference({ ...data, rows }, sheets);
   return { problems, rows, sheets, data, reference, md: referenceMarkdown(reference) };
 }
@@ -426,10 +452,10 @@ export function check(pack = DEFAULT_PACK) {
   const onDisk = new Map(p.data.rows.map(r => [r.id, r]));
   const built = new Map(p.rows.map(r => [r.id, r]));
   const sheetIds = new Set(p.sheets.map(s => s.sheet.id));
-  for (const id of onDisk.keys()) if (onDisk.get(id).tags.includes(ENEMY_TAG) && !sheetIds.has(id)) problems.push(`characters/${id}.json is missing; restore it, or run --write to REMOVE enemy ${id} from characters.json`);
+  for (const id of onDisk.keys()) if (!sheetIds.has(id)) problems.push(`characters/${id}.json is missing; restore it, or run --write to REMOVE character ${id} from characters.json`);
   for (const id of new Set([...onDisk.keys(), ...built.keys()])) {
     if (onDisk.has(id) && built.has(id) && !sameJson(onDisk.get(id), built.get(id))) problems.push(`characters.json row "${id}" disagrees with characters/${id}.json (if another tool rewrote the rows, run --extract --force to rebuild the sheets from them)`);
-    else if (!onDisk.has(id)) problems.push(`characters/${id}.json is a new enemy not in characters.json; run --write`);
+    else if (!onDisk.has(id)) problems.push(`characters/${id}.json is a new character not in characters.json; run --write`);
   }
   if (!problems.length && text(p.rows) !== readFileSync(join(pack, 'characters.json'), 'utf8')) problems.push('characters.json differs from the sheets in key order or formatting');
   for (const loaded of p.sheets)

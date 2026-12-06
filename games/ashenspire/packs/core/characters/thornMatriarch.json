@@ -1,5 +1,6 @@
 {
   "id": "thornMatriarch",
+  "order": 14,
   "name": "The Thorn Matriarch",
   "tags": [
     "character.enemy",

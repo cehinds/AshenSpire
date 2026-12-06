@@ -1,5 +1,6 @@
 {
   "id": "kilnshellTortoise",
+  "order": 60,
   "name": "Kilnshell Tortoise",
   "tags": [
     "character.enemy",

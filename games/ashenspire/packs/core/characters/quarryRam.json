@@ -1,5 +1,6 @@
 {
   "id": "quarryRam",
+  "order": 48,
   "name": "Quarry Ram",
   "tags": [
     "character.enemy",

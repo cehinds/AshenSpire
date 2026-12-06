@@ -1,5 +1,6 @@
 {
   "id": "courtDuelist",
+  "order": 20,
   "name": "Duelist of the Court",
   "tags": [
     "character.enemy",

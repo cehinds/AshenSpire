@@ -1,5 +1,6 @@
 {
   "id": "reedpipePoacher",
+  "order": 39,
   "name": "Reedpipe Poacher",
   "tags": [
     "character.enemy",

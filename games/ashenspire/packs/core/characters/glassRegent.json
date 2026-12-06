@@ -1,5 +1,6 @@
 {
   "id": "glassRegent",
+  "order": 24,
   "name": "The Glass Regent",
   "tags": [
     "character.enemy",

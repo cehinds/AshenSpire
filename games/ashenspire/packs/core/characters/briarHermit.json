@@ -1,5 +1,6 @@
 {
   "id": "briarHermit",
+  "order": 11,
   "name": "Briar Hermit",
   "tags": [
     "character.enemy",

@@ -1,5 +1,6 @@
 {
   "id": "wickerTitheman",
+  "order": 40,
   "name": "Wicker Titheman",
   "tags": [
     "character.enemy",

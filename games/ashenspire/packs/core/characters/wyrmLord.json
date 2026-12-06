@@ -1,5 +1,6 @@
 {
   "id": "wyrmLord",
+  "order": 30,
   "name": "Wyrm Lord",
   "tags": [
     "character.enemy",

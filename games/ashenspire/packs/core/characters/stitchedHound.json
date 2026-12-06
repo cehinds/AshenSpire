@@ -1,5 +1,6 @@
 {
   "id": "stitchedHound",
+  "order": 17,
   "name": "Stitched Hound",
   "tags": [
     "character.enemy",

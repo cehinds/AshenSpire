@@ -1,5 +1,6 @@
 {
   "id": "blightedValkyrie",
+  "order": 31,
   "name": "The Blighted Valkyrie",
   "tags": [
     "character.enemy",

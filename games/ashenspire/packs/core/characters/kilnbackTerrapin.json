@@ -1,5 +1,6 @@
 {
   "id": "kilnbackTerrapin",
+  "order": 64,
   "name": "Kilnback Terrapin",
   "tags": [
     "character.enemy",

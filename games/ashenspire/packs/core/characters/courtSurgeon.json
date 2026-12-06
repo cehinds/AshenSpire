@@ -1,5 +1,6 @@
 {
   "id": "courtSurgeon",
+  "order": 16,
   "name": "Court Surgeon",
   "tags": [
     "character.enemy",

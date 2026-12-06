@@ -1,5 +1,6 @@
 {
   "id": "hollowAstronomer",
+  "order": 35,
   "name": "The Hollow Astronomer",
   "tags": [
     "character.enemy",

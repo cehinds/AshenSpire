@@ -1,5 +1,6 @@
 {
   "id": "brackenTusker",
+  "order": 37,
   "name": "Bracken Tusker",
   "tags": [
     "character.enemy",

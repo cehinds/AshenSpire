@@ -1,5 +1,6 @@
 {
   "id": "slagwingHeron",
+  "order": 65,
   "name": "Slagwing Heron",
   "tags": [
     "character.enemy",

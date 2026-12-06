@@ -1,5 +1,6 @@
 {
   "id": "pearlbackSnail",
+  "order": 44,
   "name": "Pearlback Snail",
   "tags": [
     "character.enemy",

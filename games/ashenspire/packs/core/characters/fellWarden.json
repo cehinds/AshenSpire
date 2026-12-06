@@ -1,5 +1,6 @@
 {
   "id": "fellWarden",
+  "order": 9,
   "name": "The Fell Warden",
   "tags": [
     "character.enemy",

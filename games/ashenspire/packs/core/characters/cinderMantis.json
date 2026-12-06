@@ -1,5 +1,6 @@
 {
   "id": "cinderMantis",
+  "order": 32,
   "name": "Cinder Mantis",
   "tags": [
     "character.enemy",

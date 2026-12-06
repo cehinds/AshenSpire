@@ -1,5 +1,6 @@
 {
   "id": "emberStarvedPilgrim",
+  "order": 27,
   "name": "Ember-Starved Pilgrim",
   "tags": [
     "character.enemy",

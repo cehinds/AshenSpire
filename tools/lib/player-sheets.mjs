@@ -1,0 +1,187 @@
+// A player character's sheet: the same shape idea as an enemy sheet (typed references, derived
+// block), with the player's own fields. Pure functions; character-sheets.mjs passes the helpers.
+
+export const PLAYER_SHEET_KEYS = Object.freeze([
+  'id',
+  'order',
+  'name',
+  'tags',
+  'stats',
+  'derived',
+  'equipment',
+  'relics',
+  'deck',
+  'presentation',
+  'player',
+  'keyOrder',
+]);
+export const PLAYER_STATS_KEYS = Object.freeze([
+  'attributes',
+  'attributePriority',
+  'level',
+]);
+const REQUIRED_KEYS = Object.freeze([
+  'id',
+  'name',
+  'tags',
+  'stats',
+  'equipment',
+  'relics',
+  'deck',
+  'presentation',
+  'player',
+]);
+const SLOT_KEYS = Object.freeze([
+  'slot',
+  'ref',
+]);
+const DECK_SOURCE_KEYS = Object.freeze([
+  'card',
+  'pool',
+]);
+const DECK_ENTRY_KEYS = Object.freeze([
+  ...DECK_SOURCE_KEYS,
+  'copies',
+]);
+const GEAR_TYPE = 'gear';
+const RELIC_TYPE = 'relic';
+
+function statsOf(row)
+{
+  const stats = {};
+  if (row.attributes !== undefined)
+  {
+    stats.attributes = row.attributes;
+  }
+  stats.attributePriority = row.attributePriority;
+  stats.level = row.level;
+  return stats;
+}
+
+export function SheetFromRow(row, { ref, display, order })
+{
+  const slotOf = (type, entry) =>
+  {
+    return {
+      slot: entry.key,
+      ref: ref(type, entry.id),
+    };
+  };
+  const sheet = {
+    id: row.id,
+    order,
+    name: display(row.name),
+    tags: row.tags,
+    stats: statsOf(row),
+    derived: null,
+    equipment: row.defaultGear.map(entry => slotOf(GEAR_TYPE, entry)),
+    relics: row.defaultRelics.map(entry => slotOf(RELIC_TYPE, entry)),
+    deck: row.defaultDeck,
+    presentation: row.presentation,
+    player: row.player,
+    keyOrder: { row: Object.keys(row) },
+  };
+  return sheet;
+}
+
+export function Derive(sheet, generatedNote)
+{
+  const copies = sheet.deck.map(entry => entry.copies);
+  return {
+    _note: `${generatedNote}. Everything above this block is the part to edit.`,
+    deckSize: copies.reduce((total, count) => total + count, 0),
+    distinctEntries: sheet.deck.length,
+    level: sheet.stats.level,
+  };
+}
+
+export function ToRow(sheet, { bare, rowName, inOrder })
+{
+  const { attributes, attributePriority, level } = sheet.stats;
+  const slotRow = entry =>
+  {
+    return {
+      key: entry.slot,
+      id: bare(entry.ref),
+    };
+  };
+  const row = {
+    id: sheet.id,
+    name: rowName(sheet.name),
+    tags: sheet.tags,
+    attributePriority,
+    level,
+    defaultDeck: sheet.deck,
+    defaultGear: sheet.equipment.map(slotRow),
+    defaultRelics: sheet.relics.map(slotRow),
+    presentation: sheet.presentation,
+    player: sheet.player,
+  };
+  if (attributes !== undefined)
+  {
+    row.attributes = attributes;
+  }
+  return inOrder(row, sheet.keyOrder?.row);
+}
+
+function deckProblems(sheet, where)
+{
+  return sheet.deck.flatMap((entry, index) =>
+  {
+    const at = `${where} deck[${index}]`;
+    const sources = DECK_SOURCE_KEYS.filter(key => typeof entry[key] === 'string');
+    const stray = Object.keys(entry).filter(key => !DECK_ENTRY_KEYS.includes(key));
+    const problems = [];
+    if (sources.length !== 1)
+    {
+      problems.push(`${at}: give exactly one of ${DECK_SOURCE_KEYS.join(' or ')} as a text id`);
+    }
+    if (!Number.isInteger(entry.copies) || entry.copies < 1)
+    {
+      problems.push(`${at}: copies must be a whole number of 1 or more`);
+    }
+    problems.push(...stray.map(key => `${at}: unknown key "${key}"`));
+    return problems;
+  });
+}
+
+export function Problems(sheet, file, { unknownKeys, checkRef, catalog })
+{
+  const where = file;
+  const keyHint = ' Extra player fields go under "player".';
+  const problems = [
+    ...unknownKeys(sheet, PLAYER_SHEET_KEYS, where, keyHint),
+    ...unknownKeys(sheet.stats, PLAYER_STATS_KEYS, `${where} stats`, keyHint),
+  ];
+  for (const list of ['equipment', 'relics'])
+  {
+    (sheet[list] || []).forEach((slot, index) =>
+    {
+      problems.push(...unknownKeys(slot, SLOT_KEYS, `${where} ${list}[${index}]`));
+    });
+  }
+  const missing = REQUIRED_KEYS.filter(key => sheet[key] === undefined);
+  problems.push(...missing.map(key => `${where}: missing field "${key}"`));
+  if (problems.length)
+  {
+    return problems;
+  }
+  if (`${sheet.id}.json` !== file)
+  {
+    problems.push(`${where}: id "${sheet.id}" must match the file name`);
+  }
+  if (String(sheet.name).includes('_'))
+  {
+    problems.push(`${where}: name uses spaces, not underscores`);
+  }
+  sheet.equipment.forEach((slot, index) =>
+  {
+    problems.push(...checkRef(slot.ref, GEAR_TYPE, `${where} equipment[${index}]`, catalog));
+  });
+  sheet.relics.forEach((slot, index) =>
+  {
+    problems.push(...checkRef(slot.ref, RELIC_TYPE, `${where} relics[${index}]`, catalog));
+  });
+  problems.push(...deckProblems(sheet, where));
+  return problems;
+}

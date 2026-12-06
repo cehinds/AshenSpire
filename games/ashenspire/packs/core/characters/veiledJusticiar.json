@@ -1,5 +1,6 @@
 {
   "id": "veiledJusticiar",
+  "order": 58,
   "name": "The Veiled Justiciar",
   "tags": [
     "character.enemy",

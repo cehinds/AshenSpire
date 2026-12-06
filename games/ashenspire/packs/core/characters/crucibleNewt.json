@@ -1,5 +1,6 @@
 {
   "id": "crucibleNewt",
+  "order": 68,
   "name": "The Crucible Newt",
   "tags": [
     "character.enemy",

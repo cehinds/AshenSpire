@@ -1,5 +1,6 @@
 {
   "id": "furnaceSaint",
+  "order": 34,
   "name": "The Furnace Saint",
   "tags": [
     "character.enemy",

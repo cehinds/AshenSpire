@@ -1,5 +1,6 @@
 {
   "id": "ashRevenant",
+  "order": 26,
   "name": "Ash Revenant",
   "tags": [
     "character.enemy",

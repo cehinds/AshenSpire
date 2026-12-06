@@ -1,5 +1,6 @@
 {
   "id": "alderMaskHarvester",
+  "order": 45,
   "name": "Alder Mask Harvester",
   "tags": [
     "character.enemy",

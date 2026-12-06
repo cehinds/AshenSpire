@@ -1,5 +1,6 @@
 {
   "id": "sixleggedHearse",
+  "order": 59,
   "name": "The Sixlegged Hearse",
   "tags": [
     "character.enemy",

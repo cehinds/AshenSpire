@@ -1,5 +1,6 @@
 {
   "id": "stitchedKing",
+  "order": 21,
   "name": "The Stitched King",
   "tags": [
     "character.enemy",

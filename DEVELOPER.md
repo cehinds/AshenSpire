@@ -1656,6 +1656,11 @@ Every Core enemy has a character sheet, `games/ashenspire/packs/core/characters/
 unique key and equals the enemy's `id`). The sheets are the source of truth for the `character.enemy` rows of
 `characters.json`; do not hand-edit those rows.
 
+Player characters have a sheet in the same folder, and `characters.json` is generated from all of them (it is
+no longer merged with its old rows). A player sheet holds `stats` (attributes, attributePriority, level),
+`equipment`, `relics`, `deck` (the same `{ "pool" | "card", "copies" }` entries as the row), `presentation` and `player`.
+Every sheet may carry an integer `order`, its position in `characters.json`; a sheet without one follows the ordered ones, by id.
+
 - **Stats:** `stats` (attributes, attributePriority, levelProfile, poiseMax, spFloor, mpFloor, hp). `hp` is optional: a whole number of 1 or more that replaces the attribute and level HP (row field `hpOverride`); Custom Climb `hpMult`, the floor step and `hpScaleByTier` still apply on top. `derived` is generated; edits are ignored.
 - **Equipment:** `equipment` (gear by slot) and `relics`, each `{ "slot", "ref" }`.
 - **Deck:** `deck` is the current deck, one reference per copy (repeat a ref for more copies). `reserve` is the cards it gains mid-fight (`enemy.unlockCards`); each reserve card must also be listed in a `behaviour.phases[].unlockCards` (and the reverse), or `--check` fails, because only a phase brings a reserve card into play. `ai` holds the planner hints per card.

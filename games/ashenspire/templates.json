@@ -78,7 +78,7 @@
       }
     },
     "enemies": {
-      "$note": "Enemy sheets, one file each in the Core pack enemies folder.",
+      "$note": "Enemy sheets, one file each in the Core pack characters folder.",
       "folder": "games/ashenspire/packs/core/characters",
       "keyField": "id",
       "templates": {

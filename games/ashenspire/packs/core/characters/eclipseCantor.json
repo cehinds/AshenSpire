@@ -1,5 +1,6 @@
 {
   "id": "eclipseCantor",
+  "order": 33,
   "name": "Eclipse Cantor",
   "tags": [
     "character.enemy",

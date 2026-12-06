@@ -1,5 +1,6 @@
 {
   "id": "chainScavenger",
+  "order": 12,
   "name": "Chain Scavenger",
   "tags": [
     "character.enemy",

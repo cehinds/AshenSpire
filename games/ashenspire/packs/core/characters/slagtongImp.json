@@ -1,5 +1,6 @@
 {
   "id": "slagtongImp",
+  "order": 61,
   "name": "Slagtong Imp",
   "tags": [
     "character.enemy",

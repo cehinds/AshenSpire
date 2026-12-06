@@ -1,5 +1,6 @@
 {
   "id": "huskBrute",
+  "order": 6,
   "name": "Husk Brute",
   "tags": [
     "character.enemy",

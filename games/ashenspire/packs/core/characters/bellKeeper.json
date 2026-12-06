@@ -1,5 +1,6 @@
 {
   "id": "bellKeeper",
+  "order": 13,
   "name": "The Bell Keeper",
   "tags": [
     "character.enemy",

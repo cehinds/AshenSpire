@@ -1,5 +1,6 @@
 {
   "id": "blightHound",
+  "order": 5,
   "name": "Blight Hound",
   "tags": [
     "character.enemy",

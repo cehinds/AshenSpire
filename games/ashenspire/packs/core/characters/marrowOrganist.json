@@ -1,5 +1,6 @@
 {
   "id": "marrowOrganist",
+  "order": 25,
   "name": "The Marrow Organist",
   "tags": [
     "character.enemy",

@@ -1,5 +1,6 @@
 {
   "id": "blackrushStork",
+  "order": 43,
   "name": "Blackrush Stork",
   "tags": [
     "character.enemy",

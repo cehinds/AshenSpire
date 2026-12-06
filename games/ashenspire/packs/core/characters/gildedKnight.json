@@ -1,5 +1,6 @@
 {
   "id": "gildedKnight",
+  "order": 15,
   "name": "Gilded Knight",
   "tags": [
     "character.enemy",

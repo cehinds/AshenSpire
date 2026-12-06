@@ -1,5 +1,6 @@
 {
   "id": "fenwickToad",
+  "order": 38,
   "name": "Fenwick Toad",
   "tags": [
     "character.enemy",

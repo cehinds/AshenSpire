@@ -1,5 +1,6 @@
 {
   "id": "livingArmor",
+  "order": 19,
   "name": "Living Armour",
   "tags": [
     "character.enemy",

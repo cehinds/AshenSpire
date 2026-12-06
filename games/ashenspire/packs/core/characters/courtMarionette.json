@@ -1,5 +1,6 @@
 {
   "id": "courtMarionette",
+  "order": 18,
   "name": "Court Marionette",
   "tags": [
     "character.enemy",

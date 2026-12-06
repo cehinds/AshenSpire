@@ -1,5 +1,6 @@
 {
   "id": "ashSilkWeaver",
+  "order": 66,
   "name": "Ash-Silk Weaver",
   "tags": [
     "character.enemy",

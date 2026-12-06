@@ -1,5 +1,6 @@
 {
   "id": "waxsealBailiff",
+  "order": 50,
   "name": "Waxseal Bailiff",
   "tags": [
     "character.enemy",

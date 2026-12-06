@@ -1,5 +1,6 @@
 {
   "id": "mirrorScribe",
+  "order": 22,
   "name": "Mirror Scribe",
   "tags": [
     "character.enemy",

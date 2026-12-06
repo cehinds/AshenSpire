@@ -1,5 +1,6 @@
 {
   "id": "ferrumVotary",
+  "order": 67,
   "name": "Ferrum Votary",
   "tags": [
     "character.enemy",

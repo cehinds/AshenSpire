@@ -1,5 +1,6 @@
 {
   "id": "saltChoirWalrus",
+  "order": 56,
   "name": "Salt Choir Walrus",
   "tags": [
     "character.enemy",

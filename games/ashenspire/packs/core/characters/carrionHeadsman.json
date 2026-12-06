@@ -1,5 +1,6 @@
 {
   "id": "carrionHeadsman",
+  "order": 51,
   "name": "Carrion Headsman",
   "tags": [
     "character.enemy",

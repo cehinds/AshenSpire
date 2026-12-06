@@ -1,5 +1,6 @@
 {
   "id": "valkyrieShade",
+  "order": 28,
   "name": "Valkyrie Shade",
   "tags": [
     "character.enemy",

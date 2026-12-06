@@ -1,5 +1,6 @@
 {
   "id": "tollgateHookman",
+  "order": 49,
   "name": "Tollgate Hookman",
   "tags": [
     "character.enemy",

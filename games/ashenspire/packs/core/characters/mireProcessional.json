@@ -1,5 +1,6 @@
 {
   "id": "mireProcessional",
+  "order": 47,
   "name": "The Mire Processional",
   "tags": [
     "character.enemy",
