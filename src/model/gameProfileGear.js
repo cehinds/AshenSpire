@@ -5,12 +5,13 @@ import { ItemStatBonus } from './itemPicks.js';
 import { ClassLevelAttributeBonus } from './classLevelBonus.js';
 import { GearIdOf } from './gearIds.js';
 import { GearSummary, GearTypeEffectsEnabled } from './gearEffects.js';
-const ATTRIBUTES = ['strength','dexterity','constitution','wisdom','intelligence'];
-const STATS = ['hp','mp','sp','poise','ward','evasion','precision',...ATTRIBUTES];
+import { AttributeIdsOf, DefaultAttributeIds } from './attributeIds.js';
+const BASE_STATS = ['hp','mp','sp','poise','ward','evasion','precision'];
 // A single resolved-value path. Points are never also granted as raw bonuses.
 export function gameProfileEquipmentReceipt(registries, run) {
   const settings = gameModule(run,'gear');
-  const totals = Object.fromEntries(STATS.map(id=>[id,0])), sources = [];
+  const stats = [...BASE_STATS, ...AttributeIdsOf(registries)];
+  const totals = Object.fromEntries(stats.map(id=>[id,0])), sources = [];
   if (settings?.mode !== 'configured' || !settings.armorBudget || !run.loadout) return { totals, sources };
   const catalog = gameContent(run,'gear') || [];
   for (const [slot, sets] of Object.entries(run.loadout.sets || {})) {
@@ -28,17 +29,17 @@ export function gameProfileEquipmentReceipt(registries, run) {
     // The Blacksmith's picks and the item's properties add stat points on top (W25 step 4).
     const values = { ...resolved.values };
     for (const [key, n] of Object.entries(ItemStatBonus(run, sourceId))) values[key] = (values[key] || 0) + n;
-    for (const key of STATS) totals[key] += values[key] || 0;
+    for (const key of stats) totals[key] += values[key] || 0;
     sources.push({ name:item.name.replace(/_/g,' '), kind:'equipment', sourceId, slot, itemId:item.id, ...values, resolved });
   }
   // Owner, 2026-11-18: a piece's type or group base (Heavy +5 Poise, robes +3 DEX ...) adds stat points on top of its item points.
   const base = GearSummary(registries, run.loadout, run.class, run).statPoints;
-  for (const key of STATS) if (base[key]) { totals[key] += base[key]; sources.push({ name: 'Equipment type', kind: 'equipment', sourceId: `type/${key}`, itemId: 'type', [key]: base[key] }); }
+  for (const key of stats) if (base[key]) { totals[key] += base[key]; sources.push({ name: 'Equipment type', kind: 'equipment', sourceId: `type/${key}`, itemId: 'type', [key]: base[key] }); }
   // A held relic's properties are stat points too (a relic has no gear row, so nothing else adds them).
   for (const id of run.relics || []) {
     const bonus = ItemStatBonus(run, `relic/${id}`);
     if (!Object.keys(bonus).length) continue;
-    for (const key of STATS) totals[key] += bonus[key] || 0;
+    for (const key of stats) totals[key] += bonus[key] || 0;
     sources.push({ name:id, kind:'relic', sourceId:`relic/${id}`, itemId:id, ...bonus });
   }
   return { totals, sources };

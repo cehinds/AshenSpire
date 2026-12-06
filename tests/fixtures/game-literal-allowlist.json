@@ -399,7 +399,7 @@
       "max": 5
     },
     "src/engine/elementIdentity.js": {
-      "max": 92
+      "max": 87
     },
     "src/engine/elementLightning.js": {
       "max": 27
@@ -453,7 +453,7 @@
       "max": 15
     },
     "src/engine/liveStats.js": {
-      "max": 57
+      "max": 52
     },
     "src/engine/locations.js": {
       "max": 11
@@ -1041,7 +1041,7 @@
       "max": 2
     },
     "src/model/equipmentCard.js": {
-      "max": 132
+      "max": 127
     },
     "src/model/equipmentCombatProfile.js": {
       "max": 58
@@ -1092,7 +1092,7 @@
       "max": 2
     },
     "src/model/fixCoreMechanics.js": {
-      "max": 330
+      "max": 325
     },
     "src/model/fixCoreRulesCache.js": {
       "max": 9
@@ -1143,7 +1143,7 @@
       "max": 14
     },
     "src/model/gameProfileGear.js": {
-      "max": 30
+      "max": 25
     },
     "src/model/gameProfileProgression.js": {
       "max": 34
@@ -1155,7 +1155,7 @@
       "max": 270
     },
     "src/model/gameProfileRun.js": {
-      "max": 64
+      "max": 59
     },
     "src/model/gameProfileShopKind.js": {
       "max": 16
@@ -1173,7 +1173,7 @@
       "max": 117
     },
     "src/model/handRules.js": {
-      "max": 128
+      "max": 123
     },
     "src/model/healLedger.js": {
       "max": 34
@@ -1389,7 +1389,7 @@
       "max": 2
     },
     "src/model/ratingFormula.js": {
-      "max": 20
+      "max": 15
     },
     "src/model/receivedItems.js": {
       "max": 8
@@ -1522,9 +1522,6 @@
     },
     "src/model/sigils.js": {
       "max": 60
-    },
-    "src/model/simpleCombatFlags.js": {
-      "max": 17
     },
     "src/model/skills.js": {
       "max": 106

@@ -1640,14 +1640,15 @@ export function profileHandSize(ctx)
         return 0;
     }
     const perIncrease = Math.max(1, cards.handPointsPerIncrease || 1);
+    const handAttribute = cards.handAttribute === undefined
+        ? 'intelligence'
+        : cards.handAttribute;
+    const attributeBonus = handAttribute
+        ? Math.floor((ctx.attributes?.[handAttribute] || 0) / perIncrease)
+        : 0;
     return Math.max(
         0,
-        Math.floor(
-            (cards.handBase ?? 4)
-                + Math.floor(
-                    (ctx.attributes?.[cards.handAttribute || 'intelligence'] || 0) / perIncrease,
-                ),
-        ) + ItemHandBonus(ctx),
+        Math.floor((cards.handBase ?? 4) + attributeBonus) + ItemHandBonus(ctx),
     ); // + a hand-size item property (W25 step 6)
 }
 export function profileFallbackDamage(ctx)

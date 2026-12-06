@@ -1,0 +1,53 @@
+{
+  "id": "derivedStats",
+  "label": "Stat formulas",
+  "file": "content/source/derivedStatRules.json",
+  "entries": [
+    {
+      "each": "rules",
+      "keyPrefix": "stat: "
+    },
+    {
+      "each": "combatScaling",
+      "keyPrefix": "combat: "
+    }
+  ],
+  "fixedEntries": true,
+  "listValue": "base {base}",
+  "fields": [
+    {
+      "path": "base",
+      "label": "Base",
+      "type": "number",
+      "hint": "Starting value before any attribute points or level growth."
+    },
+    {
+      "path": "perLevel",
+      "label": "Per level",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "Decimal growth added per character level."
+    },
+    {
+      "path": "min",
+      "label": "Minimum",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "Lowest value this stat can reach."
+    },
+    {
+      "path": "max",
+      "label": "Maximum",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "Highest value this stat can reach."
+    },
+    {
+      "path": "attributeBaseline",
+      "label": "Attribute baseline",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "Points subtracted from an attribute before its weight applies."
+    }
+  ]
+}

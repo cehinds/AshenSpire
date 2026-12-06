@@ -49,7 +49,9 @@ import { WEAKNESS_MANA, WEAKNESS_STAMINA } from '../model/enemyWeaknessRules.js'
 import { counterBlockBonus, CounterStackRule, counterReturnSpent, paidCounterContact } from './counterRule.js';
 import { rollD20Check } from './d20Chance.js';
 import { ChangeAttribute } from './liveStats.js';
-import { PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { CombatRatingsEnabled, PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { CombatScalingValue } from '../model/derivedStats.js';
+import { COMBAT_SCALING_CHANNEL, EntityScalingInputs } from '../model/combatScaling.js';
 // src/engine/actions.js — effect-DSL opcode implementations (SPEC §3.4)
 //
 // A queued ACTION is { effect, source, owner?, target?, card?, meta? }:
@@ -153,7 +155,10 @@ export function computeAttackDamage(ctx, source, target, base, attackTags, carri
     // protection math. Live application supplies that defense receipt once.
     return beforeDefense ? receipt.raw : receipt.amount;
   }
-  const ratedBase = base + (carrier?.skipRatingBonus ? 0 : Ratings.cardRatingBonus(ctx, source, carrier, 'damage', base));
+  const scalingInputs = EntityScalingInputs(ctx, source);
+  const scalingDmg = carrier?.skipRatingBonus ? 0 : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, scalingInputs.attributes, scalingInputs.level);
+  const ratingDmg = !CombatRatingsEnabled(ctx) || carrier?.skipRatingBonus ? 0 : Ratings.cardRatingBonus(ctx, source, carrier, 'damage', base);
+  const ratedBase = base + ratingDmg + scalingDmg;
   let dmg = ratedBase * stanceEffectiveness(ctx, source, carrier);
   const school = carrier && carrier.damageSchool;
   if (source && source.kind === 'player' && school) {
@@ -1247,10 +1252,16 @@ function configuredBlockGain(ctx, entity, base, card)
   {
     return 0;
   }
-  const dr = fixCoreEnabled(ctx)
-    ? ratingValue(ctx, entity, 'dr')
-    : entity?.ratings?.dr || 0;
-  const rated = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr');
+  const dr = !CombatRatingsEnabled(ctx)
+    ? 0
+    : fixCoreEnabled(ctx)
+      ? ratingValue(ctx, entity, 'dr')
+      : entity?.ratings?.dr || 0;
+  const scalingInputs = EntityScalingInputs(ctx, entity);
+  const scalingBlock = card?.syntheticDefense
+    ? 0
+    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, scalingInputs.attributes, scalingInputs.level);
+  const rated = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr') + scalingBlock;
   const scaled = rated
     * stanceEffectiveness(ctx, entity, card)
     * BlockGainMultiplier(ctx, entity, card)
@@ -1270,7 +1281,12 @@ export function computeBlockGain(ctx, entity, base, card = null) {
   if (configuredCombat(ctx)) return configuredBlockGain(ctx, entity, base, card);
   const split = computeSpellDefenseGain(ctx, entity, base, card);
   if (split) return split.block + split.ward;
-  let amt = base + Ratings.cardRatingBonus(ctx, entity, card, 'block', base) + statuses.getAdd(ctx, entity, 'blockAdd');
+  const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
+  const scalingInputs = EntityScalingInputs(ctx, entity);
+  const scalingBlock = card?.syntheticDefense
+    ? 0
+    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, scalingInputs.attributes, scalingInputs.level);
+  let amt = base + ratingAdd + scalingBlock + statuses.getAdd(ctx, entity, 'blockAdd');
   amt *= statuses.getMult(ctx, entity, 'blockGainedMult') * stanceEffectiveness(ctx, entity, card);
   amt = Math.floor(amt);
   return amt < 0 ? 0 : amt;
@@ -1285,7 +1301,9 @@ export function computeSpellDefenseGain(ctx, entity, base, card = null) {
   if (ctx.combatExpansionVersion !== 2 || !spellDefenseSplit(card, base)) return null;
   const add = statuses.getAdd(ctx, entity, 'blockAdd');
   const parts = spellDefenseSplit(card, base + add);
-  const bonus = Ratings.spellDefenseRatingBonuses(ctx, entity, card, base);
+  const bonus = CombatRatingsEnabled(ctx)
+    ? Ratings.spellDefenseRatingBonuses(ctx, entity, card, base)
+    : { block: 0, ward: 0 };
   const nominalBlock = parts.block + bonus.block;
   const nominalWard = parts.ward + bonus.ward;
   // Owner, 2026-11-18: a spell's Block and Ward split takes `effects.blockGainMultiplier` on its total, as every other configured Block gain does.
@@ -1307,7 +1325,8 @@ export function computeSpellDefenseGain(ctx, entity, base, card = null) {
  * guard is not Block. Pure; the preview reads it too.
  */
 export function computeMeterGuardGain(ctx, entity, base, card = null) {
-  const amt = Math.floor(base + Ratings.cardRatingBonus(ctx, entity, card, 'block', base));
+  const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
+  const amt = Math.floor(base + ratingAdd);
   return amt < 0 ? 0 : amt;
 }
 

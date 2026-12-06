@@ -242,8 +242,9 @@ function mainBenefitSummary(registries, attributeId, feeds, ratings, context, ra
     // Configured combat deals its hand from the cards module, bypassing the
     // legacy hand-size row and its multi-point thresholds.
     const cards = configuredModule(context, 'cards');
+    const handAttribute = cards?.handAttribute === undefined ? 'intelligence' : cards.handAttribute;
     summaryFeeds = feeds.filter(fact => fact.id !== 'handSize');
-    if (cards && (cards.handAttribute || 'intelligence') === attributeId) {
+    if (cards && handAttribute && handAttribute === attributeId) {
       summaryFeeds.push({ id: 'handSize', points: Math.max(1, cards.handPointsPerIncrease || 1), perTier: 1 });
     }
   }
@@ -293,8 +294,9 @@ export function attributeCardModels(registries, attributes, { projection = null,
   }
   const cardsModule = configuredModule(context, 'cards');
   if (cardsModule) {
+    const handAttribute = cardsModule.handAttribute === undefined ? 'intelligence' : cardsModule.handAttribute;
     for (const id of HAND_STAT_IDS) projected.set(id, {
-      weights: { [cardsModule.handAttribute || 'intelligence']: 1 },
+      weights: handAttribute ? { [handAttribute]: 1 } : {},
       pointsPerIncrease: Math.max(1, cardsModule.handPointsPerIncrease || 1), gain: 1,
     });
   }
