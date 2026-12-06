@@ -7,6 +7,7 @@
   "reloadId": "btn-play-reload",
   "desktopId": "btn-play-desktop",
   "mobileId": "btn-play-mobile",
+  "persistentAttribute": "data-persistent-host",
   "srcAttribute": "src",
   "dataSrcField": "src",
   "activeClass": "is-active",

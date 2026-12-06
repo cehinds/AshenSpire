@@ -22,6 +22,38 @@
     "id": "hosted-parking",
     "moveMethod": "moveBefore"
   },
+  "persistent": {
+    "$note": "A hosted element that must never be re-parented (a game frame reloads when it moves). It lives in one layer on the page and is positioned over the slot the pane shows, hidden when no pane shows it.",
+    "layerId": "hosted-persistent-layer",
+    "hostClass": "persistent-host",
+    "attribute": "data-persistent-host",
+    "hiddenClass": "is-hidden",
+    "baseZ": 1,
+    "$note_baseZ": "The stacking order when the slot sits in no stacked ancestor.",
+    "burstMs": 400,
+    "$note_burstMs": "After a layout change the position is re-read every frame for this long, so a sliding dock is followed.",
+    "clipOverflows": ["auto", "scroll", "hidden", "clip"],
+    "observe": {
+      "attributes": ["style", "class", "hidden", "open"],
+      "windowEvents": ["resize", "scroll"],
+      "documentEvents": ["transitionrun", "transitionend", "animationend", "pointerup"]
+    },
+    "overflowProperties": ["overflowX", "overflowY"],
+    "unstackedPosition": "static",
+    "autoZ": "auto",
+    "radix": 10,
+    "box": {
+      "$note": "The style properties that place the host over its slot.",
+      "left": "left",
+      "top": "top",
+      "width": "width",
+      "height": "height",
+      "zIndex": "z-index",
+      "clip": "clip-path"
+    },
+    "clipFormat": "inset({top} {right} {bottom} {left})",
+    "px": "px"
+  },
   "events": {
     "$note": "Document events the hosted panes listen to.",
     "click": "click"

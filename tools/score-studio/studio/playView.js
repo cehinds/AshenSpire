@@ -70,7 +70,7 @@ export function MountPlayInTab()
 {
     const tabPanel = document.getElementById(playConfig.tabPanelId);
     const host = hostElement();
-    if (tabPanel && host && host.parentNode !== tabPanel)
+    if (tabPanel && host && host.parentNode !== tabPanel && !host.hasAttribute(playConfig.persistentAttribute))
     {
         tabPanel.append(host);
     }

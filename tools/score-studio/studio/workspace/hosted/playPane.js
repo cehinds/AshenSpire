@@ -19,7 +19,7 @@ import { BindMenu } from '../kit/menu.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { GamePlaceNow, PlaceGame } from '../topbar/runMenu.js';
 import { GetPanels } from '../panels/panelsStore.js';
-import { HostedElementOf, HostElement, HostKeyOf } from './hostElement.js';
+import { HostedElementOf, HostElement } from './hostElement.js';
 
 const { tags, classes, play } = hosted;
 const TEXT_ROOT = 'workspaceHosted.play';
@@ -198,25 +198,7 @@ function showTaken(body, claim)
     body.replaceChildren(note, take);
 }
 
-function watchTaken(body, element, claim)
-{
-    const watcher = new MutationObserver(() =>
-    {
-        if (!body.isConnected)
-        {
-            watcher.disconnect();
-            return;
-        }
-        if (element.parentNode !== body && HostKeyOf(element) === play.pane)
-        {
-            watcher.disconnect();
-            showTaken(body, claim);
-        }
-    });
-    watcher.observe(body, { childList: true });
-}
-
-/** Fills J's body with the Play host and starts the game frame. */
+/** Fills J's body: the Play host is placed over it and the game frame is started. */
 export function DrawPlayBody(body)
 {
     const element = HostedElementOf(play.pane) ?? document.querySelector(play.selector);
@@ -228,8 +210,11 @@ export function DrawPlayBody(body)
     const claim = () =>
     {
         body.replaceChildren();
-        HostElement(play.pane, element, body, { start: EnsurePlayViewLoaded });
-        watchTaken(body, element, claim);
+        HostElement(play.pane, element, body, {
+            start: EnsurePlayViewLoaded,
+            persistent: true,
+            onLost: () => showTaken(body, claim),
+        });
     };
     claim();
 }
