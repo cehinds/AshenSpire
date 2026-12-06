@@ -220,6 +220,18 @@ test('the layout puts card sections back in their stack and fills a missing cent
     assert.deepEqual(panels.zones.center, ['C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
 });
 
+test('a layout stored before the Class kind gets Classes after Decks, not last', () =>
+{
+    const panels = fresh();
+    panels.zones.center = ['C:item', 'C:card', 'C:loadout', 'C:deck'];
+    NormalizeLayout(panels);
+    assert.deepEqual(panels.zones.center, ['C:item', 'C:card', 'C:loadout', 'C:deck', 'C:class']);
+    panels.zones.center = ['C:card', 'C:item'];
+    NormalizeLayout(panels);
+    assert.deepEqual(panels.zones.center.filter(id => id !== 'C:class').length, 4);
+    assert.equal(panels.zones.center.indexOf('C:class') < panels.zones.center.indexOf('C:card'), true);
+});
+
 test('well sizes are scaled to add up to one', () =>
 {
     const split = { sizes: [1, 3] };

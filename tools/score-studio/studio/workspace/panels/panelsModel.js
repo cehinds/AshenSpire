@@ -71,7 +71,18 @@ function restoreGallerySections(panels)
         .filter((id) => !panels.floats[id])
         .filter((id) => !InWell(panels, id))
         .filter((id) => !HiddenZoneOf(panels, id))
-        .forEach((id) => center.push(id));
+        .forEach((id) => center.splice(insertionAt(center, id), ZERO, id));
+}
+
+// A new section goes right after the nearest section before it in the kinds' own order.
+function insertionAt(center, id)
+{
+    const wanted = Kinds.map(SectionId);
+    const before = wanted.slice(ZERO, wanted.indexOf(id)).reverse();
+    const neighbour = before.find((candidate) => center.includes(candidate));
+    return neighbour
+        ? center.indexOf(neighbour) + ONE
+        : ZERO;
 }
 
 /**
