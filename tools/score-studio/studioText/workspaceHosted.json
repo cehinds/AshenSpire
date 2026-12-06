@@ -83,7 +83,7 @@
     "stackToggle": "... {count} more stack lines",
     "stackFoldTip": "Show or fold the rest of this line (stack or files).",
     "detailFoldTip": "Show or fold the raw payload.",
-    "causeTip": "Scroll to the row that caused this one.",
+    "causeTip": "Show why this happened in the Causes pane.",
     "badgeTip": "{count} errors in Output.",
     "group": {
       "$note": "The row that holds many failures of one folder; {label} names the folder.",
@@ -161,23 +161,52 @@
       "notReady": "Available while a fight runs"
     }
   },
+  "causes": {
+    "$note": "The Causes pane: its empty states, the kind of each record, what its buttons do, and the Output row menu.",
+    "head": "Causes of {summary}",
+    "empty": "Press an Output row's caused-by link, or right-click a row and choose Show cause chain, to see why it happened.",
+    "loading": "Asking the game...",
+    "none": "The game has no cause records for this row. It may have happened before tracking began.",
+    "truncated": "The chain is longer than the game keeps. The oldest causes are not shown.",
+    "kinds": {
+      "$note": "The chip on each record, by its kind.",
+      "command": "Command",
+      "action": "Action",
+      "event": "Event",
+      "trigger": "Trigger"
+    },
+    "rowTip": "{summary}. Press to show its Output row.",
+    "foldTip": "Fold {summary}",
+    "unfoldTip": "Show what {summary} caused",
+    "openTip": "Open {name} in the Inspector.",
+    "more": "Show {count} more",
+    "moreTip": "Ask the game for the next records.",
+    "rowGone": "That row is no longer in Output.",
+    "menu": {
+      "$note": "The right-click menu of an Output row.",
+      "show": "Show cause chain"
+    }
+  },
   "inspect": {
     "$note": "Inspect in the Playtest pane: the tip over a game object, its right-click menu, and the Output rows Find references writes.",
     "tipTitle": "{kind}: {name}",
     "tipId": "{id}",
     "tipInstance": "{id} ({instance})",
     "menu": {
+      "$note": "The entries of the right-click menu over a game object.",
       "openInspector": "Open in Inspector",
       "openCode": "Open in Code",
       "findReferences": "Find references",
       "copyLabel": "Copy label"
     },
     "why": {
+      "$note": "Why an entry cannot run; {kind} and {id} name the object.",
       "noRecord": "Studio has no {kind} records to open yet.",
       "notFound": "Studio has no {kind} with the id {id}.",
       "noId": "This object has no id to look for."
     },
     "references": {
+      "$note": "The Output rows Find references writes.",
       "head": "References to {kind} {id}: {count}",
       "none": "No Studio record names {id}.",
       "row": "{kind} {name}",
@@ -186,6 +215,7 @@
     "label": "{name} ({kind} {id})",
     "copied": "Copied: {label}",
     "button": {
+      "$note": "The Inspect button in the Playtest tool row.",
       "label": "Inspect",
       "tip": "Point at a game object to see what it is. Hold Alt, or pause, to inspect without this button.",
       "onTip": "Inspect is on: point at a game object. Press to turn it off."

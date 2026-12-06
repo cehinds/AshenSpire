@@ -3,39 +3,12 @@
 import kit from '../workspace/config/kit.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { CurrentExplorerFiles } from '../workspace/explorer/explorerSource.js';
-import { AnchorMenu, ShowMenu } from '../workspace/kit/menu.js';
 import { InspectActions } from './playDebugInspectActions.js';
+import { ShowMenuAt } from './playDebugPointMenu.js';
 import { InspectMenuModel } from './playDebugInspectModel.js';
 import { HideInspectHover, HitWords, PagePoint } from './playDebugOverlay.js';
 
 const TEXT_ROOT = 'workspaceHosted.inspect';
-const NO_BOX = 0;
-const NO_ATTRIBUTE = null;
-const NO_CLASS_CHANGE = () => undefined;
-
-// A zero-size box where the pointer was, so the menu opens at the point.
-function pointAnchor(point)
-{
-    const box = {
-        top: point.y,
-        bottom: point.y,
-        left: point.x,
-        right: point.x,
-        width: NO_BOX,
-        height: NO_BOX,
-    };
-    return {
-        id: '',
-        isConnected: true,
-        textContent: '',
-        classList: {
-            add: NO_CLASS_CHANGE,
-            remove: NO_CLASS_CHANGE,
-        },
-        getAttribute: () => NO_ATTRIBUTE,
-        getBoundingClientRect: () => box,
-    };
-}
 
 function entryOf(model, hit)
 {
@@ -56,7 +29,15 @@ function entryOf(model, hit)
     };
 }
 
-/** Opens the menu for an inspectMenu message: the object's name first, then its entries. */
+/** The menu entries for a hit: its name first, then what Studio can do with it. */
+export function InspectEntries(hit)
+{
+    const entries = InspectMenuModel(hit, CurrentExplorerFiles())
+        .map((model) => entryOf(model, hit));
+    return [{ head: HitWords(hit).title }, ...entries];
+}
+
+/** Opens the menu for an inspectMenu message. */
 export function OpenInspectMenu(payload)
 {
     const at = PagePoint(payload.viewport, payload.point);
@@ -65,9 +46,5 @@ export function OpenInspectMenu(payload)
         return;
     }
     HideInspectHover();
-    const entries = InspectMenuModel(payload.hit, CurrentExplorerFiles())
-        .map((model) => entryOf(model, payload.hit));
-    const anchor = pointAnchor(at);
-    ShowMenu(anchor, [{ head: HitWords(payload.hit).title }, ...entries]);
-    AnchorMenu(anchor);
+    ShowMenuAt(at, InspectEntries(payload.hit));
 }

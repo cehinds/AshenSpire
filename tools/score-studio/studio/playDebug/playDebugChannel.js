@@ -25,6 +25,7 @@ const state = {
     held: NO_COUNT,
 };
 const listeners = new Set();
+const readyListeners = new Set();
 // Output line ids by held command id and by cause id, so rows can be dropped and linked.
 const heldLines = new Map();
 const causeLines = new Map();
@@ -78,6 +79,7 @@ function withCause(entry, info)
     return {
         ...entry,
         cause: {
+            id: info.id,
             text: CauseText(info.parent),
             parentLine: causeLines.get(info.rowId) ?? null,
         },
@@ -91,7 +93,12 @@ function onCommand(payload)
         OutputLog.Remove(heldLines.get(payload.heldId));
         heldLines.delete(payload.heldId);
     }
-    const [line] = write(CommandEntries(payload, Date.now()));
+    const [line] = write(CommandEntries(payload, Date.now()).map((entry) => (
+        {
+            ...entry,
+            cause: { id: payload.causeId ?? null },
+        }
+    )));
     if (line && payload.causeId)
     {
         causeLines.set(payload.causeId, line.id);
@@ -151,6 +158,7 @@ function onReady()
     causeLines.clear();
     send(toGame.hello, { badgeText: StudioText(config.hello.badgeKey) });
     write([NoteEntry('connected', Date.now())]);
+    readyListeners.forEach((listener) => listener());
     notify();
 }
 
@@ -192,6 +200,19 @@ export function RegisterPlayDebugHandlers(more)
 export function SendToGame(kind, payload)
 {
     send(kind, payload);
+}
+
+/** The Output line that shows the event or command with this cause id, or null. */
+export function OutputLineOfCause(causeId)
+{
+    return causeLines.get(causeId) ?? null;
+}
+
+/** Calls the listener each time a game connects; returns the remover. */
+export function OnPlayDebugReady(listener)
+{
+    readyListeners.add(listener);
+    return () => readyListeners.delete(listener);
 }
 
 /** The Playtest frame's element, or null while the pane is closed. */

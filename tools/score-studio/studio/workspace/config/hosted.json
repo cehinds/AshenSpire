@@ -403,6 +403,49 @@
     "pane": "Y",
     "feature": "history"
   },
+  "causes": {
+    "$note": "The Causes pane (CAU): the cause tree of one Output row. Words are in studioText workspaceHosted.causes.",
+    "pane": "CAU",
+    "tags": {
+      "box": "div",
+      "text": "span",
+      "button": "button"
+    },
+    "classes": {
+      "root": "causes",
+      "head": "causes-head",
+      "tree": "causes-tree",
+      "row": "causes-row",
+      "selected": "is-selected",
+      "focus": "is-focus",
+      "kind": "causes-kind",
+      "kindPrefix": "causes-kind-",
+      "summary": "causes-summary",
+      "toggle": "causes-toggle",
+      "open": "causes-open",
+      "more": "causes-more",
+      "empty": "causes-empty"
+    },
+    "attributes": {
+      "role": "role",
+      "level": "aria-level",
+      "expanded": "aria-expanded",
+      "selected": "aria-selected"
+    },
+    "roles": {
+      "tree": "tree",
+      "item": "treeitem"
+    },
+    "glyphs": {
+      "folded": "▸",
+      "unfolded": "▾",
+      "open": "↗"
+    },
+    "indentPx": 14,
+    "rowDataKey": "causeId",
+    "rowAttribute": "data-cause-id",
+    "rowSelector": ".causes-row"
+  },
   "start": {
     "$note": "Names of the calls a pane's start action can be.",
     "renderSandbox": "renderSandbox",

@@ -47,6 +47,13 @@ export function StartCauses(model, focusId)
     return model.generation;
 }
 
+/** Forgets the tree (a new game has new cause ids) and goes back to the empty state. */
+export function ResetCauses(model)
+{
+    StartCauses(model, NO_FOCUS);
+    model.phase = Phase.idle;
+}
+
 /** Takes the path reply: the nodes root first. Returns the nodes whose children to ask for. */
 export function ApplyCausePath(model, payload)
 {
