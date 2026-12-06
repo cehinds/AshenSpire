@@ -3,6 +3,7 @@
 import {
     contentBundle,
     contentTemplates,
+    EXTENDS_KEY,
     ExtendsResolver,
     featureCatalog,
     shippedScoring,
@@ -58,6 +59,7 @@ function overriddenOrGameCards()
 // Data objects keep their names (tools/code-quality README); they are mutated, never reassigned.
 export {
     contentTemplates,
+    EXTENDS_KEY,
     ExtendsResolver,
     featureCatalog,
     shippedScoring,

@@ -152,7 +152,14 @@ export class CardEditor extends EntityEditor
         });
     }
 
-    afterEdit(def, beforeEdit, { autoText = true, autoName = true })
+    afterEdit(
+        def,
+        beforeEdit,
+        {
+            autoText = true,
+            autoName = true,
+        } = {},
+    )
     {
         markEdited(def, beforeEdit);
         // Auto text and Auto-name run in the same step as the edit, so one undo reverts all three.

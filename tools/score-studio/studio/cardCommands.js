@@ -5,6 +5,7 @@ import { state, StudioUi } from './studioState.js';
 import {
     Clone,
     contentTemplates,
+    EXTENDS_KEY,
     ExtendsResolver,
     registries,
     studioCardOverrides,
@@ -63,28 +64,79 @@ const ID_RADIX = commandTable.idRadix;
 const buttonIds = commandTable.buttonIds;
 const commandText = TextGroup(commandTable.textGroup);
 
-function cardTemplatesTable()
+function isPlainObject(value)
 {
-    const { kind, name } = commandTable.blankTemplate;
-    for (const doc of Object.values(state.gameContent || {}))
+    return Boolean(value)
+        && typeof value === commandTable.blankTemplate.objectType
+        && !Array.isArray(value);
+}
+
+function parseContentEntry(raw)
+{
+    if (isPlainObject(raw))
     {
+        return raw;
+    }
+    if (typeof raw !== commandTable.blankTemplate.stringType)
+    {
+        return null;
+    }
+    try
+    {
+        const parsed = JSON.parse(raw);
+        return isPlainObject(parsed)
+            ? parsed
+            : null;
+    }
+    catch
+    {
+        return null;
+    }
+}
+
+function resolveBlankFrom(templates, name)
+{
+    if (!isPlainObject(templates) || !isPlainObject(templates[name]))
+    {
+        return null;
+    }
+    const resolver = new ExtendsResolver(templates);
+    const { value, problems } = resolver.Resolve({ [EXTENDS_KEY]: name }, name);
+    if (problems.length > 0 || !isPlainObject(value))
+    {
+        return null;
+    }
+    return Clone(value);
+}
+
+function resolveLiveBlank(kind, name)
+{
+    for (const raw of Object.values(state.gameContent || {}))
+    {
+        const doc = parseContentEntry(raw);
         const templates = doc?.kinds?.[kind]?.templates;
-        if (templates && Object.hasOwn(templates, name))
+        const resolved = resolveBlankFrom(templates, name);
+        if (resolved)
         {
-            return templates;
+            return resolved;
         }
     }
-    return contentTemplates.kinds[kind].templates;
+    return null;
 }
 
 /** Defaults for New > Blank: resolved from templates.json `blank` plus Studio draft flags. */
 export function BlankCardDefaults()
 {
-    const resolver = new ExtendsResolver(cardTemplatesTable());
-    const resolved = Clone(resolver.Template(commandTable.blankTemplate.name).value);
+    const { kind, name } = commandTable.blankTemplate;
+    const resolved = resolveLiveBlank(kind, name)
+        || resolveBlankFrom(contentTemplates.kinds[kind].templates, name);
     if (resolved.textTemplate === '')
     {
         delete resolved.textTemplate;
+    }
+    if (resolved.flavor === '')
+    {
+        delete resolved.flavor;
     }
     return {
         ...resolved,

@@ -714,8 +714,20 @@ function compileDir(srcDir, outDir, { write } = {})
     const templatesAbs = join(ROOT, CONTENT_TEMPLATES_PATH);
     if (resolve(outDir) === OUT && existsSync(templatesAbs))
     {
-        const templatesData = JSON.parse(readFileSync(templatesAbs, 'utf8'));
-        const templatesCode = emit(CONTENT_TEMPLATES_NAME, templatesData, `../../${CONTENT_TEMPLATES_PATH}`);
+        let templatesData;
+        try
+        {
+            templatesData = JSON.parse(readFileSync(templatesAbs, 'utf8'));
+        }
+        catch (e)
+        {
+            bthrow(`${CONTENT_TEMPLATES_PATH}: ${e.message}`);
+        }
+        const templatesCode = emit(
+            CONTENT_TEMPLATES_NAME,
+            templatesData,
+            `../../${CONTENT_TEMPLATES_PATH}`,
+        );
         stale += place(outDir, CONTENT_TEMPLATES_NAME, templatesCode, write, produced);
         results.push({
             file: CONTENT_TEMPLATES_PATH,

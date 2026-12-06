@@ -49,7 +49,7 @@ export class EntityEditor
         return entity;
     }
 
-    /** Applies a burst-throttled live edit; skips history when the edit leaves the entity unchanged. */
+    /** Applies a live burst edit; skips history when the edit leaves the entity unchanged. */
     EditLive(burst, applyEdit)
     {
         const entity = this.Selected();
@@ -75,7 +75,7 @@ export class EntityEditor
     {
         const before = options.beforeInsert?.();
         this.pushHistory();
-        const entity = buildOrEntity?.call
+        const entity = buildOrEntity instanceof Function
             ? buildOrEntity()
             : buildOrEntity;
         this.list().unshift(entity);
@@ -102,7 +102,7 @@ export class EntityEditor
         return ReadNumberFields(rawValues, this.overrideRules());
     }
 
-    /** Writes or clears the scoring override on both the overrides map and optional entity field. */
+    /** Writes or clears the scoring override on both the overrides map and optional field. */
     WriteOverrideOn(entity, override)
     {
         const key = entity[this.keyField];

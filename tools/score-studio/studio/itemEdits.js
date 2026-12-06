@@ -322,7 +322,11 @@ function addTrait()
     }
     editSelectedItem(
         item => item.kind !== ItemKind.relic,
-        item => addOrRaiseMod(item, formatModString(`${selector}${FIELD_SEPARATOR}${field}`, amount)),
+        item =>
+        {
+            const mod = formatModString(`${selector}${FIELD_SEPARATOR}${field}`, amount);
+            addOrRaiseMod(item, mod);
+        },
     );
 }
 

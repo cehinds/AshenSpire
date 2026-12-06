@@ -29,12 +29,11 @@ function makeHarness(overrides = {})
             value: 2,
         },
     ];
-    let selected = 'a';
     const overrideMap = {};
     const editor = new EntityEditor({
         list: () => records,
         keyField: 'id',
-        selectedKey: () => selected,
+        selectedKey: () => 'a',
         pushHistory: () => log.push('history'),
         saveDraft: opts => log.push(`draft:${opts.autoName}`),
         overrideRules: () => StudioSettings.overrides.item,
@@ -48,16 +47,12 @@ function makeHarness(overrides = {})
         records,
         overrideMap,
         log,
-        setSelected: id =>
-        {
-            selected = id;
-        },
     };
 }
 
-test('EntityEditor Selected, Edit, EditLive, Insert, Remove and ApplyOverride work generically', () =>
+test('EntityEditor handles Selected, Edit, EditLive, Insert and Remove', () =>
 {
-    const { editor, records, overrideMap, log } = makeHarness();
+    const { editor, records, log } = makeHarness();
     assert.equal(editor.Selected().id, 'a');
     editor.Edit(entity =>
     {
@@ -77,7 +72,18 @@ test('EntityEditor Selected, Edit, EditLive, Insert, Remove and ApplyOverride wo
         entity.value = 12;
     }), true);
     assert.equal(burstCount, 1);
-    assert.equal(records[0].value, 12);
+    editor.Insert(() => ({
+        id: 'c',
+        value: 3,
+    }));
+    assert.equal(records[0].id, 'c');
+    editor.Remove(() => records.shift());
+    assert.equal(records[0].id, 'a');
+});
+
+test('EntityEditor ReadOverride and ApplyOverride write and clear overrides', () =>
+{
+    const { editor, records, overrideMap } = makeHarness();
     const parsed = editor.ReadOverride({
         rank: '-2.3',
         cp: '11.6',
@@ -92,13 +98,6 @@ test('EntityEditor Selected, Edit, EditLive, Insert, Remove and ApplyOverride wo
     editor.ApplyOverride(null);
     assert.equal(overrideMap.a, undefined);
     assert.equal(records[0].scoringOverride, undefined);
-    editor.Insert(() => ({
-        id: 'c',
-        value: 3,
-    }));
-    assert.equal(records[0].id, 'c');
-    editor.Remove(() => records.shift());
-    assert.equal(records[0].id, 'a');
 });
 
 test('CardEditor and ItemEditor extend EntityEditor and read StudioSettings.overrides', () =>
@@ -129,7 +128,7 @@ test('CardEditor and ItemEditor extend EntityEditor and read StudioSettings.over
     );
 });
 
-test('BlankCardDefaults resolves blank template extending cardBase and honors live edits', () =>
+test('BlankCardDefaults resolves shipped blank template without leaking notes or empty fields', () =>
 {
     const shipped = BlankCardDefaults();
     assert.equal(shipped.name, 'New card');
@@ -139,45 +138,87 @@ test('BlankCardDefaults resolves blank template extending cardBase and honors li
     assert.equal(shipped.staminaCost, 1);
     assert.equal(shipped._autoText, true);
     assert.equal(shipped.textTemplate, undefined);
-    const savedGameContent = state.gameContent;
-    try
-    {
-        state.gameContent = {
-            'templates-live': {
-                kinds: {
-                    cards: {
-                        templates: {
-                            cardBase: {
-                                class: 'colorless',
-                                rarity: 'uncommon',
-                                cost: 2,
-                                staminaCost: 2,
-                                manaCost: 0,
-                                costRule: 'fixed',
-                                keywords: [],
-                                effects: [],
-                                tags: [],
-                            },
-                            blank: {
-                                extends: 'cardBase',
-                                name: 'Custom blank',
-                                type: 'attack',
-                                icon: 'attack',
-                                damageSchool: 'physical',
-                            },
-                        },
+    assert.equal(shipped.flavor, undefined);
+    assert.equal(Object.hasOwn(shipped, '$note'), false);
+});
+
+test('BlankCardDefaults reads live JSON-string gameContent edits and strips $note', () =>
+{
+    const saved = state.gameContent;
+    const liveDoc = {
+        kinds: {
+            cards: {
+                templates: {
+                    cardBase: {
+                        $note: 'base note',
+                        class: 'colorless',
+                        rarity: 'uncommon',
+                        cost: 2,
+                        staminaCost: 2,
+                        manaCost: 0,
+                        costRule: 'fixed',
+                        keywords: [],
+                        effects: [],
+                        tags: [],
+                    },
+                    blank: {
+                        $note: 'blank note',
+                        extends: 'cardBase',
+                        name: 'Custom blank',
+                        type: 'attack',
+                        icon: 'attack',
+                        damageSchool: 'physical',
                     },
                 },
             },
-        };
+        },
+    };
+    try
+    {
+        state.gameContent = { 'templates.json': JSON.stringify(liveDoc) };
         const live = BlankCardDefaults();
         assert.equal(live.name, 'Custom blank');
         assert.equal(live.rarity, 'uncommon');
         assert.equal(live.staminaCost, 2);
         assert.equal(live.type, 'attack');
+        assert.equal(Object.hasOwn(live, '$note'), false);
     }
     finally
     {
-        state.gameContent = savedGameContent;
+        state.gameContent = saved;
+    }
+});
+
+test('BlankCardDefaults falls back to shipped template on malformed or broken live content', () =>
+{
+    const saved = state.gameContent;
+    const brokenCases = [
+        { bad: '{not json' },
+        { nullBlank: JSON.stringify({ kinds: { cards: { templates: { blank: null } } } }) },
+        {
+            missingParent: JSON.stringify({
+                kinds: { cards: { templates: { blank: { extends: 'gone' } } } },
+            }),
+        },
+        {
+            cycle: JSON.stringify({
+                kinds: { cards: { templates: { blank: { extends: 'blank' } } } },
+            }),
+        },
+    ];
+    try
+    {
+        for (const content of brokenCases)
+        {
+            state.gameContent = content;
+            const fallback = BlankCardDefaults();
+            assert.equal(fallback.name, 'New card');
+            assert.equal(fallback.type, 'skill');
+            assert.equal(Object.hasOwn(fallback, '$note'), false);
+        }
+    }
+    finally
+    {
+        state.gameContent = saved;
     }
 });

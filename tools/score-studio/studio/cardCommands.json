@@ -37,10 +37,11 @@
   "blankTemplate": {
     "$note": "The kind and template id in templates.json resolved for New > Blank.",
     "kind": "cards",
-    "name": "blank"
+    "name": "blank",
+    "stringType": "string",
+    "objectType": "object"
   },
   "blankCardFlags": {
-    "$note": "Studio-only workflow flags applied when New > Blank creates a draft card.",
     "_custom": true,
     "_edited": true,
     "_autoName": false,
