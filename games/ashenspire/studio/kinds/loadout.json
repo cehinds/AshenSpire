@@ -30,6 +30,10 @@
       "zone": "center"
     }
   },
+  "code": {
+    "$note": "How the Code view follows this kind: the Studio field that holds its selection (none when the Inspector holds it) and where the record sits in its JSON document.",
+    "recordPath": []
+  },
   "actions": {
     "new": "newLoadout",
     "menu": [
@@ -38,6 +42,11 @@
       "toggleLocalDeploy",
       "adjustArt",
       "clearArt",
+      "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
       "separator",
       "copyJson",
       "exportJson",
@@ -76,6 +85,16 @@
         "assignedClassId",
         "notes"
       ]
+    }
+  ],
+  "references": [
+    {
+      "path": "itemKeys[]",
+      "kind": "item"
+    },
+    {
+      "path": "boxArt.cardId",
+      "kind": "card"
     }
   ]
 }

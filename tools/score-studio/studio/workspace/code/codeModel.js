@@ -117,6 +117,47 @@ export function KeyLineRange(text, keys)
     };
 }
 
+/**
+ * Where one line sits in a text, as KeyLineRange gives it; null when the text has no such line.
+ * line counts from 1.
+ */
+export function LineRange(text, line)
+{
+    const lines = text.split(json.lineBreak);
+    const at = line - FIRST_LINE;
+    if (at < START || at >= lines.length)
+    {
+        return null;
+    }
+    return {
+        startLine: line,
+        endLine: line,
+        start: offsetOfLine(lines, at),
+        end: offsetOfLine(lines, at) + lines[at].length,
+    };
+}
+
+/**
+ * True when a drawn editor may stay as it is: the same file with the same text, and nothing
+ * asked of it (a reveal or a scroll to a range). A change that only adds or removes tabs then
+ * leaves the textarea, its focus, its caret and its native undo alone.
+ */
+export function EditorStays({
+    shownPath,
+    activePath,
+    shownText,
+    liveText,
+    revealPending,
+    scrollRequested,
+})
+{
+    return Boolean(shownPath)
+        && shownPath === activePath
+        && shownText === liveText
+        && !revealPending
+        && !scrollRequested;
+}
+
 /** How many lines the text has. */
 export function LineCount(text)
 {

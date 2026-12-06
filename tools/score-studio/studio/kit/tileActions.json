@@ -88,6 +88,26 @@
       "textKey": "gallery.boxArt.menu.clearArt",
       "iconPath": "M18 6L6 18M6 6l12 12"
     },
+    "goToJson": {
+      "textKey": "workspaceNav.menu.goToJson",
+      "shortcut": "F12",
+      "iconPath": "M8 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2 4M16 4c2 0 2 2 2 4s0 3 2 4c-2 1-2 2-2 4s0 4-2 4"
+    },
+    "peekJson": {
+      "textKey": "workspaceNav.menu.peekJson",
+      "shortcut": "Alt+F12",
+      "iconPath": "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"
+    },
+    "goToCode": {
+      "textKey": "workspaceNav.menu.goToCode",
+      "shortcut": "▸",
+      "iconPath": "M9 6l-6 6 6 6M15 6l6 6-6 6"
+    },
+    "findReferences": {
+      "textKey": "workspaceNav.menu.findReferences",
+      "shortcut": "Shift+F12",
+      "iconPath": "M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l5 5"
+    },
     "toggleLocalDeploy": {
       "textKey": "gallery.tileActions.toggleLocalDeploy",
       "iconPath": "M12 15V3M7 8l5-5 5 5M5 21h14"

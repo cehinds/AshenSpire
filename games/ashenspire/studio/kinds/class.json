@@ -65,6 +65,10 @@
       "zone": "center"
     }
   },
+  "code": {
+    "$note": "How the Code view follows this kind: the Studio field that holds its selection (none when the Inspector holds it) and where the record sits in its JSON document.",
+    "recordPath": []
+  },
   "actions": {
     "new": "newClass",
     "menu": [
@@ -72,6 +76,11 @@
       "duplicate",
       "adjustArt",
       "clearArt",
+      "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
       "separator",
       "delete"
     ]
@@ -126,6 +135,12 @@
       "id": "holds",
       "titleKey": "workspaceInspector.record.sections.holds",
       "holds": true
+    }
+  ],
+  "references": [
+    {
+      "path": "boxArt.cardId",
+      "kind": "card"
     }
   ]
 }

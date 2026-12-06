@@ -40,6 +40,7 @@ import workspaceTopbarText from './studioText/workspaceTopbar.json' with { type:
 import workspaceHostedText from './studioText/workspaceHosted.json' with { type: 'json' };
 import workspaceDebugText from './studioText/workspaceDebug.json' with { type: 'json' };
 import workspaceExplorerText from './studioText/workspaceExplorer.json' with { type: 'json' };
+import workspaceNavText from './studioText/workspaceNav.json' with { type: 'json' };
 import cardTriggersText from './studioText/cardTriggers.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
@@ -82,6 +83,7 @@ const STUDIO_TEXT = Object.freeze(
         workspaceHosted: workspaceHostedText,
         workspaceDebug: workspaceDebugText,
         workspaceExplorer: workspaceExplorerText,
+        workspaceNav: workspaceNavText,
         cardTriggers: cardTriggersText,
     },
 );
