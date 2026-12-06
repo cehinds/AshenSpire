@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
-import storageConfig from '../tools/score-studio/studio/config/storage.json' with { type: 'json' };
+import { StorageKeys } from '../tools/score-studio/studio/kit/storage.js';
 import {
   initCardEditorDock,
   CARD_EDITOR_DOCK_KEY,
@@ -11,7 +11,7 @@ import { GalleryKind } from '../tools/score-studio/workingContext.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from '../tools/score-studio/addCardTile.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
 
-const storageKeys = storageConfig.keys;
+const storageKeys = StorageKeys;
 
 // The fixture's cards and the filter notice's parts, for the filter notice test.
 const FilterNoteFixture = Object.freeze({

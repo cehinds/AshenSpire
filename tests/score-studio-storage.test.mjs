@@ -22,8 +22,9 @@ test('StorageKeys and StorageKey expose every key named in config/storage.json',
     assert.ok(names.length >= 10, 'config/storage.json lists the Studio storage keys');
     for (const name of names)
     {
-        assert.equal(StorageKeys[name], storageConfig.keys[name]);
-        assert.equal(StorageKey(name), storageConfig.keys[name]);
+        const expected = storageConfig.prefix + storageConfig.keys[name];
+        assert.equal(StorageKeys[name], expected);
+        assert.equal(StorageKey(name), expected);
     }
 });
 
@@ -35,8 +36,8 @@ test('StorageKeys and StorageKey throw on an unknown key name', () =>
 
 test('Studio modules read their exported storage keys from config/storage.json', () =>
 {
-    assert.equal(WorkingContextKey, storageConfig.keys.workingContext);
-    assert.equal(CARD_EDITOR_DOCK_KEY, storageConfig.keys.editorDocked);
-    assert.equal(GALLERY_ZOOM_KEYS.cards, storageConfig.keys.galleryZoomCards);
-    assert.equal(GALLERY_ZOOM_KEYS.items, storageConfig.keys.galleryZoomItems);
+    assert.equal(WorkingContextKey, StorageKeys.workingContext);
+    assert.equal(CARD_EDITOR_DOCK_KEY, StorageKeys.editorDocked);
+    assert.equal(GALLERY_ZOOM_KEYS.cards, StorageKeys.galleryZoomCards);
+    assert.equal(GALLERY_ZOOM_KEYS.items, StorageKeys.galleryZoomItems);
 });

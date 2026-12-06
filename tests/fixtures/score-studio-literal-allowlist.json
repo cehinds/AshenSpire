@@ -523,7 +523,7 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/storage.js": {
-      "max": 2
+      "max": 5
     },
     "tools/score-studio/studio/kit/studioConfig.js": {
       "max": 10
