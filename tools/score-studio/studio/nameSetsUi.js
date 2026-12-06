@@ -237,7 +237,7 @@ function saveNamesAs(label)
     Notify(nameSetText.saved, {
         label: set.label,
         fileName,
-    }));
+    });
 }
 
 function saveNames()
@@ -312,7 +312,7 @@ function applyLoadedSets(sets)
         label: set.label,
         count,
         more,
-    }));
+    });
 }
 
 async function loadNamesFile(event)

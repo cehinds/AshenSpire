@@ -125,7 +125,7 @@ export function DuplicateSelectedCard(name = '')
     Notify(commandText.duplicated, {
         source: source.name,
         name: shownName,
-    }));
+    });
     return copy;
 }
 

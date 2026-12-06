@@ -111,7 +111,7 @@ export function ApplyPendingWeights()
     Notify(stagingText.applied, {
         count,
         shifted,
-    }));
+    });
 }
 
 export function DiscardPendingWeights()
@@ -153,7 +153,7 @@ export function StageWholeScoring(incoming, sourceName)
     Notify(stagingText.staged, {
         source: sourceName,
         count: PendingWeightCount(),
-    }));
+    });
 }
 
 export function UpdateWeightsToolbar()
