@@ -210,6 +210,74 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fixture.trigger.discardChoose",
+      "name": "Fixture Discard Choose",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [
+            {
+              "op": "discard",
+              "amount": 1,
+              "choose": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.trigger.moveChoose",
+      "name": "Fixture Move Choose",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [
+            {
+              "op": "moveCards",
+              "from": "hand",
+              "to": "discard",
+              "amount": 1,
+              "selection": "choose"
+            }
+          ]
+        }
+      ]
     }
   ],
   "tags": [
