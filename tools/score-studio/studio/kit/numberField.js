@@ -3,7 +3,12 @@
 /** Parses a raw input under { round, min, max }; returns null for blank or non-finite values. */
 export function ParseNumberField(raw, rule = {})
 {
-    if (raw === null || raw === undefined)
+    if (
+        raw === null
+        || raw === undefined
+        || raw === true
+        || raw === false
+    )
     {
         return null;
     }
@@ -28,13 +33,19 @@ export function ParseNumberField(raw, rule = {})
     {
         value = Math.min(rule.max, value);
     }
-    return value;
+    return value === 0
+        ? 0
+        : value;
 }
 
 /** Parses each field in valuesByField using rulesByField[field], omitting blank/invalid entries. */
 export function ReadNumberFields(valuesByField, rulesByField)
 {
     const result = {};
+    if (!valuesByField)
+    {
+        return result;
+    }
     for (const [field, raw] of Object.entries(valuesByField))
     {
         const rule = rulesByField && Object.hasOwn(rulesByField, field)

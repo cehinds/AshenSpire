@@ -18,6 +18,7 @@ const {
     files: FileName,
     paths: SectionPath,
     types: ValueType,
+    depths: CheckDepth,
     errors: ErrorPrefix,
 } = configMeta;
 const UNFILLED_TOKEN = /\{[\w.:]+\}/;
@@ -25,7 +26,9 @@ const UNFILLED_TOKEN = /\{[\w.:]+\}/;
 /** A whole config file by name, such as 'dom'. */
 export function StudioConfig(fileName)
 {
-    const config = ConfigFiles[fileName];
+    const config = Object.hasOwn(ConfigFiles, fileName)
+        ? ConfigFiles[fileName]
+        : null;
     if (!config)
     {
         throw new Error(ErrorPrefix.unknownFile + fileName);
@@ -56,20 +59,51 @@ export function FillConfigTemplate(template, tokens)
     return filled;
 }
 
+function checkedObject(
+    section,
+    label,
+    depth,
+)
+{
+    return new Proxy(section, {
+        get(target, key)
+        {
+            if (typeof key !== ValueType.string)
+            {
+                return target[key];
+            }
+            if (!Object.hasOwn(target, key))
+            {
+                throw new Error(`${ErrorPrefix.missingValue}${label}.${key}`);
+            }
+            const value = target[key];
+            if (
+                depth > 1
+                && value
+                && typeof value === ValueType.object
+                && !Array.isArray(value)
+            )
+            {
+                return checkedObject(
+                    value,
+                    `${label}.${key}`,
+                    depth - 1,
+                );
+            }
+            return value;
+        },
+    });
+}
+
 /** A config object whose unknown keys throw instead of reading as undefined. */
 export function ConfigSection(fileName, path)
 {
     const section = ConfigValue(fileName, path);
-    return new Proxy(section, {
-        get(target, key)
-        {
-            if (typeof key !== ValueType.string || key in target)
-            {
-                return target[key];
-            }
-            throw new Error(`${ErrorPrefix.missingValue}${fileName}:${path}.${key}`);
-        },
-    });
+    return checkedObject(
+        section,
+        `${fileName}:${path}`,
+        CheckDepth.section,
+    );
 }
 
 /** Element ids in index.html that two or more modules share, from config/dom.json. */
@@ -79,4 +113,8 @@ export const DomIds = ConfigSection(FileName.dom, SectionPath.ids);
 export const DomSelectors = ConfigSection(FileName.dom, SectionPath.selectors);
 
 /** Tool settings edited in Game content -> Studio settings (config/studioSettings.json). */
-export const StudioSettings = StudioConfig(FileName.studioSettings);
+export const StudioSettings = checkedObject(
+    StudioConfig(FileName.studioSettings),
+    FileName.studioSettings,
+    CheckDepth.settings,
+);

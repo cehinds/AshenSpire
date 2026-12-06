@@ -30,11 +30,19 @@ let revision = 0;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
-        jumpHistory(stacks.undo, stacks.redo, ONE_STEP);
+        jumpHistory(
+            stacks.undo,
+            stacks.redo,
+            ONE_STEP,
+        );
     },
     redo: () =>
     {
-        jumpHistory(stacks.redo, stacks.undo, ONE_STEP);
+        jumpHistory(
+            stacks.redo,
+            stacks.undo,
+            ONE_STEP,
+        );
     },
 });
 
@@ -175,8 +183,16 @@ export function HistorySnapshots()
 /** Jumps back and forward by these counts, restoring the target state once. */
 export function StepHistory({ undo, redo })
 {
-    jumpHistory(stacks.undo, stacks.redo, undo);
-    jumpHistory(stacks.redo, stacks.undo, redo);
+    jumpHistory(
+        stacks.undo,
+        stacks.redo,
+        undo,
+    );
+    jumpHistory(
+        stacks.redo,
+        stacks.undo,
+        redo,
+    );
 }
 
 export function EditedCards()

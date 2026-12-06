@@ -25,7 +25,11 @@ import { StudioText } from '../studioText.js';
 import { ById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 import { StudioSettings } from './kit/studioConfig.js';
-import { CountText, Notify, TextGroup } from './kit/text.js';
+import {
+    CountText,
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import generatorTable from './poolGenerator.json' with { type: 'json' };
 
 const GENERATOR_CLASSES = Object.freeze([
@@ -194,10 +198,18 @@ function missesNote(plan)
     );
 }
 
+function positiveSetting(value, floor)
+{
+    return Number.isFinite(value)
+        ? Math.max(floor, value)
+        : floor;
+}
+
 function sampleNamesHtml(plan)
 {
+    const limit = positiveSetting(StudioSettings.limits.generatorSampleNames, 0);
     const names = plan.cards
-        .slice(0, StudioSettings.limits.generatorSampleNames)
+        .slice(0, limit)
         .map(card => `<li>${EscapeHtml(card.name)}</li>`)
         .join('');
     return `<ul class="${PreviewClass.sampleNames}">${names}</ul>`;
@@ -265,10 +277,12 @@ function jumpTowardTarget(
         };
     }
     const { fitProbeStep, minPrimaryAmount } = StudioSettings.generator;
+    const probeMagnitude = positiveSetting(fitProbeStep, 1);
+    const minAmount = positiveSetting(minPrimaryAmount, 1);
     const probeStep = startCp < target
-        ? fitProbeStep
-        : -fitProbeStep;
-    const probe = Math.max(minPrimaryAmount, startAmount + probeStep);
+        ? probeMagnitude
+        : -probeMagnitude;
+    const probe = Math.max(minAmount, startAmount + probeStep);
     if (probe === startAmount)
     {
         return {
@@ -278,7 +292,7 @@ function jumpTowardTarget(
     }
     const slope = (cpAt(probe) - startCp) / (probe - startAmount);
     const jumped = slope > 0
-        ? Math.max(minPrimaryAmount, Math.round(startAmount + (target - startCp) / slope))
+        ? Math.max(minAmount, Math.round(startAmount + (target - startCp) / slope))
         : probe;
     return {
         amount: jumped,
@@ -328,11 +342,12 @@ function stepTowardTarget(
         amount,
         gap: Math.abs(cp - target),
     };
-    const { fitStepLimit, minPrimaryAmount } = StudioSettings.generator;
+    const stepLimit = positiveSetting(StudioSettings.generator.fitStepLimit, 0);
+    const minAmount = positiveSetting(StudioSettings.generator.minPrimaryAmount, 1);
     const direction = Math.sign(target - cp) || -1;
     for (
         let step = 0;
-        best.gap > 0 && step < fitStepLimit && amount + direction >= minPrimaryAmount;
+        best.gap > 0 && step < stepLimit && amount + direction >= minAmount;
         step++
     )
     {

@@ -1,5 +1,5 @@
 {
-  "$note": "Combat sandbox config, read by studio/sandbox.js: ids, classes, intents, self targets, log limit, tags, prefixes, and StudioText groups.",
+  "$note": "Combat sandbox config, read by studio/sandbox.js: ids, classes, intents, self targets, tags, prefixes, and StudioText groups (log line cap and seed live in studio/config/studioSettings.json).",
   "testCardInstanceId": "studio-test-card",
   "deckInstancePrefix": "deck-",
   "numberType": "number",

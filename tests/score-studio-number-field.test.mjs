@@ -12,7 +12,14 @@ test('ParseNumberField handles blank, non-finite, rounding and min/max clamping'
     assert.equal(ParseNumberField('', { round: true }), null);
     assert.equal(ParseNumberField('   ', { round: true }), null);
     assert.equal(ParseNumberField(null, { round: true }), null);
+    assert.equal(ParseNumberField(undefined, { round: true }), null);
+    assert.equal(ParseNumberField(true, { round: true }), null);
+    assert.equal(ParseNumberField(false, { round: true }), null);
     assert.equal(ParseNumberField('abc', { round: true }), null);
+    assert.equal(ParseNumberField(Infinity, { round: true }), null);
+    assert.equal(ParseNumberField(-Infinity, { round: true }), null);
+    assert.equal(ParseNumberField(NaN, { round: true }), null);
+    assert.equal(Object.is(ParseNumberField('-0.4', { round: true }), 0), true);
     assert.equal(ParseNumberField('3.6', { round: true }), 4);
     assert.equal(ParseNumberField('3.6', { round: false }), 3.6);
     assert.equal(ParseNumberField('-2.4', {
@@ -62,5 +69,10 @@ test('ReadNumberFields applies card and item override rules from studioSettings.
             StudioSettings.overrides.card,
         ),
         {},
+    );
+    assert.deepEqual(ReadNumberFields(null, StudioSettings.overrides.card), {});
+    assert.deepEqual(
+        ReadNumberFields({ toString: '5.6' }, StudioSettings.overrides.card),
+        { toString: 5.6 },
     );
 });

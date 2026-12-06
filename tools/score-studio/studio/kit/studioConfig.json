@@ -8,8 +8,13 @@
     "ids": "ids",
     "selectors": "selectors"
   },
+  "depths": {
+    "section": 1,
+    "settings": 2
+  },
   "types": {
-    "string": "string"
+    "string": "string",
+    "object": "object"
   },
   "errors": {
     "unknownFile": "Score Studio config file is unknown: ",

@@ -11,7 +11,7 @@
       "id": "kitStudioConfig",
       "path": "./kit/studioConfig.js",
       "enabled": true,
-      "$note": "The one reader for studio/config/*.json: ConfigValue by dot path, ConfigSection, FillConfigTemplate, and DomIds and DomSelectors for the shared ids and selector templates in config/dom.json. No listeners."
+      "$note": "The one reader for studio/config/*.json: ConfigValue by dot path, ConfigSection, FillConfigTemplate, DomIds and DomSelectors (config/dom.json), and StudioSettings (config/studioSettings.json). No listeners."
     },
     {
       "id": "kitStorage",

@@ -1,5 +1,5 @@
 {
-  "$note": "The Score Studio toast stack (studio/toast.js): how long a toast stays, how many show at once, where the stack sits (a top anchor starts below the topbar, offsetTopPx is the gap) and what each part is called in the page.",
+  "$note": "The Score Studio toast stack (studio/toast.js): how many show at once, where the stack sits (a top anchor starts below the topbar, offsetTopPx is the gap) and what each part is called in the page (timing.toastVisibleMs lives in studio/config/studioSettings.json).",
   "elementId": "studio-toast",
   "containerClass": "studio-toast",
   "hiddenClass": "hidden",
