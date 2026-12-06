@@ -197,6 +197,18 @@
     "rightClickKinds": ["enemy", "card"],
     "$note_rightClickKinds": "A right-click on these objects opens Studio's menu even when the game is not being inspected, so Studio can act on them."
   },
+  "rewind": {
+    "$note": "Rewinding in the page: the game keeps a checkpoint of the fight (a combat snapshot, as a save writes one) every few commands, and Studio asks it to mount the nearest one at or before a point. Studio then plays the commands after it. If no checkpoint applies the game says so and Studio reloads instead. docs/score-studio/PLAYTEST-REWIND.md has the numbers.",
+    "toGame": {
+      "restore": "rewindRestore"
+    },
+    "toStudio": {
+      "restored": "rewindRestored",
+      "none": "rewindNone"
+    },
+    "maxCheckpoints": 80,
+    "$note_maxCheckpoints": "The most checkpoints kept; the oldest go first, but the start of the fight stays."
+  },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
     "toGame": {
