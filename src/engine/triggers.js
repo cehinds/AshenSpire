@@ -162,8 +162,8 @@ export function rangeHookSources(ctx, owner, additionalStatuses = []) {
     }
   }
   if (owner?.kind === 'player') {
-    // Live card triggers (a tag's included) schedule through maybeFire too, so the envelope reserves them.
-    for (const {key: cardKey, trigger} of CardTriggerSources(ctx, null, (entity) => ownerKeyFor(ctx, entity), owner)) rows.push({key: cardKey, trigger});
+    // Card triggers (a tag's included) schedule through maybeFire too. A card can be drawn or moved into hand mid-action, so every pile is reserved.
+    for (const {key: cardKey, trigger} of CardTriggerSources(ctx, null, (entity) => ownerKeyFor(ctx, entity), owner, true)) rows.push({key: cardKey, trigger});
   }
   for (const id of new Set([...Object.keys(owner?.statuses || {}),...additionalStatuses])) {
     const def=ctx.registries.statuses.has?.(id) ? ctx.registries.statuses.get(id) : null;
