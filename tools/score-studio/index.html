@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/topbarFit.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/hostedPanes.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/playFit.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/playDebugPanes.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/toolbarTray.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/deployNarrow.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/explorer/explorerActions.css" />
@@ -669,6 +670,10 @@
       </div>
       <iframe id="effects-timing-frame" data-text-title="sandboxTab.effects.frame" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
     </section>
+    <div id="replays-transfer" hidden>
+      <input id="input-replays-load-json" type="file" accept=".json,application/json" />
+      <button id="btn-replays-export-json" type="button"></button>
+    </div>
     <div id="fightsetups-transfer" hidden>
       <input id="input-fightsetups-load-json" type="file" accept=".json,application/json" />
       <button id="btn-fightsetups-export-json" type="button"></button>
