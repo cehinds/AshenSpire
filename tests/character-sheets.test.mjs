@@ -11,7 +11,7 @@ import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const clone = () => {
   const dir = mkdtempSync(join(tmpdir(), 'character-sheets-'));
-  for (const f of ['characters.json', 'enemyCards.json', 'gear.json', 'enemyRelics.json']) cpSync(join(DEFAULT_PACK, f), join(dir, f));
+  for (const f of ['characters.json', 'enemyCards.json', 'gear.json', 'enemyRelics.json', 'cards.json', 'cardPools.json']) cpSync(join(DEFAULT_PACK, f), join(dir, f));
   cpSync(join(DEFAULT_PACK, 'characters'), join(dir, 'characters'), { recursive: true });
   return dir;
 };
@@ -343,6 +343,42 @@ test('editing a player sheet changes its built row', () =>
     assert.notEqual(rows(dir).find(row => row.id === id).level, 7);
     assert.deepEqual(write(dir).problems, []);
     assert.equal(rows(dir).find(row => row.id === id).level, 7);
+  }
+  finally
+  {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a player relic is checked against the player relics, not the enemy relics', () =>
+{
+  const dir = clone();
+  const id = firstPlayerId();
+  try
+  {
+    const [enemyRelic] = JSON.parse(readFileSync(join(dir, 'enemyRelics.json'), 'utf8'));
+    edit(dir, id, sheet => { sheet.relics = [{ slot: 'relic1', ref: `relic:${enemyRelic.id}` }]; });
+    assert.match(plan(dir).problems.join('\n'), new RegExp(`relics\\[0\\]: unknown relic id "${enemyRelic.id}"`));
+    const [playerRelic] = JSON.parse(readFileSync(new URL('../content/source/relics.json', import.meta.url)));
+    edit(dir, id, sheet => { sheet.relics = [{ slot: 'relic1', ref: `relic:${playerRelic.id}` }]; });
+    assert.deepEqual(plan(dir).problems, []);
+  }
+  finally
+  {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a player deck card or pool id that no table holds is rejected', () =>
+{
+  const dir = clone();
+  const id = firstPlayerId();
+  try
+  {
+    edit(dir, id, sheet => { sheet.deck[0] = { card: 'fixture.noSuchCard', copies: 1 }; });
+    assert.match(plan(dir).problems.join('\n'), /deck\[0\]: unknown card id "fixture\.noSuchCard"/);
+    edit(dir, id, sheet => { sheet.deck[0] = { pool: 'fixtureNoSuchPool', copies: 1 }; });
+    assert.match(check(dir).join('\n'), /deck\[0\]: unknown pool id "fixtureNoSuchPool"/);
   }
   finally
   {

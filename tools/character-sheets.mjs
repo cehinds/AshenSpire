@@ -27,6 +27,7 @@ import {
 import { EXTENDS_KEY } from '../src/config/extendsMerge.js';
 import { ResolveContentEntry, UsesTemplates } from './lib/content-templates.mjs';
 import * as PlayerSheet from './lib/player-sheets.mjs';
+import sideTables from './lib/characterSheets.json' with { type: 'json' };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_PACK = join(ROOT, 'games/ashenspire/packs/core');
@@ -63,13 +64,39 @@ const display = name => String(name).replace(/_/g, ' ');
 const rowName = name => String(name).replace(/ /g, '_');
 export const ref = (type, id) => `${type}:${id}`;
 
+const PACK_TOKEN = '{pack}';
+const SHAPE_READERS = {
+  list: data => data.map(row => (row.definition ?? row).id),
+  cards: data => data.cards.map(row => (row.definition ?? row).id),
+  keys: data => Object.keys(data),
+};
+
+// The ids a side's table holds, read from the file the config names; a missing file holds none.
+const tablePath = ({ file }, pack) => resolve(ROOT, file.replace(PACK_TOKEN, pack));
+
+function tableIds(table, pack) {
+  const { shape } = table;
+  const path = tablePath(table, pack);
+  return existsSync(path) ? new Set(SHAPE_READERS[shape](json(path))) : new Set();
+}
+
+function playerIds(pack) {
+  const { relics, cards, pools } = sideTables.player;
+  return {
+    playerRelics: tableIds(relics, pack),
+    playerCards: new Set(cards.flatMap(table => [...tableIds(table, pack)])),
+    pools: tableIds(pools, pack),
+  };
+}
+
 export function loadPack(pack = DEFAULT_PACK) {
   return {
+    ...playerIds(pack),
     pack,
     rows: existsSync(join(pack, 'characters.json')) ? json(join(pack, 'characters.json')) : [],
     cards: json(join(pack, 'enemyCards.json')),
     gear: json(join(pack, 'gear.json')),
-    relics: json(join(pack, 'enemyRelics.json')),
+    relics: json(tablePath(sideTables.enemy.relics, pack)),
     sharedEnemies: [1, 2, 3].flatMap(act => json(join(ROOT, 'content/source/act' + act + 'Enemies.json'))),
   };
 }
@@ -138,6 +165,7 @@ function split(tag) {
 
 export function catalogOf(pack) {
   return { card: new Set(pack.cards.map(c => c.id)), gear: new Set(pack.gear.map(g => g.id)), relic: new Set(pack.relics.map(r => r.id)),
+    playerRelic: pack.playerRelics, playerCard: pack.playerCards, pool: pack.pools,
     enemy: new Set(pack.rows.filter(r => r.tags.includes(ENEMY_TAG)).map(r => r.id)),
     enemyMoves: new Map((pack.sharedEnemies || []).map(row => [row.id, Object.keys(row.moves || {})])) };
 }
@@ -280,7 +308,7 @@ export function loadSheets(pack) {
   });
 }
 
-// Every pack's sheets are enemy sheets, so templates are looked up by the Core enemies folder.
+// Templates are looked up by the Core characters folder, whichever pack the sheet is in.
 function resolvedSheet(file, authored)
 {
   return ResolveContentEntry(join(sheetsDir(DEFAULT_PACK), file), authored);
@@ -359,7 +387,6 @@ export function buildReference(pack, sheets) {
   }
   for (const { sheet } of sheets.filter(loaded => !isEnemySheet(loaded.sheet))) {
     sheet.equipment.forEach(g => used.gear.add(bare(g.ref)));
-    sheet.relics.forEach(g => used.relic.add(bare(g.ref)));
   }
   const cards = {}, gear = {}, relics = {}, enemies = {};
   for (const c of pack.cards) cards[ref('card', c.id)] = { name: display(c.name), type: c.type, cost: { stamina: c.staminaCost ?? c.cost, mana: c.manaCost ?? 0 }, text: short(c.textTemplate), usedBy: [...used.card].includes(c.id) ? 'enemy sheet' : 'unused' };

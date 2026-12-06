@@ -124,7 +124,22 @@ export function ToRow(sheet, { bare, rowName, inOrder })
   return inOrder(row, sheet.keyOrder?.row);
 }
 
-function deckProblems(sheet, where)
+const CARD_KEY = 'card';
+const POOL_KEY = 'pool';
+
+// A card id or a pool id must exist in the tables the catalog holds for the player side.
+function deckIdProblems(entry, at, catalog)
+{
+  const known = {
+    [CARD_KEY]: catalog.playerCard,
+    [POOL_KEY]: catalog.pool,
+  };
+  return [CARD_KEY, POOL_KEY]
+    .filter(key => typeof entry[key] === 'string' && !known[key].has(entry[key]))
+    .map(key => `${at}: unknown ${key} id "${entry[key]}"`);
+}
+
+function deckProblems(sheet, where, catalog)
 {
   return sheet.deck.flatMap((entry, index) =>
   {
@@ -141,6 +156,7 @@ function deckProblems(sheet, where)
       problems.push(`${at}: copies must be a whole number of 1 or more`);
     }
     problems.push(...stray.map(key => `${at}: unknown key "${key}"`));
+    problems.push(...deckIdProblems(entry, at, catalog));
     return problems;
   });
 }
@@ -180,8 +196,12 @@ export function Problems(sheet, file, { unknownKeys, checkRef, catalog })
   });
   sheet.relics.forEach((slot, index) =>
   {
-    problems.push(...checkRef(slot.ref, RELIC_TYPE, `${where} relics[${index}]`, catalog));
+    const playerCatalog = {
+      ...catalog,
+      [RELIC_TYPE]: catalog.playerRelic,
+    };
+    problems.push(...checkRef(slot.ref, RELIC_TYPE, `${where} relics[${index}]`, playerCatalog));
   });
-  problems.push(...deckProblems(sheet, where));
+  problems.push(...deckProblems(sheet, where, catalog));
   return problems;
 }

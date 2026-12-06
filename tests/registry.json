@@ -11350,7 +11350,9 @@
         "every character row, player or enemy, has one sheet": true,
         "a sheet order decides its row position; a sheet without one follows by id": true,
         "a player sheet is checked for its own fields": true,
-        "editing a player sheet changes its built row": true
+        "editing a player sheet changes its built row": true,
+        "a player relic is checked against the player relics, not the enemy relics": true,
+        "a player deck card or pool id that no table holds is rejected": true
       }
     },
     "tests/enemy-stance-sprites.test.mjs": {
