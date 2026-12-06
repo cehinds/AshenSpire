@@ -103,6 +103,13 @@ function pickWithAffinity(rng, options, affinity) {
  * With `tierId` (model/levelLists.js: 'act1'..), after the rarity roll the rarity's candidates are narrowed to that tier's combat-power
  * rank band; a band with none left keeps the whole rarity pool. The filter draws nothing. Absent `tierId`: unfiltered, as before.
  */
+function isCardPoolOperational(registries, id, def)
+{
+  if (!def || def.disabled === true) return false;
+  if (registries.cards?.isOperational?.(id) === false) return false;
+  return true;
+}
+
 export function rollCardRewardIds(registries, rng, { classId, pool, relicIds = [], flatRarity = false, combatExpansionVersion = 1, tierId = null }) {
   const bal = registries.balance.rewards;
   let count = bal.cardChoices;
@@ -116,6 +123,7 @@ export function rollCardRewardIds(registries, rng, { classId, pool, relicIds = [
   const byRarity = {};
   for (const id of cardPool) {
     const def = registries.cards.get(id);
+    if (!isCardPoolOperational(registries, id, def)) continue;
     (byRarity[def.rarity] = byRarity[def.rarity] || []).push(id);
   }
   const rarities = Object.keys(weights).filter((r) => byRarity[r] && byRarity[r].length && weights[r] > 0);
@@ -216,6 +224,7 @@ export function rollSkillDraftIds(registries, rng, { classId, loadout, skillId, 
   const byRarity = {};
   for (const id of registries.classes.get(classId).cardPool) {
     const def = registries.cards.get(id);
+    if (!isCardPoolOperational(registries, id, def)) continue;
     // Authored ability grades are earned by their own persisted lesson offer.
     // Legacy proficiency drafts apply the old rank overlay and cannot grant them.
     if(registries.progressionEnabled&&def.gradeProfiles)continue;
@@ -366,7 +375,7 @@ export function buildShopStock(registries, rng, run) {
 
   const relicPool = registries.relics
     .all()
-    .filter((r) => relicInRewardPool(r) && ['common', 'uncommon', 'rare'].includes(r.rarity) && !run.relics.includes(r.id))
+    .filter((r) => !r.disabled && relicInRewardPool(r) && ['common', 'uncommon', 'rare'].includes(r.rarity) && !run.relics.includes(r.id))
     .map((r) => r.id);
   const relics = [];
   for (let i = 0; i < bal.relicStock && relicPool.length; i++) {
@@ -412,7 +421,8 @@ function rollShopCards(registries, rng, classId, count, combatExpansionVersion =
     .all()
     .filter((c) => c.class === 'colorless' && SHOP_RARITIES.includes(c.rarity) && !artIds.has(c.id) && (c.minCombatExpansionVersion || 1) <= combatExpansionVersion)
     .map((c) => c.id);
-  const pool = [...registries.classes.get(classId).cardPool, ...colorless];
+  const pool = [...registries.classes.get(classId).cardPool, ...colorless]
+    .filter((id) => isCardPoolOperational(registries, id, registries.cards.get(id)));
   const out = [];
   while (out.length < count && pool.length) {
     const id = rng.pick('shop', pool);
