@@ -4,7 +4,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import {
   CreateReplayContext,
   ReadSnapshot,
@@ -12,7 +11,7 @@ import {
   SeedsFor,
   ReplayFight,
   ReplayFightToState,
-  SnapshotUrl,
+  SnapshotPath,
 } from '../tools/character-replay.mjs';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
 
@@ -32,7 +31,7 @@ test('the snapshot holds every enemy in the roster for every seed', () =>
 
 test('the snapshot file stays under the QA evidence size limit', () =>
 {
-  const bytes = statSync(fileURLToPath(SnapshotUrl(context))).size;
+  const bytes = statSync(SnapshotPath(context)).size;
   assert.ok(bytes < SIZE_LIMIT_BYTES, `snapshot is ${bytes} bytes`);
 });
 

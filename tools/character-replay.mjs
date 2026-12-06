@@ -12,6 +12,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProfile } from './coresim.mjs';
 import { createRunState } from '../src/model/state.js';
@@ -28,8 +29,10 @@ import
   IsEngineRefusal,
 } from './simbot.mjs';
 
-const CONFIG_URL = new URL('./character-replay.config.json', import.meta.url);
-const ROOT_URL = new URL('../', import.meta.url);
+const THIS_FILE = fileURLToPath(import.meta.url);
+const TOOLS_DIRECTORY = dirname(THIS_FILE);
+const CONFIG_PATH = join(TOOLS_DIRECTORY, 'character-replay.config.json');
+const ROOT_DIRECTORY = dirname(TOOLS_DIRECTORY);
 const PLAY_PREFIX = 'p';
 const TARGET_SEPARATOR = '.';
 const END_TURN_TOKEN = 'e';
@@ -41,7 +44,7 @@ const SNAPSHOT_VERSION = 1;
 
 export function LoadReplayConfig()
 {
-  return JSON.parse(readFileSync(CONFIG_URL, 'utf8'));
+  return JSON.parse(readFileSync(CONFIG_PATH, 'utf8'));
 }
 
 export function CreateReplayContext()
@@ -253,14 +256,14 @@ export function PlayAllFights(context)
   return { version: SNAPSHOT_VERSION, fights };
 }
 
-export function SnapshotUrl(context)
+export function SnapshotPath(context)
 {
-  return new URL(context.config.snapshotPath, ROOT_URL);
+  return join(ROOT_DIRECTORY, context.config.snapshotPath);
 }
 
 export function ReadSnapshot(context)
 {
-  return JSON.parse(readFileSync(SnapshotUrl(context), 'utf8'));
+  return JSON.parse(readFileSync(SnapshotPath(context), 'utf8'));
 }
 
 function differences(expected, actual)
@@ -290,7 +293,7 @@ function main(argument)
   console.log(`${snapshot.fights.length} fights in ${seconds}s (${open} left open at the turn cap)`);
   if (argument === '--write')
   {
-    writeFileSync(SnapshotUrl(context), `${JSON.stringify(snapshot)}\n`);
+    writeFileSync(SnapshotPath(context), `${JSON.stringify(snapshot)}\n`);
     console.log(`wrote ${context.config.snapshotPath}`);
     return 0;
   }
@@ -304,7 +307,7 @@ function main(argument)
   return 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url))
+if (process.argv[1] === THIS_FILE)
 {
   process.exitCode = main(process.argv[2]);
 }
