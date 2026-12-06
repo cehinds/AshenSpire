@@ -1,6 +1,6 @@
 // The Code view's pure model: where JSON text goes wrong, where the caret is, and the check that
 // runs before anything is applied. The caller passes the document, so a test can feed fixtures.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 
 const { json } = explorer;
 const FIRST_LINE = 1;

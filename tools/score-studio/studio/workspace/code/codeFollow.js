@@ -1,6 +1,6 @@
 // The Code view follows what Studio has selected: a card or equipment chosen in the gallery opens
 // its JSON, unless the file that shows has edits that are not applied yet.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { state } from '../../studioState.js';
 import { CodeHasEdits } from './codeView.js';

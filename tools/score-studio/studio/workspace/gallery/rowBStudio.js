@@ -1,7 +1,7 @@
 // What row B's controls do in Studio: search and class choices reach Studio's gallery state, the
 // All box selects tiles through Studio's selection, and Undo and Redo run Studio's history.
-import rowB from '../config/rowB.json' with { type: 'json' };
-import toolbarConfig from '../../galleryToolbar.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
+import toolbarConfig from '../../galleryToolbarConfig.js';
 import { ShareSearchWithItems } from '../../gallerySearchShare.js';
 import {
     ClearSelectionOfKind,

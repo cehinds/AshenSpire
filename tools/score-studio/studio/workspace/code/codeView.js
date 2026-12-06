@@ -1,6 +1,6 @@
 // K, Code: the mockup's tabs, gutter, editor and status line in the pane body. The editor is a
 // plain text area (no editor library is loaded), so it works without a network.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { Toast } from '../../toast.js';

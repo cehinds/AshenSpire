@@ -1,5 +1,5 @@
 {
-  "$note": "The shared gallery tile actions read by tileActions.js: the hover checkbox, the three-dot button, the action menu per tile kind and the CSS sizes. Words are in studioText/gallery.json under tileActions.",
+  "$note": "The shared gallery tile actions read by tileActions.js: the hover checkbox, the three-dot button, the entries a menu can hold and the CSS sizes. Which entries each kind's menu holds is in its kind file. Words are in studioText/gallery.json under tileActions.",
   "sizes": {
     "$note": "Pixel sizes written to CSS variables by InstallTileActionStyles; tileActions.css reads them.",
     "checkboxPx": 16,
@@ -62,6 +62,11 @@
       "shortcut": "Ctrl+D",
       "iconPath": "M9 9h11v11H9zM5 15V4h11"
     },
+    "setActive": {
+      "textKey": "gallery.tileActions.setActive",
+      "activeTextKey": "gallery.tileActions.clearActive",
+      "iconPath": "M5 13l4 4L19 7"
+    },
     "addToDeck": {
       "textKey": "gallery.tileActions.addToDeck",
       "iconPath": "M12 5v14M5 12h14"
@@ -101,24 +106,6 @@
       "shortcut": "Del",
       "danger": true,
       "iconPath": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
-    }
-  },
-  "kinds": {
-    "card": {
-      "$note": "A card tile: add it to a deck.",
-      "entries": ["edit", "duplicate", "addToDeck", "useArtFor", "separator", "copyJson", "exportJson", "separator", "delete"]
-    },
-    "item": {
-      "$note": "An equipment tile: add it to a loadout.",
-      "entries": ["edit", "duplicate", "addToLoadout", "separator", "copyJson", "exportJson", "separator", "delete"]
-    },
-    "deck": {
-      "$note": "A deck tile: it can deploy locally and carry box art.",
-      "entries": ["edit", "duplicate", "toggleLocalDeploy", "adjustArt", "clearArt", "separator", "copyJson", "exportJson", "separator", "delete"]
-    },
-    "loadout": {
-      "$note": "A loadout tile: it can deploy locally and carry box art.",
-      "entries": ["edit", "duplicate", "toggleLocalDeploy", "adjustArt", "clearArt", "separator", "copyJson", "exportJson", "separator", "delete"]
     }
   }
 }

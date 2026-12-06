@@ -12,7 +12,10 @@
     "loadout": "loadout",
     "deck": "deck",
     "card": "card",
-    "item": "gear"
+    "item": "gear",
+    "class": "class",
+    "active": "active",
+    "activeTip": "The active deck list. Playtest plays with it and the card pool counts it."
   },
   "meta": {
     "$note": "The second line of a tile, after the class: a card's type and combat power, equipment's kind and rarity.",
@@ -30,18 +33,36 @@
       "other": "{count} gear"
     },
     "classless": "Classless",
-    "classSeparator": " · "
+    "classSeparator": " · ",
+    "classDecks": {
+      "$note": "Singular and plural forms of a class tile count.",
+      "one": "{count} deck",
+      "other": "{count} decks"
+    },
+    "classLoadouts": {
+      "$note": "Singular and plural forms of a class tile count.",
+      "one": "{count} loadout",
+      "other": "{count} loadouts"
+    },
+    "classBuiltIn": "Built in",
+    "classCustom": "Custom",
+    "noDescription": "No description.",
+    "classStarter": "{starter} starter",
+    "starterDeck": "Starter deck"
   },
   "preview": {
     "$note": "What a deck or loadout tile shows while it is empty.",
     "emptyDeck": "Empty. Drag cards here.",
-    "emptyLoadout": "Empty. Drag gear here."
+    "emptyLoadout": "Empty. Drag gear here.",
+    "emptyClass": "Holds nothing yet. Give it decks and loadouts."
   },
   "new": {
     "$note": "The + New tile: a word and a tip per kind, and the name of a new loadout. {label} and {tip} are filled in.",
     "loadoutLabel": "Loadout",
     "loadoutTip": "A gear list for a class.",
     "loadoutName": "New loadout",
+    "classLabel": "Class",
+    "classTip": "A role that holds decks and loadouts.",
     "deckLabel": "Deck",
     "deckTip": "A card list for a class.",
     "cardLabel": "Card",

@@ -1,6 +1,6 @@
 // Fills the box and list facts of a tile only when it nears the viewport, through one observer
 // with the same margin the faces use, so the first paint of a view does not price every card.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { CreateLazyRenderer } from '../../kit/lazyRender.js';
 
 const observerOptions = { rootMargin: gallery.limits.faceMargin };

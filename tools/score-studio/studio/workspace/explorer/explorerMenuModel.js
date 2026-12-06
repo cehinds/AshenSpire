@@ -1,6 +1,6 @@
 // The Solution Explorer's right-click menus as data: which entries a folder, a record or a Save
 // file gets, and whether each can run. Pure: the view says which entries it has a runner for.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 
 const { nodeClasses, folderKinds, menus, entries, swallowWithoutRow } = actions;
