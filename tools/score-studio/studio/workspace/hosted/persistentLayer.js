@@ -31,7 +31,10 @@ function stackedValue(slot)
     {
         const style = getComputedStyle(node);
         const value = Number.parseInt(style.zIndex, persistent.radix);
-        if (style.position !== persistent.unstackedPosition && style.zIndex !== persistent.autoZ && !Number.isNaN(value))
+        if (
+            style.position !== persistent.unstackedPosition && style.zIndex !== persistent.autoZ
+            && !Number.isNaN(value)
+        )
         {
             found = value;
         }
@@ -41,7 +44,9 @@ function stackedValue(slot)
 
 function clipsOverflow(style)
 {
-    return persistent.overflowProperties.some((property) => persistent.clipOverflows.includes(style[property]));
+    return persistent.overflowProperties.some((property) =>
+        persistent.clipOverflows.includes(style[property])
+    );
 }
 
 // The part of the slot that no scrolling or clipping ancestor cuts off, or null when none is left.

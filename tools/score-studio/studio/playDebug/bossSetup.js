@@ -71,7 +71,11 @@ function rulesOf(rules)
             : undefined,
     };
     return Object.values(known).some((value) => value !== undefined)
-        ? { rules: Object.fromEntries(Object.entries(known).filter(([, value]) => value !== undefined)) }
+        ? {
+            rules: Object.fromEntries(
+                Object.entries(known).filter(([, value]) => value !== undefined),
+            ),
+        }
         : {};
 }
 
@@ -93,7 +97,9 @@ export function FightSetupOf(description, recording, id, name)
                 ? { startingHand: hand }
                 : {}),
             ...(whenWhole(description.pools?.maxHp) ? { maxHp: description.pools.maxHp } : {}),
-            ...(whenWhole(description.pools?.maxMana) ? { maxMana: description.pools.maxMana } : {}),
+            ...(whenWhole(description.pools?.maxMana)
+                ? { maxMana: description.pools.maxMana }
+                : {}),
             ...(whenWhole(description.pools?.maxStamina)
                 ? { maxStamina: description.pools.maxStamina }
                 : {}),
@@ -113,4 +119,3 @@ export function FightSetupOf(description, recording, id, name)
         ...rulesOf(description.rules),
     };
 }
-

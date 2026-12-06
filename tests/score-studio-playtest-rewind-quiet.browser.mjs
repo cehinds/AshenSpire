@@ -17,7 +17,8 @@ const STEP_BACK = '[aria-label="Step back"]';
 const ROW = '#output-list .line-row';
 const STEP_BACK_ROW = 'step back';
 const PLAYED_INDEX = 2;
-const PASS_MESSAGE = 'PASS stepping back across a breakpoint hit counts nothing and writes nothing.';
+const PASS_MESSAGE =
+    'PASS stepping back across a breakpoint hit counts nothing and writes nothing.';
 
 function breakpointHits(page)
 {
@@ -53,7 +54,9 @@ async function run()
         assert.deepEqual(await breakpointHits(page), [1], 'the play hit the breakpoint once');
         await page.evaluate(async () =>
         {
-            const channel = await import('/tools/score-studio/studio/playDebug/playDebugChannel.js');
+            const channel = await import(
+                '/tools/score-studio/studio/playDebug/playDebugChannel.js'
+            );
             channel.RunPlayDebug();
         });
         await Pause();

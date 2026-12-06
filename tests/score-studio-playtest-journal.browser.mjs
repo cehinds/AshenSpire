@@ -43,7 +43,9 @@ async function editDamage(page, cardId, value)
 {
     await page.evaluate(async (id) =>
     {
-        const gallery = await import('/tools/score-studio/studio/workspace/gallery/galleryActions.js');
+        const gallery = await import(
+            '/tools/score-studio/studio/workspace/gallery/galleryActions.js'
+        );
         gallery.SelectEntry({
             kind: 'card',
             id,
@@ -93,7 +95,11 @@ async function assertKeepKeepsReplayBaseline(browser, server)
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, LEAD_COMMANDS + 2);
     await stepBack(page);
-    assert.equal((await EngineFight(page)).enemyHp, hpAfterPlay, 'the play replays with its old damage');
+    assert.equal(
+        (await EngineFight(page)).enemyHp,
+        hpAfterPlay,
+        'the play replays with its old damage',
+    );
     assert.deepEqual(errors, []);
     await page.close();
 }
@@ -106,8 +112,9 @@ async function startNewFight(page)
         await view.StartPlayFight({ skipGuard: true });
     });
     await page.waitForFunction(
-        (selector) => document.getElementById('play-game-frame')
-            ?.contentDocument?.querySelector(selector),
+        (selector) =>
+            document.getElementById('play-game-frame')
+                ?.contentDocument?.querySelector(selector),
         HAND_CARD,
         { timeout: 60000 },
     );
@@ -194,7 +201,12 @@ async function assertLoadedReplayKeepsItsEdits(browser, server)
             ],
         };
         window.loadedDone = false;
-        player.PlayReplay(record, options.count, { onDone: () => { window.loadedDone = true; } });
+        player.PlayReplay(record, options.count, {
+            onDone: () =>
+            {
+                window.loadedDone = true;
+            },
+        });
     }, {
         hp: PATCHED_HP,
         count: REPLAY_COMMANDS,
@@ -249,7 +261,11 @@ async function assertNewFightIsFresh(browser, server)
     });
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 1);
-    assert.equal(await page.locator(STEP_BACK).isEnabled(), true, 'Step back is on in the new fight');
+    assert.equal(
+        await page.locator(STEP_BACK).isEnabled(),
+        true,
+        'Step back is on in the new fight',
+    );
     assert.deepEqual(errors, []);
     await page.close();
 }
@@ -273,10 +289,20 @@ async function assertSavedReplayCarriesBaseline(browser, server)
         const state = await import(base + 'liveEditState.js');
         const model = await import(base + 'liveEditModel.js');
         const player = await import(base + 'replayPlayer.js');
-        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
         const journal = state.LiveJournal();
-        const baselines = model.BaselinesOf(journal, protocol.patch.kinds.record, state.BaselineValueOf);
-        const record = stream.ReplayRecordOf({ name: 'saved' }, recorder.CurrentRecording(), journal, baselines);
+        const baselines = model.BaselinesOf(
+            journal,
+            protocol.patch.kinds.record,
+            state.BaselineValueOf,
+        );
+        const record = stream.ReplayRecordOf(
+            { name: 'saved' },
+            recorder.CurrentRecording(),
+            journal,
+            baselines,
+        );
         const lead = model.LeadPatches(
             record.patches,
             0,
@@ -289,25 +315,45 @@ async function assertSavedReplayCarriesBaseline(browser, server)
         window.carriedOriginal = JSON.stringify(original);
         window.baselineDone = false;
         player.PlayReplay(record, record.commands.length, {
-            onDone: () => { window.baselineDone = true; },
+            onDone: () =>
+            {
+                window.baselineDone = true;
+            },
         });
     });
     await page.waitForFunction(() => window.baselineDone, null, { timeout: 90000 });
     await WaitForReplayIdle(page);
     await Pause(1500);
-    assert.equal((await EngineFight(page)).enemyHp, hpAfterPlay, 'the play before the edit used the old damage');
-    assert.equal(await page.evaluate(() => window.leadHoldsOriginal), true, 'the replay starts from the card as the fight began it');
+    assert.equal(
+        (await EngineFight(page)).enemyHp,
+        hpAfterPlay,
+        'the play before the edit used the old damage',
+    );
+    assert.equal(
+        await page.evaluate(() => window.leadHoldsOriginal),
+        true,
+        'the replay starts from the card as the fight began it',
+    );
     const adopted = await page.evaluate(async () =>
     {
         const base = '/tools/score-studio/studio/playDebug/';
         const state = await import(base + 'liveEditState.js');
         const model = await import(base + 'liveEditModel.js');
-        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
-        const [saved] = model.BaselinesOf(state.LiveJournal(), protocol.patch.kinds.record, state.BaselineValueOf);
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const [saved] = model.BaselinesOf(
+            state.LiveJournal(),
+            protocol.patch.kinds.record,
+            state.BaselineValueOf,
+        );
         return JSON.stringify(saved?.value);
     });
     const carried = await page.evaluate(() => window.carriedOriginal);
-    assert.equal(adopted, carried, 'a loaded replay keeps its own fight-start record for a step back and a save');
+    assert.equal(
+        adopted,
+        carried,
+        'a loaded replay keeps its own fight-start record for a step back and a save',
+    );
     assert.deepEqual(errors, []);
     await page.close();
 }
@@ -334,7 +380,8 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
         const player = await import(base + 'replayPlayer.js');
         const baselines = state.SessionBaselines();
         window.firstBaselines = JSON.stringify(baselines);
-        // A replay shortened before the edit: its journal no longer names the card, its baselines do.
+        // A replay shortened before the edit: its journal no longer names the card, its baselines
+        // do.
         const record = stream.ReplayRecordOf(
             { name: 'saved' },
             recorder.CurrentRecording(),
@@ -342,7 +389,8 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
             baselines,
         );
         // The game here already holds the original, so what is checked is what playback sends it.
-        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
         // The frame reloads for a replay, so each load's window is wrapped as it appears.
         const frame = document.getElementById('play-game-frame');
         window.sentReplay = null;
@@ -360,7 +408,12 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
             };
         });
         window.shortDone = false;
-        player.PlayReplay(record, 1, { onDone: () => { window.shortDone = true; } });
+        player.PlayReplay(record, 1, {
+            onDone: () =>
+            {
+                window.shortDone = true;
+            },
+        });
     });
     await page.waitForFunction(() => window.shortDone, null, { timeout: 90000 });
     await WaitForReplayIdle(page);
@@ -386,7 +439,11 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
         };
     });
     assert.equal(second.journal, 0, 'the shortened replay holds no edit');
-    assert.equal(second.baselines, await page.evaluate(() => window.firstBaselines), 'saving again keeps the card as the first fight began it');
+    assert.equal(
+        second.baselines,
+        await page.evaluate(() => window.firstBaselines),
+        'saving again keeps the card as the first fight began it',
+    );
     assert.notEqual(second.baselines, '[]');
     assert.deepEqual(errors, []);
     await page.close();
@@ -421,12 +478,17 @@ async function assertRewoundMarkKeepsItsBefore(browser, server)
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
         return state.LiveChanges().live[0];
     });
-    assert.deepEqual([mark?.before, mark?.value], [ORIGINAL_HP, EDITED_HP], 'Revert all would restore the original');
+    assert.deepEqual(
+        [mark?.before, mark?.value],
+        [ORIGINAL_HP, EDITED_HP],
+        'Revert all would restore the original',
+    );
     assert.deepEqual(errors, []);
     await page.close();
 }
 
-// A restart carries the pending edits into the new fight at command 0, not at the old fight's count.
+// A restart carries the pending edits into the new fight at command 0, not at the old fight's
+// count.
 async function assertRestartCarriesEditsAtZero(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
@@ -510,13 +572,16 @@ async function inHeldPage(page, steps)
     return page.evaluate(async (source) =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
-        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
         const gameWindow = document.getElementById('play-game-frame').contentWindow;
         const original = gameWindow.postMessage;
-        gameWindow.postMessage = (message, ...rest) =>
-            (message?.kind === protocol.patch.toGame.apply
-                ? undefined
-                : original.call(gameWindow, message, ...rest));
+        gameWindow.postMessage = (
+            message,
+            ...rest
+        ) => (message?.kind === protocol.patch.toGame.apply
+            ? undefined
+            : original.call(gameWindow, message, ...rest));
         const answer = (payload) => window.dispatchEvent(new MessageEvent('message', {
             data: {
                 channel: protocol.channel,
@@ -529,7 +594,12 @@ async function inHeldPage(page, steps)
         }));
         try
         {
-            return await new Function('state', 'protocol', 'answer', `return (async () => { ${source} })()`)(
+            return await new Function(
+                'state',
+                'protocol',
+                'answer',
+                `return (async () => { ${source} })()`,
+            )(
                 state,
                 protocol,
                 answer,
@@ -547,7 +617,9 @@ async function assertJournalHoldsOnlyConfirmedEdits(browser, server)
     const { page, errors } = await OpenPlaytest(browser, server);
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 1);
-    const result = await inHeldPage(page, `
+    const result = await inHeldPage(
+        page,
+        `
         const pendingBefore = state.PendingApplyIds().length;
         state.SetLiveValue('${HP_PATH}', ${FIRST_VALUE}, ${ORIGINAL_HP});
         const [first] = state.PendingApplyIds();
@@ -576,7 +648,8 @@ async function assertJournalHoldsOnlyConfirmedEdits(browser, server)
         ] });
         const partial = state.LiveJournal().at(-1).changes.map((change) => change.path);
         return { pendingBefore, sentOnly, afterTimeout, afterReplaced, ordered, partial };
-    `);
+    `,
+    );
     assert.equal(result.pendingBefore, 0);
     assert.equal(result.sentOnly, 0, 'a sent edit is not journaled until the game confirms it');
     assert.equal(result.afterTimeout, 0, 'a timed-out edit is not in the journal');
@@ -599,7 +672,8 @@ async function assertReplayLoadDropsOpenDefEdits(browser, server)
     const { kinds: sent, applyKind } = await page.evaluate(async (def) =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
-        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
         const gameWindow = document.getElementById('play-game-frame').contentWindow;
         const original = gameWindow.postMessage;
         const kinds = [];
@@ -656,13 +730,20 @@ async function assertReplayLoadDropsOpenCardEdits(browser, server)
         const player = await import('/tools/score-studio/studio/playDebug/replayPlayer.js');
         window.noEditDone = false;
         player.PlayReplay(window.noEditRecord, window.noEditRecord.commands.length, {
-            onDone: () => { window.noEditDone = true; },
+            onDone: () =>
+            {
+                window.noEditDone = true;
+            },
         });
     });
     await page.waitForFunction(() => window.noEditDone, null, { timeout: 90000 });
     await WaitForReplayIdle(page);
     await Pause(1500);
-    assert.equal(await damageShown(page, cardId), original, 'the replayed fight holds the original card');
+    assert.equal(
+        await damageShown(page, cardId),
+        original,
+        'the replayed fight holds the original card',
+    );
     assert.deepEqual(errors, []);
     await page.close();
 }
@@ -671,7 +752,9 @@ async function assertReplayLoadDropsOpenCardEdits(browser, server)
 async function assertAbandonedLoadLeavesNextFightOrdinary(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
-    const sent = await inHeldPage(page, `
+    const sent = await inHeldPage(
+        page,
+        `
         const gameWindow = document.getElementById('play-game-frame').contentWindow;
         const kinds = [];
         const relay = gameWindow.postMessage;
@@ -695,7 +778,8 @@ async function assertAbandonedLoadLeavesNextFightOrdinary(browser, server)
             origin: location.origin,
         }));
         return kinds.includes(protocol.patch.toGame.apply);
-    `);
+    `,
+    );
     assert.equal(sent, true, 'the open def edit is sent again into the ordinary fight');
     assert.deepEqual(errors, []);
     await page.close();
@@ -708,7 +792,9 @@ async function assertKeptEditKeepsApplyOrder(browser, server)
     const { page, errors } = await OpenPlaytest(browser, server);
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 1);
-    const result = await inHeldPage(page, `
+    const result = await inHeldPage(
+        page,
+        `
         state.SetLiveValue('${HP_PATH}', ${FIRST_VALUE}, ${ORIGINAL_HP});
         const [kept] = state.PendingApplyIds();
         state.CaptureLiveBaseline({ keepJournal: true });
@@ -719,7 +805,8 @@ async function assertKeptEditKeepsApplyOrder(browser, server)
         const order = state.LiveJournal().map((entry) => entry.changes[0].value);
         state.PrepareRewind(1);
         return { order, marks: state.LiveChanges().live.map((mark) => mark.value) };
-    `);
+    `,
+    );
     assert.deepEqual(result.order, [SECOND_VALUE, FIRST_VALUE], 'the journal follows the game');
     assert.deepEqual(result.marks, [SECOND_VALUE], 'only the edit after Keep is still open');
     assert.deepEqual(errors, []);

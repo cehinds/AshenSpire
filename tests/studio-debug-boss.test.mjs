@@ -103,42 +103,68 @@ test('a changed threshold is read by the engine at once', () =>
             value: combat.enemies[FIRST].maxHp - 2,
         },
     });
-    assert.ok(WatchSnapshot(combat).sides.find((own) => own.role === 'enemy').phases[FIRST].fired,
-        'the phase now fires just under 99 percent');
+    assert.ok(
+        WatchSnapshot(combat).sides.find((own) => own.role === 'enemy').phases[FIRST].fired,
+        'the phase now fires just under 99 percent',
+    );
 });
 
-test('a phase edit refuses a threshold out of range, an unknown move and a path outside the list', () =>
-{
-    const combat = bossFight();
-    const moveIds = Object.keys(registries.enemies.get(BOSS_ID).moves);
-    assert.equal(applyPatch(combat, [change(combat, 'phases.0.pct', 0)]).failed[FIRST].reason, reasons.badValue);
-    assert.equal(applyPatch(combat, [change(combat, 'phases.0.pct', 1.5)]).failed[FIRST].reason, reasons.badValue);
-    assert.equal(
-        applyPatch(combat, [change(combat, 'phases.0.unlockMoves', ['not-a-move'])]).failed[FIRST].reason,
-        reasons.badValue,
-    );
-    assert.equal(
-        applyPatch(combat, [change(combat, 'phases.0.unlockMoves', ['constructor'])]).failed[FIRST].reason,
-        reasons.badValue,
-        'an inherited name is not a move',
-    );
-    assert.equal(applyPatch(combat, [change(combat, 'hp', 5)]).failed[FIRST].reason, reasons.unknownField);
-    assert.equal(applyPatch(combat, [change(combat, 'phases.9.pct', 5)]).failed[FIRST].reason, reasons.unknownField);
-    const moves = registries.enemies.get(BOSS_ID).moves;
-    const locked = moveIds.filter((id) => moves[id].locked === true);
-    const open = moveIds.find((id) => moves[id].locked !== true);
-    assert.deepEqual(applyPatch(combat, [change(combat, 'phases.0.unlockMoves', locked)]).failed, []);
-    assert.equal(
-        applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [])]).failed[FIRST].reason,
-        reasons.reserveRule,
-        'a reserve card left locked forever is refused up front',
-    );
-    assert.equal(
-        applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [...locked, open])]).failed[FIRST].reason,
-        reasons.reserveRule,
-        'a phase may unlock only reserve cards',
-    );
-});
+test(
+    'a phase edit refuses a threshold out of range, an unknown move and a path outside the '
+        + 'list',
+    () =>
+    {
+        const combat = bossFight();
+        const moveIds = Object.keys(registries.enemies.get(BOSS_ID).moves);
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.0.pct', 0)]).failed[FIRST].reason,
+            reasons.badValue,
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.0.pct', 1.5)]).failed[FIRST].reason,
+            reasons.badValue,
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.0.unlockMoves', ['not-a-move'])])
+                .failed[FIRST]
+                .reason,
+            reasons.badValue,
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.0.unlockMoves', ['constructor'])])
+                .failed[FIRST]
+                .reason,
+            reasons.badValue,
+            'an inherited name is not a move',
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'hp', 5)]).failed[FIRST].reason,
+            reasons.unknownField,
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.9.pct', 5)]).failed[FIRST].reason,
+            reasons.unknownField,
+        );
+        const moves = registries.enemies.get(BOSS_ID).moves;
+        const locked = moveIds.filter((id) => moves[id].locked === true);
+        const open = moveIds.find((id) => moves[id].locked !== true);
+        assert.deepEqual(
+            applyPatch(combat, [change(combat, 'phases.0.unlockMoves', locked)]).failed,
+            [],
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [])]).failed[FIRST].reason,
+            reasons.reserveRule,
+            'a reserve card left locked forever is refused up front',
+        );
+        assert.equal(
+            applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [...locked, open])])
+                .failed[FIRST].reason,
+            reasons.reserveRule,
+            'a phase may unlock only reserve cards',
+        );
+    },
+);
 
 test('describing the fight gives the class, deck lines, hand, enemies and what they hold', () =>
 {

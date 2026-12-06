@@ -145,5 +145,8 @@ test('the next play of a patched card uses the patched card, across the save of 
     const plainDamage = playStrike(plain);
     const patchedDamage = playStrike(patched);
     assert.ok(patchedDamage > plainDamage, 'the patched card hits harder');
-    assert.doesNotThrow(() => serializeCombatSnapshot(patched), 'a save after the play still works');
+    assert.doesNotThrow(
+        () => serializeCombatSnapshot(patched),
+        'a save after the play still works',
+    );
 });

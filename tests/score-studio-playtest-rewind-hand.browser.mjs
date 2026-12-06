@@ -39,7 +39,8 @@ const SETUP = {
         value: '42',
     },
 };
-const PASS_MESSAGE = 'PASS Step back keeps the starting hand of a Fight setup with no repeated card.';
+const PASS_MESSAGE =
+    'PASS Step back keeps the starting hand of a Fight setup with no repeated card.';
 
 async function run()
 {
@@ -56,7 +57,11 @@ async function run()
         await WaitForReplayIdle(page);
         const after = await EngineSignature(page);
         assert.equal(after, before, 'the hand is as it was before the command');
-        assert.deepEqual(await EngineFight(page), piles, 'the draw and discard piles are as they were');
+        assert.deepEqual(
+            await EngineFight(page),
+            piles,
+            'the draw and discard piles are as they were',
+        );
         const { hand } = JSON.parse(after);
         assert.equal(new Set(hand).size, hand.length, 'every card instance appears once');
         assert.deepEqual(errors, []);

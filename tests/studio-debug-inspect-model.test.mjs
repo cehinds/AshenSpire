@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import config from '../tools/score-studio/studio/playDebug/playDebugInspect.json' with { type: 'json' };
+import config from '../tools/score-studio/studio/playDebug/playDebugInspect.json' with {
+    type: 'json',
+};
 import {
     FileOf,
     InspectMenuModel,

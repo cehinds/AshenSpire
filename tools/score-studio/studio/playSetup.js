@@ -4,15 +4,9 @@ import setupConfig from './playSetup.json' with { type: 'json' };
 import fightConfig from './playFight.json' with { type: 'json' };
 import { WithDebugFlag } from './playDebug/playDebugFlag.js';
 import studioConfig from './fightSetupStudio.json' with { type: 'json' };
-import {
-    FightSetupParamName,
-    ValidateFightSetup,
-} from '../../../src/dev/fightSetup.js';
+import { FightSetupParamName, ValidateFightSetup } from '../../../src/dev/fightSetup.js';
 import { FightUrl } from './playFight.js';
-import {
-    ReadStoredJson,
-    WriteStoredJson,
-} from './studioEnv.js';
+import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
 
 const NO_SETUPS = [];
 const NO_PROBLEMS = [];
@@ -118,5 +112,6 @@ export function LoadPlayFrame(address)
 export function PlayFrameBase()
 {
     const frame = document.getElementById(setupConfig.frameId);
-    return frame?.dataset[setupConfig.frameSrcField] || frame?.getAttribute(studioConfig.srcAttribute) || '';
+    return frame?.dataset[setupConfig.frameSrcField]
+        || frame?.getAttribute(studioConfig.srcAttribute) || '';
 }

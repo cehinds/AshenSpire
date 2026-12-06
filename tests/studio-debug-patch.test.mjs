@@ -40,8 +40,10 @@ function seededFight()
 
 function attackInHand(combat)
 {
-    return combat.piles.hand.find((card) => combat.registries.cards
-        .get(card.cardId).effects?.some((effect) => effect.op === 'damage'));
+    return combat.piles.hand.find((card) =>
+        combat.registries.cards
+            .get(card.cardId).effects?.some((effect) => effect.op === 'damage')
+    );
 }
 
 function playOn(combat, card)
@@ -218,17 +220,29 @@ test('setting HP to zero is refused with a reason so no enemy is left alive at 0
     assert.equal(result.failed[FIRST].reason, protocol.patch.reasons.zeroHp);
     assert.equal(enemy.hp, before);
     assert.equal(enemy.alive, true);
-    assert.equal(liveChange(combat, `${enemy.id}.hp`, -3).failed[FIRST].reason, protocol.patch.reasons.zeroHp);
+    assert.equal(
+        liveChange(combat, `${enemy.id}.hp`, -3).failed[FIRST].reason,
+        protocol.patch.reasons.zeroHp,
+    );
 });
 
 test('an unknown fighter, an unknown field and a fallen fighter are reported', () =>
 {
     const combat = seededFight();
     const enemy = combat.enemies[FIRST];
-    assert.equal(liveChange(combat, 'nobody.hp', NEW_HP).failed[FIRST].reason, protocol.patch.reasons.unknownFighter);
-    assert.equal(liveChange(combat, `${enemy.id}.name`, NEW_HP).failed[FIRST].reason, protocol.patch.reasons.unknownField);
+    assert.equal(
+        liveChange(combat, 'nobody.hp', NEW_HP).failed[FIRST].reason,
+        protocol.patch.reasons.unknownFighter,
+    );
+    assert.equal(
+        liveChange(combat, `${enemy.id}.name`, NEW_HP).failed[FIRST].reason,
+        protocol.patch.reasons.unknownField,
+    );
     enemy.alive = false;
-    assert.equal(liveChange(combat, `${enemy.id}.hp`, NEW_HP).failed[FIRST].reason, protocol.patch.reasons.fighterDown);
+    assert.equal(
+        liveChange(combat, `${enemy.id}.hp`, NEW_HP).failed[FIRST].reason,
+        protocol.patch.reasons.fighterDown,
+    );
 });
 
 test('installing the patcher without a patch leaves a seeded fight byte-identical', () =>

@@ -20,7 +20,8 @@ function setField(root, path, value)
     return false;
 }
 
-// The boss's file names a phase's fields its own way, so a change is translated before it is written.
+// The boss's file names a phase's fields its own way, so a change is translated before it is
+// written.
 function sheetChangeOf(change)
 {
     const { sheet } = config;
@@ -32,9 +33,11 @@ function sheetChangeOf(change)
     {
         return { path, value: change.value };
     }
-    const cardIds = change.value.map((move) => sheet.cardIdTemplate
-        .replace(config.idToken, change.id)
-        .replace(sheet.moveToken, move));
+    const cardIds = change.value.map((move) =>
+        sheet.cardIdTemplate
+            .replace(config.idToken, change.id)
+            .replace(sheet.moveToken, move)
+    );
     return { path, value: cardIds };
 }
 

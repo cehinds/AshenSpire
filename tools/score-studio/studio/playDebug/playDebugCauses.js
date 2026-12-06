@@ -58,7 +58,8 @@ function askChildren(id, offset, until)
     });
 }
 
-// A reference from an earlier fight: the game refused it, and the tree it would have filled stays empty.
+// A reference from an earlier fight: the game refused it, and the tree it would have filled stays
+// empty.
 function refuseStale(payload)
 {
     if (!payload[causeRef.staleField])

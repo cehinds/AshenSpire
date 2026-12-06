@@ -89,15 +89,23 @@ function change(at, value, before)
     };
 }
 
-test('definition edits are put back at a point: the last value up to it, else the value before the first edit', () =>
-{
-    const journal = [change(2, 70, 50), change(6, 90, 70)];
-    assert.deepEqual(DefPatchAt(journal, 8, DEF).map((entry) => entry.value), [90]);
-    assert.deepEqual(DefPatchAt(journal, 3, DEF).map((entry) => entry.value), [70]);
-    assert.deepEqual(DefPatchAt(journal, 1, DEF).map((entry) => entry.value), [50], 'before any edit');
-    assert.deepEqual(DefPatchAt([], 1, DEF), []);
-    assert.deepEqual([...DefKeys(journal, DEF)], ['enemies:test-boss:phases.0.pct']);
-});
+test(
+    'definition edits are put back at a point: the last value up to it, else the value before '
+        + 'the first edit',
+    () =>
+    {
+        const journal = [change(2, 70, 50), change(6, 90, 70)];
+        assert.deepEqual(DefPatchAt(journal, 8, DEF).map((entry) => entry.value), [90]);
+        assert.deepEqual(DefPatchAt(journal, 3, DEF).map((entry) => entry.value), [70]);
+        assert.deepEqual(
+            DefPatchAt(journal, 1, DEF).map((entry) => entry.value),
+            [50],
+            'before any edit',
+        );
+        assert.deepEqual(DefPatchAt([], 1, DEF), []);
+        assert.deepEqual([...DefKeys(journal, DEF)], ['enemies:test-boss:phases.0.pct']);
+    },
+);
 
 function fakeStore(saveResult, root = { behaviour: { phases: [{ pct: 50 }] } })
 {
@@ -111,7 +119,7 @@ function fakeStore(saveResult, root = { behaviour: { phases: [{ pct: 50 }] } })
         {
             this.marked.push(file);
         },
-        SaveAll: async function ()
+        SaveAll: async function()
         {
             this.saves += 1;
             return saveResult;
@@ -165,11 +173,14 @@ async function realBossSheet()
     const { fileURLToPath } = await import('node:url');
     const { contentBundle } = await import('../src/content/index.js');
     const { ValidateContentFile } = await import('../tools/content-editor-validate.mjs');
-    const config = (await import('../tools/score-studio/studio/playDebug/playBoss.json',
-        { with: { type: 'json' } })).default;
-    const boss = contentBundle.enemies.find((enemy) => enemy.phases?.some(
-        (phase) => phase.unlockMoves?.length > 0,
-    ));
+    const config = (await import('../tools/score-studio/studio/playDebug/playBoss.json', {
+        with: { type: 'json' },
+    })).default;
+    const boss = contentBundle.enemies.find((enemy) =>
+        enemy.phases?.some(
+            (phase) => phase.unlockMoves?.length > 0,
+        )
+    );
     const file = config.enemyFile.replace(config.idToken, boss.id);
     const root = fileURLToPath(new URL('../', import.meta.url));
     return {

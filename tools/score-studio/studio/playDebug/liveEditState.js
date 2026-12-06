@@ -15,12 +15,7 @@ import {
     RegisterPlayDebugHandlers,
     SendPlayDebug,
 } from './playDebugChannel.js';
-import {
-    ChangedPaths,
-    ChangeTiming,
-    CountChanges,
-    RewindJournal,
-} from './liveEditModel.js';
+import { ChangedPaths, ChangeTiming, CountChanges, RewindJournal } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
 const KIND_CARD = 'card';
@@ -58,8 +53,10 @@ function clone(value)
 
 function ownRecord(record)
 {
-    return Object.fromEntries(Object.entries(record)
-        .filter(([key]) => !key.startsWith(timing.ignoreKeyPrefix)));
+    return Object.fromEntries(
+        Object.entries(record)
+            .filter(([key]) => !key.startsWith(timing.ignoreKeyPrefix)),
+    );
 }
 
 function snapshotRecords()
@@ -71,15 +68,17 @@ function snapshotRecords()
         label: card.name,
         record: card,
     }));
-    Object.entries(state.gameContent ?? {}).forEach(([path, text]) => records.set(
-        keyOf(KIND_RULES, path),
-        {
-            kind: KIND_RULES,
-            id: path,
-            label: path,
-            record: { text },
-        },
-    ));
+    Object.entries(state.gameContent ?? {}).forEach(([path, text]) =>
+        records.set(
+            keyOf(KIND_RULES, path),
+            {
+                kind: KIND_RULES,
+                id: path,
+                label: path,
+                record: { text },
+            },
+        )
+    );
     return records;
 }
 
@@ -130,7 +129,8 @@ function recordChanges()
         {
             return;
         }
-        // Studio fills in a card's kind tag when it opens one; that is not an edit, so both sides are normalized.
+        // Studio fills in a card's kind tag when it opens one; that is not an edit, so both sides
+        // are normalized.
         const wasRecord = normalized(entry.kind, before.record);
         const nowRecord = normalized(entry.kind, entry.record);
         const paths = ChangedPaths(wasRecord, nowRecord);
@@ -301,10 +301,12 @@ export function AdoptReplay(record, count)
         }),
     ]);
     store.fightBaseline = new Map([...store.baseline, ...carried]);
-    (record.baselines ?? []).forEach((entry) => store.sessionBaselines.set(
-        keyOf(entry.record, entry.id),
-        structuredClone(entry),
-    ));
+    (record.baselines ?? []).forEach((entry) =>
+        store.sessionBaselines.set(
+            keyOf(entry.record, entry.id),
+            structuredClone(entry),
+        )
+    );
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
     store.keptAt = NONE;
     deriveValueMarks(store.journal);
@@ -655,12 +657,17 @@ export function PrepareRewind(target)
     };
 }
 
-/** The records Studio holds are at the rewound point: what the game will be told is what it is told. */
+/**
+ * The records Studio holds are at the rewound point: what the game will be told is what it is
+ * told.
+ */
 export function FinishRewind(records)
 {
-    store.sent = new Map([...records]
-        .map(([key, value]) => [key, JSON.stringify(ownRecord(value))])
-        .filter(([key, json]) => store.baseline.get(key)?.json !== json));
+    store.sent = new Map(
+        [...records]
+            .map(([key, value]) => [key, JSON.stringify(ownRecord(value))])
+            .filter(([key, json]) => store.baseline.get(key)?.json !== json),
+    );
     store.rewinding = false;
     RecomputeLiveChanges();
 }

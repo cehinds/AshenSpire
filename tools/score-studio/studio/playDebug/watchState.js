@@ -1,10 +1,7 @@
 // What the Watch pane shows: the latest snapshot and the one before it (for change highlights),
 // and the pinned fields and sums, which the browser keeps per project.
 import config from './playWatch.json' with { type: 'json' };
-import {
-    ReadStoredJson,
-    WriteStoredJson,
-} from '../studioEnv.js';
+import { ReadStoredJson, WriteStoredJson } from '../studioEnv.js';
 import { EvaluateExpression } from './watchExpression.js';
 import { WatchTree } from './watchTree.js';
 import { ValueAtPath } from './breakpointRules.js';
@@ -167,7 +164,10 @@ export function LocatedWatchPath()
     return state.located;
 }
 
-/** Counts the rows lit so far; a pane scrolls to the lit row once for each count it has not seen. */
+/**
+ * Counts the rows lit so far; a pane scrolls to the lit row once for each count it has not
+ * seen.
+ */
 export function LocateCount()
 {
     return state.locateCount;

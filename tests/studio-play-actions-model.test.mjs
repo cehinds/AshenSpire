@@ -27,10 +27,14 @@ const CARD = {
 test('every menu and sandbox action is an action of the engine registry', () =>
 {
     const named = [
-        ...Object.entries(config.menus).filter(([kind]) => !kind.startsWith('$')).flatMap(([, ids]) => ids),
+        ...Object.entries(config.menus).filter(([kind]) => !kind.startsWith('$')).flatMap((
+            [, ids],
+        ) => ids),
         ...config.sandbox.controls.map((control) => control.action).filter(Boolean),
-        ...Object.values(config.drop.kinds).flatMap((zones) => Object.values(zones)
-            .map((rule) => rule.action)),
+        ...Object.values(config.drop.kinds).flatMap((zones) =>
+            Object.values(zones)
+                .map((rule) => rule.action)
+        ),
     ];
     named
         .filter((id) => !config.actions[id]?.unavailable)
@@ -87,64 +91,83 @@ test('arguments come from the object, and a number answer must be a whole number
         targetId: 'e1',
         value: 4,
     });
-    ['1.5', 'x', ''].forEach((answer) => assert.equal(
-        ActionArgs('setHp', ENEMY, { value: answer }).problem,
-        'value',
-    ));
-    assert.deepEqual(ActionArgs('addStatus', ENEMY, {
-        status: 'burn',
-        stacks: '2',
-    }).args, {
-        targetId: 'e1',
-        status: 'burn',
-        stacks: 2,
-    });
+    ['1.5', 'x', ''].forEach((answer) =>
+        assert.equal(
+            ActionArgs('setHp', ENEMY, { value: answer }).problem,
+            'value',
+        )
+    );
+    assert.deepEqual(
+        ActionArgs('addStatus', ENEMY, {
+            status: 'burn',
+            stacks: '2',
+        }).args,
+        {
+            targetId: 'e1',
+            status: 'burn',
+            stacks: 2,
+        },
+    );
     assert.deepEqual(ActionArgs('upgradeCard', CARD).args, { cardInstanceId: 'gp1' });
 });
 
-test('a card dropped on the hand or a pile is added there, a status on a combatant is applied', () =>
-{
-    const card = {
-        kind: 'card',
-        id: 'test-card',
-    };
-    assert.deepEqual(DropAction(card, { zone: 'hand' }), {
-        action: 'addCard',
-        args: {
-            pile: 'hand',
-            cardId: 'test-card',
-        },
-    });
-    assert.deepEqual(DropAction(card, {
-        zone: 'pile',
-        pile: 'discard',
-    }), {
-        action: 'addCard',
-        args: {
-            pile: 'discard',
-            cardId: 'test-card',
-        },
-    });
-    assert.deepEqual(DropAction({
-        kind: 'status',
-        id: 'burn',
-    }, {
-        zone: 'combatant',
-        instance: 'e1',
-    }), {
-        action: 'addStatus',
-        args: {
-            stacks: 1,
-            status: 'burn',
-            targetId: 'e1',
-        },
-    });
-    assert.equal(DropAction(card, {
-        zone: 'combatant',
-        instance: 'e1',
-    }), null, 'a card on an enemy does nothing');
-    assert.equal(DropAction(null, { zone: 'hand' }), null);
-});
+test(
+    'a card dropped on the hand or a pile is added there, a status on a combatant is '
+        + 'applied',
+    () =>
+    {
+        const card = {
+            kind: 'card',
+            id: 'test-card',
+        };
+        assert.deepEqual(DropAction(card, { zone: 'hand' }), {
+            action: 'addCard',
+            args: {
+                pile: 'hand',
+                cardId: 'test-card',
+            },
+        });
+        assert.deepEqual(
+            DropAction(card, {
+                zone: 'pile',
+                pile: 'discard',
+            }),
+            {
+                action: 'addCard',
+                args: {
+                    pile: 'discard',
+                    cardId: 'test-card',
+                },
+            },
+        );
+        assert.deepEqual(
+            DropAction({
+                kind: 'status',
+                id: 'burn',
+            }, {
+                zone: 'combatant',
+                instance: 'e1',
+            }),
+            {
+                action: 'addStatus',
+                args: {
+                    stacks: 1,
+                    status: 'burn',
+                    targetId: 'e1',
+                },
+            },
+        );
+        assert.equal(
+            DropAction(card, {
+                zone: 'combatant',
+                instance: 'e1',
+            }),
+            null,
+            'a card on an enemy does nothing',
+        );
+        assert.equal(DropAction(null, { zone: 'hand' }), null);
+    },
+);
 
 test('a drag source is read from its payload attribute or a gallery tile', () =>
 {

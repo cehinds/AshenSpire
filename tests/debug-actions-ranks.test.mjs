@@ -105,9 +105,18 @@ test('upgrading twice then reverting each puts back the steps held before it', (
 test('a revert is the card as it was, whatever the rank mode', () =>
 {
     const combat = coreFight();
-    const before = JSON.stringify([instance(combat).upgraded, instance(combat).upgradeSteps ?? null]);
+    const before = JSON.stringify([
+        instance(combat).upgraded,
+        instance(combat).upgradeSteps ?? null,
+    ]);
     const back = upgrade(combat);
-    assert.notEqual(JSON.stringify([instance(combat).upgraded, instance(combat).upgradeSteps ?? null]), before);
+    assert.notEqual(
+        JSON.stringify([instance(combat).upgraded, instance(combat).upgradeSteps ?? null]),
+        before,
+    );
     dispatch(combat, back);
-    assert.equal(JSON.stringify([instance(combat).upgraded, instance(combat).upgradeSteps ?? null]), before);
+    assert.equal(
+        JSON.stringify([instance(combat).upgraded, instance(combat).upgradeSteps ?? null]),
+        before,
+    );
 });

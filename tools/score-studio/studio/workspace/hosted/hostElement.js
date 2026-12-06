@@ -3,11 +3,7 @@
 import hosted from '../config/hosted.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { MoveInto } from './moveInto.js';
-import {
-    IsPersistent,
-    SeatPersistent,
-    UnseatPersistent,
-} from './persistentLayer.js';
+import { IsPersistent, SeatPersistent, UnseatPersistent } from './persistentLayer.js';
 
 const {
     hostedStyle,
@@ -122,7 +118,8 @@ export function IsHosting(key)
  * show it; `created` marks an element the pane built, which is disposed when the pane goes;
  * `start` runs once the pane is on the page (the dock draws its bodies before it attaches them);
  * `persistent` keeps the element in the page's one layer, placed over the body, so it is never
- * re-parented (a game frame reloads when moved); `onLost` runs when another pane takes the element from this one.
+ * re-parented (a game frame reloads when moved); `onLost` runs when another pane takes the element
+ * from this one.
  */
 export function HostElement(key, element, body, options = {})
 {

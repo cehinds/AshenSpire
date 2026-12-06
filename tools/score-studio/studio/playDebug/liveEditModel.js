@@ -22,12 +22,16 @@ function isPlain(value)
 function childKeys(before, after)
 {
     return [...new Set([
-        ...Object.keys(isPlain(before)
-            ? before
-            : {}),
-        ...Object.keys(isPlain(after)
-            ? after
-            : {}),
+        ...Object.keys(
+            isPlain(before)
+                ? before
+                : {},
+        ),
+        ...Object.keys(
+            isPlain(after)
+                ? after
+                : {},
+        ),
     ])].filter((key) => !key.startsWith(config.ignoreKeyPrefix));
 }
 
@@ -47,11 +51,13 @@ export function ChangedPaths(before, after, prefix = NO_PATH)
             ? NO_ITEMS
             : [prefix];
     }
-    return childKeys(before, after).flatMap((key) => ChangedPaths(
-        before[key],
-        after[key],
-        joined(prefix, key),
-    ));
+    return childKeys(before, after).flatMap((key) =>
+        ChangedPaths(
+            before[key],
+            after[key],
+            joined(prefix, key),
+        )
+    );
 }
 
 function escaped(text)
@@ -109,8 +115,10 @@ export function MarkedFields(kind, paths)
 {
     const marks = config.fieldMarks[kind] ?? {};
     return Object.entries(marks)
-        .filter(([field, keys]) => keys.some((key) => paths.some((path) => path === key
-            || path.startsWith(`${key}${config.pathSeparator}`))))
+        .filter(([field, keys]) => keys.some((key) => paths.some((path) =>
+            path === key
+            || path.startsWith(`${key}${config.pathSeparator}`)
+        )))
         .map(([field]) => field);
 }
 
@@ -123,9 +131,11 @@ export function RewindJournal(journal, target, recordKind)
 {
     const kept = journal.filter((entry) => entry.at <= target);
     const records = new Map();
-    kept.forEach((entry) => entry.changes
-        .filter((change) => change.kind === recordKind)
-        .forEach((change) => records.set(RecordKey(change.record, change.id), change.value)));
+    kept.forEach((entry) =>
+        entry.changes
+            .filter((change) => change.kind === recordKind)
+            .forEach((change) => records.set(RecordKey(change.record, change.id), change.value))
+    );
     return {
         kept,
         records,
@@ -135,10 +145,12 @@ export function RewindJournal(journal, target, recordKind)
 /** The paths of the live values a journal sets. */
 export function LivePaths(journal, liveKind)
 {
-    return new Set(journal
-        .flatMap((entry) => entry.changes)
-        .filter((change) => change.kind === liveKind)
-        .map((change) => change.path));
+    return new Set(
+        journal
+            .flatMap((entry) => entry.changes)
+            .filter((change) => change.kind === liveKind)
+            .map((change) => change.path),
+    );
 }
 
 /**
@@ -160,17 +172,19 @@ export function StatePatchAt(journal, index, recordKind, baselineOf)
 {
     const latest = new Map();
     const edited = new Map();
-    journal.forEach((entry) => entry.changes
-        .filter((change) => change.kind === recordKind)
-        .forEach((change) =>
-        {
-            const key = RecordKey(change.record, change.id);
-            edited.set(key, change);
-            if (entry.at <= index)
+    journal.forEach((entry) =>
+        entry.changes
+            .filter((change) => change.kind === recordKind)
+            .forEach((change) =>
             {
-                latest.set(key, change.value);
-            }
-        }));
+                const key = RecordKey(change.record, change.id);
+                edited.set(key, change);
+                if (entry.at <= index)
+                {
+                    latest.set(key, change.value);
+                }
+            })
+    );
     return [...edited.entries()].flatMap(([key, change]) =>
     {
         const value = latest.get(key) ?? baselineOf(change.record, change.id);
@@ -195,10 +209,12 @@ function defKey(change)
 /** The keys of the definition fields a journal changes. */
 export function DefKeys(journal, defKind)
 {
-    return new Set(journal
-        .flatMap((entry) => entry.changes)
-        .filter((change) => change.kind === defKind)
-        .map(defKey));
+    return new Set(
+        journal
+            .flatMap((entry) => entry.changes)
+            .filter((change) => change.kind === defKind)
+            .map(defKey),
+    );
 }
 
 /**
@@ -210,20 +226,22 @@ export function DefPatchAt(journal, index, defKind)
 {
     const latest = new Map();
     const first = new Map();
-    journal.forEach((entry) => entry.changes
-        .filter((change) => change.kind === defKind)
-        .forEach((change) =>
-        {
-            const key = defKey(change);
-            if (!first.has(key))
+    journal.forEach((entry) =>
+        entry.changes
+            .filter((change) => change.kind === defKind)
+            .forEach((change) =>
             {
-                first.set(key, change);
-            }
-            if (entry.at <= index)
-            {
-                latest.set(key, change.value);
-            }
-        }));
+                const key = defKey(change);
+                if (!first.has(key))
+                {
+                    first.set(key, change);
+                }
+                if (entry.at <= index)
+                {
+                    latest.set(key, change.value);
+                }
+            })
+    );
     return [...first.entries()].map(([key, change]) => (
         {
             kind: defKind,
@@ -254,9 +272,11 @@ export function LeadPatches(journal, index, kinds, baselineOf)
 export function BaselinesOf(journal, recordKind, baselineOf)
 {
     const seen = new Map();
-    journal.forEach((entry) => entry.changes
-        .filter((change) => change.kind === recordKind)
-        .forEach((change) => seen.set(RecordKey(change.record, change.id), change)));
+    journal.forEach((entry) =>
+        entry.changes
+            .filter((change) => change.kind === recordKind)
+            .forEach((change) => seen.set(RecordKey(change.record, change.id), change))
+    );
     return [...seen.values()].flatMap((change) =>
     {
         const value = baselineOf(change.record, change.id);
@@ -279,9 +299,11 @@ export function BaselinesOf(journal, recordKind, baselineOf)
  */
 export function CarriedBaselinePatches(baselines, lead, recordKind)
 {
-    const covered = new Set(lead
-        .filter((patchChange) => patchChange.kind === recordKind)
-        .map((patchChange) => RecordKey(patchChange.record, patchChange.id)));
+    const covered = new Set(
+        lead
+            .filter((patchChange) => patchChange.kind === recordKind)
+            .map((patchChange) => RecordKey(patchChange.record, patchChange.id)),
+    );
     return (baselines ?? [])
         .filter((entry) => !covered.has(RecordKey(entry.record, entry.id)))
         .map((entry) => (
@@ -297,6 +319,8 @@ export function CarriedBaselinePatches(baselines, lead, recordKind)
 /** A lookup over the baselines a replay carries, in the shape `baselineOf` takes. */
 export function BaselineLookup(baselines)
 {
-    const byKey = new Map((baselines ?? []).map((entry) => [RecordKey(entry.record, entry.id), entry.value]));
+    const byKey = new Map(
+        (baselines ?? []).map((entry) => [RecordKey(entry.record, entry.id), entry.value]),
+    );
     return (record, id) => byKey.get(RecordKey(record, id)) ?? null;
 }

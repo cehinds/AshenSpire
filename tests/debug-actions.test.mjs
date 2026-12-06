@@ -142,8 +142,10 @@ test('card actions move, copy and upgrade a card in hand', () =>
     const target = combat.piles.hand[FIRST];
     act(combat, 'duplicateCard', { cardInstanceId: target.instanceId });
     assert.equal(combat.piles.hand.length, before + 1);
-    assert.ok(combat.piles.hand.some((card) => card.cardId === target.cardId
-        && card.instanceId !== target.instanceId));
+    assert.ok(combat.piles.hand.some((card) =>
+        card.cardId === target.cardId
+        && card.instanceId !== target.instanceId
+    ));
 });
 
 test('Force next card makes the named move the shown intent', () =>
@@ -186,11 +188,14 @@ test('the revert of an action is worked out from the fight before it runs', () =
         targetId: enemy.id,
         value: before,
     });
-    assert.equal(RevertOf(combat, {
-        type: TYPE,
-        action: 'kill',
-        args: { targetId: enemy.id },
-    }), null);
+    assert.equal(
+        RevertOf(combat, {
+            type: TYPE,
+            action: 'kill',
+            args: { targetId: enemy.id },
+        }),
+        null,
+    );
 });
 
 test('the same debug commands in a seeded fight give the same fight', () =>
@@ -212,29 +217,34 @@ test('the same debug commands in a seeded fight give the same fight', () =>
     assert.equal(run(), run());
 });
 
-test('upgrade marks the card upgraded and its revert undoes it; a card with no upgrade is refused', () =>
-{
-    const combat = seededFight();
-    const hasUpgrade = (card) => Boolean(combat.registries.cards.get(card.cardId).upgrade);
-    const upgradable = combat.piles.hand.find(hasUpgrade);
-    assert.ok(upgradable, 'the hand has a card with an upgrade authored');
-    const back = RevertOf(combat, {
-        type: TYPE,
-        action: 'upgradeCard',
-        args: { cardInstanceId: upgradable.instanceId },
-    });
-    act(combat, 'upgradeCard', { cardInstanceId: upgradable.instanceId });
-    const now = () => Object.values(combat.piles).flat()
-        .find((card) => card.instanceId === upgradable.instanceId);
-    assert.equal(now().upgraded, true);
-    dispatch(combat, back);
-    assert.equal(now().upgraded, false);
-    const plain = combat.piles.hand.find((card) => !hasUpgrade(card));
-    if (plain)
+test(
+    'upgrade marks the card upgraded and its revert undoes it; a card with no upgrade is '
+        + 'refused',
+    () =>
     {
-        assert.throws(() => act(combat, 'upgradeCard', { cardInstanceId: plain.instanceId }));
-    }
-});
+        const combat = seededFight();
+        const hasUpgrade = (card) => Boolean(combat.registries.cards.get(card.cardId).upgrade);
+        const upgradable = combat.piles.hand.find(hasUpgrade);
+        assert.ok(upgradable, 'the hand has a card with an upgrade authored');
+        const back = RevertOf(combat, {
+            type: TYPE,
+            action: 'upgradeCard',
+            args: { cardInstanceId: upgradable.instanceId },
+        });
+        act(combat, 'upgradeCard', { cardInstanceId: upgradable.instanceId });
+        const now = () =>
+            Object.values(combat.piles).flat()
+                .find((card) => card.instanceId === upgradable.instanceId);
+        assert.equal(now().upgraded, true);
+        dispatch(combat, back);
+        assert.equal(now().upgraded, false);
+        const plain = combat.piles.hand.find((card) => !hasUpgrade(card));
+        if (plain)
+        {
+            assert.throws(() => act(combat, 'upgradeCard', { cardInstanceId: plain.instanceId }));
+        }
+    },
+);
 
 test('reverting added stacks puts back the stacks held before, not zero', () =>
 {
@@ -313,31 +323,40 @@ test('every revert is a restore action built from what the fight held before', (
         });
 });
 
-test('number arguments must be whole numbers inside their range, and a refusal changes nothing', () =>
-{
-    const combat = seededFight();
-    const enemy = combat.enemies[FIRST];
-    const before = JSON.stringify(serializeCombatSnapshot(combat));
-    const refused = [
-        ['setHp', { targetId: enemy.id, value: 1.5 }, /whole number from 0 to 9999/],
-        ['setHp', { targetId: enemy.id, value: -1 }, /whole number/],
-        ['setHp', { targetId: enemy.id, value: '4' }, /whole number/],
-        ['setHp', { targetId: enemy.id, value: Infinity }, /whole number/],
-        ['setHp', { targetId: enemy.id, value: NaN }, /whole number/],
-        ['addStatus', { targetId: enemy.id, status: 'frail', stacks: 0 }, /from 1 to 999/],
-        ['addStatus', { targetId: enemy.id, status: 'frail', stacks: 1000 }, /from 1 to 999/],
-        ['draw', { amount: 11 }, /from 1 to 10/],
-        ['draw', {}, /whole number/],
-    ];
-    refused.forEach(([action, args, message]) => assert.throws(() => act(combat, action, args), message));
-    assert.equal(JSON.stringify(serializeCombatSnapshot(combat)), before);
-});
+test(
+    'number arguments must be whole numbers inside their range, and a refusal changes '
+        + 'nothing',
+    () =>
+    {
+        const combat = seededFight();
+        const enemy = combat.enemies[FIRST];
+        const before = JSON.stringify(serializeCombatSnapshot(combat));
+        const refused = [
+            ['setHp', { targetId: enemy.id, value: 1.5 }, /whole number from 0 to 9999/],
+            ['setHp', { targetId: enemy.id, value: -1 }, /whole number/],
+            ['setHp', { targetId: enemy.id, value: '4' }, /whole number/],
+            ['setHp', { targetId: enemy.id, value: Infinity }, /whole number/],
+            ['setHp', { targetId: enemy.id, value: NaN }, /whole number/],
+            ['addStatus', { targetId: enemy.id, status: 'frail', stacks: 0 }, /from 1 to 999/],
+            ['addStatus', { targetId: enemy.id, status: 'frail', stacks: 1000 }, /from 1 to 999/],
+            ['draw', { amount: 11 }, /from 1 to 10/],
+            ['draw', {}, /whole number/],
+        ];
+        refused.forEach(([action, args, message]) =>
+            assert.throws(() => act(combat, action, args), message)
+        );
+        assert.equal(JSON.stringify(serializeCombatSnapshot(combat)), before);
+    },
+);
 
 test('names must be known: a fighter, a card in play and a status', () =>
 {
     const combat = seededFight();
     assert.throws(() => act(combat, 'kill', { targetId: 'nobody' }), /known fighter/);
-    assert.throws(() => act(combat, 'discardCard', { cardInstanceId: 'nothing' }), /known instance/);
+    assert.throws(
+        () => act(combat, 'discardCard', { cardInstanceId: 'nothing' }),
+        /known instance/,
+    );
     assert.throws(() => act(combat, 'addStatus', {
         targetId: combat.enemies[FIRST].id,
         status: 'not-a-status',

@@ -2,11 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { InstallStudioDebugBridge } from '../src/dev/studioDebugBridge.js';
-import {
-    FakeWindow,
-    SeededFight,
-    SendToGame,
-} from './helpers/studioDebugFake.mjs';
+import { FakeWindow, SeededFight, SendToGame } from './helpers/studioDebugFake.mjs';
 import { dispatch } from '../src/engine/combat.js';
 import {
     RegisterCombatScreen,
@@ -376,7 +372,10 @@ test('a recording keeps an ungated rules switch but not a prediction, and a step
         seq: 3,
         intent: END_TURN,
     });
-    assert.deepEqual(collector.Commands().map((command) => command.intent.type), ['setReactions', 'endTurn']);
+    assert.deepEqual(collector.Commands().map((command) => command.intent.type), [
+        'setReactions',
+        'endTurn',
+    ]);
     assert.equal(IsGatedIntent(END_TURN), true);
     assert.equal(IsGatedIntent({ type: 'setReactions' }), false);
 });

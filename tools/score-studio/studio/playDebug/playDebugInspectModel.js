@@ -63,7 +63,10 @@ function entryOf(id, hit, files)
     };
 }
 
-/** The menu for a hit as [{ id, why }] or { separator }; why is a WhyNot name when it cannot run. */
+/**
+ * The menu for a hit as [{ id, why }] or { separator }; why is a WhyNot name when it cannot
+ * run.
+ */
 export function InspectMenuModel(hit, files)
 {
     return menu.map((id) => entryOf(id, hit, files));

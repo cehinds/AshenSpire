@@ -166,7 +166,10 @@ export function CreateOutputLog(maxLines = output.maxLines)
     }
 
     return {
-        /** Adds { level, source, message, stack?, detail?, cause?, unique?, time? }; returns its line. */
+        /**
+         * Adds { level, source, message, stack?, detail?, cause?, unique?, time? }; returns its
+         * line.
+         */
         Add(entry)
         {
             const time = entry.time ?? Date.now();

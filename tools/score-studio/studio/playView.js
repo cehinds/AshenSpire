@@ -1,16 +1,9 @@
 import playConfig from './playView.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 import fitConfig from './playFit.json' with { type: 'json' };
-import {
-    FightAddress,
-    StartsInFightOnReload,
-    WirePlayFight,
-} from './playFightView.js';
+import { FightAddress, StartsInFightOnReload, WirePlayFight } from './playFightView.js';
 import { WithDebugFlag } from './playDebug/playDebugFlag.js';
-import {
-    SetPlayPreset,
-    WirePlayFit,
-} from './playFitView.js';
+import { SetPlayPreset, WirePlayFit } from './playFitView.js';
 
 export const PLAY_VIEW_ID = playConfig.viewId;
 export const PLAY_HOST_ID = playConfig.hostId;
@@ -33,9 +26,11 @@ function setViewportMode(isMobile)
     frame?.classList.toggle(playConfig.mobileClass, isMobile);
     desktop?.classList.toggle(playConfig.activeClass, !isMobile);
     mobile?.classList.toggle(playConfig.activeClass, isMobile);
-    SetPlayPreset(isMobile
-        ? fitConfig.mobilePreset
-        : fitConfig.defaultPreset);
+    SetPlayPreset(
+        isMobile
+            ? fitConfig.mobilePreset
+            : fitConfig.defaultPreset,
+    );
 }
 
 function cacheBustedUrl(baseUrl)
@@ -70,7 +65,10 @@ export function MountPlayInTab()
 {
     const tabPanel = document.getElementById(playConfig.tabPanelId);
     const host = hostElement();
-    if (tabPanel && host && host.parentNode !== tabPanel && !host.hasAttribute(playConfig.persistentAttribute))
+    if (
+        tabPanel && host && host.parentNode !== tabPanel
+        && !host.hasAttribute(playConfig.persistentAttribute)
+    )
     {
         tabPanel.append(host);
     }

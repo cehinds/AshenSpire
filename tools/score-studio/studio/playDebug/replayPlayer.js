@@ -8,21 +8,14 @@ import hosted from '../workspace/config/hosted.json' with { type: 'json' };
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { RevealPane } from '../workspace/hosted/revealPane.js';
 import { SetBreakpointsReplaying } from './breakpointHits.js';
-import {
-    ObservePlayDebug,
-    SendPlayDebug,
-} from './playDebugChannel.js';
+import { ObservePlayDebug, SendPlayDebug } from './playDebugChannel.js';
 import { WithDebugFlag } from './playDebugFlag.js';
 import { CurrentRecording } from './replayRecorder.js';
 import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
 import { CreateReplayWatchdog } from './replayWatchdog.js';
-import {
-    AdoptReplay,
-    ClearReplayLoad,
-    MarkReplayLoad,
-} from './liveEditState.js';
+import { AdoptReplay, ClearReplayLoad, MarkReplayLoad } from './liveEditState.js';
 import { BaselineLookup, CarriedBaselinePatches, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
@@ -186,7 +179,8 @@ export function InstallReplayPlayer()
 
 /**
  * Plays the commands from `from` up to `count` of `record` in the game that is already showing the
- * fight at `from` (a checkpoint was mounted), after `leadingSteps`. No reload; the game stays paused.
+ * fight at `from` (a checkpoint was mounted), after `leadingSteps`. No reload; the game stays
+ * paused.
  */
 export function PlayReplayFrom(record, from, count, leadingSteps, options = {})
 {
@@ -226,9 +220,12 @@ export function PlayReplay(record, step, options = {})
         : MIN_STEP;
     const explicit = Number.isFinite(wanted) && (wanted !== NO_COMMANDS || options.allowZero);
     const count = Math.min(
-        Math.max(explicit
-            ? wanted
-            : record.commands.length, lowest),
+        Math.max(
+            explicit
+                ? wanted
+                : record.commands.length,
+            lowest,
+        ),
         record.commands.length,
     );
     finish();

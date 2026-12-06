@@ -51,15 +51,20 @@ function actEntries(hit)
 {
     const models = ActionMenuModel(hit, {
         ready: PlayDebugState().ready,
-        choices: Object.fromEntries(Object.entries(ChoiceSources(hit))
-            .map(([name, list]) => [name, list.length])),
+        choices: Object.fromEntries(
+            Object.entries(ChoiceSources(hit))
+                .map(([name, list]) => [name, list.length]),
+        ),
     });
     return models.length === NO_ENTRIES
         ? NO_LIST
         : [kit.menu.separatorEntry, ...models.map((model) => actEntry(model, hit))];
 }
 
-/** The menu entries for a hit: its name first, then what Studio can do with it and with the fight. */
+/**
+ * The menu entries for a hit: its name first, then what Studio can do with it and with the
+ * fight.
+ */
 export function InspectEntries(hit)
 {
     const entries = InspectMenuModel(hit, CurrentExplorerFiles())

@@ -51,24 +51,28 @@ const RECORDING = {
     },
 };
 
-test('the fight becomes a setup with its class, deck, hand, pools, enemies and what they hold', () =>
-{
-    const setup = FightSetupOf(description(), RECORDING, 'fight_x', 'Saved');
-    assert.equal(setup.id, 'fight_x');
-    assert.equal(setup.player.class, 'test-class');
-    assert.deepEqual(setup.player.deck, description().deck);
-    assert.deepEqual(setup.player.startingHand, description().hand);
-    assert.equal(setup.player.maxHp, 40);
-    assert.deepEqual(setup.player.statuses, [{ status: 'test-status', stacks: 2 }]);
-    assert.deepEqual(setup.enemies, [
-        { enemy: 'test-boss', count: 1, hp: 12 },
-        { enemy: 'test-minion', count: 1 },
-    ], 'a wounded enemy keeps its HP, a whole one does not');
-    assert.deepEqual(setup.enemyStatuses, [{ status: 'test-debuff', stacks: 1 }]);
-    assert.deepEqual(setup.battlefield, { scene: 'test-scene', time: 'dusk' });
-    assert.deepEqual(setup.seed, { mode: 'fixed', value: 'abc' });
-    assert.deepEqual(setup.rules, { combatVersion: 2, reactionVersion: 1 });
-});
+test(
+    'the fight becomes a setup with its class, deck, hand, pools, enemies and what they '
+        + 'hold',
+    () =>
+    {
+        const setup = FightSetupOf(description(), RECORDING, 'fight_x', 'Saved');
+        assert.equal(setup.id, 'fight_x');
+        assert.equal(setup.player.class, 'test-class');
+        assert.deepEqual(setup.player.deck, description().deck);
+        assert.deepEqual(setup.player.startingHand, description().hand);
+        assert.equal(setup.player.maxHp, 40);
+        assert.deepEqual(setup.player.statuses, [{ status: 'test-status', stacks: 2 }]);
+        assert.deepEqual(setup.enemies, [
+            { enemy: 'test-boss', count: 1, hp: 12 },
+            { enemy: 'test-minion', count: 1 },
+        ], 'a wounded enemy keeps its HP, a whole one does not');
+        assert.deepEqual(setup.enemyStatuses, [{ status: 'test-debuff', stacks: 1 }]);
+        assert.deepEqual(setup.battlefield, { scene: 'test-scene', time: 'dusk' });
+        assert.deepEqual(setup.seed, { mode: 'fixed', value: 'abc' });
+        assert.deepEqual(setup.rules, { combatVersion: 2, reactionVersion: 1 });
+    },
+);
 
 test('a version the setup does not know and an empty scene are left out', () =>
 {
@@ -79,10 +83,15 @@ test('a version the setup does not know and an empty scene are left out', () =>
     };
     odd.statuses = [];
     odd.hand = [];
-    const setup = FightSetupOf(odd, {
-        seed: 7,
-        params: {},
-    }, 'fight_y', 'Saved');
+    const setup = FightSetupOf(
+        odd,
+        {
+            seed: 7,
+            params: {},
+        },
+        'fight_y',
+        'Saved',
+    );
     assert.equal(setup.rules, undefined);
     assert.equal(setup.battlefield, undefined);
     assert.equal(setup.player.statuses, undefined);
@@ -93,35 +102,41 @@ test('a version the setup does not know and an empty scene are left out', () =>
 test('the record is accepted by the Fight setups list and replaces nothing', () =>
 {
     const existing = [];
-    const result = MergeSetups(existing, [FightSetupOf(description(), RECORDING, 'fight_x', 'Saved')]);
+    const result = MergeSetups(existing, [
+        FightSetupOf(description(), RECORDING, 'fight_x', 'Saved'),
+    ]);
     assert.deepEqual(result.problems, []);
     assert.equal(result.added, 1);
     assert.equal(existing[FIRST].id, 'fight_x');
 });
 
-test('a full-health enemy whose HP its sheet never rolls saves with that HP and reloads at it', () =>
-{
-    const FULL_HP = 200;
-    const full = description();
-    full.enemies = [
-        {
-            enemy: 'test-minion',
-            hp: FULL_HP,
-            maxHp: FULL_HP,
-            sheetHp: [10, 12],
-            statuses: [],
-        },
-        {
-            enemy: 'test-minion',
-            hp: 11,
-            maxHp: 11,
-            sheetHp: [10, 12],
-            statuses: [],
-        },
-    ];
-    const setup = FightSetupOf(full, RECORDING, 'fight_x', 'Saved');
-    assert.equal(setup.enemies[0].hp, FULL_HP);
-    assert.equal(setup.enemies[1].hp, undefined, 'an enemy at a rolled HP keeps the default');
-    const plan = FightSetupPlan(setup);
-    assert.equal(plan.enemyHp[0], FULL_HP, 'it reloads at that HP');
-});
+test(
+    'a full-health enemy whose HP its sheet never rolls saves with that HP and reloads at '
+        + 'it',
+    () =>
+    {
+        const FULL_HP = 200;
+        const full = description();
+        full.enemies = [
+            {
+                enemy: 'test-minion',
+                hp: FULL_HP,
+                maxHp: FULL_HP,
+                sheetHp: [10, 12],
+                statuses: [],
+            },
+            {
+                enemy: 'test-minion',
+                hp: 11,
+                maxHp: 11,
+                sheetHp: [10, 12],
+                statuses: [],
+            },
+        ];
+        const setup = FightSetupOf(full, RECORDING, 'fight_x', 'Saved');
+        assert.equal(setup.enemies[0].hp, FULL_HP);
+        assert.equal(setup.enemies[1].hp, undefined, 'an enemy at a rolled HP keeps the default');
+        const plan = FightSetupPlan(setup);
+        assert.equal(plan.enemyHp[0], FULL_HP, 'it reloads at that HP');
+    },
+);

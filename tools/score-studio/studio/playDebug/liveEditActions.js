@@ -59,14 +59,15 @@ function revertCard(change)
     {
         return;
     }
-    WithCardSelected(change.id, () => MutateSelectedCard((definition) =>
-    {
-        Object.keys(definition).forEach((key) =>
+    WithCardSelected(change.id, () =>
+        MutateSelectedCard((definition) =>
         {
-            delete definition[key];
-        });
-        Object.assign(definition, structuredClone(original.record));
-    }, KEEP_AUTO_NAMES));
+            Object.keys(definition).forEach((key) =>
+            {
+                delete definition[key];
+            });
+            Object.assign(definition, structuredClone(original.record));
+        }, KEEP_AUTO_NAMES));
 }
 
 function revertRules(change)
@@ -84,14 +85,15 @@ function revertRules(change)
 /** Puts a card's record in Studio as it is given, inside Studio's own edit. */
 function setCardRecord(cardId, record)
 {
-    WithCardSelected(cardId, () => MutateSelectedCard((definition) =>
-    {
-        Object.keys(definition).forEach((key) =>
+    WithCardSelected(cardId, () =>
+        MutateSelectedCard((definition) =>
         {
-            delete definition[key];
-        });
-        Object.assign(definition, structuredClone(record));
-    }, KEEP_AUTO_NAMES));
+            Object.keys(definition).forEach((key) =>
+            {
+                delete definition[key];
+            });
+            Object.assign(definition, structuredClone(record));
+        }, KEEP_AUTO_NAMES));
 }
 
 /**
@@ -101,7 +103,9 @@ function setCardRecord(cardId, record)
 export function RestoreRecordsAt(wanted)
 {
     const cards = new Set([
-        ...LiveChanges().records.filter((change) => change.kind === KIND_CARD).map((change) => change.id),
+        ...LiveChanges().records.filter((change) => change.kind === KIND_CARD).map((change) =>
+            change.id
+        ),
         ...[...wanted.keys()].filter((key) => key.startsWith(`${KIND_CARD}:`))
             .map((key) => key.slice(KIND_CARD.length + 1)),
     ]);
@@ -133,7 +137,10 @@ export function RevertLiveChanges()
     RecomputeLiveChanges();
 }
 
-/** Writes the changes through Studio's normal save, then they are the fight's new starting point. */
+/**
+ * Writes the changes through Studio's normal save, then they are the fight's new starting
+ * point.
+ */
 export async function KeepLiveChanges()
 {
     const { records } = LiveChanges();
@@ -208,7 +215,10 @@ async function askKeepRevertCancel(counts)
     return KeepLiveChanges();
 }
 
-/** The question before a reload: true at once when nothing is open, else a promise of true or false. */
+/**
+ * The question before a reload: true at once when nothing is open, else a promise of true or
+ * false.
+ */
 export function AskAboutLiveChanges()
 {
     const { counts } = LiveChanges();

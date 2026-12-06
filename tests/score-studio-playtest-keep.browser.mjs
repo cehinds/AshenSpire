@@ -1,6 +1,7 @@
 // Usage: node tests/score-studio-playtest-keep.browser.mjs
 // Real browser check of three Keep and Step back edges: a live HP edit made before Keep survives a
-// step back to a point after Keep; a Keep whose project save fails (or is stale) changes nothing and
+// step back to a point after Keep; a Keep whose project save fails (or is stale) changes nothing
+// and
 // says why; and rewinding to zero commands by reload replays no command.
 import assert from 'node:assert/strict';
 import {
@@ -23,7 +24,8 @@ const EDIT_BOX = '.dbg-edit';
 const LOW_HP = 3;
 const LEAD_COMMANDS = 6;
 const SAVE_FAILURES = ['failed', 'stale'];
-const PASS_MESSAGE = 'PASS Keep keeps Step back whole, refuses a failed save, and zero replays nothing.';
+const PASS_MESSAGE =
+    'PASS Keep keeps Step back whole, refuses a failed save, and zero replays nothing.';
 
 function runInStudio(page, source, argument)
 {
@@ -118,7 +120,10 @@ async function assertZeroReplaysNothing(page)
         player.PlayReplay(recorder.CurrentRecording(), 0, {
             allowZero: true,
             quiet: true,
-            onDone: () => { window.zeroDone = true; },
+            onDone: () =>
+            {
+                window.zeroDone = true;
+            },
         });
     });
     await page.waitForFunction(() => window.zeroDone, null, { timeout: 60000 });
@@ -142,11 +147,18 @@ async function assertSavedReplayReproduces(page)
         const stream = await import(base + 'replayStream.js');
         const state = await import(base + 'liveEditState.js');
         const player = await import(base + 'replayPlayer.js');
-        const record = stream.ReplayRecordOf({ name: 'saved' }, recorder.CurrentRecording(), state.LiveJournal());
+        const record = stream.ReplayRecordOf(
+            { name: 'saved' },
+            recorder.CurrentRecording(),
+            state.LiveJournal(),
+        );
         window.savedDone = false;
         player.PlayReplay(record, record.commands.length, {
             quiet: true,
-            onDone: () => { window.savedDone = true; },
+            onDone: () =>
+            {
+                window.savedDone = true;
+            },
         });
     });
     await page.waitForFunction(() => window.savedDone, null, { timeout: 60000 });

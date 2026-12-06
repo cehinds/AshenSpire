@@ -45,7 +45,10 @@ test('playback longer than the start wait is not given up on while commands play
     const watchdog = CreateReplayWatchdog({
         startMs: START_MS,
         progressMs: PROGRESS_MS,
-        onGiveUp: () => { gaveUp += 1; },
+        onGiveUp: () =>
+        {
+            gaveUp += 1;
+        },
         timers: time.timers,
     });
     watchdog.Progress();
@@ -54,7 +57,11 @@ test('playback longer than the start wait is not given up on while commands play
         time.advance(STEP_MS);
         watchdog.Progress();
     }
-    assert.equal(gaveUp, 0, 'STEP_MS x COMMANDS is longer than the start wait, yet nothing gave up');
+    assert.equal(
+        gaveUp,
+        0,
+        'STEP_MS x COMMANDS is longer than the start wait, yet nothing gave up',
+    );
     time.advance(PROGRESS_MS);
     assert.equal(gaveUp, 1, 'only silence gives up');
 });
@@ -69,7 +76,10 @@ test('the start wait is replaced once the fight shows', () =>
         onGiveUp: () => undefined,
         timers: time.timers,
     });
-    watchdog.WaitForFight(() => { noGame += 1; });
+    watchdog.WaitForFight(() =>
+    {
+        noGame += 1;
+    });
     watchdog.Progress();
     time.advance(START_MS);
     assert.equal(noGame, 0, 'the start timer was cleared when playback began');

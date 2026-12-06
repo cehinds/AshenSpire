@@ -164,7 +164,10 @@ function rowsBelow(model, id, depth, rows)
     }
 }
 
-/** The tree as flat rows in reading order: { node, depth, open, expandable, selected, focus } or a { more } row. */
+/**
+ * The tree as flat rows in reading order: { node, depth, open, expandable, selected, focus } or a
+ * { more } row.
+ */
 export function CauseRows(model)
 {
     const [rootId] = [...model.nodes.keys()];

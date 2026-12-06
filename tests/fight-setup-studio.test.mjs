@@ -2,11 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
-    FightSetupParamName,
-    MergeSetups,
-    SetupsInFile,
-} from '../src/dev/fightSetup.js';
+import { FightSetupParamName, MergeSetups, SetupsInFile } from '../src/dev/fightSetup.js';
 import { EntryTemplates } from '../tools/score-studio/contentEditor/entryTemplates.js';
 import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { RegisterRecordSource } from '../tools/score-studio/contentEditor/formKit/recordSources.js';
@@ -15,14 +11,20 @@ import {
     RegisterSectionAction,
     SectionActionButtons,
 } from '../tools/score-studio/contentEditor/sectionActions.js';
-import section from '../tools/score-studio/contentEditor/sections/fightSetups.json' with { type: 'json' };
+import section from '../tools/score-studio/contentEditor/sections/fightSetups.json' with {
+    type: 'json',
+};
 import studioConfig from '../tools/score-studio/studio/fightSetupStudio.json' with { type: 'json' };
 import setupConfig from '../tools/score-studio/studio/playSetup.json' with { type: 'json' };
 import words from '../tools/score-studio/studioText/fightSetups.json' with { type: 'json' };
 
 // Studio's environment module reads the page address when it loads.
 globalThis.location = { hostname: 'localhost' };
-globalThis.localStorage = { getItem: () => null, setItem: () => {} };
+globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () =>
+    {},
+};
 const { SetupAddress, SetupForGame } = await import(
     '../tools/score-studio/studio/playSetup.js'
 );
@@ -78,7 +80,10 @@ test('an import adds new setups, replaces ones with the same id and skips broken
 test('a file may hold a document, a list or one setup', () =>
 {
     const list = [fixture.setup];
-    assert.deepEqual(SetupsInFile({ [setupConfig.setupsPath]: list }, setupConfig.setupsPath), list);
+    assert.deepEqual(
+        SetupsInFile({ [setupConfig.setupsPath]: list }, setupConfig.setupsPath),
+        list,
+    );
     assert.deepEqual(SetupsInFile(list, setupConfig.setupsPath), list);
     assert.deepEqual(SetupsInFile(fixture.setup, setupConfig.setupsPath), [fixture.setup]);
     assert.equal(SetupsInFile({ nothing: 1 }, setupConfig.setupsPath), null);

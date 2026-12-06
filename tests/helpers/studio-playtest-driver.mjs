@@ -1,11 +1,7 @@
 // Drives Score Studio's Playtest pane in a real browser: the Playtesting layout, a fight, a card
 // played, the frame's load count and a signature of the fight to compare before and after.
 import { createRequire } from 'node:module';
-import {
-    BrowserSetup,
-    Settings,
-    StartServer,
-} from '../../tools/workspace-dev/shared.mjs';
+import { BrowserSetup, Settings, StartServer } from '../../tools/workspace-dev/shared.mjs';
 
 const STUDIO_PAGE = '/tools/score-studio/index.html';
 const FIGHT_MARK = 'shot=combat';
@@ -60,7 +56,10 @@ async function pickWindowLayout(page)
     await Pause();
 }
 
-/** Opens Studio in the Playtesting layout with a Fight setup played (a boss fight, say) and its frame's loads counted. */
+/**
+ * Opens Studio in the Playtesting layout with a Fight setup played (a boss fight, say) and its
+ * frame's loads counted.
+ */
 export async function OpenSetupPlaytest(browser, server, setup)
 {
     const page = await browser.newPage({ viewport: VIEWPORT });
@@ -75,8 +74,9 @@ export async function OpenSetupPlaytest(browser, server, setup)
         actions.PlayFightSetup(record);
     }, setup);
     await page.waitForFunction(
-        (options) => document.getElementById(options.frame)
-            ?.contentDocument?.querySelector(options.card),
+        (options) =>
+            document.getElementById(options.frame)
+                ?.contentDocument?.querySelector(options.card),
         {
             frame: FRAME_ID,
             card: HAND_CARD,
@@ -117,8 +117,9 @@ export async function OpenPlaytest(browser, server)
         await view.StartPlayFight();
     });
     await page.waitForFunction(
-        (options) => document.getElementById(options.frame)
-            ?.contentDocument?.querySelector(options.card),
+        (options) =>
+            document.getElementById(options.frame)
+                ?.contentDocument?.querySelector(options.card),
         {
             frame: FRAME_ID,
             card: HAND_CARD,
@@ -147,13 +148,18 @@ export async function OpenPlaytest(browser, server)
 /** The running game's frame. */
 export function GameFrame(page)
 {
-    return page.frames().find((frame) => frame.url().includes(FIGHT_MARK)
-        || frame.url().includes(SETUP_MARK));
+    return page.frames().find((frame) =>
+        frame.url().includes(FIGHT_MARK)
+        || frame.url().includes(SETUP_MARK)
+    );
 }
 
 const EDGE_MODULE = '/tools/score-studio/studio/workspace/panels/panelsEdge.js';
 
-/** Closes a dock flyout (the Inspector opens one when a card is picked), as the dock itself does. */
+/**
+ * Closes a dock flyout (the Inspector opens one when a card is picked), as the dock itself
+ * does.
+ */
 export async function DismissFlyout(page)
 {
     await page.evaluate(async (path) =>
@@ -212,7 +218,9 @@ export function FightSignature(page)
                 .join(','),
             health: (text.match(/HP (\d+\/\d+)/) || [])[1] ?? null,
             turn: (studioText.match(/Turn (\d+)/) || [])[1] ?? null,
-            energy: (game.body.innerText.match(/(\d+)\n(\d+)\n(\d+) Draw/) || []).slice(1).join('/'),
+            energy: (game.body.innerText.match(/(\d+)\n(\d+)\n(\d+) Draw/) || []).slice(1).join(
+                '/',
+            ),
         };
     }, {
         frame: FRAME_ID,
@@ -243,17 +251,20 @@ export async function PressGalleryCard(page, card)
     await ShowWellTab(page, GALLERY_TAB);
     await page.getByPlaceholder(GALLERY_SEARCH).fill(card.name);
     await Pause();
-    await page.locator(`#frame .tile[data-tile-kind="card"][data-key="${card.id}"]`).first().click();
+    await page.locator(`#frame .tile[data-tile-kind="card"][data-key="${card.id}"]`).first()
+        .click();
     await Pause(SETTLE_MS / 2);
 }
 
 /** The card ids the game outlines now, as instance id to card id. */
 export function OutlinedCards(page)
 {
-    return GameFrame(page).evaluate(() => Object.fromEntries(
-        [...document.querySelectorAll('[data-studio-selected]')]
-            .map((card) => [card.dataset.instanceId, card.dataset.cardId]),
-    ));
+    return GameFrame(page).evaluate(() =>
+        Object.fromEntries(
+            [...document.querySelectorAll('[data-studio-selected]')]
+                .map((card) => [card.dataset.instanceId, card.dataset.cardId]),
+        )
+    );
 }
 
 /** Presses the first hand card, as a player would. */
@@ -283,8 +294,9 @@ export function FocusedId(page)
 export function HandTexts(page)
 {
     return GameFrame(page).evaluate(
-        (selector) => [...document.querySelectorAll(selector)]
-            .map((card) => card.innerText.replace(/\s+/g, ' ')),
+        (selector) =>
+            [...document.querySelectorAll(selector)]
+                .map((card) => card.innerText.replace(/\s+/g, ' ')),
         HAND_CARD,
     );
 }
@@ -332,11 +344,14 @@ export function EngineFight(page)
 /** The entries of the open menu, with ' (grey)' after the ones that cannot run. */
 export function OpenMenuEntries(page)
 {
-    return page.evaluate(() => [...document.querySelectorAll('.menu .mi')].map((node) =>
-        node.innerText.replace(/\s+/g, ' ').trim()
-        + (node.classList.contains('disabled') || node.getAttribute('aria-disabled') === 'true'
-            ? ' (grey)'
-            : '')));
+    return page.evaluate(() =>
+        [...document.querySelectorAll('.menu .mi')].map((node) =>
+            node.innerText.replace(/\s+/g, ' ').trim()
+            + (node.classList.contains('disabled') || node.getAttribute('aria-disabled') === 'true'
+                ? ' (grey)'
+                : '')
+        )
+    );
 }
 
 /** Right-clicks the nth object of the selector in the game and waits for Studio's menu. */
@@ -384,7 +399,8 @@ export function RecordedKinds(page)
         const recording = recorder.CurrentRecording();
         return recording.commands.map((command) => (command.action
             ? `${command.type}:${command.action}`
-            : command.type));
+            : command.type)
+        );
     });
 }
 
@@ -418,7 +434,10 @@ export function EngineSignature(page)
 
 const COMMAND_TIMEOUT_MS = 30000;
 
-/** Waits until Studio has recorded this many commands (the game runs a command once its screen is ready). */
+/**
+ * Waits until Studio has recorded this many commands (the game runs a command once its screen is
+ * ready).
+ */
 export async function WaitForCommands(page, count)
 {
     const deadline = Date.now() + COMMAND_TIMEOUT_MS;

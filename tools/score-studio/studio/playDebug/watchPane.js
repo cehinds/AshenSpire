@@ -64,9 +64,12 @@ function pinButton(path)
         pinned
             ? glyphs.remove
             : glyphs.pin,
-        words(pinned
-            ? 'unpinTip'
-            : 'pinRowTip', { path }),
+        words(
+            pinned
+                ? 'unpinTip'
+                : 'pinRowTip',
+            { path },
+        ),
         () =>
         {
             if (pinned)
@@ -192,7 +195,9 @@ function valueRow(item)
             changedClass(IsWatchChanged(changePath)),
             item.muted && classes.muted,
             item.path === LocatedWatchPath() && classes.located,
-            (IsLiveValue(item.path) || (item.def && IsDefValue(item.def.registry, item.def.id, item.def.path))) && classes.live,
+            (IsLiveValue(item.path)
+                || (item.def && IsDefValue(item.def.registry, item.def.id, item.def.path)))
+                && classes.live,
         ),
     );
     row.title = item.path;
@@ -367,4 +372,3 @@ export function CreateWatchPane()
     drawBody(body, seen);
     return root;
 }
-

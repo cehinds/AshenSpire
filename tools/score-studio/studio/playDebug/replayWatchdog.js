@@ -2,11 +2,19 @@
 // with every command played, so a long replay is never cut off while it makes progress.
 const NO_TIMER = null;
 
-/** A watchdog. `timers` is { set, clear } (the page's own by default); `onGiveUp` runs on silence. */
-export function CreateReplayWatchdog({ startMs, progressMs, onGiveUp, timers = {
-    set: (run, milliseconds) => setTimeout(run, milliseconds),
-    clear: (timer) => clearTimeout(timer),
-} })
+/**
+ * A watchdog. `timers` is { set, clear } (the page's own by default); `onGiveUp` runs on
+ * silence.
+ */
+export function CreateReplayWatchdog({
+    startMs,
+    progressMs,
+    onGiveUp,
+    timers = {
+        set: (run, milliseconds) => setTimeout(run, milliseconds),
+        clear: (timer) => clearTimeout(timer),
+    },
+})
 {
     let timer = NO_TIMER;
 

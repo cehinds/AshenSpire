@@ -69,7 +69,8 @@ async function stepBackRow(page)
     return rows.map((text) => text.replace(/s+/g, ' '));
 }
 
-// A card edit made between two commands is kept by a step back to after it and dropped by one to before it.
+// A card edit made between two commands is kept by a step back to after it and dropped by one to
+// before it.
 async function assertLiveEditCoherence(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
@@ -82,7 +83,9 @@ async function assertLiveEditCoherence(browser, server)
     await WaitForCommands(page, 1);
     await page.evaluate(async (id) =>
     {
-        const gallery = await import('/tools/score-studio/studio/workspace/gallery/galleryActions.js');
+        const gallery = await import(
+            '/tools/score-studio/studio/workspace/gallery/galleryActions.js'
+        );
         gallery.SelectEntry({
             kind: 'card',
             id,
@@ -100,13 +103,21 @@ async function assertLiveEditCoherence(browser, server)
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 2);
     await stepBack(page);
-    assert.notEqual(await StudioCardEffects(page, card.id), original, 'an edit made before the point is kept');
+    assert.notEqual(
+        await StudioCardEffects(page, card.id),
+        original,
+        'an edit made before the point is kept',
+    );
     assert.match(await LiveBarText(page), /1 live change/);
     const nowAt = (await HandCards(page)).findIndex((own) => own.id === card.id);
     const shown = Number(NUMBER.exec((await HandTexts(page))[nowAt])[1]);
     assert.ok(shown > Number(NUMBER.exec(texts[index])[1]), 'the game has the edit again');
     await stepBack(page);
-    assert.equal(await StudioCardEffects(page, card.id), original, 'an edit made after the point is dropped');
+    assert.equal(
+        await StudioCardEffects(page, card.id),
+        original,
+        'an edit made after the point is dropped',
+    );
     assert.equal(await LiveBarText(page), null);
     assert.deepEqual(errors, []);
 }
@@ -151,12 +162,20 @@ async function run()
             'debugAction:discardCard',
         ]);
         await stepBack(page);
-        assert.equal(await page.evaluate(() => window.frameWatch.loads), 0, 'a checkpoint was mounted in the page, no reload');
+        assert.equal(
+            await page.evaluate(() => window.frameWatch.loads),
+            0,
+            'a checkpoint was mounted in the page, no reload',
+        );
         assert.deepEqual(await RecordedKinds(page), ['playCard', 'debugAction:setHp']);
         assert.notEqual(await EngineSignature(page), afterAll, 'the discard is undone');
         await stepBack(page);
         assert.deepEqual(await RecordedKinds(page), ['playCard']);
-        assert.equal(await EngineSignature(page), afterPlay, 'the fight is as it was after the play');
+        assert.equal(
+            await EngineSignature(page),
+            afterPlay,
+            'the fight is as it was after the play',
+        );
         const rows = await stepBackRow(page);
         assert.equal(rows.length, 1, 'the steps back are one row');
         assert.match(rows[0], /x2/, 'counted twice');
@@ -170,7 +189,11 @@ async function run()
             rewind.ReplayForward();
         });
         await WaitForReplayIdle(page);
-        assert.deepEqual(await recordedDigests(page), original, 'forward replay gives the same digests');
+        assert.deepEqual(
+            await recordedDigests(page),
+            original,
+            'forward replay gives the same digests',
+        );
         assert.equal(await EngineSignature(page), afterAll);
         await assertRestartFromHere(page, afterAll);
         assert.ok(GameFrame(page));

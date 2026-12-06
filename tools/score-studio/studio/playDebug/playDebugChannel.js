@@ -102,15 +102,17 @@ function onCommand(payload)
         OutputLog.Remove(heldLines.get(payload.heldId));
         heldLines.delete(payload.heldId);
     }
-    const [line] = write(CommandEntries(payload, Date.now()).map((entry) => (
-        {
-            ...entry,
-            cause: {
-                id: payload.causeId ?? null,
-                combat: payload[causeRef.combatField] ?? null,
-            },
-        }
-    )));
+    const [line] = write(
+        CommandEntries(payload, Date.now()).map((entry) => (
+            {
+                ...entry,
+                cause: {
+                    id: payload.causeId ?? null,
+                    combat: payload[causeRef.combatField] ?? null,
+                },
+            }
+        )),
+    );
     if (line && payload.causeId)
     {
         causeLines.set(payload.causeId, line.id);
@@ -331,7 +333,10 @@ export function TogglePausePlayDebug()
     }
 }
 
-/** While on, the game's stream is not written to Output: a rewind shows one row of its own instead. */
+/**
+ * While on, the game's stream is not written to Output: a rewind shows one row of its own
+ * instead.
+ */
 export function SetPlayDebugQuiet(on)
 {
     quiet = on;

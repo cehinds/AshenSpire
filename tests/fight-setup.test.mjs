@@ -1,4 +1,5 @@
-// A Fight setup is checked in plain words and becomes the same game entry a ?shot=combat address makes.
+// A Fight setup is checked in plain words and becomes the same game entry a ?shot=combat address
+// makes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -124,10 +125,11 @@ test('the fightSetup parameter finds a saved setup by id and refuses an unknown 
     assert.ok(params.get('shotEnemies'));
     assert.deepEqual(plan.playerStatuses, []);
     assert.throws(
-        () => ApplyFightSetupEntry(
-            new URLSearchParams(`${FightSetupParamName()}=no_such_setup`),
-            () => 'unused',
-        ),
+        () =>
+            ApplyFightSetupEntry(
+                new URLSearchParams(`${FightSetupParamName()}=no_such_setup`),
+                () => 'unused',
+            ),
         /not a saved fight setup/,
     );
 });

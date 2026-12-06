@@ -47,7 +47,10 @@ async function phaseText(page, suffix)
 async function assertPhaseFiresAndJumps(page)
 {
     assert.match(await phaseText(page, 'scrub'), /not yet/);
-    assert.ok(await page.locator(`${ROW('scrub')} button`).isDisabled(), 'no jump before it starts');
+    assert.ok(
+        await page.locator(`${ROW('scrub')} button`).isDisabled(),
+        'no jump before it starts',
+    );
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 1);
     await RunDebugActionInStudio(page, 'setHp', {
@@ -64,7 +67,11 @@ async function assertPhaseFiresAndJumps(page)
     assert.equal(await jump.isDisabled(), false, 'a fired phase can be jumped back to');
     await jump.click();
     await WaitForReplayIdle(page);
-    assert.deepEqual((await RecordedKinds(page)).length, 2, 'the fight is at the start of the phase');
+    assert.deepEqual(
+        (await RecordedKinds(page)).length,
+        2,
+        'the fight is at the start of the phase',
+    );
     assert.equal(await page.evaluate(() => window.frameWatch.loads), 0, 'no reload');
     assert.ok((await EngineFight(page)).enemyHp <= LOW_HP);
 }
@@ -97,7 +104,10 @@ async function assertStepBackRestoresDefValue(page)
             state.SetDefValue('enemies', window.bossDefId, 'phases.0.pct', threshold, 50);
         }, value);
     };
-    await page.evaluate((id) => { window.bossDefId = id; }, BOSS_ID);
+    await page.evaluate((id) =>
+    {
+        window.bossDefId = id;
+    }, BOSS_ID);
     const before = (await RecordedKinds(page)).length;
     await editAfter(before + 1, FIRST_THRESHOLD);
     await editAfter(before + 2, SECOND_THRESHOLD);
