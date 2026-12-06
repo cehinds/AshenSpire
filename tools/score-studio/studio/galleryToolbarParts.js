@@ -1,6 +1,6 @@
 // The small parts of the gallery toolbar row beside its pickers: the spacer, the undo and redo
 // group, the shown-count text and the slot the embedded tools fill. Their order is in the JSON.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioText } from '../studioText.js';
 import { PluralStudioText } from './kit/plural.js';
 import { DomEvent } from './kit/dom.js';

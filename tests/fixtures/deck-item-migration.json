@@ -42,7 +42,7 @@
   },
   "entryPointSources": [
     "tools/score-studio/studio/draftRestore.js",
-    "tools/score-studio/studioToolsModal.js",
+    "tools/score-studio/studioBundleUi.js",
     "tools/score-studio/deckWorkspace.js",
     "tools/score-studio/studioSaveUi.js"
   ],

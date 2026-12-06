@@ -1,6 +1,6 @@
 // The words of the Code view's status line: where the caret is, how long the file is and, when the
 // last check failed, the problem first. Pure: the view passes the text, caret and problem.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { CaretPosition, LineCount } from './codeModel.js';
 

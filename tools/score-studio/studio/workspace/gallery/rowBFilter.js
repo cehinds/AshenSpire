@@ -2,7 +2,7 @@
 // a More group for Studio's own card filters. The choices live in the shared filter state; the
 // Studio class and sort choices and the legacy card filters follow it.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { ResolveComponent } from '../kit/components.js';

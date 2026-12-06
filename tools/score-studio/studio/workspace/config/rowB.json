@@ -301,19 +301,7 @@
     "insideSelector": "#toolbar, #b-handle, .menu"
   },
   "filter": {
-    "$note": "What the gallery filter starts with: every type in this order, these shown, sorted this way.",
-    "kinds": [
-      "loadout",
-      "deck",
-      "card",
-      "item"
-    ],
-    "shown": [
-      "loadout",
-      "deck",
-      "card",
-      "item"
-    ],
+    "$note": "What the gallery filter starts with, sorted this way. Every type (the kinds, in section order) starts shown.",
     "classlessName": "Classless",
     "defaultSort": "custom",
     "sorts": [

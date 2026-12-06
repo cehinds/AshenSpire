@@ -6,6 +6,7 @@ import { PushHistory } from '../history.js';
 import { Toast } from '../toast.js';
 import { StudioText } from '../../studioText.js';
 import { ShowMenu } from '../workspace/kit/menu.js';
+import { RecordsOf, UpdateRecord } from '../workspace/kinds/kindRecords.js';
 import {
     GetLoadout,
     ListLoadouts,
@@ -21,6 +22,7 @@ import {
 import {
     BoxArtFromCard,
     BoxArtOf,
+    WithBoxArtOrCleared,
 } from './boxArtModel.js';
 import {
     ArtTargets,
@@ -41,7 +43,11 @@ function say(key, tokens)
 /** The decks, then the loadouts, that can take art, as { kind, id, name }. */
 export function CurrentArtTargets()
 {
-    return ArtTargets(state.customDecks || [], ListLoadouts());
+    return ArtTargets(
+        state.customDecks || [],
+        ListLoadouts(),
+        RecordsOf(kinds.class),
+    );
 }
 
 function writeRecord(kind, id, boxArt)
@@ -49,6 +55,12 @@ function writeRecord(kind, id, boxArt)
     if (kind === kinds.deck)
     {
         state.customDecks = DecksWithBoxArt(state.customDecks, id, boxArt);
+        afterStateChange();
+        return;
+    }
+    if (kind === kinds.class)
+    {
+        UpdateRecord(kind, id, record => WithBoxArtOrCleared(record, boxArt));
         afterStateChange();
         return;
     }
@@ -88,10 +100,11 @@ export function ClearBoxArt({ kind, id })
 /** Opens the list of decks and loadouts a card's art can be used for, under the tile. */
 export function OpenUseArtForMenu({ id, tile })
 {
-    const heads = {
-        [kinds.deck]: say('menu.decksHead'),
-        [kinds.loadout]: say('menu.loadoutsHead'),
-    };
+    const heads = Object.fromEntries(
+        Object.entries(boxArtConfig.menuHeadKeys)
+            .filter(([kind]) => kind in kinds)
+            .map(([kind, key]) => [kind, say(key)]),
+    );
     const entries = UseArtForEntries(
         id,
         CurrentArtTargets(),

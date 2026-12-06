@@ -2,7 +2,7 @@
 // docs/design/studio-mockup-port.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import gallery from '../tools/score-studio/studio/workspace/config/gallery.json' with { type: 'json' };
+import gallery from '../tools/score-studio/studio/workspace/config/galleryConfig.js';
 import galleryViews from '../tools/score-studio/studio/workspace/config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../tools/score-studio/studioText.js';
 import {

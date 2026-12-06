@@ -71,6 +71,7 @@ export function ExplorerSource()
         decksChanged: decksChanged(),
         loadoutsChanged: LoadoutsChanged(),
         loadouts: entries.loadouts,
+        classes: entries.classes.filter(record => !record.builtin),
     };
 }
 

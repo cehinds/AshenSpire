@@ -1,14 +1,15 @@
 // The tile menu: Studio's own tile actions (kit/tileActions.js) in the workspace's menu. The tile's
 // three-dot button and a right-click open it; Edit selects the row, like a click on the tile.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { ShowMenu } from '../kit/menu.js';
-import { SelectEntry } from './galleryActions.js';
+import { OpenEntry } from './galleryActions.js';
 
 const { tileMenu, selectors, events } = gallery;
 const EDIT_ACTION = 'edit';
+const DELETE_ACTION = 'delete';
 const entriesByTile = new WeakMap();
 const NO_BOX = 0;
 
@@ -18,16 +19,20 @@ export function RememberTileEntry(tile, entry)
     entriesByTile.set(tile, entry);
 }
 
-// A list tile edits through Studio's own action; a card or gear tile selects.
+// A list tile opens what it holds through Studio's own action; a card or gear tile selects.
 function menuRun(item, entry, tile)
 {
     if (tileMenu.unwired.includes(item.id))
     {
         return undefined;
     }
+    if (item.id === DELETE_ACTION && entry.builtin)
+    {
+        return undefined;
+    }
     if (item.id === EDIT_ACTION)
     {
-        return () => SelectEntry(entry);
+        return () => OpenEntry(entry);
     }
     return () => RunTileAction(item.id, tilePayload(entry, tile));
 }
@@ -50,7 +55,9 @@ function menuEntry(item, entry, tile)
 {
     return {
         icon: tileMenu.icons[item.id] || tileMenu.defaultIcon,
-        label: item.label,
+        label: item.activeLabel && entry.active
+            ? item.activeLabel
+            : item.label,
         hint: item.shortcut,
         danger: item.danger,
         run: menuRun(item, entry, tile),
