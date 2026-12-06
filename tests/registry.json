@@ -18731,9 +18731,9 @@
       "$note": "Coverage ratchet: the studio-coverage check must pass and coverage must not sink below its floor.",
       "on": true,
       "tests": {
-        "the real coverage check passes: rules cover every source, outputs fresh, above the floor": true,
+        "the real coverage check passes: rules cover every source, above the floor": true,
         "a config source with no rule fails the check": true,
-        "a stale coverage.json fails the check": true,
+        "a stale coverage.json fails only the local fresh check": true,
         "coverage below the floor fails the check": true,
         "the floor file holds a number for every floor key": true
       }

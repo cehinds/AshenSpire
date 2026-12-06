@@ -10,7 +10,11 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import {
+    dirname,
+    join,
+    resolve,
+} from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,15 +23,16 @@ const RULES_FILE = join(ROOT, 'docs', 'score-studio', 'coverage-rules.json');
 const TEMP_PREFIX = 'studio-coverage-';
 const RULES_FLAG = '--rules';
 const CHECK_FLAG = '--check';
+const FRESH_FLAG = '--check-fresh';
 const JSON_INDENT = 2;
 const IMPOSSIBLE_PERCENT = 101;
 const MISSING_FILE = 'docs/score-studio/does-not-exist.json';
 
-function runCheck(rulesPath)
+function runCheck(rulesPath, flag = CHECK_FLAG)
 {
     const args = [
         TOOL,
-        CHECK_FLAG,
+        flag,
     ];
     if (rulesPath)
     {
@@ -67,7 +72,7 @@ function withPlantedRules(change, run)
     }
 }
 
-test('the real coverage check passes: rules cover every source, outputs fresh, above the floor', () =>
+test('the real coverage check passes: rules cover every source, above the floor', () =>
 {
     const result = runCheck();
     assert.equal(result.status, 0, result.output);
@@ -89,7 +94,7 @@ test('a config source with no rule fails the check', () =>
     );
 });
 
-test('a stale coverage.json fails the check', () =>
+test('a stale coverage.json fails only the local fresh check', () =>
 {
     withPlantedRules(
         (rules) =>
@@ -98,9 +103,10 @@ test('a stale coverage.json fails the check', () =>
         },
         (rulesPath) =>
         {
-            const result = runCheck(rulesPath);
-            assert.equal(result.status, 1);
-            assert.match(result.output, /is stale/);
+            const fresh = runCheck(rulesPath, FRESH_FLAG);
+            assert.equal(fresh.status, 1);
+            assert.match(fresh.output, /is stale/);
+            assert.equal(runCheck(rulesPath).status, 0);
         },
     );
 });

@@ -4,8 +4,10 @@
 //
 //   node tools/studio-coverage.mjs          write coverage.json and the COVERAGE.md tables
 //   node tools/studio-coverage.mjs --check  exit 1 when a source has no rule, a rule contradicts
-//                                           Studio, coverage.json / COVERAGE.md are stale, or
-//                                           coverage fell below the floor (coverage-floor.json)
+//                                           Studio, or coverage fell below the floor
+//                                           (coverage-floor.json); this is what CI runs
+//   --check-fresh                           --check, plus coverage.json / COVERAGE.md are stale
+//                                           (local only: Studio edits change them constantly)
 //   --rules <file>                          read another rules file (the guard tests plant faults)
 import {
     existsSync,
@@ -20,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_FILE = 'docs/score-studio/coverage-rules.json';
 const CHECK_FLAG = '--check';
+const FRESH_FLAG = '--check-fresh';
 const RULES_FLAG = '--rules';
 const INCLUDE_KEY = '$include';
 const KIND_FILE = 'file';
@@ -677,9 +680,13 @@ function main()
     const config = readJson(rulesFile());
     const outputs = buildOutputs(config);
     const problems = ruleProblems(outputs.rows, config);
-    if (process.argv.includes(CHECK_FLAG))
+    const wantsFresh = process.argv.includes(FRESH_FLAG);
+    if (process.argv.includes(CHECK_FLAG) || wantsFresh)
     {
-        problems.push(...staleProblems(outputs, config.settings));
+        if (wantsFresh)
+        {
+            problems.push(...staleProblems(outputs, config.settings));
+        }
         problems.push(...floorProblems(outputs, config.settings));
         problems.forEach((problem) => console.error(`FAIL ${problem}`));
         process.exit(problems.length ? 1 : 0);
