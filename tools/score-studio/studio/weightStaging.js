@@ -9,14 +9,16 @@ import {
 import { MergeNameSets, SplitSavedConfig } from '../nameSets.js';
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';
-import { Toast } from './toast.js';
 import { PushHistory, RefreshDirtyStatus } from './history.js';
 import { SaveDraft } from './draft.js';
 import { RenderNameSetsList, StoreNameSets } from './nameSetsUi.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderWeights } from './weightsPanel.js';
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const APPLY_BUTTON_ID = 'btn-weights-apply';
@@ -25,16 +27,8 @@ const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
 const WEIGHTS_TAB = 'weights';
 const WEIGHTS_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: WEIGHTS_TAB });
 const ERROR_SEPARATOR = ' ';
-const StagingText = Object.freeze({
-    apply: 'weightsTab.actions.apply',
-    applyCount: 'weightsTab.staging.applyCount',
-    cannotApply: 'weightsTab.staging.cannotApply',
-    applied: 'weightsTab.staging.applied',
-    discarded: 'weightsTab.staging.discarded',
-    staged: 'weightsTab.staging.staged',
-    acceptBlocked: 'weightsTab.staging.applyFirst',
-    acceptReady: 'weightsTab.actions.acceptRanksTip',
-});
+const actionsText = TextGroup('weightsTab.actions');
+const stagingText = TextGroup('weightsTab.staging');
 
 // Runs fn with state.scoring swapped for another config, so the rows' setters write into it.
 export function WithScoring(scoring, fn)
@@ -104,7 +98,7 @@ export function ApplyPendingWeights()
     const errors = ValidateScoringConfig(staged);
     if (errors.length)
     {
-        Toast(StudioText(StagingText.cannotApply, { error: errors[0] }));
+        Notify(stagingText.cannotApply, { error: errors[0] });
         return;
     }
     PushHistory();
@@ -113,7 +107,7 @@ export function ApplyPendingWeights()
     SyncAllViews();
     SaveDraft();
     const shifted = ComputeShiftCount();
-    Toast(StudioText(StagingText.applied, {
+    Notify(stagingText.applied, {
         count,
         shifted,
     }));
@@ -128,7 +122,7 @@ export function DiscardPendingWeights()
     ClearPendingWeights();
     RenderWeights({ shifts: false });
     SaveDraft({ autoName: false });
-    Toast(StudioText(StagingText.discarded));
+    Notify(stagingText.discarded);
 }
 
 // Stages a whole scoring config (an imported file or the saved one) for review.
@@ -155,7 +149,7 @@ export function StageWholeScoring(incoming, sourceName)
     document.querySelector(WEIGHTS_TAB_SELECTOR)?.click();
     RenderWeights({ shifts: false });
     SaveDraft({ autoName: false });
-    Toast(StudioText(StagingText.staged, {
+    Notify(stagingText.staged, {
         source: sourceName,
         count: PendingWeightCount(),
     }));
@@ -170,14 +164,14 @@ export function UpdateWeightsToolbar()
     }
     const count = PendingWeightCount();
     apply.textContent = count
-        ? StudioText(StagingText.applyCount, { count })
-        : StudioText(StagingText.apply);
+        ? stagingText.applyCount({ count })
+        : actionsText.apply();
     apply.disabled = count === 0;
     document.getElementById(DISCARD_BUTTON_ID).disabled = !state.pendingScoring;
     const accept = document.getElementById(ACCEPT_RANKS_BUTTON_ID);
     accept.disabled = count > 0;
     accept.title = count > 0
-        ? StudioText(StagingText.acceptBlocked)
-        : StudioText(StagingText.acceptReady);
+        ? stagingText.applyFirst()
+        : actionsText.acceptRanksTip();
     RefreshDirtyStatus();
 }

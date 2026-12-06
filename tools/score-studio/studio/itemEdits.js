@@ -21,7 +21,7 @@ import {
     scoreItemEntry,
 } from '../itemStudio.js';
 import { GalleryKind } from '../workingContext.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
 import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
@@ -39,10 +39,7 @@ const ItemKind = Object.freeze({
     armour: 'armour',
     relic: 'relic',
 });
-const ItemText = Object.freeze({
-    namesApplied: 'itemsTab.itemEdits.namesApplied',
-    namesRestored: 'itemsTab.itemEdits.namesRestored',
-});
+const itemText = TextGroup('itemsTab.itemEdits');
 const fallbacks = itemTable.fallbacks;
 const itemFilters = GalleryFilters[GalleryKind.Items];
 const ItemActions = Object.freeze({
@@ -178,14 +175,14 @@ function restoreShippedName(item)
 
 function renameAllItems()
 {
-    renameEveryItem(applyConventionName, () => StudioText(ItemText.namesApplied, {
+    renameEveryItem(applyConventionName, () => itemText.namesApplied({
         count: state.items.length,
     }));
 }
 
 function restoreItemNames()
 {
-    renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
+    renameEveryItem(restoreShippedName, () => itemText.namesRestored());
 }
 
 /** Names the selected item by the naming convention, as one Undo step. */

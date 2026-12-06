@@ -28,7 +28,10 @@ import { CloseMenus } from './menus.js';
 import { RenderInspector } from './inspector.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import nameSetsTable from './nameSetsUi.json' with { type: 'json' };
 import {
     ById,
@@ -69,20 +72,7 @@ const NameSetActions = Object.freeze({
 });
 const ElementId = Object.freeze(nameSetsTable.elementIds);
 const nameSetBindings = nameSetsTable.bindings;
-const NameSetText = Object.freeze({
-    storageFull: 'cardsTab.nameSets.storageFull',
-    allAutoNamed: 'cardsTab.nameSets.allAutoNamed',
-    autoNameOn: 'cardsTab.nameSets.autoNameOn',
-    restored: 'cardsTab.nameSets.restored',
-    alreadyRestored: 'cardsTab.nameSets.alreadyRestored',
-    saved: 'cardsTab.nameSets.saved',
-    loadFailed: 'cardsTab.nameSets.loadFailed',
-    loaded: 'cardsTab.nameSets.loaded',
-    moreSets: 'cardsTab.nameSets.moreSets',
-    deleteLabel: 'cardsTab.nameSets.deleteLabel',
-    deleteTip: 'cardsTab.nameSets.deleteTip',
-    deleteIcon: 'cardsTab.nameSets.deleteIcon',
-});
+const nameSetText = TextGroup('cardsTab.nameSets');
 
 function nameSetById(id)
 {
@@ -100,9 +90,9 @@ function deleteButtonHtml(set)
         return '';
     }
     const id = EscapeHtml(set.id);
-    const label = EscapeHtml(StudioText(NameSetText.deleteLabel, { label: set.label }));
-    const tip = EscapeHtml(StudioText(NameSetText.deleteTip));
-    const icon = EscapeHtml(StudioText(NameSetText.deleteIcon));
+    const label = EscapeHtml(nameSetText.deleteLabel({ label: set.label }));
+    const tip = EscapeHtml(nameSetText.deleteTip());
+    const icon = EscapeHtml(nameSetText.deleteIcon());
     return `<button type="button" class="${NameSetClass.delete}" data-name-set-delete="${id}" `
         + `title="${tip}" aria-label="${label}">${icon}</button>`;
 }
@@ -135,8 +125,8 @@ function renameAll()
     SaveDraft();
     Toast(
         count
-            ? StudioText(NameSetText.autoNameOn, { count })
-            : StudioText(NameSetText.allAutoNamed),
+            ? nameSetText.autoNameOn({ count })
+            : nameSetText.allAutoNamed(),
     );
 }
 
@@ -201,8 +191,8 @@ function restoreSelectedNameSet()
     };
     Toast(
         count
-            ? StudioText(NameSetText.restored, tokens)
-            : StudioText(NameSetText.alreadyRestored, tokens),
+            ? nameSetText.restored(tokens)
+            : nameSetText.alreadyRestored(tokens),
     );
 }
 
@@ -247,7 +237,7 @@ function saveNamesAs(label)
     StoreNameSets();
     RenderNameSetsList();
     const fileName = downloadNameSet(set);
-    Toast(StudioText(NameSetText.saved, {
+    Notify(nameSetText.saved, {
         label: set.label,
         fileName,
     }));
@@ -299,7 +289,7 @@ async function readNameSetsFile(file)
     }
     catch (error)
     {
-        Toast(StudioText(NameSetText.loadFailed, { message: error.message }));
+        Notify(nameSetText.loadFailed, { message: error.message });
         return null;
     }
 }
@@ -319,9 +309,9 @@ function applyLoadedSets(sets)
         autoName: false,
     });
     const more = sets.length > 1
-        ? StudioText(NameSetText.moreSets, { count: sets.length - 1 })
+        ? nameSetText.moreSets({ count: sets.length - 1 })
         : '';
-    Toast(StudioText(NameSetText.loaded, {
+    Notify(nameSetText.loaded, {
         label: set.label,
         count,
         more,
@@ -405,7 +395,7 @@ export function StoreNameSets()
     }
     catch
     {
-        Toast(StudioText(NameSetText.storageFull));
+        Notify(nameSetText.storageFull);
     }
 }
 

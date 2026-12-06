@@ -16,7 +16,7 @@ import {
     IsRemovableGroup,
     WeightUses,
 } from './weightUsage.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 export const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -49,21 +49,13 @@ const RankField = Object.freeze({
     width: 'width',
     maxRank: 'maxRank',
 });
-const RowLabelText = Object.freeze({
-    withKey: 'weightsTab.rowLabels.withKey',
-    hybrid: 'weightsTab.rowLabels.hybrid',
-    unrankedMax: 'weightsTab.rowLabels.unrankedMax',
-    bandWidth: 'weightsTab.rowLabels.bandWidth',
-    maxRank: 'weightsTab.rowLabels.maxRank',
-    effectCount: 'weightsTab.rowLabels.effectCount',
-    drawbackCount: 'weightsTab.rowLabels.drawbackCount',
-});
-// The fixed status labels' text keys; other statuses read "<id> (<target>)".
+const rowLabelText = TextGroup('weightsTab.rowLabels');
+const groupTitleText = TextGroup('weightsTab.groups');
+// The fixed status labels' text entries; other statuses read "<id> (<target>)".
 const STATUS_LABELS = Object.freeze({
-    barrier: 'weightsTab.rowLabels.barrier',
-    ward: 'weightsTab.rowLabels.ward',
+    barrier: rowLabelText.barrier,
+    ward: rowLabelText.ward,
 });
-const GROUP_TITLE_TEXT = 'weightsTab.groups';
 // What a cost row's per reads when Game rules sets none.
 const FIXED_COST_PER = 1;
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
@@ -207,9 +199,9 @@ function effectRows(repo)
 function statusLabel(key, entry)
 {
     const name = Object.hasOwn(STATUS_LABELS, key)
-        ? StudioText(STATUS_LABELS[key])
+        ? STATUS_LABELS[key]()
         : key;
-    return StudioText(RowLabelText.withKey, {
+    return rowLabelText.withKey({
         name,
         key: entry.target,
     });
@@ -307,13 +299,13 @@ function rarityRows(repo)
 function rankBandRow(
     repo,
     field,
-    labelKey,
+    labelText,
     stored,
 )
 {
     return {
         id: field,
-        label: StudioText(labelKey),
+        label: labelText(),
         val: state.scoring.rank[field],
         base: repo.rank?.[field],
         set: (value) =>
@@ -329,30 +321,30 @@ function rankRows(repo)
         rankBandRow(
             repo,
             RankField.unrankedMax,
-            RowLabelText.unrankedMax,
+            rowLabelText.unrankedMax,
             (value) => value,
         ),
         rankBandRow(
             repo,
             RankField.width,
-            RowLabelText.bandWidth,
+            rowLabelText.bandWidth,
             (value) => Math.max(1, value),
         ),
         rankBandRow(
             repo,
             RankField.maxRank,
-            RowLabelText.maxRank,
+            rowLabelText.maxRank,
             (value) => Math.max(1, Math.round(value)),
         ),
         countRuleRow(
             repo,
             CountRule.effectCount,
-            StudioText(RowLabelText.effectCount),
+            rowLabelText.effectCount(),
         ),
         countRuleRow(
             repo,
             CountRule.drawbackCount,
-            StudioText(RowLabelText.drawbackCount),
+            rowLabelText.drawbackCount(),
         ),
     ];
 }
@@ -378,7 +370,7 @@ function categoryRow(repo, key)
     return {
         id: key,
         label: key === HYBRID_CATEGORY
-            ? StudioText(RowLabelText.hybrid)
+            ? rowLabelText.hybrid()
             : Capitalise(key),
         val: entry.weight,
         base: repoEntry?.weight,
@@ -422,7 +414,7 @@ function weightGroup(key, entries)
     const isOn = (entry) => entry.enabled !== false;
     return {
         key,
-        title: StudioText(`${GROUP_TITLE_TEXT}.${key}`),
+        title: groupTitleText(key),
         entries: entries.filter(isOn),
         turnedOff: entries.filter((entry) => !isOn(entry)).map((entry) => entry.label),
     };

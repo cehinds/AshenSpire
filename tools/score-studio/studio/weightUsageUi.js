@@ -3,7 +3,6 @@
 import usageConfig from './weightUsage.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';
-import { Toast } from './toast.js';
 import {
     ApplyWeightEdit,
     ShownScoring,
@@ -16,33 +15,14 @@ import {
     UnweightedCandidates,
 } from './weightUsage.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 
 const ui = usageConfig.ui;
-const Text = Object.freeze({
-    usedBy: 'weightsTab.usage.usedBy',
-    usedByScorer: 'weightsTab.usage.usedByScorer',
-    refused: 'weightsTab.usage.refused',
-    andMore: 'weightsTab.usage.andMore',
-    remove: 'weightsTab.usage.remove',
-    removeTip: 'weightsTab.usage.removeTip',
-    removeAria: 'weightsTab.usage.removeAria',
-    removeHeading: 'weightsTab.usage.removeHeading',
-    removeNote: 'weightsTab.usage.removeNote',
-    removeConfirm: 'weightsTab.usage.removeConfirm',
-    removeCancel: 'weightsTab.usage.removeCancel',
-    removed: 'weightsTab.usage.removed',
-    addLabel: 'weightsTab.usage.addLabel',
-    addGroupAria: 'weightsTab.usage.addGroupAria',
-    addKeyAria: 'weightsTab.usage.addKeyAria',
-    addKeyPlaceholder: 'weightsTab.usage.addKeyPlaceholder',
-    addButton: 'weightsTab.usage.addButton',
-    addTip: 'weightsTab.usage.addTip',
-    added: 'weightsTab.usage.added',
-    exists: 'weightsTab.usage.exists',
-    revealed: 'weightsTab.usage.revealed',
-    noKey: 'weightsTab.usage.noKey',
-});
+const usageText = TextGroup('weightsTab.usage');
+const groupTitleText = TextGroup('weightsTab.groups');
 const Tag = Object.freeze({
     button: 'button',
     div: 'div',
@@ -55,7 +35,6 @@ const Tag = Object.freeze({
 const CLICK_EVENT = 'click';
 const CHANGE_EVENT = 'change';
 const BUTTON_TYPE = 'button';
-const GROUP_TITLE_PREFIX = 'weightsTab.groups';
 const NAME_SEPARATOR = ', ';
 const TITLE_SEPARATOR = '\n';
 
@@ -63,17 +42,17 @@ function usedByLine(usage)
 {
     if (usage.engine)
     {
-        return StudioText(Text.usedByScorer);
+        return usageText.usedByScorer();
     }
     const shown = usage.names.slice(0, usageConfig.maxNames).join(NAME_SEPARATOR);
     const hidden = usage.names.length - usageConfig.maxNames;
     const names = hidden > 0
-        ? StudioText(Text.andMore, {
+        ? usageText.andMore({
             names: shown,
             count: hidden,
         })
         : shown;
-    return StudioText(Text.usedBy, { names });
+    return usageText.usedBy({ names });
 }
 
 function element(tag, className = '')
@@ -88,7 +67,7 @@ export function RemoveWeight(group, id)
 {
     if (IsEngineRead(group, id, state.scoring))
     {
-        Toast(StudioText(Text.refused, { key: id }));
+        Notify(usageText.refused, { key: id });
         return;
     }
     ApplyWeightEdit(() =>
@@ -96,7 +75,7 @@ export function RemoveWeight(group, id)
         delete state.scoring[group][id];
     });
     RenderWeights();
-    Toast(StudioText(Text.removed, { key: id }));
+    Notify(usageText.removed, { key: id });
 }
 
 // A tag that exists but is hidden at 0 is shown again; any other existing weight is refused.
@@ -104,12 +83,12 @@ function revealExisting(group, key)
 {
     if (group !== WeightGroup.tags)
     {
-        Toast(StudioText(Text.exists, { key }));
+        Notify(usageText.exists, { key });
         return false;
     }
     KeepTagShown(key);
     RenderWeights();
-    Toast(StudioText(Text.revealed, { key }));
+    Notify(usageText.revealed, { key });
     return true;
 }
 
@@ -119,7 +98,7 @@ export function AddWeight(group, id)
     const key = id.trim();
     if (!key)
     {
-        Toast(StudioText(Text.noKey));
+        Notify(usageText.noKey);
         return false;
     }
     if (Object.hasOwn(ShownScoring()[group] || {}, key))
@@ -136,17 +115,17 @@ export function AddWeight(group, id)
         KeepTagShown(key);
     }
     RenderWeights();
-    Toast(StudioText(Text.added, { key }));
+    Notify(usageText.added, { key });
     return true;
 }
 
 async function confirmRemove(group, id)
 {
     const confirmed = await ConfirmDeckChange(document, {
-        heading: StudioText(Text.removeHeading, { key: id }),
-        note: StudioText(Text.removeNote),
-        confirmText: StudioText(Text.removeConfirm),
-        cancelText: StudioText(Text.removeCancel),
+        heading: usageText.removeHeading({ key: id }),
+        note: usageText.removeNote(),
+        confirmText: usageText.removeConfirm(),
+        cancelText: usageText.removeCancel(),
     });
     if (confirmed)
     {
@@ -158,9 +137,9 @@ function removeButton(group, id)
 {
     const button = element(Tag.button, ui.removeClass);
     button.type = BUTTON_TYPE;
-    button.textContent = StudioText(Text.remove);
-    button.title = StudioText(Text.removeTip, { key: id });
-    button.setAttribute('aria-label', StudioText(Text.removeAria, { key: id }));
+    button.textContent = usageText.remove();
+    button.title = usageText.removeTip({ key: id });
+    button.setAttribute('aria-label', usageText.removeAria({ key: id }));
     button.addEventListener(CLICK_EVENT, () => confirmRemove(group, id));
     return button;
 }
@@ -212,12 +191,12 @@ function groupSelect(list)
 {
     const select = element(Tag.select);
     select.id = ui.groupSelectId;
-    select.setAttribute('aria-label', StudioText(Text.addGroupAria));
+    select.setAttribute('aria-label', usageText.addGroupAria());
     for (const group of usageConfig.removableGroups)
     {
         const option = element(Tag.option);
         option.value = group;
-        option.textContent = StudioText(`${GROUP_TITLE_PREFIX}.${group}`);
+        option.textContent = groupTitleText(group);
         select.append(option);
     }
     select.addEventListener(CHANGE_EVENT, () => fillCandidates(list, select.value));
@@ -230,19 +209,19 @@ export function RenderAddWeightRow(container)
     const row = element(Tag.div, ui.addRowClass);
     row.id = ui.addId;
     const label = element(Tag.span, ui.addLabelClass);
-    label.textContent = StudioText(Text.addLabel);
+    label.textContent = usageText.addLabel();
     const list = element(Tag.datalist);
     list.id = ui.listId;
     const select = groupSelect(list);
     const input = element(Tag.input);
     input.id = ui.keyInputId;
     input.setAttribute('list', ui.listId);
-    input.placeholder = StudioText(Text.addKeyPlaceholder);
-    input.setAttribute('aria-label', StudioText(Text.addKeyAria));
+    input.placeholder = usageText.addKeyPlaceholder();
+    input.setAttribute('aria-label', usageText.addKeyAria());
     const add = element(Tag.button, ui.addButtonClass);
     add.type = BUTTON_TYPE;
-    add.textContent = StudioText(Text.addButton);
-    add.title = StudioText(Text.addTip);
+    add.textContent = usageText.addButton();
+    add.title = usageText.addTip();
     add.addEventListener(CLICK_EVENT, () => AddWeight(select.value, input.value));
     fillCandidates(list, select.value);
     row.append(label, select, input, add, list);

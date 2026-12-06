@@ -4,7 +4,6 @@ import { scoring as shippedScoring } from '../../../src/content/generated/scorin
 import { CardNameParts, RankName } from '../../../src/model/combatPower.js';
 import { NamingSeed } from '../../../src/model/namingPools.js';
 import { state, StudioUi } from './studioState.js';
-import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { ScoreCardEntry } from './cardModel.js';
@@ -13,19 +12,16 @@ import { UpdateCardTileInPlace } from './cardGallery.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { SyncAllViews } from './views.js';
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 
 const NAME_INPUT_ID = 'edit-name';
 const SHEET_TITLE_ID = 'inspector-sheet-title';
 const CARD_PREVIEW_ID = 'inspector-card-preview';
 const NAME_HINT_ID = 'name-hint';
-const NamingText = Object.freeze({
-    hint: 'cardsTab.naming.hint',
-    trimmed: 'cardsTab.naming.trimmed',
-    partSeparator: 'cardsTab.naming.partSeparator',
-    noSecondEffect: 'cardsTab.naming.noSecondEffect',
-    autoNamed: 'cardsTab.naming.autoNamed',
-});
+const namingText = TextGroup('cardsTab.naming');
 const FACE_UPGRADE_LEVEL = 0;
 // How many times Auto-name has rerolled a card's pool words; studio-only, the name itself is saved.
 const NAME_ROLL_FIELD = '_nameRoll';
@@ -205,7 +201,7 @@ export function AutoNameSelectedCards(ids)
     SaveDraft({
         autoName: false,
     });
-    Toast(StudioText(NamingText.autoNamed, { count: cards.length }));
+    Notify(namingText.autoNamed, { count: cards.length });
 }
 
 // The muted line under Name: what the name is built from.
@@ -217,12 +213,12 @@ export function RenderNameHint(def, scoreEntry = ScoreCardEntry(def))
         return;
     }
     const parts = nameParts(def, scoreEntry);
-    const source = parts.source || StudioText(NamingText.noSecondEffect);
-    const dropped = parts.dropped?.join(StudioText(NamingText.partSeparator));
+    const source = parts.source || namingText.noSecondEffect();
+    const dropped = parts.dropped?.join(namingText.partSeparator());
     const trimmed = parts.dropped?.length
-        ? StudioText(NamingText.trimmed, { parts: dropped })
+        ? namingText.trimmed({ parts: dropped })
         : '';
-    hint.textContent = StudioText(NamingText.hint, {
+    hint.textContent = namingText.hint({
         name: parts.name,
         trimmed,
         source,

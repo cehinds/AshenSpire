@@ -10,21 +10,9 @@ import {
     StepFor,
     SurchargeSwitch,
 } from './weightRowKit.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 
-const WITH_KEY_TEXT = 'weightsTab.rowLabels.withKey';
-const ItemLabelText = Object.freeze({
-    improvedMult: 'weightsTab.rowLabels.improvedMult',
-    weaponPoisePerPoint: 'weightsTab.rowLabels.weaponPoisePerPoint',
-    weaponPoiseBaseline: 'weightsTab.rowLabels.weaponPoiseBaseline',
-    armourPoisePerPoint: 'weightsTab.rowLabels.armourPoisePerPoint',
-    armourPoiseBaseline: 'weightsTab.rowLabels.armourPoiseBaseline',
-    weaponArtShare: 'weightsTab.rowLabels.weaponArtShare',
-    reachBonus: 'weightsTab.rowLabels.reachBonus',
-    rangedBonus: 'weightsTab.rowLabels.rangedBonus',
-    conditionFactor: 'weightsTab.rowLabels.conditionFactor',
-    attributeBudgetCost: 'weightsTab.rowLabels.attributeBudgetCost',
-});
+const itemLabelText = TextGroup('weightsTab.rowLabels');
 const DEFAULT_TAG_MULTIPLIER_KEY = 'pMultiplier';
 const IMPROVED_MULT_ID = 'improved.effectMultPerStack';
 const ItemField = Object.freeze({
@@ -73,7 +61,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'weaponPoiseDamage',
         field: 'perPoint',
-        labelKey: ItemLabelText.weaponPoisePerPoint,
+        labelText: itemLabelText.weaponPoisePerPoint,
         fallback: 1,
         step: QUARTER_STEP,
         defaults: WEAPON_POISE_DEFAULTS,
@@ -81,7 +69,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'weaponPoiseDamage',
         field: 'baseline',
-        labelKey: ItemLabelText.weaponPoiseBaseline,
+        labelText: itemLabelText.weaponPoiseBaseline,
         fallback: 1,
         step: FLAT_STEP,
         defaults: WEAPON_POISE_DEFAULTS,
@@ -89,7 +77,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'poiseThreshold',
         field: 'perPoint',
-        labelKey: ItemLabelText.armourPoisePerPoint,
+        labelText: itemLabelText.armourPoisePerPoint,
         fallback: 0.5,
         step: QUARTER_STEP,
         defaults: ARMOUR_POISE_DEFAULTS,
@@ -97,7 +85,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'poiseThreshold',
         field: 'baseline',
-        labelKey: ItemLabelText.armourPoiseBaseline,
+        labelText: itemLabelText.armourPoiseBaseline,
         fallback: 0,
         step: FLAT_STEP,
         defaults: ARMOUR_POISE_DEFAULTS,
@@ -105,7 +93,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'plays',
         field: 'weaponArt',
-        labelKey: ItemLabelText.weaponArtShare,
+        labelText: itemLabelText.weaponArtShare,
         fallback: 0.25,
         step: MULTIPLIER_STEP,
         defaults: PLAYS_DEFAULTS,
@@ -113,7 +101,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'range',
         field: 'reach',
-        labelKey: ItemLabelText.reachBonus,
+        labelText: itemLabelText.reachBonus,
         fallback: 2,
         step: HALF_STEP,
         defaults: RANGE_DEFAULTS,
@@ -121,7 +109,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'range',
         field: 'ranged',
-        labelKey: ItemLabelText.rangedBonus,
+        labelText: itemLabelText.rangedBonus,
         fallback: 3,
         step: HALF_STEP,
         defaults: RANGE_DEFAULTS,
@@ -133,7 +121,7 @@ const ATTRIBUTE_BUDGET_FALLBACK = 3;
 // A tag, upgrade tag or gear trait row reads "<label> (<key>)".
 function withKeyLabel(entry, key)
 {
-    return StudioText(WITH_KEY_TEXT, {
+    return itemLabelText.withKey({
         name: entry.label || key,
         key,
     });
@@ -389,7 +377,7 @@ function improvedMultRow(repo)
 {
     return {
         id: IMPROVED_MULT_ID,
-        label: StudioText(ItemLabelText.improvedMult),
+        label: itemLabelText.improvedMult(),
         val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         base: repo.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         step: MULTIPLIER_STEP,
@@ -404,7 +392,7 @@ function improvedMultRow(repo)
 function itemBlockRow(repo, {
     block,
     field,
-    labelKey,
+    labelText,
     fallback,
     step,
     defaults,
@@ -412,7 +400,7 @@ function itemBlockRow(repo, {
 {
     return {
         id: `${block}.${field}`,
-        label: StudioText(labelKey),
+        label: labelText(),
         val: state.scoring.items?.[block]?.[field] ?? fallback,
         base: repo.items?.[block]?.[field] ?? fallback,
         step,
@@ -466,7 +454,7 @@ export function ItemRows(repo)
         ...ITEM_BLOCK_ROWS.map((row) => itemBlockRow(repo, row)),
         {
             id: ItemField.conditionFactor,
-            label: StudioText(ItemLabelText.conditionFactor),
+            label: itemLabelText.conditionFactor(),
             val: state.scoring.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             base: repo.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             step: MULTIPLIER_STEP,
@@ -477,7 +465,7 @@ export function ItemRows(repo)
         },
         {
             id: ItemField.attributeBudgetCost,
-            label: StudioText(ItemLabelText.attributeBudgetCost),
+            label: itemLabelText.attributeBudgetCost(),
             val: state.scoring.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             base: repo.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             step: FLAT_STEP,
