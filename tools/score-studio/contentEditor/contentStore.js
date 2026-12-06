@@ -1,5 +1,6 @@
 // The game files the editor has open, one OpenFileStore each; sections only read from them.
 import { OpenFileStore } from './openFileStore.js';
+import { MatchesFilter } from './entryFilter.js';
 
 const FOLDER_SEPARATOR = '/';
 
@@ -10,8 +11,10 @@ export class ContentStore
         api,
         indent,
         onChange,
+        folderFilters = {},
     )
     {
+        this.folderFilters = folderFilters;
         this.api = api;
         this.indent = indent;
         this.onChange = onChange;
@@ -68,6 +71,7 @@ export class ContentStore
     }
 
     // The paths of the files in `folder`, on disk or new and not saved yet, in name order.
+    // A folder with a filter in the editor config lists only the files that pass it.
     async FolderFiles(folder)
     {
         const listed = await this.api.ListFolder(folder);
@@ -75,7 +79,14 @@ export class ContentStore
             ...listed,
             ...this.NewNamesIn(folder),
         ]);
-        return [...names].sort().map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        const paths = [...names].sort().map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        const filter = this.folderFilters?.[folder];
+        if (!filter)
+        {
+            return paths;
+        }
+        await Promise.all(paths.map((path) => this.Load(path)));
+        return paths.filter((path) => MatchesFilter(this.Root(path), filter));
     }
 
     MarkChanged(path)
@@ -88,12 +99,14 @@ export class ContentStore
         return [...this.files.values()].filter((file) => file.loaded);
     }
 
-    // The values of the open files directly inside `folder`, in path order.
+    // The values of the open files directly inside `folder` that pass its filter, in path order.
     FolderValues(folder)
     {
         const start = `${folder}${FOLDER_SEPARATOR}`;
+        const filter = this.folderFilters?.[folder];
         return this.LoadedFiles()
             .filter((file) => file.path.startsWith(start))
+            .filter((file) => MatchesFilter(file.value, filter))
             .sort((first, second) => first.path.localeCompare(second.path))
             .map((file) => file.value);
     }

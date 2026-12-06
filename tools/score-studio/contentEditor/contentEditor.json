@@ -1,5 +1,12 @@
 {
   "$note": "Sections of the Score Studio Game content tab. Add a section or field here; no code change needed. A `$include` names a file under sections/ or fieldSets/ that holds a long section or field set.",
+  "folderFilters": {
+    "$note": "Folders whose sheets are of more than one kind: every reader of the folder through the content store lists only the files that pass. A file passes when the dotted field equals `equals`, or is a list holding `includes`.",
+    "games/ashenspire/packs/core/characters": {
+      "field": "tags",
+      "includes": "character.enemy"
+    }
+  },
   "configFiles": {
     "ui": "contentEditorUi.json",
     "api": "contentApi.json",
