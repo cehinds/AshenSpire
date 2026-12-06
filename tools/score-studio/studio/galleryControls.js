@@ -9,33 +9,18 @@ import {
 } from './menus.js';
 import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
+import { TextGroup } from './kit/text.js';
 
-const OPEN_DIALOG_SELECTOR = 'dialog[open]';
-const BUTTON_TYPE = 'button';
-const ARIA_EXPANDED = 'aria-expanded';
-const ARIA_CONTROLS = 'aria-controls';
-const ARIA_LABEL = 'aria-label';
-const ARIA_HASPOPUP = 'aria-haspopup';
-const EXPANDED_FALSE = 'false';
-const ElementTag = Object.freeze({
-    button: 'button',
-    div: 'div',
-    label: 'label',
-});
-const GalleryClass = Object.freeze({
-    deckField: 'filter-list-field',
-    quickAction: 's-btn gallery-quick-action',
-    split: 'gallery-balance-split',
-    caret: 's-btn gallery-balance-caret',
-    caretPanel: 'studio-menu-panel is-right',
-    parkedRow: 'studio-toolbar-parking',
-});
-const GalleryText = Object.freeze({
-    deckList: 'menus.galleryControls.deckList',
-    rebalance: 'menus.galleryControls.rebalance',
-    caret: 'menus.galleryControls.caret',
-    rebalanceItem: 'cardsTab.gallery.rebalance',
-});
+const OPEN_DIALOG_SELECTOR = galleryTable.openDialogSelector;
+const BUTTON_TYPE = galleryTable.dom.buttonType;
+const ARIA_EXPANDED = galleryTable.dom.ariaExpanded;
+const ARIA_CONTROLS = galleryTable.dom.ariaControls;
+const ARIA_LABEL = galleryTable.dom.ariaLabel;
+const ARIA_HASPOPUP = galleryTable.dom.ariaHasPopup;
+const EXPANDED_FALSE = galleryTable.dom.expandedFalse;
+const ElementTag = galleryTable.dom.tags;
+const GalleryClass = galleryTable.classes;
+const galleryText = TextGroup(galleryTable.textGroup);
 
 function clickById(id)
 {
@@ -80,7 +65,7 @@ function addDeckField(controls)
 {
     const deckLabel = document.createElement(ElementTag.label);
     deckLabel.className = GalleryClass.deckField;
-    deckLabel.textContent = StudioText(GalleryText.deckList);
+    deckLabel.textContent = galleryText.deckList();
     deckLabel.append(document.getElementById(controls.deckSelectId));
     document.querySelector(controls.deckFieldHostSelector).prepend(deckLabel);
 }
@@ -91,7 +76,7 @@ function balanceButton(controls)
     button.id = controls.balanceButtonId;
     button.type = BUTTON_TYPE;
     button.className = GalleryClass.quickAction;
-    button.textContent = StudioText(GalleryText.rebalance);
+    button.textContent = galleryText.rebalance();
     button.title = StudioText(controls.balanceTipKey);
     return button;
 }
@@ -102,7 +87,7 @@ function caretButton(controls)
     caret.id = controls.caretId;
     caret.type = BUTTON_TYPE;
     caret.className = GalleryClass.caret;
-    caret.textContent = StudioText(GalleryText.caret);
+    caret.textContent = galleryText.caret();
     caret.setAttribute(ARIA_LABEL, StudioText(controls.caretLabelKey));
     caret.setAttribute(ARIA_HASPOPUP, MenuMarkup.menuRole);
     caret.setAttribute(ARIA_EXPANDED, EXPANDED_FALSE);
@@ -118,7 +103,7 @@ function caretPanel(controls)
     options.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.menuRole);
     options.hidden = true;
     const rename = MenuItemButton(controls.renameButtonId, StudioText(controls.renameKey));
-    const rebalance = MenuItemButton(null, StudioText(GalleryText.rebalanceItem));
+    const rebalance = MenuItemButton(null, StudioText(galleryTable.rebalanceItemKey));
     options.append(rebalance, rename);
     return {
         options,

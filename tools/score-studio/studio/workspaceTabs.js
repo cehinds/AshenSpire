@@ -20,29 +20,19 @@ import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import tabTable from './workspaceTabs.json' with { type: 'json' };
 
 const TAB_SELECTOR = tabTable.selectors.tab;
-const ACTIVE_TAB_SELECTOR = '.studio-tab.is-active';
-const PANEL_SELECTOR = '.studio-main > .studio-panel';
+const ACTIVE_TAB_SELECTOR = tabTable.selectors.activeTab;
+const PANEL_SELECTOR = tabTable.selectors.panel;
 const CONTENT_TYPE_SELECTOR = tabTable.selectors.contentType;
-const ACTIVE_CLASS = 'is-active';
-const PANEL_ID_PREFIX = 'tab-';
-const GALLERY_TYPE_ID_PREFIX = 'gallery-type-';
-const EFFECTS_FRAME_ID = 'effects-timing-frame';
-const SRC_ATTRIBUTE = 'src';
-const ARIA_SELECTED = 'aria-selected';
-const HIDDEN_VISIBILITY = 'hidden';
-const EDITOR_PANEL = 'editor';
-const Tab = Object.freeze({
-    weights: 'weights',
-    art: 'art',
-    sandbox: 'sandbox',
-    content: 'content',
-    effects: 'effects',
-});
-const PaneView = Object.freeze({
-    design: 'design',
-    weights: 'weights',
-    rules: 'rules',
-});
+const ACTIVE_CLASS = tabTable.classes.active;
+const PANEL_ID_PREFIX = tabTable.prefixes.panelId;
+const GALLERY_TYPE_ID_PREFIX = tabTable.prefixes.galleryTypeId;
+const EFFECTS_FRAME_ID = tabTable.effectsFrameId;
+const SRC_ATTRIBUTE = tabTable.attributes.src;
+const ARIA_SELECTED = tabTable.attributes.ariaSelected;
+const HIDDEN_VISIBILITY = tabTable.hiddenVisibility;
+const EDITOR_PANEL = tabTable.editorPanel;
+const Tab = Object.freeze(tabTable.tabs);
+const PaneView = Object.freeze(tabTable.paneViews);
 
 // Weights, Art and Game content each open as a view of the customization pane.
 const PANE_VIEW_OF_TAB = Object.freeze({

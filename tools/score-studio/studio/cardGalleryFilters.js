@@ -14,18 +14,12 @@ import { GallerySearchId } from './cardGallery.js';
 import { MatchesToolbar, ToolbarViewFor } from './galleryToolbarModel.js';
 import { ScoreCardEntry } from './cardModel.js';
 import { filterMembership } from '../deckCatalog.js';
+import filterConfig from './cardGalleryFilters.json' with { type: 'json' };
 
-export const CardFilterId = Object.freeze({
-    type: 'filter-type',
-    class: 'filter-class',
-    rank: 'filter-rank',
-    shift: 'filter-shift',
-    deck: 'filter-deck',
-});
-
-const SHIFTED_FILTER = 'shifted';
-
-const DECK_MEMBERSHIP_CARDS = 'cards';
+export const CardFilterId = Object.freeze(filterConfig.filterIds);
+const SHIFTED_FILTER = filterConfig.shiftedFilter;
+const DECK_MEMBERSHIP_CARDS = filterConfig.deckMembership;
+const SPACE = filterConfig.space;
 
 
 function filterValue(id)
@@ -48,9 +42,15 @@ export function readCardFilters()
 
 function cardSearchText(card)
 {
-    const tags = (card.tags || []).join(' ');
-    const keywords = (card.keywords || []).join(' ');
-    return `${card.name} ${card.id} ${card.type} ${tags} ${keywords}`.toLowerCase();
+    const tags = (card.tags || []).join(SPACE);
+    const keywords = (card.keywords || []).join(SPACE);
+    return [
+        card.name,
+        card.id,
+        card.type,
+        tags,
+        keywords,
+    ].join(SPACE).toLowerCase();
 }
 
 function cardPassesFilters(

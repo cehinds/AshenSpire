@@ -19,15 +19,17 @@ import { CardDefToFace, RefContextFor } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderItemCardPreview } from './itemsGallery.js';
+import { TextGroup } from './kit/text.js';
+import previewConfig from './rebalancePreview.json' with { type: 'json' };
 
-const ITEMS_TARGET = 'items';
-const CARDS_TARGET = 'cards';
-const PREVIEW_LEVEL = 'inspect';
-const EFFECT_OPTIONS_ID = 'rebal-effect-options';
-const STATUS_OPTIONS_ID = 'rebal-status-effect-options';
-const STATUS_KIND = 'status';
-const STATUS_HEADING_TEXT = 'Status effects';
-const STATUS_GROUP_LABEL = 'Preferred status effects';
+const ITEMS_TARGET = previewConfig.targets.items;
+const CARDS_TARGET = previewConfig.targets.cards;
+const PREVIEW_LEVEL = previewConfig.previewLevel;
+const EFFECT_OPTIONS_ID = previewConfig.ids.effectOptions;
+const STATUS_OPTIONS_ID = previewConfig.ids.statusOptions;
+const STATUS_KIND = previewConfig.statusKind;
+const dom = previewConfig.dom;
+const statusText = TextGroup(previewConfig.statusTextGroup);
 
 // Staged candidates share the authored art ID but never become the live card.
 export function WithRebalancePreviewRegistry(action)
@@ -162,28 +164,28 @@ export function PrepareRebalanceCommit(entry, target = CARDS_TARGET)
 
 function createStatusGroup(effects)
 {
-    const heading = document.createElement('p');
-    heading.className = 'studio-muted';
-    heading.textContent = STATUS_HEADING_TEXT;
-    const statuses = document.createElement('div');
+    const heading = document.createElement(dom.paragraphTag);
+    heading.className = dom.mutedClass;
+    heading.textContent = statusText.heading();
+    const statuses = document.createElement(dom.divTag);
     statuses.id = STATUS_OPTIONS_ID;
-    statuses.className = 'rebalance-status-choices';
-    statuses.setAttribute('role', 'group');
-    statuses.setAttribute('aria-label', STATUS_GROUP_LABEL);
+    statuses.className = dom.choicesClass;
+    statuses.setAttribute(dom.roleAttribute, dom.groupRole);
+    statuses.setAttribute(dom.ariaLabel, statusText.groupLabel());
     effects.append(heading, statuses);
     return statuses;
 }
 
 function statusChoice(option, checked)
 {
-    const label = document.createElement('label');
-    label.className = 'studio-check';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
+    const label = document.createElement(dom.labelTag);
+    label.className = dom.checkClass;
+    const input = document.createElement(dom.inputTag);
+    input.type = dom.checkboxType;
     input.dataset.rebalEffect = '';
     input.value = option.id;
     input.checked = checked.has(option.id);
-    label.append(input, document.createTextNode(` ${option.label}`));
+    label.append(input, document.createTextNode(`${dom.labelSpace}${option.label}`));
     return label;
 }
 
@@ -195,7 +197,7 @@ export function PopulateRebalanceStatusOptions()
         return;
     }
     const statuses = document.getElementById(STATUS_OPTIONS_ID) || createStatusGroup(effects);
-    const checkedInputs = [...statuses.querySelectorAll('input:checked')];
+    const checkedInputs = [...statuses.querySelectorAll(dom.checkedSelector)];
     const checked = new Set(checkedInputs.map(input => input.value));
     statuses.replaceChildren();
     const statusOptions = FocusedEffectOptions(state.scoring).filter(row =>

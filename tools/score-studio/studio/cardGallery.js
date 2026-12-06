@@ -81,18 +81,18 @@ import {
 } from './cardGalleryFilters.js';
 
 export const GallerySearchId = Object.freeze(galleryTable.searchIds);
-const ITEM_INSPECT_LEVEL = 'inspect';
-export const NEW_DRAFT_CLASS = 'is-new-draft';
-const SINGLE_VIEW_CLASS = 'is-single';
-const SINGLE_VIEW_MODE = 'single';
-export const HIDDEN_CLASS = 'hidden';
+const ITEM_INSPECT_LEVEL = galleryTable.itemInspectLevel;
+export const NEW_DRAFT_CLASS = galleryTable.classes.newDraft;
+const SINGLE_VIEW_CLASS = galleryTable.classes.singleView;
+const SINGLE_VIEW_MODE = galleryTable.singleViewMode;
+export const HIDDEN_CLASS = galleryTable.classes.hidden;
 const CARDS_GRID_ID = DomIds.cardsGrid;
-const NEW_CARD_BUTTON_ID = 'btn-new-card';
-export const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
-export const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';
-export const COLORLESS_CLASS = 'colorless';
-const LOADING_SHOT_LOADING = 'loading';
-const ACTIVE_CLASS = 'is-active';
+const NEW_CARD_BUTTON_ID = galleryTable.ids.newCardButton;
+export const SHIFT_COUNT_BADGE_ID = galleryTable.ids.shiftCountBadge;
+export const WEIGHTS_IMPACT_SUMMARY_ID = galleryTable.ids.weightsImpactSummary;
+export const COLORLESS_CLASS = galleryTable.colorlessClass;
+const LOADING_SHOT_LOADING = galleryTable.loadingShotLoading;
+const ACTIVE_CLASS = galleryTable.classes.active;
 const VIEW_MODE_BUTTON_IDS = Object.freeze(galleryTable.viewModeButtonIds);
 const CARD_SORT_ACCESSORS = Object.freeze({
     idOf: card => card.id,

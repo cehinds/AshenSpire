@@ -10,38 +10,26 @@ import {
 } from '../../../src/content/index.js';
 import { createRegistries } from '../../../src/model/registries.js';
 import * as Profile from '../../../src/model/gameProfile.js';
+import coreConfig from './studioCore.json' with { type: 'json' };
 
-const STUDIO_PROFILE_ID = 'default';
-const CARDS_MODULE = 'cards';
-const CONFIGURED_MODE = 'configured';
-const CUSTOM_CARD_PREFIX = 'custom.';
-// Three completed runs unlock everything the reference run can draw.
-const UNLOCKED_RUN_IDS = Object.freeze([
-    'a',
-    'b',
-    'c',
-]);
 const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
-const HTML_ENTITIES = Object.freeze({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-});
+const HTML_ENTITIES = coreConfig.htmlEntities;
 
-const profile = Profile.resolveGameProfile(STUDIO_PROFILE_ID);
+const profile = Profile.resolveGameProfile(coreConfig.profileId);
 
 function configuredCustomCards()
 {
-    const cardsConfigured = Profile.gameModule(profile, CARDS_MODULE)?.mode === CONFIGURED_MODE;
+    const cardsConfigured = Profile.gameModule(
+        profile,
+        coreConfig.cardsModule,
+    )?.mode === coreConfig.configuredMode;
     if (!cardsConfigured)
     {
         return [];
     }
-    const profileCards = Profile.gameContent(profile, CARDS_MODULE) || [];
+    const profileCards = Profile.gameContent(profile, coreConfig.cardsModule) || [];
     return profileCards
-        .filter(card => card.id.startsWith(CUSTOM_CARD_PREFIX))
+        .filter(card => card.id.startsWith(coreConfig.customCardPrefix))
         .map(card => card.id);
 }
 
@@ -88,7 +76,7 @@ export const studioRegistries = {
 export const UNLOCK_META = {
     gameProfileUnlocks: {
         [profile.id]: {
-            completedRunIds: [...UNLOCKED_RUN_IDS],
+            completedRunIds: [...coreConfig.unlockedRunIds],
         },
     },
 };
@@ -125,13 +113,12 @@ export function Capitalise(text)
         : text;
 }
 
-// The studio works on the core card pool only; the body reads nothing beyond these three names.
+// The studio works on the core card pool only; prefixes come from studioCore.json.
 export function BuildCardList()
 {
     return registries.cards.all()
         .filter((card) => card && card.id && card.name && !card.ruleTemplate
-            && (card.id.startsWith('core.')
-                || card.id.startsWith('subclass.')
+            && (coreConfig.coreCardPrefixes.some(prefix => card.id.startsWith(prefix))
                 || configuredCustomCardIds.has(card.id)))
         .map((card) => Clone(card))
         .sort((first, second) => first.name.localeCompare(second.name));

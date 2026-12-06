@@ -1,42 +1,14 @@
 // The Studio's one DOM toolkit: element lookups, listeners and the event and key names, so no
 // module keeps its own copy. Lookups that must find their element throw a clear error.
-const MISSING_ELEMENT_PREFIX = 'Score Studio element is missing: #';
+import domTable from './dom.json' with { type: 'json' };
+
+const MISSING_ELEMENT_PREFIX = domTable.missingElementPrefix;
 
 /** Event names, defined once for every Studio module. */
-export const DomEvent = Object.freeze({
-    Blur: 'blur',
-    Change: 'change',
-    Click: 'click',
-    Close: 'close',
-    ContextMenu: 'contextmenu',
-    DoubleClick: 'dblclick',
-    DragEnd: 'dragend',
-    DragLeave: 'dragleave',
-    DragOver: 'dragover',
-    DragStart: 'dragstart',
-    Drop: 'drop',
-    Focus: 'focus',
-    FocusIn: 'focusin',
-    Input: 'input',
-    KeyDown: 'keydown',
-    PageHide: 'pagehide',
-    Toggle: 'toggle',
-    VisibilityChange: 'visibilitychange',
-});
+export const DomEvent = Object.freeze({ ...domTable.events });
 
 /** KeyboardEvent.key values the Studio reacts to. */
-export const KeyName = Object.freeze({
-    ArrowDown: 'ArrowDown',
-    ArrowLeft: 'ArrowLeft',
-    ArrowRight: 'ArrowRight',
-    ArrowUp: 'ArrowUp',
-    End: 'End',
-    Enter: 'Enter',
-    Escape: 'Escape',
-    Home: 'Home',
-    Space: ' ',
-    Tab: 'Tab',
-});
+export const KeyName = Object.freeze({ ...domTable.keys });
 
 /** The element with this id; throws when the page has none. */
 export function ById(id)

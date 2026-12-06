@@ -1,6 +1,19 @@
 {
-  "$note": "Score Studio's boot, read by studio/boot.js: the draft pill, and on GitHub Pages (no local server) the repo controls that hide because nothing can be written to the repo; Download JSON in the More menu is how work leaves the studio there.",
+  "$note": "Score Studio's boot, read by studio/boot.js: the draft pill, loading/error classes, wording keys, and on GitHub Pages (no local server) the repo controls that hide because nothing can be written to the repo; Download JSON in the More menu is how work leaves the studio there.",
   "draftStatusId": "draft-status",
+  "loadingMode": "loading",
+  "classes": {
+    "hidden": "hidden",
+    "loading": "is-loading",
+    "dirty": "is-dirty"
+  },
+  "textGroup": "menus.boot",
+  "textKeys": {
+    "cardsTitle": "cardsTab.loading.title",
+    "itemsTitle": "itemsTab.loading.title",
+    "itemsDetail": "itemsTab.loading.detail",
+    "draftLoading": "menus.topbar.draftLoading"
+  },
   "webMode": {
     "$note": "Hidden in web mode: the game-write buttons (gameWriteButtonIds) and the More menu's repo section.",
     "hiddenSectionSelector": "#more-menu .menu-section"

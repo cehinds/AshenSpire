@@ -62,6 +62,12 @@
       "$note": "Reads every scoring-rule number (area enemies, status rounds, max rank, hybrid share, tolerance, max stacks/amount, tag and item defaults) directly from scoring.json. No listeners."
     },
     {
+      "id": "contentIds",
+      "path": "./contentIds.js",
+      "enabled": true,
+      "$note": "Shared content ids (classes, enemies, statuses, keywords, default reference class/spell class/enemy) read directly from the engine's registries. No listeners."
+    },
+    {
       "id": "kitControlBinder",
       "path": "./kit/controlBinder.js",
       "enabled": true,

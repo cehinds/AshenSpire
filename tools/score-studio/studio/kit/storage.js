@@ -1,16 +1,17 @@
 // LocalStorage keys by name from studio/config/storage.json.
 // Every key uses the shared prefix; an unknown name throws.
 import { ConfigValue } from './studioConfig.js';
+import storageMeta from './storage.json' with { type: 'json' };
 
-const STORAGE_FILE = 'storage';
-const PREFIX_PATH = 'prefix';
-const KEYS_PATH = 'keys';
-const UNKNOWN_ERROR_PATH = 'unknownKeyError';
-const NOTE_PREFIX = '$note';
-const STRING_TYPE = 'string';
-const prefix = ConfigValue(STORAGE_FILE, PREFIX_PATH);
-const unknownKeyError = ConfigValue(STORAGE_FILE, UNKNOWN_ERROR_PATH);
-const rawKeys = ConfigValue(STORAGE_FILE, KEYS_PATH);
+const {
+    file: STORAGE_FILE,
+    paths,
+    notePrefix: NOTE_PREFIX,
+    stringType: STRING_TYPE,
+} = storageMeta;
+const prefix = ConfigValue(STORAGE_FILE, paths.prefix);
+const unknownKeyError = ConfigValue(STORAGE_FILE, paths.unknownKeyError);
+const rawKeys = ConfigValue(STORAGE_FILE, paths.keys);
 
 function prefixedKeys()
 {

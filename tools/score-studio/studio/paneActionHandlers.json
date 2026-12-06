@@ -1,0 +1,29 @@
+{
+  "$note": "StudioText groups, confirm dialog parts and action names read by studio/paneActionHandlers.js.",
+  "textKeys": {
+    "added": "editorDock.deckFields.added",
+    "removed": "editorDock.deckFields.removed",
+    "applied": "editorDock.paneActions.applied",
+    "reverted": "editorDock.cardSave.menu.reverted"
+  },
+  "confirmGroups": {
+    "delete": "editorDock.paneActions.confirmDelete",
+    "apply": "editorDock.paneActions.confirmApply",
+    "revert": "editorDock.cardSave.menu.revert"
+  },
+  "saveAsTextKeys": {
+    "heading": "editorDock.cardSave.menu.saveAsHeading",
+    "note": "editorDock.cardSave.menu.saveAsNote",
+    "label": "editorDock.cardSave.menu.saveAsLabel",
+    "confirmText": "editorDock.cardSave.menu.saveAsConfirm",
+    "cancelText": "editorDock.cardSave.menu.saveAsCancel"
+  },
+  "confirmParts": {
+    "heading": "heading",
+    "note": "note",
+    "confirm": "confirmText",
+    "cancel": "cancelText"
+  },
+  "keySeparator": ".",
+  "saveAsAction": "saveAs"
+}
