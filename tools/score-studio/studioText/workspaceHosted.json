@@ -8,6 +8,10 @@
     "$note": "The Playtest pane's tool row and the notes in its body.",
     "pause": "Pause",
     "step": "Step",
+    "stepBack": "Step back",
+    "inspect": "Inspect",
+    "link": "Link selection",
+    "linkTip": "Select what you click in the game, and outline what you select here.",
     "resume": "Resume",
     "resumeTip": "Start the game in this pane, or carry on after a pause.",
     "controlTip": "{label}: {tip}",
@@ -52,7 +56,14 @@
       "info": "Info",
       "log": "Log",
       "network": "Network",
-      "toast": "Toasts"
+      "toast": "Toasts",
+      "command": "Commands",
+      "event": "Events",
+      "trigger": "Triggers",
+      "damage": "Damage/Block",
+      "status": "Statuses",
+      "rng": "RNG",
+      "breakpoint": "Breakpoints"
     },
     "chip": "{level} {count}",
     "chipTip": "Show or hide {level} lines.",
@@ -75,6 +86,8 @@
     "badgeOverflow": "{max}+",
     "stackToggle": "... {count} more stack lines",
     "stackFoldTip": "Show or fold the rest of this line (stack or files).",
+    "detailFoldTip": "Show or fold the raw payload.",
+    "causeTip": "Show why this happened in the Causes pane.",
     "badgeTip": "{count} errors in Output.",
     "group": {
       "$note": "The row that holds many failures of one folder; {label} names the folder.",
@@ -92,7 +105,14 @@
         "info": "INFO",
         "log": "LOG",
         "network": "NETWORK",
-        "toast": "TOAST"
+        "toast": "TOAST",
+        "command": "COMMAND",
+        "event": "EVENT",
+        "trigger": "TRIGGER",
+        "damage": "DAMAGE",
+        "status": "STATUS",
+        "rng": "RNG",
+        "breakpoint": "BREAKPOINT"
       }
     },
     "sources": {
@@ -102,7 +122,9 @@
       "promise": "promise",
       "fetch": "fetch",
       "resource": "resource",
-      "toast": "studio"
+      "toast": "studio",
+      "game": "game",
+      "debug": "debugger"
     },
     "messages": {
       "$note": "Lines the collector writes itself.",
@@ -113,6 +135,338 @@
       "resourceFailed": "Failed to load {url}",
       "uncaught": "{message} ({file}:{line}:{column})",
       "unhandledRejection": "Unhandled promise rejection: {reason}"
+    }
+  },
+  "debug": {
+    "$note": "The Playtest debugger: the Paused badge shown in the game, the Output rows of the command and event stream, and the notes on Pause, Step and Run.",
+    "badge": "Paused",
+    "rows": {
+      "$note": "One Output line of the stream. {fields} is the first plain values of the payload.",
+      "debugAction": "debug: {action}{fields}",
+      "command": "▶ {type}{fields}",
+      "failed": "✖ {type}{fields}: {error}",
+      "held": "⏸ held {type}{fields}",
+      "event": "{type}{fields}",
+      "causedBy": "← caused by {kind} {name}",
+      "dropped": "dropped {type}: fight ended",
+      "field": " {key}={value}"
+    },
+    "notes": {
+      "$note": "Notes the debugger writes about itself.",
+      "connected": "Game connected to the debugger.",
+      "paused": "Game paused: commands are held until Step or Run.",
+      "running": "Game running.",
+      "stepArmed": "Step: one command runs, then the game pauses again.",
+      "stepReplayed": "Step: played the held command."
+    },
+    "tips": {
+      "$note": "The tips on the Pause and Step buttons.",
+      "pause": "Hold every command before it starts (F8).",
+      "resume": "Resume the game (F8).",
+      "step": "Run one held command, then pause again (F10).",
+      "notReady": "Available while a fight runs"
+    }
+  },
+  "causes": {
+    "$note": "The Causes pane: its empty states, the kind of each record, what its buttons do, and the Output row menu.",
+    "head": "Causes of {summary}",
+    "empty": "Press an Output row's caused-by link, or right-click a row and choose Show cause chain, to see why it happened.",
+    "loading": "Asking the game...",
+    "none": "The game has no cause records for this row. It may have happened before tracking began.",
+    "truncated": "The chain is longer than the game keeps. The oldest causes are not shown.",
+    "kinds": {
+      "$note": "The chip on each record, by its kind.",
+      "command": "Command",
+      "action": "Action",
+      "event": "Event",
+      "trigger": "Trigger"
+    },
+    "rowTip": "{summary}. Press to show its Output row.",
+    "foldTip": "Fold {summary}",
+    "unfoldTip": "Show what {summary} caused",
+    "openTip": "Open {name} in the Inspector.",
+    "more": "Show {count} more",
+    "moreTip": "Ask the game for the next records.",
+    "rowGone": "That row is no longer in Output.",
+    "staleFight": "That row is from an earlier fight, so its causes are gone.",
+    "menu": {
+      "$note": "The right-click menu of an Output row.",
+      "show": "Show cause chain"
+    }
+  },
+  "boss": {
+    "$note": "Save as Fight setup: the toasts and the Output row, and the name a saved setup is given.",
+    "setupName": "Saved fight: {enemies} ({count} commands)",
+    "saved": "debug: saved as Fight setup \"{name}\"",
+    "savedToast": "Saved as Fight setup: {name}. It is in Game rules, Fight setups.",
+    "nothingToSave": "There is no fight with enemies to save yet.",
+    "notConnected": "Available while a fight runs.",
+    "refused": "The fight could not be saved as a setup: {problems}"
+  },
+  "rewind": {
+    "$note": "Step back and Restart from here. The Output rows are one line each; the tips say what the button does and why it is off.",
+    "stepBack": "debug: step back",
+    "phaseJump": "debug: jump to the start of phase {n} (command {at})",
+    "restartSaved": "debug: restart point saved ({name})",
+    "restartName": "From here ({count} commands)",
+    "restartNotes": "Saved by Restart from here.",
+    "nothingToSave": "There is no fight with commands to save yet.",
+    "button": {
+      "$note": "The Step back button in the Playtest toolbar.",
+      "label": "Step back",
+      "tip": "Undo the last command by replaying the fight without it, with your live edits kept in place. {left} more steps back are allowed before you play again.",
+      "off": {
+        "$note": "Why Step back is off.",
+        "notConnected": "Available while a fight runs.",
+        "rebuilding": "The fight is being rebuilt.",
+        "phaseUnknown": "The command where this phase began is not known.",
+        "phaseNotFired": "This phase has not started.",
+        "phaseHere": "The fight is already at the start of this phase.",
+        "beforeKeep": "Keep wrote your edits at this point; going back past it would rebuild a different fight. Revert or Restart from here instead.",
+        "nothingToUndo": "No command has been played yet.",
+        "tooLong": "This fight is too long to replay; save a restart point earlier.",
+        "limit": "Step back has reached its limit; play a command to start again."
+      }
+    }
+  },
+  "act": {
+    "$note": "Acting on the fight from Studio: the right-click menus, what each action asks, the sandbox toolbar and the drop areas. The actions are src/engine/debugActions.json; the layout is studio/playDebug/playActions.json.",
+    "menu": {
+      "$note": "The entries added to a game object's menu.",
+      "setHp": "Set HP…",
+      "addStatus": "Add status…",
+      "removeStatus": "Remove status…",
+      "forceMove": "Force next card…",
+      "swapDeck": "Swap deck…",
+      "kill": "Kill",
+      "upgradeCard": "Upgrade",
+      "duplicateCard": "Duplicate to hand",
+      "discardCard": "Discard",
+      "exhaustCard": "Exhaust",
+      "topOfDraw": "Move to top of draw"
+    },
+    "why": {
+      "$note": "Why an entry is grey.",
+      "notBuilt": "Needs a built deck mode, which this game does not have yet.",
+      "noChoices": "There is nothing to pick.",
+      "notConnected": "Available while a fight runs."
+    },
+    "form": {
+      "$note": "What each action asks.",
+      "setHp": {
+        "title": "Set HP of {name}",
+        "text": "Sets the HP of the running fight. It is a live change you can revert.",
+        "confirm": "Set HP",
+        "value": "HP",
+        "$note": "The setHp words."
+      },
+      "addStatus": {
+        "title": "Add a status to {name}",
+        "text": "Adds the status through the game's own status rules.",
+        "confirm": "Add",
+        "status": "Status",
+        "stacks": "Stacks",
+        "$note": "The addStatus words."
+      },
+      "removeStatus": {
+        "title": "Remove a status from {name}",
+        "text": "Removes the whole status.",
+        "confirm": "Remove",
+        "status": "Status",
+        "$note": "The removeStatus words."
+      },
+      "forceMove": {
+        "title": "Force the next card of {name}",
+        "text": "Its next move becomes the one you pick, and shows as its intent.",
+        "confirm": "Force",
+        "moveId": "Move",
+        "$note": "The forceMove words."
+      },
+      "kill": {
+        "title": "Kill {name}",
+        "text": "Takes all its HP. This cannot be reverted.",
+        "confirm": "Kill",
+        "$note": "The kill words."
+      },
+      "winFight": {
+        "title": "Win the fight",
+        "text": "Takes all HP from every enemy. This cannot be reverted.",
+        "confirm": "Win",
+        "$note": "The winFight words."
+      },
+      "loseFight": {
+        "title": "Lose the fight",
+        "text": "Takes all your HP. This cannot be reverted.",
+        "confirm": "Lose",
+        "$note": "The loseFight words."
+      }
+    },
+    "notWhole": "{field} must be a whole number.",
+    "failed": "Debug action refused: {action} ({message})",
+    "sandbox": {
+      "$note": "The sandbox toolbar over the Playtest game.",
+      "title": "Sandbox",
+      "tip": "Draw cards, refill, heal, skip a turn or end the fight. Each is a debug command in Output.",
+      "draw": {
+        "label": "Draw",
+        "tip": "Draw this many cards.",
+        "input": "Cards to draw",
+        "$note": "The draw words."
+      },
+      "refill": {
+        "label": "Refill",
+        "tip": "Refill energy, mana and stamina.",
+        "$note": "The refill words."
+      },
+      "healPlayer": {
+        "label": "Heal player",
+        "tip": "Heal the player to full.",
+        "$note": "The healPlayer words."
+      },
+      "saveSetup": {
+        "label": "Save as Fight setup",
+        "tip": "Save the fight as it stands (class, deck, hand, enemies and what they hold, seed, scene) as a Fight setup in the Game rules file. It appears in the Fight setups list and the Playtest chooser.",
+        "$note": "The saveSetup words."
+      },
+      "restartHere": {
+        "label": "Restart from here",
+        "tip": "Save the fight as it stands as a replay, then rebuild it from its start to here. Play it again later from Replays.",
+        "$note": "The restartHere words."
+      },
+      "skipTurn": {
+        "label": "Skip turn",
+        "tip": "End the turn.",
+        "$note": "The skipTurn words."
+      },
+      "winFight": {
+        "label": "Win fight",
+        "tip": "Win the fight.",
+        "$note": "The winFight words."
+      },
+      "loseFight": {
+        "label": "Lose fight",
+        "tip": "Lose the fight.",
+        "$note": "The loseFight words."
+      }
+    },
+    "drop": {
+      "$note": "The drop areas drawn over the game while a card or status is dragged.",
+      "hand": "Add to hand",
+      "pile": {
+        "$note": "The two piles.",
+        "draw": "Add to draw pile",
+        "discard": "Add to discard pile"
+      },
+      "combatant": "Add status here"
+    }
+  },
+  "live": {
+    "$note": "Live edits in the Playtest pane: the bar over the game, the question before a reload, and why a change was not applied. The messages are src/dev/studioDebugProtocol.json under patch.",
+    "keep": {
+      "$note": "When Keep could not finish: the changes stay live, and this says why.",
+      "refused": "Keep did not finish, so your changes are still live: {reason}",
+      "saveFailed": "The project did not save, so nothing was kept.",
+      "invalidSheet": "{file} would not pass the character sheet check, so nothing was written: {problems}",
+      "missingField": "{id} has no {path} in its file.",
+      "reasonSeparator": " "
+    },
+    "bar": {
+      "$note": "The bar over the Playtest game while there are live changes.",
+      "one": "1 live change",
+      "many": "{count} live changes",
+      "saving": "Saving…",
+      "countTip": "Changes made since this fight began. Edits made before it began are part of its start and are not counted. A card changed here stays changed in later fights of this Playtest until the game reloads.",
+      "keep": "Keep",
+      "keepTip": "Write the changes through Studio's normal save. The fight goes on with them.",
+      "revert": "Revert all",
+      "revertTip": "Put the records and the fight back as they were when it began. Undo takes this back.",
+      "restartCount": "{count} need a restart",
+      "revertingCount": "{count} reverting",
+      "restart": "Restart fight with changes",
+      "restartTip": "Write the Game rules drafts and play a new fight that reads them.",
+      "region": "Live changes"
+    },
+    "guard": {
+      "$note": "The modal before a reload with live changes open.",
+      "title": "This fight has live changes",
+      "text": "The running fight has {count} live changes. Keep saves them, Revert puts everything back, Cancel stays where you are.",
+      "textOne": "The running fight has 1 live change. Keep saves it, Revert puts everything back, Cancel stays where you are.",
+      "keep": "Keep",
+      "revert": "Revert",
+      "cancel": "Cancel"
+    },
+    "mark": {
+      "$note": "The tip on an Inspector field changed in the fight.",
+      "tip": "Changed in this fight. Keep or Revert all in the Playtest bar."
+    },
+    "notApplied": "Live change not applied: {id} ({reason})",
+    "notSent": "Live change not sent: {id} ({reason})",
+    "refused": {
+      "$note": "Why Studio could not send a change to the game now.",
+      "holding": "a replay is loading",
+      "rewinding": "a rewind is running",
+      "notReady": "the game is not ready"
+    },
+    "reasons": {
+      "$note": "Why the game did not apply a change; the keys are the protocol's patch.reasons.",
+      "noFight": "no fight is showing",
+      "replaced": "the fight was rebuilt before the edit could apply",
+      "noBuilder": "this game cannot build it",
+      "unknownKind": "unknown kind",
+      "unknownFighter": "no such fighter",
+      "unknownField": "that value cannot be set",
+      "reserveRule": "every reserve card must be unlocked by a phase, and a phase can unlock only reserve cards",
+      "badValue": "that value is not allowed here",
+      "notInteger": "it must be a whole number",
+      "fighterDown": "that fighter is down",
+      "zeroHp": "0 HP is Kill; use the Kill action",
+      "notBuilt": "the game did not build it",
+      "timeout": "the fight never reached a safe point",
+      "waitingOnChoice": "the fight is waiting for a choice, so what the edit set off runs once it is answered"
+    },
+    "edit": {
+      "$note": "Editing a fighter value in Watch.",
+      "tip": "Click to set this value in the running fight.",
+      "label": "Set {path}"
+    }
+  },
+  "inspect": {
+    "$note": "Inspect in the Playtest pane: the tip over a game object, its right-click menu, and the Output rows Find references writes.",
+    "tipTitle": "{kind}: {name}",
+    "tipId": "{id}",
+    "tipInstance": "{id} ({instance})",
+    "menu": {
+      "$note": "The entries of the right-click menu over a game object.",
+      "openInspector": "Open in Inspector",
+      "openCode": "Open in Code",
+      "findReferences": "Find references",
+      "copyLabel": "Copy label"
+    },
+    "why": {
+      "$note": "Why an entry cannot run; {kind} and {id} name the object.",
+      "noRecord": "Studio has no {kind} records to open yet.",
+      "notFound": "Studio has no {kind} with the id {id}.",
+      "noId": "This object has no id to look for."
+    },
+    "references": {
+      "$note": "The Output rows Find references writes.",
+      "head": "References to {kind} {id}: {count}",
+      "none": "No Studio record names {id}.",
+      "row": "{kind} {name}",
+      "more": "and {count} more"
+    },
+    "label": "{name} ({kind} {id})",
+    "copied": "Copied: {label}",
+    "selection": {
+      "$note": "The Link selection button in the Playtest tool row.",
+      "tip": "Link selection is off. Press to select what you click in the game, and outline what you select here.",
+      "onTip": "Link selection is on: a click in the game selects its record here, and a record selected here is outlined in the game. Press to turn it off."
+    },
+    "button": {
+      "$note": "The Inspect button in the Playtest tool row.",
+      "label": "Inspect",
+      "tip": "Point at a game object to see what it is. Hold Alt, or pause, to inspect without this button.",
+      "onTip": "Inspect is on: point at a game object. Press to turn it off."
     }
   },
   "git": {

@@ -1,0 +1,128 @@
+{
+  "$note": "Breakpoints, Watch and Replays in the Playtest debugger: where each keeps its data, the panes they fill and the classes the ported CSS styles. Words are in studioText workspaceWatch; the messages are in src/dev/studioDebugProtocol.json under watch.",
+  "panes": {
+    "breakpoints": "BP",
+    "watch": "WA",
+    "replays": "RP"
+  },
+  "storage": {
+    "$note": "Each is a browser key plus the Studio's own scope, so every Studio keeps its own rules, pins and replays.",
+    "breakpoints": "ashenspire:scoreStudioBreakpoints:v1",
+    "pinned": "ashenspire:scoreStudioWatchPins:v1",
+    "replays": "ashenspire:scoreStudioReplays:v1"
+  },
+  "pileCountsKey": "pileCounts",
+  "$note_pileCountsKey": "The snapshot field that carries each pile's true size; it must match watch.snapshot.piles.countsKey in the protocol.",
+  "level": "breakpoint",
+  "$note_level": "The Output level of a breakpoint row.",
+  "badgeKey": "workspaceWatch.breakpoints.badge",
+  "$note_badgeKey": "The Paused badge's words while a breakpoint holds the game; {rule} is the rule's words.",
+  "rowPathAttribute": "data-watch-path",
+  "editInput": { "type": "number", "class": "dbg-input dbg-edit" },
+  "locateScroll": { "block": "nearest" },
+  "$note_locateScroll": "How a row lit for the picked game object is scrolled into view; a pane not yet on the page tries again each frame, at most locateTries times.",
+  "locateTries": 10,
+  "classes": {
+    "pane": "dbg-pane",
+    "head": "dbg-head",
+    "list": "dbg-list",
+    "row": "dbg-row",
+    "rowOff": "dbg-row-off",
+    "label": "dbg-label",
+    "value": "dbg-value",
+    "changed": "dbg-changed",
+    "located": "dbg-located",
+    "live": "live-override",
+    "editable": "dbg-editable",
+    "group": "dbg-group",
+    "empty": "dbg-empty",
+    "tool": "dbg-tool",
+    "input": "dbg-input",
+    "note": "dbg-note",
+    "hits": "dbg-hits",
+    "bad": "dbg-bad",
+    "muted": "dbg-muted"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "button": "button",
+    "input": "input",
+    "select": "select",
+    "option": "option",
+    "datalist": "datalist",
+    "label": "label",
+    "form": "form"
+  },
+  "watch": {
+    "$note": "How the Watch pane lays out the fight. pairs shows a value with its maximum on one row; fighterRows then the fighter's resources are listed in order; knownLabels are the keys that have their own words, any other key shows as itself.",
+    "pairs": {
+      "hp": "maxHp",
+      "mana": "maxMana",
+      "stamina": "maxStamina",
+      "energy": "energyMax"
+    },
+    "fighterRows": [
+      "hp",
+      "block"
+    ],
+    "knownLabels": [
+      "hp",
+      "block",
+      "mana",
+      "stamina",
+      "energy"
+    ],
+    "intentJoin": " ",
+    "namesJoin": ", ",
+    "maxNames": 12,
+    "maxPins": 20,
+    "fightPaths": [
+      "turn",
+      "phase",
+      "result"
+    ],
+    "pilesKey": "piles",
+    "countKey": "count",
+    "namesKey": "names",
+    "statusesKey": "statuses",
+    "intentKey": "intent",
+    "phases": { "registry": "enemies" }
+  },
+  "replay": {
+    "$note": "How a replay is recorded and played. schema marks an exported file; ignoredParams never go in a replay (the reload stamp and the debug flag); setupParam is the address parameter that carries the fight setup; stepAll is the step box's value for every command.",
+    "schema": "ashenspire.studio.replays.v1",
+    "fileName": "replays.json",
+    "mime": "application/json",
+    "indent": 2,
+    "importId": "input-replays-load-json",
+    "downloadId": "btn-replays-export-json",
+    "setupParam": "fightSetup",
+    "ignoredParams": [
+      "studioReload",
+      "studioDebug"
+    ],
+    "frameId": "play-game-frame",
+    "reloadParam": "studioReload",
+    "startTimeoutMs": 20000,
+    "$note_progressTimeoutMs": "While a replay plays, it is given up on only after this long with no command played (each command played starts the wait again).",
+    "progressTimeoutMs": 20000,
+    "digestSeed": 2166136261,
+    "digestPrime": 16777619,
+    "idPrefix": "replay-"
+  },
+  "glyphs": {
+    "$note": "Small marks on the panes' buttons.",
+    "remove": "✕",
+    "times": "×",
+    "pin": "📌",
+    "menu": "⋮",
+    "play": "▶",
+    "of": "/"
+  },
+  "inputKinds": {
+    "$note": "The input kinds a breakpoint form draws besides text (breakpointKinds.json).",
+    "choice": "choice",
+    "number": "number"
+  }
+}

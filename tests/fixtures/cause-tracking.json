@@ -1,0 +1,136 @@
+{
+  "$note": "Test-only cards for the cause tracking tests: a plain mover and cards whose triggers react to a card play, to block gained, and to damage.",
+  "moverId": "fixture.cause.mover",
+  "onPlayId": "fixture.cause.onPlay",
+  "onBlockId": "fixture.cause.onBlock",
+  "onDamageId": "fixture.cause.onDamage",
+  "cards": [
+    {
+      "id": "fixture.cause.mover",
+      "name": "Fixture Cause Mover",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block."
+    },
+    {
+      "id": "fixture.cause.onPlay",
+      "name": "Fixture Cause On Play",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.cause.onBlock",
+      "name": "Fixture Cause On Block",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "blockGained",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 2
+            }
+          ],
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "fixture.cause.onDamage",
+      "name": "Fixture Cause On Damage",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "damageDealt",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 5
+            }
+          ],
+          "once": true
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "camp:physical",
+    "maneuver:defend",
+    "classification.skill"
+  ]
+}

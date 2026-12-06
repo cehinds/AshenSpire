@@ -96,7 +96,18 @@ function makeRegistry(typeName, defs, key = 'id') {
   }
   return Object.freeze({
     type: typeName,
-    size: byId.size,
+    get size() {
+      return byId.size;
+    },
+    /** Debug tools only: puts a definition in place of the one with its id, or adds it. */
+    Replace(def) {
+      if (!def || typeof def[key] !== 'string') {
+        const got = JSON.stringify(def && def[key]);
+        throw new Error(`Every ${typeName} def must have a string ${key} (got ${got})`);
+      }
+      byId.set(def[key], deepFreeze(def));
+      return def;
+    },
     get(id) {
       const d = byId.get(id);
       if (!d) throw new Error(`Unknown ${typeName} id '${id}'`);
@@ -595,6 +606,18 @@ const resolveCache = new WeakMap();
 // A run keeps resolving new keys (play counts, upgrades, mods), so the per-registries map is bounded: at the cap it
 // is emptied before the next insert. Every entry is derivable, so a clear costs a re-resolve and nothing else.
 const RESOLVE_CACHE_LIMIT = 4096;
+/**
+ * Debug tools only: puts `def` in place of the record with its id in the named registry, and drops
+ * the resolved cards derived from the old one, so the next resolve reads the new definition.
+ */
+export function ReplaceRegistryRecord(registries, registryName, def) {
+  registries[registryName].Replace(def);
+  const cache = resolveCache.get(registries);
+  if (registryName !== 'cards' || !cache) return def;
+  const prefix = `${def.id}|`;
+  for (const key of [...cache.keys()]) if (key.startsWith(prefix)) cache.delete(key);
+  return def;
+}
 /** Entries held for these registries (test and diagnostics reader). */
 export const resolveCacheSize = (registries) => resolveCache.get(registries)?.size ?? 0;
 

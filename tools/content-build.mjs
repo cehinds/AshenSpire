@@ -52,6 +52,7 @@
 // 'false' become booleans, empty stays '', and a value containing '|' becomes
 // an array. Quoted fields may contain commas.
 
+import { DebugConfigModules } from './debug-config.mjs';
 import {
     readFileSync,
     writeFileSync,
@@ -781,6 +782,7 @@ function compileDir(srcDir, outDir, { write } = {})
                     'combatPower.js',
                     'levelLists.js',
                     'ruleVocab.js',
+                    ...DebugConfigModules(),
                 ].includes(f))
         )
         : [];
@@ -2793,9 +2795,11 @@ else
     const { compileBrowserMechanics } = await import('./mechanics-browser.mjs');
     compileBrowserMechanics({ check: CHECK });
     const { CompileRuleVocab } = await import('./rule-vocab.mjs');
+    const { CompileDebugConfig } = await import('./debug-config.mjs');
     try
     {
         CompileRuleVocab({ check: CHECK, root: process.env[RULE_VOCAB_ROOT_ENV] || ROOT });
+        CompileDebugConfig({ check: CHECK, root: process.env[RULE_VOCAB_ROOT_ENV] || ROOT });
     }
     catch (e)
     {

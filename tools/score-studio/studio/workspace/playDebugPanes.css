@@ -1,0 +1,362 @@
+/* The Playtest debugger's Breakpoints, Watch and Replays panes: dense one-line rows, values on
+   the right, a changed value lit for a moment, and a breakpoint row in Output that stands out. */
+.dbg-pane
+{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    min-height: 0;
+    overflow: auto;
+    font-size: 12px;
+    color: var(--fg);
+}
+
+.dbg-head
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.dbg-list
+{
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.dbg-input
+{
+    height: var(--control-h);
+    min-width: 0;
+    padding: 0 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+}
+
+.dbg-input:focus-visible,
+.dbg-tool:focus-visible
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+input.dbg-input[type="number"]
+{
+    width: 9ch;
+}
+
+.dbg-tool
+{
+    height: var(--control-h);
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+}
+
+.dbg-tool:hover:not(:disabled)
+{
+    border-color: var(--accent);
+}
+
+.dbg-tool:disabled
+{
+    opacity: 0.5;
+    cursor: default;
+}
+
+.dbg-row
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 0 4px;
+    border-radius: 4px;
+}
+
+.dbg-row:hover
+{
+    background: var(--raised);
+}
+
+.dbg-row .dbg-tool
+{
+    height: 20px;
+    padding: 0 5px;
+    opacity: 0;
+}
+
+.dbg-row:hover .dbg-tool,
+.dbg-row .dbg-tool:focus-visible
+{
+    opacity: 1;
+}
+
+.dbg-row .dbg-input
+{
+    height: 20px;
+}
+
+.dbg-label
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dbg-value
+{
+    flex: none;
+    margin-left: auto;
+    font-family: var(--mono);
+    text-align: right;
+}
+
+.dbg-hits
+{
+    flex: none;
+    font-family: var(--mono);
+    color: var(--muted);
+}
+
+.dbg-row-off .dbg-label
+{
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.dbg-group
+{
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dbg-note,
+.dbg-empty,
+.dbg-muted
+{
+    color: var(--muted);
+}
+
+.dbg-bad
+{
+    color: var(--red);
+}
+
+/* The row of the object just picked in the game stays lit until another is picked. */
+.dbg-located
+{
+    background: var(--raised);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.dbg-changed .dbg-value
+{
+    animation: dbg-flash 1.4s ease-out;
+}
+
+@keyframes dbg-flash
+{
+    0%
+    {
+        background: var(--amber-soft);
+        color: var(--amber);
+    }
+
+    100%
+    {
+        background: transparent;
+    }
+}
+
+.result-row.level-breakpoint
+{
+    border-left: 3px solid var(--red);
+    background: rgba(229, 103, 95, 0.12);
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .dbg-changed .dbg-value
+    {
+        animation: none;
+        background: var(--amber-soft);
+    }
+}
+
+/* The live edit bar over the Playtest game, and the marks on fields changed in the fight. */
+.play-body
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.play-slot
+{
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.live-bar
+{
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-weight: 600;
+}
+
+.live-bar[hidden]
+{
+    display: none;
+}
+
+.live-bar-restart
+{
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.live-override
+{
+    box-shadow: inset 3px 0 0 var(--amber);
+    background: var(--amber-soft);
+}
+
+/* The sandbox toolbar and the drop areas of acting on the fight. */
+.sandbox-bar
+{
+    flex: none;
+    border-bottom: 1px solid var(--st-border);
+}
+
+.sandbox-head
+{
+    width: 100%;
+    padding: 3px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+}
+
+.sandbox-body
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 6px;
+}
+
+.sandbox-body[hidden]
+{
+    display: none;
+}
+
+.sandbox-input
+{
+    width: 52px;
+}
+
+.play-drop-layer
+{
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    pointer-events: none;
+}
+
+.play-drop-zone
+{
+    position: fixed;
+    box-sizing: border-box;
+    border: 2px dashed var(--accent);
+    background: rgba(91, 140, 255, 0.12);
+    pointer-events: auto;
+}
+
+.play-drop-zone[hidden]
+{
+    display: none;
+}
+
+.play-drop-zone.is-over
+{
+    background: rgba(91, 140, 255, 0.35);
+}
+
+.play-drop-label
+{
+    display: block;
+    padding: 2px 6px;
+    font-weight: 600;
+}
+
+/* A Watch value that can be set shows it: a dotted line and a pencil on hover. */
+.dbg-editable
+{
+    border-bottom: 1px dotted var(--muted);
+    cursor: text;
+}
+
+.dbg-editable:hover::before
+{
+    content: "✎ ";
+    color: var(--accent);
+}
+
+.play-drop-zone
+{
+    min-width: 72px;
+    min-height: 30px;
+}
+
+.play-drop-label
+{
+    white-space: nowrap;
+}
+
+/* The live-change bar and the sandbox toolbar share one row so the game keeps its height. */
+.play-bars.is-shared
+{
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.play-bars.is-shared > .live-bar
+{
+    flex: 0 1 auto;
+    border-bottom: 0;
+}
+
+.play-bars.is-shared > .sandbox-bar
+{
+    flex: 1 1 auto;
+    border-bottom: 0;
+}

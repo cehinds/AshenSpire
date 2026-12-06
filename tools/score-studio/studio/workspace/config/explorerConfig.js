@@ -13,7 +13,10 @@ export default Object.freeze({
     },
     paths: {
         ...explorerJson.paths,
-        folders: lists.folders,
+        folders: {
+            ...lists.folders,
+            ...explorerJson.paths.extraFolders,
+        },
         foldedByDefault: lists.foldedByDefault,
     },
 });

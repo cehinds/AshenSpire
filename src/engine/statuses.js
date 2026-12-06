@@ -1,5 +1,6 @@
 import { fixCoreEnabled, fixCoreStatusDefinition } from '../model/fixCoreMechanics.js';
 import { GainStackPool, LoseStackPool, StackPoolActive, StackPoolPointsOf } from './stackPool.js';
+import { StackPoolPart } from '../model/features/stackPool.js';
 import { ItemStatusStacks } from './itemPropertyHooks.js';
 import { SwitchedOffStatusIds, TurnStartStackLosses } from '../model/features/featureValues.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
@@ -99,6 +100,138 @@ export function applyStatus(ctx, target, statusId, stacks = 1, source = null, op
   return result;
 }
 
+// The one place a status instance is built, for a gain and for a restore alike: meter and proc
+// statuses count in their meter, the rest in stacks, and a duration status starts its clock.
+function newStatusInstance(def)
+{
+  const inst = { stacks: 0 };
+  if (def.meter)
+  {
+    inst.meter = {
+      value: 0,
+      max: def.meter.max,
+    };
+  }
+  else if (def.proc)
+  {
+    inst.meter = {
+      value: 0,
+      max: def.proc.threshold,
+    };
+  }
+  if (isDurationDecay(def.decay))
+  {
+    inst.duration = def.decay.duration;
+  }
+  return inst;
+}
+
+/**
+ * StatusState(entity, statusId) — everything a status holds that a restore must bring back:
+ * { stacks: the effective total (the meter's value for a meter status), meter: the whole meter,
+ * ...every other field of the instance, such as a remaining duration, and linked: the fighter
+ * fields the status's pool keeps outside the instance, such as Ward's points }, or null when the
+ * status is not held.
+ * Plain data; the pool's field name comes from the feature catalog, not from code.
+ */
+export function StatusState(entity, statusId)
+{
+  const inst = getStatusInstance(entity, statusId);
+  if (!inst)
+  {
+    return null;
+  }
+  const { stacks, meter, ...others } = structuredClone(inst);
+  return {
+    stacks: meter
+      ? meter.value
+      : stacks,
+    ...(meter ? { meter } : {}),
+    ...others,
+    ...linkedFieldsOf(entity, statusId),
+  };
+}
+
+// The fighter fields a status's pool keeps outside its instance, as { linked: { field: value } }.
+function linkedFieldsOf(entity, statusId)
+{
+  const pool = StackPoolPart(statusId);
+  const held = pool && entity[pool.field];
+  return Number.isFinite(held)
+    ? { linked: { [pool.field]: held } }
+    : {};
+}
+
+// Puts the linked fields back as captured; a field the state lacks is cleared.
+function restoreLinkedFields(target, statusId, linked)
+{
+  const pool = StackPoolPart(statusId);
+  if (!pool)
+  {
+    return;
+  }
+  if (linked?.[pool.field] === undefined)
+  {
+    delete target[pool.field];
+    return;
+  }
+  target[pool.field] = linked[pool.field];
+}
+
+/**
+ * RestoreStatusState(ctx, target, statusId, state) — puts a status back as StatusState captured
+ * it: the instance is built the way a gain builds it, then its total and every other captured
+ * field are set exactly. Nothing fires (no applied event, no gain hooks, no meter fill), but the
+ * derived Ward and Poise pools follow. A null state, or a total of 0 or less, clears the status.
+ */
+export function RestoreStatusState(ctx, target, statusId, state)
+{
+  if (!target)
+  {
+    return;
+  }
+  const total = state?.stacks ?? 0;
+  if (total <= 0)
+  {
+    delete target.statuses[statusId];
+    restoreLinkedFields(target, statusId, null);
+  }
+  else
+  {
+    const { stacks, linked, meter, ...others } = structuredClone(state);
+    const inst = newStatusInstance(statusDefinition(ctx, statusId));
+    if (inst.meter)
+    {
+      // The captured meter keeps a maximum the status grew; the total is always the state's own.
+      inst.meter = {
+        ...inst.meter,
+        ...meter,
+        value: stacks,
+      };
+    }
+    else
+    {
+      inst.stacks = stacks;
+    }
+    target.statuses[statusId] = Object.assign(inst, others);
+    restoreLinkedFields(target, statusId, linked);
+  }
+  // A status can carry a Ward or Poise bonus, so the derived pools follow the new total.
+  syncPoolsAfterStatus(ctx, target);
+}
+
+/** Sets a status's total and keeps whatever else it already held (a duration, say). */
+export function SetStatusTotal(ctx, target, statusId, total)
+{
+  const held = StatusState(target, statusId);
+  RestoreStatusState(ctx, target, statusId, total > 0
+    ? {
+      ...held,
+      stacks: total,
+    }
+    : null);
+}
+
 function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {
   if (!(fixCoreEnabled(ctx) && fixCoreRules(ctx, target).statuses.overrides?.[statusId]) && Control.applyExpansionActiveStatus(ctx, target, statusId, stacks, source)) return;
   const def = statusDefinition(ctx, statusId);
@@ -130,12 +263,7 @@ function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {
     }
   }
 
-  let inst = target.statuses[statusId];
-  if (!inst) {
-    inst = target.statuses[statusId] = { stacks: 0 };
-    if (def.meter) inst.meter = { value: 0, max: def.meter.max };
-    else if (def.proc) inst.meter = { value: 0, max: def.proc.threshold };
-  }
+  const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
 
   switch (def.stackMode) {
     case 'add':

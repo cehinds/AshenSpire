@@ -275,8 +275,44 @@
     "src/dev/armamentKitPreview.js": {
       "max": 8
     },
+    "src/dev/fightSetup.js": {
+      "max": 31
+    },
+    "src/dev/fightSetupEntry.js": {
+      "max": 3
+    },
     "src/dev/shotStates.js": {
       "max": 284
+    },
+    "src/dev/studioDebugBridge.js": {
+      "max": 3
+    },
+    "src/dev/studioDebugDescribe.js": {
+      "max": 1
+    },
+    "src/dev/studioDebugGate.js": {
+      "max": 3
+    },
+    "src/dev/studioDebugInspect.js": {
+      "max": 1
+    },
+    "src/dev/studioDebugInspector.js": {
+      "max": 12
+    },
+    "src/dev/studioDebugPatch.js": {
+      "max": 4
+    },
+    "src/dev/studioDebugPath.js": {
+      "max": 8
+    },
+    "src/dev/studioDebugSafe.js": {
+      "max": 2
+    },
+    "src/dev/studioDebugSelection.js": {
+      "max": 3
+    },
+    "src/dev/studioDebugWatch.js": {
+      "max": 6
     },
     "src/engine/abilityRiders.js": {
       "max": 81
@@ -309,10 +345,13 @@
       "max": 7
     },
     "src/engine/cardZones.js": {
-      "max": 101
+      "max": 102
+    },
+    "src/engine/causeTracking.js": {
+      "max": 5
     },
     "src/engine/combat.js": {
-      "max": 516
+      "max": 530
     },
     "src/engine/combatAvoidance.js": {
       "max": 42
@@ -394,6 +433,12 @@
     },
     "src/engine/counterRule.js": {
       "max": 3
+    },
+    "src/engine/debugActions.js": {
+      "max": 30
+    },
+    "src/engine/dispatchObserver.js": {
+      "max": 6
     },
     "src/engine/elementFlux.js": {
       "max": 5
@@ -525,7 +570,7 @@
       "max": 2
     },
     "src/engine/triggers.js": {
-      "max": 74
+      "max": 75
     },
     "src/engine/valueSources.js": {
       "max": 13
@@ -588,7 +633,7 @@
       "max": 7
     },
     "src/main.js": {
-      "max": 578
+      "max": 582
     },
     "src/model/abilityDraftReceipts.js": {
       "max": 14
@@ -956,6 +1001,9 @@
     "src/model/damageChannels.js": {
       "max": 12
     },
+    "src/model/debugOverlay.js": {
+      "max": 1
+    },
     "src/model/deckCopyLimit.js": {
       "max": 23
     },
@@ -1137,7 +1185,7 @@
       "max": 9
     },
     "src/model/gameProfile.js": {
-      "max": 94
+      "max": 95
     },
     "src/model/gameProfileEnemy.js": {
       "max": 14
@@ -1407,7 +1455,7 @@
       "max": 13
     },
     "src/model/registries.js": {
-      "max": 122
+      "max": 129
     },
     "src/model/relayoutGate.js": {
       "max": 2
@@ -3003,7 +3051,7 @@
       "max": 223
     },
     "src/ui/screens/combat.js": {
-      "max": 1416
+      "max": 1417
     },
     "src/ui/screens/compendium.js": {
       "max": 57

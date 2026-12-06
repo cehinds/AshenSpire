@@ -7,6 +7,7 @@ import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
 import { registries } from '../../studioCore.js';
 import { state } from '../../studioState.js';
+import { FightSetupCodeSource } from '../../fightSetupCode.js';
 import { FindRecord } from '../kinds/kindRecords.js';
 import {
     IsEditableSourcePath,
@@ -71,6 +72,10 @@ const Sources = Object.freeze({
         text: CardJsonText,
         original: originalCardText,
         apply: ApplyCardJsonText,
+    },
+    [kinds.fight]: {
+        ...FightSetupCodeSource,
+        text: recordText,
     },
     [kinds.item]: {
         find: (ref) => state.items.find((item) => item.key === ref),

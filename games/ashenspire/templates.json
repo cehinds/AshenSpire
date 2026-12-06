@@ -251,6 +251,47 @@
           "rarity": "boss"
         }
       }
+    },
+    "fightSetups": {
+      "$note": "Fight setups: a fight to play in the Playtest pane. Score Studio Game rules > Fight setups starts here.",
+      "files": [
+        "games/ashenspire/studio/fightSetups.json"
+      ],
+      "keyField": "id",
+      "copyOnCreate": true,
+      "templates": {
+        "fightBase": {
+          "$note": "Every setup starts here: the starting class against one enemy on a fixed seed.",
+          "name": "New fight",
+          "player": {
+            "class": "reaver"
+          },
+          "enemies": [
+            {
+              "enemy": "wanderingSoldier",
+              "count": 1
+            }
+          ],
+          "seed": {
+            "mode": "fixed",
+            "value": "42"
+          },
+          "encounter": {
+            "file": "content/source/marchesEncounters.json",
+            "pool": "normal",
+            "seat": "marches",
+            "weight": 20,
+            "floorBand": {
+              "min": 1,
+              "max": 4
+            },
+            "targetBand": {
+              "min": 2,
+              "max": 3
+            }
+          }
+        }
+      }
     }
   }
 }

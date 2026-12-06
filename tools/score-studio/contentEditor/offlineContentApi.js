@@ -22,6 +22,12 @@ export class OfflineContentApi extends ContentApi
         this.isOffline = true;
     }
 
+    // Without the editor server there is no owner check to ask.
+    async ValidateFile()
+    {
+        return [];
+    }
+
     async ReadFile(path)
     {
         if (this.drafts.Has(path))

@@ -20,7 +20,7 @@ function stamp(time)
 
 function lineKey(line)
 {
-    return JSON.stringify([line.level, line.source, line.message]);
+    return JSON.stringify([line.level, line.source, line.message, line.detail ?? NO_TEXT]);
 }
 
 function matchesText(line, text)
@@ -68,7 +68,10 @@ export function LineText(line)
     const stackLines = line.stack
         ? indented(line.stack.split(output.stack.lineBreak))
         : [];
-    return [head, ...memberLines, ...stackLines].join(output.stack.lineBreak);
+    const detailLines = line.detail
+        ? indented(line.detail.split(output.stack.lineBreak))
+        : [];
+    return [head, ...memberLines, ...stackLines, ...detailLines].join(output.stack.lineBreak);
 }
 
 /** The lines as plain text, one block per line, oldest first. */
@@ -143,6 +146,8 @@ export function CreateOutputLog(maxLines = output.maxLines)
             message: entry.message,
             stack: entry.stack ?? NO_TEXT,
             count: FIRST_COUNT,
+            detail: entry.detail ?? NO_TEXT,
+            cause: entry.cause ?? null,
             groupKey: entry.groupKey,
             members: entry.members,
         };
@@ -161,7 +166,10 @@ export function CreateOutputLog(maxLines = output.maxLines)
     }
 
     return {
-        /** Adds { level, source, message, stack?, time? }; returns the line it landed on. */
+        /**
+         * Adds { level, source, message, stack?, detail?, cause?, unique?, time? }; returns its
+         * line.
+         */
         Add(entry)
         {
             const time = entry.time ?? Date.now();
@@ -169,7 +177,9 @@ export function CreateOutputLog(maxLines = output.maxLines)
             {
                 return addToGroup(entry, time);
             }
-            const repeat = findRepeat(lineKey(entry), entry.level);
+            const repeat = entry.unique
+                ? null
+                : findRepeat(lineKey(entry), entry.level);
             if (repeat)
             {
                 repeat.count += FIRST_COUNT;
@@ -196,6 +206,13 @@ export function CreateOutputLog(maxLines = output.maxLines)
                 counts[line.level] += line.count;
             });
             return counts;
+        },
+
+        /** Drops one line by id (a held command's row, once it has played). */
+        Remove(id)
+        {
+            lines = lines.filter((line) => line.id !== id);
+            tell(null);
         },
 
         Clear()
