@@ -214,7 +214,8 @@ export class CustomTagsDialogs
             problem.textContent = error;
             return;
         }
-        if (!draft.triggers.length)
+        const triggerList = draft.triggers ?? [];
+        if (!triggerList.length)
         {
             delete draft.triggers;
         }
