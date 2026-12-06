@@ -105,7 +105,7 @@ test('Example 1 — Heavy armor: -1 SP, +2 Block gained (budget = +1)', () =>
     mountProperties(ctx, { kind: 'armour', id: 'heavyArmor', ownerKey: 'player', tagIds: [], ...heavyArmor });
     ApplyPoolModifiersToEntity(ctx, ctx.player, (p) => ctx.evalPredicate(p, { owner: ctx.player }));
     assert.equal(ctx.player.maxStamina, 2);
-    assert.equal(computeBlockGain(ctx, ctx.player, 5, { id: 'defend' }), 7);
+    assert.equal(computeBlockGain(ctx, ctx.player, 5, { id: 'fixtureBlock' }), 7);
 });
 
 test('Example 2 & 3 — Greatsword (-1 draw, +2 might) and Scepter (+1 MP, -1 might)', () =>
@@ -175,10 +175,10 @@ test('Example 4 & 7 — Bleed sword (on damageDealt + melee -> +1 bleed) and Tur
     assert.equal(ctx.queue.some((a) => a.effect?.op === 'block' && a.effect?.amount === 1), true);
 });
 
-test('Example 5 & 6 — Shield (+1 block in defend stance) and Hammer (+1 might in smash stance)', () =>
+test('Example 5 & 6 — Shield (+1 block in guard stance) and Hammer (+1 might in smash stance)', () =>
 {
     const shield = {
-        modifiers: [{ target: 'calc.blockGained', delta: 1, if: { p: 'inStance', stance: 'defend' } }],
+        modifiers: [{ target: 'calc.blockGained', delta: 1, if: { p: 'inStance', stance: 'fixtureGuard' } }],
     };
     const hammer = {
         modifiers: [{ target: 'stat.might', delta: 1, if: { p: 'inStance', stance: 'smash' } }],
@@ -186,15 +186,15 @@ test('Example 5 & 6 — Shield (+1 block in defend stance) and Hammer (+1 might 
     assert.equal(EvaluateEquipmentBudget(shield).valid, true);
     assert.equal(EvaluateEquipmentBudget(hammer).valid, true);
 
-    const ctx = makeContext({ stanceId: 'defend' });
+    const ctx = makeContext({ stanceId: 'fixtureGuard' });
     mountProperties(ctx, { kind: 'armament', id: 'shield', ownerKey: 'player', tagIds: [], ...shield });
     mountProperties(ctx, { kind: 'armament', id: 'hammer', ownerKey: 'player', tagIds: [], ...hammer });
 
-    assert.equal(computeBlockGain(ctx, ctx.player, 5, { id: 'defend' }), 6, 'shield +1 block in defend stance');
+    assert.equal(computeBlockGain(ctx, ctx.player, 5, { id: 'fixtureBlock' }), 6, 'shield +1 block in guard stance');
     assert.equal(LiveAttribute(ctx.player, 'might', ctx), 0, 'hammer inactive outside smash stance');
 
     ctx.player.stanceId = 'smash';
-    assert.equal(computeBlockGain(ctx, ctx.player, 5, { id: 'defend' }), 5, 'shield inactive outside defend stance');
+    assert.equal(computeBlockGain(ctx, ctx.player, 5, { id: 'fixtureBlock' }), 5, 'shield inactive outside guard stance');
     assert.equal(LiveAttribute(ctx.player, 'might', ctx), 1, 'hammer +1 might in smash stance');
     const smashHit = ProfileDamageOffense(ctx, ctx.player, ctx.enemies[0], 6, { combatProfile: { camp: 'physical' } }, OFFENSE_READERS);
     assert.equal(smashHit.raw, 7, '6 base + 1 might from hammer in smash stance');
