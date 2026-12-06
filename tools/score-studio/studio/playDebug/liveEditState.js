@@ -52,6 +52,7 @@ const store = {
     undoLog: [],
     replayedActs: [],
     keptActionAts: [],
+    revertedActions: [],
     journal: [],
     sessionBaselines: new Map(),
     pending: new Map(),
@@ -355,6 +356,7 @@ function startJournal()
     store.pending = new Map();
     store.undoLog = [];
     store.keptActionAts = [];
+    store.revertedActions = [];
     store.held = [];
     store.fightBaseline = store.baseline;
 }
@@ -419,8 +421,10 @@ export function AdoptReplay(record, count)
     // The actions the replay ran, with the edits it carried, are one undo log in command order.
     // An action Keep already settled is record data, so the replay does not bring it back undoable.
     store.keptActionAts = [...(record.keptActions ?? [])];
+    store.revertedActions = structuredClone(record.revertedActions ?? []);
+    const settledAts = new Set([...store.keptActionAts, ...revertedAts()]);
     const replayed = store.replayedActs.filter((entry) => (
-        entry.at <= count && !store.keptActionAts.includes(entry.at)
+        entry.at <= count && !settledAts.has(entry.at)
     ));
     store.replayedActs = [];
     store.undoLog = [...store.journal, ...replayed];
@@ -912,9 +916,33 @@ export function TakeUndoHistory()
     cancelPending();
     // Edits held for a replay load were never sent, so reverting them just drops them.
     store.held = store.held.filter((change) => !isValueChange(change));
+    store.revertedActions.push(...history.filter(isAction).map((item) => (
+        {
+            at: item.at,
+            revertAt: null,
+        }
+    )));
     store.undoLog = store.undoLog.filter((item) => !isAction(item));
     notify();
     return history;
+}
+
+// The command counts of the reverted actions and of the commands that reverted them.
+function revertedAts()
+{
+    return store.revertedActions.flatMap((link) => [link.at, link.revertAt]);
+}
+
+/** Notes the command count the revert of an action ran at, once the game has answered. */
+export function RecordRevertRan(actionAt, revertAt)
+{
+    const link = store.revertedActions.find((entry) => (
+        entry.at === actionAt && entry.revertAt === null
+    ));
+    if (link)
+    {
+        link.revertAt = revertAt;
+    }
 }
 
 /** Sends the change that takes one value edit of the history back, as settled. */
@@ -947,6 +975,12 @@ export function KeptActions()
     return [...store.keptActionAts];
 }
 
+/** The actions Revert all took back with the command each revert ran at, saved with a replay. */
+export function RevertedActions()
+{
+    return structuredClone(store.revertedActions);
+}
+
 /** The live edits so far, each with the number of commands that had run when it was made. */
 export function LiveJournal()
 {
@@ -966,6 +1000,7 @@ export function PrepareRewind(target)
     store.journal = kept;
     store.undoLog = store.undoLog.filter((item) => !isAction(item) || item.at <= target);
     store.keptActionAts = store.keptActionAts.filter((at) => at <= target);
+    store.revertedActions = store.revertedActions.filter((link) => link.at <= target);
     return {
         journal: structuredClone(kept),
         records,

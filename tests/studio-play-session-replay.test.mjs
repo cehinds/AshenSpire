@@ -73,3 +73,44 @@ test('a replay without the kept action would bring it back (the bug this guards)
     live.AdoptReplay({ patches: [] }, ACTED_AT);
     assert.equal(actionsInUndoLog().length, 1);
 });
+
+test('a replay keeps what Revert all undid out of the undo log, action and revert both', () =>
+{
+    const REVERTED_AT = 3;
+    const REVERT_RAN_AT = 5;
+    const ENOUGH = 10;
+    live.CaptureLiveBaseline();
+    live.RecordActed({
+        ...ACTION,
+        at: REVERTED_AT,
+    });
+    live.TakeUndoHistory();
+    live.RecordRevertRan(REVERTED_AT, REVERT_RAN_AT);
+    const record = SessionReplayRecord(DETAILS, RECORDING);
+    assert.deepEqual(record.revertedActions, [
+        {
+            at: REVERTED_AT,
+            revertAt: REVERT_RAN_AT,
+        },
+    ]);
+
+    live.CaptureLiveBaseline();
+    live.RecordReplayedAction({
+        ...ACTION,
+        at: REVERTED_AT,
+    });
+    live.RecordReplayedAction({
+        ...ACTION,
+        at: REVERT_RAN_AT,
+    });
+    live.AdoptReplay(JSON.parse(JSON.stringify(record)), ENOUGH);
+    assert.deepEqual(actionsInUndoLog(), []);
+});
+
+test('an older replay with no revert links still loads and keeps its actions undoable', () =>
+{
+    live.CaptureLiveBaseline();
+    live.RecordReplayedAction({ ...ACTION });
+    live.AdoptReplay({ patches: [] }, ACTED_AT);
+    assert.equal(actionsInUndoLog().length, 1);
+});
