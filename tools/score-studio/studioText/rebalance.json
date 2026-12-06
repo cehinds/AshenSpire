@@ -6,6 +6,11 @@
     "restoreSp": "Restore stamina",
     "restoreMp": "Restore mana"
   },
+  "statusChoices": {
+    "$note": "Heading and ARIA group label for the preferred status-effect checkboxes in Rebalance.",
+    "heading": "Status effects",
+    "groupLabel": "Preferred status effects"
+  },
   "settings": {
     "$note": "Why the requested rank, rarity, costs, effect count or CP cannot be used.",
     "rankRange": "Rank {rank} is outside 0..{maxRank}.",

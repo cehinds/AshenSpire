@@ -1,0 +1,36 @@
+{
+  "$note": "DOM event names, keyboard key names and error prefix read by studio/kit/dom.js.",
+  "missingElementPrefix": "Score Studio element is missing: #",
+  "events": {
+    "Blur": "blur",
+    "Change": "change",
+    "Click": "click",
+    "Close": "close",
+    "ContextMenu": "contextmenu",
+    "DoubleClick": "dblclick",
+    "DragEnd": "dragend",
+    "DragLeave": "dragleave",
+    "DragOver": "dragover",
+    "DragStart": "dragstart",
+    "Drop": "drop",
+    "Focus": "focus",
+    "FocusIn": "focusin",
+    "Input": "input",
+    "KeyDown": "keydown",
+    "PageHide": "pagehide",
+    "Toggle": "toggle",
+    "VisibilityChange": "visibilitychange"
+  },
+  "keys": {
+    "ArrowDown": "ArrowDown",
+    "ArrowLeft": "ArrowLeft",
+    "ArrowRight": "ArrowRight",
+    "ArrowUp": "ArrowUp",
+    "End": "End",
+    "Enter": "Enter",
+    "Escape": "Escape",
+    "Home": "Home",
+    "Space": " ",
+    "Tab": "Tab"
+  }
+}

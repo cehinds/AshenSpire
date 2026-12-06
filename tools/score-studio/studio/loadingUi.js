@@ -7,40 +7,29 @@ import {
     summarizeTileArtLoad,
 } from '../loadingState.js';
 import { StudioText } from '../studioText.js';
+import loadingConfig from './loadingUi.json' with { type: 'json' };
 
 // The ?shot= screenshot mode: 'loading', 'art-loading' or null.
 export const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
-const ART_LOADING_SHOT = 'art-loading';
+const ART_LOADING_SHOT = loadingConfig.artLoadingShot;
 // The art-loading screenshot shows this share of tiles settled and a few still loading.
-const SHOT_SETTLED_SHARE = 0.4;
-const SHOT_LOADING_TILES = 4;
-const CARDS_GALLERY = 'cards';
-const ITEMS_GALLERY = 'items';
-const DEFAULT_CARDS_TITLE = StudioText('cardsTab.loading.title');
-const DEFAULT_ITEMS_TITLE = StudioText('itemsTab.loading.title');
-const CARD_TILE_SELECTOR = '.studio-card-tile';
-const IMAGE_SELECTOR = 'img';
-const ART_LOADING_CLASS = 'is-art-loading';
-const ERROR_CLASS = 'is-error';
-const ARIA_BUSY = 'aria-busy';
-const ARIA_TRUE = 'true';
-const ARIA_FALSE = 'false';
+const SHOT_SETTLED_SHARE = loadingConfig.shotSettledShare;
+const SHOT_LOADING_TILES = loadingConfig.shotLoadingTiles;
+const CARDS_GALLERY = loadingConfig.galleries.cards;
+const ITEMS_GALLERY = loadingConfig.galleries.items;
+const DEFAULT_CARDS_TITLE = StudioText(loadingConfig.titleKeys.cards);
+const DEFAULT_ITEMS_TITLE = StudioText(loadingConfig.titleKeys.items);
+const CARD_TILE_SELECTOR = loadingConfig.selectors.cardTile;
+const IMAGE_SELECTOR = loadingConfig.selectors.image;
+const ART_LOADING_CLASS = loadingConfig.classes.artLoading;
+const ERROR_CLASS = loadingConfig.classes.error;
+const ARIA_BUSY = loadingConfig.aria.busy;
+const ARIA_TRUE = loadingConfig.aria.trueValue;
+const ARIA_FALSE = loadingConfig.aria.falseValue;
 // Each gallery's loading panel, its title and detail, and its grid: the gallery name plus these.
-const GalleryIdSuffix = Object.freeze({
-    panel: '-loading',
-    title: '-loading-title',
-    detail: '-loading-detail',
-    grid: '-grid',
-});
-const ArtLoadingBarId = Object.freeze({
-    bar: 'cards-art-loading',
-    text: 'cards-art-loading-text',
-    fill: 'cards-art-loading-fill',
-});
-const IMAGE_SETTLED_EVENTS = Object.freeze([
-    'load',
-    'error',
-]);
+const GalleryIdSuffix = Object.freeze(loadingConfig.galleryIdSuffix);
+const ArtLoadingBarId = Object.freeze(loadingConfig.artLoadingBarId);
+const IMAGE_SETTLED_EVENTS = Object.freeze(loadingConfig.imageSettledEvents);
 
 let artLoadGeneration = 0;
 let artLoadSafetyTimer = null;
@@ -266,7 +255,7 @@ export function SetCardsArtLoadingBar(
     const fill = document.getElementById(ArtLoadingBarId.fill);
     if (fill)
     {
-        fill.style.width = `${artLoadingPercent(settled, total)}%`;
+        fill.style.width = `${artLoadingPercent(settled, total)}${loadingConfig.percentUnit}`;
     }
 }
 
