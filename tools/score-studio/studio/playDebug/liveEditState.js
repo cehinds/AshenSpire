@@ -250,13 +250,22 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
 }
 
 /**
- * A replay was played in a new fight: its edits up to `count` commands are this fight's journal,
- * so a step back, a save and a restart keep them.
+ * A replay was played in a new fight: its whole record starts this fight's session. Its edits up
+ * to `count` commands are the journal, and the records it carries are the fight-start baseline, so
+ * a step back and a save use the replay's originals, not what Studio holds now.
  */
-export function SeedJournalFromReplay(patches, count)
+export function AdoptReplay(record, count)
 {
     startJournal();
-    store.journal = structuredClone((patches ?? []).filter((entry) => entry.at <= count));
+    const carried = (record.baselines ?? []).map((entry) => [
+        keyOf(entry.record, entry.id),
+        baselineEntry({
+            ...store.baseline.get(keyOf(entry.record, entry.id)),
+            record: entry.value,
+        }),
+    ]);
+    store.fightBaseline = new Map([...store.baseline, ...carried]);
+    store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
     store.keptIndex = NONE;
     store.keptAt = NONE;
     notify();

@@ -17,7 +17,7 @@ import { CurrentRecording } from './replayRecorder.js';
 import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
-import { SeedJournalFromReplay } from './liveEditState.js';
+import { AdoptReplay } from './liveEditState.js';
 import { BaselineLookup, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
@@ -136,7 +136,7 @@ function seedJournal({ record, count, quiet })
 {
     if (!quiet)
     {
-        SeedJournalFromReplay(record.patches, count);
+        AdoptReplay(record, count);
     }
 }
 

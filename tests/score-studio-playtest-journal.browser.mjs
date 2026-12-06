@@ -243,6 +243,7 @@ async function assertSavedReplayCarriesBaseline(browser, server)
     await WaitForCommands(page, 1);
     const hpAfterPlay = (await EngineFight(page)).enemyHp;
     await editDamage(page, played.id, BIG_DAMAGE);
+    assert.equal(await keepWithoutWriting(page), true, 'Keep finished');
     await page.evaluate(async () =>
     {
         const base = '/tools/score-studio/studio/playDebug/';
@@ -264,6 +265,7 @@ async function assertSavedReplayCarriesBaseline(browser, server)
         const original = state.BaselineValueOf(lead[0]?.record, lead[0]?.id);
         window.leadHoldsOriginal = lead.length === 1
             && JSON.stringify(lead[0].value) === JSON.stringify(original);
+        window.carriedOriginal = JSON.stringify(original);
         window.baselineDone = false;
         player.PlayReplay(record, record.commands.length, {
             onDone: () => { window.baselineDone = true; },
@@ -274,6 +276,17 @@ async function assertSavedReplayCarriesBaseline(browser, server)
     await Pause(1500);
     assert.equal((await EngineFight(page)).enemyHp, hpAfterPlay, 'the play before the edit used the old damage');
     assert.equal(await page.evaluate(() => window.leadHoldsOriginal), true, 'the replay starts from the card as the fight began it');
+    const adopted = await page.evaluate(async () =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const state = await import(base + 'liveEditState.js');
+        const model = await import(base + 'liveEditModel.js');
+        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const [saved] = model.BaselinesOf(state.LiveJournal(), protocol.patch.kinds.record, state.BaselineValueOf);
+        return JSON.stringify(saved?.value);
+    });
+    const carried = await page.evaluate(() => window.carriedOriginal);
+    assert.equal(adopted, carried, 'a loaded replay keeps its own fight-start record for a step back and a save');
     assert.deepEqual(errors, []);
     await page.close();
 }
