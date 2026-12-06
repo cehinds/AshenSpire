@@ -3,6 +3,7 @@
 // and Studio all read them here, and the engine checks its handler tables against them at load.
 import { ruleVocab as generatedVocab } from '../content/generated/ruleVocab.js';
 import { ValidateVocabulary } from './ruleVocabCheck.js';
+import { ExpandConditionMacros } from './ruleMacros.js';
 
 /** The vocabulary names, so no caller spells one as a literal. */
 export const VOCAB_KINDS = Object.freeze({
@@ -16,6 +17,7 @@ export const VOCAB_KINDS = Object.freeze({
 const HANDLER_FIELD = 'handler';
 const FLAGS_FIELD = 'flags';
 const PATH_SEPARATOR = '.';
+const MACROS_KEY = 'macros';
 
 function freezeDeep(value)
 {
@@ -58,6 +60,21 @@ export function VocabIdsWhere(kind, fieldPath, value, vocab = ruleVocab)
         .filter((entry) => FieldAt(entry, fieldPath) === value)
         .map((entry) => entry.id);
 }
+
+/** The macros of one vocabulary (conditions today), in file order. */
+export function VocabMacros(kind, vocab = ruleVocab)
+{
+    return vocab[MACROS_KEY]?.[kind] ?? [];
+}
+
+/** Macro id to expanded tree for a vocabulary; throws on a cycle or an unknown reference. */
+export function ExpandedVocabMacros(kind, vocab = ruleVocab)
+{
+    return ExpandConditionMacros(VocabMacros(kind, vocab));
+}
+
+/** The shipped condition macros, expanded once at load. */
+export const conditionMacroTrees = ExpandedVocabMacros('conditions');
 
 /** One entry by id, or undefined. */
 export function VocabEntry(kind, id, vocab = ruleVocab)

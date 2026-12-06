@@ -75,3 +75,34 @@ export function ValidateVocabulary(kind, entries)
     const perEntry = entries.flatMap((entry, position) => entryProblems(kind, entry, position));
     return [...perEntry, ...duplicateProblems(kind, entries)];
 }
+
+const MACRO_ID_FIELD = 'id';
+const MACRO_BODY_FIELD = 'body';
+
+/** The problems with a conditions macro list: id, words, a body that is a condition object. */
+export function ValidateMacros(macros)
+{
+    if (!Array.isArray(macros))
+    {
+        return ['macros must be a list'];
+    }
+    const problems = [];
+    macros.forEach((macro, position) =>
+    {
+        const label = `macros[${position}]`;
+        if (!isPlainObject(macro) || !isNonEmptyString(macro[MACRO_ID_FIELD]))
+        {
+            problems.push(`${label} has no id`);
+            return;
+        }
+        if (!isNonEmptyString(macro[WORDS_FIELD]))
+        {
+            problems.push(`${label} (${macro[MACRO_ID_FIELD]}) has no words`);
+        }
+        if (!isPlainObject(macro[MACRO_BODY_FIELD]) || !isNonEmptyString(macro[MACRO_BODY_FIELD].p))
+        {
+            problems.push(`${label} (${macro[MACRO_ID_FIELD]}) body is not a condition`);
+        }
+    });
+    return [...problems, ...duplicateProblems('macro', macros)];
+}

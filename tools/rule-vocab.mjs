@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
-import { ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
+import { ValidateMacros, ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
+import { ExpandConditionMacros } from '../src/model/ruleMacros.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = resolve(ROOT, 'tools/rule-vocab.config.json');
@@ -16,6 +17,26 @@ const JSON_INDENT = 2;
 function readJson(path)
 {
     return JSON.parse(readFileSync(path, TEXT_ENCODING));
+}
+
+function readMacros(config, root, problems)
+{
+    const macros = {};
+    for (const [kind, key] of Object.entries(config.macroSections ?? {}))
+    {
+        const fileName = config.vocabularies[kind];
+        macros[kind] = readJson(resolve(root, config.gameDirectory, fileName))[key] ?? [];
+        problems.push(...ValidateMacros(macros[kind]).map((problem) => `${fileName}: ${problem}`));
+    }
+    return macros;
+}
+
+function checkMacroTrees(vocabularies)
+{
+    for (const macros of Object.values(vocabularies.macros))
+    {
+        ExpandConditionMacros(macros);
+    }
 }
 
 /** The vocabularies the config names, read from the game directory and structurally validated. */
@@ -30,10 +51,12 @@ export function ReadVocabularies(config = readJson(CONFIG_PATH), root = ROOT)
         vocabularies[kind] = entries;
         problems.push(...ValidateVocabulary(kind, entries).map((problem) => `${fileName}: ${problem}`));
     }
+    vocabularies.macros = readMacros(config, root, problems);
     if (problems.length > 0)
     {
         throw new Error(`Rule vocabulary problems:\n${problems.join('\n')}`);
     }
+    checkMacroTrees(vocabularies);
     return vocabularies;
 }
 

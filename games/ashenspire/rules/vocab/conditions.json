@@ -1,5 +1,5 @@
 {
-  "$note": "Every condition a rule can test. fields: the parameters it accepts besides p. handler: the engine handler that answers it. flags.combinator: it joins other conditions.",
+  "$note": "Every condition a rule can test. fields: the parameters it accepts besides p. handler: the engine handler that answers it. flags.combinator: it joins other conditions. macros: named condition trees other rules reference as { p: 'macro', id }.",
   "entries": [
     {
       "id": "turnMetric",
@@ -271,5 +271,6 @@
         "combinator": true
       }
     }
-  ]
+  ],
+  "macros": []
 }

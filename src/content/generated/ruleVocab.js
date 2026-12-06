@@ -1864,5 +1864,8 @@ export const ruleVocab = {
         "refs": {}
       }
     }
-  ]
+  ],
+  "macros": {
+    "conditions": []
+  }
 };
