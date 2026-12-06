@@ -33,7 +33,8 @@
       "item": "Read-only: edit this equipment in the Inspector.",
       "deck": "Read-only: edit this deck in the Deploy and Lists pane.",
       "loadout": "Read-only: edit this loadout in the Deploy and Lists pane.",
-      "class": "Read-only: edit this class in the Inspector."
+      "class": "Read-only: edit this class in the Inspector.",
+      "record": "Read-only: edit this record in the Inspector."
     },
     "status": {
       "$note": "The status line under the editor.",
