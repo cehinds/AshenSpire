@@ -1,6 +1,6 @@
 // Opens things in the Code view: a record's JSON, and a source file at a line.
 import explorer from '../config/explorerConfig.js';
-import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
+import { FileOfRecord } from '../code/codeRecordFile.js';
 import { SelectEntry } from '../gallery/galleryActions.js';
 import { FollowSelection } from '../code/codeFollow.js';
 import { OpenTab } from '../code/codeState.js';
@@ -12,11 +12,10 @@ const TOP_LINE = 1;
 
 const { panes } = explorer;
 
-/** The explorer's file for a record, or undefined when the explorer lists none. */
+/** The Code view's file for a record, listed or not, or undefined when it does not exist. */
 export function RecordFile(kindId, id)
 {
-    return CurrentExplorerFiles()
-        .find(file => file.kind === kindId && file.ref === id);
+    return FileOfRecord(kindId, id);
 }
 
 /** Selects the record and shows its JSON in the Code view; false when it has no JSON file. */

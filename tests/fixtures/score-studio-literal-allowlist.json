@@ -846,6 +846,9 @@
     "tools/score-studio/studio/workspace/code/codeRange.js": {
       "max": 5
     },
+    "tools/score-studio/studio/workspace/code/codeRecordFile.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/code/codeRelated.js": {
       "max": 0
     },
