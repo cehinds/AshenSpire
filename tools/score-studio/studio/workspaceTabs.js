@@ -15,13 +15,14 @@ import {
     GalleryKind,
     Galleries,
 } from '../workingContext.js';
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import tabTable from './workspaceTabs.json' with { type: 'json' };
 
-const TAB_SELECTOR = '.studio-tab';
+const TAB_SELECTOR = tabTable.selectors.tab;
 const ACTIVE_TAB_SELECTOR = '.studio-tab.is-active';
 const PANEL_SELECTOR = '.studio-main > .studio-panel';
-const CONTENT_TYPE_SELECTOR = '.gallery-content-type';
+const CONTENT_TYPE_SELECTOR = tabTable.selectors.contentType;
 const ACTIVE_CLASS = 'is-active';
 const PANEL_ID_PREFIX = 'tab-';
 const GALLERY_TYPE_ID_PREFIX = 'gallery-type-';
@@ -178,20 +179,21 @@ function showSelectedContentType(selector)
 /** Pauses Effects timing when hidden, then wires every tab and content-type selector. */
 export function Wire()
 {
-    window.addEventListener(DomEvent.PageHide, pauseEffects);
-    document.addEventListener(DomEvent.VisibilityChange, () =>
-    {
-        if (document.visibilityState === HIDDEN_VISIBILITY)
+    const actions = {
+        pauseEffects,
+        pauseWhenHidden: () =>
         {
-            pauseEffects();
-        }
-    });
-    document.querySelectorAll(TAB_SELECTOR).forEach(button =>
-    {
-        button.addEventListener(DomEvent.Click, () => openTab(button));
-    });
-    document.querySelectorAll(CONTENT_TYPE_SELECTOR).forEach(selector =>
-    {
-        selector.addEventListener(DomEvent.Change, () => showSelectedContentType(selector));
-    });
+            if (document.visibilityState === HIDDEN_VISIBILITY)
+            {
+                pauseEffects();
+            }
+        },
+        openTab: event => openTab(event.currentTarget),
+        showContentType: event => showSelectedContentType(event.currentTarget),
+    };
+    BindControls(
+        tabTable.bindings,
+        actions,
+        { ids: tabTable },
+    );
 }

@@ -1,5 +1,5 @@
 {
-  "$note": "The Art layers section of a card's Properties, read by studio/cardArtRows.js: element ids, classes, selectors and the words' keys. Layer ids, asset kinds and which layers can hide come from content/source/balanceCardArt.json.",
+  "$note": "The Art layers section of a card's Properties, read by studio/cardArtRows.js: element ids, classes, selectors, the words' keys and the bindings Wire() adds. Layer ids, asset kinds and which layers can hide come from content/source/balanceCardArt.json.",
   "ids": {
     "section": "card-art-layers-section",
     "list": "card-art-layers-list",
@@ -99,5 +99,24 @@
     "pixel": "px",
     "ariaLabel": "aria-label"
   },
-  "noText": ""
+  "noText": "",
+  "bindings": [
+    {
+      "$note": "Document listeners, in order: Change art, Reset and closing the menu on a click elsewhere; the preview's right-click menu; Escape closes the menu.",
+      "global": "document",
+      "event": "click",
+      "action": "documentClick"
+    },
+    {
+      "global": "document",
+      "event": "contextmenu",
+      "action": "previewMenu"
+    },
+    {
+      "global": "document",
+      "event": "keydown",
+      "key": "Escape",
+      "action": "closeMenu"
+    }
+  ]
 }

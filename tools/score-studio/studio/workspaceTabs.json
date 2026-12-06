@@ -1,0 +1,33 @@
+{
+  "$note": "The workspace tabs, read by studio/workspaceTabs.js: the tab button and gallery content-type selectors, and the bindings Wire() adds in order. A *Path field is a path to a value in this file; each selectorAll row binds every match, on the matched element.",
+  "selectors": {
+    "$note": "The workspace tab buttons and the galleries' content-type selects in index.html.",
+    "tab": ".studio-tab",
+    "contentType": ".gallery-content-type"
+  },
+  "bindings": [
+    {
+      "$note": "Effects timing pauses when the tab is closed or hidden.",
+      "global": "window",
+      "event": "pagehide",
+      "action": "pauseEffects"
+    },
+    {
+      "global": "document",
+      "event": "visibilitychange",
+      "action": "pauseWhenHidden"
+    },
+    {
+      "selectorAllPath": "selectors.tab",
+      "event": "click",
+      "action": "openTab",
+      "optional": true
+    },
+    {
+      "selectorAllPath": "selectors.contentType",
+      "event": "change",
+      "action": "showContentType",
+      "optional": true
+    }
+  ]
+}

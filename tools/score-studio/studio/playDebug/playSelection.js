@@ -7,7 +7,7 @@ import { ReadStoredJson, WriteStoredJson } from '../studioEnv.js';
 import { CurrentExplorerFiles } from '../workspace/explorer/explorerSource.js';
 import { OnGallerySelected } from '../workspace/gallery/galleryRedraw.js';
 import { SelectEntry } from '../workspace/gallery/galleryActions.js';
-import { SelectedRecords } from '../workspace/code/codeFollow.js';
+import { SelectedRecord } from '../workspace/code/codeSelection.js';
 import { RevealPane } from '../workspace/hosted/revealPane.js';
 import {
     OnPlayDebugReady,
@@ -51,10 +51,18 @@ function sendLink()
     SendPlayDebug(toGame.link, { on: IsSelectionLinked() });
 }
 
+function selectedRecords()
+{
+    const record = SelectedRecord();
+    return record
+        ? [record]
+        : [];
+}
+
 /** Outlines, in the fight, every instance of the records selected here. */
 function sendHighlight()
 {
-    SendPlayDebug(toGame.highlight, { targets: HighlightTargets(SelectedRecords()) });
+    SendPlayDebug(toGame.highlight, { targets: HighlightTargets(selectedRecords()) });
 }
 
 /** Turns Link selection on or off; the game is told, and outlines come back or go. */

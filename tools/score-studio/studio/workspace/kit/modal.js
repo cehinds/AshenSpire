@@ -18,6 +18,7 @@ const NOT_FOUND = -1;
 const LAST = -1;
 const REMOVE_ONE = 1;
 const openBoxes = [];
+const NONE_OPEN = 0;
 
 function createShell(title, text)
 {
@@ -120,6 +121,12 @@ function bindBackdrop(backdrop, finish)
             finish(null);
         }
     });
+}
+
+/** True while any dialog of the kit is open, so a floating popup leaves the keys to it. */
+export function IsModalOpen()
+{
+    return openBoxes.length > NONE_OPEN;
 }
 
 // Opens a dialog: spec.fill(box) adds the content and returns { read, focus, enterConfirms }.

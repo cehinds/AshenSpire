@@ -31,6 +31,10 @@
       "zone": "center"
     }
   },
+  "code": {
+    "$note": "How the Code view follows this kind: the Studio field that holds its selection (none when the Inspector holds it) and where the record sits in its JSON document.",
+    "recordPath": []
+  },
   "actions": {
     "new": "newDeck",
     "menu": [
@@ -40,6 +44,11 @@
       "toggleLocalDeploy",
       "adjustArt",
       "clearArt",
+      "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
       "separator",
       "copyJson",
       "exportJson",
@@ -84,5 +93,15 @@
     "field": "isActiveDeckList",
     "exclusive": true,
     "$note": "One deck at a time may be the active deck list: Playtest plays with it and the card pool counts it."
-  }
+  },
+  "references": [
+    {
+      "path": "cardIds[]",
+      "kind": "card"
+    },
+    {
+      "path": "boxArt.cardId",
+      "kind": "card"
+    }
+  ]
 }

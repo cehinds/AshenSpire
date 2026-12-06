@@ -37,6 +37,9 @@ import {
     CopyInspectedJson,
     DeleteInspected,
     DuplicateInspected,
+    FindReferencesInspected,
+    GoToJsonInspected,
+    PeekJsonInspected,
 } from './keysInspected.js';
 
 const FIRST_NUMBER = 1;
@@ -137,5 +140,8 @@ export const KeyActions = Object.freeze({
     duplicateInspected: DuplicateInspected,
     deleteInspected: DeleteInspected,
     copyJsonInspected: CopyInspectedJson,
+    goToJsonInspected: GoToJsonInspected,
+    peekJsonInspected: PeekJsonInspected,
+    findReferencesInspected: FindReferencesInspected,
     ...ExplorerKeyActions,
 });

@@ -7,7 +7,7 @@ import {
     ChosenSetup,
     SetupAddress,
 } from './playSetup.js';
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import {
     DeployedFightClass,
     FightUrl,
@@ -73,8 +73,14 @@ export function WirePlayFight(startFight)
     if (toggle)
     {
         toggle.checked = readChoice();
-        toggle.addEventListener(DomEvent.Change, () => writeChoice(toggle.checked));
     }
-    document.getElementById(fightConfig.buttonId)
-        ?.addEventListener(DomEvent.Click, startFight);
+    const actions = {
+        rememberChoice: event => writeChoice(event.currentTarget.checked),
+        startFight,
+    };
+    BindControls(
+        fightConfig.bindings,
+        actions,
+        { ids: fightConfig },
+    );
 }

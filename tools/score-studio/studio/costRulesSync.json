@@ -1,10 +1,17 @@
 {
-  "$note": "Shared scoring file sync constants for costRulesSync.js and scoringFileEvent.js.",
+  "$note": "Shared scoring file sync constants for costRulesSync.js and scoringFileEvent.js. bindings are wired in order; eventPath is a path to an event name in this file.",
   "scoringFilePath": "content/source/scoring.json",
   "savedEvent": "studio:scoring-file-saved",
   "costsSection": "costs",
   "ruleKeys": [
     "enabled",
     "per"
+  ],
+  "bindings": [
+    {
+      "global": "document",
+      "eventPath": "savedEvent",
+      "action": "applySavedScoring"
+    }
   ]
 }

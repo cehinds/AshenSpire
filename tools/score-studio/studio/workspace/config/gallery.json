@@ -71,6 +71,10 @@
       "useArtFor": "▣",
       "adjustArt": "⤢",
       "clearArt": "✕",
+      "goToJson": "↗",
+      "peekJson": "◐",
+      "goToCode": "‹›",
+      "findReferences": "⌕",
       "copyJson": "{}",
       "exportJson": "⤓",
       "delete": "🗑"

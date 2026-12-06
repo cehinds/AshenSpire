@@ -26,5 +26,70 @@
     "weights": "weights",
     "play": "play"
   },
-  "chipTuneTipKey": "cardsTab.contextMenu.chipTuneTip"
+  "chipTuneTipKey": "cardsTab.contextMenu.chipTuneTip",
+  "bindings": [
+    {
+      "$note": "Quick buttons, optional because the topbar can omit them. clickSource clicks the sourceIds button named in args; showView opens the views entry named in args. idPath is a path into this file.",
+      "idPath": "quickIds.undo",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "undo"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.redo",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "redo"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.newCard",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "newCard"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.save",
+      "event": "click",
+      "action": "save",
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.play",
+      "event": "click",
+      "action": "showView",
+      "args": [
+        "play"
+      ],
+      "optional": true
+    },
+    {
+      "idPath": "quickIds.content",
+      "event": "click",
+      "action": "clickSource",
+      "args": [
+        "contentTab"
+      ],
+      "optional": true
+    },
+    {
+      "$note": "A click on a weight chip in the customization pane opens Weights; Delete removes the selected added cards.",
+      "global": "document",
+      "event": "click",
+      "action": "tuneChip"
+    },
+    {
+      "global": "document",
+      "event": "keydown",
+      "action": "deleteKey"
+    }
+  ]
 }
