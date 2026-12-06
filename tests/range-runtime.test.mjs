@@ -6,6 +6,7 @@ import { uncappedCombat } from './helpers/uncapped-range.mjs';
 const live = ({ legacy = false } = {}) => uncappedCombat(cappedLive({ legacy, reactions: true }));
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { rangePairKey } from '../src/model/combatEngagement.js';
+import { HandStrike } from './helpers/starter-strikes.mjs';
 import { rangeSourceContact, quoteRangeActions, previewRangeRoutes } from '../src/engine/combatEngagement.js';
 import { previewCardAttackHit } from '../src/engine/stanceHit.js';
 import * as Foundation from '../src/engine/combatRules.js';
@@ -18,11 +19,7 @@ import { createRng } from '../src/engine/rng.js';
 import { core2ActionPolicyEnabled, core2MultiHitRulesEnabled } from '../src/model/core2ActionPolicy.js';
 import { combatRangeActionPlan } from '../src/ui/models/CombatRangeActionModel.js';
 import { enemyMoveSp } from '../src/engine/combatRoundsAdapter.js';
-function strike(ctx) {
-  const card = ctx.piles.hand.find(row => row.cardId === 'core.strike');
-  assert.ok(card, 'real Core Reaver starting Strike');
-  return card;
-}
+const strike = HandStrike;
 function far(ctx) { ctx.rangeState.engagements[rangePairKey('player:player','enemy:e1')] = 2; }
 test('real sourced Strike quotes and pays the approach surcharge once, retaining persistent engagement', () => {
   const ctx = live(), card = strike(ctx); far(ctx);
@@ -47,14 +44,8 @@ test('Advance once, attack twice, pay once; growing the distance re-charges', ()
   ctx.player.stamina = first.staminaCost;
   dispatch(ctx, { type:'playCard', cardInstanceId:card.instanceId, targetId:'e1' });
   assert.equal(ctx.rangeState.engagements[key], 0);
-  // The second attack is the starter's other Strike (priced like the first); it is moved into the hand when the opening draw left it behind.
-  let again = ctx.piles.hand.find(row => row.cardId === 'core.strike' && row.instanceId !== card.instanceId);
-  if (!again) {
-    const other = row => row.cardId === 'core.strike' && row.instanceId !== card.instanceId;
-    const pile = [ctx.piles.draw, ctx.piles.discard].find(list => list.some(other));
-    again = pile.splice(pile.findIndex(other), 1)[0];
-    ctx.piles.hand.push(again);
-  }
+  // The second attack is another Strike of the same hand, priced like the first.
+  const again = ctx.piles.hand.find(row => row.cardId === card.cardId && row.instanceId !== card.instanceId);
   const second = previewCard(ctx, again.instanceId, 'e1');
   assert.equal(second.range.routes[0].advanceSp, 0, 'second attack has no Advance cost');
   assert.equal(second.staminaCost, first.staminaCost - 2);
