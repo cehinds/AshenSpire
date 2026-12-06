@@ -97,5 +97,19 @@
     "digestSeed": 2166136261,
     "digestPrime": 16777619,
     "idPrefix": "replay-"
+  },
+  "glyphs": {
+    "$note": "Small marks on the panes' buttons.",
+    "remove": "✕",
+    "times": "×",
+    "pin": "📌",
+    "menu": "⋮",
+    "play": "▶",
+    "of": "/"
+  },
+  "inputKinds": {
+    "$note": "The input kinds a breakpoint form draws besides text (breakpointKinds.json).",
+    "choice": "choice",
+    "number": "number"
   }
 }

@@ -12,6 +12,15 @@ const OPEN = '(';
 const CLOSE = ')';
 const MINUS = '-';
 const NO_VALUE = 0;
+const Kinds = Object.freeze({
+    path: 'path',
+    number: 'number',
+    mark: 'mark',
+});
+const Failures = Object.freeze({
+    end: 'end',
+    extra: 'extra',
+});
 const START = 0;
 const ONE = 1;
 const Operations = Object.freeze({
@@ -44,14 +53,14 @@ function tokenize(text)
             continue;
         }
         const test = [
-            [PATH_START, PATH_PART, 'path'],
-            [NUMBER_PART, NUMBER_PART, 'number'],
+            [PATH_START, PATH_PART, Kinds.path],
+            [NUMBER_PART, NUMBER_PART, Kinds.number],
         ].find(([first]) => first.test(char));
         const end = test
             ? readWhile(text, at, (next) => test[ONE].test(next))
             : at + ONE;
         tokens.push({
-            kind: test?.[2] ?? 'mark',
+            kind: test?.[2] ?? Kinds.mark,
             text: text.slice(at, end),
         });
         at = end;
@@ -74,13 +83,13 @@ function parser(tokens, tree)
         const token = take();
         if (!token)
         {
-            throw new Error('end');
+            throw new Error(Failures.end);
         }
-        if (token.kind === 'number')
+        if (token.kind === Kinds.number)
         {
             return Number(token.text);
         }
-        if (token.kind === 'path')
+        if (token.kind === Kinds.path)
         {
             return Number(ValueAtPath(tree, token.text) ?? NO_VALUE);
         }
@@ -127,7 +136,7 @@ function parser(tokens, tree)
             const value = sum();
             if (at < tokens.length)
             {
-                throw new Error('extra');
+                throw new Error(Failures.extra);
             }
             return value;
         },
@@ -138,7 +147,7 @@ function parser(tokens, tree)
 export function IsPathOnly(text)
 {
     const tokens = tokenize(text);
-    return tokens.length === ONE && tokens[START].kind === 'path';
+    return tokens.length === ONE && tokens[START].kind === Kinds.path;
 }
 
 /**

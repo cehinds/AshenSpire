@@ -588,6 +588,21 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/playDebug/breakpointHits.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/breakpointRules.js": {
+      "max": 20
+    },
+    "tools/score-studio/studio/playDebug/breakpointStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/breakpointsPane.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/playDebug/paneKit.js": {
+      "max": 6
+    },
     "tools/score-studio/studio/playDebug/playDebugButtons.js": {
       "max": 7
     },
@@ -597,8 +612,56 @@
     "tools/score-studio/studio/playDebug/playDebugFlag.js": {
       "max": 3
     },
+    "tools/score-studio/studio/playDebug/playDebugPanes.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/playDebugRows.js": {
       "max": 11
+    },
+    "tools/score-studio/studio/playDebug/playSuggest.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playWatchScope.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playWatchWords.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/replayAddress.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/replayCollector.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/replayImportExport.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/playDebug/replayPlayer.js": {
+      "max": 12
+    },
+    "tools/score-studio/studio/playDebug/replayRecorder.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/replayStore.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/playDebug/replaysPane.js": {
+      "max": 35
+    },
+    "tools/score-studio/studio/playDebug/watchExpression.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/playDebug/watchPane.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/playDebug/watchState.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/watchStream.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/watchTree.js": {
+      "max": 17
     },
     "tools/score-studio/studio/playFight.js": {
       "max": 0
