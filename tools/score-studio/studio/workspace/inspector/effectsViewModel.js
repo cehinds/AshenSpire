@@ -3,6 +3,7 @@
 // nothing. The points are what Studio's score gives the row, so they match the card's CP.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { StatusLabel } from '../../statusLabels.js';
 import { Capitalise } from '../../studioCore.js';
 import { state } from '../../studioState.js';
 import { ScoreCardEntry } from '../../cardModel.js';
@@ -43,10 +44,10 @@ function ownWords(textKey, fallback)
         : words;
 }
 
-/** A status's words: its own name when the rows have one, else its id in capitals. */
+/** A status's words from statuses.json / features/*.json (with id when renamed). */
 export function StatusName(status)
 {
-    return ownWords(`${effects.statusNamePrefix}${status}`, Capitalise(status));
+    return StatusLabel(status);
 }
 
 /** An effect's words: the Add list's label for the op, else the op in capitals. */

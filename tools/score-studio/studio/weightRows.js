@@ -17,6 +17,7 @@ import {
     WeightUses,
 } from './weightUsage.js';
 import { TextGroup } from './kit/text.js';
+import { StatusLabel } from './statusLabels.js';
 import rowsConfig from './weightRows.json' with { type: 'json' };
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
@@ -30,11 +31,6 @@ const CountRule = Object.freeze(rowsConfig.countRules);
 const RankField = Object.freeze(rowsConfig.rankFields);
 const rowLabelText = TextGroup(rowsConfig.textGroups.rowLabels);
 const groupTitleText = TextGroup(rowsConfig.textGroups.groups);
-// The fixed status labels' text entries; other statuses read "<id> (<target>)".
-const STATUS_LABELS = Object.freeze({
-    barrier: rowLabelText.barrier,
-    ward: rowLabelText.ward,
-});
 // What a cost row's per reads when Game rules sets none.
 const FIXED_COST_PER = 1;
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
@@ -177,11 +173,8 @@ function effectRows(repo)
 
 function statusLabel(key, entry)
 {
-    const name = Object.hasOwn(STATUS_LABELS, key)
-        ? STATUS_LABELS[key]()
-        : key;
     return rowLabelText.withKey({
-        name,
+        name: StatusLabel(key),
         key: entry.target,
     });
 }

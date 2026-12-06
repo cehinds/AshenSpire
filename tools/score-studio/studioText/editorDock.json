@@ -258,11 +258,6 @@
       "addBurden": "Add Burden",
       "addCard": "Add Card",
       "completeCombatAction": "Complete Combat Action"
-    },
-    "statusLabels": {
-      "$note": "Statuses listed under their own words instead of the Status: {id} line, keyed by status id.",
-      "barrier": "Status: Bonus Poise (barrier)",
-      "ward": "Status: Ward — Temp HP (ward)"
     }
   },
   "featureRows": {
@@ -277,7 +272,7 @@
     "stacksFormulaTip": "Formula-computed stack count",
     "amountFormulaTip": "Formula-computed value",
     "gainBarrier": "Gain Bonus Poise (gainBarrier)",
-    "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
+    "gainBarrierAmountTip": "Bonus Poise stacks (+{poisePerStack} Poise per stack)",
     "gainCounterStacks": "Gain Counter stacks",
     "gainCounterStacksAmountTip": "Counter stacks gained when the card is played",
     "tagWeightTip": "Click to edit this tag's weight (the same weight the Weights view edits)",
@@ -286,11 +281,6 @@
     "nextSpellCharge": "Next spell charge",
     "nextAttackCharge": "Next attack charge",
     "empty": "No active features. Use \"+ Add Feature\" above.",
-    "statusNames": {
-      "$note": "Statuses shown under their own words in a row, keyed by status id; the rest show their id.",
-      "barrier": "Bonus Poise (barrier)",
-      "ward": "Ward (ward)"
-    },
     "charge": {
       "$note": "The number fields of a Next attack or spell charge row, keyed by charge field. {status} is the buildup status.",
       "damage": "Damage",

@@ -8,7 +8,6 @@ import {
     previewCard,
 } from '../../../src/engine/combat.js';
 import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../../../src/model/fixCoreMechanics.js';
-import { LookUpPath } from '../../../src/model/valuePath.js';
 import { state } from './studioState.js';
 import {
     Clone,
@@ -19,7 +18,8 @@ import {
 } from './studioCore.js';
 import { GetCardTarget, LiveCardIdFor } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
-import { StudioText, StudioTextAreas } from '../studioText.js';
+import { StudioText } from '../studioText.js';
+import { StatusDisplayName } from './statusLabels.js';
 import { ReferenceFight } from './chargedCosts.js';
 import logKeys from './sandboxLog.json' with { type: 'json' };
 import { resolveStudioDeck } from '../deckCatalog.js';
@@ -35,8 +35,6 @@ const SELF_TARGETS = new Set([
     'ally',
     'allAllies',
 ]);
-const STATUS_NAMES_TEXT = 'sandboxTab.panels.statusNames';
-const NOTE_KEY = '$note';
 const SandboxId = Object.freeze({
     classPicker: 'sandbox-class',
     enemyPicker: 'sandbox-enemy',
@@ -264,15 +262,7 @@ function statusStacks(value)
 
 function statusName(key)
 {
-    const names = LookUpPath(StudioTextAreas(), STATUS_NAMES_TEXT).value;
-    // Only the group's own names count, never its note or anything inherited.
-    if (key === NOTE_KEY || !names || !Object.hasOwn(names, key))
-    {
-        return key;
-    }
-    return typeof names[key] === 'string'
-        ? names[key]
-        : key;
+    return StatusDisplayName(key);
 }
 
 function formatStatuses(actor)
