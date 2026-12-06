@@ -14,7 +14,18 @@ import {
 import { NotifyError, NotifySuccess } from '../deployNotify.js';
 import { DomEvent } from '../kit/dom.js';
 
-const { tags, types, classes, text, diffPrefixes, prBases, defaultPrBase, zero, lineBreak } = config;
+const {
+    tags,
+    types,
+    classes,
+    text,
+    diffPrefixes,
+    prBases,
+    defaultPrBase,
+    zero,
+    one,
+    lineBreak,
+} = config;
 
 function el(tag, className = '', content = '')
 {
@@ -75,9 +86,17 @@ function buildDiffView(state, onClose)
     {
         for (const line of raw.split(lineBreak))
         {
+            const row = el(tags.div, classes.diffLine, line);
             const tone = diffLineClass(line);
-            const rowClass = tone ? `${classes.diffLine} ${tone}` : classes.diffLine;
-            pre.append(el(tags.div, rowClass, line));
+            if (tone)
+            {
+                row.classList.add(tone);
+            }
+            pre.append(row);
+        }
+        if (state.diffTruncated)
+        {
+            pre.append(el(tags.div, classes.note, StudioText(text.diffTruncated)));
         }
     }
     box.append(head, pre);
@@ -155,23 +174,16 @@ function buildPrBox(state, actions)
 
 function buildFileRow(file, state, actions)
 {
-    const selected = state.diffPath === file.path;
-    const row = el(tags.div, selected ? `${classes.row} ${classes.rowSelected}` : classes.row);
+    const row = el(tags.div, classes.row);
+    if (state.diffPath === file.path)
+    {
+        row.classList.add(classes.rowSelected);
+    }
     const check = el(tags.input);
     check.type = types.checkbox;
     check.checked = state.selectedFiles.has(file.path);
     check.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
-    check.addEventListener(DomEvent.Change, () =>
-    {
-        if (check.checked)
-        {
-            state.selectedFiles.add(file.path);
-        }
-        else
-        {
-            state.selectedFiles.delete(file.path);
-        }
-    });
+    check.addEventListener(DomEvent.Change, () => actions.toggleFile(file.path, check.checked));
     row.append(
         check,
         el(tags.span, classes.status, file.code),
@@ -183,7 +195,7 @@ function buildFileRow(file, state, actions)
 
 function buildCommitControls(state, actions)
 {
-    const wrap = el(tags.div, classes.root);
+    const wrap = el(tags.div, classes.commitBox);
     const msg = el(tags.textarea, classes.message);
     msg.placeholder = StudioText(text.commitPlaceholder);
     msg.value = state.message;
@@ -192,9 +204,16 @@ function buildCommitControls(state, actions)
         state.message = msg.value;
     });
     const buttons = el(tags.div, classes.actions);
-    const hasFiles = state.files.length > zero;
+    const noSelection = state.selectedFiles.size === zero;
+    const commitBtn = makeBtn(
+        StudioText(text.commit),
+        classes.primary,
+        state.busy || noSelection,
+        actions.commit,
+    );
+    state.commitBtn = commitBtn;
     buttons.append(
-        makeBtn(StudioText(text.commit), classes.primary, state.busy || !hasFiles, actions.commit),
+        commitBtn,
         makeBtn(StudioText(text.push), classes.button, state.busy, actions.push),
         makeBtn(StudioText(text.createPr), classes.button, state.busy, actions.togglePr),
         makeBtn(StudioText(text.deployBranch), classes.button, state.busy, actions.deployBranch),
@@ -244,11 +263,29 @@ function renderPane(root, state, actions)
     }
 }
 
-/** Creates the Git Changes view with status, inline diffs, commit, push, PR and branch create. */
-export function CreateGitChangesPane(onCountChange)
+function syncSelectedFiles(state, nextFiles)
 {
-    const root = el(tags.div, classes.root);
-    const state = {
+    const prevPaths = new Set(state.files.map((file) => file.path));
+    const nextPaths = new Set(nextFiles.map((file) => file.path));
+    if (!state.loaded)
+    {
+        state.selectedFiles = new Set(nextPaths);
+        return;
+    }
+    const nextSelected = new Set();
+    for (const path of nextPaths)
+    {
+        if (state.selectedFiles.has(path) || !prevPaths.has(path))
+        {
+            nextSelected.add(path);
+        }
+    }
+    state.selectedFiles = nextSelected;
+}
+
+function createInitialState()
+{
+    return {
         loaded: false,
         unavailable: false,
         busy: false,
@@ -260,41 +297,20 @@ export function CreateGitChangesPane(onCountChange)
         message: '',
         diffPath: '',
         diffText: '',
+        diffTruncated: false,
+        diffToken: zero,
         showNewBranch: false,
         newBranchName: '',
         showPr: false,
         prTitle: '',
         prBase: defaultPrBase,
+        commitBtn: null,
     };
-    const paint = () => renderPane(root, state, actions);
-    const refresh = async () =>
-    {
-        state.busy = true;
-        paint();
-        const res = await GetGitStatus();
-        state.busy = false;
-        state.loaded = true;
-        if (!res.ok)
-        {
-            state.unavailable = Boolean(res.unavailable);
-            paint();
-            return;
-        }
-        state.unavailable = false;
-        state.branch = res.data.branch || '';
-        state.ahead = res.data.ahead || zero;
-        state.behind = res.data.behind || zero;
-        state.files = res.data.files || [];
-        state.selectedFiles = new Set(state.files.map((file) => file.path));
-        if (state.diffPath && !state.files.some((file) => file.path === state.diffPath))
-        {
-            state.diffPath = '';
-            state.diffText = '';
-        }
-        onCountChange?.(state.files.length);
-        paint();
-    };
-    const runAction = async (task, successKey, tokensOf) =>
+}
+
+function createRunner(state, paint, refresh)
+{
+    return async (task, successKey, tokensOf) =>
     {
         state.busy = true;
         paint();
@@ -310,8 +326,27 @@ export function CreateGitChangesPane(onCountChange)
         await refresh();
         return true;
     };
-    const actions = {
+}
+
+function createActions(state, paint, refresh, runAction)
+{
+    return {
         refresh,
+        toggleFile: (path, checked) =>
+        {
+            if (checked)
+            {
+                state.selectedFiles.add(path);
+            }
+            else
+            {
+                state.selectedFiles.delete(path);
+            }
+            if (state.commitBtn)
+            {
+                state.commitBtn.disabled = state.busy || state.selectedFiles.size === zero;
+            }
+        },
         toggleNewBranch: () =>
         {
             state.showNewBranch = !state.showNewBranch;
@@ -383,21 +418,70 @@ export function CreateGitChangesPane(onCountChange)
             {
                 state.diffPath = '';
                 state.diffText = '';
+                state.diffTruncated = false;
                 paint();
                 return;
             }
+            state.diffToken += one;
+            const token = state.diffToken;
             const res = await GetGitDiff(path);
+            if (token !== state.diffToken)
+            {
+                return;
+            }
             state.diffPath = path;
             state.diffText = res.ok ? (res.data.diff || '') : (res.error || '');
+            state.diffTruncated = Boolean(res.ok && res.data.truncated);
             paint();
         },
         closeDiff: () =>
         {
             state.diffPath = '';
             state.diffText = '';
+            state.diffTruncated = false;
             paint();
         },
     };
+}
+
+/** Creates the Git Changes view with status, inline diffs, commit, push, PR and branch create. */
+export function CreateGitChangesPane(onCountChange)
+{
+    const root = el(tags.div, classes.root);
+    const state = createInitialState();
+    let actions = null;
+    const paint = () => renderPane(root, state, actions);
+    const refresh = async () =>
+    {
+        state.busy = true;
+        paint();
+        const res = await GetGitStatus();
+        state.busy = false;
+        if (!res.ok)
+        {
+            state.loaded = true;
+            state.unavailable = Boolean(res.unavailable);
+            paint();
+            return;
+        }
+        const nextFiles = res.data.files || [];
+        syncSelectedFiles(state, nextFiles);
+        state.loaded = true;
+        state.unavailable = false;
+        state.branch = res.data.branch || '';
+        state.ahead = res.data.ahead || zero;
+        state.behind = res.data.behind || zero;
+        state.files = nextFiles;
+        if (state.diffPath && !state.files.some((file) => file.path === state.diffPath))
+        {
+            state.diffPath = '';
+            state.diffText = '';
+            state.diffTruncated = false;
+        }
+        onCountChange?.(state.files.length);
+        paint();
+    };
+    actions = createActions(state, paint, refresh, createRunner(state, paint, refresh));
     root.RefreshGitChanges = refresh;
     refresh();
     return root;

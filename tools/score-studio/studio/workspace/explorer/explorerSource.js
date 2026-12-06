@@ -6,7 +6,12 @@ import { StudioSaveFileNames } from '../../../studioSaveFiles.js';
 import { isAddedCard } from '../../../cardSelection.js';
 import { state, StudioUi } from '../../studioState.js';
 import { IsDirty, OpenTabs } from '../code/codeState.js';
-import { ChangedSourcePaths, IsSourceChanged } from '../nav/sourceFiles.js';
+import {
+    ChangedSourcePaths,
+    IsSourceChanged,
+    KeepSourceText,
+    SourceTextOf,
+} from '../nav/sourceFiles.js';
 import explorer from '../config/explorerConfig.js';
 import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
@@ -97,8 +102,15 @@ function sourceFileRows()
             paths.add(tab.path);
         }
     }
-    for (const path of Object.keys(state.gameContent || {}))
+    for (const [path, text] of Object.entries(state.gameContent || {}))
     {
+        if (SourceTextOf(path) === undefined && typeof text === typeof '')
+        {
+            KeepSourceText(path, text, {
+                baseline: state.gameContentBases?.[path] ?? text,
+                changed: true,
+            });
+        }
         paths.add(path);
     }
     return [...paths].map((path) => ({

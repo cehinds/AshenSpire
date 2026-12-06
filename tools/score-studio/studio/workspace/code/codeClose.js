@@ -3,7 +3,7 @@
 import { StudioText } from '../../../studioText.js';
 import { Toast } from '../../toast.js';
 import { Modal } from '../kit/modal.js';
-import { ApplyEdit } from './codeApply.js';
+import { ApplyEditAsync } from './codeApply.js';
 import { MayApplyEdits } from './codeConflict.js';
 import { DocumentOf } from './codeDocuments.js';
 import {
@@ -45,7 +45,7 @@ async function applyThenClose(file)
     {
         return;
     }
-    const result = ApplyEdit(file, DocumentOf(file), DraftOf(file.path));
+    const result = await ApplyEditAsync(file, DocumentOf(file), DraftOf(file.path));
     if (!result.ok)
     {
         EmitCodeChange();

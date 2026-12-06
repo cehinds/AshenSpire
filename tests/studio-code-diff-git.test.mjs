@@ -44,6 +44,9 @@ test('ComputeLineDiff identifies added, modified, and deleted lines plus unified
     assert.equal(added.changedLines.get(4), DiffChangeKind.added);
     assert.equal(added.added, 2);
 
+    const crlfSame = ComputeLineDiff('{\r\n  "a": 1\r\n}', '{\n  "a": 1\n}');
+    assert.equal(crlfSame.hasChanges, false);
+
     const removed = ComputeLineDiff('a\nb\nc', 'a\nc');
     assert.equal(removed.removed, 1);
     assert.equal(removed.deletedAfter.has(1), true);
@@ -72,7 +75,7 @@ test('ExplorerRows marks ancestor folders hasChanged and lists tracked source fi
     assert.equal(contentFolder?.hasChanged, true);
 });
 
-test('Git helpers report status, file diff, log, and refuse protected branches & invalid PR bases', async () =>
+test('Git helpers report status, file diff, log, and enforce safety guards', async () =>
 {
     const dir = mkdtempSync(join(tmpdir(), 'ashen-git-test-'));
     try
@@ -81,7 +84,8 @@ test('Git helpers report status, file diff, log, and refuse protected branches &
         await RunGit(dir, ['config', 'user.email', 'test@example.com']);
         await RunGit(dir, ['config', 'user.name', 'Test User']);
         writeFileSync(join(dir, 'sample.json'), '{"a":1}\n', 'utf8');
-        await RunGit(dir, ['add', 'sample.json']);
+        writeFileSync(join(dir, 'clean.json'), '{"ok":true}\n', 'utf8');
+        await RunGit(dir, ['add', 'sample.json', 'clean.json']);
         await RunGit(dir, ['commit', '-m', 'Initial']);
 
         writeFileSync(join(dir, 'sample.json'), '{"a":2}\n', 'utf8');
@@ -94,8 +98,13 @@ test('Git helpers report status, file diff, log, and refuse protected branches &
 
         const diff = await GitFileDiff(dir, 'sample.json');
         assert.equal(diff.ok, true);
-        assert.ok(diff.diff.includes('-"a":1') || diff.diff.includes('-{"a":1}'));
+        assert.ok(diff.diff.includes('-{"a":1}'));
         assert.ok(diff.diff.includes('+{"a":2}'));
+
+        // Unchanged tracked file must return empty diff (never leak file as synthetic + diff).
+        const cleanDiff = await GitFileDiff(dir, 'clean.json');
+        assert.equal(cleanDiff.ok, true);
+        assert.equal(cleanDiff.diff, '');
 
         const untrackedDiff = await GitFileDiff(dir, 'added.json');
         assert.equal(untrackedDiff.ok, true);
@@ -108,8 +117,11 @@ test('Git helpers report status, file diff, log, and refuse protected branches &
         const refusedCommit = await GitCommit(dir, { message: 'Direct commit' });
         assert.equal(refusedCommit.ok, false);
 
-        // Switching to a feature branch allows committing.
+        // Switching to a feature branch allows committing, but empty files[] must be refused.
         await RunGit(dir, ['switch', '-c', 'feature/test-branch']);
+        const emptySelection = await GitCommit(dir, { message: 'Nothing', files: [] });
+        assert.equal(emptySelection.ok, false);
+
         const okCommit = await GitCommit(dir, {
             message: 'Update sample',
             files: ['sample.json'],

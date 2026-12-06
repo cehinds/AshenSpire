@@ -42,7 +42,7 @@
     "readOnly": {
       "$note": "Why a file cannot be edited here, by what it is.",
       "save": "Read-only: File > Save writes this file from what Studio holds.",
-      "item": "Read-only: edit this equipment in the Inspector.",
+      "item": "Edit this equipment here or in the Inspector.",
       "deck": "Read-only: edit this deck in the Deploy and Lists pane.",
       "loadout": "Read-only: edit this loadout in the Deploy and Lists pane.",
       "class": "Read-only: edit this class in the Inspector.",
@@ -118,8 +118,7 @@
     "delete": "Delete…",
     "copyPath": "Copy path",
     "copyName": "Copy name",
-    "showInGit": "Show in Git changes",
-    "showInGitWhy": "The Git pane shows branches only."
+    "showInGit": "Show in Git changes"
   },
   "filters": {
     "$note": "The tips of the explorer's filter buttons.",

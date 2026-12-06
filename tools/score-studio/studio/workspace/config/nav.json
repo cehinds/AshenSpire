@@ -21,11 +21,17 @@
     "$note": "Source files shown in the Code view: where the repository root sits from studio/workspace/nav/, and which JSON folders Code may write back via /__content/file.",
     "rootUrl": "../../../../../",
     "lineBreak": "\n",
+    "carriageReturn": "\r",
     "editableExtension": ".json",
     "editableRoots": [
       "content/source/",
       "games/"
     ],
+    "excludedSuffixes": [
+      "/game.lock.json",
+      "/runtime-history.json"
+    ],
+    "pathToken": "{path}",
     "putMethod": "PUT",
     "contentTypeHeader": "Content-Type",
     "jsonContentType": "application/json"

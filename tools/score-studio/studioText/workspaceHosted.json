@@ -141,6 +141,7 @@
     "loading": "Reading repository status…",
     "diffTitle": "Diff: {path}",
     "diffEmpty": "No diff output for this file.",
+    "diffTruncated": "Diff output truncated for display.",
     "closeDiff": "Close",
     "aheadBehind": "↑{ahead} ↓{behind}",
     "detached": "(detached HEAD)",

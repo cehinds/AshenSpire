@@ -133,7 +133,7 @@ export function DocumentOf(file)
 {
     const source = sourceOf(file.kind);
     const record = source.find(file.ref);
-    if (!record)
+    if (record === undefined || record === null)
     {
         return missingDocument();
     }

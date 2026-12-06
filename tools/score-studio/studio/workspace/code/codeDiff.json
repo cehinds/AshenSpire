@@ -1,6 +1,7 @@
 {
   "$note": "Pure line-diff settings for the Code view (codeDiff.js): gutter kinds, unified hunk kinds, context size and DP guard.",
   "lineBreak": "\n",
+  "carriageReturn": "\r",
   "zero": 0,
   "one": 1,
   "two": 2,

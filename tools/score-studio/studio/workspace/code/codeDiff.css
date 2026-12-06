@@ -10,11 +10,12 @@
 .code-gutter .gl.is-added { border-left-color: #3fb27f; background: rgba(63, 178, 127, .14); color: #8be0b6; }
 .code-gutter .gl.is-modified { border-left-color: #e0a84a; background: rgba(224, 168, 74, .14); color: #f0c77e; }
 .code-gutter .gl.has-del-after { box-shadow: inset 0 -2px 0 #e05a5a; }
-.code-diff-bands { position: absolute; left: 48px; right: 0; top: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.code-gutter .gl.has-del-before { box-shadow: inset 0 2px 0 #e05a5a; }
+.code-diff-bands { grid-row: 2; grid-column: 2; position: relative; pointer-events: none; overflow: hidden; z-index: 0; }
 .code-diff-band { position: absolute; left: 0; right: 0; pointer-events: none; }
 .code-diff-band.is-added { background: rgba(63, 178, 127, .13); }
 .code-diff-band.is-modified { background: rgba(224, 168, 74, .13); }
-.code-area { position: relative; z-index: 1; }
+.code-area { grid-row: 2; grid-column: 2; position: relative; z-index: 1; }
 .code-diff-view { grid-column: 1 / -1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; font: 12px/1.5 var(--mono); background: var(--bg); }
 .code-diff-empty { color: var(--muted); padding: 14px; font-family: var(--font); }
 .code-diff-hunk { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }

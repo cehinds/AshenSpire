@@ -4,6 +4,7 @@ import config from './codeDiff.json' with { type: 'json' };
 
 const {
     lineBreak,
+    carriageReturn,
     zero,
     one,
     two,
@@ -15,13 +16,20 @@ const {
     hunkHeader,
 } = config;
 
+function normalizeLineEndings(text)
+{
+    return String(text ?? '')
+        .replaceAll(`${carriageReturn}${lineBreak}`, lineBreak)
+        .replaceAll(carriageReturn, lineBreak);
+}
+
 function splitLines(text)
 {
     if (!text)
     {
         return [];
     }
-    return String(text).split(lineBreak);
+    return normalizeLineEndings(text).split(lineBreak);
 }
 
 function trimCommonEdges(oldLines, newLines)
@@ -193,6 +201,26 @@ function recordRun(dels, adds, state)
     state.removed += dels.length - paired;
 }
 
+function collectChangeRun(rows, startIndex)
+{
+    const dels = [];
+    const adds = [];
+    let index = startIndex;
+    while (index < rows.length && rows[index].kind !== hunkKind.context)
+    {
+        if (rows[index].kind === hunkKind.del)
+        {
+            dels.push(rows[index]);
+        }
+        else
+        {
+            adds.push(rows[index]);
+        }
+        index += one;
+    }
+    return { dels, adds, nextIndex: index };
+}
+
 function collectLineMarkers(rows)
 {
     const state = {
@@ -212,20 +240,8 @@ function collectLineMarkers(rows)
             index += one;
             continue;
         }
-        const dels = [];
-        const adds = [];
-        while (index < rows.length && rows[index].kind !== hunkKind.context)
-        {
-            if (rows[index].kind === hunkKind.del)
-            {
-                dels.push(rows[index]);
-            }
-            else
-            {
-                adds.push(rows[index]);
-            }
-            index += one;
-        }
+        const { dels, adds, nextIndex } = collectChangeRun(rows, index);
+        index = nextIndex;
         recordRun(dels, adds, state);
         if (adds.length > zero)
         {
@@ -293,8 +309,8 @@ function buildHunk(rows, range)
  */
 export function ComputeLineDiff(baseText, currentText)
 {
-    const base = baseText ?? '';
-    const current = currentText ?? '';
+    const base = normalizeLineEndings(baseText);
+    const current = normalizeLineEndings(currentText);
     if (base === current)
     {
         return {

@@ -1,5 +1,5 @@
-// The source files Go to code and Game rules open in the Code view: read once from the page's own
-// server, kept for the session, optionally saved via /__content/file, and tracked for diff/Explorer.
+// Source files opened in Code/Explorer: read from the local server, kept with normalized LF
+// baselines, optionally written via /__content/file, and tracked for diff/Explorer highlights.
 import explorer from '../config/explorerConfig.js';
 import nav from '../config/nav.json' with { type: 'json' };
 import contentApiConfig from '../../../contentEditor/contentApi.json' with { type: 'json' };
@@ -16,10 +16,21 @@ const changedSources = new Set();
 const NO_TEXT = undefined;
 const LAST = -1;
 
+function normalizeText(raw)
+{
+    return String(raw ?? '')
+        .replaceAll(`${source.carriageReturn}${source.lineBreak}`, source.lineBreak)
+        .replaceAll(source.carriageReturn, source.lineBreak);
+}
+
 /** True when a repo source path is an editable content JSON file writable via /__content/file. */
 export function IsEditableSourcePath(file)
 {
     if (!file || !file.endsWith(source.editableExtension))
+    {
+        return false;
+    }
+    if (source.excludedSuffixes.some((suffix) => file.endsWith(suffix)))
     {
         return false;
     }
@@ -38,14 +49,16 @@ export function OriginalSourceTextOf(file)
     return originalTexts.get(file) ?? NO_TEXT;
 }
 
-/** True when a tracked source file differs from its initially loaded text or was marked changed. */
+/** True when a tracked source file differs from its baseline or was marked changed. */
 export function IsSourceChanged(file)
 {
     if (changedSources.has(file))
     {
         return true;
     }
-    return originalTexts.has(file) && texts.has(file) && originalTexts.get(file) !== texts.get(file);
+    return originalTexts.has(file)
+        && texts.has(file)
+        && originalTexts.get(file) !== texts.get(file);
 }
 
 /** All tracked source file paths that currently have changes. */
@@ -65,20 +78,23 @@ export function ChangedSourcePaths()
 /** Keeps the text of a source file (a test, Game rules, or a file read some other way). */
 export function KeepSourceText(file, text, options = {})
 {
+    const normalized = normalizeText(text);
+    const baseline = options.baseline !== undefined ? normalizeText(options.baseline) : normalized;
     if (!originalTexts.has(file))
     {
-        originalTexts.set(file, options.baseline ?? text);
+        originalTexts.set(file, baseline);
     }
     if (!diskTexts.has(file) || options.savedToDisk)
     {
-        diskTexts.set(file, text);
+        diskTexts.set(file, normalized);
     }
-    texts.set(file, text);
+    texts.set(file, normalized);
+    const differs = originalTexts.get(file) !== normalized;
     if (options.changed === true)
     {
         changedSources.add(file);
     }
-    else if (options.changed === false && originalTexts.get(file) === text)
+    else if (options.changed === false || !differs)
     {
         changedSources.delete(file);
     }
@@ -96,13 +112,14 @@ export async function LoadSourceText(file, forceReload = false)
     {
         return false;
     }
-    const loaded = await response.text();
+    const raw = await response.text();
+    const normalized = normalizeText(raw);
     if (!originalTexts.has(file))
     {
-        originalTexts.set(file, loaded);
+        originalTexts.set(file, normalized);
     }
-    diskTexts.set(file, loaded);
-    texts.set(file, loaded);
+    diskTexts.set(file, raw);
+    texts.set(file, normalized);
     return true;
 }
 
@@ -111,10 +128,12 @@ export async function SaveSourceText(file, text)
 {
     if (!IsEditableSourcePath(file))
     {
-        return { problem: contentApiConfig.messages.notEditable };
+        return {
+            problem: contentApiConfig.messages.notEditable.replace(source.pathToken, file),
+        };
     }
-    const baseText = diskTexts.get(file) ?? originalTexts.get(file) ?? texts.get(file) ?? '';
-    const baseHash = await TextHash(baseText, contentApiConfig.hash.web);
+    const baseDisk = diskTexts.get(file) ?? originalTexts.get(file) ?? texts.get(file) ?? '';
+    const baseHash = await TextHash(baseDisk, contentApiConfig.hash.web);
     let response;
     try
     {
@@ -131,10 +150,15 @@ export async function SaveSourceText(file, text)
     const body = await response.json().catch(() => ({ error: contentApiConfig.messages.noServer }));
     if (!response.ok || body.ok === false)
     {
+        if (body.stale)
+        {
+            await LoadSourceText(file, true);
+        }
         return { problem: body.error || contentApiConfig.messages.noServer };
     }
-    const normalized = `${String(text).trimEnd()}${source.lineBreak}`;
-    KeepSourceText(file, normalized, { savedToDisk: true, changed: true });
+    const normalized = `${normalizeText(text).trimEnd()}${source.lineBreak}`;
+    const changed = originalTexts.has(file) ? originalTexts.get(file) !== normalized : true;
+    KeepSourceText(file, normalized, { savedToDisk: true, changed });
     EmitStudioEvent(StudioEventNames.content);
     return {
         problem: '',

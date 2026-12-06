@@ -21,7 +21,8 @@ function lineKindClass(kind)
 
 function buildDiffRow(entry)
 {
-    const row = El(tags.div, `${classes.diffRow} ${lineKindClass(entry.kind)}`);
+    const row = El(tags.div, classes.diffRow);
+    row.classList.add(lineKindClass(entry.kind));
     row.append(
         El(tags.span, classes.diffNum, entry.oldLine === null ? '' : String(entry.oldLine)),
         El(tags.span, classes.diffNum, entry.newLine === null ? '' : String(entry.newLine)),
@@ -70,17 +71,18 @@ export function PaintDiffBands(layer, diff, metrics)
         layer.replaceChildren();
         return;
     }
-    const { lineHeight, paddingTop, scrollTop } = metrics;
+    const { lineHeight, paddingTop, scrollTop, viewportHeight } = metrics;
     const nodes = [];
     for (const [lineNumber, kind] of diff.changedLines.entries())
     {
         const top = paddingTop + (lineNumber - one) * lineHeight - scrollTop;
-        if (top + lineHeight < zero)
+        if (top + lineHeight < zero || (viewportHeight > zero && top > viewportHeight))
         {
             continue;
         }
         const tone = kind === DiffChangeKind.added ? classes.bandAdded : classes.bandModified;
-        const band = El(tags.div, `${classes.band} ${tone}`);
+        const band = El(tags.div, classes.band);
+        band.classList.add(tone);
         band.style.top = `${top}${unitPx}`;
         band.style.height = `${lineHeight}${unitPx}`;
         nodes.push(band);

@@ -34,7 +34,8 @@ function onGameContentSync(event)
         {
             KeepSourceText(file.path, file.text, {
                 baseline: file.baseline,
-                changed: Boolean(file.dirty || file.savedChanged),
+                savedToDisk: Boolean(file.savedToDisk),
+                changed: Boolean(file.dirty),
             });
         }
     }

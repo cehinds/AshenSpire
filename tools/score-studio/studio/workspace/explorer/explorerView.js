@@ -192,7 +192,7 @@ function folderRow(entry)
         );
     }
     row.title = entry.hasChanged
-        ? StudioText(classes.folderChangedTipKey, { path: entry.key })
+        ? StudioText(explorer.textKeys.folderChangedTip, { path: entry.key })
         : words('folderTip', { path: entry.key });
     row.addEventListener(DomEvent.Click, () => toggleFolder(entry.key));
     wireRow(row, { key: entry.key }, entry.key);

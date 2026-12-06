@@ -32,6 +32,7 @@
   "defaultPrBase": "dev",
   "classes": {
     "root": "git-view git-changes-pane",
+    "commitBox": "git-commit-box",
     "head": "git-changes-head",
     "branch": "git-branch-pill",
     "sync": "git-sync-pill mt",
@@ -81,6 +82,7 @@
     "loading": "workspaceHosted.git.loading",
     "diffTitle": "workspaceHosted.git.diffTitle",
     "diffEmpty": "workspaceHosted.git.diffEmpty",
+    "diffTruncated": "workspaceHosted.git.diffTruncated",
     "closeDiff": "workspaceHosted.git.closeDiff",
     "aheadBehind": "workspaceHosted.git.aheadBehind",
     "committed": "workspaceHosted.git.toasts.committed",

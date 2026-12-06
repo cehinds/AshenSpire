@@ -280,18 +280,17 @@ class ContentEditor
         {
             return;
         }
-        const files = this.store.LoadedFiles()
-            .filter((file) => file.dirty)
-            .map((file) => ({
-                path: file.path,
-                baseline: file.text ?? '',
-                text: file.codec.Format(file.text, file.value, file.indent),
-                dirty: true,
-            }));
-        if (files.length > 0)
-        {
-            window.dispatchEvent(new CustomEvent('studio:game-content-sync', { detail: { files } }));
-        }
+        const files = this.store.LoadedFiles().map((file) => ({
+            path: file.path,
+            baseline: file.text ?? '',
+            text: file.dirty
+                ? file.codec.Format(file.text, file.value, file.indent)
+                : (file.text ?? ''),
+            dirty: Boolean(file.dirty),
+            savedToDisk: !file.dirty,
+        }));
+        const eventName = this.ui.syncEvent || 'studio:game-content-sync';
+        window.dispatchEvent(new CustomEvent(eventName, { detail: { files } }));
     }
 
     WarnUnsaved(event)

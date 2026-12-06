@@ -59,7 +59,6 @@
     "generatedMark": "x-gen",
     "folderChanged": "has-changed",
     "folderDot": "x-folder-dot",
-    "folderChangedTipKey": "workspaceExplorer.explorer.folderChangedTip",
     "codeMain": "code-main",
     "codeTabs": "code-tabs",
     "codeTabActions": "code-tab-actions",
@@ -75,6 +74,7 @@
     "gutterAdded": "is-added",
     "gutterModified": "is-modified",
     "gutterDeletedAfter": "has-del-after",
+    "gutterDeletedBefore": "has-del-before",
     "codeStatus": "code-status mt",
     "codeStatusError": "has-error",
     "banner": "live-banner",
@@ -112,5 +112,8 @@
     "wrapOff": "off",
     "ariaLabel": "aria-label",
     "readOnly": "readOnly"
+  },
+  "textKeys": {
+    "folderChangedTip": "workspaceExplorer.explorer.folderChangedTip"
   }
 }

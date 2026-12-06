@@ -42,6 +42,18 @@ export function EnsureItemBaseline(item)
     }
 }
 
+/** Captures baseline snapshots for every unedited item in `items` (called before Inspector edits). */
+export function CaptureItemBaselines(items)
+{
+    for (const item of items || [])
+    {
+        if (item && !item._edited)
+        {
+            EnsureItemBaseline(item);
+        }
+    }
+}
+
 /** The item's baseline JSON captured before Code/Studio edits, or undefined. */
 export function OriginalItemJsonText(itemKey)
 {

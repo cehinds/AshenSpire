@@ -319,6 +319,10 @@ function buildGutterLine(number, problem, diff)
     {
         line.classList.add(classes.gutterDeletedAfter);
     }
+    if (number === ONE_TRY && diff?.deletedAfter?.has(NO_TRIES))
+    {
+        line.classList.add(classes.gutterDeletedBefore);
+    }
     if (problem?.line === number)
     {
         line.classList.add(classes.gutterError);
@@ -341,6 +345,17 @@ function lineMetrics()
     };
 }
 
+function diffBandMetrics()
+{
+    const style = getComputedStyle(view.area);
+    return {
+        lineHeight: parseFloat(style[LINE_HEIGHT_PROPERTY]) || FALLBACK_LINE_HEIGHT,
+        paddingTop: parseFloat(style.paddingTop) || NO_PADDING,
+        scrollTop: view.area.scrollTop,
+        viewportHeight: view.area.clientHeight || NO_PADDING,
+    };
+}
+
 function paintRange()
 {
     view.range = MarkedRange(view.file.path, currentText());
@@ -358,7 +373,7 @@ function paintGutter()
             .map((number) => buildGutterLine(number, problem, diff)),
     );
     view.gutter.scrollTop = view.area.scrollTop;
-    PaintDiffBands(view.diffBands, diff, lineMetrics());
+    PaintDiffBands(view.diffBands, diff, diffBandMetrics());
 }
 
 function jumpToPath(path)
@@ -372,6 +387,7 @@ function jumpToPath(path)
     view.area.setSelectionRange(range.start, range.end);
     view.area.scrollTop = ScrollTopFor(range, lineMetrics().lineHeight);
     view.gutter.scrollTop = view.area.scrollTop;
+    PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
     paintStatus();
 }
 
@@ -409,12 +425,21 @@ function paintCrumbs()
 
 function paintStatus()
 {
-    paintCrumbs();
+    if (!view.file || !view.status)
+    {
+        return;
+    }
+    const text = view.area ? currentText() : (DraftOf(view.file.path) ?? view.document?.text ?? '');
+    const caret = view.area ? view.area.selectionStart : NO_PADDING;
+    if (view.area)
+    {
+        paintCrumbs();
+    }
     const problem = ProblemOf(view.file.path);
     view.status.classList.toggle(classes.codeStatusError, Boolean(problem));
     view.status.textContent = StatusText({
-        text: currentText(),
-        caret: view.area.selectionStart,
+        text,
+        caret,
         problem,
         readOnly: !view.document.writable,
     });
@@ -422,7 +447,7 @@ function paintStatus()
 
 function refreshChrome()
 {
-    if (!view.area?.isConnected)
+    if (!view.body?.isConnected || !view.file)
     {
         return;
     }
@@ -435,7 +460,10 @@ function refreshChrome()
     {
         view.editor.prepend(view.banner);
     }
-    paintGutter();
+    if (view.area?.isConnected)
+    {
+        paintGutter();
+    }
     paintStatus();
 }
 
@@ -477,9 +505,8 @@ function buildArea()
     {
         view.gutter.scrollTop = area.scrollTop;
         view.scrollTops.set(view.file.path, area.scrollTop);
-        const metrics = lineMetrics();
-        PlaceRangeBand(view.band, view.range, metrics);
-        PaintDiffBands(view.diffBands, view.diff, metrics);
+        PlaceRangeBand(view.band, view.range, lineMetrics());
+        PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
     });
     [EVENT_KEY_UP, DomEvent.Click, EVENT_SELECT].forEach((type) =>
         area.addEventListener(
@@ -543,6 +570,10 @@ function buildMain()
         paintGutter();
         paintStatus();
     }
+    else if (view.file)
+    {
+        paintStatus();
+    }
     return main;
 }
 
@@ -575,6 +606,7 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
     view.area.setSelectionRange(range.start, range.end);
     view.area.scrollTop = Math.max(0, (range.startLine - TOP_LINES_SHOWN) * lineHeight);
     view.gutter.scrollTop = view.area.scrollTop;
+    PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
     paintStatus();
 }
 
@@ -607,13 +639,13 @@ function settleScroll(triesLeft = SETTLE_TRIES)
     }
     const top = settledScrollTop();
     view.scrollToRange = false;
-    if (top === undefined)
+    if (top !== undefined)
     {
-        return;
+        view.area.scrollTop = top;
+        view.gutter.scrollTop = top;
     }
-    view.area.scrollTop = top;
-    view.gutter.scrollTop = top;
     paintRange();
+    PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
 }
 
 /**

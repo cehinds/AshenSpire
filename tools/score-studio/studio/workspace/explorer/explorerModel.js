@@ -85,18 +85,23 @@ function sourceFileRow(sourceFile)
     };
 }
 
-/**
- * Every file the explorer lists, from the records. source: { saveFiles: [{ name, path }],
- * sourceFiles: [{ path, changed }], cards: [{ id, name, changed }], items: [{ key, name }],
- * decks: [{ id, name }], loadouts: [{ id, name }], classes: [{ id, name }],
- * characters: [{ id, name }], nesting }.
- */
-export function ExplorerFiles(source)
+function dedupeByPath(files)
 {
-    const nesting = source.nesting ?? NO_NESTING;
-    const base = [
-        ...(source.saveFiles || NO_ITEMS).map(savedFile),
-        ...(source.sourceFiles || NO_ITEMS).map(sourceFileRow),
+    const seen = new Set();
+    return files.filter((entry) =>
+    {
+        if (seen.has(entry.path))
+        {
+            return false;
+        }
+        seen.add(entry.path);
+        return true;
+    });
+}
+
+function recordRows(source, nesting)
+{
+    return [
         ...(source.cards || NO_ITEMS)
             .map((card) => RecordFile(kinds.card, card.id, card.name, card.changed)),
         ...(source.items || NO_ITEMS)
@@ -112,13 +117,7 @@ export function ExplorerFiles(source)
                 nesting,
             )),
         ...(source.characters || NO_ITEMS)
-            .map((record) => RecordFile(
-                kinds.character,
-                record.id,
-                record.name,
-                false,
-                nesting,
-            )),
+            .map((record) => RecordFile(kinds.character, record.id, record.name, false, nesting)),
         ...(source.classes || NO_ITEMS)
             .filter((record) => !record.builtin || IsNested(kinds.class, record.id, nesting))
             .map((record) => RecordFile(
@@ -129,16 +128,19 @@ export function ExplorerFiles(source)
                 nesting,
             )),
     ];
-    const seen = new Set();
-    return base.filter((entry) =>
-    {
-        if (seen.has(entry.path))
-        {
-            return false;
-        }
-        seen.add(entry.path);
-        return true;
-    });
+}
+
+/**
+ * Every file the explorer lists, from the records and tracked source/save files.
+ */
+export function ExplorerFiles(source)
+{
+    const nesting = source.nesting ?? NO_NESTING;
+    return dedupeByPath([
+        ...(source.saveFiles || NO_ITEMS).map(savedFile),
+        ...(source.sourceFiles || NO_ITEMS).map(sourceFileRow),
+        ...recordRows(source, nesting),
+    ]);
 }
 
 function folderOf(parent, name)
@@ -274,8 +276,8 @@ function pushChildRows(
 }
 
 /**
- * The rows to draw. view: { query, folded: Set of folder keys, onlyChanged, accepts(file), unfold }.
- * A search, or unfold, shows every folder that holds a match, open; an empty folder is not listed.
+ * The rows to draw. view: { query, folded, onlyChanged, accepts(file), unfold }.
+ * A search, or unfold, shows every folder that holds a match, open; empty folders are omitted.
  */
 export function ExplorerRows(files, view)
 {

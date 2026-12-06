@@ -1,7 +1,7 @@
 // Score Studio's git helpers: status, diffs, branches, commit, push, PR creation and commit log.
 // git and gh run through execFile with argument arrays, never a shell string.
 import { execFile } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { LoadDeployConfig } from './deploy-lists-io.mjs';
 
@@ -191,7 +191,7 @@ export async function GitStatus(root)
 
 function formatUntrackedDiff(rel, abs, maxBytes)
 {
-    if (!existsSync(abs))
+    if (!existsSync(abs) || !statSync(abs).isFile())
     {
         return { diff: '', truncated: false };
     }
@@ -204,7 +204,7 @@ function formatUntrackedDiff(rel, abs, maxBytes)
     return { diff: `${header}\n${added}`, truncated };
 }
 
-/** Unified diff of one file against HEAD (or synthetic `+` diff for untracked files). */
+/** Unified diff of one file against HEAD (or synthetic `+` diff for untracked regular files). */
 export async function GitFileDiff(root, filePath, config = LoadDeployConfig())
 {
     const safe = safeRepoRelativePath(root, filePath);
@@ -227,6 +227,14 @@ export async function GitFileDiff(root, filePath, config = LoadDeployConfig())
             diff: truncated ? res.output.slice(0, maxBytes) : res.output,
             truncated,
         };
+    }
+    const untrackedCheck = await RunGit(
+        root,
+        ['ls-files', '--others', '--exclude-standard', '--', safe.rel],
+    );
+    if (!untrackedCheck.ok || !untrackedCheck.output.trim())
+    {
+        return { ok: true, path: safe.rel, diff: '', truncated: false };
     }
     const untracked = formatUntrackedDiff(safe.rel, safe.abs, maxBytes);
     return { ok: true, path: safe.rel, ...untracked };
@@ -265,10 +273,14 @@ export async function GitCommit(root, { message, files } = {}, config = LoadDepl
     {
         return branchCheck;
     }
-    const chosen = Array.isArray(files) && files.length > 0
+    if (Array.isArray(files) && files.length === 0)
+    {
+        return { ok: false, error: 'Select at least one file to commit.' };
+    }
+    const chosen = Array.isArray(files)
         ? files.map((file) => safeRepoRelativePath(root, file)?.rel).filter(Boolean)
         : null;
-    if (Array.isArray(files) && files.length > 0 && chosen.length !== files.length)
+    if (Array.isArray(files) && chosen.length !== files.length)
     {
         return { ok: false, error: 'One or more selected file paths are invalid.' };
     }
