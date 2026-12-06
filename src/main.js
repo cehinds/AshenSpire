@@ -352,7 +352,7 @@ let devKit = null;
 // into a save. Null means "no override; derive from the loadout receipt".
 let shotPoiseMaxOverride = null;
 // Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
-if (StudioDebugRequested(shotParams)) import('./dev/studioDebugBridge.js').then((bridge) => bridge.InstallStudioDebugBridge());
+if (StudioDebugRequested(shotParams)) import('./dev/studioDebugBridge.js').then((bridge) => bridge.InstallStudioDebugBridge(globalThis, shotParams));
 const shotEvidence = shotParams.get('shotEvidence');
 if (shotEvidence) document.documentElement.dataset.shotEvidence = shotEvidence;
 if (shotParams.get('shotArcane') === 'matrix') document.documentElement.dataset.shotArcane = 'matrix';
