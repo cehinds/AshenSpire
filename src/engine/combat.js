@@ -1123,6 +1123,7 @@ export function ForceEnemyMove(combat, enemy, moveId)
         // that would not run.
         throw new Error(DebugActions.ChargingRefusal(moveId, enemy.pendingMove.moveId));
     }
+    clearCombatCounter(enemy, combat);
     enemy.intent = buildIntent(def.moves[moveId], moveId, enemy, combat);
     primeEnemyCounter(combat, enemy, def.moves[moveId], moveId);
     enemy.plannedMoves = [];

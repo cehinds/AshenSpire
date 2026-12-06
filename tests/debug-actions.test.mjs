@@ -550,3 +550,30 @@ test('Set HP to 0 is refused with the Kill reason and changes nothing', () =>
     assert.equal(enemy.hp, before);
     assert.equal(enemy.alive, true);
 });
+
+test('Force next card drops the counter an earlier forced move armed', () =>
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    const combat = createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: ['gildedKnight'],
+    });
+    const enemy = combat.enemies[FIRST];
+    const force = (moveId) => act(combat, 'forceMove', {
+        targetId: enemy.id,
+        moveId,
+    });
+    force('parry');
+    assert.ok(enemy.combatCounter, 'parry arms a counter');
+    force('thrust');
+    assert.equal(enemy.intent.moveId, 'thrust');
+    assert.equal(enemy.combatCounter, undefined);
+});
