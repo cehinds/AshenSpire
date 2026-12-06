@@ -4,6 +4,7 @@ import gallery from '../config/galleryConfig.js';
 import handlerConfig from '../../tileActionHandlers.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
 import { GalleryKind } from '../../../workingContext.js';
+import { FindRecord } from '../kinds/kindRecords.js';
 import {
     InspectedCard,
     InspectedItem,
@@ -19,6 +20,17 @@ const DONE = true;
 
 function inspectedTarget()
 {
+    const record = InspectedRecord();
+    if (record)
+    {
+        // The pointer outlives a delete or an undone create; a gone record is no target.
+        return FindRecord(record.kind, record.id)
+            ? {
+                kind: record.kind,
+                id: record.id,
+            }
+            : null;
+    }
     if (InspectedKind() === GalleryKind.Items)
     {
         const entry = InspectedItem();
@@ -61,10 +73,9 @@ export function DeleteInspected()
     return runOnInspected(actions.delete);
 }
 
-// A record of a kind other than card or equipment is what the Inspector shows when it has one.
 function navigateInspected(actionName)
 {
-    const target = InspectedRecord() ?? inspectedTarget();
+    const target = inspectedTarget();
     if (!target)
     {
         return NOT_DONE;

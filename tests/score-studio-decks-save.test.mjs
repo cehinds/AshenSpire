@@ -99,14 +99,14 @@ test('decks save: a file sent as JSON without classes is accepted', () =>
   });
 });
 
-test('decks save: a file with no classes holds no classes key', () =>
+test('decks save: an explicit empty classes list is written and read back', () =>
 {
   withTempRepo((root) =>
   {
     const { revision } = ReadStudioSave(root);
-    SaveStudioSave(root, decksBody(revision, fixture.decks), clock);
+    SaveStudioSave(root, decksBody(revision, fixture.decks, []), clock);
     const document = ReadStudioSave(root).files[decksName];
-    assert.equal('classes' in document, false);
+    assert.deepEqual(document.classes, []);
   });
 });
 

@@ -22,7 +22,7 @@ import {
 import {
     BoxArtFromCard,
     BoxArtOf,
-    WithBoxArt,
+    WithBoxArtOrCleared,
 } from './boxArtModel.js';
 import {
     ArtTargets,
@@ -60,7 +60,7 @@ function writeRecord(kind, id, boxArt)
     }
     if (kind === kinds.class)
     {
-        UpdateRecord(kind, id, record => WithBoxArt(record, boxArt));
+        UpdateRecord(kind, id, record => WithBoxArtOrCleared(record, boxArt));
         afterStateChange();
         return;
     }

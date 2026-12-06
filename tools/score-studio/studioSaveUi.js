@@ -105,12 +105,30 @@ function arrayOrEmpty(value)
         : [];
 }
 
-// A file with no classes holds no classes key, so an old decks file still matches an empty list.
+// The classes always go to the file, an empty list included, so a missing key only ever means a
+// file from before classes were saved.
 function classesData(rows)
 {
-    return Array.isArray(rows) && rows.length
-        ? rows
-        : undefined;
+    return arrayOrEmpty(rows);
+}
+
+/** The classes a Use saved file puts in the draft: the file's own, or the held ones if it has none. */
+export function ClassesForDraft(savedDecks, held)
+{
+    return Array.isArray(savedDecks?.classes)
+        ? savedDecks.classes
+        : held;
+}
+
+/**
+ * The classes after a decks file loads: its own list, even an empty one; a file from before it
+ * held classes leaves the ones already loaded (from the older studioDecks.json) as they are.
+ */
+export function ClassesAfterLoad(loaded, data)
+{
+    return Array.isArray(data.classes)
+        ? data.classes
+        : loaded ?? [];
 }
 
 function arrayOr(value, fallback)
@@ -209,7 +227,7 @@ function registerDecksFile(deps)
         apply: (data) =>
         {
             state.customDecks = MigrateDecksIntoStore(clone(data.decks));
-            state.customClasses = clone(data.classes ?? []);
+            state.customClasses = ClassesAfterLoad(state.customClasses, clone(data));
         },
     });
 }
@@ -496,9 +514,7 @@ class StudioSaveUi
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
                 customDecks: savedDecks?.decks ?? state.customDecks,
-                customClasses: savedDecks?.decks
-                    ? savedDecks.classes ?? []
-                    : state.customClasses,
+                customClasses: ClassesForDraft(savedDecks, state.customClasses),
                 loadouts: savedLoadouts?.loadouts ?? ListLoadouts(),
             }),
         );
