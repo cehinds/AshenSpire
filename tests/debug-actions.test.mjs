@@ -332,8 +332,8 @@ test(
         const enemy = combat.enemies[FIRST];
         const before = JSON.stringify(serializeCombatSnapshot(combat));
         const refused = [
-            ['setHp', { targetId: enemy.id, value: 1.5 }, /whole number from 0 to 9999/],
-            ['setHp', { targetId: enemy.id, value: -1 }, /whole number/],
+            ['setHp', { targetId: enemy.id, value: 1.5 }, /whole number from 1 to 9999/],
+            ['setHp', { targetId: enemy.id, value: -1 }, /Kill/],
             ['setHp', { targetId: enemy.id, value: '4' }, /whole number/],
             ['setHp', { targetId: enemy.id, value: Infinity }, /whole number/],
             ['setHp', { targetId: enemy.id, value: NaN }, /whole number/],
@@ -536,4 +536,17 @@ test('forcing a counter move settles what it queued: the queue is empty and Bloc
     });
     assert.equal(combat.queue.length, 0, 'nothing is left to resolve in a later command');
     assert.ok(enemy.block > NO_BLOCK, 'the counter gave its Block');
+});
+
+test('Set HP to 0 is refused with the Kill reason and changes nothing', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const before = enemy.hp;
+    assert.throws(() => act(combat, 'setHp', {
+        targetId: enemy.id,
+        value: 0,
+    }), /Kill/);
+    assert.equal(enemy.hp, before);
+    assert.equal(enemy.alive, true);
 });

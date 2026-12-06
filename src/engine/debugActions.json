@@ -3,6 +3,7 @@
   "intentType": "debugAction",
   "refusals": {
     "$note": "Why a debug action is refused, with {name} holes filled from the fight.",
+    "zeroHp": "0 HP is Kill; use the Kill action",
     "holeOpen": "{",
     "holeClose": "}",
     "charging": "Cannot force move '{move}': '{charging}' is charging"
@@ -18,8 +19,9 @@
         "value": {
           "type": "number",
           "whole": true,
-          "min": 0,
-          "max": 9999
+          "min": 1,
+          "max": 9999,
+          "belowMinRefusal": "zeroHp"
         }
       },
       "targetArg": "targetId",

@@ -192,6 +192,10 @@ function checkArg(combat, name, kind, value)
     };
     if (typeof kind === 'object' && kind.type === 'number')
     {
+        if (kind.belowMinRefusal && Number.isInteger(value) && value < kind.min)
+        {
+            throw new Error(registry.refusals[kind.belowMinRefusal]);
+        }
         const ok = typeof value === 'number' && Number.isFinite(value)
             && (!kind.whole || Number.isInteger(value)) && value >= kind.min && value <= kind.max;
         return ok || refuse(`a whole number from ${kind.min} to ${kind.max}`);
