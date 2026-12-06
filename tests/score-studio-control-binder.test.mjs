@@ -327,3 +327,43 @@ test('BindControls runs a key row only for that key', () =>
     listener({ key: 'Escape' });
     assert.deepEqual(calls, ['Escape:A']);
 });
+
+test('BindControls fills <field>Path fields from the id table', () =>
+{
+    const { save, list } = fakePage();
+    const actions = { saved: () => null };
+    const row = {
+        id: fixture.saveId,
+        eventPath: 'events.saved',
+        action: 'saved',
+    };
+    const ids = {
+        events: { saved: fixture.change },
+        selectors: { rows: fixture.rowSelector },
+    };
+    BindControls(
+        [row],
+        actions,
+        { ids },
+    );
+    assert.equal(save.listeners[0].type, fixture.change);
+    assert.throws(() => BindControls([row], actions), /unknown path: events.saved/);
+    const seen = [];
+    globalThis.document.querySelectorAll = selector =>
+    {
+        seen.push(selector);
+        return [list];
+    };
+    const allRow = {
+        selectorAllPath: 'selectors.rows',
+        event: fixture.click,
+        action: 'saved',
+    };
+    BindControls(
+        [allRow],
+        actions,
+        { ids },
+    );
+    assert.deepEqual(seen, [fixture.rowSelector]);
+    assert.equal(list.listeners[0].listener, actions.saved);
+});

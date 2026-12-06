@@ -1,0 +1,22 @@
+{
+  "$note": "The words and row fields of kit/controlBinder.js, the one loop that wires every module's JSON bindings table.",
+  "errors": {
+    "$note": "Each error message starts with its prefix; the row's name or path follows.",
+    "unknownAction": "Score Studio binding names an unknown action: ",
+    "missingTarget": "Score Studio binding has no element: ",
+    "missingEvent": "Score Studio binding has no event: ",
+    "unknownIdPath": "Score Studio binding names an unknown id path: ",
+    "unknownIdList": "Score Studio binding names an unknown id list: ",
+    "noMatch": "Score Studio binding matches no element: ",
+    "unknownGlobal": "Score Studio binding names an unknown global: ",
+    "unknownFieldPath": "Score Studio binding names an unknown path: "
+  },
+  "pathedFields": [
+    "event",
+    "selector",
+    "selectorAll",
+    "delegate"
+  ],
+  "$note_pathedFields": "Row fields that a field name plus pathSuffix may fill from options.ids instead, for a value the module also reads.",
+  "pathSuffix": "Path"
+}

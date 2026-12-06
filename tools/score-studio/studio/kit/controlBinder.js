@@ -9,14 +9,19 @@ import {
     QueryAll,
 } from './dom.js';
 import { ValueAtPath } from '../../../../src/model/valuePath.js';
+import binderTable from './controlBinder.json' with { type: 'json' };
 
-const UNKNOWN_ACTION_PREFIX = 'Score Studio binding names an unknown action: ';
-const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
-const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
-const UNKNOWN_ID_PATH_PREFIX = 'Score Studio binding names an unknown id path: ';
-const UNKNOWN_ID_LIST_PREFIX = 'Score Studio binding names an unknown id list: ';
-const NO_MATCH_PREFIX = 'Score Studio binding matches no element: ';
-const UNKNOWN_GLOBAL_PREFIX = 'Score Studio binding names an unknown global: ';
+const BinderError = binderTable.errors;
+const UNKNOWN_ACTION_PREFIX = BinderError.unknownAction;
+const MISSING_TARGET_PREFIX = BinderError.missingTarget;
+const MISSING_EVENT_PREFIX = BinderError.missingEvent;
+const UNKNOWN_ID_PATH_PREFIX = BinderError.unknownIdPath;
+const UNKNOWN_ID_LIST_PREFIX = BinderError.unknownIdList;
+const NO_MATCH_PREFIX = BinderError.noMatch;
+const UNKNOWN_GLOBAL_PREFIX = BinderError.unknownGlobal;
+const UNKNOWN_FIELD_PATH_PREFIX = BinderError.unknownFieldPath;
+const PATHED_FIELDS = Object.freeze(binderTable.pathedFields);
+const PATH_SUFFIX = binderTable.pathSuffix;
 const NO_ARGS = Object.freeze([]);
 // An element a selectorAll row found, kept off the JSON-shaped row fields.
 const FOUND_ELEMENT = Symbol('foundElement');
@@ -57,15 +62,41 @@ function bindingId(binding, options)
     return id;
 }
 
-// Checked before a row expands, so a row that matches no element still names a real action.
-function checkRow(binding, actions)
+// Each <field>Path is a dot path into options.ids, so a value the module also reads lives once.
+function resolvePaths(binding, options)
 {
-    if (!binding.event)
+    const resolved = { ...binding };
+    for (const field of PATHED_FIELDS)
+    {
+        const path = binding[field + PATH_SUFFIX];
+        if (!path)
+        {
+            continue;
+        }
+        const value = ValueAtPath(options.ids, path);
+        if (!value)
+        {
+            throw new Error(UNKNOWN_FIELD_PATH_PREFIX + path);
+        }
+        resolved[field] = value;
+    }
+    return resolved;
+}
+
+// Checked before a row expands, so a row that matches no element still names a real action.
+function checkRow(
+    binding,
+    actions,
+    options,
+)
+{
+    actionFor(binding, actions);
+    const resolved = resolvePaths(binding, options);
+    if (!resolved.event)
     {
         throw new Error(MISSING_EVENT_PREFIX + bindingName(binding));
     }
-    actionFor(binding, actions);
-    return binding;
+    return resolved;
 }
 
 // selectorAll binds the row to every match inside options.root, in document order.
@@ -237,7 +268,11 @@ export function BindControls(
 )
 {
     const removers = bindings
-        .map(binding => checkRow(binding, actions))
+        .map(binding => checkRow(
+            binding,
+            actions,
+            options,
+        ))
         .flatMap(binding => expandRow(binding, options))
         .map(binding => bindOne(
             binding,
