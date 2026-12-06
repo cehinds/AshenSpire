@@ -10,7 +10,12 @@ import { ApplyEdit, RevertEdit } from './codeApply.js';
 import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
 import { DocumentOf } from './codeDocuments.js';
-import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
+import {
+    JsonProblem,
+    KeyLineRange,
+    LineNumbers,
+    LineRange,
+} from './codeModel.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
@@ -300,7 +305,9 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
         }
         return;
     }
-    const range = KeyLineRange(view.area.value, pending.keys);
+    const range = pending.line
+        ? LineRange(view.area.value, pending.line)
+        : KeyLineRange(view.area.value, pending.keys);
     if (!range)
     {
         return;
@@ -322,6 +329,15 @@ export function RevealKeys(path, keys)
     view.pendingKeys = {
         path,
         keys,
+    };
+}
+
+/** Asks the Code view to select one line of the file (from 1), the way RevealKeys does. */
+export function RevealLine(path, line)
+{
+    view.pendingKeys = {
+        path,
+        line,
     };
 }
 

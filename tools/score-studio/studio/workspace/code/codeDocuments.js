@@ -8,6 +8,7 @@ import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
 import { state } from '../../studioState.js';
 import { FindRecord } from '../kinds/kindRecords.js';
+import { SourceTextOf } from '../nav/sourceFiles.js';
 
 const { kinds, json } = explorer;
 const READ_ONLY_KEY = 'workspaceExplorer.code.readOnly';
@@ -69,6 +70,10 @@ const Sources = Object.freeze({
     [kinds.save]: {
         find: (ref) => RegisteredStudioSaveFiles().find((saveFile) => saveFile.name === ref),
         text: saveFileText,
+    },
+    [kinds.source]: {
+        find: SourceTextOf,
+        text: (text) => text,
     },
 });
 

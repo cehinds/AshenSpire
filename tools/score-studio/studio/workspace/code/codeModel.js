@@ -117,6 +117,26 @@ export function KeyLineRange(text, keys)
     };
 }
 
+/**
+ * Where one line sits in a text, as KeyLineRange gives it; null when the text has no such line.
+ * line counts from 1.
+ */
+export function LineRange(text, line)
+{
+    const lines = text.split(json.lineBreak);
+    const at = line - FIRST_LINE;
+    if (at < START || at >= lines.length)
+    {
+        return null;
+    }
+    return {
+        startLine: line,
+        endLine: line,
+        start: offsetOfLine(lines, at),
+        end: offsetOfLine(lines, at) + lines[at].length,
+    };
+}
+
 /** How many lines the text has. */
 export function LineCount(text)
 {
