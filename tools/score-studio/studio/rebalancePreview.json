@@ -1,0 +1,29 @@
+{
+  "$note": "Targets, preview level, DOM ids, classes, tags and StudioText group read by studio/rebalancePreview.js.",
+  "targets": {
+    "items": "items",
+    "cards": "cards"
+  },
+  "previewLevel": "inspect",
+  "ids": {
+    "effectOptions": "rebal-effect-options",
+    "statusOptions": "rebal-status-effect-options"
+  },
+  "statusKind": "status",
+  "statusTextGroup": "rebalance.statusChoices",
+  "dom": {
+    "paragraphTag": "p",
+    "divTag": "div",
+    "labelTag": "label",
+    "inputTag": "input",
+    "checkboxType": "checkbox",
+    "mutedClass": "studio-muted",
+    "choicesClass": "rebalance-status-choices",
+    "checkClass": "studio-check",
+    "roleAttribute": "role",
+    "groupRole": "group",
+    "ariaLabel": "aria-label",
+    "checkedSelector": "input:checked",
+    "labelSpace": " "
+  }
+}

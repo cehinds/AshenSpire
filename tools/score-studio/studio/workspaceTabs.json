@@ -1,9 +1,37 @@
 {
   "$note": "The workspace tabs, read by studio/workspaceTabs.js: the tab button and gallery content-type selectors, and the bindings Wire() adds in order. A *Path field is a path to a value in this file; each selectorAll row binds every match, on the matched element.",
   "selectors": {
-    "$note": "The workspace tab buttons and the galleries' content-type selects in index.html.",
+    "$note": "The workspace tab buttons, active tab, panels and gallery content-type selects in index.html.",
     "tab": ".studio-tab",
+    "activeTab": ".studio-tab.is-active",
+    "panel": ".studio-main > .studio-panel",
     "contentType": ".gallery-content-type"
+  },
+  "classes": {
+    "active": "is-active"
+  },
+  "prefixes": {
+    "panelId": "tab-",
+    "galleryTypeId": "gallery-type-"
+  },
+  "effectsFrameId": "effects-timing-frame",
+  "attributes": {
+    "src": "src",
+    "ariaSelected": "aria-selected"
+  },
+  "hiddenVisibility": "hidden",
+  "editorPanel": "editor",
+  "tabs": {
+    "weights": "weights",
+    "art": "art",
+    "sandbox": "sandbox",
+    "content": "content",
+    "effects": "effects"
+  },
+  "paneViews": {
+    "design": "design",
+    "weights": "weights",
+    "rules": "rules"
   },
   "bindings": [
     {

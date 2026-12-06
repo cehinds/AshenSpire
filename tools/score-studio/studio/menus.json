@@ -1,5 +1,27 @@
 {
-  "$note": "The Studio menus' listeners, read by studio/menus.js. menuBindings are wired in order on each menu, where target button is its heading button and panel its dropdown panel; pageBindings then close every menu on a click or focus outside one.",
+  "$note": "The Studio menus' markup, selectors, ARIA attributes and listeners, read by studio/menus.js. menuBindings are wired in order on each menu, where target button is its heading button and panel its dropdown panel; pageBindings then close every menu on a click or focus outside one.",
+  "markup": {
+    "menuClass": "studio-menu",
+    "menuSelector": ".studio-menu",
+    "menuRole": "menu",
+    "itemClass": "menu-item",
+    "itemRole": "menuitem",
+    "roleAttribute": "role"
+  },
+  "selectors": {
+    "panel": ".studio-menu-panel",
+    "button": ":scope > button[aria-controls]",
+    "focusable": "button:not(:disabled), a[href], label[tabindex], input:not([type=\"hidden\"]), select",
+    "closingItem": "button.menu-item, a.menu-item",
+    "submenuButton": "button[aria-haspopup]",
+    "menubarHeadingTemplate": "#{menubarId} > {menuSelector} > {buttonTag}"
+  },
+  "dom": {
+    "buttonTag": "button",
+    "buttonType": "button",
+    "ariaExpanded": "aria-expanded",
+    "ariaControls": "aria-controls"
+  },
   "menuBindings": [
     {
       "target": "button",

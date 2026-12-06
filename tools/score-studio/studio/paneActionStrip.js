@@ -5,36 +5,18 @@ import {
     PaneMenuItems,
     PaneStripRows,
 } from './paneActionModel.js';
+import { KeyName } from './kit/dom.js';
+import { FillConfigTemplate } from './kit/studioConfig.js';
+import stripConfig from './paneActionStrip.json' with { type: 'json' };
 
-const ElementTag = Object.freeze({
-    div: 'div',
-    span: 'span',
-    button: 'button',
-});
-const DomEvent = Object.freeze({
-    click: 'click',
-    pointerdown: 'pointerdown',
-    keydown: 'keydown',
-});
-const Attribute = Object.freeze({
-    role: 'role',
-    label: 'aria-label',
-    popup: 'aria-haspopup',
-    expanded: 'aria-expanded',
-});
-const Role = Object.freeze({
-    toolbar: 'toolbar',
-    menu: 'menu',
-    menuItem: 'menuitem',
-    separator: 'separator',
-});
-const FLAG = Object.freeze({
-    on: 'true',
-    off: 'false',
-});
-const BUTTON_TYPE = 'button';
-const MENU_KIND = 'menu';
-const ESCAPE_KEY = 'Escape';
+const ElementTag = stripConfig.tags;
+const DomEvent = stripConfig.events;
+const Attribute = stripConfig.attributes;
+const Role = stripConfig.roles;
+const FLAG = stripConfig.flags;
+const BUTTON_TYPE = stripConfig.buttonType;
+const MENU_KIND = stripConfig.menuKind;
+const ESCAPE_KEY = KeyName.Escape;
 
 export class PaneStrip
 {
@@ -214,7 +196,11 @@ export class PaneStrip
         if (reopenId)
         {
             const triggerId = `${this.#table.strip.idPrefix}${reopenId}`;
-            this.#strip.querySelector(`[id="${triggerId}"]`)?.click();
+            const selector = FillConfigTemplate(
+                stripConfig.triggerSelectorTemplate,
+                { triggerId },
+            );
+            this.#strip.querySelector(selector)?.click();
         }
     }
 }

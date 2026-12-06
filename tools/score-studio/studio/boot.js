@@ -67,25 +67,16 @@ import {
     ReconcileProjectDraft,
 } from '../projects/projectPage.js';
 import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { contentBundle } from '../../../src/content/index.js';
 import { MeasurePoolShape } from '../../../src/model/cardPoolPlan.js';
 
-const LOADING_MODE = 'loading';
-const HIDDEN_CLASS = 'hidden';
-const LOADING_CLASS = 'is-loading';
-const DIRTY_CLASS = 'is-dirty';
-const BootText = Object.freeze({
-    cardsTitle: 'cardsTab.loading.title',
-    cardsDetail: 'menus.boot.cardsDetail',
-    itemsTitle: 'itemsTab.loading.title',
-    itemsDetail: 'itemsTab.loading.detail',
-    draftLoading: 'menus.topbar.draftLoading',
-    webModeTip: 'menus.boot.webModeTip',
-    unexpectedError: 'menus.boot.unexpectedError',
-    cardsFailed: 'menus.boot.cardsFailed',
-    itemsFailed: 'menus.boot.itemsFailed',
-    loadFailed: 'menus.boot.loadFailed',
-});
+const LOADING_MODE = bootTable.loadingMode;
+const HIDDEN_CLASS = bootTable.classes.hidden;
+const LOADING_CLASS = bootTable.classes.loading;
+const DIRTY_CLASS = bootTable.classes.dirty;
+const bootText = TextGroup(bootTable.textGroup);
+const sharedText = bootTable.textKeys;
 
 function draftPill()
 {
@@ -97,13 +88,13 @@ function showLoading()
 {
     SetCardsLoading(
         true,
-        StudioText(BootText.cardsTitle),
-        StudioText(BootText.cardsDetail),
+        StudioText(sharedText.cardsTitle),
+        bootText.cardsDetail(),
     );
     SetItemsLoading(
         true,
-        StudioText(BootText.itemsTitle),
-        StudioText(BootText.itemsDetail),
+        StudioText(sharedText.itemsTitle),
+        bootText.itemsDetail(),
     );
     if (LOADING_SHOT_MODE !== LOADING_MODE)
     {
@@ -113,7 +104,7 @@ function showLoading()
     if (pill)
     {
         pill.classList.add(LOADING_CLASS);
-        pill.textContent = StudioText(BootText.draftLoading);
+        pill.textContent = StudioText(sharedText.draftLoading);
     }
     return true;
 }
@@ -152,7 +143,7 @@ function applyWebMode()
         document.getElementById(id)?.classList.add(HIDDEN_CLASS);
     }
     document.querySelector(bootTable.webMode.hiddenSectionSelector)?.classList.add(HIDDEN_CLASS);
-    draftPill().title = StudioText(BootText.webModeTip);
+    draftPill().title = bootText.webModeTip();
 }
 
 function measureCorePool()
@@ -259,16 +250,16 @@ async function boot()
 
 function showBootFailure(error)
 {
-    const message = error?.message || StudioText(BootText.unexpectedError);
+    const message = error?.message || bootText.unexpectedError();
     SetCardsLoading(
         true,
-        StudioText(BootText.cardsFailed),
+        bootText.cardsFailed(),
         message,
         { error: true },
     );
     SetItemsLoading(
         true,
-        StudioText(BootText.itemsFailed),
+        bootText.itemsFailed(),
         message,
         { error: true },
     );
@@ -277,7 +268,7 @@ function showBootFailure(error)
     {
         pill.classList.remove(LOADING_CLASS);
         pill.classList.add(DIRTY_CLASS);
-        pill.textContent = StudioText(BootText.loadFailed);
+        pill.textContent = bootText.loadFailed();
     }
 }
 
