@@ -27,6 +27,11 @@ import { ProjectEnemyContent } from './enemyProjection.js';
 import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 import { effectScales } from '../content/generated/effectScales.js';
+import {
+    BuildActiveFeatureManifest,
+    RECONCILE_STATUS,
+    ReconcileCard,
+} from './featureReconciler.js';
 export { GameConfigError };
 const STAMINA_POOL = 'sp';
 const MANA_POOL = 'mp';
@@ -620,7 +625,66 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
     }
     return bundle;
 }
+function wrapCardsForManifest(cardRegistry, manifest)
+{
+    if (!cardRegistry || !manifest)
+    {
+        return cardRegistry;
+    }
+    const rawRegistry = cardRegistry._rawCards || cardRegistry;
+    const cache = new Map();
+    let cachedAll = null;
+    const resolve = (id) =>
+    {
+        if (cache.has(id))
+        {
+            return cache.get(id);
+        }
+        const raw = rawRegistry.get(id);
+        const rec = ReconcileCard(raw, manifest);
+        const entry = {
+            def: rec.changed ? freezeGameData(rec.card) : raw,
+            operational: rec.status !== RECONCILE_STATUS.nonOperational,
+        };
+        cache.set(id, entry);
+        return entry;
+    };
+    return Object.freeze({
+        _rawCards: rawRegistry,
+        type: rawRegistry.type,
+        size: rawRegistry.size,
+        has: (id) => rawRegistry.has(id),
+        ids: () => rawRegistry.ids(),
+        get: (id) => resolve(id).def,
+        all: () =>
+        {
+            if (!cachedAll)
+            {
+                cachedAll = Object.freeze(rawRegistry.ids().map((id) => resolve(id).def));
+            }
+            return cachedAll;
+        },
+        isOperational: (id) => rawRegistry.has(id) && resolve(id).operational,
+    });
+}
+
 export function bindGameProfileRegistries(registries, profile)
 {
-    return Object.freeze({ ...registries, gameProfile: resolveGameProfile(profile) });
+    const gameProfile = resolveGameProfile(profile);
+    const activeFeatureManifest = BuildActiveFeatureManifest({
+        systemModules: gameProfile.modules,
+        includeProfileSwitches: false,
+        actions: registries?.ruleActions,
+        attributes: registries?.attributes?.all?.(),
+        statuses: registries?.statuses?.all?.(),
+        keywords: registries?.keywords?.all?.(),
+        stances: registries?.stances?.all?.(),
+    });
+    const cards = wrapCardsForManifest(registries?.cards, activeFeatureManifest);
+    return Object.freeze({
+        ...registries,
+        cards,
+        activeFeatureManifest,
+        gameProfile,
+    });
 }

@@ -19,7 +19,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "damage",
+        "attack"
+      ]
     },
     {
       "id": "block",
@@ -32,7 +37,13 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "guard"
+      ],
+      "requiresFeature": "block"
     },
     {
       "id": "gainPoise",
@@ -45,7 +56,14 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "guard",
+        "poise"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "gainWard",
@@ -60,7 +78,14 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "ward",
+        "spell"
+      ],
+      "requiresFeature": "ward"
     },
     {
       "id": "restorePoise",
@@ -75,7 +100,14 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "poise",
+        "sustain"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "gainBarrier",
@@ -88,7 +120,14 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "guard",
+        "poise"
+      ],
+      "requiresFeature": "barrier"
     },
     {
       "id": "gainCounterStacks",
@@ -103,7 +142,13 @@
       },
       "flags": {
         "preDispatch": true
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "counter",
+        "reaction"
+      ]
     },
     {
       "id": "applyReflect",
@@ -118,7 +163,13 @@
       },
       "flags": {
         "preDispatch": true
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "reflect",
+        "damage"
+      ]
     },
     {
       "id": "buildup",
@@ -142,7 +193,13 @@
         "refs": {
           "status": "statuses"
         }
-      }
+      },
+      "category": "buildup",
+      "tags": [
+        "status",
+        "buildup",
+        "offense"
+      ]
     },
     {
       "id": "wardDamage",
@@ -155,7 +212,14 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "damage",
+        "ward",
+        "spell"
+      ],
+      "requiresFeature": "ward"
     },
     {
       "id": "completeCombatAction",
@@ -168,7 +232,12 @@
       },
       "flags": {
         "preDispatch": true
-      }
+      },
+      "category": "control",
+      "tags": [
+        "action",
+        "turn"
+      ]
     },
     {
       "id": "grantRollMode",
@@ -185,7 +254,13 @@
           "roll"
         ],
         "refs": {}
-      }
+      },
+      "category": "modifiers",
+      "tags": [
+        "modifier",
+        "roll",
+        "buff"
+      ]
     },
     {
       "id": "retain",
@@ -202,7 +277,13 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand",
+        "retain"
+      ]
     },
     {
       "id": "dodgeRoll",
@@ -213,7 +294,13 @@
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "evade",
+        "agility"
+      ]
     },
     {
       "id": "moveEngagement",
@@ -229,7 +316,12 @@
           "bands"
         ],
         "refs": {}
-      }
+      },
+      "category": "positioning",
+      "tags": [
+        "position",
+        "range"
+      ]
     },
     {
       "id": "swapRows",
@@ -242,7 +334,12 @@
           "target"
         ],
         "refs": {}
-      }
+      },
+      "category": "positioning",
+      "tags": [
+        "position",
+        "rows"
+      ]
     },
     {
       "id": "pullEnemy",
@@ -255,7 +352,12 @@
           "target"
         ],
         "refs": {}
-      }
+      },
+      "category": "positioning",
+      "tags": [
+        "position",
+        "control"
+      ]
     },
     {
       "id": "applyStatus",
@@ -275,7 +377,13 @@
         "refs": {
           "status": "statuses"
         }
-      }
+      },
+      "category": "modifiers",
+      "tags": [
+        "status",
+        "buff",
+        "debuff"
+      ]
     },
     {
       "id": "changeAttribute",
@@ -293,7 +401,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "modifiers",
+      "tags": [
+        "stat",
+        "buff"
+      ]
     },
     {
       "id": "removeStatus",
@@ -311,7 +424,12 @@
         "refs": {
           "status": "statuses"
         }
-      }
+      },
+      "category": "sustain",
+      "tags": [
+        "status",
+        "cleanse"
+      ]
     },
     {
       "id": "grantCardCharge",
@@ -339,7 +457,12 @@
         "refs": {
           "buildupStatus": "statuses"
         }
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "charge"
+      ]
     },
     {
       "id": "modifyCards",
@@ -368,7 +491,12 @@
       ],
       "flags": {
         "hiddenInTriggerPicker": true
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand"
+      ]
     },
     {
       "id": "castLinkedSpell",
@@ -385,7 +513,12 @@
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "spell",
+        "cards"
+      ]
     },
     {
       "id": "addBurden",
@@ -404,7 +537,13 @@
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "control",
+      "tags": [
+        "cards",
+        "debuff",
+        "burden"
+      ]
     },
     {
       "id": "revealIntent",
@@ -417,7 +556,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "control",
+      "tags": [
+        "intel",
+        "utility"
+      ]
     },
     {
       "id": "moveCards",
@@ -450,7 +594,12 @@
       ],
       "flags": {
         "hiddenInTriggerPicker": true
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "deck"
+      ]
     },
     {
       "id": "draw",
@@ -463,7 +612,13 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand",
+        "draw"
+      ]
     },
     {
       "id": "discard",
@@ -482,6 +637,11 @@
         {
           "field": "choose"
         }
+      ],
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand"
       ]
     },
     {
@@ -495,7 +655,12 @@
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "exhaust"
+      ]
     },
     {
       "id": "addCard",
@@ -515,7 +680,12 @@
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "create"
+      ]
     },
     {
       "id": "gainEnergy",
@@ -530,7 +700,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "resource",
+      "tags": [
+        "resource",
+        "stamina"
+      ]
     },
     {
       "id": "restoreMana",
@@ -544,7 +719,13 @@
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "resource",
+      "tags": [
+        "resource",
+        "mana",
+        "spell"
+      ]
     },
     {
       "id": "restoreStamina",
@@ -557,7 +738,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "resource",
+      "tags": [
+        "resource",
+        "stamina"
+      ]
     },
     {
       "id": "loseHp",
@@ -574,7 +760,13 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "sustain",
+      "tags": [
+        "hp",
+        "cost",
+        "damage"
+      ]
     },
     {
       "id": "heal",
@@ -587,7 +779,13 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "sustain",
+      "tags": [
+        "hp",
+        "heal",
+        "defense"
+      ]
     },
     {
       "id": "shuffleDiscardIntoDraw",
@@ -598,7 +796,12 @@
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "deck"
+      ]
     },
     {
       "id": "enterStance",
@@ -620,6 +823,11 @@
         {
           "field": "choose"
         }
+      ],
+      "category": "stance",
+      "tags": [
+        "stance",
+        "tactical"
       ]
     },
     {
@@ -633,7 +841,14 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "damage",
+        "poise",
+        "control"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "stagger",
@@ -644,7 +859,14 @@
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "control",
+      "tags": [
+        "control",
+        "poise",
+        "stagger"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "arcaneBuildup",
@@ -658,7 +880,13 @@
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "buildup",
+      "tags": [
+        "spell",
+        "buildup",
+        "arcane"
+      ]
     },
     {
       "id": "addCinders",
@@ -671,7 +899,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "economy"
+      ]
     },
     {
       "id": "addCardToDeck",
@@ -688,7 +921,12 @@
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "removeCardFromDeck",
@@ -704,7 +942,12 @@
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "upgradeCard",
@@ -720,7 +963,12 @@
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "rankUpCard",
@@ -734,7 +982,12 @@
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "addRelic",
@@ -750,7 +1003,12 @@
         "refs": {
           "id": "relics"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "relic"
+      ]
     },
     {
       "id": "addFlask",
@@ -766,7 +1024,12 @@
         "refs": {
           "id": "flasks"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "flask"
+      ]
     },
     {
       "id": "addFlaskCapacity",
@@ -783,7 +1046,12 @@
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "flask"
+      ]
     },
     {
       "id": "loseMaxHpPct",
@@ -798,7 +1066,12 @@
           "pct"
         ],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "hp"
+      ]
     },
     {
       "id": "startCombat",
@@ -815,7 +1088,12 @@
         "refs": {
           "encounterId": "encounters"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "combat"
+      ]
     },
     {
       "id": "swapClass",
@@ -831,7 +1109,12 @@
         "refs": {
           "classId": "classes"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "class"
+      ]
     },
     {
       "id": "refillFlasks",
@@ -842,7 +1125,12 @@
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "flask"
+      ]
     }
   ]
 }
