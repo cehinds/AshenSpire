@@ -232,6 +232,19 @@ Each step keeps output identical. Only CM11b (built mode, inside step 6) may cha
 4. Only CM11b may change a snapshot, and only for a character whose data was switched to built.
    Switching it back restores the snapshot.
 
+### The CM0 snapshot file
+
+`tools/character-replay.mjs` plays every enemy on a few seeds and records digests in
+`tests/fixtures/character-replay-snapshots.json`. It exists to prove that moving enemies and
+players onto the character model (CM1 to CM3) is a byte-identical move.
+
+- `tests/character-replay-coverage.test.mjs` (core) checks the file covers the roster.
+- `tests/character-replay.test.mjs` (slow lane) replays every fight and compares digests.
+- Any change to enemy behaviour (balance, content or a rule) changes the digests on purpose.
+  A content PR that does so reruns `node tools/character-replay.mjs --write` and commits the
+  new file in the same PR. `--check` prints that command when fights differ.
+- A migration PR that is meant to change nothing never regenerates the file.
+
 ## 9. Studio surfaces
 
 Every surface below reads the kind registry (section 2). None names Character or Class in code.
