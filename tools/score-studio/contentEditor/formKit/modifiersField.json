@@ -1,0 +1,47 @@
+{
+  "$note": "Structured passive & conditional modifier field renderer config (contentEditor/formKit/modifiersField.js).",
+  "statPrefix": "stat.",
+  "defaultOp": "add",
+  "defaultDelta": 1,
+  "defaultTarget": "calc.blockGained",
+  "attributesSource": {
+    "section": "attributes"
+  },
+  "ops": [
+    { "value": "add", "label": "+" },
+    { "value": "mul", "label": "×" },
+    { "value": "set", "label": "=" },
+    { "value": "min", "label": "min" },
+    { "value": "max", "label": "max" }
+  ],
+  "fixedTargets": [
+    { "value": "pool.hp", "label": "Pool: Max HP" },
+    { "value": "pool.stamina", "label": "Pool: Stamina (SP)" },
+    { "value": "pool.mana", "label": "Pool: Mana (MP)" },
+    { "value": "pool.draw", "label": "Pool: Draw per turn" },
+    { "value": "calc.blockGained", "label": "Combat: Block gained" },
+    { "value": "calc.outgoingDamage", "label": "Combat: Outgoing damage" },
+    { "value": "calc.incomingDamage", "label": "Combat: Incoming damage" },
+    { "value": "calc.cardCost", "label": "Combat: Card cost" }
+  ],
+  "conditions": [
+    { "value": "", "label": "Always (passive)" },
+    { "value": "inStance", "label": "While in stance" },
+    { "value": "cardTagIs", "label": "When card/effect has tag" }
+  ],
+  "conditionFields": {
+    "inStance": "stance",
+    "cardTagIs": "tag"
+  },
+  "text": {
+    "statLabelPrefix": "Stat: ",
+    "conditionPlaceholder": "stance or tag id"
+  },
+  "classes": {
+    "target": "ce-mod-target",
+    "op": "ce-mod-op",
+    "delta": "ce-mod-delta",
+    "cond": "ce-mod-cond",
+    "condValue": "ce-mod-cond-value"
+  }
+}

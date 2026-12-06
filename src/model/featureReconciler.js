@@ -1040,6 +1040,12 @@ function matchesRemovedEffect(eff, removedEntry)
     {
         return true;
     }
+    if (removedEntry.kind === CFG.kinds.stance
+        && eff.op === CFG.ops.enterStance
+        && eff.stance === removedEntry.id)
+    {
+        return true;
+    }
     return removedEntry.kind === CFG.kinds.attribute
         && eff.op === CFG.ops.changeAttribute
         && eff.attribute === removedEntry.id;

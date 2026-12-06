@@ -1283,6 +1283,19 @@
       "$note": "Tools > Refactor content modal for JSON-driven bulk migrations with live preview and Undo."
     },
     {
+      "id": "featureAuditModel",
+      "path": "./featureAuditModel.js",
+      "enabled": true,
+      "$note": "Pure Score Studio adapter over src/model/featureReconciler.js for audit, strip, quarantine, delete, and ranked replacement."
+    },
+    {
+      "id": "featureAudit",
+      "path": "./featureAudit.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Feature & rules audit modal, live preview banner, non-operational triage, and smart replace picker."
+    },
+    {
       "id": "cardAppearancesModel",
       "path": "./cardAppearancesModel.js",
       "enabled": true,

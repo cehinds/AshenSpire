@@ -535,6 +535,14 @@
           "method": "open"
         },
         {
+          "kind": "command",
+          "id": "menu-feature-audit",
+          "labelKey": "menus.toolsMenu.featureAudit",
+          "action": "studioUi",
+          "ui": "featureAuditUi",
+          "method": "open"
+        },
+        {
           "kind": "group",
           "labelKey": "menus.toolsMenu.lists"
         },
