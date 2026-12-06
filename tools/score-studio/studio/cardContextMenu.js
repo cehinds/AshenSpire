@@ -4,7 +4,8 @@ import { SelectStudioCard } from './cardGallery.js';
 import { SetCustomizationView } from './views.js';
 import { isAddedCard } from '../cardSelection.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent, KeyName } from './kit/dom.js';
+import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 let menuNode = null;
 
@@ -185,31 +186,28 @@ function openForTile(event)
     );
 }
 
-export function Wire()
-{
-    const grid = document.getElementById(config.gridId);
-    if (!grid)
-    {
-        return;
-    }
-    grid.addEventListener(config.contextMenuEvent, openForTile);
-    document.addEventListener(config.pointerDownEvent, (event) =>
+const MenuActions = Object.freeze({
+    openForTile,
+    closeOutside: event =>
     {
         if (menuNode && !menuNode.hidden && !menuNode.contains(event.target))
         {
             CloseCardContextMenu();
         }
-    });
-    document.addEventListener(DomEvent.KeyDown, (event) =>
+    },
+    close: CloseCardContextMenu,
+});
+
+/** The grid's right-click menu and what closes it, from cardContextMenu.json's bindings. */
+export function Wire()
+{
+    if (!document.getElementById(config.gridId))
     {
-        if (event.key === KeyName.Escape)
-        {
-            CloseCardContextMenu();
-        }
-    });
-    window.addEventListener(
-        config.scrollEvent,
-        CloseCardContextMenu,
-        true,
+        return;
+    }
+    BindControls(
+        config.bindings,
+        MenuActions,
+        { ids: config },
     );
 }

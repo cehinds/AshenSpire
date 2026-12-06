@@ -287,8 +287,8 @@
     }
   ],
   "inspectorWidth": {
-    "$note": "A stored inspector width (pixels) applies only between min and max.",
-    "storage": "ashenspire:studioInspectorW",
+    "$note": "A stored inspector width (pixels) applies only between min and max; storageName names the entry in config/storage.json.",
+    "storageName": "inspectorWidth",
     "min": 340,
     "max": 780
   },
@@ -440,5 +440,30 @@
   "stanceTags": {
     "$note": "How the approved stance list reaches the card editor. tagPrefix: a card's stance is the tag with this prefix (the engine's maneuver tags). kindStances: a Card Type that plays a list entry, so turning the entry off hides the type.",
     "tagPrefix": "maneuver:"
+  },
+  "inspectorUi": {
+    "$note": "Layout selectors, CSS properties, HP-cost effect defaults and toast key read by studio/cardInspectorEdits.js.",
+    "cardsLayoutSelector": ".cards-layout",
+    "previewCardSelector": "#inspector-card-preview .card",
+    "inspectorWidthProperty": "--inspector-width",
+    "previewWidthProperty": "--inspector-card-width",
+    "pixelUnit": "px",
+    "hpCostOp": "loseHp",
+    "selfTarget": "self",
+    "autoNameOffToastKey": "cardsTab.inspectorEdits.autoNameOff"
+  },
+  "featureEdits": {
+    "$note": "Selectors, sandbox tab name and feature value prefixes read by studio/cardFeatureEdits.js.",
+    "quickAddSelector": "[data-quick-add]",
+    "featureRowSelector": ".feature-row",
+    "sandboxTab": "sandbox",
+    "featureKindSeparator": ":",
+    "featureKinds": {
+      "effect": "effect",
+      "status": "status",
+      "keyword": "kw",
+      "tag": "tag"
+    },
+    "applyStatusOp": "applyStatus"
   }
 }

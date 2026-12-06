@@ -1,0 +1,24 @@
+{
+  "$note": "Rank shift list and Accept ranks modal config, read by studio/scoringRanks.js: list display limits, page element ids, CSS classes and StudioText groups.",
+  "limits": {
+    "rankShiftList": 40,
+    "pinnedNames": 8
+  },
+  "ids": {
+    "exportShiftCount": "export-modal-shift-count",
+    "exportShifts": "export-modal-shifts",
+    "ranksModal": "ranks-modal",
+    "ranksPins": "ranks-modal-pins",
+    "ranksShiftCount": "ranks-modal-shift-count",
+    "ranksShifts": "ranks-modal-shifts"
+  },
+  "classes": {
+    "shiftUp": "shift-up",
+    "shiftDown": "shift-down",
+    "muted": "studio-muted"
+  },
+  "textGroups": {
+    "ranks": "weightsTab.ranks",
+    "staging": "weightsTab.staging"
+  }
+}

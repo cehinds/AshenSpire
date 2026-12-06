@@ -15,7 +15,7 @@ import { SetRankBadge } from './cardFace.js';
 import { RenderShownCosts, ShownTagsOf } from './inspector.js';
 import { RenderCardTextView, RenderUpgradeTextView } from './cardTextView.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
 const COUNTED_ONCE_OPS = new Set([
@@ -31,25 +31,7 @@ const EXACT_SCORED_STATUSES = new Set([
     'shock',
     'chill',
 ]);
-const ScoreText = Object.freeze({
-    chipTotal: 'weightsTab.inspectorScore.chipTotal',
-    exactStacks: 'weightsTab.inspectorScore.exactStacks',
-    perUnit: 'weightsTab.inspectorScore.perUnit',
-    capped: 'weightsTab.inspectorScore.capped',
-    adjusted: 'weightsTab.inspectorScore.adjusted',
-    heroBonus: 'weightsTab.inspectorScore.heroBonus',
-    sharedTitle: 'weightsTab.inspectorScore.sharedTitle',
-    shared: 'weightsTab.inspectorScore.shared',
-    trendUp: 'weightsTab.inspectorScore.trendUp',
-    trendDown: 'weightsTab.inspectorScore.trendDown',
-    cpUp: 'weightsTab.inspectorScore.cpUp',
-    cpDown: 'weightsTab.inspectorScore.cpDown',
-    arrowUp: 'weightsTab.inspectorScore.arrowUp',
-    arrowDown: 'weightsTab.inspectorScore.arrowDown',
-    wasBefore: 'weightsTab.inspectorScore.wasBefore',
-    overridden: 'weightsTab.inspectorScore.overridden',
-    cp: 'weightsTab.inspectorScore.cp',
-});
+const scoreText = TextGroup('weightsTab.inspectorScore');
 const SCORE_MATCH_TOLERANCE = 0.05;
 // Scores show one decimal place.
 const SCORE_ROUNDING = 10;
@@ -249,10 +231,10 @@ function scoreNote(
 {
     if (row.capAt && count > row.capAt)
     {
-        return StudioText(ScoreText.capped);
+        return scoreText.capped();
     }
     return Math.abs(expected - total) > SCORE_MATCH_TOLERANCE
-        ? StudioText(ScoreText.adjusted)
+        ? scoreText.adjusted()
         : '';
 }
 
@@ -262,14 +244,14 @@ function scoreChipTitle(
     total,
 )
 {
-    const totalText = StudioText(ScoreText.chipTotal, { score: FormatScore(total) });
+    const totalText = scoreText.chipTotal({ score: FormatScore(total) });
     if (row.count === null || row.unitWeight === undefined)
     {
         return `${totalText[0].toUpperCase()}${totalText.slice(1)}`;
     }
     if (row.exact)
     {
-        return StudioText(ScoreText.exactStacks, {
+        return scoreText.exactStacks({
             count: row.count,
             total: totalText,
         });
@@ -304,12 +286,12 @@ function perUnitTitle(
         total,
     );
     const heroNote = count !== ownCount
-        ? StudioText(ScoreText.heroBonus, {
+        ? scoreText.heroBonus({
             own: ownCount,
             count,
         })
         : '';
-    return StudioText(ScoreText.perUnit, {
+    return scoreText.perUnit({
         weight: row.unitWeight,
         per: row.per,
         count,
@@ -331,8 +313,8 @@ function chipCountHtml(chip)
 // A row whose part the row above already totals.
 function sharedChipHtml(countHtml)
 {
-    const title = EscapeHtml(StudioText(ScoreText.sharedTitle));
-    const shared = EscapeHtml(StudioText(ScoreText.shared));
+    const title = EscapeHtml(scoreText.sharedTitle());
+    const shared = EscapeHtml(scoreText.shared());
     return `<span class="${FEATURE_SCORE_CLASS} ${IS_ZERO_CLASS}" title="${title}">${countHtml}`
         + `<span class="${FEATURE_TOTAL_CLASS}">${shared}</span></span>`;
 }
@@ -396,10 +378,10 @@ function trendTitle(
     {
         return '';
     }
-    const key = now > then
-        ? ScoreText.trendUp
-        : ScoreText.trendDown;
-    return ` title="${EscapeHtml(StudioText(key, { then: thenLabel }))}"`;
+    const trend = now > then
+        ? scoreText.trendUp
+        : scoreText.trendDown;
+    return ` title="${EscapeHtml(trend({ then: thenLabel }))}"`;
 }
 
 // Arrow after CP: green and down when CP is below the in-game card, red and up when above.
@@ -410,17 +392,17 @@ function cpTrendHtml(scored, before)
         return `<span class="${CP_TREND_CLASS}" ${ARIA_HIDDEN_ATTRIBUTE}></span>`;
     }
     const down = scored.cp < before.cp;
-    const wordsKey = down
-        ? ScoreText.cpDown
-        : ScoreText.cpUp;
-    const words = EscapeHtml(StudioText(wordsKey, { cp: before.cp }));
+    const wordsEntry = down
+        ? scoreText.cpDown
+        : scoreText.cpUp;
+    const words = EscapeHtml(wordsEntry({ cp: before.cp }));
     const trendClassName = down
         ? IS_DOWN_CLASS
         : IS_UP_CLASS;
-    const arrowKey = down
-        ? ScoreText.arrowDown
-        : ScoreText.arrowUp;
-    const arrow = EscapeHtml(StudioText(arrowKey));
+    const arrowEntry = down
+        ? scoreText.arrowDown
+        : scoreText.arrowUp;
+    const arrow = EscapeHtml(arrowEntry());
     const cpTrendClass = `${CP_TREND_CLASS} ${trendClassName}`;
     const attributes = `class="${cpTrendClass}" title="${words}" aria-label="${words}"`;
     return `<span ${attributes}>${arrow}</span>`;
@@ -455,7 +437,7 @@ function rankTitleAttribute(
     {
         return '';
     }
-    const was = StudioText(ScoreText.wasBefore, { rank: RankName(baseRank) });
+    const was = scoreText.wasBefore({ rank: RankName(baseRank) });
     return ` title="${EscapeHtml(was)}"`;
 }
 
@@ -496,7 +478,7 @@ function raritySummaryHtml(scored, before)
         )
         : '';
     const overridden = scored.overridden
-        ? StudioText(ScoreText.overridden)
+        ? scoreText.overridden()
         : '';
     return `<span class="${SummaryClass.rarity}${trend}"${title}>${
         EscapeHtml(rarity)
@@ -505,7 +487,7 @@ function raritySummaryHtml(scored, before)
 
 function cpSummaryHtml(scored, before)
 {
-    const cpText = EscapeHtml(StudioText(ScoreText.cp, { cp: scored.cp }));
+    const cpText = EscapeHtml(scoreText.cp({ cp: scored.cp }));
     return `<span class="${SummaryClass.cp}">${cpText}</span>${cpTrendHtml(scored, before)}`;
 }
 

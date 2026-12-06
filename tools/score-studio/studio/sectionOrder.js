@@ -4,10 +4,9 @@
 // sectionOrderModel.js and the dragging in sectionDrag.js.
 import orderConfig from './sectionOrder.json' with { type: 'json' };
 import { state } from './studioState.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import { SaveDraft } from './draft.js';
 import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
-import { StudioText } from '../studioText.js';
 import { WireSectionDrag } from './sectionDrag.js';
 import {
     SECTION_SIZE,
@@ -74,7 +73,7 @@ export function ResetSectionOrder()
     state.sectionOrder = {};
     ApplySectionOrder();
     persist();
-    Toast(StudioText(orderConfig.text.reset));
+    Notify(orderConfig.text.reset);
 }
 
 function containerOf(section)
@@ -100,7 +99,7 @@ function moveByKey(grip, direction)
     MoveSection(section, target, direction > 0);
     saveContainer(containerOf(section));
     grip.focus();
-    Toast(StudioText(orderConfig.text.moved, { name: titleOf(section) }));
+    Notify(orderConfig.text.moved, { name: titleOf(section) });
 }
 
 /** Adds the draggable headers to every container, then restores the stored order. */

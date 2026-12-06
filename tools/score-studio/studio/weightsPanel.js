@@ -22,26 +22,20 @@ import {
 import { RefreshWeightBulkMenu } from './weightBulkMenu.js';
 import { RenderAddWeightRow } from './weightUsageUi.js';
 import { RenderTurnedOffWeights } from './turnedOffWeights.js';
-import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import { CountText } from './kit/text.js';
+import { BindControls } from './kit/controlBinder.js';
+import panelTable from './weightsPanel.json' with { type: 'json' };
 
-const SEARCH_ID = 'weights-search';
-const GROUP_FILTER_ID = 'weights-group-filter';
-const CONTAINER_ID = 'weights-container';
-const DESCRIPTION_GAPS_ID = 'weights-desc-gaps';
-const WEIGHTS_VIEW = 'weights';
-const SCORING_NOTE_PREFIX = '$';
-const TAG_FEATURE = 'tag';
-const GapsText = Object.freeze({
-    one: 'weightsTab.descriptionGaps.one',
-    many: 'weightsTab.descriptionGaps.many',
-    none: 'weightsTab.descriptionGaps.none',
-});
+const panelIds = panelTable.ids;
+const WEIGHTS_VIEW = panelTable.weightsView;
+const SCORING_NOTE_PREFIX = panelTable.scoringNotePrefix;
+const TAG_FEATURE = panelTable.tagFeature;
+const GAPS_TEXT_PREFIX = panelTable.gapsTextGroup;
 
 // How many scoring tags have no description from the game or the scoring table.
 function renderDescriptionGaps()
 {
-    const gaps = document.getElementById(DESCRIPTION_GAPS_ID);
+    const gaps = document.getElementById(panelIds.descriptionGaps);
     if (!gaps)
     {
         return;
@@ -51,15 +45,7 @@ function renderDescriptionGaps()
             key[0] !== SCORING_NOTE_PREFIX && DescribeFeature(TAG_FEATURE, key).missing
         )
         .length;
-    if (!missing)
-    {
-        gaps.textContent = StudioText(GapsText.none);
-        return;
-    }
-    const key = missing === 1
-        ? GapsText.one
-        : GapsText.many;
-    gaps.textContent = StudioText(key, { count: missing });
+    gaps.textContent = CountText(GAPS_TEXT_PREFIX, missing);
 }
 
 // One card per category the filter and search leave any rows in.
@@ -89,8 +75,8 @@ function renderCategoryCards(
 function weightsFilterState()
 {
     return {
-        query: document.getElementById(SEARCH_ID).value.trim().toLowerCase(),
-        categoryFilter: document.getElementById(GROUP_FILTER_ID).value,
+        query: document.getElementById(panelIds.search).value.trim().toLowerCase(),
+        categoryFilter: document.getElementById(panelIds.groupFilter).value,
     };
 }
 
@@ -123,9 +109,9 @@ export function CurrentShownWeightEntries()
 // `shifts: false` skips rescoring every card for the summary.
 export function RenderWeights({ shifts = true } = {})
 {
-    FillCategoryFilter(document.getElementById(GROUP_FILTER_ID));
+    FillCategoryFilter(document.getElementById(panelIds.groupFilter));
     const { query, categoryFilter } = weightsFilterState();
-    const container = document.getElementById(CONTAINER_ID);
+    const container = document.getElementById(panelIds.container);
     container.innerHTML = '';
     const { shownCount, groups } = renderCategoryCards(
         container,
@@ -159,6 +145,9 @@ export function RenderWeights({ shifts = true } = {})
 // The Weights search box and category filter re-render the rows.
 export function Wire()
 {
-    document.getElementById(SEARCH_ID).addEventListener(DomEvent.Input, RenderWeights);
-    document.getElementById(GROUP_FILTER_ID).addEventListener(DomEvent.Change, RenderWeights);
+    BindControls(
+        panelTable.bindings,
+        { render: RenderWeights },
+        { ids: panelIds },
+    );
 }

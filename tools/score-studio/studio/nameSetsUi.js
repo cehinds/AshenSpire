@@ -28,7 +28,10 @@ import { CloseMenus } from './menus.js';
 import { RenderInspector } from './inspector.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import nameSetsTable from './nameSetsUi.json' with { type: 'json' };
 import {
     ById,
@@ -36,24 +39,22 @@ import {
     MaybeById,
 } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { StorageKeys } from './kit/storage.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.
-const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
-const EMPTY_SETS_JSON = '[]';
-const NAMES_FILE_TYPE = 'application/json';
-const JSON_INDENT = 2;
-const OBJECT_URL_REVOKE_DELAY_MS = 1000;
-const SAVE_CHOICE = 'save';
-const SKIP_CHOICE = 'skip';
-const NAME_SET_INPUT_NAME = 'name-set';
-const DELETE_SET_SELECTOR = '[data-name-set-delete]';
-const POOL_GENERATOR_MODULE = 'poolGenerator';
-const LINK_TAG = 'a';
-const CHECKED_ATTRIBUTE = 'checked';
-const NameSetClass = Object.freeze({
-    row: 'name-set-row',
-    delete: 'name-set-delete',
-});
+const NAME_SETS_STORAGE_KEY = StorageKeys.nameSets;
+const EMPTY_SETS_JSON = nameSetsTable.emptySetsJson;
+const NAMES_FILE_TYPE = nameSetsTable.fileType;
+const JSON_INDENT = nameSetsTable.jsonIndent;
+const OBJECT_URL_REVOKE_DELAY_MS = nameSetsTable.objectUrlRevokeDelayMs;
+const SAVE_CHOICE = nameSetsTable.choices.save;
+const SKIP_CHOICE = nameSetsTable.choices.skip;
+const NAME_SET_INPUT_NAME = nameSetsTable.inputName;
+const DELETE_SET_SELECTOR = nameSetsTable.deleteSelector;
+const POOL_GENERATOR_MODULE = nameSetsTable.poolGeneratorModule;
+const LINK_TAG = nameSetsTable.linkTag;
+const CHECKED_ATTRIBUTE = nameSetsTable.checkedAttribute;
+const NameSetClass = Object.freeze(nameSetsTable.classes);
 const NameSetActions = Object.freeze({
     saveNames,
     openSaveNamesAs: openSaveNamesAsDialog,
@@ -68,20 +69,7 @@ const NameSetActions = Object.freeze({
 });
 const ElementId = Object.freeze(nameSetsTable.elementIds);
 const nameSetBindings = nameSetsTable.bindings;
-const NameSetText = Object.freeze({
-    storageFull: 'cardsTab.nameSets.storageFull',
-    allAutoNamed: 'cardsTab.nameSets.allAutoNamed',
-    autoNameOn: 'cardsTab.nameSets.autoNameOn',
-    restored: 'cardsTab.nameSets.restored',
-    alreadyRestored: 'cardsTab.nameSets.alreadyRestored',
-    saved: 'cardsTab.nameSets.saved',
-    loadFailed: 'cardsTab.nameSets.loadFailed',
-    loaded: 'cardsTab.nameSets.loaded',
-    moreSets: 'cardsTab.nameSets.moreSets',
-    deleteLabel: 'cardsTab.nameSets.deleteLabel',
-    deleteTip: 'cardsTab.nameSets.deleteTip',
-    deleteIcon: 'cardsTab.nameSets.deleteIcon',
-});
+const nameSetText = TextGroup(nameSetsTable.textGroup);
 
 function nameSetById(id)
 {
@@ -99,9 +87,9 @@ function deleteButtonHtml(set)
         return '';
     }
     const id = EscapeHtml(set.id);
-    const label = EscapeHtml(StudioText(NameSetText.deleteLabel, { label: set.label }));
-    const tip = EscapeHtml(StudioText(NameSetText.deleteTip));
-    const icon = EscapeHtml(StudioText(NameSetText.deleteIcon));
+    const label = EscapeHtml(nameSetText.deleteLabel({ label: set.label }));
+    const tip = EscapeHtml(nameSetText.deleteTip());
+    const icon = EscapeHtml(nameSetText.deleteIcon());
     return `<button type="button" class="${NameSetClass.delete}" data-name-set-delete="${id}" `
         + `title="${tip}" aria-label="${label}">${icon}</button>`;
 }
@@ -134,8 +122,8 @@ function renameAll()
     SaveDraft();
     Toast(
         count
-            ? StudioText(NameSetText.autoNameOn, { count })
-            : StudioText(NameSetText.allAutoNamed),
+            ? nameSetText.autoNameOn({ count })
+            : nameSetText.allAutoNamed(),
     );
 }
 
@@ -200,8 +188,8 @@ function restoreSelectedNameSet()
     };
     Toast(
         count
-            ? StudioText(NameSetText.restored, tokens)
-            : StudioText(NameSetText.alreadyRestored, tokens),
+            ? nameSetText.restored(tokens)
+            : nameSetText.alreadyRestored(tokens),
     );
 }
 
@@ -246,10 +234,10 @@ function saveNamesAs(label)
     StoreNameSets();
     RenderNameSetsList();
     const fileName = downloadNameSet(set);
-    Toast(StudioText(NameSetText.saved, {
+    Notify(nameSetText.saved, {
         label: set.label,
         fileName,
-    }));
+    });
 }
 
 function saveNames()
@@ -298,7 +286,7 @@ async function readNameSetsFile(file)
     }
     catch (error)
     {
-        Toast(StudioText(NameSetText.loadFailed, { message: error.message }));
+        Notify(nameSetText.loadFailed, { message: error.message });
         return null;
     }
 }
@@ -318,13 +306,13 @@ function applyLoadedSets(sets)
         autoName: false,
     });
     const more = sets.length > 1
-        ? StudioText(NameSetText.moreSets, { count: sets.length - 1 })
+        ? nameSetText.moreSets({ count: sets.length - 1 })
         : '';
-    Toast(StudioText(NameSetText.loaded, {
+    Notify(nameSetText.loaded, {
         label: set.label,
         count,
         more,
-    }));
+    });
 }
 
 async function loadNamesFile(event)
@@ -404,7 +392,7 @@ export function StoreNameSets()
     }
     catch
     {
-        Toast(StudioText(NameSetText.storageFull));
+        Notify(nameSetText.storageFull);
     }
 }
 

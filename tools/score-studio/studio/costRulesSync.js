@@ -2,10 +2,8 @@
 import config from './costRulesSync.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { SyncAllViews } from './views.js';
-import {
-    SCORING_FILE_PATH,
-    SCORING_FILE_SAVED_EVENT,
-} from './scoringFileEvent.js';
+import { SCORING_FILE_PATH } from './scoringFileEvent.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const {
     costsSection,
@@ -41,8 +39,12 @@ function applySavedScoring(event)
     SyncAllViews();
 }
 
-/** Listens for the Game rules editor's scoring save. */
+/** Listens for the Game rules editor's scoring save, from costRulesSync.json's bindings. */
 export function Wire()
 {
-    document.addEventListener(SCORING_FILE_SAVED_EVENT, applySavedScoring);
+    BindControls(
+        config.bindings,
+        { applySavedScoring },
+        { ids: config },
+    );
 }

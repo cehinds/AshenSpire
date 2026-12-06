@@ -2,25 +2,18 @@
 // settings, the moves and edits that change it, and how it goes back into the config file.
 import viewTable from './cardIconsView.json' with { type: 'json' };
 import { ResolveRailConfig } from '../../../src/model/cardIconRailConfig.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 
-const NOTE_KEY = '$note';
-const PATH_SEPARATOR = '.';
-const SLUG_SEPARATOR = '-';
-const NOT_FOUND = -1;
-const JSON_INDENT = 2;
-const FILE_ENDING = '\n';
+const modelConfig = viewTable.model;
+const NOTE_KEY = modelConfig.noteField;
+const PATH_SEPARATOR = modelConfig.pathSeparator;
+const SLUG_SEPARATOR = modelConfig.slugSeparator;
+const NOT_FOUND = modelConfig.notFound;
+const JSON_INDENT = modelConfig.jsonIndent;
+const FILE_ENDING = modelConfig.fileEnding;
 const { baseTemplateId } = viewTable;
-const DynamicNotePrefix = Object.freeze({
-    groupMax: 'base.groupMax.',
-    templates: 'templates.',
-    icons: 'base.icons.',
-});
-const NoteText = Object.freeze({
-    groupMax: 'cardIcons.notes.groupMax',
-    templateOverride: 'cardIcons.notes.templateOverride',
-    iconOutlineWidth: 'cardIcons.notes.iconOutlineWidth',
-});
+const DynamicNotePrefix = Object.freeze(modelConfig.dynamicNotePrefixes);
+const noteText = TextGroup(modelConfig.notesTextGroup);
 
 export function CloneValue(value)
 {
@@ -285,19 +278,19 @@ function dynamicNoteFor(leaf, railDocument)
     {
         const id = path.slice(DynamicNotePrefix.groupMax.length);
         const group = railDocument.base.groups.find(candidate => candidate.id === id);
-        return StudioText(NoteText.groupMax, { name: group?.name || id });
+        return noteText.groupMax({ name: group?.name || id });
     }
     if (path.startsWith(DynamicNotePrefix.templates))
     {
         const [, templateId, , ...rest] = path.split(PATH_SEPARATOR);
         const template = railDocument.templates[templateId];
-        return StudioText(NoteText.templateOverride, {
+        return noteText.templateOverride({
             name: template?.name || templateId,
             path: rest.join(PATH_SEPARATOR),
         });
     }
     const [, , iconId] = path.split(PATH_SEPARATOR);
-    return StudioText(NoteText.iconOutlineWidth, { icon: iconId });
+    return noteText.iconOutlineWidth({ icon: iconId });
 }
 
 /** Rewrites the notes that follow the data (group caps, template and icon numbers). */

@@ -6,7 +6,7 @@ import { CARD_TYPE_ROWS, SetCardKind } from './cardModel.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import { DomEvent } from './kit/dom.js';
 import {
     ApplyCardTypeMigration,
@@ -144,7 +144,7 @@ function runMigration(controls, dialog)
     SaveDraft();
     SyncAllViews();
     StudioUi.cardSaveButtonUi?.refresh?.();
-    Toast(StudioText(text.applied, { count: updatedCount }));
+    Notify(text.applied, { count: updatedCount });
 }
 
 function buildActionRow()

@@ -52,5 +52,13 @@
     "url",
     "tel",
     "password"
+  ],
+  "bindings": [
+    {
+      "$note": "One document keydown listener runs Escape and every chord.",
+      "global": "document",
+      "event": "keydown",
+      "action": "onKeydown"
+    }
   ]
 }

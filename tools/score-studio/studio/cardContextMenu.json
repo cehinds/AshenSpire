@@ -41,5 +41,30 @@
     "delete": "cardsTab.contextMenu.delete",
     "deleteSelected": "cardsTab.contextMenu.deleteSelected",
     "protectedHint": "cardsTab.contextMenu.protectedHint"
-  }
+  },
+  "bindings": [
+    {
+      "$note": "Wired in order when the grid exists: a tile's right-click opens the menu; a press outside it, Escape or any scroll (captured) closes it. idPath and eventPath are paths into this file.",
+      "idPath": "gridId",
+      "eventPath": "contextMenuEvent",
+      "action": "openForTile"
+    },
+    {
+      "global": "document",
+      "eventPath": "pointerDownEvent",
+      "action": "closeOutside"
+    },
+    {
+      "global": "document",
+      "event": "keydown",
+      "key": "Escape",
+      "action": "close"
+    },
+    {
+      "global": "window",
+      "eventPath": "scrollEvent",
+      "action": "close",
+      "capture": true
+    }
+  ]
 }

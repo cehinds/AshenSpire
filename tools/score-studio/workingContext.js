@@ -1,5 +1,6 @@
 // Headless helpers for the active card and item and the library view state.
 // studio.js wires them in.
+import { StorageKeys } from './studio/kit/storage.js';
 
 export const GalleryKind = Object.freeze({
     Cards: 'cards',
@@ -12,7 +13,7 @@ export const Galleries = Object.freeze([
 ]);
 
 // View state only, kept apart from the draft, snapshots and Studio bundles.
-export const WorkingContextKey = 'ashenspire:scoreStudioWorkingContext:v1';
+export const WorkingContextKey = StorageKeys.workingContext;
 
 // Each gallery tile's id data attribute, without the data- prefix.
 export const TileIdAttribute = Object.freeze({

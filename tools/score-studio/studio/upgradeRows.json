@@ -52,5 +52,23 @@
     "remove": "cardsTab.upgradeRows.remove"
   },
   "removeGlyph": "×",
-  "buttonType": "button"
+  "buttonType": "button",
+  "bindings": [
+    {
+      "$note": "Wired in order on the upgrade list when it exists: focus ends the edit burst, typing applies live, a change commits. idPath and eventPath are paths into this file.",
+      "idPath": "listId",
+      "eventPath": "events.burstEnd",
+      "action": "endBurst"
+    },
+    {
+      "idPath": "listId",
+      "eventPath": "events.live",
+      "action": "live"
+    },
+    {
+      "idPath": "listId",
+      "eventPath": "events.commit",
+      "action": "commit"
+    }
+  ]
 }

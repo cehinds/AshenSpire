@@ -1,0 +1,25 @@
+{
+  "$note": "The inspector's Add Feature dropdown config, read by studio/addFeatureList.js: prefixes, HTML tags, text groups, and default pick-best flag.",
+  "scoringNotePrefix": "$",
+  "keySeparator": ".",
+  "prefixes": {
+    "effect": "effect:",
+    "status": "status:",
+    "keyword": "kw:",
+    "tag": "tag:"
+  },
+  "applyStatusOp": "applyStatus",
+  "gainBarrierOp": "gainBarrier",
+  "tags": {
+    "group": "optgroup",
+    "option": "option"
+  },
+  "groupOptionSelector": "optgroup option",
+  "textGroups": {
+    "addFeature": "editorDock.addFeature",
+    "effects": "editorDock.addFeature.effects",
+    "weightsGroups": "weightsTab.groups",
+    "rowLabels": "weightsTab.rowLabels"
+  },
+  "defaultPickBest": false
+}

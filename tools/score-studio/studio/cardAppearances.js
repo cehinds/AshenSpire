@@ -10,7 +10,7 @@ import { ContentApi } from '../contentEditor/contentApi.js';
 import { StudioText } from '../studioText.js';
 import { state, StudioUi } from './studioState.js';
 import { isLocalServer } from './studioEnv.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import {
     CollectCardAppearances,
     RemoveCardPoolCard,
@@ -121,7 +121,7 @@ async function saveContentFile(
     );
     if (!isLocalServer)
     {
-        Toast(StudioText(text.draftOnly));
+        Notify(text.draftOnly);
         return true;
     }
     try
@@ -134,13 +134,13 @@ async function saveContentFile(
         setBase(serialized);
         if (announce)
         {
-            Toast(StudioText(text.saved, { file: path }));
+            Notify(text.saved, { file: path });
         }
         return true;
     }
     catch (error)
     {
-        Toast(StudioText(text.saveFailed, { message: error.message }));
+        Notify(text.saveFailed, { message: error.message });
         return false;
     }
 }

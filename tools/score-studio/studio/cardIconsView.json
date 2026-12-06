@@ -199,5 +199,19 @@
     "cancel": "cancel",
     "confirm": "confirm"
   },
-  "iconListLimit": 60
+  "iconListLimit": 60,
+  "model": {
+    "noteField": "$note",
+    "pathSeparator": ".",
+    "slugSeparator": "-",
+    "notFound": -1,
+    "jsonIndent": 2,
+    "fileEnding": "\n",
+    "notesTextGroup": "cardIcons.notes",
+    "dynamicNotePrefixes": {
+      "groupMax": "base.groupMax.",
+      "templates": "templates.",
+      "icons": "base.icons."
+    }
+  }
 }

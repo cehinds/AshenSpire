@@ -9,6 +9,13 @@ const fixture = {
     rowSelector: '[data-row]',
     click: 'click',
     change: 'change',
+    globalName: 'fakeGlobal',
+    unknownGlobal: 'noSuchGlobal',
+    escape: 'Escape',
+    enter: 'Enter',
+    slot: 'A',
+    eventPath: 'events.saved',
+    selectorAllPath: 'selectors.rows',
 };
 
 class FakeElement
@@ -269,4 +276,126 @@ test('BindControls checks an optional row that matches nothing for its action an
     const actions = { missing: () => null };
     assert.throws(() => BindControls([noEvent], actions), /has no event/);
     assert.equal(typeof event, 'string');
+});
+
+test('BindControls binds a global row to that page-wide object, with capture', t =>
+{
+    const { save } = fakePage();
+    const page = new FakeElement(null);
+    const captures = [];
+    page.addEventListener = (type, listener, capture) =>
+    {
+        captures.push(capture);
+        page.listeners.push({
+            type,
+            listener,
+        });
+    };
+    globalThis[fixture.globalName] = page;
+    t.after(() =>
+    {
+        delete globalThis[fixture.globalName];
+    });
+    const actions = { close: () => null };
+    const rows = [
+        {
+            global: fixture.globalName,
+            event: fixture.click,
+            action: 'close',
+            capture: true,
+        },
+    ];
+    BindControls(rows, actions);
+    assert.equal(page.listeners[0].listener, actions.close);
+    assert.deepEqual(captures, [true]);
+    const unknown = {
+        ...rows[0],
+        global: fixture.unknownGlobal,
+        optional: true,
+    };
+    assert.throws(() => BindControls([unknown], actions), /unknown global: noSuchGlobal/);
+    assert.equal(save.listeners.length, 0);
+});
+
+test('BindControls runs a key row only for that key', () =>
+{
+    const { save } = fakePage();
+    const calls = [];
+    const actions = { close: (event, slot) => calls.push(`${event.key}:${slot}`) };
+    const rows = [
+        {
+            id: fixture.saveId,
+            event: fixture.click,
+            action: 'close',
+            key: fixture.escape,
+            args: [fixture.slot],
+        },
+    ];
+    BindControls(rows, actions);
+    const listener = save.listeners[0].listener;
+    listener({ key: fixture.enter });
+    listener({ key: fixture.escape });
+    assert.deepEqual(calls, [`${fixture.escape}:${fixture.slot}`]);
+});
+
+test('BindControls refuses a delegate row with key or capture', () =>
+{
+    fakePage();
+    const actions = { pick: () => null };
+    const row = {
+        id: fixture.listId,
+        event: fixture.click,
+        delegate: fixture.rowSelector,
+        action: 'pick',
+    };
+    const withKey = {
+        ...row,
+        key: fixture.escape,
+    };
+    const withCapture = {
+        ...row,
+        capture: true,
+    };
+    assert.throws(() => BindControls([withKey], actions), /cannot combine delegate/);
+    assert.throws(() => BindControls([withCapture], actions), /cannot combine delegate/);
+});
+
+test('BindControls fills <field>Path fields from the id table', () =>
+{
+    const { save, list } = fakePage();
+    const actions = { saved: () => null };
+    const row = {
+        id: fixture.saveId,
+        eventPath: fixture.eventPath,
+        action: 'saved',
+    };
+    const ids = {
+        events: { saved: fixture.change },
+        selectors: { rows: fixture.rowSelector },
+    };
+    BindControls(
+        [row],
+        actions,
+        { ids },
+    );
+    assert.equal(save.listeners[0].type, fixture.change);
+    assert.throws(() => BindControls([row], actions), /unknown path: events.saved/);
+    const seen = [];
+    globalThis.document.querySelectorAll = selector =>
+    {
+        seen.push(selector);
+        return [list];
+    };
+    const allRow = {
+        selectorAllPath: fixture.selectorAllPath,
+        event: fixture.click,
+        action: 'saved',
+    };
+    BindControls(
+        [allRow],
+        actions,
+        { ids },
+    );
+    assert.deepEqual(seen, [fixture.rowSelector]);
+    assert.equal(list.listeners[0].listener, actions.saved);
 });

@@ -16,7 +16,7 @@ import {
     addSelectedCardsToDeck,
     removeSelectedCardsFromDeck,
 } from '../cardSelection.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import contextTable from './contextFields.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 
@@ -30,18 +30,7 @@ const ContextView = Object.freeze({
     design: 'design',
     decks: 'decks',
 });
-const DeckText = Object.freeze({
-    template: 'editorDock.deckFields.template',
-    templateTip: 'editorDock.deckFields.templateTip',
-    remove: 'editorDock.deckFields.remove',
-    removeLabel: 'editorDock.deckFields.removeLabel',
-    empty: 'editorDock.deckFields.empty',
-    addLabel: 'editorDock.deckFields.addLabel',
-    addPrompt: 'editorDock.deckFields.addPrompt',
-    noOtherDeck: 'editorDock.deckFields.noOtherDeck',
-    removed: 'editorDock.deckFields.removed',
-    added: 'editorDock.deckFields.added',
-});
+const deckText = TextGroup('editorDock.deckFields');
 // The row markup keeps the line breaks and indents it has always had.
 const ROW_LINE_BREAK = '\n      ';
 const ROW_END = '\n    </div>';
@@ -57,17 +46,17 @@ function deckTokens(def, deck)
 
 function templateMarkHtml()
 {
-    const tip = EscapeHtml(StudioText(DeckText.templateTip));
-    const label = StudioText(DeckText.template);
+    const tip = EscapeHtml(deckText.templateTip());
+    const label = deckText.template();
     return `<span class="deck-context-template" title="${tip}">${label}</span>`;
 }
 
 function removeButtonHtml(def, deck)
 {
-    const label = EscapeHtml(StudioText(DeckText.removeLabel, deckTokens(def, deck)));
+    const label = EscapeHtml(deckText.removeLabel(deckTokens(def, deck)));
     const classes = 's-btn s-btn-sm deck-context-remove';
     return `<button type="button" class="${classes}" data-deck-remove="${EscapeHtml(deck.id)}" `
-        + `aria-label="${label}">${StudioText(DeckText.remove)}</button>`;
+        + `aria-label="${label}">${deckText.remove()}</button>`;
 }
 
 // Deck ids hold no duplicates (resolveStudioDeck), so a row needs no copy count.
@@ -89,13 +78,13 @@ function deckOptionHtml(deck)
 
 function addSelectHtml(def, addable)
 {
-    const label = EscapeHtml(StudioText(DeckText.addLabel, { card: def.name }));
+    const label = EscapeHtml(deckText.addLabel({ card: def.name }));
     const disabled = addable.length
         ? ''
         : 'disabled';
-    const prompt = StudioText(addable.length
-        ? DeckText.addPrompt
-        : DeckText.noOtherDeck);
+    const prompt = addable.length
+        ? deckText.addPrompt()
+        : deckText.noOtherDeck();
     const options = addable.map(deckOptionHtml).join('');
     return `<select class="deck-context-add" aria-label="${label}" ${disabled}>`
         + `<option value="">${prompt}</option>${options}</select>`;
@@ -103,7 +92,7 @@ function addSelectHtml(def, addable)
 
 function emptyHtml()
 {
-    return `<p class="studio-muted deck-context-empty">${StudioText(DeckText.empty)}</p>`;
+    return `<p class="studio-muted deck-context-empty">${deckText.empty()}</p>`;
 }
 
 function isAddableDeck(deck, def)
@@ -156,7 +145,7 @@ function removeDeck(event, { def, decks })
             deck.id,
             [def.id],
         ),
-        StudioText(DeckText.removed, deckTokens(def, deck)),
+        deckText.removed(deckTokens(def, deck)),
     ));
 }
 
@@ -173,7 +162,7 @@ function addDeck(event, { def, decks })
             deck.id,
             [def.id],
         ),
-        StudioText(DeckText.added, deckTokens(def, deck)),
+        deckText.added(deckTokens(def, deck)),
     ));
 }
 

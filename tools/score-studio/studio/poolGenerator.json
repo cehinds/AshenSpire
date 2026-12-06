@@ -1,0 +1,52 @@
+{
+  "$note": "The Generate cards dialog, read by studio/poolGenerator.js: its element ids, and the bindings Wire() adds in order (each idPath is a path to an id in ids).",
+  "ids": {
+    "$note": "The dialog, its form body, preview, seed field and buttons in index.html.",
+    "body": "gen-body",
+    "preview": "gen-preview",
+    "modal": "generate-cards-modal",
+    "seed": "gen-pool-seed",
+    "openButton": "btn-generate-cards",
+    "defaultsButton": "btn-gen-defaults",
+    "previewButton": "btn-gen-preview",
+    "applyButton": "btn-gen-apply"
+  },
+  "bindings": [
+    {
+      "idPath": "openButton",
+      "event": "click",
+      "action": "open"
+    },
+    {
+      "$note": "Any edit in the form body updates the sums; a click there may roll a new seed.",
+      "idPath": "body",
+      "event": "input",
+      "action": "updateSums"
+    },
+    {
+      "idPath": "body",
+      "event": "change",
+      "action": "updateSums"
+    },
+    {
+      "idPath": "body",
+      "event": "click",
+      "action": "rollSeed"
+    },
+    {
+      "idPath": "defaultsButton",
+      "event": "click",
+      "action": "resetForm"
+    },
+    {
+      "idPath": "previewButton",
+      "event": "click",
+      "action": "preview"
+    },
+    {
+      "idPath": "applyButton",
+      "event": "click",
+      "action": "generate"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$note": "The settings, count form names and error prefixes of kit/text.js (TextGroup, Notify, CountText).",
+  "keySeparator": ".",
+  "noteField": "$note",
+  "thenField": "then",
+  "keyField": "key",
+  "stringType": "string",
+  "objectType": "object",
+  "functionType": "function",
+  "forms": {
+    "none": "none",
+    "one": "one",
+    "many": "many",
+    "other": "other"
+  },
+  "counts": {
+    "zero": 0,
+    "singular": 1
+  },
+  "errors": {
+    "unknownGroup": "Score Studio text group is unknown: ",
+    "unknownEntry": "Score Studio text key is unknown: "
+  }
+}

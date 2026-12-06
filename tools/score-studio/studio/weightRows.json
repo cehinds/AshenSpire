@@ -1,0 +1,36 @@
+{
+  "$note": "Weight row groups and field identifiers, read by studio/weightRows.js: count rule fallbacks, group ids, separator, rank/count field names, and StudioText groups.",
+  "countRuleFallbacks": {
+    "effectCount": 5,
+    "drawbackCount": -5
+  },
+  "groups": {
+    "costs": "costs",
+    "effects": "effects",
+    "statuses": "statuses",
+    "keywords": "keywords",
+    "rarity": "rarity",
+    "rank": "rank",
+    "categories": "categories",
+    "tags": "tags",
+    "upgradeTags": "upgradeTags",
+    "items": "items",
+    "gearFields": "gearFields"
+  },
+  "keySeparator": ":",
+  "hybridCategory": "hybrid",
+  "fixedCostPer": 1,
+  "countRules": {
+    "effectCount": "effectCount",
+    "drawbackCount": "drawbackCount"
+  },
+  "rankFields": {
+    "unrankedMax": "unrankedMax",
+    "width": "width",
+    "maxRank": "maxRank"
+  },
+  "textGroups": {
+    "rowLabels": "weightsTab.rowLabels",
+    "groups": "weightsTab.groups"
+  }
+}
