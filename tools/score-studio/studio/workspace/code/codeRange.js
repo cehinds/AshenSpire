@@ -11,6 +11,7 @@ const PIXELS = 'px';
 const MILLISECONDS = 'ms';
 const ANIMATION_DELAY = 'animationDelay';
 const ZERO = 0;
+const LINE_BREAK = '\n';
 const FIRST_LINE = 1;
 const marks = new Map();
 let scrollPath = null;
@@ -29,9 +30,13 @@ export function MarkRecordRange(path, recordPath)
 export function MarkedRange(path, text)
 {
     const mark = marks.get(path);
-    return mark
+    const range = mark
         ? PathRange(text, mark.recordPath)
         : null;
+    return range && {
+        ...range,
+        whole: range.startLine <= FIRST_LINE && range.endLine >= text.split(LINE_BREAK).length,
+    };
 }
 
 /** True once for the file a mark was just made in: its next draw should scroll to the range. */
@@ -70,6 +75,7 @@ export function BuildRangeBand(path)
 export function PlaceRangeBand(band, range, metrics)
 {
     band.hidden = !range;
+    band.classList.toggle(classes.whole, Boolean(range?.whole));
     if (!range)
     {
         return;

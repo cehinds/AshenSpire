@@ -23,7 +23,8 @@
     "indexFormat": "[{index}]",
     "maxMenuRows": 200,
     "dropGlyph": "▾",
-    "currentGlyph": "✓"
+    "currentGlyph": "✓",
+    "collapseGlyph": "…"
   },
   "classes": {
     "preview": "preview",
@@ -37,6 +38,8 @@
     "current": "current",
     "rangeBand": "code-range",
     "crumbDrop": "crumb-drop",
-    "crumbGroup": "crumb-group"
+    "crumbGroup": "crumb-group",
+    "crumbMore": "crumb-more",
+    "whole": "whole"
   }
 }

@@ -10,6 +10,13 @@
   0% { background: rgba(224, 168, 74, .38); }
   100% { background: rgba(224, 168, 74, .06); }
 }
+/* The whole document is not a range worth a tint: it only flashes once. */
+.code-editor > .code-range.whole { background: none; border-left: 0; }
+.code-editor > .code-range.whole.flash { animation-name: code-range-flash-whole; }
+@keyframes code-range-flash-whole {
+  0% { background: rgba(224, 168, 74, .22); }
+  100% { background: rgba(224, 168, 74, 0); }
+}
 .code-gutter .gl.in-range { border-left: 2px solid rgba(224, 168, 74, .55); padding-left: 2px; }
 .code-crumbs {
   display: flex; align-items: center; gap: 2px; padding: 2px 8px; flex: none; min-height: 22px;
@@ -24,6 +31,9 @@
 .code-crumbs .crumb-group { display: inline-flex; align-items: center; }
 .code-crumbs .crumb-group .crumb-drop { padding: 1px 2px; opacity: .7; }
 .code-crumbs .crumb-group.current .crumb { color: var(--fg); }
+.code-crumbs .crumb-more { border: 0; background: none; color: inherit; font: inherit; padding: 1px 4px; border-radius: 4px; cursor: pointer; }
+.code-crumbs .crumb-more:hover { background: var(--raised); color: var(--fg); }
+.code-crumbs { min-width: 0; }
 .code-crumbs .crumb-sep { opacity: .6; padding: 0 1px; }
 @media (prefers-reduced-motion: reduce) {
   .code-editor > .code-range.flash { animation: none; }
