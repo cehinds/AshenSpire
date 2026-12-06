@@ -178,6 +178,7 @@ coverage*.info
 # The Score Studio coverage map is authored data, not a test coverage report.
 !docs/score-studio/coverage.json
 !docs/score-studio/coverage-rules.json
+!docs/score-studio/coverage-floor.json
 
 # Visual Studio code coverage results
 *.coverage
