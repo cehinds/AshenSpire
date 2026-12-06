@@ -33,12 +33,12 @@ const RECORD = {
 };
 const INDEX = {
     indexes: {
-        kind: { thing: [{ role: 'definition', file: 'a/thing.json', line: 1 }] },
+        kind: { thing: [{ role: 'definition', file: 'a/thing.json', anchor: { mode: 'symbol', name: 'n1' } }] },
         op: {
-            alpha: [{ role: 'handler', file: 'a/ops.js', line: 10 }],
-            gamma: [{ role: 'handler', file: 'a/ops.js', line: 30 }],
+            alpha: [{ role: 'handler', file: 'a/ops.js', anchor: { mode: 'symbol', name: 'n10' } }],
+            gamma: [{ role: 'handler', file: 'a/ops.js', anchor: { mode: 'symbol', name: 'n30' } }],
         },
-        event: { ping: [{ role: 'emitter', file: 'a/ops.js', line: 10 }] },
+        event: { ping: [{ role: 'emitter', file: 'a/ops.js', anchor: { mode: 'symbol', name: 'n10' } }] },
     },
 };
 
@@ -67,8 +67,8 @@ test('a link with no place in the index is dropped, and places repeat only once'
         ['kind:thing', 'op:alpha', 'op:gamma', 'event:ping'],
     );
     assert.deepEqual(
-        AllPlaces(groups).map(place => `${place.file}:${place.line}`),
-        ['a/thing.json:1', 'a/ops.js:10', 'a/ops.js:30'],
+        AllPlaces(groups).map(place => `${place.file}:${place.anchor.name}`),
+        ['a/thing.json:n1', 'a/ops.js:n10', 'a/ops.js:n30'],
     );
 });
 
@@ -119,11 +119,11 @@ test('references come from ref fields and the references a kind file lists', () 
 
 test('a place shared by several lookups is listed once, under the first', () =>
 {
-    const shared = { role: 'validator', file: 'a/check.js', line: 5 };
+    const shared = { role: 'validator', file: 'a/check.js', anchor: { mode: 'symbol', name: 'n5' } };
     const groups = [
-        { index: 'op', key: 'one', places: [shared, { role: 'handler', file: 'a/one.js', line: 1 }] },
+        { index: 'op', key: 'one', places: [shared, { role: 'handler', file: 'a/one.js', anchor: { mode: 'symbol', name: 'n1' } }] },
         { index: 'op', key: 'two', places: [shared] },
-        { index: 'op', key: 'three', places: [shared, { role: 'handler', file: 'a/three.js', line: 9 }] },
+        { index: 'op', key: 'three', places: [shared, { role: 'handler', file: 'a/three.js', anchor: { mode: 'symbol', name: 'n9' } }] },
     ];
     assert.deepEqual(
         GroupsWithoutRepeats(groups).map(group => [group.key, group.places.length]),

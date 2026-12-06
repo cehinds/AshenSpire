@@ -29,11 +29,9 @@
     "listener": "Heard in"
   },
   "place": {
-    "$note": "How a place in the code reads in the Go to code menu: {role} {symbol} {file} {name} {line}.",
+    "$note": "How a place in the code reads in the Go to code menu: {role} {symbol} {file}.",
     "label": "{role}  {symbol}",
-    "labelNoSymbol": "{role}  {file}",
-    "hint": "{name}:{line}",
-    "tip": "{file}:{line}"
+    "labelNoSymbol": "{role}  {file}"
   },
   "peek": {
     "$note": "The Peek JSON popup.",
@@ -62,6 +60,7 @@
     "$note": "What a navigation action says when it cannot run.",
     "noJson": "{name} has no JSON file to open.",
     "noSource": "Could not open {file}.",
+    "lineMissing": "Opened {file} at the top; the code this place pointed at has moved or been renamed.",
     "nothingChosen": "Select a record first."
   }
 }

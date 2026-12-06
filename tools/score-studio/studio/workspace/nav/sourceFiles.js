@@ -2,6 +2,7 @@
 // for the session, and listed in the shape the explorer gives its files.
 import explorer from '../config/explorerConfig.js';
 import nav from '../config/nav.json' with { type: 'json' };
+import { ResolveLine } from '../../../../code-index/resolveLine.js';
 
 const { kinds, paths } = explorer;
 const texts = new Map();
@@ -34,6 +35,18 @@ export async function LoadSourceText(file)
     }
     texts.set(file, await response.text());
     return true;
+}
+
+/**
+ * The line an index place names in its file's current text, or null when the text no longer
+ * holds it (or has not been read). The index keeps anchors, so edits never stale it.
+ */
+export function LineOfPlace(place)
+{
+    const text = SourceTextOf(place.file);
+    return text === NO_TEXT
+        ? null
+        : ResolveLine(text, place.anchor);
 }
 
 /** The explorer's file record for a source file, the shape the Code view's tabs take. */

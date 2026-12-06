@@ -5,7 +5,9 @@ import { SelectEntry } from '../gallery/galleryActions.js';
 import { OpenTab } from '../code/codeState.js';
 import { RevealLine } from '../code/codeView.js';
 import { RevealPane } from '../hosted/revealPane.js';
-import { LoadSourceText, SourceFileRecord } from './sourceFiles.js';
+import { LineOfPlace, LoadSourceText, SourceFileRecord } from './sourceFiles.js';
+
+const TOP_LINE = 1;
 
 const { panes } = explorer;
 
@@ -33,17 +35,28 @@ export function OpenRecordJson(kindId, id)
     return true;
 }
 
-/** Opens a repository file read-only in the Code view with the line selected. */
-export async function OpenSourceAt(file, line)
+/**
+ * Opens an index place read-only in the Code view with its line selected; the line comes from
+ * the file's current text. Resolves { opened, found }: found is false when the file opened at
+ * its top because the anchor is gone.
+ */
+export async function OpenSourceAt(place)
 {
-    const loaded = await LoadSourceText(file);
+    const loaded = await LoadSourceText(place.file);
     if (!loaded)
     {
-        return false;
+        return {
+            opened: false,
+            found: false,
+        };
     }
-    const record = SourceFileRecord(file);
-    RevealLine(record.path, line);
+    const line = LineOfPlace(place);
+    const record = SourceFileRecord(place.file);
+    RevealLine(record.path, line ?? TOP_LINE);
     OpenTab(record);
     RevealPane(panes.code);
-    return true;
+    return {
+        opened: true,
+        found: line !== null,
+    };
 }

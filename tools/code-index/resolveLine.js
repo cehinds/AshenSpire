@@ -65,7 +65,11 @@ const Resolvers = Object.freeze({
         declaredEntries(tokens, anchor, ListStrings),
         anchor.key,
     ),
-    [AnchorModes.call]: (tokens, anchor) => siteLine(CallStrings(tokens, anchor.via), tokens, anchor),
+    [AnchorModes.call]: (tokens, anchor) => siteLine(
+        CallStrings(tokens, anchor.via),
+        tokens,
+        anchor,
+    ),
     [AnchorModes.compare]: (tokens, anchor) => siteLine(
         ComparedStrings(tokens, anchor.via),
         tokens,

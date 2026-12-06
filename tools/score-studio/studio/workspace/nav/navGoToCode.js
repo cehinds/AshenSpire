@@ -36,10 +36,14 @@ function fileName(file)
 
 async function openPlace(place)
 {
-    const opened = await OpenSourceAt(place.file, place.line);
-    if (!opened)
+    const result = await OpenSourceAt(place);
+    if (!result.opened)
     {
         WorkspaceToast(words('toasts.noSource', { file: place.file }), null);
+    }
+    else if (!result.found)
+    {
+        WorkspaceToast(words('toasts.lineMissing', { file: fileName(place.file) }), null);
     }
 }
 
@@ -58,14 +62,8 @@ function placeEntry(place)
     return {
         icon: nav.menu.icon,
         label,
-        hint: words('place.hint', {
-            name: fileName(place.file),
-            line: place.line,
-        }),
-        tip: words('place.tip', {
-            file: place.file,
-            line: place.line,
-        }),
+        hint: fileName(place.file),
+        tip: place.file,
         run: () => openPlace(place),
     };
 }

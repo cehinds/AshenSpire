@@ -6,7 +6,14 @@ import { OpenTab } from '../code/codeState.js';
 import { RevealLine } from '../code/codeView.js';
 import { FindRecord } from '../kinds/kindRecords.js';
 import { RecordCodePlaces } from './codeIndex.js';
-import { LoadSourceText, SourceFileRecord, SourceTextOf } from './sourceFiles.js';
+import {
+    LineOfPlace,
+    LoadSourceText,
+    SourceFileRecord,
+    SourceTextOf,
+} from './sourceFiles.js';
+
+const TOP_LINE = 1;
 
 const NO_PLACES = [];
 const NO_FILES = [];
@@ -27,7 +34,7 @@ function openWhenLoaded(place)
         if (loaded && FollowMode() === FollowModes.related)
         {
             const file = SourceFileRecord(place.file);
-            RevealLine(file.path, place.line);
+            RevealLine(file.path, LineOfPlace(place) ?? TOP_LINE);
             OpenTab(file);
         }
     });
