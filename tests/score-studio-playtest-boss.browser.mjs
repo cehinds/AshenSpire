@@ -162,21 +162,17 @@ async function assertShortenedReplayCarriesDefBaseline(browser, server)
             [],
             state.SessionBaselines(),
         );
-        const frame = document.getElementById('play-game-frame');
-        window.sentReplay = null;
-        frame.addEventListener('load', () =>
+        // The carried records go to the reloading game through the tab's session storage.
+        window.storedBaselines = null;
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(key, value)
         {
-            const gameWindow = frame.contentWindow;
-            const relay = gameWindow.postMessage;
-            gameWindow.postMessage = (message, ...rest) =>
+            if (key === protocol.watch.replay.baselinesKey)
             {
-                if (message?.kind === protocol.watch.toGame.replay)
-                {
-                    window.sentReplay = message.payload;
-                }
-                return relay.call(gameWindow, message, ...rest);
-            };
-        });
+                window.storedBaselines = value;
+            }
+            return setItem.call(this, key, value);
+        };
         window.defReplayDone = false;
         player.PlayReplay(record, def.count, {
             onDone: () =>
@@ -194,7 +190,7 @@ async function assertShortenedReplayCarriesDefBaseline(browser, server)
     await page.waitForFunction(() => window.defReplayDone, null, { timeout: 90000 });
     await WaitForReplayIdle(page);
     await Pause(1500);
-    const lead = await page.evaluate(() => window.sentReplay?.commands?.[0]?.patch ?? []);
+    const lead = JSON.parse(await page.evaluate(() => window.storedBaselines ?? '[]'));
     assert.deepEqual(
         lead.map((change) => [change.kind, change.registry, change.id, change.path, change.value]),
         [['def', 'enemies', BOSS_ID, DEF_PATH, ORIGINAL_THRESHOLD]],
