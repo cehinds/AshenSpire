@@ -12,7 +12,8 @@
     "equipment": "item",
     "decks": "deck",
     "loadouts": "loadout",
-    "classes": "class"
+    "classes": "class",
+    "characters": "character"
   },
   "menus": {
     "$note": "The entries of each menu, in order; '-' is a separator. An id is a row of entries below.",

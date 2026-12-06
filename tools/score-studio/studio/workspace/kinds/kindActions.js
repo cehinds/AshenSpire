@@ -81,10 +81,10 @@ function kindWord(kindId)
 }
 
 /** Makes a new record of the kind, as one undo step; returns it. */
-export function CreateRecord(kindId)
+export function CreateRecord(kindId, base = {})
 {
     const name = StudioText(KindOf(kindId).template.nameKey);
-    const record = NewRecord(kindId, name);
+    const record = NewRecord(kindId, name, base);
     effects.pushHistory();
     AddRecord(kindId, record);
     finishChange();

@@ -8,6 +8,10 @@ import { state, StudioUi } from '../../studioState.js';
 import { OpenTabs } from '../code/codeState.js';
 import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
+import { KindIds, KindOf } from '../kinds/kindRegistry.js';
+import { RecordsOf } from '../kinds/kindRecords.js';
+import { ChildrenOf, IsLinked, Rules } from '../kinds/hierarchy.js';
+import { NestingOf } from './explorerHierarchy.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { ExplorerFiles } from './explorerModel.js';
 
@@ -59,6 +63,28 @@ function saveFileRow(saveFile)
     };
 }
 
+function idOf(kind, record)
+{
+    return record[KindOf(kind).source.idField];
+}
+
+// The rules the explorer draws: the nested ones that say how today's records are linked.
+function nestedRules()
+{
+    return Rules.filter(rule => rule.nested && IsLinked(rule));
+}
+
+function nestingOf()
+{
+    const recordsByKind = Object.fromEntries(KindIds().map(kind => [kind, RecordsOf(kind)]));
+    return NestingOf(
+        nestedRules(),
+        recordsByKind,
+        idOf,
+        ChildrenOf,
+    );
+}
+
 /** The records the explorer lists, taken from Studio now. */
 export function ExplorerSource()
 {
@@ -71,7 +97,9 @@ export function ExplorerSource()
         decksChanged: decksChanged(),
         loadoutsChanged: LoadoutsChanged(),
         loadouts: entries.loadouts,
-        classes: entries.classes.filter(record => !record.builtin),
+        classes: entries.classes,
+        characters: entries.characters,
+        nesting: nestingOf(),
     };
 }
 

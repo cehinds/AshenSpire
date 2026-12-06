@@ -55,3 +55,7 @@
 {
   left: var(--tile-active-shifted, 84px);
 }
+/* A character's chip has its own colour, and an enemy's reads as a warning. */
+.badge.character { background: var(--accent-soft, var(--violet-soft)); color: #9fc4ff; }
+.badge.character.enemy { background: rgba(229, 103, 95, .18); color: var(--red); }
+.tile[data-tile-kind="character"] > .meta { white-space: normal; }
