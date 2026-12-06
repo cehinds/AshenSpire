@@ -38,7 +38,7 @@ const playerRow = {
     name: 'Hero',
     tags: ['character.player', 'class.knight'],
     level: 2,
-    defaultDeck: [{ pool: 'strike', copies: 3 }, { pool: 'defend', copies: 2 }],
+    defaultDeck: [{ pool: 'poolA', copies: 3 }, { pool: 'poolB', copies: 2 }],
     defaultGear: [{ key: 'mainHand', id: 'sword' }, { key: 'offHand', id: 'shield' }],
     presentation: { art: 'hero' },
 };
