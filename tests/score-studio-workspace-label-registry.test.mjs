@@ -404,7 +404,7 @@ test('a saved change clears this browser copy, an unsaved one stays as the fallb
     state.SetParent('id/one', 'region/b');
     state.SetOne('region/a', false);
     assert.equal(storage.box.value.mapping.parents['id/one'], 'region/b');
-    state.ClearStoredMapping();
+    state.ClearStoredMapping(state.MappingRevision(), state.Mapping());
     assert.equal(storage.box.value.mapping, null);
     assert.equal(storage.box.value.choice['region/a'], false);
     const again = CreateLabelState({

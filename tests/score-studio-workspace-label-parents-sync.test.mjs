@@ -41,6 +41,7 @@ function setup(initial)
         Mapping: () => state.mapping,
         HasKeptMapping: () => false,
         KeptBase: () => null,
+        MappingRevision: () => 0,
         AdoptMapping: (mapping) =>
         {
             state.mapping = {
@@ -393,4 +394,40 @@ test('a key changed only in the file keeps the file value when a kept copy is me
         a: 'remote',
         X: 'mine',
     });
+});
+
+test('an edit made while a save is pending keeps the copy and is saved next', async () =>
+{
+    const storage = memoryStorage();
+    const disk = { text: fileOf({}) };
+    const gates = [];
+    const api = {
+        ReadFile: async () => disk.text,
+        SaveFile: (path, text) => new Promise((resolve) =>
+        {
+            gates.push(() =>
+            {
+                disk.text = text;
+                resolve();
+            });
+        }),
+    };
+    const store = CreateLabelState({ fileMapping: JSON.parse(disk.text), storage });
+    const sync = syncFor(api, store);
+    await sync.Load();
+    store.SetParent('a', 'one');
+    const first = sync.Save();
+    store.SetParent('b', 'two');
+    sync.Save();
+    gates.shift()();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(store.HasKeptMapping(), true);
+    assert.deepEqual(JSON.parse(disk.text).parents, { a: 'one' });
+    gates.shift()();
+    await first;
+    assert.deepEqual(JSON.parse(disk.text).parents, {
+        a: 'one',
+        b: 'two',
+    });
+    assert.equal(store.HasKeptMapping(), false);
 });

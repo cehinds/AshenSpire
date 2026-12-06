@@ -8,12 +8,15 @@ const NOTHING_KNOWN = {
 };
 
 /**
- * api: { ReadFile, SaveFile }; store: the label state (Mapping, HasKeptMapping, KeptBase,
- * AdoptMapping, MergeMapping, ClearStoredMapping); settings: { file, indent }; tell(key, tokens) shows a toast.
+ * api: { ReadFile, SaveFile }; store: the label state (Mapping, MappingRevision, HasKeptMapping,
+ * KeptBase, AdoptMapping, MergeMapping, ClearStoredMapping); settings: { file, indent };
+ * tell(key, tokens) shows a toast.
  */
 export function CreateParentsSync({ api, store, settings, tell })
 {
     let baseText = '';
+    let saving = false;
+    let again = false;
 
     function fileText(mapping)
     {
@@ -23,6 +26,25 @@ export function CreateParentsSync({ api, store, settings, tell })
             parents: mapping.parents,
             groups: mapping.groups,
         }, null, settings.indent)}\n`;
+    }
+
+    async function saveOnce()
+    {
+        try
+        {
+            const revision = store.MappingRevision();
+            const text = fileText(store.Mapping());
+            await api.SaveFile(settings.file, text, baseText);
+            baseText = text;
+            store.ClearStoredMapping(revision, JSON.parse(text));
+            tell('saved');
+            return true;
+        }
+        catch (error)
+        {
+            await onFailure(error);
+            return false;
+        }
     }
 
     async function reloadAndMerge()
@@ -69,23 +91,26 @@ export function CreateParentsSync({ api, store, settings, tell })
             store.MergeMapping(MergeMappings(base, store.Mapping(), shared), shared);
             return true;
         },
-        /** Saves the mapping; true when the file took it. */
+        /**
+         * Saves the mapping; true when the file took it. A change made while a save is on its
+         * way keeps this browser's copy and is saved right after, never overlapping.
+         */
         async Save()
         {
-            try
+            if (saving)
             {
-                const text = fileText(store.Mapping());
-                await api.SaveFile(settings.file, text, baseText);
-                baseText = text;
-                store.ClearStoredMapping();
-                tell('saved');
-                return true;
-            }
-            catch (error)
-            {
-                await onFailure(error);
+                again = true;
                 return false;
             }
+            saving = true;
+            const saved = await saveOnce();
+            saving = false;
+            if (again)
+            {
+                again = false;
+                return this.Save();
+            }
+            return saved;
         },
     };
 }

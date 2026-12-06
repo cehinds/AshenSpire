@@ -64,6 +64,7 @@ export function CreateLabelState({
     let version = 0;
     let keepMapping = Boolean(stored?.mapping);
     let keptBase = stored?.base ?? null;
+    let mappingRevision = 0;
 
     function save()
     {
@@ -88,6 +89,7 @@ export function CreateLabelState({
     function change(edit)
     {
         keepMapping = true;
+        mappingRevision += 1;
         undoStack.push(copyMapping(mapping));
         redoStack.length = 0;
         edit(mapping);
@@ -101,6 +103,7 @@ export function CreateLabelState({
             return;
         }
         keepMapping = true;
+        mappingRevision += 1;
         to.push(copyMapping(mapping));
         mapping = from.pop();
         tell(keys.mappingChange);
@@ -112,6 +115,8 @@ export function CreateLabelState({
         HasKeptMapping: () => keepMapping,
         /** The file mapping the kept copy was made from, or null when that is not known. */
         KeptBase: () => keptBase,
+        /** Counts every change of the mapping, so a save can tell if it is still the latest. */
+        MappingRevision: () => mappingRevision,
         Choice: () => choice,
         Version: () => version,
         CanUndo: () => undoStack.length > 0,
@@ -171,6 +176,7 @@ export function CreateLabelState({
         {
             mapping = startMapping(shared, null);
             keptBase = copyMapping(mapping);
+            mappingRevision += 1;
             keepMapping = false;
             undoStack.length = 0;
             redoStack.length = 0;
@@ -184,6 +190,7 @@ export function CreateLabelState({
         MergeMapping(merged, fileMapping)
         {
             keptBase = copyMapping(fileMapping);
+            mappingRevision += 1;
             mapping = copyMapping(merged);
             keepMapping = true;
             undoStack.length = 0;
@@ -191,10 +198,10 @@ export function CreateLabelState({
             tell(keys.mappingChange);
         },
         /** After the shared file took the changes: drops this browser's copy of the mapping. */
-        ClearStoredMapping()
+        ClearStoredMapping(revision, saved)
         {
-            keptBase = copyMapping(mapping);
-            keepMapping = false;
+            keptBase = copyMapping(saved);
+            keepMapping = keepMapping && revision !== mappingRevision;
             save();
         },
         Undo: () => swap(undoStack, redoStack),
