@@ -187,7 +187,7 @@
       "max": 19
     },
     "tools/score-studio/studio/cardModel.js": {
-      "max": 69
+      "max": 0
     },
     "tools/score-studio/studio/cardSaveButton.js": {
       "max": 0
@@ -211,7 +211,10 @@
       "max": 6
     },
     "tools/score-studio/studio/chargedCosts.js": {
-      "max": 1
+      "max": 0
+    },
+    "tools/score-studio/studio/contentIds.js": {
+      "max": 0
     },
     "tools/score-studio/studio/contextFields.js": {
       "max": 39
@@ -715,7 +718,7 @@
       "max": 0
     },
     "tools/score-studio/studio/studioCore.js": {
-      "max": 19
+      "max": 0
     },
     "tools/score-studio/studio/studioEnv.js": {
       "max": 1
@@ -730,7 +733,7 @@
       "max": 1
     },
     "tools/score-studio/studio/studioState.js": {
-      "max": 18
+      "max": 0
     },
     "tools/score-studio/studio/studioUis.js": {
       "max": 18

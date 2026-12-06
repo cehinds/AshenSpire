@@ -1,0 +1,5 @@
+{
+  "$note": "Camp tag names used by studio/contentIds.js to identify default physical and spell classes from the game's own registries.",
+  "physicalCampTag": "camp:physical",
+  "spellCampTag": "camp:spell"
+}

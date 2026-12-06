@@ -1,12 +1,8 @@
 {
   "$note": "Score Studio tool dialog text keys, grouped by module.",
   "deckCatalog": {
-    "$note": "deckCatalog.js: deck filter names, groups and labels shared by the card and item galleries.",
+    "$note": "deckCatalog.js: deck filter names, groups and labels shared by the card and item galleries (class names come from the game class registry).",
     "all": "All",
-    "reaver": "Reaver",
-    "rogue": "Rogue",
-    "starseer": "Starseer",
-    "herald": "Herald",
     "shared": "Shared",
     "classGroup": "Class decks",
     "customGroup": "Custom decks",

@@ -1,0 +1,108 @@
+{
+  "$note": "Reference combat tunables, tag prefixes, card type/school/target tables and StudioText group read by studio/cardModel.js (class and enemy ids come from studio/contentIds.js).",
+  "referenceCombat": {
+    "seed": 31,
+    "enemyHp": 5000,
+    "enemyPoise": 1000,
+    "playerResources": {
+      "stamina": 10,
+      "maxStamina": 10,
+      "mana": 10,
+      "maxMana": 10,
+      "energy": 10,
+      "energyMax": 10
+    }
+  },
+  "setReactionsAction": "setReactions",
+  "schools": {
+    "physical": "physical",
+    "magic": "magic",
+    "spellCamp": "spell"
+  },
+  "tags": {
+    "spellCamp": "camp:spell",
+    "physicalCamp": "camp:physical",
+    "spellSource": "source:spell",
+    "castingManeuver": "maneuver:casting",
+    "campPrefix": "camp:",
+    "maneuverPrefix": "maneuver:",
+    "classificationPrefix": "classification."
+  },
+  "ops": {
+    "damage": "damage",
+    "applyStatus": "applyStatus",
+    "targeted": [
+      "damage",
+      "poiseDamage"
+    ]
+  },
+  "kindByType": {
+    "attack": "classification.attack",
+    "skill": "classification.skill",
+    "power": "classification.power",
+    "guard": "classification.guard",
+    "strike": "classification.strike",
+    "curse": "classification.curse",
+    "status": "classification.statusCard"
+  },
+  "icons": {
+    "attack": "attack",
+    "skill": "skill",
+    "attackTypes": [
+      "attack",
+      "strike"
+    ]
+  },
+  "liveIdPrefix": "__studio_live_",
+  "types": {
+    "auto": "auto",
+    "attack": "attack",
+    "skill": "skill",
+    "spell": "spell",
+    "plain": [
+      "power",
+      "curse",
+      "status"
+    ]
+  },
+  "schoolCategories": [
+    "martial",
+    "magic",
+    "hybrid"
+  ],
+  "keptAttackManeuvers": [
+    "maneuver:ranged"
+  ],
+  "targets": {
+    "default": "enemy",
+    "self": "self",
+    "singleTags": [
+      "targeting:single",
+      "targeting.enemy"
+    ],
+    "prefixes": [
+      "targeting:",
+      "targeting."
+    ],
+    "tagsByTarget": {
+      "allEnemies": [
+        "targeting:area",
+        "targeting.allEnemies"
+      ],
+      "randomEnemy": [
+        "targeting.randomEnemy"
+      ],
+      "self": [
+        "targeting.self"
+      ],
+      "ally": [
+        "targeting.ally"
+      ],
+      "allAllies": [
+        "targeting.allAllies"
+      ]
+    }
+  },
+  "actTierPrefix": "act",
+  "actTextGroup": "editorDock.acts"
+}

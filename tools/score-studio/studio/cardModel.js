@@ -23,121 +23,70 @@ import {
 } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
-import { StudioText } from '../studioText.js';
 import {
     NormalizeStudioCosts,
     StudioLiveCard,
 } from './chargedCosts.js';
+import {
+    CLASS_IDS,
+    DEFAULT_CLASS_ID,
+    DEFAULT_ENEMY_ID,
+    SPELL_CLASS_ID,
+} from './contentIds.js';
+import { TextGroup } from './kit/text.js';
 import { HybridMagicShare } from './scoringRules.js';
+import modelConfig from './cardModel.json' with { type: 'json' };
 
-export const REF_CLASSES = Object.freeze([
-    'reaver',
-    'starseer',
-    'rogue',
-    'herald',
-]);
-const SPELL_REFERENCE_CLASS = 'starseer';
-const MARTIAL_REFERENCE_CLASS = 'reaver';
+export const REF_CLASSES = CLASS_IDS;
+const SPELL_REFERENCE_CLASS = SPELL_CLASS_ID;
+const MARTIAL_REFERENCE_CLASS = DEFAULT_CLASS_ID;
 // The reference run, enemy and resources every card is measured under.
 const ReferenceCombat = Object.freeze({
-    seed: 31,
-    enemyId: 'wanderingSoldier',
-    enemyHp: 5000,
-    enemyPoise: 1000,
-    playerResources: Object.freeze({
-        stamina: 10,
-        maxStamina: 10,
-        mana: 10,
-        maxMana: 10,
-        energy: 10,
-        energyMax: 10,
-    }),
+    ...modelConfig.referenceCombat,
+    enemyId: DEFAULT_ENEMY_ID,
 });
-const SET_REACTIONS_ACTION = 'setReactions';
-const PHYSICAL_SCHOOL = 'physical';
-const MAGIC_SCHOOL = 'magic';
-const SPELL_CAMP_TAG = 'camp:spell';
-const PHYSICAL_CAMP_TAG = 'camp:physical';
-const SPELL_SOURCE_TAG = 'source:spell';
-const CASTING_MANEUVER_TAG = 'maneuver:casting';
-const CAMP_TAG_PREFIX = 'camp:';
-const MANEUVER_TAG_PREFIX = 'maneuver:';
-const CLASSIFICATION_TAG_PREFIX = 'classification.';
-const DAMAGE_OP = 'damage';
-const KIND_BY_TYPE = Object.freeze({
-    attack: 'classification.attack',
-    skill: 'classification.skill',
-    power: 'classification.power',
-    guard: 'classification.guard',
-    strike: 'classification.strike',
-    curse: 'classification.curse',
-    status: 'classification.statusCard',
-});
+const SET_REACTIONS_ACTION = modelConfig.setReactionsAction;
+const PHYSICAL_SCHOOL = modelConfig.schools.physical;
+const MAGIC_SCHOOL = modelConfig.schools.magic;
+const SPELL_CAMP = modelConfig.schools.spellCamp;
+const SPELL_CAMP_TAG = modelConfig.tags.spellCamp;
+const PHYSICAL_CAMP_TAG = modelConfig.tags.physicalCamp;
+const SPELL_SOURCE_TAG = modelConfig.tags.spellSource;
+const CASTING_MANEUVER_TAG = modelConfig.tags.castingManeuver;
+const CAMP_TAG_PREFIX = modelConfig.tags.campPrefix;
+const MANEUVER_TAG_PREFIX = modelConfig.tags.maneuverPrefix;
+const CLASSIFICATION_TAG_PREFIX = modelConfig.tags.classificationPrefix;
+const DAMAGE_OP = modelConfig.ops.damage;
+const APPLY_STATUS_OP = modelConfig.ops.applyStatus;
+const TARGETED_EFFECT_OPS = Object.freeze(modelConfig.ops.targeted);
+const KIND_BY_TYPE = Object.freeze(modelConfig.kindByType);
 const DEFAULT_KIND = KIND_BY_TYPE.attack;
-const ATTACK_ICON = 'attack';
-const SKILL_ICON = 'skill';
-const ATTACK_ICON_TYPES = Object.freeze([
-    'attack',
-    'strike',
-]);
-export const LIVE_ID_PREFIX = '__studio_live_';
+const ATTACK_ICON = modelConfig.icons.attack;
+const SKILL_ICON = modelConfig.icons.skill;
+const ATTACK_ICON_TYPES = Object.freeze(modelConfig.icons.attackTypes);
+export const LIVE_ID_PREFIX = modelConfig.liveIdPrefix;
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
 // Every Card Type is a row of balance.cardTypes (content/source/balanceCardTypes.json).
 export const CARD_TYPE_ROWS = Object.freeze(balance.cardTypes.types);
 // The scoring categories the types are read as, in first-seen order.
 export const CARD_KINDS = Object.freeze([...new Set(CARD_TYPE_ROWS.map(row => row.scoringKind))]);
-const AUTO_BASE_TYPE = 'auto';
-const ATTACK_TYPE = 'attack';
-const SKILL_TYPE = 'skill';
-const SPELL_KIND = 'spell';
-const PLAIN_BASE_TYPES = Object.freeze([
-    'power',
-    'curse',
-    'status',
-]);
-const SPELL_CAMP = 'spell';
-export const SCHOOL_CATEGORIES = Object.freeze([
-    'martial',
-    'magic',
-    'hybrid',
-]);
+const AUTO_BASE_TYPE = modelConfig.types.auto;
+const ATTACK_TYPE = modelConfig.types.attack;
+const SKILL_TYPE = modelConfig.types.skill;
+const SPELL_KIND = modelConfig.types.spell;
+const PLAIN_BASE_TYPES = Object.freeze(modelConfig.types.plain);
+export const SCHOOL_CATEGORIES = Object.freeze(modelConfig.schoolCategories);
 // Maneuvers outside the Card Type list; an Attack pick keeps them.
-const KEPT_ATTACK_MANEUVERS = Object.freeze([
-    'maneuver:ranged',
-]);
-const AREA_TARGET_TAGS = Object.freeze([
-    'targeting:area',
-    'targeting.allEnemies',
-]);
+const KEPT_ATTACK_MANEUVERS = Object.freeze(modelConfig.keptAttackManeuvers);
 // Each target and the tags that mark it, tested in this order; the single enemy is the default.
-const TargetTags = Object.freeze({
-    allEnemies: AREA_TARGET_TAGS,
-    randomEnemy: Object.freeze(['targeting.randomEnemy']),
-    self: Object.freeze(['targeting.self']),
-    ally: Object.freeze(['targeting.ally']),
-    allAllies: Object.freeze(['targeting.allAllies']),
-});
-const DEFAULT_TARGET = 'enemy';
-const SINGLE_TARGET_TAGS = Object.freeze([
-    'targeting:single',
-    'targeting.enemy',
-]);
-const TARGETING_TAG_PREFIXES = Object.freeze([
-    'targeting:',
-    'targeting.',
-]);
-const TARGETED_EFFECT_OPS = Object.freeze([
-    'damage',
-    'poiseDamage',
-]);
-const APPLY_STATUS_OP = 'applyStatus';
-const SELF_TARGET = 'self';
-const ACT_TIER_PREFIX = 'act';
-const ActText = Object.freeze({
-    prefix: 'editorDock.acts.actPrefix',
-    beyond: 'editorDock.acts.beyond',
-});
+const TargetTags = Object.freeze(modelConfig.targets.tagsByTarget);
+const DEFAULT_TARGET = modelConfig.targets.default;
+const SELF_TARGET = modelConfig.targets.self;
+const SINGLE_TARGET_TAGS = Object.freeze(modelConfig.targets.singleTags);
+const TARGETING_TAG_PREFIXES = Object.freeze(modelConfig.targets.prefixes);
+const ACT_TIER_PREFIX = modelConfig.actTierPrefix;
+const actText = TextGroup(modelConfig.actTextGroup);
 const refContexts = new Map();
 
 function tagsOf(def)
@@ -599,11 +548,11 @@ export function ScoreCardEntry(def, scoringRef = state.scoring)
 export function ActForRank(rank, scoringRef = state.scoring)
 {
     const tiers = scoringRef.levelLists?.tiers || [];
-    const actPrefix = StudioText(ActText.prefix);
+    const actPrefix = actText.actPrefix();
     const hits = tiers
         .filter(tier => rank >= tier.minRank && rank <= tier.maxRank)
         .map(tier => tier.id.replace(ACT_TIER_PREFIX, () => actPrefix));
     return hits.length
         ? hits[0]
-        : StudioText(ActText.beyond);
+        : actText.beyond();
 }
