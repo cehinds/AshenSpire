@@ -1,0 +1,75 @@
+{
+  "$note": "Rules for tools/separation-guard.mjs (tests/separation-guard.test.mjs). Studio code and engine core stay generic: they may not name the game. Today's hits are the shrink-only baseline in tests/fixtures/separation-baseline.json; refresh it with npm run separation:register after removing hits, never to add them.",
+  "scopes": [
+    {
+      "$note": "Score Studio is a generic editor: no game kinds, class lists or storage keys named after the game.",
+      "id": "studio",
+      "roots": ["tools/score-studio"],
+      "extensions": [".js", ".mjs", ".json"],
+      "skip": ["/node_modules/"]
+    },
+    {
+      "$note": "Engine core and modules run any game package: no game kinds, ids or tiers.",
+      "id": "engine",
+      "roots": ["engine"],
+      "extensions": [".js", ".mjs", ".json"],
+      "skip": ["/node_modules/"]
+    }
+  ],
+  "forbiddenWords": {
+    "$note": "Substrings, any letter case, that name the game package.",
+    "words": ["ashenspire"]
+  },
+  "forbiddenKinds": {
+    "$note": "Record kinds and tags the game package defines, matched as whole words. Studio and the engine read kinds from data instead.",
+    "names": [
+      "enemyCards",
+      "enemyRelics",
+      "enemyLevelCards",
+      "character.enemy",
+      "character.player"
+    ]
+  },
+  "forbiddenIds": {
+    "$note": "Ids read from the game package at check time and matched as exact quoted strings. An id shorter than minLength, or listed in ignore, is too common to tell the game from the generic code.",
+    "minLength": 4,
+    "ignore": [],
+    "sources": [
+      {
+        "$note": "Class ids.",
+        "file": "content/source/classes.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Player and enemy character ids.",
+        "file": "games/ashenspire/packs/core/characters.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Card ids.",
+        "file": "games/ashenspire/packs/core/cards.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Enemy card ids.",
+        "file": "games/ashenspire/packs/core/enemyCards.json",
+        "idKey": "id"
+      },
+      {
+        "$note": "Enemy relic ids.",
+        "file": "games/ashenspire/packs/core/enemyRelics.json",
+        "idKey": "id"
+      }
+    ]
+  },
+  "forbiddenImports": {
+    "$note": "A relative import that lands under one of these folders breaks the split unless the importing file is an allowed adapter (a path, or a folder ending in /**).",
+    "roots": ["src/", "games/"],
+    "allowedAdapters": ["games/ashenspire/studio/adapter.js"]
+  },
+  "exclude": {
+    "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",
+    "paths": ["src/content/generated/**", "src/config/generated/**", "src/framework/data/**", "**/*.generated.js", "src/content/alternativeCardAnimations.js", "src/content/alternativeStances.js", "src/content/classSmashAnimations.js", "src/content/combatEffectArt.js", "src/content/layeredEnvironments.js", "src/content/playerAttackSprites.js", "src/content/playerCounterSweepSprites.js", "src/content/playerHurtFrames.js", "src/content/poseSprites.js", "src/content/readinessPoseArt.js", "src/ui/alternativeArtCatalog.js", "src/ui/extendedCardArtwork.js"]
+  },
+  "baseline": "tests/fixtures/separation-baseline.json"
+}

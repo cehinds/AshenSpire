@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../src/model/ruleVocab.js';
 
 const STUDIO_URL = '../tools/score-studio/';
 const TRIGGERS_ID = 'E6';
@@ -87,7 +88,7 @@ test('+ Add makes a trigger on the event, with its preset condition and one effe
     assert.equal(card.triggers.length, 1);
     const [trigger] = card.triggers;
     assert.equal(trigger.on, DAMAGE_EVENT);
-    assert.deepEqual(trigger.if, triggerConfig.eventIf[DAMAGE_EVENT]);
+    assert.deepEqual(trigger.if, VocabEntry(VOCAB_KINDS.events, DAMAGE_EVENT).cardIf);
     assert.equal(trigger.do.length, 1);
     assert.equal(trigger.do[0].op, 'block');
     assert.equal(card.effects.length, 1, 'the card keeps its own effects');
@@ -150,7 +151,10 @@ test('a typed amount stays inside its range, and removing the last trigger drops
 test('the event picker offers labelled engine events only', () =>
 {
     const choices = model.TriggerEventChoices();
-    assert.equal(choices.length, triggerConfig.pickerOrder.length);
+    assert.equal(
+        choices.length,
+        VocabEntries(VOCAB_KINDS.events).filter(entry => entry.pickerOrder !== undefined).length,
+    );
     assert.ok(choices.every(choice => choice.label && choice.label !== choice.value));
 });
 
@@ -176,7 +180,7 @@ test('tag filters join the trigger condition and can be removed one by one', () 
     assert.deepEqual(card.triggers[0].if.preds[2], { p: 'entityTagIs', of: 'target', tag: 'undead' });
     edits.RemoveIfPredicate(card, 0, 1);
     edits.RemoveIfPredicate(card, 0, 1);
-    assert.deepEqual(card.triggers[0].if, triggerConfig.eventIf[DAMAGE_EVENT], 'one part is no all');
+    assert.deepEqual(card.triggers[0].if, VocabEntry(VOCAB_KINDS.events, DAMAGE_EVENT).cardIf, 'one part is no all');
     edits.RemoveIfPredicate(card, 0, 0);
     assert.equal(card.triggers[0].if, undefined);
 });
