@@ -128,9 +128,10 @@ function newStatusInstance(def)
 
 /**
  * StatusState(entity, statusId) — everything a status holds that a restore must bring back:
- * { stacks: the effective total (the meter's value for a meter status), ...every other field of
- * the instance, such as a remaining duration, and linked: the fighter fields the status's pool
- * keeps outside the instance, such as Ward's points }, or null when the status is not held.
+ * { stacks: the effective total (the meter's value for a meter status), meter: the whole meter,
+ * ...every other field of the instance, such as a remaining duration, and linked: the fighter
+ * fields the status's pool keeps outside the instance, such as Ward's points }, or null when the
+ * status is not held.
  * Plain data; the pool's field name comes from the feature catalog, not from code.
  */
 export function StatusState(entity, statusId)
@@ -145,6 +146,7 @@ export function StatusState(entity, statusId)
     stacks: meter
       ? meter.value
       : stacks,
+    ...(meter ? { meter } : {}),
     ...others,
     ...linkedFieldsOf(entity, statusId),
   };
@@ -196,11 +198,16 @@ export function RestoreStatusState(ctx, target, statusId, state)
   }
   else
   {
-    const { stacks, linked, ...others } = structuredClone(state);
+    const { stacks, linked, meter, ...others } = structuredClone(state);
     const inst = newStatusInstance(statusDefinition(ctx, statusId));
     if (inst.meter)
     {
-      inst.meter.value = stacks;
+      // The captured meter keeps a maximum the status grew; the total is always the state's own.
+      inst.meter = {
+        ...inst.meter,
+        ...meter,
+        value: stacks,
+      };
     }
     else
     {

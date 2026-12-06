@@ -23,6 +23,7 @@ const EXPANSION_VERSION = 2;
 const SWEPT_TOTAL = 3;
 const SHORT_DURATION = 1;
 const SWEPT_POOL_POINTS = 5;
+const GROWN_METER_MAX = 4;
 const FIRST = 0;
 const FIX_CORE_PROFILE = { formatVersion: 1, modules: { effects: { fixCoreVersion: 1 } } };
 const RECORDING = {
@@ -75,6 +76,10 @@ function mismatchesFor(registries, statusId)
         {
             held.duration = SHORT_DURATION;
         }
+        if (held?.meter)
+        {
+            held.meter.max += GROWN_METER_MAX;
+        }
         const pool = StackPoolPart(statusId);
         if (pool)
         {
@@ -117,6 +122,10 @@ test('every registry status comes back whole after Remove status and its revert'
         if (enemy.statuses[statusId].duration !== undefined)
         {
             enemy.statuses[statusId].duration = SHORT_DURATION;
+        }
+        if (enemy.statuses[statusId].meter)
+        {
+            enemy.statuses[statusId].meter.max += GROWN_METER_MAX;
         }
         const intent = {
             type: debugRegistry.intentType,
