@@ -14,7 +14,9 @@ import {
 import { ReplayWords } from './playWatchWords.js';
 import { PlayReplay } from './replayPlayer.js';
 import { ReplayRecordOf } from './replayStream.js';
-import { LiveJournal } from './liveEditState.js';
+import { BaselineValueOf, LiveJournal } from './liveEditState.js';
+import { BaselineLookup, BaselinesOf } from './liveEditModel.js';
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import {
     CurrentRecording,
     HasRecording,
@@ -93,6 +95,7 @@ async function saveRecording()
         },
         recording,
         LiveJournal(),
+        BaselinesOf(LiveJournal(), protocol.patch.kinds.record, BaselineValueOf),
     ));
     toast('saved', { name: answer.name.trim() });
 }

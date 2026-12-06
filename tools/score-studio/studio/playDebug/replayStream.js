@@ -23,12 +23,16 @@ export function ReplaySteps(record, count, from = NONE)
     return steps;
 }
 
-/** A replay to store: the recording with the journal of live edits, so playing it makes them again. */
-export function ReplayRecordOf(details, recording, journal)
+/**
+ * A replay to store: the recording with the journal of live edits and the records they edit as the
+ * fight began them, so playing it later starts from those and makes the edits again.
+ */
+export function ReplayRecordOf(details, recording, journal, baselines)
 {
     return {
         ...details,
         ...recording,
         patches: journal,
+        baselines,
     };
 }

@@ -231,3 +231,45 @@ export function DefPatchAt(journal, index, defKind)
         }
     ));
 }
+
+/**
+ * The patches that put a game's records and definitions as they were after `index` commands: the
+ * one function a checkpoint rewind and the start of a replay both use. `kinds` is the protocol's
+ * patch kinds; `baselineOf(record, id)` gives a record's value as the fight began, or null.
+ */
+export function LeadPatches(journal, index, kinds, baselineOf)
+{
+    return [
+        ...StatePatchAt(journal, index, kinds.record, baselineOf),
+        ...DefPatchAt(journal, index, kinds.def),
+    ];
+}
+
+/** Each record a journal edits with its value as the fight began, for a replay to carry. */
+export function BaselinesOf(journal, recordKind, baselineOf)
+{
+    const seen = new Map();
+    journal.forEach((entry) => entry.changes
+        .filter((change) => change.kind === recordKind)
+        .forEach((change) => seen.set(`${change.record}:${change.id}`, change)));
+    return [...seen.values()].flatMap((change) =>
+    {
+        const value = baselineOf(change.record, change.id);
+        return value
+            ? [
+                {
+                    record: change.record,
+                    id: change.id,
+                    value,
+                },
+            ]
+            : [];
+    });
+}
+
+/** A lookup over the baselines a replay carries, in the shape `baselineOf` takes. */
+export function BaselineLookup(baselines)
+{
+    const byKey = new Map((baselines ?? []).map((entry) => [`${entry.record}:${entry.id}`, entry.value]));
+    return (record, id) => byKey.get(`${record}:${id}`) ?? null;
+}

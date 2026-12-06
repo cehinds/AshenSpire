@@ -22,12 +22,28 @@ function statusLines(statuses)
     ));
 }
 
+// An enemy's HP is its own to save when it is hurt, or its full HP is not one its sheet rolls.
+function hpIsOverride(enemy)
+{
+    if (enemy.hp < enemy.maxHp)
+    {
+        return true;
+    }
+    const sheet = enemy.sheetHp;
+    if (sheet === null || sheet === undefined)
+    {
+        return false;
+    }
+    const [low, high = low] = [].concat(sheet);
+    return enemy.maxHp < low || enemy.maxHp > high;
+}
+
 function enemyLines(enemies)
 {
     return enemies.map((own) => ({
         enemy: own.enemy,
         count: 1,
-        ...(own.hp < own.maxHp
+        ...(hpIsOverride(own)
             ? { hp: own.hp }
             : {}),
     }));

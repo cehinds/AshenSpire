@@ -7,7 +7,7 @@ import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
-import { DefPatchAt, StatePatchAt, StepBackBlockedByKeep } from './liveEditModel.js';
+import { BaselinesOf, LeadPatches, StepBackBlockedByKeep } from './liveEditModel.js';
 import { PhaseStartOf } from './bossPhases.js';
 import {
     FinishRewind,
@@ -152,6 +152,7 @@ function replayRecord(recording, target, journal)
         commands: recording.commands.slice(NONE, target),
         checks: recording.checks.slice(NONE, target),
         patches: journal,
+        baselines: BaselinesOf(journal, protocol.patch.kinds.record, BaselineValueOf),
     };
 }
 
@@ -171,15 +172,7 @@ function requestCheckpoint(recording, target, prepared, everyEdit)
         return Promise.resolve(false);
     }
     const index = checkpointIndex(target);
-    const lead = [
-        ...StatePatchAt(
-            everyEdit,
-            index,
-            protocol.patch.kinds.record,
-            BaselineValueOf,
-        ),
-        ...DefPatchAt(everyEdit, index, protocol.patch.kinds.def),
-    ];
+    const lead = LeadPatches(everyEdit, index, protocol.patch.kinds, BaselineValueOf);
     const record = replayRecord(recording, target, prepared.journal);
     return new Promise((resolve) =>
     {
@@ -353,6 +346,7 @@ export function RestartFromHere()
         },
         recording,
         LiveJournal(),
+        BaselinesOf(LiveJournal(), protocol.patch.kinds.record, BaselineValueOf),
     ));
     say('restartSaved', { name: saved.name });
     rebuildAt(recording, count);

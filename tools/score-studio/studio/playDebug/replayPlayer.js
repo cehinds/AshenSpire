@@ -18,6 +18,7 @@ import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
 import { SeedJournalFromReplay } from './liveEditState.js';
+import { BaselineLookup, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
 const { replay } = config;
@@ -80,7 +81,20 @@ function startPlaying()
             count: record.commands.length,
         }),
     });
-    SendPlayDebug(watch.toGame.replay, { commands: ReplaySteps(record, count) });
+    const lead = LeadPatches(
+        record.patches ?? [],
+        NO_COMMANDS,
+        protocol.patch.kinds,
+        BaselineLookup(record.baselines),
+    );
+    SendPlayDebug(watch.toGame.replay, {
+        commands: [
+            ...(lead.length > NO_COMMANDS
+                ? [{ patch: lead }]
+                : []),
+            ...ReplaySteps(record, count),
+        ],
+    });
 }
 
 // The 1-based number of the first command whose events differ from the recording, or none.

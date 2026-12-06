@@ -233,6 +233,51 @@ async function assertNewFightIsFresh(browser, server)
     await page.close();
 }
 
+// A replay saved after a card edit carries the card as the fight began it, so loading it into a
+// game that already holds the edit still plays the commands before the edit with the old damage.
+async function assertSavedReplayCarriesBaseline(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const [, , played] = await HandCards(page);
+    await PlayCard(page);
+    await WaitForCommands(page, 1);
+    const hpAfterPlay = (await EngineFight(page)).enemyHp;
+    await editDamage(page, played.id, BIG_DAMAGE);
+    await page.evaluate(async () =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const recorder = await import(base + 'replayRecorder.js');
+        const stream = await import(base + 'replayStream.js');
+        const state = await import(base + 'liveEditState.js');
+        const model = await import(base + 'liveEditModel.js');
+        const player = await import(base + 'replayPlayer.js');
+        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const journal = state.LiveJournal();
+        const baselines = model.BaselinesOf(journal, protocol.patch.kinds.record, state.BaselineValueOf);
+        const record = stream.ReplayRecordOf({ name: 'saved' }, recorder.CurrentRecording(), journal, baselines);
+        const lead = model.LeadPatches(
+            record.patches,
+            0,
+            protocol.patch.kinds,
+            model.BaselineLookup(record.baselines),
+        );
+        const original = state.BaselineValueOf(lead[0]?.record, lead[0]?.id);
+        window.leadHoldsOriginal = lead.length === 1
+            && JSON.stringify(lead[0].value) === JSON.stringify(original);
+        window.baselineDone = false;
+        player.PlayReplay(record, record.commands.length, {
+            onDone: () => { window.baselineDone = true; },
+        });
+    });
+    await page.waitForFunction(() => window.baselineDone, null, { timeout: 90000 });
+    await WaitForReplayIdle(page);
+    await Pause(1500);
+    assert.equal((await EngineFight(page)).enemyHp, hpAfterPlay, 'the play before the edit used the old damage');
+    assert.equal(await page.evaluate(() => window.leadHoldsOriginal), true, 'the replay starts from the card as the fight began it');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -242,6 +287,7 @@ async function run()
         await assertNewFightStartsNewJournal(browser, server);
         await assertLoadedReplayKeepsItsEdits(browser, server);
         await assertNewFightIsFresh(browser, server);
+        await assertSavedReplayCarriesBaseline(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
