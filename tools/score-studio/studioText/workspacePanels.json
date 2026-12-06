@@ -47,6 +47,13 @@
     "title": "Gallery",
     "tip": "The gallery: loadouts, decks, cards and equipment"
   },
+  "newTab": {
+    "$note": "The Edge-style '+' new tab button beside the tabs in a well tab strip.",
+    "label": "New tab",
+    "tip": "Open a tab in this strip",
+    "workspaceHead": "Workspace tabs",
+    "moreHead": "More panes"
+  },
   "docks": {
     "$note": "A whole dock's name.",
     "left": "Left dock",
