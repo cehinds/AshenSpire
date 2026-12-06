@@ -21,6 +21,7 @@ const ENEMY_IDS = ['wanderingSoldier'];
 const PLAIN_ID = 'fixture.trigger.plain';
 const COSTLY_ID = 'fixture.cond.costly';
 const VARIABLE_ID = 'fixture.cond.variable';
+const MIXED_VARIABLE_ID = 'fixture.cond.variableMixed';
 const WATCH_ID = 'fixture.cond.compareWatch';
 const GATED_ID = 'fixture.cond.effectGate';
 const MOVER_ID = fixture.playerId;
@@ -45,6 +46,13 @@ const variableCard = {
     id: VARIABLE_ID,
     cost: 'X',
     staminaCost: 'X',
+};
+// An X price in one cost field beside a numeric 0 in another: still a variable cost.
+const mixedVariableCard = {
+    ...baseCard,
+    id: MIXED_VARIABLE_ID,
+    cost: 'X',
+    staminaCost: 0,
 };
 const watchCard = {
     ...baseCard,
@@ -82,8 +90,8 @@ const gatedCard = {
 
 function registriesWithFixtures()
 {
-    const cards = [...contentBundle.cards, ...fixture.cards, costlyCard, variableCard, watchCard, gatedCard];
-    const added = [costlyCard, variableCard, watchCard, gatedCard].flatMap((card) => fixture.tags.map((tagId) => (
+    const cards = [...contentBundle.cards, ...fixture.cards, costlyCard, variableCard, mixedVariableCard, watchCard, gatedCard];
+    const added = [costlyCard, variableCard, mixedVariableCard, watchCard, gatedCard].flatMap((card) => fixture.tags.map((tagId) => (
         {
             family: CARD_TAG_FAMILY,
             scope: '',
@@ -195,6 +203,17 @@ test('a variable-cost card is counted without a cost filter and matches no cost 
         const filtered = countOf({ cost: { op: operator, value: 0 } });
         const expected = operator === 'le' || operator === 'eq' || operator === 'ge' ? 1 : 0;
         assert.equal(holds(combat, compareTo(filtered, 'eq', expected)), true, operator);
+    }
+});
+
+test('an X cost beside a numeric cost field still matches no cost filter', () =>
+{
+    const combat = startFight([MIXED_VARIABLE_ID]);
+    assert.equal(holds(combat, compareTo(countOf({}), 'eq', 1)), true);
+    for (const operator of ['lt', 'le', 'eq', 'ne', 'ge', 'gt'])
+    {
+        const filtered = countOf({ cost: { op: operator, value: 0 } });
+        assert.equal(holds(combat, compareTo(filtered, 'eq', 0)), true, operator);
     }
 });
 

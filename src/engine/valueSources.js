@@ -11,7 +11,7 @@
 import { statusStacksWithStance } from './concurrentStances.js';
 import { resolveCard as ResolveCard } from '../model/registries.js';
 import { cardKind } from '../model/tree.js';
-import { CardChargeRules, NumericStaminaCost } from '../model/chargedCost.js';
+import { CardChargeRules, IsVariableCost, NumericStaminaCost } from '../model/chargedCost.js';
 import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import {
@@ -141,6 +141,10 @@ function cardMatches(holder, card, node)
     if (node.cost !== undefined)
     {
         const rules = CardChargeRules(holder.registries);
+        if (IsVariableCost(resolved, rules))
+        {
+            return false;
+        }
         const price = NumericStaminaCost(resolved, undefined, rules);
         return CompareNumbers(node.cost.op, price, node.cost.value);
     }
