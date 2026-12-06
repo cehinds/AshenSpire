@@ -72,10 +72,11 @@
     }
   ],
   "labelUsers": {
-    "$note": "What needs the label registry filled: the toggles that draw or pick labels, and the Labels pane (its id is hosted.labels.pane). With none of them on, no scan runs.",
+    "$note": "What needs the label registry filled: the toggles that draw, pick or look up labels (Verbose output names the clicked label), and the Labels pane (its id is hosted.labels.pane). With none of them on, no scan runs.",
     "toggles": [
       "showLabels",
-      "pickLabel"
+      "pickLabel",
+      "verboseOutput"
     ]
   },
   "overlay": {

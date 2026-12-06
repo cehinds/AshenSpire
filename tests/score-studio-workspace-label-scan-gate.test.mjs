@@ -29,9 +29,23 @@ function makeGate(users)
     };
 }
 
-test('the label users come from config: show labels and pick a label', () =>
+test('the label users come from config, and verbose output is one of them', () =>
 {
-    assert.deepEqual(debug.labelUsers.toggles, ['showLabels', 'pickLabel']);
+    assert.deepEqual(debug.labelUsers.toggles, ['showLabels', 'pickLabel', 'verboseOutput']);
+    assert.ok(debug.toggles.some((toggle) => toggle.id === 'verboseOutput'));
+});
+
+test('turning verbose output on starts the scan, off stops it', () =>
+{
+    const on = new Set();
+    const { gate, calls } = makeGate(on);
+    const verbose = debug.labelUsers.toggles.find((id) => id === 'verboseOutput');
+    on.add(verbose);
+    gate.Sync();
+    assert.equal(calls.start, 1);
+    on.delete(verbose);
+    gate.Sync();
+    assert.equal(calls.stop, 1);
 });
 
 test('no scan starts while every user is off, however often the gate is asked', () =>
