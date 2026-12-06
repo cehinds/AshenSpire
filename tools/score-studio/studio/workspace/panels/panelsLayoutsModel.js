@@ -6,7 +6,7 @@ import { MoveTo, HomeTarget } from './panelsModelMove.js';
 import { Detach } from './panelsModel.js';
 import { GroupById, WellGroupOf } from './panelsModelWell.js';
 import { NormalizeLayout } from './panelsNormalize.js';
-import { PlacedPanel } from './panelsQueries.js';
+import { GroupOf, PlacedPanel } from './panelsQueries.js';
 import {
     ClonePlain,
     DropTypes,
@@ -108,6 +108,23 @@ function placePanes(panels, placements)
     });
 }
 
+// Each list is one tab group: the first pane is the anchor and shows; the others join in order.
+function joinTabGroups(panels, groups)
+{
+    groups.forEach(([anchor, ...members]) =>
+    {
+        [...members].reverse().forEach((id) => MoveTo(panels, id, {
+            type: DropTypes.tab,
+            node: anchor,
+        }));
+        const group = GroupOf(panels, anchor);
+        if (group)
+        {
+            panels.tabs[group] = anchor;
+        }
+    });
+}
+
 /**
  * Applies a recipe on top of the panels: hides panes, opens panes at their homes and sets
  * which docks fold to an edge, moves panes to chosen zones and sets dock sizes. Returns where the game should open, if the recipe says.
@@ -123,6 +140,7 @@ export function ApplyRecipe(panels, recipe)
         MoveTo(panels, id, HomeTarget(panels, id));
     });
     placePanes(panels, recipe.place || {});
+    joinTabGroups(panels, recipe.tabGroups || []);
     Object.assign(panels.autoHide, recipe.autoHide || {});
     Object.assign(panels.sizes, recipe.sizes || {});
     if (recipe.toolbars)
