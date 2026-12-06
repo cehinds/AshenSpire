@@ -98,6 +98,8 @@ import { blacksmithVisitStock } from './engine/shopKinds.js';
 import { mountBlacksmith } from './ui/screens/blacksmith.js';
 import { shopStockKind } from './model/shopKinds.js';
 import { MAX_ENEMIES_PER_COMBAT } from './model/combatLimits.js';
+import { FightSetupHooks, FightSetupParamName } from './dev/fightSetup.js';
+import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
@@ -178,6 +180,12 @@ import { createContentValidationCache } from './model/contentValidationCache.js'
 // Keep this import last: an earlier one reorders the production bundle's cyclic module init.
 import { SetFaceCostRunSource, SetFaceCostPricer } from './model/faceCosts.js';
 import { SpellCostAdjust } from './engine/spellCosts.js';
+import { StudioDebugRequested } from './dev/studioDebugFlag.js';
+import { InstallBaselines } from './dev/studioDebugPatch.js';
+import { TakeReplayBaselines } from './dev/replayBaselines.js';
+
+const BASELINE_FAILURE_LOG = '[replay-baselines] not installed:';
+
 void DEBUG_CHROME_READY;
 
 const app = document.getElementById('app');
@@ -283,8 +291,12 @@ function sameRegistryProfile(a, b) {
   return a === b || (typeof a?.hash === 'string' && a.hash === b?.hash);
 }
 
+// What the last build read, so a debug tool can build the same registries with some cards authored
+// differently.
+let lastRegistryInputs = { configuration: {}, gameProfile: null };
 function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile) {
   registryGameProfile = gameProfile;
+  lastRegistryInputs = { configuration, gameProfile };
   const buildKey = registryBuildKey(configuration, gameProfile);
   if (buildKey !== null && lastRegistryBuild && lastRegistryBuild.key === buildKey && sameRegistryProfile(lastRegistryBuild.profile, gameProfile)) {
     registries = lastRegistryBuild.registries;
@@ -328,19 +340,74 @@ function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile
 // derives from it (`shot`, `shotSettings`). That collapse is Rune's and it is the
 // thing that makes the gate below reach every state; keep the count at one.
 const shotParams = new URLSearchParams(location.search);
+// A fightSetup address is a ?shot=combat boot: src/dev/fightSetupEntry.js sets its poses below.
+if (shotParams.has(FightSetupParamName()) && !shotParams.has('shot'))
+  shotParams.set('shot', 'combat');
 const shotState = shotParams.get('shot');
+// What a fightSetup asked beyond the ?shot= poses (rows, starting statuses, enemy hp); null without
+// one.
+let fightSetupPlan = null;
 // The dev-only photograph modules load lazily, and only for a ?shot= boot: a
 // normal boot never fetches or evaluates them. Each path is a literal so the
 // bundler can see it. Both are awaited before the first posed screen.
 const devModules = shotState ? Promise.all([
   import('./dev/shotStates.js'),
   import('./dev/armamentKitPreview.js'),
-]) : null;
+  import('./dev/fightSetupEntry.js'),
+]).then(([shotStates, armamentKit, fightSetupEntry]) => {
+  fightSetupPlan = fightSetupEntry.ApplyFightSetupEntry(shotParams, randomSeedString);
+  return [shotStates, armamentKit];
+}) : null;
 let devKit = null;
 // ?shotMaxPoise's parked value (see the shot=combat block): module-scoped so it
 // reaches enterCombat without touching the run — a shot lever must not leak
 // into a save. Null means "no override; derive from the loadout receipt".
 let shotPoiseMaxOverride = null;
+// Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
+// buildCards(cards) is the registries this game would build had these cards been authored so; the
+// bridge reads their cards.
+const studioDebugBuilders = {
+  // Mounts the fight on screen again from a combat snapshot, as resuming a saved fight does.
+  // The fight of a combat snapshot as an object, not mounted (a rewind plays commands on it first).
+  restoreFight(snapshot) {
+    return restoreCombatSnapshot({
+      registries,
+      rng,
+      expectedGameProfile: run.gameProfile,
+      snapshot,
+      trustedProfile: true,
+      fallbackAttackSlotCount: run.equipmentAttackSlotCount,
+      fallbackRemovedAttackSlotIds: run.removedAttackSlotIds,
+      fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot,
+      fallbackAttributeMode: run.attributeMode,
+      fallbackPoolDeck: isPoolDeckMode(run),
+      fallbackStartingDeckDeployed: run.startingDeckDeployed === true,
+    });
+  },
+  resumeFromSnapshot(snapshot, prebuilt = null) {
+    const entered = run?.combatEntered;
+    if (!entered) throw new Error('No fight is entered');
+    run.combatEntered = { nodeId: entered.nodeId, encounterId: entered.encounterId, snapshot };
+    enterCombat(entered.nodeId, entered.encounterId, { resuming: true, combat: prebuilt });
+  },
+  buildCards(cards) {
+    const { configuration, gameProfile } = lastRegistryInputs;
+    const profile = gameProfile ?? registryGameProfile;
+    const authored = applyGameProfileToContent(contentBundle, profile);
+    const replaced = new Map(cards.map((card) => [card.id, card]));
+    const merged = (authored.cards || []).map((card) => replaced.get(card.id) ?? card);
+    const added = cards.filter((card) => !(authored.cards || []).some((own) => own.id === card.id));
+    const bundle = { ...authored, cards: [...merged, ...added] };
+    const configured = isConfiguredRun(profile)
+      ? bundle
+      : configuredContentBundle(bundle, configuration);
+    return bindGameProfileRegistries(createRegistries(configured), profile);
+  },
+};
+if (StudioDebugRequested(shotParams))
+  import('./dev/studioDebugBridge.js').then((bridge) => (
+    bridge.InstallStudioDebugBridge(globalThis, shotParams, studioDebugBuilders)
+  ));
 const shotEvidence = shotParams.get('shotEvidence');
 if (shotEvidence) document.documentElement.dataset.shotEvidence = shotEvidence;
 if (shotParams.get('shotArcane') === 'matrix') document.documentElement.dataset.shotArcane = 'matrix';
@@ -2044,7 +2111,7 @@ function startFightNow(pool, nodeId) {
   enterCombat(nodeId, encounterId);
 }
 
-function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
+function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt = null } = {}) {
   const storedSnapshot = resuming ? run.combatEntered?.snapshot : null;
   // SAVES IN THE WILD ALREADY CARRY THE POISONED SHAPE. Saving during the
   // victory hand-off wrote a checkpoint whose `result` was 'victory', and
@@ -2080,7 +2147,19 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     if (!Number.isInteger(count) || count < 1 || count > MAX_ENEMIES_PER_COMBAT) throw new Error(`?shotEnemyCount: expected a whole number from 1 to ${MAX_ENEMIES_PER_COMBAT}`);
     enemyIds = Array.from({ length: count }, (_, index) => enemyIds[index % enemyIds.length]);
   }
-  const combat = savedSnapshot ? restoreCombatSnapshot({
+  // A replay's baselines go in before the deck is shuffled and the opening hand drawn.
+  if (!prebuilt && !savedSnapshot && StudioDebugRequested(shotParams)) {
+    const baselineFailures = InstallBaselines(
+      { registries, gameProfile: run.gameProfile },
+      studioDebugBuilders,
+      TakeReplayBaselines(globalThis.sessionStorage, shotParams),
+    );
+    if (baselineFailures.length > 0)
+    {
+      console.warn(BASELINE_FAILURE_LOG, baselineFailures);
+    }
+  }
+  const combat = prebuilt ?? (savedSnapshot ? restoreCombatSnapshot({
     registries,
     rng,
     expectedGameProfile: run.gameProfile,
@@ -2101,12 +2180,14 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     // then derives the threshold from the loadout receipt, the real path).
     player: shotPoiseMaxOverride != null ? { poiseMax: shotPoiseMaxOverride } : {},
     enemyIds,
-    encounter: enc,
+    encounter: fightSetupPlan?.rows.some(Boolean) ? { ...enc, rows: fightSetupPlan.rows } : enc,
     hpMult: cm.hpMult,
     enemyDamageMult: cm.damageMult,
-    enemyStatuses: cm.enemyStatuses,
-    playerStatuses: cm.playerStatuses,
-  });
+    enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
+    playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
+    // A saved setup's HP and statuses are restored around turn 1's opening intents.
+    ...(fightSetupPlan ? FightSetupHooks(fightSetupPlan) : {}),
+  }));
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)
@@ -2173,8 +2254,12 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
   // a deck too small to reach the asked hand refuses rather than photograph an
   // eight-card hand labelled ten — a silent shortfall here would quietly turn
   // every downstream sliver measurement into a fact about a different hand.
-  if (shotState === 'combat' && shotParams.get('shotKit') === '1') devKit.drawArmamentKitPreview(combat);
-  if (shotState === 'combat' && shotParams.has('shotExpansion')) {
+  // A fight handed in already built (a rewound one) is exactly what the player had: the opening
+  // poses
+  // a setup or capture asks for would put its hand and values back.
+  const fightPosesOn = shotState === 'combat' && !prebuilt;
+  if (fightPosesOn && shotParams.get('shotKit') === '1') devKit.drawArmamentKitPreview(combat);
+  if (fightPosesOn && shotParams.has('shotExpansion')) {
     // Memory-only QA pose. Cards still play through the production interpreter.
     const ids = ['emberDart', 'barrageCounter', 'rimeNeedle', 'drowsingMote', 'shieldBash', 'dodgeRoll', 'blightedTransmute', 'shatterOpportunity'];
     combat.piles.draw.push(...combat.piles.hand);
@@ -2189,7 +2274,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       while (combat.queue.length) executeAction(combat, combat.queue.shift());
     }
   }
-  if (shotState === 'combat' && shotParams.get('shotReaction') === 'counter') {
+  if (fightPosesOn && shotParams.get('shotReaction') === 'counter') {
     if (!(combat.reactionRulesVersion >= 1)) throw new Error('shotReaction=counter requires reaction rules');
     // Memory-only validation pose; choices, payment and returns use production commands.
     combat.piles.draw.push(...combat.piles.hand);
@@ -2203,16 +2288,15 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       enemy.intentRevealed = false;
     }
   }
-  if (shotState === 'combat' && shotParams.has('shotCards')) {
+  if (fightPosesOn && shotParams.has('shotCards')) {
     // `?shotCards=core.evade,core.smash`: a memory-only QA pose that holds the named cards in hand (sandbox acceptance of a card's face).
     // Loud on an unknown id, as the poses above; the cards still play through the production interpreter.
     const ids = shotParams.get('shotCards').split(',').map((id) => id.trim()).filter(Boolean);
     const known = (id) => { try { return !!registries.cards.get(id); } catch { return false; } };
     for (const id of ids) if (!known(id)) throw new Error(`?shotCards: unknown card '${id}'`);
-    combat.piles.draw.push(...combat.piles.hand);
-    combat.piles.hand = ids.map((cardId, index) => ({ cardId, instanceId: `cards-shot-${index}`, upgraded: false }));
+    PoseHandFromDeck(combat, ids);
   }
-  if (shotState === 'combat' && shotParams.has('shotHand')) {
+  if (fightPosesOn && shotParams.has('shotHand')) {
     const wantHand = Number(shotParams.get('shotHand'));
     if (!Number.isInteger(wantHand) || wantHand < 1 || wantHand > combat.handMax) {
       throw new Error(`?shotHand=${shotParams.get('shotHand')}: needs a whole number from 1 to handMax (${combat.handMax}).`);
@@ -2227,7 +2311,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
       throw new Error(`?shotHand=${wantHand}: the deck ran out at ${combat.piles.hand.length} cards — this pose cannot reach the asked hand.`);
     }
   }
-  if (shotState === 'combat' && shotParams.get('shotArcane') === 'matrix') {
+  if (fightPosesOn && shotParams.get('shotArcane') === 'matrix') {
     // A host-state visual fixture, before the renderer receives the combat.
     // It covers all three schema states without client mutation: two configured
     // meters (zero and nonzero) plus one enemy whose config is absent.
@@ -2239,7 +2323,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     combat.enemies[1].arcaneExposure = { ...structuredClone(authored), value: Math.max(1, Math.floor(authored.threshold / 2)) };
     delete combat.enemies[2].arcaneExposure;
   }
-  if (shotState === 'combat' && shotParams.get('shotEnemyContext') === 'status') {
+  if (fightPosesOn && shotParams.get('shotEnemyContext') === 'status') {
     // Dev-only rendered-evidence pose for the contextual enemy tooltip. The
     // shot boot uses memory storage, and this host-state fixture is applied
     // before mount so the browser proves real status presentation without

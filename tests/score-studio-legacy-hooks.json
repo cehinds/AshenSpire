@@ -10,6 +10,8 @@
     "-loading-detail"
   ],
   "structural": [
+    "replays-transfer",
+    "fightsetups-transfer",
     "menu-edit",
     "menu-help",
     "btn-more",

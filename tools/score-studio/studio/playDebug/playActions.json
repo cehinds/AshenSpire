@@ -1,0 +1,105 @@
+{
+  "$note": "Acting on the fight from Studio: which actions each kind of game object offers in its right-click menu, what each asks for, and the sandbox toolbar. The actions themselves, and the engine calls behind them, are src/engine/debugActions.json. Words are in studioText workspaceHosted.act.",
+  "separator": "-",
+  "menus": {
+    "$note": "Menu entries by the kind of object, in order. A kind not listed here has none.",
+    "enemy": ["setHp", "addStatus", "removeStatus", "forceMove", "swapDeck", "kill"],
+    "player": ["setHp"],
+    "card": ["upgradeCard", "duplicateCard", "discardCard", "exhaustCard", "topOfDraw"]
+  },
+  "actions": {
+    "$note": "args names the arguments taken from the object ('hit.instance' is its fighter or card instance id); form lists what the person is asked (a text box or a choice, from a named source); whole lists form keys that must be whole numbers; needs is a source that must not be empty; unavailable greys the entry with that reason; confirm asks first.",
+    "setHp": {
+      "args": { "targetId": "hit.instance" },
+      "form": [{ "key": "value", "type": "text", "source": "currentHp" }],
+      "whole": ["value"]
+    },
+    "addStatus": {
+      "args": { "targetId": "hit.instance" },
+      "form": [
+        { "key": "status", "type": "select", "source": "statuses" },
+        { "key": "stacks", "type": "text", "default": "1" }
+      ],
+      "whole": ["stacks"]
+    },
+    "removeStatus": {
+      "args": { "targetId": "hit.instance" },
+      "form": [{ "key": "status", "type": "select", "source": "heldStatuses" }],
+      "needs": "heldStatuses"
+    },
+    "forceMove": {
+      "args": { "targetId": "hit.instance" },
+      "form": [{ "key": "moveId", "type": "select", "source": "moves" }],
+      "needs": "moves"
+    },
+    "swapDeck": { "unavailable": "notBuilt" },
+    "kill": {
+      "args": { "targetId": "hit.instance" },
+      "confirm": true
+    },
+    "upgradeCard": { "args": { "cardInstanceId": "hit.instance" } },
+    "duplicateCard": { "args": { "cardInstanceId": "hit.instance" } },
+    "discardCard": { "args": { "cardInstanceId": "hit.instance" } },
+    "exhaustCard": { "args": { "cardInstanceId": "hit.instance" } },
+    "topOfDraw": { "args": { "cardInstanceId": "hit.instance" } }
+  },
+  "sandbox": {
+    "$note": "The collapsible toolbar over the Playtest game. A control runs its action; an input names the argument it takes.",
+    "storageKey": "ashenspire:scoreStudioSandboxBar:v1",
+    "storedOpen": "open",
+    "storedClosed": "closed",
+    "controls": [
+      { "action": "draw", "input": { "arg": "amount", "value": 1, "min": 1, "max": 10 } },
+      { "action": "refill" },
+      { "action": "healPlayer" },
+      { "action": "skipTurn" },
+      { "action": "winFight", "confirm": true },
+      { "action": "loseFight", "confirm": true },
+      { "local": "restartHere" },
+      { "local": "saveSetup" }
+    ],
+    "classes": {
+      "bar": "sandbox-bar",
+      "head": "sandbox-head",
+      "body": "sandbox-body",
+      "input": "sandbox-input",
+      "button": "ctl",
+      "danger": "ctl danger"
+    },
+    "tags": { "box": "div", "button": "button", "input": "input", "text": "span" },
+    "glyphs": { "open": "▾", "closed": "▸" }
+  },
+  "bars": {
+    "$note": "How the live-change bar and the sandbox toolbar sit over the Playtest game. shareRow puts them on one row (the toolbar folded to its head by default) so the game keeps its height; false stacks them.",
+    "shareRow": true,
+    "sandboxOpenByDefault": false
+  },
+  "drop": {
+    "$note": "Dragging into the fight. A source marks itself with the payload attribute (a JSON { kind, id }); a gallery tile is read from its own attributes. kinds says what each source kind does on each zone: the action and which of its arguments the source's id fills.",
+    "payloadAttribute": "data-play-drag",
+    "payloadType": "application/x-ashen-play-drag",
+    "tile": { "selector": "[data-tile-kind][data-key]", "kindAttribute": "tileKind", "idAttribute": "key" },
+    "kinds": {
+      "card": {
+        "hand": { "action": "addCard", "args": { "pile": "hand" }, "fill": "cardId" },
+        "pile": { "action": "addCard", "args": {}, "fill": "cardId", "pileArg": "pile" }
+      },
+      "status": {
+        "combatant": { "action": "addStatus", "args": { "stacks": 1 }, "fill": "status", "targetArg": "targetId" }
+      }
+    },
+    "classes": {
+      "layer": "play-drop-layer",
+      "zone": "play-drop-zone",
+      "over": "is-over",
+      "label": "play-drop-label"
+    },
+    "tags": { "box": "div", "text": "span" },
+    "unit": "px"
+  },
+  "liveRows": {
+    "$note": "An acted change in the bar's count: the Output row source for its message.",
+    "source": "debug",
+    "level": "info"
+  }
+}

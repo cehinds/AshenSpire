@@ -1122,6 +1122,16 @@
       "task": "CM5"
     },
     {
+      "id": "fightSetups",
+      "match": "games/ashenspire/studio/fightSetups.json",
+      "area": "Encounters & battlefield",
+      "studio": "Full",
+      "where": "Fight setups list and form; Save as Fight setup in the Playtest sandbox bar",
+      "gap": "",
+      "surface": "",
+      "size": ""
+    },
+    {
       "id": "studioKinds",
       "match": [
         "games/ashenspire/studio/kinds/*.json",

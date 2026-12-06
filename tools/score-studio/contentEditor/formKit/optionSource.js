@@ -6,6 +6,7 @@ import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
 import { IsCsvPath } from '../fileCodecs.js';
 import { LinkedCatalog } from './featureLinkCheck.js';
 import { IsModuleSource, ModuleSourceValue } from './moduleSource.js';
+import { IsRecordSource, RecordSourceRows } from './recordSources.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
@@ -259,7 +260,7 @@ export function IsEntrySource(source)
     {
         return source[ANY_KEY].some(IsEntrySource);
     }
-    return source?.entry !== undefined || Boolean(source?.whereSet);
+    return source?.entry !== undefined || Boolean(source?.whereSet) || IsRecordSource(source);
 }
 
 // The option strings for a source; `entryValue` is the entry being edited.
@@ -292,6 +293,11 @@ export function SourceOptions(named, context)
     if (resolved.folder)
     {
         return folderOptions(resolved, context);
+    }
+    if (IsRecordSource(resolved))
+    {
+        const rows = RecordSourceRows(resolved);
+        return withAffixes(listOptions(rows, resolved.key || DEFAULT_KEY), resolved);
     }
     if (IsModuleSource(resolved))
     {

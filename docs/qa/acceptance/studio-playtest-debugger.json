@@ -1,0 +1,423 @@
+{
+  "$note": "Playtest debugger: the Studio side of a running fight, driven by clicks. In-game right-clicks, drags and the boss phase jump need a game-frame or a boss Fight setup; tests/score-studio-playtest-*.browser.mjs cover those.",
+  "request": "Playtest debugger for Score Studio: the Playtest pane shows a live stream of what the running fight does and lets you Pause, Step and Run it; right-click a thing in the game to inspect it and a click in the game selects its record in Studio; edit a card or a value live and Keep or Revert it; act on enemies and cards and use the sandbox bar; Step back and Restart from here; jump to the start of a boss phase; save the fight as a Fight setup.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "live event stream, Pause, Step and Run",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        },
+        {
+          "click": "button[aria-label=\"Pause\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "button[aria-label=\"Step\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "button[aria-label=\"Resume\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The game connected to the debugger",
+          "selector": "body",
+          "includes": "Game connected to the debugger"
+        },
+        {
+          "kind": "count",
+          "label": "Watch shows the fight (turn, HP, intent)",
+          "selector": "[data-watch-path]",
+          "min": 10
+        },
+        {
+          "kind": "visible",
+          "label": "Pause is there",
+          "selector": "button[aria-label=\"Pause\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Step is there",
+          "selector": "button[aria-label=\"Step\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Run (Resume) is there",
+          "selector": "button[aria-label=\"Resume\"]"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Watch is empty",
+          "selector": "[data-watch-path]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "inspect and selection sync controls",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Inspect is there",
+          "selector": "button[aria-label=\"Inspect\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Link selection is on",
+          "selector": "button[aria-label=\"Link selection\"].primary"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Link selection is missing",
+          "selector": "button[aria-label=\"Link selection\"]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "live edit shows Keep and Revert",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        },
+        {
+          "click": "[data-watch-path=\"e1.hp\"] .dbg-editable"
+        },
+        {
+          "fill": {
+            "selector": "[data-watch-path=\"e1.hp\"] input",
+            "text": "5"
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The bar counts the change",
+          "selector": ".live-bar",
+          "includes": "1 live change"
+        },
+        {
+          "kind": "text",
+          "label": "Keep is offered",
+          "selector": ".live-bar",
+          "includes": "Keep"
+        },
+        {
+          "kind": "text",
+          "label": "Revert all is offered",
+          "selector": ".live-bar",
+          "includes": "Revert all"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No live change counted",
+          "selector": ".live-bar-count",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Revert all puts the value back",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        },
+        {
+          "click": "[data-watch-path=\"e1.hp\"] .dbg-editable"
+        },
+        {
+          "fill": {
+            "selector": "[data-watch-path=\"e1.hp\"] input",
+            "text": "5"
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".live-bar button:text-is(\"Revert all\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The bar is gone after Revert all",
+          "selector": ".live-bar-count",
+          "eq": 0
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Still a live change",
+          "selector": ".live-bar",
+          "includes": "1 live change"
+        }
+      ]
+    },
+    {
+      "name": "act with the sandbox bar",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        },
+        {
+          "click": ".sandbox-head"
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Heal player\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Draw\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The sandbox offers its controls",
+          "selector": ".sandbox-body button",
+          "min": 8
+        },
+        {
+          "kind": "text",
+          "label": "The heal is in Output",
+          "selector": "body",
+          "includes": "debug: healPlayer"
+        },
+        {
+          "kind": "text",
+          "label": "The draw is in Output",
+          "selector": "body",
+          "includes": "debug: draw"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The sandbox bar is missing",
+          "selector": ".sandbox-bar",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Step back and Restart from here",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        },
+        {
+          "click": ".sandbox-head"
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Heal player\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "button[aria-label=\"Step back\"]"
+        },
+        {
+          "wait": {
+            "ms": 5000
+          }
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Heal player\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Restart from here\")"
+        },
+        {
+          "wait": {
+            "ms": 3000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Step back is in Output",
+          "selector": "body",
+          "includes": "debug: step back"
+        },
+        {
+          "kind": "text",
+          "label": "The restart point was saved",
+          "selector": "body",
+          "includes": "debug: restart point saved"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Step back is missing",
+          "selector": "button[aria-label=\"Step back\"]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Save as Fight setup",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "$include": "../shared/studio-playtest-fight.json"
+        },
+        {
+          "click": ".sandbox-head"
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Heal player\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".sandbox-body button:text-is(\"Save as Fight setup\")"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The fight became a Fight setup",
+          "selector": "body",
+          "includes": "saved as Fight setup"
+        },
+        {
+          "$include": "../shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The save was refused",
+          "selector": "body",
+          "includes": "could not be saved as a setup"
+        }
+      ]
+    }
+  ]
+}
