@@ -16975,6 +16975,7 @@
         "a live enemy retreat at reach leaves the pair at reach": true,
         "an old policy and engagement state with no maxRange keeps three bands": true,
         "Core enemy AI never plans a retreat while the fight is at the cap": true,
+        "no enemy that owns a retreat plans one while the live fight is at the cap, on any seed": true,
         "card labels read the cap: Ranged reads Reach, melee and reach stay, no cap shows as authored": true,
         "an upgrade never offers Reach to Ranged under the cap, and still offers Melee to Reach": true
       }

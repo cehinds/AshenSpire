@@ -225,6 +225,7 @@ for (const [setup, expected] of PRE_BATCH5_PINNED) {
 }
 // Recaptured 2026-11-15 for W25-EvadeCards (Quickstep joins `counter.stacksByCard`): log, event counts and turns are identical, only the state hashes move, through the new key in the fight's rules
 // snapshot. Verified: a fight built through withoutQuickstepCounterStacks reproduces PRE_EVADECARDS_PINNED (the values shipped before) exactly.
+// Shipped Core has no Quickstep row, so this lane now equals PRE_THEME_B_PINNED; it stays as the guard for the Counter stack table wrapper.
 const PRE_EVADECARDS_PINNED = [
   [['PERF1', 'reaver'], { log: '81e36688a95798d5', state: '355da6adb85b9239', events: 189, turn: 6 }],
   [[4242, 'reaver'], { log: 'cd3214f791a87b19', state: '27d7b0ecdcc6c4ad', events: 195, turn: 6 }],
