@@ -263,3 +263,46 @@ test('a checkpoint index counts the same commands the recording counts, a rules 
     assert.equal(restored.length, 1);
     UnregisterCombatScreen(combat);
 });
+
+test('a queued debug action takes its revert from the fight when it runs, not when it was queued', () =>
+{
+    const startHp = 20;
+    const setTo = 10;
+    const fake = FakeWindow();
+    const timers = [];
+    fake.win.setTimeout = (callback) => timers.push(callback);
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    combat.player.hp = startHp;
+    let ready = false;
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () => ready,
+        Prepare: () => {},
+        Settle: () => {},
+        Abort: () => {},
+    });
+    SendToGame(fake, protocol.act.toGame.run, {
+        requestId: 'heal',
+        action: 'healPlayer',
+        args: {},
+    });
+    SendToGame(fake, protocol.act.toGame.run, {
+        requestId: 'set',
+        action: 'setHp',
+        args: {
+            targetId: combat.player.id,
+            value: setTo,
+        },
+    });
+    ready = true;
+    while (timers.length > FIRST)
+    {
+        timers.shift()();
+    }
+    const results = fake.posted.filter((message) => message.kind === protocol.act.toStudio.result);
+    const setResult = results.find((message) => message.payload.requestId === 'set').payload;
+    assert.equal(combat.player.hp, setTo, 'both actions ran, in order');
+    assert.equal(setResult.revert.args.value, combat.player.maxHp, 'it restores what the heal left');
+    UnregisterCombatScreen(combat);
+});

@@ -419,6 +419,29 @@ function createBridge(win, params, builders)
             return true;
         }
         view.releasing = entry.id;
+        const { failure, revert } = playEntry(entry, screen);
+        view.releasing = null;
+        entry.report?.(failure, revert);
+        finishReplayEntry(entry);
+        return true;
+    }
+
+    // The way back is worked out here, just before the command runs, so it holds what the fight
+    // has by then and not what it had when the command was queued behind others.
+    function playEntry(entry, screen)
+    {
+        let revert = null;
+        try
+        {
+            revert = entry.revertFor?.() ?? null;
+        }
+        catch (error)
+        {
+            return {
+                failure: error,
+                revert,
+            };
+        }
         // An ungated command (a rules switch) never animates, so it skips the screen's steps.
         const animated = !ungated.has(entry.intent.type);
         if (animated)
@@ -443,10 +466,10 @@ function createBridge(win, params, builders)
                 screen.Abort();
             }
         }
-        view.releasing = null;
-        entry.report?.(failure);
-        finishReplayEntry(entry);
-        return true;
+        return {
+            failure,
+            revert,
+        };
     }
 
     function finishReplayEntry(entry)
@@ -550,14 +573,14 @@ function createBridge(win, params, builders)
             action: payload.action,
             args: payload.args ?? {},
         };
-        const revert = plain
-            ? null
-            : RevertOf(combat, intent);
         release([{
             id: `${act.holdIdPrefix}${payload.requestId}`,
             combat,
             intent,
-            report: (failure) => post(act.toStudio.result, {
+            revertFor: plain
+                ? null
+                : () => RevertOf(combat, intent),
+            report: (failure, revert) => post(act.toStudio.result, {
                 requestId: payload.requestId,
                 action: payload.action,
                 args: payload.args ?? {},
