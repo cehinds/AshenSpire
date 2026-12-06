@@ -82,12 +82,22 @@ function assertCarrier(carrier) {
  * confers nothing. Throws, by name, if this source is already mounted for
  * this owner.
  */
-const mechanicMetadata = def => ({ mechanicTags: [...(def?.mechanicTags || [])], mechanicBindings: structuredClone(def?.mechanicBindings || []) });
-const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length);
+const mechanicMetadata = def => ({
+  mechanicTags: [...(def?.mechanicTags || [])],
+  mechanicBindings: structuredClone(def?.mechanicBindings || []),
+  ...(Array.isArray(def?.modifiers) && def.modifiers.length ? { modifiers: structuredClone(def.modifiers) } : {}),
+  ...(Array.isArray(def?.triggers) && def.triggers.length ? { triggers: structuredClone(def.triggers) } : {}),
+});
+const hasDirectRules = def => !!(def?.modifiers?.length || def?.triggers?.length);
+const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length || hasDirectRules(def));
 
 export function mountProperties(ctx, carrier) {
   assertCarrier(carrier);
-  const rules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
+  const baseRules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
+  const directRules = hasDirectRules(carrier)
+    ? [{ modifiers: carrier.modifiers || [], triggers: carrier.triggers || [] }]
+    : [];
+  const rules = [...baseRules, ...directRules];
   if (!rules.length && !hasMechanics(carrier)) return null;
   const sourceKey = propertySourceKey(carrier);
   const mounts = ctx.propertyMounts || (ctx.propertyMounts = {});
@@ -137,8 +147,14 @@ export function loadoutCarriers(registries, loadout, classId, ownerKey, itemUpgr
   const slots = (registries.equipment?.slots || []).filter(slot => equippedIn(registries,loadout,classId,slot.id));
   const worn = equippedPieces(registries, loadout, classId, { itemUpgradeLevels }).map((piece,index)=>{
     const authored=canonical.find(row=>(row.source?.id || row.id)===piece.id && (row.kind==='armor')===(piece.kind==='armor') && (!row.classes || row.classes.includes(classId)));
-    return {...piece,...(authored?.mechanicTags ? {mechanicTags:authored.mechanicTags} : {}),
-      ...(authored?.mechanicBindings ? {mechanicBindings:authored.mechanicBindings} : {}),equippedSlotId:slots[index]?.id};
+    return {
+      ...piece,
+      ...(authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
+      ...(authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
+      ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
+      ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+      equippedSlotId: slots[index]?.id,
+    };
   });
   const pieces = worn
     .filter((piece) => (Array.isArray(piece.propertyTags) && piece.propertyTags.length) || hasMechanics(piece))

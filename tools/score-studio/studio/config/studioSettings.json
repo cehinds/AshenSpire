@@ -90,5 +90,19 @@
         "min": null
       }
     }
+  },
+  "equipmentBudget": {
+    "$note": {
+      "minEffects": "Minimum number of modifiers + triggers on an equipment item.",
+      "maxEffects": "Maximum number of modifiers + triggers on an equipment item.",
+      "minBudget": "Lowest allowed net effect sum on an equipment item.",
+      "maxBudget": "Highest allowed net effect sum on an equipment item.",
+      "requireDrawbackOrCondition": "Whether equipment should carry a drawback or conditional trigger."
+    },
+    "minEffects": 1,
+    "maxEffects": 2,
+    "minBudget": 0,
+    "maxBudget": 2,
+    "requireDrawbackOrCondition": true
   }
 }

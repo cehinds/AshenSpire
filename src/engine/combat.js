@@ -53,6 +53,7 @@ import {
     FixCoreWeaponPoiseRules,
 } from '../model/fixCoreMechanics.js';
 import { PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { WeaponPoiseDamage } from '../model/weaponPoise.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
 import {
@@ -615,6 +616,7 @@ export function createCombat({
         combat.skillXp = {};
     }
     combat.enqueue = (action) => combat.queue.push(action);
+    combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
     combat.nextInstanceId = () => `gen${++combat._idCounter}`;
     if (combatExpansionVersion === 2)
     {
@@ -662,6 +664,7 @@ export function createCombat({
     // …and the relics the player carries, whose triggers are property rules too
     // since plan phase 2. Mounted before the first emit for the same reason.
     syncRelicProperties(combat);
+    ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
     // …and the class card, the core zone's one card (plan phase 5a): its
     // `favored` leaning is a property like any other.
     syncClassProperties(combat);

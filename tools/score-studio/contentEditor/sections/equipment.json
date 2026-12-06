@@ -1,0 +1,66 @@
+{
+  "id": "equipment",
+  "extends": "arrayFile",
+  "label": "Equipment & gear",
+  "file": "{gameRoot}/packs/core/gear.json",
+  "listValue": "{kind} · {rarity}",
+  "fields": [
+    {
+      "path": "name",
+      "label": "Name",
+      "type": "text",
+      "hint": "Equipment name."
+    },
+    {
+      "path": "kind",
+      "label": "Kind",
+      "type": "select",
+      "options": [
+        "weapon",
+        "armor",
+        "shield"
+      ]
+    },
+    {
+      "path": "slot",
+      "label": "Slot",
+      "type": "select",
+      "options": [
+        "rightHand",
+        "leftHand",
+        "armor"
+      ]
+    },
+    {
+      "path": "rarity",
+      "label": "Rarity",
+      "type": "select",
+      "options": [
+        "common",
+        "uncommon",
+        "rare",
+        "legendary"
+      ]
+    },
+    {
+      "path": "modifiers",
+      "label": "Passive & conditional modifiers",
+      "type": "json",
+      "omitEmpty": true,
+      "hint": "List of { target, delta, op?, if? } rules (for example stat.might, pool.stamina, pool.mana, pool.draw, calc.blockGained, calc.incomingDamage, calc.outgoingDamage)."
+    },
+    {
+      "path": "triggers",
+      "label": "Event triggers",
+      "type": "json",
+      "omitEmpty": true,
+      "hint": "List of { on, if?, do } combat trigger rules (for example damageDealt, playerTurnStart, playerTurnEnd)."
+    },
+    {
+      "path": "tags",
+      "label": "Tags",
+      "type": "list",
+      "itemType": "text"
+    }
+  ]
+}

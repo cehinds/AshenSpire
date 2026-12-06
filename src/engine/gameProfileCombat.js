@@ -1,4 +1,10 @@
 import * as Offense from '../model/profileDamageOffense.js';
+import {
+    ApplyEntityModifiers,
+    MODIFIER_TARGET,
+    MODIFIER_TRANSITION,
+    ModifierDelta,
+} from '../model/entityModifiers.js';
 import { applyStatus, getAdd } from './statuses.js';
 
 import {
@@ -1149,6 +1155,7 @@ function profileDamageReceiptCore(
         hitWeaknessTriggers,
         matchingHitWeaknesses,
         weaknessLabel,
+        evalPredicate: ctx?.evalPredicate,
     });
     base = offense.base;
     let { raw } = offense;
@@ -1300,6 +1307,28 @@ function profileDamageReceiptCore(
     // Owner, 2026-11-03: the number shown ahead of a hit is the raw hit, changed only by stances and statuses (attacker Strength/Weak, defender
     // Vulnerable, stance matchups) and damage-type weakness/resistance, never by what the defender does about it (defensive stance, Reflect, Block,
     // Poise, Ward, Barrier, Counter, Evade, AC, an ally's Guard interception, owner 2026-11-04). Display only: `amount`/`hpLoss` below still drive resolution unchanged.
+    const defenseCheck = ctx?.evalPredicate
+        ? (pred) => ctx.evalPredicate(pred, {
+            owner: target,
+            source,
+            card: carrier,
+            event: { cardTags: carrier?.authoredTags || carrier?.tags || [] },
+        })
+        : null;
+    const afterDefenseMods = Math.max(
+        0,
+        ApplyEntityModifiers(ctx, target, MODIFIER_TARGET.incomingDamage, amount, defenseCheck),
+    );
+    if (afterDefenseMods !== amount)
+    {
+        amount = transition(
+            MODIFIER_TRANSITION.incomingDamage.id,
+            MODIFIER_TRANSITION.incomingDamage.label,
+            amount,
+            afterDefenseMods,
+            MODIFIER_TRANSITION.incomingDamage.stage,
+        );
+    }
     const rawHit = Offense.DamageIncoming(amount + guardIntercepted * advantageMultiplier);
     amount = transition(
         'stance-defense',
@@ -1646,10 +1675,14 @@ export function profileHandSize(ctx)
     const attributeBonus = handAttribute
         ? Math.floor((ctx.attributes?.[handAttribute] || 0) / perIncrease)
         : 0;
+    const drawCheck = ctx?.evalPredicate
+        ? (pred) => ctx.evalPredicate(pred, { owner: ctx.player })
+        : null;
+    const drawMod = ModifierDelta(ctx, ctx.player, MODIFIER_TARGET.poolDraw, drawCheck);
     return Math.max(
         0,
-        Math.floor((cards.handBase ?? 4) + attributeBonus) + ItemHandBonus(ctx),
-    ); // + a hand-size item property (W25 step 6)
+        Math.floor((cards.handBase ?? 4) + attributeBonus) + ItemHandBonus(ctx) + drawMod,
+    ); // + a hand-size item property (W25 step 6) and generic pool.draw modifiers
 }
 export function profileFallbackDamage(ctx)
 {

@@ -20,6 +20,7 @@ import { turnStaminaAliasData } from '../model/turnStamina.js';
 import { handRow, scaledCards } from '../model/handRules.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
+import { ModifierDelta, StatModifierTarget } from '../model/entityModifiers.js';
 
 export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
 const RATING_IDS = ['ar', 'dr', 'pr', 'ward', 'poise'];
@@ -34,10 +35,13 @@ export const ELEMENT_STAT_SCALING = Object.freeze({
   force: Object.freeze({ ids: ['strength', 'intelligence'], mode: 'sum' }), // Poise damage scales STR + INT
 });
 
-/** LiveAttribute(entity, id) -> the entity's attribute as it stands now in the fight (boosts included). */
-export function LiveAttribute(entity, id) {
+/** LiveAttribute(entity, id, ctx) -> the entity's attribute as it stands now in the fight (boosts & conditional modifiers included). */
+export function LiveAttribute(entity, id, ctx = null) {
   const value = Number(entity?.attributes?.[id]);
-  return Number.isFinite(value) ? value : 0;
+  const base = Number.isFinite(value) ? value : 0;
+  if (!ctx) return base;
+  const check = ctx.evalPredicate ? (pred) => ctx.evalPredicate(pred, { owner: entity }) : null;
+  return base + ModifierDelta(ctx, entity, StatModifierTarget(id), check);
 }
 
 /** StatScaledNumber(entity, ids, mode) -> the sum (or the highest) of the entity's CURRENT attributes `ids`: the one reader every stat-scaled number uses. */

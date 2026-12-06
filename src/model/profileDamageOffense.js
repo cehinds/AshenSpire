@@ -16,6 +16,12 @@ import { FightMagicShare } from './elementIdentityRules.js';
 import { CombatRatingsEnabled } from './simpleCombatFlags.js';
 import { CombatScalingValue } from './derivedStats.js';
 import { COMBAT_SCALING_CHANNEL, COMBAT_SCALING_TRANSITION, EntityScalingInputs } from './combatScaling.js';
+import {
+  ApplyEntityModifiers,
+  EffectiveEntityAttributes,
+  MODIFIER_TARGET,
+  MODIFIER_TRANSITION,
+} from './entityModifiers.js';
 
 function rating(entity, name) {
   const value = entity?.ratings?.[name] ?? entity?.[name] ?? 0;
@@ -111,11 +117,26 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
   const packetPower = ratingsOn && packetHit && !carrier.skipRatingBonus ? Math.max(0, Math.floor(sourceRatingValue(ctx, source, 'pr', carrier.sourceArmamentId, carrier.equipmentScoped, carrier) * ChannelWeight(effects,'pr'))) : 0;
   if (packetPower > 0) raw = transition('pr:packet',`${ChannelLabel('pr')} (magic part)`,raw,raw+packetPower);
   // Data-driven combatScaling.damage from derivedStatRules.json (scales physical and magic hits via statRowValue).
+  const predicateCheck = readers?.evalPredicate || ctx?.evalPredicate
+    ? (pred) => (readers?.evalPredicate || ctx.evalPredicate)(pred, {
+      owner: source,
+      target,
+      card: carrier,
+      event: { cardTags: carrier?.authoredTags || carrier?.tags || [] },
+    })
+    : null;
   const scalingInputs = EntityScalingInputs(ctx, source);
+  const effectiveAttrs = EffectiveEntityAttributes(ctx, source, scalingInputs.attributes, predicateCheck);
   const scalingDamage = !flatReturn && !carrier.skipRatingBonus && !carrier.counterReturnAttack && !carrier.reflectedHit && !carrier.proposalReactive
-    ? CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, scalingInputs.attributes, scalingInputs.level)
+    ? CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, effectiveAttrs, scalingInputs.level)
     : 0;
   if (scalingDamage) raw = transition(COMBAT_SCALING_TRANSITION.damage.id, COMBAT_SCALING_TRANSITION.damage.label, raw, raw + scalingDamage);
+  const modifiedOffense = !flatReturn && !carrier.skipRatingBonus
+    ? ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, raw, predicateCheck)
+    : raw;
+  if (modifiedOffense !== raw) {
+    raw = transition(MODIFIER_TRANSITION.outgoingDamage.id, MODIFIER_TRANSITION.outgoingDamage.label, raw, modifiedOffense);
+  }
   // Owner, 2026-11-18: gear that adds DEX to a hit (Katana, a Bow against a Retreat-stacked target), STR a second time (Greatsword Smash) and damage
   // against a target (a Pike against the front row) is one receipt stage, so the quote equals the hit. A triggered one is a fight effect for the face.
   const gearAdd = modern && !carrier.skipRatingBonus && source?.kind === 'player' ? GearReceiptAdd(ctx, source, target, carrier, { ratingId, ar, effects }) : 0;

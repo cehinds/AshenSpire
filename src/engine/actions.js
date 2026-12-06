@@ -52,6 +52,13 @@ import { ChangeAttribute } from './liveStats.js';
 import { CombatRatingsEnabled, PoiseEnabled } from '../model/simpleCombatFlags.js';
 import { CombatScalingValue } from '../model/derivedStats.js';
 import { COMBAT_SCALING_CHANNEL, EntityScalingInputs } from '../model/combatScaling.js';
+import {
+  ApplyEntityModifiers,
+  EffectiveEntityAttributes,
+  MODIFIER_TARGET,
+  ModifierDelta,
+  ResolveRetainAction,
+} from '../model/entityModifiers.js';
 // src/engine/actions.js — effect-DSL opcode implementations (SPEC §3.4)
 //
 // A queued ACTION is { effect, source, owner?, target?, card?, meta? }:
@@ -155,10 +162,12 @@ export function computeAttackDamage(ctx, source, target, base, attackTags, carri
     // protection math. Live application supplies that defense receipt once.
     return beforeDefense ? receipt.raw : receipt.amount;
   }
+  const offenseCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: source, target, card: carrier, event: { cardTags: carrier?.authoredTags || carrier?.tags || [] } });
   const scalingInputs = EntityScalingInputs(ctx, source);
-  const scalingDmg = carrier?.skipRatingBonus ? 0 : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, scalingInputs.attributes, scalingInputs.level);
+  const effectiveAttrs = EffectiveEntityAttributes(ctx, source, scalingInputs.attributes, offenseCheck);
+  const scalingDmg = carrier?.skipRatingBonus ? 0 : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, effectiveAttrs, scalingInputs.level);
   const ratingDmg = !CombatRatingsEnabled(ctx) || carrier?.skipRatingBonus ? 0 : Ratings.cardRatingBonus(ctx, source, carrier, 'damage', base);
-  const ratedBase = base + ratingDmg + scalingDmg;
+  const ratedBase = ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, base + ratingDmg + scalingDmg, offenseCheck);
   let dmg = ratedBase * stanceEffectiveness(ctx, source, carrier);
   const school = carrier && carrier.damageSchool;
   if (source && source.kind === 'player' && school) {
@@ -1257,11 +1266,16 @@ function configuredBlockGain(ctx, entity, base, card)
     : fixCoreEnabled(ctx)
       ? ratingValue(ctx, entity, 'dr')
       : entity?.ratings?.dr || 0;
+  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, card, event: { cardTags: card?.authoredTags || card?.tags || [] } });
   const scalingInputs = EntityScalingInputs(ctx, entity);
+  const effectiveAttrs = EffectiveEntityAttributes(ctx, entity, scalingInputs.attributes, blockCheck);
   const scalingBlock = card?.syntheticDefense
     ? 0
-    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, scalingInputs.attributes, scalingInputs.level);
-  const rated = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr') + scalingBlock;
+    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, effectiveAttrs, scalingInputs.level);
+  const modBlock = card?.syntheticDefense
+    ? 0
+    : ModifierDelta(ctx, entity, MODIFIER_TARGET.blockGained, blockCheck);
+  const rated = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr') + scalingBlock + modBlock;
   const scaled = rated
     * stanceEffectiveness(ctx, entity, card)
     * BlockGainMultiplier(ctx, entity, card)
@@ -1282,11 +1296,16 @@ export function computeBlockGain(ctx, entity, base, card = null) {
   const split = computeSpellDefenseGain(ctx, entity, base, card);
   if (split) return split.block + split.ward;
   const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
+  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, card, event: { cardTags: card?.authoredTags || card?.tags || [] } });
   const scalingInputs = EntityScalingInputs(ctx, entity);
+  const effectiveAttrs = EffectiveEntityAttributes(ctx, entity, scalingInputs.attributes, blockCheck);
   const scalingBlock = card?.syntheticDefense
     ? 0
-    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, scalingInputs.attributes, scalingInputs.level);
-  let amt = base + ratingAdd + scalingBlock + statuses.getAdd(ctx, entity, 'blockAdd');
+    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, effectiveAttrs, scalingInputs.level);
+  const modBlock = card?.syntheticDefense
+    ? 0
+    : ModifierDelta(ctx, entity, MODIFIER_TARGET.blockGained, blockCheck);
+  let amt = base + ratingAdd + scalingBlock + modBlock + statuses.getAdd(ctx, entity, 'blockAdd');
   amt *= statuses.getMult(ctx, entity, 'blockGainedMult') * stanceEffectiveness(ctx, entity, card);
   amt = Math.floor(amt);
   return amt < 0 ? 0 : amt;
@@ -2055,8 +2074,8 @@ export const OPCODE_HANDLERS = Object.freeze({
     retain: (ctx, action, eff) => {
       const owner = action.owner || action.source;
       const piles = ctx.players?.get(ctx.playerIdForEntity?.(owner))?.piles || ctx.piles;
-      owner.combatRetainedCards ||= [];
-      for (const card of piles.hand.filter(card => !owner.combatRetainedCards.includes(card.instanceId)).slice(0, evalNum(ctx, action, eff.amount, 0))) owner.combatRetainedCards.push(card.instanceId);
+      const count = Math.max(0, evalNum(ctx, action, eff.max ?? eff.amount, 0));
+      ResolveRetainAction(ctx, owner, piles.hand, eff, count);
       return;
     },
     damage: (ctx, action, eff) => {
