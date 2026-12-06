@@ -1,0 +1,166 @@
+{
+  "$note": "Words of the Playtest debugger's Breakpoints, Watch and Replays panes, and of the breakpoint rows in Output.",
+  "breakpoints": {
+    "$note": "The Breakpoints pane.",
+    "title": "Breakpoints",
+    "badge": "Paused: {rule}",
+    "row": "breakpoint: {rule}",
+    "anyValue": "any",
+    "kindLabel": "Pause when",
+    "add": "Add",
+    "addTip": "Add this breakpoint.",
+    "remove": "Remove",
+    "removeTip": "Remove this breakpoint.",
+    "enabledTip": "Turn this breakpoint on or off.",
+    "hitsTip": "How many times it has stopped the game.",
+    "resetHits": "Reset counts",
+    "resetHitsTip": "Set every hit count back to 0.",
+    "empty": "No breakpoints yet. Pick a condition above and press Add; the game pauses when it happens.",
+    "hint": "A breakpoint pauses the game before the next command, as Pause does. Step and Resume work as usual.",
+    "sides": {
+      "$note": "The sides an HP rule can watch.",
+      "player": "player",
+      "enemy": "any enemy"
+    },
+    "needs": {
+      "$note": "What a form still needs before Add works.",
+      "text": "Type a value first.",
+      "number": "Type a number first.",
+      "choice": "Pick a side first."
+    },
+    "noKind": "Pick a condition first.",
+    "kinds": {
+      "$note": "One entry per kind in breakpointKinds.json: its name, the words of its rules and its inputs.",
+      "cardPlayed": {
+        "label": "a card is played",
+        "text": "card played: {value}",
+        "value": "Card id"
+      },
+      "triggerFires": {
+        "label": "a trigger fires",
+        "text": "trigger fires: {value}",
+        "value": "Source (empty for any)"
+      },
+      "tagInvolved": {
+        "label": "a tag is involved",
+        "text": "tag involved: {value}",
+        "value": "Tag"
+      },
+      "statusApplied": {
+        "label": "a status is applied",
+        "text": "status applied: {value}",
+        "value": "Status (empty for any)"
+      },
+      "statusRemoved": {
+        "label": "a status is removed",
+        "text": "status removed: {value}",
+        "value": "Status (empty for any)"
+      },
+      "hpBelow": {
+        "label": "HP drops below",
+        "text": "HP of {side} below {value}",
+        "side": "Side",
+        "value": "HP"
+      },
+      "turnReached": {
+        "label": "a turn is reached",
+        "text": "turn {value} reached",
+        "value": "Turn"
+      },
+      "anyEvent": {
+        "label": "an event happens",
+        "text": "event: {value}",
+        "value": "Event type (empty for any)"
+      }
+    }
+  },
+  "watch": {
+    "$note": "The Watch pane.",
+    "title": "Watch",
+    "waiting": "Start a fight in Playtest. The Watch pane fills in after each command.",
+    "ended": "The fight is over: {result}",
+    "pinned": "Pinned",
+    "noPins": "Nothing pinned. Press the pin on a row, or type a field or sum above.",
+    "expressionPlaceholder": "Pin a field or a sum, like player.hp + player.block",
+    "pin": "Pin",
+    "pinTip": "Pin a field or a sum to the top of Watch.",
+    "pinRowTip": "Pin {path} to the top.",
+    "unpinTip": "Unpin {path}.",
+    "badExpression": "Cannot read that. Use fields like e1.hp, numbers, + - * / and ( ).",
+    "unknownValue": "no value",
+    "turn": "Turn",
+    "phase": "Phase",
+    "result": "Result",
+    "hp": "HP",
+    "block": "Block",
+    "mana": "Mana",
+    "stamina": "Stamina",
+    "energy": "Energy",
+    "statuses": "Statuses",
+    "noStatuses": "none",
+    "intent": "Intent",
+    "fight": "Fight",
+    "piles": "Piles",
+    "draw": "Draw",
+    "hand": "Hand",
+    "discard": "Discard",
+    "exhaust": "Exhaust",
+    "pileValue": "{count}: {names}",
+    "emptyPile": "0",
+    "pair": "{value} / {max}",
+    "side": {
+      "$note": "The heading of a fighter's group.",
+      "player": "{name} (you)",
+      "enemy": "{name} ({id})"
+    }
+  },
+  "replays": {
+    "$note": "The Replays pane and the Save replay and Play replay steps.",
+    "title": "Replays",
+    "save": "Save replay",
+    "saveTip": "Save this fight so far (its seed, its setup and every command) to play again.",
+    "saveTitle": "Save replay",
+    "saveText": "Saves {count} commands from this fight.",
+    "saveConfirm": "Save",
+    "nameLabel": "Name",
+    "notesLabel": "Notes",
+    "defaultName": "Replay {count}",
+    "nothing": "Play at least one command first.",
+    "saved": "Saved the replay {name}.",
+    "empty": "No replays yet. Play some commands, then press Save replay.",
+    "recording": "Recording: {count} commands",
+    "play": "Play",
+    "playTip": "Play this replay again from the start, up to the step you chose, then pause.",
+    "stepLabel": "Step",
+    "stepTip": "How many commands to play before pausing.",
+    "rename": "Rename",
+    "renameTip": "Change the name and notes.",
+    "renameTitle": "Rename replay",
+    "remove": "Delete",
+    "removeTip": "Delete this replay.",
+    "removeTitle": "Delete replay",
+    "removeText": "Delete the replay {name}? This cannot be undone.",
+    "copy": "Copy as text",
+    "copyTip": "Copy this replay as text to paste into feedback.",
+    "copied": "Copied the replay {name}.",
+    "summary": "{count} commands, seed {seed}",
+    "playing": "Playing {name} to step {step} of {count}.",
+    "matched": "Replay matched the recording: all {count} commands gave the same events.",
+    "diverged": "Replay differs from the recording at command {step}.",
+    "paused": "Replay paused after {step} of {count} commands.",
+    "badge": "Paused: replay step {step} of {count}",
+    "needsGame": "Start the Playtest game first.",
+    "feedbackHead": "Replay {name}",
+    "feedbackNotes": "Notes: {notes}",
+    "feedbackText": "Seed {seed}. Setup {setup}. {count} commands.",
+    "import": {
+      "$note": "File > Import / export.",
+      "documentName": "Score Studio replays",
+      "imported": "Imported {added} replays, replaced {replaced}.",
+      "notReplays": "That file holds no replays.",
+      "badJson": "That file is not valid JSON: {error}",
+      "skipped": "Skipped: {problems}",
+      "badReplay": "A replay needs a name, a seed and a list of commands."
+    }
+  }
+}
