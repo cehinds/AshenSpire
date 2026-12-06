@@ -12,7 +12,8 @@ import {
 } from '../deckTileReorder.js';
 import { StudioText } from '../studioText.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
-import { DomEvent, KeyName } from './kit/dom.js';
+import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import { WireBoxArtFileDrop } from './boxArt/boxArtFileDrop.js';
 import boxArtConfig from './boxArt/boxArt.json' with { type: 'json' };
 import {
@@ -33,7 +34,6 @@ const {
     popover,
     modes,
     intents,
-    events,
     tag,
     actions,
 } = dragConfig;
@@ -462,22 +462,26 @@ export function Wire()
 {
     const doc = document;
     WireBoxArtFileDrop(doc);
-    doc.addEventListener(events.dragStart, onDragStart);
-    doc.addEventListener(events.dragOver, onDragOver);
-    doc.addEventListener(events.drop, onDrop);
-    doc.addEventListener(events.dragEnd, () => finish(doc));
-    doc.addEventListener(events.pointerDown, (event) =>
-    {
-        if (popoverNode && !popoverNode.contains(event.target))
+    const dragActions = {
+        dragStart: onDragStart,
+        dragOver: onDragOver,
+        drop: onDrop,
+        dragEnd: () => finish(doc),
+        closeOutside: event =>
+        {
+            if (popoverNode && !popoverNode.contains(event.target))
+            {
+                closePopover();
+            }
+        },
+        closePopover: () =>
         {
             closePopover();
-        }
-    });
-    doc.addEventListener(events.keyDown, (event) =>
-    {
-        if (event.key === KeyName.Escape)
-        {
-            closePopover();
-        }
-    });
+        },
+    };
+    BindControls(
+        dragConfig.bindings,
+        dragActions,
+        { ids: dragConfig },
+    );
 }

@@ -21,13 +21,13 @@ import {
     KeyName,
     MaybeById,
 } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const Id = rowConfig.ids;
 const Cls = rowConfig.classes;
 const Sel = rowConfig.selectors;
 const LAYER_KEY = rowConfig.dataKeys.layer;
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
-const CONTEXT_MENU_EVENT = 'contextmenu';
 const DragEvent = Object.freeze({
     start: 'dragstart',
     over: 'dragover',
@@ -580,22 +580,23 @@ function onDocumentClick(event)
     }
 }
 
-/** Wires Change art, its right-click menu and Reset to default layers. */
-export function Wire()
-{
-    document.addEventListener(DomEvent.Click, onDocumentClick);
-    document.addEventListener(CONTEXT_MENU_EVENT, (event) =>
+const ArtRowActions = Object.freeze({
+    documentClick: onDocumentClick,
+    previewMenu: event =>
     {
         if (event.target.closest?.(Text.idPrefix + Id.preview))
         {
             showMenu(event);
         }
-    });
-    document.addEventListener(DomEvent.KeyDown, (event) =>
+    },
+    closeMenu: () =>
     {
-        if (event.key === KeyName.Escape)
-        {
-            closeMenu();
-        }
-    });
+        closeMenu();
+    },
+});
+
+/** Wires Change art, its right-click menu and Reset to default layers, from cardArtRows.json. */
+export function Wire()
+{
+    BindControls(rowConfig.bindings, ArtRowActions);
 }
