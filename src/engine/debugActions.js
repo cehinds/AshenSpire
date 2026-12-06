@@ -161,8 +161,6 @@ function runStep(combat, spec, step, scope, hooks)
         const { pile } = instanceOf(combat, scope.args.cardInstanceId);
         const { to, position } = step.zoneMove;
         MoveCardsById(combat, [scope.args.cardInstanceId], pile, to, position);
-        // What the move triggers (a draw on exhaust, say) resolves inside this command.
-        hooks.settle(combat);
         return;
     }
     if (step.call)
@@ -252,6 +250,9 @@ export function RunDebugAction(combat, intent, hooks)
     checkArgs(combat, spec, intent.args ?? {});
     const scope = scopeOf(combat, spec, intent.args ?? {});
     spec.steps.forEach((step) => runStep(combat, spec, step, scope, hooks));
+    // Whatever the action queued (a draw on exhaust, a counter's block) resolves inside this
+    // command, once, for every kind of step; it waits while a choice is open.
+    hooks.settle(combat);
 }
 
 // What the fight holds now of what an action will change, as the capture of its spec says.

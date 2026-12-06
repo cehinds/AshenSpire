@@ -508,3 +508,32 @@ test('duplicating an upgraded card keeps its upgrade, steps and other fields und
     assert.notEqual(copy.instanceId, original.instanceId);
     assert.equal(copy.upgraded === true || copy.upgradeSteps?.length > 0, true, 'it is upgraded');
 });
+
+const COUNTER_ENEMY_ID = 'gildedKnight';
+const COUNTER_MOVE = 'parry';
+const NO_BLOCK = 0;
+
+test('forcing a counter move settles what it queued: the queue is empty and Block is up', () =>
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    const combat = createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: [COUNTER_ENEMY_ID],
+    });
+    const enemy = combat.enemies[FIRST];
+    assert.equal(enemy.block ?? NO_BLOCK, NO_BLOCK);
+    act(combat, 'forceMove', {
+        targetId: enemy.id,
+        moveId: COUNTER_MOVE,
+    });
+    assert.equal(combat.queue.length, 0, 'nothing is left to resolve in a later command');
+    assert.ok(enemy.block > NO_BLOCK, 'the counter gave its Block');
+});
