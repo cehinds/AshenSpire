@@ -811,7 +811,10 @@
       "max": 10
     },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
-      "max": 0
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/code/codeBreadcrumbs.js": {
+      "max": 2
     },
     "tools/score-studio/studio/workspace/code/codeClose.js": {
       "max": 9
@@ -819,17 +822,41 @@
     "tools/score-studio/studio/workspace/code/codeConflict.js": {
       "max": 7
     },
+    "tools/score-studio/studio/workspace/code/codeCrumbBar.js": {
+      "max": 9
+    },
     "tools/score-studio/studio/workspace/code/codeDocuments.js": {
-      "max": 3
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/code/codeEditorModel.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/code/codeFollow.js": {
-      "max": 0
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/code/codeFollowMode.js": {
+      "max": 4
     },
     "tools/score-studio/studio/workspace/code/codeInstall.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/code/codeJsonPath.js": {
+      "max": 12
+    },
     "tools/score-studio/studio/workspace/code/codeModel.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/workspace/code/codeRange.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/code/codeRecordFile.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeRelated.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeSelection.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/code/codeState.js": {
       "max": 0
@@ -841,7 +868,7 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/code/codeView.js": {
-      "max": 17
+      "max": 22
     },
     "tools/score-studio/studio/workspace/config/explorerConfig.js": {
       "max": 0
@@ -853,10 +880,10 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/debug/debugInstall.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/workspace/debug/debugMenu.js": {
-      "max": 6
+      "max": 12
     },
     "tools/score-studio/studio/workspace/debug/debugOutput.js": {
       "max": 5
@@ -871,10 +898,67 @@
       "max": 14
     },
     "tools/score-studio/studio/workspace/debug/labelModel.js": {
-      "max": 4
+      "max": 3
     },
     "tools/score-studio/studio/workspace/debug/labelPopover.js": {
-      "max": 22
+      "max": 20
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelAliases.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelCodes.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelCopy.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsMerge.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsSave.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsSync.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelPicker.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelRegistry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelResolvers.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelRuntime.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScan.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScanGate.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScanner.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelTree.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsMenu.js": {
+      "max": 26
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsPane.js": {
+      "max": 11
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsPaneShown.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsTreeView.js": {
+      "max": 12
     },
     "tools/score-studio/studio/workspace/deploy/deployActions.js": {
       "max": 0
@@ -1332,6 +1416,9 @@
     "tools/score-studio/studio/workspace/kinds/kindActions.js": {
       "max": 12
     },
+    "tools/score-studio/studio/workspace/kinds/kindCode.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kinds/kindRecords.js": {
       "max": 1
     },
@@ -1436,6 +1523,39 @@
     },
     "tools/score-studio/studio/workspace/menus/windowPanes.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/nav/codeIndex.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/nav/navActions.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/nav/navAnchor.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/nav/navCode.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/nav/navData.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/workspace/nav/navGoToCode.js": {
+      "max": 12
+    },
+    "tools/score-studio/studio/workspace/nav/navPeek.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/workspace/nav/navPopup.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/nav/navReferences.js": {
+      "max": 9
+    },
+    "tools/score-studio/studio/workspace/nav/relatedCode.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/nav/sourceFiles.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsActions.js": {
       "max": 4

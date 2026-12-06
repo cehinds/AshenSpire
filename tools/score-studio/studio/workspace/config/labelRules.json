@@ -1,0 +1,306 @@
+{
+  "$note": "How the live label registry names and finds Studio's UI objects (studio/workspace/debug/labels/*.js). Nothing here is a game name.",
+  "registry": {
+    "$note": "How long the registry waits after a change before it tells its listeners (ms), so a burst of changes is one event.",
+    "changeDebounceMs": 60,
+    "scanDebounceMs": 120
+  },
+  "codes": {
+    "$note": "A label code is its parent's code, the separator and a slot taken from a hash of the object's key; a key that has a mockup alias keeps the alias as its code.",
+    "alphabet": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "slotLength": 3,
+    "rootPrefix": "R",
+    "groupPrefix": "G",
+    "childSeparator": ".",
+    "hashSeed": 2166136261,
+    "hashPrime": 16777619
+  },
+  "keys": {
+    "$note": "Words that make up keys.",
+    "partSeparator": "/",
+    "duplicateSuffix": "#",
+    "aliasPrefix": "seed:",
+    "groupPrefix": "group:",
+    "groupKeyRadix": 36,
+    "groupKeyRandomFrom": 2,
+    "groupKeyJoin": "-",
+    "explicitAttribute": "data-label-key",
+    "explicitNameAttribute": "data-label-name",
+    "groupKind": "group",
+    "mappingChange": "mapping",
+    "choiceChange": "choice",
+    "aliasKind": "mockup"
+  },
+  "storage": {
+    "$note": "What this browser keeps (suffix of workspace.storageKey) and the shared file the content API saves the parent mapping in. This browser's copy of the mapping is used only with no writable server.",
+    "suffix": ".labels",
+    "saveDebounceMs": 400,
+    "parentsFile": "tools/score-studio/studio/workspace/config/labelParents.json",
+    "jsonIndent": 2
+  },
+  "scan": {
+    "$note": "Nodes inside ignore are never labelled (the label tools' own windows). nameMaxChars shortens a name taken from text, never a key. decorationSelector names what an element's text leaves out (check glyph, shortcut hint, remove button), so a key does not change when those do.",
+    "ignore": ".dbg-layer, .lbl-dialog, .dbg-pick, .dbg-pick-tip",
+    "nameMaxChars": 40,
+    "decorationSelector": ".ic, .hint, .mi-remove",
+    "attributes": [
+      "id",
+      "data-node",
+      "data-label-key",
+      "hidden"
+    ]
+  },
+  "sources": [
+    {
+      "$note": "Anything a builder marks with the label helper.",
+      "id": "explicit",
+      "kind": "marked",
+      "selector": "[data-label-key]",
+      "keyParts": [
+        {
+          "from": "attribute",
+          "name": "data-label-key"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "attribute",
+          "name": "data-label-name"
+        },
+        {
+          "from": "text"
+        }
+      ],
+      "defaultVisible": true
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "selector": "#frame > [id], #frame > .topbar",
+      "keyParts": [
+        {
+          "from": "literal",
+          "value": "region"
+        },
+        {
+          "from": "idOrClass"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "idOrClass"
+        }
+      ],
+      "defaultVisible": true
+    },
+    {
+      "id": "pane",
+      "kind": "pane",
+      "selector": "[data-node]",
+      "keyParts": [
+        {
+          "from": "literal",
+          "value": "node"
+        },
+        {
+          "from": "attribute",
+          "name": "data-node"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "child",
+          "selector": ".node-title"
+        },
+        {
+          "from": "attribute",
+          "name": "data-node"
+        }
+      ],
+      "defaultVisible": true
+    },
+    {
+      "id": "menuHead",
+      "kind": "menu",
+      "selector": ".topbar .menus > *",
+      "keyParts": [
+        {
+          "from": "literal",
+          "value": "menu"
+        },
+        {
+          "from": "text"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "text"
+        }
+      ],
+      "defaultVisible": true
+    },
+    {
+      "id": "dialog",
+      "kind": "dialog",
+      "selector": ".modal-backdrop .modal",
+      "keyParts": [
+        {
+          "from": "literal",
+          "value": "dialog"
+        },
+        {
+          "from": "child",
+          "selector": "h1, h2, h3"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "child",
+          "selector": "h1, h2, h3"
+        }
+      ],
+      "defaultVisible": true
+    },
+    {
+      "id": "openMenu",
+      "kind": "menu",
+      "selector": "#frame > .menu",
+      "keyParts": [
+        {
+          "from": "literal",
+          "value": "openmenu"
+        },
+        {
+          "from": "openMenuAnchor"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "openMenuAnchor"
+        }
+      ],
+      "defaultVisible": false
+    },
+    {
+      "id": "menuRow",
+      "kind": "menuRow",
+      "selector": ".menu .mi",
+      "keyParts": [
+        {
+          "from": "ownerKey"
+        },
+        {
+          "from": "text"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "text"
+        }
+      ],
+      "defaultVisible": false
+    },
+    {
+      "id": "control",
+      "kind": "control",
+      "selector": "button[id], input[id], select[id], textarea[id]",
+      "keyParts": [
+        {
+          "from": "literal",
+          "value": "id"
+        },
+        {
+          "from": "id"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "attribute",
+          "name": "aria-label"
+        },
+        {
+          "from": "title"
+        },
+        {
+          "from": "text"
+        },
+        {
+          "from": "id"
+        }
+      ],
+      "defaultVisible": false
+    },
+    {
+      "id": "section",
+      "kind": "section",
+      "selector": "[data-section]",
+      "keyParts": [
+        {
+          "from": "ownerKey"
+        },
+        {
+          "from": "attribute",
+          "name": "data-section"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "attribute",
+          "name": "data-section"
+        }
+      ],
+      "defaultVisible": false
+    },
+    {
+      "id": "inspectorRow",
+      "kind": "row",
+      "selector": ".node .rows > .row",
+      "keyParts": [
+        {
+          "from": "ownerKey"
+        },
+        {
+          "from": "child",
+          "selector": ".k"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "child",
+          "selector": ".k"
+        }
+      ],
+      "defaultVisible": false
+    },
+    {
+      "id": "tile",
+      "kind": "tile",
+      "selector": ".tiles > .tile",
+      "max": 60,
+      "keyParts": [
+        {
+          "from": "ownerKey"
+        },
+        {
+          "from": "dataset",
+          "name": "tileKind"
+        },
+        {
+          "from": "dataset",
+          "name": "tileId"
+        }
+      ],
+      "nameParts": [
+        {
+          "from": "dataset",
+          "name": "tileName"
+        },
+        {
+          "from": "dataset",
+          "name": "tileId"
+        }
+      ],
+      "defaultVisible": false
+    }
+  ]
+}

@@ -1,16 +1,36 @@
 // K, Code: the mockup's tabs, gutter, editor and status line in the pane body. The editor is a
 // plain text area (no editor library is loaded), so it works without a network.
 import explorer from '../config/explorerConfig.js';
+import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
+import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
 import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
+import { BuildCrumbBar, FitCrumbBar } from './codeCrumbBar.js';
 import { DocumentOf } from './codeDocuments.js';
-import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
+import { LoadShown, RecordEdit } from './codeEditorModel.js';
+import { PathRange } from './codeJsonPath.js';
+import {
+    EditorStays,
+    JsonProblem,
+    KeyLineRange,
+    LineNumbers,
+    LineRange,
+} from './codeModel.js';
+import {
+    BuildRangeBand,
+    MarkedRange,
+    PlaceRangeBand,
+    RestoredScrollTop,
+    ScrollRequested,
+    ScrollTopFor,
+    TakeScrollRequest,
+} from './codeRange.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
@@ -19,14 +39,17 @@ import {
     DraftOf,
     EmitCodeChange,
     IsDirty,
+    IsPreview,
     KeepBase,
     OpenTabs,
+    PinTab,
     ProblemOf,
     SetDraft,
     SetProblem,
 } from './codeState.js';
 
 const { tags, classes, ids, glyphs, attributes } = explorer;
+const navigationClasses = navigation.classes;
 const TEXT_ROOT = 'workspaceExplorer.code';
 const APPLIED_KEY = 'editorDock.cardJson.applied';
 const TAB_COMPONENT = 'tab.code';
@@ -46,12 +69,21 @@ const view = {
     file: null,
     document: null,
     pendingKeys: null,
+    crumbs: null,
+    crumbObserver: null,
+    band: null,
+    range: null,
+    scrollToRange: false,
+    scrollTops: new Map(),
 };
 const LINE_HEIGHT_PROPERTY = 'lineHeight';
 const SETTLE_TRIES = 6;
 const NO_TRIES = 0;
 const ONE_TRY = 1;
 const TOP_LINES_SHOWN = 2;
+const EVENT_DOUBLE_CLICK = 'dblclick';
+const FALLBACK_LINE_HEIGHT = 18;
+const NO_PADDING = 0;
 
 function words(name, tokens)
 {
@@ -65,9 +97,23 @@ function currentText()
 
 function tabLabel(file)
 {
-    return `${file.name}${IsDirty(file.path)
-        ? glyphs.dirty
-        : ''}`;
+    return `${file.name}${
+        IsDirty(file.path)
+            ? glyphs.dirty
+            : ''
+    }`;
+}
+
+// The preview tab shows in italics; double-clicking it keeps it, like editing it does.
+function markPreview(tab, file)
+{
+    if (!IsPreview(file.path))
+    {
+        return;
+    }
+    tab.classList.add(navigationClasses.preview);
+    tab.title = `${file.path}\n${words('previewTip')}`;
+    tab.addEventListener(EVENT_DOUBLE_CLICK, () => PinTab(file.path));
 }
 
 function buildTab(file)
@@ -78,6 +124,7 @@ function buildTab(file)
         active: file.path === ActiveTab()?.path,
         onSelect: () => ActivateTab(file.path),
         onClose: () => RequestCloseTab(file),
+        extra: (tab) => markPreview(tab, file),
     });
 }
 
@@ -95,7 +142,7 @@ async function applyActive()
     {
         return;
     }
-    const text = currentText();
+    const text = DraftOf(file.path) ?? currentText();
     if (!(await MayApplyEdits(file)))
     {
         return;
@@ -151,9 +198,19 @@ function buildBanner()
     return banner;
 }
 
+function isInRange(number)
+{
+    const { range } = view;
+    return Boolean(range) && number >= range.startLine && number <= range.endLine;
+}
+
 function buildGutterLine(number, problem)
 {
     const line = El(tags.div, classes.gutterLine);
+    if (isInRange(number))
+    {
+        line.classList.add(navigationClasses.inRange);
+    }
     if (problem?.line === number)
     {
         line.classList.add(classes.gutterError);
@@ -166,16 +223,82 @@ function buildGutterLine(number, problem)
     return line;
 }
 
+function lineMetrics()
+{
+    const style = getComputedStyle(view.area);
+    return {
+        lineHeight: parseFloat(style[LINE_HEIGHT_PROPERTY]) || FALLBACK_LINE_HEIGHT,
+        paddingTop: (parseFloat(style.paddingTop) || NO_PADDING) + view.area.offsetTop,
+        scrollTop: view.area.scrollTop,
+    };
+}
+
+function paintRange()
+{
+    view.range = MarkedRange(view.file.path, currentText());
+    PlaceRangeBand(view.band, view.range, lineMetrics());
+}
+
 function paintGutter()
 {
+    paintRange();
     const problem = ProblemOf(view.file.path);
-    view.gutter.replaceChildren(...LineNumbers(currentText())
-        .map((number) => buildGutterLine(number, problem)));
+    view.gutter.replaceChildren(
+        ...LineNumbers(currentText())
+            .map((number) => buildGutterLine(number, problem)),
+    );
     view.gutter.scrollTop = view.area.scrollTop;
+}
+
+function jumpToPath(path)
+{
+    const range = PathRange(currentText(), path);
+    if (!range)
+    {
+        return;
+    }
+    view.area.focus({ preventScroll: true });
+    view.area.setSelectionRange(range.start, range.end);
+    view.area.scrollTop = ScrollTopFor(range, lineMetrics().lineHeight);
+    view.gutter.scrollTop = view.area.scrollTop;
+    paintStatus();
+}
+
+function buildCrumbs()
+{
+    return BuildCrumbBar({
+        file: view.file,
+        text: currentText(),
+        caret: view.area.selectionStart,
+        listed: CurrentExplorerFiles(),
+        onJump: jumpToPath,
+    });
+}
+
+// A pane resized after the bar was drawn fits it again; one observer follows the current bar.
+function watchCrumbWidth(crumbs)
+{
+    if (typeof ResizeObserver === 'undefined')
+    {
+        return;
+    }
+    view.crumbObserver ??= new ResizeObserver(() => FitCrumbBar(view.crumbs));
+    view.crumbObserver.disconnect();
+    view.crumbObserver.observe(crumbs);
+}
+
+function paintCrumbs()
+{
+    const crumbs = buildCrumbs();
+    view.crumbs.replaceWith(crumbs);
+    view.crumbs = crumbs;
+    FitCrumbBar(crumbs);
+    watchCrumbWidth(crumbs);
 }
 
 function paintStatus()
 {
+    paintCrumbs();
     const problem = ProblemOf(view.file.path);
     view.status.classList.toggle(classes.codeStatusError, Boolean(problem));
     view.status.textContent = StatusText({
@@ -205,22 +328,25 @@ function refreshChrome()
     paintStatus();
 }
 
+/** Another view (Peek) changed the shown file's draft: this editor shows the same text. */
+export function ShowDraftInCode(path, text)
+{
+    const shown = view.area?.isConnected && view.file?.path === path;
+    if (shown && text === null)
+    {
+        view.document = DocumentOf(view.file);
+    }
+    const next = text ?? view.document?.text;
+    if (shown && next !== undefined && view.area.value !== next)
+    {
+        view.area.value = next;
+        refreshChrome();
+    }
+}
+
 function onInput()
 {
-    const { file, document } = view;
-    const text = currentText();
-    if (BaseOf(file.path) === undefined)
-    {
-        KeepBase(file.path, document.text);
-    }
-    SetDraft(file.path, text === document.text
-        ? NO_DRAFT
-        : text);
-    const broken = JsonProblem(text);
-    SetProblem(file.path, broken && {
-        line: broken.line,
-        message: broken.message,
-    });
+    RecordEdit(view.file, view, currentText());
     refreshChrome();
 }
 
@@ -229,19 +355,25 @@ function buildArea()
     const area = El(tags.textarea, classes.codeArea);
     area.spellcheck = false;
     area.wrap = attributes.wrapOff;
-    area.value = DraftOf(view.file.path) ?? view.document.text;
+    area.value = LoadShown(view.file).text;
     area.readOnly = !view.document.writable;
     area.setAttribute(attributes.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
-    [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) => area.addEventListener(type, releaseKeys));
+    [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) =>
+        area.addEventListener(type, releaseKeys)
+    );
     area.addEventListener(EVENT_SCROLL, () =>
     {
         view.gutter.scrollTop = area.scrollTop;
+        view.scrollTops.set(view.file.path, area.scrollTop);
+        PlaceRangeBand(view.band, view.range, lineMetrics());
     });
-    [EVENT_KEY_UP, DomEvent.Click, EVENT_SELECT].forEach((type) => area.addEventListener(
-        type,
-        paintStatus,
-    ));
+    [EVENT_KEY_UP, DomEvent.Click, EVENT_SELECT].forEach((type) =>
+        area.addEventListener(
+            type,
+            paintStatus,
+        )
+    );
     return area;
 }
 
@@ -256,11 +388,13 @@ function buildEditor()
         editor.append(El(tags.div, classes.empty, words('empty')));
         return editor;
     }
-    view.document = DocumentOf(view.file);
+    view.document = LoadShown(view.file).document;
     view.gutter = El(tags.div, classes.codeGutter);
     view.area = buildArea();
+    view.band = BuildRangeBand(view.file.path);
+    view.scrollToRange = TakeScrollRequest(view.file.path);
     view.banner = buildBanner();
-    editor.append(view.gutter, view.area);
+    editor.append(view.gutter, view.area, view.band);
     if (view.banner)
     {
         editor.prepend(view.banner);
@@ -274,7 +408,8 @@ function buildMain()
     view.tabs = buildTabs();
     const editor = buildEditor();
     view.status = El(tags.div, classes.codeStatus);
-    main.append(view.tabs, editor, view.status);
+    view.crumbs = El(tags.div);
+    main.append(view.tabs, view.crumbs, editor, view.status);
     if (view.area)
     {
         paintGutter();
@@ -300,7 +435,9 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
         }
         return;
     }
-    const range = KeyLineRange(view.area.value, pending.keys);
+    const range = pending.line
+        ? LineRange(view.area.value, pending.line)
+        : KeyLineRange(view.area.value, pending.keys);
     if (!range)
     {
         return;
@@ -313,6 +450,44 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
     paintStatus();
 }
 
+function settledScrollTop()
+{
+    return RestoredScrollTop({
+        revealPending: view.pendingKeys?.path === view.file.path,
+        scrollToRange: view.scrollToRange,
+        range: view.range,
+        lineHeight: lineMetrics().lineHeight,
+        saved: view.scrollTops.get(view.file.path),
+    });
+}
+
+// Puts the editor where it was (or at the marked range, once, after a follow) when the area is in
+// the page; the dock may attach the body a moment after it is drawn. The caret and focus stay.
+function settleScroll(triesLeft = SETTLE_TRIES)
+{
+    if (!view.area)
+    {
+        return;
+    }
+    if (!view.area.isConnected)
+    {
+        if (triesLeft > NO_TRIES)
+        {
+            requestAnimationFrame(() => settleScroll(triesLeft - ONE_TRY));
+        }
+        return;
+    }
+    const top = settledScrollTop();
+    view.scrollToRange = false;
+    if (top === undefined)
+    {
+        return;
+    }
+    view.area.scrollTop = top;
+    view.gutter.scrollTop = top;
+    paintRange();
+}
+
 /**
  * Asks the Code view to select the lines of these top-level JSON keys in the file, on every draw
  * until the person clicks or types in the editor.
@@ -322,6 +497,15 @@ export function RevealKeys(path, keys)
     view.pendingKeys = {
         path,
         keys,
+    };
+}
+
+/** Asks the Code view to select one line of the file (from 1), the way RevealKeys does. */
+export function RevealLine(path, line)
+{
+    view.pendingKeys = {
+        path,
+        line,
     };
 }
 
@@ -342,15 +526,38 @@ export function ApplyShownCodeEdits()
     return true;
 }
 
-/** Draws the whole Code view: tabs, editor and status. */
+// The shown editor stays when its file, its text and what is asked of it are unchanged, so a
+// change that only adds or removes tabs never costs the focus, the caret or the native undo.
+function keepsEditor()
+{
+    const file = ActiveTab();
+    return Boolean(file) && EditorStays({
+        shownPath: view.area?.isConnected
+            ? view.file?.path
+            : null,
+        activePath: file.path,
+        shownText: view.document?.text,
+        liveText: DocumentOf(file).text,
+        revealPending: view.pendingKeys?.path === file.path,
+        scrollRequested: ScrollRequested(file.path),
+    });
+}
+
+/** Draws the Code view: tabs, editor and status; the editor itself only when it must change. */
 export function PaintCode()
 {
     if (!view.body?.isConnected)
     {
         return;
     }
+    if (keepsEditor())
+    {
+        refreshChrome();
+        return;
+    }
     view.body.replaceChildren(buildMain());
     settlePendingKeys();
+    settleScroll();
 }
 
 /** True while K is drawn on the page. */
@@ -373,4 +580,5 @@ export function DrawCodeBody(body)
     body.id = ids.codeView;
     view.body.replaceChildren(buildMain());
     settlePendingKeys();
+    settleScroll();
 }

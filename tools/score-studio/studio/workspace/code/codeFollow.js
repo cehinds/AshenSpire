@@ -1,69 +1,76 @@
-// The Code view follows what Studio has selected: a card or equipment chosen in the gallery opens
-// its JSON, unless the file that shows has edits that are not applied yet.
-import explorer from '../config/explorerConfig.js';
-import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
-import { state } from '../../studioState.js';
-import { CodeHasEdits } from './codeView.js';
+// The Code view follows what Studio has selected: selecting a record of any kind opens its JSON
+// as the preview tab and marks the record's range, unless the shown file has edits not applied.
+// With "JSON and related code", the files a code index relates to the record open beside it.
+import { RecordPathOf } from '../kinds/kindCode.js';
+import { FollowMode, FollowModes } from './codeFollowMode.js';
+import { FileOfRecord } from './codeRecordFile.js';
+import { MarkRecordRange } from './codeRange.js';
+import { RelatedCodeFiles } from './codeRelated.js';
+import { SelectedRecord } from './codeSelection.js';
 import { OpenTab } from './codeState.js';
+import { CodeHasEdits } from './codeView.js';
 
-const { kinds } = explorer;
+const PREVIEW = { preview: true };
 const follow = {
-    cardId: null,
-    itemKey: null,
+    key: null,
 };
 
-function selectedRecords()
+function keyOf(record)
 {
-    return [
-        {
-            kind: kinds.card,
-            ref: state.selectedCardId,
-        },
-        {
-            kind: kinds.item,
-            ref: state.selectedItemKey,
-        },
-    ].filter((record) => record.ref);
+    return record && `${record.kind}\u0000${record.ref}`;
+}
+
+function fileOf(record)
+{
+    return FileOfRecord(record.kind, record.ref);
+}
+
+function openRelatedCode(record, file)
+{
+    if (FollowMode() !== FollowModes.related)
+    {
+        return;
+    }
+    RelatedCodeFiles({
+        ...record,
+        file,
+    }).forEach((related) => OpenTab(related));
+    OpenTab(file, PREVIEW);
 }
 
 function openRecord(record)
 {
-    const file = CurrentExplorerFiles()
-        .find((listed) => listed.kind === record.kind && listed.ref === record.ref);
-    if (file)
-    {
-        OpenTab(file);
-    }
-}
-
-// The kind of record whose selection changed since the last call; a card wins over equipment.
-function changedKind()
-{
-    if (follow.cardId !== state.selectedCardId)
-    {
-        return kinds.card;
-    }
-    return follow.itemKey !== state.selectedItemKey
-        ? kinds.item
-        : null;
-}
-
-/**
- * Opens the selected card or equipment when the selection changed since the last call (or always,
- * with force). Nothing opens while the shown file has edits not applied.
- */
-export function FollowSelection(force = false)
-{
-    const records = selectedRecords();
-    const kind = changedKind();
-    follow.cardId = state.selectedCardId;
-    follow.itemKey = state.selectedItemKey;
-    const target = force
-        ? records[0]
-        : records.find((record) => record.kind === kind);
-    if (!target || CodeHasEdits())
+    const file = fileOf(record);
+    if (!file)
     {
         return;
     }
-    openRecord(target);
+    MarkRecordRange(file.path, RecordPathOf(record.kind));
+    OpenTab(file, PREVIEW);
+    openRelatedCode(record, file);
+}
+
+/**
+ * Opens the selected record's JSON when the selection changed since the last call (or always,
+ * with force). Nothing opens while the follow setting is Off or the shown file has edits not
+ * applied.
+ */
+export function FollowSelection(force = false)
+{
+    const selected = SelectedRecord();
+    const key = keyOf(selected);
+    const changed = key !== follow.key;
+    follow.key = key;
+    const wanted = selected && (changed || force);
+    if (!wanted || FollowMode() === FollowModes.off || CodeHasEdits())
+    {
+        return;
+    }
+    openRecord(selected);
+}
+
+/** Test seam: forget the selection last followed. */
+export function ResetFollow()
+{
+    follow.key = null;
 }

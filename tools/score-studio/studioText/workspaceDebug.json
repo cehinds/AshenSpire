@@ -21,6 +21,11 @@
       "$note": "The row and its tip.",
       "label": "Verbose Output",
       "tip": "Keep every line in the Output pane and log each click with the tag of the part clicked."
+    },
+    "pickLabel": {
+      "$note": "The row and its tip.",
+      "label": "Pick a label",
+      "tip": "Hover to see a part's code and path; click to copy it for feedback. Esc stops."
     }
   },
   "popover": {
@@ -54,5 +59,74 @@
     "$note": "The environment banner's dismiss button.",
     "dismiss": "Hide this banner",
     "dismissGlyph": "✕"
+  },
+  "actions": {
+    "$note": "One row per action of config/debug.json: its name and what it does.",
+    "labelsModal": {
+      "$note": "The row and its tip.",
+      "label": "Labels…",
+      "tip": "Choose which labels show, and regroup or move them under other parents."
+    }
+  },
+  "labels": {
+    "$note": "Feedback labels: the copied line, the Labels window, its menu and the picker.",
+    "reference": "{code}: {name} ({path})",
+    "rootPath": "top level",
+    "modal": {
+      "$note": "The Labels window.",
+      "title": "Labels",
+      "intro": "Tick the layers to draw. Drag a label onto another to move it, or right-click for more.",
+      "search": "Search labels",
+      "all": "All",
+      "none": "None",
+      "undo": "Undo",
+      "redo": "Redo",
+      "newGroup": "New group",
+      "close": "Close",
+      "counts": "{total} labels · {layers} layers · {drawn} drawn",
+      "empty": "No labels match.",
+      "only": "Only",
+      "onlyTip": "Draw only this label, what is under it and what it sits in.",
+      "topLevelDrop": "Drop here for the top level",
+      "movedTip": "Moved from its default parent",
+      "groupTip": "A group you made",
+      "expandTip": "Show or hide what is inside",
+      "checkTip": "Draw this label and what is inside it"
+    },
+    "menu": {
+      "$note": "The right-click menu of a label in the Labels window.",
+      "copy": "Copy reference",
+      "only": "Only this",
+      "moveTo": "Move to…",
+      "newGroup": "New group inside…",
+      "rename": "Rename group…",
+      "remove": "Delete group",
+      "toTop": "Move to the top level",
+      "reset": "Back to default parent"
+    },
+    "prompts": {
+      "$note": "The questions the Labels window asks.",
+      "groupTitle": "New group",
+      "groupName": "Group name",
+      "groupDefault": "My group",
+      "renameTitle": "Rename group",
+      "moveTitle": "Move to…",
+      "moveLabel": "Move {code} {name} under",
+      "moveTop": "(top level)",
+      "confirm": "OK"
+    },
+    "pick": {
+      "$note": "The picker's tip while hovering, and what it says after a click.",
+      "tip": "{code}: {name}",
+      "copied": "Copied {reference}",
+      "copyFailed": "Could not copy. Select it: {reference}",
+      "none": "Nothing here has a label."
+    },
+    "save": {
+      "$note": "The toast after the label parents are sent to the Studio server.",
+      "saved": "Saved where the labels sit.",
+      "reloaded": "The labels file changed on disk, so it was reloaded and your change kept on top of it. Undo starts again from here.",
+      "failed": "Kept in this browser only: {error}"
+    }
   }
 }

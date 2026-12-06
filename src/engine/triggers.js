@@ -18,7 +18,8 @@ import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
 import { CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
-import { ConditionHandlers } from './conditionHandlers.js';
+import { ConditionHandlers, NormalizeConditionContext } from './conditionHandlers.js';
+import { ConditionValueVocab, ValueSourceHandlers } from './valueSources.js';
 import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
@@ -29,6 +30,7 @@ const MAX_EMIT_DEPTH = 64;
 // Every condition the vocabulary names must have a handler, or the engine does not load.
 const CONDITION_HANDLERS = ConditionHandlers();
 AssertVocabHandlers(VOCAB_KINDS.conditions, CONDITION_HANDLERS);
+AssertVocabHandlers(VOCAB_KINDS.values, ValueSourceHandlers(), ConditionValueVocab());
 const CONDITION_HANDLER_BY_ID = Object.freeze(Object.fromEntries(
   VocabEntries(VOCAB_KINDS.conditions).map((entry) => [entry.id, CONDITION_HANDLERS[entry.handler]]),
 ));
@@ -181,8 +183,18 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   const player = ctx.player;
   if (!player) return; // run-level contexts have no combat trigger sources
   const pKey = ownerKeyFor(ctx, player);
-  const schedule = (key, trigger, owner, after, origin) => {
-    const fired = maybeFire(ctx, key, trigger, owner, event, origin, rangeCarrier); if (fired) after?.();
+  const schedule = (key, trigger, owner, after, origin, selfCard) => {
+    const fired = maybeFire(
+      ctx,
+      key,
+      trigger,
+      owner,
+      event,
+      origin,
+      rangeCarrier,
+      selfCard,
+    );
+    if (fired) after?.();
   };
 
   // A heal names its seat (targetPlayerId), so every seat's mounts hear it
@@ -250,7 +262,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   // A card's own triggers, live while it sits in a configured zone (cardTriggers.js).
   for (const row of CardTriggerSources(ctx, event.type, (entity) => ownerKeyFor(ctx, entity)))
   {
-    schedule(row.key, row.trigger, row.owner, undefined, row.origin);
+    schedule(row.key, row.trigger, row.owner, undefined, row.origin, row.card);
   }
 
 
@@ -300,13 +312,22 @@ export function fireOwnerHooks(ctx, entity, hookName) {
     });
   }
   for (const row of CardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
-    maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin);
+    maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin, null, row.card);
   }
 }
 
 // Gate a trigger through once / limitPerTurn / if, then enqueue its effects.
 // Returns true if it fired.
-function maybeFire(ctx, key, trigger, owner, event, origin = null, rangeCarrier = null) {
+function maybeFire(
+  ctx,
+  key,
+  trigger,
+  owner,
+  event,
+  origin = null,
+  rangeCarrier = null,
+  selfCard = null,
+) {
   let st = ctx.triggerState.get(key);
   if (!st) {
     st = { fires: 0, turn: -1, turnFires: 0 };
@@ -320,14 +341,15 @@ function maybeFire(ctx, key, trigger, owner, event, origin = null, rangeCarrier 
   if (trigger.limitPerTurn != null && st.turnFires >= trigger.limitPerTurn) return false;
 
   const target = resolveEventEntity(ctx, event);
-  if (trigger.if && !evalPredicate(ctx, trigger.if, { owner, target, event })) return false;
+  const gateContext = { owner, target, event, selfCard };
+  if (trigger.if && !evalPredicate(ctx, trigger.if, gateContext)) return false;
 
   st.fires += 1;
   st.turnFires += 1;
   const actions=[];
   for (const [effectIndex,eff] of (trigger.do || []).entries()) {
     const inherited=RangeLineage.inheritedRangeAction(ctx,key,owner,event,eff,effectIndex,null,rangeCarrier);
-    actions.push({ effect: eff, source: owner, owner, target, ...(inherited ? {card:inherited.carrier} : {}), meta: { event, ...(inherited ? {rangeSiteBatches:inherited.batches} : {}), ...(origin ? { triggeredBy: { ...origin, ownerId: owner?.id ?? null } } : {}) } });
+    actions.push({ effect: eff, source: owner, owner, target, ...(inherited ? {card:inherited.carrier} : {}), meta: { event, ...(selfCard ? { selfCard } : {}), ...(inherited ? {rangeSiteBatches:inherited.batches} : {}), ...(origin ? { triggeredBy: { ...origin, ownerId: owner?.id ?? null } } : {}) } });
   }
   for(const action of RangeLineage.acceptIndependentTrigger(ctx,owner,actions,key))ctx.enqueue(action);
   return true;
@@ -401,7 +423,7 @@ export function evalPredicate(ctx, pred, pctx = {}) {
   if (!handler) {
     throw new Error(`Unknown predicate '${pred.p}'`);
   }
-  return handler(ctx, pred, pctx, evalPredicate);
+  return handler(ctx, pred, NormalizeConditionContext(pctx), evalPredicate);
 }
 
 // Sanity: every event name a trigger may declare is in the closed set.

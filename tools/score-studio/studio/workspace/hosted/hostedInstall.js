@@ -6,6 +6,7 @@ import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { SetStatusActions } from '../status/statusBar.js';
 import { DrawGitBody, DrawGitTools } from './gitPane.js';
 import { DrawHistoryBody } from './historyPane.js';
+import { DrawLabelsBody } from '../debug/labels/labelsPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
 import {
     ParkHosted,
@@ -30,7 +31,7 @@ import {
 import { DrawToolPane, IsToolShownElsewhere, ToolPaneOfTabButton } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 
-const { selectors, events, play, terminal, git, history, output } = hosted;
+const { selectors, events, play, terminal, git, history, output, labels } = hosted;
 let installed = false;
 
 const BodyDrawers = new Map([
@@ -39,6 +40,7 @@ const BodyDrawers = new Map([
     [output.pane, DrawOutputBody],
     [git.pane, DrawGitBody],
     [history.pane, DrawHistoryBody],
+    [labels.pane, DrawLabelsBody],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],
