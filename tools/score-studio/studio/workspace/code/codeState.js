@@ -62,10 +62,14 @@ export function OpenTab(file, { preview = false } = {})
     EmitCodeChange();
 }
 
-function placeTab(file, preview)
+// A file with edits not applied (a Peek's draft, say) never opens as a preview, and a preview
+// with edits is never replaced, so no tab swap can drop them.
+function placeTab(file, wantsPreview)
 {
+    const preview = wantsPreview && !code.drafts.has(file.path);
     const previewAt = code.tabs.findIndex((tab) => tab.path === code.preview);
-    if (preview && previewAt !== NOT_FOUND)
+    const replaceable = previewAt !== NOT_FOUND && !code.drafts.has(code.preview);
+    if (preview && replaceable)
     {
         dropTabState(code.preview);
         code.tabs.splice(previewAt, ONE, file);
