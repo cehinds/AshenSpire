@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import galleryViews from '../tools/score-studio/studio/workspace/config/galleryViews.json' with { type: 'json' };
-import rowB from '../tools/score-studio/studio/workspace/config/rowB.json' with { type: 'json' };
+import rowB from '../tools/score-studio/studio/workspace/config/rowBConfig.js';
 import {
     CardSizeOf,
     ModeClassOf,

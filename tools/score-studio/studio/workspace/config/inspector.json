@@ -99,6 +99,16 @@
     "menuItems": ".mi",
     "labelTitle": "span"
   },
+  "record": {
+    "$note": "The Inspector's view of a class, deck or loadout: the row layout, the section panes a kind's sections fill in order, and the attribute that marks a pane hidden for it.",
+    "inspectedKind": "record",
+    "columns": 1,
+    "labelWidth": 110,
+    "paneOrder": ["E2", "E3", "E4", "E5", "E6"],
+    "hiddenAttribute": "data-record-hidden",
+    "kindLabelClasses": "ctl val ghost",
+    "hiddenMenuActions": ["edit"]
+  },
   "ids": {
     "$note": "Pane ids the inspector fills.",
     "properties": "D",

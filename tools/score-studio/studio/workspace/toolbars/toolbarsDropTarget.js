@@ -1,6 +1,6 @@
 // Where a dragged toolbar would land: the pointer and the measured boxes in, a MoveToolbar target
 // out. Pure: the drag measures the boxes (plain { left, top, right, bottom }) and calls this.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { ToolbarTargetKinds } from './toolbarsModel.js';
 
 const { drag, edges, edgeNames } = rowB.toolbars;

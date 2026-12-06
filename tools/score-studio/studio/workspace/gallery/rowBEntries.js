@@ -1,6 +1,6 @@
 // Row B's own rows from Studio's data, used until the gallery's entries adapter names its own
 // source (SetEntriesSource). One row per card, item, deck and loadout, in the filter's shape.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { ListLoadouts } from '../../../loadoutStore.js';
 import { COLORLESS_CLASS } from '../../cardGallery.js';
 import { ScoreCardEntry } from '../../cardModel.js';

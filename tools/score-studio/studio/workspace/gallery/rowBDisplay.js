@@ -1,7 +1,7 @@
 // Row B's count, group and display controls (B9, B10a, B11): the item count text and one button
 // that shows the grouping and the display, opening a picker for both.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';

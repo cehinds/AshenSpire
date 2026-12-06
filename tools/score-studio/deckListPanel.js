@@ -797,7 +797,7 @@ export function initDeckListPanel(ctx)
     });
     el(DeckListSelector.Manage).addEventListener(
         'click',
-        () => (ctx.openDeckManager || ctx.openDecksModal)?.(),
+        () => ctx.openDeckManager?.(),
     );
     refresh();
     return {

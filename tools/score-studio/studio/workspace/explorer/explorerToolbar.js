@@ -1,6 +1,6 @@
 // The Solution Explorer's tool row: the search box, the filter buttons, Collapse All and New. The
 // buttons only flip the state they are given and ask the view to draw again.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';

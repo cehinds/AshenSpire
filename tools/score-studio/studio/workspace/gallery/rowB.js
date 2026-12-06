@@ -2,7 +2,7 @@
 // folds the row away, and the bindings that tie each control to the shared filter state and
 // to Studio (docs/design/studio-mockup-port.md, area B).
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';

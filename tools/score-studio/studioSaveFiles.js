@@ -84,7 +84,12 @@ export const StudioSaveFiles = Object.freeze({
     [StudioSaveFileNames.Decks]: Object.freeze({
         path: studioSavePath(StudioSaveFileNames.Decks),
         kind: StudioDecksKind,
-        dataKeys: Object.freeze(['decks']),
+        // The custom classes ride in the decks file, since a deck is given to a class.
+        dataKeys: Object.freeze([
+            'decks',
+            'classes',
+        ]),
+        optionalDataKeys: Object.freeze(['classes']),
         stampsSavedAt: true,
     }),
     // The applied weights' changes against the game's, with the Weights tab's own categories,

@@ -1,6 +1,6 @@
 // The List view: a head row and one dense row per entry, with the columns config gives each kind.
 // A row has no art; its check box and menu button show on hover as on the other tiles.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El, Highlight } from '../kit/el.js';

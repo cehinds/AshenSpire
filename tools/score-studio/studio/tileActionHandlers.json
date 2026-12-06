@@ -4,6 +4,7 @@
     "edit": "edit",
     "editLoadout": "editLoadout",
     "duplicate": "duplicate",
+    "setActive": "setActive",
     "addToDeck": "addToDeck",
     "addToLoadout": "addToLoadout",
     "useArtFor": "useArtFor",
@@ -28,7 +29,8 @@
     "card": "card",
     "item": "item",
     "deck": "deck",
-    "loadout": "loadout"
+    "loadout": "loadout",
+    "class": "class"
   },
   "orderKeys": {
     "card": "cards",
@@ -85,6 +87,8 @@
     "duplicated": "gallery.tileActions.duplicated",
     "deleted": "gallery.tileActions.deleted",
     "cannotDelete": "gallery.tileActions.cannotDelete",
+    "activeSet": "gallery.tileActions.activeSet",
+    "activeCleared": "gallery.tileActions.activeCleared",
     "confirmDelete": "gallery.tileActions.confirmDelete",
     "added": "gallery.tileActions.added",
     "merged": "gallery.tileActions.merged",
