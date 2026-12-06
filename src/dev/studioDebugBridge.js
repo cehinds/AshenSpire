@@ -20,6 +20,7 @@ import {
 } from './studioDebugGate.js';
 import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
+import { CreateSelection } from './studioDebugSelection.js';
 import { SafeData } from './studioDebugSafe.js';
 import { WatchSnapshot } from './studioDebugWatch.js';
 
@@ -120,6 +121,11 @@ function createBridge(win, params)
         combat: currentCombat,
         paused: () => gate.Snapshot().mode === modes.paused,
     });
+    const selection = CreateSelection({
+        win,
+        post,
+        combat: currentCombat,
+    });
     const causeTree = CreateCauseTree({
         post,
         combat: currentCombat,
@@ -207,6 +213,7 @@ function createBridge(win, params)
                 });
             }
             inspector.Refresh();
+            selection.Refresh();
             postSnapshot(combat);
         },
 
@@ -321,6 +328,7 @@ function createBridge(win, params)
 
     const handlers = {
         ...inspector.handlers,
+        ...selection.handlers,
         ...causeTree.handlers,
         [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>

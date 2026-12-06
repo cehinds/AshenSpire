@@ -58,7 +58,7 @@
     }
   ],
   "live": {
-    "$note": "How a target finds its live record in the fight (lists are paths to arrays or single records, key is the field matched against the instance or the owner), its definition in a registry, and the rows its tip shows. A row is a template over { id, instance, owner, zone, record, def }, or pairs of an object, or a list; a row with a missing value is left out.",
+    "$note": "How a target finds its live record in the fight (watchPath is the Watch row that shows it, a template like the rows) (lists are paths to arrays or single records, key is the field matched against the instance or the owner), its definition in a registry, and the rows its tip shows. A row is a template over { id, instance, owner, zone, record, def }, or pairs of an object, or a list; a row with a missing value is left out.",
     "card": {
       "record": {
         "lists": ["piles.hand", "piles.draw", "piles.discard", "piles.exhaust"],
@@ -66,6 +66,7 @@
         "match": "instance"
       },
       "idOf": "record.cardId",
+      "watchPath": "piles.{zone}.count",
       "definition": { "registry": "cards", "key": "id" },
       "name": "def.name",
       "rows": [
@@ -79,6 +80,7 @@
     "enemy": {
       "record": { "lists": ["enemies"], "key": "id", "match": "instance" },
       "idOf": "record.enemyId",
+      "watchPath": "{instance}.hp",
       "definition": { "registry": "enemies", "key": "id" },
       "name": "def.name",
       "rows": [
@@ -94,6 +96,7 @@
     "player": {
       "record": { "lists": ["player"], "key": "id", "match": "instance" },
       "idOf": "record.classId",
+      "watchPath": "{instance}.hp",
       "name": "record.classId",
       "rows": [
         { "label": "HP", "template": "{record.hp} / {record.maxHp}" },
@@ -106,6 +109,7 @@
     },
     "status": {
       "record": { "lists": ["player", "enemies"], "key": "id", "match": "owner" },
+      "watchPath": "{owner}.statuses.{id}",
       "definition": { "registry": "statuses", "key": "id" },
       "name": "def.name",
       "rows": [
@@ -117,6 +121,7 @@
     "intent": {
       "record": { "lists": ["enemies"], "key": "id", "match": "owner" },
       "idOf": "record.intent.moveId",
+      "watchPath": "{owner}.intent",
       "name": "record.intent.moveId",
       "rows": [
         { "label": "From", "template": "{owner}" },

@@ -99,6 +99,30 @@
       "causeChildren": "causeChildren"
     }
   },
+  "selection": {
+    "$note": "Selection sync between the fight and Studio. A click on a game object tells Studio which object it is; a record selected in Studio is outlined on every live instance in the fight. Kept apart from the other blocks so the waves do not touch each other. docs/score-studio/PLAYTEST-DEBUGGER.md lists each kind.",
+    "toGame": {
+      "$note": "Studio to the game.",
+      "link": "selectionLink",
+      "highlight": "selectionHighlight"
+    },
+    "toStudio": {
+      "$note": "The game to Studio.",
+      "pick": "selectionPick"
+    },
+    "defaultLinked": true,
+    "$note_defaultLinked": "Until Studio says otherwise, the link is on.",
+    "ignoreKinds": ["hud"],
+    "$note_ignoreKinds": "A click on these kinds of object is not reported: they have no record or fight row.",
+    "pickEvent": "pointerdown",
+    "primaryButton": 0,
+    "mark": {
+      "$note": "How a highlighted object is marked in the game: an attribute on its element and one style rule that outlines it. The outline follows the object as the game moves it.",
+      "attribute": "data-studio-selected",
+      "styleId": "studio-debug-selection-style",
+      "rule": "[data-studio-selected] { outline: 3px solid #5b8cff !important; outline-offset: 2px !important; box-shadow: 0 0 12px 2px #5b8cff !important; }"
+    }
+  },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
     "toGame": {

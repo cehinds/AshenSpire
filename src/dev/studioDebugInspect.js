@@ -186,3 +186,23 @@ export function DescribeTarget(combat, target)
         rows: rowsOf(spec, scope),
     };
 }
+
+/** The Watch row path of a target (its live row in the Watch pane), or null when it has none. */
+export function WatchPathOf(combat, target)
+{
+    const spec = live[target.kind] ?? {};
+    if (!spec.watchPath)
+    {
+        return null;
+    }
+    return FillValues(spec.watchPath, scopeOf(combat, target, spec));
+}
+
+/** Every target of this kind below `root`, in the order the targets list gives its rules. */
+export function TargetsOfKind(root, kind)
+{
+    return targets
+        .filter((rule) => rule.kind === kind)
+        .flatMap((rule) => [...root.querySelectorAll(rule.selector)]
+            .map((element) => targetOf(element, rule)));
+}
