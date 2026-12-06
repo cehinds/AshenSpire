@@ -22,7 +22,7 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import
 {
-  firstAffordableCard,
+  affordableCards,
   botControlAction,
   botCardTargetId,
   refusalsFor,
@@ -59,9 +59,23 @@ export function RosterEnemyIds(context)
   return context.registries.enemies.ids();
 }
 
-export function SeedsFor(config)
+/** One entry per fight of each enemy: its seed and the policy that plays it. */
+export function FightPlan(config)
 {
-  return Array.from({ length: config.seedsPerEnemy }, (unused, index) => config.seedBase + index);
+  const plan = [];
+  for (const policy of config.policies)
+  {
+    for (let count = 0; count < policy.seeds; count += 1)
+    {
+      plan.push({ seed: config.seedBase + plan.length, policyId: policy.id });
+    }
+  }
+  return plan;
+}
+
+function policyOf(context, policyId)
+{
+  return context.config.policies.find(policy => policy.id === policyId);
 }
 
 // ---- digests ---------------------------------------------------------------------------------
@@ -82,10 +96,11 @@ function nonZeroCounters(rng)
   return Object.fromEntries(Object.entries(rng.getCounters()).filter(([, count]) => count > 0));
 }
 
-function startFight(context, enemyId, seed)
+function startFight(context, enemyId, seed, policyId)
 {
   const { registries, config } = context;
   const run = createRunState({ registries, classId: config.classId, seed });
+  Object.assign(run, policyOf(context, policyId).runPosition ?? {});
   const rng = createRng(seed);
   const combat = createRunCombat({
     registries,
@@ -98,13 +113,14 @@ function startFight(context, enemyId, seed)
   return { combat, rng, intentTrail };
 }
 
-function recordOf(context, enemyId, seed, fight, commands)
+function recordOf(context, enemyId, seed, policyId, fight, commands)
 {
   const { combat, rng, intentTrail } = fight;
   const length = context.config.digestLength;
   return {
     enemyId,
     seed,
+    policy: policyId,
     result: combat.result ?? 'open',
     turns: combat.turn,
     commands: commands.join(TOKEN_SEPARATOR),
@@ -159,6 +175,17 @@ function applyToken(fight, token)
 
 // ---- the scripted player ---------------------------------------------------------------------
 
+const CARD_PICKERS = {
+  first: cards => cards[0],
+  last: cards => cards.at(-1),
+};
+
+function pickedCard(context, fight, policy)
+{
+  const cards = affordableCards(context.registries, fight.combat, refusalsFor(fight.combat));
+  return cards.length === 0 ? undefined : CARD_PICKERS[policy.pickFrom](cards);
+}
+
 function playedTokenOrNull(context, fight, card)
 {
   const { registries } = context;
@@ -185,7 +212,7 @@ function playedTokenOrNull(context, fight, card)
   }
 }
 
-function nextToken(context, fight)
+function nextToken(context, fight, policy)
 {
   const { combat } = fight;
   const control = botControlAction(combat);
@@ -195,7 +222,7 @@ function nextToken(context, fight)
     applyToken(fight, token);
     return token;
   }
-  const card = firstAffordableCard(context.registries, combat, refusalsFor(combat));
+  const card = pickedCard(context, fight, policy);
   if (!card)
   {
     applyToken(fight, END_TURN_TOKEN);
@@ -204,22 +231,23 @@ function nextToken(context, fight)
   return playedTokenOrNull(context, fight, card);
 }
 
-export function PlayFight(context, enemyId, seed)
+export function PlayFight(context, enemyId, { seed, policyId })
 {
   const { maxTurns, maxActions } = context.config;
-  const fight = startFight(context, enemyId, seed);
+  const policy = policyOf(context, policyId);
+  const fight = startFight(context, enemyId, seed, policyId);
   const commands = [];
   let attempts = 0;
   while (!fight.combat.result && fight.combat.turn <= maxTurns && attempts < maxActions)
   {
     attempts += 1;
-    const token = nextToken(context, fight);
+    const token = nextToken(context, fight, policy);
     if (token !== null)
     {
       commands.push(token);
     }
   }
-  return recordOf(context, enemyId, seed, fight, commands);
+  return recordOf(context, enemyId, seed, policyId, fight, commands);
 }
 
 // ---- replay ----------------------------------------------------------------------------------
@@ -227,7 +255,7 @@ export function PlayFight(context, enemyId, seed)
 /** Replays a record's commands on a fresh fight; stopAfter limits how many (for a mid-fight save). */
 export function ReplayFightToState(context, record, stopAfter = Infinity)
 {
-  const fight = startFight(context, record.enemyId, record.seed);
+  const fight = startFight(context, record.enemyId, record.seed, record.policy);
   const tokens = record.commands === '' ? [] : record.commands.split(TOKEN_SEPARATOR);
   for (const token of tokens.slice(0, stopAfter))
   {
@@ -239,7 +267,7 @@ export function ReplayFightToState(context, record, stopAfter = Infinity)
 export function ReplayFight(context, record)
 {
   const fight = ReplayFightToState(context, record);
-  return recordOf(context, record.enemyId, record.seed, fight, fight.tokens);
+  return recordOf(context, record.enemyId, record.seed, record.policy, fight, fight.tokens);
 }
 
 // ---- snapshot file ---------------------------------------------------------------------------
@@ -249,9 +277,9 @@ export function PlayAllFights(context)
   const fights = [];
   for (const enemyId of RosterEnemyIds(context))
   {
-    for (const seed of SeedsFor(context.config))
+    for (const entry of FightPlan(context.config))
     {
-      fights.push(PlayFight(context, enemyId, seed));
+      fights.push(PlayFight(context, enemyId, entry));
     }
   }
   return { version: SNAPSHOT_VERSION, fights };

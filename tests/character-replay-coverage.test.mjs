@@ -7,7 +7,7 @@ import {
   CreateReplayContext,
   ReadSnapshot,
   RosterEnemyIds,
-  SeedsFor,
+  FightPlan,
   ReplayFightToState,
   SnapshotPath,
 } from '../tools/character-replay.mjs';
@@ -22,8 +22,8 @@ export function runCharacterReplayCoverageTests()
   const snapshot = ReadSnapshot(context);
 
   const expected = RosterEnemyIds(context).flatMap(enemyId =>
-    SeedsFor(context.config).map(seed => `${enemyId}/${seed}`));
-  const recorded = snapshot.fights.map(fight => `${fight.enemyId}/${fight.seed}`);
+    FightPlan(context.config).map(entry => `${enemyId}/${entry.seed}/${entry.policyId}`));
+  const recorded = snapshot.fights.map(fight => `${fight.enemyId}/${fight.seed}/${fight.policy}`);
   assert.deepEqual(recorded, expected, 'the snapshot holds every roster enemy for every seed');
 
   const bytes = statSync(SnapshotPath(context)).size;
