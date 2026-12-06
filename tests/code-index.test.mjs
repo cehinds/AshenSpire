@@ -252,10 +252,12 @@ test('a status renamed after the index was written fails --check', () =>
         copyScannedTree(copy);
         runIndex(copy);
         const path = join(copy, STATUS_FILE);
-        writeFileSync(path, readFileSync(path, 'utf8').replace('"id": "base.poison"', '"id": "base.poisonRenamed"'));
+        const text = readFileSync(path, 'utf8');
+        const [, firstId] = /"id": "([^"]+)"/.exec(text);
+        writeFileSync(path, text.replace(`"id": "${firstId}"`, `"id": "${firstId}Renamed"`));
         assert.throws(
             () => runIndex(copy, '--check'),
-            error => /gone: status:base.poison /.test(String(error.stderr)),
+            error => String(error.stderr).includes(`gone: status:${firstId} `),
         );
     }
     finally
