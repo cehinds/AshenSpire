@@ -1,5 +1,5 @@
-// A setup gives each enemy its own starting statuses; a setup-wide list from an old save is
-// still read and still reaches every enemy.
+// A setup's per-enemy statuses are absolute totals that replace what the fight start gave; the
+// old setup-wide `enemyStatuses` list stays additive.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
@@ -7,19 +7,26 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
-import { SettleQueue } from '../src/engine/combat.js';
-import { ApplyEnemyStatuses, FightSetupPlan } from '../src/dev/fightSetup.js';
+import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
+import { FightSetupPlan, SetEnemyStatusTotals } from '../src/dev/fightSetup.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
-const ENEMY_ID = 'wanderingSoldier';
+const SOLDIER_ID = 'wanderingSoldier';
+const GUARDED_ID = 'stitchCrab';
 const EXPANSION_VERSION = 2;
-const STATUS = 'burn';
-const STACKS = 2;
+const BURN = 'burn';
+const BARRIER = 'barrier';
+const BURN_STACKS = 2;
 const FIRST = 0;
 const SECOND = 1;
+const SAVE_LOAD_ROUNDS = 3;
+const RECORDING = {
+    seed: String(SEED),
+    params: {},
+};
 
-function soldiers(extra = {})
+function fight(enemyIds, extra = {})
 {
     const registries = createRegistries(contentBundle);
     const run = createRunState({
@@ -32,56 +39,91 @@ function soldiers(extra = {})
         registries,
         run,
         rng: createRng(SEED),
-        enemyIds: [ENEMY_ID, ENEMY_ID],
+        enemyIds,
         ...extra,
     });
 }
 
-function setupWith(first, second)
+function totalsOf(enemy)
 {
-    return {
-        enemies: [
-            {
-                enemy: ENEMY_ID,
-                count: 1,
-                statuses: first,
-            },
-            {
-                enemy: ENEMY_ID,
-                count: 1,
-                statuses: second,
-            },
-        ],
-    };
+    return Object.fromEntries(
+        Object.entries(enemy.statuses)
+            .map(([status, held]) => [status, held.stacks]),
+    );
 }
 
-const burn = [{ status: STATUS, stacks: STACKS }];
-
-test('a status on the first enemy only stays on the first enemy', () =>
+function savedLinesOf(combat)
 {
-    const combat = soldiers();
-    const plan = FightSetupPlan(setupWith(burn, []));
-    ApplyEnemyStatuses(combat, plan.enemyStatusRows, SettleQueue);
-    assert.equal(combat.enemies[FIRST].statuses[STATUS]?.stacks, STACKS);
-    assert.equal(combat.enemies[SECOND].statuses[STATUS], undefined);
+    return combat.enemies.map((enemy) => (
+        {
+            enemy: enemy.id,
+            hp: enemy.hp,
+            maxHp: enemy.maxHp,
+            statuses: Object.entries(enemy.statuses)
+                .map(([status, held]) => ({ status, stacks: held.stacks })),
+        }
+    ));
+}
+
+function saveThenLoad(combat, enemyIds)
+{
+    const description = { classId: CLASS_ID, enemies: savedLinesOf(combat) };
+    const setup = FightSetupOf(description, RECORDING, 'fight_x', 'Saved');
+    const loaded = fight(enemyIds);
+    SetEnemyStatusTotals(loaded, FightSetupPlan(setup).enemyStatusRows);
+    return loaded;
+}
+
+test('an unmodified fight keeps its statuses through every save and load', () =>
+{
+    const enemyIds = [GUARDED_ID];
+    let combat = fight(enemyIds);
+    const before = totalsOf(combat.enemies[FIRST]);
+    assert.ok(before[BARRIER] > 0, 'the enemy starts with a barrier');
+    for (let round = 0; round < SAVE_LOAD_ROUNDS; round += 1)
+    {
+        combat = saveThenLoad(combat, enemyIds);
+        assert.deepEqual(totalsOf(combat.enemies[FIRST]), before);
+    }
 });
 
-test('a status on the second enemy only survives', () =>
+test('a saved status loads as exactly its saved total', () =>
 {
-    const combat = soldiers();
-    const plan = FightSetupPlan(setupWith([], burn));
-    ApplyEnemyStatuses(combat, plan.enemyStatusRows, SettleQueue);
-    assert.equal(combat.enemies[FIRST].statuses[STATUS], undefined);
-    assert.equal(combat.enemies[SECOND].statuses[STATUS]?.stacks, STACKS);
+    const combat = fight([SOLDIER_ID, SOLDIER_ID]);
+    SetEnemyStatusTotals(combat, [[{ status: BURN, stacks: BURN_STACKS }], []]);
+    assert.equal(combat.enemies[FIRST].statuses[BURN].stacks, BURN_STACKS);
+    assert.equal(combat.enemies[SECOND].statuses[BURN], undefined);
+    SetEnemyStatusTotals(combat, [[{ status: BURN, stacks: BURN_STACKS }], []]);
+    assert.equal(combat.enemies[FIRST].statuses[BURN].stacks, BURN_STACKS, 'a set, not an add');
 });
 
-test('an old setup-wide list still reaches every enemy through the fight start', () =>
+test('a status the fight start gave but the save lacks is cleared', () =>
+{
+    const combat = fight([GUARDED_ID]);
+    SetEnemyStatusTotals(combat, [[]]);
+    assert.equal(combat.enemies[FIRST].statuses[BARRIER], undefined);
+});
+
+test('a line with no saved statuses leaves the fight start alone', () =>
+{
+    const combat = fight([GUARDED_ID]);
+    const before = totalsOf(combat.enemies[FIRST]);
+    SetEnemyStatusTotals(combat, [null]);
+    assert.deepEqual(totalsOf(combat.enemies[FIRST]), before);
+});
+
+test('an old setup-wide list still adds to every enemy at the fight start', () =>
 {
     const plan = FightSetupPlan({
-        ...setupWith([], []),
-        enemyStatuses: burn,
+        enemies: [
+            {
+                enemy: SOLDIER_ID,
+                count: 2,
+            },
+        ],
+        enemyStatuses: [{ status: BURN, stacks: BURN_STACKS }],
     });
-    const combat = soldiers({ enemyStatuses: plan.enemyStatuses });
-    assert.equal(combat.enemies[FIRST].statuses[STATUS]?.stacks, STACKS);
-    assert.equal(combat.enemies[SECOND].statuses[STATUS]?.stacks, STACKS);
+    const combat = fight([SOLDIER_ID, SOLDIER_ID], { enemyStatuses: plan.enemyStatuses });
+    assert.equal(combat.enemies[FIRST].statuses[BURN]?.stacks, BURN_STACKS);
+    assert.equal(combat.enemies[SECOND].statuses[BURN]?.stacks, BURN_STACKS);
 });

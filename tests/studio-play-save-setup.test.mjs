@@ -71,7 +71,11 @@ test(
                 maxHp: 30,
                 statuses: [{ status: 'test-debuff', stacks: 1 }],
             },
-            { enemy: 'test-minion', count: 1 },
+            {
+                enemy: 'test-minion',
+                count: 1,
+                statuses: [],
+            },
         ], 'a wounded enemy keeps its HP, a whole one does not');
         assert.equal(setup.enemyStatuses, undefined, 'the setup-wide list is never written');
         assert.deepEqual(setup.battlefield, { scene: 'test-scene', time: 'dusk' });

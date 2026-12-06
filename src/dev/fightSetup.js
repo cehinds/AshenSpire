@@ -11,6 +11,7 @@ const INLINE_START = '{';
 const FIRST_LINE = 1;
 const MIN_COUNT = 1;
 const NO_LINES = [];
+const NO_COUNT = 0;
 const NOT_PRESENT = undefined;
 const NOT_FOUND = -1;
 const PROBLEM_JOIN = ' ';
@@ -362,7 +363,8 @@ function statusList(statuses)
 /**
  * What a setup asks of the game: `params` (the ?shot= poses to set), `rows` (each enemy's row),
  * `enemyHp` (each enemy's hit points, or undefined), the starting statuses of each side and
- * `enemyStatusRows` (each enemy's own starting statuses; `enemyStatuses` of old setups hit all).
+ * `enemyStatusRows` (each enemy's own saved status totals, or null when its line has none;
+ * `enemyStatuses` of old setups adds to all).
  */
 export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
 {
@@ -378,7 +380,12 @@ export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
         rows: fighters.map((fighter) => fighter.row),
         enemyHp: fighters.map((fighter) => fighter.hp),
         enemyMaxHp: fighters.map((fighter) => fighter.maxHp),
-        enemyStatusRows: fighters.map((fighter) => statusList(fighter.statuses)),
+        // No statuses key leaves the fight start's alone; a saved list, even empty, is absolute.
+        enemyStatusRows: fighters.map((fighter) =>
+            fighter.statuses === NOT_PRESENT
+                ? null
+                : statusList(fighter.statuses)
+        ),
         playerStatuses: statusList(setup.player?.statuses),
         enemyStatuses: statusList(setup.enemyStatuses),
     };
@@ -471,27 +478,49 @@ export function ApplyEnemyHp(enemies, enemyHp, enemyMaxHp = NO_LINES)
 }
 
 /**
- * Gives each enemy the starting statuses its own line names, as the fight's own applyStatus
- * effect, then lets the queue settle. `settle` is the engine's queue drain.
+ * Sets each enemy's statuses to the totals its own line saved: what the fight start gave is
+ * replaced, and a status the line does not list is cleared. A set, not an add, and nothing is
+ * fired as if it were gained. (The old setup-wide `enemyStatuses` list is the additive path: it is
+ * applied by the fight start as authored buffs.)
  */
-export function ApplyEnemyStatuses(combat, enemyStatusRows, settle)
+export function SetEnemyStatusTotals(combat, enemyStatusRows)
 {
     const rows = enemyStatusRows ?? NO_LINES;
     combat.enemies.forEach((enemy, index) =>
     {
-        (rows[index] ?? NO_LINES).forEach((entry) => combat.enqueue({
-            effect: {
-                ...setupConfig.statusEffect,
-                status: entry.status,
-                stacks: entry.stacks,
-            },
-            source: enemy,
-            owner: enemy,
-            target: enemy,
-            meta: {},
-        }));
+        const saved = rows[index];
+        if (!saved)
+        {
+            return;
+        }
+        const totals = new Map(saved.map((entry) => [entry.status, entry.stacks]));
+        Object.keys(enemy.statuses ?? {})
+            .filter((status) => !totals.has(status))
+            .forEach((status) =>
+            {
+                delete enemy.statuses[status];
+            });
+        totals.forEach((stacks, status) => setStatusTotal(combat, enemy, status, stacks));
     });
-    settle(combat);
+}
+
+function setStatusTotal(combat, enemy, status, stacks)
+{
+    const held = enemy.statuses[status] ?? { stacks: NO_COUNT };
+    const meter = combat.registries?.statuses?.get(status)?.meter;
+    if (meter && !held.meter)
+    {
+        held.meter = {
+            value: NO_COUNT,
+            max: meter.max,
+        };
+    }
+    held.stacks = stacks;
+    if (held.meter)
+    {
+        held.meter.value = stacks;
+    }
+    enemy.statuses[status] = held;
 }
 
 /** The setups a parsed file holds: a document with a list under `listKey`, a list, or one setup. */

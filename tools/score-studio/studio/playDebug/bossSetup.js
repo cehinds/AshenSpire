@@ -52,9 +52,8 @@ function enemyLines(enemies)
         ...(hpIsOverride(own) && own.maxHp !== own.hp
             ? { maxHp: own.maxHp }
             : {}),
-        ...(statusLines(own.statuses).length > NONE
-            ? { statuses: statusLines(own.statuses) }
-            : {}),
+        // Always saved: a saved list is the enemy's whole set, so an empty one clears the rest.
+        statuses: statusLines(own.statuses),
     }));
 }
 
