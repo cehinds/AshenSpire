@@ -30,6 +30,7 @@ import {
 import { DrawToolPane, IsToolShownElsewhere, ToolPaneOfTabButton } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 import { InstallPlayDebug } from '../../playDebug/playDebugChannel.js';
+import { InstallPlayInspect } from '../../playDebug/playDebugInspectInstall.js';
 
 const { selectors, events, play, terminal, git, history, output } = hosted;
 let installed = false;
@@ -113,6 +114,7 @@ export function InstallHosted()
     InstallOutputPane();
     InstallOutputBadge();
     InstallPlayDebug();
+    InstallPlayInspect();
     document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);

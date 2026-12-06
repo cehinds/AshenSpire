@@ -8,6 +8,7 @@
     "$note": "The Playtest pane's tool row and the notes in its body.",
     "pause": "Pause",
     "step": "Step",
+    "inspect": "Inspect",
     "resume": "Resume",
     "resumeTip": "Start the game in this pane, or carry on after a pause.",
     "controlTip": "{label}: {tip}",

@@ -50,8 +50,7 @@
     "unit": "px"
   },
   "button": {
-    "$note": "The Inspect button in the Playtest tool row: its pressed state and its attribute.",
-    "onClass": "primary",
+    "$note": "The Inspect button in the Playtest tool row: the attribute that says it is pressed. It is lit with the same class as Pause (playDebug.json classes.pausedOn).",
     "pressedAttribute": "aria-pressed"
   }
 }
