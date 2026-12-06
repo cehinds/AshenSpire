@@ -1,17 +1,13 @@
 {
-  "$note": "Tools > Refactor content modal and pure refactor engine config (studio/contentRefactor.js and contentRefactorModel.js).",
+  "$note": "Tools > Refactor content modal and refactor model config.",
   "statPrefix": "stat.",
   "ops": {
     "changeAttribute": "changeAttribute",
-    "applyStatus": "applyStatus"
-  },
-  "fields": {
-    "effects": "effects",
-    "upgrade": "upgrade",
-    "tags": "tags",
-    "modifiers": "modifiers",
-    "triggers": "triggers",
-    "eventTriggers": "eventTriggers"
+    "statusOps": [
+      "applyStatus",
+      "removeStatus",
+      "buildup"
+    ]
   },
   "jsonIndent": 2,
   "rows": 14,
@@ -22,6 +18,9 @@
   "tokenClose": "}",
   "dom": {
     "dialogId": "studio-content-refactor-dialog",
+    "headingId": "studio-content-refactor-heading",
+    "textareaId": "studio-content-refactor-plan",
+    "ariaLabelledBy": "aria-labelledby",
     "tags": {
       "dialog": "dialog",
       "heading": "h3",
@@ -32,35 +31,22 @@
       "button": "button"
     },
     "classes": {
-      "dialog": "s-modal s-modal-wide",
-      "intro": "s-muted",
-      "field": "s-field",
-      "textarea": "s-json-area",
-      "summary": "s-muted",
-      "actions": "s-modal-actions",
+      "dialog": "studio-modal studio-modal-wide card-type-migration-modal",
+      "body": "card-type-migration-body",
+      "intro": "studio-muted",
+      "field": "card-type-migration-field",
+      "textarea": "content-refactor-textarea",
+      "summary": "studio-muted",
+      "actions": "modal-actions",
       "button": "s-btn",
       "primary": "s-btn s-btn-primary"
     },
     "buttonType": "button"
   },
   "defaultPlan": {
-    "renameAttributes": {
-      "strength": "might",
-      "dexterity": "agility",
-      "constitution": "con",
-      "wisdom": "mind",
-      "intelligence": "mind"
-    },
-    "renameStatuses": {
-      "strength": "might",
-      "dexterity": "agility"
-    },
-    "removeOps": [
-      "poiseDamage",
-      "gainPoise",
-      "restorePoise",
-      "gainBarrier"
-    ],
+    "renameAttributes": {},
+    "renameStatuses": {},
+    "removeOps": [],
     "removeTags": []
   },
   "text": {
@@ -70,6 +56,7 @@
     "summary": "toolsDialogs.contentRefactor.summary",
     "summaryEmpty": "toolsDialogs.contentRefactor.summaryEmpty",
     "invalidJson": "toolsDialogs.contentRefactor.invalidJson",
+    "invalidPlan": "toolsDialogs.contentRefactor.invalidPlan",
     "apply": "toolsDialogs.contentRefactor.apply",
     "cancel": "toolsDialogs.contentRefactor.cancel",
     "applied": "toolsDialogs.contentRefactor.applied"

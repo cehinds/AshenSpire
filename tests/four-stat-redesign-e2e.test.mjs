@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AttributeIdsOf } from '../src/model/attributeIds.js';
 import { CombatRatingsEnabled, PoiseEnabled } from '../src/model/simpleCombatFlags.js';
-import { CombatScalingValue, derivedStatRuleProblems, statRowValue } from '../src/model/derivedStats.js';
+import {
+    CombatScalingValue,
+    derivedStatRuleProblems,
+    statRowValue,
+} from '../src/model/derivedStats.js';
 import { IsClassDisabled, gameProfileClassAvailable } from '../src/model/gameProfileRun.js';
 import { profileClassChoiceIds } from '../src/ui/models/ProfileClassChoiceModel.js';
 import {
@@ -63,11 +67,9 @@ test('End-to-end 4-stat redesign preset validates cleanly with zero code edits',
     };
     const subject = { gameProfile: profile };
 
-    // Poise & combat ratings off.
     assert.equal(PoiseEnabled(subject), false);
     assert.equal(CombatRatingsEnabled(subject), false);
 
-    // Starting stats total 1 per enabled class, Herald turned off.
     for (const id of ['reaver', 'rogue', 'starseer'])
     {
         const sum = Object.values(PRESET.playerClasses[id].attributes).reduce((a, b) => a + b, 0);
@@ -80,19 +82,39 @@ test('End-to-end 4-stat redesign preset validates cleanly with zero code edits',
     assert.equal(PRESET.playerClasses.starseer.attributes.mind, 1);
     assert.equal(IsClassDisabled(subject, 'herald'), true);
     assert.equal(gameProfileClassAvailable(subject, {}, 'herald'), false);
-    assert.deepEqual(
-        profileClassChoiceIds(['reaver', 'rogue', 'starseer', 'herald'], PRESET.classUnlocks, (id) => gameProfileClassAvailable(subject, {}, id)),
-        ['reaver', 'rogue', 'starseer'],
+    const available = profileClassChoiceIds(
+        ['reaver', 'rogue', 'starseer', 'herald'],
+        PRESET.classUnlocks,
+        (id) => gameProfileClassAvailable(subject, {}, id),
+    );
+    assert.deepEqual(available, ['reaver', 'rogue', 'starseer']);
+
+    const hpVal = statRowValue(PRESET.derivedStatRules.rules.hp, {
+        attributes: PRESET.playerClasses.reaver.attributes,
+        level: 1,
+    }).value;
+    const spVal = statRowValue(PRESET.derivedStatRules.rules.stamina, {
+        attributes: PRESET.playerClasses.rogue.attributes,
+        level: 1,
+    }).value;
+    const mpVal = statRowValue(PRESET.derivedStatRules.rules.mana, {
+        attributes: PRESET.playerClasses.starseer.attributes,
+        level: 1,
+    }).value;
+    assert.equal(hpVal, 50);
+    assert.equal(spVal, 4);
+    assert.equal(mpVal, 2);
+    assert.equal(
+        CombatScalingValue(PRESET, 'damage', { might: 3, agility: 0, con: 0, mind: 0 }, 1),
+        3,
     );
 
-    // Derived pools & damage: Reaver (1 CON -> 50 HP), Rogue (1 AGI -> 4 SP), Starseer (1 MND -> 2 MP).
-    assert.equal(statRowValue(PRESET.derivedStatRules.rules.hp, { attributes: PRESET.playerClasses.reaver.attributes, level: 1 }).value, 50);
-    assert.equal(statRowValue(PRESET.derivedStatRules.rules.stamina, { attributes: PRESET.playerClasses.rogue.attributes, level: 1 }).value, 4);
-    assert.equal(statRowValue(PRESET.derivedStatRules.rules.mana, { attributes: PRESET.playerClasses.starseer.attributes, level: 1 }).value, 2);
-    assert.equal(CombatScalingValue(PRESET, 'damage', { might: 3, agility: 0, con: 0, mind: 0 }, 1), 3);
-
-    // Hand size ignores attributes when handAttribute is null.
-    assert.equal(profileHandSize({ gameProfile: profile, attributes: { mind: 10, intelligence: 10 }, player: { id: 'player' } }), 4);
+    const hand = profileHandSize({
+        gameProfile: profile,
+        attributes: { mind: 10, intelligence: 10 },
+        player: { id: 'player' },
+    });
+    assert.equal(hand, 4);
 });
 
 test('Bulk contentRefactor migrates all shipped cards away from Poise and old stat names', () =>
@@ -103,8 +125,10 @@ test('Bulk contentRefactor migrates all shipped cards away from Poise and old st
     assert.ok(preview.effectsRemoved > 0, 'poise effects are removed');
 
     const result = RefactorCards(shippedCards, PRESET.refactorPlan);
+    assert.equal(result.changedIndices.length, result.changedCards);
     const bannedOps = new Set(PRESET.refactorPlan.removeOps);
     const oldAttrs = new Set(Object.keys(PRESET.refactorPlan.renameAttributes));
+    const oldStatuses = new Set(Object.keys(PRESET.refactorPlan.renameStatuses));
     for (const card of result.cards)
     {
         for (const eff of [...(card.effects || []), ...(card.upgrade?.effects || [])])
@@ -112,33 +136,91 @@ test('Bulk contentRefactor migrates all shipped cards away from Poise and old st
             assert.equal(bannedOps.has(eff?.op), false, `${card.id} has no remaining ${eff?.op}`);
             if (eff?.op === 'changeAttribute')
             {
-                assert.equal(oldAttrs.has(eff.attribute), false, `${card.id} remapped ${eff.attribute}`);
+                assert.equal(oldAttrs.has(eff.attribute), false, `${card.id} remapped attr`);
+            }
+            if (eff?.op === 'applyStatus' || eff?.op === 'removeStatus' || eff?.op === 'buildup')
+            {
+                assert.equal(oldStatuses.has(eff.status), false, `${card.id} remapped status`);
+            }
+        }
+        const templates = [
+            card.textTemplate,
+            card.faceTemplate,
+            card.upgrade?.textTemplate,
+            card.upgrade?.faceTemplate,
+        ].filter(Boolean);
+        for (const tmpl of templates)
+        {
+            const rawText = typeof tmpl === 'string' ? tmpl : JSON.stringify(tmpl);
+            for (const oldKey of oldAttrs)
+            {
+                assert.equal(rawText.includes(`{${oldKey}}`), false, `${card.id} remapped {${oldKey}}`);
             }
         }
     }
 
-    // Character sheets and derived stat rules refactor cleanly too.
     const charResult = RefactorCharacters([
-        { id: 'reaver', stats: { attributes: { strength: 2, dexterity: 1, constitution: 1, wisdom: 1, intelligence: 1 }, attributePriority: ['strength', 'constitution'] } },
+        {
+            id: 'reaver',
+            stats: {
+                attributes: { strength: 2, dexterity: 1, constitution: 1, wisdom: 1, intelligence: 1 },
+                attributePriority: ['strength', 'constitution'],
+            },
+        },
+        { id: 'flat', attributes: { wisdom: 2 }, attributePriority: ['wisdom'] },
     ], PRESET.refactorPlan);
-    assert.equal(charResult.changedCharacters, 1);
-    assert.deepEqual(charResult.characters[0].stats.attributes, { might: 2, agility: 1, con: 1, mind: 2 });
+    assert.equal(charResult.changedCharacters, 2);
+    assert.deepEqual(
+        charResult.characters[0].stats.attributes,
+        { might: 2, agility: 1, con: 1, mind: 2 },
+    );
+    assert.deepEqual(charResult.characters[1].attributes, { mind: 2 });
 
     const ruleResult = RefactorDerivedStatRules({
-        rules: { hp: { base: 40, constitution: 10 }, stamina: { base: 3, dexterity: 1 } },
+        rules: {
+            hp: { base: 40, constitution: 10 },
+            stamina: { base: 3, dexterity: 1 },
+            mana: { base: 1, wisdom: 2, mind: 3 },
+        },
         combatScaling: { damage: { base: 0, strength: 1 } },
     }, PRESET.refactorPlan);
-    assert.equal(ruleResult.changedRows, 3);
+    assert.equal(ruleResult.changedRows, 4);
     assert.equal(ruleResult.doc.rules.hp.con, 10);
     assert.equal(ruleResult.doc.rules.stamina.agility, 1);
+    assert.equal(ruleResult.doc.rules.mana.mind, 5, 'key order accumulates without overwriting');
     assert.equal(ruleResult.doc.combatScaling.damage.might, 1);
 
+    // Supports both direct equipment entries and Score Studio item roster wrappers (entry.raw).
     const equipResult = RefactorEquipment([
-        { id: 'sword', modifiers: [{ target: 'stat.strength', delta: 2 }], triggers: [{ on: 'damageDealt', do: [{ op: 'poiseDamage', amount: 2 }, { op: 'applyStatus', status: 'bleed', stacks: 1 }] }] },
-    ], PRESET.refactorPlan);
-    assert.equal(equipResult.changedItems, 1);
+        {
+            id: 'sword',
+            modifiers: [{ target: 'stat.strength', delta: 2 }],
+            triggers: [{
+                on: 'damageDealt',
+                do: [
+                    { op: 'poiseDamage', amount: 2 },
+                    { op: 'applyStatus', status: 'bleed', stacks: 1 },
+                ],
+            }],
+        },
+        {
+            key: 'armor:plate',
+            raw: {
+                id: 'plate',
+                modifiers: [{ target: 'stat.constitution', delta: 1 }],
+                tags: ['legacyTag'],
+            },
+        },
+    ], { ...PRESET.refactorPlan, removeTags: ['legacyTag'] });
+    assert.equal(equipResult.changedItems, 2);
     assert.equal(equipResult.items[0].modifiers[0].target, 'stat.might');
     assert.equal(equipResult.items[0].triggers[0].do.length, 1);
+    assert.equal(equipResult.items[1].raw.modifiers[0].target, 'stat.con');
+    assert.deepEqual(equipResult.items[1].raw.tags, []);
+
+    // Null and malformed plans never throw.
+    assert.equal(PreviewRefactor(shippedCards, [], null).totalChanged, 0);
+    assert.equal(PreviewRefactor(shippedCards, [], { removeOps: 123 }).totalChanged, 0);
 });
 
 test('All 10 preset equipment pieces satisfy 0..2 budget rules and execute in combat', () =>
@@ -147,7 +229,7 @@ test('All 10 preset equipment pieces satisfy 0..2 budget rules and execute in co
     for (const item of PRESET.equipment)
     {
         const budget = EvaluateEquipmentBudget(item, PRESET.equipmentBudget);
-        assert.equal(budget.valid, true, `${item.id} satisfies budget (count=${budget.effectCount}, net=${budget.netBudget}, drawback=${budget.hasDrawback}, cond=${budget.hasCondition})`);
+        assert.equal(budget.valid, true, `${item.id} satisfies budget`);
     }
 
     const ctx = {
@@ -196,31 +278,59 @@ test('All 10 preset equipment pieces satisfy 0..2 budget rules and execute in co
     ctx.evalPredicate = (pred, pctx) => evalPredicate(ctx, pred, pctx);
 
     const byId = Object.fromEntries(PRESET.equipment.map((item) => [item.id, item]));
-    mountProperties(ctx, { ...byId.heavyArmor, kind: 'armour', id: 'heavyArmor', ownerKey: 'player', tagIds: [] });
-    mountProperties(ctx, { ...byId.smashHammer, kind: 'armament', id: 'smashHammer', ownerKey: 'player', tagIds: [] });
+    mountProperties(ctx, {
+        ...byId.heavyArmor,
+        kind: 'armour',
+        id: 'heavyArmor',
+        ownerKey: 'player',
+        tagIds: [],
+    });
+    mountProperties(ctx, {
+        ...byId.smashHammer,
+        kind: 'armament',
+        id: 'smashHammer',
+        ownerKey: 'player',
+        tagIds: [],
+    });
     ApplyPoolModifiersToEntity(ctx, ctx.player, (p) => ctx.evalPredicate(p, { owner: ctx.player }));
 
     assert.equal(ctx.player.maxStamina, 2, 'Heavy armor reduces SP by 1');
-    assert.equal(computeBlockGain(ctx, ctx.player, 4, { id: 'defend' }), 6, 'Heavy armor adds +2 Block');
-    assert.equal(LiveAttribute(ctx.player, 'might', ctx), 1, 'Smash hammer adds +1 Might in smash stance');
+    assert.equal(computeBlockGain(ctx, ctx.player, 4, { id: 'fixtureBlock' }), 6);
+    assert.equal(LiveAttribute(ctx.player, 'might', ctx), 1);
 
-    const spellHit = ProfileDamageOffense(ctx, ctx.player, ctx.enemies[0], 5, { combatProfile: { camp: 'spell' }, magicShare: 1 }, {
-        getAdd: () => 0,
-        AttackDamageMultiplier: () => 1,
-        FluxMultiplier: () => 1,
-        StanceWeaknessMultiplier: () => 1,
-        ElementReceiptStages: () => null,
-        defensiveCombatStance: () => ({}),
-        hitWeaknessTriggers: () => [],
-        matchingHitWeaknesses: () => [],
-        weaknessLabel: () => '',
-        evalPredicate: ctx.evalPredicate,
-    });
+    const spellHit = ProfileDamageOffense(
+        ctx,
+        ctx.player,
+        ctx.enemies[0],
+        5,
+        { combatProfile: { camp: 'spell' }, magicShare: 1 },
+        {
+            getAdd: () => 0,
+            AttackDamageMultiplier: () => 1,
+            FluxMultiplier: () => 1,
+            StanceWeaknessMultiplier: () => 1,
+            ElementReceiptStages: () => null,
+            defensiveCombatStance: () => ({}),
+            hitWeaknessTriggers: () => [],
+            matchingHitWeaknesses: () => [],
+            weaknessLabel: () => '',
+            evalPredicate: ctx.evalPredicate,
+        },
+    );
     assert.equal(spellHit.raw, 6, 'Magic damage scales with Might (5 base + 1 Might)');
 
-    mountProperties(ctx, { ...byId.retainSpellGrimoire, kind: 'relic', id: 'retainSpellGrimoire', ownerKey: 'player', tagIds: [] });
+    mountProperties(ctx, {
+        ...byId.retainSpellGrimoire,
+        kind: 'relic',
+        id: 'retainSpellGrimoire',
+        ownerKey: 'player',
+        tagIds: [],
+    });
     emitEvent(ctx, 'playerTurnEnd', {});
-    assert.equal(ctx.queue.some((a) => a.effect?.op === 'retain' && a.effect?.tag === 'spell' && a.effect?.choose === true), true);
+    const hasRetain = ctx.queue.some(
+        (a) => a.effect?.op === 'retain' && a.effect?.tag === 'spell' && a.effect?.choose === true,
+    );
+    assert.equal(hasRetain, true);
 
     const kept = ResolveRetainAction(
         ctx,
@@ -231,7 +341,13 @@ test('All 10 preset equipment pieces satisfy 0..2 budget rules and execute in co
     );
     assert.deepEqual(kept.map((c) => c.instanceId), ['s1']);
 
-    mountProperties(ctx, { ...byId.spellCloak, kind: 'armour', id: 'spellCloak', ownerKey: 'player', tagIds: [] });
+    mountProperties(ctx, {
+        ...byId.spellCloak,
+        kind: 'armour',
+        id: 'spellCloak',
+        ownerKey: 'player',
+        tagIds: [],
+    });
     const reduced = ApplyEntityModifiers(
         ctx,
         ctx.player,

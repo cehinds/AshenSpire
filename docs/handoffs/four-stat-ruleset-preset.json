@@ -65,7 +65,10 @@
     },
     "renameStatuses": {
       "strength": "might",
-      "dexterity": "agility"
+      "dexterity": "agility",
+      "constitution": "con",
+      "wisdom": "mind",
+      "intelligence": "mind"
     },
     "removeOps": ["poiseDamage", "gainPoise", "restorePoise", "gainBarrier"],
     "removeTags": []

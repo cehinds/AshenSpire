@@ -500,14 +500,6 @@
           "method": "open"
         },
         {
-          "kind": "command",
-          "id": "menu-refactor-content",
-          "labelKey": "menus.toolsMenu.refactorContent",
-          "action": "studioUi",
-          "ui": "contentRefactorUi",
-          "method": "open"
-        },
-        {
           "kind": "move",
           "id": "btn-subclass-lists",
           "labelKey": "menus.toolsMenu.subclassLists"
@@ -533,6 +525,14 @@
           "kind": "move",
           "id": "btn-auto-balance-items",
           "labelKey": "menus.toolsMenu.balanceItems"
+        },
+        {
+          "kind": "command",
+          "id": "menu-refactor-content",
+          "labelKey": "menus.toolsMenu.refactorContent",
+          "action": "studioUi",
+          "ui": "contentRefactorUi",
+          "method": "open"
         },
         {
           "kind": "group",

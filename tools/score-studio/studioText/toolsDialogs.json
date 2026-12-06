@@ -318,11 +318,12 @@
     "heading": "Refactor content",
     "intro": "Apply a JSON refactor plan to remap attributes/statuses or strip disabled ops and tags across cards and items. Undo reverts the whole pass.",
     "planLabel": "Refactor plan (JSON)",
-    "summary": "Will update {changedCards} card(s) and {changedItems} item(s) ({attributesRenamed} attribute/status remap(s), {effectsRemoved} effect(s) removed).",
+    "summary": "Will update {changedCards} card(s) and {changedItems} item(s) ({attributesRenamed} remap(s), {effectsRemoved} effect(s) removed, {tagsRemoved} tag(s) removed).",
     "summaryEmpty": "No cards or items match this refactor plan.",
     "invalidJson": "Invalid JSON: {error}",
+    "invalidPlan": "Plan must be a JSON object with optional renameAttributes/renameStatuses objects and removeOps/removeTags arrays.",
     "apply": "Apply refactor",
     "cancel": "Cancel",
-    "applied": "Refactored {changedCards} card(s) and {changedItems} item(s) ({effectsRemoved} effect(s) removed)."
+    "applied": "Refactored {changedCards} card(s) and {changedItems} item(s) ({effectsRemoved} effect(s), {tagsRemoved} tag(s) removed)."
   }
 }

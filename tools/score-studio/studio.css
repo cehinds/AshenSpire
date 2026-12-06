@@ -1769,6 +1769,19 @@ body.studio-body .publish-pr-link {
   font-size: 0.85rem;
 }
 
+.content-refactor-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--st-border);
+  background: var(--st-surface);
+  color: var(--st-text);
+  resize: vertical;
+}
+
 /* Views hosted in the workspace Inspector: a narrow page stacks the two-column editors. */
 body.studio-body [data-studio-hosted] { container-type: inline-size; }
 @container (max-width: 640px) {

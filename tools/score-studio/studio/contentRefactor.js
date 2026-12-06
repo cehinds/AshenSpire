@@ -1,6 +1,6 @@
 // Tools > Refactor content modal: previews and applies a JSON refactor plan with Undo support.
 import { StudioText } from '../studioText.js';
-import { state, StudioUi } from './studioState.js';
+import { state, studioCardOverrides, StudioUi } from './studioState.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
@@ -22,7 +22,20 @@ const {
     text,
     zero,
 } = config;
-const { buttonType, classes, dialogId, tags } = dom;
+const {
+    ariaLabelledBy,
+    buttonType,
+    classes,
+    dialogId,
+    headingId,
+    tags,
+    textareaId,
+} = dom;
+
+function isPlainObject(value)
+{
+    return Boolean(value) && typeof value === typeof config && !Array.isArray(value);
+}
 
 function makeNode(tag, className = empty, content = empty)
 {
@@ -38,15 +51,56 @@ function makeNode(tag, className = empty, content = empty)
     return node;
 }
 
+function isValidPlanShape(plan)
+{
+    if (!isPlainObject(plan))
+    {
+        return false;
+    }
+    if (plan.renameAttributes !== undefined && !isPlainObject(plan.renameAttributes))
+    {
+        return false;
+    }
+    if (plan.renameStatuses !== undefined && !isPlainObject(plan.renameStatuses))
+    {
+        return false;
+    }
+    if (plan.removeOps !== undefined && !Array.isArray(plan.removeOps))
+    {
+        return false;
+    }
+    if (plan.removeTags !== undefined && !Array.isArray(plan.removeTags))
+    {
+        return false;
+    }
+    return true;
+}
+
 function parsePlan(raw)
 {
     try
     {
-        return { plan: JSON.parse(raw), error: null };
+        const parsed = JSON.parse(raw);
+        if (!isValidPlanShape(parsed))
+        {
+            return { plan: null, error: StudioText(text.invalidPlan) };
+        }
+        return { plan: parsed, error: null };
     }
     catch (error)
     {
         return { plan: null, error: error.message };
+    }
+}
+
+function markEditedEntries(list, indices)
+{
+    for (const index of indices)
+    {
+        if (list[index])
+        {
+            list[index]._edited = true;
+        }
     }
 }
 
@@ -56,7 +110,7 @@ function renderPreview(controls)
     if (parsed.error)
     {
         controls.summary.textContent = StudioText(text.invalidJson, { error: parsed.error });
-        controls.applyButton.disabled = Boolean(parsed.error);
+        controls.applyButton.disabled = true;
         return;
     }
     const preview = PreviewRefactor(state.cards, state.items, parsed.plan);
@@ -74,22 +128,26 @@ function runRefactor(controls, dialog)
     {
         return;
     }
-    const preview = PreviewRefactor(state.cards, state.items, parsed.plan);
-    if (preview.totalChanged === zero)
+    const cardResult = RefactorCards(state.cards, parsed.plan);
+    const itemResult = RefactorEquipment(state.items, parsed.plan);
+    if (cardResult.changedCards + itemResult.changedItems === zero)
     {
         return;
     }
     PushHistory();
-    const cardResult = RefactorCards(state.cards, parsed.plan);
-    const itemResult = RefactorEquipment(state.items, parsed.plan);
+    markEditedEntries(cardResult.cards, cardResult.changedIndices);
+    markEditedEntries(itemResult.items, itemResult.changedIndices);
     state.cards = cardResult.cards;
     state.items = itemResult.items;
+    studioCardOverrides.clear();
     SaveDraft();
     SyncAllViews();
+    StudioUi.cardSaveButtonUi?.refresh?.();
     Notify(text.applied, {
         changedCards: cardResult.changedCards,
         changedItems: itemResult.changedItems,
         effectsRemoved: cardResult.effectsRemoved + itemResult.effectsRemoved,
+        tagsRemoved: cardResult.tagsRemoved + itemResult.tagsRemoved,
     });
     dialog.close();
 }
@@ -97,10 +155,13 @@ function runRefactor(controls, dialog)
 function buildControls(dialog)
 {
     const heading = makeNode(tags.heading, empty, StudioText(text.heading));
+    heading.id = headingId;
     const intro = makeNode(tags.paragraph, classes.intro, StudioText(text.intro));
     const field = makeNode(tags.div, classes.field);
     const label = makeNode(tags.label, empty, StudioText(text.planLabel));
+    label.htmlFor = textareaId;
     const textarea = makeNode(tags.textarea, classes.textarea);
+    textarea.id = textareaId;
     textarea.rows = rows;
     textarea.value = JSON.stringify(defaultPlan, null, jsonIndent);
     field.append(label, textarea);
@@ -111,7 +172,9 @@ function buildControls(dialog)
     const applyButton = makeNode(tags.button, classes.primary, StudioText(text.apply));
     applyButton.type = buttonType;
     actions.append(cancelButton, applyButton);
-    dialog.append(heading, intro, field, summary, actions);
+    const body = makeNode(tags.div, classes.body);
+    body.append(heading, intro, field, summary, actions);
+    dialog.append(body);
     return { textarea, summary, cancelButton, applyButton };
 }
 
@@ -121,6 +184,7 @@ export function OpenContentRefactorDialog()
     existing?.remove();
     const dialog = makeNode(tags.dialog, classes.dialog);
     dialog.id = dialogId;
+    dialog.setAttribute(ariaLabelledBy, headingId);
     const controls = buildControls(dialog);
     const refresh = () => renderPreview(controls);
     controls.textarea.addEventListener(DomEvent.Input, refresh);
