@@ -21668,6 +21668,15 @@
         "an object with no live record still describes itself from the page": true
       }
     },
+    "tests/studio-debug-inspector.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "hover reports the object under the pointer once, and again only when it changes": true,
+        "the Inspect message turns inspect on and a right-click asks Studio for the menu": true
+      }
+    },
     "tests/studio-draft-conflicts.test.mjs": {
       "category": "general",
       "$note": "With the editor server running, a drafted file is checked against the disk text the draft was",

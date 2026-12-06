@@ -17,6 +17,7 @@ import {
     CreateGate,
     Verdict,
 } from './studioDebugGate.js';
+import { CreateInspector } from './studioDebugInspector.js';
 import { SafeData } from './studioDebugSafe.js';
 
 const {
@@ -101,12 +102,23 @@ function createBridge(win)
         stepped: false,
         releasing: null,
         queue: [],
+        combat: null,
     };
     const post = (kind, payload) => win.parent.postMessage(
         envelope(kind, payload),
         win.location.origin,
     );
-    const postState = () => post(toStudio.state, gate.Snapshot());
+    const inspector = CreateInspector({
+        win,
+        post,
+        combat: () => view.combat,
+        paused: () => gate.Snapshot().mode === modes.paused,
+    });
+    const postState = () =>
+    {
+        post(toStudio.state, gate.Snapshot());
+        inspector.Refresh();
+    };
 
     function showBadge(visible)
     {
@@ -133,6 +145,7 @@ function createBridge(win)
         Before(combat, intent)
         {
             EnsureCauseTracking(combat);
+            view.combat = combat;
             const verdict = gate.Decide(intent, view.releasing !== null);
             view.stepped = verdict === Verdict.stepped;
             if (verdict !== Verdict.hold)
@@ -169,6 +182,7 @@ function createBridge(win)
                     causes: events.map((event) => CauseInfoOf(combat, event)),
                 });
             }
+            inspector.Refresh();
         },
 
         ScreenGone(combat)
@@ -253,6 +267,7 @@ function createBridge(win)
     }
 
     const handlers = {
+        ...inspector.handlers,
         [toGame.hello]: (payload) =>
         {
             view.badgeText = payload?.badgeText ?? '';
