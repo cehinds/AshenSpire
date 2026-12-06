@@ -65,6 +65,7 @@ export function ExpandEnemies(setup)
                 enemy: line?.enemy,
                 row: line?.row,
                 hp: line?.hp,
+                maxHp: line?.maxHp,
                 statuses: line?.statuses,
             }
         ));
@@ -74,6 +75,12 @@ export function ExpandEnemies(setup)
 function at(path, message)
 {
     return { path, message };
+}
+
+function maxHpIsValid(line)
+{
+    return isWhole(line.maxHp, MIN_COUNT)
+        && (!isWhole(line.hp, MIN_COUNT) || line.maxHp >= line.hp);
 }
 
 function enemyProblems(setup, known)
@@ -110,6 +117,12 @@ function enemyProblems(setup, known)
         if (line?.hp !== NOT_PRESENT && !isWhole(line.hp, MIN_COUNT))
         {
             problems.push(at(where('hp'), fill(messages.badHp, { line: lineNumber })));
+        }
+        if (line?.maxHp !== NOT_PRESENT && !maxHpIsValid(line))
+        {
+            problems.push(
+                at(where(paths.lineMaxHp), fill(messages.badMaxHp, { line: lineNumber })),
+            );
         }
         problems.push(...statusProblems(line?.statuses, where(paths.lineStatuses)));
     });
@@ -364,6 +377,7 @@ export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
         params,
         rows: fighters.map((fighter) => fighter.row),
         enemyHp: fighters.map((fighter) => fighter.hp),
+        enemyMaxHp: fighters.map((fighter) => fighter.maxHp),
         enemyStatusRows: fighters.map((fighter) => statusList(fighter.statuses)),
         playerStatuses: statusList(setup.player?.statuses),
         enemyStatuses: statusList(setup.enemyStatuses),
@@ -434,16 +448,24 @@ export function EncounterOfSetup(setup, encounterId)
     };
 }
 
-/** Sets each enemy's hit points to the plan's hp for it; an enemy with no hp keeps its own. */
-export function ApplyEnemyHp(enemies, enemyHp)
+/**
+ * Sets each enemy's hit points to the plan's hp for it and its most to the plan's maxHp, which
+ * is the hp when a setup names none; an enemy with neither keeps its own.
+ */
+export function ApplyEnemyHp(enemies, enemyHp, enemyMaxHp = NO_LINES)
 {
     enemies.forEach((enemy, index) =>
     {
-        const hp = enemyHp[index];
+        const maxHp = enemyMaxHp[index];
+        const hp = isWhole(enemyHp[index], MIN_COUNT)
+            ? enemyHp[index]
+            : maxHp;
         if (isWhole(hp, MIN_COUNT))
         {
             enemy.hp = hp;
-            enemy.maxHp = hp;
+            enemy.maxHp = isWhole(maxHp, MIN_COUNT)
+                ? maxHp
+                : hp;
         }
     });
 }

@@ -2170,7 +2170,7 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
   }));
   if (fightSetupPlan && !savedSnapshot && !prebuilt) {
-    ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp);
+    ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp, fightSetupPlan.enemyMaxHp);
     ApplyEnemyStatuses(combat, fightSetupPlan.enemyStatusRows, SettleQueue);
   }
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".

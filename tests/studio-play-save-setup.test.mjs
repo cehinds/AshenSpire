@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MergeSetups } from '../src/dev/fightSetup.js';
 import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
-import { FightSetupPlan } from '../src/dev/fightSetup.js';
+import { ApplyEnemyHp, FightSetupPlan } from '../src/dev/fightSetup.js';
 
 const FIRST = 0;
 
@@ -68,6 +68,7 @@ test(
                 enemy: 'test-boss',
                 count: 1,
                 hp: 12,
+                maxHp: 30,
                 statuses: [{ status: 'test-debuff', stacks: 1 }],
             },
             { enemy: 'test-minion', count: 1 },
@@ -210,4 +211,24 @@ test('a back-row enemy is saved with its row and reloads in it', () =>
     assert.equal(setup.enemies[0].row, 'back');
     assert.equal(setup.enemies[1].row, undefined, 'no saved row leaves the default to the game');
     assert.deepEqual(FightSetupPlan(setup).rows, ['back', undefined]);
+});
+
+test('a wounded enemy saves its most too and reloads at 12 of 30', () =>
+{
+    const setup = FightSetupOf(description(), RECORDING, 'fight_x', 'Saved');
+    const plan = FightSetupPlan(setup);
+    const enemies = [
+        { hp: 30, maxHp: 30 },
+        { hp: 8, maxHp: 8 },
+    ];
+    ApplyEnemyHp(enemies, plan.enemyHp, plan.enemyMaxHp);
+    assert.deepEqual(enemies[FIRST], { hp: 12, maxHp: 30 });
+    assert.deepEqual(enemies[1], { hp: 8, maxHp: 8 }, 'an enemy with none saved keeps its own');
+});
+
+test('an old setup with only hp still sets the most to it', () =>
+{
+    const enemies = [{ hp: 30, maxHp: 30 }];
+    ApplyEnemyHp(enemies, [12]);
+    assert.deepEqual(enemies[FIRST], { hp: 12, maxHp: 12 });
 });

@@ -49,6 +49,9 @@ function enemyLines(enemies)
         ...(hpIsOverride(own)
             ? { hp: own.hp }
             : {}),
+        ...(hpIsOverride(own) && own.maxHp !== own.hp
+            ? { maxHp: own.maxHp }
+            : {}),
         ...(statusLines(own.statuses).length > NONE
             ? { statuses: statusLines(own.statuses) }
             : {}),

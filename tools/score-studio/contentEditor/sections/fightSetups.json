@@ -190,6 +190,13 @@
           "min": 1
         },
         {
+          "path": "maxHp",
+          "label": "Max HP",
+          "type": "number",
+          "omitEmpty": true,
+          "min": 1
+        },
+        {
           "path": "statuses",
           "label": "Statuses",
           "type": "objects",

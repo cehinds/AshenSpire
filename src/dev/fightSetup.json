@@ -107,6 +107,7 @@
     "badCount": "Enemy line {line}: count must be a whole number from 1 to {max}.",
     "badRow": "Enemy line {line}: row must be one of {rows}.",
     "badHp": "Enemy line {line}: hp must be a whole number above 0.",
+    "badMaxHp": "Enemy line {line}: maxHp must be a whole number above 0 and at least hp.",
     "tooManyEnemies": "A fight holds at most {max} enemies; this setup has {count}.",
     "unknownEnemy": "Enemy line {line}: {id} is not a known enemy.",
     "unknownClass": "{id} is not a known class.",
@@ -135,6 +136,7 @@
     "enemies": "enemies",
     "enemyStatuses": "enemyStatuses",
     "lineStatuses": "statuses",
+    "lineMaxHp": "maxHp",
     "player": "player",
     "rules": "rules",
     "seedMode": "seed.mode"
