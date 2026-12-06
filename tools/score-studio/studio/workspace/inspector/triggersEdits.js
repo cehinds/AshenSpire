@@ -4,8 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
 import { AddFeatureTo } from '../../cardFeatureEdits.js';
-import { IfPredicates } from '../../triggerWords.js';
-import { VOCAB_KINDS, VocabEntry } from '../../../../../src/model/ruleVocab.js';
+import { EventCardPreset, IfPredicates } from '../../triggerWords.js';
 
 const { triggersSection } = inspector;
 const { flags, featureSeparator, tagFilters, filterPredicates } = triggerConfig;
@@ -42,7 +41,7 @@ function newEffectFor(def, featureValue)
 
 function presetFor(eventId)
 {
-    const preset = VocabEntry(VOCAB_KINDS.events, eventId)?.cardIf;
+    const preset = EventCardPreset(eventId);
     return preset
         ? { if: structuredClone(preset) }
         : {};
