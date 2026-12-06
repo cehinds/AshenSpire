@@ -741,7 +741,7 @@
     {"source":"content/source/studioDecks.json","rule":"decksFull","studio":"Full","studioRefs":6,"pipeline":"content-build.mjs"},
     {"source":"content/source/studioLoadouts.json","rule":"decksFull","studio":"Full","studioRefs":2,"pipeline":"content-build.mjs"},
     {"source":"games/ashenspire/packs/core/cardPools.json","rule":"decksFull","studio":"Full","sections":["Card pools"],"studioRefs":5,"pipeline":"game-config.mjs"},
-    {"source":"games/ashenspire/packs/core/starterDeck.json","rule":"decksFull","studio":"Full","sections":["Starting decks"],"studioRefs":6,"pipeline":"game-config.mjs"},
+    {"source":"games/ashenspire/packs/core/starterDeck.json","rule":"decksFull","studio":"Full","sections":["Starting decks"],"studioRefs":5,"pipeline":"game-config.mjs"},
     {"source":"content/source/studioDeploy.json","rule":"deploy","studio":"Partial","task":"D1","pipeline":"content-build.mjs"},
     {"source":"content/source/balanceDeck.json","rule":"decksNone","studio":"None","task":"D1","pipeline":"content-build.mjs"},
     {"source":"content/source/startingKits.csv","rule":"decksNone","studio":"None","task":"D1","pipeline":"content-build.mjs"},
