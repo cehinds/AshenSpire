@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
-import { ValidateMacros, ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
+import { ValidateMacroBodies, ValidateMacros, ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
 import { ExpandConditionMacros } from '../src/model/ruleMacros.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,20 +13,26 @@ const CONFIG_PATH = resolve(ROOT, 'tools/rule-vocab.config.json');
 const CHECK_FLAG = '--check';
 const TEXT_ENCODING = 'utf8';
 const JSON_INDENT = 2;
+const CONDITIONS_KIND = 'conditions';
 
 function readJson(path)
 {
     return JSON.parse(readFileSync(path, TEXT_ENCODING));
 }
 
-function readMacros(config, root, problems)
+function readMacros(config, root, vocabularies, problems)
 {
     const macros = {};
     for (const [kind, key] of Object.entries(config.macroSections ?? {}))
     {
         const fileName = config.vocabularies[kind];
         macros[kind] = readJson(resolve(root, config.gameDirectory, fileName))[key] ?? [];
-        problems.push(...ValidateMacros(macros[kind]).map((problem) => `${fileName}: ${problem}`));
+        const bodyProblems = kind === CONDITIONS_KIND
+            ? ValidateMacroBodies(macros[kind], vocabularies[kind] ?? [])
+            : [];
+        problems.push(
+            ...[...ValidateMacros(macros[kind]), ...bodyProblems].map((problem) => `${fileName}: ${problem}`),
+        );
     }
     return macros;
 }
@@ -51,7 +57,7 @@ export function ReadVocabularies(config = readJson(CONFIG_PATH), root = ROOT)
         vocabularies[kind] = entries;
         problems.push(...ValidateVocabulary(kind, entries).map((problem) => `${fileName}: ${problem}`));
     }
-    vocabularies.macros = readMacros(config, root, problems);
+    vocabularies.macros = readMacros(config, root, vocabularies, problems);
     if (problems.length > 0)
     {
         throw new Error(`Rule vocabulary problems:\n${problems.join('\n')}`);

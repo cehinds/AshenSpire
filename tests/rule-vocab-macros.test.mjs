@@ -1,11 +1,12 @@
 // Condition macros: named condition trees that expand at load and refuse cycles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ExpandConditionMacros, ExpandMacroReferences } from '../src/model/ruleMacros.js';
-import { ValidateMacros } from '../src/model/ruleVocabCheck.js';
+import { ValidateMacroBodies, ValidateMacros } from '../src/model/ruleVocabCheck.js';
+import { validatePredicate } from '../src/model/validate.js';
 import { ExpandedVocabMacros, conditionMacroTrees } from '../src/model/ruleVocab.js';
 import { ReadVocabularies } from '../tools/rule-vocab.mjs';
 
@@ -76,7 +77,7 @@ test('the generator reads the macros section and refuses a cycle', () =>
     };
     const write = (macros) => writeFileSync(
         join(root, 'game', 'conditions.json'),
-        JSON.stringify({ entries: [{ id: 'macro', words: 'a named condition', handler: 'macro' }], macros }),
+        JSON.stringify({ entries: SHIPPED_CONDITIONS, macros }),
     );
     write(MACROS);
     assert.equal(ReadVocabularies(config, root).macros.conditions.length, 3);
@@ -87,4 +88,50 @@ test('the generator reads the macros section and refuses a cycle', () =>
 test('the shipped macros expand at load', () =>
 {
     assert.equal(typeof conditionMacroTrees, 'object');
+});
+
+const SHIPPED_CONDITIONS = readJsonEntries();
+
+function readJsonEntries()
+{
+    const text = readFileSync(
+        new URL('../games/ashenspire/rules/vocab/conditions.json', import.meta.url),
+        'utf8',
+    );
+    return JSON.parse(text).entries;
+}
+
+test('a macro body is checked against the conditions vocabulary, nested too', () =>
+{
+    const bodyProblems = (body) => ValidateMacroBodies([{ id: 'fixtureBody', words: 'w', body }], SHIPPED_CONDITIONS);
+    assert.deepEqual(bodyProblems({ p: 'random', pct: 5 }), []);
+    assert.match(bodyProblems({ p: 'compre' })[0], /unknown condition 'compre'/);
+    assert.match(
+        bodyProblems({ p: 'all', preds: [{ p: 'random', pct: 5 }, { p: 'not', pred: { p: 'nope' } }] })[0],
+        /preds\[1\]\.pred names unknown condition 'nope'/,
+    );
+    assert.match(bodyProblems({ p: 'random', pct: 5, stray: 1 })[0], /stray is not a field of 'random'/);
+});
+
+test('the generator refuses a macro body that names an unknown condition', () =>
+{
+    const root = mkdtempSync(join(tmpdir(), 'rule-macro-body-'));
+    mkdirSync(join(root, 'game'), { recursive: true });
+    const config = {
+        gameDirectory: 'game',
+        vocabularies: { conditions: 'conditions.json' },
+        macroSections: { conditions: 'macros' },
+    };
+    const entries = [{ id: 'random', words: 'a chance', handler: 'random', fields: ['pct'] }];
+    const macros = [{ id: 'fixtureTypo', words: 'typo', body: { p: 'compre' } }];
+    writeFileSync(join(root, 'game', 'conditions.json'), JSON.stringify({ entries, macros }));
+    assert.throws(() => ReadVocabularies(config, root), /unknown condition 'compre'/);
+});
+
+test('validateContent runs the full predicate checks over macro bodies', () =>
+{
+    const errors = [];
+    const vctx = { err: (path, message) => errors.push({ path, message }), nodeIds: new Set(), ids: {} };
+    validatePredicate({ p: 'compre' }, 'ruleVocab.macros.fixtureTypo', vctx);
+    assert.match(errors[0].message, /Unknown predicate 'compre'/);
 });

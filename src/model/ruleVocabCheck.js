@@ -106,3 +106,52 @@ export function ValidateMacros(macros)
     });
     return [...problems, ...duplicateProblems('macro', macros)];
 }
+
+const FIELDS_FIELD = 'fields';
+const CONDITION_KEY = 'p';
+const SUBCONDITION_LISTS = Object.freeze(['preds']);
+const SUBCONDITION_SINGLES = Object.freeze(['pred']);
+
+function fieldProblems(node, entry, path)
+{
+    const allowed = new Set([CONDITION_KEY, ...(entry[FIELDS_FIELD] ?? [])]);
+    return Object.keys(node)
+        .filter((key) => !allowed.has(key))
+        .map((key) => `${path}.${key} is not a field of '${node[CONDITION_KEY]}'`);
+}
+
+function subconditions(node, path)
+{
+    const lists = SUBCONDITION_LISTS
+        .filter((key) => Array.isArray(node[key]))
+        .flatMap((key) => node[key].map((part, index) => [part, `${path}.${key}[${index}]`]));
+    const singles = SUBCONDITION_SINGLES
+        .filter((key) => node[key] !== undefined)
+        .map((key) => [node[key], `${path}.${key}`]);
+    return [...lists, ...singles];
+}
+
+/** The problems with a condition tree against the conditions vocabulary: unknown ids and fields. */
+export function ValidateConditionTree(node, conditionEntries, path)
+{
+    if (!isPlainObject(node) || !isNonEmptyString(node[CONDITION_KEY]))
+    {
+        return [`${path} is not a condition`];
+    }
+    const entry = conditionEntries.find((row) => row[ID_FIELD] === node[CONDITION_KEY]);
+    if (!entry)
+    {
+        return [`${path} names unknown condition '${node[CONDITION_KEY]}'`];
+    }
+    const nested = subconditions(node, path)
+        .flatMap(([part, partPath]) => ValidateConditionTree(part, conditionEntries, partPath));
+    return [...fieldProblems(node, entry, path), ...nested];
+}
+
+/** Macro bodies checked recursively against the conditions vocabulary. */
+export function ValidateMacroBodies(macros, conditionEntries)
+{
+    return macros.flatMap((macro) => (
+        ValidateConditionTree(macro[MACRO_BODY_FIELD], conditionEntries, `macros.${macro[MACRO_ID_FIELD]}`)
+    ));
+}
