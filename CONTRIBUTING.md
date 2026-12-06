@@ -19,7 +19,7 @@
 
 How work is branched, reviewed, and merged is the [Branch model](#branch-model)
 below.
-A session merges its own PRs into `dev` once they are reviewed, mergeable and
+A session merges its own PRs into `dev` once they are mergeable and
 green (rule 6 below, standing approval, owner, 2026-10-13), then
 promotes `dev` to `review` (the pinned "Dev code review" session then carries `review` to `test`); only the owner merges to `release` or `main`,
 creates a release tag, or publishes a release.
@@ -36,7 +36,7 @@ worker/<topic>/<task> (local) ──► worker/<topic>/<task> (origin) ──►
 | `worker/<parent-topic>/<task>` | One worker's task, cut from its parent branch (`worker/CdCiPipelines/branch-cleanup` for `chore/CdCiPipelines`) and pushed to origin. Only the orchestrator merges it into the parent. The local copy and worktree are removed once the parent merges into `dev`. The origin copy is deleted by `worker-branch-cleanup.yml` on a push to `test` (unchanged: it runs when `review` is promoted to `test`). |
 | `main` | Always playable. Merge-only from `release`. Tag releases here (`v0.1.0` = M1, `v0.2.0` = M2, …). |
 | `release` | Staging. Promoted from `test` (owner only), through an `rc/<version>` branch pinned at the tested RC SHA (docs/RELEASE-CHECKLIST.md), when a milestone's acceptance criteria (spec §9) are met; only fixes land here before merging to `main`. |
-| `dev` | Default integration branch. All feature PRs target `dev`. A `feature/*`, `chore/*` or `fix/*` PR merges once it is reviewed by another agent or session, conflicts are resolved and fast checks are green; the session merges it itself (rule 6, standing approval, owner, 2026-10-13). |
+| `dev` | Default integration branch. All feature PRs target `dev`. A `feature/*`, `chore/*` or `fix/*` PR merges once its conflicts are resolved and fast checks are green; the session merges it itself (rule 6, standing approval, owner, 2026-10-13). Code review happens on `review`, not per PR (owner, 2026-12-06). |
 | `alternative/dev`, `alternative/test` | Frozen historical branches (owner, 2026-10-09). Their approved combat perspective is now the default on regular `dev` and `test`. Bring all new work to `dev`; do not push, merge, sync or dispatch branch-writing jobs to either retired branch. Existing named variants retain their separate rules below. |
 | `review` | Long-lived branch between `dev` and `test` (owner, 2026-11-07). Owned by the pinned "Dev code review" Claude Code session, which is read-only on code: it reviews what each `dev` → `review` promotion brought in and, when clean, promotes `review` → `test` with a PR it merges (merge commit). Sessions that merge a PR into `dev` promote `dev` → `review` (rule 6). Nothing is fixed on `review`: a finding is fixed by a `chore/*` branch cut from `dev`, a PR into `dev`, a new promotion to `review`, review, then on to `test`. On `review`, `tests.yml` runs the core suite and the discovered shards (owner, 2026-11-27); the heavy CI stays on `test`. If the merge auto-deletes `review`, `restore-test-branch.yml` recreates it at `test`'s tip (which contains it after a review → test merge). |
 | `test` | Where the heavy CI runs: every push to `test` runs the long suites, and raises the build ordinal (the fourth number) by one (`version-advance.yml`). Only `review` promotions land here (a `review` → `test` PR the review session merges, rule 6), and `release` is promoted from `test` (owner only, through a pinned `rc/<version>` branch). If `test` is ever deleted, `restore-test-branch.yml` recreates it from `release`, so a fix that landed only on `release` must be merged back into `dev` (a `release` → `dev` PR) before the next promotion; then every heavy run tests what `review` holds; balance experiments go on their own `experiment/<topic>` branch cut from `dev` (cherry-pick winners back), never on `test`. Force-pushes allowed only on a `feature/*` branch only you have pushed to (a rebase onto `dev`); nowhere else. |
@@ -155,10 +155,12 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
 
 1. **Open it ready for review, never as a draft.** Say in the body what is
    unverified rather than hiding it behind draft status.
-2. **Have it reviewed before you call it done.** Spawn a review agent, or
-   message another live session, with the PR number; verify each finding
-   against the diff, fix what stands, push, and note the review's outcome in
-   the PR (who reviewed, what changed, what was declined and why).
+2. **Review happens on `review`, not per pull request** (owner, 2026-12-06).
+   A PR into `dev` needs no review by another agent or session before it
+   merges. The pinned "Dev code review" session reviews what each `dev` →
+   `review` promotion brought in. A session may still ask `ashen-reviewer`
+   for a second look at a risky diff; then verify each finding against the
+   diff, fix what stands, and note the outcome in the PR.
 3. **Keep it mergeable.** Whenever anything else lands on the base branch,
    merge the base into your branch (or rebase, on a branch only you have
    pushed to), resolve every conflict yourself, and regenerate the derived
@@ -218,10 +220,10 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    - **Standing merge approval.** The owner no longer approves each PR; this
      replaced the 2026-10-11 per-PR review gate. A `feature/*`, `chore/*` or
      `fix/*` PR, in any letter case (`Feature/`, `Chore/`, `FIX/` …), merges
-     into `dev` once rules 1–4 hold (reviewed by another agent or session,
-     conflicts resolved, fast checks green). Send the owner the PR link, the
-     preview link and fresh screenshots of anything visible, but do not stop
-     and wait. `main` stays owner-only.
+     into `dev` once rules 1–4 hold (conflicts resolved, fast checks green;
+     review happens on `review`, owner, 2026-12-06). Send the owner the PR
+     link, the preview link and fresh screenshots of anything visible, but do
+     not stop and wait. `main` stays owner-only.
      `pr-restamp.yml` may keep an open PR current after a build stamp when
      conflicts are limited to the three derived files. It refuses (exit 3)
      any update that adds to or drops from the set of non-derived files the PR

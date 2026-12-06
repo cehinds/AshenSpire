@@ -7,19 +7,21 @@ code follows [CODE-STYLE.md](CODE-STYLE.md); pass it into every coder brief.
 
 **Before opening or finishing any pull request, read [A pull request is not
 done until it is merged and promoted](CONTRIBUTING.md#a-pull-request-is-not-done-until-it-is-merged-and-promoted)** — it is
-the owner's standing rule for every session: reviewed by another agent or
-session, conflicts resolved by you, fast checks green, then you merge it
-into `dev` yourself (the owner gets the preview and screenshots but no longer
-gates the merge), and you promote `dev` to `review` (the pinned "Dev code review" session carries `review` to `test`, where the long suites run).
+the owner's standing rule for every session: conflicts resolved by you, fast
+checks green, then you merge it into `dev` yourself (the owner gets the
+preview and screenshots but no longer gates the merge), and you promote `dev`
+to `review` (the pinned "Dev code review" session carries `review` to `test`,
+where the long suites run).
 
 **Standing merge approval** (owner, 2026-10-13). The owner no longer approves
 each pull request; this replaced the 2026-10-11 per-PR review gate. A
 `feature/*`, `chore/*` or `fix/*` pull request, in any letter case, merges into
-`dev` once it has been reviewed by another agent or session, its conflicts are
-resolved, and the fast checks are green. The session merges it itself with a
-merge commit, then promotes `dev` to `review` (see *Review branch* below). It still sends the owner
-the PR link, the preview link and screenshots of visible changes, but does not
-stop and wait. `main` stays owner-only.
+`dev` once its conflicts are resolved and the fast checks are green. The
+session merges it itself with a merge commit, then promotes `dev` to `review`
+(see *Review branch* below). It still sends the owner the PR link, the preview
+link and screenshots of visible changes, but does not stop and wait. `main`
+stays owner-only. Review happens on the `review` branch, not per pull request
+(owner, 2026-12-06).
 
 **Review branch** (owner, 2026-11-07). The pipeline is `feature/*`, `chore/*`,
 `fix/*` → `dev` → `review` → `test` → `release` → `main`. `review` is a
@@ -28,7 +30,8 @@ long-lived branch owned by the pinned "Dev code review" Claude Code session
 each `dev` → `review` promotion brought in and, when clean, promotes `review` →
 `test` with a PR it merges (merge commit). Sessions that merge a PR into `dev`
 promote `dev` → `review` (same wait rules: architecture-sync and build-stamp
-settled), never `dev` → `test`; per-PR review into `dev` stays. Nothing is fixed
+settled), never `dev` → `test`. Per-PR review into `dev` ended on 2026-12-06:
+the `review` session is the review. Nothing is fixed
 on `review`: a finding goes to a `chore/*` branch cut from `dev`, a PR into
 `dev`, a new promotion to `review`, review, then `test`. Heavy CI stays on
 `test`; on `review`, `tests.yml` runs the core suite and the discovered test
@@ -37,13 +40,12 @@ third number (fourth reset to 0), `main` the second (third and fourth reset),
 and a push to `test` raises the fourth number (the build ordinal) by one and
 resets nothing (`version-advance.yml`, docs/versioning.md).
 
-**Combine a long merge queue** (owner, 2026-11-01). When more than 5 reviewed
-pull requests are waiting to merge, combine them into merge branches of at
-most 3 related pull requests each (`chore/MergeTrain<Topic>`), merging each
-pull request's branch in with `git merge --no-ff` so its own PR closes as
-merged. Resolve the conflicts once on the combined branch, run the fast checks
-and the merged PRs' tests, have the conflict resolution reviewed, and merge the
-combined PR on green CI. Every combined pull request must already be reviewed.
+**Combine a long merge queue** (owner, 2026-11-01). When more than 5 pull
+requests are waiting to merge, combine them into merge branches of at most 3
+related pull requests each (`chore/MergeTrain<Topic>`), merging each pull
+request's branch in with `git merge --no-ff` so its own PR closes as merged.
+Resolve the conflicts once on the combined branch, run the fast checks and the
+merged PRs' tests, and merge the combined PR on green CI.
 
 **Sandbox QA before the PR** (owner, 2026-11-07): before opening a pull request
 for a visible change, write acceptance criteria (the request, what success looks

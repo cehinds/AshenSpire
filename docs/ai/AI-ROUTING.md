@@ -25,7 +25,7 @@ reporting. Sonnet takes the coding that needs care; Haiku takes the simple, mech
 | **Orchestrator** (the main session) | Opus 5.5 (`claude-opus-5-5`) | Understanding the request; reading SPEC and the contracts; splitting the work; writing worker briefs; choosing models and isolation; verifying every result; deciding review findings; CHANGELOG receipts and `buildordinal.json`; opening PRs, then merging and promoting them under the standing merge approval (CONTRIBUTING rule 6); talking to the owner | Bulk reading, broad searches, mechanical edits or long test runs that a worker could do from a brief |
 | **Coder** | Sonnet 5.5 (`claude-sonnet-5-5`), the `ashen-coder` agent | Most coding tasks: one scoped task in its own worktree and branch: find, edit, test, commit, push, report | Merging, opening or merging PRs, promoting, editing CHANGELOG / `buildordinal.json` / `src/content/changelog.generated.js`, changing SPEC unless the brief says so, widening scope |
 | **Worker** | Haiku 5.5 (`claude-haiku-5-5`), the `ashen-worker` agent | Simple or mechanical tasks only (renames, searches, one-line fixes, test runs, mechanical reviews), in its own worktree and branch: find, edit, test, commit, push, report | Merging, opening or merging PRs, promoting, editing CHANGELOG / `buildordinal.json` / `src/content/changelog.generated.js`, changing SPEC unless the brief says so, widening scope |
-| **Reviewer** | Opus 5.5 subagent (`ashen-reviewer`) for risky diffs; Haiku 5.5 for mechanical ones | The independent review CONTRIBUTING requires (*A pull request is not done…*, item 2), from the diff and a list of risks | Re-implementing; reading the whole repo |
+| **Reviewer** | Opus 5.5 subagent (`ashen-reviewer`) for risky diffs; Haiku 5.5 for mechanical ones | An optional second look at a diff, from the diff and a list of risks. The review gate for `dev` is the `review` branch (CONTRIBUTING, *A pull request is not done…*, item 2), not a per-PR review | Re-implementing; reading the whole repo |
 | **Escalation worker** | Opus 5.5 subagent | A task that a Sonnet coder failed, or one that needs judgement the orchestrator cannot put into a brief | Becoming the default |
 
 Other providers are not part of the default loop.
@@ -172,7 +172,12 @@ Changelog line (player's words, 1–2 sentences):
 Stopped because (only if it stopped):
 ```
 
-## 5. Review (CONTRIBUTING, *A pull request is not done…*, item 2)
+## 5. Review (optional for `dev` PRs; the gate is the `review` branch)
+
+Per-PR review into `dev` ended on 2026-12-06 (owner). The pinned "Dev code
+review" session reviews each `dev` → `review` promotion (CONTRIBUTING, *A pull
+request is not done…*, item 2). The table below is for a second look at a
+risky diff before merge, when the session wants one.
 
 | Diff touches | Reviewer |
 |---|---|
@@ -183,12 +188,11 @@ Stopped because (only if it stopped):
 Give the reviewer the PR number (CONTRIBUTING requires it), the task, the constraints, the diff (`git diff origin/<base>...<branch>`, where `<base>` is `dev` for a PR and the parent branch for a worker branch),
 the affected files and the specific risks. Do not give it the repo. Every finding is a
 claim the orchestrator verifies. Fix what stands (with a worker or directly), and record
-in the PR who reviewed, what changed, and what was declined and why.
+in the PR who reviewed, what changed, and what was declined and why, when a second look was asked for.
 
 A per-commit review that starts before any PR exists names the branch and the pushed
-SHAs instead of a PR number. It does not replace the PR-level review above: once the PR
-is opened, that review is still required, and the per-commit findings and fixes are
-recorded in the PR with it.
+SHAs instead of a PR number. When a second look is asked for on a PR, the per-commit
+findings and fixes are recorded in the PR with it.
 
 ## 6. Escalation
 
