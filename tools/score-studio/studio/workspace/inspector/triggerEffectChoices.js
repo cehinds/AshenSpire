@@ -6,7 +6,7 @@ import { VOCAB_KINDS, VocabIdsWhere } from '../../../../../src/model/ruleVocab.j
 import { DefaultChoiceDeps, FeatureChoices } from './featureChoices.js';
 
 const { triggersSection } = inspector;
-const HIDDEN_FLAG = 'flags.hiddenInTriggerPicker';
+const HIDDEN_FLAG = triggersSection.hiddenFlagPath;
 const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 
 function hiddenChoiceValues()
