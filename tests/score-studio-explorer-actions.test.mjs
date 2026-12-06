@@ -132,13 +132,16 @@ test('a folder menu keeps its order and never starts or ends on a separator', ()
     assert.ok(engine.every((entry, at) => !entry.separator || at > 0));
 });
 
-test('a record menu offers open, show, rename, duplicate, delete and the copies', () =>
+test('a record menu offers open, show, peek, code, references, rename, duplicate, delete and the copies', () =>
 {
     for (const file of [strike, sword, deck, loadout])
     {
         assert.deepEqual(MenuIds({ file }), [
             'openInCode',
             'showInGallery',
+            'peekJson',
+            'goToCode',
+            'findReferences',
             'rename',
             'duplicate',
             'delete',

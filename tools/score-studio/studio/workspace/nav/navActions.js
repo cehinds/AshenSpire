@@ -10,8 +10,9 @@ import { ShowGoToCode } from './navGoToCode.js';
 import { PeekRecordJson } from './navPeek.js';
 import { FindRecordReferences } from './navReferences.js';
 import { WatchPointer } from './navAnchor.js';
+import { InstallRelatedCode } from './relatedCode.js';
 
-export { RelatedCodeFiles, RelatedCodeLocations } from './relatedCode.js';
+export { RelatedCodeLocations } from './relatedCode.js';
 
 const { actions } = nav;
 const TOAST_ROOT = `${nav.textRoot}.toasts`;
@@ -55,6 +56,7 @@ export const NavigationActions = Object.freeze({
 export function InstallNavigation()
 {
     WatchPointer();
+    InstallRelatedCode();
     for (const [name, handler] of Object.entries(NavigationActions))
     {
         SetTileActionHandler(name, handler);

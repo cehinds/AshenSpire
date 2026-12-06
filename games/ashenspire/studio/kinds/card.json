@@ -28,27 +28,10 @@
       "zone": "center"
     }
   },
-  "actions": {
-    "new": "newCard",
-    "menu": [
-      "edit",
-      "duplicate",
-      "addToDeck",
-      "useArtFor",
-      "separator",
-      "goToJson",
-      "peekJson",
-      "goToCode",
-      "findReferences",
-      "separator",
-      "copyJson",
-      "exportJson",
-      "separator",
-      "delete"
-    ]
-  },
   "code": {
-    "$note": "Which paths of a card name an effect op, trigger event, status or schema; Go to code looks each up in docs/score-studio/code-index.json.",
+    "$note": "How the Code view follows this kind (the selection field and where the record sits in its JSON), and which paths of a card name an effect op, trigger event, status or schema for Go to code (docs/score-studio/code-index.json).",
+    "selectionState": "selectedCardId",
+    "recordPath": [],
     "links": [
       {
         "index": "op",
@@ -74,6 +57,25 @@
         "index": "schema",
         "value": "card"
       }
+    ]
+  },
+  "actions": {
+    "new": "newCard",
+    "menu": [
+      "edit",
+      "duplicate",
+      "addToDeck",
+      "useArtFor",
+      "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
+      "separator",
+      "copyJson",
+      "exportJson",
+      "separator",
+      "delete"
     ]
   },
   "references": [

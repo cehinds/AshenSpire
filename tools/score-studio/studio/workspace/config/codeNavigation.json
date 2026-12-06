@@ -1,0 +1,42 @@
+{
+  "$note": "How the Code view follows Studio's selection and shows where the caret is: the follow setting's modes and storage, the highlight time, and the breadcrumbs bar. Words are in studioText/workspaceExplorer.json under code.follow and code.breadcrumbs.",
+  "follow": {
+    "storageSuffix": ".codeFollow",
+    "default": "json",
+    "modes": [
+      "off",
+      "json",
+      "related"
+    ],
+    "menuSection": "codeFollow",
+    "textRoot": "workspaceExplorer.code.follow",
+    "glyphs": {
+      "chosen": "●",
+      "other": "○"
+    },
+    "highlightMs": 1600,
+    "scrollLinesAbove": 2
+  },
+  "breadcrumbs": {
+    "textRoot": "workspaceExplorer.code.breadcrumbs",
+    "separator": "›",
+    "indexFormat": "[{index}]",
+    "maxMenuRows": 200,
+    "dropGlyph": "▾",
+    "currentGlyph": "✓"
+  },
+  "classes": {
+    "preview": "preview",
+    "flash": "flash",
+    "inRange": "in-range",
+    "crumbs": "code-crumbs",
+    "crumb": "crumb",
+    "crumbSeparator": "crumb-sep",
+    "crumbMenu": "crumb-menu",
+    "crumbMenuRow": "crumb-menu-row",
+    "current": "current",
+    "rangeBand": "code-range",
+    "crumbDrop": "crumb-drop",
+    "crumbGroup": "crumb-group"
+  }
+}

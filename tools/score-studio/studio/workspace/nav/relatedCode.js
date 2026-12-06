@@ -1,10 +1,15 @@
-// The provider for Follow selection's "JSON + related code" mode: the source files the selected
-// record runs through. The follow feature calls these two functions; nothing here opens a tab.
+// The provider for Follow selection's "JSON and related code" mode: the source files the selected
+// record runs through, from the code index. Files not read yet open once their text arrives.
+import { FollowMode, FollowModes } from '../code/codeFollowMode.js';
+import { RegisterRelatedCodeProvider } from '../code/codeRelated.js';
+import { OpenTab } from '../code/codeState.js';
+import { RevealLine } from '../code/codeView.js';
 import { FindRecord } from '../kinds/kindRecords.js';
 import { RecordCodePlaces } from './codeIndex.js';
-import { LoadSourceText, SourceFileRecord } from './sourceFiles.js';
+import { LoadSourceText, SourceFileRecord, SourceTextOf } from './sourceFiles.js';
 
 const NO_PLACES = [];
+const NO_FILES = [];
 
 /** The code places of a record, once each: [{ role, file, line, symbol? }], or [] when unknown. */
 export function RelatedCodeLocations(kindId, id)
@@ -15,20 +20,40 @@ export function RelatedCodeLocations(kindId, id)
         : NO_PLACES;
 }
 
-/**
- * The related places that could be read, each with the explorer file record its tab needs:
- * [{ file, line, role, symbol? }]. The texts are kept, so a tab can show them at once.
- */
-export async function RelatedCodeFiles(kindId, id)
+function openWhenLoaded(place)
 {
-    const places = RelatedCodeLocations(kindId, id);
-    const loaded = await Promise.all(places.map(place => LoadSourceText(place.file)));
-    return places
-        .filter((place, at) => loaded[at])
-        .map(place => (
-            {
-                ...place,
-                file: SourceFileRecord(place.file),
-            }
-        ));
+    LoadSourceText(place.file).then((loaded) =>
+    {
+        if (loaded && FollowMode() === FollowModes.related)
+        {
+            const file = SourceFileRecord(place.file);
+            RevealLine(file.path, place.line);
+            OpenTab(file);
+        }
+    });
+}
+
+function oncePerFile(places)
+{
+    const first = (place, at) => places.findIndex(other => other.file === place.file) === at;
+    return places.filter(first);
+}
+
+/** The follow hook's provider: the explorer files already read; the others open when read. */
+export function RelatedCodeProvider(record)
+{
+    const places = oncePerFile(RelatedCodeLocations(record.kind, record.ref));
+    places
+        .filter(place => SourceTextOf(place.file) === undefined)
+        .forEach(openWhenLoaded);
+    const ready = places.filter(place => SourceTextOf(place.file) !== undefined);
+    return ready.length
+        ? ready.map(place => SourceFileRecord(place.file))
+        : NO_FILES;
+}
+
+/** Registers the provider with the follow hook; returns the function that removes it. */
+export function InstallRelatedCode()
+{
+    return RegisterRelatedCodeProvider(RelatedCodeProvider);
 }

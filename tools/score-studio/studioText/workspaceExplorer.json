@@ -34,7 +34,8 @@
       "deck": "Read-only: edit this deck in the Deploy and Lists pane.",
       "loadout": "Read-only: edit this loadout in the Deploy and Lists pane.",
       "class": "Read-only: edit this class in the Inspector.",
-      "source": "Read-only: this is a source file, opened from Go to code."
+      "source": "Read-only: this is a source file, opened from Go to code.",
+      "record": "Read-only: edit this record in the Inspector."
     },
     "status": {
       "$note": "The status line under the editor.",
@@ -61,7 +62,27 @@
       "text": "Its edits are not applied yet.",
       "apply": "Apply",
       "discard": "Discard"
-    }
+    },
+    "follow": {
+      "$note": "View > Code > Follow selection: whether the Code view opens the code of what Studio selects.",
+      "head": "Code",
+      "label": "Follow selection",
+      "tip": "Choose what the Code view opens when you select a record.",
+      "off": "Follow selection: Off",
+      "json": "Follow selection: JSON only",
+      "related": "Follow selection: JSON and related code",
+      "offTip": "The Code view stays where it is.",
+      "jsonTip": "Opens the selected record's JSON and highlights it.",
+      "relatedTip": "Also opens the code that uses the record, when an index of the code is there."
+    },
+    "breadcrumbs": {
+      "$note": "The bar above the Code editor: the file's path, then the JSON path under the caret.",
+      "label": "Where the caret is",
+      "crumbTip": "Go to {name}. Click the arrow for the values beside it.",
+      "menuLabel": "Values beside {name}",
+      "empty": "No JSON path (the text is not valid JSON)."
+    },
+    "previewTip": "Preview: the next selection replaces this tab. Edit it or double-click the tab to keep it."
   },
   "menu": {
     "$note": "The explorer's right-click menu entries and the tip of a disabled one.",
