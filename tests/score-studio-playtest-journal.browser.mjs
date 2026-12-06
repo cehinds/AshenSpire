@@ -127,7 +127,8 @@ async function waitForDamage(page, cardId, wanted)
 {
     for (let attempt = 0; attempt < DAMAGE_POLLS; attempt += 1)
     {
-        if (await damageShown(page, cardId) === wanted)
+        const shown = await damageShown(page, cardId).catch(() => null);
+        if (shown === wanted)
         {
             return;
         }
