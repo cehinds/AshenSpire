@@ -1,0 +1,39 @@
+{
+  "$note": "Scoring persistence endpoints, ids, limits, HTTP headers and StudioText groups, read by studio/scoringPersistence.js.",
+  "gameScoringPath": "content/source/scoring.json",
+  "endpoints": {
+    "scoring": "/__studio/scoring",
+    "config": "/__studio/config"
+  },
+  "scoringPathQuery": "?scoringPath=",
+  "ids": {
+    "repoPathInput": "repo-path-input",
+    "pathStatus": "path-status",
+    "draftStatus": "draft-status"
+  },
+  "exportModalIds": {
+    "modal": "export-modal",
+    "path": "export-modal-path",
+    "diff": "export-modal-diff",
+    "naming": "export-modal-naming"
+  },
+  "diffPreviewLimit": 80,
+  "downloadName": "scoring.json",
+  "urlRevokeDelayMs": 1000,
+  "subclassDeckPrefix": "subclass-list.",
+  "jsonType": "application/json",
+  "contentTypeHeader": "Content-Type",
+  "objectType": "object",
+  "pathSeparator": ".",
+  "lineBreak": "\n",
+  "postMethod": "POST",
+  "linkElement": "a",
+  "jsonIndent": 2,
+  "textGroups": {
+    "persistence": "weightsTab.persistence",
+    "loading": "cardsTab.loading",
+    "boot": "menus.boot",
+    "ranks": "weightsTab.ranks",
+    "layerEdits": "artTab.layerEdits"
+  }
+}

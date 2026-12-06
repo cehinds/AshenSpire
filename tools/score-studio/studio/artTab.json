@@ -1,0 +1,124 @@
+{
+  "$note": "Art & Layers tab config, read by studio/artTab.js: ids, classes, field names, choices, ranges, defaults, HTML attributes, and StudioText groups.",
+  "ids": {
+    "livePreview": "art-live-preview",
+    "assetSearch": "asset-search",
+    "assetGallery": "asset-gallery",
+    "assetCount": "asset-count",
+    "targetCards": "btn-art-target-cards",
+    "targetItems": "btn-art-target-items",
+    "description": "art-layers-desc",
+    "layersList": "art-layers-list"
+  },
+  "classes": {
+    "layerCard": "layer-card",
+    "selected": " is-selected",
+    "assetThumb": "asset-thumb",
+    "active": "is-active",
+    "studioCheck": "studio-check",
+    "layerKindChecks": "layer-kind-checks",
+    "opacityVal": "opacity-val",
+    "layerCardHead": "layer-card-head",
+    "studioToggle": "studio-toggle",
+    "smallButton": "s-btn s-btn-sm",
+    "warnSmallButton": "s-btn s-btn-sm s-btn-warn",
+    "layerGrid": "layer-grid"
+  },
+  "divTag": "div",
+  "noEntityOptionValue": "",
+  "itemsTarget": "items",
+  "assetGalleryLimit": 60,
+  "itemKinds": [
+    "weapon",
+    "armour",
+    "relic"
+  ],
+  "blendModes": [
+    "normal",
+    "screen",
+    "multiply",
+    "overlay",
+    "color"
+  ],
+  "itemMatchKinds": [
+    "trait",
+    "element",
+    "poise",
+    "gearType",
+    "armourGroup",
+    "rarity",
+    "tag",
+    "default"
+  ],
+  "cardMatchKinds": [
+    "tag",
+    "status",
+    "type",
+    "default"
+  ],
+  "itemModes": [
+    "under",
+    "stack"
+  ],
+  "cardModes": [
+    "stack",
+    "replace"
+  ],
+  "fields": {
+    "name": "name",
+    "color": "color",
+    "glow": "glow",
+    "motif": "motif",
+    "matchKind": "matchKind",
+    "matchValue": "matchValue",
+    "assetId": "assetId",
+    "mode": "mode",
+    "blendMode": "blendMode",
+    "opacity": "opacity",
+    "scale": "scale",
+    "x": "x",
+    "y": "y",
+    "zIndex": "zIndex"
+  },
+  "attributes": {
+    "checked": "checked",
+    "selected": "selected",
+    "disabled": "disabled"
+  },
+  "styles": {
+    "spanTwo": "grid-column: span 2;",
+    "nowrap": "white-space:nowrap;"
+  },
+  "defaultTint": "#c9a227",
+  "layerFallbacks": {
+    "opacity": 100,
+    "scale": 80,
+    "x": 50,
+    "y": 50,
+    "zIndex": 1
+  },
+  "percentRange": {
+    "min": 0,
+    "max": 100
+  },
+  "scaleRange": {
+    "min": 10,
+    "max": 150
+  },
+  "percentSuffix": "%",
+  "keySeparator": ".",
+  "lineBreak": "\n",
+  "choiceTextGroups": {
+    "itemKinds": "artTab.itemKinds",
+    "matchRules": "artTab.matchRules",
+    "itemModes": "artTab.itemModes",
+    "cardModes": "artTab.cardModes",
+    "blendModes": "artTab.blendModes"
+  },
+  "textGroups": {
+    "preview": "artTab.preview",
+    "layerCard": "artTab.layerCard",
+    "layers": "artTab.layers",
+    "assets": "artTab.assets"
+  }
+}

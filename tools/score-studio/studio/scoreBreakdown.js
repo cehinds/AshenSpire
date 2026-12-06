@@ -1,5 +1,6 @@
 // The inspector's Score Breakdown: card property pills, score parts, the CP formula and Math table.
 // It also draws the weight chips beside the Card Basics fields.
+import breakdownConfig from './scoreBreakdown.json' with { type: 'json' };
 import {
     CardCategories,
     ScoreCard,
@@ -30,94 +31,35 @@ import {
 } from './scorePartsSplit.js';
 
 // Each target's label text key; a target not listed shows its own name, capitalised.
-const TARGET_LABELS = Object.freeze({
-    enemy: 'weightsTab.breakdownTargets.enemy',
-    allEnemies: 'weightsTab.breakdownTargets.allEnemies',
-    randomEnemy: 'weightsTab.breakdownTargets.randomEnemy',
-    self: 'cardsTab.targets.self',
-    ally: 'weightsTab.breakdownTargets.ally',
-    allAllies: 'weightsTab.breakdownTargets.allAllies',
-});
-const breakdownText = TextGroup('weightsTab.breakdown');
-const mathText = TextGroup('weightsTab.breakdownMath');
-const SINGLE_ENEMY_COUNT = 1;
-const DEFAULT_AREA_TAG = 'targeting:area';
-const SINGLE_TARGET_TAG = 'targeting:single';
-const TARGETING_TAG_PREFIXES = Object.freeze([
-    'targeting:',
-    'targeting.',
-]);
+const TARGET_LABELS = Object.freeze(breakdownConfig.targetLabels);
+const breakdownText = TextGroup(breakdownConfig.textGroups.breakdown);
+const mathText = TextGroup(breakdownConfig.textGroups.math);
+const SINGLE_ENEMY_COUNT = breakdownConfig.singleEnemyCount;
+const DEFAULT_AREA_TAG = breakdownConfig.defaultAreaTag;
+const SINGLE_TARGET_TAG = breakdownConfig.singleTargetTag;
+const TARGETING_TAG_PREFIXES = Object.freeze(breakdownConfig.targetingTagPrefixes);
 // How many enemies an area card scores against when scoring.json sets no model.ENEMIES.
-const DEFAULT_AREA_ENEMIES = 2;
+const DEFAULT_AREA_ENEMIES = breakdownConfig.defaultAreaEnemies;
 // The rounds a status is valued over when scoring.json sets no model.R.
-const DEFAULT_STATUS_ROUNDS = 3;
-const NeutralChoice = Object.freeze({
-    cardClass: 'colorless',
-    type: 'skill',
-    camp: 'physical',
-    school: 'martial',
-});
-const SCHOOL_CAMPS = Object.freeze([
-    'martial',
-    'magic',
-]);
+const DEFAULT_STATUS_ROUNDS = breakdownConfig.defaultStatusRounds;
+const NeutralChoice = Object.freeze(breakdownConfig.neutralChoices);
+const SCHOOL_CAMPS = Object.freeze(breakdownConfig.schoolCamps);
 // The Card Basics fields that carry a weight chip, by the chip id's suffix.
-const PropertyField = Object.freeze({
-    rarity: 'rarity',
-    target: 'target',
-    cardClass: 'class',
-    type: 'type',
-    camp: 'camp',
-});
-const PillTone = Object.freeze({
-    positive: 'pos',
-    negative: 'neg',
-    zero: 'zero',
-});
-const ChipTone = Object.freeze({
-    positive: 'is-pos',
-    negative: 'is-neg',
-    zero: 'is-zero',
-});
-const BreakdownKind = Object.freeze({
-    card: 'card',
-    parts: 'parts',
-});
-const PartKey = Object.freeze({
-    sp: 'SP',
-    mp: 'MP',
-    damage: 'damage',
-    block: 'block',
-    poise: 'poise',
-    effectCount: 'effect count',
-    drawbackCount: 'drawback count',
-});
+const PropertyField = Object.freeze(breakdownConfig.propertyFields);
+const PillTone = Object.freeze(breakdownConfig.pillTones);
+const ChipTone = Object.freeze(breakdownConfig.chipTones);
+const BreakdownKind = Object.freeze(breakdownConfig.breakdownKinds);
+const PartKey = Object.freeze(breakdownConfig.partIds);
 // The scoring.costs entry each cost part reads.
-const COST_PART_KEYS = Object.freeze({
-    [PartKey.sp]: 'sp',
-    [PartKey.mp]: 'mp',
-});
-const AMOUNT_PARTS = new Set([
-    PartKey.damage,
-    PartKey.block,
-    PartKey.poise,
-]);
-const FIELD_SCORE_PREFIX = 'field-score-';
-const SCORE_PARTS_LIST_ID = 'score-parts-list';
-const CATEGORY_PART_PREFIX = 'category:';
-const ENEMY_TARGET = 'enemy';
-const ZERO_DELTA = '±0';
-const MINUS_SIGN = '−';
-const PLUS_SIGN = '+';
-const ZERO_TEXT = '0';
-const MATH_ROW_BREAK = '\n    ';
-const TOTAL_ROW_CLASS = ' class="total"';
-const MUTED_CLASS = 'studio-muted';
-const PART_PILL_CLASS = 'part-pill';
-const RANK_PILL_CLASS = 'part-pill rank-pill';
-const FEATURE_SCORE_CLASS = 'feature-score';
-const FEATURE_COUNT_CLASS = 'feature-count';
-const FEATURE_TOTAL_CLASS = 'feature-total';
+const COST_PART_KEYS = Object.freeze(breakdownConfig.costPartMap);
+const AMOUNT_PARTS = new Set(breakdownConfig.amountParts);
+const FIELD_SCORE_PREFIX = breakdownConfig.fieldScorePrefix;
+const SCORE_PARTS_LIST_ID = breakdownConfig.ids.scorePartsList;
+const BREAKDOWN_FORMULA_ID = breakdownConfig.ids.breakdownFormula;
+const CATEGORY_PART_PREFIX = breakdownConfig.categoryPartPrefix;
+const ENEMY_TARGET = breakdownConfig.enemyTarget;
+const Symbols = Object.freeze(breakdownConfig.symbols);
+const BreakdownClass = Object.freeze(breakdownConfig.classes);
 
 /** The points the rarity takes off the raw score (0 for none), as CombatPower takes them off. */
 export function RarityDiscountOf(rarity, scoringRef = state.scoring)
@@ -178,14 +120,14 @@ function breakdownPill(
 )
 {
     const titleText = EscapeHtml(title || '');
-    const toneClass = `${PART_PILL_CLASS} ${pillTone(value)}`;
+    const toneClass = `${BreakdownClass.partPill} ${pillTone(value)}`;
     return `<span class="${toneClass}" title="${titleText}">${EscapeHtml(text)}</span>`;
 }
 
 function signedDelta(value)
 {
     return value === 0
-        ? ZERO_DELTA
+        ? Symbols.zeroDelta
         : FormatScore(value);
 }
 
@@ -400,7 +342,9 @@ function chipTone(value)
 function fieldChipCountHtml(row)
 {
     return row.count
-        ? `<span class="${FEATURE_COUNT_CLASS}">×${EscapeHtml(row.count)}</span>`
+        ? `<span class="${BreakdownClass.featureCount}">${Symbols.times}${
+            EscapeHtml(row.count)
+        }</span>`
         : '';
 }
 
@@ -418,13 +362,15 @@ function renderFieldChips(
         {
             continue;
         }
-        chipElement.className = `${FEATURE_SCORE_CLASS} ${chipTone(row.value)}`;
+        chipElement.className = `${BreakdownClass.featureScore} ${chipTone(row.value)}`;
         chipElement.title = breakdownText.chipTitle({
             label: row.label,
             score: row.text,
             title: row.title,
         });
-        const totalHtml = `<span class="${FEATURE_TOTAL_CLASS}">${EscapeHtml(row.text)}</span>`;
+        const totalHtml = `<span class="${BreakdownClass.featureTotal}">${
+            EscapeHtml(row.text)
+        }</span>`;
         chipElement.innerHTML = `${fieldChipCountHtml(row)}${totalHtml}`;
     }
 }
@@ -447,7 +393,7 @@ function rankPillHtml(def, scored)
         cp: scored.cp,
     });
     const pillText = EscapeHtml(`${rank}${wasText}`);
-    return `<span class="${RANK_PILL_CLASS}" title="${rankTitle}">${pillText}</span>`;
+    return `<span class="${BreakdownClass.rankPill}" title="${rankTitle}">${pillText}</span>`;
 }
 
 // A category that multiplies the positive score shows its multiplier beside its points.
@@ -551,13 +497,14 @@ function breakdownRowHtml(
 )
 {
     const label = EscapeHtml(labelEntry());
-    const labelHtml = `<span class="breakdown-label">${label}</span>`;
-    return `<div class="breakdown-row" data-breakdown="${kind}">${labelHtml}${pillsHtml}</div>`;
+    const labelHtml = `<span class="${BreakdownClass.breakdownLabel}">${label}</span>`;
+    return `<div class="${BreakdownClass.breakdownRow}" data-breakdown="${kind}">`
+        + `${labelHtml}${pillsHtml}</div>`;
 }
 
 function noPartsHtml()
 {
-    return `<span class="${MUTED_CLASS}">${EscapeHtml(breakdownText.none())}</span>`;
+    return `<span class="${BreakdownClass.muted}">${EscapeHtml(breakdownText.none())}</span>`;
 }
 
 function costFormula(
@@ -578,7 +525,7 @@ function costFormula(
 
 function areaNote(area)
 {
-    return area > 1
+    return area > SINGLE_ENEMY_COUNT
         ? mathText.area({ count: area })
         : '';
 }
@@ -757,12 +704,13 @@ function mathRowHtml(
         ? PillTone.positive
         : PillTone.negative;
     const sign = rounded > 0
-        ? PLUS_SIGN
+        ? Symbols.plus
         : '';
     const formula = EscapeHtml(partFormulaText(scored, key));
     const { label } = partLabelAndTitle(scored, key);
-    return `<tr><td>${EscapeHtml(label)}</td><td class="formula">${formula}</td>`
-        + `<td class="num ${tone}">${sign}${EscapeHtml(rounded)}</td></tr>`;
+    const formulaCell = `<td class="${BreakdownClass.formulaCell}">${formula}</td>`;
+    const numCell = `<td class="${BreakdownClass.numCell} ${tone}">${sign}${EscapeHtml(rounded)}</td>`;
+    return `<tr><td>${EscapeHtml(label)}</td>${formulaCell}${numCell}</tr>`;
 }
 
 function mathAreaCount(scored)
@@ -771,21 +719,21 @@ function mathAreaCount(scored)
     const isArea = (scored.face.tags || []).includes(areaTagOf(scoring));
     return isArea
         ? (scoring.model?.ENEMIES || DEFAULT_AREA_ENEMIES)
-        : 1;
+        : SINGLE_ENEMY_COUNT;
 }
 
-// valueCell is the value cell's class attribute value, quotes included, then the value.
 function mathTotalRowHtml(
     rowClass,
     labelEntry,
     formula,
-    valueCell,
+    cellClass,
+    cellValue,
 )
 {
     const label = EscapeHtml(labelEntry());
     const formulaHtml = EscapeHtml(formula);
-    const cells = `<td>${label}</td><td class="formula">${formulaHtml}</td>`
-        + `<td class=${valueCell}</td>`;
+    const cells = `<td>${label}</td><td class="${BreakdownClass.formulaCell}">${formulaHtml}</td>`
+        + `<td class="${cellClass}">${cellValue}</td>`;
     return `<tr${rowClass}>${cells}</tr>`;
 }
 
@@ -804,32 +752,35 @@ function cpCellText(scored)
 function mathTotalsHtml(scored, discount)
 {
     const discountText = discount
-        ? `${MINUS_SIGN}${EscapeHtml(discount)}`
-        : ZERO_TEXT;
+        ? `${Symbols.minus}${EscapeHtml(discount)}`
+        : Symbols.zero;
     const rarityText = mathText.rarityCell({
         rarity: scored.rarity,
         discount,
     });
     return [
         mathTotalRowHtml(
-            TOTAL_ROW_CLASS,
+            BreakdownClass.totalRow,
             mathText.rawScore,
             mathText.roundedSum(),
-            `"num">${EscapeHtml(scored.raw)}`,
+            BreakdownClass.numCell,
+            EscapeHtml(scored.raw),
         ),
         mathTotalRowHtml(
             '',
             mathText.rarityDiscount,
             rarityText,
-            `"num neg">${discountText}`,
+            BreakdownClass.numNegCell,
+            discountText,
         ),
         mathTotalRowHtml(
-            TOTAL_ROW_CLASS,
+            BreakdownClass.totalRow,
             mathText.cp,
             cpCellText(scored),
-            `"num">${EscapeHtml(scored.cp)}`,
+            BreakdownClass.numCell,
+            EscapeHtml(scored.cp),
         ),
-    ].join(MATH_ROW_BREAK);
+    ].join(Symbols.mathRowBreak);
 }
 
 // Every scoring term with the formula behind it, then raw score, rarity discount and CP.
@@ -845,7 +796,7 @@ function scoreMathTableHtml(scored)
             )
         )
         .join('');
-    return `<table class="score-math-table"><tbody>
+    return `<table class="${BreakdownClass.mathTable}"><tbody>
     ${rowsHtml}
     ${mathTotalsHtml(scored, discount)}
   </tbody></table>`;
@@ -888,8 +839,8 @@ export function RenderScoreParts(def, fullScored)
             partPills,
         )
     }
-    <div class="breakdown-formula" id="breakdown-formula">${formula}</div>
-    <details class="breakdown-math"><summary>${mathLabel}</summary>${
+    <div class="${BreakdownClass.breakdownFormula}" id="${BREAKDOWN_FORMULA_ID}">${formula}</div>
+    <details class="${BreakdownClass.breakdownMath}"><summary>${mathLabel}</summary>${
         scoreMathTableHtml(scored)
     }</details>`;
 }

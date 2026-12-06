@@ -1,0 +1,46 @@
+{
+  "$note": "Combat sandbox config, read by studio/sandbox.js: ids, classes, intents, self targets, log limit, tags, prefixes, and StudioText groups.",
+  "testCardInstanceId": "studio-test-card",
+  "deckInstancePrefix": "deck-",
+  "logLimit": 20,
+  "numberType": "number",
+  "selfTargets": [
+    "self",
+    "ally",
+    "allAllies"
+  ],
+  "ids": {
+    "classPicker": "sandbox-class",
+    "enemyPicker": "sandbox-enemy",
+    "turnInfo": "sandbox-turn-info",
+    "playerPanel": "sandbox-player-panel",
+    "enemyPanel": "sandbox-enemy-panel",
+    "hand": "sandbox-hand",
+    "log": "sandbox-log"
+  },
+  "classes": {
+    "handCard": "sandbox-hand-card",
+    "customCard": " is-custom",
+    "cardStage": "studio-card-stage",
+    "cardMeta": "studio-card-meta",
+    "cardMetaRow": "studio-card-meta-row",
+    "cpChip": "cp-chip",
+    "wardHp": "sandbox-ward-hp",
+    "poiseBonus": "sandbox-poise-bonus",
+    "muted": "studio-muted",
+    "statLine": "stat-line"
+  },
+  "intents": {
+    "setReactions": "setReactions",
+    "playCard": "playCard"
+  },
+  "tags": {
+    "option": "option",
+    "div": "div"
+  },
+  "textGroups": {
+    "panels": "sandboxTab.panels",
+    "hand": "sandboxTab.hand",
+    "log": "sandboxTab.log"
+  }
+}

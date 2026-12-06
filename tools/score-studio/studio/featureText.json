@@ -1,0 +1,116 @@
+{
+  "$note": "Feature description and score-key mapping config, read by studio/featureText.js: effect-to-score-part map, feature kinds, value prefixes, classes, ids, and StudioText group.",
+  "effectScoreKeys": {
+    "damage": {
+      "part": "damage",
+      "weight": "damage"
+    },
+    "block": {
+      "part": "block",
+      "weight": "block"
+    },
+    "ward": {
+      "part": "block",
+      "weight": "block"
+    },
+    "gainWard": {
+      "part": "block",
+      "weight": "block"
+    },
+    "restorePoise": {
+      "part": "block",
+      "weight": "block"
+    },
+    "poiseDamage": {
+      "part": "poise",
+      "weight": "poiseDamage"
+    },
+    "draw": {
+      "part": "draw",
+      "weight": "draw"
+    },
+    "heal": {
+      "part": "heal",
+      "weight": "heal"
+    },
+    "discard": {
+      "part": "discard",
+      "weight": "discard"
+    },
+    "restoreStamina": {
+      "part": "SP restore",
+      "weight": "restoreStamina"
+    },
+    "gainEnergy": {
+      "part": "SP restore",
+      "weight": "restoreStamina"
+    },
+    "restoreMana": {
+      "part": "MP restore",
+      "weight": "restoreMana"
+    },
+    "removeStatus": {
+      "part": "cleanse",
+      "weight": "removeStatus"
+    },
+    "applyReflect": {
+      "part": "reflect",
+      "weight": "applyReflect"
+    },
+    "gainCounterStacks": {
+      "part": "counter",
+      "weight": "counterStack"
+    },
+    "pullEnemy": {
+      "part": "pull",
+      "weight": "pullEnemy"
+    },
+    "swapRows": {
+      "part": "pull",
+      "weight": "pullEnemy"
+    },
+    "moveEngagement": {
+      "part": "move",
+      "weight": "moveEngagement"
+    }
+  },
+  "featureKinds": {
+    "status": "status",
+    "keyword": "keyword",
+    "tag": "tag",
+    "effect": "effect",
+    "cost": "cost"
+  },
+  "kindsWithGameText": [
+    "status",
+    "keyword",
+    "tag"
+  ],
+  "featureValueKinds": {
+    "effect": "effect",
+    "status": "status",
+    "kw": "keyword",
+    "tag": "tag"
+  },
+  "costPartKeys": [
+    "SP",
+    "MP"
+  ],
+  "bonusPoiseEffect": "gainBarrier",
+  "bonusPoiseStatus": "barrier",
+  "featureValueSeparator": ":",
+  "textGroup": "cardsTab.featureInfo",
+  "classes": {
+    "infoButton": "info-btn",
+    "description": "feature-desc",
+    "noDescription": "no-desc",
+    "scores": "desc-scores"
+  },
+  "selectors": {
+    "infoButton": ".info-btn",
+    "description": ".feature-desc"
+  },
+  "titleLineBreak": "\n",
+  "addFeatureDescriptionId": "add-feature-desc",
+  "ariaExpanded": "aria-expanded"
+}

@@ -1,4 +1,6 @@
 // The live combat sandbox: one real fight with the edited card first in the opening hand.
+import sandboxConfig from './sandbox.json' with { type: 'json' };
+import logKeys from './sandboxLog.json' with { type: 'json' };
 import { createRunState } from '../../../src/model/state.js';
 import { createRng } from '../../../src/engine/rng.js';
 import { createRunCombat } from '../../../src/engine/runCombat.js';
@@ -21,42 +23,30 @@ import { RenderCardWithLayers } from './cardFace.js';
 import { StudioText } from '../studioText.js';
 import { StatusDisplayName } from './statusLabels.js';
 import { ReferenceFight } from './chargedCosts.js';
-import logKeys from './sandboxLog.json' with { type: 'json' };
 import { resolveStudioDeck } from '../deckCatalog.js';
-import { Toast } from './toast.js';
+import { DomEvent } from './kit/dom.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 
 const DEFAULT_CLASS_ID = ReferenceFight.defaultClassId;
 const DEFAULT_ENEMY_ID = ReferenceFight.enemyId;
 const SANDBOX_SEED = ReferenceFight.seed;
-const TEST_CARD_INSTANCE_ID = 'studio-test-card';
-const LOG_LIMIT = 20;
-const SELF_TARGETS = new Set([
-    'self',
-    'ally',
-    'allAllies',
-]);
-const SandboxId = Object.freeze({
-    classPicker: 'sandbox-class',
-    enemyPicker: 'sandbox-enemy',
-    turnInfo: 'sandbox-turn-info',
-    playerPanel: 'sandbox-player-panel',
-    enemyPanel: 'sandbox-enemy-panel',
-    hand: 'sandbox-hand',
-    log: 'sandbox-log',
-});
-const SandboxClass = Object.freeze({
-    handCard: 'sandbox-hand-card',
-    customCard: ' is-custom',
-    cardStage: 'studio-card-stage',
-    cardMeta: 'studio-card-meta',
-});
-const IntentType = Object.freeze({
-    setReactions: 'setReactions',
-    playCard: 'playCard',
-});
-const OPTION_TAG = 'option';
-const DIV_TAG = 'div';
-const CLICK_EVENT = 'click';
+const TEST_CARD_INSTANCE_ID = sandboxConfig.testCardInstanceId;
+const DECK_INSTANCE_PREFIX = sandboxConfig.deckInstancePrefix;
+const LOG_LIMIT = sandboxConfig.logLimit;
+const NUMBER_TYPE = sandboxConfig.numberType;
+const SELF_TARGETS = new Set(sandboxConfig.selfTargets);
+const SandboxId = Object.freeze(sandboxConfig.ids);
+const SandboxClass = Object.freeze(sandboxConfig.classes);
+const IntentType = Object.freeze(sandboxConfig.intents);
+const OPTION_TAG = sandboxConfig.tags.option;
+const DIV_TAG = sandboxConfig.tags.div;
+const CLICK_EVENT = DomEvent.Click;
+const panelText = TextGroup(sandboxConfig.textGroups.panels);
+const handText = TextGroup(sandboxConfig.textGroups.hand);
+const logText = TextGroup(sandboxConfig.textGroups.log);
 
 export function InitSandboxEnemies()
 {
@@ -101,7 +91,7 @@ function applySandboxDeck(run, classId)
     if (deckCards.length)
     {
         run.deck = deckCards.map((card, idx) => ({
-            instanceId: `deck-${idx}`,
+            instanceId: `${DECK_INSTANCE_PREFIX}${idx}`,
             cardId: LiveCardIdFor(card),
             upgraded: false,
         }));
@@ -116,7 +106,7 @@ function refuseEmptyPinnedDeck(deckId)
     {
         return false;
     }
-    Toast(StudioText(logKeys.emptyDeck, { deck: deck?.name || deckId }));
+    Notify(logKeys.emptyDeck, { deck: deck?.name || deckId });
     return true;
 }
 
@@ -255,7 +245,7 @@ function startLogLine(classId, enemyName, activeCard)
 
 function statusStacks(value)
 {
-    return typeof value === 'number'
+    return typeof value === NUMBER_TYPE
         ? value
         : (value?.stacks ?? 0);
 }
@@ -270,44 +260,44 @@ function formatStatuses(actor)
     const shown = Object.entries(actor?.statuses || {})
         .map(([key, value]) => [key, statusStacks(value)])
         .filter(([, stacks]) => stacks > 0)
-        .map(([key, stacks]) => StudioText('sandboxTab.panels.statusEntry', {
+        .map(([key, stacks]) => panelText.statusEntry({
             name: statusName(key),
             stacks,
         }))
-        .join(StudioText('sandboxTab.panels.statusSeparator'));
-    return shown || StudioText('sandboxTab.panels.noStatuses');
+        .join(panelText.statusSeparator());
+    return shown || panelText.noStatuses();
 }
 
 function wardHtml(wardHp)
 {
-    const ward = StudioText('sandboxTab.panels.ward', { ward: wardHp });
+    const ward = panelText.ward({ ward: wardHp });
     return wardHp > 0
-        ? ` <span class="sandbox-ward-hp">${ward}</span>`
+        ? ` <span class="${SandboxClass.wardHp}">${ward}</span>`
         : '';
 }
 
 function poiseBonusHtml(bonus)
 {
-    const bonusText = StudioText('sandboxTab.panels.poiseBonus', { bonus });
+    const bonusText = panelText.poiseBonus({ bonus });
     return bonus > 0
-        ? ` <span class="sandbox-poise-bonus">${bonusText}</span>`
+        ? ` <span class="${SandboxClass.poiseBonus}">${bonusText}</span>`
         : '';
 }
 
 // One stat of a panel: its label, the value in bold and any tag after it.
 function statHtml(
-    labelKey,
+    labelEntry,
     value,
     tagHtml = '',
 )
 {
-    return `<span>${StudioText(labelKey)} <strong>${value}</strong>${tagHtml}</span>`;
+    return `<span>${labelEntry()} <strong>${value}</strong>${tagHtml}</span>`;
 }
 
 function statusesHtml(actor)
 {
     const list = EscapeHtml(formatStatuses(actor));
-    return `<div class="studio-muted">${StudioText('sandboxTab.panels.statuses', { list })}</div>`;
+    return `<div class="${SandboxClass.muted}">${panelText.statuses({ list })}</div>`;
 }
 
 function playerPanelHtml(combat, player)
@@ -320,28 +310,28 @@ function playerPanelHtml(combat, player)
     const poise = player.persistentPoise;
     const bonus = poise?.barrierBonus || 0;
     const poiseText = `${poise?.value ?? 0}/${poise?.max ?? 0}`;
-    const heading = StudioText('sandboxTab.panels.player', {
+    const heading = panelText.player({
         classId: EscapeHtml(state.sandbox.classId),
     });
     const hp = statHtml(
-        'sandboxTab.panels.hp',
+        panelText.hp,
         `${player.hp}/${player.maxHp}`,
         wardHtml(wardHp),
     );
     const poiseStat = statHtml(
-        'sandboxTab.panels.poise',
+        panelText.poise,
         poiseText,
         poiseBonusHtml(bonus),
     );
     const stamina = player.stamina ?? player.energy ?? 0;
     return `
     <h4>${heading}</h4>
-    <div class="stat-line">
+    <div class="${SandboxClass.statLine}">
       ${hp}
-      ${statHtml('sandboxTab.panels.block', player.block || 0)}
+      ${statHtml(panelText.block, player.block || 0)}
       ${poiseStat}
-      ${statHtml('sandboxTab.panels.stamina', stamina)}
-      ${statHtml('sandboxTab.panels.mana', player.mana ?? 0)}
+      ${statHtml(panelText.stamina, stamina)}
+      ${statHtml(panelText.mana, player.mana ?? 0)}
     </div>
     ${statusesHtml(player)}
   `;
@@ -360,7 +350,7 @@ function enemyPanelHtml(combat, enemy)
 {
     if (!enemy)
     {
-        return `<div class="studio-muted">${StudioText('sandboxTab.panels.noEnemies')}</div>`;
+        return `<div class="${SandboxClass.muted}">${panelText.noEnemies()}</div>`;
     }
     const wardHp = FixCoreStackPoolPoints(
         combat,
@@ -369,23 +359,23 @@ function enemyPanelHtml(combat, enemy)
     );
     const bonus = enemy.persistentPoise?.barrierBonus || 0;
     const defeated = enemy.hp <= 0
-        ? StudioText('sandboxTab.panels.defeated')
+        ? panelText.defeated()
         : '';
     const hp = statHtml(
-        'sandboxTab.panels.hp',
+        panelText.hp,
         `${enemy.hp}/${enemy.maxHp}`,
         wardHtml(wardHp),
     );
     const poiseStat = statHtml(
-        'sandboxTab.panels.poise',
+        panelText.poise,
         enemyPoiseText(enemy),
         poiseBonusHtml(bonus),
     );
     return `
     <h4>${EscapeHtml(enemy.name || enemy.enemyId)} ${defeated}</h4>
-    <div class="stat-line">
+    <div class="${SandboxClass.statLine}">
       ${hp}
-      ${statHtml('sandboxTab.panels.block', enemy.block || 0)}
+      ${statHtml(panelText.block, enemy.block || 0)}
       ${poiseStat}
     </div>
     ${statusesHtml(enemy)}
@@ -394,23 +384,23 @@ function enemyPanelHtml(combat, enemy)
 
 function costLabelFor(combat, instanceId)
 {
-    let costLabel = StudioText('sandboxTab.hand.play');
+    let costLabel = handText.play();
     try
     {
         const costs = cardPlayCosts(combat, instanceId);
         const parts = [];
         if (costs.stamina)
         {
-            parts.push(StudioText('sandboxTab.hand.staminaCost', { cost: costs.stamina }));
+            parts.push(handText.staminaCost({ cost: costs.stamina }));
         }
         if (costs.mana)
         {
-            parts.push(StudioText('sandboxTab.hand.manaCost', { cost: costs.mana }));
+            parts.push(handText.manaCost({ cost: costs.mana }));
         }
-        const separator = StudioText('sandboxTab.hand.costSeparator');
+        const separator = handText.costSeparator();
         costLabel = parts.length
-            ? StudioText('sandboxTab.hand.playCosts', { costs: parts.join(separator) })
-            : StudioText('sandboxTab.hand.playFree');
+            ? handText.playCosts({ costs: parts.join(separator) })
+            : handText.playFree();
     }
     catch
     {
@@ -447,12 +437,12 @@ function playedText(
 {
     if (!targetId)
     {
-        return StudioText('sandboxTab.log.played', { card: def.name });
+        return logText.played({ card: def.name });
     }
     const targetName = targetId === combat.player.id
-        ? StudioText('sandboxTab.log.playerTarget')
+        ? logText.playerTarget()
         : (enemy?.name || targetId);
-    return StudioText('sandboxTab.log.playedAt', {
+    return logText.playedAt({
         card: def.name,
         target: targetName,
     });
@@ -481,7 +471,7 @@ function playLogLine(
     const result = dispatch(combat, intent);
     if (result && result.error)
     {
-        return StudioText('sandboxTab.log.cannotPlay', {
+        return logText.cannotPlay({
             card: def.name,
             error: result.error,
         });
@@ -515,7 +505,7 @@ function playHandCard(
     }
     catch (error)
     {
-        line = StudioText('sandboxTab.log.playError', {
+        line = logText.playError({
             message: error.message,
         });
     }
@@ -532,10 +522,10 @@ function handCardFoot(
     const foot = document.createElement(DIV_TAG);
     foot.className = SandboxClass.cardMeta;
     const name = instance.instanceId === TEST_CARD_INSTANCE_ID
-        ? StudioText('sandboxTab.hand.editedCard')
+        ? handText.editedCard()
         : EscapeHtml(def.name);
-    foot.innerHTML = `<div class="studio-card-meta-row"><span>${name}</span>`
-        + `<span class="cp-chip">${EscapeHtml(costLabel)}</span></div>`;
+    foot.innerHTML = `<div class="${SandboxClass.cardMetaRow}"><span>${name}</span>`
+        + `<span class="${SandboxClass.cpChip}">${EscapeHtml(costLabel)}</span></div>`;
     return foot;
 }
 
@@ -598,7 +588,7 @@ export function RenderSandbox()
     }
     const player = combat.player;
     const enemy = combat.enemies[0];
-    const turnInfo = StudioText('sandboxTab.log.turnInfo', {
+    const turnInfo = logText.turnInfo({
         turn: combat.turn,
         phase: combat.phase,
         config: state.abSlots.activeLabel,

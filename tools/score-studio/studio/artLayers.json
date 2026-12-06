@@ -1,0 +1,61 @@
+{
+  "$note": "Art layer matching and card-context row config, read by studio/artLayers.js: targets, limits, selectors, classes, events, and StudioText group.",
+  "itemsTarget": "items",
+  "defaultEntityKinds": [
+    "weapon",
+    "armour",
+    "relic"
+  ],
+  "fullOpacity": 100,
+  "noOpacity": 0,
+  "opacityField": "opacity",
+  "percentSuffix": "%",
+  "defaultMatch": "default",
+  "applyStatusOp": "applyStatus",
+  "matchKinds": {
+    "type": "type",
+    "tag": "tag",
+    "status": "status"
+  },
+  "selectors": {
+    "label": "label",
+    "opacityValue": ".opacity-val",
+    "opacityControl": "[data-l-num=\"opacity\"]",
+    "nameField": "[data-l-field=\"name\"]",
+    "contextRow": ".art-context-row",
+    "editButton": "[data-layer-edit]",
+    "section": "details",
+    "input": "input",
+    "listLayerCardTemplate": "#art-layers-list .layer-card[data-layer-card-idx=\"{idx}\"]",
+    "layerEnabledTemplate": "[data-l-enabled=\"{idx}\"]"
+  },
+  "classes": {
+    "contextList": "art-context-list",
+    "off": "is-off",
+    "empty": "studio-muted art-context-empty",
+    "row": "art-context-row",
+    "name": "art-context-name",
+    "show": "art-context-show",
+    "edit": "s-btn s-btn-sm art-context-edit",
+    "opacity": "art-context-opacity",
+    "opacityVal": "opacity-val"
+  },
+  "divTag": "div",
+  "checkedAttribute": "checked",
+  "lineBreak": "\n",
+  "events": {
+    "focusIn": "focusin",
+    "input": "input",
+    "pointerDown": "pointerdown",
+    "pointerUp": "pointerup",
+    "change": "change",
+    "click": "click"
+  },
+  "centerScroll": {
+    "block": "center"
+  },
+  "noScroll": {
+    "preventScroll": true
+  },
+  "textGroup": "artTab.context"
+}
