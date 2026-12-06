@@ -17,6 +17,7 @@ import { CurrentRecording } from './replayRecorder.js';
 import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
+import { SeedJournalFromReplay } from './liveEditState.js';
 
 const { toGame, watch } = protocol;
 const { replay } = config;
@@ -116,6 +117,15 @@ function judge()
     note('diverged', { step });
 }
 
+// A rewind keeps its own journal; a replay someone loads brings its edits with it.
+function seedJournal({ record, count, quiet })
+{
+    if (!quiet)
+    {
+        SeedJournalFromReplay(record.patches, count);
+    }
+}
+
 function onMessage(kind)
 {
     if (!state.pending)
@@ -129,8 +139,10 @@ function onMessage(kind)
     }
     if (kind === watch.toStudio.replayDone)
     {
+        const played = state.pending;
         judge();
         finish();
+        seedJournal(played);
     }
 }
 

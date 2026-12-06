@@ -22,6 +22,7 @@ import {
     StepsBackLeft,
     SubscribeRewind,
 } from './playRewind.js';
+import { SubscribeLiveChanges } from './liveEditState.js';
 import { SubscribeRecording } from './replayRecorder.js';
 import {
     IsSelectionLinked,
@@ -163,4 +164,5 @@ export function BindStepBackButton(button)
     bind(button, StepBack, paintStepBack);
     SubscribeRecording(() => paintStepBack(button));
     SubscribeRewind(() => paintStepBack(button));
+    SubscribeLiveChanges(() => paintStepBack(button));
 }

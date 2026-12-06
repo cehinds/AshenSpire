@@ -249,6 +249,19 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
     notify();
 }
 
+/**
+ * A replay was played in a new fight: its edits up to `count` commands are this fight's journal,
+ * so a step back, a save and a restart keep them.
+ */
+export function SeedJournalFromReplay(patches, count)
+{
+    startJournal();
+    store.journal = structuredClone((patches ?? []).filter((entry) => entry.at <= count));
+    store.keptIndex = NONE;
+    store.keptAt = NONE;
+    notify();
+}
+
 /** Notes that Keep wrote the edits now: a rewind cannot go back past this many commands. */
 export function MarkKeptNow()
 {
