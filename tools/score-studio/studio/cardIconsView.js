@@ -21,7 +21,6 @@ import {
     Section,
     SettingRow,
 } from './cardIconsParts.js';
-import { Toast } from './toast.js';
 import { SetRailPreviewDocument } from '../../../src/model/cardIconRailConfig.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
 import {
@@ -34,6 +33,12 @@ import {
     ShowDialog,
 } from '../dialogKit.js';
 import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
+
+const iconText = TextGroup('cardIcons');
 
 const { classes } = viewTable;
 const QUIET_KEY = 'structural';
@@ -43,7 +48,7 @@ function optionElements(railDocument)
     return Object.entries(railDocument.templates).map(([id, template]) =>
     {
         const name = id === viewTable.baseTemplateId
-            ? StudioText('cardIcons.template.baseTag', { name: template.name })
+            ? iconText.template.baseTag({ name: template.name })
             : template.name;
         return Make('option', '', {
             value: id,
@@ -112,7 +117,7 @@ export class CardIconsView
             this.Draw();
             return;
         }
-        this.status.textContent = StudioText('cardIcons.status.loading');
+        this.status.textContent = iconText.status.loading();
         this.railDocument = await this.store.Load();
         this.baselineText = this.store.TextOf(this.railDocument);
         this.activeDraft = this.railDocument.activeTemplate;
@@ -169,10 +174,10 @@ export class CardIconsView
     {
         const dirty = this.isDirty();
         this.status.classList.toggle(classes.dirty, dirty);
-        const readOnly = this.store.reachable ? '' : StudioText('cardIcons.status.readOnly');
+        const readOnly = this.store.reachable ? '' : iconText.status.readOnly();
         const word = dirty
-            ? StudioText('cardIcons.status.dirty')
-            : StudioText('cardIcons.status.clean');
+            ? iconText.status.dirty()
+            : iconText.status.clean();
         this.status.textContent = readOnly || word;
     }
 
@@ -191,10 +196,10 @@ export class CardIconsView
             value => this.useTemplate(value),
         );
         const gameLabel = Make('span', '', {
-            textContent: StudioText('cardIcons.template.gameUses'),
+            textContent: iconText.template.gameUses(),
         });
         const templateLabel = Make('span', '', {
-            textContent: StudioText('cardIcons.template.label'),
+            textContent: iconText.template.label(),
         });
         this.toolbar.replaceChildren(
             templateLabel,
@@ -226,7 +231,7 @@ export class CardIconsView
 
     drawBody()
     {
-        const rail = Section(StudioText('cardIcons.view.rail'));
+        const rail = Section(iconText.view.rail());
         const grid = Make('div', classes.settings);
         for (const spec of viewTable.settings)
         {
@@ -258,7 +263,7 @@ export class CardIconsView
         this.working = WorkingFor(this.railDocument, this.templateId);
         this.Draw();
         const name = this.railDocument.templates[this.templateId].name;
-        Toast(StudioText('cardIcons.status.templateLoaded', { name }));
+        Notify(iconText.status.templateLoaded, { name });
     }
 
     /** Writes the loaded template and the choice of the game's template to the config file. */
@@ -272,12 +277,12 @@ export class CardIconsView
             this.baselineText = this.store.TextOf(saved);
             this.drawToolbar();
             this.updateStatus();
-            Toast(StudioText('cardIcons.status.saved', { path: viewTable.filePath }));
+            Notify(iconText.status.saved, { path: viewTable.filePath });
         }
         catch (error)
         {
-            Toast(StudioText('cardIcons.status.failed', { message: error.message }));
-            this.status.textContent = StudioText('cardIcons.status.failed', {
+            Notify(iconText.status.failed, { message: error.message });
+            this.status.textContent = iconText.status.failed({
                 message: error.message,
             });
         }
@@ -295,20 +300,20 @@ export class CardIconsView
     async saveAs()
     {
         const dialog = RenderDialog([
-            RenderHeading(StudioText('cardIcons.dialogs.saveAsHeading')),
+            RenderHeading(iconText.dialogs.saveAsHeading()),
             RenderNameField({
                 name: viewTable.dialogFields.name,
-                label: StudioText('cardIcons.dialogs.nameLabel'),
-                placeholder: StudioText('cardIcons.dialogs.namePlaceholder'),
+                label: iconText.dialogs.nameLabel(),
+                placeholder: iconText.dialogs.namePlaceholder(),
             }),
             RenderActions([
                 RenderButton({
-                    label: StudioText('cardIcons.dialogs.cancel'),
+                    label: iconText.dialogs.cancel(),
                     value: DialogValues.cancel,
                     validates: false,
                 }),
                 RenderButton({
-                    label: StudioText('cardIcons.dialogs.saveAsConfirm'),
+                    label: iconText.dialogs.saveAsConfirm(),
                     value: DialogValues.create,
                     primary: true,
                 }),
@@ -326,7 +331,7 @@ export class CardIconsView
         this.pendingTemplateId = added.templateId;
         this.drawToolbar();
         await this.Save();
-        Toast(StudioText('cardIcons.status.templateAdded', { name }));
+        Notify(iconText.status.templateAdded, { name });
     }
 
     async deletePending()
@@ -338,10 +343,10 @@ export class CardIconsView
         }
         const name = this.railDocument.templates[id].name;
         const confirmed = await ConfirmDeckChange(document, {
-            heading: StudioText('cardIcons.dialogs.deleteHeading'),
-            note: StudioText('cardIcons.dialogs.deleteNote', { name }),
-            confirmText: StudioText('cardIcons.dialogs.deleteConfirm'),
-            cancelText: StudioText('cardIcons.dialogs.cancel'),
+            heading: iconText.dialogs.deleteHeading(),
+            note: iconText.dialogs.deleteNote({ name }),
+            confirmText: iconText.dialogs.deleteConfirm(),
+            cancelText: iconText.dialogs.cancel(),
         });
         if (!confirmed)
         {
@@ -357,6 +362,6 @@ export class CardIconsView
         }
         this.Draw();
         await this.Save();
-        Toast(StudioText('cardIcons.status.templateDeleted', { name }));
+        Notify(iconText.status.templateDeleted, { name });
     }
 }

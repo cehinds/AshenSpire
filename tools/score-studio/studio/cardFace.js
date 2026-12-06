@@ -22,7 +22,7 @@ import {
     ScoreCardEntry,
 } from './cardModel.js';
 import { MatchingCustomLayers } from './artLayers.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { BuildCardFace } from './cardFaceBuild.js';
 
 const CARD_FACE_LEVEL = 'inspect';
@@ -46,11 +46,7 @@ const LayerDefault = Object.freeze({
 const PERCENT = 100;
 const RANK_BADGE_CLASS = 'studio-rank-badge';
 const RANK_BADGE_SELECTOR = `:scope > .${RANK_BADGE_CLASS}`;
-const BadgeText = Object.freeze({
-    unranked: 'editorDock.rankBadge.unranked',
-    title: 'editorDock.rankBadge.title',
-    was: 'editorDock.rankBadge.was',
-});
+const badgeText = TextGroup('editorDock.rankBadge');
 export const RankShift = Object.freeze({
     same: 'same',
     up: 'up',
@@ -87,7 +83,7 @@ function rankBadgeText(rank)
 {
     const rankNumber = rank
         ? String(rank)
-        : StudioText(BadgeText.unranked);
+        : badgeText.unranked();
     return RomanFor(rank) || rankNumber;
 }
 
@@ -101,8 +97,8 @@ function rankBadgeParts(def, sc)
     const shift = RankShiftOf(score.rank, base);
     const wasText = shift === RankShift.same
         ? ''
-        : StudioText(BadgeText.was, { rank: RankName(base) });
-    const title = StudioText(BadgeText.title, {
+        : badgeText.was({ rank: RankName(base) });
+    const title = badgeText.title({
         rank: RankName(score.rank),
         cp: score.cp,
         was: wasText,

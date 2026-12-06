@@ -8,7 +8,7 @@ import {
     registries,
 } from './studioCore.js';
 import { TagTriggerSentences } from './effectText.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { DomEvent } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
 
@@ -115,30 +115,7 @@ const COST_PART_KEYS = new Set([
 const BONUS_POISE_EFFECT = 'gainBarrier';
 const BONUS_POISE_STATUS = 'barrier';
 const FEATURE_VALUE_SEPARATOR = ':';
-const FeatureInfoText = Object.freeze({
-    bonusPoise: 'cardsTab.featureInfo.bonusPoise',
-    perStack: 'cardsTab.featureInfo.perStack',
-    perStackTarget: 'cardsTab.featureInfo.perStackTarget',
-    perStackSelf: 'cardsTab.featureInfo.perStackSelf',
-    perPoint: 'cardsTab.featureInfo.perPoint',
-    perUnit: 'cardsTab.featureInfo.perUnit',
-    costTitle: 'cardsTab.featureInfo.costTitle',
-    noDescription: 'cardsTab.featureInfo.noDescription',
-    noWeight: 'cardsTab.featureInfo.noWeight',
-    flat: 'cardsTab.featureInfo.flat',
-    multiplier: 'cardsTab.featureInfo.multiplier',
-    positiveShare: 'cardsTab.featureInfo.positiveShare',
-    perN: 'cardsTab.featureInfo.perN',
-    conditional: 'cardsTab.featureInfo.conditional',
-    bitSeparator: 'cardsTab.featureInfo.bitSeparator',
-    scoresSeparator: 'cardsTab.featureInfo.scoresSeparator',
-    projection: 'cardsTab.featureInfo.projection',
-    does: 'cardsTab.featureInfo.does',
-    scores: 'cardsTab.featureInfo.scores',
-    infoIcon: 'cardsTab.featureInfo.infoIcon',
-    infoLabel: 'cardsTab.featureInfo.infoLabel',
-    addTitle: 'cardsTab.featureInfo.addTitle',
-});
+const featureInfoText = TextGroup('cardsTab.featureInfo');
 const FeatureClass = Object.freeze({
     infoButton: 'info-btn',
     description: 'feature-desc',
@@ -151,10 +128,10 @@ const FEATURE_DESCRIPTION_SELECTOR = `.${FeatureClass.description}`;
 const ADD_FEATURE_DESCRIPTION_ID = 'add-feature-desc';
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ARIA_EXPANDED = 'aria-expanded';
-const INFO_BUTTON_LABEL = EscapeHtml(StudioText(FeatureInfoText.infoLabel));
+const INFO_BUTTON_LABEL = EscapeHtml(featureInfoText.infoLabel());
 const INFO_BUTTON_HTML = `<button type="button" class="${FeatureClass.infoButton}" `
     + `${ARIA_EXPANDED}="false" aria-label="${INFO_BUTTON_LABEL}">`
-    + `${EscapeHtml(StudioText(FeatureInfoText.infoIcon))}</button>`;
+    + `${EscapeHtml(featureInfoText.infoIcon())}</button>`;
 const TAG_INFO = new Map(
     (Array.isArray(registries.tags)
         ? registries.tags
@@ -204,7 +181,7 @@ function registryEntry(registry, id)
 function weightAmountText(entry, unit)
 {
     const perText = entry.per
-        ? StudioText(FeatureInfoText.perUnit, { per: entry.per })
+        ? featureInfoText.perUnit({ per: entry.per })
         : unit;
     return `${entry.weight}${perText}`;
 }
@@ -218,7 +195,7 @@ function weightText(entry, unit = '')
     const bits = [];
     if (Number.isFinite(entry.flat))
     {
-        bits.push(StudioText(FeatureInfoText.flat, { flat: entry.flat }));
+        bits.push(featureInfoText.flat({ flat: entry.flat }));
     }
     if (Number.isFinite(entry.weight) && entry.weight !== 0)
     {
@@ -226,22 +203,22 @@ function weightText(entry, unit = '')
     }
     if (Number.isFinite(entry.multiplier))
     {
-        bits.push(StudioText(FeatureInfoText.multiplier, { multiplier: entry.multiplier }));
+        bits.push(featureInfoText.multiplier({ multiplier: entry.multiplier }));
     }
     if (Number.isFinite(entry.pMultiplier))
     {
-        bits.push(StudioText(FeatureInfoText.positiveShare, { multiplier: entry.pMultiplier }));
+        bits.push(featureInfoText.positiveShare({ multiplier: entry.pMultiplier }));
     }
     if (Number.isFinite(entry.perN))
     {
-        bits.push(StudioText(FeatureInfoText.perN, { perN: entry.perN }));
+        bits.push(featureInfoText.perN({ perN: entry.perN }));
     }
     if (entry.conditional)
     {
-        bits.push(StudioText(FeatureInfoText.conditional));
+        bits.push(featureInfoText.conditional());
     }
-    return bits.join(StudioText(FeatureInfoText.bitSeparator))
-        || StudioText(FeatureInfoText.noWeight);
+    return bits.join(featureInfoText.bitSeparator())
+        || featureInfoText.noWeight();
 }
 
 function describeStatus(id, scoring)
@@ -249,8 +226,8 @@ function describeStatus(id, scoring)
     const status = registryEntry(registries.statuses, id);
     const entry = scoring.statuses?.[id];
     const unit = entry?.target
-        ? StudioText(FeatureInfoText.perStackTarget, { target: entry.target })
-        : StudioText(FeatureInfoText.perStack);
+        ? featureInfoText.perStackTarget({ target: entry.target })
+        : featureInfoText.perStack();
     return {
         title: status?.name || Capitalise(id),
         does: status?.tooltip || null,
@@ -278,10 +255,10 @@ function describeTag(id, scoring)
         does: [
             tag?.blurb
                 || (custom?.members?.length
-                    ? custom.members.join(StudioText(FeatureInfoText.bitSeparator))
+                    ? custom.members.join(featureInfoText.bitSeparator())
                     : null),
             ...TagTriggerSentences(id),
-        ].filter(Boolean).join(StudioText(FeatureInfoText.bitSeparator)) || null,
+        ].filter(Boolean).join(featureInfoText.bitSeparator()) || null,
         entry: scoring.tags?.[id],
     };
 }
@@ -291,10 +268,10 @@ function describeEffect(id, scoring)
     if (id === BONUS_POISE_EFFECT)
     {
         return {
-            title: StudioText(FeatureInfoText.bonusPoise),
+            title: featureInfoText.bonusPoise(),
             does: registryEntry(registries.statuses, BONUS_POISE_STATUS)?.tooltip || null,
             entry: scoring.statuses?.[BONUS_POISE_STATUS],
-            unit: StudioText(FeatureInfoText.perStackSelf),
+            unit: featureInfoText.perStackSelf(),
         };
     }
     const keys = EFFECT_SCORE_KEYS[id];
@@ -307,9 +284,9 @@ function describeEffect(id, scoring)
 function describeCost(id, scoring)
 {
     return {
-        title: StudioText(FeatureInfoText.costTitle, { cost: id.toUpperCase() }),
+        title: featureInfoText.costTitle({ cost: id.toUpperCase() }),
         entry: scoring.costs?.[id],
-        unit: StudioText(FeatureInfoText.perPoint),
+        unit: featureInfoText.perPoint(),
     };
 }
 
@@ -324,7 +301,7 @@ function scoresText(
         return null;
     }
     const projection = entry.projection
-        ? StudioText(FeatureInfoText.projection, { projection: entry.projection })
+        ? featureInfoText.projection({ projection: entry.projection })
         : '';
     const whyText = why && `${why}${projection}`;
     return [
@@ -332,7 +309,7 @@ function scoresText(
         whyText,
     ]
         .filter(Boolean)
-        .join(StudioText(FeatureInfoText.scoresSeparator));
+        .join(featureInfoText.scoresSeparator());
 }
 
 function showsDoes(info)
@@ -342,7 +319,7 @@ function showsDoes(info)
 
 function noDescriptionHtml()
 {
-    const text = StudioText(FeatureInfoText.noDescription);
+    const text = featureInfoText.noDescription();
     return `<span class="${FeatureClass.noDescription}">${text}</span>`;
 }
 
@@ -355,7 +332,7 @@ function doesLineHtml(info)
     const does = info.does
         ? EscapeHtml(info.does)
         : noDescriptionHtml();
-    return `<div><strong>${StudioText(FeatureInfoText.does)}</strong> ${does}</div>`;
+    return `<div><strong>${featureInfoText.does()}</strong> ${does}</div>`;
 }
 
 function scoresLineHtml(info)
@@ -364,7 +341,7 @@ function scoresLineHtml(info)
     {
         return '';
     }
-    const label = StudioText(FeatureInfoText.scores);
+    const label = featureInfoText.scores();
     return `<div><strong>${label}</strong> ${EscapeHtml(info.scores)}</div>`;
 }
 
@@ -385,7 +362,7 @@ function addFeatureScoresHtml(info)
     {
         return '';
     }
-    const label = StudioText(FeatureInfoText.scores);
+    const label = featureInfoText.scores();
     return ` <span class="${FeatureClass.scores}">${label} ${EscapeHtml(info.scores)}</span>`;
 }
 
@@ -448,10 +425,10 @@ export function FeatureTitleText(info)
     {
         return '';
     }
-    const doesLabel = StudioText(FeatureInfoText.does);
-    const noDescription = StudioText(FeatureInfoText.noDescription);
+    const doesLabel = featureInfoText.does();
+    const noDescription = featureInfoText.noDescription();
     const doesText = showsDoes(info) && `${doesLabel} ${info.does || noDescription}`;
-    const scores = info.scores && `${StudioText(FeatureInfoText.scores)} ${info.scores}`;
+    const scores = info.scores && `${featureInfoText.scores()} ${info.scores}`;
     return [
         doesText,
         scores,
@@ -529,7 +506,7 @@ export function RenderAddFeatureDescription()
         line.textContent = '';
         return;
     }
-    const titleText = StudioText(FeatureInfoText.addTitle, { title: EscapeHtml(info.title) });
+    const titleText = featureInfoText.addTitle({ title: EscapeHtml(info.title) });
     const title = `<strong>${titleText}</strong>`;
     line.innerHTML = `${title} ${addFeatureDoesHtml(info)}${addFeatureScoresHtml(info)}`;
 }

@@ -6,19 +6,11 @@ import {
     StageWeightChange,
 } from './fieldWeightEdit.js';
 import { ApplyPendingWeights } from './weightStaging.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { Capitalise } from './studioCore.js';
 import { MenuPosition } from './workspace/kit/menuPlace.js';
 
-const Text = Object.freeze({
-    heading: 'contextMenu.weightPopover.heading',
-    weight: 'contextMenu.weightPopover.weight',
-    multiply: 'contextMenu.weightPopover.multiply',
-    multiplyTip: 'contextMenu.weightPopover.multiplyTip',
-    apply: 'contextMenu.weightPopover.apply',
-    applyTip: 'contextMenu.weightPopover.applyTip',
-    close: 'contextMenu.weightPopover.close',
-});
+const popoverText = TextGroup('contextMenu.weightPopover');
 const DomEvent = Object.freeze({
     change: 'change',
     click: 'click',
@@ -126,7 +118,7 @@ export class FieldWeightPopover
         const popover = make(Tag.div, config.popoverClass);
         popover.setAttribute(Attr.role, config.role);
         popover.dataset.weightKey = weightKey;
-        const heading = Capitalise(StudioText(Text.heading, { field: entry.label }));
+        const heading = Capitalise(popoverText.heading({ field: entry.label }));
         popover.append(
             make(
                 Tag.div,
@@ -160,7 +152,7 @@ export class FieldWeightPopover
         number.type = config.inputType;
         number.step = String(entry.step);
         number.value = String(entry.val);
-        number.setAttribute(Attr.ariaLabel, StudioText(Text.weight));
+        number.setAttribute(Attr.ariaLabel, popoverText.weight());
         number.addEventListener(DomEvent.change, () =>
         {
             const value = Number(number.value);
@@ -176,7 +168,7 @@ export class FieldWeightPopover
                 number.blur();
             }
         });
-        const rows = [labelled(StudioText(Text.weight), number)];
+        const rows = [labelled(popoverText.weight(), number)];
         if (entry.mult)
         {
             rows.push(this.#multiplyRow(
@@ -205,22 +197,22 @@ export class FieldWeightPopover
             number.value = String(fresh.val);
             number.step = String(fresh.step);
         });
-        const row = labelled(StudioText(Text.multiply), box);
-        row.title = StudioText(Text.multiplyTip);
+        const row = labelled(popoverText.multiply(), box);
+        row.title = popoverText.multiplyTip();
         return row;
     }
 
     #actions(weightKey, number)
     {
         const actions = make(Tag.div, config.actionsClass);
-        const apply = makeButton(StudioText(Text.apply));
-        apply.title = StudioText(Text.applyTip);
+        const apply = makeButton(popoverText.apply());
+        apply.title = popoverText.applyTip();
         apply.addEventListener(DomEvent.click, () =>
         {
             ApplyPendingWeights();
             number.value = String(ShownWeightEntry(weightKey).val);
         });
-        const close = makeButton(StudioText(Text.close));
+        const close = makeButton(popoverText.close());
         close.addEventListener(DomEvent.click, () => this.Close());
         actions.append(apply, close);
         return actions;

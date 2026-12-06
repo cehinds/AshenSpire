@@ -12,13 +12,9 @@ import {
 } from '../dialogKit.js';
 import { OpenGameRules } from './fieldMenuNavigation.js';
 import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 
-const Text = Object.freeze({
-    note: 'contextMenu.listDialog.note',
-    open: 'contextMenu.listDialog.open',
-    close: 'contextMenu.listDialog.close',
-    empty: 'contextMenu.listDialog.empty',
-});
+const dialogText = TextGroup('contextMenu.listDialog');
 const OPEN_VALUE = 'open';
 const CLOSE_VALUE = 'close';
 const LIST_CLASS = 'studio-list-options';
@@ -62,7 +58,7 @@ function listElement(rows)
 {
     if (!rows.length)
     {
-        return RenderNote(StudioText(Text.empty));
+        return RenderNote(dialogText.empty());
     }
     return Render({
         tag: 'ul',
@@ -76,16 +72,16 @@ export async function OpenFieldList(listId)
     const list = menuData.lists[listId];
     const dialog = RenderDialog([
         RenderHeading(StudioText(list.nameKey)),
-        RenderNote(StudioText(Text.note)),
+        RenderNote(dialogText.note()),
         listElement(optionRows(list)),
         RenderActions([
             RenderButton({
-                label: StudioText(Text.close),
+                label: dialogText.close(),
                 value: CLOSE_VALUE,
                 validates: false,
             }),
             RenderButton({
-                label: StudioText(Text.open),
+                label: dialogText.open(),
                 value: OPEN_VALUE,
                 primary: true,
                 validates: false,
