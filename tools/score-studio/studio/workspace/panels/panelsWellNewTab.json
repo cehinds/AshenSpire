@@ -1,0 +1,42 @@
+{
+  "$note": "Edge-style '+' new tab button in each well tab strip and its menu entries (panelsWellNewTab.js).",
+  "buttonTag": "button",
+  "buttonType": "button",
+  "typeAttr": "type",
+  "ariaLabelAttr": "aria-label",
+  "ariaHiddenAttr": "aria-hidden",
+  "trueValue": "true",
+  "buttonClass": "well-new-tab",
+  "svg": {
+    "ns": "http://www.w3.org/2000/svg",
+    "tag": "svg",
+    "pathTag": "path",
+    "className": "well-new-tab-icon",
+    "viewBoxAttr": "viewBox",
+    "viewBox": "0 0 14 14",
+    "dAttr": "d",
+    "plusPath": "M7 2.25V11.75M2.25 7H11.75",
+    "fillAttr": "fill",
+    "fill": "none",
+    "strokeAttr": "stroke",
+    "stroke": "currentColor",
+    "strokeWidthAttr": "stroke-width",
+    "strokeWidth": "1.35",
+    "strokeLinecapAttr": "stroke-linecap",
+    "strokeLinecap": "round"
+  },
+  "excludedIds": [
+    "P",
+    "D",
+    "LB"
+  ],
+  "separator": "-",
+  "text": {
+    "label": "workspacePanels.newTab.label",
+    "tip": "workspacePanels.newTab.tip",
+    "workspaceHead": "workspacePanels.newTab.workspaceHead",
+    "moreHead": "workspacePanels.newTab.moreHead",
+    "reopen": "workspacePanels.tabMenu.reopen",
+    "reopenShortcut": "workspacePanels.tabMenu.reopenShortcut"
+  }
+}
