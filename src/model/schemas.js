@@ -245,8 +245,9 @@ export const TRIGGER_EVENTS = Object.freeze([
 ]);
 
 // Events a card or custom-tag trigger cannot use: `hpBelowPct` is an enemy-phase threshold with no card
-// to ask, and `combatEnd` fires when the fight is over, with no hand left to act on.
-export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatEnd']);
+// to ask; `combatStart` fires before the opening hand is drawn and `combatEnd` when the fight is
+// over, so no card is live for either.
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatStart', 'combatEnd']);
 
 // Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
 // triggers on their firing event's payload (e.g. a stance hook on damageDealt

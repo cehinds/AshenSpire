@@ -261,5 +261,5 @@ test('every excluded event is refused on a card trigger', () =>
         };
         assert.ok(triggerErrors(card).some(error => error.msg.includes('never fires')), event);
     }
-    assert.deepEqual([...CARD_TRIGGER_EXCLUDED_EVENTS].sort(), ['combatEnd', 'hpBelowPct']);
+    assert.deepEqual([...CARD_TRIGGER_EXCLUDED_EVENTS].sort(), ['combatEnd', 'combatStart', 'hpBelowPct']);
 });

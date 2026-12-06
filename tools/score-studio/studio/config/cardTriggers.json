@@ -1,7 +1,6 @@
 {
   "$note": "What the Triggers section adds from the engine's trigger events (studio/triggerEvents.js). The ids are the engine's own list; the words are in studioText/cardTriggers.json.",
   "pickerOrder": [
-    "combatStart",
     "playerTurnStart",
     "playerTurnEnd",
     "enemyTurnStart",
