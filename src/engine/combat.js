@@ -1007,6 +1007,7 @@ function settleBrokenEnemyStances(combat)
 // upgraded flag, which the engine's upgrade opcode sets the same way.
 const debugActionHooks = {
     drain: (combat) => drainQueue(combat),
+    settle: (combat) => SettleQueue(combat),
     calls: {
         forceMove: (combat, scope) => ForceEnemyMove(combat, scope.entity, scope.args.moveId),
         upgradeInstance: (combat, scope) => UpgradeInstance(combat, scope.args.cardInstanceId),

@@ -385,3 +385,62 @@ test('an inherited name is not an action or a move: constructor is refused', () 
         }), /Cannot force move/);
     });
 });
+
+const DRAW_ON_EXHAUST = {
+    player: {
+        fixture: {
+            id: 'fixture',
+            kind: 'property',
+            rules: [
+                {
+                    triggers: [
+                        {
+                            on: 'cardExhausted',
+                            do: [
+                                {
+                                    op: 'draw',
+                                    amount: 1,
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+};
+
+function fightWithDrawOnExhaust()
+{
+    const combat = seededFight();
+    combat.propertyMounts = structuredClone(DRAW_ON_EXHAUST);
+    return combat;
+}
+
+test('a debug exhaust settles what the exhaust triggers inside the same command', () =>
+{
+    const combat = fightWithDrawOnExhaust();
+    const handBefore = combat.piles.hand.length;
+    const [first] = combat.piles.hand;
+    act(combat, 'exhaustCard', { cardInstanceId: first.instanceId });
+    assert.equal(whereIs(combat, first.instanceId), 'exhaust');
+    assert.equal(combat.queue.length, 0, 'nothing is left waiting for a later command');
+    assert.equal(combat.piles.hand.length, handBefore, 'the triggered draw replaced the card');
+});
+
+test('replaying the debug exhaust on the same seed gives the same fight', () =>
+{
+    const play = () =>
+    {
+        const combat = fightWithDrawOnExhaust();
+        act(combat, 'exhaustCard', { cardInstanceId: combat.piles.hand[FIRST].instanceId });
+        return combat;
+    };
+    const first = play();
+    const second = play();
+    const ids = (combat) =>
+        ['hand', 'draw', 'discard', 'exhaust']
+            .map((pile) => combat.piles[pile].map((card) => card.instanceId));
+    assert.deepEqual(ids(second), ids(first));
+    assert.equal(second.queue.length, 0);
+});

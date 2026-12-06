@@ -148,6 +148,8 @@ function runStep(combat, spec, step, scope, hooks)
         const { pile } = instanceOf(combat, scope.args.cardInstanceId);
         const { to, position } = step.zoneMove;
         MoveCardsById(combat, [scope.args.cardInstanceId], pile, to, position);
+        // What the move triggers (a draw on exhaust, say) resolves inside this command.
+        hooks.settle(combat);
         return;
     }
     if (step.call)
