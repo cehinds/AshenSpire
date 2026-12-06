@@ -11,6 +11,8 @@
     "pinned": "ashenspire:scoreStudioWatchPins:v1",
     "replays": "ashenspire:scoreStudioReplays:v1"
   },
+  "pileCountsKey": "pileCounts",
+  "$note_pileCountsKey": "The snapshot field that carries each pile's true size; it must match watch.snapshot.piles.countsKey in the protocol.",
   "level": "breakpoint",
   "$note_level": "The Output level of a breakpoint row.",
   "badgeKey": "workspaceWatch.breakpoints.badge",

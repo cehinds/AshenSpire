@@ -2,7 +2,6 @@
 // piles.hand.count) and as the rows the Watch pane lists. It draws nothing, so the pane and the
 // tests share it.
 import config from './playWatch.json' with { type: 'json' };
-import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 
 const { watch } = config;
@@ -38,7 +37,7 @@ function fighterNode(fighter)
 // The posted card list is cut when long, so the game's own count is the true size of a pile.
 function pileCount(snapshot, name, cards)
 {
-    return snapshot?.[protocol.watch.snapshot.piles.countsKey]?.[name] ?? cards.length;
+    return snapshot?.[config.pileCountsKey]?.[name] ?? cards.length;
 }
 
 function pilesNode(snapshot)
