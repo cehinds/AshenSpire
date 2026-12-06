@@ -183,7 +183,9 @@ import { SpellCostAdjust } from './engine/spellCosts.js';
 import { StudioDebugRequested } from './dev/studioDebugFlag.js';
 import { InstallBaselines } from './dev/studioDebugPatch.js';
 import { TakeReplayBaselines } from './dev/replayBaselines.js';
+
 const BASELINE_FAILURE_LOG = '[replay-baselines] not installed:';
+
 void DEBUG_CHROME_READY;
 
 const app = document.getElementById('app');
@@ -2151,7 +2153,10 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
       studioDebugBuilders,
       TakeReplayBaselines(globalThis.sessionStorage, shotParams),
     );
-    if (baselineFailures.length > 0) console.warn(BASELINE_FAILURE_LOG, baselineFailures);
+    if (baselineFailures.length > 0)
+    {
+      console.warn(BASELINE_FAILURE_LOG, baselineFailures);
+    }
   }
   const combat = prebuilt ?? (savedSnapshot ? restoreCombatSnapshot({
     registries,
