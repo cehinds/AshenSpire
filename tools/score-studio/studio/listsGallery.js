@@ -1,7 +1,7 @@
 // The Decks and Loadouts content of a gallery: one tile per list in a grid that replaces the
 // card or equipment grid while the toolbar's type picker shows Decks or Loadouts.
 import listsConfig from './listsGallery.json' with { type: 'json' };
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { state } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';

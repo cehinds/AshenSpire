@@ -1,7 +1,7 @@
 // Row B's Group and the Filter's types applied to the well, the mockup's renderGrid: separate
 // sections, or one combined set before them while they hide; a type the Filter hides hides its
 // section. Hidden sections stay drawn, so ticking a type brings its section back in place.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { LeavesOf } from '../panels/panelsQueries.js';

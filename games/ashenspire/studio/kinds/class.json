@@ -1,0 +1,126 @@
+{
+  "$note": "The Class kind: a named role that holds decks and loadouts. Custom classes are edited here; the built-in ones are listed read-only so their decks and loadouts count.",
+  "id": "class",
+  "order": {
+    "sections": 3,
+    "picker": 5
+  },
+  "source": {
+    "list": "customClasses",
+    "idField": "id",
+    "nameField": "name",
+    "builtin": "classes",
+    "starter": {
+      "$note": "Where a built-in class's starter content is read from, as paths from this folder: the file naming each class's special card, and the module listing the starting kits.",
+      "specialCards": {
+        "file": "../../packs/core/starterDeck.json",
+        "key": "classSpecials"
+      },
+      "kits": {
+        "module": "../../../../src/content/generated/startingKits.js",
+        "export": "startingKits",
+        "classField": "classId",
+        "labelField": "label"
+      }
+    }
+  },
+  "tile": {
+    "contentId": "classes",
+    "typeKey": "gallery.toolbar.typeClasses",
+    "searchKey": "gallery.toolbar.searchClasses",
+    "gallery": null,
+    "orderKey": null,
+    "face": false,
+    "sized": true,
+    "icon": "◆",
+    "counts": [
+      {
+        "kind": "deck",
+        "field": "assignedClassId",
+        "textKey": "workspaceGallery.meta.classDecks",
+        "starterField": "starterDecks",
+        "starterTextKey": "workspaceGallery.meta.classStarter"
+      },
+      {
+        "kind": "loadout",
+        "field": "assignedClassId",
+        "textKey": "workspaceGallery.meta.classLoadouts",
+        "starterField": "starterLoadouts",
+        "starterTextKey": "workspaceGallery.meta.classStarter"
+      }
+    ]
+  },
+  "explorer": {
+    "folder": "classes",
+    "folded": true
+  },
+  "pane": {
+    "feature": null,
+    "home": {
+      "zone": "center"
+    }
+  },
+  "actions": {
+    "new": "newClass",
+    "menu": [
+      "edit",
+      "duplicate",
+      "adjustArt",
+      "clearArt",
+      "separator",
+      "delete"
+    ]
+  },
+  "template": {
+    "factory": "customClass",
+    "nameKey": "toolsDialogs.customDecks.className"
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.name",
+      "tipKey": "workspaceInspector.record.fieldTips.name"
+    },
+    {
+      "id": "maxHp",
+      "type": "number",
+      "labelKey": "workspaceInspector.record.fields.maxHp",
+      "tipKey": "workspaceInspector.record.fieldTips.maxHp",
+      "min": 20,
+      "max": 300,
+      "default": 76
+    },
+    {
+      "id": "tint",
+      "type": "color",
+      "labelKey": "workspaceInspector.record.fields.tint",
+      "tipKey": "workspaceInspector.record.fieldTips.tint",
+      "default": "#7aa2f7"
+    },
+    {
+      "id": "description",
+      "type": "longText",
+      "labelKey": "workspaceInspector.record.fields.description",
+      "tipKey": "workspaceInspector.record.fieldTips.description",
+      "default": ""
+    }
+  ],
+  "sections": [
+    {
+      "id": "basics",
+      "titleKey": "workspaceInspector.record.sections.basics",
+      "fields": [
+        "name",
+        "maxHp",
+        "tint",
+        "description"
+      ]
+    },
+    {
+      "id": "holds",
+      "titleKey": "workspaceInspector.record.sections.holds",
+      "holds": true
+    }
+  ]
+}

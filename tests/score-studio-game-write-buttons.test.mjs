@@ -12,7 +12,6 @@ const requiredIds = [
     'btn-weights-export-game',
     'btn-export-repo',
     'btn-save-art',
-    'btn-decks-save-repo',
     'btn-subclass-export',
 ];
 

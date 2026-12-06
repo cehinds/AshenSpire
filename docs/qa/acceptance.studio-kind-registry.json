@@ -1,0 +1,461 @@
+{
+  "$note": "Studio Kind Registry, driven through the Score Studio UI only. Right-click and menu steps use the runner rightClick action; the Class field picker is covered by tests/score-studio-class-kind.browser.mjs.",
+  "request": "Studio kind registry: the Custom Decks & Classes dialog is gone (no #decks-modal, Tools has no Manage decks entry); the gallery shows a Classes section after Decks with Class tiles (built-in ones read \"Built in · 1 deck (1 starter)...\"); File > New > Class creates a class and the Inspector shows its fields; a deck Inspector has a Class field; right-click a deck > Set as active shows an ACTIVE badge; right-click a custom class > Delete opens the confirm modal; File > Import / export has the bundle row; the existing card, deck and loadout gallery and explorer are unchanged.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "gallery shows Classes after Decks with built-in tiles",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Four built-in Class tiles",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "min": 4
+        },
+        {
+          "kind": "text",
+          "label": "A built-in tile reads Built in, 1 deck (1 starter)",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "includes": "Built in · 1 deck (1 starter)"
+        },
+        {
+          "kind": "count",
+          "label": "Five gallery sections",
+          "selector": "#frame .section-head",
+          "eq": 5
+        },
+        {
+          "kind": "text",
+          "label": "Sections run Loadouts, Decks, Classes, Cards, Equipment",
+          "selector": "#frame",
+          "matches": "Loadouts\\d[\\s\\S]*Decks\\d[\\s\\S]*Classes\\d[\\s\\S]*Cards\\d[\\s\\S]*Equipment\\d"
+        },
+        {
+          "kind": "count",
+          "label": "Card tiles are unchanged (119)",
+          "selector": "#frame .tile[data-tile-kind=\"card\"]",
+          "min": 100
+        },
+        {
+          "kind": "count",
+          "label": "Deck tiles are unchanged (4)",
+          "selector": "#frame .tile[data-tile-kind=\"deck\"]",
+          "eq": 4
+        },
+        {
+          "kind": "count",
+          "label": "Loadout tiles are unchanged (2)",
+          "selector": "#frame .tile[data-tile-kind=\"loadout\"]",
+          "eq": 2
+        },
+        {
+          "kind": "visible",
+          "label": "The explorer still lists files",
+          "selector": ".x-list"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The old Custom Decks & Classes dialog is still in the page",
+          "selector": "#decks-modal",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "No Class tiles in the gallery",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Tools menu has no Manage decks entry",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-tools.json"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Tools menu is open",
+          "selector": ".menu .mi"
+        },
+        {
+          "kind": "text",
+          "label": "No Manage decks entry",
+          "selector": ".menu",
+          "matches": "^(?![\\s\\S]*Manage decks)[\\s\\S]+$"
+        },
+        {
+          "kind": "text",
+          "label": "No Custom Decks entry",
+          "selector": ".menu",
+          "matches": "^(?![\\s\\S]*Custom Decks)[\\s\\S]+$"
+        },
+        {
+          "kind": "count",
+          "label": "No old dialog",
+          "selector": "#decks-modal",
+          "eq": 0
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "A Manage decks entry is still in Tools",
+          "selector": ".menu",
+          "matches": "Manage decks"
+        }
+      ]
+    },
+    {
+      "name": "File New Class makes a class and the Inspector shows its fields",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-file.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"New class\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "A fifth Class tile now exists",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "min": 5
+        },
+        {
+          "kind": "visible",
+          "label": "The new class tile is in the gallery",
+          "selector": "#frame .tile[data-tile-kind=\"class\"].just-added"
+        },
+        {
+          "kind": "text",
+          "label": "Inspector shows Name, Max HP, Tint and Description",
+          "selector": "#frame",
+          "matches": "Name[\\s\\S]*Max HP[\\s\\S]*Tint[\\s\\S]*Description"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No class was created",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "eq": 4
+        }
+      ]
+    },
+    {
+      "name": "a deck Inspector has a Class field",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#frame .tile[data-tile-kind=\"deck\"] >> nth=0"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The Inspector shows three rows",
+          "selector": "#frame .row",
+          "eq": 3
+        },
+        {
+          "kind": "text",
+          "label": "The first row is Name",
+          "selector": "#frame .row",
+          "includes": "Name"
+        },
+        {
+          "kind": "text",
+          "label": "The second row is Class",
+          "selector": "#frame .row + .row",
+          "includes": "Class"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The deck Inspector has no Class field (one row only)",
+          "selector": "#frame .row",
+          "max": 1
+        }
+      ]
+    },
+    {
+      "name": "right-click a deck, Set as active shows an ACTIVE badge",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "rightClick": "#frame .tile[data-tile-kind=\"deck\"] >> nth=0"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Set as active\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "One deck tile carries the active badge",
+          "selector": "#frame .tile[data-tile-kind=\"deck\"] .badge.active",
+          "min": 1
+        },
+        {
+          "kind": "text",
+          "label": "The badge reads Active (the style capitalises it)",
+          "selector": "#frame .tile[data-tile-kind=\"deck\"] .badge.active",
+          "includes": "ctive"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No deck is marked active",
+          "selector": "#frame .tile[data-tile-kind=\"deck\"] .badge.active",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "right-click a custom class, Delete opens the confirm modal",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-file.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"New class\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "rightClick": "#frame .tile[data-tile-kind=\"class\"].just-added"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Delete\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A confirm modal is open",
+          "selector": "dialog[open], .modal"
+        },
+        {
+          "kind": "text",
+          "label": "The modal offers Delete",
+          "selector": ".modal",
+          "includes": "Delete"
+        },
+        {
+          "kind": "count",
+          "label": "The class is not deleted before confirming",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "min": 5
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Delete removed the class without asking",
+          "selector": "dialog[open], .modal",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "confirming Delete removes the custom class",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-file.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"New class\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "rightClick": "#frame .tile[data-tile-kind=\"class\"].just-added"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Delete\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".modal button:has-text(\"Delete\"), dialog[open] button:has-text(\"Delete\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back to the four built-in Class tiles",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "eq": 4
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The custom class is still there",
+          "selector": "#frame .tile[data-tile-kind=\"class\"]",
+          "min": 5
+        }
+      ]
+    },
+    {
+      "name": "File Import / export has the bundle row",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "$include": "shared/studio-open-menu-file.json"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Import / export\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Import / export dialog is open",
+          "selector": ".modal h3",
+          "includes": "Import / export"
+        },
+        {
+          "kind": "text",
+          "label": "The first row is the Studio bundle",
+          "selector": ".import-export-row",
+          "includes": "Studio bundle"
+        },
+        {
+          "kind": "text",
+          "label": "The bundle row has Import and Download",
+          "selector": ".import-export-row",
+          "matches": "Import[\\s\\S]*Download"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The dialog did not open",
+          "selector": ".modal",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

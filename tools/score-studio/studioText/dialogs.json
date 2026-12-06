@@ -390,31 +390,5 @@
       "triggered": "Triggered",
       "passive": "Passive"
     }
-  },
-  "decks": {
-    "$note": "The Custom Decks & Classes dialog: new class and deck fields and the bundle actions.",
-    "heading": "Custom Decks & Classes",
-    "intro": "Create custom classes and custom decks, assign decks to any class or set one as the active deck list, and export/load bundles as JSON or save to the repo.",
-    "classes": "Custom Classes",
-    "className": "Class Name",
-    "classNamePlaceholder": "e.g. Ashblade",
-    "maxHp": "Max HP",
-    "tint": "Tint",
-    "description": "Description",
-    "descriptionPlaceholder": "Short role blurb",
-    "createClass": "+ Create Class",
-    "decksHeading": "Custom Decks",
-    "deckName": "Deck Name",
-    "deckNamePlaceholder": "e.g. Burn Control v1",
-    "assignClass": "Assign to Class ",
-    "unassigned": "(Unassigned)",
-    "fromFilter": " Populate with current filtered cards",
-    "setActive": " Set as active deck list",
-    "createDeck": "+ Create Deck",
-    "exportJson": "Export Bundle JSON",
-    "loadJson": "Load JSON…",
-    "saveRepo": "Save to Repo",
-    "saveRepoTip": "Save custom decks, classes, and edited lists to content/source/studioDecks.json",
-    "close": "Close"
   }
 }

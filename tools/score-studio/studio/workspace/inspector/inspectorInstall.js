@@ -22,8 +22,10 @@ import {
     InspectedCard,
     InspectedItem,
     InspectedKind,
+    InspectedRecord,
     OnInspectorChange,
     ShowInspectedKind,
+    ShowsRecord,
 } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
@@ -33,8 +35,10 @@ import { FillTextSection } from './textSection.js';
 import { FillTriggersSection } from './triggersSection.js';
 import { InspectedKindOfLastVisit } from './inspectedKindMemory.js';
 import { FillItemSection } from './itemSections.js';
+import { FillRecordSection } from './recordSections.js';
 import { InspectedItemSectionTitle } from './itemTitles.js';
 import { SetTitleOverride } from '../panels/panelsContext.js';
+import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { GalleryKind } from '../../../workingContext.js';
 
 const { selectors, ids } = inspector;
@@ -47,6 +51,7 @@ const SectionFillers = Object.freeze({
     [ids.text]: FillTextSection,
     [ids.triggers]: FillTriggersSection,
 });
+const RECORD_EVENTS = [StudioEventNames.history, StudioEventNames.content];
 const shownKeys = {
     [GalleryKind.Cards]: undefined,
     [GalleryKind.Items]: undefined,
@@ -55,6 +60,38 @@ const shownKeys = {
 function showsItem()
 {
     return InspectedKind() === GalleryKind.Items;
+}
+
+// A pane the inspected record's kind has no section for is hidden until a card or gear returns.
+function markRecordHidden(node, hidden)
+{
+    const attribute = inspector.record.hiddenAttribute;
+    if (!hidden && !node.hasAttribute(attribute))
+    {
+        return;
+    }
+    node.hidden = hidden;
+    node.toggleAttribute(attribute, hidden);
+}
+
+function fillSection(node, sectionId, rows, label)
+{
+    if (ShowsRecord())
+    {
+        const used = FillRecordSection(sectionId, rows, label, InspectedRecord());
+        markRecordHidden(node, !used);
+        return used;
+    }
+    markRecordHidden(node, false);
+    if (showsItem())
+    {
+        FillItemSection(sectionId, rows, label, InspectedItem());
+    }
+    else
+    {
+        SectionFillers[sectionId]?.(rows, label, InspectedCard());
+    }
+    return true;
 }
 
 function foldKeyOf(sectionId)
@@ -74,13 +111,9 @@ function drawSection(node, sectionId)
     {
         return;
     }
-    if (showsItem())
+    if (!fillSection(node, sectionId, rows, label))
     {
-        FillItemSection(sectionId, rows, label, InspectedItem());
-    }
-    else
-    {
-        SectionFillers[sectionId]?.(rows, label, InspectedCard());
+        return;
     }
     const targets = [...rows.children].filter((child) => child !== label);
     FoldPropsSection(label, targets, sectionId);
@@ -125,7 +158,7 @@ function drawProperties(node, head)
     }
     if (IsPropertiesView())
     {
-        if (!showsItem())
+        if (!showsItem() && !ShowsRecord())
         {
             DrawStudioSections(body, InspectedCard());
         }
@@ -138,7 +171,7 @@ function drawProperties(node, head)
 // A Studio section torn out of Properties takes its label and rows from this drawing.
 function drawStudioHost()
 {
-    return showsItem()
+    return showsItem() || ShowsRecord()
         ? null
         : RenderStudioHost(InspectedCard());
 }
@@ -195,6 +228,15 @@ export function RestoreInspectedKind()
     }
 }
 
+// A change to the record shown (an edit, an undo) draws its details again.
+function redrawRecord()
+{
+    if (ShowsRecord())
+    {
+        RedrawInspector();
+    }
+}
+
 /** Installs the inspector on the panels' hooks; returns the function that removes it. */
 export function InstallInspector()
 {
@@ -207,6 +249,7 @@ export function InstallInspector()
         InstallSectionReach(),
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
         OnInspectorChange(RedrawInspector),
+        ...RECORD_EVENTS.map((name) => OnStudioEvent(name, redrawRecord)),
         RegisterHostRenderer(inspector.studioSections.hostId, drawStudioHost),
         SetTitleOverride(InspectedItemSectionTitle),
     ];

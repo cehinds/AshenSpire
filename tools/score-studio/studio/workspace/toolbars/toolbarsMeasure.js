@@ -1,7 +1,7 @@
 // Measures the page for a toolbar drag: the frame, each tray's rows and bars, and the pane heads
 // that can take a toolbar. Plain { left, top, right, bottom } boxes for the pure resolver.
 import render from '../config/panelsRender.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { KitZoom } from '../kit/kitHost.js';
 import { IsReachable } from './toolbarsDropTarget.js';
 import { ToolbarHost } from './toolbarsRender.js';

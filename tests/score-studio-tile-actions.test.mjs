@@ -14,22 +14,24 @@ import {
   TileMenuActionNames,
   TileMenuItems,
 } from '../tools/score-studio/studio/kit/tileActions.js';
+import { TileMenuKinds } from '../tools/score-studio/studio/workspace/kinds/kindViews.js';
 
 const config = JSON.parse(readFileSync(
   new URL('../tools/score-studio/studio/kit/tileActions.json', import.meta.url),
   'utf8',
 ));
+const kindMenus = TileMenuKinds();
 const TILE_ID = 'fixture.cardA';
 const OTHER_ID = 'core.guard';
 
 function namesFromJson(kind)
 {
-  return config.kinds[kind].entries.filter((name) => name !== config.separator);
+  return kindMenus[kind].entries.filter((name) => name !== config.separator);
 }
 
-test('every kind offers the entries its JSON lists, in order', () =>
+test('every kind offers the entries its kind file lists, in order', () =>
 {
-  for (const kind of Object.keys(config.kinds))
+  for (const kind of Object.keys(kindMenus))
   {
     assert.deepEqual(TileMenuActionNames(kind), namesFromJson(kind), kind);
   }
@@ -50,7 +52,7 @@ test('Delete is the last entry, marked dangerous, and separators keep the JSON p
   assert.equal(items.at(-1).id, 'delete');
   assert.equal(items.at(-1).danger, true);
   const separatorSlots = items.flatMap((item, at) => (item.separator ? [at] : []));
-  const jsonSlots = config.kinds.deck.entries.flatMap(
+  const jsonSlots = kindMenus.deck.entries.flatMap(
     (name, at) => (name === config.separator ? [at] : []),
   );
   assert.deepEqual(separatorSlots, jsonSlots);

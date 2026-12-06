@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const drop = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsDropTarget.js');
 const model = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsModel.js');
-const rowB = (await import('../tools/score-studio/studio/workspace/config/rowB.json', { with: { type: 'json' } })).default;
+const rowB = (await import('../tools/score-studio/studio/workspace/config/rowBConfig.js')).default;
 
 const { newRowBandPx, edgeBandPx } = rowB.toolbars.drag;
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });

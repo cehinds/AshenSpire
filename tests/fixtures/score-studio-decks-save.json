@@ -23,6 +23,17 @@
       "notes": ""
     }
   ],
+  "classes": [
+    {
+      "id": "custom_qa_class",
+      "name": "QA class",
+      "description": "A class made in a test.",
+      "tint": "#7aa2f7",
+      "maxHp": 80,
+      "deckId": null,
+      "_custom": true
+    }
+  ],
   "refusedDecks": [
     {
       "label": "not an array",
@@ -35,6 +46,20 @@
         "deck.qa.one"
       ],
       "message": "decks must be an array of objects"
+    }
+  ],
+  "refusedClasses": [
+    {
+      "label": "not an array",
+      "classes": "custom_qa_class",
+      "message": "classes must be an array of objects"
+    },
+    {
+      "label": "an entry that is not an object",
+      "classes": [
+        "custom_qa_class"
+      ],
+      "message": "classes must be an array of objects"
     }
   ]
 }

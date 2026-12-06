@@ -1,0 +1,379 @@
+{
+  "note": "What the gallery, explorer and tile menus read for the card, item, deck and loadout kinds, captured before the kind registry took them over. A test proves the registry gives the same.",
+  "contentTypes": [
+    {
+      "id": "all",
+      "labelKey": "gallery.toolbar.typeAll",
+      "gallery": "cards",
+      "searchPlaceholderKey": "gallery.toolbar.searchAll",
+      "tileKind": null
+    },
+    {
+      "id": "cards",
+      "labelKey": "gallery.toolbar.typeCards",
+      "gallery": "cards",
+      "tileKind": "card"
+    },
+    {
+      "id": "items",
+      "labelKey": "gallery.toolbar.typeItems",
+      "gallery": "items",
+      "tileKind": "item"
+    },
+    {
+      "id": "decks",
+      "labelKey": "gallery.toolbar.typeDecks",
+      "gallery": null,
+      "searchPlaceholderKey": "gallery.toolbar.searchDecks",
+      "tileKind": "deck"
+    },
+    {
+      "id": "loadouts",
+      "labelKey": "gallery.toolbar.typeLoadouts",
+      "gallery": null,
+      "searchPlaceholderKey": "gallery.toolbar.searchLoadouts",
+      "tileKind": "loadout"
+    }
+  ],
+  "gallery": {
+    "kinds": {
+      "loadout": "loadout",
+      "deck": "deck",
+      "card": "card",
+      "item": "item"
+    },
+    "kindOrder": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ],
+    "orderKeys": {
+      "card": "cards",
+      "item": "items"
+    },
+    "newTiles": {
+      "loadout": "newLoadout",
+      "deck": "newDeck",
+      "card": "newCard",
+      "item": null
+    },
+    "cardSizedKinds": {
+      "kinds": [
+        "loadout",
+        "deck",
+        "card",
+        "item"
+      ]
+    },
+    "faceKinds": [
+      "card",
+      "item"
+    ],
+    "galleryKinds": {
+      "cards": "card",
+      "items": "item"
+    }
+  },
+  "explorer": {
+    "kinds": {
+      "card": "card",
+      "item": "item",
+      "deck": "deck",
+      "loadout": "loadout",
+      "save": "save"
+    },
+    "folders": {
+      "card": "cards",
+      "item": "equipment",
+      "deck": "decks",
+      "loadout": "loadouts"
+    },
+    "foldedByDefault": [
+      "cards",
+      "equipment",
+      "decks",
+      "loadouts"
+    ]
+  },
+  "tileMenus": {
+    "card": {
+      "entries": [
+        "edit",
+        "duplicate",
+        "addToDeck",
+        "useArtFor",
+        "separator",
+        "copyJson",
+        "exportJson",
+        "separator",
+        "delete"
+      ]
+    },
+    "item": {
+      "entries": [
+        "edit",
+        "duplicate",
+        "addToLoadout",
+        "separator",
+        "copyJson",
+        "exportJson",
+        "separator",
+        "delete"
+      ]
+    },
+    "deck": {
+      "entries": [
+        "edit",
+        "duplicate",
+        "toggleLocalDeploy",
+        "adjustArt",
+        "clearArt",
+        "separator",
+        "copyJson",
+        "exportJson",
+        "separator",
+        "delete"
+      ]
+    },
+    "loadout": {
+      "entries": [
+        "edit",
+        "duplicate",
+        "toggleLocalDeploy",
+        "adjustArt",
+        "clearArt",
+        "separator",
+        "copyJson",
+        "exportJson",
+        "separator",
+        "delete"
+      ]
+    }
+  },
+  "records": {
+    "cards": [
+      {
+        "id": "bolt",
+        "name": "Astral Bolt",
+        "class": "starseer",
+        "type": "attack"
+      },
+      {
+        "id": "acid",
+        "name": "Acid Splash",
+        "class": "colorless",
+        "type": "skill"
+      }
+    ],
+    "items": [
+      {
+        "key": "weapon:sword",
+        "name": "Vigil Blade",
+        "kind": "weapon",
+        "rarity": "rare",
+        "class": "reaver"
+      }
+    ],
+    "decks": [
+      {
+        "id": "deck-a",
+        "name": "Starseer List",
+        "assignedClassId": "starseer",
+        "cardIds": [
+          "bolt",
+          "gone"
+        ]
+      }
+    ],
+    "loadouts": [
+      {
+        "id": "load-a",
+        "name": "Reaver Gear",
+        "assignedClassId": "reaver",
+        "itemKeys": [
+          "weapon:sword"
+        ]
+      }
+    ]
+  },
+  "galleryEntries": [
+    {
+      "kind": "loadout",
+      "id": "load-a",
+      "name": "Reaver Gear",
+      "classId": "reaver",
+      "cls": "Reaver",
+      "meta": "1 gear",
+      "cp": 0,
+      "items": [
+        "Vigil Blade"
+      ],
+      "typeText": "Loadout",
+      "rarity": "",
+      "boxArt": null,
+      "effect": "1 gear"
+    },
+    {
+      "kind": "deck",
+      "id": "deck-a",
+      "name": "Starseer List",
+      "classId": "starseer",
+      "cls": "Starseer",
+      "meta": "2 cards",
+      "cp": 0,
+      "items": [
+        "Astral Bolt",
+        "gone"
+      ],
+      "typeText": "Deck",
+      "rarity": "",
+      "boxArt": null,
+      "effect": "2 cards"
+    },
+    {
+      "kind": "card",
+      "id": "bolt",
+      "name": "Astral Bolt",
+      "classId": "starseer",
+      "cls": "Starseer",
+      "meta": "Attack · CP 11",
+      "cp": 11,
+      "typeText": "Attack",
+      "rarity": "",
+      "boxArt": null,
+      "effect": ""
+    },
+    {
+      "kind": "card",
+      "id": "acid",
+      "name": "Acid Splash",
+      "classId": "colorless",
+      "cls": "Classless",
+      "meta": "Skill · CP 11",
+      "cp": 11,
+      "typeText": "Skill",
+      "rarity": "",
+      "boxArt": null,
+      "effect": ""
+    },
+    {
+      "kind": "item",
+      "id": "weapon:sword",
+      "name": "Vigil Blade",
+      "classId": "reaver",
+      "cls": "Reaver",
+      "meta": "Weapon · Rare",
+      "cp": 11,
+      "typeText": "Weapon",
+      "rarity": "Rare",
+      "boxArt": null,
+      "effect": ""
+    }
+  ],
+  "explorerFiles": [
+    {
+      "path": "content/source/studio/decks.json",
+      "name": "decks.json",
+      "label": "",
+      "kind": "save",
+      "ref": "decks",
+      "changed": false,
+      "generated": true
+    },
+    {
+      "path": "cards/bolt.json",
+      "name": "bolt.json",
+      "label": "Astral Bolt",
+      "kind": "card",
+      "ref": "bolt",
+      "changed": true,
+      "generated": false
+    },
+    {
+      "path": "equipment/weapon:sword.json",
+      "name": "weapon:sword.json",
+      "label": "Vigil Blade",
+      "kind": "item",
+      "ref": "weapon:sword",
+      "changed": false,
+      "generated": false
+    },
+    {
+      "path": "decks/deck-a.json",
+      "name": "deck-a.json",
+      "label": "Starseer List",
+      "kind": "deck",
+      "ref": "deck-a",
+      "changed": true,
+      "generated": false
+    },
+    {
+      "path": "loadouts/load-a.json",
+      "name": "load-a.json",
+      "label": "Reaver Gear",
+      "kind": "loadout",
+      "ref": "load-a",
+      "changed": false,
+      "generated": false
+    }
+  ],
+  "panes": {
+    "kinds": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ],
+    "sectionPanes": [
+      {
+        "id": "C:loadout",
+        "feature": null,
+        "home": {
+          "zone": "center"
+        }
+      },
+      {
+        "id": "C:deck",
+        "feature": "decks",
+        "home": {
+          "zone": "center"
+        }
+      },
+      {
+        "id": "C:card",
+        "feature": "cards",
+        "home": {
+          "zone": "center"
+        }
+      },
+      {
+        "id": "C:item",
+        "feature": "items",
+        "home": {
+          "zone": "center"
+        }
+      }
+    ],
+    "center": [
+      "C:loadout",
+      "C:deck",
+      "C:card",
+      "C:item"
+    ]
+  },
+  "rowBFilter": {
+    "kinds": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ],
+    "shown": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ]
+  }
+}

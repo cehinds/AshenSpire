@@ -2,7 +2,7 @@
 // the baseline, deck). Each choice is kept in the shared filter state and in the legacy control
 // the card gallery reads, so both views of the cards agree.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';

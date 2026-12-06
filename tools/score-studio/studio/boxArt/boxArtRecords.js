@@ -33,12 +33,16 @@ function targetOf(kind, record)
     };
 }
 
-/** The decks, then the loadouts, a card's art can be used for, as { kind, id, name }. */
-export function ArtTargets(decks, loadouts)
+/**
+ * The decks, then the loadouts, then the custom classes, a card's art can be used for, as
+ * { kind, id, name }.
+ */
+export function ArtTargets(decks, loadouts, classes = [])
 {
     return [
         ...decks.map((deck) => targetOf(kinds.deck, deck)),
         ...loadouts.map((loadout) => targetOf(kinds.loadout, loadout)),
+        ...classes.map((record) => targetOf(kinds.class, record)),
     ];
 }
 

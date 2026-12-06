@@ -1,26 +1,7 @@
 {
-  "$note": "The workspace gallery's tiles (studio/workspace/gallery/*.js): the mockup's tile markup, which Studio data feeds each section, what its New tile and tile menu do. Words are in studioText/workspaceGallery.json.",
-  "kinds": {
-    "$note": "Kind id of each gallery section; a section's pane id is the section prefix plus the id.",
-    "loadout": "loadout",
-    "deck": "deck",
-    "card": "card",
-    "item": "item"
-  },
+  "$note": "The workspace gallery's tiles (studio/workspace/gallery/*.js): the mockup's tile markup, which Studio data feeds each section, what its tile menu does. The kinds, their order, New tiles, faces and sizes come from the kind registry (galleryConfig.js). Words are in studioText/workspaceGallery.json.",
   "classlessId": "colorless",
   "$note_classlessId": "The class id of a record with no class.",
-  "kindOrder": [
-    "loadout",
-    "deck",
-    "card",
-    "item"
-  ],
-  "$note_kindOrder": "The order of the sections and of the New menu when none is saved.",
-  "orderKeys": {
-    "$note": "The key each kind's custom order is kept under in Studio's gallery order.",
-    "card": "cards",
-    "item": "items"
-  },
   "tags": {
     "div": "div",
     "span": "span",
@@ -38,6 +19,7 @@
     "cardTiles": "card-tiles",
     "preview": "preview",
     "badge": "badge kind",
+    "activeBadge": "active",
     "check": "check",
     "more": "more",
     "name": "name",
@@ -77,18 +59,12 @@
     "flashMs": 1600,
     "faceMargin": "300px"
   },
-  "newTiles": {
-    "$note": "What the + New tile of each kind does: an action id from the new action table, or null when Studio cannot make one yet (the button is shown disabled).",
-    "loadout": "newLoadout",
-    "deck": "newDeck",
-    "card": "newCard",
-    "item": null
-  },
   "tileMenu": {
     "$note": "The icon glyph of each Studio tile action in the menu; an action with none shows a plus.",
     "icons": {
       "edit": "✎",
       "duplicate": "⧉",
+      "setActive": "✓",
       "addToDeck": "+",
       "addToLoadout": "+",
       "toggleLocalDeploy": "⇪",
@@ -110,14 +86,14 @@
     "contextMenu": "contextmenu"
   },
   "revisionSeparator": "|",
-  "cardSizedKinds": {
-    "$note": "Kinds whose tiles take the card tile's size (a 2:3 box under the chip), so every section's tiles match.",
-    "kinds": [
-      "loadout",
-      "deck",
-      "card",
-      "item"
-    ]
+  "textKeys": {
+    "$note": "Text keys the gallery's rows and tiles read that are not built from a kind id.",
+    "classSeparator": "workspaceGallery.meta.classSeparator",
+    "classBuiltIn": "workspaceGallery.meta.classBuiltIn",
+    "classCustom": "workspaceGallery.meta.classCustom",
+    "activeBadge": "workspaceGallery.badge.active",
+    "activeBadgeTip": "workspaceGallery.badge.activeTip",
+    "previewEmptyPrefix": "workspaceGallery.preview.empty"
   },
   "layout": {
     "$note": "One combined set (row B's Group): one holder before the sections, which hide while it shows; a type the Filter hides hides its section.",
@@ -125,15 +101,5 @@
     "combinedSelector": ":scope > .gallery-combined",
     "tilesClass": "tiles",
     "emptyClass": "empty"
-  },
-  "faceKinds": [
-    "card",
-    "item"
-  ],
-  "$note_faceKinds": "The kinds whose tiles hold a real face and take the card shape.",
-  "galleryKinds": {
-    "$note": "Studio names its two card and equipment galleries cards and items; a tile kind is the singular.",
-    "cards": "card",
-    "items": "item"
   }
 }

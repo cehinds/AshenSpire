@@ -1,0 +1,45 @@
+{
+  "$note": "The Card kind: what the gallery, explorer and tile menu need to list and make cards.",
+  "id": "card",
+  "order": {
+    "sections": 4,
+    "picker": 1
+  },
+  "source": {
+    "list": "cards",
+    "idField": "id",
+    "nameField": "name"
+  },
+  "tile": {
+    "contentId": "cards",
+    "typeKey": "gallery.toolbar.typeCards",
+    "gallery": "cards",
+    "orderKey": "cards",
+    "face": true,
+    "sized": true
+  },
+  "explorer": {
+    "folder": "cards",
+    "folded": true
+  },
+  "pane": {
+    "feature": "cards",
+    "home": {
+      "zone": "center"
+    }
+  },
+  "actions": {
+    "new": "newCard",
+    "menu": [
+      "edit",
+      "duplicate",
+      "addToDeck",
+      "useArtFor",
+      "separator",
+      "copyJson",
+      "exportJson",
+      "separator",
+      "delete"
+    ]
+  }
+}
