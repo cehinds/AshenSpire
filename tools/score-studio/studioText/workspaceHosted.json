@@ -402,6 +402,7 @@
     "reasons": {
       "$note": "Why the game did not apply a change; the keys are the protocol's patch.reasons.",
       "noFight": "no fight is showing",
+      "replaced": "the fight was rebuilt before the edit could apply",
       "noBuilder": "this game cannot build it",
       "unknownKind": "unknown kind",
       "unknownFighter": "no such fighter",

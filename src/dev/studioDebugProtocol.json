@@ -210,6 +210,7 @@
     "reasons": {
       "$note": "Why a change was not applied; Studio shows these words from workspaceHosted.live.",
       "noFight": "noFight",
+      "replaced": "replaced",
       "noBuilder": "noBuilder",
       "unknownKind": "unknownKind",
       "unknownFighter": "unknownFighter",

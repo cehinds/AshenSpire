@@ -411,7 +411,17 @@ function moveToApplyPoint(payload)
 {
     const entry = store.waitingForApply.get(payload?.requestId);
     store.waitingForApply.delete(payload?.requestId);
-    if (!entry || !Number.isInteger(payload.at) || !store.journal.includes(entry))
+    if (!entry || !store.journal.includes(entry))
+    {
+        return;
+    }
+    const replaced = (payload.failed ?? []).some((failure) => failure.reason === patch.reasons.replaced);
+    if (replaced)
+    {
+        store.journal = store.journal.filter((candidate) => candidate !== entry);
+        return;
+    }
+    if (!Number.isInteger(payload.at))
     {
         return;
     }

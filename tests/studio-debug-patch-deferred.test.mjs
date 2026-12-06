@@ -16,6 +16,7 @@ const NO_CHANGES = [];
 const REQUEST = 'r1';
 const SENT_AT = 0;
 const PLAYS_AHEAD = 2;
+const FIRST_ENEMY = 0;
 const SEED = 11;
 const CLASS_ID = 'reaver';
 const ENEMY_ID = 'wanderingSoldier';
@@ -75,4 +76,34 @@ test('the journal puts a deferred edit at the point it applied, in order', () =>
     const moved = JournalWithApplyPoint(journal, deferred, 3);
     assert.deepEqual(moved.map((entry) => entry.at), [1, 2, 3]);
     assert.equal(moved[0], early);
+});
+
+test('a deferred patch is refused when the fight it was made in has been replaced', () =>
+{
+    const timers = [];
+    const posted = [];
+    const original = seededFight();
+    let fight = original;
+    const hpBefore = original.enemies[FIRST_ENEMY].hp;
+    const patcher = CreatePatcher({
+        win: { setTimeout: (run) => timers.push(run) },
+        post: (kind, payload) => posted.push([kind, payload]),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => fight !== original }),
+        builders: {},
+    });
+    patcher.handlers[toGame.apply]({
+        requestId: REQUEST,
+        changes: [{
+            kind: protocol.patch.kinds.live,
+            path: 'e1.hp',
+            value: 1,
+        }],
+    });
+    fight = seededFight();
+    timers.shift()();
+    const [, payload] = posted[0];
+    assert.equal(payload.failed[0].reason, protocol.patch.reasons.replaced);
+    assert.equal(payload.applied, 0);
+    assert.equal(fight.enemies[FIRST_ENEMY].hp, hpBefore, 'the new fight is untouched');
 });

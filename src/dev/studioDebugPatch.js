@@ -308,6 +308,17 @@ export function CreatePatcher({
     function attempt(request, tries)
     {
         const fight = combat();
+        // A retry belongs to the fight the edit was made in; a rewound or restarted one is not it.
+        if (fight && request.fight && fight !== request.fight)
+        {
+            finish(request, request.changes.map((change) => (
+                {
+                    change,
+                    reason: patch.reasons.replaced,
+                }
+            )));
+            return;
+        }
         if (!fight)
         {
             finish(request, request.changes.map((change) => (
@@ -354,6 +365,7 @@ export function CreatePatcher({
         handlers: {
             [toGame.apply]: (payload) => attempt({
                 requestId: payload?.requestId,
+                fight: combat(),
                 changes: Array.isArray(payload?.changes)
                     ? payload.changes
                     : [],
