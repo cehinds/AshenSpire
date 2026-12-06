@@ -84,5 +84,60 @@
     "maxEvents": 400,
     "cutMark": "…",
     "circularMark": "[Circular]"
+  },
+  "watch": {
+    "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
+    "toGame": {
+      "$note": "Studio to the game.",
+      "replay": "replay",
+      "snapshot": "snapshot"
+    },
+    "toStudio": {
+      "$note": "The game to Studio.",
+      "fight": "fight",
+      "snapshot": "snapshot",
+      "replayDone": "replayDone"
+    },
+    "fight": {
+      "$note": "The address parameter that carries a fight's seed, and the seed the game falls back to when the address has none.",
+      "seedParam": "shotSeed",
+      "defaultSeed": "SHOWCASE"
+    },
+    "snapshot": {
+      "$note": "Where the live state sits on the combat and which values a snapshot carries. Everything is read by path, so the snapshot names no card, status or enemy.",
+      "turn": "turn",
+      "phase": "phase",
+      "result": "result",
+      "player": {
+        "path": "player",
+        "role": "player",
+        "resources": ["mana", "maxMana", "stamina", "maxStamina", "energy", "energyMax"],
+        "nameFields": ["classId"]
+      },
+      "enemies": {
+        "path": "enemies",
+        "role": "enemy",
+        "resources": [],
+        "nameFields": ["enemyId"]
+      },
+      "fighterFields": ["hp", "maxHp", "block"],
+      "statuses": {
+        "path": "statuses",
+        "stacksField": "stacks"
+      },
+      "intent": {
+        "path": "intent",
+        "keys": ["kind", "moveId", "damage", "hits", "block"]
+      },
+      "piles": {
+        "path": "piles",
+        "names": ["draw", "hand", "discard", "exhaust"],
+        "cardIdField": "cardId"
+      }
+    },
+    "replay": {
+      "$note": "How a replay is played: its commands run in order, each when the screen is ready, then the game stays paused. holdIdPrefix names the commands in the gate.",
+      "holdIdPrefix": "replay-"
+    }
   }
 }
