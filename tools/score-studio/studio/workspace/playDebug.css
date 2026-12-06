@@ -49,3 +49,130 @@
     min-width: 64px;
     color: var(--muted);
 }
+
+/* The Causes pane: a tree of why an event happened. */
+.causes
+{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    font-size: 12px;
+}
+
+.causes-head
+{
+    flex: none;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+}
+
+.causes-tree
+{
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 0;
+}
+
+.causes-empty
+{
+    padding: 12px 10px;
+    color: var(--muted);
+}
+
+.causes-row
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding-right: 10px;
+    cursor: pointer;
+}
+
+.causes-row:hover
+{
+    background: var(--raised);
+}
+
+.causes-row.is-selected
+{
+    background: var(--accent-soft);
+}
+
+.causes-row.is-focus .causes-summary
+{
+    font-weight: 600;
+}
+
+.causes-row:focus-visible
+{
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+}
+
+.causes-toggle
+{
+    flex: none;
+    width: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.causes-kind
+{
+    flex: none;
+    min-width: 58px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.causes-kind-command
+{
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.causes-kind-trigger
+{
+    background: var(--amber-soft);
+    color: var(--amber);
+}
+
+.causes-kind-event
+{
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.causes-summary
+{
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.causes-open,
+.causes-more
+{
+    flex: none;
+    padding: 0 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+}

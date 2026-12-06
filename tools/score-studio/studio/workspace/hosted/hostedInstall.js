@@ -13,6 +13,7 @@ import {
     ReleaseDetached,
     RunPendingStarts,
 } from './hostElement.js';
+import { DrawCausesBody } from './causesPane.js';
 import { DrawPlayBody, DrawPlayTools } from './playPane.js';
 import { InstallOutputBadge } from './outputBadge.js';
 import {
@@ -32,7 +33,16 @@ import { InstallToastLog } from './toastLog.js';
 import { InstallPlayDebug } from '../../playDebug/playDebugChannel.js';
 import { InstallPlayInspect } from '../../playDebug/playDebugInspectInstall.js';
 
-const { selectors, events, play, terminal, git, history, output } = hosted;
+const {
+    selectors,
+    events,
+    play,
+    terminal,
+    git,
+    history,
+    output,
+    causes,
+} = hosted;
 let installed = false;
 
 const BodyDrawers = new Map([
@@ -41,6 +51,7 @@ const BodyDrawers = new Map([
     [output.pane, DrawOutputBody],
     [git.pane, DrawGitBody],
     [history.pane, DrawHistoryBody],
+    [causes.pane, DrawCausesBody],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],

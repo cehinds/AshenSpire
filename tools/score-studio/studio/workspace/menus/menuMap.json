@@ -69,6 +69,7 @@
       { "action": "pane", "arg": "Y" },
       { "action": "pane", "arg": "L" },
       { "action": "pane", "arg": "OUT" },
+      { "action": "pane", "arg": "CAU" },
       { "action": "pane", "arg": "F" },
       { "head": "workspaceTopbar.menus.heads.gallery" },
       { "action": "pane", "arg": "gallery" },
