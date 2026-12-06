@@ -382,7 +382,6 @@
     "stacksField": "stacks",
     "amountField": "amount",
     "kinds": { "status": "status", "effect": "effect" },
-    "statusNamePrefix": "editorDock.featureRows.statusNames.",
     "opNamePrefix": "editorDock.addFeature.effects.",
     "multiplierGlyph": "×",
     "separator": "·",

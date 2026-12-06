@@ -15,15 +15,16 @@ import { TextFromEffects } from './effectText.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { KeepAuthoredUpgrade } from './upgradeBlock.js';
 import { StorageKeys } from './kit/storage.js';
+import cardEditConfig from './cardEdit.json' with { type: 'json' };
 
 // Card text Auto: while on, every feature edit rewrites the card text from its effects.
 // Typing in the text box turns it off, so the designer's own words are never overwritten.
 export const AUTO_TEXT_KEY = StorageKeys.autoText;
-const AUTO_TEXT_TOGGLE_ID = 'toggle-auto-text';
-const TEXT_INPUT_ID = 'edit-text';
-const INSPECTOR_PREVIEW_ID = 'inspector-card-preview';
-const SUBCLASS_PREFIX = 'subclass.';
-const TEXT_EDIT_BURST_MS = 1000;
+const AUTO_TEXT_TOGGLE_ID = cardEditConfig.ids.autoTextToggle;
+const TEXT_INPUT_ID = cardEditConfig.ids.textInput;
+const INSPECTOR_PREVIEW_ID = cardEditConfig.ids.inspectorPreview;
+const SUBCLASS_PREFIX = cardEditConfig.subclassPrefix;
+const TEXT_EDIT_BURST_MS = cardEditConfig.textEditBurstMs;
 
 export function SelectedCardDef()
 {

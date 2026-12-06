@@ -1,7 +1,7 @@
 // The card inspector's own fields: name and Auto-name, text and Auto text, preview size, card
 // basics, schools, target and costs. Wire() adds their listeners; cardFeatureEdits wires features.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import {
     AUTO_TEXT_KEY,
     KeepOwnText,
@@ -24,7 +24,6 @@ import {
     PinStudioMana,
     PinStudioStamina,
 } from './chargedCosts.js';
-import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import {
     ReadStoredJson,
@@ -35,16 +34,17 @@ import { BindControls } from './kit/controlBinder.js';
 import { StorageKey } from './kit/storage.js';
 
 const FieldId = Object.freeze(editTable.inspectorFieldIds);
-const CARDS_LAYOUT_SELECTOR = '.cards-layout';
-const PREVIEW_CARD_SELECTOR = '#inspector-card-preview .card';
-const INSPECTOR_WIDTH_PROPERTY = '--inspector-width';
-const PREVIEW_WIDTH_PROPERTY = '--inspector-card-width';
-const PIXEL_UNIT = 'px';
-const HP_COST_OP = 'loseHp';
+const ui = editTable.inspectorUi;
+const CARDS_LAYOUT_SELECTOR = ui.cardsLayoutSelector;
+const PREVIEW_CARD_SELECTOR = ui.previewCardSelector;
+const INSPECTOR_WIDTH_PROPERTY = ui.inspectorWidthProperty;
+const PREVIEW_WIDTH_PROPERTY = ui.previewWidthProperty;
+const PIXEL_UNIT = ui.pixelUnit;
+const HP_COST_OP = ui.hpCostOp;
 /** The effect op an HP cost is written as, for code that reads it back. */
 export const HpCostOp = HP_COST_OP;
-const SELF_TARGET = 'self';
-const AUTO_NAME_OFF_TEXT = 'cardsTab.inspectorEdits.autoNameOff';
+const SELF_TARGET = ui.selfTarget;
+const AUTO_NAME_OFF_TEXT = ui.autoNameOffToastKey;
 
 /** Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing. */
 export function SetHpCost(def, amount)
@@ -113,7 +113,7 @@ function typeName(event, nameBurst)
     if (def?._autoName)
     {
         def._autoName = false;
-        Toast(StudioText(AUTO_NAME_OFF_TEXT));
+        Notify(AUTO_NAME_OFF_TEXT);
     }
     MutateSelectedCard(edited =>
     {

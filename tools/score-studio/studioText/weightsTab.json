@@ -170,8 +170,6 @@
   "rowLabels": {
     "$note": "The names of weight rows that are not named after their scoring key.",
     "withKey": "{name} ({key})",
-    "barrier": "Bonus Poise / barrier",
-    "ward": "Ward (Temp HP) / ward",
     "unrankedMax": "Unranked Max CP",
     "bandWidth": "Band Width",
     "maxRank": "Max Rank",
