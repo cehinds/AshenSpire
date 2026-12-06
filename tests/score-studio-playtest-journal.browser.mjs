@@ -29,6 +29,9 @@ const FIRST_DAMAGE = '10';
 const LAST_DAMAGE = '12';
 const NUMBER = /(\d+) damage/;
 const HAND_CARD = '.card[data-instance-id]';
+const PATCHED_HP = 3;
+const REPLAY_COMMANDS = 3;
+const freshStepsLeft = 50;
 const PASS_MESSAGE = 'PASS the journal belongs to one fight and Keep leaves the replay baseline.';
 
 async function editDamage(page, cardId, value)
@@ -139,6 +142,97 @@ async function assertNewFightStartsNewJournal(browser, server)
     await page.close();
 }
 
+// A replay with an HP edit after its first command, loaded and played: the edit is in the
+// journal, so Step back keeps it and a new save carries it.
+async function assertLoadedReplayKeepsItsEdits(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    for (let count = 1; count <= REPLAY_COMMANDS; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+    await page.evaluate(async (options) =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const recorder = await import(base + 'replayRecorder.js');
+        const player = await import(base + 'replayPlayer.js');
+        const record = {
+            ...recorder.CurrentRecording(),
+            patches: [
+                {
+                    at: 1,
+                    changes: [
+                        {
+                            kind: 'live',
+                            path: 'e1.hp',
+                            value: options.hp,
+                        },
+                    ],
+                },
+            ],
+        };
+        window.loadedDone = false;
+        player.PlayReplay(record, options.count, { onDone: () => { window.loadedDone = true; } });
+    }, {
+        hp: PATCHED_HP,
+        count: REPLAY_COMMANDS,
+    });
+    await page.waitForFunction(() => window.loadedDone, null, { timeout: 90000 });
+    await WaitForReplayIdle(page);
+    await Pause(1500);
+    await stepBack(page);
+    assert.equal((await EngineFight(page)).enemyHp, PATCHED_HP, 'the edit still applies');
+    const saved = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return state.LiveJournal().length;
+    });
+    assert.equal(saved, 1, 'a save would carry the edit');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// Fight A: commands, a step back, an edit and Keep. Fight B starts with none of it.
+async function assertNewFightIsFresh(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const cardId = (await HandCards(page))[PLAYED_INDEX].id;
+    for (let count = 1; count <= 2; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+    await stepBack(page);
+    await editDamage(page, cardId, BIG_DAMAGE);
+    assert.equal(await keepWithoutWriting(page), true, 'Keep finished');
+    await startNewFight(page);
+    const fresh = await page.evaluate(async () =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const state = await import(base + 'liveEditState.js');
+        const recorder = await import(base + 'replayRecorder.js');
+        const rewind = await import(base + 'playRewind.js');
+        return {
+            journal: state.LiveJournal().length,
+            keptAt: state.KeptAt(),
+            commands: recorder.RecordedCount(),
+            stepsLeft: rewind.StepsBackLeft(),
+        };
+    });
+    assert.deepEqual(fresh, {
+        journal: 0,
+        keptAt: 0,
+        commands: 0,
+        stepsLeft: freshStepsLeft,
+    });
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    assert.equal(await page.locator(STEP_BACK).isEnabled(), true, 'Step back is on in the new fight');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -146,6 +240,8 @@ async function run()
     {
         await assertKeepKeepsReplayBaseline(browser, server);
         await assertNewFightStartsNewJournal(browser, server);
+        await assertLoadedReplayKeepsItsEdits(browser, server);
+        await assertNewFightIsFresh(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
