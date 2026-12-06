@@ -83,6 +83,8 @@ async function assertPhaseFiresAndJumps(page)
     assert.ok((await EngineFight(page)).enemyHp <= LOW_HP);
 }
 
+const REVERT_WAIT_MS = 15000;
+
 async function assertThresholdEditReverts(page)
 {
     await page.locator(`${ROW('pct')} .dbg-value`).click();
@@ -92,8 +94,12 @@ async function assertThresholdEditReverts(page)
     assert.match(await phaseText(page, 'pct'), new RegExp(NEW_THRESHOLD));
     assert.match(await LiveBarText(page), /1 live change/);
     await page.locator('.live-bar button', { hasText: 'Revert all' }).click();
-    await Pause();
-    assert.equal(await LiveBarText(page), null);
+    await page.waitForFunction(
+        () => document.querySelector('.live-bar')?.hidden !== false,
+        null,
+        { timeout: REVERT_WAIT_MS },
+    );
+    assert.equal(await LiveBarText(page), null, 'the bar clears once the restore is confirmed');
     assert.doesNotMatch(await phaseText(page, 'pct'), new RegExp(NEW_THRESHOLD));
 }
 

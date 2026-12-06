@@ -723,6 +723,8 @@ function onResult(payload)
 {
     const cancelled = store.pending.get(payload?.requestId)?.cancelled;
     journalConfirmed(payload);
+    // The marks and the bar are read from the journal, so every answer repaints them.
+    notify();
     if (payload?.deferred)
     {
         logLine(logLevels.info, say(`${texts.reasons}.${payload.deferred}`));
