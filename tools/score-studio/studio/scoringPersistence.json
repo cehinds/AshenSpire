@@ -1,5 +1,5 @@
 {
-  "$note": "Scoring persistence endpoints, ids, limits, HTTP headers and StudioText groups, read by studio/scoringPersistence.js.",
+  "$note": "Scoring persistence endpoints, ids, HTTP headers and StudioText groups, read by studio/scoringPersistence.js (diffPreviewLines lives in studio/config/studioSettings.json).",
   "gameScoringPath": "content/source/scoring.json",
   "endpoints": {
     "scoring": "/__studio/scoring",
@@ -17,7 +17,6 @@
     "diff": "export-modal-diff",
     "naming": "export-modal-naming"
   },
-  "diffPreviewLimit": 80,
   "downloadName": "scoring.json",
   "urlRevokeDelayMs": 1000,
   "subclassDeckPrefix": "subclass-list.",

@@ -12,6 +12,7 @@ import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 import { StorageKeys } from './kit/storage.js';
+import { StudioSettings } from './kit/studioConfig.js';
 import { ListLoadouts } from '../loadoutStore.js';
 import { DraftScope } from './draftScope.js';
 import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandoff.js';
@@ -19,8 +20,7 @@ import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandof
 const pagePath = globalThis.location?.pathname ?? '';
 const draftScope = DraftScope(pagePath, draftConfig.entryPath);
 export const DRAFT_STORAGE_KEY = `${StorageKeys.draft}${draftScope}`;
-const DRAFT_SAVE_DELAY_MS = 300;
-const HIDDEN_VISIBILITY = 'hidden';
+const HIDDEN_VISIBILITY = draftConfig.hiddenVisibility;
 
 function draftRecord()
 {
@@ -114,7 +114,7 @@ export function SaveDraft({ autoName = true } = {})
     EmitStudioEvent(StudioEventNames.content);
     clearTimeout(StudioUi.draftTimer);
     StudioUi.draftPending = true;
-    StudioUi.draftTimer = setTimeout(WriteDraftNow, DRAFT_SAVE_DELAY_MS);
+    StudioUi.draftTimer = setTimeout(WriteDraftNow, StudioSettings.timing.draftSaveDelayMs);
 }
 
 /** Writes a pending draft at once, so closing or hiding the tab mid-debounce loses nothing. */

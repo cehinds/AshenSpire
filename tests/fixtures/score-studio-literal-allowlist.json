@@ -292,7 +292,7 @@
       "max": 0
     },
     "tools/score-studio/studio/draft.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/draftRestore.js": {
       "max": 9
@@ -457,7 +457,7 @@
       "max": 0
     },
     "tools/score-studio/studio/history.js": {
-      "max": 10
+      "max": 0
     },
     "tools/score-studio/studio/history/historyList.js": {
       "max": 0
@@ -516,6 +516,9 @@
     "tools/score-studio/studio/kit/lazyRender.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/numberField.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/optionList.js": {
       "max": 0
     },
@@ -532,7 +535,7 @@
       "max": 6
     },
     "tools/score-studio/studio/kit/studioConfig.js": {
-      "max": 10
+      "max": 4
     },
     "tools/score-studio/studio/kit/text.js": {
       "max": 0
@@ -607,7 +610,7 @@
       "max": 0
     },
     "tools/score-studio/studio/poolGenerator.js": {
-      "max": 51
+      "max": 16
     },
     "tools/score-studio/studio/publishButton.js": {
       "max": 0

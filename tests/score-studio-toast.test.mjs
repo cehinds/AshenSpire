@@ -8,12 +8,17 @@ const config = JSON.parse(readFileSync(
   new URL('../tools/score-studio/studio/toast.json', import.meta.url),
   'utf8',
 ));
+const studioSettings = JSON.parse(readFileSync(
+  new URL('../tools/score-studio/studio/config/studioSettings.json', import.meta.url),
+  'utf8',
+));
+const DEFAULT_DURATION_MS = studioSettings.timing.toastVisibleMs;
 const MOCKED_APIS = ['setTimeout', 'Date'];
 const BUTTON_TAG = 'button';
 const ACTION_INDEX = 0;
 const CLOSE_INDEX = 1;
 const ACTION_LABEL = 'Undo';
-const HALF_DURATION = Math.floor(config.defaultDurationMs / 2);
+const HALF_DURATION = Math.floor(DEFAULT_DURATION_MS / 2);
 
 function withToastDom(body)
 {
@@ -66,7 +71,7 @@ test('a plain toast shows its text, then hides itself', () =>
     assert.equal(items().length, 1);
     assert.equal(items()[0].querySelector(`.${config.classes.message}`).textContent, 'Saved');
     assert.equal(container().classList.contains(config.hiddenClass), false);
-    mock.timers.tick(config.defaultDurationMs);
+    mock.timers.tick(DEFAULT_DURATION_MS);
     assert.equal(items().length, 0);
     assert.equal(container().classList.contains(config.hiddenClass), true);
   });
@@ -123,10 +128,10 @@ test('hovering a toast pauses its timer and leaving resumes it', () =>
     const item = items()[0];
     mock.timers.tick(HALF_DURATION);
     fire(dom, item, config.events.pointerEnter);
-    mock.timers.tick(config.defaultDurationMs * 3);
+    mock.timers.tick(DEFAULT_DURATION_MS * 3);
     assert.equal(items().length, 1);
     fire(dom, item, config.events.pointerLeave);
-    mock.timers.tick(config.defaultDurationMs - HALF_DURATION);
+    mock.timers.tick(DEFAULT_DURATION_MS - HALF_DURATION);
     assert.equal(items().length, 0);
   });
 });
@@ -138,10 +143,10 @@ test('focus inside a toast also pauses its timer', () =>
     Toast('Focus me');
     const item = items()[0];
     fire(dom, item, config.events.focusIn);
-    mock.timers.tick(config.defaultDurationMs * 2);
+    mock.timers.tick(DEFAULT_DURATION_MS * 2);
     assert.equal(items().length, 1);
     fire(dom, item, config.events.focusOut);
-    mock.timers.tick(config.defaultDurationMs);
+    mock.timers.tick(DEFAULT_DURATION_MS);
     assert.equal(items().length, 0);
   });
 });
@@ -154,7 +159,7 @@ test('a custom duration sets the time and zero keeps the toast until closed', ()
     Toast('Sticky', { durationMs: 0 });
     mock.timers.tick(HALF_DURATION);
     assert.equal(items().length, 1);
-    mock.timers.tick(config.defaultDurationMs * 10);
+    mock.timers.tick(DEFAULT_DURATION_MS * 10);
     assert.equal(items().length, 1);
   });
 });
