@@ -1,0 +1,55 @@
+{
+  "$note": "Code navigation (studio/workspace/nav/*.js): Go to JSON, Peek, Go to code and Find references on any record of any kind. Which paths of a record name code, and which fields point at another record, are in each kind file (code.links, references). Words are in studioText/workspaceNav.json.",
+  "textRoot": "workspaceNav",
+  "actions": {
+    "$note": "The tile and menu action ids; each kind's actions.menu lists the ones it offers.",
+    "goToJson": "goToJson",
+    "peekJson": "peekJson",
+    "goToCode": "goToCode",
+    "findReferences": "findReferences"
+  },
+  "path": {
+    "$note": "How a kind file's code.links and references name a place in a record: dots between keys, [] to take every element of a list.",
+    "separator": ".",
+    "listMark": "[]"
+  },
+  "codeIndex": {
+    "$note": "The lookup indexes of docs/score-studio/code-index.json that every record gets: its kind.",
+    "kindIndex": "kind"
+  },
+  "source": {
+    "$note": "Source files shown in the Code view: where the repository root sits from studio/workspace/nav/.",
+    "rootUrl": "../../../../../",
+    "lineBreak": "\n"
+  },
+  "popup": {
+    "$note": "The floating popup Peek and Find references draw in the workspace frame.",
+    "id": "nav-popup",
+    "classes": {
+      "popup": "nav-popup",
+      "head": "nav-popup-head",
+      "title": "nav-popup-title",
+      "close": "nav-popup-close",
+      "body": "nav-popup-body",
+      "foot": "nav-popup-foot",
+      "editor": "nav-popup-editor",
+      "row": "nav-ref-row",
+      "rowKind": "nav-ref-kind",
+      "rowName": "nav-ref-name",
+      "rowPath": "nav-ref-path",
+      "notice": "nav-popup-notice",
+      "button": "ctl",
+      "primary": "primary",
+      "grow": "grow"
+    },
+    "role": "dialog",
+    "closeGlyph": "×",
+    "widthPx": 560,
+    "editorRows": 18
+  },
+  "menu": {
+    "$note": "The Go to code menu: the id its heads fold under and the icon of its rows.",
+    "anchorId": "nav-code-menu",
+    "icon": "‹›"
+  }
+}
