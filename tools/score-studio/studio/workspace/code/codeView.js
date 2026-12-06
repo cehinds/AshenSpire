@@ -15,6 +15,7 @@ import { BuildCrumbBar, FitCrumbBar } from './codeCrumbBar.js';
 import { DocumentOf } from './codeDocuments.js';
 import { PathRange } from './codeJsonPath.js';
 import {
+    EditorStays,
     JsonProblem,
     KeyLineRange,
     LineNumbers,
@@ -25,6 +26,7 @@ import {
     MarkedRange,
     PlaceRangeBand,
     RestoredScrollTop,
+    ScrollRequested,
     ScrollTopFor,
     TakeScrollRequest,
 } from './codeRange.js';
@@ -538,11 +540,33 @@ export function ApplyShownCodeEdits()
     return true;
 }
 
-/** Draws the whole Code view: tabs, editor and status. */
+// The shown editor stays when its file, its text and what is asked of it are unchanged, so a
+// change that only adds or removes tabs never costs the focus, the caret or the native undo.
+function keepsEditor()
+{
+    const file = ActiveTab();
+    return Boolean(file) && EditorStays({
+        shownPath: view.area?.isConnected
+            ? view.file?.path
+            : null,
+        activePath: file.path,
+        shownText: view.document?.text,
+        liveText: DocumentOf(file).text,
+        revealPending: view.pendingKeys?.path === file.path,
+        scrollRequested: ScrollRequested(file.path),
+    });
+}
+
+/** Draws the Code view: tabs, editor and status; the editor itself only when it must change. */
 export function PaintCode()
 {
     if (!view.body?.isConnected)
     {
+        return;
+    }
+    if (keepsEditor())
+    {
+        refreshChrome();
         return;
     }
     view.body.replaceChildren(buildMain());

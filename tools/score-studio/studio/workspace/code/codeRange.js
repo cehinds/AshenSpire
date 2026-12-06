@@ -39,6 +39,12 @@ export function MarkedRange(path, text)
     };
 }
 
+/** True while a scroll to the file's marked range is waiting (it is not taken). */
+export function ScrollRequested(path)
+{
+    return scrollPath === path;
+}
+
 /** True once for the file a mark was just made in: its next draw should scroll to the range. */
 export function TakeScrollRequest(path)
 {

@@ -47,3 +47,24 @@ test('a pending line reveal wins over the saved scroll position', async () =>
     assert.equal(RestoredScrollTop({ ...base, revealPending: false }), SAVED_TOP);
     assert.ok(RestoredScrollTop({ ...base, revealPending: false, scrollToRange: true }) > 0);
 });
+
+test('the editor stays through a change that only adds a tab, and changes when it must', async () =>
+{
+    const { EditorStays } = await import(
+        '../tools/score-studio/studio/workspace/code/codeModel.js'
+    );
+    const same = {
+        shownPath: 'fixture/a.json',
+        activePath: 'fixture/a.json',
+        shownText: 'text',
+        liveText: 'text',
+        revealPending: false,
+        scrollRequested: false,
+    };
+    assert.equal(EditorStays(same), true);
+    assert.equal(EditorStays({ ...same, activePath: 'fixture/b.json' }), false);
+    assert.equal(EditorStays({ ...same, liveText: 'other' }), false);
+    assert.equal(EditorStays({ ...same, revealPending: true }), false);
+    assert.equal(EditorStays({ ...same, scrollRequested: true }), false);
+    assert.equal(EditorStays({ ...same, shownPath: null }), false);
+});
