@@ -113,6 +113,17 @@ function classesData(rows)
         : undefined;
 }
 
+/**
+ * The classes after a decks file loads: its own list, even an empty one; a file from before it
+ * held classes leaves the ones already loaded (from the older studioDecks.json) as they are.
+ */
+export function ClassesAfterLoad(loaded, data)
+{
+    return Array.isArray(data.classes)
+        ? data.classes
+        : loaded ?? [];
+}
+
 function arrayOr(value, fallback)
 {
     return Array.isArray(value)
@@ -209,7 +220,7 @@ function registerDecksFile(deps)
         apply: (data) =>
         {
             state.customDecks = MigrateDecksIntoStore(clone(data.decks));
-            state.customClasses = clone(data.classes ?? []);
+            state.customClasses = ClassesAfterLoad(state.customClasses, clone(data));
         },
     });
 }

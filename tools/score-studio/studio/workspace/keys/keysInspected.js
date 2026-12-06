@@ -4,7 +4,12 @@ import gallery from '../config/galleryConfig.js';
 import handlerConfig from '../../tileActionHandlers.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
 import { GalleryKind } from '../../../workingContext.js';
-import { InspectedCard, InspectedItem, InspectedKind } from '../inspector/inspectorState.js';
+import {
+    InspectedCard,
+    InspectedItem,
+    InspectedKind,
+    InspectedRecord,
+} from '../inspector/inspectorState.js';
 
 const { actions } = handlerConfig;
 const NOT_DONE = false;
@@ -12,6 +17,14 @@ const DONE = true;
 
 function inspectedTarget()
 {
+    const record = InspectedRecord();
+    if (record)
+    {
+        return {
+            kind: record.kind,
+            id: record.id,
+        };
+    }
     if (InspectedKind() === GalleryKind.Items)
     {
         const entry = InspectedItem();

@@ -1103,3 +1103,13 @@ test('studio save: the choice asks only when a saved file really changed',
       assert.equal(asked.count, asks, label);
     }
   });
+
+test('a decks file with no classes key keeps the classes already loaded; an empty list clears them', async () =>
+{
+  const { ClassesAfterLoad } = await import('../tools/score-studio/studioSaveUi.js');
+  const legacy = [{ id: 'custom_ash', name: 'Ashblade' }];
+  assert.deepEqual(ClassesAfterLoad(legacy, { decks: [] }), legacy);
+  assert.deepEqual(ClassesAfterLoad(legacy, { decks: [], classes: [] }), []);
+  assert.deepEqual(ClassesAfterLoad(undefined, { decks: [] }), []);
+  assert.deepEqual(ClassesAfterLoad(legacy, { classes: [{ id: 'x' }] }), [{ id: 'x' }]);
+});
