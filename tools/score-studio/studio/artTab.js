@@ -32,6 +32,7 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
+import { FillSelect } from './kit/optionList.js';
 
 export const ART_PREVIEW_SELECT_ID = DomIds.artPreviewSelect;
 const ART_LIVE_PREVIEW_ID = artConfig.ids.livePreview;
@@ -120,7 +121,6 @@ export function RenderArtPreviewOnly()
 function renderArtPicker()
 {
     const pickerSelect = document.getElementById(ART_PREVIEW_SELECT_ID);
-    pickerSelect.innerHTML = '';
     const pickerKind = ToGalleryKind(state.artTarget);
     const pickerEntities = GalleryEntity[pickerKind];
     const options = pickerEntities.list(state).map((entity) => [
@@ -128,16 +128,19 @@ function renderArtPicker()
         GalleryView[pickerKind].optionLabel(entity),
     ]);
     const activeId = activeEntities.get(pickerKind);
-    if (!activeId)
-    {
-        const placeholder = NoActiveEntityText[pickerKind]();
-        pickerSelect.appendChild(new Option(placeholder, NO_ENTITY_OPTION_VALUE));
-    }
-    for (const [value, text] of options)
-    {
-        pickerSelect.appendChild(new Option(text, value));
-    }
-    pickerSelect.value = activeId || NO_ENTITY_OPTION_VALUE;
+    FillSelect(
+        pickerSelect,
+        options,
+        {
+            placeholder: !activeId
+                ? [
+                    NO_ENTITY_OPTION_VALUE,
+                    NoActiveEntityText[pickerKind](),
+                ]
+                : null,
+            selected: activeId || NO_ENTITY_OPTION_VALUE,
+        },
+    );
 }
 
 function kindCheckHtml(

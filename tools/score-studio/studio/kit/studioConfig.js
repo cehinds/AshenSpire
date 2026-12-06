@@ -3,10 +3,12 @@
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { LookUpPath } from '../../../../src/model/valuePath.js';
 import domConfig from '../config/dom.json' with { type: 'json' };
+import featuresConfig from '../config/features.json' with { type: 'json' };
 import storageConfig from '../config/storage.json' with { type: 'json' };
 
 const ConfigFiles = Object.freeze({
     dom: domConfig,
+    features: featuresConfig,
     storage: storageConfig,
 });
 const DOM_FILE = 'dom';
