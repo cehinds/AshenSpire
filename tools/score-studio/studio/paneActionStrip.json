@@ -1,5 +1,5 @@
 {
-  "$note": "DOM tags, events, ARIA attributes, roles and keys read by studio/paneActionStrip.js.",
+  "$note": "DOM tags, events, ARIA attributes, roles and trigger selector template read by studio/paneActionStrip.js.",
   "tags": {
     "div": "div",
     "span": "span",
