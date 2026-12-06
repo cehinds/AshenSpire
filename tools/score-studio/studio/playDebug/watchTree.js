@@ -1,5 +1,6 @@
-// The fight's snapshot as a tree of values a pin or an expression can name (e1.hp, piles.hand.count)
-// and as the rows the Watch pane lists. It draws nothing, so the pane and the tests share it.
+// The fight's snapshot as a tree of values a pin or an expression can name (like e1.hp or
+// piles.hand.count) and as the rows the Watch pane lists. It draws nothing, so the pane and the
+// tests share it.
 import config from './playWatch.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 

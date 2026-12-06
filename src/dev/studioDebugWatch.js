@@ -96,7 +96,7 @@ function pilesOf(combat)
     ]));
 }
 
-/** The fight's live state: { turn, phase, result, sides: [fighter...], piles: { name: [cardId] } }. */
+/** The fight's live state: { turn, phase, result, sides: [fighter], piles: { name: [cardId] } }. */
 export function WatchSnapshot(combat)
 {
     return {

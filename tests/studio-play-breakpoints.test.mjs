@@ -258,7 +258,7 @@ test('a copy of a rule already in the list is refused', () =>
     }, [hp]), null);
 });
 
-test('a matching event counts a hit and writes a breakpoint row; a replay is left alone', async () =>
+test('a matching event counts a hit and writes a row; a replay is left alone', async () =>
 {
     const stored = new Map();
     globalThis.location = {

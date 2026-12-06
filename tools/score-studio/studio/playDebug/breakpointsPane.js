@@ -36,6 +36,7 @@ const { classes, tags, glyphs, inputKinds } = config;
 const CHECKBOX = 'checkbox';
 const NO_RULES = 0;
 const NO_TEXT = '';
+const LABEL_KEY = 'label';
 
 function option(value, label)
 {
@@ -48,7 +49,10 @@ function kindSelect(onChange)
 {
     const select = El(tags.select, classes.input);
     select.title = BreakpointWords('kindLabel');
-    select.append(...BreakpointKinds().map((kind) => option(kind.id, InputWords(kind.id, 'label'))));
+    select.append(...BreakpointKinds().map((kind) => option(
+        kind.id,
+        InputWords(kind.id, LABEL_KEY),
+    )));
     select.addEventListener(DomEvent.Change, onChange);
     return select;
 }
@@ -133,7 +137,10 @@ function buildForm(problem)
     function drawInputs()
     {
         const kind = BreakpointKind(select.value);
-        state.controls = new Map(kind.inputs.map((input) => [input.key, inputControl(kind, input)]));
+        state.controls = new Map(kind.inputs.map((input) => [
+            input.key,
+            inputControl(kind, input),
+        ]));
         inputs.replaceChildren();
         AppendControls(inputs, ...state.controls.values());
         problem.textContent = NO_TEXT;
