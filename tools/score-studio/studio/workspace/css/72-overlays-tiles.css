@@ -96,16 +96,16 @@
   .tb-extra.mt { font-size: 12px; white-space: nowrap; padding: 0 4px; }
 
   .node-head .custom.d-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px; }
-  .d-card { display: flex; align-items: center; gap: 2px; min-width: 0; }
-  .ctl.name-edit { field-sizing: content; background: transparent; border-color: transparent; font-weight: 600; font-size: 13.5px; height: 26px; padding: 0 6px; min-width: 60px; max-width: 190px; text-overflow: ellipsis; }
+  .d-card { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+  .ctl.name-edit { field-sizing: content; background: transparent; border-color: transparent; font-weight: 600; font-size: 13.5px; height: 26px; padding: 0 6px; min-width: 0; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
   .ctl.name-edit:hover, .ctl.name-edit:focus { background: var(--raised); border-color: #3a4152; }
   .d-card .ctl.val { height: 24px; padding: 0 5px; font-size: 12px; color: var(--muted); }
   .d-card .ctl.val:hover { color: var(--fg); }
-  .d-card .cp { margin-left: 6px; font-size: 12px; }
-  .d-view { justify-self: end; }
+  .d-card .cp { margin-left: 4px; font-size: 12px; white-space: nowrap; flex: none; }
+  .d-view { justify-self: end; flex: none; }
   .d-head.tight [data-lbl="D6"], .d-head.tight [data-lbl="D7"], .d-head.tight .d-sep { display: none; }
   .d-card > * { flex: none; }
-  .d-card > .name-edit { flex: 0 1 auto; min-width: 60px; }
+  .d-card > .name-edit { flex: 0 1 auto; min-width: 0; }
   .d-views { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; }
   .d-right { justify-self: end; }
 
