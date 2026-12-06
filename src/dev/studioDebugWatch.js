@@ -1,11 +1,11 @@
 // The live state of a fight as plain data, for Studio's Watch panel and Breakpoints. Reads the
 // combat by the paths in the protocol's `watch.snapshot` block and never changes it.
 import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
+import { StatusTotals } from './studioDebugStatusTotals.js';
 
 const config = protocol.watch.snapshot;
 const PATH_SEPARATOR = '.';
 const NO_TEXT = '';
-const NUMBER_TYPE = 'number';
 const OBJECT_TYPE = 'object';
 const NO_ITEMS = [];
 const FIRST_COUNT = 0;
@@ -30,26 +30,9 @@ function pickFields(source, fields)
     return picked;
 }
 
-function stacksOf(entry)
-{
-    return typeof entry === NUMBER_TYPE
-        ? entry
-        : entry?.[config.statuses.stacksField];
-}
-
 function statusesOf(fighter)
 {
-    const statuses = valueAt(fighter, config.statuses.path) ?? {};
-    const stacks = {};
-    Object.entries(statuses).forEach(([name, entry]) =>
-    {
-        const count = stacksOf(entry);
-        if (count !== undefined)
-        {
-            stacks[name] = count;
-        }
-    });
-    return stacks;
+    return StatusTotals({ statuses: valueAt(fighter, config.statuses.path) });
 }
 
 function nameOf(fighter, side)

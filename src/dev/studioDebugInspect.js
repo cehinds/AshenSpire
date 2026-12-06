@@ -2,12 +2,8 @@
 // from the fight. Which objects exist and which rows show is data in studioDebugTargets.json,
 // so nothing here names a card, an enemy or a screen.
 import { studioDebugTargets as config } from '../content/generated/studioDebugTargets.js';
-import {
-    FillList,
-    FillPairs,
-    FillValues,
-    ValueAt,
-} from './studioDebugPath.js';
+import { WithStatusTotals } from './studioDebugStatusTotals.js';
+import { FillList, FillPairs, FillValues, ValueAt } from './studioDebugPath.js';
 
 const { targets, live } = config;
 const mainTargets = targets.filter((rule) => !rule.fallback);
@@ -154,7 +150,8 @@ function scopeOf(combat, target, spec)
     }
     if (spec.record)
     {
-        Object.assign(scope, findRecord(combat, spec.record, scope));
+        const found = findRecord(combat, spec.record, scope);
+        Object.assign(scope, found, { record: WithStatusTotals(found.record) });
     }
     if (scope.id === null && spec.idOf)
     {
@@ -203,6 +200,8 @@ export function TargetsOfKind(root, kind)
 {
     return targets
         .filter((rule) => rule.kind === kind)
-        .flatMap((rule) => [...root.querySelectorAll(rule.selector)]
-            .map((element) => targetOf(element, rule)));
+        .flatMap((rule) =>
+            [...root.querySelectorAll(rule.selector)]
+                .map((element) => targetOf(element, rule))
+        );
 }

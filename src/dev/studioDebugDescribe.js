@@ -2,7 +2,7 @@
 // pools, enemies and what they hold), so Studio can save it as a Fight setup. It reads the fight
 // and never changes it.
 import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
-import { getStacks } from '../engine/statuses.js';
+import { StatusTotals } from './studioDebugStatusTotals.js';
 
 const { toGame, toStudio } = protocol.boss;
 const PILES = protocol.watch.snapshot.piles;
@@ -11,14 +11,14 @@ const NONE = 0;
 
 function statusesOf(entity)
 {
-    return Object.keys(entity?.statuses ?? {})
-        .map((status) => (
+    return Object.entries(StatusTotals(entity))
+        .filter(([, total]) => total > NONE)
+        .map(([status, stacks]) => (
             {
                 status,
-                stacks: getStacks(entity, status),
+                stacks,
             }
-        ))
-        .filter((row) => row.stacks > NONE);
+        ));
 }
 
 function deckLines(combat)

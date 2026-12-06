@@ -8,6 +8,7 @@ import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
+import { applyStatus } from '../src/engine/statuses.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
@@ -81,7 +82,7 @@ test('reading a snapshot changes nothing in the fight', () =>
     assert.equal(JSON.stringify(combat.player), first);
 });
 
-test('the snapshot carries each pile\'s full size beside its card list', () =>
+test("the snapshot carries each pile's full size beside its card list", () =>
 {
     const size = 50;
     const combat = seededFight();
@@ -94,4 +95,16 @@ test('the snapshot carries each pile\'s full size beside its card list', () =>
     const snapshot = WatchSnapshot(combat);
     assert.equal(snapshot.pileCounts.draw, size);
     assert.equal(SafeData(snapshot).piles.draw.length < size, true, 'the posted list is cut');
+});
+
+const METER_STATUS = 'bleed';
+const METER_TOTAL = 3;
+
+test('a build-up status shows its total in the Watch snapshot', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    applyStatus(combat, enemy, METER_STATUS, METER_TOTAL);
+    const shown = WatchSnapshot(combat).sides[FIRST + 1].statuses[METER_STATUS];
+    assert.equal(shown, METER_TOTAL);
 });

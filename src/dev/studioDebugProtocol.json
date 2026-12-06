@@ -308,8 +308,7 @@
         "firedField": "fires"
       },
       "statuses": {
-        "path": "statuses",
-        "stacksField": "stacks"
+        "path": "statuses"
       },
       "intent": {
         "path": "intent",
