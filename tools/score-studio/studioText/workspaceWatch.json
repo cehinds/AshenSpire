@@ -32,42 +32,50 @@
     "kinds": {
       "$note": "One entry per kind in breakpointKinds.json: its name, the words of its rules and its inputs.",
       "cardPlayed": {
+        "$note": "The cardPlayed words.",
         "label": "a card is played",
         "text": "card played: {value}",
         "value": "Card id"
       },
       "triggerFires": {
+        "$note": "The triggerFires words.",
         "label": "a trigger fires",
         "text": "trigger fires: {value}",
         "value": "Source (empty for any)"
       },
       "tagInvolved": {
+        "$note": "The tagInvolved words.",
         "label": "a tag is involved",
         "text": "tag involved: {value}",
         "value": "Tag"
       },
       "statusApplied": {
+        "$note": "The statusApplied words.",
         "label": "a status is applied",
         "text": "status applied: {value}",
         "value": "Status (empty for any)"
       },
       "statusRemoved": {
+        "$note": "The statusRemoved words.",
         "label": "a status is removed",
         "text": "status removed: {value}",
         "value": "Status (empty for any)"
       },
       "hpBelow": {
+        "$note": "The hpBelow words.",
         "label": "HP drops below",
         "text": "HP of {side} below {value}",
         "side": "Side",
         "value": "HP"
       },
       "turnReached": {
+        "$note": "The turnReached words.",
         "label": "a turn is reached",
         "text": "turn {value} reached",
         "value": "Turn"
       },
       "anyEvent": {
+        "$note": "The anyEvent words.",
         "label": "an event happens",
         "text": "event: {value}",
         "value": "Event type (empty for any)"
