@@ -1,0 +1,23 @@
+{
+  "$note": "Initial defaults for studio/studioState.js (default sandbox class and enemy ids come from studio/contentIds.js).",
+  "defaultRepoPath": "content/source/scoring.json",
+  "artLayersVersion": 1,
+  "defaultCardArtLayer": {
+    "id": "layer-1",
+    "name": "Fire Overlay",
+    "matchKind": "tag",
+    "matchValue": "school:fire",
+    "mode": "stack",
+    "assetId": "Z.effect.5",
+    "zIndex": 10,
+    "x": 50,
+    "y": 50,
+    "scale": 85,
+    "opacity": 35,
+    "blendMode": "screen",
+    "enabled": true
+  },
+  "defaultArtTarget": "cards",
+  "defaultViewMode": "grid",
+  "activeSlotLabelKey": "sandboxTab.slots.active"
+}

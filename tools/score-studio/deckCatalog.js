@@ -4,6 +4,7 @@ import {
     GetLoadout,
     ListLoadouts,
 } from './loadoutStore.js';
+import { ClassEntries } from './studio/contentIds.js';
 
 const ALL_DECK_ID = 'all';
 const CLASS_DECK_PREFIX = 'class:';
@@ -26,38 +27,24 @@ const KIND_TEXT_KEYS = Object.freeze(
         [DeckKind.loadout]: 'toolsDialogs.deckCatalog.loadoutKind',
     },
 );
-const BUILTIN_CLASSES = [
-    [
-        'reaver',
-        StudioText('toolsDialogs.deckCatalog.reaver'),
-    ],
-    [
-        'rogue',
-        StudioText('toolsDialogs.deckCatalog.rogue'),
-    ],
-    [
-        'starseer',
-        StudioText('toolsDialogs.deckCatalog.starseer'),
-    ],
-    [
-        'herald',
-        StudioText('toolsDialogs.deckCatalog.herald'),
-    ],
-    [
-        SHARED_CLASS_ID,
-        StudioText('toolsDialogs.deckCatalog.shared'),
-    ],
-];
-
 const unique = values => [...new Set(values || [])];
 const classesFor = state =>
 {
-    const rows = BUILTIN_CLASSES.map(([id, name]) => ({ id, name }));
+    const rows = [
+        ...ClassEntries(),
+        {
+            id: SHARED_CLASS_ID,
+            name: StudioText('toolsDialogs.deckCatalog.shared'),
+        },
+    ];
     for (const row of state.customClasses || [])
     {
         if (!rows.some(existing => existing.id === row.id))
         {
-            rows.push({ id: row.id, name: row.name || row.id });
+            rows.push({
+                id: row.id,
+                name: row.name || row.id,
+            });
         }
     }
     return rows;

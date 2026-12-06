@@ -2,15 +2,8 @@
 // card text (tools/score-studio/studio/cardCommands.json, cardEdit.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 
-const readJson = path => JSON.parse(readFileSync(
-    fileURLToPath(new URL(`../tools/score-studio/${path}`, import.meta.url)),
-    'utf8',
-));
-const commands = readJson('studio/cardCommands.json');
 const AUTO_TOGGLE_ID = 'toggle-auto-text';
 const toggle = { checked: false };
 
@@ -36,6 +29,7 @@ await import('../tools/score-studio/studio/cardFaceBuild.js');
 const studioState = await import('../tools/score-studio/studio/studioState.js');
 const { TextFromEffects } = await import('../tools/score-studio/studio/effectText.js');
 const { AutoTextApplies, ClearNewDraft, KeepOwnText, MutateSelectedCard } = await import('../tools/score-studio/studio/cardEdit.js');
+const { BlankCardDefaults } = await import('../tools/score-studio/studio/cardCommands.js');
 const { AddTriggerTo } = await import(
     '../tools/score-studio/studio/workspace/inspector/triggersEdits.js'
 );
@@ -47,15 +41,16 @@ globalThis.document ??= {
 
 function blank()
 {
-    const card = structuredClone(commands.blankCard);
+    const card = BlankCardDefaults();
     card.textTemplate = TextFromEffects(card);
     return card;
 }
 
 test('the blank card carries no placeholder text and starts in Auto', () =>
 {
-    assert.equal(commands.blankCard.textTemplate, undefined);
-    assert.equal(commands.blankCard._autoText, true);
+    const defaults = BlankCardDefaults();
+    assert.equal(defaults.textTemplate, undefined);
+    assert.equal(defaults._autoText, true);
     assert.doesNotMatch(blank().textTemplate, /New card/);
 });
 

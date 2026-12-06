@@ -8,6 +8,21 @@
     "grid": "view-grid",
     "single": "view-single"
   },
+  "ids": {
+    "newCardButton": "btn-new-card",
+    "shiftCountBadge": "shift-count-badge",
+    "weightsImpactSummary": "weights-impact-summary"
+  },
+  "classes": {
+    "newDraft": "is-new-draft",
+    "singleView": "is-single",
+    "hidden": "hidden",
+    "active": "is-active"
+  },
+  "itemInspectLevel": "inspect",
+  "singleViewMode": "single",
+  "colorlessClass": "colorless",
+  "loadingShotLoading": "loading",
   "bindings": [
     {
       "$note": "The search box filters as you type and stores the working context.",

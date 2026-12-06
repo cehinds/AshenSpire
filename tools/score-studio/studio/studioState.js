@@ -7,29 +7,17 @@ import { DEFAULT_NAME_SET_ID } from '../nameSets.js';
 import { GalleryKind } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
 import { StorageKeys } from './kit/storage.js';
+import {
+    DEFAULT_CLASS_ID,
+    DEFAULT_ENEMY_ID,
+} from './contentIds.js';
+import stateConfig from './studioState.json' with { type: 'json' };
 
 export const PATH_STORAGE_KEY = StorageKeys.studioPath;
-const DEFAULT_REPO_PATH = 'content/source/scoring.json';
-const ART_LAYERS_VERSION = 1;
-const DEFAULT_CARD_ART_LAYER = Object.freeze({
-    id: 'layer-1',
-    name: 'Fire Overlay',
-    matchKind: 'tag',
-    matchValue: 'school:fire',
-    mode: 'stack',
-    assetId: 'Z.effect.5',
-    zIndex: 10,
-    x: 50,
-    y: 50,
-    scale: 85,
-    opacity: 35,
-    blendMode: 'screen',
-    enabled: true,
-});
 const DEFAULT_SANDBOX = Object.freeze({
     combat: null,
-    classId: 'reaver',
-    enemyId: 'wanderingSoldier',
+    classId: DEFAULT_CLASS_ID,
+    enemyId: DEFAULT_ENEMY_ID,
     appliedScoring: null,
     customCardId: null,
     log: [],
@@ -37,15 +25,15 @@ const DEFAULT_SANDBOX = Object.freeze({
 const DEFAULT_AB_SLOTS = Object.freeze({
     A: null,
     B: null,
-    activeLabel: StudioText('sandboxTab.slots.active'),
+    activeLabel: StudioText(stateConfig.activeSlotLabelKey),
 });
 
 function defaultArtLayers()
 {
     return {
-        version: ART_LAYERS_VERSION,
+        version: stateConfig.artLayersVersion,
         layers: [
-            structuredClone(DEFAULT_CARD_ART_LAYER),
+            structuredClone(stateConfig.defaultCardArtLayer),
         ],
     };
 }
@@ -54,7 +42,7 @@ function defaultArtLayers()
 export const state = {
     repoScoring: structuredClone(shippedScoring),
     scoring: structuredClone(shippedScoring),
-    repoPath: localStorage.getItem(PATH_STORAGE_KEY) || DEFAULT_REPO_PATH,
+    repoPath: localStorage.getItem(PATH_STORAGE_KEY) || stateConfig.defaultRepoPath,
     autosave: true,
     draftStorageFailed: false,
     // Staged weight edits, null when none; Apply replays pendingBase -> pendingScoring.
@@ -96,9 +84,9 @@ export const state = {
     sectionOrder: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
-    artTarget: 'cards',
+    artTarget: stateConfig.defaultArtTarget,
     selectedItemLayerIdx: 0,
-    viewMode: 'grid',
+    viewMode: stateConfig.defaultViewMode,
     artLayers: defaultArtLayers(),
     // Art layers as loaded from the repo or the built-in default; set in boot.
     repoArtLayers: null,
