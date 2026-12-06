@@ -489,6 +489,7 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/character-replay.test.mjs": "replays 325 seeded enemy fights from their command lists, about two minutes",
         "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
         "tests/checker-parity.test.mjs": "runs each shadowed suite beside its legacy suite, so the 11 generator checks run twice",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
@@ -503,6 +504,7 @@
       "elsewhere": {
         "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tests/character-replay-coverage.test.mjs": "exports runCharacterReplayCoverageTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
     },
