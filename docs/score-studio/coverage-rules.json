@@ -1392,6 +1392,17 @@
       "task": "M5"
     },
     {
+      "id": "ruleVocab",
+      "match": "games/ashenspire/rules/vocab/*.json",
+      "area": "Combat rules & mechanics",
+      "studio": "None",
+      "where": "no section",
+      "gap": "The rule vocabularies (events, conditions, values, operators, actions) are read by Studio for trigger words but have no form of their own.",
+      "surface": "Condition picker and vocabulary words in the Inspector rule builder (RULE-BUILDER.md, RB7).",
+      "size": "M",
+      "task": "RB7"
+    },
+    {
       "id": "classesPartial",
       "match": "content/source/classes.json",
       "area": "Classes & characters",
