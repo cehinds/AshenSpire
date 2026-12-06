@@ -349,7 +349,7 @@ function maybeFire(
   const actions=[];
   for (const [effectIndex,eff] of (trigger.do || []).entries()) {
     const inherited=RangeLineage.inheritedRangeAction(ctx,key,owner,event,eff,effectIndex,null,rangeCarrier);
-    actions.push({ effect: eff, source: owner, owner, target, ...(inherited ? {card:inherited.carrier} : {}), meta: { event, ...(inherited ? {rangeSiteBatches:inherited.batches} : {}), ...(origin ? { triggeredBy: { ...origin, ownerId: owner?.id ?? null } } : {}) } });
+    actions.push({ effect: eff, source: owner, owner, target, ...(inherited ? {card:inherited.carrier} : {}), meta: { event, ...(selfCard ? { selfCard } : {}), ...(inherited ? {rangeSiteBatches:inherited.batches} : {}), ...(origin ? { triggeredBy: { ...origin, ownerId: owner?.id ?? null } } : {}) } });
   }
   for(const action of RangeLineage.acceptIndependentTrigger(ctx,owner,actions,key))ctx.enqueue(action);
   return true;

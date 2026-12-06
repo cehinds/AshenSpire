@@ -22,12 +22,16 @@ const PLAIN_ID = 'fixture.trigger.plain';
 const COSTLY_ID = 'fixture.cond.costly';
 const VARIABLE_ID = 'fixture.cond.variable';
 const WATCH_ID = 'fixture.cond.compareWatch';
+const GATED_ID = 'fixture.cond.effectGate';
 const MOVER_ID = fixture.playerId;
 const FIXTURE_TAG = fixture.tags[0];
 const FIXTURE_KIND = 'skill';
 const MOVER_BLOCK = 1;
 const WATCH_BLOCK = 3;
 const THRESHOLD = 3;
+
+const countOf = (fields) => ({ f: 'count', zone: 'hand', of: 'owner', ...fields });
+const compareTo = (source, operator, value) => ({ p: 'compare', args: [source, operator, value] });
 
 const baseCard = fixture.cards.find((card) => card.id === PLAIN_ID);
 const costlyCard = {
@@ -57,10 +61,29 @@ const watchCard = {
     ],
 };
 
+const gatedCard = {
+    ...baseCard,
+    id: GATED_ID,
+    triggers: [
+        {
+            on: 'blockGained',
+            limitPerTurn: 1,
+            do: [
+                {
+                    op: 'block',
+                    target: 'self',
+                    amount: WATCH_BLOCK,
+                    if: compareTo({ f: 'eventValue', field: 'amount' }, 'gt', 0),
+                },
+            ],
+        },
+    ],
+};
+
 function registriesWithFixtures()
 {
-    const cards = [...contentBundle.cards, ...fixture.cards, costlyCard, variableCard, watchCard];
-    const added = [costlyCard, variableCard, watchCard].flatMap((card) => fixture.tags.map((tagId) => (
+    const cards = [...contentBundle.cards, ...fixture.cards, costlyCard, variableCard, watchCard, gatedCard];
+    const added = [costlyCard, variableCard, watchCard, gatedCard].flatMap((card) => fixture.tags.map((tagId) => (
         {
             family: CARD_TAG_FAMILY,
             scope: '',
@@ -132,8 +155,6 @@ function holds(combat, condition, extra = {})
     );
 }
 
-const countOf = (fields) => ({ f: 'count', zone: 'hand', of: 'owner', ...fields });
-const compareTo = (source, operator, value) => ({ p: 'compare', args: [source, operator, value] });
 
 test('the shipped condition value sources all have handlers', () =>
 {
@@ -331,4 +352,31 @@ test('a seeded fight: a compare over a hand count fires the trigger only when it
     const again = startFight([WATCH_ID, PLAIN_ID, PLAIN_ID]);
     playMover(again);
     assert.deepEqual(again.eventLog, crowded.eventLog);
+});
+
+test('an effect-level gate reads the triggering event from the queued action meta', () =>
+{
+    const combat = startFight();
+    const gate = compareTo({ f: 'eventValue', field: 'amount' }, 'gt', 0);
+    const atEffect = (amount) => (
+        {
+            owner: combat.player,
+            source: combat.player,
+            target: combat.enemies[0],
+            meta: { event: { type: 'blockGained', amount } },
+        }
+    );
+    assert.equal(evalPredicate(combat, gate, atEffect(2)), true);
+    assert.equal(evalPredicate(combat, gate, atEffect(0)), false);
+    const heldCard = { p: 'inZone', card: 'self', zone: 'hand', of: 'owner' };
+    combat.piles.hand = [ref(PLAIN_ID, 0)];
+    const withCard = { ...atEffect(1), meta: { selfCard: combat.piles.hand[0].instanceId } };
+    assert.equal(evalPredicate(combat, heldCard, withCard), true);
+});
+
+test('a seeded fight: an effect gated on the event amount fires for a positive amount', () =>
+{
+    const combat = startFight([GATED_ID]);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK + WATCH_BLOCK);
 });

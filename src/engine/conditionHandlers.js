@@ -14,7 +14,13 @@ import { HoldsManeuver } from '../model/stanceTriangle.js';
 import { actorRangeKey, rangePairKey } from '../model/combatEngagement.js';
 import { RANGES } from '../model/combatRanges.js';
 import { abilityMetric, priorAbilityEntity } from './abilityRiders.js';
-import { PileHolders, ReadValueSource, ValueEntity } from './valueSources.js';
+import {
+    PileHolders,
+    ReadValueSource,
+    TriggerCardId,
+    TriggeringEvent,
+    ValueEntity,
+} from './valueSources.js';
 import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
@@ -467,8 +473,8 @@ function tagOn(ctx, pred, pctx)
 function inZone(ctx, pred, pctx)
 {
     const instanceId = pred.card === SELF_CARD
-        ? pctx.selfCard
-        : pctx.event?.cardInstanceId;
+        ? TriggerCardId(pctx)
+        : TriggeringEvent(pctx)?.cardInstanceId;
     if (instanceId == null || !PILES.includes(pred.zone))
     {
         return false;

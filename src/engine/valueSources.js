@@ -47,14 +47,30 @@ function entityById(ctx, id)
     return (ctx.enemies || []).find((enemy) => enemy.id === id) ?? null;
 }
 
+/**
+ * The event that fired the trigger: the condition context's own at trigger level, the queued
+ * action's meta at effect level, so a value source reads it the same way at both.
+ */
+export function TriggeringEvent(pctx)
+{
+    return pctx.event ?? pctx.meta?.event;
+}
+
+/** The instance id of the card whose trigger this is, at trigger level or effect level. */
+export function TriggerCardId(pctx)
+{
+    return pctx.selfCard ?? pctx.meta?.selfCard;
+}
+
 function sourceEntity(ctx, pctx)
 {
-    const seatId = pctx.event?.sourcePlayerId;
+    const event = TriggeringEvent(pctx);
+    const seatId = event?.sourcePlayerId;
     if (seatId && ctx.players instanceof Map)
     {
         return ctx.players.get(seatId)?.entity ?? null;
     }
-    return entityById(ctx, pctx.event?.sourceId) ?? pctx.source ?? null;
+    return entityById(ctx, event?.sourceId) ?? pctx.source ?? null;
 }
 
 /** The entity a value source's `of` names, or null. */
@@ -218,7 +234,7 @@ function turn(ctx)
 
 function eventValue(ctx, node, pctx)
 {
-    const value = pctx.event?.[node.field];
+    const value = TriggeringEvent(pctx)?.[node.field];
     return isNumber(value)
         ? value
         : undefined;
