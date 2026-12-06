@@ -319,6 +319,8 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
     const { page, errors } = await OpenPlaytest(browser, server);
     const [, , played] = await HandCards(page);
     await PlayCard(page);
+    await WaitForCommands(page, 1);
+    const hpAfterPlay = (await EngineFight(page)).enemyHp;
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 2);
     await editDamage(page, played.id, BIG_DAMAGE);
@@ -332,17 +334,49 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
         const player = await import(base + 'replayPlayer.js');
         const baselines = state.SessionBaselines();
         window.firstBaselines = JSON.stringify(baselines);
+        // A replay shortened before the edit: its journal no longer names the card, its baselines do.
         const record = stream.ReplayRecordOf(
             { name: 'saved' },
             recorder.CurrentRecording(),
-            state.LiveJournal(),
+            [],
             baselines,
         );
+        // The game here already holds the original, so what is checked is what playback sends it.
+        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        // The frame reloads for a replay, so each load's window is wrapped as it appears.
+        const frame = document.getElementById('play-game-frame');
+        window.sentReplay = null;
+        frame.addEventListener('load', () =>
+        {
+            const gameWindow = frame.contentWindow;
+            const original = gameWindow.postMessage;
+            gameWindow.postMessage = (message, ...rest) =>
+            {
+                if (message?.kind === protocol.watch.toGame.replay)
+                {
+                    window.sentReplay = message.payload;
+                }
+                return original.call(gameWindow, message, ...rest);
+            };
+        });
         window.shortDone = false;
         player.PlayReplay(record, 1, { onDone: () => { window.shortDone = true; } });
     });
     await page.waitForFunction(() => window.shortDone, null, { timeout: 90000 });
     await WaitForReplayIdle(page);
+    await Pause(1500);
+    assert.equal(
+        (await EngineFight(page)).enemyHp,
+        hpAfterPlay,
+        'the card plays for its original damage in the shortened replay',
+    );
+    const lead = await page.evaluate(() => window.sentReplay?.commands?.[0]?.patch ?? []);
+    const carriedCard = JSON.parse(await page.evaluate(() => window.firstBaselines))[0];
+    assert.deepEqual(
+        lead.map((change) => [change.record, change.id, JSON.stringify(change.value)]),
+        [[carriedCard.record, carriedCard.id, JSON.stringify(carriedCard.value)]],
+        'playback installs the carried card though no journal entry names it',
+    );
     const second = await page.evaluate(async () =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');

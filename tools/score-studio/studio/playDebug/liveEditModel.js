@@ -267,6 +267,28 @@ export function BaselinesOf(journal, recordKind, baselineOf)
     });
 }
 
+/**
+ * The record patches that put every record a replay carries back to its fight-start value, apart
+ * from those the lead patches already set. A card the journal never mentions (a replay shortened to
+ * before its edit) still needs its original, or the game's edited copy would play.
+ */
+export function CarriedBaselinePatches(baselines, lead, recordKind)
+{
+    const covered = new Set(lead
+        .filter((patchChange) => patchChange.kind === recordKind)
+        .map((patchChange) => `${patchChange.record}:${patchChange.id}`));
+    return (baselines ?? [])
+        .filter((entry) => !covered.has(`${entry.record}:${entry.id}`))
+        .map((entry) => (
+            {
+                kind: recordKind,
+                record: entry.record,
+                id: entry.id,
+                value: entry.value,
+            }
+        ));
+}
+
 /** A lookup over the baselines a replay carries, in the shape `baselineOf` takes. */
 export function BaselineLookup(baselines)
 {

@@ -22,7 +22,7 @@ import {
     AdoptReplay,
     MarkReplayLoad,
 } from './liveEditState.js';
-import { BaselineLookup, LeadPatches } from './liveEditModel.js';
+import { BaselineLookup, CarriedBaselinePatches, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
 const { replay } = config;
@@ -88,12 +88,16 @@ function startPlaying()
             count: record.commands.length,
         }),
     });
-    const lead = LeadPatches(
+    const journalLead = LeadPatches(
         record.patches ?? [],
         NO_COMMANDS,
         protocol.patch.kinds,
         BaselineLookup(record.baselines),
     );
+    const lead = [
+        ...journalLead,
+        ...CarriedBaselinePatches(record.baselines, journalLead, protocol.patch.kinds.record),
+    ];
     SendPlayDebug(watch.toGame.replay, {
         commands: [
             ...(lead.length > NO_COMMANDS
