@@ -13,6 +13,7 @@ export const ENEMY_TURN_SINGLE = VALUES.enemySingle;
 export const STANCE_RULESET_MANEUVERS = VALUES.stanceManeuvers;
 export const STANCE_RULESET_TRIANGLE = VALUES.stanceTriangle;
 export const POISE_RATING_ID = SETTINGS.poise;
+export const CONTENT_KEYS = Object.freeze(config.contentKeys);
 
 function settingOf(subject, moduleId, settingId)
 {

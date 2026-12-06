@@ -69,6 +69,14 @@
       "constitution": 1
     }
   },
+  "combatScaling": {
+    "damage": {
+      "base": 0
+    },
+    "block": {
+      "base": 0
+    }
+  },
   "presentation": {
     "hp": {
       "label": "HP",

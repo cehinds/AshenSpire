@@ -2364,6 +2364,12 @@
     },
     {
       "$include": "sections/systemModules.json"
+    },
+    {
+      "$include": "sections/playerClasses.json"
+    },
+    {
+      "$include": "sections/classUnlocks.json"
     }
   ]
 }
