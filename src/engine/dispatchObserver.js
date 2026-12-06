@@ -57,6 +57,7 @@ export function ObserveDispatch(combat, intent, run)
 }
 
 const screens = new WeakMap();
+let latestCombat = null;
 
 /**
  * The screen showing `combat` says how to run a command it did not start itself: Mounted, Ready,
@@ -65,10 +66,13 @@ const screens = new WeakMap();
 export function RegisterCombatScreen(combat, screen)
 {
     screens.set(combat, screen);
-    if (installedObserver)
-    {
-        tell('ScreenUp', combat);
-    }
+    latestCombat = combat;
+}
+
+/** The fight whose screen mounted last and has not closed, or null. */
+export function MountedCombat()
+{
+    return latestCombat;
 }
 
 /** The screen showing `combat`, or null once it is gone. Tells the observer when one goes. */
@@ -81,6 +85,10 @@ export function CombatScreenOf(combat)
 export function UnregisterCombatScreen(combat)
 {
     screens.delete(combat);
+    if (latestCombat === combat)
+    {
+        latestCombat = null;
+    }
     if (installedObserver)
     {
         tell('ScreenGone', combat);

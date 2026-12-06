@@ -6,6 +6,7 @@ import protocol from './studioDebugProtocol.json' with { type: 'json' };
 import { dispatch } from '../engine/combat.js';
 import {
     CombatScreenOf,
+    MountedCombat,
     SetDispatchObserver,
 } from '../engine/dispatchObserver.js';
 import {
@@ -111,7 +112,7 @@ function createBridge(win)
     const inspector = CreateInspector({
         win,
         post,
-        combat: () => view.combat,
+        combat: () => MountedCombat() ?? view.combat,
         paused: () => gate.Snapshot().mode === modes.paused,
     });
     const postState = () =>
@@ -185,18 +186,8 @@ function createBridge(win)
             inspector.Refresh();
         },
 
-        ScreenUp(combat)
-        {
-            view.combat = combat;
-            inspector.Refresh();
-        },
-
         ScreenGone(combat)
         {
-            if (view.combat === combat)
-            {
-                view.combat = null;
-            }
             gate.Drop((entry) => entry.combat === combat).forEach(dropEntry);
             postState();
         },
