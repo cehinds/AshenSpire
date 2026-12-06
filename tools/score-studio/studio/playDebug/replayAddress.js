@@ -8,7 +8,7 @@ const QUERY_MARK = '?';
 const HASH_MARK = '#';
 const START = 0;
 const NOT_FOUND = -1;
-const ignored = new Set(replay.ignoredParams);
+const ignored = new Set([...replay.ignoredParams, protocol.watch.replay.baselinesParam]);
 
 function pageOf(address)
 {
@@ -49,13 +49,36 @@ export function AddressParts(address)
 }
 
 /** The address that starts `record`'s fight again: its page, params, setup and exact seed. */
-export function ReplayAddress(address, record)
+export function ReplayAddress(address, record, baselinesFlag = null)
 {
     const query = new URLSearchParams(record.params ?? {});
+    if (baselinesFlag)
+    {
+        query.set(baselinesFlag.name, baselinesFlag.value);
+    }
     if (record.setup)
     {
         query.set(replay.setupParam, record.setup);
     }
     query.set(protocol.watch.fight.seedParam, record.seed);
     return `${pageOf(address)}${QUERY_MARK}${query.toString()}`;
+}
+
+/**
+ * Leaves the replay's start changes for the game in the tab's session storage and returns the
+ * address flag that names them, or null when there are none.
+ */
+export function StoreReplayBaselines(storage, changes)
+{
+    const { baselinesParam, baselinesKey, baselinesValue } = protocol.watch.replay;
+    if (changes.length === START)
+    {
+        storage.removeItem(baselinesKey);
+        return null;
+    }
+    storage.setItem(baselinesKey, JSON.stringify(changes));
+    return {
+        name: baselinesParam,
+        value: baselinesValue,
+    };
 }

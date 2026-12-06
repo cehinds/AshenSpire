@@ -324,7 +324,11 @@
     },
     "replay": {
       "$note": "How a replay is played: its commands run in order, each when the screen is ready, then the game stays paused. holdIdPrefix names the commands in the gate.",
-      "holdIdPrefix": "replay-"
+      "holdIdPrefix": "replay-",
+      "baselinesParam": "replayBaselines",
+      "baselinesValue": "1",
+      "baselinesKey": "studioReplayBaselines",
+      "baselinesNote": "A replay's record and definition baselines wait in the tab's session storage under baselinesKey, and the address names them with baselinesParam, so the game installs them before it builds the fight."
     }
   }
 }

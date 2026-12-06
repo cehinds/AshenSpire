@@ -269,15 +269,16 @@ function valueBefore(combat, change)
         .reduce((node, part) => node?.[part], definition);
 }
 
-function applyAll(combat, builders, changes, notes = [], befores = new Map())
+// Installs the record and definition changes on `context` (a combat, or just the registries and
+// game profile a fight is about to be built from): the one path a replay's baselines and a live
+// edit both take.
+function installDefinitions(context, builders, changes, remember = () => null)
 {
-    const queuedBefore = combat.queue.length;
-    const failures = applyRecords(combat, builders, changes);
-    const remember = (change) => befores.set(change, valueBefore(combat, change));
+    const failures = applyRecords(context, builders, changes);
     changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
     {
         remember(change);
-        const failure = applyDef(combat, change);
+        const failure = applyDef(context, change);
         if (failure)
         {
             failures.push({
@@ -286,6 +287,27 @@ function applyAll(combat, builders, changes, notes = [], befores = new Map())
             });
         }
     });
+    return failures;
+}
+
+/** Installs a replay's baselines before the fight is built; returns the changes that failed. */
+export function InstallBaselines({ registries, gameProfile }, builders, changes)
+{
+    return installDefinitions(
+        {
+            registries,
+            gameProfile,
+        },
+        builders,
+        changes,
+    );
+}
+
+function applyAll(combat, builders, changes, notes = [], befores = new Map())
+{
+    const queuedBefore = combat.queue.length;
+    const remember = (change) => befores.set(change, valueBefore(combat, change));
+    const failures = installDefinitions(combat, builders, changes, remember);
     changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
     {
         remember(change);

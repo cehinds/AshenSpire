@@ -181,6 +181,8 @@ import { createContentValidationCache } from './model/contentValidationCache.js'
 import { SetFaceCostRunSource, SetFaceCostPricer } from './model/faceCosts.js';
 import { SpellCostAdjust } from './engine/spellCosts.js';
 import { StudioDebugRequested } from './dev/studioDebugFlag.js';
+import { InstallBaselines } from './dev/studioDebugPatch.js';
+import { TakeReplayBaselines } from './dev/replayBaselines.js';
 void DEBUG_CHROME_READY;
 
 const app = document.getElementById('app');
@@ -2140,6 +2142,14 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     const count = Number(shotEnemyCount);
     if (!Number.isInteger(count) || count < 1 || count > MAX_ENEMIES_PER_COMBAT) throw new Error(`?shotEnemyCount: expected a whole number from 1 to ${MAX_ENEMIES_PER_COMBAT}`);
     enemyIds = Array.from({ length: count }, (_, index) => enemyIds[index % enemyIds.length]);
+  }
+  // A replay's baselines go in before the deck is shuffled and the opening hand drawn.
+  if (!prebuilt && !savedSnapshot && StudioDebugRequested(shotParams)) {
+    InstallBaselines(
+      { registries, gameProfile: run.gameProfile },
+      studioDebugBuilders,
+      TakeReplayBaselines(globalThis.sessionStorage, shotParams),
+    );
   }
   const combat = prebuilt ?? (savedSnapshot ? restoreCombatSnapshot({
     registries,

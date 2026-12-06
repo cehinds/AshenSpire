@@ -11,7 +11,7 @@ import { SetBreakpointsReplaying } from './breakpointHits.js';
 import { ObservePlayDebug, SendPlayDebug } from './playDebugChannel.js';
 import { WithDebugFlag } from './playDebugFlag.js';
 import { CurrentRecording } from './replayRecorder.js';
-import { ReplayAddress } from './replayAddress.js';
+import { ReplayAddress, StoreReplayBaselines } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
 import { CreateReplayWatchdog } from './replayWatchdog.js';
@@ -71,11 +71,28 @@ function finish()
     done?.();
 }
 
+// The records and definitions the fight must start with: the state at command 0 and the
+// baselines the replay carries. The game installs them before it builds the fight.
+function startPatchesOf(record)
+{
+    const journalLead = LeadPatches(
+        record.patches ?? [],
+        NO_COMMANDS,
+        protocol.patch.kinds,
+        BaselineLookup(record.baselines),
+    );
+    return [
+        ...journalLead,
+        ...CarriedBaselinePatches(record.baselines, journalLead, protocol.patch.kinds),
+    ];
+}
+
 function load(record)
 {
     const element = frame();
     const base = element.dataset.src || element.getAttribute('src') || '';
-    const address = WithDebugFlag(ReplayAddress(base, record));
+    const flag = StoreReplayBaselines(window.sessionStorage, startPatchesOf(record));
+    const address = WithDebugFlag(ReplayAddress(base, record, flag));
     const joiner = address.includes('?')
         ? '&'
         : '?';
@@ -93,24 +110,7 @@ function startPlaying()
             count: record.commands.length,
         }),
     });
-    const journalLead = LeadPatches(
-        record.patches ?? [],
-        NO_COMMANDS,
-        protocol.patch.kinds,
-        BaselineLookup(record.baselines),
-    );
-    const lead = [
-        ...journalLead,
-        ...CarriedBaselinePatches(record.baselines, journalLead, protocol.patch.kinds),
-    ];
-    SendPlayDebug(watch.toGame.replay, {
-        commands: [
-            ...(lead.length > NO_COMMANDS
-                ? [{ patch: lead }]
-                : []),
-            ...ReplaySteps(record, count),
-        ],
-    });
+    SendPlayDebug(watch.toGame.replay, { commands: ReplaySteps(record, count) });
 }
 
 // The 1-based number of the first command whose events differ from the recording, or none.
