@@ -55,7 +55,7 @@
       "import": 1
     },
     "tools/score-studio/contentEditor/contentApi.json": {
-      "word": 2
+      "word": 4
     },
     "tools/score-studio/contentEditor/contentEditor.js": {
       "import": 1
@@ -102,6 +102,9 @@
       "import": 1
     },
     "tools/score-studio/contentEditor/formKit/fieldChecks.js": {
+      "import": 1
+    },
+    "tools/score-studio/contentEditor/formKit/fightSetupCheck.js": {
       "import": 1
     },
     "tools/score-studio/contentEditor/formKit/moduleSource.js": {
@@ -154,6 +157,9 @@
     },
     "tools/score-studio/contentEditor/sectionTemplates.js": {
       "import": 1
+    },
+    "tools/score-studio/contentEditor/sections/fightSetups.json": {
+      "word": 6
     },
     "tools/score-studio/contentEditor/sections/stances.json": {
       "word": 1
@@ -365,6 +371,18 @@
     "tools/score-studio/studio/features/features.json": {
       "word": 1
     },
+    "tools/score-studio/studio/fightSetupActions.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/fightSetupCode.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/fightSetupImportExport.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/fightSetupImportExport.json": {
+      "word": 1
+    },
     "tools/score-studio/studio/filterPanel.json": {
       "word": 1
     },
@@ -410,8 +428,92 @@
     "tools/score-studio/studio/namingPoolsGroup.js": {
       "import": 1
     },
+    "tools/score-studio/studio/playDebug/bossPhases.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/bossSetup.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/breakpointHits.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/liveEditState.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playActions.json": {
+      "word": 1
+    },
+    "tools/score-studio/studio/playDebug/playActionsFlow.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playBoss.json": {
+      "word": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugButtons.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugCauses.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugChannel.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugFlag.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspect.json": {
+      "word": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectInstall.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playDebugRows.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playDropOverlay.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playRewind.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playSaveSetup.js": {
+      "import": 2
+    },
+    "tools/score-studio/studio/playDebug/playSelection.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/playWatch.json": {
+      "word": 4
+    },
+    "tools/score-studio/studio/playDebug/replayAddress.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/replayCollector.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/replayPlayer.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/replayRecorder.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/replaysPane.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/watchPane.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playDebug/watchStream.js": {
+      "import": 1
+    },
     "tools/score-studio/studio/playFight.json": {
       "word": 1
+    },
+    "tools/score-studio/studio/playSetup.js": {
+      "import": 1
+    },
+    "tools/score-studio/studio/playSetup.json": {
+      "word": 2
     },
     "tools/score-studio/studio/poolGenerator.js": {
       "import": 5

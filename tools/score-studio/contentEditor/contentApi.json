@@ -8,8 +8,17 @@
     "changes": "/__content/changes",
     "ship": "/__content/ship",
     "strings": "/__content/strings",
-    "usage": "/__content/usage"
+    "usage": "/__content/usage",
+    "validate": "/__content/validate"
   },
+  "validators": [
+    {
+      "$note": "A file in this folder is checked with the owner's check named by 'check' before it is saved; pack is the folder the check reads its catalogue from.",
+      "folder": "games/ashenspire/packs/core/characters",
+      "pack": "games/ashenspire/packs/core",
+      "check": "characterSheet"
+    }
+  ],
   "offline": {
     "$note": "The web Studio has no editor server: probeFolder is listed once to tell, and the messages are what its plain-fetch files say.",
     "probeFolder": "content/source",

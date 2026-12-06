@@ -211,7 +211,7 @@
     }
   },
   "layouts": {
-    "$note": "Window > Layouts. hide and open list pane ids; place moves a pane to a dock zone; sizes sets dock sizes (px, or a share for the bottom); autoHide sets docks to edge tabs; gameWhere places Playtest; activeTab names the well tab that stays shown.",
+    "$note": "Window > Layouts. hide and open list pane ids; place moves a pane to a dock zone; tabGroups lists panes that share one tab group (the first shows); sizes sets dock sizes (px, or a share for the bottom); autoHide sets docks to edge tabs; gameWhere places Playtest; activeTab names the well tab that stays shown.",
     "list": [
       {
         "id": "default",
@@ -241,10 +241,12 @@
       {
         "id": "playtesting",
         "gameWhere": "center",
-        "open": ["J", "U", "F", "L"],
-        "place": { "F": "left" },
+        "open": ["J", "U", "F", "WA", "BP", "RP", "CAU"],
+        "hide": ["L"],
+        "place": { "F": "left", "WA": "bottom" },
+        "tabGroups": [["WA", "BP", "RP", "CAU"]],
         "autoHide": { "left": false, "right": true, "bottom": false },
-        "sizes": { "left": 280, "bottom": 0.15 }
+        "sizes": { "left": 280, "right": 300, "bottom": 0.4 }
       },
       {
         "id": "assetEditing",

@@ -351,6 +351,18 @@
     "tools/score-studio/studio/fieldWeightPopover.js": {
       "max": 0
     },
+    "tools/score-studio/studio/fightSetupActions.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/fightSetupCode.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/fightSetupImportExport.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/fightSetupStore.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
     },
@@ -600,6 +612,165 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/playDebug/bossKeep.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/bossPhases.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/bossSetup.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/bossWrite.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/breakpointHits.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/breakpointRules.js": {
+      "max": 21
+    },
+    "tools/score-studio/studio/playDebug/breakpointStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/breakpointsPane.js": {
+      "max": 14
+    },
+    "tools/score-studio/studio/playDebug/fightSession.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/liveEditActions.js": {
+      "max": 16
+    },
+    "tools/score-studio/studio/playDebug/liveEditMarks.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/playDebug/liveEditModel.js": {
+      "max": 9
+    },
+    "tools/score-studio/studio/playDebug/liveEditState.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/playDebug/liveEditUi.js": {
+      "max": 16
+    },
+    "tools/score-studio/studio/playDebug/paneKit.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/playDebug/playActionsFlow.js": {
+      "max": 27
+    },
+    "tools/score-studio/studio/playDebug/playActionsModel.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/playDebug/playDebugButtons.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/playDebug/playDebugCauses.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/playDebug/playDebugCausesModel.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playDebugChannel.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playDebugFlag.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectActions.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectMenu.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectModel.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/playDebug/playDebugOverlay.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playDebugPanes.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playDebugPointMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playDebugRows.js": {
+      "max": 12
+    },
+    "tools/score-studio/studio/playDebug/playDropOverlay.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playRewind.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/playDebug/playSandboxBar.js": {
+      "max": 15
+    },
+    "tools/score-studio/studio/playDebug/playSaveSetup.js": {
+      "max": 14
+    },
+    "tools/score-studio/studio/playDebug/playSelection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playSelectionModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playSuggest.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playWatchScope.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playWatchWords.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/replayAddress.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/replayCollector.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playDebug/replayImportExport.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/playDebug/replayPlayer.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/playDebug/replayRecorder.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/playDebug/replayStore.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/playDebug/replayStream.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/replayWatchdog.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/replaysPane.js": {
+      "max": 35
+    },
+    "tools/score-studio/studio/playDebug/watchExpression.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/playDebug/watchPane.js": {
+      "max": 31
+    },
+    "tools/score-studio/studio/playDebug/watchState.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/watchStream.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/watchTree.js": {
+      "max": 35
+    },
     "tools/score-studio/studio/playFight.js": {
       "max": 0
     },
@@ -611,6 +782,12 @@
     },
     "tools/score-studio/studio/playFitView.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/playSetup.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/playSetupChooser.js": {
+      "max": 1
     },
     "tools/score-studio/studio/playView.js": {
       "max": 0
@@ -730,6 +907,9 @@
       "max": 9
     },
     "tools/score-studio/studio/studioModuleRegistry.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/studioRecordSources.js": {
       "max": 1
     },
     "tools/score-studio/studio/studioState.js": {
@@ -1161,6 +1341,9 @@
     "tools/score-studio/studio/workspace/gallery/rowBToolbarPrefs.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/hosted/causesPane.js": {
+      "max": 19
+    },
     "tools/score-studio/studio/workspace/hosted/describeValue.js": {
       "max": 6
     },
@@ -1179,6 +1362,9 @@
     "tools/score-studio/studio/workspace/hosted/hostedInstall.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/hosted/moveInto.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/hosted/outputBadge.js": {
       "max": 3
     },
@@ -1194,14 +1380,20 @@
     "tools/score-studio/studio/workspace/hosted/outputPane.js": {
       "max": 24
     },
+    "tools/score-studio/studio/workspace/hosted/outputReveal.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
-      "max": 12
+      "max": 15
     },
     "tools/score-studio/studio/workspace/hosted/outputToolsFold.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/hosted/persistentLayer.js": {
+      "max": 3
     },
     "tools/score-studio/studio/workspace/hosted/playPane.js": {
       "max": 9

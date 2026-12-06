@@ -22,6 +22,38 @@
     "id": "hosted-parking",
     "moveMethod": "moveBefore"
   },
+  "persistent": {
+    "$note": "A hosted element that must never be re-parented (a game frame reloads when it moves). It lives in one layer on the page and is positioned over the slot the pane shows, hidden when no pane shows it.",
+    "layerId": "hosted-persistent-layer",
+    "hostClass": "persistent-host",
+    "attribute": "data-persistent-host",
+    "hiddenClass": "is-hidden",
+    "baseZ": 1,
+    "$note_baseZ": "The stacking order when the slot sits in no stacked ancestor.",
+    "burstMs": 400,
+    "$note_burstMs": "After a layout change the position is re-read every frame for this long, so a sliding dock is followed.",
+    "clipOverflows": ["auto", "scroll", "hidden", "clip"],
+    "observe": {
+      "attributes": ["style", "class", "hidden", "open"],
+      "windowEvents": ["resize", "scroll"],
+      "documentEvents": ["transitionrun", "transitionend", "animationend", "pointerup"]
+    },
+    "overflowProperties": ["overflowX", "overflowY"],
+    "unstackedPosition": "static",
+    "autoZ": "auto",
+    "radix": 10,
+    "box": {
+      "$note": "The style properties that place the host over its slot.",
+      "left": "left",
+      "top": "top",
+      "width": "width",
+      "height": "height",
+      "zIndex": "z-index",
+      "clip": "clip-path"
+    },
+    "clipFormat": "inset({top} {right} {bottom} {left})",
+    "px": "px"
+  },
   "events": {
     "$note": "Document events the hosted panes listen to.",
     "click": "click"
@@ -118,7 +150,7 @@
     },
     "runControls": [
       {
-        "$note": "Resume, Pause and Step as glyph-only buttons. wired false leaves one off until it works.",
+        "$note": "Resume, Pause and Step as glyph-only buttons. wired false leaves one off until the debugger enables it; bind names the debug action that drives it.",
         "glyph": "run",
         "label": "resume",
         "tip": "resumeTip",
@@ -128,13 +160,36 @@
         "glyph": "pause",
         "label": "pause",
         "tip": "debugOffTip",
-        "wired": false
+        "wired": false,
+        "bind": "pause"
+      },
+      {
+        "glyph": "stepBack",
+        "label": "stepBack",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "stepBack"
       },
       {
         "glyph": "step",
         "label": "step",
         "tip": "debugOffTip",
-        "wired": false
+        "wired": false,
+        "bind": "step"
+      },
+      {
+        "glyph": "inspect",
+        "label": "inspect",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "inspect"
+      },
+      {
+        "glyph": "link",
+        "label": "link",
+        "tip": "linkTip",
+        "wired": false,
+        "bind": "link"
       }
     ],
     "reloadControl": {
@@ -153,7 +208,10 @@
       "reload": "⟳",
       "caret": "▾",
       "pause": "⏸",
-      "step": "⤼"
+      "step": "⤼",
+      "stepBack": "⤺",
+      "inspect": "⌖",
+      "link": "⇄"
     },
     "reloadChoices": [
       {
@@ -199,7 +257,7 @@
     "$note": "The Output pane: what the collector keeps from page load (console, uncaught errors, failed requests, toasts), how many lines it holds, which repeats fold into one line with a count, and the levels of the filter chips and the edge-tab badge. Words are in studioText workspaceHosted.output.",
     "pane": "OUT",
     "maxLines": 1000,
-    "levels": ["error", "warn", "info", "log", "network", "toast"],
+    "levels": ["error", "warn", "info", "log", "network", "toast", "command", "event", "trigger", "damage", "status", "rng", "breakpoint"],
     "levelIds": {
       "error": "error",
       "network": "network",
@@ -266,7 +324,8 @@
       "promise": "promise",
       "fetch": "fetch",
       "resource": "resource",
-      "toast": "toast"
+      "toast": "toast",
+      "game": "game"
     },
     "events": {
       "error": "error",
@@ -276,8 +335,10 @@
     },
     "classes": {
       "chip": "chip",
+      "chips": "output-chips",
       "chipOff": "inherited",
       "line": "line-row result-row",
+      "cause": "output-cause",
       "stack": "term-out",
       "filter": "ctl",
       "badge": "badge",
@@ -297,6 +358,12 @@
       "margin-left": "6px",
       "background": "var(--red)",
       "color": "#fff"
+    },
+    "flash": {
+      "$note": "Pressing a row's cause scrolls to the row that caused it and lights it for ms.",
+      "block": "center",
+      "className": "output-flash",
+      "ms": 1500
     },
     "dataLineId": "outputLine",
     "dataLineAttribute": "output-line",
@@ -384,6 +451,49 @@
     "$note": "The History pane (Y).",
     "pane": "Y",
     "feature": "history"
+  },
+  "causes": {
+    "$note": "The Causes pane (CAU): the cause tree of one Output row. Words are in studioText workspaceHosted.causes.",
+    "pane": "CAU",
+    "tags": {
+      "box": "div",
+      "text": "span",
+      "button": "button"
+    },
+    "classes": {
+      "root": "causes",
+      "head": "causes-head",
+      "tree": "causes-tree",
+      "row": "causes-row",
+      "selected": "is-selected",
+      "focus": "is-focus",
+      "kind": "causes-kind",
+      "kindPrefix": "causes-kind-",
+      "summary": "causes-summary",
+      "toggle": "causes-toggle",
+      "open": "causes-open",
+      "more": "causes-more",
+      "empty": "causes-empty"
+    },
+    "attributes": {
+      "role": "role",
+      "level": "aria-level",
+      "expanded": "aria-expanded",
+      "selected": "aria-selected"
+    },
+    "roles": {
+      "tree": "tree",
+      "item": "treeitem"
+    },
+    "glyphs": {
+      "folded": "▸",
+      "unfolded": "▾",
+      "open": "↗"
+    },
+    "indentPx": 14,
+    "rowDataKey": "causeId",
+    "rowAttribute": "data-cause-id",
+    "rowSelector": ".causes-row"
   },
   "labels": {
     "$note": "The Labels pane (LB): a normal floating or docked pane opened from Debug.",

@@ -34,6 +34,12 @@ function buildChoiceRow(choice, index, current, pick)
         row.title = tip;
     }
     row.dataset[picker.indexDataKey] = index;
+    if (choice.drag)
+    {
+        // A choice that can be dragged (a status into the fight) carries its payload for the drop.
+        row.draggable = true;
+        row.setAttribute(picker.dragAttribute, JSON.stringify(choice.drag));
+    }
     const hint = choice.value === current
         ? picker.checkGlyph
         : choice.hint || '';

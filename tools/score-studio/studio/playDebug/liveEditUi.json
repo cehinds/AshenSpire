@@ -1,0 +1,21 @@
+{
+  "$note": "The live edit bar over the Playtest game, and the classes the ported CSS styles. Words are in studioText workspaceHosted.live.",
+  "classes": {
+    "bar": "live-bar",
+    "count": "live-bar-count",
+    "button": "ctl",
+    "primary": "ctl primary",
+    "restart": "live-bar-restart",
+    "slot": "play-slot",
+    "sharedBars": "play-bars is-shared",
+    "stackedBars": "play-bars",
+    "body": "play-body"
+  },
+  "tags": {
+    "box": "div",
+    "text": "span",
+    "button": "button"
+  },
+  "regionRole": "region",
+  "separator": "·"
+}

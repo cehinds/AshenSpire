@@ -1,15 +1,9 @@
 import playConfig from './playView.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 import fitConfig from './playFit.json' with { type: 'json' };
-import {
-    FightAddress,
-    StartsInFightOnReload,
-    WirePlayFight,
-} from './playFightView.js';
-import {
-    SetPlayPreset,
-    WirePlayFit,
-} from './playFitView.js';
+import { FightAddress, StartsInFightOnReload, WirePlayFight } from './playFightView.js';
+import { WithDebugFlag } from './playDebug/playDebugFlag.js';
+import { SetPlayPreset, WirePlayFit } from './playFitView.js';
 
 export const PLAY_VIEW_ID = playConfig.viewId;
 export const PLAY_HOST_ID = playConfig.hostId;
@@ -32,9 +26,11 @@ function setViewportMode(isMobile)
     frame?.classList.toggle(playConfig.mobileClass, isMobile);
     desktop?.classList.toggle(playConfig.activeClass, !isMobile);
     mobile?.classList.toggle(playConfig.activeClass, isMobile);
-    SetPlayPreset(isMobile
-        ? fitConfig.mobilePreset
-        : fitConfig.defaultPreset);
+    SetPlayPreset(
+        isMobile
+            ? fitConfig.mobilePreset
+            : fitConfig.defaultPreset,
+    );
 }
 
 function cacheBustedUrl(baseUrl)
@@ -61,7 +57,7 @@ export function EnsurePlayViewLoaded()
     const targetSrc = frame.dataset[playConfig.dataSrcField];
     if (targetSrc)
     {
-        frame.src = targetSrc;
+        frame.src = WithDebugFlag(targetSrc);
     }
 }
 
@@ -69,11 +65,20 @@ export function MountPlayInTab()
 {
     const tabPanel = document.getElementById(playConfig.tabPanelId);
     const host = hostElement();
-    if (tabPanel && host && host.parentNode !== tabPanel)
+    if (
+        tabPanel && host && host.parentNode !== tabPanel
+        && !host.hasAttribute(playConfig.persistentAttribute)
+    )
     {
         tabPanel.append(host);
     }
     EnsurePlayViewLoaded();
+}
+
+// Loaded when first needed: the chooser pulls in the whole Game rules editor.
+async function chooser()
+{
+    return import('./playSetupChooser.js');
 }
 
 function reloadFrame(opensInFight)
@@ -88,20 +93,53 @@ function reloadFrame(opensInFight)
     {
         return;
     }
-    frame.src = opensInFight
-        ? cacheBustedUrl(FightAddress(baseSrc))
-        : cacheBustedUrl(baseSrc);
+    const address = opensInFight
+        ? FightAddress(baseSrc)
+        : baseSrc;
+    frame.src = cacheBustedUrl(WithDebugFlag(address));
+}
+
+let reloadGuard = null;
+
+/** Sets what is asked before the game reloads: it resolves true to go on, false to stay. */
+export function SetPlayReloadGuard(guard)
+{
+    reloadGuard = guard;
+}
+
+// True at once when nothing needs asking, so a plain reload still starts in the same step.
+function reloadVerdict(options)
+{
+    return options?.skipGuard || !reloadGuard
+        ? true
+        : reloadGuard();
 }
 
 /** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */
-export function ReloadPlayView()
+export async function ReloadPlayView(options)
 {
-    reloadFrame(StartsInFightOnReload());
+    const verdict = reloadVerdict(options);
+    if (verdict !== true && !(await verdict))
+    {
+        return;
+    }
+    const opensInFight = StartsInFightOnReload();
+    if (opensInFight)
+    {
+        await (await chooser()).RefreshPlaySetups();
+    }
+    reloadFrame(opensInFight);
 }
 
-/** Reloads the game straight into a fight with the deployed deck. */
-export function StartPlayFight()
+/** Reloads the game straight into the chosen fight, else a fight with the deployed deck. */
+export async function StartPlayFight(options)
 {
+    const verdict = reloadVerdict(options);
+    if (verdict !== true && !(await verdict))
+    {
+        return;
+    }
+    await (await chooser()).RefreshPlaySetups();
     reloadFrame(true);
 }
 
@@ -117,6 +155,7 @@ const PlayActions = Object.freeze({
 export function Wire()
 {
     WirePlayFit();
+    chooser().then((loaded) => loaded.WirePlaySetup());
     WirePlayFight(StartPlayFight);
     BindControls(
         playConfig.bindings,

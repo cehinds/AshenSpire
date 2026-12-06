@@ -1,11 +1,23 @@
 // J, Playtest: the real game (Studio's Play host and its frame) inside the mockup's pane chrome.
-// Resume and Reload are wired; Pause and Step have nothing behind them and show disabled. The Play
-// view of the inspector shares the same host element, so only one of them shows it at a time.
+// Resume, Pause and Step drive the debug bridge once the game has connected; Reload reloads it.
+// The Play view of the inspector shares the same host element, so only one shows it.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
+import {
+    BindInspectButton,
+    BindLinkButton,
+    BindStepBackButton,
+    BindPauseButton,
+    BindStepButton,
+} from '../../playDebug/playDebugButtons.js';
+import { RunPlayDebug } from '../../playDebug/playDebugChannel.js';
+import playActions from '../../playDebug/playActions.json' with { type: 'json' };
+import liveUi from '../../playDebug/liveEditUi.json' with { type: 'json' };
+import { CreateLiveBar } from '../../playDebug/liveEditUi.js';
+import { CreateSandboxBar } from '../../playDebug/playSandboxBar.js';
 import { ExportGameContent } from '../../gameContentExport.js';
 import { ValueButton } from '../inspector/inspectorUi.js';
 import { El } from '../kit/el.js';
@@ -13,7 +25,7 @@ import { BindMenu } from '../kit/menu.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { GamePlaceNow, PlaceGame } from '../topbar/runMenu.js';
 import { GetPanels } from '../panels/panelsStore.js';
-import { HostedElementOf, HostElement, HostKeyOf } from './hostElement.js';
+import { HostedElementOf, HostElement } from './hostElement.js';
 
 const { tags, classes, play } = hosted;
 const TEXT_ROOT = 'workspaceHosted.play';
@@ -138,17 +150,40 @@ function buildReload()
     return group;
 }
 
-// Resume, Pause and Step sit together as the game's run controls. Pause and Step have nothing
-// behind them yet (no run), so they stay off and their tip says when they will work.
+// Resume plays the held commands then resumes (or starts the game); Pause and Step follow the
+// debugger's state once the game has connected.
+function runGame()
+{
+    if (!RunPlayDebug())
+    {
+        EnsurePlayViewLoaded();
+    }
+}
+
+const DebugBinders = Object.freeze({
+    pause: BindPauseButton,
+    step: BindStepButton,
+    inspect: BindInspectButton,
+    link: BindLinkButton,
+    stepBack: BindStepBackButton,
+});
+
+function runControlButton(control)
+{
+    const button = iconButton(
+        control,
+        control.wired
+            ? runGame
+            : null,
+    );
+    DebugBinders[control.bind]?.(button);
+    return button;
+}
+
 function buildRunControls()
 {
     const group = El(tags.span, classes.toolGroup);
-    group.append(...play.runControls.map((control) => iconButton(
-        control,
-        control.wired
-            ? EnsurePlayViewLoaded
-            : null,
-    )));
+    group.append(...play.runControls.map(runControlButton));
     return group;
 }
 
@@ -171,25 +206,7 @@ function showTaken(body, claim)
     body.replaceChildren(note, take);
 }
 
-function watchTaken(body, element, claim)
-{
-    const watcher = new MutationObserver(() =>
-    {
-        if (!body.isConnected)
-        {
-            watcher.disconnect();
-            return;
-        }
-        if (element.parentNode !== body && HostKeyOf(element) === play.pane)
-        {
-            watcher.disconnect();
-            showTaken(body, claim);
-        }
-    });
-    watcher.observe(body, { childList: true });
-}
-
-/** Fills J's body with the Play host and starts the game frame. */
+/** Fills J's body: the live edit bar, and the slot the Play host is placed over. */
 export function DrawPlayBody(body)
 {
     const element = HostedElementOf(play.pane) ?? document.querySelector(play.selector);
@@ -200,9 +217,18 @@ export function DrawPlayBody(body)
     }
     const claim = () =>
     {
-        body.replaceChildren();
-        HostElement(play.pane, element, body, { start: EnsurePlayViewLoaded });
-        watchTaken(body, element, claim);
+        const slot = El(tags.div, liveUi.classes.slot);
+        body.classList.add(liveUi.classes.body);
+        const bars = El(tags.div, playActions.bars.shareRow
+            ? liveUi.classes.sharedBars
+            : liveUi.classes.stackedBars);
+        bars.append(CreateLiveBar(), CreateSandboxBar());
+        body.replaceChildren(bars, slot);
+        HostElement(play.pane, element, slot, {
+            start: EnsurePlayViewLoaded,
+            persistent: true,
+            onLost: () => showTaken(body, claim),
+        });
     };
     claim();
 }

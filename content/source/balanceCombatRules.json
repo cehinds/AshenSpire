@@ -180,6 +180,10 @@
   "stacking": {
     "cap": 99
   },
+  "causeTracking": {
+    "maxRecords": 4096,
+    "maxChainLength": 128
+  },
   "$note": {
     "damageTypes.{type}.magicShare": "Share of a hit of this type that is magic (Barrier, then Ward) rather than physical (Block). 0 is all physical, 1 all magic. A card or weapon may override it.",
     "schools.{school}.magicShare": "Share of this magic school's damage that is magic. 0 makes the school physical: it meets Block first, then Poise.",
@@ -210,6 +214,8 @@
     "triggers.chance": "Default chance a trigger fires, as a share of 1.",
     "cardTriggers.enabled": "Whether a card's own triggers are live while it sits in a listed zone.",
     "cardTriggers.zones": "Piles in which a card's own triggers are live (hand, draw, discard, exhaust).",
-    "stacking.cap": "Most stacks one status can hold."
+    "stacking.cap": "Most stacks one status can hold.",
+    "causeTracking.maxRecords": "Most cause records the Playtest debugger keeps per combat; the oldest are dropped first.",
+    "causeTracking.maxChainLength": "Most causes one cause chain lists, counted back from the event."
   }
 }

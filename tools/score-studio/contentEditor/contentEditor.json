@@ -1064,6 +1064,9 @@
       "$include": "sections/enemyLevels.json"
     },
     {
+      "$include": "sections/fightSetups.json"
+    },
+    {
       "id": "enemyCards",
       "extends": "cardFile",
       "label": "Enemy cards",

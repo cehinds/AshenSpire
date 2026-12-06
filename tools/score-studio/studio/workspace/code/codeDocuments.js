@@ -6,6 +6,7 @@ import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
 import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
 import { state } from '../../studioState.js';
+import { FightSetupCodeSource } from '../../fightSetupCode.js';
 import { FindRecord } from '../kinds/kindRecords.js';
 import { SourceTextOf } from '../nav/sourceFiles.js';
 
@@ -52,6 +53,10 @@ const Sources = Object.freeze({
         find: (ref) => state.cards.find((card) => card.id === ref),
         text: CardJsonText,
         apply: ApplyCardJsonText,
+    },
+    [kinds.fight]: {
+        ...FightSetupCodeSource,
+        text: recordText,
     },
     [kinds.save]: {
         find: (ref) => RegisteredStudioSaveFiles().find((saveFile) => saveFile.name === ref),

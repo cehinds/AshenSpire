@@ -69,7 +69,15 @@ function edit(row, words, change)
 
 function statusPicker(card, row)
 {
-    const choices = StatusChoices();
+    const choices = StatusChoices().map((choice) => (
+        {
+            ...choice,
+            drag: {
+                kind: effects.kinds.status,
+                id: choice.value,
+            },
+        }
+    ));
     return (anchor) => ValuePicker(
         anchor,
         choices,

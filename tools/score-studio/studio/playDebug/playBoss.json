@@ -1,0 +1,28 @@
+{
+  "$note": "Boss tools: where a boss's own file lives (Keep writes its changed phases there), the text box a Watch phase value opens, and what Save as Fight setup builds. Words are in studioText workspaceHosted.boss and workspaceWatch.watch.phase.",
+  "enemyFile": "games/ashenspire/packs/core/characters/{id}.json",
+  "idToken": "{id}",
+  "sheet": {
+    "$note": "Where the boss's file keeps what the game reads as a phase: under this key, with these field names; unlockMoves are card ids in the file.",
+    "prefix": "behaviour",
+    "fieldNames": {
+      "unlockMoves": "unlockCards"
+    },
+    "cardIdTemplate": "card:{id}.{move}",
+    "moveToken": "{move}"
+  },
+  "pathSeparator": ".",
+  "listSeparator": ",",
+  "setup": {
+    "$note": "How a fight becomes a Fight setup record. idPrefix and nameKey make a new id and name; the seed mode is fixed so the setup replays the same fight.",
+    "idPrefix": "fight_",
+    "seedMode": "fixed",
+    "versionFields": {
+      "combatVersion": "combatVersion",
+      "reactionVersion": "reactionVersion"
+    },
+    "sceneParam": "shotLayeredScene",
+    "timeParam": "shotTime",
+    "weatherParam": "shotWeather"
+  }
+}
