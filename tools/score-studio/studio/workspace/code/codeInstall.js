@@ -4,6 +4,7 @@ import explorer from '../config/explorerConfig.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { FollowSelection } from './codeFollow.js';
+import { InstallFollowMenu, OnFollowModeChange } from './codeFollowMode.js';
 import { OnCodeChange, OpenTabs } from './codeState.js';
 import { InstallCodeUnloadGuard } from './codeUnload.js';
 import {
@@ -51,6 +52,7 @@ export function InstallCode()
         return;
     }
     installed = true;
+    InstallFollowMenu();
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnCodeChange(PaintCode);
     InstallCodeUnloadGuard();

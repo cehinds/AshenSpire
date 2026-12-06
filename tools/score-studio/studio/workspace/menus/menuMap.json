@@ -2,7 +2,7 @@
   "$note": "The workspace menu bar (View holds the panes and zoom; Window holds window management: card sections, Inspector views, layouts, show and menu bar): which of Studio's commands (menuCommands.json ids) sit in which menu, in order. command runs Studio's command through RunMenuCommand; link opens its address; info shows its text; action and section name rows the code builds from the panels; a row with notWired has nothing behind it yet and shows disabled. head is a text key. Every Studio command id is either here or in dropped, and a test checks that.",
   "heads": ["File", "Edit", "View", "Debug", "Git", "Tools", "Window", "Help"],
   "$note_menus": "View: Visual Studio order, tool windows, the gallery and its sections, other windows, toolbars (customize, pin, reset), then zoom and text size. Window: window management only (card sections, Inspector views, layouts, show, menu bar); the panes that toggle live in View.",
-  "providedSections": ["toolbars"],
+  "providedSections": ["toolbars", "codeFollow"],
   "$note_providedSections": "Sections whose rows other areas register (RegisterMenuSection); View > Toolbars holds the toolbars' Customize, pin and Reset rows.",
   "lockedMenu": "Window",
   "$note_lockedMenu": "This menu cannot be hidden, so the others can always be turned back on.",
@@ -93,6 +93,7 @@
       { "action": "pane", "arg": "X:design" },
       { "head": "workspaceTopbar.menus.heads.toolbars" },
       { "section": "toolbars" },
+      { "section": "codeFollow" },
       "-",
       { "section": "view" }
     ],
