@@ -30,6 +30,7 @@ import { CombatIdOf } from './studioDebugCombatId.js';
 import { CreateSelection } from './studioDebugSelection.js';
 import { SafeData } from './studioDebugSafe.js';
 import { WatchSnapshot } from './studioDebugWatch.js';
+import { ApplyHello } from './studioDebugHello.js';
 
 const {
     channel,
@@ -564,9 +565,10 @@ function createBridge(win, params, builders)
         [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>
         {
-            view.badgeText = payload?.badgeText ?? '';
-            view.checkpointEvery = Number(payload?.checkpointEvery) || FIRST_COMMAND;
-            if (view.combat && view.checkpointEvery && !view.checkpoints.has(FIRST_COMMAND) && view.fightCommands === FIRST_COMMAND)
+            ApplyHello(view, payload);
+            const atFightStart = view.fightCommands === FIRST_COMMAND;
+            const needsFirst = !view.checkpoints.has(FIRST_COMMAND);
+            if (view.combat && view.checkpointEvery && needsFirst && atFightStart)
             {
                 takeCheckpoint(view.combat);
             }

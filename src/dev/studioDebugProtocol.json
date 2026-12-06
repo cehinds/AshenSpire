@@ -62,6 +62,11 @@
       "F10"
     ]
   },
+  "helloFields": {
+    "$note": "The view fields a hello may set. A hello changes only the fields it names, so a badge-only hello keeps the checkpoint interval.",
+    "badge": "badgeText",
+    "checkpoints": "checkpointEvery"
+  },
   "badge": {
     "$note": "The small Paused badge the game shows in its own window while paused. The words come from Studio in the hello message.",
     "tag": "div",
