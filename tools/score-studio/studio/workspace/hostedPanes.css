@@ -120,3 +120,42 @@ body.studio-body [data-studio-hosted] .content-editor
     visibility: hidden;
     pointer-events: none;
 }
+
+/* Pane heads clip cleanly inside their own pane so squeezing side-by-side panes (e.g. Terminal
+   next to Output in the bottom dock) truncates titles with an ellipsis instead of bleeding over
+   the neighbour's header. */
+.node-head
+{
+    overflow: hidden;
+}
+
+.node-head > .group
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.node-head .grip
+{
+    flex: none;
+}
+
+.node-title
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.node-head .custom
+{
+    overflow: hidden;
+}
+
+#zone-bottom > .node,
+.split-node.axis-x > .node
+{
+    overflow: hidden;
+}
