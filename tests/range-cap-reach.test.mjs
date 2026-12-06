@@ -15,10 +15,8 @@ import { combatCardRange } from '../src/model/combatCardProfile.js';
 import { nextUpgradeOptions } from '../src/model/cardUpgradeLimits.js';
 import { mulberry32 } from '../src/engine/rng.js';
 import { rollUpgradeOptions } from '../src/model/cardUpgradeSteps.js';
-import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 
-// The cap suites pin the old six maneuvers; Core now plays the stance triangle.
-const profile = resolveGameProfile(CORE_MANEUVERS_ON_AUTHOR);
+const profile = resolveGameProfile('core');
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const fight = (enemyId, seed = 511, weaponId = null) => {
   const run = createRunState({ registries, classId: 'reaver', seed });
@@ -99,6 +97,26 @@ test('Core enemy AI never plans a retreat while the fight is at the cap', () => 
       assert.equal(combat.rangeState.engagements[key] <= 1, true);
       const moves = [enemy.intent?.moveId, ...(enemy.plannedMoves || []).map(m => m.moveId)];
       if (combat.rangeState.engagements[key] >= 1) assert.ok(!moves.includes('retreat'), `${id}: no retreat at the cap`);
+    }
+  }
+});
+
+const RETREAT_SEEDS = Array.from({ length: 60 }, (_, index) => 900 + index);
+const retreatingEnemyIds = () => registries.enemies.all().filter(def => Object.values(def.moves).some(move => move.retreatWeight != null)).map(def => def.id);
+
+test('no enemy that owns a retreat plans one while the live fight is at the cap, on any seed', () => {
+  const ids = retreatingEnemyIds();
+  assert.ok(ids.length > 0, 'the content has retreating enemies');
+  for (const id of ids) {
+    for (const seed of RETREAT_SEEDS) {
+      const { combat } = fight(id, seed), enemy = combat.enemies[0];
+      const key = Object.keys(combat.rangeState.engagements)[0];
+      combat.rangeState.engagements[key] = bandCap(combat.rangeState.policy);
+      dispatch(combat, { type: 'endTurn' });
+      settle(combat);
+      if (combat.rangeState.engagements[key] < bandCap(combat.rangeState.policy)) continue;
+      const moves = [enemy.intent?.moveId, ...(enemy.plannedMoves || []).map(move => move.moveId)];
+      assert.ok(!moves.includes('retreat'), `${id}/${seed}: no retreat planned at the cap`);
     }
   }
 });

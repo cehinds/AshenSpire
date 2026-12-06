@@ -2271,7 +2271,15 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity)
     const replacements = new Map(), rowIds = new Set();
     // A retreat (a move with its own retreatWeight) is offered only while the fight is closer than the enemy
     // prefers; maxConsecutive keeps it from repeating back to back, so the player is not chased out of reach forever.
+    const liveRangeState = combat.liveRangeState ?? combat.rangeState;
+    const atCap = Boolean(liveRangeState?.policy.enabled)
+        && engagementBand(
+            liveRangeState,
+            actorRangeKey(combat, enemy),
+            actorRangeKey(combat, combat.player),
+        ) >= bandCap(liveRangeState.policy);
     const wantsDistance = policy && combat.rangeState?.policy.enabled
+        && !atCap
         && def.startingRange !== undefined
         && engagementBand(
             combat.rangeState,
