@@ -2,6 +2,7 @@
 // each lookup key sits in the code, and returns the sorted, repeatable document.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ResolveLine } from './resolveLine.js';
 import { Tokenize } from './tokens.js';
 import {
     CallsSource,
@@ -40,7 +41,7 @@ function sorter(roles)
 {
     return (first, second) => compare(roles.indexOf(first.role), roles.indexOf(second.role))
         || compare(first.file, second.file)
-        || compare(first.line, second.line)
+        || compare(JSON.stringify(first.anchor ?? ''), JSON.stringify(second.anchor ?? ''))
         || compare(first.symbol ?? '', second.symbol ?? '');
 }
 
@@ -65,11 +66,15 @@ function makeContext(root)
     const keysByName = new Map();
     return {
         root,
+        textOf(file)
+        {
+            return readFileSync(join(root, file), 'utf8');
+        },
         tokensOf(file)
         {
             if (!tokenCache.has(file))
             {
-                tokenCache.set(file, Tokenize(readFileSync(join(root, file), 'utf8')));
+                tokenCache.set(file, Tokenize(this.textOf(file)));
             }
             return tokenCache.get(file);
         },
@@ -102,9 +107,14 @@ function checkRoles(config, source)
     }
 }
 
-function placed(location, source)
+function placed(location, source, context)
 {
-    const { key, role, ...place } = location;
+    const { key, role, line, ...place } = location;
+    const live = ResolveLine(context.textOf(place.file), place.anchor);
+    if (live === null)
+    {
+        throw new Error(`code-index: the anchor of ${key} in ${place.file} does not resolve`);
+    }
     return {
         index: source.index,
         key,
@@ -133,7 +143,7 @@ export async function BuildIndex(config, root)
         {
             context.remember(source.name, result.keys);
         }
-        for (const entry of result.locations.map(location => placed(location, source)))
+        for (const entry of result.locations.map(location => placed(location, source, context)))
         {
             indexes[entry.index] ??= {};
             indexes[entry.index][entry.key] ??= [];

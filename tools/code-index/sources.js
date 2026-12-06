@@ -1,6 +1,7 @@
 // One function per kind of source in tools/code-index.config.json. Each takes the source row and a
 // context { root, tokensOf, keysOf } and gives { keys, locations }: the lookup keys it knows and
-// where each sits ({ key, file, line, symbol }).
+// where each sits ({ key, file, line, symbol, anchor }). The line is for the build's own check;
+// the index keeps the anchor, which resolveLine.js turns back into a line from the live text.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,6 +15,7 @@ import {
     PropertyLine,
     TableKeys,
 } from './scanSource.js';
+import { AnchorModes } from './resolveLine.js';
 
 const NOT_FOUND = -1;
 const FIRST_LINE = 1;
@@ -27,13 +29,22 @@ function fail(message)
     throw new Error(`code-index: ${message}`);
 }
 
-function locationFor(key, file, line, symbol)
+function locationFor(key, file, line, symbol, anchor)
 {
     return {
         key,
         file,
         line,
         symbol,
+        anchor,
+    };
+}
+
+function symbolAnchor(name)
+{
+    return {
+        mode: AnchorModes.symbol,
+        name,
     };
 }
 
@@ -83,6 +94,11 @@ export async function TableSource(source, context)
             source.file,
             entry.line,
             `${source.export}.${entry.name}`,
+            {
+                mode: AnchorModes.tableKey,
+                name: source.export,
+                key: entry.name,
+            },
         )),
     };
 }
@@ -105,6 +121,11 @@ export async function ListSource(source, context)
             source.file,
             entry.line,
             source.export,
+            {
+                mode: AnchorModes.listString,
+                name: source.export,
+                key: entry.name,
+            },
         )),
     };
 }
@@ -122,6 +143,7 @@ export function SymbolSource(source, context)
             source.file,
             line,
             source.symbol,
+            symbolAnchor(source.symbol),
         )),
     };
 }
@@ -144,7 +166,7 @@ function sourceFilesUnder(root, folder)
     return found.sort();
 }
 
-function sitesIn(source, context, scan)
+function sitesIn(source, context, scan, anchorFor)
 {
     const wanted = new Set(context.keysOf(source.keysFrom));
     const locations = [];
@@ -155,12 +177,17 @@ function sitesIn(source, context, scan)
             const tokens = context.tokensOf(file);
             scan(tokens)
                 .filter(site => wanted.has(site.name))
-                .forEach(site => locations.push(locationFor(
-                    site.name,
-                    file,
-                    site.line,
-                    EnclosingSymbol(tokens, site.at),
-                )));
+                .forEach((site) =>
+                {
+                    const symbol = EnclosingSymbol(tokens, site.at);
+                    locations.push(locationFor(
+                        site.name,
+                        file,
+                        site.line,
+                        symbol,
+                        anchorFor(symbol, site.name),
+                    ));
+                });
         }
     }
     return {
@@ -172,13 +199,37 @@ function sitesIn(source, context, scan)
 /** Where a function in the list is called with an event name as its first string argument. */
 export function CallsSource(source, context)
 {
-    return sitesIn(source, context, tokens => CallStrings(tokens, source.functions));
+    return sitesIn(
+        source,
+        context,
+        tokens => CallStrings(tokens, source.functions),
+        (symbol, key) => (
+            {
+                mode: AnchorModes.call,
+                name: symbol,
+                key,
+                via: source.functions,
+            }
+        ),
+    );
 }
 
 /** Where a value in the subjects list is compared to an event name, or a case names one. */
 export function ComparisonsSource(source, context)
 {
-    return sitesIn(source, context, tokens => ComparedStrings(tokens, source.subjects));
+    return sitesIn(
+        source,
+        context,
+        tokens => ComparedStrings(tokens, source.subjects),
+        (symbol, key) => (
+            {
+                mode: AnchorModes.compare,
+                name: symbol,
+                key,
+                via: source.subjects,
+            }
+        ),
+    );
 }
 
 /** The records of a JSON file: the line each record's id is written on. */
@@ -192,6 +243,12 @@ export function JsonRecordsSource(source, context)
             source.file,
             record.line,
             undefined,
+            {
+                mode: AnchorModes.record,
+                name: source.listKey,
+                key: record.name,
+                idField: source.idField,
+            },
         )),
     };
 }
@@ -257,6 +314,10 @@ function featureLocations(source, context, file, feature)
             file,
             PropertyLine(tokens, source.idField) ?? FIRST_LINE,
             undefined,
+            {
+                mode: AnchorModes.property,
+                name: source.idField,
+            },
         ),
     ];
     const code = feature[source.codeField];
@@ -268,6 +329,7 @@ function featureLocations(source, context, file, feature)
                 code.file,
                 symbolLine(context, code),
                 code.symbol,
+                symbolAnchor(code.symbol),
             ),
             role: source.codeRole,
         });

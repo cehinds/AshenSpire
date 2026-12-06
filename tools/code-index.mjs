@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 // code-index.mjs: writes docs/score-studio/code-index.json, the map from each effect op, trigger
-// event, status, schema and kind to the code that handles it. --check fails when the file is stale.
+// event, status, schema and kind to the code that handles it, by anchors that survive edits.
+// --check fails when the file is stale; --root <dir> scans another copy of the tree.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BuildIndex } from './code-index/buildIndex.js';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT_FLAG = '--root';
+const DEFAULT_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const rootAt = process.argv.indexOf(ROOT_FLAG);
+const ROOT = rootAt === -1
+    ? DEFAULT_ROOT
+    : resolve(process.argv[rootAt + 1]);
 const CONFIG_FILE = 'tools/code-index.config.json';
 const CHECK_FLAG = '--check';
 const JSON_INDENT = 2;

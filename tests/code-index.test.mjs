@@ -3,8 +3,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import {
+    cpSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ResolveLine } from '../tools/code-index/resolveLine.js';
 import { Tokenize } from '../tools/code-index/tokens.js';
 import {
     CallStrings,
@@ -135,5 +144,93 @@ test('every effect op the schema names has a handler or a dispatcher in the inde
             places.some(place => place.role === 'handler' || place.role === 'dispatcher'),
             `${op} has no handler or dispatcher`,
         );
+    }
+});
+
+const COPIED = ['src', 'engine', 'content', 'games', 'package.json', 'tools/code-index.config.json'];
+const COPIED_EDITORS = 'tools/score-studio/studio/workspace/inspector';
+const SHIFTED_FILES = ['src/model/schemas.js', 'src/engine/actions.js', 'src/engine/triggers.js'];
+const SHIFT_LINES = 7;
+const NEWLINE = String.fromCharCode(10);
+const BLANK = NEWLINE.repeat(SHIFT_LINES);
+
+function runIndex(root, ...flags)
+{
+    return execFileSync(
+        process.execPath,
+        ['tools/code-index.mjs', '--root', root, ...flags],
+        {
+            cwd: ROOT,
+            encoding: 'utf8',
+        },
+    );
+}
+
+function copyScannedTree(target)
+{
+    COPIED.forEach(path => cpSync(join(ROOT, path), join(target, path), { recursive: true }));
+    cpSync(join(ROOT, COPIED_EDITORS), join(target, COPIED_EDITORS), { recursive: true });
+    cpSync(join(ROOT, 'docs'), join(target, 'docs'), { recursive: true });
+}
+
+test('lines added above scanned code keep --check passing and the anchors finding their lines', () =>
+{
+    const copy = mkdtempSync(join(tmpdir(), 'code-index-'));
+    try
+    {
+        copyScannedTree(copy);
+        runIndex(copy);
+        const index = JSON.parse(readFileSync(join(copy, 'docs/score-studio/code-index.json'), 'utf8'));
+        const handler = index.indexes.op.damage.find(place => place.role === 'handler');
+        const before = ResolveLine(readFileSync(join(copy, handler.file), 'utf8'), handler.anchor);
+        SHIFTED_FILES.forEach((file) =>
+        {
+            const path = join(copy, file);
+            writeFileSync(path, BLANK + readFileSync(path, 'utf8'));
+        });
+        assert.match(runIndex(copy, '--check'), /is current/);
+        const after = ResolveLine(readFileSync(join(copy, handler.file), 'utf8'), handler.anchor);
+        assert.equal(after, before + SHIFT_LINES);
+    }
+    finally
+    {
+        rmSync(copy, { recursive: true, force: true });
+    }
+});
+
+test('a renamed op handler still fails --check, since that is real drift', () =>
+{
+    const copy = mkdtempSync(join(tmpdir(), 'code-index-'));
+    try
+    {
+        copyScannedTree(copy);
+        const path = join(copy, 'src/engine/actions.js');
+        writeFileSync(path, readFileSync(path, 'utf8').replace('    retain: (ctx', '    retainRenamed: (ctx'));
+        assert.throws(
+            () => runIndex(copy, '--check'),
+            error => /is stale/.test(String(error.stderr)),
+        );
+    }
+    finally
+    {
+        rmSync(copy, { recursive: true, force: true });
+    }
+});
+
+test('every anchor in the committed index resolves in the live files', () =>
+{
+    const config = JSON.parse(readFileSync(new URL(`../${CONFIG_FILE}`, import.meta.url), 'utf8'));
+    const index = JSON.parse(readFileSync(new URL(`../${config.output}`, import.meta.url), 'utf8'));
+    const texts = new Map();
+    for (const places of Object.values(index.indexes).flatMap(Object.values))
+    {
+        for (const place of places)
+        {
+            if (!texts.has(place.file))
+            {
+                texts.set(place.file, readFileSync(join(ROOT, place.file), 'utf8'));
+            }
+            assert.notEqual(ResolveLine(texts.get(place.file), place.anchor), null, place.file);
+        }
     }
 });
