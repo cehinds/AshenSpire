@@ -11,6 +11,7 @@ import { RunDebugAction } from './playActionsFlow.js';
 import { KeepBossDefs } from './bossKeep.js';
 import { MutateSelectedCard } from '../cardEdit.js';
 import { Modal } from '../workspace/kit/modal.js';
+import { WorkspaceToast } from '../workspace/kit/toast.js';
 import { WithCardSelected } from '../workspace/inspector/cardFieldEdits.js';
 import {
     CaptureLiveBaseline,
@@ -30,6 +31,7 @@ import {
 } from './liveEditState.js';
 
 const TEXT_ROOT = 'workspaceHosted.live.guard';
+const KEEP_TEXT_ROOT = 'workspaceHosted.live.keep';
 const REVERT_ANSWER = 'revert';
 const ONE = 1;
 const KEEP_AUTO_NAMES = Object.freeze({
@@ -41,6 +43,11 @@ const KEEP_DRAFT = Object.freeze({ autoName: false });
 function words(key, tokens)
 {
     return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+}
+
+function keepWords(key, tokens)
+{
+    return StudioText(`${KEEP_TEXT_ROOT}.${key}`, tokens);
 }
 
 // The card is put back inside Studio's own edit, so one Undo takes the revert back.
@@ -133,7 +140,12 @@ export async function KeepLiveChanges()
     try
     {
         await SaveStudioFiles();
-        await KeepBossDefs();
+        const bossKeep = await KeepBossDefs();
+        if (bossKeep.problems.length > 0)
+        {
+            reportKeepRefused(bossKeep.problems);
+            return false;
+        }
         ForgetDefValues();
         if (records.some((change) => change.kind === KIND_RULES))
         {
@@ -142,11 +154,19 @@ export async function KeepLiveChanges()
         ForgetActed();
         CaptureLiveBaseline();
         MarkKeptNow();
+        return true;
     }
     finally
     {
         SetLiveBusy(false);
     }
+}
+
+// A refused save leaves every live change in place, so the bar still counts them.
+function reportKeepRefused(problems)
+{
+    const reason = problems.join(keepWords('reasonSeparator'));
+    WorkspaceToast(keepWords('refused', { reason }), null);
 }
 
 /** Writes the Game rules drafts and plays a new fight; the card changes are sent to it again. */
@@ -179,8 +199,7 @@ async function askKeepRevertCancel(counts)
     {
         return false;
     }
-    await KeepLiveChanges();
-    return true;
+    return KeepLiveChanges();
 }
 
 /** The question before a reload: true at once when nothing is open, else a promise of true or false. */

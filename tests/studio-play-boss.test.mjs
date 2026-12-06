@@ -98,3 +98,58 @@ test('definition edits are put back at a point: the last value up to it, else th
     assert.deepEqual(DefPatchAt([], 1, DEF), []);
     assert.deepEqual([...DefKeys(journal, DEF)], ['enemies:test-boss:phases.0.pct']);
 });
+
+function fakeStore(saveResult)
+{
+    const root = { behaviour: { phases: [{ pct: 50 }] } };
+    return {
+        marked: [],
+        Load: async () => undefined,
+        Root: () => root,
+        MarkChanged(file)
+        {
+            this.marked.push(file);
+        },
+        SaveAll: async () => saveResult,
+    };
+}
+
+const PCT_CHANGE = {
+    id: 'test-boss',
+    path: 'phases.0.pct',
+    value: 90,
+};
+
+test('a refused save is handed back as a problem and the live edit is left in place', async () =>
+{
+    const { WriteBossDefs } = await import('../tools/score-studio/studio/playDebug/bossWrite.js');
+    const changes = [PCT_CHANGE];
+    const refused = await WriteBossDefs(
+        fakeStore({ saved: [], refused: ['The file changed on disk.'], rebuildErrors: [] }),
+        changes,
+    );
+    assert.deepEqual(refused.problems, ['The file changed on disk.']);
+    assert.deepEqual(changes, [PCT_CHANGE], 'the change is still there for the bar to count');
+    const failedBuild = await WriteBossDefs(
+        fakeStore({ saved: ['x'], refused: [], rebuildErrors: ['Rebuild failed.'] }),
+        changes,
+    );
+    assert.deepEqual(failedBuild.problems, ['Rebuild failed.']);
+    const clean = await WriteBossDefs(
+        fakeStore({ saved: ['x'], refused: [], rebuildErrors: [] }),
+        changes,
+    );
+    assert.deepEqual(clean, { written: 1, problems: [] });
+});
+
+test('a field the boss file does not have is a problem, not a silent keep', async () =>
+{
+    const { WriteBossDefs } = await import('../tools/score-studio/studio/playDebug/bossWrite.js');
+    const result = await WriteBossDefs(
+        fakeStore({ saved: [], refused: [], rebuildErrors: [] }),
+        [{ ...PCT_CHANGE, path: 'phases.4.pct' }],
+    );
+    assert.equal(result.written, 0);
+    assert.equal(result.problems.length, 1);
+    assert.ok(result.problems[0].includes('phases.4.pct'));
+});

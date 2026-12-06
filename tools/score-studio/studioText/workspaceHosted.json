@@ -361,6 +361,12 @@
   },
   "live": {
     "$note": "Live edits in the Playtest pane: the bar over the game, the question before a reload, and why a change was not applied. The messages are src/dev/studioDebugProtocol.json under patch.",
+    "keep": {
+      "$note": "When Keep could not finish: the changes stay live, and this says why.",
+      "refused": "Keep did not finish, so your changes are still live: {reason}",
+      "missingField": "{id} has no {path} in its file.",
+      "reasonSeparator": " "
+    },
     "bar": {
       "$note": "The bar over the Playtest game while there are live changes.",
       "one": "1 live change",
