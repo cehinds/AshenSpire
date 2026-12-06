@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Score Studio code navigation** ([#3293](https://github.com/cehinds/AshenSpire/pull/3293), `0.7.5.514`). Selecting any record opens its JSON in the Code view with breadcrumbs, and every record can jump to its JSON, peek and edit it, open the engine code behind it, or list where it is used.
 - **Score Studio debug labels** ([#3290](https://github.com/cehinds/AshenSpire/pull/3290), `0.7.5.514`). Studio can label every part of its interface, filter labels by checkable layers, and regroup them by drag, with codes that stay the same across reloads. Labels cost nothing while hidden.
 - **Character sheets and Character cards** ([#3286](https://github.com/cehinds/AshenSpire/pull/3286), `0.7.5.512`). Every character, players and enemies, now has its own sheet, and Score Studio shows them as Character cards nested Character, Class, Loadout in the Solution Explorer. The game plays exactly as before.
 - **Enemies never retreat at the range cap** ([#3291](https://github.com/cehinds/AshenSpire/pull/3291), `0.7.5.510`). An enemy already at the range cap no longer plans a retreat, as the rules say. Tests that had broken on dev pass again.
