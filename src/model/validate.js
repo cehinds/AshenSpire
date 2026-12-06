@@ -114,7 +114,8 @@ export function validateContent(bundle, options = {}) {
 function collectContentProblems(bundle, errors = [], options = {}) {
   const err = (path, msg) => errors.push({ path, msg });
   const b = bundle || {};
-  const ctx = { bundle };
+  const warnings = [];
+  const ctx = { bundle, warnings };
   rootProblems(b, err, ctx);
 
   questProblems(b, err, ctx);
@@ -148,7 +149,12 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   scriptBudgetProblems(b, err, ctx);
 
   const { scriptReport } = ctx;
-  return { ok: errors.length === 0, errors, scriptReport };
+  return {
+    ok: errors.length === 0,
+    errors,
+    scriptReport,
+    ...(warnings.length > 0 ? { warnings } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -26,6 +26,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `character-replay.mjs` | tools/character-replay.mjs - seeded fight replays for every enemy (CM0). `--check` compares with the snapshot; after an intended behaviour change run `--write` in the same PR (docs/score-studio/CHARACTER-MODEL.md, CM0 snapshot file). | tests character-replay |
 | `card-rank-layers/` (2 files) | Open '/tools/card-rank-layers/preview.html' on the repository preview server. | tools card-layout-save-qa, card-rank-layers-qa; other workbench/tools.json |
 | `card-solid-bb/` (2 files) | Implementation notes for 'feature/card-solid-bb'. The screenshots and 'report.json' | tools card-layers/index.html; other workbench/tools.json |
+| `code-index/` (4 files) | The scanner modules behind code-index.mjs: a tokenizer, the table, list and call-site readers, and the index builder. | tools code-index; tests code-index |
 | `code-quality/` | Checks callable names across authored source and formatting and types at enrolled boundaries. | npm code:check, code:format |
 | `combat-audit/` (16 files) | This audit found and fixed the primary Quit menu action and two measured initialization costs: the Settings card… | tests combat-audit-card-condition-contracts, combat-audit-card-effect-contracts, combat-audit-cards +6; docs docs/handoffs/full-combat-audit.md, docs/preview/full-combat-audit/README.md, docs/preview/full-combat-audit/accepted-stance-followup.md +2 |
 | `hud-component-studio/` (1295 files) | From this directory, run 'python -m http.server 8360 --bind 127.0.0.1' and open http://localhost:8360/. On Windows,… | docs CREDITS.md, docs/ai/CHARACTER-CREATION-HANDOFF.md, docs/design/character-creation/README.md +1; other docs/component-catalog.html, workbench/tools.json |
@@ -103,6 +104,8 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `click-impact-stages.mjs` | Independent acceptance policy: the current ordered presentation owes one gap at each stage boundary and half-rate sprites. | tests click-impact-stages; tools click-impact-probe |
 | `closedsets.mjs` | closedsets — Viki, 2026-08-08. | tests closedsets, run-node, spell-damage-dealt-mult; tools doorplant, onevocab; docs docs/plan-progression-and-property-system.md; other src/buildversion.js, src/content/encounters/weald.js +2 |
 | `collect-feature-previews.mjs` | Trusted Pages collector: download data only; never run a feature checkout. | wf pages-builds; tests art-migrate-trigger, collect-feature-previews; tools combat-audit/hosted-preview |
+| `custom-tag-nodes.mjs` | A custom tag made in Score Studio becomes a node of the tag tree at build time, so the tag validator and stamping accept it. | tests custom-tag-nodes; tools content-build |
+| `code-index.mjs` | code-index.mjs: writes docs/score-studio/code-index.json, the map from each effect op, trigger event, status, schema and kind to the code that handles it. | npm code:index; tests code-index; docs docs/score-studio/code-index.json |
 | `combat-canvas-qa.mjs` | Combat canvas layout probe: inside a form factor every combat element is laid out in the fixed canvas, so fresh loads and resize chains agree in canvas px. | npm qa:combat-canvas; docs docs/design/fixed-form-factor-layouts.md |
 | `combat-expansion-smoke.mjs`, `combat-layer-qa.mjs` | (no header comment) | tests combat-expansion-bot, battlefield-stage-threads; tools card-effect-art-build, balance; docs CREDITS.md, docs/design/player-components-2026-10-03/SOURCE-CREDITS.md, docs/design/player-polish-asset-kit-2026-10-02/CANONICAL-CREDITS.md +8; other src/content/combatEffectArt.js |
 | `combat-formation-extra-qa.cjs` | (no header comment) | tests fetch-art |
@@ -130,7 +133,6 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `coresim.mjs` | tools/coresim.mjs — a headless Act 1 simulator for the Core 2 ruleset. | tests coresim |
 | `creationbrief.mjs` | creationbrief — D26's short form, observed on glass. | tools browser, foldsurvivors, release-shots; docs CHANGELOG.md, DEVELOPER.md; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +3 |
 | `credits-check.mjs` | credits-check — does every asset directory have a CREDITS row, and | wf ci; tests run-node; docs CREDITS.md, SPEC.md, docs/ART-REPO-PLAN.md +4 |
-| `custom-tag-nodes.mjs` | A custom tag made in Score Studio becomes a node of the tag tree at build time. | tests custom-tag-nodes; tools content-build |
 | `css-strip.mjs` | tools/css-strip.mjs — drop /* … */ comments from CSS the bundle inlines. | tests boot-splash, historical-ui-icons; tools buildversion, bundle |
 | `generate-cards.mjs` | Card generator CLI (2026-11-21): prints generated card definitions of a target combat power as JSON; writes nothing. | npm cards:generate; tests card-generator |
 | `js-preamble.mjs` | Omit ordinary leading module comments from emitted JavaScript, stopping at the first code token and preserving licenses and directives. | tests js-preamble; tools buildversion, bundle |
@@ -264,6 +266,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `restore-published-main.mjs` | Restore only verified, exact published main; no match retains the strict rebuild. Run `node tools/restore-published-main.mjs --out <dir>`. | wf pages-builds; tests restore-published-main |
 | `reward-map-layout-qa.mjs` | Production reward/map mounts: column containment and touch response budget. | tools map-tap-latency |
 | `rogue-parity.mjs` | Rogue full-slice contract. Source/model only: no browser and no generated build. | tests content-validators; docs docs/ART-REPO-PLAN.md, docs/FINISH.md |
+| `rule-vocab.mjs` | Compiles the game's rule vocabularies (events, conditions, values, operators, actions) into one importable module; `--check` fails when it is stale. | tests rule-vocab-loader; docs docs/score-studio/RULE-BUILDER.md |
 | `runcreation.mjs` | runcreation — WHO WROTE THIS NUMBER, AND WHAT DID THEY OVERWRITE? | tools onevocab, plantsites-baseline.json, saveroundtrip; other src/engine/save.js, src/model/healLedger.js |
 | `runsim-selftest-policy.mjs` | One budget owner for the simulator and its outer test-suite wrapper. | tests run-node, runsim-selftest-completion; tools runsim |
 | `runsim.mjs` | (no header comment) | tests a3-lean-retune, release-checklist, run-node-lanes +5; tools balance, contentreach, full-run-probe +10; docs DEVELOPER.md, SPEC.md, docs/BALANCE.md +9; other content/framework/mechanics.json, src/content/attributes.js +12 |

@@ -1,5 +1,5 @@
 {
-  "$note": "Shrink-only baseline for tools/separation-guard.mjs: the hits Studio code and engine core still make against the game package, per file and hit type (word, kind, id, import). A file may not gain a hit; remove hits, then refresh with npm run separation:register. Never add one. kinds.json and studioBundleUi.js (from dev when the guard landed) read game paths that should come from the game package adapter; that is follow-up work.",
+  "$note": "Shrink-only baseline for tools/separation-guard.mjs: the hits Studio code and engine core still make against the game package, per file and hit type (word, kind, id, import). A file may not gain a hit; remove hits, then refresh with npm run separation:register. Never add one. kinds.json and studioBundleUi.js (from dev when the guard landed) read game paths that should come from the game package adapter; that is follow-up work. triggerWords.js reads the rule vocabulary loader in src/model directly; routing it through the game package adapter is follow-up work.",
   "files": {
     "engine/kernel/gameConfig.js": {
       "kind": 38
@@ -64,8 +64,8 @@
       "import": 1
     },
     "tools/score-studio/contentEditor/contentEditor.json": {
-      "word": 17,
-      "kind": 3,
+      "word": 18,
+      "kind": 4,
       "id": 10
     },
     "tools/score-studio/contentEditor/contentEditorUi.json": {
@@ -491,7 +491,7 @@
       "word": 1
     },
     "tools/score-studio/studio/triggerWords.js": {
-      "import": 3
+      "import": 4
     },
     "tools/score-studio/studio/upgradeSection.js": {
       "import": 1

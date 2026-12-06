@@ -6,7 +6,13 @@ import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { ProjectEffectsLikeCard } from '../../../src/model/cardMechanicalProjection.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
-import { VOCAB_KINDS, VocabWords } from '../../../src/model/ruleVocab.js';
+import {
+    VOCAB_KINDS,
+    VocabEntries,
+    VocabEntry,
+    VocabIdsWhere,
+    VocabWords,
+} from '../../../src/model/ruleVocab.js';
 
 const { text, flags, tagFilters, filterPredicates } = triggerConfig;
 const { words, tokens } = text;
@@ -27,6 +33,24 @@ function splitIdWords(eventId)
     return String(eventId)
         .replace(camelBoundary, text.camel.replacement)
         .toLowerCase();
+}
+
+/** The events vocabulary's entries, so Studio files read them through this one door. */
+export function EventVocabEntries()
+{
+    return VocabEntries(VOCAB_KINDS.events);
+}
+
+/** The card `if` preset an event carries in the events vocabulary, or undefined. */
+export function EventCardPreset(eventId)
+{
+    return VocabEntry(VOCAB_KINDS.events, eventId)?.cardIf;
+}
+
+/** The action ids whose vocabulary entry sets the flag at `flagPath` to `value`. */
+export function ActionIdsWithFlag(flagPath, value)
+{
+    return VocabIdsWhere(VOCAB_KINDS.actions, flagPath, value);
 }
 
 /** The phrase that follows "When" for an engine event id; an id with no entry reads as words. */

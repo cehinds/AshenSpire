@@ -13,6 +13,8 @@ import tileHandlers from '../../tileActionHandlers.json' with { type: 'json' };
 import { RenameCard } from '../inspector/cardFieldEdits.js';
 import { NewActions, SelectEntry } from '../gallery/galleryActions.js';
 import { RenameRecord } from '../kinds/kindActions.js';
+import nav from '../config/nav.json' with { type: 'json' };
+import { NavigationActions } from '../nav/navActions.js';
 import { KindOf } from '../kinds/kindRegistry.js';
 import { RecordsOf } from '../kinds/kindRecords.js';
 import { Rules } from '../kinds/hierarchy.js';
@@ -90,6 +92,15 @@ function tilePayload(file)
         id: file.ref,
         ids: [file.ref],
     };
+}
+
+function navigate(actionName, file)
+{
+    NavigationActions[actionName]({
+        kind: file.kind,
+        id: file.ref,
+        tile: null,
+    });
 }
 
 async function renameFile(file)
@@ -180,6 +191,9 @@ function fileRunners(file, hooks)
             kind: file.kind,
             id: file.ref,
         }),
+        peekJson: () => navigate(nav.actions.peekJson, file),
+        goToCode: () => navigate(nav.actions.goToCode, file),
+        findReferences: () => navigate(nav.actions.findReferences, file),
         rename: () => renameFile(file),
         duplicate: () => RunTileAction(tileHandlers.actions.duplicate, tilePayload(file)),
         delete: () => RunTileAction(tileHandlers.actions.delete, tilePayload(file)),
