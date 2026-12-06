@@ -1,6 +1,8 @@
 /* Full Git panel styling: Changes checklist, inline unified diff, branch/PR controls, and History. */
 .git-view { display: flex; flex-direction: column; gap: 6px; }
 .git-commit-box { display: flex; flex-direction: column; gap: 6px; }
+.git-commit-box .git-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.git-commit-box .git-buttons > .ctl { flex: 0 0 auto; width: auto; }
 .git-changes-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .git-status { width: auto; min-width: 18px; flex: none; text-align: center; }
 .git-branch-pill { padding: 2px 8px; border-radius: 10px; background: var(--accent-soft); color: #c9d8ff; font: 600 11.5px var(--mono); }

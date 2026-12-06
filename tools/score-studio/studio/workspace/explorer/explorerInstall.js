@@ -4,7 +4,7 @@ import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { EmitStudioEvent, OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { CreateCoalescedRender } from '../../kit/coalescedRender.js';
-import { OnCodeChange } from '../code/codeState.js';
+import { OnCodeChange, OnDraftChange } from '../code/codeState.js';
 import { OnDeployChange } from '../deploy/deployState.js';
 import { OnGallerySelected } from '../gallery/galleryRedraw.js';
 import { KeepSourceText } from '../nav/sourceFiles.js';
@@ -54,6 +54,7 @@ export function InstallExplorer()
     InstallExplorerTileDrops();
     const repaint = CreateCoalescedRender(PaintExplorerList).Request;
     OnCodeChange(repaint);
+    OnDraftChange(repaint);
     OnGallerySelected((kind) =>
     {
         NoteSelectedKind(kind);
