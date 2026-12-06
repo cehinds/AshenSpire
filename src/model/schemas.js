@@ -295,7 +295,7 @@ export const SIGIL_RARITIES = Object.freeze(['common', 'uncommon', 'rare', 'lege
 // names it, so legacy and Core 1 never see it.
 export const RELIC_POOLS = Object.freeze(['reward', 'quest', 'core2']);
 export function relicInRewardPool(relic) {
-  return (relic.pool || 'reward') === 'reward';
+  return !relic?.disabled && (relic.pool || 'reward') === 'reward';
 }
 export const FLASK_RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
 // What a flask IS, as opposed to how rare it is. The grace refill table

@@ -10,7 +10,14 @@ import {
     SanitizeCardForRuntime,
     SuggestFeatureReplacements,
 } from '../src/model/featureReconciler.js';
-import { bindGameProfileRegistries } from '../src/model/gameProfile.js';
+import {
+    applyGameProfileToContent,
+    bindGameProfileRegistries,
+    resolveGameProfile,
+} from '../src/model/gameProfile.js';
+import { createRegistries } from '../src/model/registries.js';
+import { contentBundle } from '../src/content/index.js';
+import { relicInRewardPool } from '../src/model/schemas.js';
 import { rollCardRewardIds } from '../src/engine/encounters.js';
 import { createRng } from '../src/model/rng.js';
 import { scoring } from '../src/content/generated/scoring.js';
@@ -237,10 +244,76 @@ test('Runtime bindGameProfileRegistries auto-strips unlisted features and skips 
     });
     assert.deepEqual(picks, ['fixtureGood'], 'reward roll excludes quarantined and non-op cards');
 
-    // SanitizeCardForRuntime fast-path preserves object identity when unrestricted.
+    // SanitizeCardForRuntime fast-path preserves identity when unrestricted & strips explicit subsets.
     const openManifest = BuildActiveFeatureManifest({
         systemModules: { stagger: { poise: true } },
     });
     const same = SanitizeCardForRuntime(cardsMap.get('fixtureGood'), openManifest);
     assert.equal(same, cardsMap.get('fixtureGood'));
+
+    const subsetManifest = BuildActiveFeatureManifest({
+        actions: [{ id: 'damage', words: 'deal damage', scope: 'combat', category: 'offense', tags: ['damage'] }],
+    });
+    assert.equal(subsetManifest.hasRestrictions, true);
+    const subsetCard = SanitizeCardForRuntime(cardsMap.get('fixtureGood'), subsetManifest);
+    assert.equal(subsetCard.effects.length, 1);
+    assert.equal(subsetCard.effects[0].op, 'damage');
+});
+
+test('Review hardening: shipped core profile has 0 false nonOperational cards, upgrade scaling, branches & quarantine', () =>
+{
+    const coreProfile = resolveGameProfile('core');
+    const realBound = bindGameProfileRegistries(
+        createRegistries(applyGameProfileToContent(contentBundle, coreProfile)),
+        coreProfile,
+    );
+    const nonOpShipped = realBound.cards.ids().filter((id) => !realBound.cards.isOperational(id));
+    assert.deepEqual(nonOpShipped, [], 'all shipped Core cards remain operational (built-in stances honored)');
+    assert.equal(Object.isFrozen(realBound.cards.get(realBound.cards.ids()[0])), true);
+
+    assert.equal(relicInRewardPool({ id: 'r1', pool: 'reward', disabled: true }), false);
+    assert.equal(relicInRewardPool({ id: 'r2', pool: 'reward' }), true);
+
+    // Upgrade scaling preserved on pre-strip replace + post-strip upgrade path respected + branch recursion.
+    const manifest = BuildActiveFeatureManifest({ systemModules: { stagger: { poise: false } } });
+    const card = {
+        id: 'fixtureUpgradeCard',
+        effects: [{ op: 'gainPoise', target: 'self', amount: 4, if: { p: 'inStance', stance: 'fixtureGuard' } }],
+        upgrade: {
+            effects: [{
+                op: 'branch',
+                then: [{ op: 'gainPoise', target: 'self', amount: 8 }],
+            }],
+        },
+    };
+    const rec = ReconcileCard(card, manifest);
+    const blockChoice = SuggestFeatureReplacements(rec.removed[0], manifest, scoring)
+        .find((c) => c.id === 'block');
+    const preReplaced = ApplyFeatureReplacement(card, rec.removed[0], blockChoice, {
+        matchPowerScore: false,
+    });
+    assert.equal(preReplaced.card.effects[0].amount, 4);
+    assert.deepEqual(preReplaced.card.effects[0].if, { p: 'inStance', stance: 'fixtureGuard' });
+    assert.equal(preReplaced.card.upgrade.effects[0].then[0].op, 'block');
+    assert.equal(preReplaced.card.upgrade.effects[0].then[0].amount, 8);
+
+    // Post-strip upgrade.effects replacement inserts into upgrade.effects (not base effects).
+    const upRemoved = { ...rec.removed[0], path: 'upgrade.effects' };
+    const stripped = { id: 'fixturePostStrip', effects: [{ op: 'damage', amount: 5 }], upgrade: { effects: [] } };
+    const postReplaced = ApplyFeatureReplacement(stripped, upRemoved, blockChoice, {
+        matchPowerScore: false,
+    });
+    assert.equal(postReplaced.card.effects.length, 1);
+    assert.equal(postReplaced.card.upgrade.effects.length, 1);
+    assert.equal(postReplaced.card.upgrade.effects[0].op, 'block');
+
+    // Negative drawback ops are excluded from positive suggestions.
+    const allSuggestions = SuggestFeatureReplacements(rec.removed[0], manifest, scoring);
+    assert.equal(allSuggestions.some((s) => s.id === 'loseHp'), false);
+
+    // Null/empty inputs never throw.
+    assert.ok(BuildActiveFeatureManifest(null));
+    assert.equal(BuildActiveFeatureManifest({ attributes: [] }).activeAttributes.size, 0);
+    assert.equal(ReconcileContentBatch(null, null, manifest).totalChanged, 0);
+    assert.equal(ApplyFeatureReplacement(card, rec.removed[0], blockChoice, null).changed, true);
 });
