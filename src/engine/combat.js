@@ -1009,9 +1009,30 @@ const debugActionHooks = {
     calls: {
         forceMove: (combat, scope) => ForceEnemyMove(combat, scope.entity, scope.args.moveId),
         upgradeInstance: (combat, scope) => SetInstanceUpgraded(combat, scope.args.cardInstanceId, true),
-        downgradeInstance: (combat, scope) => SetInstanceUpgraded(combat, scope.args.cardInstanceId, false),
+        restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
     },
 };
+
+// Puts a card's upgrade fields back as a debug action captured them; null means the field was absent.
+function RestoreInstance(combat, args)
+{
+    const card = Object.values(combat.piles).flat()
+        .find((own) => own.instanceId === args.cardInstanceId);
+    if (!card)
+    {
+        throw new Error(`No card '${args.cardInstanceId}' in play`);
+    }
+    ['upgraded', 'upgradeSteps'].forEach((field) =>
+    {
+        if (args[field] === null || args[field] === undefined)
+        {
+            delete card[field];
+            return;
+        }
+        card[field] = structuredClone(args[field]);
+    });
+    combat.emit('cardModified', { cardInstanceId: card.instanceId, cardId: card.cardId, changes: { restored: true } });
+}
 
 function SetInstanceUpgraded(combat, instanceId, upgraded)
 {

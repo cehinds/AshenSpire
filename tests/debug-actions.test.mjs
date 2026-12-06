@@ -235,3 +235,80 @@ test('upgrade marks the card upgraded and its revert undoes it; a card with no u
         assert.throws(() => act(combat, 'upgradeCard', { cardInstanceId: plain.instanceId }));
     }
 });
+
+test('reverting added stacks puts back the stacks held before, not zero', () =>
+{
+    const combat = seededFight();
+    const enemy = () => combat.enemies[FIRST];
+    const args = {
+        targetId: enemy().id,
+        status: 'frail',
+        stacks: 3,
+    };
+    act(combat, 'addStatus', args);
+    const held = enemy().statuses.frail.stacks;
+    const more = {
+        ...args,
+        stacks: 2,
+    };
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'addStatus',
+        args: more,
+    });
+    act(combat, 'addStatus', more);
+    assert.ok(enemy().statuses.frail.stacks > held);
+    dispatch(combat, back);
+    assert.equal(enemy().statuses.frail.stacks, held);
+});
+
+test('reverting a removed status puts its stacks back, and one that was absent stays absent', () =>
+{
+    const combat = seededFight();
+    const enemy = () => combat.enemies[FIRST];
+    const args = {
+        targetId: enemy().id,
+        status: 'frail',
+        stacks: 4,
+    };
+    act(combat, 'addStatus', args);
+    const held = enemy().statuses.frail.stacks;
+    const removal = {
+        targetId: enemy().id,
+        status: 'frail',
+    };
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    act(combat, 'removeStatus', removal);
+    assert.ok(!enemy().statuses.frail);
+    dispatch(combat, back);
+    assert.equal(enemy().statuses.frail.stacks, held);
+    const none = RevertOf(combat, {
+        type: TYPE,
+        action: 'addStatus',
+        args: {
+            ...args,
+            status: 'vulnerable',
+        },
+    });
+    act(combat, 'addStatus', {
+        ...args,
+        status: 'vulnerable',
+    });
+    dispatch(combat, none);
+    assert.ok(!enemy().statuses.vulnerable);
+});
+
+test('every revert is a restore action built from what the fight held before', () =>
+{
+    Object.entries(registry.actions)
+        .filter(([, spec]) => spec.revert)
+        .forEach(([id, spec]) =>
+        {
+            assert.ok(spec.capture, `${id} declares what it captures`);
+            assert.ok(registry.actions[spec.revert.action], `${id} reverts through an action`);
+        });
+});
