@@ -1,0 +1,78 @@
+// A live edit sent while the screen is busy applies after the plays queued ahead of it; the game
+// reports that command count and the journal records it, so a replay applies the edit there.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { createRunState } from '../src/model/state.js';
+import { createRng } from '../src/engine/rng.js';
+import { createRunCombat } from '../src/engine/runCombat.js';
+import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
+import { JournalWithApplyPoint } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
+
+const { toGame, toStudio } = protocol.patch;
+const NO_CHANGES = [];
+const REQUEST = 'r1';
+const SENT_AT = 0;
+const PLAYS_AHEAD = 2;
+const SEED = 11;
+const CLASS_ID = 'reaver';
+const ENEMY_ID = 'wanderingSoldier';
+const EXPANSION_VERSION = 2;
+
+function seededFight()
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    return createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: [ENEMY_ID],
+    });
+}
+
+test('a deferred patch reports the command count it applied at, after the queued plays', () =>
+{
+    const timers = [];
+    const posted = [];
+    const fight = seededFight();
+    let busy = true;
+    let commands = SENT_AT;
+    const patcher = CreatePatcher({
+        win: { setTimeout: (run) => timers.push(run) },
+        post: (kind, payload) => posted.push([kind, payload]),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => !busy }),
+        builders: {},
+        commandCount: () => commands,
+    });
+    patcher.handlers[toGame.apply]({
+        requestId: REQUEST,
+        changes: NO_CHANGES,
+    });
+    assert.equal(posted.length, 0, 'nothing applies while the screen is busy');
+    commands += PLAYS_AHEAD;
+    busy = false;
+    timers.shift()();
+    const [kind, payload] = posted[0];
+    assert.equal(kind, toStudio.result);
+    assert.equal(payload.at, PLAYS_AHEAD);
+});
+
+test('the journal puts a deferred edit at the point it applied, in order', () =>
+{
+    const early = { at: 1 };
+    const deferred = { at: 1 };
+    const later = { at: 2 };
+    const journal = [early, deferred, later];
+    const moved = JournalWithApplyPoint(journal, deferred, 3);
+    assert.deepEqual(moved.map((entry) => entry.at), [1, 2, 3]);
+    assert.equal(moved[0], early);
+});

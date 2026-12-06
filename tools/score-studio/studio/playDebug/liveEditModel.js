@@ -273,3 +273,26 @@ export function BaselineLookup(baselines)
     const byKey = new Map((baselines ?? []).map((entry) => [`${entry.record}:${entry.id}`, entry.value]));
     return (record, id) => byKey.get(`${record}:${id}`) ?? null;
 }
+
+/**
+ * The journal with `target` (one of its entries) put at the command count the game reports it
+ * applied at, in order: a patch that waited for the screen lands after the plays that were queued.
+ */
+export function JournalWithApplyPoint(journal, target, at)
+{
+    const moved = journal.map((entry) => (
+        entry === target
+            ? {
+                ...entry,
+                at,
+            }
+            : entry
+    ));
+    return moved
+        .map((entry, order) => ({
+            entry,
+            order,
+        }))
+        .sort((left, right) => (left.entry.at - right.entry.at) || (left.order - right.order))
+        .map((ranked) => ranked.entry);
+}

@@ -282,6 +282,7 @@ export function CreatePatcher({
     screenOf,
     builders,
     applied,
+    commandCount = () => FIRST,
 })
 {
     function finish(request, failures, notes = [])
@@ -291,6 +292,8 @@ export function CreatePatcher({
         applied?.();
         post(toStudio.result, {
             requestId: request.requestId,
+            // Where in the fight the edit really applied: a deferred one lands after later plays.
+            at: commandCount(),
             deferred: notes[FIRST] ?? null,
             applied: request.changes.length - failures.length,
             failed: failures.map((failure) => (

@@ -20,6 +20,7 @@ import {
     ChangeTiming,
     CountChanges,
     RewindJournal,
+    JournalWithApplyPoint,
 } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
@@ -41,6 +42,7 @@ const store = {
     acted: [],
     journal: [],
     sessionBaselines: new Map(),
+    waitingForApply: new Map(),
     rewinding: false,
     keptAt: 0,
     keptIndex: 0,
@@ -166,12 +168,14 @@ function send(changes)
         return;
     }
     // Each change is kept with the number of commands run so far, so a rewind can put it back at its place.
-    store.journal.push({
+    const entry = {
         at: RecordedCount(),
         changes: structuredClone(changes),
-    });
+    };
+    store.journal.push(entry);
     captureSessionBaselines(changes);
     store.requests += 1;
+    store.waitingForApply.set(store.requests, entry);
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
         changes,
@@ -253,6 +257,7 @@ function startJournal()
 {
     store.journal = [];
     store.sessionBaselines = new Map();
+    store.waitingForApply = new Map();
     store.fightBaseline = store.baseline;
 }
 
@@ -400,8 +405,21 @@ export function SubscribeLiveChanges(listener)
     return () => listeners.delete(listener);
 }
 
+// The game says where in the fight an edit really applied; the journal records that point.
+function moveToApplyPoint(payload)
+{
+    const entry = store.waitingForApply.get(payload?.requestId);
+    store.waitingForApply.delete(payload?.requestId);
+    if (!entry || !Number.isInteger(payload.at) || !store.journal.includes(entry))
+    {
+        return;
+    }
+    store.journal = JournalWithApplyPoint(store.journal, entry, payload.at);
+}
+
 function onResult(payload)
 {
+    moveToApplyPoint(payload);
     if (payload?.deferred)
     {
         OutputLog.Add({

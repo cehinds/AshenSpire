@@ -51,6 +51,7 @@ const FIRST_COMMAND = 0;
 const NO_EVENTS = 0;
 const ONE_STEP = 1;
 const ungated = new Set(protocol.gate.ungatedIntents);
+const recordedUngated = new Set(protocol.gate.recordedUngatedIntents);
 const { causeRef } = protocol;
 
 function envelope(kind, payload)
@@ -156,6 +157,7 @@ function createBridge(win, params, builders)
         combat: currentCombat,
         screenOf: CombatScreenOf,
         builders,
+        commandCount: () => view.fightCommands,
         applied: () => view.combat && postSnapshot(view.combat),
     });
     const causeTree = CreateCauseTree({
@@ -361,7 +363,8 @@ function createBridge(win, params, builders)
                     [causeRef.combatField]: CombatIdOf(combat),
                 });
             }
-            if (!ungated.has(intent.type))
+            // The count Studio's recording keeps: every command but the unrecorded housekeeping.
+            if (!ungated.has(intent.type) || recordedUngated.has(intent.type))
             {
                 view.fightCommands += 1;
                 takeCheckpoint(combat);
