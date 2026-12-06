@@ -28,7 +28,14 @@ export function ReplaySteps(record, count, from = NONE)
  * A replay to store: the recording with the journal of live edits and the records they edit as the
  * fight began them, so playing it later starts from those and makes the edits again.
  */
-export function ReplayRecordOf(details, recording, journal, baselines, keptActions = NO_ITEMS, revertedActions = NO_ITEMS)
+export function ReplayRecordOf(
+    details,
+    recording,
+    journal,
+    baselines,
+    keptActions = NO_ITEMS,
+    revertedActions = NO_ITEMS,
+)
 {
     return {
         ...details,
