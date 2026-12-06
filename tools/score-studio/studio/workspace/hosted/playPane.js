@@ -15,6 +15,7 @@ import {
 import { RunPlayDebug } from '../../playDebug/playDebugChannel.js';
 import liveUi from '../../playDebug/liveEditUi.json' with { type: 'json' };
 import { CreateLiveBar } from '../../playDebug/liveEditUi.js';
+import { CreateSandboxBar } from '../../playDebug/playSandboxBar.js';
 import { ExportGameContent } from '../../gameContentExport.js';
 import { ValueButton } from '../inspector/inspectorUi.js';
 import { El } from '../kit/el.js';
@@ -215,7 +216,7 @@ export function DrawPlayBody(body)
     {
         const slot = El(tags.div, liveUi.classes.slot);
         body.classList.add(liveUi.classes.body);
-        body.replaceChildren(CreateLiveBar(), slot);
+        body.replaceChildren(CreateLiveBar(), CreateSandboxBar(), slot);
         HostElement(play.pane, element, slot, {
             start: EnsurePlayViewLoaded,
             persistent: true,

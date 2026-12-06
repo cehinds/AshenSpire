@@ -148,7 +148,19 @@
     "live": {
       "$note": "The fields of a fighter a live change may set: its HP and block, and its resources (the watch snapshot's lists).",
       "fields": ["hp", "block", "mana", "stamina", "energy"],
-      "separator": "."
+      "separator": ".",
+      "caps": {
+        "$note": "The field that caps each value (a value is clamped to 0 and its cap); block's cap is the fighter's blockCap modifier, when it has one.",
+        "hp": "maxHp",
+        "mana": "maxMana",
+        "stamina": "maxStamina",
+        "energy": "energyMax",
+        "block": null
+      },
+      "hpField": "hp",
+      "blockField": "block",
+      "blockCapKey": "blockCap",
+      "cause": "debug"
     },
     "safePoint": {
       "$note": "A change waits until the screen has no command or animation running, and gives up after maxTries.",
@@ -162,9 +174,26 @@
       "unknownKind": "unknownKind",
       "unknownFighter": "unknownFighter",
       "unknownField": "unknownField",
+      "notInteger": "notInteger",
+      "fighterDown": "fighterDown",
+      "zeroHp": "zeroHp",
       "notBuilt": "notBuilt",
       "timeout": "timeout"
     }
+  },
+  "act": {
+    "$note": "Acting on the fight: one message runs a debug action (src/engine/debugActions.json) as a command of its own. The game works out how to take it back before it runs and reports that with the result. docs/score-studio/PLAYTEST-ACT.md lists each kind.",
+    "toGame": {
+      "run": "debugActionRun",
+      "dropTargets": "dropTargetsAsk"
+    },
+    "toStudio": {
+      "result": "debugActionResult",
+      "dropTargets": "dropTargets"
+    },
+    "holdIdPrefix": "debug-",
+    "rightClickKinds": ["enemy", "card"],
+    "$note_rightClickKinds": "A right-click on these objects opens Studio's menu even when the game is not being inspected, so Studio can act on them."
   },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",

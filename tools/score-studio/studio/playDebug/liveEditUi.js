@@ -36,6 +36,13 @@ function button(label, tip, press, className = classes.button)
     return control;
 }
 
+function countNode(total)
+{
+    const node = El(tags.text, classes.count, countText(total));
+    node.title = words('countTip');
+    return node;
+}
+
 function countText(total)
 {
     return total === ONE
@@ -55,13 +62,13 @@ function paint(bar)
     if (IsLiveBusy())
     {
         bar.replaceChildren(
-            El(tags.text, classes.count, countText(counts.total)),
+            countNode(counts.total),
             El(tags.text, classes.restart, words('saving')),
         );
         return;
     }
     const parts = [
-        El(tags.text, classes.count, countText(counts.total)),
+        countNode(counts.total),
         button(words('keep'), words('keepTip'), KeepLiveChanges, classes.primary),
         button(words('revert'), words('revertTip'), RevertLiveChanges),
     ];

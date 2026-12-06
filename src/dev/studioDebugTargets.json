@@ -57,6 +57,15 @@
       "id": { "attribute": "data-ui-component" }
     }
   ],
+  "drops": {
+    "$note": "Where something dragged from Studio can land in the game. A zone is found by its selector; a pile names the pile it stands for and a combatant reads its fighter id from an attribute. Studio draws the drop areas over the game from the rects this gives.",
+    "zones": [
+      { "zone": "hand", "selector": ".hand" },
+      { "zone": "pile", "pile": "draw", "selector": ".pile.draw" },
+      { "zone": "pile", "pile": "discard", "selector": ".pile.spent" },
+      { "zone": "combatant", "selector": ".combatant[data-eid]", "instance": { "attribute": "data-eid" } }
+    ]
+  },
   "live": {
     "$note": "How a target finds its live record in the fight (watchPath is the Watch row that shows it, a template like the rows) (lists are paths to arrays or single records, key is the field matched against the instance or the owner), its definition in a registry, and the rows its tip shows. A row is a template over { id, instance, owner, zone, record, def }, or pairs of an object, or a list; a row with a missing value is left out.",
     "card": {

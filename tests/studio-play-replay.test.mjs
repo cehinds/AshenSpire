@@ -200,3 +200,53 @@ test('replays are saved, exported, imported and copied as text', async () =>
     assert.deepEqual(JSON.parse(text.slice(text.indexOf('{'))).commands, [END_TURN]);
     assert.equal(new Set(store.Replays().map((record) => record.id)).size, 2);
 });
+
+test('a debug action is recorded as a command and replays to the same event stream', () =>
+{
+    const screen = {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: () => undefined,
+        Settle: () => undefined,
+        Abort: () => undefined,
+    };
+    const original = FakeWindow();
+    InstallStudioDebugBridge(original.win, new URLSearchParams());
+    const first = SeededFight();
+    RegisterCombatScreen(first, screen);
+    const enemyId = first.enemies[FIRST].id;
+    SendToGame(original, protocol.act.toGame.run, {
+        requestId: 1,
+        action: 'setHp',
+        args: {
+            targetId: enemyId,
+            value: 4,
+        },
+    });
+    SendToGame(original, protocol.act.toGame.run, {
+        requestId: 2,
+        action: 'discardCard',
+        args: { cardInstanceId: first.piles.hand[FIRST].instanceId },
+    });
+    dispatch(first, END_TURN);
+    UnregisterCombatScreen(first);
+    SetDispatchObserver(null);
+    const recorded = collected(original);
+    assert.deepEqual(
+        recorded.map((command) => command.intent.type),
+        ['debugAction', 'debugAction', 'endTurn'],
+    );
+    const result = original.posted.find((message) => message.kind === protocol.act.toStudio.result);
+    assert.equal(result.payload.ok, true);
+    assert.equal(result.payload.revert.action, 'setHp');
+
+    const replayed = FakeWindow();
+    InstallStudioDebugBridge(replayed.win, new URLSearchParams());
+    const second = SeededFight();
+    RegisterCombatScreen(second, screen);
+    SendToGame(replayed, watch.toGame.replay, { commands: recorded.map((c) => c.intent) });
+    const again = collected(replayed);
+    UnregisterCombatScreen(second);
+    assert.deepEqual(again.map((c) => c.digest), recorded.map((c) => c.digest));
+    assert.equal(second.enemies[FIRST].hp, first.enemies[FIRST].hp);
+});

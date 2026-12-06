@@ -1,0 +1,237 @@
+// Debug actions through the engine: each is one debugAction command made of the engine's own
+// opcodes and zone moves, so a seeded fight with the same commands is the same fight again.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import registry from '../src/engine/debugActions.json' with { type: 'json' };
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { createRunState } from '../src/model/state.js';
+import { createRng } from '../src/engine/rng.js';
+import { createRunCombat } from '../src/engine/runCombat.js';
+import { dispatch } from '../src/engine/combat.js';
+import { RevertOf } from '../src/engine/debugActions.js';
+import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
+
+const SEED = 11;
+const CLASS_ID = 'reaver';
+const ENEMY_ID = 'wanderingSoldier';
+const EXPANSION_VERSION = 2;
+const FIRST = 0;
+const LOW_HP = 3;
+const TYPE = registry.intentType;
+
+function seededFight()
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    return createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: [ENEMY_ID],
+    });
+}
+
+function act(combat, action, args = {})
+{
+    return dispatch(combat, {
+        type: TYPE,
+        action,
+        args,
+    });
+}
+
+function whereIs(combat, instanceId)
+{
+    return Object.entries(combat.piles)
+        .find(([, pile]) => pile.some((card) => card.instanceId === instanceId))?.[FIRST];
+}
+
+test('every action in the registry names steps and a revert that is itself an action', () =>
+{
+    Object.entries(registry.actions).forEach(([id, spec]) =>
+    {
+        assert.ok(Array.isArray(spec.steps) && spec.steps.length > 0, id);
+        if (spec.revert)
+        {
+            assert.ok(registry.actions[spec.revert.action], `${id} revert`);
+        }
+    });
+});
+
+test('set HP lowers and raises an enemy through loseHp and heal', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const full = enemy.maxHp;
+    act(combat, 'setHp', {
+        targetId: enemy.id,
+        value: LOW_HP,
+    });
+    assert.equal(enemy.hp, LOW_HP);
+    act(combat, 'setHp', {
+        targetId: enemy.id,
+        value: full,
+    });
+    assert.equal(enemy.hp, full);
+});
+
+test('set HP on the player works too', () =>
+{
+    const combat = seededFight();
+    act(combat, 'setHp', {
+        targetId: combat.player.id,
+        value: LOW_HP,
+    });
+    assert.equal(combat.player.hp, LOW_HP);
+});
+
+test('add and remove a status', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    act(combat, 'addStatus', {
+        targetId: enemy.id,
+        status: 'burn',
+        stacks: 2,
+    });
+    assert.ok(enemy.statuses.burn?.stacks >= 1);
+    act(combat, 'removeStatus', {
+        targetId: enemy.id,
+        status: 'burn',
+    });
+    assert.ok(!enemy.statuses.burn);
+});
+
+test('kill ends a one-enemy fight and Win fight does the same', () =>
+{
+    const killed = seededFight();
+    act(killed, 'kill', { targetId: killed.enemies[FIRST].id });
+    assert.equal(killed.enemies[FIRST].alive, false);
+    assert.ok(killed.result);
+    const won = seededFight();
+    act(won, 'winFight');
+    assert.ok(won.result);
+});
+
+test('Lose fight ends the fight with the player down', () =>
+{
+    const combat = seededFight();
+    act(combat, 'loseFight');
+    assert.ok(combat.result);
+    assert.ok(combat.player.hp <= 0);
+});
+
+test('card actions move, copy and upgrade a card in hand', () =>
+{
+    const combat = seededFight();
+    const [first, second, third] = combat.piles.hand;
+    act(combat, 'discardCard', { cardInstanceId: first.instanceId });
+    assert.equal(whereIs(combat, first.instanceId), 'discard');
+    act(combat, 'exhaustCard', { cardInstanceId: second.instanceId });
+    assert.equal(whereIs(combat, second.instanceId), 'exhaust');
+    act(combat, 'topOfDraw', { cardInstanceId: third.instanceId });
+    assert.equal(whereIs(combat, third.instanceId), 'draw');
+    assert.equal(combat.piles.draw[FIRST].instanceId, third.instanceId);
+    const before = combat.piles.hand.length;
+    const target = combat.piles.hand[FIRST];
+    act(combat, 'duplicateCard', { cardInstanceId: target.instanceId });
+    assert.equal(combat.piles.hand.length, before + 1);
+    assert.ok(combat.piles.hand.some((card) => card.cardId === target.cardId
+        && card.instanceId !== target.instanceId));
+});
+
+test('Force next card makes the named move the shown intent', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const moves = Object.keys(combat.registries.enemies.get(enemy.enemyId).moves);
+    const other = moves.find((id) => id !== enemy.intent?.moveId);
+    act(combat, 'forceMove', {
+        targetId: enemy.id,
+        moveId: other,
+    });
+    assert.equal(enemy.intent.moveId, other);
+});
+
+test('Draw N and the refill and heal actions use the engine opcodes', () =>
+{
+    const combat = seededFight();
+    act(combat, 'draw', { amount: 2 });
+    assert.ok(combat.piles.hand.length >= 2);
+    combat.player.hp = LOW_HP;
+    act(combat, 'healPlayer');
+    assert.equal(combat.player.hp, combat.player.maxHp);
+});
+
+test('the revert of an action is worked out from the fight before it runs', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const before = enemy.hp;
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'setHp',
+        args: {
+            targetId: enemy.id,
+            value: LOW_HP,
+        },
+    });
+    assert.deepEqual(back.args, {
+        targetId: enemy.id,
+        value: before,
+    });
+    assert.equal(RevertOf(combat, {
+        type: TYPE,
+        action: 'kill',
+        args: { targetId: enemy.id },
+    }), null);
+});
+
+test('the same debug commands in a seeded fight give the same fight', () =>
+{
+    const run = () =>
+    {
+        const combat = seededFight();
+        act(combat, 'setHp', {
+            targetId: combat.enemies[FIRST].id,
+            value: LOW_HP,
+        });
+        act(combat, 'discardCard', { cardInstanceId: combat.piles.hand[FIRST].instanceId });
+        dispatch(combat, { type: 'endTurn' });
+        return JSON.stringify({
+            log: combat.eventLog,
+            snapshot: serializeCombatSnapshot(combat),
+        });
+    };
+    assert.equal(run(), run());
+});
+
+test('upgrade marks the card upgraded and its revert undoes it; a card with no upgrade is refused', () =>
+{
+    const combat = seededFight();
+    const hasUpgrade = (card) => Boolean(combat.registries.cards.get(card.cardId).upgrade);
+    const upgradable = combat.piles.hand.find(hasUpgrade);
+    assert.ok(upgradable, 'the hand has a card with an upgrade authored');
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'upgradeCard',
+        args: { cardInstanceId: upgradable.instanceId },
+    });
+    act(combat, 'upgradeCard', { cardInstanceId: upgradable.instanceId });
+    const now = () => Object.values(combat.piles).flat()
+        .find((card) => card.instanceId === upgradable.instanceId);
+    assert.equal(now().upgraded, true);
+    dispatch(combat, back);
+    assert.equal(now().upgraded, false);
+    const plain = combat.piles.hand.find((card) => !hasUpgrade(card));
+    if (plain)
+    {
+        assert.throws(() => act(combat, 'upgradeCard', { cardInstanceId: plain.instanceId }));
+    }
+});

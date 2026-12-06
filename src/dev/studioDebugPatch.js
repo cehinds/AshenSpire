@@ -2,6 +2,9 @@
 // definition in the fight's registries (built the game's own way from what Studio authored); a
 // live change sets a fighter's value. Both wait for a safe point. Nothing here names a card.
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { SetDebugRecord } from '../model/debugOverlay.js';
+import { applyHeal, applyLoseHp } from '../engine/actions.js';
+import { getCap } from '../engine/statuses.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
 import { ValueAt } from './studioDebugPath.js';
 
@@ -27,6 +30,42 @@ function splitPath(path)
     };
 }
 
+function capOf(combat, fighter, field)
+{
+    const capField = patch.live.caps[field];
+    if (capField)
+    {
+        return fighter[capField];
+    }
+    return field === patch.live.blockField
+        ? getCap(combat, fighter, patch.live.blockCapKey)
+        : null;
+}
+
+function clamped(combat, fighter, field, value)
+{
+    const cap = capOf(combat, fighter, field);
+    return Math.max(NO_ITEMS, cap === null || cap === undefined
+        ? value
+        : Math.min(value, cap));
+}
+
+// A fighter's HP changes through the engine's own loss and heal, so death and events are normal.
+function setHp(combat, fighter, target)
+{
+    if (target === NO_ITEMS)
+    {
+        return { reason: patch.reasons.zeroHp };
+    }
+    if (target < fighter.hp)
+    {
+        applyLoseHp(combat, fighter, fighter.hp - target, patch.live.cause);
+        return null;
+    }
+    applyHeal(combat, fighter, target - fighter.hp);
+    return null;
+}
+
 function applyLive(combat, change)
 {
     const { fighterId, field } = splitPath(change.path);
@@ -39,7 +78,20 @@ function applyLive(combat, change)
     {
         return { reason: patch.reasons.unknownFighter };
     }
-    fighter[field] = change.value;
+    if (!Number.isInteger(change.value))
+    {
+        return { reason: patch.reasons.notInteger };
+    }
+    if (!fighter.alive)
+    {
+        return { reason: patch.reasons.fighterDown };
+    }
+    const value = clamped(combat, fighter, field, change.value);
+    if (field === patch.live.hpField)
+    {
+        return setHp(combat, fighter, value);
+    }
+    fighter[field] = value;
     return null;
 }
 
@@ -49,29 +101,15 @@ function recordChanges(changes, kind)
         && change.record === kind);
 }
 
-// A fight under a game profile reads its cards from the profile's content, a frozen copy, so the
-// fight gets a profile whose list holds the authored record in place of the old one.
+// A fight under a game profile reads its cards from the profile's content. The profile is hashed and
+// saved, so the authored record is laid over it in a debug-only overlay instead (model/debugOverlay.js).
 export function ReplaceProfileRecord(combat, section, record)
 {
-    const profile = combat.gameProfile;
-    const list = profile?.content?.[section];
-    if (!Array.isArray(list))
+    if (!Array.isArray(combat.gameProfile?.content?.[section]))
     {
         return false;
     }
-    const fresh = deepFreeze(structuredClone(record));
-    const replaced = list.some((own) => own.id === record.id)
-        ? list.map((own) => (own.id === record.id
-            ? fresh
-            : own))
-        : [...list, fresh];
-    combat.gameProfile = {
-        ...profile,
-        content: {
-            ...profile.content,
-            [section]: replaced,
-        },
-    };
+    SetDebugRecord(combat.registries, section, deepFreeze(structuredClone(record)));
     return true;
 }
 

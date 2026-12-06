@@ -514,7 +514,7 @@
       "max": 8
     },
     "tools/score-studio/studio/kit/dom.js": {
-      "max": 24
+      "max": 29
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
@@ -613,10 +613,16 @@
       "max": 10
     },
     "tools/score-studio/studio/playDebug/liveEditUi.js": {
-      "max": 15
+      "max": 16
     },
     "tools/score-studio/studio/playDebug/paneKit.js": {
       "max": 7
+    },
+    "tools/score-studio/studio/playDebug/playActionsFlow.js": {
+      "max": 26
+    },
+    "tools/score-studio/studio/playDebug/playActionsModel.js": {
+      "max": 6
     },
     "tools/score-studio/studio/playDebug/playDebugButtons.js": {
       "max": 14
@@ -640,7 +646,7 @@
       "max": 0
     },
     "tools/score-studio/studio/playDebug/playDebugInspectMenu.js": {
-      "max": 3
+      "max": 6
     },
     "tools/score-studio/studio/playDebug/playDebugInspectModel.js": {
       "max": 6
@@ -655,7 +661,13 @@
       "max": 0
     },
     "tools/score-studio/studio/playDebug/playDebugRows.js": {
-      "max": 11
+      "max": 12
+    },
+    "tools/score-studio/studio/playDebug/playDropOverlay.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playSandboxBar.js": {
+      "max": 13
     },
     "tools/score-studio/studio/playDebug/playSelection.js": {
       "max": 0
@@ -697,7 +709,7 @@
       "max": 17
     },
     "tools/score-studio/studio/playDebug/watchPane.js": {
-      "max": 22
+      "max": 21
     },
     "tools/score-studio/studio/playDebug/watchState.js": {
       "max": 3

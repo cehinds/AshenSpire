@@ -181,6 +181,7 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 // Headless: no document/window/localStorage/timers.
 
 import * as A from './actions.js';
+import * as DebugActions from './debugActions.js';
 import { spellCardCostSurcharge } from '../model/combatCardProfile.js';
 import {
     CardChargeRules,
@@ -999,6 +1000,46 @@ function settleBrokenEnemyStances(combat)
             enemy.planDue = false;
         }
     }
+}
+
+// What a debug action may call by name: the fight's own queue drain and enemy intent, and a card's
+// upgraded flag, which the engine's upgrade opcode sets the same way.
+const debugActionHooks = {
+    drain: (combat) => drainQueue(combat),
+    calls: {
+        forceMove: (combat, scope) => ForceEnemyMove(combat, scope.entity, scope.args.moveId),
+        upgradeInstance: (combat, scope) => SetInstanceUpgraded(combat, scope.args.cardInstanceId, true),
+        downgradeInstance: (combat, scope) => SetInstanceUpgraded(combat, scope.args.cardInstanceId, false),
+    },
+};
+
+function SetInstanceUpgraded(combat, instanceId, upgraded)
+{
+    const card = Object.values(combat.piles).flat().find((own) => own.instanceId === instanceId);
+    if (!card)
+    {
+        throw new Error(`No card '${instanceId}' in play`);
+    }
+    if (upgraded && !combat.registries.cards.get(card.cardId).upgrade && !card.upgraded)
+    {
+        throw new Error('That card has no upgrade authored');
+    }
+    card.upgraded = upgraded;
+    combat.emit('cardModified', { cardInstanceId: instanceId, cardId: card.cardId, changes: { upgraded } });
+}
+
+/** Makes this enemy's next move the named one, as its shown intent (a debug action). */
+export function ForceEnemyMove(combat, enemy, moveId)
+{
+    const def = EnemyDefinitionOf(combat.registries, enemy);
+    if (enemy.kind !== 'enemy' || !enemy.alive || !def.moves[moveId])
+    {
+        throw new Error(`Cannot force move '${moveId}'`);
+    }
+    enemy.intent = buildIntent(def.moves[moveId], moveId, enemy, combat);
+    primeEnemyCounter(combat, enemy, def.moves[moveId], moveId);
+    enemy.plannedMoves = [];
+    combat.emit('enemyMoveForced', { sourceId: enemy.id, moveId });
 }
 
 function drainQueue(combat)
@@ -2468,6 +2509,9 @@ function dispatchIntent(combat, intent)
                     intent.actionSerial,
                     intent.maneuver,
                 );
+                break;
+            case 'debugAction':
+                DebugActions.RunDebugAction(combat, intent, debugActionHooks);
                 break;
             case 'recoverControl':
             {

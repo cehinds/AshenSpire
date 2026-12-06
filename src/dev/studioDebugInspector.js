@@ -6,6 +6,7 @@ import config from './studioDebugTargets.json' with { type: 'json' };
 import { DescribeTarget, FindTarget } from './studioDebugInspect.js';
 
 const { toGame, toStudio } = protocol.inspectMessages;
+const actKinds = new Set(protocol.act.rightClickKinds);
 const POINTER_MOVE = 'pointermove';
 const POINTER_OUT = 'pointerout';
 const CONTEXT_MENU = 'contextmenu';
@@ -53,6 +54,8 @@ export function CreateInspector({
         frame: NO_FRAME,
     };
     const active = () => state.on || state.altHeld || paused();
+    // An object Studio can act on opens its menu on a right-click even while the game plays.
+    const actsOn = (element) => actKinds.has(FindTarget(element)?.kind);
 
     function describe(element)
     {
@@ -151,14 +154,14 @@ export function CreateInspector({
     // A right press while inspecting belongs to the menu, never to the game's own gestures.
     SECONDARY_PRESSES.forEach((name) => win.addEventListener(name, (event) =>
     {
-        if (event.button === SECONDARY_BUTTON && (state.on || event.altKey || paused()))
+        if (event.button === SECONDARY_BUTTON && (state.on || event.altKey || paused() || actsOn(event.target)))
         {
             event.stopPropagation();
         }
     }, CAPTURE));
     win.addEventListener(CONTEXT_MENU, (event) =>
     {
-        const found = active() && describe(event.target);
+        const found = (active() || actsOn(event.target)) && describe(event.target);
         if (!found)
         {
             return;

@@ -10,7 +10,7 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { CreatePatcher, ReplaceProfileRecord } from '../src/dev/studioDebugPatch.js';
+import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
 
 const { toGame, toStudio, kinds } = protocol.patch;
 const SEED = 11;
@@ -154,35 +154,81 @@ test('a patch with the card as authored changes nothing in a seeded fight', () =
     assert.equal(run(true), run(false));
 });
 
-test('a live change sets a fighter value, and an unknown fighter or field is reported', () =>
+function liveChange(combat, path, value)
 {
-    const combat = seededFight();
     const patch = installPatcher(combat);
-    const enemy = combat.enemies[FIRST];
     patch.apply([
         {
             kind: kinds.live,
-            path: `${enemy.id}.hp`,
-            value: NEW_HP,
-        },
-        {
-            kind: kinds.live,
-            path: 'nobody.hp',
-            value: NEW_HP,
-        },
-        {
-            kind: kinds.live,
-            path: `${enemy.id}.name`,
-            value: 'x',
+            path,
+            value,
         },
     ]);
+    return patch.posted[FIRST][1];
+}
+
+test('a live HP change goes through the engine loss and heal', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const full = enemy.maxHp;
+    assert.equal(liveChange(combat, `${enemy.id}.hp`, NEW_HP).applied, 1);
     assert.equal(enemy.hp, NEW_HP);
-    const [, result] = patch.posted[FIRST];
-    assert.equal(result.applied, 1);
-    assert.deepEqual(
-        result.failed.map((failure) => failure.reason),
-        [protocol.patch.reasons.unknownFighter, protocol.patch.reasons.unknownField],
-    );
+    assert.ok(combat.eventLog.some((event) => event.type === 'hpLost'), 'the loss is an event');
+    assert.equal(liveChange(combat, `${enemy.id}.hp`, full).applied, 1);
+    assert.equal(enemy.hp, full);
+});
+
+test('a live value is clamped to its cap and never goes below zero', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    liveChange(combat, `${enemy.id}.hp`, enemy.maxHp + 500);
+    assert.equal(enemy.hp, enemy.maxHp);
+    liveChange(combat, `${combat.player.id}.stamina`, combat.player.maxStamina + 500);
+    assert.equal(combat.player.stamina, combat.player.maxStamina);
+    liveChange(combat, `${combat.player.id}.mana`, -5);
+    assert.equal(combat.player.mana, 0);
+    liveChange(combat, `${enemy.id}.block`, -9);
+    assert.equal(enemy.block, 0);
+    liveChange(combat, `${enemy.id}.block`, 7);
+    assert.equal(enemy.block, 7);
+});
+
+test('a live value that is not a finite integer is refused and changes nothing', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const before = enemy.hp;
+    [1.5, '4', null, NaN, Infinity, { x: 1 }, [3]].forEach((value) =>
+    {
+        const result = liveChange(combat, `${enemy.id}.hp`, value);
+        assert.equal(result.applied, 0);
+        assert.equal(result.failed[FIRST].reason, protocol.patch.reasons.notInteger);
+    });
+    assert.equal(enemy.hp, before);
+});
+
+test('setting HP to zero is refused with a reason so no enemy is left alive at 0', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const before = enemy.hp;
+    const result = liveChange(combat, `${enemy.id}.hp`, 0);
+    assert.equal(result.failed[FIRST].reason, protocol.patch.reasons.zeroHp);
+    assert.equal(enemy.hp, before);
+    assert.equal(enemy.alive, true);
+    assert.equal(liveChange(combat, `${enemy.id}.hp`, -3).failed[FIRST].reason, protocol.patch.reasons.zeroHp);
+});
+
+test('an unknown fighter, an unknown field and a fallen fighter are reported', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    assert.equal(liveChange(combat, 'nobody.hp', NEW_HP).failed[FIRST].reason, protocol.patch.reasons.unknownFighter);
+    assert.equal(liveChange(combat, `${enemy.id}.name`, NEW_HP).failed[FIRST].reason, protocol.patch.reasons.unknownField);
+    enemy.alive = false;
+    assert.equal(liveChange(combat, `${enemy.id}.hp`, NEW_HP).failed[FIRST].reason, protocol.patch.reasons.fighterDown);
 });
 
 test('installing the patcher without a patch leaves a seeded fight byte-identical', () =>
@@ -199,30 +245,4 @@ test('installing the patcher without a patch leaves a seeded fight byte-identica
         return JSON.stringify(serializeCombatSnapshot(combat));
     };
     assert.equal(outcome(true), outcome(false));
-});
-
-test('a fight under a game profile gets the authored record in its profile content', () =>
-{
-    const original = Object.freeze({
-        id: 'test-card',
-        effects: [],
-    });
-    const profile = Object.freeze({
-        id: 'test-profile',
-        content: Object.freeze({ cards: Object.freeze([original]) }),
-    });
-    const combat = { gameProfile: profile };
-    const edited = {
-        id: 'test-card',
-        effects: [{ op: 'block' }],
-    };
-    assert.equal(ReplaceProfileRecord(combat, 'cards', edited), true);
-    assert.deepEqual(combat.gameProfile.content.cards[FIRST], edited);
-    assert.equal(profile.content.cards[FIRST], original, 'the frozen profile is not touched');
-    assert.equal(ReplaceProfileRecord(combat, 'cards', {
-        id: 'another',
-        effects: [],
-    }), true);
-    assert.equal(combat.gameProfile.content.cards.length, 2);
-    assert.equal(ReplaceProfileRecord({}, 'cards', edited), false, 'no profile, nothing to do');
 });

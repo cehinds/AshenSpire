@@ -4,6 +4,7 @@ import config from './playWatch.json' with { type: 'json' };
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { IsLiveValue, SetLiveValue, SubscribeLiveChanges } from './liveEditState.js';
 import { StudioText } from '../../studioText.js';
+import { OpenActMenuAt } from './playDebugInspectMenu.js';
 import { DomEvent, KeyName } from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import {
@@ -118,7 +119,7 @@ function makeEditable(row, item)
 {
     const valueCell = row.querySelector(`.${classes.value}`);
     valueCell.title = StudioText(`${EDIT_TEXT}.tip`);
-    valueCell.style.cursor = 'text';
+    valueCell.classList.add(classes.editable);
     valueCell.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -178,12 +179,38 @@ function pinnedSection()
     return [head, ...pins.map(pinnedRow)];
 }
 
+// A fighter's group opens the same menu a right-click on it in the game does.
+function bindFighterMenu(node, group)
+{
+    if (!group.role)
+    {
+        return node;
+    }
+    node.addEventListener(DomEvent.ContextMenu, (event) =>
+    {
+        event.preventDefault();
+        OpenActMenuAt(
+            {
+                x: event.clientX,
+                y: event.clientY,
+            },
+            {
+                kind: group.role,
+                id: group.name,
+                instance: group.id,
+                name: group.name,
+            },
+        );
+    });
+    return node;
+}
+
 function groupSection(group)
 {
     return [
         El(tags.div, classes.group, group.title),
         ...group.rows.map(valueRow),
-    ];
+    ].map((node) => bindFighterMenu(node, group));
 }
 
 function retryScroll(body, seen)
