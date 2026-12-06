@@ -11,40 +11,32 @@ import { HasRankPin, WithoutRankPin } from '../weightsStaging.js';
 import { scoreItemEntry } from '../itemStudio.js';
 import { state } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
-import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { CardDefToFace, ScoreCardEntry } from './cardModel.js';
 import { SyncAllViews } from './views.js';
 import { PendingWeightCount } from './weightStaging.js';
 import { GAME_SCORING_PATH, WriteScoringToGame } from './scoringPersistence.js';
-import { StudioText } from '../studioText.js';
+import {
+    CountText,
+    Notify,
+    TextGroup,
+} from './kit/text.js';
+import ranksConfig from './scoringRanks.json' with { type: 'json' };
 
-const RANK_SHIFT_LIST_LIMIT = 40;
-const PINNED_NAME_LIMIT = 8;
-const EXPORT_SHIFT_COUNT_ID = 'export-modal-shift-count';
-const EXPORT_SHIFTS_ID = 'export-modal-shifts';
-const SHIFT_UP_CLASS = 'shift-up';
-const SHIFT_DOWN_CLASS = 'shift-down';
-const MUTED_CLASS = 'studio-muted';
-const RANKS_MODAL_ID = 'ranks-modal';
-const RANKS_PINS_ID = 'ranks-modal-pins';
-const RANKS_SHIFT_COUNT_ID = 'ranks-modal-shift-count';
-const RANKS_SHIFTS_ID = 'ranks-modal-shifts';
-const RanksText = Object.freeze({
-    changesOne: 'weightsTab.ranks.changesOne',
-    changesMany: 'weightsTab.ranks.changesMany',
-    more: 'weightsTab.ranks.more',
-    shift: 'weightsTab.ranks.shift',
-    itemName: 'weightsTab.ranks.itemName',
-    noPins: 'weightsTab.ranks.noPins',
-    pins: 'weightsTab.ranks.pins',
-    pinsMore: 'weightsTab.ranks.pinsMore',
-    nameSeparator: 'weightsTab.ranks.nameSeparator',
-    validationFailed: 'weightsTab.ranks.validationFailed',
-    accepted: 'weightsTab.ranks.accepted',
-    applyFirst: 'weightsTab.staging.applyFirst',
-});
+const RANK_SHIFT_LIST_LIMIT = ranksConfig.limits.rankShiftList;
+const PINNED_NAME_LIMIT = ranksConfig.limits.pinnedNames;
+const EXPORT_SHIFT_COUNT_ID = ranksConfig.ids.exportShiftCount;
+const EXPORT_SHIFTS_ID = ranksConfig.ids.exportShifts;
+const SHIFT_UP_CLASS = ranksConfig.classes.shiftUp;
+const SHIFT_DOWN_CLASS = ranksConfig.classes.shiftDown;
+const MUTED_CLASS = ranksConfig.classes.muted;
+const RANKS_MODAL_ID = ranksConfig.ids.ranksModal;
+const RANKS_PINS_ID = ranksConfig.ids.ranksPins;
+const RANKS_SHIFT_COUNT_ID = ranksConfig.ids.ranksShiftCount;
+const RANKS_SHIFTS_ID = ranksConfig.ids.ranksShifts;
+const ranksText = TextGroup(ranksConfig.textGroups.ranks);
+const stagingText = TextGroup(ranksConfig.textGroups.staging);
 
 function isShift(shift)
 {
@@ -64,7 +56,7 @@ function rankShifts()
     const itemShifts = state.items
         .map((item) => ({
             card: {
-                name: StudioText(RanksText.itemName, {
+                name: ranksText.itemName({
                     kind: item.kind,
                     name: item.name,
                 }),
@@ -88,7 +80,7 @@ function rankShiftHtml(shift)
     const direction = shift.now > shift.before
         ? SHIFT_UP_CLASS
         : SHIFT_DOWN_CLASS;
-    const ranks = EscapeHtml(StudioText(RanksText.shift, {
+    const ranks = EscapeHtml(ranksText.shift({
         before: RankName(shift.before),
         now: RankName(shift.now),
     }));
@@ -137,16 +129,16 @@ function pinsText(pinned)
 {
     if (!pinned.length)
     {
-        return StudioText(RanksText.noPins);
+        return ranksText.noPins();
     }
     const names = pinned
         .slice(0, PINNED_NAME_LIMIT)
         .map((def) => def.name)
-        .join(StudioText(RanksText.nameSeparator));
-    const key = pinned.length > PINNED_NAME_LIMIT
-        ? RanksText.pinsMore
-        : RanksText.pins;
-    return StudioText(key, {
+        .join(ranksText.nameSeparator());
+    const entry = pinned.length > PINNED_NAME_LIMIT
+        ? ranksText.pinsMore
+        : ranksText.pins;
+    return entry({
         count: pinned.length,
         names,
     });
@@ -188,15 +180,19 @@ export function RenderRankShiftList(
     listId = EXPORT_SHIFTS_ID,
 )
 {
-    document.getElementById(countId).textContent = shifts.length === 1
-        ? StudioText(RanksText.changesOne)
-        : StudioText(RanksText.changesMany, { count: shifts.length });
+    document.getElementById(countId).textContent = CountText(
+        {
+            one: ranksText.changesOne,
+            many: ranksText.changesMany,
+        },
+        shifts.length,
+    );
     const list = document.getElementById(listId);
     const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map(rankShiftHtml);
     const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
     if (hidden > 0)
     {
-        const more = EscapeHtml(StudioText(RanksText.more, { count: hidden }));
+        const more = EscapeHtml(ranksText.more({ count: hidden }));
         shown.push(`<li class="${MUTED_CLASS}">${more}</li>`);
     }
     list.innerHTML = shown.join('');
@@ -208,13 +204,13 @@ export function OpenAcceptRanksDialog()
 {
     if (PendingWeightCount() > 0)
     {
-        Toast(StudioText(RanksText.applyFirst));
+        Notify(stagingText.applyFirst);
         return;
     }
     const errors = ValidateScoringConfig(state.scoring);
     if (errors.length)
     {
-        Toast(StudioText(RanksText.validationFailed, { error: errors[0] }));
+        Notify(ranksText.validationFailed, { error: errors[0] });
         return;
     }
     const pinned = stalePinnedCards();
@@ -249,7 +245,7 @@ export async function AcceptNewRanks()
         }
     }
     const moved = rankShifts().length;
-    const note = StudioText(RanksText.accepted, { count: moved });
+    const note = ranksText.accepted({ count: moved });
     const written = await WriteScoringToGame(GAME_SCORING_PATH, note);
     if (!written && pinned.length)
     {

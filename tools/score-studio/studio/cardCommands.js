@@ -8,6 +8,10 @@ import {
     studioCardOverrides,
 } from './studioCore.js';
 import { Toast } from './toast.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import {
@@ -43,7 +47,6 @@ import {
     NextInDisplayedOrder,
     SelectionOptions,
 } from '../workingContext.js';
-import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
 import {
     DomIds,
@@ -51,18 +54,9 @@ import {
     FillConfigTemplate,
 } from './kit/studioConfig.js';
 
-const ID_RADIX = 36;
+const ID_RADIX = commandTable.idRadix;
 const buttonIds = commandTable.buttonIds;
-const CommandText = Object.freeze({
-    blankAdded: 'cardsTab.cardCommands.blankAdded',
-    templateAdded: 'cardsTab.cardCommands.templateAdded',
-    copyName: 'cardsTab.cardCommands.copyName',
-    duplicated: 'cardsTab.cardCommands.duplicated',
-    reverted: 'cardsTab.cardCommands.reverted',
-    protected: 'cardsTab.cardCommands.protected',
-    deletedWithNext: 'cardsTab.cardCommands.deletedWithNext',
-    deletedWithoutNext: 'cardsTab.cardCommands.deletedWithoutNext',
-});
+const commandText = TextGroup(commandTable.textGroup);
 
 // One Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
 function insertNewCard(build, { autoName = false, message })
@@ -117,7 +111,7 @@ export function DuplicateSelectedCard(name = '')
     const copy = NormalizeStudioCard({
         ...Clone(source),
         id: `${commandTable.copyIdPrefix}${Date.now().toString(ID_RADIX)}`,
-        name: name || StudioText(CommandText.copyName, { name: source.name }),
+        name: name || commandText.copyName({ name: source.name }),
         _custom: true,
         _edited: true,
         _autoName: !name,
@@ -128,10 +122,10 @@ export function DuplicateSelectedCard(name = '')
     SaveDraft();
     // Saving can rename an auto-named copy, so the toast reads the name the card has now.
     const shownName = state.cards.find((card) => card.id === copy.id)?.name ?? copy.name;
-    Toast(StudioText(CommandText.duplicated, {
+    Notify(commandText.duplicated, {
         source: source.name,
         name: shownName,
-    }));
+    });
     return copy;
 }
 
@@ -181,16 +175,16 @@ function resetCard()
     RenderCardsGrid();
     RenderInspector();
     SaveDraft();
-    Toast(StudioText(CommandText.reverted, { name: original.name }));
+    Notify(commandText.reverted, { name: original.name });
 }
 
 function deletedMessage(removed, next)
 {
     if (!next)
     {
-        return StudioText(CommandText.deletedWithoutNext, { removed: removed.name });
+        return commandText.deletedWithoutNext({ removed: removed.name });
     }
-    return StudioText(CommandText.deletedWithNext, {
+    return commandText.deletedWithNext({
         removed: removed.name,
         next: next.name,
     });
@@ -207,7 +201,7 @@ function deleteCard()
     const plan = removeAddedCardsFromState(state, [removed.id]);
     if (!plan.removedIds.length)
     {
-        Toast(StudioText(CommandText.protected));
+        Notify(commandText.protected);
         return;
     }
     const nextId = NextInDisplayedOrder(
@@ -230,7 +224,7 @@ export function CreateBlankCard()
 {
     insertNewCard(blankCard, {
         autoName: false,
-        message: StudioText(CommandText.blankAdded),
+        message: commandText.blankAdded(),
     });
 }
 
@@ -249,7 +243,7 @@ export function CreateCardFromTemplate(template)
     };
     insertNewCard(buildCard, {
         autoName: true,
-        message: StudioText(CommandText.templateAdded, { name: template.name }),
+        message: commandText.templateAdded({ name: template.name }),
     });
 }
 

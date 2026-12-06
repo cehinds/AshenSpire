@@ -2,7 +2,7 @@
 // the categories, and the scoring layer switches.
 import menuConfig from './weightBulkMenu.json' with { type: 'json' };
 import { state } from './studioState.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import { BuildWeightGroups } from './weightRows.js';
 import { ApplyWeightEdit, ShownScoring } from './weightStaging.js';
 import { CurrentShownWeightEntries, RenderWeights } from './weightsPanel.js';
@@ -135,7 +135,7 @@ function storeAndShow(
 {
     StoreWeightSettings(settings);
     RenderWeights({ shifts: false });
-    Toast(StudioText(doneKey, tokens));
+    Notify(doneKey, tokens);
 }
 
 async function resetShown()
@@ -147,7 +147,7 @@ async function resetShown()
     }
     const settings = CurrentWeightSettings();
     const count = stageOnRows(keysOf(entries), (rows) => ResetToDefault(rows, settings));
-    Toast(StudioText(text.resetDoneKey, { count }));
+    Notify(text.resetDoneKey, { count });
 }
 
 async function setShownAsDefault()
@@ -179,17 +179,17 @@ async function zeroShown()
         return;
     }
     const counts = stageOnRows(keysOf(entries), (rows) => SetToZero(rows));
-    Toast(StudioText(text.zeroDoneKey, {
+    Notify(text.zeroDoneKey, {
         count: counts.changed,
         skipped: counts.skipped,
-    }));
+    });
 }
 
 function exportShown()
 {
     const entries = CurrentShownWeightEntries();
     downloadJsonFile(WeightsExportFileName, WeightsExport(entries, CurrentWeightSettings()));
-    Toast(StudioText(text.exportDoneKey, { count: entries.length }));
+    Notify(text.exportDoneKey, { count: entries.length });
 }
 
 function chooseImportFile()
@@ -341,12 +341,12 @@ export async function ImportWeightsFile(event)
     input.value = '';
     if (!IsWeightsImport(imported))
     {
-        Toast(StudioText(text.importInvalidKey, { name: file.name }));
+        Notify(text.importInvalidKey, { name: file.name });
         return;
     }
     StoreWeightSettings(MergeWeightSettings(CurrentWeightSettings(), imported));
     const counts = stageOnRows(null, (rows) => ApplyImportedWeights(rows, imported.weights));
-    Toast(StudioText(text.importDoneKey, counts));
+    Notify(text.importDoneKey, counts);
 }
 
 /** The category the filter shows, or null when it shows All or Naming. */
@@ -398,10 +398,10 @@ export function ToggleScoringLayer(event, input)
     const stateKey = enabled
         ? text.layerOnKey
         : text.layerOffKey;
-    Toast(StudioText(text.layerDoneKey, {
+    Notify(text.layerDoneKey, {
         layer: LayerLabel(layerId),
         state: StudioText(stateKey),
-    }));
+    });
 }
 
 /** Each menu item's action, by the action name weightBulkMenu.json gives it. */

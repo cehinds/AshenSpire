@@ -22,6 +22,7 @@ import {
 import { FormatScore, RoundedScore } from './inspectorScore.js';
 import { COUNT_RULE_FALLBACKS } from './weightRows.js';
 import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import {
     AreaEnemyCount,
     AreaPartKey,
@@ -37,58 +38,8 @@ const TARGET_LABELS = Object.freeze({
     ally: 'weightsTab.breakdownTargets.ally',
     allAllies: 'weightsTab.breakdownTargets.allAllies',
 });
-const BreakdownText = Object.freeze({
-    noScoreEffect: 'weightsTab.breakdown.noScoreEffect',
-    rarityTitle: 'weightsTab.breakdown.rarityTitle',
-    targetChanged: 'weightsTab.breakdown.targetChanged',
-    targetSame: 'weightsTab.breakdown.targetSame',
-    neutralChanged: 'weightsTab.breakdown.neutralChanged',
-    campSeparator: 'weightsTab.breakdown.campSeparator',
-    pill: 'weightsTab.breakdown.pill',
-    pillCounted: 'weightsTab.breakdown.pillCounted',
-    override: 'weightsTab.breakdown.override',
-    overrideTitle: 'weightsTab.breakdown.overrideTitle',
-    chipTitle: 'weightsTab.breakdown.chipTitle',
-    wasRank: 'weightsTab.breakdown.wasRank',
-    rankPill: 'weightsTab.breakdown.rankPill',
-    partPill: 'weightsTab.breakdown.partPill',
-    formula: 'weightsTab.breakdown.formula',
-    formulaOverridden: 'weightsTab.breakdown.formulaOverridden',
-    formulaSum: 'weightsTab.breakdown.formulaSum',
-    formulaOverriddenSum: 'weightsTab.breakdown.formulaOverriddenSum',
-    partTerm: 'weightsTab.breakdown.partTerm',
-    partTermSeparator: 'weightsTab.breakdown.partTermSeparator',
-    cardRow: 'weightsTab.breakdown.cardRow',
-    partsRow: 'weightsTab.breakdown.partsRow',
-    none: 'weightsTab.breakdown.none',
-    math: 'weightsTab.breakdown.math',
-    areaPart: 'weightsTab.breakdown.areaPart',
-    multiplierPart: 'weightsTab.breakdown.multiplierPart',
-    areaPartTitle: 'weightsTab.breakdown.areaPartTitle',
-});
-const MathText = Object.freeze({
-    cost: 'weightsTab.breakdownMath.cost',
-    costPositive: 'weightsTab.breakdownMath.costPositive',
-    area: 'weightsTab.breakdownMath.area',
-    categoryMultiplier: 'weightsTab.breakdownMath.categoryMultiplier',
-    categoryFlat: 'weightsTab.breakdownMath.categoryFlat',
-    keywordFlat: 'weightsTab.breakdownMath.keywordFlat',
-    keywordMultiplier: 'weightsTab.breakdownMath.keywordMultiplier',
-    status: 'weightsTab.breakdownMath.status',
-    weight: 'weightsTab.breakdownMath.weight',
-    authored: 'weightsTab.breakdownMath.authored',
-    poise: 'weightsTab.breakdownMath.poise',
-    effectCount: 'weightsTab.breakdownMath.effectCount',
-    drawbackCount: 'weightsTab.breakdownMath.drawbackCount',
-    rawScore: 'weightsTab.breakdownMath.rawScore',
-    roundedSum: 'weightsTab.breakdownMath.roundedSum',
-    rarityDiscount: 'weightsTab.breakdownMath.rarityDiscount',
-    rarityCell: 'weightsTab.breakdownMath.rarityCell',
-    cp: 'weightsTab.breakdownMath.cp',
-    cpCell: 'weightsTab.breakdownMath.cpCell',
-    override: 'weightsTab.breakdownMath.override',
-    areaPart: 'weightsTab.breakdownMath.areaPart',
-});
+const breakdownText = TextGroup('weightsTab.breakdown');
+const mathText = TextGroup('weightsTab.breakdownMath');
 const SINGLE_ENEMY_COUNT = 1;
 const DEFAULT_AREA_TAG = 'targeting:area';
 const SINGLE_TARGET_TAG = 'targeting:single';
@@ -254,7 +205,7 @@ function rarityScoreRow(scored)
         label: Capitalise(scored.rarity),
         value,
         text: signedDelta(value),
-        title: StudioText(BreakdownText.rarityTitle, { discount }),
+        title: breakdownText.rarityTitle({ discount }),
     };
 }
 
@@ -281,9 +232,9 @@ function targetScoreRow(def, scored)
             );
             neutral.tags.push(SINGLE_TARGET_TAG);
         });
-    const titleKey = targetDelta
-        ? BreakdownText.targetChanged
-        : BreakdownText.targetSame;
+    const titleEntry = targetDelta
+        ? breakdownText.targetChanged
+        : breakdownText.targetSame;
     return {
         field: PropertyField.target,
         label: targetLabel(target),
@@ -292,7 +243,7 @@ function targetScoreRow(def, scored)
             : null,
         value: targetDelta,
         text: signedDelta(targetDelta),
-        title: StudioText(titleKey),
+        title: titleEntry(),
     };
 }
 
@@ -336,7 +287,7 @@ function neutralProperties(face)
     const campLabel = categories
         .filter(category => SCHOOL_CAMPS.includes(category))
         .map(Capitalise)
-        .join(StudioText(BreakdownText.campSeparator));
+        .join(breakdownText.campSeparator());
     return [
         [
             PropertyField.cardClass,
@@ -363,15 +314,15 @@ function neutralPropertyRow(face, [
 ])
 {
     const delta = rawScoreDelta(face, neutralize);
-    const titleKey = delta
-        ? BreakdownText.neutralChanged
-        : BreakdownText.noScoreEffect;
+    const titleEntry = delta
+        ? breakdownText.neutralChanged
+        : breakdownText.noScoreEffect;
     return {
         field,
         label,
         value: delta,
         text: signedDelta(delta),
-        title: StudioText(titleKey),
+        title: titleEntry(),
     };
 }
 
@@ -395,12 +346,12 @@ function propertyPillText(row)
 {
     if (!row.count)
     {
-        return StudioText(BreakdownText.pill, {
+        return breakdownText.pill({
             label: row.label,
             score: row.text,
         });
     }
-    return StudioText(BreakdownText.pillCounted, {
+    return breakdownText.pillCounted({
         label: row.label,
         count: row.count,
         score: row.text,
@@ -422,14 +373,14 @@ function cardBreakdownPills(
     );
     if (scored.overridden)
     {
-        const text = StudioText(BreakdownText.override, {
+        const text = breakdownText.override({
             rank: RankName(scored.rank),
             cp: scored.cp,
         });
         pills.push(breakdownPill(
             text,
             null,
-            StudioText(BreakdownText.overrideTitle),
+            breakdownText.overrideTitle(),
         ));
     }
     return pills.join('');
@@ -468,7 +419,7 @@ function renderFieldChips(
             continue;
         }
         chipElement.className = `${FEATURE_SCORE_CLASS} ${chipTone(row.value)}`;
-        chipElement.title = StudioText(BreakdownText.chipTitle, {
+        chipElement.title = breakdownText.chipTitle({
             label: row.label,
             score: row.text,
             title: row.title,
@@ -483,7 +434,7 @@ function wasRankText(def, scored)
     const baseRank = state.baselineRanks[def.id];
     const shifted = baseRank !== undefined && baseRank !== scored.rank;
     return shifted
-        ? StudioText(BreakdownText.wasRank, { rank: RankName(baseRank) })
+        ? breakdownText.wasRank({ rank: RankName(baseRank) })
         : '';
 }
 
@@ -491,7 +442,7 @@ function rankPillHtml(def, scored)
 {
     const wasText = wasRankText(def, scored);
     const rankTitle = EscapeHtml(`${ActForRank(scored.rank)}${wasText}`);
-    const rank = StudioText(BreakdownText.rankPill, {
+    const rank = breakdownText.rankPill({
         rank: RankName(scored.rank),
         cp: scored.cp,
     });
@@ -507,7 +458,7 @@ function multiplierLabel(key)
         : null;
     const weight = state.scoring.categories?.[category];
     return weight?.multiplier
-        ? StudioText(BreakdownText.multiplierPart, {
+        ? breakdownText.multiplierPart({
             part: key,
             weight: weight.weight,
         })
@@ -520,8 +471,8 @@ function partLabelAndTitle(scored, key)
     {
         const count = AreaEnemyCount(state.scoring);
         return {
-            label: StudioText(BreakdownText.areaPart, { count }),
-            title: StudioText(BreakdownText.areaPartTitle, { count }),
+            label: breakdownText.areaPart({ count }),
+            title: breakdownText.areaPartTitle({ count }),
         };
     }
     return {
@@ -542,7 +493,7 @@ function partPillsHtml(scored)
         .map(([key, value]) =>
         {
             const { label, title } = partLabelAndTitle(scored, key);
-            const text = StudioText(BreakdownText.partPill, {
+            const text = breakdownText.partPill({
                 part: label,
                 score: FormatScore(value),
             });
@@ -560,11 +511,11 @@ function partsSumText(scored)
 {
     return Object.entries(scored.parts || {})
         .filter(([, value]) => RoundedScore(value) !== 0)
-        .map(([key, value]) => StudioText(BreakdownText.partTerm, {
+        .map(([key, value]) => breakdownText.partTerm({
             part: partLabelAndTitle(scored, key).label,
             score: FormatScore(value),
         }))
-        .join(StudioText(BreakdownText.partTermSeparator));
+        .join(breakdownText.partTermSeparator());
 }
 
 function cpFormulaText(scored)
@@ -583,30 +534,30 @@ function cpFormulaText(scored)
         overrideRank: RankName(scored.rank),
     };
     const withSum = scored.overridden
-        ? BreakdownText.formulaOverriddenSum
-        : BreakdownText.formulaSum;
-    const key = sum
+        ? breakdownText.formulaOverriddenSum
+        : breakdownText.formulaSum;
+    const entry = sum
         ? withSum
         : scored.overridden
-            ? BreakdownText.formulaOverridden
-            : BreakdownText.formula;
-    return StudioText(key, tokens);
+            ? breakdownText.formulaOverridden
+            : breakdownText.formula;
+    return entry(tokens);
 }
 
 function breakdownRowHtml(
     kind,
-    labelKey,
+    labelEntry,
     pillsHtml,
 )
 {
-    const label = EscapeHtml(StudioText(labelKey));
+    const label = EscapeHtml(labelEntry());
     const labelHtml = `<span class="breakdown-label">${label}</span>`;
     return `<div class="breakdown-row" data-breakdown="${kind}">${labelHtml}${pillsHtml}</div>`;
 }
 
 function noPartsHtml()
 {
-    return `<span class="${MUTED_CLASS}">${EscapeHtml(StudioText(BreakdownText.none))}</span>`;
+    return `<span class="${MUTED_CLASS}">${EscapeHtml(breakdownText.none())}</span>`;
 }
 
 function costFormula(
@@ -615,10 +566,10 @@ function costFormula(
     unit,
 )
 {
-    const key = cost.multiplier === true
-        ? MathText.costPositive
-        : MathText.cost;
-    return StudioText(key, {
+    const entry = cost.multiplier === true
+        ? mathText.costPositive
+        : mathText.cost;
+    return entry({
         amount: face[unit.toLowerCase()],
         unit,
         weight: cost.weight,
@@ -628,7 +579,7 @@ function costFormula(
 function areaNote(area)
 {
     return area > 1
-        ? StudioText(MathText.area, { count: area })
+        ? mathText.area({ count: area })
         : '';
 }
 
@@ -638,18 +589,18 @@ function categoryFormula(scoring, key)
     const weight = scoring.categories?.[category];
     if (weight?.multiplier)
     {
-        return StudioText(MathText.categoryMultiplier, { weight: weight.weight });
+        return mathText.categoryMultiplier({ weight: weight.weight });
     }
-    return StudioText(MathText.categoryFlat, { category: Capitalise(category) });
+    return mathText.categoryFlat({ category: Capitalise(category) });
 }
 
 function keywordFormula(keyword)
 {
     if (keyword.flat !== undefined)
     {
-        return StudioText(MathText.keywordFlat, { value: keyword.flat });
+        return mathText.keywordFlat({ value: keyword.flat });
     }
-    return StudioText(MathText.keywordMultiplier, { value: keyword.multiplier });
+    return mathText.keywordMultiplier({ value: keyword.multiplier });
 }
 
 function featureFormula(
@@ -666,12 +617,12 @@ function featureFormula(
     const status = scoring.statuses?.[key];
     if (!status)
     {
-        return StudioText(MathText.weight);
+        return mathText.weight();
     }
     const statusArea = status.target === ENEMY_TARGET
         ? areaNote(area)
         : '';
-    return StudioText(MathText.status, {
+    return mathText.status({
         rounds: scoring.model?.R || DEFAULT_STATUS_ROUNDS,
         area: statusArea,
     });
@@ -685,7 +636,7 @@ function authoredFormula(
     area,
 )
 {
-    return StudioText(MathText.authored, {
+    return mathText.authored({
         final: finalAmount,
         authored,
         weight: effectWeight.weight,
@@ -722,7 +673,7 @@ function amountFormula(
             '',
         );
     }
-    return StudioText(MathText.poise, {
+    return mathText.poise({
         amount: face.poise,
         weight: effects.poiseDamage.weight,
         per: effects.poiseDamage.per,
@@ -735,10 +686,10 @@ function countRuleFormula(scoring, key)
     if (key === PartKey.effectCount)
     {
         const weight = scoring.effectCount?.weight ?? COUNT_RULE_FALLBACKS.effectCount;
-        return StudioText(MathText.effectCount, { weight });
+        return mathText.effectCount({ weight });
     }
     const weight = scoring.drawbackCount?.weight ?? COUNT_RULE_FALLBACKS.drawbackCount;
-    return StudioText(MathText.drawbackCount, { weight });
+    return mathText.drawbackCount({ weight });
 }
 
 // The formula behind one score part, as the Math table prints it.
@@ -786,7 +737,7 @@ function partFormulaText(scored, key)
 {
     if (key === AreaPartKey)
     {
-        return StudioText(MathText.areaPart, { count: mathAreaCount(scored) });
+        return mathText.areaPart({ count: mathAreaCount(scored) });
     }
     return partFormula(
         scored,
@@ -826,12 +777,12 @@ function mathAreaCount(scored)
 // valueCell is the value cell's class attribute value, quotes included, then the value.
 function mathTotalRowHtml(
     rowClass,
-    labelKey,
+    labelEntry,
     formula,
     valueCell,
 )
 {
-    const label = EscapeHtml(StudioText(labelKey));
+    const label = EscapeHtml(labelEntry());
     const formulaHtml = EscapeHtml(formula);
     const cells = `<td>${label}</td><td class="formula">${formulaHtml}</td>`
         + `<td class=${valueCell}</td>`;
@@ -841,9 +792,9 @@ function mathTotalRowHtml(
 function cpCellText(scored)
 {
     const override = scored.overridden
-        ? StudioText(MathText.override)
+        ? mathText.override()
         : '';
-    return StudioText(MathText.cpCell, {
+    return mathText.cpCell({
         rank: RankName(scored.rank),
         act: ActForRank(scored.rank),
         override,
@@ -855,26 +806,26 @@ function mathTotalsHtml(scored, discount)
     const discountText = discount
         ? `${MINUS_SIGN}${EscapeHtml(discount)}`
         : ZERO_TEXT;
-    const rarityText = StudioText(MathText.rarityCell, {
+    const rarityText = mathText.rarityCell({
         rarity: scored.rarity,
         discount,
     });
     return [
         mathTotalRowHtml(
             TOTAL_ROW_CLASS,
-            MathText.rawScore,
-            StudioText(MathText.roundedSum),
+            mathText.rawScore,
+            mathText.roundedSum(),
             `"num">${EscapeHtml(scored.raw)}`,
         ),
         mathTotalRowHtml(
             '',
-            MathText.rarityDiscount,
+            mathText.rarityDiscount,
             rarityText,
             `"num neg">${discountText}`,
         ),
         mathTotalRowHtml(
             TOTAL_ROW_CLASS,
-            MathText.cp,
+            mathText.cp,
             cpCellText(scored),
             `"num">${EscapeHtml(scored.cp)}`,
         ),
@@ -919,21 +870,21 @@ export function RenderScoreParts(def, fullScored)
         propertyScores,
     );
     const partPills = partPillsHtml(scored) || noPartsHtml();
-    const mathLabel = EscapeHtml(StudioText(BreakdownText.math));
+    const mathLabel = EscapeHtml(breakdownText.math());
     const formula = EscapeHtml(cpFormulaText(scored));
     partsElement.innerHTML = `
     ${rankPillHtml(def, scored)}
     ${
         breakdownRowHtml(
             BreakdownKind.card,
-            BreakdownText.cardRow,
+            breakdownText.cardRow,
             cardPills,
         )
     }
     ${
         breakdownRowHtml(
             BreakdownKind.parts,
-            BreakdownText.partsRow,
+            breakdownText.partsRow,
             partPills,
         )
     }

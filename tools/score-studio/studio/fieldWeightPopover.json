@@ -12,5 +12,30 @@
   "role": "dialog",
   "edgeMarginPx": 8,
   "scrollOverflow": "auto",
-  "pixelUnit": "px"
+  "pixelUnit": "px",
+  "textGroup": "contextMenu.weightPopover",
+  "events": {
+    "change": "change",
+    "click": "click",
+    "keyDown": "keydown",
+    "pointerDown": "pointerdown"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "label": "label",
+    "input": "input",
+    "button": "button"
+  },
+  "attributes": {
+    "role": "role",
+    "ariaLabel": "aria-label"
+  },
+  "keys": {
+    "escape": "Escape",
+    "enter": "Enter"
+  },
+  "buttonType": "button",
+  "noClass": "",
+  "capture": true
 }

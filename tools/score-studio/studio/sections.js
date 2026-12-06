@@ -1,8 +1,7 @@
 // Collapsible sections from sections.json: each remembers whether it is open, and
 // Collapse or Expand sections folds or opens them all. Wire() adds those listeners.
 import sectionTable from './sections.json' with { type: 'json' };
-import { Toast } from './toast.js';
-import { StudioText } from '../studioText.js';
+import { Notify } from './kit/text.js';
 import {
     ReadStoredJson,
     WriteStoredJson,
@@ -43,7 +42,7 @@ function setAllSectionsOpen(open)
     const toastKey = open
         ? sectionTable.expandedToastKey
         : sectionTable.collapsedToastKey;
-    Toast(StudioText(toastKey));
+    Notify(toastKey);
 }
 
 /** Restores a section's stored open state and stores each toggle; header controls do not toggle. */

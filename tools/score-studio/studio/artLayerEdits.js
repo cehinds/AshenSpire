@@ -3,7 +3,7 @@
 import layerTable from './artLayerEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import {
     PushHistory,
     RefreshDirtyStatus,
@@ -36,31 +36,24 @@ import {
     SelectionOptions,
     ToGalleryKind,
 } from '../workingContext.js';
-import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze(layerTable.fieldIds);
-const LAYER_CARD_SELECTOR = '.layer-card';
-const LIST_LAYER_CARDS_SELECTOR = '#art-layers-list .layer-card';
-const SELECTED_CLASS = 'is-selected';
-const ID_RADIX = 36;
-const JSON_TYPE = 'application/json';
-const POST_METHOD = 'POST';
-const CONTENT_TYPE_HEADER = 'Content-Type';
-const JSON_INDENT = 2;
-const SAVE_FAILED_TEXT = 'artTab.layerEdits.saveFailed';
-const LINK_TAG = 'a';
+const LAYER_CARD_SELECTOR = layerTable.layerCardSelector;
+const LIST_LAYER_CARDS_SELECTOR = layerTable.listLayerCardsSelector;
+const SELECTED_CLASS = layerTable.selectedClass;
+const ID_RADIX = layerTable.idRadix;
+const JSON_TYPE = layerTable.jsonType;
+const POST_METHOD = layerTable.postMethod;
+const CONTENT_TYPE_HEADER = layerTable.contentTypeHeader;
+const JSON_INDENT = layerTable.jsonIndent;
+const SAVE_FAILED_TEXT = layerTable.saveFailedToastKey;
+const LINK_TAG = layerTable.linkTag;
 const StateField = Object.freeze({
-    [GalleryKind.Cards]: Object.freeze({
-        layers: 'artLayers',
-        repo: 'repoArtLayers',
-    }),
-    [GalleryKind.Items]: Object.freeze({
-        layers: 'itemArtLayers',
-        repo: 'repoItemArtLayers',
-    }),
+    [GalleryKind.Cards]: Object.freeze(layerTable.stateFields.cards),
+    [GalleryKind.Items]: Object.freeze(layerTable.stateFields.items),
 });
-const NO_SCROLL = Object.freeze({ preventScroll: true });
+const NO_SCROLL = Object.freeze(layerTable.noScroll);
 const LayerActions = Object.freeze({
     showTarget: showArtTarget,
     addLayer,
@@ -311,14 +304,14 @@ async function saveLayers()
         state[fields.repo] = Clone(state[fields.layers]);
         WriteDraftNow();
         RefreshDirtyStatus();
-        Toast(StudioText(target.savedToastKey, {
+        Notify(target.savedToastKey, {
             count: data.layerCount,
             path: data.path,
-        }));
+        });
     }
     catch (error)
     {
-        Toast(StudioText(SAVE_FAILED_TEXT, { message: error.message }));
+        Notify(SAVE_FAILED_TEXT, { message: error.message });
     }
 }
 

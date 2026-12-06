@@ -57,7 +57,7 @@ test('Studio modules read their exported storage keys from config/storage.json',
     assert.equal(GALLERY_ZOOM_KEYS.cards, StorageKeys.galleryZoomCards);
     assert.equal(GALLERY_ZOOM_KEYS.items, StorageKeys.galleryZoomItems);
     assert.equal(
-        StorageKey(inspectorConfig.inspectorWidth.storageKey),
+        StorageKey(inspectorConfig.inspectorWidth.storageName),
         StorageKeys.inspectorWidth,
     );
 });

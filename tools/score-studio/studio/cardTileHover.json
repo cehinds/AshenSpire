@@ -4,6 +4,21 @@
   "idAttribute": "data-card-id",
   "columnClass": "studio-tile-actions",
   "buttonClass": "s-btn s-btn-sm studio-tile-action",
+  "editAction": "edit",
+  "groupRole": "group",
+  "buttonType": "button",
+  "textGroup": "contextMenu.hover",
+  "tags": {
+    "button": "button",
+    "div": "div"
+  },
+  "attributes": {
+    "role": "role",
+    "ariaLabel": "aria-label"
+  },
+  "events": {
+    "click": "click"
+  },
   "buttons": [
     {
       "id": "edit",

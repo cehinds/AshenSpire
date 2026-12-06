@@ -1,0 +1,26 @@
+{
+  "$note": "Auto-name configuration, read by studio/naming.js: page element ids, text group, studio card field names and boolean defaults for auto-naming and syncing.",
+  "ids": {
+    "nameInput": "edit-name",
+    "sheetTitle": "inspector-sheet-title",
+    "cardPreview": "inspector-card-preview",
+    "nameHint": "name-hint"
+  },
+  "textGroup": "cardsTab.naming",
+  "faceUpgradeLevel": 0,
+  "objectType": "object",
+  "fields": {
+    "$note": "Studio-only flags stored on a card object while editing.",
+    "autoName": "_autoName",
+    "nameRoll": "_nameRoll",
+    "edited": "_edited"
+  },
+  "defaults": {
+    "$note": "Behaviour defaults for SyncAutoNames and AutoNameSelectedCards.",
+    "syncRender": true,
+    "enableAutoNameOnSelect": true,
+    "markEditedOnAutoName": true,
+    "draftAutoName": false,
+    "rollStep": 1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$note": "Card face rendering and rank badge config, read by studio/cardFace.js: allowed layer blend modes, default layer geometry, CSS classes/tags/styles, rank shift names and the rank badge StudioText group.",
+  "allowedBlendModes": [
+    "normal",
+    "screen",
+    "multiply",
+    "overlay",
+    "color"
+  ],
+  "defaultBlendMode": "normal",
+  "layerDefault": {
+    "$note": "Where an art layer sits when its own position, size, opacity or z-order is missing.",
+    "x": 50,
+    "y": 50,
+    "scale": 80,
+    "opacity": 100,
+    "zIndex": 1
+  },
+  "percent": 100,
+  "percentUnit": "%",
+  "rankBadgeClass": "studio-rank-badge",
+  "rankBadgeSelector": ":scope > .studio-rank-badge",
+  "rankBadgeTextGroup": "editorDock.rankBadge",
+  "rankShift": {
+    "same": "same",
+    "up": "up",
+    "down": "down"
+  },
+  "customLayerOverlayClass": "studio-custom-layer-overlay",
+  "mutedClass": "studio-muted",
+  "faceErrorStyle": "padding:10px;text-align:center;",
+  "tags": {
+    "inline": "span",
+    "block": "div",
+    "image": "img"
+  },
+  "layerStyle": {
+    "$note": "The fixed parts of an art layer image's style; position, size and blend come from the layer.",
+    "position": "absolute",
+    "objectFit": "contain",
+    "transform": "translate(-50%,-50%)",
+    "pointerEvents": "none"
+  }
+}

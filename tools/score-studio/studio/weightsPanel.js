@@ -22,19 +22,15 @@ import {
 import { RefreshWeightBulkMenu } from './weightBulkMenu.js';
 import { RenderAddWeightRow } from './weightUsageUi.js';
 import { RenderTurnedOffWeights } from './turnedOffWeights.js';
-import { StudioText } from '../studioText.js';
+import { CountText } from './kit/text.js';
 import { BindControls } from './kit/controlBinder.js';
 import panelTable from './weightsPanel.json' with { type: 'json' };
 
 const panelIds = panelTable.ids;
-const WEIGHTS_VIEW = 'weights';
-const SCORING_NOTE_PREFIX = '$';
-const TAG_FEATURE = 'tag';
-const GapsText = Object.freeze({
-    one: 'weightsTab.descriptionGaps.one',
-    many: 'weightsTab.descriptionGaps.many',
-    none: 'weightsTab.descriptionGaps.none',
-});
+const WEIGHTS_VIEW = panelTable.weightsView;
+const SCORING_NOTE_PREFIX = panelTable.scoringNotePrefix;
+const TAG_FEATURE = panelTable.tagFeature;
+const GAPS_TEXT_PREFIX = panelTable.gapsTextGroup;
 
 // How many scoring tags have no description from the game or the scoring table.
 function renderDescriptionGaps()
@@ -49,15 +45,7 @@ function renderDescriptionGaps()
             key[0] !== SCORING_NOTE_PREFIX && DescribeFeature(TAG_FEATURE, key).missing
         )
         .length;
-    if (!missing)
-    {
-        gaps.textContent = StudioText(GapsText.none);
-        return;
-    }
-    const key = missing === 1
-        ? GapsText.one
-        : GapsText.many;
-    gaps.textContent = StudioText(key, { count: missing });
+    gaps.textContent = CountText(GAPS_TEXT_PREFIX, missing);
 }
 
 // One card per category the filter and search leave any rows in.

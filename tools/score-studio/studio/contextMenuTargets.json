@@ -264,5 +264,6 @@
         "visibleFact": "hasList"
       }
     ]
-  }
+  },
+  "tileTextGroup": "contextMenu.tile"
 }
