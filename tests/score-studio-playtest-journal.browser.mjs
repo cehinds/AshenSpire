@@ -463,47 +463,96 @@ async function assertAdoptedReplayRebuildsMarks(browser, server)
     await page.close();
 }
 
-// A stale "replaced" answer for an edit a rewind kept must not drop it from the journal.
-async function assertReplacedAnswerKeepsTheEdit(browser, server)
+// The journal holds only what the game confirmed: no entry when an edit is sent, one entry per
+// answer with the changes that applied, in the order the game applied them.
+const BLOCK_PATH = 'e1.block';
+const FIRST_VALUE = 30;
+const SECOND_VALUE = 20;
+
+// Runs the steps in the Studio page with the game's apply messages held back, so each answer is
+// one this test sends; "answer" posts a result as the game would.
+async function inHeldPage(page, steps)
 {
-    const { page, errors } = await OpenPlaytest(browser, server);
-    await RunDebugActionInStudio(page, 'healPlayer', {});
-    await WaitForCommands(page, 1);
-    const kept = await page.evaluate(async ({ path, before, value }) =>
+    return page.evaluate(async (source) =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
         const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
-        state.SetLiveValue(path, value, before);
         const gameWindow = document.getElementById('play-game-frame').contentWindow;
-        state.PendingApplyIds().forEach((requestId) => window.dispatchEvent(new MessageEvent('message', {
+        const original = gameWindow.postMessage;
+        gameWindow.postMessage = (message, ...rest) =>
+            (message?.kind === protocol.patch.toGame.apply
+                ? undefined
+                : original.call(gameWindow, message, ...rest));
+        const answer = (payload) => window.dispatchEvent(new MessageEvent('message', {
             data: {
                 channel: protocol.channel,
                 version: protocol.version,
                 kind: protocol.patch.toStudio.result,
-                payload: {
-                    requestId,
-                    failed: [{ reason: protocol.patch.reasons.replaced }],
-                },
+                payload,
             },
             source: gameWindow,
             origin: location.origin,
-        })));
-        return state.LiveJournal().length;
-    }, {
-        path: HP_PATH,
-        before: ORIGINAL_HP,
-        value: EDITED_HP,
-    });
-    assert.equal(kept, 1, 'the entry stays in the journal');
+        }));
+        try
+        {
+            return await new Function('state', 'protocol', 'answer', `return (async () => { ${source} })()`)(
+                state,
+                protocol,
+                answer,
+            );
+        }
+        finally
+        {
+            gameWindow.postMessage = original;
+        }
+    }, steps);
+}
+
+async function assertJournalHoldsOnlyConfirmedEdits(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
     await RunDebugActionInStudio(page, 'healPlayer', {});
-    await WaitForCommands(page, 2);
-    await stepBack(page);
-    const mark = await page.evaluate(async () =>
-    {
-        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
-        return state.LiveChanges().live[0];
-    });
-    assert.equal(mark?.value, EDITED_HP, 'the next rewind keeps the edit');
+    await WaitForCommands(page, 1);
+    const result = await inHeldPage(page, `
+        const pendingBefore = state.PendingApplyIds().length;
+        state.SetLiveValue('${HP_PATH}', ${FIRST_VALUE}, ${ORIGINAL_HP});
+        const [first] = state.PendingApplyIds();
+        const sentOnly = state.LiveJournal().length;
+        answer({ requestId: first, at: 1, sequence: 1, failed: [
+            { id: '${HP_PATH}', index: 0, reason: protocol.patch.reasons.timeout },
+        ] });
+        const afterTimeout = state.LiveJournal().length;
+        state.SetLiveValue('${HP_PATH}', ${SECOND_VALUE}, ${ORIGINAL_HP});
+        const [replaced] = state.PendingApplyIds();
+        answer({ requestId: replaced, at: 1, sequence: 2, failed: [
+            { id: '${HP_PATH}', index: 0, reason: protocol.patch.reasons.replaced },
+        ] });
+        const afterReplaced = state.LiveJournal().length;
+        state.SetLiveValue('${HP_PATH}', ${FIRST_VALUE}, ${ORIGINAL_HP});
+        state.SetLiveValue('${HP_PATH}', ${SECOND_VALUE}, ${ORIGINAL_HP});
+        const [late, early] = state.PendingApplyIds();
+        answer({ requestId: early, at: 1, sequence: 1, failed: [] });
+        answer({ requestId: late, at: 2, sequence: 2, failed: [] });
+        const ordered = state.LiveJournal().map((entry) => [entry.at, entry.changes[0].value]);
+        state.SetLiveValue('${BLOCK_PATH}', 5, 0);
+        state.RestoreLiveValues();
+        const restore = state.PendingApplyIds().at(-1);
+        answer({ requestId: restore, at: 2, sequence: 3, failed: [
+            { id: '${BLOCK_PATH}', index: 1, reason: protocol.patch.reasons.unknownField },
+        ] });
+        const partial = state.LiveJournal().at(-1).changes.map((change) => change.path);
+        return { pendingBefore, sentOnly, afterTimeout, afterReplaced, ordered, partial };
+    `);
+    assert.equal(result.pendingBefore, 0);
+    assert.equal(result.sentOnly, 0, 'a sent edit is not journaled until the game confirms it');
+    assert.equal(result.afterTimeout, 0, 'a timed-out edit is not in the journal');
+    assert.equal(result.afterReplaced, 0, 'a replaced answer leaves the journal as the fight is');
+    assert.deepEqual(
+        result.ordered,
+        [[1, SECOND_VALUE], [2, FIRST_VALUE]],
+        'the journal is in the order the game applied the edits, so a replay ends at the last one',
+    );
+    assert.deepEqual(result.partial, [HP_PATH], 'only the changes that applied are journaled');
     assert.deepEqual(errors, []);
     await page.close();
 }
@@ -566,7 +615,7 @@ async function run()
         await assertRewoundMarkKeepsItsBefore(browser, server);
         await assertRestartCarriesEditsAtZero(browser, server);
         await assertAdoptedReplayRebuildsMarks(browser, server);
-        await assertReplacedAnswerKeepsTheEdit(browser, server);
+        await assertJournalHoldsOnlyConfirmedEdits(browser, server);
         await assertReplayLoadDropsOpenDefEdits(browser, server);
         console.log(PASS_MESSAGE);
     }

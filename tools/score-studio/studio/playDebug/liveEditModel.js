@@ -273,15 +273,3 @@ export function BaselineLookup(baselines)
     const byKey = new Map((baselines ?? []).map((entry) => [`${entry.record}:${entry.id}`, entry.value]));
     return (record, id) => byKey.get(`${record}:${id}`) ?? null;
 }
-
-/** The journal in the order its edits apply: by command count, equal counts keep their order. */
-export function JournalInOrder(journal)
-{
-    return journal
-        .map((entry, order) => ({
-            entry,
-            order,
-        }))
-        .sort((left, right) => (left.entry.at - right.entry.at) || (left.order - right.order))
-        .map((ranked) => ranked.entry);
-}

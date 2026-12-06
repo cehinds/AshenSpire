@@ -20,7 +20,6 @@ import {
     ChangeTiming,
     CountChanges,
     RewindJournal,
-    JournalInOrder,
 } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
@@ -29,6 +28,7 @@ const KIND_RULES = 'rules';
 const KIND_LIVE = 'live';
 const TEXT_ROOT = 'workspaceHosted.live';
 const NONE = 0;
+const ONE = 1;
 const NO_TEXT = null;
 const keyOf = (kind, id) => `${kind}:${id}`;
 const listeners = new Set();
@@ -42,7 +42,7 @@ const store = {
     acted: [],
     journal: [],
     sessionBaselines: new Map(),
-    waitingForApply: new Map(),
+    pending: new Map(),
     replayLoading: false,
     rewinding: false,
     keptAt: 0,
@@ -168,15 +168,10 @@ function send(changes)
     {
         return;
     }
-    // Each change is kept with the number of commands run so far, so a rewind can put it back at its place.
-    const entry = {
-        at: RecordedCount(),
-        changes: structuredClone(changes),
-    };
-    store.journal.push(entry);
+    // An edit is journaled only when the game says it applied, so it waits here until then.
     captureSessionBaselines(changes);
     store.requests += 1;
-    store.waitingForApply.set(store.requests, entry);
+    store.pending.set(store.requests, { changes: structuredClone(changes) });
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
         changes,
@@ -258,7 +253,7 @@ function startJournal()
 {
     store.journal = [];
     store.sessionBaselines = new Map();
-    store.waitingForApply = new Map();
+    store.pending = new Map();
     store.fightBaseline = store.baseline;
 }
 
@@ -282,6 +277,10 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
         startJournal();
     }
     store.keptIndex = store.journal.length;
+    store.pending.forEach((request) =>
+    {
+        request.kept = true;
+    });
     notify();
 }
 
@@ -413,33 +412,46 @@ export function SubscribeLiveChanges(listener)
     return () => listeners.delete(listener);
 }
 
-// The game says where in the fight an edit really applied; the journal records that point. An
-// answer that the fight was replaced changes nothing: the rewind already decided what to keep.
-function moveToApplyPoint(payload)
+// The journal holds only what the game confirmed: the changes that applied, at the point the game
+// reports, in the order it applied them. An answer that applied nothing (a timeout, a rebuilt
+// fight) adds nothing. An edit Keep wrote while it waited joins the kept entries.
+function journalConfirmed(payload)
 {
-    const entry = store.waitingForApply.get(payload?.requestId);
-    store.waitingForApply.delete(payload?.requestId);
-    const failures = payload?.failed ?? [];
-    const replaced = failures.some((failure) => failure.reason === patch.reasons.replaced);
-    if (!entry || replaced || !Number.isInteger(payload.at) || !store.journal.includes(entry))
+    const request = store.pending.get(payload?.requestId);
+    store.pending.delete(payload?.requestId);
+    if (!request || !Number.isInteger(payload.at))
     {
         return;
     }
-    const keptEntries = new Set(store.journal.slice(NONE, store.keptIndex));
-    entry.at = payload.at;
-    store.journal = JournalInOrder(store.journal);
-    store.keptIndex = store.journal.filter((candidate) => keptEntries.has(candidate)).length;
+    const failedAt = new Set((payload.failed ?? []).map((failure) => failure.index));
+    const changes = request.changes.filter((_, index) => !failedAt.has(index));
+    if (changes.length === NONE)
+    {
+        return;
+    }
+    const entry = {
+        at: payload.at,
+        sequence: payload.sequence,
+        changes,
+    };
+    if (request.kept)
+    {
+        store.journal.splice(store.keptIndex, NONE, entry);
+        store.keptIndex += ONE;
+        return;
+    }
+    store.journal.push(entry);
 }
 
 /** The ids of the edits sent that the game has not answered yet. */
 export function PendingApplyIds()
 {
-    return [...store.waitingForApply.keys()];
+    return [...store.pending.keys()];
 }
 
 function onResult(payload)
 {
-    moveToApplyPoint(payload);
+    journalConfirmed(payload);
     if (payload?.deferred)
     {
         OutputLog.Add({
@@ -608,6 +620,7 @@ function deriveValueMarks(unkept)
 export function PrepareRewind(target)
 {
     store.rewinding = true;
+    store.pending = new Map();
     const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
     store.journal = kept;
     store.acted = store.acted.filter((entry) => entry.at <= target);
