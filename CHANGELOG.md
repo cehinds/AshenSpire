@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
-- **Rule condition trees** ([#3289](https://github.com/cehinds/AshenSpire/pull/3289), `0.7.5.516`). Rules can compare counts, stats, HP and event values, test tags and card zones, and reuse named conditions. A value that cannot be read makes the condition false instead of crashing.
+- **Rule condition trees** ([#3289](https://github.com/cehinds/AshenSpire/pull/3289), `0.7.5.518`). Rules can compare counts, stats, HP and event values, test tags and card zones, and reuse named conditions. A value that cannot be read makes the condition false instead of crashing.
 - **Guard tests fixed after the rule vocabularies** ([#3295](https://github.com/cehinds/AshenSpire/pull/3295), `0.7.5.516`). The coverage, separation and literal guards pass again now that the rule vocabulary files are classified and their engine modules are counted.
 - **Score Studio debug labels** ([#3290](https://github.com/cehinds/AshenSpire/pull/3290), `0.7.5.514`). Studio can label every part of its interface, filter labels by checkable layers, and regroup them by drag, with codes that stay the same across reloads. Labels cost nothing while hidden.
 - **Character sheets and Character cards** ([#3286](https://github.com/cehinds/AshenSpire/pull/3286), `0.7.5.512`). Every character, players and enemies, now has its own sheet, and Score Studio shows them as Character cards nested Character, Class, Loadout in the Solution Explorer. The game plays exactly as before.
