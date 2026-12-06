@@ -43,5 +43,39 @@
     "datalist": "datalist",
     "label": "label",
     "form": "form"
+  },
+  "watch": {
+    "$note": "How the Watch pane lays out the fight. pairs shows a value with its maximum on one row; fighterRows then the fighter's resources are listed in order; knownLabels are the keys that have their own words, any other key shows as itself.",
+    "pairs": {
+      "hp": "maxHp",
+      "mana": "maxMana",
+      "stamina": "maxStamina",
+      "energy": "energyMax"
+    },
+    "fighterRows": [
+      "hp",
+      "block"
+    ],
+    "knownLabels": [
+      "hp",
+      "block",
+      "mana",
+      "stamina",
+      "energy"
+    ],
+    "intentJoin": " ",
+    "namesJoin": ", ",
+    "maxNames": 12,
+    "maxPins": 20,
+    "fightPaths": [
+      "turn",
+      "phase",
+      "result"
+    ],
+    "pilesKey": "piles",
+    "countKey": "count",
+    "namesKey": "names",
+    "statusesKey": "statuses",
+    "intentKey": "intent"
   }
 }
