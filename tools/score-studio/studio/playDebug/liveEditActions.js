@@ -94,6 +94,20 @@ function setCardRecord(cardId, record)
         }, KEEP_AUTO_NAMES));
 }
 
+/** Puts the cards a replay's journal changed in Studio as the journal leaves them. */
+export function ShowAdoptedRecords(wanted)
+{
+    wanted.forEach((record, key) =>
+    {
+        const id = key.slice(KIND_CARD.length + ONE);
+        const current = state.cards.find((card) => card.id === id);
+        if (current && !SameRecord(record, current))
+        {
+            setCardRecord(id, record);
+        }
+    });
+}
+
 /**
  * Puts the changed cards in Studio as they were at a rewound point: the record the journal gives,
  * else the baseline. Cards already as wanted are left alone.
@@ -122,6 +136,8 @@ export function RestoreRecordsAt(wanted)
 export function RevertLiveChanges()
 {
     const { records } = LiveChanges();
+    // What is still on its way is cancelled first, so the restorations below are not.
+    const history = TakeUndoHistory();
     records.filter((change) => change.kind === KIND_CARD).forEach(revertCard);
     const rules = records.filter((change) => change.kind === KIND_RULES);
     rules.forEach(revertRules);
@@ -129,7 +145,7 @@ export function RevertLiveChanges()
     {
         SaveDraft(KEEP_DRAFT);
     }
-    TakeUndoHistory().forEach((entry) => (
+    history.forEach((entry) => (
         entry.revert
             ? RunDebugAction(entry.revert.action, entry.revert.args)
             : SendUndo(entry)

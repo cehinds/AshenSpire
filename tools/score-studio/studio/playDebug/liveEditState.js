@@ -335,6 +335,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
 export function AdoptReplay(record, count)
 {
     const open = store.held;
+    const openCards = new Set(store.changes.keys());
     startJournal();
     const carried = (record.baselines ?? []).filter((entry) => !IsDefBaseline(entry)).map((
         entry,
@@ -355,11 +356,32 @@ export function AdoptReplay(record, count)
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
     store.undoLog = [...store.journal];
     store.keptAt = NONE;
+    const adopted = adoptedCards(new Map(carried), openCards);
     store.holding = false;
     // The edits open before the load are sent now as ordinary changes, journaled where applied.
     send(open);
     notify();
     RecomputeLiveChanges();
+    return adopted;
+}
+
+// The cards the replay's journal changed, as it leaves them, except those with an edit open before
+// the load. Each is an unkept change against the replay's own original, and counts as sent.
+function adoptedCards(carriedBaselines, openCards)
+{
+    const { records } = RewindJournal(store.journal, Infinity, patch.kinds.record);
+    const adopted = new Map(
+        [...records].filter(([key]) => key.startsWith(`${KIND_CARD}:`) && !openCards.has(key)),
+    );
+    adopted.forEach((value, key) =>
+    {
+        if (carriedBaselines.has(key))
+        {
+            store.baseline.set(key, carriedBaselines.get(key));
+        }
+        store.sent.set(key, JSON.stringify(ownRecord(value)));
+    });
+    return adopted;
 }
 
 /** The next fight is a replay being loaded: it takes its edits from the replay, not from Studio. */

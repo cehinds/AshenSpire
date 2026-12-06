@@ -21,6 +21,7 @@ import {
     MarkReplayLoad,
     ReleaseReplayHold,
 } from './liveEditState.js';
+import { ShowAdoptedRecords } from './liveEditActions.js';
 import { BaselineLookup, CarriedBaselinePatches, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
@@ -151,7 +152,7 @@ function seedJournal({ record, count, quiet })
 {
     if (!quiet)
     {
-        AdoptReplay(record, count);
+        ShowAdoptedRecords(AdoptReplay(record, count));
     }
 }
 

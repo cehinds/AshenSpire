@@ -1283,6 +1283,90 @@ async function assertLateApplyIsRevertedAtOnce(browser, server)
     await page.close();
 }
 
+function studioDamage(page, cardId)
+{
+    return page.evaluate(async (id) =>
+    {
+        const state = await import('/tools/score-studio/studio/studioState.js');
+        return state.state.cards.find((card) => card.id === id).effects[0].amount;
+    }, cardId);
+}
+
+// Revert all cancels what is on its way, then restores: the card's restoration is a new request
+// the cancel never touches, so it still lands once the screen frees up.
+async function assertCardRestorationSurvivesCancel(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const cardId = (await HandCards(page))[PLAYED_INDEX].id;
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    const original = await damageShown(page, cardId);
+    await editDamage(page, cardId, BIG_DAMAGE);
+    const edited = await damageShown(page, cardId);
+    assert.notEqual(edited, original, 'the edit applied');
+    await holdMessages(page, { toGame: true });
+    await revertAllInState(page);
+    await page.evaluate(() => window.releaseToGame());
+    await waitForDamage(page, cardId, original);
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// A replay that changed a card is shown in Studio too: the editor holds the replay's value as an
+// unkept change against the replay's original, so Revert all and Keep can act on it.
+async function assertAdoptedCardShowsInStudio(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const cardId = (await HandCards(page))[PLAYED_INDEX].id;
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    const original = await studioDamage(page, cardId);
+    const originalShown = await damageShown(page, cardId);
+    await editDamage(page, cardId, BIG_DAMAGE);
+    const edited = await studioDamage(page, cardId);
+    const editedShown = await damageShown(page, cardId);
+    await waitForJournalLength(page, 1);
+    const record = await page.evaluate(async () =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return {
+            record: {
+                ...recorder.CurrentRecording(),
+                patches: state.LiveJournal(),
+                baselines: state.SessionBaselines(),
+            },
+            count: 1,
+        };
+    });
+    await revertAllInState(page);
+    await waitForDamage(page, cardId, originalShown);
+    assert.equal(
+        await studioDamage(page, cardId),
+        original,
+        'the editor is back to the original',
+    );
+    await startReplayLoad(page, record);
+    await page.waitForFunction(() => window.loadDone, null, { timeout: 90000 });
+    assert.equal(await studioDamage(page, cardId), edited, 'Studio shows what the replay set');
+    const changes = await page.evaluate(() =>
+        window.liveState.LiveChanges().records.map((change) => change.id)
+    );
+    assert.deepEqual(changes, [cardId], 'the adopted card is an unkept change');
+    await waitForDamage(page, cardId, editedShown);
+    await page.evaluate(() => window.liveState.RecomputeLiveChanges());
+    assert.equal(
+        await page.evaluate(() => window.liveState.PendingApplyIds().length),
+        0,
+        'nothing is sent back to the game',
+    );
+    await revertAllInState(page);
+    await waitForDamage(page, cardId, originalShown);
+    assert.equal(await studioDamage(page, cardId), original, 'Revert all puts the original back');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -1310,6 +1394,8 @@ async function run()
         await assertRejectedEditAfterSuccessReverts(browser, server);
         await assertCancelledEditNeverApplies(browser, server);
         await assertLateApplyIsRevertedAtOnce(browser, server);
+        await assertCardRestorationSurvivesCancel(browser, server);
+        await assertAdoptedCardShowsInStudio(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
