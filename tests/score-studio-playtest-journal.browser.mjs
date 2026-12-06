@@ -858,6 +858,149 @@ async function assertKeptEditKeepsApplyOrder(browser, server)
     await page.close();
 }
 
+const SAME_COMMAND = 2;
+const LOAD_FIRST_HP = 8;
+const LOAD_SECOND_HP = 6;
+const LOAD_THIRD_HP = 4;
+const DURING_LOAD_HP = 7;
+const POLL_MS = 100;
+
+async function waitForJournalLength(page, length)
+{
+    await page.evaluate(async () =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+    });
+    await page.waitForFunction(
+        (wanted) => window.liveState.LiveJournal().length === wanted,
+        length,
+        { timeout: 30000 },
+    );
+}
+
+function startReplayLoad(page, record)
+{
+    return page.evaluate(async (call) =>
+    {
+        const player = await import('/tools/score-studio/studio/playDebug/replayPlayer.js');
+        window.frameLoaded = false;
+        document.getElementById('play-game-frame').addEventListener('load', () =>
+        {
+            window.frameLoaded = true;
+        }, { once: true });
+        window.loadDone = false;
+        player.PlayReplay(call.record, call.count, {
+            onDone: () =>
+            {
+                window.loadDone = true;
+            },
+        });
+    }, record);
+}
+
+async function healTwice(page)
+{
+    for (let count = 1; count <= SAME_COMMAND; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+}
+
+// The game numbers every apply in a fight, replayed ones too, so an edit made after a load sorts
+// after the replay's own edits at the same command.
+async function assertEditAfterLoadSortsLast(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await healTwice(page);
+    const record = await page.evaluate(async (call) =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        const edit = (sequence, value) => (
+            {
+                at: call.at,
+                sequence,
+                changes: [{
+                    kind: 'live',
+                    path: call.path,
+                    value,
+                    before: call.original,
+                }],
+            }
+        );
+        return {
+            record: {
+                ...recorder.CurrentRecording(),
+                patches: [edit(1, call.first), edit(2, call.second)],
+            },
+            count: call.at,
+        };
+    }, {
+        at: SAME_COMMAND,
+        path: HP_PATH,
+        original: ORIGINAL_HP,
+        first: LOAD_FIRST_HP,
+        second: LOAD_SECOND_HP,
+    });
+    await startReplayLoad(page, record);
+    await page.waitForFunction(() => window.loadDone, null, { timeout: 90000 });
+    await page.evaluate(async (call) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value: LOAD_THIRD_HP,
+        before: LOAD_SECOND_HP,
+    });
+    await waitForJournalLength(page, 3);
+    const order = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return state.LiveJournal().map((entry) => entry.changes[0].value);
+    });
+    assert.deepEqual(
+        order,
+        [LOAD_FIRST_HP, LOAD_SECOND_HP, LOAD_THIRD_HP],
+        'the new edit sorts last',
+    );
+    assert.equal((await EngineFight(page)).enemyHp, LOAD_THIRD_HP);
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// A fight value set while a replay plays is held, then applied and journaled once it is adopted.
+async function assertValueSetDuringLoadSurvives(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await healTwice(page);
+    const record = await page.evaluate(async (count) =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        return {
+            record: recorder.CurrentRecording(),
+            count,
+        };
+    }, SAME_COMMAND);
+    await startReplayLoad(page, record);
+    await page.waitForFunction(() => window.frameLoaded, null, { timeout: 90000 });
+    await Pause(POLL_MS);
+    await page.evaluate(async (call) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value: DURING_LOAD_HP,
+        before: ORIGINAL_HP,
+    });
+    await page.waitForFunction(() => window.loadDone, null, { timeout: 90000 });
+    await waitForJournalLength(page, 1);
+    assert.equal((await EngineFight(page)).enemyHp, DURING_LOAD_HP, 'the held value applied');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -877,6 +1020,8 @@ async function run()
         await assertReplayLoadHoldsOpenCardEdits(browser, server);
         await assertAbandonedLoadLeavesNextFightOrdinary(browser, server);
         await assertKeptEditKeepsApplyOrder(browser, server);
+        await assertEditAfterLoadSortsLast(browser, server);
+        await assertValueSetDuringLoadSurvives(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

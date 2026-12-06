@@ -326,6 +326,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
 export function AdoptReplay(record, count)
 {
     const openDefs = [...store.defValues.values()];
+    const openLive = [...store.liveValues.values()];
     startJournal();
     const carried = (record.baselines ?? []).filter((entry) => !IsDefBaseline(entry)).map((
         entry,
@@ -347,14 +348,15 @@ export function AdoptReplay(record, count)
     store.keptAt = NONE;
     deriveValueMarks(store.journal);
     store.holding = false;
-    keepOpenDefs(openDefs);
+    keepOpenValues(openLive, openDefs);
     notify();
     RecomputeLiveChanges();
 }
 
-// The definition edits open before the load stay open over the replay's own, and are sent now as
-// ordinary changes, journaled where the game applies them.
-function keepOpenDefs(openDefs)
+// The edits open before the load (a definition field, a fight value made during playback) stay
+// open over the replay's own, and are sent now as ordinary changes, journaled where the game
+// applies them.
+function keepOpenValues(openLive, openDefs)
 {
     openDefs.forEach((entry) =>
     {
@@ -365,7 +367,18 @@ function keepOpenDefs(openDefs)
             before: own?.before ?? entry.before,
         });
     });
-    send(openDefs.map(defChange));
+    openLive.forEach((entry) =>
+    {
+        const own = store.liveValues.get(entry.path);
+        store.liveValues.set(entry.path, {
+            ...entry,
+            before: own?.before ?? entry.before,
+        });
+    });
+    send([
+        ...openLive.map(liveChange),
+        ...openDefs.map(defChange),
+    ]);
 }
 
 /** The next fight is a replay being loaded: it takes its edits from the replay, not from Studio. */
@@ -389,7 +402,10 @@ export function ReleaseReplayHold()
         return;
     }
     store.holding = false;
-    send([...store.defValues.values()].map(defChange));
+    send([
+        ...[...store.liveValues.values()].map(liveChange),
+        ...[...store.defValues.values()].map(defChange),
+    ]);
     RecomputeLiveChanges();
 }
 
@@ -411,6 +427,16 @@ export function LiveBaselineOf(kind, id)
     return store.baseline.get(keyOf(kind, id)) ?? null;
 }
 
+function liveChange(entry)
+{
+    return {
+        kind: patch.kinds.live,
+        path: entry.path,
+        value: entry.value,
+        before: entry.before,
+    };
+}
+
 /** Sets a live value on the fight (a fighter's HP) and remembers its old value for Revert. */
 export function SetLiveValue(path, value, before)
 {
@@ -427,14 +453,7 @@ export function SetLiveValue(path, value, before)
         before: original,
         value,
     });
-    send([
-        {
-            kind: patch.kinds.live,
-            path,
-            value,
-            before: original,
-        },
-    ]);
+    send([liveChange(store.liveValues.get(path))]);
     notify();
 }
 
