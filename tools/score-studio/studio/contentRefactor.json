@@ -1,0 +1,64 @@
+{
+  "$note": "Tools > Refactor content modal and refactor model config.",
+  "statPrefix": "stat.",
+  "ops": {
+    "changeAttribute": "changeAttribute",
+    "statusOps": [
+      "applyStatus",
+      "removeStatus",
+      "buildup"
+    ]
+  },
+  "jsonIndent": 2,
+  "rows": 14,
+  "zero": 0,
+  "one": 1,
+  "empty": "",
+  "tokenOpen": "{",
+  "tokenClose": "}",
+  "dom": {
+    "dialogId": "studio-content-refactor-dialog",
+    "headingId": "studio-content-refactor-heading",
+    "textareaId": "studio-content-refactor-plan",
+    "ariaLabelledBy": "aria-labelledby",
+    "tags": {
+      "dialog": "dialog",
+      "heading": "h3",
+      "paragraph": "p",
+      "label": "label",
+      "textarea": "textarea",
+      "div": "div",
+      "button": "button"
+    },
+    "classes": {
+      "dialog": "studio-modal studio-modal-wide card-type-migration-modal",
+      "body": "card-type-migration-body",
+      "intro": "studio-muted",
+      "field": "card-type-migration-field",
+      "textarea": "content-refactor-textarea",
+      "summary": "studio-muted",
+      "actions": "modal-actions",
+      "button": "s-btn",
+      "primary": "s-btn s-btn-primary"
+    },
+    "buttonType": "button"
+  },
+  "defaultPlan": {
+    "renameAttributes": {},
+    "renameStatuses": {},
+    "removeOps": [],
+    "removeTags": []
+  },
+  "text": {
+    "heading": "toolsDialogs.contentRefactor.heading",
+    "intro": "toolsDialogs.contentRefactor.intro",
+    "planLabel": "toolsDialogs.contentRefactor.planLabel",
+    "summary": "toolsDialogs.contentRefactor.summary",
+    "summaryEmpty": "toolsDialogs.contentRefactor.summaryEmpty",
+    "invalidJson": "toolsDialogs.contentRefactor.invalidJson",
+    "invalidPlan": "toolsDialogs.contentRefactor.invalidPlan",
+    "apply": "toolsDialogs.contentRefactor.apply",
+    "cancel": "toolsDialogs.contentRefactor.cancel",
+    "applied": "toolsDialogs.contentRefactor.applied"
+  }
+}

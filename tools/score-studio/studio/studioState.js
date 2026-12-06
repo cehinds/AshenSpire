@@ -121,6 +121,7 @@ export const StudioUi = {
     studioToolsUi: null,
     cardTemplatesUi: null,
     cardTypeMigrationUi: null,
+    contentRefactorUi: null,
     subclassCatalogUi: null,
     studioSaveUi: null,
     cardSelectionUi: null,
