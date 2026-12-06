@@ -315,3 +315,27 @@ input.dbg-input[type="number"]
     padding: 2px 6px;
     font-weight: 600;
 }
+
+/* A Watch value that can be set shows it: a dotted line and a pencil on hover. */
+.dbg-editable
+{
+    border-bottom: 1px dotted var(--muted);
+    cursor: text;
+}
+
+.dbg-editable:hover::before
+{
+    content: "✎ ";
+    color: var(--accent);
+}
+
+.play-drop-zone
+{
+    min-width: 72px;
+    min-height: 30px;
+}
+
+.play-drop-label
+{
+    white-space: nowrap;
+}

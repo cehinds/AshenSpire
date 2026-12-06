@@ -31,6 +31,7 @@
     "changed": "dbg-changed",
     "located": "dbg-located",
     "live": "live-override",
+    "editable": "dbg-editable",
     "group": "dbg-group",
     "empty": "dbg-empty",
     "tool": "dbg-tool",

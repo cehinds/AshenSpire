@@ -3,6 +3,7 @@
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import tileConfig from '../../kit/tileActions.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
+import playActions from '../../playDebug/playActions.json' with { type: 'json' };
 import { AddPayload, CanAddTo, IsDraggable } from './explorerDrop.js';
 
 const { drag, events } = actions;
@@ -111,6 +112,14 @@ export function WireRowDrag(row, file)
         return;
     }
     row.draggable = true;
+    // A card row can also be dropped into a running fight (Playtest's drop areas read this).
+    if (playActions.drop.kinds[file.kind])
+    {
+        row.setAttribute(playActions.drop.payloadAttribute, JSON.stringify({
+            kind: file.kind,
+            id: file.ref,
+        }));
+    }
     row.addEventListener(events.dragStart, (event) =>
     {
         dragged = file;

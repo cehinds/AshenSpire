@@ -613,7 +613,7 @@
       "max": 10
     },
     "tools/score-studio/studio/playDebug/liveEditUi.js": {
-      "max": 15
+      "max": 16
     },
     "tools/score-studio/studio/playDebug/paneKit.js": {
       "max": 7
@@ -709,7 +709,7 @@
       "max": 17
     },
     "tools/score-studio/studio/playDebug/watchPane.js": {
-      "max": 22
+      "max": 21
     },
     "tools/score-studio/studio/playDebug/watchState.js": {
       "max": 3

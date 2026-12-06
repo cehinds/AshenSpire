@@ -119,7 +119,7 @@ function makeEditable(row, item)
 {
     const valueCell = row.querySelector(`.${classes.value}`);
     valueCell.title = StudioText(`${EDIT_TEXT}.tip`);
-    valueCell.style.cursor = 'text';
+    valueCell.classList.add(classes.editable);
     valueCell.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

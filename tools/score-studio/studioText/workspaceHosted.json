@@ -220,41 +220,48 @@
         "title": "Set HP of {name}",
         "text": "Sets the HP of the running fight. It is a live change you can revert.",
         "confirm": "Set HP",
-        "value": "HP"
+        "value": "HP",
+        "$note": "The setHp words."
       },
       "addStatus": {
         "title": "Add a status to {name}",
         "text": "Adds the status through the game's own status rules.",
         "confirm": "Add",
         "status": "Status",
-        "stacks": "Stacks"
+        "stacks": "Stacks",
+        "$note": "The addStatus words."
       },
       "removeStatus": {
         "title": "Remove a status from {name}",
         "text": "Removes the whole status.",
         "confirm": "Remove",
-        "status": "Status"
+        "status": "Status",
+        "$note": "The removeStatus words."
       },
       "forceMove": {
         "title": "Force the next card of {name}",
         "text": "Its next move becomes the one you pick, and shows as its intent.",
         "confirm": "Force",
-        "moveId": "Move"
+        "moveId": "Move",
+        "$note": "The forceMove words."
       },
       "kill": {
         "title": "Kill {name}",
         "text": "Takes all its HP. This cannot be reverted.",
-        "confirm": "Kill"
+        "confirm": "Kill",
+        "$note": "The kill words."
       },
       "winFight": {
         "title": "Win the fight",
         "text": "Takes all HP from every enemy. This cannot be reverted.",
-        "confirm": "Win"
+        "confirm": "Win",
+        "$note": "The winFight words."
       },
       "loseFight": {
         "title": "Lose the fight",
         "text": "Takes all your HP. This cannot be reverted.",
-        "confirm": "Lose"
+        "confirm": "Lose",
+        "$note": "The loseFight words."
       }
     },
     "notWhole": "{field} must be a whole number.",
@@ -266,27 +273,33 @@
       "draw": {
         "label": "Draw",
         "tip": "Draw this many cards.",
-        "input": "Cards to draw"
+        "input": "Cards to draw",
+        "$note": "The draw words."
       },
       "refill": {
         "label": "Refill",
-        "tip": "Refill energy, mana and stamina."
+        "tip": "Refill energy, mana and stamina.",
+        "$note": "The refill words."
       },
       "healPlayer": {
         "label": "Heal player",
-        "tip": "Heal the player to full."
+        "tip": "Heal the player to full.",
+        "$note": "The healPlayer words."
       },
       "skipTurn": {
         "label": "Skip turn",
-        "tip": "End the turn."
+        "tip": "End the turn.",
+        "$note": "The skipTurn words."
       },
       "winFight": {
         "label": "Win fight",
-        "tip": "Win the fight."
+        "tip": "Win the fight.",
+        "$note": "The winFight words."
       },
       "loseFight": {
         "label": "Lose fight",
-        "tip": "Lose the fight."
+        "tip": "Lose the fight.",
+        "$note": "The loseFight words."
       }
     },
     "drop": {
@@ -307,6 +320,7 @@
       "one": "1 live change",
       "many": "{count} live changes",
       "saving": "Saving…",
+      "countTip": "Changes made since this fight began. Edits made before it began are part of its start and are not counted.",
       "keep": "Keep",
       "keepTip": "Write the changes through Studio's normal save. The fight goes on with them.",
       "revert": "Revert all",

@@ -107,6 +107,19 @@ export function GameFrame(page)
     return page.frames().find((frame) => frame.url().includes(FIGHT_MARK));
 }
 
+const EDGE_MODULE = '/tools/score-studio/studio/workspace/panels/panelsEdge.js';
+
+/** Closes a dock flyout (the Inspector opens one when a card is picked), as the dock itself does. */
+export async function DismissFlyout(page)
+{
+    await page.evaluate(async (path) =>
+    {
+        const edge = await import(path);
+        edge.SetEdgeFlyout(null);
+    }, EDGE_MODULE);
+    await Pause(SETTLE_MS / 4);
+}
+
 /** Plays one card from the hand on the first enemy. */
 export async function PlayCard(page)
 {
@@ -115,6 +128,7 @@ export async function PlayCard(page)
     await Pause(SETTLE_MS / 2);
     await frame.locator(ENEMY_BODY).first().click({ force: true });
     await Pause();
+    await DismissFlyout(page);
 }
 
 /** Shows a tab of the document well (Gallery, Playtest, Code) by pressing it. */
@@ -251,4 +265,42 @@ export function StudioCardEffects(page, cardId)
         const studio = await import('/tools/score-studio/studio/studioState.js');
         return JSON.stringify(studio.state.cards.find((card) => card.id === id)?.effects);
     }, cardId);
+}
+
+/** The fight's piles and the enemy's HP and statuses, read from the engine in the game frame. */
+export function EngineFight(page)
+{
+    return GameFrame(page).evaluate(async () =>
+    {
+        const observer = await import('/src/engine/dispatchObserver.js');
+        const combat = observer.MountedCombat();
+        return {
+            hand: combat.piles.hand.length,
+            draw: combat.piles.draw.length,
+            discard: combat.piles.discard.length,
+            enemyHp: combat.enemies[0].hp,
+            enemyMaxHp: combat.enemies[0].maxHp,
+            enemyStatuses: Object.keys(combat.enemies[0].statuses),
+        };
+    });
+}
+
+/** The entries of the open menu, with ' (grey)' after the ones that cannot run. */
+export function OpenMenuEntries(page)
+{
+    return page.evaluate(() => [...document.querySelectorAll('.menu .mi')].map((node) =>
+        node.innerText.replace(/\s+/g, ' ').trim()
+        + (node.classList.contains('disabled') || node.getAttribute('aria-disabled') === 'true'
+            ? ' (grey)'
+            : '')));
+}
+
+/** Right-clicks the nth object of the selector in the game and waits for Studio's menu. */
+export async function RightClickInGame(page, selector, index = 0)
+{
+    await GameFrame(page).locator(selector).nth(index).click({
+        button: 'right',
+        force: true,
+    });
+    await Pause(SETTLE_MS / 2);
 }

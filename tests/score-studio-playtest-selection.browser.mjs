@@ -4,6 +4,7 @@
 // gallery is outlined on every copy in the fight; Link selection off stops both.
 import assert from 'node:assert/strict';
 import {
+    DismissFlyout,
     FocusedId,
     HandCards,
     LaunchStudio,
@@ -61,6 +62,7 @@ async function assertGallerySelectionOutlines(page, other)
 
 async function assertUnlinkedDoesNothing(page, selectedId)
 {
+    await DismissFlyout(page);
     await page.locator(LINK_BUTTON).first().click();
     await Pause();
     assert.deepEqual(await OutlinedCards(page), {}, 'unlinking clears the outlines');
