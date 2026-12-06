@@ -192,3 +192,24 @@ test('a merge followed by a failed save and a reload keeps the change', () =>
         c: 'theirs',
     });
 });
+
+test('undo after a merge cannot drop the other tab change', () =>
+{
+    const file = {
+        parents: {},
+        groups: [],
+    };
+    const state = CreateLabelState({ fileMapping: file, storage: memoryStorage() });
+    state.SetParent('x', 'mine');
+    state.MergeMapping(MergeMappings(file, state.Mapping(), {
+        parents: { y: 'theirs' },
+        groups: [],
+    }));
+    assert.equal(state.CanUndo(), false);
+    assert.equal(state.CanRedo(), false);
+    state.Undo();
+    assert.deepEqual(state.Mapping().parents, {
+        x: 'mine',
+        y: 'theirs',
+    });
+});
