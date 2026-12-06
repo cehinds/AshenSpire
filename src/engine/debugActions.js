@@ -218,6 +218,25 @@ export function DebugActionSpec(id)
     return spec;
 }
 
+const { holeOpen, holeClose } = registry.refusals;
+
+function filled(text, values)
+{
+    return Object.entries(values).reduce(
+        (result, [name, value]) => result.replaceAll(holeOpen + name + holeClose, value),
+        text,
+    );
+}
+
+/** The refusal for forcing a move while another is charging. */
+export function ChargingRefusal(move, charging)
+{
+    return filled(registry.refusals.charging, {
+        move,
+        charging,
+    });
+}
+
 /**
  * Runs the action of a debugAction intent. `hooks` is { drain(combat), calls }: the engine's queue
  * drain and its named calls (forceMove, upgradeInstance, downgradeInstance).

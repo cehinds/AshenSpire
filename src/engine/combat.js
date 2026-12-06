@@ -1097,7 +1097,7 @@ export function ForceEnemyMove(combat, enemy, moveId)
     {
         // A charge only ends by resolving, as in play: refuse rather than report a move
         // that would not run.
-        throw new Error(`Cannot force move '${moveId}': '${enemy.pendingMove.moveId}' is charging`);
+        throw new Error(DebugActions.ChargingRefusal(moveId, enemy.pendingMove.moveId));
     }
     enemy.intent = buildIntent(def.moves[moveId], moveId, enemy, combat);
     primeEnemyCounter(combat, enemy, def.moves[moveId], moveId);

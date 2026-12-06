@@ -1,6 +1,12 @@
 {
   "$note": "Debug actions: what Studio's Playtest can do to a running fight, as data. A debug action is one command (intent type debugAction) that runs the engine's own opcodes through the action queue, so it makes events, causes and replays like any other command. An action has args (named and typed), derive (values worked out from the fight), and steps. A step is an effect (an existing opcode, queued and drained), a zoneMove (the card-zone move the card opcodes use), a call (a named engine function), or an intent (a plain command the game runs instead). Values written as $name are args, { entity: field } reads the target, { abs: name } and { missing: [max, now] } read derived values. A revert is built from what the fight held before the action: capture names the values to keep (a fighter field, the stacks of a status, fields of a card instance) and revert is a restore action that sets exactly those back. A value written $captured.name is one of them.",
   "intentType": "debugAction",
+  "refusals": {
+    "$note": "Why a debug action is refused, with {name} holes filled from the fight.",
+    "holeOpen": "{",
+    "holeClose": "}",
+    "charging": "Cannot force move '{move}': '{charging}' is charging"
+  },
   "targets": {
     "$note": "Where an effect lands: the fighter named by the action's targetArg, or the player.",
     "player": "player"
