@@ -1,5 +1,6 @@
 import { fixCoreEnabled, fixCoreStatusDefinition } from '../model/fixCoreMechanics.js';
 import { GainStackPool, LoseStackPool, StackPoolActive, StackPoolPointsOf } from './stackPool.js';
+import { StackPoolPart } from '../model/features/stackPool.js';
 import { ItemStatusStacks } from './itemPropertyHooks.js';
 import { SwitchedOffStatusIds, TurnStartStackLosses } from '../model/features/featureValues.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
@@ -128,7 +129,9 @@ function newStatusInstance(def)
 /**
  * StatusState(entity, statusId) — everything a status holds that a restore must bring back:
  * { stacks: the effective total (the meter's value for a meter status), ...every other field of
- * the instance, such as a remaining duration }, or null when the status is not held. Plain data.
+ * the instance, such as a remaining duration, and linked: the fighter fields the status's pool
+ * keeps outside the instance, such as Ward's points }, or null when the status is not held.
+ * Plain data; the pool's field name comes from the feature catalog, not from code.
  */
 export function StatusState(entity, statusId)
 {
@@ -143,7 +146,34 @@ export function StatusState(entity, statusId)
       ? meter.value
       : stacks,
     ...others,
+    ...linkedFieldsOf(entity, statusId),
   };
+}
+
+// The fighter fields a status's pool keeps outside its instance, as { linked: { field: value } }.
+function linkedFieldsOf(entity, statusId)
+{
+  const pool = StackPoolPart(statusId);
+  const held = pool && entity[pool.field];
+  return Number.isFinite(held)
+    ? { linked: { [pool.field]: held } }
+    : {};
+}
+
+// Puts the linked fields back as captured; a field the state lacks is cleared.
+function restoreLinkedFields(target, statusId, linked)
+{
+  const pool = StackPoolPart(statusId);
+  if (!pool)
+  {
+    return;
+  }
+  if (linked?.[pool.field] === undefined)
+  {
+    delete target[pool.field];
+    return;
+  }
+  target[pool.field] = linked[pool.field];
 }
 
 /**
@@ -162,10 +192,11 @@ export function RestoreStatusState(ctx, target, statusId, state)
   if (total <= 0)
   {
     delete target.statuses[statusId];
+    restoreLinkedFields(target, statusId, null);
   }
   else
   {
-    const { stacks, ...others } = structuredClone(state);
+    const { stacks, linked, ...others } = structuredClone(state);
     const inst = newStatusInstance(statusDefinition(ctx, statusId));
     if (inst.meter)
     {
@@ -176,6 +207,7 @@ export function RestoreStatusState(ctx, target, statusId, state)
       inst.stacks = stacks;
     }
     target.statuses[statusId] = Object.assign(inst, others);
+    restoreLinkedFields(target, statusId, linked);
   }
   // A status can carry a Ward or Poise bonus, so the derived pools follow the new total.
   syncPoolsAfterStatus(ctx, target);

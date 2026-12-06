@@ -123,3 +123,53 @@ test('reverting a removal puts a duration status back with the turns it had left
     assert.equal(getStacks(enemy, DURATION_STATUS), HELD);
     assert.equal(enemy.statuses[DURATION_STATUS].duration, REMAINING_TURNS);
 });
+
+const POOL_STATUS = 'ward';
+const POOL_STACKS = 2;
+const POOL_POINTS = 7;
+const FIX_CORE_PROFILE = { formatVersion: 1, modules: { effects: { fixCoreVersion: 1 } } };
+
+function fixCoreFight()
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    run.gameProfile = FIX_CORE_PROFILE;
+    return createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: [ENEMY_ID],
+    });
+}
+
+test('reverting a removed pool status puts its pool points back too', () =>
+{
+    const combat = fixCoreFight();
+    const enemy = combat.enemies[FIRST];
+    SetStatusTotal(combat, enemy, POOL_STATUS, POOL_STACKS);
+    enemy.wardHp = POOL_POINTS;
+    const removal = {
+        targetId: enemy.id,
+        status: POOL_STATUS,
+    };
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    dispatch(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    assert.equal(getStacks(enemy, POOL_STATUS), 0);
+    assert.equal(enemy.wardHp, undefined, 'the pool went with the status');
+    dispatch(combat, back);
+    assert.equal(getStacks(enemy, POOL_STATUS), POOL_STACKS);
+    assert.equal(enemy.wardHp, POOL_POINTS);
+});
