@@ -1,7 +1,7 @@
 # Score Studio program: status and handoff
 
 Anyone (person or AI tool) can pick this up from here. Read this file, then the linked docs.
-It is updated and pushed whenever a step lands. Last update: 2026-12-05.
+It is updated and pushed whenever a step lands. Last update: 2026-12-05 (evening).
 
 ## Goal
 
@@ -34,17 +34,14 @@ Nothing should need a hand edit of JSON or code.
 
 | Branch | What | State |
 | --- | --- | --- |
-| `feature/StudioWalkthroughBlockers` | Studio walkthrough fixes: New branch, Manage branches search, Feature branch deploy, card triggers, Playtest fit and Start in a fight, Playtesting layout, Terminal/Output splitter, deck rules UI | All five fixes merged on the branch; core suite and ws:test green; one fix left (new cards start in Auto text so triggers write card text), then sandbox QA, PR into dev |
-| `worker/StudioWalkthroughBlockers/*` | The workers' own branches for the above | Merged into the feature branch; delete after the PR merges |
-| `chore/StudioCharacterModel` | Character model design and updated coverage plan | Being written (docs only) |
-| `feature/StudioDebugLabels` (worker `worker/StudioDebugLabels/registry`) | Debug labels for owner feedback: live registry of UI objects, deterministic codes from config keys (old mockup codes kept as aliases), parents as an editable mapping, Debug > Labels… modal with checkable layers that update live, drag to reparent, a label picker | In progress |
-| `feature/StudioKindRegistry` (worker `worker/StudioKindRegistry/kr1`) | Plan task KR1 (kind registry from games/ashenspire/studio/kinds/*.json) plus a Class kind, and retiring the "Custom Decks & Classes" modal into Class cards, Deck tiles, the Inspector and right-click actions | In progress |
-| `feature/StudioPlaytestDebugger` (workers `.../bridge`, `.../causes`) | Playtest debugger. Wave 1: Studio-only debug bridge, live event stream in Output with filters, working Pause/Step/Run; engine "caused by" links with a byte-identical determinism proof. Wave 2 (after wave 1): inspect on hover/right-click with Open in Inspector/Code, cause-chain view, breakpoints, watch panel, save/replay. Protocol in docs/score-studio/PLAYTEST-DEBUGGER.md | Wave 1 in progress |
-| `feature/StudioPlaytestDebugger` (wave 3, approved, starts when wave 1 lands) | Live editing in playtest, in this order: 1 selection sync (click in the fight opens the record in the Inspector and back); 2 live edits applied at the next safe point, orange overrides with Keep / Revert all, per-field apply timing as data; 3 act on the fight (right-click enemy: set HP, status, force next card, swap deck, kill; right-click hand card: edit, upgrade, duplicate, discard, exhaust; drag cards and statuses in from Studio; sandbox toolbar); 4 Step back and Restart from here via deterministic replay; 5 boss tools (phase scrubber, edit phases in Watch, Save as Fight setup) | Queued |
-| `worker/StudioPlaytestDebugger/fights` | Custom fights: a Fight setup record (player character, deck or loadout, enemies with count and position, scene, seed, starting state) edited in a Studio form and as JSON in the Code view, played in the Playtest pane, savable as a real encounter | In progress |
+| `feature/StudioKindRegistry` | Plan task KR1: kind registry from games/ashenspire/studio/kinds/*.json; Class kind with Class cards (starter counts, box art), deck Class field, active deck badge; Custom Decks & Classes dialog removed; stored gallery filters show new kinds; kind chip left-aligned | PR open, sandbox QA PASS 88/0 |
+| `feature/StudioPlaytestDebugger` | Playtest debugger: Studio-only bridge, event stream, Pause/Step/Run, engine cause links, inspect + Causes pane, breakpoints, Watch, replay, custom fights (Fight setups), live editing step 1 (persistent frame, selection sync) | Wave 3 step 2 (live edits with Keep/Revert) in progress; then step back/restart, boss tools; then PR |
+| `feature/StudioDebugLabels` | Debug labels: live registry, deterministic codes, editable parents, Labels pane with layers, picker | Done and reviewed; PR after the kind registry |
 | `feature/EmberDuelistsDemo` | Throwaway branch the walkthrough deployed to from Studio | Demo only; never merge |
 
-Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
+Merged: #3278 (walkthrough fixes: branches, branch deploy, card and tag triggers, playtest, deck rules), #3276 (character model and rule builder design), #3275 (coverage map), #3273 (review tests), promoted through #3279.
+
+Known on dev, not caused by this work: 22 `tests/range-*` failures, 7 in card-zones / combat-snapshot-malformed, stale digests in engine-transaction-determinism (switched off).
 
 ## Next steps, in order
 
@@ -63,3 +60,9 @@ Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
 - Before a PR: `npm test` (core lane), `npm run ws:test`, `npm run ws:register`, `node tools/urlpath-conversions.mjs`, and the touched test files.
 - Merging a PR into dev: merge origin/dev into the branch, take dev's `src/content/changelog.generated.js`, keep both CHANGELOG lines, add this PR's receipt line under today's date, run `node tools/about-changelog.mjs --write` and `node tools/receipts.mjs --check --pr <n>`, push, wait for green CI and no unresolved threads, merge with a merge commit.
 - After a merge into dev: wait for the build-stamp and architecture-sync commits, then open and merge a `dev` to `review` promotion PR (it has no CI checks of its own).
+
+## Log
+
+Short dated entries, newest last: what changed since the previous entry. Add one per change; never rewrite the note above for a status change.
+
+- 2026-12-06: #3280 (kind registry, Class cards) open; Opus review asked for three fixes (closed sections reappearing, classes save key, game paths in kindStores), in progress. New branches started: `chore/StudioCoverageGuards` (Q1-Q3), `chore/EnemyFightSnapshots` (CM0), `fix/DevPreexistingTestFailures`, `feature/RuleBuilder` (RB1, RB3), `feature/CharacterModel` (CM2, CM1; cut from the kind registry), `feature/StudioCodeNavigation` (follow selection, breadcrumbs, code index, go-to, peek, references; cut from the kind registry). Debugger: live editing step 2 (Keep/Revert) in progress.

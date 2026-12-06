@@ -1,7 +1,7 @@
 // The gallery's sections, the mockup's sectionTiles and renderGrid: each section's tile holder is
 // filled with a New tile and the rows of its kind, in the display the section is set to. Row B
 // plugs its search, filter and display in through ConfigureGallery.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state } from '../../studioState.js';

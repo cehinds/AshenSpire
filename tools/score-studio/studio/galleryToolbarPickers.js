@@ -1,6 +1,6 @@
 // The toolbar's pickers (content type, class), its layout variables and the kind options.
 // Split from galleryToolbar.js with no change in behaviour.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { state } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';

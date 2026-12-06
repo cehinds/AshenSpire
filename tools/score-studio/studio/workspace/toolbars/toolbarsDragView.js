@@ -1,7 +1,7 @@
 // What a toolbar drag shows: a ghost with the toolbar's name that follows the pointer, and the
 // one drop mark. Only DOM here; the mark's box comes from the pure ToolbarDropMark.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { El, Pixels } from '../kit/el.js';
 
 const { drag } = rowB.toolbars;

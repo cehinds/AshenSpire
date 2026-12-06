@@ -57,6 +57,40 @@ function restoreCardSections(panels)
         .forEach((id) => stack.push(id));
 }
 
+// A kind the layout has never seen (the game added it later) gets its section in the center,
+// once; a section the user closed stays closed because its kind is known by then.
+function restoreGallerySections(panels)
+{
+    const center = panels.zones[CENTER_ZONE];
+    if (!center)
+    {
+        return;
+    }
+    const known = panels.knownKinds?.length
+        ? panels.knownKinds
+        : LayoutConfig.legacyGalleryKinds;
+    panels.knownKinds = [...Kinds];
+    Kinds
+        .filter((kind) => !known.includes(kind))
+        .map(SectionId)
+        .filter((id) => !ContainerOf(panels, id))
+        .filter((id) => !panels.floats[id])
+        .filter((id) => !InWell(panels, id))
+        .filter((id) => !HiddenZoneOf(panels, id))
+        .forEach((id) => center.splice(insertionAt(center, id), ZERO, id));
+}
+
+// A new section goes right after the nearest section before it in the kinds' own order.
+function insertionAt(center, id)
+{
+    const wanted = Kinds.map(SectionId);
+    const before = wanted.slice(ZERO, wanted.indexOf(id)).reverse();
+    const neighbour = before.find((candidate) => center.includes(candidate));
+    return neighbour
+        ? center.indexOf(neighbour) + ONE
+        : ZERO;
+}
+
 /**
  * Makes the panels complete: every field, the well, the card sections back in their stack, and
  * the gallery sections no pane holds in the center. Safe to call again; call it after any move.
@@ -67,6 +101,7 @@ export function NormalizePanels(panels)
     completeFields(panels);
     WellState(panels);
     restoreCardSections(panels);
+    restoreGallerySections(panels);
     if (!panels.zones[CENTER_ZONE])
     {
         panels.zones[CENTER_ZONE] = Kinds

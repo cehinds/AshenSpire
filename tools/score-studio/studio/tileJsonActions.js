@@ -21,7 +21,7 @@ const {
     text,
 } = handlerConfig;
 
-/** A deck or loadout as a Studio bundle, the shape File > Import reads back. */
+/** A deck, loadout or class as a Studio bundle, the shape File > Import reads back. */
 export function ListBundle(kind, id)
 {
     const record = recordOf(kind, id);
@@ -31,6 +31,14 @@ export function ListBundle(kind, id)
             name: record.name,
             cards: BundleCards(record, state.cards, record.cardIds),
             customDecks: [record],
+        });
+    }
+    if (kind === kinds.class)
+    {
+        return buildStudioBundle({
+            name: record.name,
+            cards: ArtCardsOrNone(record),
+            customClasses: [record],
         });
     }
     const itemKeys = new Set(record.itemKeys);

@@ -1,6 +1,6 @@
 // Joins row B's filter state to the gallery grid: the grid's rows are what the filter counts,
 // and the filter's search, choices and display decide what the grid draws.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import {
     ApplyFilter,
     DisplayOf,
