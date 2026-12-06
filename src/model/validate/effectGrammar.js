@@ -20,7 +20,7 @@ import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
-import { validateConditionTree } from './conditionTrees.js';
+import { ValidateConditionTree } from './conditionTrees.js';
 
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
@@ -726,7 +726,7 @@ export function validatePredicate(pred, path, vctx)
             validatePredicate(pred.pred, `${path}.pred`, vctx);
             break;
         default:
-            validateConditionTree(pred, path, vctx);
+            ValidateConditionTree(pred, path, vctx);
             break;
     }
 }

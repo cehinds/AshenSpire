@@ -84,7 +84,7 @@ function checkValueKeys(operand, entry, path, vctx)
 }
 
 /** Checks one side of a compare: a number, or a condition value source from the vocabulary. */
-export function validateValueOperand(operand, path, vctx)
+export function ValidateValueOperand(operand, path, vctx)
 {
     const { err } = vctx;
     if (Number.isFinite(operand))
@@ -128,8 +128,8 @@ function validateCompare(pred, path, vctx)
             `Unknown operator '${pred.args[OPERATOR_POSITION]}' (allowed: ${operatorIds.join(', ')})`,
         );
     }
-    validateValueOperand(pred.args[0], `${path}.args[0]`, vctx);
-    validateValueOperand(pred.args[COMPARE_PARTS - 1], `${path}.args[${COMPARE_PARTS - 1}]`, vctx);
+    ValidateValueOperand(pred.args[0], `${path}.args[0]`, vctx);
+    ValidateValueOperand(pred.args[COMPARE_PARTS - 1], `${path}.args[${COMPARE_PARTS - 1}]`, vctx);
 }
 
 function validateTagOn(pred, path, vctx)
@@ -174,7 +174,7 @@ const CHECKS = Object.freeze({
 });
 
 /** Runs the check a condition-tree condition has; true when pred.p is one of them. */
-export function validateConditionTree(pred, path, vctx)
+export function ValidateConditionTree(pred, path, vctx)
 {
     const check = CHECKS[pred.p];
     if (!check)
