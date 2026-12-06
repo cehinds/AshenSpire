@@ -1440,11 +1440,13 @@ function sourceAssetPlan(outDir, mainRef) {
   return plan;
 }
 /** Score Studio's module trees, published per channel by publishScoreStudio (Download JSON mode). */
-const SCORE_STUDIO_TREES = [
+export const SCORE_STUDIO_TREES = [
   'engine',
   'src',
   'styles',
   'tools/score-studio',
+  'tools/code-index',
+  'docs/score-studio/code-index.json',
   'buildordinal.json',
   'tests/helpers/test-registry.mjs',
   'tests/checkers',

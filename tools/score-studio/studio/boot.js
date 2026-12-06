@@ -248,9 +248,51 @@ async function boot()
     MarkWorkspaceReady();
 }
 
+function createFailurePart(tag, className, text)
+{
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined)
+    {
+        node.textContent = text;
+    }
+    return node;
+}
+
+function renderVisibleBootFailure(message)
+{
+    const ui = bootTable.bootFailure;
+    const host = document.getElementById(ui.wellId)
+        || document.getElementById(ui.galleryId);
+    if (!host)
+    {
+        return;
+    }
+    const wrap = createFailurePart(ui.tags.wrap, ui.classes.wrap);
+    wrap.setAttribute(ui.roleAttr, ui.alertRole);
+    const card = createFailurePart(ui.tags.card, ui.classes.card);
+    const title = createFailurePart(ui.tags.title, ui.classes.title, bootText.bootFailedTitle());
+    const detail = createFailurePart(ui.tags.message, ui.classes.message, message);
+    const hint = createFailurePart(ui.tags.hint, ui.classes.hint, bootText.bootFailedHint());
+    const actions = createFailurePart(ui.tags.actions, ui.classes.actions);
+    const reloadButton = createFailurePart(ui.tags.button, ui.classes.button, bootText.reloadAction());
+    reloadButton.setAttribute(ui.typeAttr, ui.buttonType);
+    reloadButton.addEventListener(ui.clickEvent, () =>
+    {
+        ClearBootReloads();
+        location.reload();
+    });
+    actions.append(reloadButton);
+    card.append(title, detail, hint, actions);
+    wrap.append(card);
+    host.replaceChildren(wrap);
+}
+
 function showBootFailure(error)
 {
-    const message = error?.message || bootText.unexpectedError();
+    console.error(error);
+    const message = error?.message || (error ? String(error) : bootText.unexpectedError());
+    renderVisibleBootFailure(message);
     SetCardsLoading(
         true,
         bootText.cardsFailed(),
