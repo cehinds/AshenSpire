@@ -22,3 +22,13 @@ export function ReplaySteps(record, count, from = NONE)
     editsAt(count);
     return steps;
 }
+
+/** A replay to store: the recording with the journal of live edits, so playing it makes them again. */
+export function ReplayRecordOf(details, recording, journal)
+{
+    return {
+        ...details,
+        ...recording,
+        patches: journal,
+    };
+}

@@ -30,7 +30,7 @@ import {
     TruncateRecording,
 } from './replayRecorder.js';
 import { IsReplaying, PlayReplay } from './replayPlayer.js';
-import { ReplaySteps } from './replayStream.js';
+import { ReplayRecordOf, ReplaySteps } from './replayStream.js';
 import { AddReplay } from './replayStore.js';
 
 const TEXT_ROOT = 'workspaceHosted.rewind';
@@ -314,13 +314,15 @@ export function RestartFromHere()
     }
     const recording = CurrentRecording();
     const count = recording.commands.length;
-    const saved = AddReplay({
-        name: words('restartName', { count }),
-        notes: words('restartNotes'),
-        created: new Date().toISOString(),
-        ...recording,
-        patches: LiveJournal(),
-    });
+    const saved = AddReplay(ReplayRecordOf(
+        {
+            name: words('restartName', { count }),
+            notes: words('restartNotes'),
+            created: new Date().toISOString(),
+        },
+        recording,
+        LiveJournal(),
+    ));
     say('restartSaved', { name: saved.name });
     rebuildAt(recording, count);
 }

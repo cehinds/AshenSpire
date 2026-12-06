@@ -127,6 +127,33 @@ async function assertZeroReplaysNothing(page)
     assert.ok(JSON.parse(await EngineSignature(page)).hand.length > 0, 'the opening fight is up');
 }
 
+// A replay saved with the journal makes the same live edits when it is played again.
+async function assertSavedReplayReproduces(page)
+{
+    await editEnemyHp(page, LOW_HP);
+    const count = (await RecordedKinds(page)).length + 1;
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, count);
+    const hpBefore = await enemyHp(page);
+    await runInStudio(page, async () =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const recorder = await import(base + 'replayRecorder.js');
+        const stream = await import(base + 'replayStream.js');
+        const state = await import(base + 'liveEditState.js');
+        const player = await import(base + 'replayPlayer.js');
+        const record = stream.ReplayRecordOf({ name: 'saved' }, recorder.CurrentRecording(), state.LiveJournal());
+        window.savedDone = false;
+        player.PlayReplay(record, record.commands.length, {
+            quiet: true,
+            onDone: () => { window.savedDone = true; },
+        });
+    });
+    await page.waitForFunction(() => window.savedDone, null, { timeout: 60000 });
+    await WaitForReplayIdle(page);
+    assert.equal(await enemyHp(page), hpBefore, 'the saved replay ends where the fight did');
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -135,6 +162,7 @@ async function run()
         const { page, errors } = await OpenPlaytest(browser, server);
         await assertKeepKeepsStepBack(page);
         await assertFailedSaveKeepsEdits(page);
+        await assertSavedReplayReproduces(page);
         await assertZeroReplaysNothing(page);
         assert.deepEqual(errors, []);
         console.log(PASS_MESSAGE);

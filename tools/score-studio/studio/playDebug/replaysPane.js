@@ -13,6 +13,8 @@ import {
 } from './paneKit.js';
 import { ReplayWords } from './playWatchWords.js';
 import { PlayReplay } from './replayPlayer.js';
+import { ReplayRecordOf } from './replayStream.js';
+import { LiveJournal } from './liveEditState.js';
 import {
     CurrentRecording,
     HasRecording,
@@ -83,12 +85,15 @@ async function saveRecording()
     {
         return;
     }
-    AddReplay({
-        name: answer.name.trim(),
-        notes: answer.notes.trim(),
-        created: new Date().toISOString(),
-        ...recording,
-    });
+    AddReplay(ReplayRecordOf(
+        {
+            name: answer.name.trim(),
+            notes: answer.notes.trim(),
+            created: new Date().toISOString(),
+        },
+        recording,
+        LiveJournal(),
+    ));
     toast('saved', { name: answer.name.trim() });
 }
 
