@@ -357,6 +357,8 @@ export function createCombat({
     playerStatuses = [],
     // Called with the combat after the start statuses settle and before the first intents roll.
     beforeFirstIntents = null,
+    // Called after the opening intents and their prep effects have settled, before turn 1 starts.
+    afterFirstIntents = null,
     // Every enemy's move damage × this (SPEC §13.3 balance.bossTiers: a boss
     // met at a later tier hits harder). Stamped on each enemy entity, so a
     // snapshot carries it; 1 stamps nothing.
@@ -938,6 +940,11 @@ export function createCombat({
     drainQueue(combat);
     beforeFirstIntents?.(combat);
     rollIntents(combat, true);
+    if (afterFirstIntents)
+    {
+        drainQueue(combat);
+        afterFirstIntents(combat);
+    }
     if (!combat.result)
     {
         startPlayerTurn(combat);

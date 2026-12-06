@@ -10,7 +10,7 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { applyStatus, decayAtTurnEnd, getStacks, SetStatusTotal } from '../src/engine/statuses.js';
 import { DescribeFight } from '../src/dev/studioDebugDescribe.js';
 import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
-import { FightSetupPlan, SetEnemyStatusTotals } from '../src/dev/fightSetup.js';
+import { FightSetupHooks, FightSetupPlan, SetEnemyStatusTotals } from '../src/dev/fightSetup.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
@@ -74,9 +74,7 @@ function saveThenLoad(combat, enemyIds)
 {
     const description = { classId: CLASS_ID, enemies: savedLinesOf(combat) };
     const setup = FightSetupOf(description, RECORDING, 'fight_x', 'Saved');
-    const loaded = fight(enemyIds);
-    SetEnemyStatusTotals(loaded, FightSetupPlan(setup).enemyStatusRows);
-    return loaded;
+    return fight(enemyIds, FightSetupHooks(FightSetupPlan(setup)));
 }
 
 test('an unmodified fight keeps its statuses through every save and load', () =>
@@ -194,4 +192,59 @@ test('a restored Bleed procs as normal when applied up to its threshold', () =>
     const threshold = enemy.statuses.bleed.meter.max;
     assert.doesNotThrow(() => applyStatus(combat, enemy, 'bleed', threshold - PROC_TOTAL));
     assert.equal(getStacks(enemy, 'bleed'), 0, 'the proc reset the build-up');
+});
+
+const POOL_RATING = 3;
+const POISE_BARRIER = 3;
+const BARRIER_POISE_EACH = 5;
+
+test('a restored Barrier sizes the poise pool, and clearing it takes the size back', () =>
+{
+    const combat = fight([SOLDIER_ID]);
+    const enemy = combat.enemies[FIRST];
+    enemy.ratings = { poise: POOL_RATING };
+    enemy.persistentPoise = {
+        max: POOL_RATING,
+        value: POOL_RATING,
+    };
+    SetStatusTotal(combat, enemy, BARRIER, POISE_BARRIER);
+    const bonus = POISE_BARRIER * BARRIER_POISE_EACH;
+    assert.equal(enemy.persistentPoise.barrierBonus, bonus);
+    assert.ok(enemy.persistentPoise.max >= bonus, 'the pool holds the barrier points');
+    SetEnemyStatusTotals(combat, [[]]);
+    assert.equal(
+        enemy.persistentPoise.barrierBonus,
+        undefined,
+        'a cleared Barrier drops its bonus',
+    );
+});
+
+const PHASE_ENEMY = 'fellWarden';
+const PHASE_HP = 1;
+const PHASE_MAX_HP = 120;
+const LOCKED_MOVE = 'twinDaggers';
+
+test('a saved low HP fires its passed phase before turn 1', () =>
+{
+    const setup = FightSetupOf(
+        {
+            classId: CLASS_ID,
+            enemies: [
+                {
+                    enemy: PHASE_ENEMY,
+                    hp: PHASE_HP,
+                    maxHp: PHASE_MAX_HP,
+                    statuses: [],
+                },
+            ],
+        },
+        RECORDING,
+        'fight_x',
+        'Saved',
+    );
+    const loaded = fight([PHASE_ENEMY], FightSetupHooks(FightSetupPlan(setup)));
+    const enemy = loaded.enemies[FIRST];
+    assert.equal(enemy.hp, PHASE_HP);
+    assert.equal(loaded.triggerState.get(`phase:${enemy.id}:0`).fires, 1);
+    assert.ok(enemy.unlockedMoves.includes(LOCKED_MOVE), 'the phase unlocked its move');
 });

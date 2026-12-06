@@ -112,19 +112,21 @@ function newStatusInstance(def) {
 /**
  * SetStatusTotal(ctx, target, statusId, total) — sets a status to an absolute total, creating the
  * instance the way applyStatusRaw does (so a meter or proc status has its meter). Nothing fires:
- * no applied event, no gain hooks, no meter fill. Used to load a saved fight; a total of 0 or less
- * clears the status.
+ * no applied event, no gain hooks, no meter fill, but the derived Ward and Poise pools follow. Used
+ * to load a saved fight; a total of 0 or less clears the status.
  */
 export function SetStatusTotal(ctx, target, statusId, total) {
   if (!target) return;
   if (total <= 0) {
     delete target.statuses[statusId];
-    return;
+  } else {
+    const def = statusDefinition(ctx, statusId);
+    const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
+    if (inst.meter) inst.meter.value = total;
+    else inst.stacks = total;
   }
-  const def = statusDefinition(ctx, statusId);
-  const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
-  if (inst.meter) inst.meter.value = total;
-  else inst.stacks = total;
+  // A status can carry a Ward or Poise bonus, so the derived pools follow the new total.
+  syncPoolsAfterStatus(ctx, target);
 }
 
 function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {

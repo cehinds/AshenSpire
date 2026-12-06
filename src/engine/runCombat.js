@@ -155,7 +155,7 @@ export function runCombatPlayer(run) {
 export function createRunCombat({
   registries, rng, run, enemyIds: requestedEnemyIds, encounter = null, settings = {},
   hpMult = 1, enemyDamageMult = 1, enemyStatuses = [], playerStatuses = [], player = {},
-  beforeFirstIntents = null,
+  beforeFirstIntents = null, afterFirstIntents = null,
   enemyKnowledgeProfile = emptyEnemyKnowledge(),
 }) {
   const enemyIds = limitEnemyIds(requestedEnemyIds); // owner, 2026-11-03: at most 3 enemies per fight
@@ -200,6 +200,7 @@ export function createRunCombat({
     enemyDamageMult,
     enemyStatuses,
     beforeFirstIntents,
+    afterFirstIntents,
     // WHICH SWAP PRICE THIS FIGHT IS UNDER (A8). Read once, here, at the same
     // point the other per-fight rules are decided — Settings → Advanced changes
     // it for the NEXT fight, which is what the row's note promises, and is why

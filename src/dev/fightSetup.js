@@ -4,6 +4,8 @@
 import { fightSetupConfig as setupConfig } from '../content/generated/fightSetupConfig.js';
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
 import { SetStatusTotal } from '../engine/statuses.js';
+import { checkPhases } from '../engine/triggers.js';
+import { SettleQueue } from '../engine/combat.js';
 
 const { messages, limits, paths } = setupConfig;
 const paramOf = Object.fromEntries(setupConfig.paramNames
@@ -13,6 +15,7 @@ const FIRST_LINE = 1;
 const MIN_COUNT = 1;
 const NO_LINES = [];
 const NOT_PRESENT = undefined;
+const NO_COUNT = 0;
 const NOT_FOUND = -1;
 const PROBLEM_JOIN = ' ';
 
@@ -494,14 +497,33 @@ export function SetEnemyStatusTotals(combat, enemyStatusRows)
             return;
         }
         const totals = new Map(saved.map((entry) => [entry.status, entry.stacks]));
-        Object.keys(enemy.statuses ?? {})
-            .filter((status) => !totals.has(status))
-            .forEach((status) =>
-            {
-                delete enemy.statuses[status];
-            });
+        const dropped = Object.keys(enemy.statuses ?? {}).filter((status) => !totals.has(status));
+        dropped.forEach((status) => SetStatusTotal(combat, enemy, status, NO_COUNT));
         totals.forEach((stacks, status) => SetStatusTotal(combat, enemy, status, stacks));
     });
+}
+
+// The saved fight's HP, statuses and phases, set before the opening intents are chosen.
+function restoreBeforeIntents(plan, combat)
+{
+    ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
+    SetEnemyStatusTotals(combat, plan.enemyStatusRows);
+    checkPhases(combat);
+    SettleQueue(combat);
+}
+
+/**
+ * The hooks that restore a saved fight around the opening intents: HP, statuses and any phase the
+ * HP has passed are set first, so the intents see them; the intents' own prep (a stance's Barrier)
+ * then runs as normal, and the saved status totals are set once more so the fight equals the
+ * snapshot.
+ */
+export function FightSetupHooks(plan)
+{
+    return {
+        beforeFirstIntents: (combat) => restoreBeforeIntents(plan, combat),
+        afterFirstIntents: (combat) => SetEnemyStatusTotals(combat, plan.enemyStatusRows),
+    };
 }
 
 /** The setups a parsed file holds: a document with a list under `listKey`, a list, or one setup. */

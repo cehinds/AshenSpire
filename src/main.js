@@ -98,7 +98,7 @@ import { blacksmithVisitStock } from './engine/shopKinds.js';
 import { mountBlacksmith } from './ui/screens/blacksmith.js';
 import { shopStockKind } from './model/shopKinds.js';
 import { MAX_ENEMIES_PER_COMBAT } from './model/combatLimits.js';
-import { ApplyEnemyHp, SetEnemyStatusTotals, FightSetupParamName } from './dev/fightSetup.js';
+import { FightSetupHooks, FightSetupParamName } from './dev/fightSetup.js';
 import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
@@ -2167,14 +2167,9 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     enemyDamageMult: cm.damageMult,
     enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
     playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
-    // A saved setup's per-enemy statuses land before turn 1's intents are rolled.
-    beforeFirstIntents: fightSetupPlan
-      ? (started) => SetEnemyStatusTotals(started, fightSetupPlan.enemyStatusRows)
-      : null,
+    // A saved setup's HP and statuses are restored around turn 1's opening intents.
+    ...(fightSetupPlan ? FightSetupHooks(fightSetupPlan) : {}),
   }));
-  if (fightSetupPlan && !savedSnapshot && !prebuilt) {
-    ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp, fightSetupPlan.enemyMaxHp);
-  }
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)
