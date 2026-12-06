@@ -3518,9 +3518,6 @@
     "tests/range-save-boundary.test.mjs": [
       "core.counter"
     ],
-    "tests/range-trigger-envelope-death-chain.test.mjs": [
-      "core.strike"
-    ],
     "tests/range-ui-engine-transition.test.mjs": [
       "core.strike"
     ],
