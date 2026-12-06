@@ -1,0 +1,15 @@
+{
+  "$note": "Seeded fight replays for the character model migration (CM0). Every enemy in the roster fights seedsPerEnemy fights, alone, against one fixed player.",
+  "classId": "reaver",
+  "seedBase": 7,
+  "seedsPerEnemy": 5,
+  "enemyHpMultiplier": 3,
+  "maxTurns": 10,
+  "maxActions": 400,
+  "policy": {
+    "$note": "Scripted player: resolve any pending prompt, else play the first affordable card in hand order at the first living enemy, else end the turn.",
+    "name": "firstAffordable"
+  },
+  "snapshotPath": "tests/fixtures/character-replay-snapshots.json",
+  "digestLength": 16
+}
