@@ -207,8 +207,9 @@ export function LineOfOffset(text, offset)
 
 function nodeAtPath(root, path)
 {
-    return path.reduce((node, segment) => node?.children
-        .find((child) => child.segment === segment)?.node, root);
+    return path.reduce((node, segment) =>
+        node?.children
+            .find((child) => child.segment === segment)?.node, root);
 }
 
 /**
@@ -243,8 +244,10 @@ function memberStart(child)
 
 function childUnder(node, offset)
 {
-    return node.children.find((child) => offset >= memberStart(child)
-        && offset < child.node.end);
+    return node.children.find((child) =>
+        offset >= memberStart(child)
+        && offset < child.node.end
+    );
 }
 
 /** The path of the deepest value the caret is in; [] for the root, null when text is not JSON. */

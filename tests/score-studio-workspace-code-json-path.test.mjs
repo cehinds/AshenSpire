@@ -37,8 +37,11 @@ test('the range of the root is the whole text', () =>
 test('the range of a nested value is its own braces', () =>
 {
     const range = PathRange(TEXT, ['effects', 1]);
-    assert.equal(TEXT.slice(range.start, range.end), JSON.stringify(DOCUMENT.effects[1], null, 2)
-        .replaceAll('\n', '\n    '));
+    assert.equal(
+        TEXT.slice(range.start, range.end),
+        JSON.stringify(DOCUMENT.effects[1], null, 2)
+            .replaceAll('\n', '\n    '),
+    );
 });
 
 test('a path that is not in the text has no range', () =>
