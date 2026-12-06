@@ -23,7 +23,7 @@ import {
 
 const SELF = 'self';
 const TARGET = 'target';
-const SOURCE = 'source';
+const SOURCE_REF = 'source';
 const OWNER = 'owner';
 const OPPONENT = 'opponent';
 const ANY = 'any';
@@ -66,7 +66,7 @@ export function ValueEntity(ctx, pctx, of)
             return pctx.owner || pctx.source || ctx.player || null;
         case TARGET:
             return pctx.target || null;
-        case SOURCE:
+        case SOURCE_REF:
             return sourceEntity(ctx, pctx);
         default:
             return null;
