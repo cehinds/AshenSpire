@@ -71,6 +71,13 @@
       "id": "pickLabel"
     }
   ],
+  "labelUsers": {
+    "$note": "What needs the label registry filled: the toggles that draw or pick labels, and the Labels pane (its id is hosted.labels.pane). With none of them on, no scan runs.",
+    "toggles": [
+      "showLabels",
+      "pickLabel"
+    ]
+  },
   "overlay": {
     "$note": "The layer over the frame that draws labels and boxes. Sizes are px.",
     "layerId": "debug-layer",

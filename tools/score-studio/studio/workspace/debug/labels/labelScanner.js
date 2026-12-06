@@ -7,6 +7,7 @@ import { ScanLabels } from './labelScan.js';
 const { keys, scan } = rules;
 let timer = null;
 let watching = null;
+let observer = null;
 
 function isOwnChange(record)
 {
@@ -32,6 +33,15 @@ export function LabelNode(node, { key, name })
     }
 }
 
+/** Stops watching: no scan runs, and a queued one is dropped. */
+export function StopLabelScanner()
+{
+    clearTimeout(timer);
+    observer?.disconnect();
+    observer = null;
+    watching = null;
+}
+
 /** Starts watching the frame (once); the registry is filled now and follows every change. */
 export function StartLabelScanner(frame)
 {
@@ -41,13 +51,14 @@ export function StartLabelScanner(frame)
     }
     ScanLabels(frame, LabelRegistry);
     watching = frame;
-    new MutationObserver((records) =>
+    observer = new MutationObserver((records) =>
     {
         if (!records.every(isOwnChange))
         {
             queueScan(frame);
         }
-    }).observe(frame, {
+    });
+    observer.observe(frame, {
         childList: true,
         subtree: true,
         attributes: true,

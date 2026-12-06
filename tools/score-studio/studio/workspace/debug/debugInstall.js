@@ -1,7 +1,13 @@
 // Starts the Debug tools: the log level filter always, the overlay (labels, outlines, unwired
 // highlights) where the environment shows the Debug menu.
 import debug from '../config/debug.json' with { type: 'json' };
+import hosted from '../config/hosted.json' with { type: 'json' };
 import { KitFrame } from '../kit/kitHost.js';
+import { PlacedPanel } from '../panels/panelsQueries.js';
+import {
+    GetPanels,
+    Subscribe as OnPanelsChange,
+} from '../panels/panelsStore.js';
 import { InstallDebugOutput } from './debugOutput.js';
 import { DebugMenuVisible } from './debugMenu.js';
 import {
@@ -14,13 +20,20 @@ import {
     LabelRegistry,
     LabelStore,
 } from './labels/labelRuntime.js';
-import { StartLabelScanner } from './labels/labelScanner.js';
+import { CreateScanGate } from './labels/labelScanGate.js';
+import {
+    StartLabelScanner,
+    StopLabelScanner,
+} from './labels/labelScanner.js';
 import {
     OverlayNode,
     RefreshOverlay,
 } from './labelLayer.js';
 
-const { overlay } = debug;
+const {
+    labelUsers,
+    overlay,
+} = debug;
 const PICK_TOGGLE = 'pickLabel';
 let queued = false;
 
@@ -35,6 +48,20 @@ function queueRefresh()
     {
         queued = false;
         RefreshOverlay();
+    });
+}
+
+function labelsWanted()
+{
+    return labelUsers.toggles.some(IsToggleOn) || PlacedPanel(GetPanels(), hosted.labels.pane);
+}
+
+function createScannerGate()
+{
+    return CreateScanGate({
+        wanted: labelsWanted,
+        start: () => StartLabelScanner(KitFrame()),
+        stop: StopLabelScanner,
     });
 }
 
@@ -74,7 +101,10 @@ export function InstallDebug()
     {
         return;
     }
-    StartLabelScanner(KitFrame());
+    const scannerGate = createScannerGate();
+    OnToggleChange(scannerGate.Sync);
+    OnPanelsChange(scannerGate.Sync);
+    scannerGate.Sync();
     InstallLabelParentsSave();
     watchLayout(KitFrame());
     OnToggleChange(queueRefresh);
