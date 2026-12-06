@@ -55,6 +55,7 @@ export function DescribeFight(combat)
             .map((enemy) => (
                 {
                     enemy: enemy.enemyId,
+                    row: enemy.row ?? null,
                     hp: enemy.hp,
                     maxHp: enemy.maxHp,
                     sheetHp: combat.registries?.enemies?.get(enemy.enemyId)?.hp ?? null,

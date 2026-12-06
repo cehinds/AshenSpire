@@ -186,3 +186,28 @@ test('an old setup with enemyStatuses still gives them to every enemy', () =>
     const plan = FightSetupPlan(old);
     assert.deepEqual(plan.enemyStatuses, [{ status: 'test-debuff', stacks: 1 }]);
 });
+
+test('a back-row enemy is saved with its row and reloads in it', () =>
+{
+    const rows = description();
+    rows.enemies = [
+        {
+            enemy: 'test-minion',
+            row: 'back',
+            hp: 8,
+            maxHp: 8,
+            statuses: [],
+        },
+        {
+            enemy: 'test-minion',
+            row: null,
+            hp: 8,
+            maxHp: 8,
+            statuses: [],
+        },
+    ];
+    const setup = FightSetupOf(rows, RECORDING, 'fight_x', 'Saved');
+    assert.equal(setup.enemies[0].row, 'back');
+    assert.equal(setup.enemies[1].row, undefined, 'no saved row leaves the default to the game');
+    assert.deepEqual(FightSetupPlan(setup).rows, ['back', undefined]);
+});

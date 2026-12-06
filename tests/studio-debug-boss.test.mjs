@@ -178,6 +178,11 @@ test('describing the fight gives the class, deck lines, hand, enemies and what t
     assert.deepEqual(description.hand, combat.piles.hand.map((card) => card.cardId));
     assert.equal(description.enemies[FIRST].enemy, BOSS_ID);
     assert.equal(description.enemies[FIRST].hp, combat.enemies[FIRST].hp);
+    assert.equal(
+        description.enemies[FIRST].row,
+        combat.enemies[FIRST].row ?? null,
+        'the description names the row',
+    );
     assert.equal(description.rules.combatVersion, 2);
 });
 

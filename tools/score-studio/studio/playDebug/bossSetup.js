@@ -43,6 +43,9 @@ function enemyLines(enemies)
     return enemies.map((own) => ({
         enemy: own.enemy,
         count: 1,
+        ...(own.row
+            ? { row: own.row }
+            : {}),
         ...(hpIsOverride(own)
             ? { hp: own.hp }
             : {}),
