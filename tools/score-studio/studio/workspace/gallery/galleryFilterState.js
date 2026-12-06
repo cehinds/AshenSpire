@@ -68,6 +68,8 @@ function MakeState()
         combinedByType: true,
         sectionViews: {},
         cardSizes: {},
+        display: null,
+        cardSize: undefined,
     };
 }
 
@@ -239,30 +241,34 @@ export function ViewKey()
         : views.combined;
 }
 
-/** How a view draws its tiles: a mode id from galleryViews.json, old ids mapped. */
+/** How the gallery draws its tiles: a mode id from galleryViews.json, preserved across grouping. */
 export function DisplayOf(key)
 {
-    return NormalizeDisplay(Current().sectionViews[key] || views.defaultDisplay);
+    const current = Current();
+    return NormalizeDisplay(current.display || current.sectionViews[key] || views.defaultDisplay);
 }
 
-/** Sets how a view draws its tiles and tells the listeners. */
+/** Sets how the gallery draws its tiles (shared across groupings) and tells the listeners. */
 export function SetDisplay(key, mode)
 {
     const current = Current();
     const normal = NormalizeDisplay(mode);
     const size = CardSizeOf(normal);
+    current.display = normal;
     current.sectionViews[key] = normal;
     if (size)
     {
+        current.cardSize = size;
         current.cardSizes[key] = size;
     }
     NotifyGalleryFilter();
 }
 
-/** Sets the display a menu choice means; Cards takes the size the view last had. */
+/** Sets the display a menu choice means; Cards keeps its remembered size across groupings. */
 export function ChooseDisplay(key, choiceId)
 {
-    SetDisplay(key, ModeForChoice(choiceId, Current().cardSizes[key]));
+    const current = Current();
+    SetDisplay(key, ModeForChoice(choiceId, current.cardSize || current.cardSizes[key]));
 }
 
 /** Separate sections per type (true) or one combined set ordered by type (false). */

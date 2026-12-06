@@ -322,7 +322,7 @@
     ]
   },
   "views": {
-    "$note": "The display (Cards, Boxes or List) is remembered per view: sections or the one combined set. defaultDisplay may be an old id; galleryViews.json maps it.",
+    "$note": "The display (Cards, Boxes or List) and card size stay intact across Separate sections and One combined set. defaultDisplay may be an old id; galleryViews.json maps it.",
     "sections": "sections",
     "combined": "all",
     "defaultDisplay": "grid",
