@@ -117,3 +117,23 @@ test('a new class takes its defaults from the kind file and an id nothing holds'
     assert.equal(second.maxHp, KindOf(CLASS).fields.find(row => row.id === 'maxHp').default);
     assert.notEqual(second.id, state.customClasses[0].id);
 });
+
+test('duplicating a class keeps its box art and crop', () =>
+{
+    reset();
+    const boxArt = {
+        source: 'image',
+        asset: 'data:image/webp;base64,AAAA',
+        width: 200,
+        height: 100,
+        focus: { x: 0.25, y: 0.75 },
+        zoom: 1.5,
+    };
+    const source = {
+        ...NewRecord(CLASS, 'Ashblade'),
+        boxArt,
+    };
+    const copy = NewRecord(CLASS, 'Ashblade copy', source);
+    assert.deepEqual(copy.boxArt, boxArt);
+    assert.equal(NewRecord(CLASS, 'Plain').boxArt, undefined);
+});
