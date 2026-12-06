@@ -999,6 +999,21 @@ function settleBrokenEnemyStances(combat)
     }
 }
 
+// An action runs for its owner: when the owner is a seat other than the active one, the seat's
+// state (player, piles, hand rules, attributes) is the one the handlers act on.
+function executeForOwner(combat, action)
+{
+    const owner = action.owner;
+    const inOtherSeat = combat.runForSeat && owner && owner !== combat.player
+        && combat.playerIdForEntity?.(owner);
+    if (!inOtherSeat)
+    {
+        A.executeAction(combat, action);
+        return;
+    }
+    combat.runForSeat(owner, () => A.executeAction(combat, action));
+}
+
 function drainQueue(combat)
 {
     let guard = 0;
@@ -1014,7 +1029,7 @@ function drainQueue(combat)
         }
         const action = combat.queue.shift();
         Reactions.startQueuedEnemy(combat, action);
-        A.executeAction(combat, action);
+        executeForOwner(combat, action);
         settleBrokenEnemyStances(combat);
         const group = action.meta?.expansionGroup;
         if (
