@@ -57,8 +57,13 @@
     "grow": "grow",
     "changedMark": "x-git",
     "generatedMark": "x-gen",
+    "folderChanged": "has-changed",
+    "folderDot": "x-folder-dot",
     "codeMain": "code-main",
     "codeTabs": "code-tabs",
+    "codeTabActions": "code-tab-actions",
+    "codeDiffBtn": "ctl code-diff-btn",
+    "codeDiffBtnOn": "on",
     "codeEditor": "code-editor",
     "codeGutter": "code-gutter",
     "codeArea": "code-area",
@@ -66,6 +71,10 @@
     "gutterDot": "dot",
     "gutterNumber": "num",
     "gutterError": "error",
+    "gutterAdded": "is-added",
+    "gutterModified": "is-modified",
+    "gutterDeletedAfter": "has-del-after",
+    "gutterDeletedBefore": "has-del-before",
     "codeStatus": "code-status mt",
     "codeStatusError": "has-error",
     "banner": "live-banner",
@@ -103,5 +112,8 @@
     "wrapOff": "off",
     "ariaLabel": "aria-label",
     "readOnly": "readOnly"
+  },
+  "textKeys": {
+    "folderChangedTip": "workspaceExplorer.explorer.folderChangedTip"
   }
 }

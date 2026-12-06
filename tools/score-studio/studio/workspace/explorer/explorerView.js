@@ -68,7 +68,7 @@ function padding(depth)
 
 function openFile(file)
 {
-    if (file.kind !== kinds.save)
+    if (file.kind !== kinds.save && file.kind !== kinds.source)
     {
         SelectEntry({
             kind: file.kind,
@@ -171,6 +171,10 @@ function fileRow(file, depth)
 function folderRow(entry)
 {
     const row = El(tags.div, `${classes.row} ${classes.folder}`);
+    if (entry.hasChanged)
+    {
+        row.classList.add(classes.folderChanged);
+    }
     row.style.paddingLeft = padding(entry.depth);
     row.dataset[attributes.folder] = entry.key;
     row.append(
@@ -180,7 +184,16 @@ function folderRow(entry)
         El(tags.span, classes.icon, glyphs.folder),
         El(tags.span, classes.name, entry.name),
     );
-    row.title = words('folderTip', { path: entry.key });
+    if (entry.hasChanged)
+    {
+        row.append(
+            El(tags.span, classes.grow),
+            El(tags.span, classes.folderDot),
+        );
+    }
+    row.title = entry.hasChanged
+        ? StudioText(explorer.textKeys.folderChangedTip, { path: entry.key })
+        : words('folderTip', { path: entry.key });
     row.addEventListener(DomEvent.Click, () => toggleFolder(entry.key));
     wireRow(row, { key: entry.key }, entry.key);
     return row;

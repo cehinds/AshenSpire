@@ -116,8 +116,45 @@
     }
   },
   "git": {
-    "$note": "The Git pane keeps one tab.",
+    "$note": "The Git pane tabs, controls and status messages.",
+    "changes": "Changes",
+    "changesTabCount": "Changes {count}",
+    "changesTip": "Working tree changes, inline diffs, commit, push and pull requests.",
     "branches": "Branches",
-    "branchesTip": "The branches of this checkout. Press one to switch to it."
+    "branchesTip": "The branches of this checkout. Press one to switch to it.",
+    "history": "History",
+    "historyTip": "Recent commits on the current branch.",
+    "refresh": "Refresh",
+    "newBranch": "+ Branch",
+    "newBranchPlaceholder": "feature/my-change",
+    "createBranch": "Create",
+    "commitPlaceholder": "Commit message…",
+    "commit": "Commit",
+    "push": "Push",
+    "createPr": "Open PR…",
+    "prTitlePlaceholder": "Pull request title…",
+    "prSubmit": "Create PR",
+    "prCancel": "Cancel",
+    "deployBranch": "Deploy branch",
+    "noChanges": "Working tree clean — no changed files.",
+    "unavailable": "Start Score Studio with --editor-write to use Git controls.",
+    "loading": "Reading repository status…",
+    "diffTitle": "Diff: {path}",
+    "diffEmpty": "No diff output for this file.",
+    "diffTruncated": "Diff output truncated for display.",
+    "closeDiff": "Close",
+    "aheadBehind": "↑{ahead} ↓{behind}",
+    "detached": "(detached HEAD)",
+    "changesCount": "{count} changed file(s) — click a file to view its diff",
+    "noHistory": "No commits found.",
+    "commitTip": "{hash} · {subject} · {author}",
+    "toasts": {
+      "committed": "Committed {commit}.",
+      "pushed": "Pushed {branch}.",
+      "prCreated": "Opened PR: {url}",
+      "branchCreated": "Switched to new branch {branch}.",
+      "deployed": "Deployed {branch}.",
+      "failed": "Git failed: {error}"
+    }
   }
 }

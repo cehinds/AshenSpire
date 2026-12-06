@@ -21,6 +21,7 @@ import { Rules } from '../kinds/hierarchy.js';
 import { NewBaseFor } from './explorerHierarchy.js';
 import { FolderKind } from './explorerMenuModel.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
+import { OpenGitChangesTab } from '../hosted/gitPane.js';
 import { Modal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 
@@ -179,8 +180,11 @@ export function ExplorerRunners(node, hooks)
 
 function fileRunners(file, hooks)
 {
-    const isRecord = file.kind !== kinds.save;
-    const runners = { openInCode: () => hooks.openFile(file) };
+    const isRecord = file.kind !== kinds.save && file.kind !== kinds.source;
+    const runners = {
+        openInCode: () => hooks.openFile(file),
+        showInGit: OpenGitChangesTab,
+    };
     if (!isRecord)
     {
         return runners;

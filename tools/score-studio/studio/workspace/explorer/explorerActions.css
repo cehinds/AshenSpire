@@ -1,4 +1,4 @@
-/* The Solution Explorer's drag and keyboard marks, on top of the mockup's row styles. */
+/* The Solution Explorer's drag, keyboard and changed-file highlight marks. */
 .x-row:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: -1px;
@@ -11,4 +11,34 @@
 }
 .x-tools .ctl.icon:disabled {
   opacity: 0.45;
+}
+.x-row.x-file.changed {
+  background: rgba(224, 168, 74, 0.1);
+  border-left: 2px solid #e0a84a;
+}
+.x-row.x-file.changed:hover {
+  background: rgba(224, 168, 74, 0.16);
+}
+.x-row.x-file.changed.active {
+  background: var(--accent-soft);
+}
+.x-row.x-file.changed .x-name {
+  color: #f3d28c;
+}
+.x-row.x-file.changed .x-git {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(224, 168, 74, 0.2);
+  font-weight: 600;
+}
+.x-row.x-folder.has-changed .x-name {
+  color: #f3d28c;
+}
+.x-folder-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e0a84a;
+  flex: none;
+  margin-right: 3px;
 }

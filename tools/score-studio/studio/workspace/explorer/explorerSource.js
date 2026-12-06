@@ -5,7 +5,14 @@ import { LoadoutsChanged } from '../../../loadoutStore.js';
 import { StudioSaveFileNames } from '../../../studioSaveFiles.js';
 import { isAddedCard } from '../../../cardSelection.js';
 import { state, StudioUi } from '../../studioState.js';
-import { OpenTabs } from '../code/codeState.js';
+import { IsDirty, OpenTabs } from '../code/codeState.js';
+import {
+    ChangedSourcePaths,
+    IsSourceChanged,
+    KeepSourceText,
+    SourceTextOf,
+} from '../nav/sourceFiles.js';
+import explorer from '../config/explorerConfig.js';
 import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
 import { KindIds, KindOf } from '../kinds/kindRegistry.js';
@@ -85,12 +92,49 @@ function nestingOf()
     );
 }
 
+function sourceFileRows()
+{
+    const paths = new Set(ChangedSourcePaths());
+    for (const tab of OpenTabs())
+    {
+        if (tab.kind === explorer.kinds.source)
+        {
+            paths.add(tab.path);
+        }
+    }
+    for (const [path, text] of Object.entries(state.gameContent || {}))
+    {
+        if (SourceTextOf(path) === undefined && typeof text === typeof '')
+        {
+            KeepSourceText(path, text, {
+                baseline: state.gameContentBases?.[path] ?? text,
+                changed: true,
+            });
+        }
+        paths.add(path);
+    }
+    return [...paths].map((path) => ({
+        path,
+        changed: IsSourceChanged(path) || IsDirty(path) || Boolean(state.gameContent?.[path]),
+    }));
+}
+
+function withDirtyFlags(files)
+{
+    return files.map((file) => (
+        !file.changed && IsDirty(file.path)
+            ? { ...file, changed: true }
+            : file
+    ));
+}
+
 /** The records the explorer lists, taken from Studio now. */
 export function ExplorerSource()
 {
     const entries = StudioEntrySource();
     return {
         saveFiles: RegisteredStudioSaveFiles().map(saveFileRow),
+        sourceFiles: sourceFileRows(),
         cards: entries.cards.map(cardRow),
         items: entries.items.map(itemRow),
         decks: entries.decks,
@@ -106,7 +150,7 @@ export function ExplorerSource()
 /** Every file the explorer lists now. */
 export function CurrentExplorerFiles()
 {
-    return ExplorerFiles(ExplorerSource());
+    return withDirtyFlags(ExplorerFiles(ExplorerSource()));
 }
 
 /** What the work is on now, for the Active filter and Sync: tabs, selection and open lists. */
