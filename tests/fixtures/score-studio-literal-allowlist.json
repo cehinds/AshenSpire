@@ -73,7 +73,7 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/addFeatureSearch.js": {
       "max": 0
@@ -694,7 +694,7 @@
       "max": 0
     },
     "tools/score-studio/studio/statusLabels.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/statusPill.js": {
       "max": 0

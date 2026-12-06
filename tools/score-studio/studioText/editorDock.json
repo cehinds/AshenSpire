@@ -221,7 +221,7 @@
       "$note": "The effects the list offers, keyed by effect op.",
       "damage": "Damage",
       "block": "Block",
-      "gainBarrier": "Gain Bonus Poise (+5 Poise/stack)",
+      "gainBarrier": "Gain Bonus Poise (+{poisePerStack} Poise/stack)",
       "restorePoise": "Restore Poise",
       "poiseDamage": "Poise Damage",
       "draw": "Draw Cards",

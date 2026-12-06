@@ -4,7 +4,6 @@ import {
     contentBundle,
     featureCatalog,
 } from '../../../src/content/index.js';
-export { featureCatalog };
 import { createRegistries } from '../../../src/model/registries.js';
 import * as Profile from '../../../src/model/gameProfile.js';
 
@@ -54,6 +53,7 @@ function overriddenOrGameCards()
 }
 
 // Data objects keep their names (tools/code-quality README); they are mutated, never reassigned.
+export { featureCatalog };
 export const configuredCustomCardIds = new Set(configuredCustomCards());
 export const registries = Profile.bindGameProfileRegistries(
     createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)),

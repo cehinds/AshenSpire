@@ -1,7 +1,7 @@
 {
-  "$note": "The inspector's Add Feature dropdown config, read by studio/addFeatureList.js: search box id, prefixes, HTML tags, text groups, and default pick-best flag.",
-  "searchId": "add-feature-search",
+  "$note": "The inspector's Add Feature dropdown config, read by studio/addFeatureList.js: prefixes, HTML tags, text groups, and default pick-best flag.",
   "scoringNotePrefix": "$",
+  "keySeparator": ".",
   "prefixes": {
     "effect": "effect:",
     "status": "status:",
@@ -9,6 +9,7 @@
     "tag": "tag:"
   },
   "applyStatusOp": "applyStatus",
+  "gainBarrierOp": "gainBarrier",
   "tags": {
     "group": "optgroup",
     "option": "option"

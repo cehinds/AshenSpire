@@ -32,7 +32,7 @@ const RankField = Object.freeze(rowsConfig.rankFields);
 const rowLabelText = TextGroup(rowsConfig.textGroups.rowLabels);
 const groupTitleText = TextGroup(rowsConfig.textGroups.groups);
 // What a cost row's per reads when Game rules sets none.
-const FIXED_COST_PER = 1;
+const FIXED_COST_PER = rowsConfig.fixedCostPer;
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
 export const CATEGORY_KEYS = Object.freeze([
     ...SCHOOL_CATEGORIES,

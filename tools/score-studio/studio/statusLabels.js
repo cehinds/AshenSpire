@@ -10,17 +10,44 @@ import { TextGroup } from './kit/text.js';
 
 const withIdText = TextGroup(labelConfig.withIdTextGroup);
 
+function registeredName(registry, id)
+{
+    if (!registry?.has?.(id))
+    {
+        return null;
+    }
+    return registry.get(id)?.name || null;
+}
+
+function featureEntry(id)
+{
+    const features = featureCatalog.features;
+    if (!features || !Object.hasOwn(features, id))
+    {
+        return null;
+    }
+    return features[id];
+}
+
 /** The game's own display name for a status id, from statuses.json and features/*.json. */
 export function StatusDisplayName(statusId)
 {
-    const fromStatuses = registries.statuses?.get?.(statusId)?.name;
-    const fromFeature = featureCatalog.features?.[statusId]?.name;
-    return fromStatuses || fromFeature || Capitalise(statusId);
+    if (!statusId)
+    {
+        return '';
+    }
+    const fromStatuses = registeredName(registries.statuses, statusId);
+    const fromFeature = featureEntry(statusId)?.name;
+    return fromStatuses || fromFeature || Capitalise(String(statusId));
 }
 
 /** A status's display name, adding " (id)" when the authored name differs from the id. */
 export function StatusLabel(statusId)
 {
+    if (!statusId)
+    {
+        return '';
+    }
     const name = StatusDisplayName(statusId);
     if (name.toLowerCase() === String(statusId).toLowerCase())
     {
@@ -35,16 +62,21 @@ export function StatusLabel(statusId)
 /** The game's own display name for a keyword id, from keywords.json. */
 export function KeywordDisplayName(keywordId)
 {
-    return registries.keywords?.get?.(keywordId)?.name || Capitalise(keywordId);
+    if (!keywordId)
+    {
+        return '';
+    }
+    return registeredName(registries.keywords, keywordId) || Capitalise(String(keywordId));
 }
 
 /** Reads a numeric value authored in content/source/features/<family>/<featureId>.json. */
 export function FeatureValue(featureId, valueName)
 {
-    const values = featureCatalog.features?.[featureId]?.values;
+    const values = featureEntry(featureId)?.values;
     if (!values || !Object.hasOwn(values, valueName))
     {
-        throw new Error(`${labelConfig.missingFeatureValueError}${featureId}.${valueName}`);
+        const path = `${featureId}${labelConfig.keySeparator}${valueName}`;
+        throw new Error(`${labelConfig.missingFeatureValueError}${path}`);
     }
     return values[valueName];
 }

@@ -3,5 +3,6 @@
   "barrierFeatureId": "barrier",
   "poisePerStackValue": "poisePerStack",
   "withIdTextGroup": "weightsTab.rowLabels",
+  "keySeparator": ".",
   "missingFeatureValueError": "Score Studio feature value is missing: "
 }

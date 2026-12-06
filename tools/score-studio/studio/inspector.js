@@ -377,7 +377,9 @@ function amountControlHtml(
         ? ownAmount
         : (FaceAmountFor(def, index) ?? ownAmount);
     const titleSource = directTip ?? rowText.ownAmountTip;
-    const titleTokens = { poisePerStack: BarrierPoisePerStack() };
+    const titleTokens = isDirectStacks
+        ? { poisePerStack: BarrierPoisePerStack() }
+        : undefined;
     return `<input type="number" min="0" max="${MAX_AMOUNT}" value="${EscapeHtml(shown)}" `
         + `data-eff-amt="${index}" title="${text(titleSource, titleTokens)}" />`;
 }

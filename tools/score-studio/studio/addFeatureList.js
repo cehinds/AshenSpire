@@ -17,19 +17,21 @@ import {
     TextGroup,
 } from './kit/text.js';
 import {
+    BarrierPoisePerStack,
     KeywordDisplayName,
     StatusLabel,
 } from './statusLabels.js';
 import { StanceTagEntries } from './stanceTags.js';
 
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
-const ADD_FEATURE_SEARCH_ID = listConfig.searchId;
+const ADD_FEATURE_SEARCH_ID = editTable.featureFieldIds.addSearch;
 const SEARCH_WORD_BREAK = /\s+/;
 const SCORING_NOTE_PREFIX = listConfig.scoringNotePrefix;
 const EFFECT_VALUE_PREFIX = listConfig.prefixes.effect;
 const STATUS_VALUE_PREFIX = listConfig.prefixes.status;
 const KEYWORD_VALUE_PREFIX = listConfig.prefixes.keyword;
 const APPLY_STATUS_OP = listConfig.applyStatusOp;
+const GAIN_BARRIER_OP = listConfig.gainBarrierOp;
 const TAG_VALUE_PREFIX = listConfig.prefixes.tag;
 const GROUP_TAG = listConfig.tags.group;
 const OPTION_TAG = listConfig.tags.option;
@@ -42,8 +44,11 @@ const AddFeatureTags = editTable.addFeatureTags;
 
 function effectLabel(op)
 {
-    const ownKey = `${listConfig.textGroups.effects}.${op}`;
-    const ownLabel = StudioText(ownKey);
+    const ownKey = `${listConfig.textGroups.effects}${listConfig.keySeparator}${op}`;
+    const tokens = op === GAIN_BARRIER_OP
+        ? { poisePerStack: BarrierPoisePerStack() }
+        : undefined;
+    const ownLabel = StudioText(ownKey, tokens);
     return ownLabel !== ownKey
         ? ownLabel
         : Capitalise(op);
