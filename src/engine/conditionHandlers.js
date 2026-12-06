@@ -14,6 +14,10 @@ import { HoldsManeuver } from '../model/stanceTriangle.js';
 import { actorRangeKey, rangePairKey } from '../model/combatEngagement.js';
 import { RANGES } from '../model/combatRanges.js';
 import { abilityMetric, priorAbilityEntity } from './abilityRiders.js';
+import { PileHolders, ReadValueSource, ValueEntity } from './valueSources.js';
+import { CompareNumbers } from '../model/compareOperators.js';
+import { PILES } from '../model/schemas.js';
+import { conditionMacroTrees } from '../model/ruleVocab.js';
 
 const COMBAT_STANCE_ALIASES = Object.freeze({ prepared: 'casting', defense: 'defend' });
 const IDLE_STANCE = 'idle';
@@ -298,7 +302,7 @@ function firstAttackThisCombat(ctx, pred, pctx)
 
 // The card's own tags plus the snapshot's derived tags; `authoredTags` where the snapshot carries
 // them, because a foundation carrier rewrites `tags` and the question is what the card says.
-function cardTagIs(ctx, pred, pctx)
+function cardCarriesTag(pctx, tag)
 {
     const lists = [];
     if (pctx.card)
@@ -309,7 +313,12 @@ function cardTagIs(ctx, pred, pctx)
     {
         lists.push(pctx.event.cardTags, pctx.event.derivedTags);
     }
-    return lists.some((list) => Array.isArray(list) && list.includes(pred.tag));
+    return lists.some((list) => Array.isArray(list) && list.includes(tag));
+}
+
+function cardTagIs(ctx, pred, pctx)
+{
+    return cardCarriesTag(pctx, pred.tag);
 }
 
 function entityTagIs(ctx, pred, pctx)
@@ -419,6 +428,65 @@ function classLevelAtLeast(ctx, pred, pctx)
     return levelOf(row) >= pred.level;
 }
 
+const CARD_SUBJECT = 'card';
+const SELF_CARD = 'self';
+const COMPARE_PARTS = 3;
+
+// A number as written, or a value source read in this context; undefined when it cannot be read.
+function operandValue(ctx, operand, pctx)
+{
+    if (typeof operand === 'number')
+    {
+        return operand;
+    }
+    return operand !== null && typeof operand === 'object'
+        ? ReadValueSource(ctx, operand, pctx)
+        : undefined;
+}
+
+// [value, operator, value]; a side that cannot be resolved makes the comparison false.
+function compare(ctx, pred, pctx)
+{
+    if (!Array.isArray(pred.args) || pred.args.length !== COMPARE_PARTS)
+    {
+        return false;
+    }
+    const [left, operator, right] = pred.args;
+    return CompareNumbers(operator, operandValue(ctx, left, pctx), operandValue(ctx, right, pctx));
+}
+
+function tagOn(ctx, pred, pctx)
+{
+    if (pred.of === CARD_SUBJECT)
+    {
+        return cardCarriesTag(pctx, pred.tag);
+    }
+    return entityTagsOf(ctx, ValueEntity(ctx, pctx, pred.of)).includes(pred.tag);
+}
+
+function inZone(ctx, pred, pctx)
+{
+    const instanceId = pred.card === SELF_CARD
+        ? pctx.selfCard
+        : pctx.event?.cardInstanceId;
+    if (instanceId == null || !PILES.includes(pred.zone))
+    {
+        return false;
+    }
+    return PileHolders(ctx, pctx, pred.of).some((holder) => (holder.piles[pred.zone] || [])
+        .some((card) => card.instanceId === instanceId));
+}
+
+function macro(ctx, pred, pctx, evaluate)
+{
+    const tree = conditionMacroTrees[pred.id];
+    if (!tree)
+    {
+        throw new Error(`Unknown condition macro '${pred.id}'`);
+    }
+    return evaluate(ctx, tree, pctx);
+}
+
 function all(ctx, pred, pctx, evaluate)
 {
     return pred.preds.every((part) => evaluate(ctx, part, pctx));
@@ -473,5 +541,9 @@ export function ConditionHandlers()
         all,
         any,
         not,
+        compare,
+        tagOn,
+        inZone,
+        macro,
     });
 }

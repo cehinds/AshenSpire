@@ -901,6 +901,54 @@ export const ruleVocab = {
       "flags": {
         "combinator": true
       }
+    },
+    {
+      "id": "compare",
+      "words": "two numbers compare",
+      "handler": "compare",
+      "fields": [
+        "args"
+      ]
+    },
+    {
+      "id": "tagOn",
+      "words": "something has a tag",
+      "handler": "tagOn",
+      "fields": [
+        "of",
+        "tag"
+      ],
+      "of": [
+        "source",
+        "target",
+        "card"
+      ]
+    },
+    {
+      "id": "inZone",
+      "words": "a card is in a zone",
+      "handler": "inZone",
+      "fields": [
+        "card",
+        "zone",
+        "of"
+      ],
+      "of": [
+        "owner",
+        "opponent",
+        "any"
+      ]
+    },
+    {
+      "id": "macro",
+      "words": "a named condition holds",
+      "handler": "macro",
+      "fields": [
+        "id"
+      ],
+      "flags": {
+        "reference": true
+      }
     }
   ],
   "values": [
