@@ -1,6 +1,5 @@
 {
-  "$note": "Card face rendering and rank badge config, read by studio/cardFace.js: face render level, allowed layer blend modes, default layer geometry, CSS classes/tags/styles, rank shift names and the rank badge StudioText group.",
-  "faceLevel": "inspect",
+  "$note": "Card face rendering and rank badge config, read by studio/cardFace.js: allowed layer blend modes, default layer geometry, CSS classes/tags/styles, rank shift names and the rank badge StudioText group.",
   "allowedBlendModes": [
     "normal",
     "screen",

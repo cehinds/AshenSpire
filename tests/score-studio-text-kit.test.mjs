@@ -84,3 +84,27 @@ test('Notify is exported as a function accepting a TextGroup entry or key', () =
 {
     assert.equal(typeof Notify, 'function');
 });
+
+test('TextGroup resolves keys named apply and name instead of Function properties', () =>
+{
+    const actions = TextGroup('weightsTab.actions');
+    const popover = TextGroup('contextMenu.weightPopover');
+    const basics = TextGroup('cardsTab.basics');
+    const commands = TextGroup(fixture.commandsPrefix);
+    assert.equal(actions.apply(), StudioText('weightsTab.actions.apply'));
+    assert.equal(popover.apply(), StudioText('contextMenu.weightPopover.apply'));
+    assert.equal(basics.name(), StudioText('cardsTab.basics.name'));
+    assert.throws(() => commands.apply, /unknown: cardsTab\.cardCommands\.apply/);
+    assert.throws(() => commands.name, /unknown: cardsTab\.cardCommands\.name/);
+});
+
+test('TextGroup rejects $note and non-string lookups; CountText rejects missing map forms', () =>
+{
+    const addFeature = TextGroup(fixture.addFeaturePrefix);
+    assert.throws(() => addFeature.$note, /unknown/);
+    assert.throws(() => addFeature('$note'), /unknown/);
+    assert.throws(() => addFeature('effects.$note'), /unknown/);
+    assert.throws(() => addFeature(undefined), /unknown/);
+    assert.throws(() => CountText({}, 2), /unknown/);
+    assert.throws(() => CountText(null, 1), /unknown/);
+});

@@ -174,7 +174,9 @@ export class CardIconsView
     {
         const dirty = this.isDirty();
         this.status.classList.toggle(classes.dirty, dirty);
-        const readOnly = this.store.reachable ? '' : iconText.status.readOnly();
+        const readOnly = this.store.reachable
+            ? ''
+            : iconText.status.readOnly();
         const word = dirty
             ? iconText.status.dirty()
             : iconText.status.clean();

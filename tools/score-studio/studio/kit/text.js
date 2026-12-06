@@ -1,5 +1,5 @@
-// One shared text toolkit over StudioText: TextGroup(prefix) replaces per-module key tables,
-// Notify(keyOrEntry, tokens, options) toasts a StudioText line, and CountText picks none/one/many.
+// Shared text toolkit over StudioText: TextGroup(prefix), Notify, and CountText.
+// Group lookups check StudioText entries before metadata so keys like apply or name never clash.
 import {
     StudioText,
     StudioTextAreas,
@@ -9,8 +9,9 @@ import textConfig from './text.json' with { type: 'json' };
 
 const {
     keySeparator,
-    noteKey,
-    thenKey,
+    noteField,
+    thenField,
+    keyField,
     stringType,
     objectType,
     functionType,
@@ -22,10 +23,22 @@ const GROUP_KEY = Symbol();
 
 function lookUpPath(root, dotPath)
 {
+    if (typeof dotPath !== stringType || !dotPath)
+    {
+        return {
+            found: false,
+            value: undefined,
+        };
+    }
     let current = root;
     for (const part of dotPath.split(keySeparator))
     {
-        if (!current || typeof current !== objectType || !Object.hasOwn(current, part))
+        if (
+            part === noteField
+            || !current
+            || typeof current !== objectType
+            || !Object.hasOwn(current, part)
+        )
         {
             return {
                 found: false,
@@ -53,7 +66,7 @@ function groupNodeAt(prefix)
 function makeEntry(fullKey)
 {
     const entry = (tokens = {}) => StudioText(fullKey, tokens);
-    entry.key = fullKey;
+    entry[keyField] = fullKey;
     return entry;
 }
 
@@ -69,9 +82,9 @@ function resolveMember(
         return cache[name];
     }
     const fullKey = `${prefix}${keySeparator}${name}`;
-    if (!Object.hasOwn(groupNode, name) || name === noteKey)
+    if (!Object.hasOwn(groupNode, name) || name === noteField)
     {
-        throw new Error(errors.unknownKey + fullKey);
+        throw new Error(errors.unknownEntry + fullKey);
     }
     const raw = groupNode[name];
     if (typeof raw === stringType)
@@ -84,7 +97,7 @@ function resolveMember(
         cache[name] = TextGroup(fullKey);
         return cache[name];
     }
-    throw new Error(errors.unknownKey + fullKey);
+    throw new Error(errors.unknownEntry + fullKey);
 }
 
 /**
@@ -101,29 +114,37 @@ export function TextGroup(prefix)
         const { found, value } = lookUpPath(groupNode, subkey);
         if (!found || typeof value !== stringType)
         {
-            throw new Error(errors.unknownKey + fullKey);
+            throw new Error(errors.unknownEntry + fullKey);
         }
         return StudioText(fullKey, tokens);
     };
-    lookup.key = prefix;
+    lookup[keyField] = prefix;
     lookup[GROUP_KEY] = prefix;
     return new Proxy(lookup, {
         get(target, property)
         {
-            if (typeof property !== stringType || property in target)
+            if (typeof property !== stringType)
             {
                 return target[property];
             }
-            if (property === thenKey && !Object.hasOwn(groupNode, thenKey))
+            if (Object.hasOwn(groupNode, property) && property !== noteField)
+            {
+                return resolveMember(
+                    prefix,
+                    groupNode,
+                    cache,
+                    property,
+                );
+            }
+            if (property === keyField)
+            {
+                return target[property];
+            }
+            if (property === thenField)
             {
                 return undefined;
             }
-            return resolveMember(
-                prefix,
-                groupNode,
-                cache,
-                property,
-            );
+            throw new Error(`${errors.unknownEntry}${prefix}${keySeparator}${property}`);
         },
     });
 }
@@ -157,13 +178,17 @@ function formEntryFromGroup(prefix, count)
         : forms.other;
     if (typeof node[plural] !== stringType)
     {
-        throw new Error(`${errors.unknownKey}${prefix}${keySeparator}${plural}`);
+        throw new Error(`${errors.unknownEntry}${prefix}${keySeparator}${plural}`);
     }
     return `${prefix}${keySeparator}${plural}`;
 }
 
 function formEntryFromMap(byForm, count)
 {
+    if (!byForm || typeof byForm !== objectType)
+    {
+        return undefined;
+    }
     if (count === counts.zero && byForm[forms.none])
     {
         return byForm[forms.none];
@@ -191,6 +216,10 @@ export function CountText(
     const picked = prefix
         ? formEntryFromGroup(prefix, count)
         : formEntryFromMap(source, count);
+    if (typeof picked !== functionType && typeof picked !== stringType)
+    {
+        throw new Error(errors.unknownEntry + String(count));
+    }
     const merged = {
         count,
         ...tokens,
