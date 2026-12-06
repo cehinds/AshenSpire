@@ -20,6 +20,7 @@ const UNKNOWN_ID_LIST_PREFIX = BinderError.unknownIdList;
 const NO_MATCH_PREFIX = BinderError.noMatch;
 const UNKNOWN_GLOBAL_PREFIX = BinderError.unknownGlobal;
 const UNKNOWN_FIELD_PATH_PREFIX = BinderError.unknownFieldPath;
+const DELEGATE_FLAGS_PREFIX = BinderError.delegateFlags;
 const PATHED_FIELDS = Object.freeze(binderTable.pathedFields);
 const PATH_SUFFIX = binderTable.pathSuffix;
 const NO_ARGS = Object.freeze([]);
@@ -33,10 +34,11 @@ function bindingName(binding)
         || binding.target
         || binding.global
         || binding.selector
+        || binding.selectorAll
         || binding.action;
 }
 
-// global names a page-wide object (document or window) as the row's element.
+// global names a page-wide object (document or window); optional does not excuse a wrong name.
 function globalTarget(binding)
 {
     const found = globalThis[binding.global];
@@ -95,6 +97,10 @@ function checkRow(
     if (!resolved.event)
     {
         throw new Error(MISSING_EVENT_PREFIX + bindingName(binding));
+    }
+    if (resolved.delegate && (resolved.key || resolved.capture))
+    {
+        throw new Error(DELEGATE_FLAGS_PREFIX + bindingName(binding));
     }
     return resolved;
 }

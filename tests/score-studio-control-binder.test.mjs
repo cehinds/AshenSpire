@@ -9,6 +9,13 @@ const fixture = {
     rowSelector: '[data-row]',
     click: 'click',
     change: 'change',
+    globalName: 'fakeGlobal',
+    unknownGlobal: 'noSuchGlobal',
+    escape: 'Escape',
+    enter: 'Enter',
+    slot: 'A',
+    eventPath: 'events.saved',
+    selectorAllPath: 'selectors.rows',
 };
 
 class FakeElement
@@ -271,8 +278,7 @@ test('BindControls checks an optional row that matches nothing for its action an
     assert.equal(typeof event, 'string');
 });
 
-
-test('BindControls binds a global row to that page-wide object, with capture', () =>
+test('BindControls binds a global row to that page-wide object, with capture', t =>
 {
     const { save } = fakePage();
     const page = new FakeElement(null);
@@ -285,11 +291,15 @@ test('BindControls binds a global row to that page-wide object, with capture', (
             listener,
         });
     };
-    globalThis.fakeGlobal = page;
+    globalThis[fixture.globalName] = page;
+    t.after(() =>
+    {
+        delete globalThis[fixture.globalName];
+    });
     const actions = { close: () => null };
     const rows = [
         {
-            global: 'fakeGlobal',
+            global: fixture.globalName,
             event: fixture.click,
             action: 'close',
             capture: true,
@@ -300,11 +310,11 @@ test('BindControls binds a global row to that page-wide object, with capture', (
     assert.deepEqual(captures, [true]);
     const unknown = {
         ...rows[0],
-        global: 'noSuchGlobal',
+        global: fixture.unknownGlobal,
+        optional: true,
     };
     assert.throws(() => BindControls([unknown], actions), /unknown global: noSuchGlobal/);
     assert.equal(save.listeners.length, 0);
-    delete globalThis.fakeGlobal;
 });
 
 test('BindControls runs a key row only for that key', () =>
@@ -317,15 +327,37 @@ test('BindControls runs a key row only for that key', () =>
             id: fixture.saveId,
             event: fixture.click,
             action: 'close',
-            key: 'Escape',
-            args: ['A'],
+            key: fixture.escape,
+            args: [fixture.slot],
         },
     ];
     BindControls(rows, actions);
     const listener = save.listeners[0].listener;
-    listener({ key: 'Enter' });
-    listener({ key: 'Escape' });
-    assert.deepEqual(calls, ['Escape:A']);
+    listener({ key: fixture.enter });
+    listener({ key: fixture.escape });
+    assert.deepEqual(calls, [`${fixture.escape}:${fixture.slot}`]);
+});
+
+test('BindControls refuses a delegate row with key or capture', () =>
+{
+    fakePage();
+    const actions = { pick: () => null };
+    const row = {
+        id: fixture.listId,
+        event: fixture.click,
+        delegate: fixture.rowSelector,
+        action: 'pick',
+    };
+    const withKey = {
+        ...row,
+        key: fixture.escape,
+    };
+    const withCapture = {
+        ...row,
+        capture: true,
+    };
+    assert.throws(() => BindControls([withKey], actions), /cannot combine delegate/);
+    assert.throws(() => BindControls([withCapture], actions), /cannot combine delegate/);
 });
 
 test('BindControls fills <field>Path fields from the id table', () =>
@@ -334,7 +366,7 @@ test('BindControls fills <field>Path fields from the id table', () =>
     const actions = { saved: () => null };
     const row = {
         id: fixture.saveId,
-        eventPath: 'events.saved',
+        eventPath: fixture.eventPath,
         action: 'saved',
     };
     const ids = {
@@ -355,7 +387,7 @@ test('BindControls fills <field>Path fields from the id table', () =>
         return [list];
     };
     const allRow = {
-        selectorAllPath: 'selectors.rows',
+        selectorAllPath: fixture.selectorAllPath,
         event: fixture.click,
         action: 'saved',
     };

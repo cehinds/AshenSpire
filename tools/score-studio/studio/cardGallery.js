@@ -80,7 +80,7 @@ import {
     GetFilteredCards,
 } from './cardGalleryFilters.js';
 
-export const GallerySearchId = galleryTable.searchIds;
+export const GallerySearchId = Object.freeze(galleryTable.searchIds);
 const ITEM_INSPECT_LEVEL = 'inspect';
 export const NEW_DRAFT_CLASS = 'is-new-draft';
 const SINGLE_VIEW_CLASS = 'is-single';
@@ -93,7 +93,7 @@ export const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';
 export const COLORLESS_CLASS = 'colorless';
 const LOADING_SHOT_LOADING = 'loading';
 const ACTIVE_CLASS = 'is-active';
-const VIEW_MODE_BUTTON_IDS = galleryTable.viewModeButtonIds;
+const VIEW_MODE_BUTTON_IDS = Object.freeze(galleryTable.viewModeButtonIds);
 const CARD_SORT_ACCESSORS = Object.freeze({
     idOf: card => card.id,
     nameOf: card => card.name,
