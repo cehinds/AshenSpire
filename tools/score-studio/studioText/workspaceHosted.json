@@ -228,6 +228,9 @@
       "unknownKind": "unknown kind",
       "unknownFighter": "no such fighter",
       "unknownField": "that value cannot be set",
+      "notInteger": "it must be a whole number",
+      "fighterDown": "that fighter is down",
+      "zeroHp": "0 HP is Kill; use the Kill action",
       "notBuilt": "the game did not build it",
       "timeout": "the fight never reached a safe point"
     },

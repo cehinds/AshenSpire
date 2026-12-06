@@ -3,6 +3,8 @@
 // live change sets a fighter's value. Both wait for a safe point. Nothing here names a card.
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
 import { SetDebugRecord } from '../model/debugOverlay.js';
+import { applyHeal, applyLoseHp } from '../engine/actions.js';
+import { getCap } from '../engine/statuses.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
 import { ValueAt } from './studioDebugPath.js';
 
@@ -28,6 +30,42 @@ function splitPath(path)
     };
 }
 
+function capOf(combat, fighter, field)
+{
+    const capField = patch.live.caps[field];
+    if (capField)
+    {
+        return fighter[capField];
+    }
+    return field === patch.live.blockField
+        ? getCap(combat, fighter, patch.live.blockCapKey)
+        : null;
+}
+
+function clamped(combat, fighter, field, value)
+{
+    const cap = capOf(combat, fighter, field);
+    return Math.max(NO_ITEMS, cap === null || cap === undefined
+        ? value
+        : Math.min(value, cap));
+}
+
+// A fighter's HP changes through the engine's own loss and heal, so death and events are normal.
+function setHp(combat, fighter, target)
+{
+    if (target === NO_ITEMS)
+    {
+        return { reason: patch.reasons.zeroHp };
+    }
+    if (target < fighter.hp)
+    {
+        applyLoseHp(combat, fighter, fighter.hp - target, patch.live.cause);
+        return null;
+    }
+    applyHeal(combat, fighter, target - fighter.hp);
+    return null;
+}
+
 function applyLive(combat, change)
 {
     const { fighterId, field } = splitPath(change.path);
@@ -40,7 +78,20 @@ function applyLive(combat, change)
     {
         return { reason: patch.reasons.unknownFighter };
     }
-    fighter[field] = change.value;
+    if (!Number.isInteger(change.value))
+    {
+        return { reason: patch.reasons.notInteger };
+    }
+    if (!fighter.alive)
+    {
+        return { reason: patch.reasons.fighterDown };
+    }
+    const value = clamped(combat, fighter, field, change.value);
+    if (field === patch.live.hpField)
+    {
+        return setHp(combat, fighter, value);
+    }
+    fighter[field] = value;
     return null;
 }
 
