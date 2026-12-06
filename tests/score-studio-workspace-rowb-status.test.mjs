@@ -145,7 +145,7 @@ test('a class the vocabulary adds is ticked and an unticked one stays unticked',
     ResetGalleryFilterState();
 });
 
-test('display is remembered per grouping', () =>
+test('changing grouping preserves the chosen display and card size', () =>
 {
     ResetGalleryFilterState();
     const startingDisplay = NormalizeDisplay(rowB.views.defaultDisplay);
@@ -154,7 +154,10 @@ test('display is remembered per grouping', () =>
     assert.equal(DisplayOf(rowB.views.sections), 'boxes');
     SetGrouped(false);
     assert.equal(ViewKey(), rowB.views.combined);
-    assert.equal(DisplayOf(ViewKey()), startingDisplay);
+    assert.equal(DisplayOf(ViewKey()), 'boxes');
+    SetDisplay(ViewKey(), 'list');
+    SetGrouped(true);
+    assert.equal(DisplayOf(ViewKey()), 'list');
     ResetGalleryFilterState();
 });
 

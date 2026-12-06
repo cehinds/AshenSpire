@@ -16,6 +16,7 @@ import {
     DisplayOf,
     ResetGalleryFilterState,
     SetDisplay,
+    SetGrouped,
     ViewKey,
 } from '../tools/score-studio/studio/workspace/gallery/galleryFilterState.js';
 
@@ -122,5 +123,22 @@ test('switching to Boxes and back to Cards keeps the card size', () =>
     ChooseDisplay(ViewKey(), 'list');
     ChooseDisplay(ViewKey(), 'cards');
     assert.equal(DisplayOf(ViewKey()), 'cards:small');
+    ResetGalleryFilterState();
+});
+
+test('changing grouping keeps Boxes, List, and remembered card size intact', () =>
+{
+    ResetGalleryFilterState();
+    ChooseDisplay(ViewKey(), 'cards:large');
+    ChooseDisplay(ViewKey(), 'boxes');
+    SetGrouped(false);
+    assert.equal(DisplayOf(ViewKey()), 'boxes');
+    ChooseDisplay(ViewKey(), 'cards');
+    assert.equal(DisplayOf(ViewKey()), 'cards:large');
+    ChooseDisplay(ViewKey(), 'list');
+    SetGrouped(true);
+    assert.equal(DisplayOf(ViewKey()), 'list');
+    ChooseDisplay(ViewKey(), 'cards');
+    assert.equal(DisplayOf(ViewKey()), 'cards:large');
     ResetGalleryFilterState();
 });
