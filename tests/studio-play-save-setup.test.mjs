@@ -106,7 +106,7 @@ test('a version the setup does not know and an empty scene are left out', () =>
     assert.equal(setup.battlefield, undefined);
     assert.deepEqual(setup.player.statusTotals, []);
     assert.equal(setup.player.statuses, undefined);
-    assert.equal(setup.player.startingHand, undefined);
+    assert.deepEqual(setup.player.startingHand, []);
     assert.equal(setup.seed.value, '7');
 });
 
@@ -236,4 +236,25 @@ test('an old setup with only hp still sets the most to it', () =>
     const enemies = [{ hp: 30, maxHp: 30 }];
     ApplyEnemyHp(enemies, [12]);
     assert.deepEqual(enemies[FIRST], { hp: 12, maxHp: 12 });
+});
+
+test('an empty hand round-trips: saved as [] and loaded as a pose of no cards', () =>
+{
+    const empty = description();
+    empty.hand = [];
+    const setup = FightSetupOf(
+        empty,
+        {
+            seed: 7,
+            params: {},
+        },
+        'fight_z',
+        'Saved',
+    );
+    const saved = JSON.parse(JSON.stringify(setup));
+    assert.deepEqual(saved.player.startingHand, []);
+    assert.equal(FightSetupPlan(saved).params.shotCards, '');
+    const absent = JSON.parse(JSON.stringify(saved));
+    delete absent.player.startingHand;
+    assert.equal('shotCards' in FightSetupPlan(absent).params, false);
 });

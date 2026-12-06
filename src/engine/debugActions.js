@@ -10,8 +10,6 @@ const PILE_NAMES = ['draw', 'hand', 'discard', 'exhaust'];
 const NONE = 0;
 const CAPTURED_PREFIX = 'captured.';
 const PATH_SEPARATOR = '.';
-const NEGATIVE = 'negative';
-const POSITIVE = 'positive';
 const { holeOpen, holeClose } = registry.refusals;
 
 function isPlainObject(value)
@@ -58,10 +56,9 @@ function derivedValues(combat, spec, args, target)
     const derived = {};
     Object.entries(spec.derive ?? {}).forEach(([name, rule]) =>
     {
-        if (rule.set !== undefined)
+        if (rule.clamp !== undefined)
         {
-            const wanted = Math.min(Number(args[rule.set]), target[rule.max]);
-            derived[name] = Math.max(NONE, wanted) - target[rule.field];
+            derived[name] = Math.max(NONE, Math.min(Number(args[rule.clamp]), target[rule.max]));
             return;
         }
         derived[name] = instanceOf(combat, args[rule.instance]).card[rule.field];
@@ -130,17 +127,6 @@ function runEffect(combat, step, scope, hooks)
 
 function runStep(combat, spec, step, scope, hooks)
 {
-    if (step.when)
-    {
-        const sign = Math.sign(scope.derived[step.of]);
-        const wanted = step.when === NEGATIVE
-            ? -1
-            : 1;
-        if (sign !== wanted)
-        {
-            return;
-        }
-    }
     if (step.forEach)
     {
         combat.enemies.filter((enemy) => enemy.alive).forEach((enemy) =>
@@ -165,7 +151,7 @@ function runStep(combat, spec, step, scope, hooks)
     }
     if (step.call)
     {
-        hooks.calls[step.call](combat, scope);
+        hooks.calls[step.call](combat, scope, step);
         return;
     }
     runEffect(combat, step, scope, hooks);
@@ -314,4 +300,3 @@ export function IsDebugAction(intent)
     return intent?.type === registry.intentType;
 }
 
-export { NEGATIVE, POSITIVE };
