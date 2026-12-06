@@ -103,11 +103,17 @@ function placeTab(file, wantsPreview)
         : code.preview;
 }
 
+// Dropping a tab's edits tells every other editor of the file, so none keeps the discarded text.
 function dropTabState(path)
 {
+    const hadDraft = code.drafts.has(path);
     code.drafts.delete(path);
     code.bases.delete(path);
     code.problems.delete(path);
+    if (hadDraft)
+    {
+        emitDraftChange(path, null);
+    }
 }
 
 /** The path of the preview tab (shown in italics; the next preview replaces it), or null. */

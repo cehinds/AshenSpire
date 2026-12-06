@@ -46,6 +46,7 @@
     "applied": "Applied JSON to \"{name}\"",
     "problem": "Line {line}: {message}",
     "problemNoLine": "{message}",
+    "refused": "Not applied: these edits are gone or the record changed. Showing what Studio holds now.",
     "noFile": "{name} has no JSON to show."
   },
   "references": {

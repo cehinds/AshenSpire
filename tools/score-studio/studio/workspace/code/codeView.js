@@ -13,7 +13,7 @@ import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
 import { BuildCrumbBar, FitCrumbBar } from './codeCrumbBar.js';
 import { DocumentOf } from './codeDocuments.js';
-import { RecordEdit } from './codeEditorModel.js';
+import { LoadShown, RecordEdit } from './codeEditorModel.js';
 import { PathRange } from './codeJsonPath.js';
 import {
     EditorStays,
@@ -355,7 +355,7 @@ function buildArea()
     const area = El(tags.textarea, classes.codeArea);
     area.spellcheck = false;
     area.wrap = attributes.wrapOff;
-    area.value = DraftOf(view.file.path) ?? view.document.text;
+    area.value = LoadShown(view.file).text;
     area.readOnly = !view.document.writable;
     area.setAttribute(attributes.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
@@ -388,7 +388,7 @@ function buildEditor()
         editor.append(El(tags.div, classes.empty, words('empty')));
         return editor;
     }
-    view.document = DocumentOf(view.file);
+    view.document = LoadShown(view.file).document;
     view.gutter = El(tags.div, classes.codeGutter);
     view.area = buildArea();
     view.band = BuildRangeBand(view.file.path);

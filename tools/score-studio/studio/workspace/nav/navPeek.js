@@ -173,6 +173,7 @@ class PeekSession
         if (result.refused)
         {
             this.Show();
+            this.notice.textContent = words('refused');
             return;
         }
         if (!result.ok)

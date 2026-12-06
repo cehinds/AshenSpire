@@ -62,3 +62,17 @@ test('Ctrl+S in Code with older text does not apply it over Peek\'s draft', () =
     assert.equal(current.ok, true);
     assert.deepEqual(applied, [PEEK_TEXT]);
 });
+
+test('closing a tab that holds a draft tells the other editors it is gone', async () =>
+{
+    const { CloseTab, OpenTab } = await import(`${ROOT}codeState.js`);
+    ResetCodeState();
+    OpenTab(FILE);
+    SetDraft(FILE.path, PEEK_TEXT);
+    const heard = [];
+    const stop = OnDraftChange((path, text) => heard.push([path, text]));
+    CloseTab(FILE.path);
+    stop();
+    assert.deepEqual(heard, [[FILE.path, null]]);
+    assert.equal(DraftOf(FILE.path), undefined);
+});
