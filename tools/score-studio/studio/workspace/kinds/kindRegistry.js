@@ -133,16 +133,22 @@ export async function LoadKindRegistry(
     });
 }
 
-/** The URL of a file the game's kind files point at, given relative to the kinds folder. */
-export function KindDataUrl(path, baseUrl = new URL(config.folder, import.meta.url))
+/** The address of a file a kind file names, given as a path from the kinds folder. */
+export function KindsFolderUrl(path)
 {
-    return new URL(path, baseUrl).href;
+    return new URL(path, new URL(config.folder, import.meta.url)).href;
+}
+
+/** Reads a JSON file a kind file names. */
+export function ImportJsonFromKindsFolder(path)
+{
+    return importJson(KindsFolderUrl(path));
 }
 
 /** The URL of the game's containment rules file. */
 export function HierarchyUrl()
 {
-    return KindDataUrl(config.hierarchyFile);
+    return KindsFolderUrl(config.hierarchyFile);
 }
 
 /** The registry of the open game; loaded once, before any importer of this module runs. */

@@ -105,12 +105,19 @@ function arrayOrEmpty(value)
         : [];
 }
 
-// A file with no classes holds no classes key, so an old decks file still matches an empty list.
+// The classes always go to the file, an empty list included, so a missing key only ever means a
+// file from before classes were saved.
 function classesData(rows)
 {
-    return Array.isArray(rows) && rows.length
-        ? rows
-        : undefined;
+    return arrayOrEmpty(rows);
+}
+
+/** The classes a Use saved file puts in the draft: the file's own, or the held ones if it has none. */
+export function ClassesForDraft(savedDecks, held)
+{
+    return Array.isArray(savedDecks?.classes)
+        ? savedDecks.classes
+        : held;
 }
 
 /**
@@ -507,9 +514,7 @@ class StudioSaveUi
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
                 customDecks: savedDecks?.decks ?? state.customDecks,
-                customClasses: savedDecks?.decks
-                    ? savedDecks.classes ?? []
-                    : state.customClasses,
+                customClasses: ClassesForDraft(savedDecks, state.customClasses),
                 loadouts: savedLoadouts?.loadouts ?? ListLoadouts(),
             }),
         );

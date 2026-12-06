@@ -11,10 +11,8 @@ import {
 } from '../../../loadoutStore.js';
 import { registries } from '../../studioCore.js';
 import { BoxArtFromCard } from '../../boxArt/boxArtModel.js';
-import starterDeck from '../../../../../games/ashenspire/packs/core/starterDeck.json' with { type: 'json' };
-import { startingKits } from '../../../../../src/content/generated/startingKits.js';
+import { ImportJsonFromKindsFolder, KindOf, Kinds, KindsFolderUrl } from './kindRegistry.js';
 import config from './kinds.json' with { type: 'json' };
-import { KindDataUrl, Kinds } from './kindRegistry.js';
 import { MapRows } from './kindRowMap.js';
 import {
     RegisterBuiltinRecords,
@@ -25,6 +23,12 @@ import {
 const LOADOUTS_STORE = 'loadouts';
 const GAME_CLASSES = 'classes';
 const CUSTOM_CLASS_FACTORY = 'customClass';
+const CLASS_KIND = 'class';
+const starterSource = KindOf(CLASS_KIND).source.starter;
+const specialFile = await ImportJsonFromKindsFolder(starterSource.specialCards.file);
+const specialCards = specialFile[starterSource.specialCards.key];
+const kitsModule = await import(KindsFolderUrl(starterSource.kits.module));
+const startingKits = kitsModule[starterSource.kits.export];
 
 // The kinds whose records are rows of a data file of the game, read once: their file and map are
 // in the kind file's source.
@@ -33,7 +37,7 @@ async function loadRowRecords()
     const sourced = Kinds().filter(kind => kind.source.rowsFile);
     const loaded = await Promise.all(sourced.map(async kind =>
     {
-        const module = await import(KindDataUrl(kind.source.rowsFile), config.jsonImportOptions);
+        const module = await import(KindsFolderUrl(kind.source.rowsFile), config.jsonImportOptions);
         return [kind.source.builtin, MapRows(module.default, kind.source.map)];
     }));
     return new Map(loaded);
@@ -44,13 +48,13 @@ const rowRecords = await loadRowRecords();
 // A game class always opens with one starter deck and the starting kits that name it.
 function starterLoadouts(classId)
 {
-    return startingKits.filter(kit => kit.classId === classId);
+    return startingKits.filter(kit => kit[starterSource.kits.classField] === classId);
 }
 
 // Until art is chosen, a class shows its special card, which the starter deck holds.
 function defaultArt(classId)
 {
-    const special = starterDeck.classSpecials[classId];
+    const special = specialCards[classId];
     return special
         ? BoxArtFromCard(special)
         : null;
@@ -68,7 +72,7 @@ function builtinClass(row)
         starterLoadouts: starterLoadouts(row.id).length,
         starterNames: [
             StudioText('workspaceGallery.meta.starterDeck'),
-            ...starterLoadouts(row.id).map(kit => kit.label),
+            ...starterLoadouts(row.id).map(kit => kit[starterSource.kits.labelField]),
         ],
         boxArt: defaultArt(row.id),
     };

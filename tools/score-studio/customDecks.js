@@ -52,6 +52,7 @@ export function createCustomClass(
         tint = ClassDefaults.tint,
         maxHp = ClassDefaults.maxHp,
         deckId = null,
+        boxArt = null,
     } = {},
     existingIds = new Set(),
 )
@@ -66,17 +67,20 @@ export function createCustomClass(
         cid = `${slugify(id || `${CUSTOM_CLASS_ID_PREFIX}${label}`, CLASS_SLUG_FALLBACK)}_${n++}`;
     }
     const roundedHp = Math.round(Number(maxHp) || ClassDefaults.maxHp);
-    return {
-        id: cid,
-        name: label,
-        description: String(description || ''),
-        tint: HEX_TINT.test(String(tint || ''))
-            ? tint
-            : ClassDefaults.tint,
-        maxHp: Math.max(ClassDefaults.minHp, Math.min(ClassDefaults.maxHpCap, roundedHp)),
-        deckId: deckId || null,
-        _custom: true,
-    };
+    return WithBoxArt(
+        {
+            id: cid,
+            name: label,
+            description: String(description || ''),
+            tint: HEX_TINT.test(String(tint || ''))
+                ? tint
+                : ClassDefaults.tint,
+            maxHp: Math.max(ClassDefaults.minHp, Math.min(ClassDefaults.maxHpCap, roundedHp)),
+            deckId: deckId || null,
+            _custom: true,
+        },
+        boxArt,
+    );
 }
 
 // Create a normalized custom deck definition; decks hold card ids, loadouts hold item keys.

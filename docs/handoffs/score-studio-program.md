@@ -60,3 +60,9 @@ Known on dev, not caused by this work: 22 `tests/range-*` failures, 7 in card-zo
 - Before a PR: `npm test` (core lane), `npm run ws:test`, `npm run ws:register`, `node tools/urlpath-conversions.mjs`, and the touched test files.
 - Merging a PR into dev: merge origin/dev into the branch, take dev's `src/content/changelog.generated.js`, keep both CHANGELOG lines, add this PR's receipt line under today's date, run `node tools/about-changelog.mjs --write` and `node tools/receipts.mjs --check --pr <n>`, push, wait for green CI and no unresolved threads, merge with a merge commit.
 - After a merge into dev: wait for the build-stamp and architecture-sync commits, then open and merge a `dev` to `review` promotion PR (it has no CI checks of its own).
+
+## Log
+
+Short dated entries, newest last: what changed since the previous entry. Add one per change; never rewrite the note above for a status change.
+
+- 2026-12-06: #3280 (kind registry, Class cards) open; Opus review asked for three fixes (closed sections reappearing, classes save key, game paths in kindStores), in progress. New branches started: `chore/StudioCoverageGuards` (Q1-Q3), `chore/EnemyFightSnapshots` (CM0), `fix/DevPreexistingTestFailures`, `feature/RuleBuilder` (RB1, RB3), `feature/CharacterModel` (CM2, CM1; cut from the kind registry), `feature/StudioCodeNavigation` (follow selection, breadcrumbs, code index, go-to, peek, references; cut from the kind registry). Debugger: live editing step 2 (Keep/Revert) in progress.

@@ -9,7 +9,20 @@
     "list": "customClasses",
     "idField": "id",
     "nameField": "name",
-    "builtin": "classes"
+    "builtin": "classes",
+    "starter": {
+      "$note": "Where a built-in class's starter content is read from, as paths from this folder: the file naming each class's special card, and the module listing the starting kits.",
+      "specialCards": {
+        "file": "../../packs/core/starterDeck.json",
+        "key": "classSpecials"
+      },
+      "kits": {
+        "module": "../../../../src/content/generated/startingKits.js",
+        "export": "startingKits",
+        "classField": "classId",
+        "labelField": "label"
+      }
+    }
   },
   "tile": {
     "contentId": "classes",

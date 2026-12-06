@@ -4,6 +4,7 @@ import gallery from '../config/galleryConfig.js';
 import handlerConfig from '../../tileActionHandlers.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
 import { GalleryKind } from '../../../workingContext.js';
+import { FindRecord } from '../kinds/kindRecords.js';
 import {
     InspectedCard,
     InspectedItem,
@@ -20,10 +21,13 @@ function inspectedTarget()
     const record = InspectedRecord();
     if (record)
     {
-        return {
-            kind: record.kind,
-            id: record.id,
-        };
+        // The pointer outlives a delete or an undone create; a gone record is no target.
+        return FindRecord(record.kind, record.id)
+            ? {
+                kind: record.kind,
+                id: record.id,
+            }
+            : null;
     }
     if (InspectedKind() === GalleryKind.Items)
     {
