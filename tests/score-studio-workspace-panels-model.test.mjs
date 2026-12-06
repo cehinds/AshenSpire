@@ -224,12 +224,29 @@ test('a layout stored before the Class kind gets Classes after Decks, not last',
 {
     const panels = fresh();
     panels.zones.center = ['C:item', 'C:card', 'C:loadout', 'C:deck'];
+    delete panels.knownKinds;
     NormalizeLayout(panels);
     assert.deepEqual(panels.zones.center, ['C:item', 'C:card', 'C:loadout', 'C:deck', 'C:class']);
     panels.zones.center = ['C:card', 'C:item'];
+    delete panels.knownKinds;
     NormalizeLayout(panels);
-    assert.deepEqual(panels.zones.center.filter(id => id !== 'C:class').length, 4);
-    assert.equal(panels.zones.center.indexOf('C:class') < panels.zones.center.indexOf('C:card'), true);
+    assert.deepEqual(panels.zones.center, ['C:class', 'C:card', 'C:item']);
+});
+
+test('a section the user closed stays closed, and a never-seen kind is added once', () =>
+{
+    const panels = fresh();
+    Detach(panels, 'C:loadout');
+    NormalizeLayout(panels);
+    assert.equal(panels.zones.center.includes('C:loadout'), false);
+    const stored = fresh();
+    stored.zones.center = ['C:loadout', 'C:deck', 'C:card', 'C:item'];
+    delete stored.knownKinds;
+    NormalizeLayout(stored);
+    assert.ok(stored.zones.center.includes('C:class'));
+    Detach(stored, 'C:class');
+    NormalizeLayout(stored);
+    assert.equal(stored.zones.center.includes('C:class'), false);
 });
 
 test('well sizes are scaled to add up to one', () =>
