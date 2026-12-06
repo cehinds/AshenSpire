@@ -57,7 +57,8 @@ function restoreCardSections(panels)
         .forEach((id) => stack.push(id));
 }
 
-// A kind the game added after a layout was saved has no pane in it: its section joins the center.
+// A kind the layout has never seen (the game added it later) gets its section in the center,
+// once; a section the user closed stays closed because its kind is known by then.
 function restoreGallerySections(panels)
 {
     const center = panels.zones[CENTER_ZONE];
@@ -65,7 +66,12 @@ function restoreGallerySections(panels)
     {
         return;
     }
+    const known = panels.knownKinds?.length
+        ? panels.knownKinds
+        : LayoutConfig.legacyGalleryKinds;
+    panels.knownKinds = [...Kinds];
     Kinds
+        .filter((kind) => !known.includes(kind))
         .map(SectionId)
         .filter((id) => !ContainerOf(panels, id))
         .filter((id) => !panels.floats[id])

@@ -1113,3 +1113,12 @@ test('a decks file with no classes key keeps the classes already loaded; an empt
   assert.deepEqual(ClassesAfterLoad(undefined, { decks: [] }), []);
   assert.deepEqual(ClassesAfterLoad(legacy, { classes: [{ id: 'x' }] }), [{ id: 'x' }]);
 });
+
+test('Use saved keeps the held classes when the file has no classes key, and takes an empty list', async () =>
+{
+  const { ClassesForDraft } = await import('../tools/score-studio/studioSaveUi.js');
+  const held = [{ id: 'draft_only' }];
+  assert.deepEqual(ClassesForDraft({ decks: [] }, held), held);
+  assert.deepEqual(ClassesForDraft({ decks: [], classes: [] }, held), []);
+  assert.deepEqual(ClassesForDraft(undefined, held), held);
+});
