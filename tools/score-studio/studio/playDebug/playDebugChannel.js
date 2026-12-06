@@ -182,6 +182,24 @@ const handlers = {
     [toStudio.dropped]: onDropped,
 };
 
+/** Adds handlers for more message kinds, so a feature need not edit this file. */
+export function RegisterPlayDebugHandlers(more)
+{
+    Object.assign(handlers, more);
+}
+
+/** Sends one message to the game in the Playtest frame; nothing happens until it has loaded. */
+export function SendToGame(kind, payload)
+{
+    send(kind, payload);
+}
+
+/** The Playtest frame's element, or null while the pane is closed. */
+export function GameFrameElement()
+{
+    return document.getElementById(config.frameId);
+}
+
 /** Starts listening to the game in the Playtest frame; safe to call twice. */
 export function InstallPlayDebug()
 {
