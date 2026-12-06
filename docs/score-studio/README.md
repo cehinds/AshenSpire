@@ -8,6 +8,7 @@ Use this directory as the shared reference for the approved planning sequence an
 
 ## Start here
 
+- [Coverage map](COVERAGE.md) and [plan to 100%](COVERAGE-PLAN.md): which config sources Studio can edit today, by area, and the phased tasks to reach every setting. Regenerate with `node tools/studio-coverage.mjs`.
 - [First story SS-001: persistent library preview and inspector](stories/SS-001-persistent-workspace.md) — user story, twelve acceptance criteria and implementation tasks written before code changes.
 - [Claude execution prompt for SS-001](stories/SS-001-claude-execution-prompt.md) — copyable implementation handoff using the story's scope and acceptance reference.
 - [SS-002: one active entity and shared working context](stories/SS-002-shared-working-context.md) and its [Claude prompt](stories/SS-002-claude-execution-prompt.md). The selected card or item stays the same across views, filters, Undo and reload.

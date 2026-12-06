@@ -1,9 +1,14 @@
 // The Solution Explorer's model: the files Studio lists as a tree, and the rows a search and the
 // fold state leave. Pure: the caller passes the records, so a test can feed fixtures.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
+import { FolderPathOf, IsNested } from './explorerHierarchy.js';
 
 const { paths, kinds } = explorer;
 const NO_ITEMS = [];
+const NO_NESTING = {
+    parentOf: new Map(),
+    holders: new Set(),
+};
 const ROW_FOLDER = 'folder';
 const ROW_FILE = 'file';
 const LAST = -1;
@@ -15,11 +20,35 @@ function fileName(id)
     return `${safeId}${paths.extension}`;
 }
 
-function recordFile(kind, id, label, changed = false)
+function kindFolder(kind)
+{
+    return paths.folders[kind];
+}
+
+function safeName(id)
+{
+    return String(id).replaceAll(paths.separator, paths.separatorReplacement);
+}
+
+function recordFile(
+    kind,
+    id,
+    label,
+    changed = false,
+    nesting = NO_NESTING,
+)
 {
     const name = fileName(id);
+    const folder = FolderPathOf(
+        kind,
+        id,
+        nesting,
+        kindFolder,
+        safeName,
+        paths.separator,
+    );
     return {
-        path: `${paths.folders[kind]}${paths.separator}${name}`,
+        path: `${folder}${paths.separator}${name}`,
         name,
         label: label || '',
         kind,
@@ -45,10 +74,14 @@ function savedFile(saved)
 /**
  * Every file the explorer lists, from the records. source: { saveFiles: [{ name, path }],
  * cards: [{ id, name, changed }], items: [{ key, name }], decks: [{ id, name }],
- * loadouts: [{ id, name }] }.
+ * loadouts: [{ id, name }], classes: [{ id, name }], characters: [{ id, name }], nesting }. The
+ * classes share the decks' changed mark. nesting (optional) is what the containment rules nest
+ * (explorerHierarchy.js): a nested record's file sits under its parent's, and a read-only class
+ * the rules do not nest is not listed.
  */
 export function ExplorerFiles(source)
 {
+    const nesting = source.nesting ?? NO_NESTING;
     return [
         ...(source.saveFiles || NO_ITEMS).map(savedFile),
         ...(source.cards || NO_ITEMS)
@@ -63,6 +96,24 @@ export function ExplorerFiles(source)
                 loadout.id,
                 loadout.name,
                 source.loadoutsChanged,
+                nesting,
+            )),
+        ...(source.characters || NO_ITEMS)
+            .map((record) => recordFile(
+                kinds.character,
+                record.id,
+                record.name,
+                false,
+                nesting,
+            )),
+        ...(source.classes || NO_ITEMS)
+            .filter((record) => !record.builtin || IsNested(kinds.class, record.id, nesting))
+            .map((record) => recordFile(
+                kinds.class,
+                record.id,
+                record.name,
+                source.decksChanged,
+                nesting,
             )),
     ];
 }

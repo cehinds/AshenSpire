@@ -75,7 +75,9 @@
     },
     "icons": {
       "loadout": "◈",
-      "deck": "▤"
+      "deck": "▤",
+      "class": "◆",
+      "character": "☻"
     },
     "classes": {
       "tile": "box-tile",
@@ -128,6 +130,16 @@
       ],
       "loadout": [
         "name",
+        "class",
+        "effect"
+      ],
+      "class": [
+        "name",
+        "effect"
+      ],
+      "character": [
+        "name",
+        "type",
         "class",
         "effect"
       ]

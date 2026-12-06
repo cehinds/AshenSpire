@@ -1,0 +1,40 @@
+{
+  "$note": "Where the kind registry reads the game's record kinds from (kindRegistry.js). folder is relative to kindRegistry.js; index lists the kind files; a kind file is <id>.json beside it.",
+  "folder": "../../../../../games/ashenspire/studio/kinds/",
+  "index": "index.json",
+  "hierarchyFile": "../hierarchy.json",
+  "emptyLink": "",
+  "fileExtension": ".json",
+  "fieldTypes": [
+    "text",
+    "longText",
+    "number",
+    "color",
+    "ref",
+    "flag",
+    "choice"
+  ],
+  "jsonImportOptions": {
+    "with": {
+      "type": "json"
+    }
+  },
+  "required": [
+    "id",
+    "order",
+    "source",
+    "tile",
+    "explorer",
+    "actions"
+  ],
+  "text": {
+    "missingKey": "Kind file {file} has no {key}.",
+    "idMismatch": "Kind file {file} says its id is {id}.",
+    "duplicateId": "Two kind files share the id {id}.",
+    "unknownKind": "Kind {id} points at {target}, which is not a kind.",
+    "unknownRuleKind": "Containment rule {parent} > {child} names {target}, which is not a kind.",
+    "repeatedRule": "Containment rule {parent} > {child} is listed twice.",
+    "repeatedField": "Kind {parent} has two containment rules on its field {field}.",
+    "duplicateOrder": "Kinds {first} and {second} share {slot} position {position}."
+  }
+}

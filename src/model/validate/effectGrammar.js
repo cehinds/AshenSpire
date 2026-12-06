@@ -16,8 +16,12 @@ import {
 } from '../schemas.js';
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
+import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
+import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
+import { RefusedChoiceEffect } from './triggerChoices.js';
+import { ValidateConditionTree } from './conditionTrees.js';
 
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
@@ -399,7 +403,22 @@ const TRIGGER_FIELDS = new Set([
     'allowSecondary',
 ]);
 
-export function validateTriggers(triggers, path, vctx, excludeEvents = [])
+function refuseChoiceEffects(effects, path, vctx)
+{
+    (Array.isArray(effects) ? effects : []).forEach((effect, index) =>
+    {
+        const rule = RefusedChoiceEffect(effect);
+        if (rule)
+        {
+            vctx.err(
+                `${path}[${index}]`,
+                `'${rule.op}' with '${rule.field}' asks the player to choose, which only a played card can; a trigger cannot use it`,
+            );
+        }
+    });
+}
+
+export function validateTriggers(triggers, path, vctx, excludeEvents = [], refuseChoices = false)
 {
     const { err } = vctx;
     if (!Array.isArray(triggers))
@@ -469,44 +488,19 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [])
             err(`${p}.limitPerTurn`, 'limitPerTurn must be an integer');
         }
         validateEffects(trig.do, `${p}.do`, vctx);
+        if (refuseChoices)
+        {
+            refuseChoiceEffects(trig.do, `${p}.do`, vctx);
+        }
     });
 }
 
-const PREDICATE_FIELDS = {
-    turnMetric: ['metric', 'tag', 'cardId', 'atLeast', 'atMost', 'snapshot'],
-    chargeAvailable: ['key'],
-    eventChargeConsumed: ['key'],
-    eventDiscardExplicit: [],
-    enemyKilledWithStatus: ['status'],
-    enemyNegativeStatusNew: ['statuses'],
-    cardAbilityKindIs: ['kind'],
-    cardTargetsAllEnemies: [],
-    resourcePaid: ['resource', 'amount'],
-    inStance: ['stance', 'of', 'snapshot'],
-    atRange: ['range', 'of'],
-    hasStatus: ['of', 'status', 'atLeast', 'snapshot'],
-    hasBlock: ['of', 'snapshot'],
-    hpBelowPct: ['of', 'pct', 'snapshot'],
-    firstCardThisTurn: [],
-    firstAttackThisCombat: [],
-    cardTypeIs: ['type'],
-    cardTagIs: ['tag'],
-    entityTagIs: ['tag', 'of'],
-    everyNthCardThisCombat: ['n'],
-    random: ['pct'],
-    eventIsAttack: [],
-    hpDamagePositive: [],
-    healPositive: [],
-    manaPositive: [],
-    eventSourceIsOwner: [],
-    eventTargetIsOwner: [],
-    eventStatusIs: ['status'],
-    skillLevelAtLeast: ['skill', 'level'],
-    classLevelAtLeast: ['level'],
-    all: ['preds'],
-    any: ['preds'],
-    not: ['pred'],
-};
+const FIELDS_KEY = 'fields';
+
+// The parameters each condition accepts, from the conditions vocabulary.
+const PREDICATE_FIELDS = Object.fromEntries(
+    VocabEntries(VOCAB_KINDS.conditions).map((entry) => [entry.id, entry[FIELDS_KEY] ?? []]),
+);
 
 export function validatePredicate(pred, path, vctx)
 {
@@ -529,7 +523,12 @@ export function validatePredicate(pred, path, vctx)
             err(`${path}.${key}`, `Unknown field '${key}' on predicate '${pred.p}'`);
         }
     }
-    const PRED_OF = [
+    const conditionEntry = VocabEntry(VOCAB_KINDS.conditions, pred.p);
+    for (const problem of MissingRequiredFields(pred, conditionEntry, path))
+    {
+        err(path, problem);
+    }
+    const PRED_OF = VocabEntry(VOCAB_KINDS.conditions, pred.p)?.of ?? [
         'self',
         'owner',
         'player',
@@ -733,6 +732,7 @@ export function validatePredicate(pred, path, vctx)
             validatePredicate(pred.pred, `${path}.pred`, vctx);
             break;
         default:
+            ValidateConditionTree(pred, path, vctx);
             break;
     }
 }

@@ -4,21 +4,29 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
 import { Capitalise } from '../../studioCore.js';
-import { IfPredicates, TagFilterKind, TriggerEventPhrase } from '../../triggerWords.js';
+import {
+    EventVocabEntries,
+    IfPredicates,
+    TagFilterKind,
+    TriggerEventPhrase,
+} from '../../triggerWords.js';
 import { EffectName, StatusName, TargetName } from './effectsViewModel.js';
 
 const { effects } = inspector;
 const { flags, text } = triggerConfig;
 
-/** The events + Add offers, as { value, label } in the config's order. */
+/** The events + Add offers, as { value, label }, in the events vocabulary's picker order. */
 export function TriggerEventChoices()
 {
-    return triggerConfig.pickerOrder.map((eventId) => (
-        {
-            value: eventId,
-            label: Capitalise(TriggerEventPhrase(eventId)),
-        }
-    ));
+    return EventVocabEntries()
+        .filter((entry) => entry.pickerOrder !== undefined)
+        .sort((first, second) => first.pickerOrder - second.pickerOrder)
+        .map((entry) => (
+            {
+                value: entry.id,
+                label: Capitalise(TriggerEventPhrase(entry.id)),
+            }
+        ));
 }
 
 function countOf(effect)

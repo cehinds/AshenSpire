@@ -2,10 +2,17 @@
   "$note": "Box art of a deck or loadout (boxArtModel.js): the record field, the art sources, the focus and zoom limits, the shape of each place the art shows and the image limits. Words are in studioText/gallery.json under boxArt.",
   "field": "boxArt",
   "textPath": "gallery.boxArt",
+  "menuHeadKeys": {
+    "$note": "The text key of the head over each kind's targets in the Use art for menu.",
+    "deck": "menu.decksHead",
+    "loadout": "menu.loadoutsHead",
+    "class": "menu.classesHead"
+  },
   "cardKind": "card",
   "recordKinds": {
     "deck": "deck",
-    "loadout": "loadout"
+    "loadout": "loadout",
+    "class": "class"
   },
   "sources": {
     "card": "card",
@@ -54,11 +61,13 @@
     "dragKinds": {
       "card": [
         "deck",
-        "loadout"
+        "loadout",
+        "class"
       ]
     },
     "wholeTileArt": [
-      "loadout"
+      "loadout",
+      "class"
     ],
     "attributes": {
       "zone": "dropZone",

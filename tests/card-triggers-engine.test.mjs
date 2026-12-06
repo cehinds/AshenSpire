@@ -6,6 +6,10 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { fireOwnerHooks } from '../src/engine/triggers.js';
+import { executeAction } from '../src/engine/actions.js';
+import { chooseAbilityDiscard } from '../src/engine/abilityRiders.js';
+import { chooseZoneCards } from '../src/engine/cardZones.js';
+import { foundationTransaction } from '../src/engine/combatRules.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
@@ -220,4 +224,149 @@ test('ownerTurnStart fires a card trigger for its own seat only', () =>
     assert.equal(combat.queue.length, 0);
     fireOwnerHooks(combat, combat.player, OWNER_TURN_START);
     assert.equal(queuedFor(combat, combat.player).length, 1);
+});
+
+function drain(combat)
+{
+    foundationTransaction(combat, (candidate) =>
+    {
+        while (candidate.queue.length)
+        {
+            executeAction(candidate, candidate.queue.shift());
+        }
+    });
+}
+
+test('co-op: a seat card discard trigger empties that seat hand, never the active seat hand', () =>
+{
+    const { combat, seatB } = startCoop(
+        [fixture.playerId, fixture.playerId],
+        ['fixture.trigger.discard', fixture.playerId, fixture.playerId],
+    );
+    const seatAHand = combat.piles.hand.map(card => card.instanceId);
+    const seatBHandSize = combat.players.get(SEAT_B).piles.hand.length;
+    combat.queue.length = 0;
+    combat.emit('cardPlayed', {});
+    assert.equal(queuedFor(combat, seatB).length, 1);
+    drain(combat);
+    assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), seatAHand);
+    assert.equal(combat.players.get(SEAT_B).piles.hand.length, seatBHandSize - 1);
+    assert.equal(combat.players.get(SEAT_B).piles.discard.length, 1);
+});
+
+const PENDING_PLAY = {
+    instance: { cardId: 'fixture.trigger.mover' },
+};
+
+function startChoice(cardId)
+{
+    const { combat, seatB } = startCoop(
+        [fixture.playerId, fixture.playerId],
+        [cardId, fixture.playerId, fixture.playerId],
+    );
+    combat.pendingAbilityPlay = PENDING_PLAY;
+    combat.queue.length = 0;
+    combat.emit('cardPlayed', {});
+    drain(combat);
+    return {
+        combat,
+        seatB,
+        handA: combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId),
+        handB: () => combat.players.get(SEAT_B).piles.hand,
+    };
+}
+
+function choose(combat, chooser, ids)
+{
+    foundationTransaction(combat, candidate => chooser(candidate, ids));
+}
+
+test('co-op: a chosen discard asked by seat B resolves against seat B hand', () =>
+{
+    const { combat, handA, handB } = startChoice('fixture.trigger.discardChoose');
+    assert.equal(combat.pendingAbilityDiscard.playerId, SEAT_B);
+    assert.throws(() => choose(combat, chooseAbilityDiscard, [handA[0]]), 'seat A cards are refused');
+    const picked = handB()[1].instanceId;
+    choose(combat, chooseAbilityDiscard, [picked]);
+    assert.equal(combat.pendingAbilityDiscard, undefined, 'the choice is answered, no soft-lock');
+    assert.ok(!handB().some(card => card.instanceId === picked));
+    assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), handA);
+});
+
+test('co-op: a chosen card move asked by seat B resolves against seat B hand', () =>
+{
+    const { combat, handA, handB } = startChoice('fixture.trigger.moveChoose');
+    assert.equal(combat.pendingCardChoice.playerId, SEAT_B);
+    assert.throws(() => choose(combat, chooseZoneCards, [handA[0]]), 'seat A cards are refused');
+    const picked = handB()[1].instanceId;
+    choose(combat, chooseZoneCards, [picked]);
+    assert.equal(combat.pendingCardChoice, undefined, 'the choice is answered, no soft-lock');
+    assert.ok(!handB().some(card => card.instanceId === picked));
+    assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), handA);
+});
+
+const STANCE_PLACEHOLDER = '__STANCE__';
+const ENERGY_GAIN = 2;
+
+// Seat A plays a card; seat B's trigger fires and runs through the real queue.
+function playAsSeatA(cardId)
+{
+    const registries = withFixture();
+    const { combat, seatB } = startCoopWith(registries, [], [cardId]);
+    const stance = registries.stances.all()[0].id;
+    combat.queue.length = 0;
+    return {
+        combat,
+        seatB,
+        stance,
+        playerA: combat.player,
+    };
+}
+
+function startCoopWith(registries, handA, handB)
+{
+    const combat = startFight(registries, handA);
+    const seatB = structuredClone(combat.player);
+    const seats = [
+        [SEAT_A, combat.player, combat.piles],
+        [SEAT_B, seatB, emptyPiles(handB.map((cardId, index) => ref(cardId, `b${index}`)))],
+    ];
+    combat.players = new Map(seats.map(([id, entity, piles]) => [id, { id, entity, piles }]));
+    combat.playerIdForEntity = entity => seats.find(seat => seat[1] === entity)?.[0] ?? null;
+    combat.playerKey = SEAT_A;
+    return {
+        combat,
+        seatB,
+    };
+}
+
+test('co-op: a seat B gainEnergy trigger raises seat B energy, not seat A', () =>
+{
+    const { combat, seatB, playerA } = playAsSeatA('fixture.trigger.energy');
+    const before = [playerA.energy, seatB.energy];
+    playMover(combat);
+    assert.equal(combat.players.get(SEAT_B).entity.energy, before[1] + ENERGY_GAIN);
+    assert.equal(combat.players.get(SEAT_A).entity.energy, before[0]);
+});
+
+test('co-op: a seat B fixed enterStance trigger changes seat B stance, not seat A', () =>
+{
+    const registries = withFixture();
+    const stance = registries.stances.all()[0].id;
+    const original = registries.cards.get('fixture.trigger.stance');
+    const definition = structuredClone(original);
+    definition.triggers[0].do[0].stance = stance;
+    const patched = {
+        ...registries,
+        cards: {
+            ...registries.cards,
+            get: id => (id === definition.id ? definition : registries.cards.get(id)),
+        },
+    };
+    const { combat } = startCoopWith(patched, [], ['fixture.trigger.stance']);
+    const stanceBefore = combat.players.get(SEAT_A).entity.stanceId;
+    combat.queue.length = 0;
+    playMover(combat);
+    assert.equal(combat.players.get(SEAT_B).entity.stanceId, stance);
+    assert.equal(combat.players.get(SEAT_A).entity.stanceId, stanceBefore);
 });

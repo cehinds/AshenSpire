@@ -6,32 +6,19 @@
     "code": "K"
   },
   "kinds": {
-    "$note": "What a listed file is: a record Studio edits, or one of the files its Save writes.",
-    "card": "card",
-    "item": "item",
-    "deck": "deck",
-    "loadout": "loadout",
+    "$note": "What a listed file is: a record Studio edits (its kinds come from the kind registry, plus the Fight setups kind named here), or one of the files its Save writes.",
     "fight": "fight",
     "save": "save"
   },
   "paths": {
-    "$note": "Each record kind is one JSON file in a folder of its own; a '/' inside an id is swapped so it stays one file name.",
-    "folders": {
-      "card": "cards",
-      "item": "equipment",
-      "deck": "decks",
-      "loadout": "loadouts",
+    "$note": "Each record kind is one JSON file in the folder its kind file names; a '/' inside an id is swapped so it stays one file name.",
+    "extraFolders": {
+      "$note": "Folders of kinds that are not in the kind registry.",
       "fight": "fights"
     },
     "separator": "/",
     "separatorReplacement": "_",
-    "extension": ".json",
-    "foldedByDefault": [
-      "cards",
-      "equipment",
-      "decks",
-      "loadouts"
-    ]
+    "extension": ".json"
   },
   "json": {
     "$note": "How a file's JSON text is written.",

@@ -1,0 +1,5 @@
+{
+  "$note": "Where each label sits, set from Debug > Labels. A key maps to its parent key (an empty string means top level); groups are the folders you made. Saved by the Studio server; this browser can hold further changes of its own.",
+  "parents": {},
+  "groups": []
+}

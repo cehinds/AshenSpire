@@ -17,6 +17,7 @@ import { enemyPlanActions } from '../src/engine/normalPreview.js';
 import { enemyMoveQuote } from '../src/engine/combatRoundsAdapter.js';
 import { uncappedRun, withLegacyRangedBow } from './helpers/uncapped-range.mjs';
 import { withoutBands } from './legacyBandsRules.mjs';
+import { HandStrike } from './helpers/starter-strikes.mjs';
 
 const profile = resolveGameProfile('core');
 const registries = withLegacyRangedBow(bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile));
@@ -31,16 +32,7 @@ function live(weaponId, enemyId = 'wanderingSoldier', seed = 511) {
   const combat = createRunCombat({ registries, run, rng: createRng(seed), enemyIds: [enemyId] });
   return { run, combat, enemy: combat.enemies[0] };
 }
-function handStrike(combat) {
-  const card = Object.values(combat.piles).flat().find(row => row.cardId === 'core.strike');
-  assert.ok(card, 'real starting Strike');
-  for (const pile of Object.values(combat.piles)) {
-    const index = pile.indexOf(card);
-    if (index >= 0) pile.splice(index, 1);
-  }
-  combat.piles.hand.push(card);
-  return card;
-}
+const handStrike = HandStrike;
 const pair = enemy => rangePairKey('player:player', `enemy:${enemy.id}`);
 
 // A paid approach that closes the pair for good is the legacy (pre-rows, 2026-11-15) arithmetic: the fight is built without the `bands` block.

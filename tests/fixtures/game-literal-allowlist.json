@@ -1,0 +1,3135 @@
+{
+  "$note": "Literal count caps for the game code under src/ and engine/ (tests/score-studio-game-literals.test.mjs). A shrink-only baseline: a file may hold no more literals than its max, and a file with no entry may hold none. Lower maxes as values move to JSON; never raise. Regenerate with: npm run literals:register-game. conditionHandlers.js, formulaHandlers.js, ruleVocab.js, ruleVocabCheck.js and validate/triggerChoices.js hold engine-internal literals (vocab kind and field names, case labels, error text); moving the kind and field names to config is follow-up work.",
+  "scan": {
+    "$note": "Same counting rules as the Score Studio allowlist. `unlistedMax` is the cap for a file with no entry; a file at or below it is left out of `files`. `extension` may be a list. `exclude` lists generated outputs (globs: `**` any depth, `*` within a folder) that are never counted; their literals mirror authored JSON or art tools, so the source is where a value changes.",
+    "roots": [
+      "src",
+      "engine"
+    ],
+    "extraFiles": [],
+    "extension": [
+      ".js",
+      ".mjs"
+    ],
+    "ignoredNumbers": [
+      0,
+      1,
+      -1
+    ],
+    "countEmptyStrings": false,
+    "unlistedMax": 0,
+    "exclude": [
+      "src/content/generated/**",
+      "src/config/generated/**",
+      "src/framework/data/**",
+      "**/*.generated.js",
+      "src/content/alternativeCardAnimations.js",
+      "src/content/alternativeStances.js",
+      "src/content/classSmashAnimations.js",
+      "src/content/combatEffectArt.js",
+      "src/content/layeredEnvironments.js",
+      "src/content/playerAttackSprites.js",
+      "src/content/playerCounterSweepSprites.js",
+      "src/content/playerHurtFrames.js",
+      "src/content/poseSprites.js",
+      "src/content/readinessPoseArt.js",
+      "src/ui/alternativeArtCatalog.js",
+      "src/ui/extendedCardArtwork.js"
+    ]
+  },
+  "files": {
+    "engine/kernel/gameConfig.js": {
+      "max": 664
+    },
+    "engine/kernel/rewardPolicy.js": {
+      "max": 11
+    },
+    "engine/kernel/routeBranchShapes.js": {
+      "max": 10
+    },
+    "engine/kernel/routeDepths.js": {
+      "max": 1
+    },
+    "engine/kernel/routeFloorPins.js": {
+      "max": 17
+    },
+    "engine/kernel/routeFloorTypes.js": {
+      "max": 2
+    },
+    "engine/kernel/routeGuarantees.js": {
+      "max": 25
+    },
+    "engine/runtime/bindings.mjs": {
+      "max": 265
+    },
+    "engine/runtime/evaluator.mjs": {
+      "max": 182
+    },
+    "engine/runtime/interpreter.mjs": {
+      "max": 44
+    },
+    "src/buildversion.js": {
+      "max": 19
+    },
+    "src/config/authored.js": {
+      "max": 1
+    },
+    "src/config/catalogJson.js": {
+      "max": 9
+    },
+    "src/config/extendsMerge.js": {
+      "max": 10
+    },
+    "src/content/aiDisclosure.js": {
+      "max": 26
+    },
+    "src/content/alternativeSelectedStances.js": {
+      "max": 2628
+    },
+    "src/content/ashenBlight.js": {
+      "max": 43
+    },
+    "src/content/balance.js": {
+      "max": 73
+    },
+    "src/content/barrierPoise.js": {
+      "max": 5
+    },
+    "src/content/bookArt.js": {
+      "max": 50
+    },
+    "src/content/bookArtPresets.js": {
+      "max": 60
+    },
+    "src/content/bossDestinations.js": {
+      "max": 15
+    },
+    "src/content/cardArtAssets.js": {
+      "max": 8
+    },
+    "src/content/cards/coop.js": {
+      "max": 54
+    },
+    "src/content/changelog.js": {
+      "max": 9
+    },
+    "src/content/combatBodyLandmarks.js": {
+      "max": 297
+    },
+    "src/content/combatCardTraits.js": {
+      "max": 29
+    },
+    "src/content/combatDefenseEffects.js": {
+      "max": 18
+    },
+    "src/content/combatEffectActivation.js": {
+      "max": 29
+    },
+    "src/content/combatEffectAnchors.js": {
+      "max": 1
+    },
+    "src/content/combatEffectRules.js": {
+      "max": 493
+    },
+    "src/content/combatExpansionCards.js": {
+      "max": 151
+    },
+    "src/content/combatExpansionCombos.js": {
+      "max": 144
+    },
+    "src/content/combatExpansionMartial.js": {
+      "max": 98
+    },
+    "src/content/combatFeel.js": {
+      "max": 19
+    },
+    "src/content/combatRounds.js": {
+      "max": 2
+    },
+    "src/content/combatSigils.js": {
+      "max": 79
+    },
+    "src/content/combatStatusRules.js": {
+      "max": 230
+    },
+    "src/content/consumables.js": {
+      "max": 17
+    },
+    "src/content/counterReturnRules.js": {
+      "max": 17
+    },
+    "src/content/deckRules.js": {
+      "max": 29
+    },
+    "src/content/enemyArt.js": {
+      "max": 91
+    },
+    "src/content/enemyExpansion.js": {
+      "max": 465
+    },
+    "src/content/enemyKnowledge.js": {
+      "max": 38
+    },
+    "src/content/enemyStanceSprites.js": {
+      "max": 471
+    },
+    "src/content/equipment.js": {
+      "max": 22
+    },
+    "src/content/eventArt.js": {
+      "max": 23
+    },
+    "src/content/events.js": {
+      "max": 1
+    },
+    "src/content/footerLayout.js": {
+      "max": 10
+    },
+    "src/content/formationPositioningPresets.js": {
+      "max": 385
+    },
+    "src/content/haptics.js": {
+      "max": 23
+    },
+    "src/content/index.js": {
+      "max": 2
+    },
+    "src/content/mapconfig.js": {
+      "max": 2
+    },
+    "src/content/music.js": {
+      "max": 5
+    },
+    "src/content/noteKeys.js": {
+      "max": 4
+    },
+    "src/content/offlinePlay.js": {
+      "max": 57
+    },
+    "src/content/packTwins.js": {
+      "max": 2
+    },
+    "src/content/poseEffectArt.js": {
+      "max": 168
+    },
+    "src/content/progression/cardRecipeText.js": {
+      "max": 257
+    },
+    "src/content/progression/cards.js": {
+      "max": 221
+    },
+    "src/content/progression/lessons.js": {
+      "max": 45
+    },
+    "src/content/progression/unlocks.js": {
+      "max": 5
+    },
+    "src/content/propertyRules.js": {
+      "max": 5
+    },
+    "src/content/recipientEffectAtlas.js": {
+      "max": 2
+    },
+    "src/content/recipientEffectRecipes.js": {
+      "max": 107
+    },
+    "src/content/retiredNames.js": {
+      "max": 1
+    },
+    "src/content/sceneThemes.js": {
+      "max": 24
+    },
+    "src/content/scripts.js": {
+      "max": 4
+    },
+    "src/content/seats.js": {
+      "max": 5
+    },
+    "src/content/settingsDefaults.js": {
+      "max": 1
+    },
+    "src/content/sfx.js": {
+      "max": 6
+    },
+    "src/content/speakerArt.js": {
+      "max": 1
+    },
+    "src/content/spellDefenseRules.js": {
+      "max": 4
+    },
+    "src/content/stanceRules.js": {
+      "max": 15
+    },
+    "src/content/tags.js": {
+      "max": 4
+    },
+    "src/content/traitProjection.js": {
+      "max": 83
+    },
+    "src/content/uiIcons.js": {
+      "max": 636
+    },
+    "src/content/wireframeUi.js": {
+      "max": 4
+    },
+    "src/dev/armamentKitPreview.js": {
+      "max": 8
+    },
+    "src/dev/shotStates.js": {
+      "max": 284
+    },
+    "src/engine/abilityRiders.js": {
+      "max": 81
+    },
+    "src/engine/actions.js": {
+      "max": 485
+    },
+    "src/engine/actmap.js": {
+      "max": 215
+    },
+    "src/engine/ashenBlight.js": {
+      "max": 92
+    },
+    "src/engine/bandRows.js": {
+      "max": 67
+    },
+    "src/engine/brokenRule.js": {
+      "max": 24
+    },
+    "src/engine/browserSave.js": {
+      "max": 14
+    },
+    "src/engine/buildWipe.js": {
+      "max": 5
+    },
+    "src/engine/cardBehavior.js": {
+      "max": 22
+    },
+    "src/engine/cardTriggers.js": {
+      "max": 7
+    },
+    "src/engine/cardZones.js": {
+      "max": 101
+    },
+    "src/engine/combat.js": {
+      "max": 516
+    },
+    "src/engine/combatAvoidance.js": {
+      "max": 42
+    },
+    "src/engine/combatCardTactics.js": {
+      "max": 160
+    },
+    "src/engine/combatCardTraitMath.js": {
+      "max": 1
+    },
+    "src/engine/combatCounterPreview.js": {
+      "max": 9
+    },
+    "src/engine/combatDamagePreview.js": {
+      "max": 14
+    },
+    "src/engine/combatEngagement.js": {
+      "max": 128
+    },
+    "src/engine/combatExpansion.js": {
+      "max": 6
+    },
+    "src/engine/combatExpansionActions.js": {
+      "max": 72
+    },
+    "src/engine/combatExpansionCombos.js": {
+      "max": 5
+    },
+    "src/engine/combatExpansionEquipment.js": {
+      "max": 11
+    },
+    "src/engine/combatExpansionProjection.js": {
+      "max": 26
+    },
+    "src/engine/combatExpansionSave.js": {
+      "max": 11
+    },
+    "src/engine/combatMatchups.js": {
+      "max": 223
+    },
+    "src/engine/combatPools.js": {
+      "max": 8
+    },
+    "src/engine/combatRangeLineage.js": {
+      "max": 129
+    },
+    "src/engine/combatRatings.js": {
+      "max": 4
+    },
+    "src/engine/combatReactions.js": {
+      "max": 140
+    },
+    "src/engine/combatRounds/resolver.js": {
+      "max": 45
+    },
+    "src/engine/combatRoundsAdapter.js": {
+      "max": 24
+    },
+    "src/engine/combatRules.js": {
+      "max": 51
+    },
+    "src/engine/combatSnapshot.js": {
+      "max": 63
+    },
+    "src/engine/combatStatusControl.js": {
+      "max": 101
+    },
+    "src/engine/concurrentStances.js": {
+      "max": 17
+    },
+    "src/engine/conditionHandlers.js": {
+      "max": 45
+    },
+    "src/engine/contest.js": {
+      "max": 11
+    },
+    "src/engine/counterReturn.js": {
+      "max": 9
+    },
+    "src/engine/counterRule.js": {
+      "max": 3
+    },
+    "src/engine/elementFlux.js": {
+      "max": 5
+    },
+    "src/engine/elementIdentity.js": {
+      "max": 92
+    },
+    "src/engine/elementLightning.js": {
+      "max": 27
+    },
+    "src/engine/elementRules.js": {
+      "max": 22
+    },
+    "src/engine/encounters.js": {
+      "max": 64
+    },
+    "src/engine/enemyActionPreview.js": {
+      "max": 22
+    },
+    "src/engine/enemyBurdens.js": {
+      "max": 42
+    },
+    "src/engine/enemyCharging.js": {
+      "max": 1
+    },
+    "src/engine/enemyIntentProjection.js": {
+      "max": 78
+    },
+    "src/engine/enemyIntentReceipt.js": {
+      "max": 15
+    },
+    "src/engine/enemyKnowledge.js": {
+      "max": 60
+    },
+    "src/engine/enemyKnowledgeSave.js": {
+      "max": 11
+    },
+    "src/engine/enemyReactions.js": {
+      "max": 17
+    },
+    "src/engine/epochWipe.js": {
+      "max": 11
+    },
+    "src/engine/gameProfileCombat.js": {
+      "max": 176
+    },
+    "src/engine/gearHooks.js": {
+      "max": 28
+    },
+    "src/engine/guardStacks.js": {
+      "max": 10
+    },
+    "src/engine/handRules.js": {
+      "max": 17
+    },
+    "src/engine/itemPropertyHooks.js": {
+      "max": 15
+    },
+    "src/engine/liveStats.js": {
+      "max": 57
+    },
+    "src/engine/locations.js": {
+      "max": 11
+    },
+    "src/engine/mapgen.js": {
+      "max": 61
+    },
+    "src/engine/normalPreview.js": {
+      "max": 6
+    },
+    "src/engine/profileStorageOwner.js": {
+      "max": 8
+    },
+    "src/engine/properties.js": {
+      "max": 54
+    },
+    "src/engine/proposalStatusRuntime.js": {
+      "max": 14
+    },
+    "src/engine/quests.js": {
+      "max": 19
+    },
+    "src/engine/runCombat.js": {
+      "max": 23
+    },
+    "src/engine/save.js": {
+      "max": 303
+    },
+    "src/engine/saveArchive.js": {
+      "max": 30
+    },
+    "src/engine/saveMeta.js": {
+      "max": 32
+    },
+    "src/engine/saveReclaim.js": {
+      "max": 14
+    },
+    "src/engine/saveSharedProfile.js": {
+      "max": 12
+    },
+    "src/engine/saveTransfer.js": {
+      "max": 17
+    },
+    "src/engine/savedRunContext.js": {
+      "max": 10
+    },
+    "src/engine/shopKinds.js": {
+      "max": 1
+    },
+    "src/engine/skillXp.js": {
+      "max": 50
+    },
+    "src/engine/spellCosts.js": {
+      "max": 3
+    },
+    "src/engine/stackPool.js": {
+      "max": 4
+    },
+    "src/engine/stanceHit.js": {
+      "max": 108
+    },
+    "src/engine/stanceMitigation.js": {
+      "max": 3
+    },
+    "src/engine/statuses.js": {
+      "max": 73
+    },
+    "src/engine/triangleBlock.js": {
+      "max": 2
+    },
+    "src/engine/triggers.js": {
+      "max": 74
+    },
+    "src/engine/valueSources.js": {
+      "max": 13
+    },
+    "src/engine/weaknesses.js": {
+      "max": 10
+    },
+    "src/framework/bridge.js": {
+      "max": 18
+    },
+    "src/framework/candidate.js": {
+      "max": 116
+    },
+    "src/framework/compiler.js": {
+      "max": 35
+    },
+    "src/framework/costs.js": {
+      "max": 28
+    },
+    "src/framework/deck.js": {
+      "max": 22
+    },
+    "src/framework/importer.js": {
+      "max": 191
+    },
+    "src/framework/inheritance.js": {
+      "max": 4
+    },
+    "src/framework/lifecycle.js": {
+      "max": 26
+    },
+    "src/framework/presentation/components.js": {
+      "max": 98
+    },
+    "src/framework/presentation/confirmation.js": {
+      "max": 4
+    },
+    "src/framework/presentation/fitText.js": {
+      "max": 7
+    },
+    "src/framework/presentation/tooltip.js": {
+      "max": 40
+    },
+    "src/framework/registries.js": {
+      "max": 28
+    },
+    "src/framework/resources.js": {
+      "max": 14
+    },
+    "src/framework/schema.js": {
+      "max": 144
+    },
+    "src/framework/termOverlay.js": {
+      "max": 24
+    },
+    "src/framework/validate.js": {
+      "max": 110
+    },
+    "src/framework/weight.js": {
+      "max": 7
+    },
+    "src/main.js": {
+      "max": 578
+    },
+    "src/model/abilityDraftReceipts.js": {
+      "max": 14
+    },
+    "src/model/abilityGrades.js": {
+      "max": 6
+    },
+    "src/model/abilityOffers.js": {
+      "max": 16
+    },
+    "src/model/actSeedSchedule.js": {
+      "max": 78
+    },
+    "src/model/actionAnimation.js": {
+      "max": 14
+    },
+    "src/model/actionCosts.js": {
+      "max": 116
+    },
+    "src/model/activeScoring.js": {
+      "max": 133
+    },
+    "src/model/advancedConfig.js": {
+      "max": 759
+    },
+    "src/model/alternativeCardAnimation.js": {
+      "max": 69
+    },
+    "src/model/alternativeStance.js": {
+      "max": 66
+    },
+    "src/model/armamentTrading.js": {
+      "max": 35
+    },
+    "src/model/armouryLayout.js": {
+      "max": 102
+    },
+    "src/model/armouryPages.js": {
+      "max": 12
+    },
+    "src/model/armouryRules.js": {
+      "max": 18
+    },
+    "src/model/ashenBlight.js": {
+      "max": 61
+    },
+    "src/model/attackCardDamage.js": {
+      "max": 105
+    },
+    "src/model/attackTags.js": {
+      "max": 9
+    },
+    "src/model/attributePointPreview.js": {
+      "max": 76
+    },
+    "src/model/attributes.js": {
+      "max": 157
+    },
+    "src/model/autoBalance.js": {
+      "max": 248
+    },
+    "src/model/autoCombatPolicy.js": {
+      "max": 32
+    },
+    "src/model/balanceNotes.js": {
+      "max": 60
+    },
+    "src/model/basicCardRule.js": {
+      "max": 14
+    },
+    "src/model/blacksmith.js": {
+      "max": 86
+    },
+    "src/model/blacksmithConfig.js": {
+      "max": 3
+    },
+    "src/model/blacksmithStock.js": {
+      "max": 41
+    },
+    "src/model/blockBreakFace.js": {
+      "max": 2
+    },
+    "src/model/blockPresentation.js": {
+      "max": 4
+    },
+    "src/model/bookBonusRewards.js": {
+      "max": 6
+    },
+    "src/model/bookLearning.js": {
+      "max": 6
+    },
+    "src/model/bossDestinationLabels.js": {
+      "max": 3
+    },
+    "src/model/breakMeter.js": {
+      "max": 7
+    },
+    "src/model/cardAnimationFamily.js": {
+      "max": 32
+    },
+    "src/model/cardAppearance.js": {
+      "max": 70
+    },
+    "src/model/cardBonusTags.js": {
+      "max": 57
+    },
+    "src/model/cardChoices.js": {
+      "max": 27
+    },
+    "src/model/cardClassification.js": {
+      "max": 60
+    },
+    "src/model/cardCopyService.js": {
+      "max": 18
+    },
+    "src/model/cardExtraction.js": {
+      "max": 68
+    },
+    "src/model/cardFaceBudget.js": {
+      "max": 11
+    },
+    "src/model/cardFaceProjection.js": {
+      "max": 137
+    },
+    "src/model/cardFaceText.js": {
+      "max": 551
+    },
+    "src/model/cardFields.js": {
+      "max": 19
+    },
+    "src/model/cardGenerator.js": {
+      "max": 498
+    },
+    "src/model/cardGroups.js": {
+      "max": 1
+    },
+    "src/model/cardHpCost.js": {
+      "max": 4
+    },
+    "src/model/cardIconRailConfig.js": {
+      "max": 2
+    },
+    "src/model/cardInstanceIdentity.js": {
+      "max": 2
+    },
+    "src/model/cardLayoutDocument.js": {
+      "max": 9
+    },
+    "src/model/cardLimits.js": {
+      "max": 2
+    },
+    "src/model/cardManaPolicy.js": {
+      "max": 13
+    },
+    "src/model/cardMechanicalProjection.js": {
+      "max": 56
+    },
+    "src/model/cardMounts.js": {
+      "max": 56
+    },
+    "src/model/cardPoolPlan.js": {
+      "max": 103
+    },
+    "src/model/cardRamp.js": {
+      "max": 11
+    },
+    "src/model/cardRank.js": {
+      "max": 17
+    },
+    "src/model/cardRemoval.js": {
+      "max": 18
+    },
+    "src/model/cardRemovalService.js": {
+      "max": 7
+    },
+    "src/model/cardStanceSigils.js": {
+      "max": 1
+    },
+    "src/model/cardTagExplanation.js": {
+      "max": 22
+    },
+    "src/model/cardTargets.js": {
+      "max": 21
+    },
+    "src/model/cardUpgrade.js": {
+      "max": 401
+    },
+    "src/model/cardUpgradeCp.js": {
+      "max": 80
+    },
+    "src/model/cardUpgradeLimits.js": {
+      "max": 45
+    },
+    "src/model/cardUpgradeService.js": {
+      "max": 11
+    },
+    "src/model/cardUpgradeSteps.js": {
+      "max": 711
+    },
+    "src/model/carrierDamageType.js": {
+      "max": 14
+    },
+    "src/model/channelRowValue.js": {
+      "max": 3
+    },
+    "src/model/characterCreation.js": {
+      "max": 217
+    },
+    "src/model/characterName.js": {
+      "max": 2
+    },
+    "src/model/chargedCost.js": {
+      "max": 3
+    },
+    "src/model/classCard.js": {
+      "max": 9
+    },
+    "src/model/classLevelBonus.js": {
+      "max": 10
+    },
+    "src/model/classLibrary.js": {
+      "max": 6
+    },
+    "src/model/classLibraryState.js": {
+      "max": 20
+    },
+    "src/model/classMastery.js": {
+      "max": 3
+    },
+    "src/model/classMilestones.js": {
+      "max": 48
+    },
+    "src/model/classPoolPolicy.js": {
+      "max": 14
+    },
+    "src/model/classRewardProvenance.js": {
+      "max": 14
+    },
+    "src/model/classSkillFeatDescription.js": {
+      "max": 3
+    },
+    "src/model/classSmashAnimations.js": {
+      "max": 12
+    },
+    "src/model/classSwap.js": {
+      "max": 11
+    },
+    "src/model/classTree.js": {
+      "max": 13
+    },
+    "src/model/collectedCards.js": {
+      "max": 5
+    },
+    "src/model/combatAnimation.js": {
+      "max": 102
+    },
+    "src/model/combatCardEffects.js": {
+      "max": 3
+    },
+    "src/model/combatCardProfile.js": {
+      "max": 93
+    },
+    "src/model/combatEffectEvents.js": {
+      "max": 48
+    },
+    "src/model/combatEffects.js": {
+      "max": 63
+    },
+    "src/model/combatEngagement.js": {
+      "max": 100
+    },
+    "src/model/combatExpansionRules.js": {
+      "max": 82
+    },
+    "src/model/combatExpansionStarter.js": {
+      "max": 16
+    },
+    "src/model/combatIntentVisibility.js": {
+      "max": 30
+    },
+    "src/model/combatLimits.js": {
+      "max": 1
+    },
+    "src/model/combatLog.js": {
+      "max": 434
+    },
+    "src/model/combatMechanics.js": {
+      "max": 38
+    },
+    "src/model/combatPose.js": {
+      "max": 20
+    },
+    "src/model/combatPower.js": {
+      "max": 306
+    },
+    "src/model/combatPowerRows.js": {
+      "max": 8
+    },
+    "src/model/combatRangeLineageState.js": {
+      "max": 76
+    },
+    "src/model/combatRanges.js": {
+      "max": 31
+    },
+    "src/model/combatRatings.js": {
+      "max": 330
+    },
+    "src/model/combatReactionState.js": {
+      "max": 156
+    },
+    "src/model/combatRules.js": {
+      "max": 89
+    },
+    "src/model/combatSnapshot.js": {
+      "max": 369
+    },
+    "src/model/combatStatusState.js": {
+      "max": 69
+    },
+    "src/model/combatTacticsDisplay.js": {
+      "max": 20
+    },
+    "src/model/combatTacticsRules.js": {
+      "max": 332
+    },
+    "src/model/combatToolOptions.js": {
+      "max": 6
+    },
+    "src/model/combatWeaponPresentation.js": {
+      "max": 10
+    },
+    "src/model/combatWeight.js": {
+      "max": 2
+    },
+    "src/model/compareOperators.js": {
+      "max": 1
+    },
+    "src/model/consequence.js": {
+      "max": 26
+    },
+    "src/model/consumables.js": {
+      "max": 200
+    },
+    "src/model/contentValidationCache.js": {
+      "max": 13
+    },
+    "src/model/core2ActionPolicy.js": {
+      "max": 8
+    },
+    "src/model/coreEvasionCompatibility.js": {
+      "max": 4
+    },
+    "src/model/creationBrief.js": {
+      "max": 148
+    },
+    "src/model/customRun.js": {
+      "max": 1
+    },
+    "src/model/customTags.js": {
+      "max": 1
+    },
+    "src/model/d20Chance.js": {
+      "max": 16
+    },
+    "src/model/damageChannels.js": {
+      "max": 12
+    },
+    "src/model/deckCopyLimit.js": {
+      "max": 23
+    },
+    "src/model/deckMinimumRules.js": {
+      "max": 2
+    },
+    "src/model/deckRules.js": {
+      "max": 95
+    },
+    "src/model/deferredProgression.js": {
+      "max": 10
+    },
+    "src/model/derivedStats.js": {
+      "max": 413
+    },
+    "src/model/disclosure.js": {
+      "max": 11
+    },
+    "src/model/displayAppearance.js": {
+      "max": 1
+    },
+    "src/model/elementIdentityRules.js": {
+      "max": 32
+    },
+    "src/model/elementReceiptStages.js": {
+      "max": 31
+    },
+    "src/model/encounterTier.js": {
+      "max": 5
+    },
+    "src/model/enemyActionPose.js": {
+      "max": 12
+    },
+    "src/model/enemyHpOverride.js": {
+      "max": 1
+    },
+    "src/model/enemyIntentKnowledge.js": {
+      "max": 80
+    },
+    "src/model/enemyKnowledgeCombat.js": {
+      "max": 48
+    },
+    "src/model/enemyKnowledgeProfile.js": {
+      "max": 28
+    },
+    "src/model/enemyKnowledgeRules.js": {
+      "max": 24
+    },
+    "src/model/enemyKnowledgeRun.js": {
+      "max": 18
+    },
+    "src/model/enemyKnowledgeView.js": {
+      "max": 46
+    },
+    "src/model/enemyLevelCards.js": {
+      "max": 7
+    },
+    "src/model/enemyMoveCards.js": {
+      "max": 110
+    },
+    "src/model/enemyMoveSet.js": {
+      "max": 2
+    },
+    "src/model/enemyProjection.js": {
+      "max": 57
+    },
+    "src/model/enemyStancePose.js": {
+      "max": 10
+    },
+    "src/model/enemyWeaknessRules.js": {
+      "max": 85
+    },
+    "src/model/environmentArt.js": {
+      "max": 15
+    },
+    "src/model/equipPickerTable.js": {
+      "max": 26
+    },
+    "src/model/equipmentAnimation.js": {
+      "max": 93
+    },
+    "src/model/equipmentArt.js": {
+      "max": 2
+    },
+    "src/model/equipmentCard.js": {
+      "max": 132
+    },
+    "src/model/equipmentCombatProfile.js": {
+      "max": 58
+    },
+    "src/model/equipmentCompare.js": {
+      "max": 42
+    },
+    "src/model/equipmentPresentation.js": {
+      "max": 37
+    },
+    "src/model/equipmentUi.js": {
+      "max": 21
+    },
+    "src/model/extendsMessage.js": {
+      "max": 1
+    },
+    "src/model/faceCosts.js": {
+      "max": 6
+    },
+    "src/model/features/featureCatalog.js": {
+      "max": 68
+    },
+    "src/model/features/featureMigrationCodes.js": {
+      "max": 15
+    },
+    "src/model/features/featureMigrationOps.js": {
+      "max": 8
+    },
+    "src/model/features/featureMigrations.js": {
+      "max": 19
+    },
+    "src/model/features/featureRunner.js": {
+      "max": 5
+    },
+    "src/model/features/featureTokens.js": {
+      "max": 2
+    },
+    "src/model/features/featureValues.js": {
+      "max": 9
+    },
+    "src/model/features/ruleText.js": {
+      "max": 7
+    },
+    "src/model/features/stackPool.js": {
+      "max": 1
+    },
+    "src/model/features/statusFace.js": {
+      "max": 2
+    },
+    "src/model/fixCoreMechanics.js": {
+      "max": 330
+    },
+    "src/model/fixCoreRulesCache.js": {
+      "max": 9
+    },
+    "src/model/flaskActions.js": {
+      "max": 25
+    },
+    "src/model/flaskgrowth.js": {
+      "max": 103
+    },
+    "src/model/floorplan.js": {
+      "max": 205
+    },
+    "src/model/focusMana.js": {
+      "max": 5
+    },
+    "src/model/formationGroups.js": {
+      "max": 66
+    },
+    "src/model/formationLayout.js": {
+      "max": 84
+    },
+    "src/model/formationMovement.js": {
+      "max": 7
+    },
+    "src/model/formationOccupancy.js": {
+      "max": 18
+    },
+    "src/model/formulaHandlers.js": {
+      "max": 23
+    },
+    "src/model/formulas.js": {
+      "max": 134
+    },
+    "src/model/friendlyTargets.js": {
+      "max": 24
+    },
+    "src/model/gameAnimationPolicy.js": {
+      "max": 1
+    },
+    "src/model/gameDataClone.js": {
+      "max": 9
+    },
+    "src/model/gameProfile.js": {
+      "max": 94
+    },
+    "src/model/gameProfileEnemy.js": {
+      "max": 14
+    },
+    "src/model/gameProfileGear.js": {
+      "max": 30
+    },
+    "src/model/gameProfileProgression.js": {
+      "max": 34
+    },
+    "src/model/gameProfileRest.js": {
+      "max": 45
+    },
+    "src/model/gameProfileRewards.js": {
+      "max": 270
+    },
+    "src/model/gameProfileRun.js": {
+      "max": 64
+    },
+    "src/model/gameProfileShopKind.js": {
+      "max": 16
+    },
+    "src/model/gameProfileShopSales.js": {
+      "max": 65
+    },
+    "src/model/gearDamageRead.js": {
+      "max": 14
+    },
+    "src/model/gearEffects.js": {
+      "max": 175
+    },
+    "src/model/gracerefill.js": {
+      "max": 117
+    },
+    "src/model/handRules.js": {
+      "max": 128
+    },
+    "src/model/healLedger.js": {
+      "max": 34
+    },
+    "src/model/hitBadge.js": {
+      "max": 7
+    },
+    "src/model/intentDamage.js": {
+      "max": 4
+    },
+    "src/model/inventoryPresentation.js": {
+      "max": 20
+    },
+    "src/model/itemGenerator.js": {
+      "max": 412
+    },
+    "src/model/itemPicks.js": {
+      "max": 23
+    },
+    "src/model/itemProperties.js": {
+      "max": 17
+    },
+    "src/model/itemPropertyLines.js": {
+      "max": 6
+    },
+    "src/model/itemRank.js": {
+      "max": 16
+    },
+    "src/model/itemThemePick.js": {
+      "max": 2
+    },
+    "src/model/itemUpgrades.js": {
+      "max": 142
+    },
+    "src/model/layeredEnvironments.js": {
+      "max": 67
+    },
+    "src/model/levelLists.js": {
+      "max": 20
+    },
+    "src/model/levels.js": {
+      "max": 131
+    },
+    "src/model/levelup.js": {
+      "max": 85
+    },
+    "src/model/liveShopPrices.js": {
+      "max": 1
+    },
+    "src/model/loadout/applyCardMods.js": {
+      "max": 18
+    },
+    "src/model/loadout/applyVocab.js": {
+      "max": 25
+    },
+    "src/model/loadout/cardMods.js": {
+      "max": 56
+    },
+    "src/model/loadout/deckPlan.js": {
+      "max": 12
+    },
+    "src/model/loadout/deployedStartingDeck.js": {
+      "max": 2
+    },
+    "src/model/loadout/equipChange.js": {
+      "max": 83
+    },
+    "src/model/loadout/equipped.js": {
+      "max": 9
+    },
+    "src/model/loadout/grantSources.js": {
+      "max": 31
+    },
+    "src/model/loadout/grants.js": {
+      "max": 77
+    },
+    "src/model/loadout/grip.js": {
+      "max": 19
+    },
+    "src/model/loadout/hands.js": {
+      "max": 18
+    },
+    "src/model/loadout/kit.js": {
+      "max": 9
+    },
+    "src/model/loadout/modStrings.js": {
+      "max": 9
+    },
+    "src/model/loadout/ownership.js": {
+      "max": 11
+    },
+    "src/model/loadout/requirements.js": {
+      "max": 22
+    },
+    "src/model/loadout/shape.js": {
+      "max": 54
+    },
+    "src/model/loadout/slotLadder.js": {
+      "max": 4
+    },
+    "src/model/loadout/stampDeck.js": {
+      "max": 31
+    },
+    "src/model/loadout/startingDeck.js": {
+      "max": 81
+    },
+    "src/model/loadout/swapCost.js": {
+      "max": 9
+    },
+    "src/model/loadout/validate.js": {
+      "max": 247
+    },
+    "src/model/loadout/weaponPackages.js": {
+      "max": 83
+    },
+    "src/model/loadout/weaponPlan.js": {
+      "max": 23
+    },
+    "src/model/locationPresentation.js": {
+      "max": 58
+    },
+    "src/model/locations.js": {
+      "max": 45
+    },
+    "src/model/map/mapReferences.js": {
+      "max": 13
+    },
+    "src/model/map/mapknowledge.js": {
+      "max": 22
+    },
+    "src/model/map/mapview.js": {
+      "max": 127
+    },
+    "src/model/mapPaintingFrame.js": {
+      "max": 20
+    },
+    "src/model/marketStock.js": {
+      "max": 142
+    },
+    "src/model/namingPools.js": {
+      "max": 4
+    },
+    "src/model/offlineDownload.js": {
+      "max": 116
+    },
+    "src/model/ownedGameProfile.js": {
+      "max": 11
+    },
+    "src/model/paintedOutfitArt.js": {
+      "max": 10
+    },
+    "src/model/perception.js": {
+      "max": 7
+    },
+    "src/model/playerAttackSprites.js": {
+      "max": 50
+    },
+    "src/model/playingCard.js": {
+      "max": 487
+    },
+    "src/model/playsEver.js": {
+      "max": 1
+    },
+    "src/model/presentationSequence.js": {
+      "max": 64
+    },
+    "src/model/preventionRules.js": {
+      "max": 12
+    },
+    "src/model/profileDamageOffense.js": {
+      "max": 116
+    },
+    "src/model/profileModule.js": {
+      "max": 3
+    },
+    "src/model/profileStance.js": {
+      "max": 30
+    },
+    "src/model/progression.js": {
+      "max": 49
+    },
+    "src/model/progressionContent.js": {
+      "max": 15
+    },
+    "src/model/prologue.js": {
+      "max": 774
+    },
+    "src/model/prologueTiming.js": {
+      "max": 4
+    },
+    "src/model/propertyRuleBindings.js": {
+      "max": 6
+    },
+    "src/model/proposalIntentReveal.js": {
+      "max": 1
+    },
+    "src/model/proposalStatusRules.js": {
+      "max": 77
+    },
+    "src/model/quests.js": {
+      "max": 63
+    },
+    "src/model/rangeCardAvailability.js": {
+      "max": 4
+    },
+    "src/model/rankUpBonus.js": {
+      "max": 3
+    },
+    "src/model/rankUpService.js": {
+      "max": 18
+    },
+    "src/model/rankedCardPrice.js": {
+      "max": 2
+    },
+    "src/model/ratingFormula.js": {
+      "max": 20
+    },
+    "src/model/receivedItems.js": {
+      "max": 8
+    },
+    "src/model/recipientEffectCategoryQueue.js": {
+      "max": 39
+    },
+    "src/model/recipientEffectTiming.js": {
+      "max": 38
+    },
+    "src/model/recipientEffects.js": {
+      "max": 414
+    },
+    "src/model/recoveryRules.js": {
+      "max": 13
+    },
+    "src/model/registries.js": {
+      "max": 122
+    },
+    "src/model/relayoutGate.js": {
+      "max": 2
+    },
+    "src/model/relicArt.js": {
+      "max": 66
+    },
+    "src/model/relicModifiers.js": {
+      "max": 14
+    },
+    "src/model/repinReferences.js": {
+      "max": 19
+    },
+    "src/model/resources.js": {
+      "max": 10
+    },
+    "src/model/restRevisit.js": {
+      "max": 8
+    },
+    "src/model/retiredProfile.js": {
+      "max": 6
+    },
+    "src/model/retreatRuleFaces.js": {
+      "max": 2
+    },
+    "src/model/rewardOdds.js": {
+      "max": 2
+    },
+    "src/model/rewardXpPresentation.js": {
+      "max": 4
+    },
+    "src/model/rewardplan.js": {
+      "max": 84
+    },
+    "src/model/rewardprogress.js": {
+      "max": 9
+    },
+    "src/model/rng.js": {
+      "max": 69
+    },
+    "src/model/rollReceipts.js": {
+      "max": 86
+    },
+    "src/model/routeShape.js": {
+      "max": 9
+    },
+    "src/model/ruleMacros.js": {
+      "max": 9
+    },
+    "src/model/ruleVocab.js": {
+      "max": 20
+    },
+    "src/model/ruleVocabCheck.js": {
+      "max": 58
+    },
+    "src/model/runChangeReceipt.js": {
+      "max": 72
+    },
+    "src/model/runClone.js": {
+      "max": 5
+    },
+    "src/model/runCompletion.js": {
+      "max": 2
+    },
+    "src/model/runRuleCopies.js": {
+      "max": 15
+    },
+    "src/model/runStart.js": {
+      "max": 1
+    },
+    "src/model/runStorage.js": {
+      "max": 18
+    },
+    "src/model/saveUpgradeRules.js": {
+      "max": 25
+    },
+    "src/model/schemas.js": {
+      "max": 334
+    },
+    "src/model/scoringLayers.js": {
+      "max": 7
+    },
+    "src/model/seats.js": {
+      "max": 17
+    },
+    "src/model/secondbeat.js": {
+      "max": 215
+    },
+    "src/model/selectedWeaponSequences.js": {
+      "max": 55
+    },
+    "src/model/selectedWeaponStances.js": {
+      "max": 40
+    },
+    "src/model/settingOverrides.js": {
+      "max": 4
+    },
+    "src/model/settingsDefaults.js": {
+      "max": 19
+    },
+    "src/model/settingsSync.js": {
+      "max": 139
+    },
+    "src/model/sha256.js": {
+      "max": 168
+    },
+    "src/model/shopKinds.js": {
+      "max": 411
+    },
+    "src/model/shopOfferRank.js": {
+      "max": 8
+    },
+    "src/model/sigils.js": {
+      "max": 60
+    },
+    "src/model/simpleCombatFlags.js": {
+      "max": 17
+    },
+    "src/model/skills.js": {
+      "max": 106
+    },
+    "src/model/smashBlurb.js": {
+      "max": 32
+    },
+    "src/model/smashClause.js": {
+      "max": 4
+    },
+    "src/model/smithCategory.js": {
+      "max": 29
+    },
+    "src/model/smithUpgrade.js": {
+      "max": 94
+    },
+    "src/model/smithing.js": {
+      "max": 165
+    },
+    "src/model/smithingCore.js": {
+      "max": 73
+    },
+    "src/model/smithingRules.js": {
+      "max": 50
+    },
+    "src/model/spellCostRules.js": {
+      "max": 71
+    },
+    "src/model/spellDefense.js": {
+      "max": 4
+    },
+    "src/model/spellPoolPolicy.js": {
+      "max": 3
+    },
+    "src/model/spellTraditions.js": {
+      "max": 25
+    },
+    "src/model/splitAfter.js": {
+      "max": 2
+    },
+    "src/model/spriteStyle.js": {
+      "max": 9
+    },
+    "src/model/stance.js": {
+      "max": 27
+    },
+    "src/model/stanceCoverage.js": {
+      "max": 15
+    },
+    "src/model/stanceList.js": {
+      "max": 10
+    },
+    "src/model/stanceLook.js": {
+      "max": 6
+    },
+    "src/model/stanceRules.js": {
+      "max": 94
+    },
+    "src/model/stanceTriangle.js": {
+      "max": 15
+    },
+    "src/model/stanceWeakness.js": {
+      "max": 11
+    },
+    "src/model/startingAbilities.js": {
+      "max": 19
+    },
+    "src/model/startingDeckChoice.js": {
+      "max": 7
+    },
+    "src/model/startingEquipmentPreview.js": {
+      "max": 10
+    },
+    "src/model/startingKits.js": {
+      "max": 108
+    },
+    "src/model/startingStatConfig.js": {
+      "max": 247
+    },
+    "src/model/statProjection.js": {
+      "max": 108
+    },
+    "src/model/statRows.js": {
+      "max": 33
+    },
+    "src/model/state.js": {
+      "max": 968
+    },
+    "src/model/statusPresentation.js": {
+      "max": 44
+    },
+    "src/model/strings.js": {
+      "max": 17
+    },
+    "src/model/subclassCardGenerator.js": {
+      "max": 832
+    },
+    "src/model/subclassCatalogExport.js": {
+      "max": 175
+    },
+    "src/model/tagConflicts.js": {
+      "max": 1
+    },
+    "src/model/tagService.js": {
+      "max": 19
+    },
+    "src/model/tags.js": {
+      "max": 168
+    },
+    "src/model/textTemplate.js": {
+      "max": 2
+    },
+    "src/model/tierUnlocks.js": {
+      "max": 12
+    },
+    "src/model/tokens.js": {
+      "max": 2
+    },
+    "src/model/tooltipSettings.js": {
+      "max": 11
+    },
+    "src/model/tree.js": {
+      "max": 267
+    },
+    "src/model/turnStamina.js": {
+      "max": 5
+    },
+    "src/model/unlocks.js": {
+      "max": 24
+    },
+    "src/model/upcasting.js": {
+      "max": 12
+    },
+    "src/model/upgradeOffer.js": {
+      "max": 5
+    },
+    "src/model/validate.js": {
+      "max": 3
+    },
+    "src/model/validate/balanceRows.js": {
+      "max": 111
+    },
+    "src/model/validate/bundleKeys.js": {
+      "max": 43
+    },
+    "src/model/validate/cardCosts.js": {
+      "max": 43
+    },
+    "src/model/validate/classTree.js": {
+      "max": 49
+    },
+    "src/model/validate/conditionTrees.js": {
+      "max": 82
+    },
+    "src/model/validate/customTagTriggers.js": {
+      "max": 3
+    },
+    "src/model/validate/deckRulesTable.js": {
+      "max": 66
+    },
+    "src/model/validate/effectGrammar.js": {
+      "max": 457
+    },
+    "src/model/validate/entityCross.js": {
+      "max": 48
+    },
+    "src/model/validate/equipment.js": {
+      "max": 224
+    },
+    "src/model/validate/handOverlap.js": {
+      "max": 137
+    },
+    "src/model/validate/hudResources.js": {
+      "max": 41
+    },
+    "src/model/validate/idSets.js": {
+      "max": 20
+    },
+    "src/model/validate/mapBalance.js": {
+      "max": 17
+    },
+    "src/model/validate/progression.js": {
+      "max": 278
+    },
+    "src/model/validate/propertyRules.js": {
+      "max": 49
+    },
+    "src/model/validate/quests.js": {
+      "max": 79
+    },
+    "src/model/validate/rewardSchedule.js": {
+      "max": 82
+    },
+    "src/model/validate/root.js": {
+      "max": 19
+    },
+    "src/model/validate/saveUpgrades.js": {
+      "max": 2
+    },
+    "src/model/validate/schemaWalk.js": {
+      "max": 133
+    },
+    "src/model/validate/schemaWalks.js": {
+      "max": 132
+    },
+    "src/model/validate/scriptBudget.js": {
+      "max": 9
+    },
+    "src/model/validate/seats.js": {
+      "max": 51
+    },
+    "src/model/validate/shared.js": {
+      "max": 9
+    },
+    "src/model/validate/sigilRows.js": {
+      "max": 62
+    },
+    "src/model/validate/tagContext.js": {
+      "max": 18
+    },
+    "src/model/validate/templates.js": {
+      "max": 50
+    },
+    "src/model/validate/thresholdProcs.js": {
+      "max": 80
+    },
+    "src/model/validate/tokenBindings.js": {
+      "max": 80
+    },
+    "src/model/validate/triggerChoices.js": {
+      "max": 1
+    },
+    "src/model/validate/uiHolds.js": {
+      "max": 71
+    },
+    "src/model/valuePath.js": {
+      "max": 2
+    },
+    "src/model/vendorStockRange.js": {
+      "max": 9
+    },
+    "src/model/verifiedProfiles.js": {
+      "max": 4
+    },
+    "src/model/victoryXpPresentation.js": {
+      "max": 18
+    },
+    "src/model/wardOffCardText.js": {
+      "max": 16
+    },
+    "src/model/weaknessDiscovery.js": {
+      "max": 13
+    },
+    "src/model/weaknessIcons.js": {
+      "max": 21
+    },
+    "src/model/weaponPoise.js": {
+      "max": 19
+    },
+    "src/model/xpCurve.js": {
+      "max": 2
+    },
+    "src/model/zipStream.js": {
+      "max": 64
+    },
+    "src/model/zones.js": {
+      "max": 15
+    },
+    "src/services/cardActions.js": {
+      "max": 37
+    },
+    "src/services/entryCheckpoint.js": {
+      "max": 1
+    },
+    "src/services/runBirth.js": {
+      "max": 18
+    },
+    "src/ui/abortWithin.js": {
+      "max": 6
+    },
+    "src/ui/actionTimeline.js": {
+      "max": 17
+    },
+    "src/ui/alternativeArt.js": {
+      "max": 181
+    },
+    "src/ui/alternativeAuraRenderer.js": {
+      "max": 37
+    },
+    "src/ui/alternativeCardStage.js": {
+      "max": 169
+    },
+    "src/ui/alternativeStanceStage.js": {
+      "max": 22
+    },
+    "src/ui/animationPace.js": {
+      "max": 44
+    },
+    "src/ui/artBounds.js": {
+      "max": 9
+    },
+    "src/ui/artFallback.js": {
+      "max": 14
+    },
+    "src/ui/artTier.js": {
+      "max": 45
+    },
+    "src/ui/assetPacks.js": {
+      "max": 184
+    },
+    "src/ui/assetmap.js": {
+      "max": 2
+    },
+    "src/ui/assets.js": {
+      "max": 318
+    },
+    "src/ui/audio.js": {
+      "max": 127
+    },
+    "src/ui/bootArt.js": {
+      "max": 32
+    },
+    "src/ui/buffFeedback.js": {
+      "max": 76
+    },
+    "src/ui/buildChannel.js": {
+      "max": 42
+    },
+    "src/ui/cardArtComposition.js": {
+      "max": 209
+    },
+    "src/ui/cardArtLayers.js": {
+      "max": 97
+    },
+    "src/ui/cardArtOverrides.js": {
+      "max": 2
+    },
+    "src/ui/cardArtStyle.js": {
+      "max": 6
+    },
+    "src/ui/cardArtTreatmentCss.js": {
+      "max": 65
+    },
+    "src/ui/cardArtwork.js": {
+      "max": 36
+    },
+    "src/ui/cardDragEnd.js": {
+      "max": 5
+    },
+    "src/ui/cardEffectLayers.js": {
+      "max": 14
+    },
+    "src/ui/cardStatModifiers.js": {
+      "max": 58
+    },
+    "src/ui/cardStatusSymbols.js": {
+      "max": 38
+    },
+    "src/ui/catalog/creationCatalogLinks.js": {
+      "max": 10
+    },
+    "src/ui/catalog/creationSpecimens.js": {
+      "max": 74
+    },
+    "src/ui/colorMixCompat.js": {
+      "max": 5
+    },
+    "src/ui/combatAura.js": {
+      "max": 29
+    },
+    "src/ui/combatEffectDirection.js": {
+      "max": 16
+    },
+    "src/ui/combatEffectSprites.js": {
+      "max": 39
+    },
+    "src/ui/combatantEffectLayers.js": {
+      "max": 22
+    },
+    "src/ui/components/actRouteStrip.js": {
+      "max": 32
+    },
+    "src/ui/components/arcaneExposure.js": {
+      "max": 67
+    },
+    "src/ui/components/armamentRadial.js": {
+      "max": 42
+    },
+    "src/ui/components/armouryComponents.js": {
+      "max": 100
+    },
+    "src/ui/components/armouryEquipModals.js": {
+      "max": 21
+    },
+    "src/ui/components/armouryInventory.js": {
+      "max": 198
+    },
+    "src/ui/components/armouryPicker.js": {
+      "max": 100
+    },
+    "src/ui/components/armouryStatsPanel.js": {
+      "max": 75
+    },
+    "src/ui/components/artLoadNotice.js": {
+      "max": 30
+    },
+    "src/ui/components/ashenBlight.js": {
+      "max": 78
+    },
+    "src/ui/components/authoredMapArt.js": {
+      "max": 34
+    },
+    "src/ui/components/battlefieldStage.js": {
+      "max": 665
+    },
+    "src/ui/components/bookArt.js": {
+      "max": 141
+    },
+    "src/ui/components/bookLearning.js": {
+      "max": 92
+    },
+    "src/ui/components/bootArtStatus.js": {
+      "max": 13
+    },
+    "src/ui/components/buildstamp.js": {
+      "max": 27
+    },
+    "src/ui/components/card.js": {
+      "max": 359
+    },
+    "src/ui/components/cardAppearance.js": {
+      "max": 64
+    },
+    "src/ui/components/cardChoiceModal.js": {
+      "max": 12
+    },
+    "src/ui/components/cardCopyModal.js": {
+      "max": 9
+    },
+    "src/ui/components/cardCopyOfferCard.js": {
+      "max": 15
+    },
+    "src/ui/components/cardIconGlyphs.js": {
+      "max": 76
+    },
+    "src/ui/components/cardIconRail.js": {
+      "max": 62
+    },
+    "src/ui/components/cardInspection.js": {
+      "max": 144
+    },
+    "src/ui/components/cardLayout.js": {
+      "max": 52
+    },
+    "src/ui/components/cardOptionGrid.js": {
+      "max": 56
+    },
+    "src/ui/components/cardRemovalModal.js": {
+      "max": 8
+    },
+    "src/ui/components/cardRemovalOfferCard.js": {
+      "max": 14
+    },
+    "src/ui/components/cardSelection.js": {
+      "max": 2
+    },
+    "src/ui/components/cardShelf.js": {
+      "max": 6
+    },
+    "src/ui/components/cardTagSymbols.js": {
+      "max": 90
+    },
+    "src/ui/components/cardUpgradeModal.js": {
+      "max": 167
+    },
+    "src/ui/components/choiceBody.js": {
+      "max": 14
+    },
+    "src/ui/components/choiceModal.js": {
+      "max": 13
+    },
+    "src/ui/components/collectibleCard.js": {
+      "max": 32
+    },
+    "src/ui/components/combatAbilities.js": {
+      "max": 5
+    },
+    "src/ui/components/combatActionRow.js": {
+      "max": 109
+    },
+    "src/ui/components/combatDebugButton.js": {
+      "max": 10
+    },
+    "src/ui/components/combatHealth.js": {
+      "max": 127
+    },
+    "src/ui/components/combatLayout.js": {
+      "max": 115
+    },
+    "src/ui/components/combatLogModal.js": {
+      "max": 80
+    },
+    "src/ui/components/combatMount.js": {
+      "max": 5
+    },
+    "src/ui/components/combatRangeAction.js": {
+      "max": 41
+    },
+    "src/ui/components/combatRoundsScreen.js": {
+      "max": 10
+    },
+    "src/ui/components/combatSigilView.js": {
+      "max": 90
+    },
+    "src/ui/components/combatSpriteGeometry.js": {
+      "max": 53
+    },
+    "src/ui/components/combatTargetHud.js": {
+      "max": 203
+    },
+    "src/ui/components/combatTools.js": {
+      "max": 182
+    },
+    "src/ui/components/combatantFrame.js": {
+      "max": 107
+    },
+    "src/ui/components/combatantInspector.js": {
+      "max": 105
+    },
+    "src/ui/components/combatantOverhead.js": {
+      "max": 173
+    },
+    "src/ui/components/compactEquipmentDetails.js": {
+      "max": 45
+    },
+    "src/ui/components/confirmationModal.js": {
+      "max": 76
+    },
+    "src/ui/components/creationCards.js": {
+      "max": 232
+    },
+    "src/ui/components/creationFeatArt.js": {
+      "max": 687
+    },
+    "src/ui/components/creationPageParts.js": {
+      "max": 247
+    },
+    "src/ui/components/creationPreviewDetails.js": {
+      "max": 24
+    },
+    "src/ui/components/damageReceipt.js": {
+      "max": 120
+    },
+    "src/ui/components/debugChrome.js": {
+      "max": 73
+    },
+    "src/ui/components/deckCardAnimationPreview.js": {
+      "max": 43
+    },
+    "src/ui/components/dialogueStage.js": {
+      "max": 101
+    },
+    "src/ui/components/discardChoiceModal.js": {
+      "max": 9
+    },
+    "src/ui/components/disclosure.js": {
+      "max": 112
+    },
+    "src/ui/components/emptyHandCard.js": {
+      "max": 13
+    },
+    "src/ui/components/enemyKnowledge.js": {
+      "max": 67
+    },
+    "src/ui/components/enemyMoveCards.js": {
+      "max": 10
+    },
+    "src/ui/components/enemyTargetPicker.js": {
+      "max": 45
+    },
+    "src/ui/components/engravedIcon.js": {
+      "max": 60
+    },
+    "src/ui/components/environmentArt.js": {
+      "max": 39
+    },
+    "src/ui/components/equipCompareModal.js": {
+      "max": 57
+    },
+    "src/ui/components/equipmentCard.js": {
+      "max": 234
+    },
+    "src/ui/components/equipmentReceipts.js": {
+      "max": 193
+    },
+    "src/ui/components/flask.js": {
+      "max": 93
+    },
+    "src/ui/components/flickPractice.js": {
+      "max": 13
+    },
+    "src/ui/components/foldGlyph.js": {
+      "max": 10
+    },
+    "src/ui/components/footerArt.js": {
+      "max": 134
+    },
+    "src/ui/components/formationGrid.js": {
+      "max": 13
+    },
+    "src/ui/components/formationMovement.js": {
+      "max": 39
+    },
+    "src/ui/components/foundationStandin.js": {
+      "max": 16
+    },
+    "src/ui/components/friendlyTargets.js": {
+      "max": 41
+    },
+    "src/ui/components/gameProfileLevelUp.js": {
+      "max": 47
+    },
+    "src/ui/components/gameProfileOffers.js": {
+      "max": 111
+    },
+    "src/ui/components/gameProfileRest.js": {
+      "max": 126
+    },
+    "src/ui/components/gameProfileSelector.js": {
+      "max": 87
+    },
+    "src/ui/components/hand.js": {
+      "max": 147
+    },
+    "src/ui/components/handDiscard.js": {
+      "max": 37
+    },
+    "src/ui/components/handInspectionOverlay.js": {
+      "max": 60
+    },
+    "src/ui/components/hints.js": {
+      "max": 50
+    },
+    "src/ui/components/holdRelease.js": {
+      "max": 6
+    },
+    "src/ui/components/holdbeat.js": {
+      "max": 15
+    },
+    "src/ui/components/holdconfirm.js": {
+      "max": 162
+    },
+    "src/ui/components/hudQuickSettings.js": {
+      "max": 62
+    },
+    "src/ui/components/hudmeta.js": {
+      "max": 94
+    },
+    "src/ui/components/iconTray.js": {
+      "max": 56
+    },
+    "src/ui/components/illustratedBackground.js": {
+      "max": 22
+    },
+    "src/ui/components/illustratedCard.js": {
+      "max": 180
+    },
+    "src/ui/components/illustratedCardFitter.js": {
+      "max": 119
+    },
+    "src/ui/components/intentFollowUps.js": {
+      "max": 10
+    },
+    "src/ui/components/intentIcon.js": {
+      "max": 36
+    },
+    "src/ui/components/intentPoiseMark.js": {
+      "max": 15
+    },
+    "src/ui/components/intentRowFit.js": {
+      "max": 7
+    },
+    "src/ui/components/intentShift.js": {
+      "max": 33
+    },
+    "src/ui/components/intro.js": {
+      "max": 20
+    },
+    "src/ui/components/itemProperties.js": {
+      "max": 27
+    },
+    "src/ui/components/knowledgeDoor.js": {
+      "max": 26
+    },
+    "src/ui/components/layeredEnvironment.js": {
+      "max": 99
+    },
+    "src/ui/components/loreLine.js": {
+      "max": 28
+    },
+    "src/ui/components/mapDetail.js": {
+      "max": 57
+    },
+    "src/ui/components/mapFog.js": {
+      "max": 21
+    },
+    "src/ui/components/mapHeader.js": {
+      "max": 9
+    },
+    "src/ui/components/mapNodeInk.js": {
+      "max": 32
+    },
+    "src/ui/components/mapboard.js": {
+      "max": 274
+    },
+    "src/ui/components/menuComponents.js": {
+      "max": 90
+    },
+    "src/ui/components/merchantItemArtFit.js": {
+      "max": 32
+    },
+    "src/ui/components/merchantOffer.js": {
+      "max": 81
+    },
+    "src/ui/components/modalController.js": {
+      "max": 1
+    },
+    "src/ui/components/modalShell.js": {
+      "max": 165
+    },
+    "src/ui/components/mountServiceModal.js": {
+      "max": 187
+    },
+    "src/ui/components/offlinePlay.js": {
+      "max": 211
+    },
+    "src/ui/components/optionDecision.js": {
+      "max": 12
+    },
+    "src/ui/components/optionRowList.js": {
+      "max": 47
+    },
+    "src/ui/components/overlay.js": {
+      "max": 74
+    },
+    "src/ui/components/piles.js": {
+      "max": 18
+    },
+    "src/ui/components/progressionCards.js": {
+      "max": 91
+    },
+    "src/ui/components/quicknav.js": {
+      "max": 69
+    },
+    "src/ui/components/rankUpCardModal.js": {
+      "max": 10
+    },
+    "src/ui/components/rankUpOfferCard.js": {
+      "max": 16
+    },
+    "src/ui/components/reactionChoiceModal.js": {
+      "max": 27
+    },
+    "src/ui/components/reactionNote.js": {
+      "max": 20
+    },
+    "src/ui/components/recoveryLedger.js": {
+      "max": 26
+    },
+    "src/ui/components/refusal.js": {
+      "max": 32
+    },
+    "src/ui/components/relicRail.js": {
+      "max": 5
+    },
+    "src/ui/components/resbars.js": {
+      "max": 24
+    },
+    "src/ui/components/restFrame.js": {
+      "max": 28
+    },
+    "src/ui/components/rewardDoor.js": {
+      "max": 26
+    },
+    "src/ui/components/rewardInlineConfirm.js": {
+      "max": 5
+    },
+    "src/ui/components/rollReceipt.js": {
+      "max": 36
+    },
+    "src/ui/components/runHud.js": {
+      "max": 66
+    },
+    "src/ui/components/runPotions.js": {
+      "max": 35
+    },
+    "src/ui/components/saveSlotSelector.js": {
+      "max": 217
+    },
+    "src/ui/components/saveWipeNotice.js": {
+      "max": 7
+    },
+    "src/ui/components/sceneBackdrop.js": {
+      "max": 20
+    },
+    "src/ui/components/scenePainting.js": {
+      "max": 20
+    },
+    "src/ui/components/seedfield.js": {
+      "max": 19
+    },
+    "src/ui/components/servicePortrait.js": {
+      "max": 10
+    },
+    "src/ui/components/settingsDefaultsChoice.js": {
+      "max": 6
+    },
+    "src/ui/components/settingsPreview.js": {
+      "max": 30
+    },
+    "src/ui/components/settingsSync.js": {
+      "max": 181
+    },
+    "src/ui/components/shopBuyChoice.js": {
+      "max": 41
+    },
+    "src/ui/components/smithOptionsModal.js": {
+      "max": 13
+    },
+    "src/ui/components/smithPaneParts.js": {
+      "max": 76
+    },
+    "src/ui/components/smithUpgradeModal.js": {
+      "max": 135
+    },
+    "src/ui/components/spriteArtFlags.js": {
+      "max": 4
+    },
+    "src/ui/components/staminaOrb.js": {
+      "max": 47
+    },
+    "src/ui/components/startingCardsChooser.js": {
+      "max": 48
+    },
+    "src/ui/components/startupGate.js": {
+      "max": 73
+    },
+    "src/ui/components/statAllocationCard.js": {
+      "max": 52
+    },
+    "src/ui/components/stature.js": {
+      "max": 8
+    },
+    "src/ui/components/toast.js": {
+      "max": 11
+    },
+    "src/ui/components/tooltip.js": {
+      "max": 243
+    },
+    "src/ui/components/tooltipGlossary.js": {
+      "max": 28
+    },
+    "src/ui/components/trayComponents.js": {
+      "max": 72
+    },
+    "src/ui/components/tutorial.js": {
+      "max": 88
+    },
+    "src/ui/components/uiComponents.js": {
+      "max": 7
+    },
+    "src/ui/components/upcastChoice.js": {
+      "max": 9
+    },
+    "src/ui/components/upgradeConfirm.js": {
+      "max": 15
+    },
+    "src/ui/components/upgradeDesk.js": {
+      "max": 72
+    },
+    "src/ui/components/upright.js": {
+      "max": 37
+    },
+    "src/ui/components/veil.js": {
+      "max": 6
+    },
+    "src/ui/components/victoryBeat.js": {
+      "max": 8
+    },
+    "src/ui/components/victorySpoils.js": {
+      "max": 54
+    },
+    "src/ui/components/w1Workspace.js": {
+      "max": 7
+    },
+    "src/ui/components/weaknessChips.js": {
+      "max": 29
+    },
+    "src/ui/components/whatChangedModal.js": {
+      "max": 86
+    },
+    "src/ui/consoleLog.js": {
+      "max": 50
+    },
+    "src/ui/containerShim.js": {
+      "max": 65
+    },
+    "src/ui/contracts.js": {
+      "max": 12
+    },
+    "src/ui/cqCompat.js": {
+      "max": 5
+    },
+    "src/ui/cueChannel.js": {
+      "max": 1
+    },
+    "src/ui/debuglog.js": {
+      "max": 85
+    },
+    "src/ui/defaultCardArtwork.js": {
+      "max": 828
+    },
+    "src/ui/displaySettings.js": {
+      "max": 203
+    },
+    "src/ui/domWrite.js": {
+      "max": 25
+    },
+    "src/ui/effectPlanes.js": {
+      "max": 9
+    },
+    "src/ui/enemyExpansionStage.js": {
+      "max": 70
+    },
+    "src/ui/enemyPoseStage.js": {
+      "max": 44
+    },
+    "src/ui/enemyStates.js": {
+      "max": 77
+    },
+    "src/ui/frameMeasure.js": {
+      "max": 6
+    },
+    "src/ui/fx.js": {
+      "max": 700
+    },
+    "src/ui/gesture.js": {
+      "max": 23
+    },
+    "src/ui/handAxis.js": {
+      "max": 12
+    },
+    "src/ui/haptics.js": {
+      "max": 4
+    },
+    "src/ui/highResArt.js": {
+      "max": 57
+    },
+    "src/ui/imageHints.js": {
+      "max": 6
+    },
+    "src/ui/input.js": {
+      "max": 277
+    },
+    "src/ui/itemArtComposition.js": {
+      "max": 104
+    },
+    "src/ui/itemArtLayers.js": {
+      "max": 76
+    },
+    "src/ui/keyedPatch.js": {
+      "max": 13
+    },
+    "src/ui/kit/categoryNav.js": {
+      "max": 67
+    },
+    "src/ui/kit/index.js": {
+      "max": 459
+    },
+    "src/ui/layeredCardArt.js": {
+      "max": 13
+    },
+    "src/ui/layoutFrame.js": {
+      "max": 1
+    },
+    "src/ui/layoutMetrics.js": {
+      "max": 3
+    },
+    "src/ui/legacyBrowser.js": {
+      "max": 16
+    },
+    "src/ui/legacyCss.js": {
+      "max": 292
+    },
+    "src/ui/modalManager.js": {
+      "max": 49
+    },
+    "src/ui/modalReturn.js": {
+      "max": 3
+    },
+    "src/ui/models/ActRouteModel.js": {
+      "max": 3
+    },
+    "src/ui/models/AdvancedSettingsGroups.js": {
+      "max": 28
+    },
+    "src/ui/models/AlternativeEnemyTargetGridModel.js": {
+      "max": 31
+    },
+    "src/ui/models/AlternativeFormationModel.js": {
+      "max": 147
+    },
+    "src/ui/models/ArmouryInventoryModel.js": {
+      "max": 17
+    },
+    "src/ui/models/ArmouryModels.js": {
+      "max": 53
+    },
+    "src/ui/models/ArmouryStatsModel.js": {
+      "max": 11
+    },
+    "src/ui/models/ArmouryWorkspaceModel.js": {
+      "max": 22
+    },
+    "src/ui/models/ArtLoadNoticeModel.js": {
+      "max": 22
+    },
+    "src/ui/models/BattlefieldStageModel.js": {
+      "max": 8
+    },
+    "src/ui/models/BehaviorModel.js": {
+      "max": 12
+    },
+    "src/ui/models/BootArtStatusModel.js": {
+      "max": 7
+    },
+    "src/ui/models/ButtonSizeModel.js": {
+      "max": 32
+    },
+    "src/ui/models/CardOptionSummaryModel.js": {
+      "max": 109
+    },
+    "src/ui/models/CardSizeModel.js": {
+      "max": 84
+    },
+    "src/ui/models/CardUpgradeModel.js": {
+      "max": 215
+    },
+    "src/ui/models/CategoryNavModel.js": {
+      "max": 24
+    },
+    "src/ui/models/CharacterSheetModel.js": {
+      "max": 54
+    },
+    "src/ui/models/ChoiceBodyModel.js": {
+      "max": 49
+    },
+    "src/ui/models/CombatActionIdentityModel.js": {
+      "max": 25
+    },
+    "src/ui/models/CombatBackdropFitModel.js": {
+      "max": 3
+    },
+    "src/ui/models/CombatBodyModel.js": {
+      "max": 2
+    },
+    "src/ui/models/CombatCompositionModel.js": {
+      "max": 58
+    },
+    "src/ui/models/CombatDisplayReceiptModel.js": {
+      "max": 15
+    },
+    "src/ui/models/CombatFormationModel.js": {
+      "max": 86
+    },
+    "src/ui/models/CombatHealthModel.js": {
+      "max": 51
+    },
+    "src/ui/models/CombatIntentModel.js": {
+      "max": 137
+    },
+    "src/ui/models/CombatIntentProjectionModel.js": {
+      "max": 39
+    },
+    "src/ui/models/CombatLayout.js": {
+      "max": 33
+    },
+    "src/ui/models/CombatLogPaletteModel.js": {
+      "max": 19
+    },
+    "src/ui/models/CombatOverheadModel.js": {
+      "max": 68
+    },
+    "src/ui/models/CombatOverlayModel.js": {
+      "max": 14
+    },
+    "src/ui/models/CombatPlaybackModel.js": {
+      "max": 56
+    },
+    "src/ui/models/CombatRangeActionModel.js": {
+      "max": 33
+    },
+    "src/ui/models/CombatRangeRankModel.js": {
+      "max": 6
+    },
+    "src/ui/models/CombatRoundsScreenModel.js": {
+      "max": 14
+    },
+    "src/ui/models/CombatSpriteScaleModel.js": {
+      "max": 33
+    },
+    "src/ui/models/CombatStatusPresentationModel.js": {
+      "max": 1
+    },
+    "src/ui/models/CombatTargetingModel.js": {
+      "max": 15
+    },
+    "src/ui/models/CombatToolsModel.js": {
+      "max": 25
+    },
+    "src/ui/models/CombatViewportSizeModel.js": {
+      "max": 17
+    },
+    "src/ui/models/CombatantInspectorModel.js": {
+      "max": 14
+    },
+    "src/ui/models/CombatantInspectorSections.js": {
+      "max": 49
+    },
+    "src/ui/models/CombatantMeterModel.js": {
+      "max": 9
+    },
+    "src/ui/models/CombatantStackModel.js": {
+      "max": 10
+    },
+    "src/ui/models/CombatantStatRows.js": {
+      "max": 10
+    },
+    "src/ui/models/CompendiumModel.js": {
+      "max": 4
+    },
+    "src/ui/models/ComponentModel.js": {
+      "max": 20
+    },
+    "src/ui/models/ConfirmationReviewModel.js": {
+      "max": 126
+    },
+    "src/ui/models/ControlAppearance.js": {
+      "max": 38
+    },
+    "src/ui/models/CounterExchangeModel.js": {
+      "max": 8
+    },
+    "src/ui/models/CounterStackPercentModel.js": {
+      "max": 2
+    },
+    "src/ui/models/CreationFeatBrowserModel.js": {
+      "max": 11
+    },
+    "src/ui/models/CreationWorkspaceModel.js": {
+      "max": 87
+    },
+    "src/ui/models/DeckEditorModel.js": {
+      "max": 97
+    },
+    "src/ui/models/DesktopCombatFooter.js": {
+      "max": 40
+    },
+    "src/ui/models/DialogueModel.js": {
+      "max": 139
+    },
+    "src/ui/models/EnemyBurdenModel.js": {
+      "max": 7
+    },
+    "src/ui/models/EnemyDeckInspectionModel.js": {
+      "max": 23
+    },
+    "src/ui/models/EnemyIntentReadModel.js": {
+      "max": 17
+    },
+    "src/ui/models/FloaterPolicyModel.js": {
+      "max": 11
+    },
+    "src/ui/models/FooterLayoutModel.js": {
+      "max": 49
+    },
+    "src/ui/models/FormFactorModel.js": {
+      "max": 7
+    },
+    "src/ui/models/FormationGridModel.js": {
+      "max": 10
+    },
+    "src/ui/models/GameProfileRestModel.js": {
+      "max": 43
+    },
+    "src/ui/models/GameProfileTitleModel.js": {
+      "max": 4
+    },
+    "src/ui/models/HandLayout.js": {
+      "max": 50
+    },
+    "src/ui/models/HudLayoutOffsetModel.js": {
+      "max": 11
+    },
+    "src/ui/models/HudPrimitiveModels.js": {
+      "max": 2
+    },
+    "src/ui/models/HudQuickSettingsModel.js": {
+      "max": 11
+    },
+    "src/ui/models/HudVisibilityModel.js": {
+      "max": 17
+    },
+    "src/ui/models/IconTrayModel.js": {
+      "max": 2
+    },
+    "src/ui/models/IdentityModel.js": {
+      "max": 20
+    },
+    "src/ui/models/InspectControlModel.js": {
+      "max": 13
+    },
+    "src/ui/models/IntentFollowUpModel.js": {
+      "max": 12
+    },
+    "src/ui/models/IntentStanceLookModel.js": {
+      "max": 6
+    },
+    "src/ui/models/InventoryBeltModel.js": {
+      "max": 4
+    },
+    "src/ui/models/LoreTypeModel.js": {
+      "max": 50
+    },
+    "src/ui/models/MapDetailModel.js": {
+      "max": 2
+    },
+    "src/ui/models/MapHeaderLayout.js": {
+      "max": 10
+    },
+    "src/ui/models/MapSelectionModel.js": {
+      "max": 2
+    },
+    "src/ui/models/MenuModels.js": {
+      "max": 38
+    },
+    "src/ui/models/MobileFloorModel.js": {
+      "max": 1
+    },
+    "src/ui/models/ModalModel.js": {
+      "max": 71
+    },
+    "src/ui/models/MountServiceModel.js": {
+      "max": 78
+    },
+    "src/ui/models/PileViewerModel.js": {
+      "max": 9
+    },
+    "src/ui/models/PlayerActionLookModel.js": {
+      "max": 1
+    },
+    "src/ui/models/PlayerArtworkModel.js": {
+      "max": 5
+    },
+    "src/ui/models/PlayerDetailsPlacementModel.js": {
+      "max": 6
+    },
+    "src/ui/models/PortraitCropModel.js": {
+      "max": 29
+    },
+    "src/ui/models/PossessionVariantModel.js": {
+      "max": 204
+    },
+    "src/ui/models/PotionContentsModel.js": {
+      "max": 13
+    },
+    "src/ui/models/PotionInspectionModel.js": {
+      "max": 5
+    },
+    "src/ui/models/PreviewMemoModel.js": {
+      "max": 7
+    },
+    "src/ui/models/ProfileWorkspaceModel.js": {
+      "max": 7
+    },
+    "src/ui/models/ProgressionInspectionModel.js": {
+      "max": 36
+    },
+    "src/ui/models/QuickAccessPanelModel.js": {
+      "max": 8
+    },
+    "src/ui/models/RangeSettingsModel.js": {
+      "max": 12
+    },
+    "src/ui/models/ReactionIncomingModel.js": {
+      "max": 1
+    },
+    "src/ui/models/RunHeaderModel.js": {
+      "max": 15
+    },
+    "src/ui/models/RunHudLayerModel.js": {
+      "max": 10
+    },
+    "src/ui/models/RunPotionModel.js": {
+      "max": 15
+    },
+    "src/ui/models/SaveSlotSelectionModel.js": {
+      "max": 22
+    },
+    "src/ui/models/SaveStatusModel.js": {
+      "max": 15
+    },
+    "src/ui/models/SceneLayerModel.js": {
+      "max": 4
+    },
+    "src/ui/models/ScreenshotFixtureModel.js": {
+      "max": 2
+    },
+    "src/ui/models/SelectionEffectModel.js": {
+      "max": 6
+    },
+    "src/ui/models/SettingsCapabilitiesModel.js": {
+      "max": 14
+    },
+    "src/ui/models/SettingsDraftModel.js": {
+      "max": 27
+    },
+    "src/ui/models/SettingsRowsModel.js": {
+      "max": 609
+    },
+    "src/ui/models/SettingsWorkspaceModel.js": {
+      "max": 2
+    },
+    "src/ui/models/ShopWorkspaceModel.js": {
+      "max": 15
+    },
+    "src/ui/models/SmithSelectionModel.js": {
+      "max": 66
+    },
+    "src/ui/models/SmithWorkspaceModel.js": {
+      "max": 34
+    },
+    "src/ui/models/StaminaOrbModel.js": {
+      "max": 19
+    },
+    "src/ui/models/StanceBenefitModel.js": {
+      "max": 22
+    },
+    "src/ui/models/StartupGateModels.js": {
+      "max": 11
+    },
+    "src/ui/models/TargetHudModel.js": {
+      "max": 36
+    },
+    "src/ui/models/TargetLayerModel.js": {
+      "max": 1
+    },
+    "src/ui/models/TargetQuoteModel.js": {
+      "max": 29
+    },
+    "src/ui/models/TooltipPlacementModel.js": {
+      "max": 57
+    },
+    "src/ui/models/TouchFlickModel.js": {
+      "max": 3
+    },
+    "src/ui/models/TrayModels.js": {
+      "max": 40
+    },
+    "src/ui/models/TriangleMatchupModel.js": {
+      "max": 3
+    },
+    "src/ui/models/UiComponentId.js": {
+      "max": 187
+    },
+    "src/ui/models/VitalsPanelModel.js": {
+      "max": 4
+    },
+    "src/ui/models/WireframeChoiceModel.js": {
+      "max": 65
+    },
+    "src/ui/models/WorkspaceModel.js": {
+      "max": 27
+    },
+    "src/ui/models/acBadge.js": {
+      "max": 6
+    },
+    "src/ui/models/deckEditorCollectionRows.js": {
+      "max": 4
+    },
+    "src/ui/models/deckEditorCosts.js": {
+      "max": 7
+    },
+    "src/ui/models/smithCandidateOrder.js": {
+      "max": 4
+    },
+    "src/ui/models/targetCellAssignment.js": {
+      "max": 1
+    },
+    "src/ui/models/targetDirectPlacement.js": {
+      "max": 2
+    },
+    "src/ui/motion.js": {
+      "max": 4
+    },
+    "src/ui/offlineInstall.js": {
+      "max": 39
+    },
+    "src/ui/offlineZipFlow.js": {
+      "max": 36
+    },
+    "src/ui/paintSignature.js": {
+      "max": 4
+    },
+    "src/ui/paintedOutfits.js": {
+      "max": 76
+    },
+    "src/ui/performance.js": {
+      "max": 44
+    },
+    "src/ui/poiseHelp.js": {
+      "max": 4
+    },
+    "src/ui/popoverPolyfill.js": {
+      "max": 27
+    },
+    "src/ui/presentationSequence.js": {
+      "max": 39
+    },
+    "src/ui/pressable.js": {
+      "max": 8
+    },
+    "src/ui/previews/tooltipReview.js": {
+      "max": 14
+    },
+    "src/ui/previews/tooltipReviewEntry.js": {
+      "max": 3
+    },
+    "src/ui/previews/tooltipReviewScene.js": {
+      "max": 58
+    },
+    "src/ui/proceduralCardArt.js": {
+      "max": 299
+    },
+    "src/ui/prologueCharacter.js": {
+      "max": 54
+    },
+    "src/ui/quitGame.js": {
+      "max": 11
+    },
+    "src/ui/rankLabel.js": {
+      "max": 4
+    },
+    "src/ui/reaverAttack.js": {
+      "max": 30
+    },
+    "src/ui/recipientEffectEvents.js": {
+      "max": 95
+    },
+    "src/ui/recipientEffectSprites.js": {
+      "max": 163
+    },
+    "src/ui/reviewedCardArt.js": {
+      "max": 3
+    },
+    "src/ui/rewardDoorTitle.js": {
+      "max": 7
+    },
+    "src/ui/screens/about.js": {
+      "max": 69
+    },
+    "src/ui/screens/bestiary.js": {
+      "max": 3
+    },
+    "src/ui/screens/blacksmith.js": {
+      "max": 194
+    },
+    "src/ui/screens/characterSheet.js": {
+      "max": 223
+    },
+    "src/ui/screens/combat.js": {
+      "max": 1416
+    },
+    "src/ui/screens/compendium.js": {
+      "max": 57
+    },
+    "src/ui/screens/controls.js": {
+      "max": 49
+    },
+    "src/ui/screens/customize.js": {
+      "max": 975
+    },
+    "src/ui/screens/deckEditor.js": {
+      "max": 750
+    },
+    "src/ui/screens/dialogue.js": {
+      "max": 140
+    },
+    "src/ui/screens/draft.js": {
+      "max": 17
+    },
+    "src/ui/screens/equipment.js": {
+      "max": 638
+    },
+    "src/ui/screens/event.js": {
+      "max": 48
+    },
+    "src/ui/screens/gameover.js": {
+      "max": 77
+    },
+    "src/ui/screens/history.js": {
+      "max": 46
+    },
+    "src/ui/screens/map.js": {
+      "max": 151
+    },
+    "src/ui/screens/profileArchive.js": {
+      "max": 143
+    },
+    "src/ui/screens/profileNotice.js": {
+      "max": 95
+    },
+    "src/ui/screens/prologue.js": {
+      "max": 322
+    },
+    "src/ui/screens/prologueSceneEditor.js": {
+      "max": 515
+    },
+    "src/ui/screens/rest.js": {
+      "max": 347
+    },
+    "src/ui/screens/reward.js": {
+      "max": 357
+    },
+    "src/ui/screens/settings.js": {
+      "max": 1244
+    },
+    "src/ui/screens/shop.js": {
+      "max": 193
+    },
+    "src/ui/screens/smithServices.js": {
+      "max": 19
+    },
+    "src/ui/screens/title.js": {
+      "max": 165
+    },
+    "src/ui/selection.js": {
+      "max": 31
+    },
+    "src/ui/services/PoseAnimator.js": {
+      "max": 39
+    },
+    "src/ui/services/TraySizeService.js": {
+      "max": 4
+    },
+    "src/ui/services/posePreloads.js": {
+      "max": 4
+    },
+    "src/ui/services/saveJsonFile.js": {
+      "max": 12
+    },
+    "src/ui/services/saveTextFile.js": {
+      "max": 14
+    },
+    "src/ui/settingsRowHint.js": {
+      "max": 15
+    },
+    "src/ui/statusLifecycle.js": {
+      "max": 48
+    },
+    "src/ui/stepArrivalGuard.js": {
+      "max": 1
+    },
+    "src/ui/surfaces.js": {
+      "max": 85
+    },
+    "src/ui/tools/cardArtBuilderModel.js": {
+      "max": 49
+    },
+    "src/ui/tools/cardArtProceduralBuilder.js": {
+      "max": 101
+    },
+    "src/ui/tools/cardArtReview.js": {
+      "max": 124
+    },
+    "src/ui/tools/cardArtReviewGeometry.js": {
+      "max": 4
+    },
+    "src/ui/tools/cardArtReviewUrl.js": {
+      "max": 1
+    },
+    "src/ui/uiContent.js": {
+      "max": 45
+    },
+    "src/ui/viewViewport.js": {
+      "max": 45
+    },
+    "src/ui/viewportBasis.js": {
+      "max": 4
+    },
+    "src/ui/whenNoOverlay.js": {
+      "max": 4
+    },
+    "src/ui/wireframeChoices.js": {
+      "max": 1
+    }
+  }
+}

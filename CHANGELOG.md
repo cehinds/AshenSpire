@@ -32,8 +32,23 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-06
+
+- **Rule condition trees** ([#3289](https://github.com/cehinds/AshenSpire/pull/3289), `0.7.5.518`). Rules can compare counts, stats, HP and event values, test tags and card zones, and reuse named conditions. A value that cannot be read makes the condition false instead of crashing.
+- **Guard tests fixed after the rule vocabularies** ([#3295](https://github.com/cehinds/AshenSpire/pull/3295), `0.7.5.516`). The coverage, separation and literal guards pass again now that the rule vocabulary files are classified and their engine modules are counted.
+- **Score Studio debug labels** ([#3290](https://github.com/cehinds/AshenSpire/pull/3290), `0.7.5.514`). Studio can label every part of its interface, filter labels by checkable layers, and regroup them by drag, with codes that stay the same across reloads. Labels cost nothing while hidden.
+- **Character sheets and Character cards** ([#3286](https://github.com/cehinds/AshenSpire/pull/3286), `0.7.5.512`). Every character, players and enemies, now has its own sheet, and Score Studio shows them as Character cards nested Character, Class, Loadout in the Solution Explorer. The game plays exactly as before.
+- **Enemies never retreat at the range cap** ([#3291](https://github.com/cehinds/AshenSpire/pull/3291), `0.7.5.510`). An enemy already at the range cap no longer plans a retreat, as the rules say. Tests that had broken on dev pass again.
+- **Rule vocabularies in the game package** ([#3283](https://github.com/cehinds/AshenSpire/pull/3283), `0.7.5.508`). Trigger events, conditions, values and actions now live as data in the game package, read by the engine, validator and Score Studio. Fights play out exactly as before.
+- **Enemy fight snapshots** ([#3284](https://github.com/cehinds/AshenSpire/pull/3284), `0.7.5.506`). Every enemy now has recorded seeded fights, so moving enemies onto the character model can be proven to change nothing. A content change that alters enemy behaviour regenerates them in the same pull request.
+- **Score Studio coverage guards** ([#3281](https://github.com/cehinds/AshenSpire/pull/3281), `0.7.5.504`). Studio coverage can no longer drop below its floor, and Studio and engine code can no longer gain game-specific literals or references. Both limits only go down.
+
 ## 2026-12-05
 
+- **Score Studio classes as cards** ([#3280](https://github.com/cehinds/AshenSpire/pull/3280), `0.7.5.502`). Classes now show as cards in the gallery beside decks and loadouts, and the old Custom Decks and Classes dialog is gone.
+- **Score Studio walkthrough fixes** ([#3278](https://github.com/cehinds/AshenSpire/pull/3278), `0.7.5.500`). Studio can now create a feature branch and deploy saved work to it, cards and custom tags can carry triggers that fire in fights, and Playtest fits the game and starts straight in a fight. Deck size rules, the Output splitter and several cluttered Playtest controls are fixed too.
+- **Score Studio design: one character model and a rule builder** ([#3276](https://github.com/cehinds/AshenSpire/pull/3276), `0.7.5.498`). Plans enemies and players as one kind of character, enemy moves as cards, a visual rule builder, and the path to editing the whole game in Studio.
+- **Score Studio coverage map** ([#3275](https://github.com/cehinds/AshenSpire/pull/3275), `0.7.5.496`). A table of what the game lets you set in Studio today, about a quarter, and a phased plan to reach all of it.
 - **Review branch tests pass again** ([#3273](https://github.com/cehinds/AshenSpire/pull/3273), `0.7.5.494`). Advanced settings now describe every Card art and Illustrated card number.
 - **Score Studio fixes from review** ([#3271](https://github.com/cehinds/AshenSpire/pull/3271), `0.7.5.492`). The pin on a hidden pane docks it even when its dock is auto-hidden, Follow the selection scrolls at once, gallery tiles fill after one section redraws, Save As refuses a layout that would not load again, and box art keeps its shape at the size caps.
 - **Score Studio decks and loadouts get box art** ([#3268](https://github.com/cehinds/AshenSpire/pull/3268), `0.7.5.490`). Drag a card or an image onto a deck or loadout, or use Use art for, then fine-tune the crop in Adjust art.

@@ -84,7 +84,7 @@ import {
 } from './studio-publish.mjs';
 import { artPath, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
-import { existsSync, readdirSync, statSync, watch as fsWatch } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, watch as fsWatch } from 'node:fs';
 import {
   DeployEndpointPaths,
   HandleDeployRequest,
@@ -92,6 +92,21 @@ import {
 } from './studio-deploy-routes.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+
+// A vocabulary edit owes content-build, which compiles it (the path comes from the tool's config).
+const RULE_VOCAB_CONFIG_PATH = 'tools/rule-vocab.config.json';
+const RULE_VOCAB_DIRECTORY = (() =>
+{
+  try
+  {
+    const config = JSON.parse(readFileSync(resolve(ROOT_DIR, RULE_VOCAB_CONFIG_PATH), 'utf8'));
+    return config.gameDirectory;
+  }
+  catch
+  {
+    return null;
+  }
+})();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -206,6 +221,11 @@ export function buildToolFor(rel) {
   // content/framework/*.json → src/framework/data/*.js (no flag = compile + report).
   // Before content-build, whose stray-source sweep wants each JSON's mirror to exist.
   if (jsonTree('content/framework')) return 'framework-data-build.mjs';
+  const isVocabPath = rel === RULE_VOCAB_DIRECTORY || rel.startsWith(`${RULE_VOCAB_DIRECTORY}/`);
+  if (RULE_VOCAB_DIRECTORY && isVocabPath)
+  {
+    return 'content-build.mjs';
+  }
   // games/** and every engine tree game-config.mjs reads (modules, foundation, the
   // game-profile contract, kernel, runtime) → src/content/generated/{gameProfiles,baseCards}.js
   // and games/ashenspire/game.lock.json. Needs the subcommand: bare, it only validates.

@@ -1,6 +1,6 @@
 // What the Solution Explorer's menu entries do. Every one goes through Studio's own command for
 // the record, so the draft, the Undo history and the Save pipeline see the change as usual.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RenameDeployList } from '../../deployListsSource.js';
@@ -12,6 +12,12 @@ import { RunTileAction } from '../../kit/tileActions.js';
 import tileHandlers from '../../tileActionHandlers.json' with { type: 'json' };
 import { RenameCard } from '../inspector/cardFieldEdits.js';
 import { NewActions, SelectEntry } from '../gallery/galleryActions.js';
+import { RenameRecord } from '../kinds/kindActions.js';
+import { KindOf } from '../kinds/kindRegistry.js';
+import { RecordsOf } from '../kinds/kindRecords.js';
+import { Rules } from '../kinds/hierarchy.js';
+import { NewBaseFor } from './explorerHierarchy.js';
+import { FolderKind } from './explorerMenuModel.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
 import { Modal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -24,6 +30,7 @@ const NEW_RUNNERS = {
     [kinds.card]: NewActions.newCard,
     [kinds.deck]: NewActions.newDeck,
     [kinds.loadout]: NewActions.newLoadout,
+    [kinds.class]: NewActions.newClass,
 };
 
 const RENAMERS = {
@@ -31,7 +38,28 @@ const RENAMERS = {
     [kinds.item]: renameItem,
     [kinds.deck]: (id, name) => RenameDeployList(kinds.deck, id, name),
     [kinds.loadout]: (id, name) => RenameDeployList(kinds.loadout, id, name),
+    [kinds.class]: (id, name) => RenameRecord(kinds.class, id, name),
+    [kinds.character]: (id, name) => RenameRecord(kinds.character, id, name),
 };
+
+// A New in a nested folder starts with the link to the record the folder sits under.
+function newBase(folderKey, kind)
+{
+    const idFieldOf = (recordKind) => KindOf(recordKind).source.idField;
+    return NewBaseFor(
+        folderKey,
+        kind,
+        {
+            kindOfFolder: FolderKind,
+            rules: Rules,
+            findRecord: (recordKind, ref) => RecordsOf(recordKind)
+                .find((record) => String(record[idFieldOf(recordKind)])
+                    .replaceAll(explorer.paths.separator, explorer.paths.separatorReplacement) === ref),
+            idFieldOf,
+            separator: explorer.paths.separator,
+        },
+    );
+}
 
 function words(name, tokens)
 {
@@ -124,7 +152,8 @@ export function ExplorerRunners(node, hooks)
     };
     for (const id of Object.keys(actions.entries).filter((name) => actions.entries[name].creates))
     {
-        runners[id] = NEW_RUNNERS[actions.entries[id].creates];
+        const kind = actions.entries[id].creates;
+        runners[id] = () => NEW_RUNNERS[kind](newBase(node.key, kind));
     }
     if (!file)
     {

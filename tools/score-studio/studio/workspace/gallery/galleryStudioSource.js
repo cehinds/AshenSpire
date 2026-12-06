@@ -1,12 +1,17 @@
 // What the gallery adapter reads from Studio: its cards, equipment, decks, loadouts and scoring.
+import gallery from '../config/galleryConfig.js';
 import listsConfig from '../../listsGallery.json' with { type: 'json' };
 import { scoreItemEntry } from '../../../itemStudio.js';
 import { ListLoadouts } from '../../../loadoutStore.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { GalleryClassName } from '../../galleryClasses.js';
 import { state } from '../../studioState.js';
+import { RegisterKindStores } from '../kinds/kindStores.js';
+import { RecordName, RecordsOf } from '../kinds/kindRecords.js';
 import { BuildGalleryEntries } from './galleryEntries.js';
 import { CardCostsFact, CardEffectFact, ItemEffectFact } from './galleryFacts.js';
+
+RegisterKindStores();
 
 function isListedDeck(deck)
 {
@@ -21,6 +26,10 @@ export function StudioEntrySource()
         items: state.items,
         decks: (state.customDecks || []).filter(isListedDeck),
         loadouts: ListLoadouts(),
+        classes: RecordsOf(gallery.kinds.class),
+        characters: RecordsOf(gallery.kinds.character),
+        recordsOf: RecordsOf,
+        recordNameOf: RecordName,
         galleryOrder: state.galleryOrder,
         classNameOf: GalleryClassName,
         cardPower: card => ScoreCardEntry(card).cp,

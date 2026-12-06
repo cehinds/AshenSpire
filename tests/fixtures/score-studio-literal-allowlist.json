@@ -94,7 +94,7 @@
       "max": 14
     },
     "tools/score-studio/studio/boxArt/boxArtActions.js": {
-      "max": 8
+      "max": 6
     },
     "tools/score-studio/studio/boxArt/boxArtAdjustModal.js": {
       "max": 10
@@ -397,6 +397,9 @@
       "max": 1
     },
     "tools/score-studio/studio/galleryToolbar.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/galleryToolbarConfig.js": {
       "max": 0
     },
     "tools/score-studio/studio/galleryToolbarFilter.js": {
@@ -877,7 +880,7 @@
       "max": 19
     },
     "tools/score-studio/studio/studioUis.js": {
-      "max": 19
+      "max": 18
     },
     "tools/score-studio/studio/tagWeightEdit.js": {
       "max": 0
@@ -1011,11 +1014,20 @@
     "tools/score-studio/studio/workspace/code/codeView.js": {
       "max": 17
     },
-    "tools/score-studio/studio/workspace/debug/debugInstall.js": {
+    "tools/score-studio/studio/workspace/config/explorerConfig.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/config/galleryConfig.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/config/rowBConfig.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/debugInstall.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/debug/debugMenu.js": {
-      "max": 6
+      "max": 12
     },
     "tools/score-studio/studio/workspace/debug/debugOutput.js": {
       "max": 5
@@ -1030,10 +1042,67 @@
       "max": 14
     },
     "tools/score-studio/studio/workspace/debug/labelModel.js": {
-      "max": 4
+      "max": 3
     },
     "tools/score-studio/studio/workspace/debug/labelPopover.js": {
-      "max": 22
+      "max": 20
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelAliases.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelCodes.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelCopy.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsMerge.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsSave.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsSync.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelPicker.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelRegistry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelResolvers.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelRuntime.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScan.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScanGate.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelScanner.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelTree.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsMenu.js": {
+      "max": 26
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsPane.js": {
+      "max": 11
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsPaneShown.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelsTreeView.js": {
+      "max": 12
     },
     "tools/score-studio/studio/workspace/deploy/deployActions.js": {
       "max": 0
@@ -1077,6 +1146,9 @@
     "tools/score-studio/studio/workspace/explorer/explorerFilters.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/explorer/explorerHierarchy.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/explorer/explorerInstall.js": {
       "max": 0
     },
@@ -1111,7 +1183,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/galleryEntries.js": {
-      "max": 7
+      "max": 9
     },
     "tools/score-studio/studio/workspace/gallery/galleryFaces.js": {
       "max": 2
@@ -1162,10 +1234,10 @@
       "max": 3
     },
     "tools/score-studio/studio/workspace/gallery/galleryTileMenu.js": {
-      "max": 1
+      "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/galleryTileParts.js": {
-      "max": 9
+      "max": 8
     },
     "tools/score-studio/studio/workspace/gallery/galleryViews.js": {
       "max": 0
@@ -1374,6 +1446,12 @@
     "tools/score-studio/studio/workspace/inspector/readableName.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/inspector/recordHeader.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/workspace/inspector/recordSections.js": {
+      "max": 15
+    },
     "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
       "max": 18
     },
@@ -1443,6 +1521,9 @@
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/triggerTagChoices.js": {
       "max": 0
     },
@@ -1480,6 +1561,30 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/keys/workspaceKeys.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/kinds/fieldText.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kinds/hierarchy.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/kinds/kindActions.js": {
+      "max": 12
+    },
+    "tools/score-studio/studio/workspace/kinds/kindRecords.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/kinds/kindRegistry.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/workspace/kinds/kindRowMap.js": {
+      "max": 9
+    },
+    "tools/score-studio/studio/workspace/kinds/kindStores.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/workspace/kinds/kindViews.js": {
       "max": 1
     },
     "tools/score-studio/studio/workspace/kit/activatable.js": {

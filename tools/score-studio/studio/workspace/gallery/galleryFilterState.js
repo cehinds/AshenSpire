@@ -24,7 +24,7 @@
 // A row is { kind, name, cls, cp } with kind one of the filter's kinds, cls the class name as
 // ClassVocabulary lists it, and cp a number. A row may add rank (a string), shifted (a boolean)
 // and deckIds (an array): the filter's More group narrows by them when it is set.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { CardSizeOf, ModeForChoice, NormalizeDisplay } from './galleryViews.js';
 
 const { filter: filterConfig, views, studioFilters } = rowB;

@@ -2,7 +2,7 @@
 // A card instance in a configured zone hooks the bus with the same
 // { on, if?, do, once?, limitPerTurn? } form relics use.
 
-import { ExpandCustomTags } from '../model/customTags.js';
+import { resolveCard as ResolveCard } from '../model/registries.js';
 
 const SOURCE_KIND = 'card';
 const KEY_PREFIX = 'card';
@@ -13,32 +13,19 @@ function ruleConfig(ctx)
     return combatRules?.cardTriggers;
 }
 
-// A card's own triggers plus those of the custom tags it carries, kept per definition.
-const expandedByDefinition = new WeakMap();
-
+// The instance's own triggers plus those of the custom tags it carries, from the card as this
+// instance resolves (an upgrade or an equipment profile can change its tags).
 function cardTriggerList(registries, card)
 {
-    const definition = registries.cards.get(card.cardId);
-    if (!definition)
+    if (!registries.cards.has(card.cardId))
     {
         return undefined;
     }
-    const config = registries.balance?.customTags;
-    const known = expandedByDefinition.get(definition);
-    if (known?.config === config)
-    {
-        return known.expanded.triggers;
-    }
-    const expanded = ExpandCustomTags(definition, config);
-    expandedByDefinition.set(definition, {
-        config,
-        expanded,
-    });
-    return expanded.triggers;
+    return ResolveCard(registries, card).triggers;
 }
 
 /** The pile names whose cards' triggers are live, [] when the rule is off. */
-export function cardTriggerZones(ctx)
+export function CardTriggerZones(ctx)
 {
     const rule = ruleConfig(ctx);
     if (!rule || rule.enabled !== true)
@@ -80,13 +67,13 @@ function cardOwners(ctx)
 function rowsForOwner(ctx, owner, ownerKey, eventType)
 {
     const rows = [];
-    for (const zone of cardTriggerZones(ctx))
+    for (const zone of CardTriggerZones(ctx))
     {
         for (const card of owner.piles?.[zone] || [])
         {
             (cardTriggerList(owner.registries, card) || []).forEach((trigger, index) =>
             {
-                if (trigger.on !== eventType)
+                if (eventType && trigger.on !== eventType)
                 {
                     return;
                 }
@@ -94,6 +81,7 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
                     key: `${KEY_PREFIX}:${ownerKey}:${card.instanceId}:${index}`,
                     trigger,
                     owner: owner.entity,
+                    card: card.instanceId,
                     origin: { kind: SOURCE_KIND, id: card.cardId },
                 });
             });
@@ -103,10 +91,10 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
 }
 
 /**
- * Live card trigger rows for an event type: { key, trigger, owner, origin }. ownerKeyOf names an
+ * Live card trigger rows for an event type (every type when null): { key, trigger, owner, origin }. ownerKeyOf names an
  * entity's gate key; onlyEntity limits the rows to that entity's own cards.
  */
-export function cardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
+export function CardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
 {
     return cardOwners(ctx)
         .filter((owner) => owner.entity?.alive !== false)
@@ -114,8 +102,14 @@ export function cardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null
         .flatMap((owner) => rowsForOwner(ctx, owner, ownerKeyOf(owner.entity), eventType));
 }
 
-/** True when some live card trigger, in any seat, listens for this event type. */
-export function cardTriggersListen(ctx, eventType)
+/** True for a gate key a card trigger scheduled under; the range plan treats one with no edge as independent. */
+export function IsCardTriggerKey(key)
 {
-    return cardTriggerSources(ctx, eventType, () => KEY_PREFIX).length > 0;
+    return typeof key === 'string' && key.startsWith(`${KEY_PREFIX}:`);
+}
+
+/** True when some live card trigger, in any seat, listens for this event type. */
+export function CardTriggersListen(ctx, eventType)
+{
+    return CardTriggerSources(ctx, eventType, () => KEY_PREFIX).length > 0;
 }

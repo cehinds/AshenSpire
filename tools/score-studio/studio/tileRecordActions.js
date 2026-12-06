@@ -9,6 +9,13 @@ import { SelectStudioCard, SelectStudioItem } from './cardGallery.js';
 import { RunPaneAction } from './paneActionHandlers.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
 import { DuplicateDeck } from '../deckActions.js';
+import { ShowInspectedRecord } from './workspace/inspector/inspectorState.js';
+import {
+    DeleteRecord,
+    DuplicateRecord,
+    ToggleActiveRecord,
+} from './workspace/kinds/kindActions.js';
+import { IsBuiltinRecord } from './workspace/kinds/kindRecords.js';
 import {
     CreateLoadout,
     GetLoadout,
@@ -48,9 +55,13 @@ export function editTile({ kind, id })
     {
         StudioUi.deckWorkspaceUi?.open(id);
     }
-    else
+    else if (kind === kinds.loadout)
     {
         RunTileAction(actions.editLoadout, { id });
+    }
+    else
+    {
+        ShowInspectedRecord(kind, id);
     }
 }
 
@@ -136,9 +147,13 @@ export function duplicateTile({ kind, id })
     {
         duplicateDeck(id);
     }
-    else
+    else if (kind === kinds.loadout)
     {
         duplicateLoadout(id);
+    }
+    else
+    {
+        DuplicateRecord(kind, id);
     }
 }
 
@@ -165,6 +180,17 @@ function refusesBuiltInItem(kind, id)
         return false;
     }
     Toast(say(text.cannotDelete, { name: nameOf(kinds.item, id) }));
+    return true;
+}
+
+// A record the game owns is refused before any question is asked.
+function refusesBuiltInRecord(kind, id)
+{
+    if (!IsBuiltinRecord(kind, id))
+    {
+        return false;
+    }
+    Toast(say(text.cannotDelete, { name: nameOf(kind, id) }));
     return true;
 }
 
@@ -197,6 +223,10 @@ function removeRecord(kind, id)
     {
         return RemoveLoadout(id);
     }
+    if (kind === kinds.class)
+    {
+        return DeleteRecord(kind, id, { announce: false });
+    }
     if (kind === kinds.item)
     {
         return removeItemWithHistory(id) && finishRemoval();
@@ -218,7 +248,7 @@ export async function deleteTile({ kind, id })
         RunPaneAction(paneActions.delete, {});
         return;
     }
-    if (refusesBuiltInItem(kind, id))
+    if (refusesBuiltInItem(kind, id) || refusesBuiltInRecord(kind, id))
     {
         return;
     }
@@ -227,4 +257,17 @@ export async function deleteTile({ kind, id })
     {
         undoToast(say(text.deleted, { name }));
     }
+}
+
+/** Makes the deck the active deck list, or clears it when it already is, and says which. */
+export function setActiveTile({ kind, id })
+{
+    const name = nameOf(kind, id);
+    const nowActive = ToggleActiveRecord(kind, id);
+    Toast(say(
+        nowActive
+            ? text.activeSet
+            : text.activeCleared,
+        { name },
+    ));
 }

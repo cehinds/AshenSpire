@@ -6,7 +6,7 @@ import { API_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const PATH = 'games/ashenspire/packs/core/routes.json';
 const INDENT = UI_CONFIG.sizes.jsonIndent;
-const LISTED_FOLDER = 'games/ashenspire/packs/core/enemies';
+const LISTED_FOLDER = 'games/ashenspire/packs/core/characters';
 const ORIGINAL = {
     maxBranches: 1,
 };

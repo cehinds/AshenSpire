@@ -2,13 +2,16 @@
 // items, def, typeText, rarity, costOf(), effectOf() }. Pure: the caller passes the records and
 // the scoring, so a test can feed fixtures. costOf and effectOf read the box and list views'
 // facts when asked, so a redraw in the card view does not price every card.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { PluralStudioText } from '../../kit/plural.js';
 import { ResolveBoxArt } from '../../boxArt/boxArtModel.js';
+import { KindOf } from '../kinds/kindRegistry.js';
+import { FieldText } from '../kinds/fieldText.js';
 
-const { kinds, classlessId, orderKeys } = gallery;
+const { kinds, classlessId, orderKeys, textKeys } = gallery;
 const NO_ITEMS = [];
+const NO_STARTER = 0;
 const NO_ORDER = [];
 const NO_COST = () => null;
 
@@ -56,6 +59,107 @@ function containerFacts(kind, meta)
         rarity: '',
         costOf: NO_COST,
         effectOf: () => meta,
+    };
+}
+
+function heldBy(source, rule, record)
+{
+    return source.recordsOf(rule.kind).filter(held => held[rule.field] === record.id);
+}
+
+// A class holds what points at it: its tile counts each held kind and previews their names.
+function holdings(source, record)
+{
+    return KindOf(kinds.class).tile.counts.map(rule => (
+        {
+            rule,
+            held: heldBy(source, rule, record),
+        }
+    ));
+}
+
+// A built-in class counts its starter deck or kits too, and says how many of the count they are.
+function countText(rule, records, record)
+{
+    const starter = record[rule.starterField] ?? NO_STARTER;
+    const text = PluralStudioText(rule.textKey, records.length + starter);
+    return starter
+        ? `${text} (${StudioText(rule.starterTextKey, { starter })})`
+        : text;
+}
+
+function classEntry(source, record)
+{
+    const held = holdings(source, record);
+    const separator = StudioText(textKeys.classSeparator);
+    const origin = StudioText(record.builtin
+        ? textKeys.classBuiltIn
+        : textKeys.classCustom);
+    const counts = held.map(({ rule, held: records }) => countText(rule, records, record));
+    const meta = [origin, ...counts].join(separator);
+    return {
+        ...containerFacts(kinds.class, meta),
+        kind: kinds.class,
+        id: record.id,
+        name: record.name,
+        classId: record.id,
+        cls: record.name,
+        meta,
+        metaOnly: true,
+        builtin: Boolean(record.builtin),
+        tint: record.tint,
+        cp: 0,
+        items: [
+            ...(record.starterNames ?? NO_ITEMS),
+            ...held.flatMap(({ held: records }) => records.map(row => row.name)),
+        ],
+        boxArt: ResolveBoxArt(record.boxArt, source.cards),
+        def: record,
+    };
+}
+
+// A character's tile reads its facts from the kind file: the flag it is marked with (an enemy)
+// and the fields its second line prints, those the record has a value for.
+function characterEntry(source, record)
+{
+    const { tile, fields } = KindOf(kinds.character);
+    const fieldOf = id => fields.find(candidate => candidate.id === id);
+    const nameOf = source.recordNameOf ?? ((kind, id) => id);
+    const textOf = id => FieldText(fieldOf(id), record, nameOf);
+    const held = tile.facts.filter(id => record[id] !== undefined && record[id] !== '');
+    const meta = held
+        .map(textOf)
+        .join(StudioText(textKeys.classSeparator));
+    const lines = held.map(id => StudioText(
+        tile.factLineKey,
+        {
+            label: StudioText(fieldOf(id).labelKey),
+            value: textOf(id),
+        },
+    ));
+    const flagged = Boolean(record[tile.flag.field]);
+    const flagKey = flagged
+        ? tile.flag.textKey
+        : tile.flag.noTextKey;
+    return {
+        ...containerFacts(kinds.character, meta),
+        kind: kinds.character,
+        id: record.id,
+        name: record.name,
+        classId: record.classId,
+        cls: classLabel(source, record.classId),
+        meta,
+        metaOnly: true,
+        builtin: true,
+        badgeText: StudioText(flagKey),
+        badgeClass: flagged
+            ? tile.flag.badgeClass
+            : undefined,
+        typeText: StudioText(flagKey),
+        cp: 0,
+        items: lines,
+        boxArt: null,
+        def: record,
     };
 }
 
@@ -129,6 +233,7 @@ function deckEntry(source, deck)
         classId: deck.assignedClassId,
         cls: classLabel(source, deck.assignedClassId),
         meta,
+        active: Boolean(deck.isActiveDeckList),
         cp: 0,
         items: namesOf(cardIds, source.cards, card => card.id),
         boxArt: ResolveBoxArt(deck.boxArt, source.cards),
@@ -170,8 +275,9 @@ export function InCustomOrder(rows, order, idOf)
 }
 
 /**
- * Every gallery row from the records. source: { cards, items, decks, loadouts, galleryOrder,
- * classNameOf(classId), cardPower(card), itemPower(item) }. Rows come in kind order.
+ * Every gallery row from the records. source: { cards, items, decks, loadouts, classes and characters (optional),
+ * recordsOf(kind) (needed with classes), galleryOrder, classNameOf(classId), cardPower(card),
+ * itemPower(item) }. Rows come in kind order.
  */
 export function BuildGalleryEntries(source)
 {
@@ -187,6 +293,8 @@ export function BuildGalleryEntries(source)
         item => item.key,
     );
     return [
+        ...(source.characters ?? NO_ITEMS).map(record => characterEntry(source, record)),
+        ...(source.classes ?? NO_ITEMS).map(record => classEntry(source, record)),
         ...source.loadouts.map(loadout => loadoutEntry(source, loadout)),
         ...source.decks.map(deck => deckEntry(source, deck)),
         ...cards.map(card => cardEntry(source, card)),

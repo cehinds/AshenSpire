@@ -151,6 +151,8 @@
   },
   "unmatchedPresetLetter": "f",
   "$note_unmatchedPresetLetter": "The preset letter shown when the arrangement matches none of the presets.",
+  "legacyGalleryKinds": ["loadout", "deck", "card", "item"],
+  "$note_legacyGalleryKinds": "The gallery kinds a layout stored with an empty knownKinds had seen; a kind past these is new to it and gets its section once.",
   "shapeKeys": ["tree", "zones", "floats", "autoHide"],
   "$note_shapeKeys": "Presets compare by where panes sit, not by sizes, tabs or bookkeeping added later.",
   "$note_userSized": "defaultPanels.userSized marks a side dock the user dragged: it may grow to zoneFit.maxShare, else it stays fitted to sideMaxShare.",
@@ -163,9 +165,10 @@
       "left": [],
       "right": ["P"],
       "bottom": ["L", "OUT"],
-      "center": ["C:loadout", "C:deck", "C:card", "C:item"]
+      "center": []
     },
     "floats": {},
+    "knownKinds": [],
     "toolbars": {
       "top": [["selection", "history", "codeTools", "search", "view", "filter"]],
       "bottom": [],

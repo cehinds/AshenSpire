@@ -12,22 +12,25 @@
 //
 // Headless: no document/window/localStorage/timers.
 
-import { counterstrikeAmount } from '../engine/combatCardTraitMath.js';
+import { ValueHandlers } from './formulaHandlers.js';
+import {
+  AssertVocabHandlers,
+  VALUE_SCOPES,
+  VOCAB_KINDS,
+  VocabEntries,
+  VocabScoped,
+} from './ruleVocab.js';
 
-export const FORMULA_OPS = Object.freeze([
-  'add',
-  'mul',
-  'percentMaxHp',
-  'missingHp',
-  'missingMana',
-  'stacks',
-  'energySpent',
-  'blockOf',
-  'hpOf',
-  'cardsPlayedThisTurn',
-  'metric',
-  'traitBonus',
-]);
+const FORMULA_VOCAB = VocabScoped(VOCAB_KINDS.values, VALUE_SCOPES.formula);
+const FORMULA_ENTRIES = VocabEntries(VOCAB_KINDS.values, FORMULA_VOCAB);
+export const FORMULA_OPS = Object.freeze(FORMULA_ENTRIES.map((entry) => entry.id));
+
+// Every value the vocabulary names must have a handler, or the model does not load.
+const VALUE_HANDLERS = ValueHandlers();
+AssertVocabHandlers(VOCAB_KINDS.values, VALUE_HANDLERS, FORMULA_VOCAB);
+const VALUE_HANDLER_BY_OP = Object.freeze(Object.fromEntries(
+  FORMULA_ENTRIES.map((entry) => [entry.id, VALUE_HANDLERS[entry.handler]]),
+));
 
 // Entity references usable in a formula's `of` field.
 export const FORMULA_OF = Object.freeze([
@@ -188,127 +191,12 @@ function evalNode(node, ctx) {
   if (!isFormula(node)) {
     throw new Error(`Not a number or formula: ${JSON.stringify(node)}`);
   }
-  let v;
-  switch (node.f) {
-    case 'add': {
-      v = argsOf(node).reduce((acc, a) => acc + evalNode(a, ctx), 0);
-      break;
-    }
-    case 'mul': {
-      v = argsOf(node).reduce((acc, a) => acc * evalNode(a, ctx), 1);
-      break;
-    }
-    case 'percentMaxHp': {
-      const ent = resolveOne(ctx, node.of, node.f);
-      v = (ent.maxHp * numField(node, 'pct')) / 100;
-      break;
-    }
-    case 'missingHp': {
-      const ent = resolveOne(ctx, node.of, node.f);
-      v = Math.max(0, ent.maxHp - ent.hp);
-      break;
-    }
-    case 'missingMana': {
-      // The pool's headroom, for a rule that restores it to full (plan phase
-      // 7's restManaFull) without stating a number the entity already knows.
-      const ent = resolveOne(ctx, node.of, node.f);
-      v = Math.max(0, (ent.maxMana || 0) - (ent.mana || 0));
-      break;
-    }
-    case 'stacks': {
-      const ents = resolveMany(ctx, node.of, node.f);
-      let total = 0;
-      for (const ent of ents) total += stacksOf(ent, node.status);
-      if (node.per != null && !(Number.isFinite(node.per) && node.per > 0)) throw new Error(`stacks per must be a positive number, got ${node.per}`);
-      v = node.per != null ? Math.floor(total / node.per) : total;
-      break;
-    }
-    case 'metric': {
-      const ent = resolveOne(ctx, node.of || 'self', node.f), state=(node.of===undefined || node.of==='self' || node.of==='owner') && ctx.metricsBefore ? ctx.metricsBefore : ent.abilityRiders || {};
-      const active=Object.entries(ent.statuses || {}).filter(([id,row])=>(row.stacks || row.meter?.value || 0)>0 && (node.statuses || []).includes(id)).map(([,row])=>row);
-      const values={weaponDamage:ctx.weaponDamage || 0,negativeStatusTypes:active.length,negativeStatusStacks:active.reduce((n,row)=>n+(row.stacks || row.meter?.value || 0),0),damageTakenThisTurn:state.hpLostSinceTurnStart || 0,sameCardPlays:state.cardUsesCombat?.[ctx.cardId] || 0,cardsPlayed:state.cardsPlayed || 0,distinctTypes:Object.keys(state.typePlays || {}).length,manaSpent:ctx.manaSpent || 0,staminaSpent:ctx.staminaSpent || 0,evadeStackGain:Number(ctx.evadeStackGain) || 0};
-      if (!(node.metric in values)) throw new Error('Unknown combat metric');
-      v=values[node.metric]*(node.per ?? 1);break;
-    }
-    case 'energySpent': {
-      const spent = ctx.energySpent != null ? ctx.energySpent : 0;
-      v = spent * (node.per != null ? node.per : 1);
-      break;
-    }
-    case 'blockOf': {
-      const ent = resolveOne(ctx, node.of, node.f);
-      v = ent.block;
-      break;
-    }
-    case 'hpOf': {
-      const ent = resolveOne(ctx, node.of, node.f);
-      v = ent.hp;
-      break;
-    }
-    case 'cardsPlayedThisTurn': {
-      const n = ctx.cardsPlayedThisTurn != null ? ctx.cardsPlayedThisTurn : 0;
-      v = n * (node.per != null ? node.per : 1);
-      break;
-    }
-    case 'traitBonus': {
-      // Counterstrike on a formula amount (docs/combat-card-traits-contract.md):
-      // the base is floored, then a + max(floor(a × pct), 1) for a > 0.
-      v = counterstrikeAmount(evaluate(node.base, ctx), numField(node, 'pct'));
-      break;
-    }
-    default:
-      throw new Error(`Unknown formula op '${node.f}'`);
+  const handler = VALUE_HANDLER_BY_OP[node.f];
+  if (!handler) {
+    throw new Error(`Unknown formula op '${node.f}'`);
   }
+  let v = handler(node, ctx, { evalNode, evaluate });
   if (node.min != null && v < node.min) v = node.min;
   if (node.max != null && v > node.max) v = node.max;
   return v;
-}
-
-function argsOf(node) {
-  if (!Array.isArray(node.args)) {
-    throw new Error(`Formula '${node.f}' requires an args array`);
-  }
-  return node.args;
-}
-
-function numField(node, field) {
-  const v = node[field];
-  if (typeof v !== 'number') {
-    throw new Error(`Formula '${node.f}' requires numeric field '${field}'`);
-  }
-  return v;
-}
-
-function resolveRef(ctx, of, op) {
-  if (of == null) throw new Error(`Formula '${op}' requires an 'of' entity ref`);
-  const entities = ctx.entities || {};
-  const ent = entities[of];
-  if (ent == null) {
-    throw new Error(`Formula '${op}': entity ref '${of}' did not resolve in this context`);
-  }
-  return ent;
-}
-
-function resolveOne(ctx, of, op) {
-  const ent = resolveRef(ctx, of, op);
-  if (Array.isArray(ent)) {
-    throw new Error(`Formula '${op}' cannot target '${of}' (a group); use a single entity ref`);
-  }
-  return ent;
-}
-
-function resolveMany(ctx, of, op) {
-  const ent = resolveRef(ctx, of, op);
-  return Array.isArray(ent) ? ent : [ent];
-}
-
-// Status stacks of an entity; meter statuses report their meter value
-// (their build-up points) as their "stacks" (SPEC §3.5, §3.7).
-function stacksOf(entity, statusId) {
-  if (typeof statusId !== 'string') {
-    throw new Error("Formula 'stacks' requires a 'status' id");
-  }
-  const inst = entity && entity.statuses ? entity.statuses[statusId] : null;
-  if (!inst) return 0;
-  return inst.meter ? inst.meter.value : inst.stacks || 0;
 }

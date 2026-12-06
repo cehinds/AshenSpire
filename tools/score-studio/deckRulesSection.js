@@ -25,6 +25,15 @@ import {
 } from './deckRulesModel.js';
 import { ProblemText, RenderRuleChips } from './deckRulesUi.js';
 
+const DATASET_UPPER = /[A-Z]/g;
+const DATA_PREFIX = 'data-';
+
+// The attribute name a dataset key maps to: resetField becomes data-reset-field.
+function DataAttribute(datasetKey)
+{
+    const kebab = datasetKey.replace(DATASET_UPPER, (letter) => `-${letter.toLowerCase()}`);
+    return `${DATA_PREFIX}${kebab}`;
+}
 const {
     classes,
     fields,
@@ -159,7 +168,7 @@ class DeckRulesSection
 
     #onClick(event)
     {
-        const button = event.target.closest?.(`[data-${FieldData.resetField}]`);
+        const button = event.target.closest?.(`[${DataAttribute(FieldData.resetField)}]`);
         if (!button)
         {
             return;

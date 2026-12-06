@@ -1,7 +1,7 @@
 // Row B's Undo and Redo as split buttons: the button steps once, the arrow beside it lists the
 // recent steps by name and a pick runs that many in one go (Studio's own history).
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { BuildTimeline } from '../../history/historyTimeline.js';

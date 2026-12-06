@@ -411,6 +411,7 @@
         "build",
         "bundle",
         "bundled",
+        "separation",
         "ci",
         "git",
         "jev",
@@ -488,6 +489,7 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/character-replay.test.mjs": "replays 325 seeded enemy fights from their command lists, about two minutes",
         "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
         "tests/checker-parity.test.mjs": "runs each shadowed suite beside its legacy suite, so the 11 generator checks run twice",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
@@ -502,6 +504,7 @@
       "elsewhere": {
         "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tests/character-replay-coverage.test.mjs": "exports runCharacterReplayCoverageTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
     },
@@ -606,8 +609,8 @@
           "tests/fixtures/card-id-allowlist.json"
         ],
         "allowlistCeiling": {
-          "files": 673,
-          "ids": 2900
+          "files": 671,
+          "ids": 2894
         }
       }
     },
@@ -667,7 +670,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json",
+        "enemies": "games/ashenspire/packs/core/characters/[a-z]*.json",
         "game": "games/ashenspire/game.json"
       },
       "criteria": {
@@ -1143,7 +1146,7 @@
           {
             "name": "enemySheets",
             "argv": [
-              "tools/enemy-sheets.mjs",
+              "tools/character-sheets.mjs",
               "--check"
             ]
           },
@@ -1229,7 +1232,7 @@
       "configs": {
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "profile": "games/ashenspire/presets/core.json",
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+        "enemies": "games/ashenspire/packs/core/characters/[a-z]*.json"
       },
       "criteria": {
         "seeds": [
@@ -11334,15 +11337,15 @@
         "the intent presentation names a retreat and an advance instead of a generic buff": true
       }
     },
-    "tests/enemy-sheets.test.mjs": {
+    "tests/character-sheets.test.mjs": {
       "category": "combat",
-      "$note": "enemy character sheets (tools/enemy-sheets.mjs) are the source of the enemy rows.",
+      "$note": "character sheets (tools/character-sheets.mjs) are the source of every row of characters.json.",
       "on": true,
       "tests": {
         "committed sheets agree with characters.json and every ref resolves": true,
         "extract then write is byte-identical": true,
         "unknown refs are rejected with a clear message": true,
-        "a duplicate enemy id is rejected": true,
+        "a duplicate character id is rejected": true,
         "editing a stat, the deck or the reserve changes the built row; check demands --write first": true,
         "unknown behaviour fields (element, startStatuses) pass through to the row": true,
         "the reference table lists every referenced id": true,
@@ -11355,7 +11358,14 @@
         "reserve and phase unlocks must agree": true,
         "the write command refuses cardHints shadowed under behaviour and leaves the pack bytes intact": true,
         "a sheet saved while --write runs keeps the saved text": true,
-        "WriteSheetIfUnchanged leaves an unchanged file untouched and refuses a changed one": true
+        "WriteSheetIfUnchanged leaves an unchanged file untouched and refuses a changed one": true,
+        "characters.json is fully generated: writing with the file removed gives the same bytes": true,
+        "every character row, player or enemy, has one sheet": true,
+        "a sheet order decides its row position; a sheet without one follows by id": true,
+        "a player sheet is checked for its own fields": true,
+        "editing a player sheet changes its built row": true,
+        "a player relic is checked against the player relics, not the enemy relics": true,
+        "a player deck card or pool id that no table holds is rejected": true
       }
     },
     "tests/enemy-stance-sprites.test.mjs": {
@@ -11534,32 +11544,19 @@
       "$note": "A seeded fight plays to the same log, state and RNG position whatever caches",
       "on": true,
       "tests": {
-        "legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest": false,
-        "roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest": false,
-        "pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules": false,
-        "pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux": false,
-        "pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps": false,
-        "pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule": false,
-        "pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack": false,
-        "pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules": false,
-        "pre-gear seeded fight ${seed} reproduces its stat-policy log, final state and RNG position": false,
-        "pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls": false,
-        "derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens": false,
+        "legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest": true,
+        "roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest": true,
+        "pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules": true,
+        "pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux": true,
+        "pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps": true,
+        "pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule": true,
+        "pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack": true,
+        "pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules": true,
+        "pre-gear seeded fight ${seed} reproduces its stat-policy log, final state and RNG position": true,
+        "pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls": true,
+        "derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens": true,
         "current Retreat and gear seeded fight ${setup[0]}/${setup[1]} keeps real stat ownership, preview receipts and deterministic play": true,
         "the shared-profile decision follows the live state, not an earlier answer": true
-      },
-      "reasons": {
-        "legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-gear seeded fight ${seed} reproduces its stat-policy log, final state and RNG position": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it."
       }
     },
     "tests/engine.test.js": {
@@ -16998,6 +16995,7 @@
         "a live enemy retreat at reach leaves the pair at reach": true,
         "an old policy and engagement state with no maxRange keeps three bands": true,
         "Core enemy AI never plans a retreat while the fight is at the cap": true,
+        "no enemy that owns a retreat plans one while the live fight is at the cap, on any seed": true,
         "card labels read the cap: Ranged reads Reach, melee and reach stay, no cap shows as authored": true,
         "an upgrade never offers Reach to Ranged under the cap, and still offers Melee to Reach": true
       }
@@ -18735,6 +18733,18 @@
         "BindControls checks an optional row that matches nothing for its action and event": true
       }
     },
+    "tests/score-studio-coverage.test.mjs": {
+      "category": "tooling",
+      "$note": "Coverage ratchet: the studio-coverage check must pass and coverage must not sink below its floor.",
+      "on": true,
+      "tests": {
+        "the real coverage check passes: rules cover every source, above the floor": true,
+        "a config source with no rule fails the check": true,
+        "a stale coverage.json fails only the local fresh check": true,
+        "coverage below the floor fails the check": true,
+        "the floor file holds a number for every floor key": true
+      }
+    },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -19163,6 +19173,22 @@
         "line and pixel wheel modes produce the same normalized gallery step": true,
         "fractional wheel input accumulates and bounds reverse without a dead zone": true,
         "anchoring a short gallery never requests computed styles for Document": true
+      }
+    },
+    "tests/score-studio-game-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet for the game code: no file under src/ or engine/ may gain tunable literals.",
+      "on": true,
+      "tests": {
+        "no game file holds more literals than its max": true,
+        "a new file with literals and no entry is caught": true,
+        "a file that gains a literal over its max is caught": true,
+        "a file at its max passes": true,
+        "a file that drops below its max passes without a register run": true,
+        "register lowers maxes and drops gone files but never raises or adds": true,
+        "register raises and adds only with the allow-raise flag": true,
+        "a generated file with literals is ignored, a hand-written one beside it is not": true,
+        "the real exclude list covers the generated content mirrors": true
       }
     },
     "tests/score-studio-game-write-buttons.test.mjs": {
@@ -19787,6 +19813,24 @@
       "$note": "A SPENT BEAT BELONGS TO THE SCREEN THAT SPENT IT.",
       "on": true,
       "tests": {}
+    },
+    "tests/separation-guard.test.mjs": {
+      "category": "tooling",
+      "$note": "Separation guard: Studio code and engine core may not name the game package or import it.",
+      "on": true,
+      "tests": {
+        "today's tree has no hit beyond the baseline": true,
+        "the game ids come from the game package and are not empty": true,
+        "a word, a kind, an id and an import in Studio code are each counted": true,
+        "an id in engine core is counted": true,
+        "an allowed adapter may import the game, a clean file has no hit": true,
+        "planted hits fail against an empty baseline and pass against their own": true,
+        "a baseline above the hits passes: a drop never fails": true,
+        "deleting an id from the game package, a content-only change, does not fail": true,
+        "register lowers hits and drops clean files but never raises or adds": true,
+        "register raises and adds only with the allow-raise flag": true,
+        "a generated file that names the game is ignored when its path is excluded": true
+      }
     },
     "tests/serve-watch.test.mjs": {
       "category": "tooling",
@@ -21408,7 +21452,7 @@
       "$note": "Stat-buff cards exhaust (owner, 2026-11-19; SPEC §4.8b \"Stat-buff cards exhaust\"). Every player card that grants Strength or",
       "on": true,
       "tests": {
-        "the stat-buff list is exactly the player cards in the Core profile that grant Strength or Dexterity": true,
+        "the named stat-buff cards stay in the Core profile, and any authored one follows the same Exhaust rule": true,
         "each stat-buff card exhausts at base, and its upgrade removes Exhaust and keeps the rest of the upgrade": true,
         "played in a Core fight, a base stat-buff card goes to the exhaust pile and its upgrade goes to discard": true,
         "the dev profile saved before this change keeps its original stat-buff definitions": true

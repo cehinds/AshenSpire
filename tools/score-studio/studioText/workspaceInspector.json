@@ -558,6 +558,88 @@
       "nothing": "nothing to undo yet."
     }
   },
+  "record": {
+    "$note": "The Inspector's view of a record that is not a card or gear (a class, a deck, a loadout): its sections, fields and what a change says. {field}, {name}, {value} and {kind} are filled in.",
+    "sections": {
+      "$note": "The names of a record's sections.",
+      "basics": "Details",
+      "holds": "Holds",
+      "identity": "Identity",
+      "flags": "Flags",
+      "stats": "Stats",
+      "kit": "Kit"
+    },
+    "fields": {
+      "$note": "The label of each field of a class, deck or loadout, and of the none choice.",
+      "name": "Name",
+      "maxHp": "Max HP",
+      "tint": "Tint",
+      "description": "Description",
+      "assignedClassId": "Class",
+      "art": "Art",
+      "characterClass": "Class",
+      "enemy": "Enemy",
+      "mode": "Mode",
+      "tier": "Tier",
+      "level": "Level",
+      "gear": "Gear",
+      "deckEntries": "Deck cards",
+      "notes": "Notes",
+      "none": "(None)"
+    },
+    "fieldTips": {
+      "$note": "What each field means.",
+      "name": "The name on its tile.",
+      "maxHp": "The HP a character of this class starts with, 20 to 300.",
+      "tint": "The class colour as a hex code, such as #7aa2f7.",
+      "description": "A short blurb about the class.",
+      "assignedClassId": "The class this belongs to. Pick none to leave it classless.",
+      "art": "The art the character is drawn with.",
+      "characterClass": "The class the character plays. Enemies have none yet.",
+      "enemy": "On for an enemy. A player character is the same record with it off.",
+      "mode": "Scripted picks its cards from a fixed list; built draws and plays a deck like the player.",
+      "tier": "How strong an enemy is: minion, elite or boss.",
+      "level": "The level, or the range of levels an enemy is fought at.",
+      "gear": "The equipment it starts with.",
+      "deckEntries": "How many entries its starting deck holds.",
+      "notes": "Free notes."
+    },
+    "words": {
+      "$note": "The words a flag or a choice shows.",
+      "yes": "Yes",
+      "no": "No",
+      "scripted": "Scripted",
+      "built": "Built"
+    },
+    "ask": {
+      "$note": "The dialog that asks for a typed value, and what it says when the value is refused.",
+      "title": "{field} of {name}",
+      "text": "Enter the new value.",
+      "confirm": "Apply",
+      "invalid": "{field} cannot be \"{value}\"."
+    },
+    "builtIn": "Built in: its details come from the game, so they are read-only here.",
+    "characterReadOnly": "Read-only: a character's details come from its sheet.",
+    "holdsLine": "{kind}: {names}",
+    "holdsNothing": "Nothing yet. Give it a deck or a loadout from the deck's or loadout's own Class field.",
+    "noRecord": "Pick a class, deck or loadout to see its details.",
+    "header": {
+      "$note": "The header of a record: tips for its name, its kind and its menu.",
+      "nameTip": "Rename it. Enter keeps the name.",
+      "nameLabel": "Name",
+      "kindTip": "What kind of record this is.",
+      "menuTip": "Actions for this record."
+    },
+    "toasts": {
+      "$note": "What the toast says after a change. {kind}, {name}, {field} and {value} are filled in.",
+      "created": "Created {kind} \"{name}\".",
+      "changed": "{name}: {field} is now {value}.",
+      "deleted": "Deleted {name}.",
+      "builtInRefused": "{name} is built in and cannot be changed here.",
+      "duplicated": "Duplicated {name}.",
+      "undo": "Undo"
+    }
+  },
   "triggers": {
     "$note": "The Triggers section: its + Add steps (event, then effect), row tips and toasts. {name} is the event or effect, {value} what it became.",
     "add": "+ Add",

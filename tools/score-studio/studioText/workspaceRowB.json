@@ -5,14 +5,18 @@
     "loadout": "Loadouts",
     "deck": "Decks",
     "card": "Cards",
-    "item": "Equipment"
+    "item": "Equipment",
+    "class": "Classes",
+    "character": "Characters"
   },
   "kindTips": {
     "$note": "What a type holds.",
     "loadout": "Gear lists for a class.",
     "deck": "Card lists for a class.",
     "card": "Single cards.",
-    "item": "Weapons, armour, relics, consumables."
+    "item": "Weapons, armour, relics, consumables.",
+    "class": "Roles that hold decks and loadouts.",
+    "character": "Players and enemies."
   },
   "sorts": {
     "$note": "The sort choices and what each does.",

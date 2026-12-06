@@ -3,6 +3,7 @@
   "menu": {
     "$note": "File and Deck menu entries added with the deck and import / export dialogs.",
     "newDeck": "New deck…",
+    "newClass": "New class",
     "openDeck": "Open deck…",
     "saveDeck": "Save deck",
     "saveDeckAs": "Save deck as…",
@@ -202,7 +203,8 @@
       "packs": "Card & deck packs",
       "bundles": "Game bundles",
       "engineModules": "Engine modules",
-      "generated": "Generated content"
+      "generated": "Generated content",
+      "studioRules": "Studio deck rules"
     }
   }
 }

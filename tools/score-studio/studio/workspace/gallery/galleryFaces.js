@@ -1,7 +1,7 @@
 // The card and equipment faces of the gallery tiles. A face is drawn once, when its tile nears the
 // viewport, and kept while the record and the history revision stay the same, so a redraw of the
 // dock does not rebuild every face.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { HistoryRevision } from '../../history.js';
 import { CreateLazyRenderer } from '../../kit/lazyRender.js';
 import { CardFaceStage } from '../../cardGalleryTiles.js';

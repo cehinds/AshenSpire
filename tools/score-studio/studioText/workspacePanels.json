@@ -25,6 +25,7 @@
     "S": "Assets",
     "U": "Solution Explorer",
     "Y": "History",
+    "LB": "Labels",
     "NC": "Git Changes",
     "NB": "Git Branches",
     "NH": "Git History",
@@ -35,6 +36,8 @@
     "X:design": "Design",
     "X:rules": "Game rules",
     "C:loadout": "Loadouts",
+    "C:class": "Classes",
+    "C:character": "Characters",
     "C:deck": "Decks",
     "C:card": "Cards",
     "C:item": "Equipment"

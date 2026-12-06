@@ -9,7 +9,7 @@ import { KitFrame } from '../kit/kitHost.js';
 import { AppSetting } from '../settings/appSettings.js';
 import { IsToggleOn } from './debugState.js';
 import {
-    LabelEntries,
+    LabelAt,
     LabelReference,
 } from './labelModel.js';
 
@@ -55,39 +55,13 @@ function filterOutput()
     };
 }
 
-function smallest(entries)
-{
-    const area = (entry) =>
-    {
-        const box = entry.hit.getBoundingClientRect();
-        return box.width * box.height;
-    };
-    return entries.reduce((best, entry) => (area(entry) < area(best)
-        ? entry
-        : best));
-}
-
-function labelledAt(target)
-{
-    const hits = LabelEntries()
-        .filter((entry) => entry.selector)
-        .map((entry) => ({
-            entry,
-            hit: target.closest(entry.selector),
-        }))
-        .filter((found) => found.hit);
-    return hits.length > 0
-        ? smallest(hits).entry
-        : null;
-}
-
 function logClick(event)
 {
     if (!IsToggleOn('verboseOutput') || !event.target.closest)
     {
         return;
     }
-    const entry = labelledAt(event.target);
+    const entry = LabelAt(event.target);
     if (entry)
     {
         console[output.clickLevel](StudioText(CLICK_TEXT_KEY, {

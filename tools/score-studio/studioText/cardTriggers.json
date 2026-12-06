@@ -8,41 +8,5 @@
     "joiner": " ",
     "filterCard": ", if the card is tagged {tag}",
     "filterTarget": ", if the target is tagged {tag}"
-  },
-  "events": {
-    "$note": "What each event is called after \"When\"; an event with no phrase here reads as its id split into words.",
-    "labels": {
-      "$note": "Event id to its phrase after \"When\".",
-      "combatStart": "combat starts",
-      "combatEnd": "combat ends",
-      "playerTurnStart": "your turn starts",
-      "playerTurnEnd": "your turn ends",
-      "enemyTurnStart": "an enemy turn starts",
-      "enemyTurnEnd": "an enemy turn ends",
-      "cardDrawn": "you draw a card",
-      "cardPlayed": "you play a card",
-      "cardExhausted": "a card is exhausted",
-      "cardDiscarded": "you discard a card",
-      "deckShuffled": "you shuffle your deck",
-      "damageDealt": "you deal damage",
-      "hpLost": "you take damage",
-      "healed": "you heal",
-      "blockGained": "you gain Block",
-      "blockBroken": "Block is broken",
-      "poiseBroken": "Poise is broken",
-      "statusApplied": "a status is applied",
-      "statusExpired": "a status expires",
-      "stanceEntered": "you enter a stance",
-      "stanceExited": "you leave a stance",
-      "enemyDied": "an enemy dies",
-      "enemySpawned": "an enemy appears",
-      "enemyStaggered": "an enemy is staggered",
-      "flaskUsed": "you use a flask",
-      "critHit": "you land a critical hit",
-      "attackEvaded": "an attack is evaded",
-      "reflectTriggered": "you reflect damage",
-      "energySpent": "you spend Stamina",
-      "manaRestored": "you restore Mana"
-    }
   }
 }

@@ -21,7 +21,7 @@
   "rawReaders": {
     "tests/enemy-projection.test.mjs": "breaks one authored sheet on purpose to test the sheet checks",
     "tests/subclass-catalog-export.test.mjs": "checks the exact rows the Studio export writes back",
-    "tests/enemy-sheets.test.mjs": "edits sheets in a scratch pack and checks the files the tool writes back"
+    "tests/character-sheets.test.mjs": "edits sheets in a scratch pack and checks the files the tool writes back"
   },
   "resolverCall": "\\b(ReadResolvedContent|ResolveContentEntries|ResolveContentEntry)\\("
 }

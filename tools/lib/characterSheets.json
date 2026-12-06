@@ -1,0 +1,14 @@
+{
+  "$note": "Which data files the character sheet check reads its ids from, per side. A path starts at the repo root; {pack} is the pack folder being checked. shape says how ids are held: list (rows with an id), cards (an object with a cards list) or keys (the object's keys).",
+  "enemy": {
+    "relics": { "file": "{pack}/enemyRelics.json", "shape": "list" }
+  },
+  "player": {
+    "relics": { "file": "content/source/relics.json", "shape": "list" },
+    "cards": [
+      { "file": "{pack}/cards.json", "shape": "list" },
+      { "file": "games/ashenspire/packs/base-cards/cards.json", "shape": "cards" }
+    ],
+    "pools": { "file": "{pack}/cardPools.json", "shape": "keys" }
+  }
+}

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import explorer from '../tools/score-studio/studio/workspace/config/explorer.json' with { type: 'json' };
+import explorer from '../tools/score-studio/studio/workspace/config/explorerConfig.js';
 import {
     BuildTree,
     ExplorerFiles,

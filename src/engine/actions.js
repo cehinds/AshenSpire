@@ -79,6 +79,7 @@ import { PoiseEnabled } from '../model/simpleCombatFlags.js';
 import { stanceRulesFor } from '../model/stanceRules.js';
 import { allocateInteger, taggedBonusFloor } from '../model/combatRules.js';
 import { COMBAT_OPCODES, RUN_OPCODES, relicInRewardPool } from '../model/schemas.js';
+import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
 import { evaluate, evaluateRaw, isFormula } from '../model/formulas.js';
 import * as statuses from '../framework/statusSemantics.js';
@@ -2016,8 +2017,14 @@ function gainPoiseOrWard(ctx, action, eff) {
 
 function modifyOrMoveCards(ctx, action, eff) {
       const resolved=eff.changes?.hideTurns && typeof eff.changes.hideTurns==='object' ? {...action,effect:{...eff,changes:{...eff.changes,hideTurns:Math.min(10,Math.max(1,evalNum(ctx,action,eff.changes.hideTurns,1)))}}} : action;
-      moveCards(ctx, resolved, evalNum(ctx, action, eff.amount, 1));
+      inOwnerSeat(ctx, action, (seated) => moveCards(seated, resolved, evalNum(seated, action, eff.amount, 1)));
       return;
+}
+
+// Runs a pile-touching handler in the seat that owns the action: a trigger a seat's card queued
+// acts on that seat's piles even while another seat is the active one.
+function inOwnerSeat(ctx, action, run) {
+  return ctx.runForSeat ? ctx.runForSeat(action.owner || action.source, run) : run(ctx);
 }
 
 export const OPCODE_HANDLERS = Object.freeze({
@@ -2310,38 +2317,44 @@ export const OPCODE_HANDLERS = Object.freeze({
     },
     discard: (ctx, action, eff) => {
       const n = Math.max(0, evalNum(ctx, action, eff.amount, 1));
-      if (eff.choose) { requestAbilityDiscard(ctx, action, n); return; }
-      discardFromHand(ctx, n, { random: !!eff.random });
+      inOwnerSeat(ctx, action, (seated) => {
+        if (eff.choose) requestAbilityDiscard(seated, action, n);
+        else discardFromHand(seated, n, { random: !!eff.random });
+      });
       return;
     },
     exhaust: (ctx, action, eff) => {
       const n = Math.max(0, evalNum(ctx, action, eff.amount, 1));
-      for (let i = 0; i < n && ctx.piles.hand.length > 0; i++) {
-        const idx = eff.random ? Math.floor(ctx.rng.float('misc') * ctx.piles.hand.length) : ctx.piles.hand.length - 1;
-        const card = ctx.piles.hand.splice(idx, 1)[0];
-        ctx.piles.exhaust.push(card);
-        ctx.emit('cardExhausted', { cardInstanceId: card.instanceId, cardId: card.cardId, reason: 'effect' });
-      }
+      inOwnerSeat(ctx, action, (seated) => {
+        for (let i = 0; i < n && seated.piles.hand.length > 0; i++) {
+          const idx = eff.random ? Math.floor(seated.rng.float('misc') * seated.piles.hand.length) : seated.piles.hand.length - 1;
+          const card = seated.piles.hand.splice(idx, 1)[0];
+          seated.piles.exhaust.push(card);
+          seated.emit('cardExhausted', { cardInstanceId: card.instanceId, cardId: card.cardId, reason: 'effect' });
+        }
+      });
       return;
     },
     addCard: (ctx, action, eff) => {
       ctx.registries.cards.get(eff.card); // throws on dangling id
       const count = Math.max(1, evalNum(ctx, action, eff.count, 1));
       const pileName = eff.pile || 'discard';
-      for (let i = 0; i < count; i++) {
-        const inst = { instanceId: ctx.nextInstanceId(), cardId: eff.card, upgraded: false };
-        const pile = ctx.piles[pileName];
-        if (!pile) throw new Error(`Unknown pile '${pileName}'`);
-        if (pileName === 'hand' && pile.length >= ctx.handMax) {
-          ctx.piles.discard.push(inst);
-          ctx.emit('cardDiscarded', { cardInstanceId: inst.instanceId, cardId: inst.cardId, reason: 'handFull' });
-          continue;
+      inOwnerSeat(ctx, action, (seated) => {
+        for (let i = 0; i < count; i++) {
+          const inst = { instanceId: seated.nextInstanceId(), cardId: eff.card, upgraded: false };
+          const pile = seated.piles[pileName];
+          if (!pile) throw new Error(`Unknown pile '${pileName}'`);
+          if (pileName === 'hand' && pile.length >= seated.handMax) {
+            seated.piles.discard.push(inst);
+            seated.emit('cardDiscarded', { cardInstanceId: inst.instanceId, cardId: inst.cardId, reason: 'handFull' });
+            continue;
+          }
+          const position = eff.position || 'random';
+          if (position === 'top') pile.unshift(inst);
+          else if (position === 'bottom') pile.push(inst);
+          else pile.splice(Math.floor(seated.rng.float('shuffle') * (pile.length + 1)), 0, inst);
         }
-        const position = eff.position || 'random';
-        if (position === 'top') pile.unshift(inst);
-        else if (position === 'bottom') pile.push(inst);
-        else pile.splice(Math.floor(ctx.rng.float('shuffle') * (pile.length + 1)), 0, inst);
-      }
+      });
       return;
     },
     gainEnergy: (ctx, action, eff) => {
@@ -2416,7 +2429,7 @@ export const OPCODE_HANDLERS = Object.freeze({
       return;
     },
     shuffleDiscardIntoDraw: (ctx, action, eff) => {
-      reshuffleDiscardIntoDraw(ctx);
+      inOwnerSeat(ctx, action, reshuffleDiscardIntoDraw);
       return;
     },
     enterStance: (ctx, action, eff) => {
@@ -2550,7 +2563,7 @@ function runOpcode(ctx, action, eff) {
     throw new Error(`Unknown opcode '${eff.op}'`);
   }
 
-  const handler = OPCODE_HANDLERS[eff.op];
+  const handler = OPCODE_HANDLERS[ACTION_HANDLER_IDS[eff.op]];
   if (!handler) throw new Error(`Opcode '${eff.op}' has no implementation`);
   handler(ctx, action, eff);
 }
@@ -2757,12 +2770,20 @@ export const RUN_OPCODE_HANDLERS = Object.freeze({
     },
 });
 
+// The actions vocabulary names each action's handler; every name must be a handler this module holds.
+AssertVocabHandlers(VOCAB_KINDS.actions, { ...OPCODE_HANDLERS, ...RUN_OPCODE_HANDLERS });
+const ACTION_HANDLER_IDS = Object.freeze(Object.fromEntries(
+  VocabEntries(VOCAB_KINDS.actions)
+    .filter((entry) => entry.handler !== undefined)
+    .map((entry) => [entry.id, entry.handler]),
+));
+
 function runRunOpcode(ctx, action, eff) {
   const run = ctx.run;
   if (!run) {
     throw new Error(`Run-level opcode '${eff.op}' requires a run context (use executeRunEffects)`);
   }
-  const handler = RUN_OPCODE_HANDLERS[eff.op];
+  const handler = RUN_OPCODE_HANDLERS[ACTION_HANDLER_IDS[eff.op]];
   if (!handler) throw new Error(`Run opcode '${eff.op}' has no implementation`);
   handler(ctx, action, eff);
 }

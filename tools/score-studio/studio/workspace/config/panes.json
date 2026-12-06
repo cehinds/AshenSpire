@@ -38,7 +38,6 @@
     "well": "well",
     "wellSplit": "wellSplit"
   },
-  "kinds": ["loadout", "deck", "card", "item"],
   "cardSections": ["E2", "E3", "E4", "E6", "E5"],
   "fixedHeight": ["H"],
   "$note_dockBar": "showDockBar draws the dock bar (a dock's name, whole-dock pin and drag grip) over a dock holding dockBarMinPanes or more panes. Off (owner, 2026-12-04): each pane keeps its own pin.",
@@ -78,6 +77,7 @@
     { "id": "S", "feature": null, "hidden": true, "home": { "zone": "bottom" } },
     { "id": "U", "feature": null, "home": { "zone": "left" } },
     { "id": "Y", "feature": "history" },
+    { "id": "LB", "feature": null, "home": { "zone": "right" } },
     { "id": "NC", "feature": "git", "home": { "zone": "left" } },
     { "id": "NB", "feature": "git", "home": { "zone": "left" } },
     { "id": "NH", "feature": "git", "home": { "zone": "left" } },
@@ -86,11 +86,7 @@
     { "id": "X:sandbox", "feature": "sandbox", "home": { "well": true } },
     { "id": "X:weights", "feature": "weights", "home": { "well": true } },
     { "id": "X:design", "feature": "design", "home": { "well": true } },
-    { "id": "X:rules", "feature": "rules", "home": { "well": true } },
-    { "id": "C:loadout", "feature": null, "home": { "zone": "center" } },
-    { "id": "C:deck", "feature": "decks", "home": { "zone": "center" } },
-    { "id": "C:card", "feature": "cards", "home": { "zone": "center" } },
-    { "id": "C:item", "feature": "items", "home": { "zone": "center" } }
+    { "id": "X:rules", "feature": "rules", "home": { "well": true } }
   ],
-  "$note_panes": "feature is the Studio feature id (null: none yet). hidden: true is a pane Studio has no feature for. home is where a floating pane docks back to: a stack id (when that stack is placed, else fallbackZone), a zone, or the well."
+  "$note_panes": "The gallery section panes (C:<kind>) are made from the kind registry, one per kind. feature is the Studio feature id (null: none yet). hidden: true is a pane Studio has no feature for. home is where a floating pane docks back to: a stack id (when that stack is placed, else fallbackZone), a zone, or the well."
 }

@@ -6,6 +6,7 @@ import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { SetStatusActions } from '../status/statusBar.js';
 import { DrawGitBody, DrawGitTools } from './gitPane.js';
 import { DrawHistoryBody } from './historyPane.js';
+import { DrawLabelsBody } from '../debug/labels/labelsPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
 import {
     ParkHosted,
@@ -55,6 +56,7 @@ const {
     history,
     output,
     causes,
+    labels,
 } = hosted;
 let installed = false;
 
@@ -65,6 +67,7 @@ const BodyDrawers = new Map([
     [git.pane, DrawGitBody],
     [history.pane, DrawHistoryBody],
     [causes.pane, DrawCausesBody],
+    [labels.pane, DrawLabelsBody],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],

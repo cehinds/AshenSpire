@@ -10,7 +10,11 @@ let presetName = fitConfig.defaultPreset;
 function placeScaler(stage)
 {
     const scaler = stage.querySelector(scalerSelector);
-    const bounds = stage.getBoundingClientRect();
+    // Layout size, not the on-screen rect, so Studio's view zoom isn't applied twice.
+    const bounds = {
+        width: stage.clientWidth,
+        height: stage.clientHeight,
+    };
     const placement = FitPlacement(bounds, PresetSize(presetName));
     if (!scaler || !placement)
     {

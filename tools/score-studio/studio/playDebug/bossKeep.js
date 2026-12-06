@@ -23,6 +23,24 @@ function setField(root, path, value)
     return false;
 }
 
+// The boss's file names a phase's fields its own way, so a change is translated before it is written.
+function sheetChangeOf(change)
+{
+    const { sheet } = config;
+    const parts = change.path.split(config.pathSeparator);
+    const field = parts.pop();
+    const sheetField = sheet.fieldNames[field] ?? field;
+    const path = [sheet.prefix, ...parts, sheetField].join(config.pathSeparator);
+    if (!(field in sheet.fieldNames))
+    {
+        return { path, value: change.value };
+    }
+    const cardIds = change.value.map((move) => sheet.cardIdTemplate
+        .replace(config.idToken, change.id)
+        .replace(sheet.moveToken, move));
+    return { path, value: cardIds };
+}
+
 /** Writes every changed boss field into its file and saves; resolves to how many were written. */
 export async function KeepBossDefs()
 {
@@ -40,8 +58,9 @@ export async function KeepBossDefs()
     for (const change of changes)
     {
         const file = config.enemyFile.replace(config.idToken, change.id);
+        const sheetChange = sheetChangeOf(change);
         await store.Load(file);
-        if (setField(store.Root(file), change.path, change.value))
+        if (setField(store.Root(file), sheetChange.path, sheetChange.value))
         {
             store.MarkChanged(file);
             written += 1;
