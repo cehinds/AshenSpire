@@ -1067,6 +1067,80 @@ async function assertReplayedActionReverts(browser, server)
     await page.close();
 }
 
+const ORDER_AT = 1;
+const ACTION_SEQUENCE = 2;
+const EDIT_SEQUENCE = 3;
+const ORDER_ACTION = 'setHp';
+const KEPT_AT = 1;
+const KEPT_ENTRY = {
+    action: 'setHp',
+    args: {},
+    revert: {},
+    at: KEPT_AT,
+};
+
+// An action then an edit made at the same command count: Undo takes the edit back first.
+async function assertUndoOrderIsApplyOrder(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const order = await page.evaluate(async (call) =>
+    {
+        const model = await import('/tools/score-studio/studio/playDebug/liveEditModel.js');
+        const items = [
+            {
+                at: call.at,
+                sequence: call.editSequence,
+                id: 'edit',
+            },
+            {
+                at: call.at,
+                sequence: call.actionSequence,
+                id: call.action,
+                revert: {},
+            },
+        ];
+        return model.InUndoOrder(items).map((item) => item.id);
+    }, {
+        at: ORDER_AT,
+        editSequence: EDIT_SEQUENCE,
+        actionSequence: ACTION_SEQUENCE,
+        action: ORDER_ACTION,
+    });
+    assert.deepEqual(order, [ORDER_ACTION, 'edit'], 'the edit applied last is undone first');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// An action Keep settled does not come back undoable when its replay is adopted.
+async function assertKeptActionStaysKept(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const history = await page.evaluate(async (call) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.RecordReplayedAction(call.entry);
+        state.AdoptReplay({ patches: [], keptActions: [call.keptAt] }, call.keptAt);
+        return state.TakeUndoHistory().length;
+    }, {
+        entry: KEPT_ENTRY,
+        keptAt: KEPT_AT,
+    });
+    assert.equal(history, 0, 'the kept action is not in the undo history');
+    const control = await page.evaluate(async (call) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.RecordReplayedAction(call.entry);
+        state.AdoptReplay({ patches: [] }, call.keptAt);
+        return state.TakeUndoHistory().length;
+    }, {
+        entry: KEPT_ENTRY,
+        keptAt: KEPT_AT,
+    });
+    assert.equal(control, 1, 'an action that was not kept is undoable');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function assertAdoptedEditsRevert(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
@@ -1642,6 +1716,8 @@ async function run()
         await assertValueSetDuringLoadSurvives(browser, server);
         await assertAdoptedEditsRevert(browser, server);
         await assertReplayedActionReverts(browser, server);
+        await assertUndoOrderIsApplyOrder(browser, server);
+        await assertKeptActionStaysKept(browser, server);
         await assertRevertAllAfterRewind(browser, server);
         await assertRejectedEditIsNotUndone(browser, server);
         await assertRejectedEditAfterSuccessReverts(browser, server);

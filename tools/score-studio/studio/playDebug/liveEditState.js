@@ -51,6 +51,7 @@ const store = {
     held: [],
     undoLog: [],
     replayedActs: [],
+    keptActionAts: [],
     journal: [],
     sessionBaselines: new Map(),
     pending: new Map(),
@@ -353,6 +354,7 @@ function startJournal()
     store.sessionBaselines = new Map();
     store.pending = new Map();
     store.undoLog = [];
+    store.keptActionAts = [];
     store.held = [];
     store.fightBaseline = store.baseline;
 }
@@ -415,7 +417,11 @@ export function AdoptReplay(record, count)
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count))
         .map(withEntryId);
     // The actions the replay ran, with the edits it carried, are one undo log in command order.
-    const replayed = store.replayedActs.filter((entry) => entry.at <= count);
+    // An action Keep already settled is record data, so the replay does not bring it back undoable.
+    store.keptActionAts = [...(record.keptActions ?? [])];
+    const replayed = store.replayedActs.filter((entry) => (
+        entry.at <= count && !store.keptActionAts.includes(entry.at)
+    ));
     store.replayedActs = [];
     store.undoLog = [...store.journal, ...replayed];
     store.keptAt = NONE;
@@ -837,8 +843,8 @@ function isAction(item)
 export function RecordActed(entry)
 {
     store.undoLog.push({
-        ...entry,
         at: RecordedCount(),
+        ...entry,
     });
     notify();
 }
@@ -930,8 +936,15 @@ export function SendUndo({ reverts, ...change })
 /** Forgets the acted changes without taking them back (Keep). */
 export function ForgetActed()
 {
+    store.keptActionAts.push(...store.undoLog.filter(isAction).map((item) => item.at));
     store.undoLog = store.undoLog.filter((item) => !isAction(item));
     notify();
+}
+
+/** The command counts of the actions Keep settled, saved with a replay so a load leaves them. */
+export function KeptActions()
+{
+    return [...store.keptActionAts];
 }
 
 /** The live edits so far, each with the number of commands that had run when it was made. */
@@ -952,6 +965,7 @@ export function PrepareRewind(target)
     const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
     store.journal = kept;
     store.undoLog = store.undoLog.filter((item) => !isAction(item) || item.at <= target);
+    store.keptActionAts = store.keptActionAts.filter((at) => at <= target);
     return {
         journal: structuredClone(kept),
         records,

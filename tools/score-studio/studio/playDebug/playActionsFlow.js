@@ -161,6 +161,7 @@ function onReplayedResult(payload)
             args: payload.args,
             revert: payload.revert,
             at: payload.at,
+            sequence: payload.sequence,
         });
     }
 }
@@ -191,6 +192,8 @@ function onResult(payload)
             action: payload.action,
             args: payload.args,
             revert: payload.revert,
+            at: payload.at,
+            sequence: payload.sequence,
         });
     }
 }

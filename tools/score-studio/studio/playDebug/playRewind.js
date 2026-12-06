@@ -13,6 +13,7 @@ import {
     FinishRewind,
     KeptAt,
     BaselineValueOf,
+    KeptActions,
     LiveJournal,
     SessionBaselines,
     PrepareRewind,
@@ -155,6 +156,7 @@ function replayRecord(recording, target, journal)
         checks: recording.checks.slice(NONE, target),
         patches: journal,
         baselines: SessionBaselines(),
+        keptActions: KeptActions(),
     };
 }
 
@@ -349,6 +351,7 @@ export function RestartFromHere()
         recording,
         LiveJournal(),
         SessionBaselines(),
+        KeptActions(),
     ));
     say('restartSaved', { name: saved.name });
     rebuildAt(recording, count);

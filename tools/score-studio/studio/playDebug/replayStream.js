@@ -11,9 +11,10 @@ export function ReplaySteps(record, count, from = NONE)
 {
     const patches = record.patches ?? NO_ITEMS;
     const steps = [];
-    const editsAt = (at) => patches
-        .filter((entry) => entry.at === at)
-        .forEach((entry) => steps.push({ patch: entry.changes }));
+    const editsAt = (at) =>
+        patches
+            .filter((entry) => entry.at === at)
+            .forEach((entry) => steps.push({ patch: entry.changes }));
     for (let index = from; index < count; index += 1)
     {
         editsAt(index);
@@ -27,12 +28,13 @@ export function ReplaySteps(record, count, from = NONE)
  * A replay to store: the recording with the journal of live edits and the records they edit as the
  * fight began them, so playing it later starts from those and makes the edits again.
  */
-export function ReplayRecordOf(details, recording, journal, baselines)
+export function ReplayRecordOf(details, recording, journal, baselines, keptActions = NO_ITEMS)
 {
     return {
         ...details,
         ...recording,
         patches: journal,
         baselines,
+        keptActions,
     };
 }
