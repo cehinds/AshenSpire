@@ -17,6 +17,7 @@ import { CurrentRecording } from './replayRecorder.js';
 import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
+import { CreateReplayWatchdog } from './replayWatchdog.js';
 import { AdoptReplay } from './liveEditState.js';
 import { BaselineLookup, LeadPatches } from './liveEditModel.js';
 
@@ -26,10 +27,12 @@ const MIN_STEP = 1;
 const NO_COMMANDS = 0;
 const NO_DIFFERENCE = 0;
 const SOURCE = 'game';
-const state = {
-    pending: null,
-    timer: null,
-};
+const state = { pending: null };
+const watchdog = CreateReplayWatchdog({
+    startMs: replay.startTimeoutMs,
+    progressMs: replay.progressTimeoutMs,
+    onGiveUp: () => finish(),
+});
 
 function frame()
 {
@@ -53,7 +56,7 @@ function note(key, tokens)
 
 function finish()
 {
-    clearTimeout(state.timer);
+    watchdog.Stop();
     const done = state.pending?.onDone;
     state.pending = null;
     SetBreakpointsReplaying(false);
@@ -75,6 +78,7 @@ function startPlaying()
 {
     const { record, count } = state.pending;
     state.pending.sent = true;
+    watchdog.Progress();
     SendPlayDebug(toGame.hello, {
         badgeText: ReplayWords('badge', {
             step: count,
@@ -151,6 +155,11 @@ function onMessage(kind)
         startPlaying();
         return;
     }
+    if (kind === protocol.toStudio.command && state.pending.sent)
+    {
+        watchdog.Progress();
+        return;
+    }
     if (kind === watch.toStudio.replayDone)
     {
         const played = state.pending;
@@ -181,10 +190,7 @@ export function PlayReplayFrom(record, from, count, leadingSteps, options = {})
         onDone: options.onDone,
     };
     SetBreakpointsReplaying(true);
-    state.timer = setTimeout(() =>
-    {
-        finish();
-    }, replay.startTimeoutMs);
+    watchdog.Progress();
     SendPlayDebug(toGame.hello, {
         badgeText: ReplayWords('badge', {
             step: count,
@@ -225,11 +231,11 @@ export function PlayReplay(record, step, options = {})
         onDone: options.onDone,
     };
     SetBreakpointsReplaying(true);
-    state.timer = setTimeout(() =>
+    watchdog.WaitForFight(() =>
     {
         finish();
         note('needsGame');
-    }, replay.startTimeoutMs);
+    });
     RevealPane(hosted.play.pane);
     note('playing', {
         name: record.name,

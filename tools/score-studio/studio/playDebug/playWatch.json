@@ -103,6 +103,8 @@
     "frameId": "play-game-frame",
     "reloadParam": "studioReload",
     "startTimeoutMs": 20000,
+    "$note_progressTimeoutMs": "While a replay plays, it is given up on only after this long with no command played (each command played starts the wait again).",
+    "progressTimeoutMs": 20000,
     "digestSeed": 2166136261,
     "digestPrime": 16777619,
     "idPrefix": "replay-"
