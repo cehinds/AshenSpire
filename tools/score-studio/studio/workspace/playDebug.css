@@ -1,0 +1,51 @@
+/* Inspect in the Playtest pane: the outline over the object under the pointer and its tip. */
+.play-inspect-outline
+{
+    position: fixed;
+    z-index: 200;
+    pointer-events: none;
+    border: 2px solid var(--accent);
+    border-radius: 3px;
+    background: var(--accent-soft);
+}
+
+.play-inspect-tip
+{
+    position: fixed;
+    z-index: 201;
+    pointer-events: none;
+    max-width: 320px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    font: 12px/1.45 var(--font);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.play-inspect-title
+{
+    font-weight: 600;
+}
+
+.play-inspect-id
+{
+    margin-bottom: 4px;
+    color: var(--muted);
+    font: 11px var(--mono);
+    word-break: break-all;
+}
+
+.play-inspect-row
+{
+    display: flex;
+    gap: 8px;
+}
+
+.play-inspect-label
+{
+    flex: none;
+    min-width: 64px;
+    color: var(--muted);
+}
