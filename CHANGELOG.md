@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Score Studio text toolkit and JSON-driven module config** ([#3304](https://github.com/cehinds/AshenSpire/pull/3304), `0.7.5.524`). Score Studio replaces per-module wording tables and toast calls with one shared `kit/text.js` helper and moves touched module constants into JSON. Nothing looks or works differently.
 - **Score Studio reads storage keys from config** ([#3302](https://github.com/cehinds/AshenSpire/pull/3302), `0.7.5.524`). Every Score Studio browser storage key now comes from `studio/config/storage.json` through one helper, and tests read the same config. Drafts and settings stay where they were.
 - **Score Studio wires every control from JSON** ([#3299](https://github.com/cehinds/AshenSpire/pull/3299), `0.7.5.522`). The last hand-wired Score Studio listeners now come from each part's JSON table, so menus, shortcuts and buttons can be changed without code. Nothing looks or works differently.
 - **Score Studio code navigation** ([#3293](https://github.com/cehinds/AshenSpire/pull/3293), `0.7.5.520`). Selecting any record opens its JSON in the Code view with breadcrumbs, and every record can jump to its JSON, peek and edit it, open the engine code behind it, or list where it is used.
