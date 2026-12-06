@@ -22,7 +22,7 @@ import { beginGameProfileRest, createGameProfileRestDraft, commitGameProfileRest
 import { retiredProfileReason } from './model/retiredProfile.js';
 import { resolveGameProfile, gameModule, gameContent, applyGameProfileToContent, bindGameProfileRegistries } from './model/gameProfile.js';
 import { ForgetHiddenReactionSwitch } from './model/combatToolOptions.js';
-import { isConfiguredRun, gameProfileClassAvailable } from './model/gameProfileRun.js';
+import { isConfiguredRun, IsClassDisabled, gameProfileClassAvailable } from './model/gameProfileRun.js';
 import { StampOfferKey } from './model/upgradeOffer.js';
 import { openRestRecord, OpenSiteRecord, VisitSiteStock, StashSiteStock, recordRestConsumed, markRestLeft, restRevisitNodeId, clearRestRevisitOnTravel } from './model/restRevisit.js';
 import { completedRunMeta, commitRunFinishAsync } from './model/runCompletion.js';
@@ -1835,7 +1835,8 @@ async function showFinishedRun(victory) {
 function showCustomize(slot = 1, catalog = false) {
   rebuildRegistries(saves.loadMeta().settings || {}, selectedGameProfile);
   if (isConfiguredRun(selectedGameProfile) && !gameModule(selectedGameProfile, 'class-selection')) {
-    const defaultClass = gameContent(selectedGameProfile, 'classes')[0];
+    const classes = gameContent(selectedGameProfile, 'classes');
+    const defaultClass = classes.find(row => !IsClassDisabled(selectedGameProfile, row.id)) || classes[0];
     return startRunInSlot({ classId: defaultClass.id, seedString: randomSeedString(), gameProfile: selectedGameProfile }, slot);
   }
   mountCustomize(app, {

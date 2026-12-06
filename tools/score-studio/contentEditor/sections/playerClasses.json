@@ -1,0 +1,49 @@
+{
+  "id": "playerClasses",
+  "label": "Player classes",
+  "folder": "{gameRoot}/packs/core/characters",
+  "filter": {
+    "field": "player",
+    "present": true
+  },
+  "keyField": "id",
+  "labelField": "name",
+  "listDetail": "{player.description}",
+  "fixedEntries": true,
+  "lockedKeys": [
+    "derived",
+    "keyOrder"
+  ],
+  "fields": [
+    {
+      "path": "player.enabled",
+      "label": "Enabled",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off hides this class from character creation and class unlocks without deleting its sheet."
+    },
+    {
+      "path": "stats.attributes",
+      "label": "Starting attributes",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "hint": "Level-1 starting stat values for this class."
+    },
+    {
+      "path": "player.specialCardId",
+      "label": "Special card",
+      "type": "text",
+      "hint": "Signature card id granted to this class."
+    },
+    {
+      "path": "player.description",
+      "label": "Description",
+      "type": "text",
+      "multiline": true,
+      "hint": "Short class summary shown during character selection."
+    }
+  ]
+}

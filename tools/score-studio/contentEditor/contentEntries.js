@@ -251,7 +251,7 @@ function folderEntry(
 // A folder section with `fixedEntries`, such as Studio words, lists files that are not game ids.
 async function folderEntries(section, fieldSets, store)
 {
-    const files = await store.FolderFiles(section.folder);
+    const files = await store.FolderFiles(section.folder, section.filter);
     await Promise.all(files.map((file) => store.Load(file)));
     return files.map((file) =>
         folderEntry(
