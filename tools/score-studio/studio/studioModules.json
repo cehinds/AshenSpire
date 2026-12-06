@@ -1270,6 +1270,19 @@
       "$note": "Tools > Set Card Type by tag modal for bulk footer/Card Type migration."
     },
     {
+      "id": "contentRefactorModel",
+      "path": "./contentRefactorModel.js",
+      "enabled": true,
+      "$note": "Pure bulk refactor helpers for remapping attributes/statuses and stripping disabled ops/tags from JSON plans."
+    },
+    {
+      "id": "contentRefactor",
+      "path": "./contentRefactor.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Refactor content modal for JSON-driven bulk migrations with live preview and Undo."
+    },
+    {
       "id": "cardAppearancesModel",
       "path": "./cardAppearancesModel.js",
       "enabled": true,

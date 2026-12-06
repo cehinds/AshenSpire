@@ -126,6 +126,7 @@
       { "command": "menu-balance-selected", "icon": "⚖" },
       { "command": "menu-card-templates", "icon": "▤" },
       { "command": "menu-set-card-type-by-tag" },
+      { "command": "menu-refactor-content" },
       { "command": "btn-subclass-lists" },
       { "action": "pane", "arg": "X:rules" },
       { "head": "workspaceTopbar.menus.heads.items" },
