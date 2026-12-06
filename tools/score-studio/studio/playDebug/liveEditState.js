@@ -33,6 +33,7 @@ const keyOf = (kind, id) => `${kind}:${id}`;
 const listeners = new Set();
 const store = {
     baseline: new Map(),
+    fightBaseline: new Map(),
     changes: new Map(),
     sent: new Map(),
     liveValues: new Map(),
@@ -217,6 +218,14 @@ export function RecomputeLiveChanges()
     notify();
 }
 
+// The journal belongs to one fight, and the records that fight began with are what a rewind
+// puts back before an edit's first point, whatever Keep has written since.
+function startJournal()
+{
+    store.journal = [];
+    store.fightBaseline = store.baseline;
+}
+
 /**
  * The records as they are now become the baseline: nothing is a live change any more. The journal
  * is what a rewind replays, so only a new fight clears it; Keep leaves it (keepJournal).
@@ -234,7 +243,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
     store.acted = [];
     if (!keepJournal)
     {
-        store.journal = [];
+        startJournal();
     }
     store.keptIndex = store.journal.length;
     notify();
@@ -359,6 +368,9 @@ function onFight()
         CaptureLiveBaseline();
         return;
     }
+    startJournal();
+    store.keptIndex = NONE;
+    store.keptAt = NONE;
     store.sent = new Map();
     store.liveValues = new Map();
     store.acted = [];
@@ -513,10 +525,10 @@ export function SameRecord(left, right)
     return JSON.stringify(ownRecord(left)) === JSON.stringify(ownRecord(right));
 }
 
-/** A record's baseline without Studio's own keys, as it is sent to the game; null when unknown. */
+/** A record as this fight began with it, without Studio's own keys; null when unknown. */
 export function BaselineValueOf(kind, id)
 {
-    const entry = store.baseline.get(keyOf(kind, id));
+    const entry = store.fightBaseline.get(keyOf(kind, id));
     return entry
         ? ownRecord(clone(entry.record))
         : null;

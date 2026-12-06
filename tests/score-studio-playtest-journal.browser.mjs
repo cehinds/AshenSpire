@@ -1,0 +1,158 @@
+// Usage: node tests/score-studio-playtest-journal.browser.mjs
+// Real browser check that the live-edit journal belongs to one fight. Keep never changes the
+// records a rewind puts back before an edit: a card played, then edited and kept, replays with the
+// damage it had. A new fight starts a new journal: edits made in the old fight do not replay again.
+import assert from 'node:assert/strict';
+import {
+    DismissFlyout,
+    EngineFight,
+    GameFrame,
+    HandCards,
+    HandTexts,
+    LaunchStudio,
+    OpenPlaytest,
+    Pause,
+    PlayCard,
+    RunDebugActionInStudio,
+    WaitForCommands,
+    WaitForReplayIdle,
+} from './helpers/studio-playtest-driver.mjs';
+
+const STEP_BACK = '[aria-label="Step back"]';
+const AMOUNT_BUTTON = '.effect-row[data-effect="0"] button';
+const AMOUNT_BUTTON_INDEX = 1;
+const PICKER_INPUT = '.value-picker input';
+const PLAYED_INDEX = 2;
+const LEAD_COMMANDS = 5;
+const BIG_DAMAGE = '40';
+const FIRST_DAMAGE = '10';
+const LAST_DAMAGE = '12';
+const NUMBER = /(\d+) damage/;
+const HAND_CARD = '.card[data-instance-id]';
+const PASS_MESSAGE = 'PASS the journal belongs to one fight and Keep leaves the replay baseline.';
+
+async function editDamage(page, cardId, value)
+{
+    await page.evaluate(async (id) =>
+    {
+        const gallery = await import('/tools/score-studio/studio/workspace/gallery/galleryActions.js');
+        gallery.SelectEntry({
+            kind: 'card',
+            id,
+        });
+    }, cardId);
+    await Pause();
+    await page.locator('.edge-tab', { hasText: 'Properties' }).first().click();
+    await Pause();
+    await page.locator(AMOUNT_BUTTON).nth(AMOUNT_BUTTON_INDEX).click();
+    await page.locator(PICKER_INPUT).fill(value);
+    await page.keyboard.press('Enter');
+    await Pause();
+    await DismissFlyout(page);
+}
+
+async function keepWithoutWriting(page)
+{
+    return page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/studioState.js');
+        const actions = await import('/tools/score-studio/studio/playDebug/liveEditActions.js');
+        state.StudioUi.projectSession.Save = async () => ({ result: 'unchanged' });
+        return actions.KeepLiveChanges();
+    });
+}
+
+async function stepBack(page)
+{
+    await page.locator(STEP_BACK).click();
+    await WaitForReplayIdle(page);
+}
+
+async function assertKeepKeepsReplayBaseline(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const [, , played] = await HandCards(page);
+    for (let count = 1; count <= LEAD_COMMANDS; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+    await PlayCard(page);
+    await WaitForCommands(page, LEAD_COMMANDS + 1);
+    const hpAfterPlay = (await EngineFight(page)).enemyHp;
+    await editDamage(page, played.id, BIG_DAMAGE);
+    assert.equal(await keepWithoutWriting(page), true, 'Keep finished');
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, LEAD_COMMANDS + 2);
+    await stepBack(page);
+    assert.equal((await EngineFight(page)).enemyHp, hpAfterPlay, 'the play replays with its old damage');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+async function startNewFight(page)
+{
+    await page.evaluate(async () =>
+    {
+        const view = await import('/tools/score-studio/studio/playView.js');
+        await view.StartPlayFight({ skipGuard: true });
+    });
+    await page.waitForFunction(
+        (selector) => document.getElementById('play-game-frame')
+            ?.contentDocument?.querySelector(selector),
+        HAND_CARD,
+        { timeout: 60000 },
+    );
+    await Pause(1500);
+}
+
+async function damageShown(page, cardId)
+{
+    const cards = await HandCards(page);
+    const index = cards.findIndex((card) => card.id === cardId);
+    assert.ok(index >= 0, 'the edited card is in the new hand');
+    return Number(NUMBER.exec((await HandTexts(page))[index])[1]);
+}
+
+async function assertNewFightStartsNewJournal(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const cardId = (await HandCards(page))[PLAYED_INDEX].id;
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    await editDamage(page, cardId, FIRST_DAMAGE);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 2);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 3);
+    await editDamage(page, cardId, LAST_DAMAGE);
+    await startNewFight(page);
+    const expected = await damageShown(page, cardId);
+    for (let count = 1; count <= 3; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+    await stepBack(page);
+    assert.equal(await damageShown(page, cardId), expected, 'the last edit still holds');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+async function run()
+{
+    const { server, browser } = await LaunchStudio();
+    try
+    {
+        await assertKeepKeepsReplayBaseline(browser, server);
+        await assertNewFightStartsNewJournal(browser, server);
+        console.log(PASS_MESSAGE);
+    }
+    finally
+    {
+        await browser.close();
+        server.stop();
+    }
+}
+
+await run();
