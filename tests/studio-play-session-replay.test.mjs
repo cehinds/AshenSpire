@@ -107,6 +107,32 @@ test('a replay keeps what Revert all undid out of the undo log, action and rever
     assert.deepEqual(actionsInUndoLog(), []);
 });
 
+test('a replay loaded before its revert ran keeps the action undoable', () =>
+{
+    const REVERTED_AT = 3;
+    const REVERT_RAN_AT = 5;
+    const BEFORE_REVERT = 4;
+    live.CaptureLiveBaseline();
+    live.RecordReplayedAction({
+        ...ACTION,
+        at: REVERTED_AT,
+    });
+    live.AdoptReplay(
+        {
+            patches: [],
+            revertedActions: [
+                {
+                    at: REVERTED_AT,
+                    revertAt: REVERT_RAN_AT,
+                },
+            ],
+        },
+        BEFORE_REVERT,
+    );
+    assert.deepEqual(live.RevertedActions(), []);
+    assert.equal(actionsInUndoLog().length, 1);
+});
+
 test('an older replay with no revert links still loads and keeps its actions undoable', () =>
 {
     live.CaptureLiveBaseline();

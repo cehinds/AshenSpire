@@ -421,7 +421,7 @@ export function AdoptReplay(record, count)
     // The actions the replay ran, with the edits it carried, are one undo log in command order.
     // An action Keep already settled is record data, so the replay does not bring it back undoable.
     store.keptActionAts = [...(record.keptActions ?? [])];
-    store.revertedActions = structuredClone(record.revertedActions ?? []);
+    store.revertedActions = revertsRanBy(structuredClone(record.revertedActions ?? []), count);
     const settledAts = new Set([...store.keptActionAts, ...revertedAts()]);
     const replayed = store.replayedActs.filter((entry) => (
         entry.at <= count && !settledAts.has(entry.at)
@@ -927,6 +927,13 @@ export function TakeUndoHistory()
     return history;
 }
 
+// The revert links whose revert ran within the first `limit` commands; a later revert has not
+// happened yet, so its action stays undoable.
+function revertsRanBy(links, limit)
+{
+    return links.filter((link) => link.revertAt !== null && link.revertAt <= limit);
+}
+
 // The command counts of the reverted actions and of the commands that reverted them.
 function revertedAts()
 {
@@ -1000,7 +1007,7 @@ export function PrepareRewind(target)
     store.journal = kept;
     store.undoLog = store.undoLog.filter((item) => !isAction(item) || item.at <= target);
     store.keptActionAts = store.keptActionAts.filter((at) => at <= target);
-    store.revertedActions = store.revertedActions.filter((link) => link.at <= target);
+    store.revertedActions = revertsRanBy(store.revertedActions, target);
     return {
         journal: structuredClone(kept),
         records,
