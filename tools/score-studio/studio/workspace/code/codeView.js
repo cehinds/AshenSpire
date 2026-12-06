@@ -66,6 +66,7 @@ const view = {
     document: null,
     pendingKeys: null,
     crumbs: null,
+    crumbObserver: null,
     band: null,
     range: null,
     scrollToRange: false,
@@ -270,14 +271,16 @@ function buildCrumbs()
     });
 }
 
-// A pane resized after the bar was drawn fits it again.
+// A pane resized after the bar was drawn fits it again; one observer follows the current bar.
 function watchCrumbWidth(crumbs)
 {
     if (typeof ResizeObserver === 'undefined')
     {
         return;
     }
-    new ResizeObserver(() => FitCrumbBar(crumbs)).observe(crumbs);
+    view.crumbObserver ??= new ResizeObserver(() => FitCrumbBar(view.crumbs));
+    view.crumbObserver.disconnect();
+    view.crumbObserver.observe(crumbs);
 }
 
 function paintCrumbs()
