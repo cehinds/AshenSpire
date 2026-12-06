@@ -342,7 +342,9 @@ function chipTone(value)
 function fieldChipCountHtml(row)
 {
     return row.count
-        ? `<span class="${BreakdownClass.featureCount}">${Symbols.times}${EscapeHtml(row.count)}</span>`
+        ? `<span class="${BreakdownClass.featureCount}">${Symbols.times}${
+            EscapeHtml(row.count)
+        }</span>`
         : '';
 }
 
@@ -496,7 +498,8 @@ function breakdownRowHtml(
 {
     const label = EscapeHtml(labelEntry());
     const labelHtml = `<span class="${BreakdownClass.breakdownLabel}">${label}</span>`;
-    return `<div class="${BreakdownClass.breakdownRow}" data-breakdown="${kind}">${labelHtml}${pillsHtml}</div>`;
+    return `<div class="${BreakdownClass.breakdownRow}" data-breakdown="${kind}">`
+        + `${labelHtml}${pillsHtml}</div>`;
 }
 
 function noPartsHtml()
@@ -705,8 +708,9 @@ function mathRowHtml(
         : '';
     const formula = EscapeHtml(partFormulaText(scored, key));
     const { label } = partLabelAndTitle(scored, key);
-    return `<tr><td>${EscapeHtml(label)}</td><td class="${BreakdownClass.formulaCell}">${formula}</td>`
-        + `<td class="${BreakdownClass.numCell} ${tone}">${sign}${EscapeHtml(rounded)}</td></tr>`;
+    const formulaCell = `<td class="${BreakdownClass.formulaCell}">${formula}</td>`;
+    const numCell = `<td class="${BreakdownClass.numCell} ${tone}">${sign}${EscapeHtml(rounded)}</td>`;
+    return `<tr><td>${EscapeHtml(label)}</td>${formulaCell}${numCell}</tr>`;
 }
 
 function mathAreaCount(scored)

@@ -24,17 +24,22 @@ const clauseText = TextGroup(effectConfig.textGroups.clauses);
 const STATUS_CLAUSES_PREFIX = effectConfig.textGroups.statuses;
 const OP_CLAUSES_PREFIX = effectConfig.textGroups.ops;
 
-function optionalText(groupPrefix, entryName, tokens)
+function optionalText(
+    groupPrefix,
+    entryName,
+    tokens,
+)
 {
     if (!entryName || entryName === NOTE_FIELD)
     {
         return null;
     }
     const fullKey = `${groupPrefix}${KEY_SEPARATOR}${entryName}`;
-    const rendered = StudioText(fullKey, tokens);
-    return rendered !== fullKey
-        ? rendered
-        : null;
+    if (StudioText(fullKey) === fullKey)
+    {
+        return null;
+    }
+    return StudioText(fullKey, tokens);
 }
 
 function statusClause(effect, area)
@@ -87,12 +92,16 @@ function effectClause(effect, area)
     const plural = amount === SINGLE_COUNT
         ? ''
         : clauseText.pluralSuffix();
-    const rendered = optionalText(OP_CLAUSES_PREFIX, effect.op, {
-        amount,
-        area,
-        times,
-        plural,
-    });
+    const rendered = optionalText(
+        OP_CLAUSES_PREFIX,
+        effect.op,
+        {
+            amount,
+            area,
+            times,
+            plural,
+        },
+    );
     return rendered !== null
         ? rendered
         : fallbackClause(effect);

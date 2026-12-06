@@ -85,7 +85,7 @@
       "max": 1
     },
     "tools/score-studio/studio/artLayers.js": {
-      "max": 40
+      "max": 42
     },
     "tools/score-studio/studio/artTab.js": {
       "max": 110
@@ -628,7 +628,7 @@
       "max": 1
     },
     "tools/score-studio/studio/scoreBreakdown.js": {
-      "max": 58
+      "max": 60
     },
     "tools/score-studio/studio/scorePartsSplit.js": {
       "max": 0

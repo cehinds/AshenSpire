@@ -251,9 +251,11 @@ function artContextRowHtml(layer, idx)
         `      <button type="button" class="${LayerClass.edit}" `
         + `data-layer-edit="${idx}" `
         + `aria-label="${editLabel}">${contextText.edit()}</button>`,
-        `      <label class="${LayerClass.opacity}"><input type="range" data-l-num="${OPACITY_FIELD}" `
+        `      <label class="${LayerClass.opacity}"><input type="range" `
+        + `data-l-num="${OPACITY_FIELD}" `
         + `data-l-idx="${idx}" min="${NO_OPACITY}" max="${FULL_OPACITY}" value="${opacity}" `
-        + `aria-label="${opacityLabel}" /><span class="${LayerClass.opacityVal}">${opacity}${PERCENT_SUFFIX}</span>`
+        + `aria-label="${opacityLabel}" />`
+        + `<span class="${LayerClass.opacityVal}">${opacity}${PERCENT_SUFFIX}</span>`
         + '</label>',
         '    </div>',
     ].join(LINE_BREAK);

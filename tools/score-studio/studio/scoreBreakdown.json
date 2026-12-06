@@ -53,8 +53,6 @@
     "parts": "parts"
   },
   "partIds": {
-    "sp": "SP",
-    "mp": "MP",
     "damage": "damage",
     "block": "block",
     "poise": "poise",
