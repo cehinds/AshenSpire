@@ -9,8 +9,8 @@ import { rangePairKey } from '../src/model/combatEngagement.js';
 // A card trigger on the action that a once-only owned hook plans a range envelope for must be
 // reserved by that envelope; before, it threw "outside the committed range envelope".
 const FIXTURE_CARD_ID = 'fixture.range.watcher';
-const STRIKE_ID = 'core.strike';
 const CARD_BLOCK = 3;
+const ATTACK_TYPE = 'attack';
 const HOOK = {
     on: 'damageDealt',
     once: true,
@@ -58,7 +58,9 @@ function fight()
         cardId: FIXTURE_CARD_ID,
         upgraded: false,
     };
-    const base = ctx.registries.cards.get(STRIKE_ID);
+    const base = ctx.registries.cards.all().find(card => card.type === ATTACK_TYPE && card.effects?.length);
+    const strikeId = base.id;
+    ctx.strikeId = strikeId;
     const definition = {
         ...base,
         id: FIXTURE_CARD_ID,
@@ -75,7 +77,7 @@ function fight()
     };
     ctx.piles.hand.push(watcher, {
         instanceId: 'range#strike',
-        cardId: STRIKE_ID,
+        cardId: strikeId,
         upgraded: false,
     });
     return ctx;
@@ -84,7 +86,7 @@ function fight()
 test('a card trigger fires on the action of a range-planned hook without refusal', () =>
 {
     const ctx = fight();
-    const strike = ctx.piles.hand.find(row => row.cardId === STRIKE_ID);
+    const strike = ctx.piles.hand.find(row => row.cardId === ctx.strikeId);
     ctx.player.stamina = 10;
     ctx.player.block = 0;
     primeAccuracyRolls(ctx, { count: 4 });
