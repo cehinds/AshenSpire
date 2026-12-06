@@ -39,6 +39,11 @@
       "adjustArt",
       "clearArt",
       "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
+      "separator",
       "copyJson",
       "exportJson",
       "separator",
@@ -76,6 +81,16 @@
         "assignedClassId",
         "notes"
       ]
+    }
+  ],
+  "references": [
+    {
+      "path": "itemKeys[]",
+      "kind": "item"
+    },
+    {
+      "path": "boxArt.cardId",
+      "kind": "card"
     }
   ]
 }

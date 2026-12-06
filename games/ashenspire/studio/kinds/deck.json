@@ -41,6 +41,11 @@
       "adjustArt",
       "clearArt",
       "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
+      "separator",
       "copyJson",
       "exportJson",
       "separator",
@@ -84,5 +89,15 @@
     "field": "isActiveDeckList",
     "exclusive": true,
     "$note": "One deck at a time may be the active deck list: Playtest plays with it and the card pool counts it."
-  }
+  },
+  "references": [
+    {
+      "path": "cardIds[]",
+      "kind": "card"
+    },
+    {
+      "path": "boxArt.cardId",
+      "kind": "card"
+    }
+  ]
 }

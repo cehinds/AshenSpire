@@ -145,6 +145,24 @@
       "scope": "outsideText"
     },
     {
+      "$note": "Studio: Go to JSON, as in Visual Studio's F12: selects what the Inspector shows and opens its JSON in the Code view.",
+      "keys": "F12",
+      "action": "goToJsonInspected",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio: Peek JSON, as in Visual Studio's Alt+F12: what the Inspector shows as editable JSON in a popup.",
+      "keys": "Alt+F12",
+      "action": "peekJsonInspected",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio: Find references, as in Visual Studio's Shift+F12: the records that refer to what the Inspector shows.",
+      "keys": "Shift+F12",
+      "action": "findReferencesInspected",
+      "scope": "outsideText"
+    },
+    {
       "$note": "Studio and mockup: Escape closes an open menu, else a flyout.",
       "keys": "Escape",
       "action": "closeOverlays",

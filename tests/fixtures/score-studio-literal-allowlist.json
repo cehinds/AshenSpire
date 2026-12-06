@@ -1425,6 +1425,39 @@
     "tools/score-studio/studio/workspace/menus/windowPanes.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/nav/codeIndex.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/nav/navActions.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/nav/navAnchor.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/nav/navCode.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/nav/navData.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/nav/navGoToCode.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/workspace/nav/navPeek.js": {
+      "max": 15
+    },
+    "tools/score-studio/studio/workspace/nav/navPopup.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/nav/navReferences.js": {
+      "max": 9
+    },
+    "tools/score-studio/studio/workspace/nav/relatedCode.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/nav/sourceFiles.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsActions.js": {
       "max": 4
     },

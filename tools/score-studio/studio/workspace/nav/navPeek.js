@@ -1,0 +1,171 @@
+// Peek JSON: a record's JSON in a popup beside the tile, editable, with Apply and Revert. It edits
+// the same unapplied text the Code view keeps for the record, so both show one draft.
+import nav from '../config/nav.json' with { type: 'json' };
+import kit from '../config/kit.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { Toast } from '../../toast.js';
+import { DomEvent, KeyName } from '../../kit/dom.js';
+import { ApplyEdit, RevertEdit } from '../code/codeApply.js';
+import { DocumentOf } from '../code/codeDocuments.js';
+import { JsonProblem } from '../code/codeModel.js';
+import {
+    BaseOf,
+    DraftOf,
+    EmitCodeChange,
+    KeepBase,
+    SetDraft,
+    SetProblem,
+} from '../code/codeState.js';
+import { FindRecord, RecordName } from '../kinds/kindRecords.js';
+import { El } from '../kit/el.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { NavAnchor } from './navAnchor.js';
+import { RecordFile } from './navCode.js';
+import { OpenNavPopup } from './navPopup.js';
+
+const { classes } = nav.popup;
+const TEXT_ROOT = `${nav.textRoot}.peek`;
+const TOAST_ROOT = `${nav.textRoot}.toasts`;
+const NO_DRAFT = null;
+
+function words(key, tokens)
+{
+    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+}
+
+function button(className, key, run)
+{
+    const control = El(kit.tags.button, `${classes.button} ${className}`, words(key));
+    control.type = kit.tags.button;
+    control.title = words(`${key}Tip`);
+    control.addEventListener(DomEvent.Click, run);
+    return control;
+}
+
+function problemWords(result)
+{
+    const key = result.line
+        ? 'problem'
+        : 'problemNoLine';
+    return words(key, {
+        line: result.line,
+        message: result.problem,
+    });
+}
+
+function isApplyKey(event)
+{
+    return event.key === KeyName.Enter && (event.ctrlKey || event.metaKey);
+}
+
+// One open peek: the text area, the notice line and what each button does to the shared draft.
+class PeekSession
+{
+    constructor(file, name)
+    {
+        this.file = file;
+        this.recordDocument = DocumentOf(file);
+        this.notice = El(kit.tags.span, classes.notice);
+        this.area = El(kit.tags.textarea, classes.editor);
+        this.area.spellcheck = false;
+        this.area.rows = nav.popup.editorRows;
+        this.area.readOnly = !this.recordDocument.writable;
+        this.area.setAttribute(kit.menu.ariaLabelAttribute, words('editorLabel', { name }));
+        this.area.addEventListener(DomEvent.Input, () => this.OnInput());
+        this.area.addEventListener(DomEvent.KeyDown, event => this.OnKeyDown(event));
+        this.Show();
+    }
+
+    Show()
+    {
+        const edited = DraftOf(this.file.path) !== undefined;
+        this.area.value = DraftOf(this.file.path) ?? this.recordDocument.text;
+        this.notice.textContent = edited
+            ? words('edited')
+            : this.recordDocument.notice;
+    }
+
+    OnInput()
+    {
+        const { path } = this.file;
+        const text = this.area.value;
+        if (BaseOf(path) === undefined)
+        {
+            KeepBase(path, this.recordDocument.text);
+        }
+        SetDraft(path, text === this.recordDocument.text
+            ? NO_DRAFT
+            : text);
+        const broken = JsonProblem(text);
+        SetProblem(path, broken && {
+            line: broken.line,
+            message: broken.message,
+        });
+        this.notice.textContent = words('edited');
+    }
+
+    OnKeyDown(event)
+    {
+        if (isApplyKey(event) && this.recordDocument.writable)
+        {
+            event.preventDefault();
+            this.Apply();
+        }
+    }
+
+    Apply()
+    {
+        const result = ApplyEdit(this.file, this.recordDocument, this.area.value);
+        if (!result.ok)
+        {
+            this.notice.textContent = problemWords(result);
+            return;
+        }
+        Toast(words('applied', { name: result.name }));
+        this.recordDocument = DocumentOf(this.file);
+        EmitCodeChange();
+        this.Show();
+    }
+
+    Revert()
+    {
+        RevertEdit(this.file);
+        EmitCodeChange();
+        this.Show();
+    }
+
+    Foot()
+    {
+        const foot = El(kit.tags.div);
+        foot.append(this.notice, El(kit.tags.span, classes.grow));
+        if (this.recordDocument.writable)
+        {
+            foot.append(
+                button('', 'revert', () => this.Revert()),
+                button(classes.primary, 'apply', () => this.Apply()),
+            );
+        }
+        return foot;
+    }
+}
+
+/** Opens the record's JSON in a popup; false when the record has no JSON file. */
+export function PeekRecordJson(kindId, id, tile)
+{
+    const file = RecordFile(kindId, id);
+    const name = RecordName(kindId, id);
+    if (!file || !FindRecord(kindId, id))
+    {
+        WorkspaceToast(StudioText(`${TOAST_ROOT}.noJson`, { name }), null);
+        return false;
+    }
+    const session = new PeekSession(file, name);
+    OpenNavPopup({
+        title: words('title', { name }),
+        anchor: NavAnchor(tile),
+        body: session.area,
+        foot: session.Foot(),
+    });
+    session.area.focus();
+    return true;
+}

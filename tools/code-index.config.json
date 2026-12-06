@@ -1,6 +1,7 @@
 {
   "$note": "What tools/code-index.mjs scans to write docs/score-studio/code-index.json: each source says which table, list, function or call sites give a lookup key (an effect op, a trigger event, a status, a kind) a place in the code.",
   "output": "docs/score-studio/code-index.json",
+  "indexNote": "Where each effect op, trigger event, status, schema and kind sits in the code, written by tools/code-index.mjs (npm run code:index). Score Studio reads it for Go to code and Find references; do not edit by hand.",
   "kindsFolder": "games/ashenspire/studio/kinds",
   "roles": [
     "editor",

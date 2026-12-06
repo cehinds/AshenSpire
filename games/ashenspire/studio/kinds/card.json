@@ -36,10 +36,54 @@
       "addToDeck",
       "useArtFor",
       "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences",
+      "separator",
       "copyJson",
       "exportJson",
       "separator",
       "delete"
     ]
-  }
+  },
+  "code": {
+    "$note": "Which paths of a card name an effect op, trigger event, status or schema; Go to code looks each up in docs/score-studio/code-index.json.",
+    "links": [
+      {
+        "index": "op",
+        "path": "effects[].op"
+      },
+      {
+        "index": "op",
+        "path": "triggers[].do[].op"
+      },
+      {
+        "index": "status",
+        "path": "effects[].status"
+      },
+      {
+        "index": "status",
+        "path": "triggers[].do[].status"
+      },
+      {
+        "index": "event",
+        "path": "triggers[].on"
+      },
+      {
+        "index": "schema",
+        "value": "card"
+      }
+    ]
+  },
+  "references": [
+    {
+      "path": "effects[].card",
+      "kind": "card"
+    },
+    {
+      "path": "triggers[].do[].card",
+      "kind": "card"
+    }
+  ]
 }

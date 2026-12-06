@@ -264,7 +264,7 @@ function wordPiece(source, at)
     };
 }
 
-/** Every token of the source in order: { type, value, line, depth } (depth is the bracket depth). */
+/** Every token of the source, in order: { type, value, line, depth }, depth being the brackets. */
 export function Tokenize(source)
 {
     const tokens = [];

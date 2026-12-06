@@ -29,7 +29,7 @@
       "popup": "nav-popup",
       "head": "nav-popup-head",
       "title": "nav-popup-title",
-      "close": "nav-popup-close",
+      "close": "ctl icon ghost nav-popup-close",
       "body": "nav-popup-body",
       "foot": "nav-popup-foot",
       "editor": "nav-popup-editor",

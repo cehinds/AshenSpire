@@ -1,0 +1,104 @@
+/* Peek JSON and Find references: a popup in the workspace frame, styled like the menus. */
+.nav-popup {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.nav-popup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+}
+.nav-popup-title {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-popup-body {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+.nav-popup-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  padding: 8px 12px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: var(--bg);
+  color: var(--fg);
+  font: 12px/1.5 var(--mono);
+  tab-size: 2;
+  white-space: pre;
+}
+.nav-popup-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.nav-popup-foot .grow {
+  flex: 1;
+}
+.nav-popup-notice {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.nav-popup-foot .nav-popup-notice {
+  padding: 0;
+}
+.nav-ref-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-ref-row:hover,
+.nav-ref-row:focus-visible {
+  background: var(--raised);
+  outline: 0;
+}
+.nav-ref-kind {
+  min-width: 54px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.nav-ref-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-ref-path {
+  color: var(--muted);
+  font: 11px var(--mono);
+}

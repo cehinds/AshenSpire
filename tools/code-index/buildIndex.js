@@ -14,7 +14,6 @@ import {
     TableSource,
 } from './sources.js';
 
-const INDEX_NOTE = 'Where each effect op, trigger event, status, schema and kind sits in the code, written by tools/code-index.mjs (npm run code:index). Score Studio reads it for Go to code and Find references; do not edit by hand.';
 const SOURCE_TYPES = Object.freeze({
     table: TableSource,
     list: ListSource,
@@ -142,7 +141,7 @@ export async function BuildIndex(config, root)
         }
     }
     return {
-        $note: INDEX_NOTE,
+        $note: config.indexNote,
         indexes: finish(indexes, config.roles),
     };
 }
