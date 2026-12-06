@@ -17,6 +17,13 @@ import {
     TextGroup,
 } from './kit/text.js';
 import {
+    APPLY_STATUS_OP,
+    FeatureKind,
+    FeatureValue,
+    StripFeaturePrefix,
+} from './kit/features.js';
+import { FillGroupedSelect } from './kit/optionList.js';
+import {
     BarrierPoisePerStack,
     KeywordDisplayName,
     StatusLabel,
@@ -27,20 +34,14 @@ const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ADD_FEATURE_SEARCH_ID = editTable.featureFieldIds.addSearch;
 const SEARCH_WORD_BREAK = /\s+/;
 const SCORING_NOTE_PREFIX = listConfig.scoringNotePrefix;
-const EFFECT_VALUE_PREFIX = listConfig.prefixes.effect;
-const STATUS_VALUE_PREFIX = listConfig.prefixes.status;
-const KEYWORD_VALUE_PREFIX = listConfig.prefixes.keyword;
-const APPLY_STATUS_OP = listConfig.applyStatusOp;
 const GAIN_BARRIER_OP = listConfig.gainBarrierOp;
-const TAG_VALUE_PREFIX = listConfig.prefixes.tag;
-const GROUP_TAG = listConfig.tags.group;
-const OPTION_TAG = listConfig.tags.option;
 const GROUP_OPTION_SELECTOR = listConfig.groupOptionSelector;
 const addFeatureText = TextGroup(listConfig.textGroups.addFeature);
 const weightsGroupText = TextGroup(listConfig.textGroups.weightsGroups);
 const withKeyText = TextGroup(listConfig.textGroups.rowLabels);
 // Tags listed even without a weight of their own, by exact key or by prefix.
 const AddFeatureTags = editTable.addFeatureTags;
+const VALID_COMBAT_OPS = new Set(COMBAT_OPCODES.filter(op => op !== APPLY_STATUS_OP));
 
 function effectLabel(op)
 {
@@ -57,23 +58,39 @@ function effectLabel(op)
 function effectOption(op)
 {
     return [
-        `${EFFECT_VALUE_PREFIX}${op}`,
+        FeatureValue(FeatureKind.effect, op),
         effectLabel(op),
     ];
 }
 
-// Every engine combat opcode except applyStatus (covered by the Statuses group).
+// Effect ids ordered by scoring.effects first, then remaining opcodes (except applyStatus).
 export function EffectOptions()
 {
-    return COMBAT_OPCODES
-        .filter(op => op !== APPLY_STATUS_OP)
-        .map(effectOption);
+    const seen = new Set();
+    const ordered = [];
+    for (const id of Object.keys(state.scoring?.effects || {}))
+    {
+        if (id[0] !== SCORING_NOTE_PREFIX && VALID_COMBAT_OPS.has(id) && !seen.has(id))
+        {
+            seen.add(id);
+            ordered.push(id);
+        }
+    }
+    for (const op of VALID_COMBAT_OPS)
+    {
+        if (!seen.has(op))
+        {
+            seen.add(op);
+            ordered.push(op);
+        }
+    }
+    return ordered.map(effectOption);
 }
 
 function statusOption(id)
 {
     return [
-        `${STATUS_VALUE_PREFIX}${id}`,
+        FeatureValue(FeatureKind.status, id),
         addFeatureText.statusOption({ id: StatusLabel(id) }),
     ];
 }
@@ -81,7 +98,7 @@ function statusOption(id)
 function keywordOption(id)
 {
     return [
-        `${KEYWORD_VALUE_PREFIX}${id}`,
+        FeatureValue(FeatureKind.keyword, id),
         addFeatureText.keywordOption({ id: KeywordDisplayName(id) }),
     ];
 }
@@ -119,10 +136,12 @@ function stanceTagOptions(options)
         row,
     ]));
     return options
-        .filter(([value]) => stances.get(value.slice(TAG_VALUE_PREFIX.length))?.enabled !== false)
+        .filter(([value]) =>
+            stances.get(StripFeaturePrefix(value, FeatureKind.tag))?.enabled !== false
+        )
         .map(([value, text]) => [
             value,
-            stances.get(value.slice(TAG_VALUE_PREFIX.length))?.label ?? text,
+            stances.get(StripFeaturePrefix(value, FeatureKind.tag))?.label ?? text,
         ]);
 }
 
@@ -133,7 +152,7 @@ export function TagOptions()
     const options = allTagEntries(scoringTags)
         .sort(([first], [second]) => first.localeCompare(second))
         .map(([key, label]) => [
-            `${TAG_VALUE_PREFIX}${key}`,
+            FeatureValue(FeatureKind.tag, key),
             withKeyText.withKey({
                 name: label,
                 key,
@@ -148,29 +167,22 @@ function valuesOnCard()
     const card = state.cards.find(candidate => candidate.id === state.selectedCardId);
     const statuses = (card?.effects || [])
         .filter(effect => effect.op === APPLY_STATUS_OP)
-        .map(effect => `${STATUS_VALUE_PREFIX}${effect.status}`);
+        .map(effect => FeatureValue(FeatureKind.status, effect.status));
     return new Set([
-        ...(card?.tags || []).map(tag => `${TAG_VALUE_PREFIX}${tag}`),
-        ...(card?.keywords || []).map(keyword => `${KEYWORD_VALUE_PREFIX}${keyword}`),
+        ...(card?.tags || []).map(tag => FeatureValue(FeatureKind.tag, tag)),
+        ...(card?.keywords || []).map(keyword => FeatureValue(FeatureKind.keyword, keyword)),
         ...statuses,
     ]);
 }
 
-function optionGroup(label, options)
+function decoratedOptions(options, onCard)
 {
-    const onCard = valuesOnCard();
-    const group = document.createElement(GROUP_TAG);
-    group.label = label;
-    for (const [value, text] of options)
-    {
-        const option = document.createElement(OPTION_TAG);
-        option.value = value;
-        option.textContent = onCard.has(value)
+    return options.map(([value, text]) => [
+        value,
+        onCard.has(value)
             ? `${AddFeatureTags.checkedMark}${text}`
-            : text;
-        group.appendChild(option);
-    }
-    return group;
+            : text,
+    ]);
 }
 
 function placeholderText(words, matched)
@@ -192,9 +204,11 @@ function placeholderText(words, matched)
     );
 }
 
-// Appends each group's matches; returns how many options exist and how many matched.
-function appendMatchingGroups(select, words)
+// Collects matching groups and totals so one FillGroupedSelect call renders the select.
+function matchingGroups(words)
 {
+    const onCard = valuesOnCard();
+    const groups = [];
     let total = 0;
     let matched = 0;
     for (const [label, options] of Object.entries(StudioUi.addFeatureGroups || {}))
@@ -206,9 +220,13 @@ function appendMatchingGroups(select, words)
             continue;
         }
         matched += hits.length;
-        select.appendChild(optionGroup(label, hits));
+        groups.push({
+            label,
+            options: decoratedOptions(hits, onCard),
+        });
     }
     return {
+        groups,
         total,
         matched,
     };
@@ -283,12 +301,21 @@ export function RenderAddFeatureOptions({ pickBest = listConfig.defaultPickBest 
     const search = document.getElementById(ADD_FEATURE_SEARCH_ID);
     const words = (search?.value || '').toLowerCase().split(SEARCH_WORD_BREAK).filter(Boolean);
     const previous = select.value;
-    select.innerHTML = '';
-    const placeholder = document.createElement(OPTION_TAG);
-    placeholder.value = '';
-    select.appendChild(placeholder);
-    const { total, matched } = appendMatchingGroups(select, words);
-    placeholder.textContent = placeholderText(words, matched);
+    const {
+        groups,
+        total,
+        matched,
+    } = matchingGroups(words);
+    FillGroupedSelect(
+        select,
+        groups,
+        {
+            placeholder: [
+                '',
+                placeholderText(words, matched),
+            ],
+        },
+    );
     if (search)
     {
         search.placeholder = addFeatureText.searchPlaceholder({ total });

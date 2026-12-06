@@ -418,7 +418,7 @@
       "max": 0
     },
     "tools/score-studio/studio/galleryView.js": {
-      "max": 25
+      "max": 0
     },
     "tools/score-studio/studio/galleryViewMode.js": {
       "max": 5
@@ -519,10 +519,16 @@
     "tools/score-studio/studio/kit/dom.js": {
       "max": 29
     },
+    "tools/score-studio/studio/kit/features.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/lazyRender.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/optionList.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/plural.js": {
@@ -841,7 +847,7 @@
       "max": 0
     },
     "tools/score-studio/studio/stanceTags.js": {
-      "max": 4
+      "max": 0
     },
     "tools/score-studio/studio/status/branchStatus.js": {
       "max": 1

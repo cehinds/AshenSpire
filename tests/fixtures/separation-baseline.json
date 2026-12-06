@@ -504,6 +504,9 @@
     "tools/score-studio/studio/playDebug/replayRecorder.js": {
       "import": 1
     },
+    "tools/score-studio/studio/playDebug/replaysPane.js": {
+      "import": 1
+    },
     "tools/score-studio/studio/playDebug/watchPane.js": {
       "import": 1
     },

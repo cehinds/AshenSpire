@@ -11,6 +11,7 @@ import {
     TargetLabel,
 } from './featureDefaults.js';
 import { StudioText } from '../studioText.js';
+import { FillSelect } from './kit/optionList.js';
 import { UpgradeOf } from './upgradeBlock.js';
 import { BindControls } from './kit/controlBinder.js';
 
@@ -131,15 +132,14 @@ function upgradeTargetSelect(effect, index)
             ...TARGET_OPTIONS,
             current,
         ];
-    for (const choice of choices)
-    {
-        select.add(new Option(
-            TargetLabel(choice),
-            choice,
-            false,
-            choice === current,
-        ));
-    }
+    FillSelect(
+        select,
+        choices.map(choice => ({
+            value: choice,
+            label: TargetLabel(choice),
+            selected: choice === current,
+        })),
+    );
     return select;
 }
 
