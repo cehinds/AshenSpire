@@ -35,6 +35,7 @@ const KEY_EVENT = 'keydown';
 const CAPTURE = true;
 const FIRST_COMMAND = 0;
 const NO_EVENTS = 0;
+const ONE_STEP = 1;
 const ungated = new Set(protocol.gate.ungatedIntents);
 
 function envelope(kind, payload)
@@ -239,6 +240,10 @@ function createBridge(win, params)
             screen.Abort();
         }
         view.releasing = null;
+        if (entry.replayEnd)
+        {
+            post(watch.toStudio.replayDone, { played: entry.replayCount });
+        }
         return true;
     }
 
@@ -270,7 +275,32 @@ function createBridge(win, params)
         pump(FIRST_COMMAND);
     }
 
+    // A replay holds the game, then plays its commands as released ones; the game stays paused.
+    function playReplay(commands)
+    {
+        if (!view.combat)
+        {
+            return;
+        }
+        gate.Pause();
+        showBadge(true);
+        postState();
+        if (commands.length === NO_EVENTS)
+        {
+            post(watch.toStudio.replayDone, { played: NO_EVENTS });
+            return;
+        }
+        release(commands.map((intent, index) => ({
+            id: `${watch.replay.holdIdPrefix}${index + ONE_STEP}`,
+            combat: view.combat,
+            intent,
+            replayEnd: index === commands.length - ONE_STEP,
+            replayCount: commands.length,
+        })));
+    }
+
     const handlers = {
+        [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>
         {
             view.badgeText = payload?.badgeText ?? '';

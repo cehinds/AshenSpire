@@ -141,3 +141,84 @@ test('Studio can ask for a snapshot', () =>
     assert.equal(fake.posted.at(-1).kind, watch.toStudio.snapshot);
     UnregisterCombatScreen(combat);
 });
+
+function fakeScreen(combat)
+{
+    const calls = [];
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: (intent) => calls.push(intent.type),
+        Settle: () => calls.push('settled'),
+        Abort: () => calls.push('aborted'),
+    });
+    return calls;
+}
+
+function playHand(combat, count)
+{
+    return Array.from({ length: count }, (unused, index) => (
+        {
+            type: 'playCard',
+            cardInstanceId: combat.piles.hand[index].instanceId,
+            targetId: combat.enemies[FIRST].id,
+        }
+    ));
+}
+
+function eventTypes(fake)
+{
+    return fake.posted
+        .filter((message) => message.kind === protocol.toStudio.events)
+        .flatMap((message) => message.payload.events.map((event) => event.type));
+}
+
+test('a replay plays the commands in order and leaves the game paused', () =>
+{
+    const original = fakeWindow();
+    InstallStudioDebugBridge(original.win, new URLSearchParams());
+    const first = seededFight();
+    RegisterCombatScreen(first, {});
+    const commands = playHand(first, 2);
+    commands.forEach((intent) => dispatch(first, intent));
+    SetDispatchObserver(null);
+
+    const replayed = fakeWindow();
+    const gate = InstallStudioDebugBridge(replayed.win, new URLSearchParams());
+    const second = seededFight();
+    const calls = fakeScreen(second);
+    send(replayed, watch.toGame.replay, { commands });
+
+    assert.deepEqual(calls, ['playCard', 'settled', 'playCard', 'settled']);
+    assert.equal(gate.Snapshot().mode, protocol.modes.paused);
+    assert.deepEqual(eventTypes(replayed), eventTypes(original));
+    const done = replayed.posted.find((message) => message.kind === watch.toStudio.replayDone);
+    assert.equal(done.payload.played, commands.length);
+    assert.equal(
+        JSON.stringify(replayed.posted.filter((m) => m.kind === watch.toStudio.snapshot).at(-1)
+            .payload.state),
+        JSON.stringify(original.posted.filter((m) => m.kind === watch.toStudio.snapshot).at(-1)
+            .payload.state),
+    );
+    UnregisterCombatScreen(second);
+});
+
+test('an empty replay still pauses and reports done', () =>
+{
+    const fake = fakeWindow();
+    const gate = InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = seededFight();
+    fakeScreen(combat);
+    send(fake, watch.toGame.replay, { commands: [] });
+    assert.equal(gate.Snapshot().mode, protocol.modes.paused);
+    assert.equal(fake.posted.at(-1).kind, watch.toStudio.replayDone);
+    UnregisterCombatScreen(combat);
+});
+
+test('a replay before any fight shows does nothing', () =>
+{
+    const fake = fakeWindow();
+    const gate = InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    send(fake, watch.toGame.replay, { commands: [{ type: 'endTurn' }] });
+    assert.equal(gate.Snapshot().mode, protocol.modes.running);
+});
