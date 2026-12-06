@@ -285,6 +285,22 @@ export function CreatePatcher({
     commandCount = () => FIRST,
 })
 {
+    let sequenceFight = null;
+    let sequence = NO_ITEMS;
+
+    // The order edits really applied in, counted per fight: Studio journals them in this order.
+    function nextSequence()
+    {
+        const fight = combat();
+        if (fight !== sequenceFight)
+        {
+            sequenceFight = fight;
+            sequence = NO_ITEMS;
+        }
+        sequence += ONE;
+        return sequence;
+    }
+
     function finish(request, failures, notes = [])
     {
         const screen = screenOf(combat());
@@ -294,11 +310,13 @@ export function CreatePatcher({
             requestId: request.requestId,
             // Where in the fight the edit really applied: a deferred one lands after later plays.
             at: commandCount(),
+            sequence: nextSequence(),
             deferred: notes[FIRST] ?? null,
             applied: request.changes.length - failures.length,
             failed: failures.map((failure) => (
                 {
                     id: failure.change.id ?? failure.change.path,
+                    index: request.changes.indexOf(failure.change),
                     reason: failure.reason,
                 }
             )),

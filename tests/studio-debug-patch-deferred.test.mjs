@@ -9,7 +9,6 @@ import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
-import { JournalInOrder } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
 
 const { toGame, toStudio } = protocol.patch;
 const NO_CHANGES = [];
@@ -67,14 +66,41 @@ test('a deferred patch reports the command count it applied at, after the queued
     assert.equal(payload.at, PLAYS_AHEAD);
 });
 
-test('the journal keeps its edits in the order they apply, the same objects', () =>
+test('results carry the apply order and the index of each change that failed', () =>
 {
-    const early = { at: 1 };
-    const deferred = { at: 3 };
-    const later = { at: 2 };
-    const moved = JournalInOrder([early, deferred, later]);
-    assert.deepEqual(moved.map((entry) => entry.at), [1, 2, 3]);
-    assert.equal(moved[2], deferred);
+    const timers = [];
+    const posted = [];
+    const fight = seededFight();
+    let busy = true;
+    const patcher = CreatePatcher({
+        win: { setTimeout: (run) => timers.push(run) },
+        post: (kind, payload) => posted.push([kind, payload]),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => !busy }),
+        builders: {},
+    });
+    const live = (path, value) => ({
+        kind: protocol.patch.kinds.live,
+        path,
+        value,
+    });
+    patcher.handlers[toGame.apply]({
+        requestId: 'deferred',
+        changes: [live('e1.hp', 1)],
+    });
+    busy = false;
+    patcher.handlers[toGame.apply]({
+        requestId: 'now',
+        changes: [
+            live('e1.hp', 2),
+            live('nobody.hp', 3),
+        ],
+    });
+    timers.shift()();
+    const [now, deferred] = posted.map(([, payload]) => payload);
+    assert.deepEqual([now.requestId, deferred.requestId], ['now', 'deferred']);
+    assert.deepEqual([now.sequence, deferred.sequence], [1, 2], 'the later apply counts later');
+    assert.deepEqual(now.failed.map((failure) => failure.index), [1]);
 });
 
 test('a deferred patch is refused when the fight it was made in has been replaced', () =>
