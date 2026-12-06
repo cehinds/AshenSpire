@@ -9,6 +9,11 @@ const NONE = 0;
 const NO_ITEMS = [];
 const supported = new Set(applyKinds.list);
 
+function RecordKey(record, id)
+{
+    return `${record}:${id}`;
+}
+
 function isPlain(value)
 {
     return value !== null && typeof value === 'object';
@@ -120,7 +125,7 @@ export function RewindJournal(journal, target, recordKind)
     const records = new Map();
     kept.forEach((entry) => entry.changes
         .filter((change) => change.kind === recordKind)
-        .forEach((change) => records.set(`${change.record}:${change.id}`, change.value)));
+        .forEach((change) => records.set(RecordKey(change.record, change.id), change.value)));
     return {
         kept,
         records,
@@ -159,7 +164,7 @@ export function StatePatchAt(journal, index, recordKind, baselineOf)
         .filter((change) => change.kind === recordKind)
         .forEach((change) =>
         {
-            const key = `${change.record}:${change.id}`;
+            const key = RecordKey(change.record, change.id);
             edited.set(key, change);
             if (entry.at <= index)
             {
@@ -251,7 +256,7 @@ export function BaselinesOf(journal, recordKind, baselineOf)
     const seen = new Map();
     journal.forEach((entry) => entry.changes
         .filter((change) => change.kind === recordKind)
-        .forEach((change) => seen.set(`${change.record}:${change.id}`, change)));
+        .forEach((change) => seen.set(RecordKey(change.record, change.id), change)));
     return [...seen.values()].flatMap((change) =>
     {
         const value = baselineOf(change.record, change.id);
@@ -276,9 +281,9 @@ export function CarriedBaselinePatches(baselines, lead, recordKind)
 {
     const covered = new Set(lead
         .filter((patchChange) => patchChange.kind === recordKind)
-        .map((patchChange) => `${patchChange.record}:${patchChange.id}`));
+        .map((patchChange) => RecordKey(patchChange.record, patchChange.id)));
     return (baselines ?? [])
-        .filter((entry) => !covered.has(`${entry.record}:${entry.id}`))
+        .filter((entry) => !covered.has(RecordKey(entry.record, entry.id)))
         .map((entry) => (
             {
                 kind: recordKind,
@@ -292,6 +297,6 @@ export function CarriedBaselinePatches(baselines, lead, recordKind)
 /** A lookup over the baselines a replay carries, in the shape `baselineOf` takes. */
 export function BaselineLookup(baselines)
 {
-    const byKey = new Map((baselines ?? []).map((entry) => [`${entry.record}:${entry.id}`, entry.value]));
-    return (record, id) => byKey.get(`${record}:${id}`) ?? null;
+    const byKey = new Map((baselines ?? []).map((entry) => [RecordKey(entry.record, entry.id), entry.value]));
+    return (record, id) => byKey.get(RecordKey(record, id)) ?? null;
 }
