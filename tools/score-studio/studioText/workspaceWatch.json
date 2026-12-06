@@ -152,7 +152,7 @@
     "needsGame": "Start the Playtest game first.",
     "feedbackHead": "Replay {name}",
     "feedbackNotes": "Notes: {notes}",
-    "feedbackText": "Seed {seed}. Setup {setup}. {count} commands.",
+    "feedbackText": "Seed {seed}. {count} commands. The fight setup is in the JSON below.",
     "import": {
       "$note": "File > Import / export.",
       "documentName": "Score Studio replays",
