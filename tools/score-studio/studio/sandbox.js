@@ -29,6 +29,7 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
+import { FillSelect } from './kit/optionList.js';
 
 const DEFAULT_CLASS_ID = ReferenceFight.defaultClassId;
 const DEFAULT_ENEMY_ID = ReferenceFight.enemyId;
@@ -41,7 +42,6 @@ const SELF_TARGETS = new Set(sandboxConfig.selfTargets);
 const SandboxId = Object.freeze(sandboxConfig.ids);
 const SandboxClass = Object.freeze(sandboxConfig.classes);
 const IntentType = Object.freeze(sandboxConfig.intents);
-const OPTION_TAG = sandboxConfig.tags.option;
 const DIV_TAG = sandboxConfig.tags.div;
 const CLICK_EVENT = DomEvent.Click;
 const panelText = TextGroup(sandboxConfig.textGroups.panels);
@@ -51,18 +51,15 @@ const logText = TextGroup(sandboxConfig.textGroups.log);
 export function InitSandboxEnemies()
 {
     const select = document.getElementById(SandboxId.enemyPicker);
-    select.innerHTML = '';
-    for (const enemy of registries.enemies.all())
-    {
-        const option = document.createElement(OPTION_TAG);
-        option.value = enemy.id;
-        option.textContent = enemy.name || enemy.id;
-        select.appendChild(option);
-    }
-    if (registries.enemies.has(DEFAULT_ENEMY_ID))
-    {
-        select.value = DEFAULT_ENEMY_ID;
-    }
+    const options = registries.enemies.all().map((enemy) => [
+        enemy.id,
+        enemy.name || enemy.id,
+    ]);
+    FillSelect(select, options, {
+        selected: registries.enemies.has(DEFAULT_ENEMY_ID)
+            ? DEFAULT_ENEMY_ID
+            : undefined,
+    });
 }
 
 // The deck a Test deck run keeps for Reset and Apply, until another is chosen.

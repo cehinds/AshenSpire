@@ -48,6 +48,7 @@ import { SelectedCardDef } from './cardEdit.js';
 import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
 import { TextGroup } from './kit/text.js';
+import { FeatureKind } from './kit/features.js';
 import {
     BarrierPoisePerStack,
     StatusLabel,
@@ -81,7 +82,6 @@ const ENEMY_TARGET = inspectorConfig.targets.enemy;
 const SELECTED_ATTRIBUTE = inspectorConfig.selectedAttribute;
 const DEFAULT_CLASS = inspectorConfig.defaults.cardClass;
 const DEFAULT_RARITY = inspectorConfig.defaults.rarity;
-const FeatureKind = Object.freeze(inspectorConfig.featureKinds);
 const EffectOp = Object.freeze(inspectorConfig.effectOps);
 const SELF_TARGET = inspectorConfig.targets.self;
 const SPELL_ABILITY = inspectorConfig.spellAbility;

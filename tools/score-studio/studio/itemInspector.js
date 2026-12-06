@@ -15,6 +15,7 @@ import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
 import { RenderItemCardPreview } from './itemsGallery.js';
 import { TextGroup } from './kit/text.js';
+import { FillSelect } from './kit/optionList.js';
 import itemConfig from './itemInspector.json' with { type: 'json' };
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
@@ -28,7 +29,6 @@ const ItemClass = Object.freeze(itemConfig.classes);
 const ScoreClass = Object.freeze(itemConfig.scoreClasses);
 const ROW_TAG = itemConfig.tags.row;
 const SPAN_TAG = itemConfig.tags.span;
-const OPTION_TAG = itemConfig.tags.option;
 const BUTTON_TAG = itemConfig.tags.button;
 const BUTTON_TYPE = itemConfig.buttonType;
 const SELECTED_ATTRIBUTE = itemConfig.selectedAttribute;
@@ -95,31 +95,23 @@ function fillTraitSelector(selectElement)
     {
         return;
     }
-    for (const selector of ITEM_TRAIT_SELECTORS)
-    {
-        const option = document.createElement(OPTION_TAG);
-        option.value = selector.id;
-        option.textContent = selector.label;
-        selectElement.appendChild(option);
-    }
+    FillSelect(
+        selectElement,
+        ITEM_TRAIT_SELECTORS.map(selector => [
+            selector.id,
+            selector.label,
+        ]),
+    );
 }
 
 function fillTraitFields(fieldElement)
 {
-    const previousField = fieldElement.value;
-    fieldElement.innerHTML = '';
     const gearFields = state.scoring.items?.gearFields || shippedScoring.items?.gearFields || {};
-    for (const [key, field] of Object.entries(gearFields))
-    {
-        const option = document.createElement(OPTION_TAG);
-        option.value = key;
-        option.textContent = `${field.label || key} (${signed(field.weight)})`;
-        fieldElement.appendChild(option);
-    }
-    if (previousField && gearFields[previousField])
-    {
-        fieldElement.value = previousField;
-    }
+    const options = Object.entries(gearFields).map(([key, field]) => [
+        key,
+        `${field.label || key} (${signed(field.weight)})`,
+    ]);
+    FillSelect(fieldElement, options, { keepCurrent: true });
 }
 
 function fillQuickTraits(quickElement)

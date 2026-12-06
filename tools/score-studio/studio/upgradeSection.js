@@ -36,6 +36,12 @@ import { RenderUpgradeTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
+import {
+    FeatureKind,
+    FeatureValue,
+    ParseFeatureValue,
+} from './kit/features.js';
+import { AppendOptionGroups } from './kit/optionList.js';
 
 const Ids = sectionConfig.ids;
 const Text = sectionConfig.text;
@@ -104,17 +110,6 @@ function renderKeywords(definition)
     );
 }
 
-function optionGroup(label, entries)
-{
-    const group = document.createElement(sectionConfig.optgroupTag);
-    group.label = label;
-    for (const [text, value] of entries)
-    {
-        group.append(new Option(text, value));
-    }
-    return group;
-}
-
 function renderAddOptions()
 {
     const select = byId(Ids.addSelect);
@@ -123,19 +118,24 @@ function renderAddOptions()
         return;
     }
     const effectEntries = editConfig.addableEffects.map((op) => [
+        FeatureValue(FeatureKind.effect, op),
         op,
-        `${sectionConfig.addEffectPrefix}${op}`,
     ]);
     const statusKeys = Object.keys(state.scoring?.statuses || {}).sort();
     const statusEntries = statusKeys.map((status) => [
+        FeatureValue(FeatureKind.status, status),
         TokenLabel(status),
-        `${sectionConfig.addStatusPrefix}${status}`,
     ]);
-    select.append(optionGroup(StudioText(Text.effectsGroup), effectEntries));
-    if (statusEntries.length)
-    {
-        select.append(optionGroup(StudioText(Text.statusesGroup), statusEntries));
-    }
+    AppendOptionGroups(select, [
+        {
+            label: StudioText(Text.effectsGroup),
+            options: effectEntries,
+        },
+        {
+            label: StudioText(Text.statusesGroup),
+            options: statusEntries,
+        },
+    ]);
 }
 
 // The rolled upgrades the game adds after this one come from Game content, so they are read-only.
@@ -181,21 +181,21 @@ function applyCost(burst, pool, input)
 function addPicked()
 {
     const select = byId(Ids.addSelect);
-    const chosen = select.value;
-    const effectPrefix = sectionConfig.addEffectPrefix;
-    const statusPrefix = sectionConfig.addStatusPrefix;
-    if (chosen.startsWith(effectPrefix))
+    const parsed = ParseFeatureValue(select.value);
+    if (!parsed)
     {
-        const op = chosen.slice(effectPrefix.length);
-        select.value = '';
-        mutateUpgrade(definition => AddUpgradeEffect(definition, op));
         return;
     }
-    if (chosen.startsWith(statusPrefix))
+    if (parsed.kind === FeatureKind.effect)
     {
-        const status = chosen.slice(statusPrefix.length);
         select.value = '';
-        mutateUpgrade(definition => AddUpgradeStatus(definition, status, state.scoring));
+        mutateUpgrade(definition => AddUpgradeEffect(definition, parsed.id));
+        return;
+    }
+    if (parsed.kind === FeatureKind.status)
+    {
+        select.value = '';
+        mutateUpgrade(definition => AddUpgradeStatus(definition, parsed.id, state.scoring));
     }
 }
 

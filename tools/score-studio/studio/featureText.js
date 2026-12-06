@@ -12,19 +12,19 @@ import { TagTriggerSentences } from './effectText.js';
 import { TextGroup } from './kit/text.js';
 import { DomEvent } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
+import {
+    FeatureKind,
+    ParseFeatureValue,
+} from './kit/features.js';
 
 // Each effect op's ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry.
 export const EFFECT_SCORE_KEYS = Object.freeze(featureConfig.effectScoreKeys);
-const FeatureKind = Object.freeze(featureConfig.featureKinds);
 // Statuses, keywords and tags have player text in the game; effects and costs do not.
 // So effects and costs get no "Does" line rather than a gap.
 const KINDS_WITH_GAME_TEXT = new Set(featureConfig.kindsWithGameText);
-// The prefix of an Add feature value (prefix:key) and the feature kind it names.
-const FEATURE_VALUE_KINDS = Object.freeze(featureConfig.featureValueKinds);
 const COST_PART_KEYS = new Set(featureConfig.costPartKeys);
 const BONUS_POISE_EFFECT = featureConfig.bonusPoiseEffect;
 const BONUS_POISE_STATUS = featureConfig.bonusPoiseStatus;
-const FEATURE_VALUE_SEPARATOR = featureConfig.featureValueSeparator;
 const featureInfoText = TextGroup(featureConfig.textGroup);
 const FeatureClass = Object.freeze(featureConfig.classes);
 const TITLE_LINE_BREAK = featureConfig.titleLineBreak;
@@ -383,16 +383,9 @@ export function WireInfoButtons(container, rowSelector)
 // The feature an Add feature value (prefix:key) names, described, or null.
 export function FeatureValueInfo(value)
 {
-    if (!value)
-    {
-        return null;
-    }
-    const separatorIndex = value.indexOf(FEATURE_VALUE_SEPARATOR);
-    const prefix = value.slice(0, separatorIndex);
-    const key = value.slice(separatorIndex + 1);
-    const kind = FEATURE_VALUE_KINDS[prefix];
-    return kind
-        ? DescribeFeature(kind, key)
+    const parsed = ParseFeatureValue(value);
+    return parsed
+        ? DescribeFeature(parsed.kind, parsed.id)
         : null;
 }
 

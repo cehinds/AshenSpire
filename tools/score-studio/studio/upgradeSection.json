@@ -29,9 +29,6 @@
     "derivedEntry": "cardsTab.upgradeSection.derivedEntry",
     "derivedSeparator": "cardsTab.upgradeSection.derivedSeparator"
   },
-  "addEffectPrefix": "effect:",
-  "addStatusPrefix": "status:",
-  "optgroupTag": "optgroup",
   "removeAttribute": "data-upg-remove",
   "removeDataset": "upgRemove",
   "bindings": [
