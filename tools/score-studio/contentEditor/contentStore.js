@@ -1,6 +1,7 @@
 // The game files the editor has open, one OpenFileStore each; sections only read from them.
 import { OpenFileStore } from './openFileStore.js';
 import { MatchesFilter } from './entryFilter.js';
+import { LoadEntryTemplates } from './entryTemplates.js';
 
 const FOLDER_SEPARATOR = '/';
 
@@ -12,9 +13,12 @@ export class ContentStore
         indent,
         onChange,
         folderFilters = {},
+        templateSource = null,
     )
     {
         this.folderFilters = folderFilters;
+        this.templateSource = templateSource;
+        this.filterTemplates = new Map();
         this.api = api;
         this.indent = indent;
         this.onChange = onChange;
@@ -86,7 +90,34 @@ export class ContentStore
             return paths;
         }
         await Promise.all(paths.map((path) => this.Load(path)));
-        return paths.filter((path) => MatchesFilter(this.Root(path), filter));
+        await this.LoadFilterTemplates(folder, filter);
+        return paths.filter((path) => this.PassesFilter(folder, path, this.Root(path)));
+    }
+
+    // A filter that names a templates kind reads each sheet resolved over its template, since a
+    // sheet may inherit the filtered field. Loaded once per folder.
+    async LoadFilterTemplates(folder, filter)
+    {
+        if (!filter.templates || this.filterTemplates.has(folder))
+        {
+            return;
+        }
+        const templates = await LoadEntryTemplates(
+            { templates: filter.templates },
+            this.templateSource,
+            this,
+        );
+        this.filterTemplates.set(folder, templates);
+    }
+
+    // True when the file's value, resolved over its template, passes the folder's filter.
+    PassesFilter(folder, path, value)
+    {
+        const templates = this.filterTemplates.get(folder);
+        const resolved = templates
+            ? templates.ResolvedValue(value, path)
+            : value;
+        return MatchesFilter(resolved, this.folderFilters?.[folder]);
     }
 
     MarkChanged(path)
@@ -106,7 +137,7 @@ export class ContentStore
         const filter = this.folderFilters?.[folder];
         return this.LoadedFiles()
             .filter((file) => file.path.startsWith(start))
-            .filter((file) => MatchesFilter(file.value, filter))
+            .filter((file) => !filter || this.PassesFilter(folder, file.path, file.value))
             .sort((first, second) => first.path.localeCompare(second.path))
             .map((file) => file.value);
     }
