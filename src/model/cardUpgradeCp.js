@@ -8,6 +8,7 @@ import { ExpandCustomTags } from './customTags.js';
 import {
     CardScoreReferenceContext,
     ProjectCardMechanicalValues,
+    ProjectEffectsLikeCard,
 } from './cardMechanicalProjection.js';
 
 const RARITY_LADDER = Object.freeze(['common', 'uncommon', 'rare']);
@@ -268,18 +269,15 @@ export function CardDefinitionToScoreFace(
     const statuses = [];
     AddEffectsToFace(face, statuses, def.effects, def, scoring);
     // A trigger's effects take the same mechanical-value projection as the card's own effects.
-    const { triggers: ownTriggers, ...withoutTriggers } = def;
-    const projectEffects = (effects) => ProjectCardMechanicalValues(
-        {
-            ...withoutTriggers,
-            effects,
-        },
+    const projectEffects = (effects) => ProjectEffectsLikeCard(
+        def,
+        effects,
         {
             registries: reference.registries,
             rules: OwnValueRules(reference.rules),
             projectionScope,
         },
-    ).card.effects;
+    );
     AddTriggerEffects(face, statuses, def, scoring, projectEffects);
     face.statuses = statuses;
     if (def.ramp && !face.tags.includes('ramp.honed'))

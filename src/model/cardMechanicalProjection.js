@@ -419,6 +419,16 @@ function MechanicalFieldValues(card, tokens, bindings, registries)
 
 // Frozen projected card, per-effect mechanic values and the visible token map.
 // No combat stance, enemy mitigation or invented CP pins.
+/**
+ * A list of effects the card does not carry itself (a trigger's `do`), valued as the card's own
+ * effects are: formula amounts become their numbers.
+ */
+export function ProjectEffectsLikeCard(def, effects, options = {})
+{
+  const { triggers: ownTriggers, ...withoutTriggers } = def;
+  return ProjectCardMechanicalValues({ ...withoutTriggers, effects }, options).card.effects;
+}
+
 export function ProjectCardMechanicalValues(def, { registries, rules, projectionScope } = {})
 {
   const operation = probeScopes.get(projectionScope);

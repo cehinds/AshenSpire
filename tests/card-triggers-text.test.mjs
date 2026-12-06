@@ -112,3 +112,13 @@ test('a tag filter is said in the trigger sentence', () =>
         `${PLAIN_TEXT} When you play a card, if the card is tagged fire, if the target is tagged undead: Gain 3 Block.`,
     );
 });
+
+test('a formula trigger amount reads as the number it equals', () =>
+{
+    const literal = TextFromEffects(withTrigger({ do: [{ op: 'block', target: 'self', amount: 5 }] }));
+    const formula = TextFromEffects(withTrigger({
+        do: [{ op: 'block', target: 'self', amount: { f: 'add', args: [2, 3] } }],
+    }));
+    assert.match(literal, /Gain 5 Block\.$/);
+    assert.equal(formula, literal);
+});
