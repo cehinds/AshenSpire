@@ -1693,6 +1693,30 @@ async function assertDeferredEditRevertsToWhatTheGameHeld(browser, server)
     await page.close();
 }
 
+const ACTED_HP = 5;
+const WATCHED_HP = 3;
+
+// An action, then an edit, then Revert all: the edit goes back first, then the action, so the
+// fight ends where it began (the action's own order must not depend on when its answer came).
+async function assertActionThenEditRevertsInOrder(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await RunDebugActionInStudio(page, 'setHp', {
+        targetId: ENEMY_ID,
+        value: ACTED_HP,
+    });
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, ACTED_HP, 'the action landed');
+    await setHpAndWaitForAnswer(page, WATCHED_HP, ACTED_HP);
+    assert.equal((await EngineFight(page)).enemyHp, WATCHED_HP, 'the edit landed');
+    await revertAllInState(page);
+    await Pause(1500);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'Revert all ends where it began');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -1718,6 +1742,7 @@ async function run()
         await assertReplayedActionReverts(browser, server);
         await assertUndoOrderIsApplyOrder(browser, server);
         await assertKeptActionStaysKept(browser, server);
+        await assertActionThenEditRevertsInOrder(browser, server);
         await assertRevertAllAfterRewind(browser, server);
         await assertRejectedEditIsNotUndone(browser, server);
         await assertRejectedEditAfterSuccessReverts(browser, server);
