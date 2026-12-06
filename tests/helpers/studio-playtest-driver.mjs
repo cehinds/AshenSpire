@@ -220,3 +220,35 @@ export function FocusedId(page)
 {
     return page.evaluate(() => document.activeElement?.id ?? null);
 }
+
+/** The text of each hand card, in order. */
+export function HandTexts(page)
+{
+    return GameFrame(page).evaluate(
+        (selector) => [...document.querySelectorAll(selector)]
+            .map((card) => card.innerText.replace(/\s+/g, ' ')),
+        HAND_CARD,
+    );
+}
+
+/** The live edit bar's text, or null while it is hidden. */
+export function LiveBarText(page)
+{
+    return page.evaluate(() =>
+    {
+        const bar = document.querySelector('.live-bar');
+        return bar && !bar.hidden
+            ? bar.innerText.replace(/\s+/g, ' ')
+            : null;
+    });
+}
+
+/** The effects of a card as Studio holds them now. */
+export function StudioCardEffects(page, cardId)
+{
+    return page.evaluate(async (id) =>
+    {
+        const studio = await import('/tools/score-studio/studio/studioState.js');
+        return JSON.stringify(studio.state.cards.find((card) => card.id === id)?.effects);
+    }, cardId);
+}

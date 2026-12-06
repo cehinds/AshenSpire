@@ -18,6 +18,7 @@ import {
     LiveChanges,
     RecomputeLiveChanges,
     RestoreLiveValues,
+    SetLiveBusy,
 } from './liveEditState.js';
 
 const TEXT_ROOT = 'workspaceHosted.live.guard';
@@ -82,12 +83,20 @@ export function RevertLiveChanges()
 export async function KeepLiveChanges()
 {
     const { records } = LiveChanges();
-    await SaveStudioFiles();
-    if (records.some((change) => change.kind === KIND_RULES))
+    SetLiveBusy(true);
+    try
     {
-        await ExportGameContent();
+        await SaveStudioFiles();
+        if (records.some((change) => change.kind === KIND_RULES))
+        {
+            await ExportGameContent();
+        }
+        CaptureLiveBaseline();
     }
-    CaptureLiveBaseline();
+    finally
+    {
+        SetLiveBusy(false);
+    }
 }
 
 /** Writes the Game rules drafts and plays a new fight; the card changes are sent to it again. */

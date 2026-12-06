@@ -34,6 +34,7 @@ const store = {
     sent: new Map(),
     liveValues: new Map(),
     requests: 0,
+    busy: false,
 };
 
 function clone(value)
@@ -330,3 +331,22 @@ export function InstallLiveEdits()
 }
 
 export { KIND_CARD, KIND_LIVE, KIND_RULES };
+
+/** True when this fight value (a Watch path like e1.hp) was set from Studio and not yet kept. */
+export function IsLiveValue(path)
+{
+    return store.liveValues.has(path);
+}
+
+/** Marks a slow action (Keep writes files) as running, so the bar says so. */
+export function SetLiveBusy(busy)
+{
+    store.busy = busy;
+    notify();
+}
+
+/** True while Keep or Restart is working. */
+export function IsLiveBusy()
+{
+    return store.busy;
+}

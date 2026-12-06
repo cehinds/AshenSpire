@@ -135,12 +135,14 @@ export function CreatePatcher({
     combat,
     screenOf,
     builders,
+    applied,
 })
 {
     function finish(request, failures)
     {
         const screen = screenOf(combat());
         screen?.Refresh?.();
+        applied?.();
         post(toStudio.result, {
             requestId: request.requestId,
             applied: request.changes.length - failures.length,

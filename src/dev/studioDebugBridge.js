@@ -133,6 +133,7 @@ function createBridge(win, params, builders)
         combat: currentCombat,
         screenOf: CombatScreenOf,
         builders,
+        applied: () => view.combat && postSnapshot(view.combat),
     });
     const causeTree = CreateCauseTree({
         post,

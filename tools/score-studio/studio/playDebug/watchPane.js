@@ -1,6 +1,10 @@
 // The Watch pane: live state for both sides of the fight, redrawn after every command. Values that
 // changed light up; any row can be pinned to the top, and so can a typed field or sum.
 import config from './playWatch.json' with { type: 'json' };
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { IsLiveValue, SetLiveValue, SubscribeLiveChanges } from './liveEditState.js';
+import { StudioText } from '../../studioText.js';
+import { DomEvent, KeyName } from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import {
     AppendControls,
@@ -24,6 +28,7 @@ import {
     SubscribeWatch,
     UnpinExpression,
     WatchSnapshotNow,
+    WatchValueAt,
 } from './watchState.js';
 import { WatchGroups } from './watchTree.js';
 
@@ -65,6 +70,62 @@ function pinButton(path)
     return button;
 }
 
+const EDIT_TEXT = 'workspaceHosted.live.edit';
+const PATH_SEPARATOR = '.';
+
+// A fighter value the game lets Studio set (its HP, block, resources) can be edited in place.
+function isEditable(item)
+{
+    const field = item.path.split(PATH_SEPARATOR).at(-1);
+    return protocol.patch.live.fields.includes(field)
+        && typeof WatchValueAt(item.path) === 'number';
+}
+
+function commitEdit(item, input)
+{
+    const number = Number(input.value);
+    if (input.value !== '' && Number.isFinite(number))
+    {
+        SetLiveValue(item.path, number, WatchValueAt(item.path));
+    }
+}
+
+function startEdit(item, valueCell)
+{
+    const input = El(tags.input, config.editInput.class);
+    input.type = config.editInput.type;
+    input.value = String(WatchValueAt(item.path));
+    input.setAttribute('aria-label', StudioText(`${EDIT_TEXT}.label`, { path: item.path }));
+    const stop = () => input.replaceWith(valueCell);
+    input.addEventListener(DomEvent.KeyDown, (event) =>
+    {
+        if (event.key === KeyName.Enter)
+        {
+            commitEdit(item, input);
+            stop();
+        }
+        if (event.key === KeyName.Escape)
+        {
+            stop();
+        }
+    });
+    input.addEventListener(DomEvent.Blur, stop);
+    valueCell.replaceWith(input);
+    input.focus();
+}
+
+function makeEditable(row, item)
+{
+    const valueCell = row.querySelector(`.${classes.value}`);
+    valueCell.title = StudioText(`${EDIT_TEXT}.tip`);
+    valueCell.style.cursor = 'text';
+    valueCell.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        startEdit(item, valueCell);
+    });
+}
+
 function valueRow(item)
 {
     const changePath = item.valuePath ?? item.path;
@@ -75,11 +136,16 @@ function valueRow(item)
             changedClass(IsWatchChanged(changePath)),
             item.muted && classes.muted,
             item.path === LocatedWatchPath() && classes.located,
+            IsLiveValue(item.path) && classes.live,
         ),
     );
     row.title = item.path;
     row.setAttribute(config.rowPathAttribute, item.path);
     row.append(pinButton(item.path));
+    if (isEditable(item))
+    {
+        makeEditable(row, item);
+    }
     return row;
 }
 
@@ -199,7 +265,14 @@ export function CreateWatchPane()
         count: NO_ITEMS,
         tries: NO_ITEMS,
     };
-    const forget = SubscribeWatch(() => drawBody(body, seen));
+    const redraw = () => drawBody(body, seen);
+    const stopWatch = SubscribeWatch(redraw);
+    const stopLive = SubscribeLiveChanges(redraw);
+    const forget = () =>
+    {
+        stopWatch();
+        stopLive();
+    };
     const root = PaneRoot(forget);
     root.append(pinForm(problem), problem, body);
     drawBody(body, seen);

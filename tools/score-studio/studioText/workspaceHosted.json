@@ -196,6 +196,7 @@
     "bar": {
       "one": "1 live change",
       "many": "{count} live changes",
+      "saving": "Saving…",
       "keep": "Keep",
       "keepTip": "Write the changes through Studio's normal save. The fight goes on with them.",
       "revert": "Revert all",

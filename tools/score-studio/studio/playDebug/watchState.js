@@ -172,3 +172,9 @@ export function LocateCount()
 {
     return state.locateCount;
 }
+
+/** The value at this path in the latest snapshot, or undefined. */
+export function WatchValueAt(path)
+{
+    return ValueAtPath(state.tree, path);
+}

@@ -9,7 +9,7 @@ import {
     RestartWithChanges,
     RevertLiveChanges,
 } from './liveEditActions.js';
-import { LiveChanges, SubscribeLiveChanges } from './liveEditState.js';
+import { IsLiveBusy, LiveChanges, SubscribeLiveChanges } from './liveEditState.js';
 
 const { classes, tags } = config;
 const TEXT_ROOT = 'workspaceHosted.live.bar';
@@ -50,6 +50,14 @@ function paint(bar)
     if (bar.hidden)
     {
         bar.replaceChildren();
+        return;
+    }
+    if (IsLiveBusy())
+    {
+        bar.replaceChildren(
+            El(tags.text, classes.count, countText(counts.total)),
+            El(tags.text, classes.restart, words('saving')),
+        );
         return;
     }
     const parts = [
