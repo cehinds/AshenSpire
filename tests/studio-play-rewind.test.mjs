@@ -11,6 +11,8 @@ import {
     SetDispatchObserver,
     UnregisterCombatScreen,
 } from '../src/engine/dispatchObserver.js';
+import { dispatch } from '../src/engine/combat.js';
+import { restoreCombatSnapshot, serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { CreateCollector } from '../tools/score-studio/studio/playDebug/replayCollector.js';
 import { ReplaySteps } from '../tools/score-studio/studio/playDebug/replayStream.js';
 import {
@@ -225,4 +227,71 @@ test('the state patch puts every edited record at its value after the checkpoint
     const at3 = StatePatchAt(journal, 3, 'record', baseline);
     assert.deepEqual(at3.find((change) => change.id === 'a').value, { v: 1 });
     assert.deepEqual(StatePatchAt([], 3, 'record', baseline), []);
+});
+
+test('the game restores a checkpoint, plays the commands after it and mounts the fight at the target', () =>
+{
+    const fake = FakeWindow();
+    const reference = SeededFight();
+    const mounted = [];
+    InstallStudioDebugBridge(fake.win, new URLSearchParams(), {
+        restoreFight: (snapshot) => restoreCombatSnapshot({
+            registries: reference.registries,
+            rng: reference.rng,
+            snapshot,
+            trustedProfile: true,
+        }),
+        resumeFromSnapshot: (snapshot, combat) =>
+        {
+            mounted.push(combat);
+            RegisterCombatScreen(combat, SCREEN);
+        },
+    });
+    SendToGame(fake, protocol.toGame.hello, {
+        badgeText: '',
+        checkpointEvery: 2,
+    });
+    const first = SeededFight();
+    RegisterCombatScreen(first, SCREEN);
+    const enemyId = first.enemies[FIRST].id;
+    const commands = [8, 7, 6, 5].map((value) => (
+        {
+            type: 'debugAction',
+            action: 'setHp',
+            args: {
+                targetId: enemyId,
+                value,
+            },
+        }
+    ));
+    const afterThree = [];
+    commands.forEach((command, at) =>
+    {
+        dispatch(first, command);
+        if (at === 2)
+        {
+            afterThree.push(JSON.stringify(serializeCombatSnapshot(first)));
+        }
+    });
+    SendToGame(fake, protocol.rewind.toGame.restore, {
+        target: 3,
+        index: 2,
+        steps: [commands[2]],
+    });
+    const reply = fake.posted.find((message) => message.kind === protocol.rewind.toStudio.restored);
+    assert.ok(reply, 'the fight was mounted');
+    assert.equal(reply.payload.index, 3);
+    assert.equal(JSON.stringify(serializeCombatSnapshot(mounted[FIRST])), afterThree[FIRST]);
+    SendToGame(fake, protocol.rewind.toGame.restore, {
+        target: 3,
+        index: 1,
+        steps: [],
+    });
+    assert.ok(
+        fake.posted.some((message) => message.kind === protocol.rewind.toStudio.none),
+        'a point with no checkpoint is answered with none, so Studio reloads',
+    );
+    UnregisterCombatScreen(mounted[FIRST]);
+    UnregisterCombatScreen(first);
+    SetDispatchObserver(null);
 });
