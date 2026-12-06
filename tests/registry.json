@@ -21653,6 +21653,21 @@
         "SafeData caps depth, marks cycles and drops functions": true
       }
     },
+    "tests/studio-debug-inspect.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a path reads nested values and a $ segment reads the scope": true,
+        "a template fills only when every value is plain": true,
+        "the innermost object under the pointer wins, then the order of the targets": true,
+        "a fixed-value target and a generic part of the screen are found": true,
+        "an enemy shows its live values and the name of its definition": true,
+        "a card in hand shows its zone and effects, found by its instance id": true,
+        "a status shows its stacks on the combatant that carries it": true,
+        "an object with no live record still describes itself from the page": true
+      }
+    },
     "tests/studio-draft-conflicts.test.mjs": {
       "category": "general",
       "$note": "With the editor server running, a drafted file is checked against the disk text the draft was",
