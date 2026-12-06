@@ -444,3 +444,43 @@ test('replaying the debug exhaust on the same seed gives the same fight', () =>
     assert.deepEqual(ids(second), ids(first));
     assert.equal(second.queue.length, 0);
 });
+
+const CHARGING_ENEMY_ID = 'fellWarden';
+const CHARGING_MOVE = 'heldBlade';
+const OTHER_MOVE = 'caneStrike';
+
+function chargingFight()
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    return createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: [CHARGING_ENEMY_ID],
+    });
+}
+
+test('forcing a move while the enemy is charging one is refused and changes nothing', () =>
+{
+    const combat = chargingFight();
+    const enemy = combat.enemies[FIRST];
+    act(combat, 'forceMove', {
+        targetId: enemy.id,
+        moveId: CHARGING_MOVE,
+    });
+    dispatch(combat, { type: 'endTurn' });
+    assert.equal(enemy.pendingMove?.moveId, CHARGING_MOVE, 'the move is charging');
+    const intentBefore = JSON.stringify(enemy.intent);
+    assert.throws(() => act(combat, 'forceMove', {
+        targetId: enemy.id,
+        moveId: OTHER_MOVE,
+    }), /is charging/);
+    assert.equal(enemy.pendingMove.moveId, CHARGING_MOVE);
+    assert.equal(JSON.stringify(enemy.intent), intentBefore);
+});
