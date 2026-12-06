@@ -138,3 +138,20 @@ test('content-build --check fails on a stale vocabulary module', () =>
     assert.notEqual(result.status, 0);
     assert.match(`${result.stdout}${result.stderr}`, /Stale src\/content\/generated\/ruleVocab\.js/);
 });
+
+test('the runtime compatibility hash covers the handler modules and the vocabulary data', async () =>
+{
+    const { collectMechanicsRuntimeArtifacts } = await import('../tools/game-config.mjs');
+    const config = JSON.parse(readFileSync(join(REAL_ROOT, VOCAB_CONFIG_RELATIVE), 'utf8'));
+    const hashed = collectMechanicsRuntimeArtifacts().map((entry) => entry.path);
+    const expected = [
+        'src/model/formulaHandlers.js',
+        'src/engine/conditionHandlers.js',
+        config.generatedModule,
+        ...Object.values(config.vocabularies).map((name) => `${config.gameDirectory}/${name}`),
+    ];
+    for (const path of expected)
+    {
+        assert.ok(hashed.includes(path), `${path} is part of the runtime pin`);
+    }
+});
