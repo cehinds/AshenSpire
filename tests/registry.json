@@ -503,6 +503,7 @@
       "elsewhere": {
         "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tests/character-replay-coverage.test.mjs": "exports runCharacterReplayCoverageTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
     },
