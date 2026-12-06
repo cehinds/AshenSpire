@@ -99,6 +99,32 @@ export function applyStatus(ctx, target, statusId, stacks = 1, source = null, op
   return result;
 }
 
+// A fresh status instance: meter and proc statuses count in their meter, the rest in stacks.
+function newStatusInstance(def) {
+  const inst = { stacks: 0 };
+  if (def.meter) inst.meter = { value: 0, max: def.meter.max };
+  else if (def.proc) inst.meter = { value: 0, max: def.proc.threshold };
+  return inst;
+}
+
+/**
+ * SetStatusTotal(ctx, target, statusId, total) — sets a status to an absolute total, creating the
+ * instance the way applyStatusRaw does (so a meter or proc status has its meter). Nothing fires:
+ * no applied event, no gain hooks, no meter fill. Used to load a saved fight; a total of 0 or less
+ * clears the status.
+ */
+export function SetStatusTotal(ctx, target, statusId, total) {
+  if (!target) return;
+  if (total <= 0) {
+    delete target.statuses[statusId];
+    return;
+  }
+  const def = statusDefinition(ctx, statusId);
+  const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
+  if (inst.meter) inst.meter.value = total;
+  else inst.stacks = total;
+}
+
 function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {
   if (!(fixCoreEnabled(ctx) && fixCoreRules(ctx, target).statuses.overrides?.[statusId]) && Control.applyExpansionActiveStatus(ctx, target, statusId, stacks, source)) return;
   const def = statusDefinition(ctx, statusId);
@@ -130,12 +156,7 @@ function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {
     }
   }
 
-  let inst = target.statuses[statusId];
-  if (!inst) {
-    inst = target.statuses[statusId] = { stacks: 0 };
-    if (def.meter) inst.meter = { value: 0, max: def.meter.max };
-    else if (def.proc) inst.meter = { value: 0, max: def.proc.threshold };
-  }
+  const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
 
   switch (def.stackMode) {
     case 'add':

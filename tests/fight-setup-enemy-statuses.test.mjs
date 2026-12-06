@@ -7,6 +7,8 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
+import { applyStatus, getStacks, SetStatusTotal } from '../src/engine/statuses.js';
+import { DescribeFight } from '../src/dev/studioDebugDescribe.js';
 import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
 import { FightSetupPlan, SetEnemyStatusTotals } from '../src/dev/fightSetup.js';
 
@@ -142,3 +144,26 @@ test('a saved status that skips the turn shows on the first intent', () =>
     SetEnemyStatusTotals(after, skipRows);
     assert.notEqual(after.enemies[FIRST].intent.kind, SKIP_INTENT, 'setting it later is too late');
 });
+
+const PROC_STATUSES = ['bleed', 'frost'];
+const PROC_TOTAL = 3;
+const ONE_MORE = 1;
+
+for (const status of PROC_STATUSES)
+{
+    test(`a saved ${status} reloads at its total and keeps applying`, () =>
+    {
+        const source = fight([SOLDIER_ID]);
+        SetStatusTotal(source, source.enemies[FIRST], status, PROC_TOTAL);
+        const description = DescribeFight(source);
+        const saved = description.enemies[FIRST].statuses;
+        assert.deepEqual(saved.find((entry) => entry.status === status)?.stacks, PROC_TOTAL);
+        const setup = FightSetupOf(description, RECORDING, 'fight_x', 'Saved');
+        const loaded = fight([SOLDIER_ID]);
+        SetEnemyStatusTotals(loaded, FightSetupPlan(setup).enemyStatusRows);
+        const enemy = loaded.enemies[FIRST];
+        assert.equal(getStacks(enemy, status), PROC_TOTAL, 'it reloads at the saved total');
+        assert.doesNotThrow(() => applyStatus(loaded, enemy, status, ONE_MORE));
+        assert.equal(getStacks(enemy, status), PROC_TOTAL + ONE_MORE, 'one more adds to it');
+    });
+}

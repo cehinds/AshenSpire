@@ -3,6 +3,7 @@
 // The game's own ?shot=combat poses do the work.
 import { fightSetupConfig as setupConfig } from '../content/generated/fightSetupConfig.js';
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
+import { SetStatusTotal } from '../engine/statuses.js';
 
 const { messages, limits, paths } = setupConfig;
 const paramOf = Object.fromEntries(setupConfig.paramNames
@@ -11,7 +12,6 @@ const INLINE_START = '{';
 const FIRST_LINE = 1;
 const MIN_COUNT = 1;
 const NO_LINES = [];
-const NO_COUNT = 0;
 const NOT_PRESENT = undefined;
 const NOT_FOUND = -1;
 const PROBLEM_JOIN = ' ';
@@ -500,27 +500,8 @@ export function SetEnemyStatusTotals(combat, enemyStatusRows)
             {
                 delete enemy.statuses[status];
             });
-        totals.forEach((stacks, status) => setStatusTotal(combat, enemy, status, stacks));
+        totals.forEach((stacks, status) => SetStatusTotal(combat, enemy, status, stacks));
     });
-}
-
-function setStatusTotal(combat, enemy, status, stacks)
-{
-    const held = enemy.statuses[status] ?? { stacks: NO_COUNT };
-    const meter = combat.registries?.statuses?.get(status)?.meter;
-    if (meter && !held.meter)
-    {
-        held.meter = {
-            value: NO_COUNT,
-            max: meter.max,
-        };
-    }
-    held.stacks = stacks;
-    if (held.meter)
-    {
-        held.meter.value = stacks;
-    }
-    enemy.statuses[status] = held;
 }
 
 /** The setups a parsed file holds: a document with a list under `listKey`, a list, or one setup. */
