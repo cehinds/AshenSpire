@@ -29,6 +29,7 @@
       "choice": "Pick a side first."
     },
     "noKind": "Pick a condition first.",
+    "duplicate": "That breakpoint is already in the list.",
     "kinds": {
       "$note": "One entry per kind in breakpointKinds.json: its name, the words of its rules and its inputs.",
       "cardPlayed": {

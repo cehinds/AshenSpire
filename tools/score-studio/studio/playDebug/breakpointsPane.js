@@ -142,7 +142,7 @@ function buildForm(problem)
     function add()
     {
         const values = valuesOf(state.controls);
-        const missing = RuleProblem(select.value, values);
+        const missing = RuleProblem(select.value, values, BreakpointRules());
         problem.textContent = missing
             ? BreakpointWords(missing)
             : NO_TEXT;
@@ -155,7 +155,12 @@ function buildForm(problem)
 
     drawInputs();
     OnEnter(inputs, add);
-    form.append(select, inputs, PaneButton(BreakpointWords('add'), BreakpointWords('addTip'), add));
+    form.append(
+        PaneNote(BreakpointWords('kindLabel'), classes.muted),
+        select,
+        inputs,
+        PaneButton(BreakpointWords('add'), BreakpointWords('addTip'), add),
+    );
     return form;
 }
 

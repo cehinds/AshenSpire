@@ -56,8 +56,19 @@ function inputOf(kind, key)
     return kind.inputs.find((input) => input.key === key);
 }
 
-/** The problem word key of these inputs for this kind, or null when the rule can be made. */
-export function RuleProblem(kindId, inputs)
+function isSameRule(rule, kindId, inputs)
+{
+    const kind = BreakpointKind(kindId);
+    return rule.kind === kindId
+        && rule.value === cleanValue(kind, inputs)
+        && rule.side === inputs?.side;
+}
+
+/**
+ * The problem word key of these inputs for this kind, or null when the rule can be made. With the
+ * rules already made, a copy of one is a problem too.
+ */
+export function RuleProblem(kindId, inputs, rules = NO_ITEMS)
 {
     const kind = BreakpointKind(kindId);
     if (!kind)
@@ -77,8 +88,12 @@ export function RuleProblem(kindId, inputs)
         }
         return !input.optional && String(value ?? NO_TEXT).trim() === NO_TEXT;
     });
-    return bad
-        ? `needs.${bad.input}`
+    if (bad)
+    {
+        return `needs.${bad.input}`;
+    }
+    return rules.some((rule) => isSameRule(rule, kindId, inputs))
+        ? 'duplicate'
         : null;
 }
 

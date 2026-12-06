@@ -130,9 +130,15 @@ export function SetBreakpointsReplaying(replaying)
     flags.replaying = replaying;
 }
 
+/** Reads one message of the game's stream for breakpoint hits. */
+export function HandleBreakpointMessage(kind, payload)
+{
+    StreamHandlers.get(kind)?.(payload);
+}
+
 /** Starts reading the stream for breakpoint hits. Call once. */
 export function InstallBreakpointHits()
 {
-    ObservePlayDebug((kind, payload) => StreamHandlers.get(kind)?.(payload));
+    ObservePlayDebug(HandleBreakpointMessage);
     SubscribePlayDebug(onState);
 }

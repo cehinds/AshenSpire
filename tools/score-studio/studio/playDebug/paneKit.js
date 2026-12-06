@@ -10,6 +10,7 @@ const TYPE_ATTRIBUTE = 'type';
 const NUMBER_TYPE = 'number';
 const TEXT_TYPE = 'text';
 const CLASS_JOIN = ' ';
+const ARIA_LABEL = 'aria-label';
 const LIST_ID_PREFIX = 'dbg-list-';
 let nextListNumber = 1;
 
@@ -27,6 +28,7 @@ export function PaneButton(label, tip, press)
     const button = El(tags.button, classes.tool, label);
     button.type = tags.button;
     button.title = tip;
+    button.setAttribute(ARIA_LABEL, tip);
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

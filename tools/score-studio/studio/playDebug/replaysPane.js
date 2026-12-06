@@ -176,8 +176,8 @@ function replayRow(record)
     BindMenu(menu, () => menuEntries(record));
     row.append(
         label,
-        El(tags.span, classes.value, `${glyphs.of} ${record.commands.length}`),
         step,
+        El(tags.span, classes.value, `${glyphs.of} ${record.commands.length}`),
         PaneButton(glyphs.play, ReplayWords('playTip'), () => PlayReplay(record, step.value)),
         menu,
     );

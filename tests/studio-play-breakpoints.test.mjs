@@ -242,3 +242,57 @@ test('rules persist per project and count their hits', async () =>
     store.ResetBreakpointHits();
     assert.equal(store.BreakpointRules()[FIRST].hits, 0);
 });
+
+test('a copy of a rule already in the list is refused', () =>
+{
+    const made = rule('cardPlayed', { value: CARD });
+    assert.equal(RuleProblem('cardPlayed', { value: CARD }, [made]), 'duplicate');
+    assert.equal(RuleProblem('cardPlayed', { value: OTHER_CARD }, [made]), null);
+    const hp = rule('hpBelow', {
+        side: 'player',
+        value: LOW_HP,
+    });
+    assert.equal(RuleProblem('hpBelow', {
+        side: 'enemy',
+        value: LOW_HP,
+    }, [hp]), null);
+});
+
+test('a matching event counts a hit and writes a breakpoint row; a replay is left alone', async () =>
+{
+    const stored = new Map();
+    globalThis.location = {
+        hostname: 'localhost',
+        pathname: '/tools/score-studio/',
+    };
+    globalThis.localStorage = {
+        getItem: (key) => stored.get(key) ?? null,
+        setItem: (key, value) => stored.set(key, value),
+    };
+    const store = await import('../tools/score-studio/studio/playDebug/breakpointStore.js');
+    const hits = await import('../tools/score-studio/studio/playDebug/breakpointHits.js');
+    const { OutputLog } = await import(
+        '../tools/score-studio/studio/workspace/hosted/outputLog.js'
+    );
+    store.BreakpointRules().forEach((made) => store.RemoveBreakpoint(made.id));
+    const added = store.AddBreakpoint('cardPlayed', { value: CARD });
+    const payload = {
+        seq: 1,
+        events: [
+            {
+                type: 'cardPlayed',
+                cardId: CARD,
+            },
+        ],
+    };
+    hits.SetBreakpointsReplaying(true);
+    hits.HandleBreakpointMessage('events', payload);
+    assert.equal(store.BreakpointRules()[FIRST].hits, 0);
+    hits.SetBreakpointsReplaying(false);
+    hits.HandleBreakpointMessage('events', payload);
+    assert.equal(store.BreakpointRules()[FIRST].hits, 1);
+    const rows = OutputLog.Lines().filter((line) => line.level === 'breakpoint');
+    assert.equal(rows.length, 1);
+    assert.ok(rows[FIRST].message.includes(CARD));
+    store.RemoveBreakpoint(added.id);
+});
