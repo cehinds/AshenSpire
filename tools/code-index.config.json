@@ -32,11 +32,12 @@
     },
     {
       "name": "opSpecs",
-      "type": "table",
+      "type": "jsonRecords",
       "index": "op",
       "role": "schema",
-      "file": "src/model/schemas.js",
-      "export": "EFFECT_SPECS"
+      "file": "games/ashenspire/rules/vocab/actions.json",
+      "listKey": "entries",
+      "idField": "id"
     },
     {
       "name": "allOps",
@@ -69,6 +70,14 @@
       "role": "schema",
       "file": "src/model/schemas.js",
       "export": "TRIGGER_EVENTS"
+    },
+    {
+      "type": "jsonRecords",
+      "index": "event",
+      "role": "schema",
+      "file": "games/ashenspire/rules/vocab/events.json",
+      "listKey": "entries",
+      "idField": "id"
     },
     {
       "type": "list",

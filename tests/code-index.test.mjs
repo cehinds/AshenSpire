@@ -208,7 +208,7 @@ test('a renamed op handler still fails --check, since that is real drift', () =>
         writeFileSync(path, readFileSync(path, 'utf8').replace('    retain: (ctx', '    retainRenamed: (ctx'));
         assert.throws(
             () => runIndex(copy, '--check'),
-            error => /is stale/.test(String(error.stderr)),
+            error => /is stale|handlers the engine lacks/.test(String(error.stderr)),
         );
     }
     finally

@@ -38,6 +38,24 @@ function openingAfter(tokens, from, bracket)
     return tokens.findIndex((token, at) => at > from && isPunctuation(token, bracket));
 }
 
+// The first opening bracket of the statement that starts at `from`, or -1 when it has none.
+function openingInStatement(tokens, from, bracket)
+{
+    const depth = tokens[from].depth;
+    for (let at = from + 1; at < tokens.length; at += 1)
+    {
+        if (isPunctuation(tokens[at], ';') && tokens[at].depth === depth)
+        {
+            return NOT_FOUND;
+        }
+        if (isPunctuation(tokens[at], bracket))
+        {
+            return at;
+        }
+    }
+    return NOT_FOUND;
+}
+
 function keyOf(tokens, at)
 {
     const token = tokens[at];
@@ -90,7 +108,7 @@ export function TableKeys(tokens, declarationAt)
 /** The strings written directly in the array literal that follows the declaration. */
 export function ListStrings(tokens, declarationAt)
 {
-    const openAt = openingAfter(tokens, declarationAt, OPEN_ARRAY);
+    const openAt = openingInStatement(tokens, declarationAt, OPEN_ARRAY);
     if (openAt === NOT_FOUND)
     {
         return [];

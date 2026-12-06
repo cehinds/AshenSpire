@@ -5,12 +5,12 @@
       "arcaneBreak": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "arcaneBreak"
+            "mode": "record",
+            "name": "entries",
+            "key": "arcaneBreak",
+            "idField": "id"
           }
         },
         {
@@ -49,12 +49,12 @@
       "arcaneExposureChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "arcaneExposureChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "arcaneExposureChanged",
+            "idField": "id"
           }
         },
         {
@@ -106,12 +106,12 @@
       "arcaneExposureRefused": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "arcaneExposureRefused"
+            "mode": "record",
+            "name": "entries",
+            "key": "arcaneExposureRefused",
+            "idField": "id"
           }
         },
         {
@@ -150,12 +150,12 @@
       "arcaneImpact": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "arcaneImpact"
+            "mode": "record",
+            "name": "entries",
+            "key": "arcaneImpact",
+            "idField": "id"
           }
         },
         {
@@ -193,12 +193,12 @@
       "arcaneStagger": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "arcaneStagger"
+            "mode": "record",
+            "name": "entries",
+            "key": "arcaneStagger",
+            "idField": "id"
           }
         },
         {
@@ -223,12 +223,12 @@
       "armamentSwapped": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "armamentSwapped"
+            "mode": "record",
+            "name": "entries",
+            "key": "armamentSwapped",
+            "idField": "id"
           }
         },
         {
@@ -267,12 +267,12 @@
       "arrived": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "arrived"
+            "mode": "record",
+            "name": "entries",
+            "key": "arrived",
+            "idField": "id"
           }
         },
         {
@@ -297,12 +297,12 @@
       "ashenBlightPaid": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "ashenBlightPaid"
+            "mode": "record",
+            "name": "entries",
+            "key": "ashenBlightPaid",
+            "idField": "id"
           }
         },
         {
@@ -341,12 +341,12 @@
       "attackEvaded": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "attackEvaded"
+            "mode": "record",
+            "name": "entries",
+            "key": "attackEvaded",
+            "idField": "id"
           }
         },
         {
@@ -397,12 +397,12 @@
       "barrierBroken": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "barrierBroken"
+            "mode": "record",
+            "name": "entries",
+            "key": "barrierBroken",
+            "idField": "id"
           }
         },
         {
@@ -427,12 +427,12 @@
       "barrierGained": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "barrierGained"
+            "mode": "record",
+            "name": "entries",
+            "key": "barrierGained",
+            "idField": "id"
           }
         },
         {
@@ -485,12 +485,12 @@
       "blockBroken": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "blockBroken"
+            "mode": "record",
+            "name": "entries",
+            "key": "blockBroken",
+            "idField": "id"
           }
         },
         {
@@ -543,12 +543,12 @@
       "blockGained": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "blockGained"
+            "mode": "record",
+            "name": "entries",
+            "key": "blockGained",
+            "idField": "id"
           }
         },
         {
@@ -656,12 +656,12 @@
       "brokenEnded": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "brokenEnded"
+            "mode": "record",
+            "name": "entries",
+            "key": "brokenEnded",
+            "idField": "id"
           }
         },
         {
@@ -700,12 +700,12 @@
       "cardChargeConsumed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardChargeConsumed"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardChargeConsumed",
+            "idField": "id"
           }
         },
         {
@@ -742,11 +742,11 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "eventChargeConsumed",
           "anchor": {
             "mode": "compare",
-            "name": "evalPredicate",
+            "name": "eventChargeConsumed",
             "key": "cardChargeConsumed",
             "via": [
               "type"
@@ -757,12 +757,12 @@
       "cardDiscarded": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardDiscarded"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardDiscarded",
+            "idField": "id"
           }
         },
         {
@@ -854,11 +854,11 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "eventDiscardExplicit",
           "anchor": {
             "mode": "compare",
-            "name": "evalPredicate",
+            "name": "eventDiscardExplicit",
             "key": "cardDiscarded",
             "via": [
               "type"
@@ -869,12 +869,12 @@
       "cardDrawn": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardDrawn"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardDrawn",
+            "idField": "id"
           }
         },
         {
@@ -913,12 +913,12 @@
       "cardExhausted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardExhausted"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardExhausted",
+            "idField": "id"
           }
         },
         {
@@ -985,12 +985,12 @@
       "cardModified": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardModified"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardModified",
+            "idField": "id"
           }
         },
         {
@@ -1029,12 +1029,12 @@
       "cardMoved": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardMoved"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardMoved",
+            "idField": "id"
           }
         },
         {
@@ -1073,12 +1073,12 @@
       "cardPlayed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardPlayed"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardPlayed",
+            "idField": "id"
           }
         },
         {
@@ -1143,12 +1143,12 @@
       "cardPreparing": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardPreparing"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardPreparing",
+            "idField": "id"
           }
         },
         {
@@ -1201,12 +1201,12 @@
       "cardResolved": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "cardResolved"
+            "mode": "record",
+            "name": "entries",
+            "key": "cardResolved",
+            "idField": "id"
           }
         },
         {
@@ -1271,12 +1271,12 @@
       "combatAdvancedChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatAdvancedChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatAdvancedChanged",
+            "idField": "id"
           }
         },
         {
@@ -1301,12 +1301,12 @@
       "combatAvoidanceResolved": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatAvoidanceResolved"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatAvoidanceResolved",
+            "idField": "id"
           }
         },
         {
@@ -1344,12 +1344,12 @@
       "combatContactPrepared": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatContactPrepared"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatContactPrepared",
+            "idField": "id"
           }
         },
         {
@@ -1388,12 +1388,12 @@
       "combatCounterArmed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatCounterArmed"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatCounterArmed",
+            "idField": "id"
           }
         },
         {
@@ -1418,12 +1418,12 @@
       "combatCounterConsumed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatCounterConsumed"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatCounterConsumed",
+            "idField": "id"
           }
         },
         {
@@ -1448,12 +1448,12 @@
       "combatCounterTriggered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatCounterTriggered"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatCounterTriggered",
+            "idField": "id"
           }
         },
         {
@@ -1492,12 +1492,12 @@
       "combatDamageRider": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatDamageRider"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatDamageRider",
+            "idField": "id"
           }
         },
         {
@@ -1522,12 +1522,12 @@
       "combatEnd": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatEnd"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatEnd",
+            "idField": "id"
           }
         },
         {
@@ -1579,12 +1579,12 @@
       "combatEngagementMoved": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatEngagementMoved"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatEngagementMoved",
+            "idField": "id"
           }
         },
         {
@@ -1623,12 +1623,12 @@
       "combatGuardBroken": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatGuardBroken"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatGuardBroken",
+            "idField": "id"
           }
         },
         {
@@ -1653,12 +1653,12 @@
       "combatHitStarted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatHitStarted"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatHitStarted",
+            "idField": "id"
           }
         },
         {
@@ -1697,12 +1697,12 @@
       "combatMatchupApplied": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatMatchupApplied"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatMatchupApplied",
+            "idField": "id"
           }
         },
         {
@@ -1727,12 +1727,12 @@
       "combatRangeActionUnavailable": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatRangeActionUnavailable"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatRangeActionUnavailable",
+            "idField": "id"
           }
         },
         {
@@ -1757,12 +1757,12 @@
       "combatRangeReturnUnavailable": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatRangeReturnUnavailable"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatRangeReturnUnavailable",
+            "idField": "id"
           }
         },
         {
@@ -1787,12 +1787,12 @@
       "combatReactionChosen": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatReactionChosen"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatReactionChosen",
+            "idField": "id"
           }
         },
         {
@@ -1831,12 +1831,12 @@
       "combatReactionOffered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatReactionOffered"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatReactionOffered",
+            "idField": "id"
           }
         },
         {
@@ -1889,12 +1889,12 @@
       "combatReactionUnavailable": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatReactionUnavailable"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatReactionUnavailable",
+            "idField": "id"
           }
         },
         {
@@ -1933,12 +1933,12 @@
       "combatRetreatGranted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatRetreatGranted"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatRetreatGranted",
+            "idField": "id"
           }
         },
         {
@@ -1963,12 +1963,12 @@
       "combatRowChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatRowChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatRowChanged",
+            "idField": "id"
           }
         },
         {
@@ -1993,12 +1993,12 @@
       "combatStart": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatStart"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatStart",
+            "idField": "id"
           }
         },
         {
@@ -2037,12 +2037,12 @@
       "combatWardStripped": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "combatWardStripped"
+            "mode": "record",
+            "name": "entries",
+            "key": "combatWardStripped",
+            "idField": "id"
           }
         },
         {
@@ -2067,12 +2067,12 @@
       "contestFailed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "contestFailed"
+            "mode": "record",
+            "name": "entries",
+            "key": "contestFailed",
+            "idField": "id"
           }
         },
         {
@@ -2097,12 +2097,12 @@
       "contestPassed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "contestPassed"
+            "mode": "record",
+            "name": "entries",
+            "key": "contestPassed",
+            "idField": "id"
           }
         },
         {
@@ -2127,12 +2127,12 @@
       "controlRecovered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "controlRecovered"
+            "mode": "record",
+            "name": "entries",
+            "key": "controlRecovered",
+            "idField": "id"
           }
         },
         {
@@ -2171,12 +2171,12 @@
       "controlResolveScheduled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "controlResolveScheduled"
+            "mode": "record",
+            "name": "entries",
+            "key": "controlResolveScheduled",
+            "idField": "id"
           }
         },
         {
@@ -2215,12 +2215,12 @@
       "counterStacksChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "counterStacksChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "counterStacksChanged",
+            "idField": "id"
           }
         },
         {
@@ -2245,12 +2245,12 @@
       "critHit": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "critHit"
+            "mode": "record",
+            "name": "entries",
+            "key": "critHit",
+            "idField": "id"
           }
         },
         {
@@ -2303,12 +2303,12 @@
       "critRolled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "critRolled"
+            "mode": "record",
+            "name": "entries",
+            "key": "critRolled",
+            "idField": "id"
           }
         },
         {
@@ -2333,12 +2333,12 @@
       "damageDealt": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "damageDealt"
+            "mode": "record",
+            "name": "entries",
+            "key": "damageDealt",
+            "idField": "id"
           }
         },
         {
@@ -2442,6 +2442,19 @@
         },
         {
           "role": "listener",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "hpDamagePositive",
+          "anchor": {
+            "mode": "compare",
+            "name": "hpDamagePositive",
+            "key": "damageDealt",
+            "via": [
+              "type"
+            ]
+          }
+        },
+        {
+          "role": "listener",
           "file": "src/engine/skillXp.js",
           "symbol": "recordSkillXp",
           "anchor": {
@@ -2452,30 +2465,17 @@
               "type"
             ]
           }
-        },
-        {
-          "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
-          "anchor": {
-            "mode": "compare",
-            "name": "evalPredicate",
-            "key": "damageDealt",
-            "via": [
-              "type"
-            ]
-          }
         }
       ],
       "deckShuffled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "deckShuffled"
+            "mode": "record",
+            "name": "entries",
+            "key": "deckShuffled",
+            "idField": "id"
           }
         },
         {
@@ -2542,12 +2542,12 @@
       "dodgeRolled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "dodgeRolled"
+            "mode": "record",
+            "name": "entries",
+            "key": "dodgeRolled",
+            "idField": "id"
           }
         },
         {
@@ -2586,12 +2586,12 @@
       "elementFluxChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "elementFluxChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "elementFluxChanged",
+            "idField": "id"
           }
         },
         {
@@ -2616,12 +2616,12 @@
       "enemyActorTurnStarted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyActorTurnStarted"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyActorTurnStarted",
+            "idField": "id"
           }
         },
         {
@@ -2660,12 +2660,12 @@
       "enemyBurdenAdded": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyBurdenAdded"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyBurdenAdded",
+            "idField": "id"
           }
         },
         {
@@ -2704,12 +2704,12 @@
       "enemyBurdenBlocked": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyBurdenBlocked"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyBurdenBlocked",
+            "idField": "id"
           }
         },
         {
@@ -2748,12 +2748,12 @@
       "enemyBurdenDrawn": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyBurdenDrawn"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyBurdenDrawn",
+            "idField": "id"
           }
         },
         {
@@ -2792,12 +2792,12 @@
       "enemyDied": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyDied"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyDied",
+            "idField": "id"
           }
         },
         {
@@ -2847,6 +2847,19 @@
         },
         {
           "role": "listener",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "enemyKilledWithStatus",
+          "anchor": {
+            "mode": "compare",
+            "name": "enemyKilledWithStatus",
+            "key": "enemyDied",
+            "via": [
+              "type"
+            ]
+          }
+        },
+        {
+          "role": "listener",
           "file": "src/engine/enemyKnowledge.js",
           "symbol": "recordKnowledgeEvent",
           "anchor": {
@@ -2857,30 +2870,17 @@
               "type"
             ]
           }
-        },
-        {
-          "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
-          "anchor": {
-            "mode": "compare",
-            "name": "evalPredicate",
-            "key": "enemyDied",
-            "via": [
-              "type"
-            ]
-          }
         }
       ],
       "enemyInterrupted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyInterrupted"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyInterrupted",
+            "idField": "id"
           }
         },
         {
@@ -2905,12 +2905,12 @@
       "enemyMoveEnded": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyMoveEnded"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyMoveEnded",
+            "idField": "id"
           }
         },
         {
@@ -2949,12 +2949,12 @@
       "enemyMoveStarted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyMoveStarted"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyMoveStarted",
+            "idField": "id"
           }
         },
         {
@@ -3020,12 +3020,12 @@
       "enemySpawned": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemySpawned"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemySpawned",
+            "idField": "id"
           }
         },
         {
@@ -3064,12 +3064,12 @@
       "enemyStaggered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyStaggered"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyStaggered",
+            "idField": "id"
           }
         },
         {
@@ -3135,12 +3135,12 @@
       "enemyTurnEnd": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyTurnEnd"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyTurnEnd",
+            "idField": "id"
           }
         },
         {
@@ -3179,12 +3179,12 @@
       "enemyTurnStart": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "enemyTurnStart"
+            "mode": "record",
+            "name": "entries",
+            "key": "enemyTurnStart",
+            "idField": "id"
           }
         },
         {
@@ -3236,12 +3236,12 @@
       "energyGained": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "energyGained"
+            "mode": "record",
+            "name": "entries",
+            "key": "energyGained",
+            "idField": "id"
           }
         },
         {
@@ -3280,12 +3280,12 @@
       "energySpent": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "energySpent"
+            "mode": "record",
+            "name": "entries",
+            "key": "energySpent",
+            "idField": "id"
           }
         },
         {
@@ -3338,12 +3338,12 @@
       "evadeGained": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "evadeGained"
+            "mode": "record",
+            "name": "entries",
+            "key": "evadeGained",
+            "idField": "id"
           }
         },
         {
@@ -3368,12 +3368,12 @@
       "flaskUsed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "flaskUsed"
+            "mode": "record",
+            "name": "entries",
+            "key": "flaskUsed",
+            "idField": "id"
           }
         },
         {
@@ -3412,12 +3412,12 @@
       "healed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "healed"
+            "mode": "record",
+            "name": "entries",
+            "key": "healed",
+            "idField": "id"
           }
         },
         {
@@ -3468,11 +3468,11 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "healPositive",
           "anchor": {
             "mode": "compare",
-            "name": "evalPredicate",
+            "name": "healPositive",
             "key": "healed",
             "via": [
               "type"
@@ -3483,12 +3483,12 @@
       "hpBelowPct": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "TRIGGER_EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "TRIGGER_EVENTS",
-            "key": "hpBelowPct"
+            "mode": "record",
+            "name": "entries",
+            "key": "hpBelowPct",
+            "idField": "id"
           }
         },
         {
@@ -3508,30 +3508,17 @@
             "mode": "symbol",
             "name": "scanTriggers"
           }
-        },
-        {
-          "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
-          "anchor": {
-            "mode": "compare",
-            "name": "evalPredicate",
-            "key": "hpBelowPct",
-            "via": [
-              "type"
-            ]
-          }
         }
       ],
       "hpLost": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "hpLost"
+            "mode": "record",
+            "name": "entries",
+            "key": "hpLost",
+            "idField": "id"
           }
         },
         {
@@ -3625,12 +3612,12 @@
       "hpOfferingPaid": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "hpOfferingPaid"
+            "mode": "record",
+            "name": "entries",
+            "key": "hpOfferingPaid",
+            "idField": "id"
           }
         },
         {
@@ -3669,12 +3656,12 @@
       "impactDealt": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "impactDealt"
+            "mode": "record",
+            "name": "entries",
+            "key": "impactDealt",
+            "idField": "id"
           }
         },
         {
@@ -3726,12 +3713,12 @@
       "intentRevealed": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "intentRevealed"
+            "mode": "record",
+            "name": "entries",
+            "key": "intentRevealed",
+            "idField": "id"
           }
         },
         {
@@ -3770,12 +3757,12 @@
       "manaLost": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "manaLost"
+            "mode": "record",
+            "name": "entries",
+            "key": "manaLost",
+            "idField": "id"
           }
         },
         {
@@ -3814,12 +3801,12 @@
       "manaRecovered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "manaRecovered"
+            "mode": "record",
+            "name": "entries",
+            "key": "manaRecovered",
+            "idField": "id"
           }
         },
         {
@@ -3844,12 +3831,12 @@
       "manaRestored": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "manaRestored"
+            "mode": "record",
+            "name": "entries",
+            "key": "manaRestored",
+            "idField": "id"
           }
         },
         {
@@ -3886,11 +3873,11 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "manaPositive",
           "anchor": {
             "mode": "compare",
-            "name": "evalPredicate",
+            "name": "manaPositive",
             "key": "manaRestored",
             "via": [
               "type"
@@ -3901,12 +3888,12 @@
       "manaSpent": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "manaSpent"
+            "mode": "record",
+            "name": "entries",
+            "key": "manaSpent",
+            "idField": "id"
           }
         },
         {
@@ -3945,12 +3932,12 @@
       "meterFilled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "meterFilled"
+            "mode": "record",
+            "name": "entries",
+            "key": "meterFilled",
+            "idField": "id"
           }
         },
         {
@@ -4003,12 +3990,12 @@
       "ownerTurnEnd": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "TRIGGER_EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "TRIGGER_EVENTS",
-            "key": "ownerTurnEnd"
+            "mode": "record",
+            "name": "entries",
+            "key": "ownerTurnEnd",
+            "idField": "id"
           }
         },
         {
@@ -4033,12 +4020,12 @@
       "ownerTurnStart": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "TRIGGER_EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "TRIGGER_EVENTS",
-            "key": "ownerTurnStart"
+            "mode": "record",
+            "name": "entries",
+            "key": "ownerTurnStart",
+            "idField": "id"
           }
         },
         {
@@ -4063,12 +4050,12 @@
       "perceptionRolled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "perceptionRolled"
+            "mode": "record",
+            "name": "entries",
+            "key": "perceptionRolled",
+            "idField": "id"
           }
         },
         {
@@ -4093,12 +4080,12 @@
       "persistentPoiseChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "persistentPoiseChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "persistentPoiseChanged",
+            "idField": "id"
           }
         },
         {
@@ -4179,12 +4166,12 @@
       "persistentWardChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "persistentWardChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "persistentWardChanged",
+            "idField": "id"
           }
         },
         {
@@ -4251,12 +4238,12 @@
       "playerStaggered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "playerStaggered"
+            "mode": "record",
+            "name": "entries",
+            "key": "playerStaggered",
+            "idField": "id"
           }
         },
         {
@@ -4323,12 +4310,12 @@
       "playerTurnEnd": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "playerTurnEnd"
+            "mode": "record",
+            "name": "entries",
+            "key": "playerTurnEnd",
+            "idField": "id"
           }
         },
         {
@@ -4367,12 +4354,12 @@
       "playerTurnStart": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "playerTurnStart"
+            "mode": "record",
+            "name": "entries",
+            "key": "playerTurnStart",
+            "idField": "id"
           }
         },
         {
@@ -4411,12 +4398,12 @@
       "poiseBroken": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "poiseBroken"
+            "mode": "record",
+            "name": "entries",
+            "key": "poiseBroken",
+            "idField": "id"
           }
         },
         {
@@ -4468,12 +4455,12 @@
       "procBurst": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "procBurst"
+            "mode": "record",
+            "name": "entries",
+            "key": "procBurst",
+            "idField": "id"
           }
         },
         {
@@ -4512,12 +4499,12 @@
       "procResisted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "procResisted"
+            "mode": "record",
+            "name": "entries",
+            "key": "procResisted",
+            "idField": "id"
           }
         },
         {
@@ -4556,12 +4543,12 @@
       "proposalHitAvoided": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "proposalHitAvoided"
+            "mode": "record",
+            "name": "entries",
+            "key": "proposalHitAvoided",
+            "idField": "id"
           }
         },
         {
@@ -4600,12 +4587,12 @@
       "questCompleted": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "questCompleted"
+            "mode": "record",
+            "name": "entries",
+            "key": "questCompleted",
+            "idField": "id"
           }
         },
         {
@@ -4644,12 +4631,12 @@
       "reflectStacksChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "reflectStacksChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "reflectStacksChanged",
+            "idField": "id"
           }
         },
         {
@@ -4674,12 +4661,12 @@
       "reflectTriggered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "reflectTriggered"
+            "mode": "record",
+            "name": "entries",
+            "key": "reflectTriggered",
+            "idField": "id"
           }
         },
         {
@@ -4718,12 +4705,12 @@
       "relicTriggered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "relicTriggered"
+            "mode": "record",
+            "name": "entries",
+            "key": "relicTriggered",
+            "idField": "id"
           }
         },
         {
@@ -4762,12 +4749,12 @@
       "rested": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "rested"
+            "mode": "record",
+            "name": "entries",
+            "key": "rested",
+            "idField": "id"
           }
         },
         {
@@ -4792,12 +4779,12 @@
       "reviveSpent": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "reviveSpent"
+            "mode": "record",
+            "name": "entries",
+            "key": "reviveSpent",
+            "idField": "id"
           }
         },
         {
@@ -4836,12 +4823,12 @@
       "staminaRecovered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "staminaRecovered"
+            "mode": "record",
+            "name": "entries",
+            "key": "staminaRecovered",
+            "idField": "id"
           }
         },
         {
@@ -4880,12 +4867,12 @@
       "staminaSpent": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "staminaSpent"
+            "mode": "record",
+            "name": "entries",
+            "key": "staminaSpent",
+            "idField": "id"
           }
         },
         {
@@ -4938,12 +4925,12 @@
       "stanceEntered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "stanceEntered"
+            "mode": "record",
+            "name": "entries",
+            "key": "stanceEntered",
+            "idField": "id"
           }
         },
         {
@@ -4982,12 +4969,12 @@
       "stanceExited": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "stanceExited"
+            "mode": "record",
+            "name": "entries",
+            "key": "stanceExited",
+            "idField": "id"
           }
         },
         {
@@ -5026,12 +5013,12 @@
       "statusApplied": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusApplied"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusApplied",
+            "idField": "id"
           }
         },
         {
@@ -5122,11 +5109,11 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/triggers.js",
-          "symbol": "evalPredicate",
+          "file": "src/engine/conditionHandlers.js",
+          "symbol": "enemyNegativeStatusNew",
           "anchor": {
             "mode": "compare",
-            "name": "evalPredicate",
+            "name": "enemyNegativeStatusNew",
             "key": "statusApplied",
             "via": [
               "type"
@@ -5137,12 +5124,12 @@
       "statusChanceRolled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusChanceRolled"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusChanceRolled",
+            "idField": "id"
           }
         },
         {
@@ -5167,12 +5154,12 @@
       "statusExpired": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusExpired"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusExpired",
+            "idField": "id"
           }
         },
         {
@@ -5211,12 +5198,12 @@
       "statusGaugeFilled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusGaugeFilled"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusGaugeFilled",
+            "idField": "id"
           }
         },
         {
@@ -5255,12 +5242,12 @@
       "statusPoiseBreak": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusPoiseBreak"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusPoiseBreak",
+            "idField": "id"
           }
         },
         {
@@ -5299,12 +5286,12 @@
       "statusPressure": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusPressure"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusPressure",
+            "idField": "id"
           }
         },
         {
@@ -5343,12 +5330,12 @@
       "statusRecoveryRolled": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusRecoveryRolled"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusRecoveryRolled",
+            "idField": "id"
           }
         },
         {
@@ -5387,12 +5374,12 @@
       "statusRemoved": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "statusRemoved"
+            "mode": "record",
+            "name": "entries",
+            "key": "statusRemoved",
+            "idField": "id"
           }
         },
         {
@@ -5445,12 +5432,12 @@
       "wardBroken": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "wardBroken"
+            "mode": "record",
+            "name": "entries",
+            "key": "wardBroken",
+            "idField": "id"
           }
         },
         {
@@ -5502,12 +5489,12 @@
       "wardHpChanged": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "wardHpChanged"
+            "mode": "record",
+            "name": "entries",
+            "key": "wardHpChanged",
+            "idField": "id"
           }
         },
         {
@@ -5532,12 +5519,12 @@
       "weaknessTriggered": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EVENTS",
+          "file": "games/ashenspire/rules/vocab/events.json",
           "anchor": {
-            "mode": "listString",
-            "name": "EVENTS",
-            "key": "weaknessTriggered"
+            "mode": "record",
+            "name": "entries",
+            "key": "weaknessTriggered",
+            "idField": "id"
           }
         },
         {
@@ -5669,12 +5656,12 @@
       "addBurden": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addBurden",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addBurden"
+            "mode": "record",
+            "name": "entries",
+            "key": "addBurden",
+            "idField": "id"
           }
         },
         {
@@ -5709,12 +5696,12 @@
       "addCard": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addCard",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addCard"
+            "mode": "record",
+            "name": "entries",
+            "key": "addCard",
+            "idField": "id"
           }
         },
         {
@@ -5749,12 +5736,12 @@
       "addCardToDeck": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addCardToDeck",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addCardToDeck"
+            "mode": "record",
+            "name": "entries",
+            "key": "addCardToDeck",
+            "idField": "id"
           }
         },
         {
@@ -5789,12 +5776,12 @@
       "addCinders": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addCinders",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addCinders"
+            "mode": "record",
+            "name": "entries",
+            "key": "addCinders",
+            "idField": "id"
           }
         },
         {
@@ -5829,12 +5816,12 @@
       "addFlask": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addFlask",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addFlask"
+            "mode": "record",
+            "name": "entries",
+            "key": "addFlask",
+            "idField": "id"
           }
         },
         {
@@ -5869,12 +5856,12 @@
       "addFlaskCapacity": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addFlaskCapacity",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addFlaskCapacity"
+            "mode": "record",
+            "name": "entries",
+            "key": "addFlaskCapacity",
+            "idField": "id"
           }
         },
         {
@@ -5909,12 +5896,12 @@
       "addRelic": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.addRelic",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "addRelic"
+            "mode": "record",
+            "name": "entries",
+            "key": "addRelic",
+            "idField": "id"
           }
         },
         {
@@ -5949,12 +5936,12 @@
       "applyReflect": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.applyReflect",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "applyReflect"
+            "mode": "record",
+            "name": "entries",
+            "key": "applyReflect",
+            "idField": "id"
           }
         },
         {
@@ -5979,12 +5966,12 @@
       "applyStatus": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.applyStatus",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "applyStatus"
+            "mode": "record",
+            "name": "entries",
+            "key": "applyStatus",
+            "idField": "id"
           }
         },
         {
@@ -6019,12 +6006,12 @@
       "arcaneBuildup": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.arcaneBuildup",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "arcaneBuildup"
+            "mode": "record",
+            "name": "entries",
+            "key": "arcaneBuildup",
+            "idField": "id"
           }
         },
         {
@@ -6059,12 +6046,12 @@
       "block": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.block",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "block"
+            "mode": "record",
+            "name": "entries",
+            "key": "block",
+            "idField": "id"
           }
         },
         {
@@ -6099,12 +6086,12 @@
       "buildup": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.buildup",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "buildup"
+            "mode": "record",
+            "name": "entries",
+            "key": "buildup",
+            "idField": "id"
           }
         },
         {
@@ -6139,12 +6126,12 @@
       "castLinkedSpell": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.castLinkedSpell",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "castLinkedSpell"
+            "mode": "record",
+            "name": "entries",
+            "key": "castLinkedSpell",
+            "idField": "id"
           }
         },
         {
@@ -6179,12 +6166,12 @@
       "changeAttribute": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.changeAttribute",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "changeAttribute"
+            "mode": "record",
+            "name": "entries",
+            "key": "changeAttribute",
+            "idField": "id"
           }
         },
         {
@@ -6219,12 +6206,12 @@
       "completeCombatAction": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.completeCombatAction",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "completeCombatAction"
+            "mode": "record",
+            "name": "entries",
+            "key": "completeCombatAction",
+            "idField": "id"
           }
         },
         {
@@ -6249,12 +6236,12 @@
       "damage": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.damage",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "damage"
+            "mode": "record",
+            "name": "entries",
+            "key": "damage",
+            "idField": "id"
           }
         },
         {
@@ -6289,12 +6276,12 @@
       "discard": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.discard",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "discard"
+            "mode": "record",
+            "name": "entries",
+            "key": "discard",
+            "idField": "id"
           }
         },
         {
@@ -6329,12 +6316,12 @@
       "dodgeRoll": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.dodgeRoll",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "dodgeRoll"
+            "mode": "record",
+            "name": "entries",
+            "key": "dodgeRoll",
+            "idField": "id"
           }
         },
         {
@@ -6369,12 +6356,12 @@
       "draw": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.draw",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "draw"
+            "mode": "record",
+            "name": "entries",
+            "key": "draw",
+            "idField": "id"
           }
         },
         {
@@ -6409,12 +6396,12 @@
       "enterStance": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.enterStance",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "enterStance"
+            "mode": "record",
+            "name": "entries",
+            "key": "enterStance",
+            "idField": "id"
           }
         },
         {
@@ -6449,12 +6436,12 @@
       "exhaust": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.exhaust",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "exhaust"
+            "mode": "record",
+            "name": "entries",
+            "key": "exhaust",
+            "idField": "id"
           }
         },
         {
@@ -6489,12 +6476,12 @@
       "gainBarrier": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.gainBarrier",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "gainBarrier"
+            "mode": "record",
+            "name": "entries",
+            "key": "gainBarrier",
+            "idField": "id"
           }
         },
         {
@@ -6529,12 +6516,12 @@
       "gainCounterStacks": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.gainCounterStacks",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "gainCounterStacks"
+            "mode": "record",
+            "name": "entries",
+            "key": "gainCounterStacks",
+            "idField": "id"
           }
         },
         {
@@ -6559,12 +6546,12 @@
       "gainEnergy": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.gainEnergy",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "gainEnergy"
+            "mode": "record",
+            "name": "entries",
+            "key": "gainEnergy",
+            "idField": "id"
           }
         },
         {
@@ -6599,12 +6586,12 @@
       "gainPoise": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.gainPoise",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "gainPoise"
+            "mode": "record",
+            "name": "entries",
+            "key": "gainPoise",
+            "idField": "id"
           }
         },
         {
@@ -6639,12 +6626,12 @@
       "gainWard": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.gainWard",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "gainWard"
+            "mode": "record",
+            "name": "entries",
+            "key": "gainWard",
+            "idField": "id"
           }
         },
         {
@@ -6679,12 +6666,12 @@
       "grantCardCharge": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.grantCardCharge",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "grantCardCharge"
+            "mode": "record",
+            "name": "entries",
+            "key": "grantCardCharge",
+            "idField": "id"
           }
         },
         {
@@ -6719,12 +6706,12 @@
       "grantRollMode": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.grantRollMode",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "grantRollMode"
+            "mode": "record",
+            "name": "entries",
+            "key": "grantRollMode",
+            "idField": "id"
           }
         },
         {
@@ -6759,12 +6746,12 @@
       "heal": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.heal",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "heal"
+            "mode": "record",
+            "name": "entries",
+            "key": "heal",
+            "idField": "id"
           }
         },
         {
@@ -6799,12 +6786,12 @@
       "loseHp": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.loseHp",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "loseHp"
+            "mode": "record",
+            "name": "entries",
+            "key": "loseHp",
+            "idField": "id"
           }
         },
         {
@@ -6839,12 +6826,12 @@
       "loseMaxHpPct": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.loseMaxHpPct",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "loseMaxHpPct"
+            "mode": "record",
+            "name": "entries",
+            "key": "loseMaxHpPct",
+            "idField": "id"
           }
         },
         {
@@ -6879,12 +6866,12 @@
       "modifyCards": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.modifyCards",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "modifyCards"
+            "mode": "record",
+            "name": "entries",
+            "key": "modifyCards",
+            "idField": "id"
           }
         },
         {
@@ -6919,12 +6906,12 @@
       "moveCards": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.moveCards",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "moveCards"
+            "mode": "record",
+            "name": "entries",
+            "key": "moveCards",
+            "idField": "id"
           }
         },
         {
@@ -6959,12 +6946,12 @@
       "moveEngagement": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.moveEngagement",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "moveEngagement"
+            "mode": "record",
+            "name": "entries",
+            "key": "moveEngagement",
+            "idField": "id"
           }
         },
         {
@@ -6999,12 +6986,12 @@
       "poiseDamage": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.poiseDamage",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "poiseDamage"
+            "mode": "record",
+            "name": "entries",
+            "key": "poiseDamage",
+            "idField": "id"
           }
         },
         {
@@ -7039,12 +7026,12 @@
       "pullEnemy": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.pullEnemy",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "pullEnemy"
+            "mode": "record",
+            "name": "entries",
+            "key": "pullEnemy",
+            "idField": "id"
           }
         },
         {
@@ -7079,12 +7066,12 @@
       "rankUpCard": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.rankUpCard",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "rankUpCard"
+            "mode": "record",
+            "name": "entries",
+            "key": "rankUpCard",
+            "idField": "id"
           }
         },
         {
@@ -7119,12 +7106,12 @@
       "refillFlasks": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.refillFlasks",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "refillFlasks"
+            "mode": "record",
+            "name": "entries",
+            "key": "refillFlasks",
+            "idField": "id"
           }
         },
         {
@@ -7159,12 +7146,12 @@
       "removeCardFromDeck": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.removeCardFromDeck",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "removeCardFromDeck"
+            "mode": "record",
+            "name": "entries",
+            "key": "removeCardFromDeck",
+            "idField": "id"
           }
         },
         {
@@ -7199,12 +7186,12 @@
       "removeStatus": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.removeStatus",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "removeStatus"
+            "mode": "record",
+            "name": "entries",
+            "key": "removeStatus",
+            "idField": "id"
           }
         },
         {
@@ -7239,12 +7226,12 @@
       "restoreMana": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.restoreMana",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "restoreMana"
+            "mode": "record",
+            "name": "entries",
+            "key": "restoreMana",
+            "idField": "id"
           }
         },
         {
@@ -7279,12 +7266,12 @@
       "restorePoise": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.restorePoise",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "restorePoise"
+            "mode": "record",
+            "name": "entries",
+            "key": "restorePoise",
+            "idField": "id"
           }
         },
         {
@@ -7319,12 +7306,12 @@
       "restoreStamina": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.restoreStamina",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "restoreStamina"
+            "mode": "record",
+            "name": "entries",
+            "key": "restoreStamina",
+            "idField": "id"
           }
         },
         {
@@ -7359,12 +7346,12 @@
       "retain": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.retain",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "retain"
+            "mode": "record",
+            "name": "entries",
+            "key": "retain",
+            "idField": "id"
           }
         },
         {
@@ -7399,12 +7386,12 @@
       "revealIntent": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.revealIntent",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "revealIntent"
+            "mode": "record",
+            "name": "entries",
+            "key": "revealIntent",
+            "idField": "id"
           }
         },
         {
@@ -7439,12 +7426,12 @@
       "shuffleDiscardIntoDraw": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.shuffleDiscardIntoDraw",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "shuffleDiscardIntoDraw"
+            "mode": "record",
+            "name": "entries",
+            "key": "shuffleDiscardIntoDraw",
+            "idField": "id"
           }
         },
         {
@@ -7479,12 +7466,12 @@
       "stagger": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.stagger",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "stagger"
+            "mode": "record",
+            "name": "entries",
+            "key": "stagger",
+            "idField": "id"
           }
         },
         {
@@ -7519,12 +7506,12 @@
       "startCombat": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.startCombat",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "startCombat"
+            "mode": "record",
+            "name": "entries",
+            "key": "startCombat",
+            "idField": "id"
           }
         },
         {
@@ -7559,12 +7546,12 @@
       "swapClass": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.swapClass",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "swapClass"
+            "mode": "record",
+            "name": "entries",
+            "key": "swapClass",
+            "idField": "id"
           }
         },
         {
@@ -7599,12 +7586,12 @@
       "swapRows": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.swapRows",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "swapRows"
+            "mode": "record",
+            "name": "entries",
+            "key": "swapRows",
+            "idField": "id"
           }
         },
         {
@@ -7639,12 +7626,12 @@
       "upgradeCard": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.upgradeCard",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "upgradeCard"
+            "mode": "record",
+            "name": "entries",
+            "key": "upgradeCard",
+            "idField": "id"
           }
         },
         {
@@ -7679,12 +7666,12 @@
       "wardDamage": [
         {
           "role": "schema",
-          "file": "src/model/schemas.js",
-          "symbol": "EFFECT_SPECS.wardDamage",
+          "file": "games/ashenspire/rules/vocab/actions.json",
           "anchor": {
-            "mode": "tableKey",
-            "name": "EFFECT_SPECS",
-            "key": "wardDamage"
+            "mode": "record",
+            "name": "entries",
+            "key": "wardDamage",
+            "idField": "id"
           }
         },
         {
