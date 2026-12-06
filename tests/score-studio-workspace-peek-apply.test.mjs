@@ -40,8 +40,24 @@ test('a refused overwrite applies nothing', async () =>
 
 test('an allowed apply reaches the record', async () =>
 {
+    const { KeepBase } = await import(`${ROOT}workspace/code/codeState.js`);
+    KeepBase(FILE.path, '{"id": "old"}');
     const applied = [];
     const result = await ApplyPeekEdit(FILE, fakeDocument(applied), NEW_TEXT, async () => true);
     assert.equal(result.ok, true);
     assert.deepEqual(applied, [NEW_TEXT]);
+});
+
+test('after the Code view applied the draft, Peek does not restore the old record', async () =>
+{
+    const { KeepBase, ResetCodeState, SetDraft } = await import(`${ROOT}workspace/code/codeState.js`);
+    ResetCodeState();
+    const applied = [];
+    const committed = { ...fakeDocument(applied), text: '{"id": "committed"}' };
+    KeepBase(FILE.path, '{"id": "old"}');
+    SetDraft(FILE.path, NEW_TEXT);
+    SetDraft(FILE.path, null);
+    const result = await ApplyPeekEdit(FILE, committed, NEW_TEXT, async () => true);
+    assert.equal(result.refused, true);
+    assert.deepEqual(applied, []);
 });

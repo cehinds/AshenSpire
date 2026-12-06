@@ -67,7 +67,9 @@ function isApplyKey(event)
  */
 export async function ApplyPeekEdit(file, recordDocument, text, mayApply = MayApplyEdits)
 {
-    if (!(await mayApply(file)))
+    // Edits whose base is gone (another view applied or reverted them) must not be applied.
+    const baseGone = BaseOf(file.path) === undefined && text !== recordDocument.text;
+    if (baseGone || !(await mayApply(file)))
     {
         return { refused: true };
     }
@@ -80,7 +82,6 @@ class PeekSession
     constructor(file, name)
     {
         this.file = file;
-        this.recordDocument = DocumentOf(file);
         this.notice = El(kit.tags.span, classes.notice);
         this.area = El(kit.tags.textarea, classes.editor);
         this.area.spellcheck = false;
@@ -109,6 +110,12 @@ class PeekSession
     Close()
     {
         this.stopWatching();
+    }
+
+    // Every read goes to the committed document, so a Code apply or an Inspector edit shows here.
+    get recordDocument()
+    {
+        return DocumentOf(this.file);
     }
 
     Show()
@@ -157,7 +164,6 @@ class PeekSession
         );
         if (result.refused)
         {
-            this.recordDocument = DocumentOf(this.file);
             this.Show();
             return;
         }
@@ -167,7 +173,6 @@ class PeekSession
             return;
         }
         Toast(words('applied', { name: result.name }));
-        this.recordDocument = DocumentOf(this.file);
         EmitCodeChange();
         this.Show();
     }
