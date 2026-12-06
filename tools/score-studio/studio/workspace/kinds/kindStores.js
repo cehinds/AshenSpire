@@ -1,5 +1,6 @@
 // What Studio registers for the kinds' sources: the loadout store, the game's own classes as
-// read-only records, and the factory that makes a new custom class.
+// read-only records, the rows of data files the kind files name, and the factory that makes a
+// new custom class.
 import { StudioText } from '../../../studioText.js';
 import { createCustomClass } from '../../../customDecks.js';
 import {
@@ -10,7 +11,9 @@ import {
 } from '../../../loadoutStore.js';
 import { registries } from '../../studioCore.js';
 import { BoxArtFromCard } from '../../boxArt/boxArtModel.js';
-import { ImportJsonFromKindsFolder, KindOf, KindsFolderUrl } from './kindRegistry.js';
+import { ImportJsonFromKindsFolder, KindOf, Kinds, KindsFolderUrl } from './kindRegistry.js';
+import config from './kinds.json' with { type: 'json' };
+import { MapRows } from './kindRowMap.js';
 import {
     RegisterBuiltinRecords,
     RegisterRecordFactory,
@@ -26,6 +29,21 @@ const specialFile = await ImportJsonFromKindsFolder(starterSource.specialCards.f
 const specialCards = specialFile[starterSource.specialCards.key];
 const kitsModule = await import(KindsFolderUrl(starterSource.kits.module));
 const startingKits = kitsModule[starterSource.kits.export];
+
+// The kinds whose records are rows of a data file of the game, read once: their file and map are
+// in the kind file's source.
+async function loadRowRecords()
+{
+    const sourced = Kinds().filter(kind => kind.source.rowsFile);
+    const loaded = await Promise.all(sourced.map(async kind =>
+    {
+        const module = await import(KindsFolderUrl(kind.source.rowsFile), config.jsonImportOptions);
+        return [kind.source.builtin, MapRows(module.default, kind.source.map)];
+    }));
+    return new Map(loaded);
+}
+
+const rowRecords = await loadRowRecords();
 
 // A game class always opens with one starter deck and the starting kits that name it.
 function starterLoadouts(classId)
@@ -74,4 +92,5 @@ export function RegisterKindStores()
     );
     RegisterBuiltinRecords(GAME_CLASSES, () => registries.classes.all().map(builtinClass));
     RegisterRecordFactory(CUSTOM_CLASS_FACTORY, createCustomClass);
+    rowRecords.forEach((records, name) => RegisterBuiltinRecords(name, () => records));
 }

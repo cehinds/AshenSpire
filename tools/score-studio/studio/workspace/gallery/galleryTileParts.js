@@ -110,11 +110,11 @@ export function MoreButton(entry, tile)
     return more;
 }
 
-/** The kind chip of a tile. */
+/** The kind chip of a tile; a row may say its own word and an extra class (an enemy's). */
 export function KindBadge(entry)
 {
-    const badge = `${classes.badge} ${entry.kind}`;
-    return El(tags.span, badge, StudioText(`workspaceGallery.badge.${entry.kind}`));
+    const badge = [classes.badge, entry.kind, entry.badgeClass].filter(Boolean).join(' ');
+    return El(tags.span, badge, entry.badgeText ?? StudioText(`workspaceGallery.badge.${entry.kind}`));
 }
 
 /** The chip of a tile whose record is the active one (the deck list in use), else null. */

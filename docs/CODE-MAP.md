@@ -61,12 +61,12 @@ flowchart TD
 ## I want to... | Go to | Then run
 
 - **Using `npm run dev`?** On save it reruns `content-build`, `config-build`, `hud-layout-css`, `tokens-css`, `game-config build` and `framework-data-build` for the file you changed, then reloads the page ([tools/serve.mjs](../tools/serve.mjs) `buildToolsFor`).
-  - Core enemy sheet edits still need `node tools/jev.mjs regen`: the watcher does not run `enemy-sheets` or `derived-tables`. Run other build and check commands below when the watcher does not cover them, and before committing.
+  - Core enemy sheet edits still need `node tools/jev.mjs regen`: the watcher does not run `character-sheets` or `derived-tables`. Run other build and check commands below when the watcher does not cover them, and before committing.
 
 | I want to... | Go to | Then run |
 |---|---|---|
 | Change a **card** stat | Core basic cards: [core/cards.json](../games/ashenspire/packs/core/cards.json); base reward cards: [base-cards/cards.json](../games/ashenspire/packs/base-cards/cards.json). Shared cards: [content/source/cards/](../content/source/cards), [basicCardProfiles.csv](../content/source/basicCardProfiles.csv) | `node tools/jev.mjs regen` |
-| Change a **Core enemy** | [games/ashenspire/packs/core/enemies/](../games/ashenspire/packs/core/enemies) character sheets ([Editing enemies](../DEVELOPER.md#editing-enemies)) | `node tools/jev.mjs regen` (runs `enemy-sheets --write`, `derived-tables` and the content/profile builds) |
+| Change a **Core enemy** | [games/ashenspire/packs/core/characters/](../games/ashenspire/packs/core/characters) character sheets ([Editing enemies](../DEVELOPER.md#editing-enemies)) | `node tools/jev.mjs regen` (runs `character-sheets --write`, `derived-tables` and the content/profile builds) |
 | Change an **item / weapon** | Core gear ratings and points: [core/gear.json](../games/ashenspire/packs/core/gear.json), [gear settings](../engine/modules/gear). Shared presentation and item data: [weapons.csv](../content/source/weapons.csv), [relics.json](../content/source/relics.json), [equipSlots.csv](../content/source/equipSlots.csv) | `node tools/jev.mjs regen` |
 | Change **balance numbers** | Shared tables: [content/source/balance*.json](../content/source). Core module settings: [Core bundle](../games/ashenspire/bundles/core/bundle.json) overrides [engine/modules/](../engine/modules) defaults | `node tools/jev.mjs regen` |
 | Change **combat rules** | [src/engine/combat.js](../src/engine/combat.js), [combatRules.js](../src/engine/combatRules.js), [content/source/balanceCombatRules.json](../content/source/balanceCombatRules.json) | `npm test` |

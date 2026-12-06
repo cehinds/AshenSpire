@@ -26,7 +26,7 @@ import {
     DEFAULT_PACK,
     check,
     write,
-} from '../tools/enemy-sheets.mjs';
+} from '../tools/character-sheets.mjs';
 
 const TEXT_ENCODING = 'utf8';
 const TESTS_FOLDER = dirname(fileURLToPath(import.meta.url));
@@ -40,7 +40,7 @@ const PACK_FILES = [
     'gear.json',
     'enemyRelics.json',
 ];
-const SHEETS_FOLDER = 'enemies';
+const SHEETS_FOLDER = 'characters';
 const PROBLEM_KIND = 'cards';
 const FILE_SEPARATOR = ': ';
 const PLACEHOLDER = /\{(\w+)\}/g;

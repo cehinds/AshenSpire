@@ -42,7 +42,7 @@
       "id": "enemies",
       "kind": "enemies",
       "label": "Enemies",
-      "folder": "games/ashenspire/packs/core/enemies",
+      "folder": "games/ashenspire/packs/core/characters",
       "cardsFrom": "enemyCards",
       "metrics": [
         "deckCp",

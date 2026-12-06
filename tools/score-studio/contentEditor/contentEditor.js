@@ -89,6 +89,8 @@ class ContentEditor
             api,
             this.ui.sizes.jsonIndent,
             () => this.ShowDirty(),
+            config.folderFilters,
+            config.templates,
         );
         this.toolbar = new EditorToolbar({
             ui: this.ui,

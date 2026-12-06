@@ -23,7 +23,7 @@
   "listExtension": ".json",
   "hiddenPrefix": "_",
   "createFolders": [
-    "games/ashenspire/packs/core/enemies",
+    "games/ashenspire/packs/core/characters",
     "content/source/features/defense",
     "content/source/features/modifiers",
     "content/source/features/damageOverTime",
