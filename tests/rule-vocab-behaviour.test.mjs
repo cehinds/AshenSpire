@@ -88,6 +88,14 @@ function play(combat)
     return combat;
 }
 
+const HEX_RADIX = 16;
+const HEX_WIDTH = 2;
+
+function hexOf(bytes)
+{
+    return [...bytes].map((byte) => byte.toString(HEX_RADIX).padStart(HEX_WIDTH, '0')).join('');
+}
+
 function digest(combat)
 {
     const log = JSON.stringify(combat.eventLog, (key, value) => (value instanceof Map ? { map: [...value] } : value));
