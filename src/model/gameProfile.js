@@ -1,4 +1,5 @@
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
+import { DebugRecordOf } from './debugOverlay.js';
 import { GateBlockBreakFace } from './blockBreakFace.js';
 import { SubjectProfile, RawGameModule } from './profileSubject.js';
 import { CardChargeRules, NumericStaminaCost, StaminaCostFields } from './chargedCost.js';
@@ -150,7 +151,8 @@ function projectGameCardCore(subject, idOrInstance, { rampless = false, probe = 
     const id = typeof idOrInstance === 'string'
         ? idOrInstance
         : idOrInstance?.cardId || idOrInstance?.id;
-    const def = gameContent(subject, 'cards')?.find(card => card.id === id);
+    const def = DebugRecordOf(subject, 'cards', id)
+        ?? gameContent(subject, 'cards')?.find(card => card.id === id);
     if (!def)
     {
         return null;

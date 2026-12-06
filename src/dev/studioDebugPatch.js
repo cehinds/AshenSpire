@@ -2,6 +2,7 @@
 // definition in the fight's registries (built the game's own way from what Studio authored); a
 // live change sets a fighter's value. Both wait for a safe point. Nothing here names a card.
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { SetDebugRecord } from '../model/debugOverlay.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
 import { ValueAt } from './studioDebugPath.js';
 
@@ -49,29 +50,15 @@ function recordChanges(changes, kind)
         && change.record === kind);
 }
 
-// A fight under a game profile reads its cards from the profile's content, a frozen copy, so the
-// fight gets a profile whose list holds the authored record in place of the old one.
+// A fight under a game profile reads its cards from the profile's content. The profile is hashed and
+// saved, so the authored record is laid over it in a debug-only overlay instead (model/debugOverlay.js).
 export function ReplaceProfileRecord(combat, section, record)
 {
-    const profile = combat.gameProfile;
-    const list = profile?.content?.[section];
-    if (!Array.isArray(list))
+    if (!Array.isArray(combat.gameProfile?.content?.[section]))
     {
         return false;
     }
-    const fresh = deepFreeze(structuredClone(record));
-    const replaced = list.some((own) => own.id === record.id)
-        ? list.map((own) => (own.id === record.id
-            ? fresh
-            : own))
-        : [...list, fresh];
-    combat.gameProfile = {
-        ...profile,
-        content: {
-            ...profile.content,
-            [section]: replaced,
-        },
-    };
+    SetDebugRecord(combat.registries, section, deepFreeze(structuredClone(record)));
     return true;
 }
 
