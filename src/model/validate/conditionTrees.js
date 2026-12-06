@@ -19,6 +19,7 @@ const COMPARE_PARTS = 3;
 const OPERATOR_POSITION = 1;
 const OPPONENT_SIDES = Object.freeze(['opponent', 'any']);
 const TAG_FILTER_FIELD = 'tag';
+const MACRO_PATH_PREFIX = 'ruleVocab.macros.';
 
 function condition(kind, id)
 {
@@ -204,4 +205,13 @@ export function ValidateConditionTree(pred, path, vctx)
     }
     check(pred, path, vctx);
     return true;
+}
+
+/** Runs the full condition checks over every macro body: a macro is a rule's condition by name. */
+export function ValidateConditionMacros(vctx, validatePredicate)
+{
+    for (const macro of VocabMacros(VOCAB_KINDS.conditions))
+    {
+        validatePredicate(macro.body, `${MACRO_PATH_PREFIX}${macro.id}`, vctx);
+    }
 }
