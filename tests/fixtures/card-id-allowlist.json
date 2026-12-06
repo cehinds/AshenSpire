@@ -1058,8 +1058,7 @@
       "kilnCleave"
     ],
     "tests/combat-snapshot-malformed.test.mjs": [
-      "base.scout",
-      "core.strike"
+      "base.scout"
     ],
     "tests/combat-tactics-display.test.mjs": [
       "defend"

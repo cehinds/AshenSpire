@@ -62,3 +62,17 @@ export function ReactionCarrierRegistries()
     cachedRegistries = bindGameProfileRegistries(createRegistries(content), profile);
     return cachedRegistries;
 }
+
+const CARRIER_INSTANCE_PREFIX = 'fixture-carrier:';
+
+// A fresh carrier card in the hand, for a fight whose starter hand holds no Reaction card.
+export function HandReactionCarrier(combat, cardId = REACTION_CARRIER_IDS[0])
+{
+    const instance = {
+        cardId,
+        instanceId: `${CARRIER_INSTANCE_PREFIX}${cardId}`,
+        upgraded: false,
+    };
+    combat.piles.hand.push(instance);
+    return instance;
+}
