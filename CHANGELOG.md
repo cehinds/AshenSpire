@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
-- **Score Studio wires every control from JSON** ([#3299](https://github.com/cehinds/AshenSpire/pull/3299), `0.7.5.520`). The last hand-wired Score Studio listeners now come from each part's JSON table, so menus, shortcuts and buttons can be changed without code. Nothing looks or works differently.
+- **Score Studio wires every control from JSON** ([#3299](https://github.com/cehinds/AshenSpire/pull/3299), `0.7.5.522`). The last hand-wired Score Studio listeners now come from each part's JSON table, so menus, shortcuts and buttons can be changed without code. Nothing looks or works differently.
 - **Score Studio code navigation** ([#3293](https://github.com/cehinds/AshenSpire/pull/3293), `0.7.5.520`). Selecting any record opens its JSON in the Code view with breadcrumbs, and every record can jump to its JSON, peek and edit it, open the engine code behind it, or list where it is used.
 - **Rule condition trees** ([#3289](https://github.com/cehinds/AshenSpire/pull/3289), `0.7.5.518`). Rules can compare counts, stats, HP and event values, test tags and card zones, and reuse named conditions. A value that cannot be read makes the condition false instead of crashing.
 - **Guard tests fixed after the rule vocabularies** ([#3295](https://github.com/cehinds/AshenSpire/pull/3295), `0.7.5.516`). The coverage, separation and literal guards pass again now that the rule vocabulary files are classified and their engine modules are counted.
