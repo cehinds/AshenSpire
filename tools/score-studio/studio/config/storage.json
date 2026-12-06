@@ -1,0 +1,17 @@
+{
+  "$note": "Every localStorage key Score Studio code names, read by name through studio/kit/storage.js StorageKey. A new key name (for example a bumped :v2 to start fresh) is a change here only. Keys that belong to one module's own table (sections, sectionPins, playFight, deployManifest, filterPanel rank badges, sandbox controls) stay in that module's JSON.",
+  "keys": {
+    "$note": "Each key by name. draft is the debounced temp copy of the edits (draft.js adds a per-channel scope after it); the browser tests read it from here.",
+    "draft": "ashenspire:scoreStudioDraft:v1",
+    "nameSets": "ashenspire:scoreStudioNameSets:v1",
+    "autoText": "ashenspire:scoreStudioAutoText:v1",
+    "studioPath": "ashenspire:scoreStudioPath:v1",
+    "workingContext": "ashenspire:scoreStudioWorkingContext:v1",
+    "editorDocked": "ashenspire:scoreStudioEditorDocked:v1",
+    "customizationView": "ashenspire:scoreStudioCustomizationView:v1",
+    "entityPreview": "ashenspire:scoreStudioEntityPreview:v1",
+    "inspectorWidth": "ashenspire:studioInspectorW",
+    "galleryZoomCards": "ashenspire:scoreStudioGalleryZoom:cards:v1",
+    "galleryZoomItems": "ashenspire:scoreStudioGalleryZoom:items:v1"
+  }
+}
