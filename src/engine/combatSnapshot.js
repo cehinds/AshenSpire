@@ -215,6 +215,7 @@ export function restoreCombatSnapshot({
   fallbackPoolDeck,
   fallbackStartingDeckDeployed,
   expectedGameProfile = null,
+  trustedProfile = false,
 }) {
   // A fight saved before the range rename reads melee/reach/ranged (combatRanges.js);
   // the caller's object is left as saved.
@@ -226,7 +227,8 @@ export function restoreCombatSnapshot({
   for (const entity of [saved?.player, ...enemies]) { clampStackCounts(entity, saved?.fixCoreRules?.statusCaps === 'none'); repairPoiseBonus(entity); }
   if (saved?.fixCoreRules) saved.fixCoreRules = normalizeFixCoreRules(saved.fixCoreRules);
   assertCombatSnapshot(saved);
-  if (saved.gameProfile) validateGameProfileSnapshot(saved.gameProfile);
+  // A debug restore of a snapshot this page just wrote (trustedProfile) skips re-checking the profile it carries.
+  if (saved.gameProfile && !trustedProfile) validateGameProfileSnapshot(saved.gameProfile);
   if (expectedGameProfile && saved.gameProfile?.hash !== expectedGameProfile.hash) throw new Error('Combat game profile does not match the run configuration');
   if (saved.pendingCardChoice?.effect?.transformTo) registries.cards.get(saved.pendingCardChoice.effect.transformTo);
   for(const enemy of saved.enemies) {const errors=enemyBurdenProblems(enemy,registries);if(errors.length)throw new Error(`Malformed enemy burden: ${errors.join('; ')}`);}

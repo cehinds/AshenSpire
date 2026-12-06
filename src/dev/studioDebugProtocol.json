@@ -81,7 +81,7 @@
   },
   "limits": {
     "$note": "How much of a command or event is sent: how deep, how many list items and keys, and how many events per command.",
-    "maxDepth": 5,
+    "maxDepth": 8,
     "maxItems": 40,
     "maxEvents": 400,
     "cutMark": "…",
@@ -136,7 +136,19 @@
     "kinds": {
       "$note": "The kinds of change one message may carry. A record change names its registry; a live change names a fighter's field by path.",
       "record": "record",
-      "live": "live"
+      "live": "live",
+      "def": "def"
+    },
+    "defs": {
+      "$note": "Field changes to a definition in a registry (a boss phase's threshold or the moves it unlocks). path says which field of the definition may change, with * for any index; fields says how a value is checked, by the last part of the path.",
+      "enemies": {
+        "registry": "enemies",
+        "paths": ["phases.*.pct", "phases.*.unlockMoves"],
+        "fields": {
+          "pct": { "type": "number", "whole": true, "min": 1, "max": 100 },
+          "unlockMoves": { "type": "moveList", "movesPath": "moves" }
+        }
+      }
     },
     "records": {
       "$note": "Which registry holds each kind of record, and the builder that makes the game's own definition of it from what Studio authored. Only cards are patched so far.",
@@ -177,6 +189,7 @@
       "unknownFighter": "unknownFighter",
       "unknownField": "unknownField",
       "notInteger": "notInteger",
+      "badValue": "badValue",
       "fighterDown": "fighterDown",
       "zeroHp": "zeroHp",
       "notBuilt": "notBuilt",
@@ -196,6 +209,27 @@
     "holdIdPrefix": "debug-",
     "rightClickKinds": ["enemy", "card"],
     "$note_rightClickKinds": "A right-click on these objects opens Studio's menu even when the game is not being inspected, so Studio can act on them."
+  },
+  "boss": {
+    "$note": "Boss tools: the game describes the fight on screen so Studio can save it as a Fight setup. Phases are read in the watch snapshot (watch.snapshot.phases). docs/score-studio/PLAYTEST-BOSS.md lists each kind.",
+    "toGame": {
+      "describe": "fightDescribe"
+    },
+    "toStudio": {
+      "description": "fightDescription"
+    }
+  },
+  "rewind": {
+    "$note": "Rewinding in the page: the game keeps a checkpoint of the fight (a combat snapshot, as a save writes one) every few commands, and Studio asks it to mount the nearest one at or before a point. Studio then plays the commands after it. If no checkpoint applies the game says so and Studio reloads instead. docs/score-studio/PLAYTEST-REWIND.md has the numbers.",
+    "toGame": {
+      "restore": "rewindRestore"
+    },
+    "toStudio": {
+      "restored": "rewindRestored",
+      "none": "rewindNone"
+    },
+    "maxCheckpoints": 80,
+    "$note_maxCheckpoints": "The most checkpoints kept; the oldest go first, but the start of the fight stays."
   },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
@@ -233,6 +267,16 @@
         "nameFields": ["enemyId"]
       },
       "fighterFields": ["hp", "maxHp", "block", "alive"],
+      "phases": {
+        "$note": "A boss's phases are read from its definition: registry and key say where, fields which values, and firedKey is the trigger-state key of a phase that has fired ({id} is the fighter, {index} the phase).",
+        "registry": "enemies",
+        "key": "enemyId",
+        "path": "phases",
+        "fields": ["on", "pct", "unlockMoves"],
+        "stateMap": "triggerState",
+        "firedKey": "phase:{id}:{index}",
+        "firedField": "fires"
+      },
       "statuses": {
         "path": "statuses",
         "stacksField": "stacks"

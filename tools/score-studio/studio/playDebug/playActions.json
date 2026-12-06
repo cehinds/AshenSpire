@@ -55,7 +55,8 @@
       { "action": "skipTurn" },
       { "action": "winFight", "confirm": true },
       { "action": "loseFight", "confirm": true },
-      { "local": "restartHere" }
+      { "local": "restartHere" },
+      { "local": "saveSetup" }
     ],
     "classes": {
       "bar": "sandbox-bar",

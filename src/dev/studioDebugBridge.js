@@ -22,6 +22,8 @@ import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
 import debugActions from '../engine/debugActions.json' with { type: 'json' };
 import { DebugActionSpec, RevertOf } from '../engine/debugActions.js';
+import { serializeCombatSnapshot } from '../engine/combatSnapshot.js';
+import { CreateDescriber } from './studioDebugDescribe.js';
 import { CreateDrops } from './studioDebugDrops.js';
 import { CreatePatcher } from './studioDebugPatch.js';
 import { CreateSelection } from './studioDebugSelection.js';
@@ -38,6 +40,7 @@ const {
     limits,
     watch,
     act,
+    rewind,
 } = protocol;
 const MESSAGE_EVENT = 'message';
 const KEY_EVENT = 'keydown';
@@ -114,12 +117,17 @@ function createBridge(win, params, builders)
         releasing: null,
         queue: [],
         combat: null,
+        fightCommands: FIRST_COMMAND,
+        checkpointEvery: FIRST_COMMAND,
+        checkpoints: new Map(),
+        restoring: false,
+        headless: null,
     };
     const post = (kind, payload) => win.parent.postMessage(
         envelope(kind, payload),
         win.location.origin,
     );
-    const currentCombat = () => MountedCombat() ?? view.combat;
+    const currentCombat = () => view.headless ?? MountedCombat() ?? view.combat;
     const inspector = CreateInspector({
         win,
         post,
@@ -128,6 +136,10 @@ function createBridge(win, params, builders)
     });
     const selection = CreateSelection({
         win,
+        post,
+        combat: currentCombat,
+    });
+    const describer = CreateDescriber({
         post,
         combat: currentCombat,
     });
@@ -178,6 +190,93 @@ function createBridge(win, params, builders)
         };
     }
 
+    // A checkpoint is the fight as a save would write it, kept every checkpointEvery commands.
+    function takeCheckpoint(combat)
+    {
+        const every = view.checkpointEvery;
+        if (!every || view.fightCommands % every !== FIRST_COMMAND)
+        {
+            return;
+        }
+        try
+        {
+            view.checkpoints.set(view.fightCommands, serializeCombatSnapshot(combat));
+        }
+        catch
+        {
+            return;
+        }
+        const keys = [...view.checkpoints.keys()].sort((left, right) => left - right);
+        if (keys.length > rewind.maxCheckpoints)
+        {
+            view.checkpoints.delete(keys[ONE_STEP]);
+        }
+    }
+
+    // Plays the steps after a checkpoint on the restored fight without a screen: commands run as
+    // released ones (so the gate lets them through) and edits are applied at their place.
+    function playHeadless(combat, steps)
+    {
+        view.headless = combat;
+        steps.forEach((step, at) =>
+        {
+            if (step.patch)
+            {
+                patcher.Apply(step.patch);
+                return;
+            }
+            view.releasing = `${act.holdIdPrefix}rewind-${at}`;
+            try
+            {
+                dispatch(combat, step);
+            }
+            finally
+            {
+                view.releasing = null;
+            }
+        });
+    }
+
+    // Mounts the fight as it was after `target` commands: the checkpoint at `index` is restored,
+    // the commands after it are played without a screen, and the result is mounted once. With no
+    // such checkpoint the game says so and Studio reloads instead.
+    function restoreCheckpoint(payload)
+    {
+        const { target, index } = payload ?? {};
+        const checkpoint = view.checkpoints.get(index);
+        if (!checkpoint || !builders?.resumeFromSnapshot || !builders?.restoreFight)
+        {
+            post(rewind.toStudio.none, { target });
+            return;
+        }
+        [...view.checkpoints.keys()].filter((key) => key > index)
+            .forEach((key) => view.checkpoints.delete(key));
+        view.queue.length = NO_EVENTS;
+        view.fightCommands = index;
+        try
+        {
+            const started = win.performance?.now() ?? FIRST_COMMAND;
+            const combat = builders.restoreFight(checkpoint);
+            const restored = win.performance?.now() ?? FIRST_COMMAND;
+            playHeadless(combat, Array.isArray(payload.steps) ? payload.steps : []);
+            const played = win.performance?.now() ?? FIRST_COMMAND;
+            view.headless = null;
+            view.restoring = true;
+            view.timing = { restoreMs: restored - started, playMs: played - restored, started: played };
+            // The checkpoint stands in as the entry snapshot; the fight itself is the replayed combat.
+            builders.resumeFromSnapshot(checkpoint, combat);
+        }
+        catch (error)
+        {
+            view.headless = null;
+            view.restoring = false;
+            post(rewind.toStudio.none, {
+                target,
+                message: error.message,
+            });
+        }
+    }
+
     const observer = {
         Before(combat, intent)
         {
@@ -206,6 +305,27 @@ function createBridge(win, params, builders)
         {
             view.combat = combat;
             EnsureCauseTracking(combat);
+            if (view.restoring)
+            {
+                view.restoring = false;
+                gate.Pause();
+                showBadge(true);
+                postState();
+                const done = win.performance?.now() ?? FIRST_COMMAND;
+                post(rewind.toStudio.restored, {
+                    index: view.fightCommands,
+                    timing: view.timing && {
+                        restoreMs: Math.round(view.timing.restoreMs),
+                        playMs: Math.round(view.timing.playMs),
+                        mountMs: Math.round(done - view.timing.started),
+                    },
+                });
+                postSnapshot(combat);
+                return;
+            }
+            view.fightCommands = FIRST_COMMAND;
+            view.checkpoints.clear();
+            takeCheckpoint(combat);
             post(watch.toStudio.fight, {
                 seed: params?.get(watch.fight.seedParam) || watch.fight.defaultSeed,
             });
@@ -228,6 +348,11 @@ function createBridge(win, params, builders)
                     events: SafeData(events),
                     causes: events.map((event) => CauseInfoOf(combat, event)),
                 });
+            }
+            if (!ungated.has(intent.type))
+            {
+                view.fightCommands += 1;
+                takeCheckpoint(combat);
             }
             inspector.Refresh();
             selection.Refresh();
@@ -418,12 +543,19 @@ function createBridge(win, params, builders)
         ...selection.handlers,
         ...patcher.handlers,
         ...drops.handlers,
+        ...describer.handlers,
+        [rewind.toGame.restore]: (payload) => restoreCheckpoint(payload),
         [act.toGame.run]: (payload) => runDebugAction(payload),
         ...causeTree.handlers,
         [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>
         {
             view.badgeText = payload?.badgeText ?? '';
+            view.checkpointEvery = Number(payload?.checkpointEvery) || FIRST_COMMAND;
+            if (view.combat && view.checkpointEvery && !view.checkpoints.has(FIRST_COMMAND) && view.fightCommands === FIRST_COMMAND)
+            {
+                takeCheckpoint(view.combat);
+            }
             postState();
         },
         [watch.toGame.snapshot]: () =>

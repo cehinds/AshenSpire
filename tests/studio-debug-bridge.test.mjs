@@ -316,9 +316,9 @@ test('SafeData caps depth, marks cycles and drops functions', () =>
 {
     const loop = { name: 'loop' };
     loop.self = loop;
-    const deep = { a: { b: { c: { d: { e: { f: 1 } } } } } };
+    const deep = { a: { b: { c: { d: { e: { f: { g: { h: { i: 1 } } } } } } } } };
     assert.equal(SafeData(loop).self, protocol.limits.circularMark);
     assert.equal(SafeData({ run() {} }).run, undefined);
-    assert.equal(SafeData(deep).a.b.c.d.e, protocol.limits.cutMark);
+    assert.equal(SafeData(deep).a.b.c.d.e.f.g.h, protocol.limits.cutMark);
     assert.deepEqual(SafeData(new Map([['k', 1]])), { k: 1 });
 });

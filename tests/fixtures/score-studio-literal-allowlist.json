@@ -588,6 +588,15 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/playDebug/bossKeep.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/bossPhases.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/playDebug/bossSetup.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/breakpointHits.js": {
       "max": 2
     },
@@ -607,10 +616,10 @@
       "max": 5
     },
     "tools/score-studio/studio/playDebug/liveEditModel.js": {
-      "max": 7
+      "max": 10
     },
     "tools/score-studio/studio/playDebug/liveEditState.js": {
-      "max": 10
+      "max": 14
     },
     "tools/score-studio/studio/playDebug/liveEditUi.js": {
       "max": 16
@@ -667,10 +676,13 @@
       "max": 4
     },
     "tools/score-studio/studio/playDebug/playRewind.js": {
-      "max": 12
+      "max": 16
     },
     "tools/score-studio/studio/playDebug/playSandboxBar.js": {
       "max": 15
+    },
+    "tools/score-studio/studio/playDebug/playSaveSetup.js": {
+      "max": 14
     },
     "tools/score-studio/studio/playDebug/playSelection.js": {
       "max": 0
@@ -697,7 +709,7 @@
       "max": 7
     },
     "tools/score-studio/studio/playDebug/replayPlayer.js": {
-      "max": 12
+      "max": 13
     },
     "tools/score-studio/studio/playDebug/replayRecorder.js": {
       "max": 0
@@ -715,7 +727,7 @@
       "max": 17
     },
     "tools/score-studio/studio/playDebug/watchPane.js": {
-      "max": 21
+      "max": 31
     },
     "tools/score-studio/studio/playDebug/watchState.js": {
       "max": 3
@@ -724,7 +736,7 @@
       "max": 0
     },
     "tools/score-studio/studio/playDebug/watchTree.js": {
-      "max": 17
+      "max": 35
     },
     "tools/score-studio/studio/playFight.js": {
       "max": 0

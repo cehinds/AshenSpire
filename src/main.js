@@ -357,6 +357,29 @@ let shotPoiseMaxOverride = null;
 // Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
 // buildCards(cards) is the registries this game would build had these cards been authored so; the bridge reads their cards.
 const studioDebugBuilders = {
+  // Mounts the fight on screen again from a combat snapshot, as resuming a saved fight does.
+  // The fight of a combat snapshot as an object, not mounted (a rewind plays commands on it first).
+  restoreFight(snapshot) {
+    return restoreCombatSnapshot({
+      registries,
+      rng,
+      expectedGameProfile: run.gameProfile,
+      snapshot,
+      trustedProfile: true,
+      fallbackAttackSlotCount: run.equipmentAttackSlotCount,
+      fallbackRemovedAttackSlotIds: run.removedAttackSlotIds,
+      fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot,
+      fallbackAttributeMode: run.attributeMode,
+      fallbackPoolDeck: isPoolDeckMode(run),
+      fallbackStartingDeckDeployed: run.startingDeckDeployed === true,
+    });
+  },
+  resumeFromSnapshot(snapshot, prebuilt = null) {
+    const entered = run?.combatEntered;
+    if (!entered) throw new Error('No fight is entered');
+    run.combatEntered = { nodeId: entered.nodeId, encounterId: entered.encounterId, snapshot };
+    enterCombat(entered.nodeId, entered.encounterId, { resuming: true, combat: prebuilt });
+  },
   buildCards(cards) {
     const { configuration, gameProfile } = lastRegistryInputs;
     const profile = gameProfile ?? registryGameProfile;
@@ -2072,7 +2095,7 @@ function startFightNow(pool, nodeId) {
   enterCombat(nodeId, encounterId);
 }
 
-function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
+function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt = null } = {}) {
   const storedSnapshot = resuming ? run.combatEntered?.snapshot : null;
   // SAVES IN THE WILD ALREADY CARRY THE POISONED SHAPE. Saving during the
   // victory hand-off wrote a checkpoint whose `result` was 'victory', and
@@ -2108,7 +2131,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     if (!Number.isInteger(count) || count < 1 || count > MAX_ENEMIES_PER_COMBAT) throw new Error(`?shotEnemyCount: expected a whole number from 1 to ${MAX_ENEMIES_PER_COMBAT}`);
     enemyIds = Array.from({ length: count }, (_, index) => enemyIds[index % enemyIds.length]);
   }
-  const combat = savedSnapshot ? restoreCombatSnapshot({
+  const combat = prebuilt ?? (savedSnapshot ? restoreCombatSnapshot({
     registries,
     rng,
     expectedGameProfile: run.gameProfile,
@@ -2134,7 +2157,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     enemyDamageMult: cm.damageMult,
     enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
     playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
-  });
+  }));
   if (fightSetupPlan && !savedSnapshot) ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp);
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);

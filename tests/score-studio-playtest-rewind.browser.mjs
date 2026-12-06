@@ -151,6 +151,7 @@ async function run()
             'debugAction:discardCard',
         ]);
         await stepBack(page);
+        assert.equal(await page.evaluate(() => window.frameWatch.loads), 0, 'a checkpoint was mounted in the page, no reload');
         assert.deepEqual(await RecordedKinds(page), ['playCard', 'debugAction:setHp']);
         assert.notEqual(await EngineSignature(page), afterAll, 'the discard is undone');
         await stepBack(page);

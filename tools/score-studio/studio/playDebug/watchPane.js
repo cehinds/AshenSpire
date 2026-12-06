@@ -2,7 +2,16 @@
 // changed light up; any row can be pinned to the top, and so can a typed field or sum.
 import config from './playWatch.json' with { type: 'json' };
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
-import { IsLiveValue, SetLiveValue, SubscribeLiveChanges } from './liveEditState.js';
+import {
+    IsDefValue,
+    IsLiveValue,
+    SetDefValue,
+    SetLiveValue,
+    SubscribeLiveChanges,
+} from './liveEditState.js';
+import bossConfig from './playBoss.json' with { type: 'json' };
+import { PhaseStartOf, SubscribePhaseStarts } from './bossPhases.js';
+import { JumpToPhaseStart, JumpToPhaseWhyNot } from './playRewind.js';
 import { StudioText } from '../../studioText.js';
 import { OpenActMenuAt } from './playDebugInspectMenu.js';
 import { DomEvent, KeyName } from '../kit/dom.js';
@@ -77,13 +86,30 @@ const PATH_SEPARATOR = '.';
 // A fighter value the game lets Studio set (its HP, block, resources) can be edited in place.
 function isEditable(item)
 {
+    if (item.def)
+    {
+        return true;
+    }
     const field = item.path.split(PATH_SEPARATOR).at(-1);
     return protocol.patch.live.fields.includes(field)
         && typeof WatchValueAt(item.path) === 'number';
 }
 
+function commitDefEdit(item, input)
+{
+    const typed = item.def.kind === 'list'
+        ? input.value.split(bossConfig.listSeparator).map((part) => part.trim()).filter(Boolean)
+        : Number(input.value);
+    SetDefValue(item.def.registry, item.def.id, item.def.path, typed, item.def.value);
+}
+
 function commitEdit(item, input)
 {
+    if (item.def)
+    {
+        commitDefEdit(item, input);
+        return;
+    }
     const number = Number(input.value);
     if (input.value !== '' && Number.isFinite(number))
     {
@@ -94,8 +120,12 @@ function commitEdit(item, input)
 function startEdit(item, valueCell)
 {
     const input = El(tags.input, config.editInput.class);
-    input.type = config.editInput.type;
-    input.value = String(WatchValueAt(item.path));
+    input.type = item.def?.kind === 'list'
+        ? 'text'
+        : config.editInput.type;
+    input.value = item.def
+        ? [].concat(item.def.value).join(bossConfig.listSeparator)
+        : String(WatchValueAt(item.path));
     input.setAttribute('aria-label', StudioText(`${EDIT_TEXT}.label`, { path: item.path }));
     const stop = () => input.replaceWith(valueCell);
     input.addEventListener(DomEvent.KeyDown, (event) =>
@@ -118,13 +148,38 @@ function startEdit(item, valueCell)
 function makeEditable(row, item)
 {
     const valueCell = row.querySelector(`.${classes.value}`);
-    valueCell.title = StudioText(`${EDIT_TEXT}.tip`);
+    valueCell.title = item.def
+        ? StudioText('workspaceWatch.watch.bossPhase.editTip')
+        : StudioText(`${EDIT_TEXT}.tip`);
     valueCell.classList.add(classes.editable);
     valueCell.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         startEdit(item, valueCell);
     });
+}
+
+// A boss phase row: when it began, and a button that rebuilds the fight just after it began.
+function paintScrub(row, item)
+{
+    const { enemy, index, fired } = item.scrub;
+    const start = PhaseStartOf(enemy, index);
+    const valueCell = row.querySelector(`.${classes.value}`);
+    valueCell.textContent = fired && start !== null
+        ? StudioText('workspaceWatch.watch.bossPhase.fired', { at: start })
+        : item.text;
+    const why = fired
+        ? JumpToPhaseWhyNot(enemy, index)
+        : 'phaseNotFired';
+    const jump = PaneButton(
+        StudioText('workspaceWatch.watch.bossPhase.jump'),
+        why === null
+            ? StudioText('workspaceWatch.watch.bossPhase.jumpTip')
+            : StudioText(`workspaceHosted.rewind.button.off.${why}`),
+        () => JumpToPhaseStart(enemy, index),
+    );
+    jump.disabled = why !== null;
+    row.append(jump);
 }
 
 function valueRow(item)
@@ -137,11 +192,16 @@ function valueRow(item)
             changedClass(IsWatchChanged(changePath)),
             item.muted && classes.muted,
             item.path === LocatedWatchPath() && classes.located,
-            IsLiveValue(item.path) && classes.live,
+            (IsLiveValue(item.path) || (item.def && IsDefValue(item.def.registry, item.def.id, item.def.path))) && classes.live,
         ),
     );
     row.title = item.path;
     row.setAttribute(config.rowPathAttribute, item.path);
+    if (item.scrub)
+    {
+        paintScrub(row, item);
+        return row;
+    }
     row.append(pinButton(item.path));
     if (isEditable(item))
     {
@@ -295,10 +355,12 @@ export function CreateWatchPane()
     const redraw = () => drawBody(body, seen);
     const stopWatch = SubscribeWatch(redraw);
     const stopLive = SubscribeLiveChanges(redraw);
+    const stopPhases = SubscribePhaseStarts(redraw);
     const forget = () =>
     {
         stopWatch();
         stopLive();
+        stopPhases();
     };
     const root = PaneRoot(forget);
     root.append(pinForm(problem), problem, body);

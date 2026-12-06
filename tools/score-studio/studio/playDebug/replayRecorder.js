@@ -78,3 +78,10 @@ export function HasRecording()
 {
     return fight !== null && collector.Commands().length > NONE;
 }
+
+/** Keeps the first `count` commands: the fight is being put back to that point. */
+export function TruncateRecording(count)
+{
+    collector.Truncate(count);
+    notify();
+}

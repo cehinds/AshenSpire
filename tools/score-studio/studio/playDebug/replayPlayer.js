@@ -140,6 +140,36 @@ export function InstallReplayPlayer()
     ObservePlayDebug(onMessage);
 }
 
+/**
+ * Plays the commands from `from` up to `count` of `record` in the game that is already showing the
+ * fight at `from` (a checkpoint was mounted), after `leadingSteps`. No reload; the game stays paused.
+ */
+export function PlayReplayFrom(record, from, count, leadingSteps, options = {})
+{
+    finish();
+    state.pending = {
+        record,
+        count,
+        sent: true,
+        quiet: Boolean(options.quiet),
+        onDone: options.onDone,
+    };
+    SetBreakpointsReplaying(true);
+    state.timer = setTimeout(() =>
+    {
+        finish();
+    }, replay.startTimeoutMs);
+    SendPlayDebug(toGame.hello, {
+        badgeText: ReplayWords('badge', {
+            step: count,
+            count: record.commands.length,
+        }),
+    });
+    SendPlayDebug(watch.toGame.replay, {
+        commands: [...leadingSteps, ...ReplaySteps(record, count, from)],
+    });
+}
+
 /** True while a replay is loading or playing. */
 export function IsReplaying()
 {

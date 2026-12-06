@@ -193,9 +193,19 @@
       "show": "Show cause chain"
     }
   },
+  "boss": {
+    "$note": "Save as Fight setup: the toasts and the Output row, and the name a saved setup is given.",
+    "setupName": "Saved fight: {enemies} ({count} commands)",
+    "saved": "debug: saved as Fight setup \"{name}\"",
+    "savedToast": "Saved as Fight setup: {name}. It is in Game rules, Fight setups.",
+    "nothingToSave": "There is no fight with enemies to save yet.",
+    "notConnected": "Available while a fight runs.",
+    "refused": "The fight could not be saved as a setup: {problems}"
+  },
   "rewind": {
     "$note": "Step back and Restart from here. The Output rows are one line each; the tips say what the button does and why it is off.",
     "stepBack": "debug: step back",
+    "phaseJump": "debug: jump to the start of phase {n} (command {at})",
     "restartSaved": "debug: restart point saved ({name})",
     "restartName": "From here ({count} commands)",
     "restartNotes": "Saved by Restart from here.",
@@ -208,6 +218,10 @@
         "$note": "Why Step back is off.",
         "notConnected": "Available while a fight runs.",
         "rebuilding": "The fight is being rebuilt.",
+        "phaseUnknown": "The command where this phase began is not known.",
+        "phaseNotFired": "This phase has not started.",
+        "phaseHere": "The fight is already at the start of this phase.",
+        "beforeKeep": "Keep wrote your edits at this point; going back past it would rebuild a different fight. Revert or Restart from here instead.",
         "nothingToUndo": "No command has been played yet.",
         "tooLong": "This fight is too long to replay; save a restart point earlier.",
         "limit": "Step back has reached its limit; play a command to start again."
@@ -307,6 +321,11 @@
         "label": "Heal player",
         "tip": "Heal the player to full.",
         "$note": "The healPlayer words."
+      },
+      "saveSetup": {
+        "label": "Save as Fight setup",
+        "tip": "Save the fight as it stands (class, deck, hand, enemies and what they hold, seed, scene) as a Fight setup in the Game rules file. It appears in the Fight setups list and the Playtest chooser.",
+        "$note": "The saveSetup words."
       },
       "restartHere": {
         "label": "Restart from here",

@@ -6,24 +6,42 @@ import config from './playRewind.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { DefPatchAt, StatePatchAt, StepBackBlockedByKeep } from './liveEditModel.js';
+import { PhaseStartOf } from './bossPhases.js';
 import {
     FinishRewind,
+    KeptAt,
+    BaselineValueOf,
     LiveJournal,
     PrepareRewind,
 } from './liveEditState.js';
 import { RestoreRecordsAt } from './liveEditActions.js';
-import { PlayDebugState, SetPlayDebugQuiet } from './playDebugChannel.js';
-import { CurrentRecording, HasRecording, RecordedCount } from './replayRecorder.js';
+import {
+    ObservePlayDebug,
+    PlayDebugState,
+    SendToGame,
+    SetPlayDebugQuiet,
+} from './playDebugChannel.js';
+import {
+    CurrentRecording,
+    HasRecording,
+    RecordedCount,
+    TruncateRecording,
+} from './replayRecorder.js';
 import { IsReplaying, PlayReplay } from './replayPlayer.js';
+import { ReplaySteps } from './replayStream.js';
 import { AddReplay } from './replayStore.js';
 
 const TEXT_ROOT = 'workspaceHosted.rewind';
 const NONE = 0;
+const ONE_STEP = 1;
 const listeners = new Set();
 const state = {
     backs: NONE,
     lastTarget: null,
     full: null,
+    rebuilding: false,
 };
 
 function notify()
@@ -65,14 +83,14 @@ function backsUsed()
     return state.backs;
 }
 
-/** Why Step back cannot run now, as a words key, or null when it can. */
-export function StepBackWhyNot()
+// Why the fight cannot be rebuilt at `target` commands now, as a words key, or null when it can.
+function rewindWhyNot(target)
 {
     if (!PlayDebugState().ready)
     {
         return 'notConnected';
     }
-    if (IsReplaying())
+    if (state.rebuilding || IsReplaying())
     {
         return 'rebuilding';
     }
@@ -80,13 +98,41 @@ export function StepBackWhyNot()
     {
         return 'nothingToUndo';
     }
-    if (RecordedCount() > config.limits.maxCommands)
+    if (StepBackBlockedByKeep(target + ONE_STEP, KeptAt()))
     {
-        return 'tooLong';
+        return 'beforeKeep';
+    }
+    return RecordedCount() > config.limits.maxCommands
+        ? 'tooLong'
+        : null;
+}
+
+/** Why Step back cannot run now, as a words key, or null when it can. */
+export function StepBackWhyNot()
+{
+    const why = rewindWhyNot(RecordedCount() - ONE_STEP);
+    if (why)
+    {
+        return why;
     }
     return backsUsed() >= config.limits.maxStepsBack
         ? 'limit'
         : null;
+}
+
+/** Why the fight cannot jump back to the start of a boss phase now, or null when it can. */
+export function JumpToPhaseWhyNot(enemyId, index)
+{
+    const start = PhaseStartOf(enemyId, index);
+    if (start === null)
+    {
+        return 'phaseUnknown';
+    }
+    if (start >= RecordedCount())
+    {
+        return 'phaseHere';
+    }
+    return rewindWhyNot(start);
 }
 
 /** How many more times Step back may be pressed before a command is played. */
@@ -105,23 +151,112 @@ function replayRecord(recording, target, journal)
     };
 }
 
-// Rebuilds the fight at the point after `target` commands by replaying them with their live edits.
-function rebuildAt(recording, target)
+// The checkpoint a point would restore: the last multiple of the interval at or before it.
+function checkpointIndex(target)
 {
-    const prepared = PrepareRewind(target);
-    RestoreRecordsAt(prepared.records);
-    SetPlayDebugQuiet(true);
+    const every = config.checkpoints.everyCommands;
+    return target - (target % every);
+}
+
+// Asks the game to mount the fight as it was after `target` commands from its checkpoint, playing
+// the commands after it there; resolves true when it did, false when Studio must reload instead.
+function requestCheckpoint(recording, target, prepared, everyEdit)
+{
+    if (!config.checkpoints.enabled)
+    {
+        return Promise.resolve(false);
+    }
+    const index = checkpointIndex(target);
+    const lead = [
+        ...StatePatchAt(
+            everyEdit,
+            index,
+            protocol.patch.kinds.record,
+            BaselineValueOf,
+        ),
+        ...DefPatchAt(everyEdit, index, protocol.patch.kinds.def),
+    ];
+    const record = replayRecord(recording, target, prepared.journal);
+    return new Promise((resolve) =>
+    {
+        const timer = setTimeout(() => finish(false), config.checkpoints.restoreTimeoutMs);
+        const forget = ObservePlayDebug((kind) =>
+        {
+            if (kind === protocol.rewind.toStudio.restored)
+            {
+                finish(true);
+            }
+            if (kind === protocol.rewind.toStudio.none)
+            {
+                finish(false);
+            }
+        });
+        function finish(restored)
+        {
+            clearTimeout(timer);
+            forget();
+            resolve(restored);
+        }
+        TruncateRecording(index);
+        SendToGame(protocol.rewind.toGame.restore, {
+            target,
+            index,
+            steps: [
+                ...(lead.length > NONE
+                    ? [{ patch: lead }]
+                    : []),
+                ...ReplaySteps(record, target, index),
+            ],
+        });
+    });
+}
+
+function finishRebuild(prepared)
+{
+    state.rebuilding = false;
+    SetPlayDebugQuiet(false);
+    FinishRewind(prepared.records);
+    notify();
+}
+
+function reloadAndReplay(recording, target, prepared)
+{
     PlayReplay(replayRecord(recording, target, prepared.journal), target, {
         allowZero: true,
         quiet: true,
-        onDone: () =>
-        {
-            SetPlayDebugQuiet(false);
-            FinishRewind(prepared.records);
-            notify();
-        },
+        onDone: () => finishRebuild(prepared),
     });
+}
+
+// Rebuilds the fight at the point after `target` commands: mounted in the page from a checkpoint
+// when the game has one, else by loading the game again and playing the fight from its start.
+async function rebuildAt(recording, target)
+{
+    state.rebuilding = true;
+    const everyEdit = LiveJournal();
+    const prepared = PrepareRewind(target);
+    RestoreRecordsAt(prepared.records);
+    SetPlayDebugQuiet(true);
     notify();
+    if (await requestCheckpoint(recording, target, prepared, everyEdit))
+    {
+        finishRebuild(prepared);
+        return;
+    }
+    reloadAndReplay(recording, target, prepared);
+}
+
+function remember(recording, target, counted)
+{
+    state.full ??= {
+        recording,
+        journal: LiveJournal(),
+    };
+    if (counted)
+    {
+        state.backs += 1;
+    }
+    state.lastTarget = target;
 }
 
 /** Undoes the last command by replaying the fight without it; it stays paused at that point. */
@@ -132,14 +267,26 @@ export function StepBack()
         return;
     }
     const recording = CurrentRecording();
-    const target = recording.commands.length - 1;
-    state.full ??= {
-        recording,
-        journal: LiveJournal(),
-    };
-    state.backs += 1;
-    state.lastTarget = target;
+    const target = recording.commands.length - ONE_STEP;
+    remember(recording, target, true);
     say('stepBack');
+    rebuildAt(recording, target);
+}
+
+/** Rebuilds the fight just after a boss phase began, from a checkpoint or by replay. */
+export function JumpToPhaseStart(enemyId, index)
+{
+    if (JumpToPhaseWhyNot(enemyId, index))
+    {
+        return;
+    }
+    const recording = CurrentRecording();
+    const target = PhaseStartOf(enemyId, index);
+    remember(recording, target, false);
+    say('phaseJump', {
+        n: index + ONE_STEP,
+        at: target,
+    });
     rebuildAt(recording, target);
 }
 

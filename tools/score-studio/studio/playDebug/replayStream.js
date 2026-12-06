@@ -3,15 +3,18 @@
 const NONE = 0;
 const NO_ITEMS = [];
 
-/** The steps for the first `count` commands of a replay: commands and { patch } edits. */
-export function ReplaySteps(record, count)
+/**
+ * The steps for the commands from `from` up to `count` of a replay: commands and { patch } edits.
+ * An edit made at the point a replay starts from is included, since it may be after the snapshot.
+ */
+export function ReplaySteps(record, count, from = NONE)
 {
     const patches = record.patches ?? NO_ITEMS;
     const steps = [];
     const editsAt = (at) => patches
         .filter((entry) => entry.at === at)
         .forEach((entry) => steps.push({ patch: entry.changes }));
-    for (let index = NONE; index < count; index += 1)
+    for (let index = from; index < count; index += 1)
     {
         editsAt(index);
         steps.push(record.commands[index]);

@@ -4,6 +4,7 @@ import config from './liveTiming.json' with { type: 'json' };
 
 const { timings, applyKinds, rules } = config;
 const NO_PATH = '';
+const ONE_STEP = 1;
 const NONE = 0;
 const NO_ITEMS = [];
 const supported = new Set(applyKinds.list);
@@ -133,4 +134,100 @@ export function LivePaths(journal, liveKind)
         .flatMap((entry) => entry.changes)
         .filter((change) => change.kind === liveKind)
         .map((change) => change.path));
+}
+
+/**
+ * True when stepping back from `recorded` commands would land before the command count at which
+ * Keep last wrote the edits: the fight cannot be rebuilt as it was, since the game loads what was
+ * deployed and the journal began again at the Keep.
+ */
+export function StepBackBlockedByKeep(recorded, keptAt)
+{
+    return recorded - ONE_STEP < keptAt;
+}
+
+/**
+ * The record changes that bring a game whose records hold every edit of the journal back to the
+ * records as they were after `index` commands: each edited record gets its last value up to there,
+ * else its baseline. `baselineOf(kind, id)` gives a record's baseline or null.
+ */
+export function StatePatchAt(journal, index, recordKind, baselineOf)
+{
+    const latest = new Map();
+    const edited = new Map();
+    journal.forEach((entry) => entry.changes
+        .filter((change) => change.kind === recordKind)
+        .forEach((change) =>
+        {
+            const key = `${change.record}:${change.id}`;
+            edited.set(key, change);
+            if (entry.at <= index)
+            {
+                latest.set(key, change.value);
+            }
+        }));
+    return [...edited.entries()].flatMap(([key, change]) =>
+    {
+        const value = latest.get(key) ?? baselineOf(change.record, change.id);
+        return value
+            ? [
+                {
+                    kind: recordKind,
+                    record: change.record,
+                    id: change.id,
+                    value,
+                },
+            ]
+            : [];
+    });
+}
+
+function defKey(change)
+{
+    return `${change.registry}:${change.id}:${change.path}`;
+}
+
+/** The keys of the definition fields a journal changes. */
+export function DefKeys(journal, defKind)
+{
+    return new Set(journal
+        .flatMap((entry) => entry.changes)
+        .filter((change) => change.kind === defKind)
+        .map(defKey));
+}
+
+/**
+ * The definition changes that bring a game whose definitions hold every edit of the journal back
+ * to what they were after `index` commands: each field gets its last value up to there, else the
+ * value it had before its first edit (a change carries it as `before`).
+ */
+export function DefPatchAt(journal, index, defKind)
+{
+    const latest = new Map();
+    const first = new Map();
+    journal.forEach((entry) => entry.changes
+        .filter((change) => change.kind === defKind)
+        .forEach((change) =>
+        {
+            const key = defKey(change);
+            if (!first.has(key))
+            {
+                first.set(key, change);
+            }
+            if (entry.at <= index)
+            {
+                latest.set(key, change.value);
+            }
+        }));
+    return [...first.entries()].map(([key, change]) => (
+        {
+            kind: defKind,
+            registry: change.registry,
+            id: change.id,
+            path: change.path,
+            value: latest.has(key)
+                ? latest.get(key)
+                : change.before,
+        }
+    ));
 }
