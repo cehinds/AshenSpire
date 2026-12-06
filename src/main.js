@@ -285,8 +285,11 @@ function sameRegistryProfile(a, b) {
   return a === b || (typeof a?.hash === 'string' && a.hash === b?.hash);
 }
 
+// What the last build read, so a debug tool can build the same registries with some cards authored differently.
+let lastRegistryInputs = { configuration: {}, gameProfile: null };
 function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile) {
   registryGameProfile = gameProfile;
+  lastRegistryInputs = { configuration, gameProfile };
   const buildKey = registryBuildKey(configuration, gameProfile);
   if (buildKey !== null && lastRegistryBuild && lastRegistryBuild.key === buildKey && sameRegistryProfile(lastRegistryBuild.profile, gameProfile)) {
     registries = lastRegistryBuild.registries;
@@ -352,7 +355,21 @@ let devKit = null;
 // into a save. Null means "no override; derive from the loadout receipt".
 let shotPoiseMaxOverride = null;
 // Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
-if (StudioDebugRequested(shotParams)) import('./dev/studioDebugBridge.js').then((bridge) => bridge.InstallStudioDebugBridge(globalThis, shotParams));
+// buildCards(cards) is the registries this game would build had these cards been authored so; the bridge reads their cards.
+const studioDebugBuilders = {
+  buildCards(cards) {
+    const { configuration, gameProfile } = lastRegistryInputs;
+    const profile = gameProfile ?? registryGameProfile;
+    const authored = applyGameProfileToContent(contentBundle, profile);
+    const replaced = new Map(cards.map((card) => [card.id, card]));
+    const merged = (authored.cards || []).map((card) => replaced.get(card.id) ?? card);
+    const added = cards.filter((card) => !(authored.cards || []).some((own) => own.id === card.id));
+    const bundle = { ...authored, cards: [...merged, ...added] };
+    const configured = isConfiguredRun(profile) ? bundle : configuredContentBundle(bundle, configuration);
+    return bindGameProfileRegistries(createRegistries(configured), profile);
+  },
+};
+if (StudioDebugRequested(shotParams)) import('./dev/studioDebugBridge.js').then((bridge) => bridge.InstallStudioDebugBridge(globalThis, shotParams, studioDebugBuilders));
 const shotEvidence = shotParams.get('shotEvidence');
 if (shotEvidence) document.documentElement.dataset.shotEvidence = shotEvidence;
 if (shotParams.get('shotArcane') === 'matrix') document.documentElement.dataset.shotArcane = 'matrix';

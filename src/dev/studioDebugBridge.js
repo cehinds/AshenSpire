@@ -20,6 +20,7 @@ import {
 } from './studioDebugGate.js';
 import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
+import { CreatePatcher } from './studioDebugPatch.js';
 import { CreateSelection } from './studioDebugSelection.js';
 import { SafeData } from './studioDebugSafe.js';
 import { WatchSnapshot } from './studioDebugWatch.js';
@@ -98,7 +99,7 @@ function buildBadge(win, text)
     return element;
 }
 
-function createBridge(win, params)
+function createBridge(win, params, builders)
 {
     const gate = CreateGate();
     const view = {
@@ -125,6 +126,13 @@ function createBridge(win, params)
         win,
         post,
         combat: currentCombat,
+    });
+    const patcher = CreatePatcher({
+        win,
+        post,
+        combat: currentCombat,
+        screenOf: CombatScreenOf,
+        builders,
     });
     const causeTree = CreateCauseTree({
         post,
@@ -329,6 +337,7 @@ function createBridge(win, params)
     const handlers = {
         ...inspector.handlers,
         ...selection.handlers,
+        ...patcher.handlers,
         ...causeTree.handlers,
         [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>
@@ -390,9 +399,9 @@ function createBridge(win, params)
  * Installs the bridge when this load is inside Studio's Playtest; returns the gate, or null.
  * `params` are the address parameters as the game reads them, with a fight setup's seed applied.
  */
-export function InstallStudioDebugBridge(win = globalThis, params = null)
+export function InstallStudioDebugBridge(win = globalThis, params = null, builders = null)
 {
     return hasSameOriginParent(win)
-        ? createBridge(win, params)
+        ? createBridge(win, params, builders)
         : null;
 }

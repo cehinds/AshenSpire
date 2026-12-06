@@ -123,6 +123,47 @@
       "rule": "[data-studio-selected] { outline: 3px solid #5b8cff !important; outline-offset: 2px !important; box-shadow: 0 0 12px 2px #5b8cff !important; }"
     }
   },
+  "patch": {
+    "$note": "Live edits: Studio changes a running fight through one message. Records (cards) are replaced in the fight's registries, live values (a fighter's HP) are set on the fight, both at the next safe point. Kept apart from the other blocks. docs/score-studio/PLAYTEST-LIVE-EDITS.md lists each kind.",
+    "toGame": {
+      "apply": "patchApply"
+    },
+    "toStudio": {
+      "result": "patchResult"
+    },
+    "kinds": {
+      "$note": "The kinds of change one message may carry. A record change names its registry; a live change names a fighter's field by path.",
+      "record": "record",
+      "live": "live"
+    },
+    "records": {
+      "$note": "Which registry holds each kind of record, and the builder that makes the game's own definition of it from what Studio authored. Only cards are patched so far.",
+      "card": {
+        "registry": "cards",
+        "builder": "buildCards"
+      }
+    },
+    "live": {
+      "$note": "The fields of a fighter a live change may set: its HP and block, and its resources (the watch snapshot's lists).",
+      "fields": ["hp", "block", "mana", "stamina", "energy"],
+      "separator": "."
+    },
+    "safePoint": {
+      "$note": "A change waits until the screen has no command or animation running, and gives up after maxTries.",
+      "retryMs": 150,
+      "maxTries": 200
+    },
+    "reasons": {
+      "$note": "Why a change was not applied; Studio shows these words from workspaceHosted.live.",
+      "noFight": "noFight",
+      "noBuilder": "noBuilder",
+      "unknownKind": "unknownKind",
+      "unknownFighter": "unknownFighter",
+      "unknownField": "unknownField",
+      "notBuilt": "notBuilt",
+      "timeout": "timeout"
+    }
+  },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
     "toGame": {

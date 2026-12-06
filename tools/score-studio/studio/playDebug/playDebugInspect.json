@@ -53,7 +53,7 @@
     "$note": "Selection sync: a press on a game object selects its record in Studio and shows its Watch row; a record selected in Studio is outlined in the fight. The Link selection button turns it off while the game needs the keyboard and pointer to itself.",
     "storageKey": "ashenspire:scoreStudioLinkSelection:v1",
     "defaultLinked": true,
-    "revealInspector": false,
+    "revealInspector": true,
     "$note_revealInspector": "True also brings the Inspector forward on a pick; off, the Inspector shows the record where it already is, so the game keeps the screen.",
     "storedOn": "on",
     "storedOff": "off",

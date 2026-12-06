@@ -4520,6 +4520,8 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     },
     Settle: (events) => { setBusy(true); afterDispatch(events); },
     Abort: () => { heldTurnHand = null; enemyPlayback = false; disp = null; render(); },
+    // A debugger changed a value or a definition under the fight: draw it again as it stands.
+    Refresh: () => { if (!busy && !enemyPlayback) render(); },
   });
   showPendingDiscard();
 
