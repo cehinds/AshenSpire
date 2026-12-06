@@ -156,3 +156,70 @@ test('a custom tag trigger is checked like a card trigger', () =>
     ]));
     assert.ok(phase.errors.some(error => error.msg.includes('never fires')));
 });
+
+const CHOICE_EFFECTS = [
+    {
+        op: 'discard',
+        amount: 1,
+        choose: true,
+    },
+    {
+        op: 'moveCards',
+        from: 'hand',
+        to: 'discard',
+        amount: 1,
+        selection: 'choose',
+    },
+    {
+        op: 'modifyCards',
+        from: 'hand',
+        amount: 1,
+        selection: 'choose',
+        changes: { retain: true },
+    },
+    {
+        op: 'enterStance',
+        choose: 'stance',
+    },
+];
+
+test('a card or custom tag trigger that asks the player to choose is refused for each choice op', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    for (const effect of CHOICE_EFFECTS)
+    {
+        const card = {
+            ...watch,
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    do: [effect],
+                },
+            ],
+        };
+        const cardErrors = triggerErrors(card).filter(error => error.msg.includes('asks the player to choose'));
+        assert.equal(cardErrors.length, 1, `card ${effect.op}`);
+        const tag = validateContent(bundleWithTagTriggers(card.triggers));
+        assert.ok(tag.errors.some(error => error.msg.includes('asks the player to choose')), `tag ${effect.op}`);
+    }
+});
+
+test('a discard that does not choose is still a valid trigger effect', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const card = {
+        ...watch,
+        triggers: [
+            {
+                ...watch.triggers[0],
+                do: [
+                    {
+                        op: 'discard',
+                        amount: 1,
+                    },
+                ],
+            },
+        ],
+    };
+    assert.deepEqual(triggerErrors(card), []);
+});

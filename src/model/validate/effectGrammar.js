@@ -18,6 +18,7 @@ import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
+import { RefusedChoiceEffect } from './triggerChoices.js';
 
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
@@ -399,7 +400,22 @@ const TRIGGER_FIELDS = new Set([
     'allowSecondary',
 ]);
 
-export function validateTriggers(triggers, path, vctx, excludeEvents = [])
+function refuseChoiceEffects(effects, path, vctx)
+{
+    (Array.isArray(effects) ? effects : []).forEach((effect, index) =>
+    {
+        const rule = RefusedChoiceEffect(effect);
+        if (rule)
+        {
+            vctx.err(
+                `${path}[${index}]`,
+                `'${rule.op}' with '${rule.field}' asks the player to choose, which only a played card can; a trigger cannot use it`,
+            );
+        }
+    });
+}
+
+export function validateTriggers(triggers, path, vctx, excludeEvents = [], refuseChoices = false)
 {
     const { err } = vctx;
     if (!Array.isArray(triggers))
@@ -469,6 +485,10 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [])
             err(`${p}.limitPerTurn`, 'limitPerTurn must be an integer');
         }
         validateEffects(trig.do, `${p}.do`, vctx);
+        if (refuseChoices)
+        {
+            refuseChoiceEffects(trig.do, `${p}.do`, vctx);
+        }
     });
 }
 

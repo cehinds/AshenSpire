@@ -175,6 +175,26 @@
     "enabled": true,
     "zones": [
       "hand"
+    ],
+    "refusedEffects": [
+      {
+        "op": "discard",
+        "field": "choose"
+      },
+      {
+        "op": "moveCards",
+        "field": "selection",
+        "value": "choose"
+      },
+      {
+        "op": "modifyCards",
+        "field": "selection",
+        "value": "choose"
+      },
+      {
+        "op": "enterStance",
+        "field": "choose"
+      }
     ]
   },
   "stacking": {
@@ -209,6 +229,7 @@
     "triggers.limitPerAction": "Most times one trigger may fire in one action.",
     "triggers.chance": "Default chance a trigger fires, as a share of 1.",
     "cardTriggers.enabled": "Whether a card's own triggers are live while it sits in a listed zone.",
+    "cardTriggers.refusedEffects": "Effects a card or custom-tag trigger may not use because they ask the player to choose, which only a played card can: the op, and the field (with the value it must hold, when given) that asks.",
     "cardTriggers.zones": "Piles in which a card's own triggers are live (hand, draw, discard, exhaust).",
     "stacking.cap": "Most stacks one status can hold."
   }
