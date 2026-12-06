@@ -23,6 +23,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | --- | --- | --- |
 | `card-art/` (2 files) | Shared by the editor and gallery. All geometry uses the 512 x 640 art crop. | tests layered-card-art; tools export-layered-card-art |
 | `card-layers/` (7 files) | Open '/tools/card-layers/index.html#editor' on the existing source-preview server. | tools card-layout-save-qa, card-master-qa, card-rank-layers/preview.html; other workbench/tools.json |
+| `character-replay.mjs` | tools/character-replay.mjs - seeded fight replays for every enemy (CM0). | tests character-replay |
 | `card-rank-layers/` (2 files) | Open '/tools/card-rank-layers/preview.html' on the repository preview server. | tools card-layout-save-qa, card-rank-layers-qa; other workbench/tools.json |
 | `card-solid-bb/` (2 files) | Implementation notes for 'feature/card-solid-bb'. The screenshots and 'report.json' | tools card-layers/index.html; other workbench/tools.json |
 | `code-quality/` | Checks callable names across authored source and formatting and types at enrolled boundaries. | npm code:check, code:format |
