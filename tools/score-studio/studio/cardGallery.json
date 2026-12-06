@@ -1,0 +1,46 @@
+{
+  "$note": "The card gallery, read by studio/cardGallery.js: each gallery's search box by gallery kind (itemEdits.js reads the items one), the Cards gallery's view toggle buttons by view mode (iterated, so no notes inside), and the bindings Wire() adds in order. idPath and idListPath are paths into ids; filters.<name> is the Cards entry of filterPanel.json's galleries.",
+  "searchIds": {
+    "cards": "card-search",
+    "items": "item-filter-search"
+  },
+  "viewModeButtonIds": {
+    "grid": "view-grid",
+    "single": "view-single"
+  },
+  "bindings": [
+    {
+      "$note": "The search box filters as you type and stores the working context.",
+      "idPath": "searchIds.cards",
+      "event": "input",
+      "action": "search"
+    },
+    {
+      "idListPath": "filters.selectIds",
+      "event": "change",
+      "action": "saveContext"
+    },
+    {
+      "$note": "A filter select recounts the badge and re-renders once.",
+      "idListPath": "filters.changeIds",
+      "event": "change",
+      "action": "refilter"
+    },
+    {
+      "idPath": "viewModeButtonIds.grid",
+      "event": "click",
+      "action": "showViewMode",
+      "args": [
+        "grid"
+      ]
+    },
+    {
+      "idPath": "viewModeButtonIds.single",
+      "event": "click",
+      "action": "showViewMode",
+      "args": [
+        "single"
+      ]
+    }
+  ]
+}

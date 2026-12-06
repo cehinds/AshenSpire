@@ -8,11 +8,18 @@ import {
     WriteStoredJson,
 } from './studioEnv.js';
 import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import {
     IsSectionPinned,
     WireSectionPins,
 } from './sectionPins.js';
 
+const SectionActions = Object.freeze({
+    setAllOpen: (event, open) =>
+    {
+        setAllSectionsOpen(open);
+    },
+});
 
 function storedSections()
 {
@@ -56,13 +63,14 @@ export function RememberSection(section)
     });
 }
 
-/** Remembers every section on the page and wires Collapse and Expand sections. */
+/** Remembers every section on the page and wires sections.json's bindings. */
 export function Wire()
 {
     document.querySelectorAll(sectionTable.sectionSelector).forEach(RememberSection);
     WireSectionPins();
-    const collapse = document.getElementById(sectionTable.collapseButtonId);
-    collapse.addEventListener(DomEvent.Click, () => setAllSectionsOpen(false));
-    const expand = document.getElementById(sectionTable.expandButtonId);
-    expand.addEventListener(DomEvent.Click, () => setAllSectionsOpen(true));
+    BindControls(
+        sectionTable.bindings,
+        SectionActions,
+        { ids: sectionTable },
+    );
 }

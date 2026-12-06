@@ -5,5 +5,24 @@
   "collapseButtonId": "btn-collapse-all",
   "expandButtonId": "btn-expand-all",
   "expandedToastKey": "menus.sections.expanded",
-  "collapsedToastKey": "menus.sections.collapsed"
+  "collapsedToastKey": "menus.sections.collapsed",
+  "bindings": [
+    {
+      "$note": "args: true opens every section, false folds every unpinned one. idPath is a path to an id in this file.",
+      "idPath": "collapseButtonId",
+      "event": "click",
+      "action": "setAllOpen",
+      "args": [
+        false
+      ]
+    },
+    {
+      "idPath": "expandButtonId",
+      "event": "click",
+      "action": "setAllOpen",
+      "args": [
+        true
+      ]
+    }
+  ]
 }

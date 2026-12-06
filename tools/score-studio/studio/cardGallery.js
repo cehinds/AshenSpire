@@ -47,7 +47,6 @@ import {
 import { StudioText } from '../studioText.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { RequestGalleryRedraw } from './workspace/gallery/galleryRedraw.js';
-import { DomEvent, KeyName } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
 import { DecorateTile, SyncTileChecks } from './kit/tileActions.js';
 import {
@@ -62,6 +61,8 @@ import {
 export { SelectStudioCard, SelectStudioItem, RevealActiveTile };
 export { ComputeShiftCount, UpdateCardTileInPlace, GetFilteredCards };
 import toolbarConfig from './galleryToolbarConfig.js';
+import galleryTable from './cardGallery.json' with { type: 'json' };
+import { BindControls } from './kit/controlBinder.js';
 import {
     MatchesToolbar,
     SortRows,
@@ -79,10 +80,7 @@ import {
     GetFilteredCards,
 } from './cardGalleryFilters.js';
 
-export const GallerySearchId = Object.freeze({
-    [GalleryKind.Cards]: 'card-search',
-    [GalleryKind.Items]: 'item-filter-search',
-});
+export const GallerySearchId = galleryTable.searchIds;
 const ITEM_INSPECT_LEVEL = 'inspect';
 export const NEW_DRAFT_CLASS = 'is-new-draft';
 const SINGLE_VIEW_CLASS = 'is-single';
@@ -95,10 +93,7 @@ export const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';
 export const COLORLESS_CLASS = 'colorless';
 const LOADING_SHOT_LOADING = 'loading';
 const ACTIVE_CLASS = 'is-active';
-const VIEW_MODE_BUTTON_IDS = Object.freeze({
-    grid: 'view-grid',
-    single: 'view-single',
-});
+const VIEW_MODE_BUTTON_IDS = galleryTable.viewModeButtonIds;
 const CARD_SORT_ACCESSORS = Object.freeze({
     idOf: card => card.id,
     nameOf: card => card.name,
@@ -324,30 +319,35 @@ function showViewMode(mode)
     RenderCardsGrid();
 }
 
-// The search box filters as you type, selects on change (one render each), and the view toggle.
-export function Wire()
-{
-    const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);
-    search.addEventListener(DomEvent.Input, () =>
+const GalleryActions = Object.freeze({
+    search: () =>
     {
         RenderCardsGrid();
         SaveWorkingContext();
-    });
-    for (const id of GalleryFilters[GalleryKind.Cards].selectIds)
+    },
+    saveContext: SaveWorkingContext,
+    refilter: () =>
     {
-        document.getElementById(id).addEventListener(DomEvent.Change, SaveWorkingContext);
-    }
-    for (const id of GalleryFilters[GalleryKind.Cards].changeIds)
+        UpdateFilterCount();
+        RenderCardsGrid();
+    },
+    showViewMode: (event, mode) =>
     {
-        document.getElementById(id).addEventListener(DomEvent.Change, () =>
-        {
-            UpdateFilterCount();
-            RenderCardsGrid();
-        });
-    }
-    for (const [mode, buttonId] of Object.entries(VIEW_MODE_BUTTON_IDS))
-    {
-        const viewModeButton = document.getElementById(buttonId);
-        viewModeButton.addEventListener(DomEvent.Click, () => showViewMode(mode));
-    }
+        showViewMode(mode);
+    },
+});
+
+// The search box, the filter selects (one render each) and the view toggle, from cardGallery.json.
+export function Wire()
+{
+    const ids = {
+        searchIds: GallerySearchId,
+        viewModeButtonIds: VIEW_MODE_BUTTON_IDS,
+        filters: GalleryFilters[GalleryKind.Cards],
+    };
+    BindControls(
+        galleryTable.bindings,
+        GalleryActions,
+        { ids },
+    );
 }
