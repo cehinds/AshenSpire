@@ -1304,7 +1304,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "damage",
+        "attack"
+      ]
     },
     {
       "id": "block",
@@ -1317,7 +1322,13 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "guard"
+      ],
+      "requiresFeature": "block"
     },
     {
       "id": "gainPoise",
@@ -1330,7 +1341,14 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "guard",
+        "poise"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "gainWard",
@@ -1345,7 +1363,14 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "ward",
+        "spell"
+      ],
+      "requiresFeature": "ward"
     },
     {
       "id": "restorePoise",
@@ -1360,7 +1385,14 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "poise",
+        "sustain"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "gainBarrier",
@@ -1373,7 +1405,14 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "guard",
+        "poise"
+      ],
+      "requiresFeature": "barrier"
     },
     {
       "id": "gainCounterStacks",
@@ -1388,7 +1427,13 @@ export const ruleVocab = {
       },
       "flags": {
         "preDispatch": true
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "counter",
+        "reaction"
+      ]
     },
     {
       "id": "applyReflect",
@@ -1403,7 +1448,13 @@ export const ruleVocab = {
       },
       "flags": {
         "preDispatch": true
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "reflect",
+        "damage"
+      ]
     },
     {
       "id": "buildup",
@@ -1427,7 +1478,13 @@ export const ruleVocab = {
         "refs": {
           "status": "statuses"
         }
-      }
+      },
+      "category": "buildup",
+      "tags": [
+        "status",
+        "buildup",
+        "offense"
+      ]
     },
     {
       "id": "wardDamage",
@@ -1440,7 +1497,14 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "damage",
+        "ward",
+        "spell"
+      ],
+      "requiresFeature": "ward"
     },
     {
       "id": "completeCombatAction",
@@ -1453,7 +1517,12 @@ export const ruleVocab = {
       },
       "flags": {
         "preDispatch": true
-      }
+      },
+      "category": "control",
+      "tags": [
+        "action",
+        "turn"
+      ]
     },
     {
       "id": "grantRollMode",
@@ -1470,7 +1539,13 @@ export const ruleVocab = {
           "roll"
         ],
         "refs": {}
-      }
+      },
+      "category": "modifiers",
+      "tags": [
+        "modifier",
+        "roll",
+        "buff"
+      ]
     },
     {
       "id": "retain",
@@ -1487,7 +1562,13 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand",
+        "retain"
+      ]
     },
     {
       "id": "dodgeRoll",
@@ -1498,7 +1579,13 @@ export const ruleVocab = {
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "defense",
+      "tags": [
+        "defense",
+        "evade",
+        "agility"
+      ]
     },
     {
       "id": "moveEngagement",
@@ -1514,7 +1601,12 @@ export const ruleVocab = {
           "bands"
         ],
         "refs": {}
-      }
+      },
+      "category": "positioning",
+      "tags": [
+        "position",
+        "range"
+      ]
     },
     {
       "id": "swapRows",
@@ -1527,7 +1619,12 @@ export const ruleVocab = {
           "target"
         ],
         "refs": {}
-      }
+      },
+      "category": "positioning",
+      "tags": [
+        "position",
+        "rows"
+      ]
     },
     {
       "id": "pullEnemy",
@@ -1540,7 +1637,12 @@ export const ruleVocab = {
           "target"
         ],
         "refs": {}
-      }
+      },
+      "category": "positioning",
+      "tags": [
+        "position",
+        "control"
+      ]
     },
     {
       "id": "applyStatus",
@@ -1560,7 +1662,13 @@ export const ruleVocab = {
         "refs": {
           "status": "statuses"
         }
-      }
+      },
+      "category": "modifiers",
+      "tags": [
+        "status",
+        "buff",
+        "debuff"
+      ]
     },
     {
       "id": "changeAttribute",
@@ -1578,7 +1686,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "modifiers",
+      "tags": [
+        "stat",
+        "buff"
+      ]
     },
     {
       "id": "removeStatus",
@@ -1596,7 +1709,12 @@ export const ruleVocab = {
         "refs": {
           "status": "statuses"
         }
-      }
+      },
+      "category": "sustain",
+      "tags": [
+        "status",
+        "cleanse"
+      ]
     },
     {
       "id": "grantCardCharge",
@@ -1624,7 +1742,12 @@ export const ruleVocab = {
         "refs": {
           "buildupStatus": "statuses"
         }
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "charge"
+      ]
     },
     {
       "id": "modifyCards",
@@ -1653,7 +1776,12 @@ export const ruleVocab = {
       ],
       "flags": {
         "hiddenInTriggerPicker": true
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand"
+      ]
     },
     {
       "id": "castLinkedSpell",
@@ -1670,7 +1798,12 @@ export const ruleVocab = {
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "spell",
+        "cards"
+      ]
     },
     {
       "id": "addBurden",
@@ -1689,7 +1822,13 @@ export const ruleVocab = {
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "control",
+      "tags": [
+        "cards",
+        "debuff",
+        "burden"
+      ]
     },
     {
       "id": "revealIntent",
@@ -1702,7 +1841,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "control",
+      "tags": [
+        "intel",
+        "utility"
+      ]
     },
     {
       "id": "moveCards",
@@ -1735,7 +1879,12 @@ export const ruleVocab = {
       ],
       "flags": {
         "hiddenInTriggerPicker": true
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "deck"
+      ]
     },
     {
       "id": "draw",
@@ -1748,7 +1897,13 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand",
+        "draw"
+      ]
     },
     {
       "id": "discard",
@@ -1767,6 +1922,11 @@ export const ruleVocab = {
         {
           "field": "choose"
         }
+      ],
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "hand"
       ]
     },
     {
@@ -1780,7 +1940,12 @@ export const ruleVocab = {
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "exhaust"
+      ]
     },
     {
       "id": "addCard",
@@ -1800,7 +1965,12 @@ export const ruleVocab = {
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "create"
+      ]
     },
     {
       "id": "gainEnergy",
@@ -1815,7 +1985,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "resource",
+      "tags": [
+        "resource",
+        "stamina"
+      ]
     },
     {
       "id": "restoreMana",
@@ -1829,7 +2004,13 @@ export const ruleVocab = {
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "resource",
+      "tags": [
+        "resource",
+        "mana",
+        "spell"
+      ]
     },
     {
       "id": "restoreStamina",
@@ -1842,7 +2023,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "resource",
+      "tags": [
+        "resource",
+        "stamina"
+      ]
     },
     {
       "id": "loseHp",
@@ -1859,7 +2045,13 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "sustain",
+      "tags": [
+        "hp",
+        "cost",
+        "damage"
+      ]
     },
     {
       "id": "heal",
@@ -1872,7 +2064,13 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "sustain",
+      "tags": [
+        "hp",
+        "heal",
+        "defense"
+      ]
     },
     {
       "id": "shuffleDiscardIntoDraw",
@@ -1883,7 +2081,12 @@ export const ruleVocab = {
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "cardFlow",
+      "tags": [
+        "cards",
+        "deck"
+      ]
     },
     {
       "id": "enterStance",
@@ -1905,6 +2108,11 @@ export const ruleVocab = {
         {
           "field": "choose"
         }
+      ],
+      "category": "stance",
+      "tags": [
+        "stance",
+        "tactical"
       ]
     },
     {
@@ -1918,7 +2126,14 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "offense",
+      "tags": [
+        "damage",
+        "poise",
+        "control"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "stagger",
@@ -1929,7 +2144,14 @@ export const ruleVocab = {
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "control",
+      "tags": [
+        "control",
+        "poise",
+        "stagger"
+      ],
+      "requiresFeature": "poise"
     },
     {
       "id": "arcaneBuildup",
@@ -1943,7 +2165,13 @@ export const ruleVocab = {
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "buildup",
+      "tags": [
+        "spell",
+        "buildup",
+        "arcane"
+      ]
     },
     {
       "id": "addCinders",
@@ -1956,7 +2184,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "economy"
+      ]
     },
     {
       "id": "addCardToDeck",
@@ -1973,7 +2206,12 @@ export const ruleVocab = {
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "removeCardFromDeck",
@@ -1989,7 +2227,12 @@ export const ruleVocab = {
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "upgradeCard",
@@ -2005,7 +2248,12 @@ export const ruleVocab = {
         "refs": {
           "card": "cards"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "rankUpCard",
@@ -2019,7 +2267,12 @@ export const ruleVocab = {
         ],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "cards"
+      ]
     },
     {
       "id": "addRelic",
@@ -2035,7 +2288,12 @@ export const ruleVocab = {
         "refs": {
           "id": "relics"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "relic"
+      ]
     },
     {
       "id": "addFlask",
@@ -2051,7 +2309,12 @@ export const ruleVocab = {
         "refs": {
           "id": "flasks"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "flask"
+      ]
     },
     {
       "id": "addFlaskCapacity",
@@ -2068,7 +2331,12 @@ export const ruleVocab = {
           "amount"
         ],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "flask"
+      ]
     },
     {
       "id": "loseMaxHpPct",
@@ -2083,7 +2351,12 @@ export const ruleVocab = {
           "pct"
         ],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "hp"
+      ]
     },
     {
       "id": "startCombat",
@@ -2100,7 +2373,12 @@ export const ruleVocab = {
         "refs": {
           "encounterId": "encounters"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "combat"
+      ]
     },
     {
       "id": "swapClass",
@@ -2116,7 +2394,12 @@ export const ruleVocab = {
         "refs": {
           "classId": "classes"
         }
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "class"
+      ]
     },
     {
       "id": "refillFlasks",
@@ -2127,7 +2410,12 @@ export const ruleVocab = {
         "allowed": [],
         "required": [],
         "refs": {}
-      }
+      },
+      "category": "run",
+      "tags": [
+        "run",
+        "flask"
+      ]
     }
   ],
   "macros": {

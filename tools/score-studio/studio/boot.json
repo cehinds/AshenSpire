@@ -18,6 +18,34 @@
     "$note": "Hidden in web mode: the game-write buttons (gameWriteButtonIds) and the More menu's repo section.",
     "hiddenSectionSelector": "#more-menu .menu-section"
   },
+  "bootFailure": {
+    "$note": "Visible error card rendered inside the workspace well (or gallery) when boot fails.",
+    "wellId": "well",
+    "galleryId": "gallery",
+    "roleAttr": "role",
+    "alertRole": "alert",
+    "typeAttr": "type",
+    "buttonType": "button",
+    "clickEvent": "click",
+    "tags": {
+      "wrap": "div",
+      "card": "div",
+      "title": "div",
+      "message": "pre",
+      "hint": "div",
+      "actions": "div",
+      "button": "button"
+    },
+    "classes": {
+      "wrap": "studio-boot-state is-error",
+      "card": "studio-boot-error-card",
+      "title": "studio-boot-title",
+      "message": "studio-boot-message",
+      "hint": "studio-boot-detail",
+      "actions": "studio-boot-actions",
+      "button": "ctl studio-boot-reload"
+    }
+  },
   "gameWriteButtonIds": [
     "btn-export-repo",
     "btn-save-art",

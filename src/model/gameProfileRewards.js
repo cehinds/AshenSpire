@@ -116,7 +116,9 @@ function pools(
   };
   const cards = definitions.filter((card) =>
   {
-    return (claim || SpellRewardEligible(registries, run, card))
+    return !card.disabled
+      && registries.cards?.isOperational?.(card.id) !== false
+      && (claim || SpellRewardEligible(registries, run, card))
       && rangeCardAvailable(run, card)
       && !unpayable(card)
       && !retired?.has(card.id)
@@ -141,7 +143,7 @@ function pools(
     ? (registries.equipment.armaments || [])
       .filter((row) =>
       {
-        if (!weapons.has(row.id) || carried.has(row.id))
+        if (row.disabled || !weapons.has(row.id) || carried.has(row.id))
         {
           return false;
         }
@@ -159,13 +161,13 @@ function pools(
     : [];
   return {
     weapons: eligibleWeapons,
-    relics: registries.relics.all().filter(row=>!run.relics.includes(row.id)&&(claim||!Array.isArray(rules.eligibility?.relics?.allow)||rules.eligibility.relics.allow.includes(row.id))&&(row.pool!=='core2'||(rules.eligibility?.relics?.pools||[]).includes(row.pool))).map(row=>row.id),
+    relics: registries.relics.all().filter(row=>!row.disabled&&!run.relics.includes(row.id)&&(claim||!Array.isArray(rules.eligibility?.relics?.allow)||rules.eligibility.relics.allow.includes(row.id))&&(row.pool!=='core2'||(rules.eligibility?.relics?.pools||[]).includes(row.pool))).map(row=>row.id),
     combatCards: hasCards ? cards.map(row=>row.id) : [],
     // Rank split for combat-card offers (rewards.json eligibility.combatCards): a card's own rank, else its rarity's.
     combatCardsLow: hasCards ? cards.filter(row=>cardRank(row,rules)<(rules.eligibility?.combatCards?.minRank??0)).map(row=>row.id) : [],
     weaponArts: hasCards && equipment ? weaponArtPool(registries, run, rules, authoredArts, carried, claim).filter(id => !unpayable(registries.cards.get(id))) : [],
     potions: registries.flasks.all().filter(row=>gameModule(run,'resources')?.include?.includes('mp') || !row.effects.some(effect=>effect.op==='restoreMana')).map(row=>row.id),
-    armor: equipment ? (registries.equipment.armour||[]).filter(row=>armor.has(`${row.classId}:${row.id}`)&&row.classId===run.class && !(run.loadout.boughtArmour||[]).some(owned=>owned.classId===row.classId&&owned.id===row.id) && !Object.values(run.loadout.sets).flat().includes(row.id) && !(run.loadout.storage||[]).includes(row.id)).map(row=>row.id) : [],
+    armor: equipment ? (registries.equipment.armour||[]).filter(row=>!row.disabled&&armor.has(`${row.classId}:${row.id}`)&&row.classId===run.class && !(run.loadout.boughtArmour||[]).some(owned=>owned.classId===row.classId&&owned.id===row.id) && !Object.values(run.loadout.sets).flat().includes(row.id) && !(run.loadout.storage||[]).includes(row.id)).map(row=>row.id) : [],
   };
 }
 // Owner 2026-11-05: the weapon-art pool is the default and learnable arts of the weapons the run carries (storage and sets),
@@ -187,7 +189,7 @@ function weaponArtPool(registries,run,rules,extras,carried,claim) {
     ids.push(...(piece.weaponCardPackage?.weaponArtDefaults||[]),...(piece.weaponCardPackage?.learnableArts||[]));
   }
   const owned=!claim&&(rules?.eligibility?.weaponArts?.skipOwned||rules?.eligibility?.combatCards?.skipOwned===true)?new Set([...(run.deck||[]),...(run.sideboard||[])].map(card=>card?.cardId??card?.id??card)):new Set();
-  return [...new Set(ids)].filter(id=>registries.cards.has(id)&&!owned.has(id)&&rangeCardAvailable(run,registries.cards.get(id)));
+  return [...new Set(ids)].filter(id=>registries.cards.has(id)&&!registries.cards.get(id)?.disabled&&registries.cards?.isOperational?.(id)!==false&&!owned.has(id)&&rangeCardAvailable(run,registries.cards.get(id)));
 }
 // Owner 2026-11-05: an art stocked in the shop the player is in, or shown on the open reward door, is not offered by the other.
 export function artsOnOtherSide(run,source,offerId) {
