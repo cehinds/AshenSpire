@@ -99,6 +99,7 @@ import { mountBlacksmith } from './ui/screens/blacksmith.js';
 import { shopStockKind } from './model/shopKinds.js';
 import { MAX_ENEMIES_PER_COMBAT } from './model/combatLimits.js';
 import { ApplyEnemyHp, FightSetupParamName } from './dev/fightSetup.js';
+import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
@@ -2264,8 +2265,7 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     const ids = shotParams.get('shotCards').split(',').map((id) => id.trim()).filter(Boolean);
     const known = (id) => { try { return !!registries.cards.get(id); } catch { return false; } };
     for (const id of ids) if (!known(id)) throw new Error(`?shotCards: unknown card '${id}'`);
-    combat.piles.draw.push(...combat.piles.hand);
-    combat.piles.hand = ids.map((cardId, index) => ({ cardId, instanceId: `cards-shot-${index}`, upgraded: false }));
+    PoseHandFromDeck(combat, ids);
   }
   if (fightPosesOn && shotParams.has('shotHand')) {
     const wantHand = Number(shotParams.get('shotHand'));
