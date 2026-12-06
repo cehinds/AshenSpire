@@ -164,3 +164,37 @@ test('a replay before any fight shows does nothing', () =>
     SendToGame(fake, watch.toGame.replay, { commands: [{ type: 'endTurn' }] });
     assert.equal(gate.Snapshot().mode, protocol.modes.running);
 });
+
+test('the release retry budget is per command, so a long replay plays to the end', () =>
+{
+    const commandCount = 4;
+    const pollsPerCommand = 100;
+    const fake = FakeWindow();
+    const timers = [];
+    fake.win.setTimeout = (callback) => timers.push(callback);
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    let polls = 0;
+    const calls = [];
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () =>
+        {
+            polls += 1;
+            return polls % pollsPerCommand === 0;
+        },
+        Prepare: (intent) => calls.push(intent.type),
+        Settle: () => calls.push('settled'),
+        Abort: () => calls.push('aborted'),
+    });
+    const commands = playHand(combat, commandCount);
+    SendToGame(fake, watch.toGame.replay, { commands });
+    while (timers.length > FIRST)
+    {
+        timers.shift()();
+    }
+    assert.equal(calls.filter((call) => call === 'playCard').length, commandCount);
+    const done = fake.posted.find((message) => message.kind === watch.toStudio.replayDone);
+    assert.equal(done?.payload.played, commandCount);
+    UnregisterCombatScreen(combat);
+});

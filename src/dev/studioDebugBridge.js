@@ -441,8 +441,10 @@ function createBridge(win, params, builders)
         }
     }
 
-    function pump(tries)
+    // The retry budget is per command: it starts again each time the queue moves on.
+    function pump(triesSoFar)
     {
+        let tries = triesSoFar;
         while (view.queue.length > NO_EVENTS)
         {
             if (!releaseOne(view.queue[FIRST_COMMAND]))
@@ -450,6 +452,7 @@ function createBridge(win, params, builders)
                 break;
             }
             view.queue.shift();
+            tries = FIRST_COMMAND;
         }
         if (view.queue.length === NO_EVENTS)
         {
