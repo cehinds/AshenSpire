@@ -53,7 +53,7 @@ function ledgerFor(ctx, owner)
 }
 
 /** The entity a predicate's `of` names. */
-export function resolveOf(ctx, pctx, of)
+function resolveOf(ctx, pctx, of)
 {
     switch (of)
     {
