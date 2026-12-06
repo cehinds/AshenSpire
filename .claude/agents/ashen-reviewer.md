@@ -1,6 +1,6 @@
 ---
 name: ashen-reviewer
-description: Opus reviewer for risky AshenSpire diffs (engine, saves, progression, SPEC contracts, security). Read-only; reports findings with a concrete failure path. Satisfies CONTRIBUTING's review requirement (A pull request is not done…, item 2).
+description: Opus reviewer for risky AshenSpire diffs (engine, saves, progression, SPEC contracts, security). Read-only; reports findings with a concrete failure path. An optional second look for risky diffs; the review gate for `dev` is the `review` branch (CONTRIBUTING, item 2).
 model: opus
 effort: medium
 tools: Read, Grep, Glob, Bash
