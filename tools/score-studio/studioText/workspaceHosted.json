@@ -320,7 +320,7 @@
       "one": "1 live change",
       "many": "{count} live changes",
       "saving": "Saving…",
-      "countTip": "Changes made since this fight began. Edits made before it began are part of its start and are not counted.",
+      "countTip": "Changes made since this fight began. Edits made before it began are part of its start and are not counted. A card changed here stays changed in later fights of this Playtest until the game reloads.",
       "keep": "Keep",
       "keepTip": "Write the changes through Studio's normal save. The fight goes on with them.",
       "revert": "Revert all",
