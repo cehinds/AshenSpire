@@ -95,7 +95,7 @@ test('the default panels hold the mockup\'s arrangement and only known panes', (
     assert.deepEqual(panels.zones.bottom, ['L', 'OUT']);
     assert.deepEqual(panels.tree.P, ['D', 'F']);
     assert.deepEqual(panels.tree.D, ['E2', 'E3', 'E4', 'E6', 'E5']);
-    assert.deepEqual(panels.zones.center, ['C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
+    assert.deepEqual(panels.zones.center, ['C:character', 'C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
     assert.equal(panels.autoHide.bottom, true);
     assertOnlyKnownPanes(panels);
 });
@@ -217,7 +217,7 @@ test('the layout puts card sections back in their stack and fills a missing cent
     delete panels.zones.center;
     NormalizeLayout(panels);
     assert.ok(panels.tree.D.includes('E3'));
-    assert.deepEqual(panels.zones.center, ['C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
+    assert.deepEqual(panels.zones.center, ['C:character', 'C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item']);
 });
 
 test('a layout stored before the Class kind gets Classes after Decks, not last', () =>
@@ -225,11 +225,30 @@ test('a layout stored before the Class kind gets Classes after Decks, not last',
     const panels = fresh();
     panels.zones.center = ['C:item', 'C:card', 'C:loadout', 'C:deck'];
     NormalizeLayout(panels);
-    assert.deepEqual(panels.zones.center, ['C:item', 'C:card', 'C:loadout', 'C:deck', 'C:class']);
+    assert.deepEqual(
+        panels.zones.center,
+        ['C:character', 'C:item', 'C:card', 'C:loadout', 'C:deck', 'C:class'],
+    );
     panels.zones.center = ['C:card', 'C:item'];
     NormalizeLayout(panels);
-    assert.deepEqual(panels.zones.center.filter(id => id !== 'C:class').length, 4);
+    const addedKinds = ['C:class', 'C:character'];
+    assert.deepEqual(panels.zones.center.filter(id => !addedKinds.includes(id)).length, 4);
     assert.equal(panels.zones.center.indexOf('C:class') < panels.zones.center.indexOf('C:card'), true);
+});
+
+test('a layout stored before the Character kind gets Characters first, and every pane once', () =>
+{
+    const panels = fresh();
+    panels.zones.center = ['C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item'];
+    NormalizeLayout(panels);
+    assert.deepEqual(panels.zones.center, [
+        'C:character',
+        'C:loadout',
+        'C:deck',
+        'C:class',
+        'C:card',
+        'C:item',
+    ]);
 });
 
 test('well sizes are scaled to add up to one', () =>

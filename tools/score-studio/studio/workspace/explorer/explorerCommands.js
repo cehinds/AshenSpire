@@ -34,6 +34,7 @@ const RENAMERS = {
     [kinds.deck]: (id, name) => RenameDeployList(kinds.deck, id, name),
     [kinds.loadout]: (id, name) => RenameDeployList(kinds.loadout, id, name),
     [kinds.class]: (id, name) => RenameRecord(kinds.class, id, name),
+    [kinds.character]: (id, name) => RenameRecord(kinds.character, id, name),
 };
 
 function words(name, tokens)

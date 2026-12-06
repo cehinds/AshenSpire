@@ -91,11 +91,11 @@ export const NewActions = Object.freeze({
 /** Selects a row through its kind's action. */
 export function SelectEntry(entry)
 {
-    SelectActions[entry.kind](entry);
+    (SelectActions[entry.kind] ?? inspectRecord)(entry);
 }
 
 /** Opens a row for editing: a list shows what it holds, any other row is selected. */
 export function OpenEntry(entry)
 {
-    (OpenActions[entry.kind] ?? SelectActions[entry.kind])(entry);
+    (OpenActions[entry.kind] ?? SelectActions[entry.kind] ?? inspectRecord)(entry);
 }

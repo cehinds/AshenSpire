@@ -563,7 +563,11 @@
     "sections": {
       "$note": "The names of a record's sections.",
       "basics": "Details",
-      "holds": "Holds"
+      "holds": "Holds",
+      "identity": "Identity",
+      "flags": "Flags",
+      "stats": "Stats",
+      "kit": "Kit"
     },
     "fields": {
       "$note": "The label of each field of a class, deck or loadout, and of the none choice.",
@@ -572,6 +576,14 @@
       "tint": "Tint",
       "description": "Description",
       "assignedClassId": "Class",
+      "art": "Art",
+      "characterClass": "Class",
+      "enemy": "Enemy",
+      "mode": "Mode",
+      "tier": "Tier",
+      "level": "Level",
+      "gear": "Gear",
+      "deckEntries": "Deck cards",
       "notes": "Notes",
       "none": "(None)"
     },
@@ -582,7 +594,22 @@
       "tint": "The class colour as a hex code, such as #7aa2f7.",
       "description": "A short blurb about the class.",
       "assignedClassId": "The class this belongs to. Pick none to leave it classless.",
+      "art": "The art the character is drawn with.",
+      "characterClass": "The class the character plays. Enemies have none yet.",
+      "enemy": "On for an enemy. A player character is the same record with it off.",
+      "mode": "Scripted picks its cards from a fixed list; built draws and plays a deck like the player.",
+      "tier": "How strong an enemy is: minion, elite or boss.",
+      "level": "The level, or the range of levels an enemy is fought at.",
+      "gear": "The equipment it starts with.",
+      "deckEntries": "How many entries its starting deck holds.",
       "notes": "Free notes."
+    },
+    "words": {
+      "$note": "The words a flag or a choice shows.",
+      "yes": "Yes",
+      "no": "No",
+      "scripted": "Scripted",
+      "built": "Built"
     },
     "ask": {
       "$note": "The dialog that asks for a typed value, and what it says when the value is refused.",
@@ -592,6 +619,7 @@
       "invalid": "{field} cannot be \"{value}\"."
     },
     "builtIn": "Built in: its details come from the game, so they are read-only here.",
+    "characterReadOnly": "Read-only: a character's details come from its sheet.",
     "holdsLine": "{kind}: {names}",
     "holdsNothing": "Nothing yet. Give it a deck or a loadout from the deck's or loadout's own Class field.",
     "noRecord": "Pick a class, deck or loadout to see its details.",

@@ -1,5 +1,6 @@
 // What Studio registers for the kinds' sources: the loadout store, the game's own classes as
-// read-only records, and the factory that makes a new custom class.
+// read-only records, the rows of data files the kind files name, and the factory that makes a
+// new custom class.
 import { StudioText } from '../../../studioText.js';
 import { createCustomClass } from '../../../customDecks.js';
 import {
@@ -12,6 +13,9 @@ import { registries } from '../../studioCore.js';
 import { BoxArtFromCard } from '../../boxArt/boxArtModel.js';
 import starterDeck from '../../../../../games/ashenspire/packs/core/starterDeck.json' with { type: 'json' };
 import { startingKits } from '../../../../../src/content/generated/startingKits.js';
+import config from './kinds.json' with { type: 'json' };
+import { KindDataUrl, Kinds } from './kindRegistry.js';
+import { MapRows } from './kindRowMap.js';
 import {
     RegisterBuiltinRecords,
     RegisterRecordFactory,
@@ -21,6 +25,21 @@ import {
 const LOADOUTS_STORE = 'loadouts';
 const GAME_CLASSES = 'classes';
 const CUSTOM_CLASS_FACTORY = 'customClass';
+
+// The kinds whose records are rows of a data file of the game, read once: their file and map are
+// in the kind file's source.
+async function loadRowRecords()
+{
+    const sourced = Kinds().filter(kind => kind.source.rowsFile);
+    const loaded = await Promise.all(sourced.map(async kind =>
+    {
+        const module = await import(KindDataUrl(kind.source.rowsFile), config.jsonImportOptions);
+        return [kind.source.builtin, MapRows(module.default, kind.source.map)];
+    }));
+    return new Map(loaded);
+}
+
+const rowRecords = await loadRowRecords();
 
 // A game class always opens with one starter deck and the starting kits that name it.
 function starterLoadouts(classId)
@@ -69,4 +88,5 @@ export function RegisterKindStores()
     );
     RegisterBuiltinRecords(GAME_CLASSES, () => registries.classes.all().map(builtinClass));
     RegisterRecordFactory(CUSTOM_CLASS_FACTORY, createCustomClass);
+    rowRecords.forEach((records, name) => RegisterBuiltinRecords(name, () => records));
 }

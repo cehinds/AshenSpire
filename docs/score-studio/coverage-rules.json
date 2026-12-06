@@ -1106,6 +1106,20 @@
       "task": "CM5"
     },
     {
+      "id": "studioKinds",
+      "match": [
+        "games/ashenspire/studio/kinds/*.json",
+        "games/ashenspire/studio/hierarchy.json"
+      ],
+      "area": "Classes & characters",
+      "studio": "None",
+      "where": "Gallery, Inspector and Solution Explorer read them; no form edits them",
+      "gap": "The record kinds (fields, sections, tiles, explorer folders) and the containment rules are hand-written JSON.",
+      "surface": "Kind editor: kinds, fields, sections and containment rules as records of a kind kind.",
+      "size": "M",
+      "task": "KR9"
+    },
+    {
       "id": "enemyMoves",
       "match": "content/source/act*Enemies.json",
       "area": "Enemies",

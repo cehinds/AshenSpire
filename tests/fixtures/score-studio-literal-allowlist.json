@@ -918,6 +918,9 @@
     "tools/score-studio/studio/workspace/explorer/explorerFilters.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/explorer/explorerHierarchy.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/explorer/explorerInstall.js": {
       "max": 0
     },
@@ -1320,14 +1323,23 @@
     "tools/score-studio/studio/workspace/keys/workspaceKeys.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/kinds/fieldText.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kinds/hierarchy.js": {
+      "max": 5
+    },
     "tools/score-studio/studio/workspace/kinds/kindActions.js": {
       "max": 12
     },
     "tools/score-studio/studio/workspace/kinds/kindRecords.js": {
-      "max": 6
+      "max": 1
     },
     "tools/score-studio/studio/workspace/kinds/kindRegistry.js": {
       "max": 7
+    },
+    "tools/score-studio/studio/workspace/kinds/kindRowMap.js": {
+      "max": 9
     },
     "tools/score-studio/studio/workspace/kinds/kindStores.js": {
       "max": 5
