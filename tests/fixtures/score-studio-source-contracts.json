@@ -74,9 +74,12 @@
     },
     {
       "id": "art-preview-select-id",
-      "pattern": "const ART_PREVIEW_SELECT_ID = 'art-preview-card-select';",
+      "inModules": [
+        "artTab.js"
+      ],
+      "pattern": "const ART_PREVIEW_SELECT_ID = DomIds\\.artPreviewSelect;",
       "min": 1,
-      "why": "The Design picker keeps its element id."
+      "why": "The Design picker reads its element id from shared studio/config/dom.json."
     },
     {
       "id": "art-picker-selects-through-setter",
@@ -201,9 +204,12 @@
     },
     {
       "id": "restore-poise-scores-as-block",
-      "pattern": "restorePoise:\\s*\\{\\s*part:\\s*'block',\\s*weight:\\s*'block',?\\s*\\}",
+      "inModules": [
+        "featureText.js"
+      ],
+      "pattern": "export const EFFECT_SCORE_KEYS = Object\\.freeze\\(featureConfig\\.effectScoreKeys\\);",
       "min": 1,
-      "why": "restorePoise is mapped in EFFECT_SCORE_KEYS."
+      "why": "EFFECT_SCORE_KEYS is read from studio/featureText.json where restorePoise is mapped as block."
     },
     {
       "id": "gain-barrier-edits-stacks",
@@ -251,6 +257,25 @@
       "field": "action",
       "equals": "pickPreview",
       "why": "The Design picker's change runs pickPreview, which selects through the setter."
+    }
+  ],
+  "valueContracts": [
+    {
+      "id": "art-preview-select-id-value",
+      "file": "studio/config/dom.json",
+      "path": "ids.artPreviewSelect",
+      "equals": "art-preview-card-select",
+      "why": "The Design picker keeps its element id in shared studio/config/dom.json."
+    },
+    {
+      "id": "restore-poise-scores-as-block-value",
+      "file": "studio/featureText.json",
+      "path": "effectScoreKeys.restorePoise",
+      "equals": {
+        "part": "block",
+        "weight": "block"
+      },
+      "why": "restorePoise stays mapped to part=block and weight=block in studio/featureText.json."
     }
   ]
 }
