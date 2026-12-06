@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MergeSetups } from '../src/dev/fightSetup.js';
 import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
+import { FightSetupPlan } from '../src/dev/fightSetup.js';
 
 const FIRST = 0;
 
@@ -96,4 +97,31 @@ test('the record is accepted by the Fight setups list and replaces nothing', () 
     assert.deepEqual(result.problems, []);
     assert.equal(result.added, 1);
     assert.equal(existing[FIRST].id, 'fight_x');
+});
+
+test('a full-health enemy whose HP its sheet never rolls saves with that HP and reloads at it', () =>
+{
+    const FULL_HP = 200;
+    const full = description();
+    full.enemies = [
+        {
+            enemy: 'test-minion',
+            hp: FULL_HP,
+            maxHp: FULL_HP,
+            sheetHp: [10, 12],
+            statuses: [],
+        },
+        {
+            enemy: 'test-minion',
+            hp: 11,
+            maxHp: 11,
+            sheetHp: [10, 12],
+            statuses: [],
+        },
+    ];
+    const setup = FightSetupOf(full, RECORDING, 'fight_x', 'Saved');
+    assert.equal(setup.enemies[0].hp, FULL_HP);
+    assert.equal(setup.enemies[1].hp, undefined, 'an enemy at a rolled HP keeps the default');
+    const plan = FightSetupPlan(setup);
+    assert.equal(plan.enemyHp[0], FULL_HP, 'it reloads at that HP');
 });

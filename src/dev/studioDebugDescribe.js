@@ -57,6 +57,7 @@ export function DescribeFight(combat)
                     enemy: enemy.enemyId,
                     hp: enemy.hp,
                     maxHp: enemy.maxHp,
+                    sheetHp: combat.registries?.enemies?.get(enemy.enemyId)?.hp ?? null,
                     statuses: statusesOf(enemy),
                 }
             )),
