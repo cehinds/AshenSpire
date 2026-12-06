@@ -17,13 +17,13 @@ import { RenderShownCosts, ShownTagsOf } from './inspector.js';
 import { RenderCardTextView, RenderUpgradeTextView } from './cardTextView.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { TextGroup } from './kit/text.js';
+import { ScoreMatchTolerance } from './scoringRules.js';
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
 const COUNTED_ONCE_OPS = new Set(scoreConfig.countedOnceOps);
 // Statuses ScoreCard values in closed form, not weight x stacks (exactStatus in combatPower.js).
 const EXACT_SCORED_STATUSES = new Set(scoreConfig.exactScoredStatuses);
 const scoreText = TextGroup(scoreConfig.textGroup);
-const SCORE_MATCH_TOLERANCE = scoreConfig.scoreMatchTolerance;
 // Scores show one decimal place.
 const SCORE_ROUNDING = scoreConfig.scoreRounding;
 // Score parts whose amount the reference fight measures with the hero's bonus, and the face field.
@@ -184,7 +184,7 @@ function scoreNote(
     {
         return scoreText.capped();
     }
-    return Math.abs(expected - total) > SCORE_MATCH_TOLERANCE
+    return Math.abs(expected - total) > ScoreMatchTolerance()
         ? scoreText.adjusted()
         : '';
 }

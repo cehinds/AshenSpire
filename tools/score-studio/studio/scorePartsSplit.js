@@ -3,6 +3,7 @@
 // multiplier adds are reported as their own part. The scorer is untouched; the parts still sum to Raw.
 import splitConfig from './scorePartsSplit.json' with { type: 'json' };
 import { ScoreCard } from '../../../src/model/combatPower.js';
+import { AreaEnemies } from './scoringRules.js';
 
 const AREA_PART_KEY = splitConfig.areaPartName;
 
@@ -31,7 +32,7 @@ export const AreaPartKey = AREA_PART_KEY;
 /** How many enemies an all-enemies card scores against. */
 export function AreaEnemyCount(scoring)
 {
-    return scoring.model?.ENEMIES || splitConfig.defaultEnemies;
+    return AreaEnemies(scoring);
 }
 
 /**

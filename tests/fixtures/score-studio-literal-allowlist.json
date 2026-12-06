@@ -187,7 +187,7 @@
       "max": 19
     },
     "tools/score-studio/studio/cardModel.js": {
-      "max": 70
+      "max": 69
     },
     "tools/score-studio/studio/cardSaveButton.js": {
       "max": 0
@@ -825,6 +825,9 @@
     "tools/score-studio/studio/scoringRanks.js": {
       "max": 8
     },
+    "tools/score-studio/studio/scoringRules.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/sectionDrag.js": {
       "max": 7
     },
@@ -907,7 +910,7 @@
       "max": 0
     },
     "tools/score-studio/studio/tagWeightRows.js": {
-      "max": 43
+      "max": 0
     },
     "tools/score-studio/studio/tileActionHandlers.js": {
       "max": 0
