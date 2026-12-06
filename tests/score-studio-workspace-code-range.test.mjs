@@ -27,3 +27,23 @@ test('a record inside a document is not whole', () =>
     assert.equal(range.whole, false);
     assert.ok(range.startLine > 1);
 });
+
+const LINE_HEIGHT = 20;
+const SAVED_TOP = 500;
+const RANGE = { startLine: 40, endLine: 45 };
+
+test('a pending line reveal wins over the saved scroll position', async () =>
+{
+    const { RestoredScrollTop } = await import(
+        '../tools/score-studio/studio/workspace/code/codeRange.js'
+    );
+    const base = {
+        scrollToRange: false,
+        range: RANGE,
+        lineHeight: LINE_HEIGHT,
+        saved: SAVED_TOP,
+    };
+    assert.equal(RestoredScrollTop({ ...base, revealPending: true }), undefined);
+    assert.equal(RestoredScrollTop({ ...base, revealPending: false }), SAVED_TOP);
+    assert.ok(RestoredScrollTop({ ...base, revealPending: false, scrollToRange: true }) > 0);
+});

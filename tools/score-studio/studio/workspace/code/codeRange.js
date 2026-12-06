@@ -94,6 +94,28 @@ export function ScrollTopFor(range, lineHeight)
     return Math.max(ZERO, (range.startLine - follow.scrollLinesAbove) * lineHeight);
 }
 
+/**
+ * Where a redrawn editor scrolls: nowhere when a line or key reveal is pending (it scrolls itself
+ * and wins over the saved position), else to the range once after a follow, else back to where
+ * it was. undefined means leave the scroll alone.
+ */
+export function RestoredScrollTop({
+    revealPending,
+    scrollToRange,
+    range,
+    lineHeight,
+    saved,
+})
+{
+    if (revealPending)
+    {
+        return undefined;
+    }
+    return scrollToRange && range
+        ? ScrollTopFor(range, lineHeight)
+        : saved;
+}
+
 /** Test seam: forget every mark. */
 export function ResetRangeMarks()
 {

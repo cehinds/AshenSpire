@@ -24,6 +24,7 @@ import {
     BuildRangeBand,
     MarkedRange,
     PlaceRangeBand,
+    RestoredScrollTop,
     ScrollTopFor,
     TakeScrollRequest,
 } from './codeRange.js';
@@ -451,11 +452,13 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
 
 function settledScrollTop()
 {
-    if (view.scrollToRange && view.range)
-    {
-        return ScrollTopFor(view.range, lineMetrics().lineHeight);
-    }
-    return view.scrollTops.get(view.file.path);
+    return RestoredScrollTop({
+        revealPending: view.pendingKeys?.path === view.file.path,
+        scrollToRange: view.scrollToRange,
+        range: view.range,
+        lineHeight: lineMetrics().lineHeight,
+        saved: view.scrollTops.get(view.file.path),
+    });
 }
 
 // Puts the editor where it was (or at the marked range, once, after a follow) when the area is in
