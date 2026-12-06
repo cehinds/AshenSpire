@@ -3,12 +3,13 @@
 
 import { join } from 'node:path';
 import { resolveCharacterDeck } from '../../engine/kernel/gameConfig.js';
-import { DEFAULT_PACK, rowFromSheet, sheetsDir } from '../../tools/enemy-sheets.mjs';
+import { DEFAULT_PACK, rowFromSheet, sheetsDir } from '../../tools/character-sheets.mjs';
 import { ResolveContentEntry } from '../../tools/lib/content-templates.mjs';
 
 const TIER_PREFIX = 'tier.';
 const DEFAULT_TIER = 'minion';
 const SHEET_EXTENSION = '.json';
+const PLAYER_BLOCK = 'player';
 const NESTED_BLOCKS = Object.freeze([
     'presentation',
     'enemy',
@@ -63,7 +64,14 @@ function build(
     return row;
 }
 
+// The characters folder also holds player sheets; only an enemy sheet has no player block.
+function isEnemySheet(sheet)
+{
+    return !Object.hasOwn(sheet, PLAYER_BLOCK);
+}
+
 export const EnemySheetRow = Object.freeze({
+    IsEnemySheet: isEnemySheet,
     Build: build,
     TierOf: tierOf,
 });

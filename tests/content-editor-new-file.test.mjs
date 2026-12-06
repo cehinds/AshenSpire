@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { UI_CONFIG } from './helpers/content-editor-config.mjs';
 
-const FOLDER = 'games/ashenspire/packs/core/enemies';
+const FOLDER = 'games/ashenspire/packs/core/characters';
 const NEW_NAME = 'qa.newEnemy.json';
 const NEW_PATH = `${FOLDER}/${NEW_NAME}`;
 const INDENT = UI_CONFIG.sizes.jsonIndent;
