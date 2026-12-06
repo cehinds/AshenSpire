@@ -340,13 +340,17 @@ export function CreatePatcher({
         const screen = screenOf(combat());
         screen?.Refresh?.();
         applied?.();
+        const appliedCount = request.changes.length - failures.length;
         post(toStudio.result, {
             requestId: request.requestId,
             // Where in the fight the edit really applied: a deferred one lands after later plays.
             at: commandCount(),
-            sequence: nextSequence(),
+            // Only an edit that changed something takes a number, so a replay numbers alike.
+            sequence: appliedCount > NO_ITEMS
+                ? nextSequence()
+                : null,
             deferred: notes[FIRST] ?? null,
-            applied: request.changes.length - failures.length,
+            applied: appliedCount,
             // Per change, the value the game held just before it applied (null for a record).
             befores: request.changes.map((change) => befores.get(change) ?? null),
             failed: failures.map((failure) => (
@@ -424,7 +428,7 @@ export function CreatePatcher({
             const failures = fight
                 ? applyAll(fight, builders, changes)
                 : [];
-            if (fight)
+            if (fight && failures.length < changes.length)
             {
                 nextSequence();
             }

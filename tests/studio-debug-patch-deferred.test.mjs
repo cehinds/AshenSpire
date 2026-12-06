@@ -217,3 +217,45 @@ test('the answer carries the value each change replaced, read when it applied', 
     timers.shift()();
     assert.deepEqual(posted[0][1].befores, [changedMeanwhile], 'the game read it when it applied');
 });
+
+test('a refused edit takes no apply number, so a replay numbers the journal alike', () =>
+{
+    const posted = [];
+    const fight = seededFight();
+    const patcher = CreatePatcher({
+        win: { setTimeout: () => null },
+        post: (kind, payload) => posted.push(payload),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => true }),
+        builders: {},
+    });
+    const live = (path, value) => ({
+        kind: protocol.patch.kinds.live,
+        path,
+        value,
+    });
+    const send = (requestId, change) => patcher.handlers[toGame.apply]({
+        requestId,
+        changes: [change],
+    });
+    send('refused-1', live('nobody.hp', 1));
+    send('refused-2', live('nobody.hp', 2));
+    send('b', live('e1.hp', 3));
+    send('c', live('e1.hp', 4));
+    const original = posted.map((payload) => payload.sequence);
+    assert.deepEqual(original, [null, null, 1, 2], 'only applied edits are numbered');
+    const replay = CreatePatcher({
+        win: { setTimeout: () => null },
+        post: (kind, payload) => posted.push(payload),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => true }),
+        builders: {},
+    });
+    replay.Apply([live('e1.hp', 3)]);
+    replay.Apply([live('e1.hp', 4)]);
+    replay.handlers[toGame.apply]({
+        requestId: 'after-adopt',
+        changes: [live('e1.hp', 5)],
+    });
+    assert.equal(posted.at(-1).sequence, 3, 'the post-adopt send sorts after the adopted C');
+});
