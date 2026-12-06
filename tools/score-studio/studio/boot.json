@@ -11,6 +11,7 @@
   "textKeys": {
     "cardsTitle": "cardsTab.loading.title",
     "itemsTitle": "itemsTab.loading.title",
+    "itemsDetail": "itemsTab.loading.detail",
     "draftLoading": "menus.topbar.draftLoading"
   },
   "webMode": {

@@ -94,7 +94,7 @@ function showLoading()
     SetItemsLoading(
         true,
         StudioText(sharedText.itemsTitle),
-        bootText.itemsDetail(),
+        StudioText(sharedText.itemsDetail),
     );
     if (LOADING_SHOT_MODE !== LOADING_MODE)
     {
