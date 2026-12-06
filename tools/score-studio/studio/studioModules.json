@@ -26,6 +26,18 @@
       "$note": "The shared StudioText toolkit: TextGroup(prefix) replaces per-module key tables, Notify(keyOrEntry, tokens, options) toasts a StudioText line, and CountText picks none/one/many forms. No listeners."
     },
     {
+      "id": "kitOptionList",
+      "path": "./kit/optionList.js",
+      "enabled": true,
+      "$note": "The shared select/optgroup builder: CreateOption, CreateOptionGroup, AppendOptionGroups, FillSelect and FillGroupedSelect. No listeners."
+    },
+    {
+      "id": "kitFeatures",
+      "path": "./kit/features.js",
+      "enabled": true,
+      "$note": "Shared feature kinds and prefix:id encoding (effect:/status:/kw:/tag:) read from studio/config/features.json. No listeners."
+    },
+    {
       "id": "statusLabels",
       "path": "./statusLabels.js",
       "enabled": true,
