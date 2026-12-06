@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Review moves to the review branch** ([#3332](https://github.com/cehinds/AshenSpire/pull/3332), `0.7.5.566`). Pull requests into dev merge on green checks; code review now happens on the review branch.
 - **Score Studio Edge-style '+' new tab button in document tab strips** ([#3328](https://github.com/cehinds/AshenSpire/pull/3328), `0.7.5.566`). Adds a thin-stroke '+' icon button directly beside the tabs in every center well tab strip that opens a menu of workspace tabs, dockable panes, and recently closed tabs directly inside that strip.
 - **Score Studio playtest debugger** ([#3303](https://github.com/cehinds/AshenSpire/pull/3303), `0.7.5.564`). Watch a live fight, change values and keep or revert them, step back with the same dice, and scrub and edit boss phases. Keep checks a boss sheet before saving it.
 - **Dev checks green again after the stat schema merge** ([#3324](https://github.com/cehinds/AshenSpire/pull/3324), `0.7.5.562`). The character replay snapshot, Studio coverage and Ward stance test pass again; the Poise rating is still derived when Poise is off, and play is unchanged.
