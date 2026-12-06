@@ -21653,6 +21653,20 @@
         "SafeData caps depth, marks cycles and drops functions": true
       }
     },
+    "tests/studio-debug-causes-model.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the path opens every record above the event and asks for their children": true,
+        "a page of children fills in around the record on the path": true,
+        "a path record missing from its page is kept at the end": true,
+        "show more appends the next page and reports what is left": true,
+        "folding hides the children and opening asks for them only once": true,
+        "a reply for an older tree is ignored": true,
+        "a path with no records leaves the tree empty": true
+      }
+    },
     "tests/studio-debug-cause-tree.test.mjs": {
       "category": "general",
       "$note": "",
@@ -21662,6 +21676,7 @@
         "a played card names the card on its command and its action": true,
         "an event node points at the nearest row above it, an action at the command": true,
         "children come a page at a time with the total": true,
+        "a page reaches the child Studio follows, even past the usual page": true,
         "a page is never larger than the configured maximum": true,
         "a trigger firing names the card, status or relic that carries it": true,
         "a request for a record the fight no longer holds answers with nothing": true

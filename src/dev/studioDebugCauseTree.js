@@ -11,6 +11,7 @@ import { FillValues } from './studioDebugPath.js';
 const { toGame, toStudio } = protocol.inspectMessages;
 const NO_ITEMS = 0;
 const NO_VALUE = null;
+const NOT_FOUND = -1;
 
 function targetOf(record)
 {
@@ -75,6 +76,18 @@ function pageOf(requested)
     return Math.max(NO_ITEMS, Math.min(requested ?? config.page.max, config.page.max));
 }
 
+// A page that has to reach the child Studio is following may be longer, up to untilMax.
+function pageEnd(records, payload, offset)
+{
+    const reach = payload.until === undefined
+        ? NOT_FOUND
+        : records.findIndex((record) => record.id === payload.until);
+    const plain = offset + pageOf(payload.limit);
+    return reach === NOT_FOUND
+        ? plain
+        : Math.min(Math.max(plain, reach + 1), offset + config.page.untilMax);
+}
+
 function pathReply(combat, payload)
 {
     const chain = CauseChain(combat, payload.id);
@@ -90,7 +103,7 @@ function childrenReply(combat, payload)
 {
     const records = CauseChildren(combat, payload.id);
     const offset = payload.offset ?? NO_ITEMS;
-    const page = records.slice(offset, offset + pageOf(payload.limit));
+    const page = records.slice(offset, pageEnd(records, payload, offset));
     return {
         requestId: payload.requestId,
         id: payload.id,

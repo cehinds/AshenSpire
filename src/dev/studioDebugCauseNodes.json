@@ -1,6 +1,6 @@
 {
-  "$note": "How the Causes pane describes a cause record: one summary line per kind (the first template whose values all exist), and which game object a record stands for. A template reads the record's label plus {name}, the object's name. Page is how many children one request may return.",
-  "page": { "max": 100 },
+  "$note": "How the Causes pane describes a cause record: one summary line per kind (the first template whose values all exist), and which game object a record stands for. A template reads the record's label plus {name}, the object's name. Page max is how many children one request may return; untilMax is how many it may return when asked to reach a given child.",
+  "page": { "max": 100, "untilMax": 1000 },
   "summaries": {
     "command": ["{type} {name}", "{type}"],
     "action": ["{op} {sourceId} -> {targetId} {name}", "{op} {sourceId} -> {targetId}", "{op}"],

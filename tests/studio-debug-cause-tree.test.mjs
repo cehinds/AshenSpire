@@ -96,6 +96,26 @@ test('children come a page at a time with the total', () =>
     assert.equal(payload.offset, FIRST);
 });
 
+test('a page reaches the child Studio follows, even past the usual page', () =>
+{
+    const combat = startFight(fixtureRegistries(), [], { track: true });
+    endTurn(combat);
+    const root = CauseChain(combat, combat.eventLog.at(-1))[FIRST];
+    const children = CauseChildren(combat, root.id);
+    const last = children.at(-1);
+    const run = treeFor(combat);
+    run.ask(toGame.causeChildren, {
+        requestId: REQUEST,
+        id: root.id,
+        offset: FIRST,
+        limit: 1,
+        until: last.id,
+    });
+    const ids = run.posted[FIRST].payload.nodes.map((node) => node.id);
+    assert.equal(ids.at(-1), last.id);
+    assert.equal(ids.length, children.length);
+});
+
 test('a page is never larger than the configured maximum', () =>
 {
     const combat = startFight(fixtureRegistries(), [], { track: true });
