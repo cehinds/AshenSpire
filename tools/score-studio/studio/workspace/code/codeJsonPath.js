@@ -87,6 +87,19 @@ function readLiteral(scan)
     };
 }
 
+// A key the scanner accepted can still hold an invalid escape; that is the same unreadable JSON.
+function parseKey(text)
+{
+    try
+    {
+        return JSON.parse(text);
+    }
+    catch
+    {
+        return fail();
+    }
+}
+
 function readMember(scan)
 {
     skipSpace(scan);
@@ -94,7 +107,7 @@ function readMember(scan)
     expect(scan, COLON);
     const node = readNode(scan);
     return {
-        segment: JSON.parse(key.text),
+        segment: parseKey(key.text),
         keyStart: key.start,
         node,
     };

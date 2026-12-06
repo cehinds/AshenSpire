@@ -83,3 +83,9 @@ test('text that is not JSON answers null', () =>
     assert.equal(PathAt('{"a": ', 3), null);
     assert.equal(ParseNodes('{"a": 1} extra'), null);
 });
+
+test('a property name with an invalid escape is unreadable JSON, not a crash', () =>
+{
+    const invalid = String.raw`{"\q": 1}`;
+    assert.equal(ParseNodes(invalid), null);
+});
