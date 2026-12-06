@@ -158,6 +158,19 @@
     }
   ],
   "defaultTraitSelector": "self",
+  "quickTraitSelector": "[data-item-quick-trait]",
+  "previewLevel": "inspect",
+  "modSeparator": "=",
+  "fieldSeparator": ".",
+  "firstPart": 0,
+  "amountPart": 1,
+  "noAmount": 0,
+  "textGroup": "itemsTab.itemEdits",
+  "itemKinds": {
+    "weapon": "weapon",
+    "armour": "armour",
+    "relic": "relic"
+  },
   "fallbacks": {
     "$note": "Used when a typed number cannot be read: weapon Poise damage, armour Poise and a trait amount.",
     "poiseDamage": 1,

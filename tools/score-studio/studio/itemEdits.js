@@ -21,28 +21,21 @@ import {
     scoreItemEntry,
 } from '../itemStudio.js';
 import { GalleryKind } from '../workingContext.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
 import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze(itemTable.fieldIds);
-const QUICK_TRAIT_SELECTOR = '[data-item-quick-trait]';
-const PREVIEW_LEVEL = 'inspect';
-const MOD_SEPARATOR = '=';
-const FIRST_PART = 0;
-const AMOUNT_PART = 1;
-const NO_AMOUNT = 0;
-const FIELD_SEPARATOR = '.';
-const ItemKind = Object.freeze({
-    weapon: 'weapon',
-    armour: 'armour',
-    relic: 'relic',
-});
-const ItemText = Object.freeze({
-    namesApplied: 'itemsTab.itemEdits.namesApplied',
-    namesRestored: 'itemsTab.itemEdits.namesRestored',
-});
+const QUICK_TRAIT_SELECTOR = itemTable.quickTraitSelector;
+const PREVIEW_LEVEL = itemTable.previewLevel;
+const MOD_SEPARATOR = itemTable.modSeparator;
+const FIRST_PART = itemTable.firstPart;
+const AMOUNT_PART = itemTable.amountPart;
+const NO_AMOUNT = itemTable.noAmount;
+const FIELD_SEPARATOR = itemTable.fieldSeparator;
+const ItemKind = Object.freeze(itemTable.itemKinds);
+const itemText = TextGroup(itemTable.textGroup);
 const fallbacks = itemTable.fallbacks;
 const itemFilters = GalleryFilters[GalleryKind.Items];
 const ItemActions = Object.freeze({
@@ -178,14 +171,14 @@ function restoreShippedName(item)
 
 function renameAllItems()
 {
-    renameEveryItem(applyConventionName, () => StudioText(ItemText.namesApplied, {
+    renameEveryItem(applyConventionName, () => itemText.namesApplied({
         count: state.items.length,
     }));
 }
 
 function restoreItemNames()
 {
-    renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
+    renameEveryItem(restoreShippedName, () => itemText.namesRestored());
 }
 
 /** Names the selected item by the naming convention, as one Undo step. */

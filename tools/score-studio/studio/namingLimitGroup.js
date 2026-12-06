@@ -7,20 +7,9 @@ import { Clone, EscapeHtml } from './studioCore.js';
 import { ApplyWeightEdit, ShownScoring } from './weightStaging.js';
 import { RememberSection } from './sections.js';
 import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 
-const LimitText = Object.freeze({
-    searchTerms: 'cardsTab.namingLimit.searchTerms',
-    heading: 'cardsTab.namingLimit.heading',
-    nameLength: 'cardsTab.namingLimit.nameLength',
-    maxCharsPlaceholder: 'cardsTab.namingLimit.maxCharsPlaceholder',
-    maxCharsLabel: 'cardsTab.namingLimit.maxCharsLabel',
-    charactersMax: 'cardsTab.namingLimit.charactersMax',
-    example: 'cardsTab.namingLimit.example',
-    moveUp: 'cardsTab.namingLimit.moveUp',
-    moveDown: 'cardsTab.namingLimit.moveDown',
-    upIcon: 'cardsTab.namingLimit.upIcon',
-    downIcon: 'cardsTab.namingLimit.downIcon',
-});
+const limitText = TextGroup('cardsTab.namingLimit');
 const NAME_PART_TEXT_PREFIX = 'cardsTab.nameParts.';
 const LimitClass = Object.freeze({
     group: 'weight-group-card studio-section naming-limit-group',
@@ -75,12 +64,12 @@ function keepMoveHtml(
     part,
     direction,
     disabled,
-    arrowKey,
-    labelKey,
+    arrowText,
+    labelText,
 )
 {
-    const label = EscapeHtml(StudioText(labelKey, { part }));
-    const arrow = StudioText(arrowKey);
+    const label = EscapeHtml(labelText({ part }));
+    const arrow = arrowText();
     return `<button type="button" class="${LimitClass.keepMove}" data-dir="${direction}" `
         + `${disabledAttribute(disabled)} aria-label="${label}">${arrow}</button>`;
 }
@@ -98,23 +87,23 @@ function keepItemHtml(
             part,
             MOVE_UP,
             index === 0,
-            LimitText.upIcon,
-            LimitText.moveUp,
+            limitText.upIcon,
+            limitText.moveUp,
         )
         + keepMoveHtml(
             part,
             MOVE_DOWN,
             index === count - 1,
-            LimitText.downIcon,
-            LimitText.moveDown,
+            limitText.downIcon,
+            limitText.moveDown,
         )
         + '</li>';
 }
 
 function maxCharsInputHtml(maxChars)
 {
-    const placeholder = EscapeHtml(StudioText(LimitText.maxCharsPlaceholder));
-    const label = EscapeHtml(StudioText(LimitText.maxCharsLabel));
+    const placeholder = EscapeHtml(limitText.maxCharsPlaceholder());
+    const label = EscapeHtml(limitText.maxCharsLabel());
     return `<input type="number" class="${LimitClass.input} ${LimitClass.maxChars}" `
         + `min="1" step="1" value="${maxChars}" placeholder="${placeholder}" `
         + `aria-label="${label}" />`;
@@ -139,9 +128,9 @@ function namingLimitHtml(
             keep.length,
         )
     ).join('');
-    const heading = StudioText(LimitText.heading);
-    const nameLength = StudioText(LimitText.nameLength);
-    const charactersMax = StudioText(LimitText.charactersMax);
+    const heading = limitText.heading();
+    const nameLength = limitText.nameLength();
+    const charactersMax = limitText.charactersMax();
     return `<summary class="${LimitClass.sectionHead}"><h3>${heading}</h3></summary>`
         + NAMING_HTML_BREAK
         + `<div class="${LimitClass.row}${pendingClass}"><span>${nameLength}</span>`
@@ -149,7 +138,7 @@ function namingLimitHtml(
         + maxCharsInputHtml(maxChars)
         + `<span class="${LimitClass.words}">${charactersMax}</span></span>`
         + NAMING_HTML_BREAK
-        + `<div class="${LimitClass.example}">${StudioText(LimitText.example)}</div></div>`
+        + `<div class="${LimitClass.example}">${limitText.example()}</div></div>`
         + NAMING_HTML_BREAK
         + `<ol class="${LimitClass.keepList}">${items}</ol>`;
 }
@@ -239,7 +228,7 @@ function wireNamingLimit(group, stage)
 // The keep order runs most important first; Apply renames, and an empty box means no limit.
 export function RenderNamingLimitGroup(container, query)
 {
-    if (query && !StudioText(LimitText.searchTerms).includes(query))
+    if (query && !limitText.searchTerms().includes(query))
     {
         return;
     }

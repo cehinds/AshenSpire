@@ -32,6 +32,8 @@
   "cardsTab": "cards",
   "newCardView": "properties",
   "copyIdPrefix": "custom.copy_",
+  "idRadix": 36,
+  "textGroup": "cardsTab.cardCommands",
   "blankCard": {
     "name": "New card",
     "class": "colorless",

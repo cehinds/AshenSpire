@@ -3,7 +3,6 @@
 import controlTable from './sandboxControls.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';
-import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
@@ -12,44 +11,34 @@ import {
     StartSandboxCombat,
 } from './sandbox.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import { dispatch } from '../../../src/engine/combat.js';
 import { ById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 
-const FieldId = Object.freeze({
-    activeLabel: 'ab-active-label',
-});
-const SandboxText = Object.freeze({
-    slotSaved: 'sandboxTab.controls.slotSaved',
-    slotEmpty: 'sandboxTab.controls.slotEmpty',
-    slotLabel: 'sandboxTab.controls.slotLabel',
-    slotLoaded: 'sandboxTab.controls.slotLoaded',
-    applied: 'sandboxTab.controls.applied',
-    refilled: 'sandboxTab.controls.refilled',
-    alreadyEnded: 'sandboxTab.controls.alreadyEnded',
-    ended: 'sandboxTab.controls.ended',
-    endedTurn: 'sandboxTab.controls.endedTurn',
-    endTurnError: 'sandboxTab.controls.endTurnError',
-});
-const END_TURN_ACTION = 'endTurn';
-const CHOOSE_REACTION_ACTION = 'chooseReaction';
+const FieldId = Object.freeze(controlTable.fieldIds);
+const sandboxText = TextGroup(controlTable.textGroup);
+const END_TURN_ACTION = controlTable.actions.endTurn;
+const CHOOSE_REACTION_ACTION = controlTable.actions.chooseReaction;
 const SandboxActions = Object.freeze({
     saveSlot: (event, slot) => saveSlot(slot),
     loadSlot: (event, slot) => loadSlot(slot),
     apply: () =>
     {
         StartSandboxCombat();
-        Toast(StudioText(SandboxText.applied));
+        Notify(sandboxText.applied);
     },
     refill: refillPlayer,
     restart: StartSandboxCombat,
     endTurn,
 });
 
-function logLine(textKey, tokens)
+function logLine(textEntry, tokens)
 {
-    state.sandbox.log.unshift(StudioText(textKey, tokens));
+    state.sandbox.log.unshift(textEntry(tokens));
 }
 
 function saveSlot(slot)
@@ -60,24 +49,24 @@ function saveSlot(slot)
         B: state.abSlots.B,
     };
     localStorage.setItem(controlTable.storage, JSON.stringify(stored));
-    Toast(StudioText(SandboxText.slotSaved, { slot }));
+    Notify(sandboxText.slotSaved, { slot });
 }
 
 function loadSlot(slot)
 {
     if (!state.abSlots[slot])
     {
-        Toast(StudioText(SandboxText.slotEmpty, { slot }));
+        Notify(sandboxText.slotEmpty, { slot });
         return;
     }
     PushHistory();
     state.scoring = RefreshRestoredNaming(Clone(state.abSlots[slot]), state.repoScoring);
-    const label = StudioText(SandboxText.slotLabel, { slot });
+    const label = sandboxText.slotLabel({ slot });
     state.abSlots.activeLabel = label;
     ById(FieldId.activeLabel).textContent = label;
     SyncAllViews();
     SaveDraft();
-    Toast(StudioText(SandboxText.slotLoaded, { slot }));
+    Notify(sandboxText.slotLoaded, { slot });
 }
 
 function refilled(maximum)
@@ -96,7 +85,7 @@ function refillPlayer()
     const mana = refilled(player.maxMana);
     player.stamina = stamina;
     player.mana = mana;
-    logLine(SandboxText.refilled, {
+    logLine(sandboxText.refilled, {
         stamina,
         mana,
     });
@@ -128,16 +117,16 @@ function runEndTurn(combat)
         declineReactions(combat);
         if (combat.result)
         {
-            logLine(SandboxText.ended, { result: combat.result });
+            logLine(sandboxText.ended, { result: combat.result });
         }
         else
         {
-            logLine(SandboxText.endedTurn, { turn: combat.turn });
+            logLine(sandboxText.endedTurn, { turn: combat.turn });
         }
     }
     catch (error)
     {
-        logLine(SandboxText.endTurnError, { message: error.message });
+        logLine(sandboxText.endTurnError, { message: error.message });
     }
 }
 
@@ -150,7 +139,7 @@ function endTurn()
     }
     if (combat.result)
     {
-        logLine(SandboxText.alreadyEnded, { result: combat.result });
+        logLine(sandboxText.alreadyEnded, { result: combat.result });
         RenderSandbox();
         return;
     }

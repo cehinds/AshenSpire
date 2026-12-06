@@ -7,25 +7,16 @@ import { RunPaneAction } from './paneActionHandlers.js';
 import { isAddedCard } from '../cardSelection.js';
 import { DomIds } from './kit/studioConfig.js';
 import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
 import { BindControls } from './kit/controlBinder.js';
 
-const EDIT_ACTION = 'edit';
-const GROUP_ROLE = 'group';
-const BUTTON_TYPE = 'button';
-const Tag = Object.freeze({
-    button: 'button',
-    div: 'div',
-});
-const Attr = Object.freeze({
-    role: 'role',
-    ariaLabel: 'aria-label',
-});
-const Text = Object.freeze({
-    hoverGroup: 'contextMenu.hover.group',
-});
-const HoverEvent = Object.freeze({
-    click: 'click',
-});
+const EDIT_ACTION = hoverTable.editAction;
+const GROUP_ROLE = hoverTable.groupRole;
+const BUTTON_TYPE = hoverTable.buttonType;
+const Tag = Object.freeze(hoverTable.tags);
+const Attr = Object.freeze(hoverTable.attributes);
+const hoverText = TextGroup(hoverTable.textGroup);
+const HoverEvent = Object.freeze(hoverTable.events);
 
 function cardFor(tile)
 {
@@ -93,7 +84,7 @@ function buildColumn(tile)
     const column = document.createElement(Tag.div);
     column.className = hoverTable.columnClass;
     column.setAttribute(Attr.role, GROUP_ROLE);
-    column.setAttribute(Attr.ariaLabel, StudioText(Text.hoverGroup));
+    column.setAttribute(Attr.ariaLabel, hoverText.group());
     for (const spec of hoverTable.buttons)
     {
         const button = buildButton(spec);

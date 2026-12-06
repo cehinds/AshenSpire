@@ -27,15 +27,15 @@ import {
     LivePaneFacts,
     RunPaneAction,
 } from './paneActionHandlers.js';
-import { Toast } from './toast.js';
 import tileConfig from './kit/tileActions.json' with { type: 'json' };
-import { StudioText } from '../studioText.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 
 const tileAttributes = tileConfig.attributes;
 const PANE_ACTIONS = new Set(registry.paneActions);
-const Text = Object.freeze({
-    idCopied: 'contextMenu.tile.idCopied',
-});
+const tileText = TextGroup(registry.tileTextGroup);
 
 function cardTileFacts(hit)
 {
@@ -70,7 +70,7 @@ const Actions = Object.freeze({
     copyId: (args, context) =>
     {
         navigator.clipboard?.writeText(context.cardId);
-        Toast(StudioText(Text.idCopied, { name: cardName(context.cardId) }));
+        Notify(tileText.idCopied, { name: cardName(context.cardId) });
     },
 });
 
