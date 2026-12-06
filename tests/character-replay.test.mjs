@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   CreateReplayContext,
   ReadSnapshot,
+  RegenerateAdvice,
   ReplayFight,
 } from '../tools/character-replay.mjs';
 
@@ -17,5 +18,5 @@ test('every recorded fight replays byte-identically', () =>
   const drifted = snapshot.fights
     .filter(fight => JSON.stringify(ReplayFight(context, fight)) !== JSON.stringify(fight))
     .map(fight => `${fight.enemyId}/${fight.seed}`);
-  assert.deepEqual(drifted, []);
+  assert.deepEqual(drifted, [], RegenerateAdvice(drifted.length));
 });

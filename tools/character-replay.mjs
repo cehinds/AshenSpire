@@ -39,6 +39,7 @@ const END_TURN_TOKEN = 'e';
 const JSON_PREFIX = 'j';
 const TOKEN_SEPARATOR = ' ';
 const SNAPSHOT_VERSION = 1;
+const WRITE_COMMAND = 'node tools/character-replay.mjs --write';
 
 // ---- config and context ----------------------------------------------------------------------
 
@@ -266,6 +267,12 @@ export function ReadSnapshot(context)
   return JSON.parse(readFileSync(SnapshotPath(context), 'utf8'));
 }
 
+export function RegenerateAdvice(differingCount)
+{
+  return `${differingCount} fight(s) differ from the snapshot. If the behaviour change was `
+    + `intended, regenerate it in the same change: ${WRITE_COMMAND}`;
+}
+
 function differences(expected, actual)
 {
   const problems = [];
@@ -301,7 +308,7 @@ function main(argument)
   {
     const problems = differences(ReadSnapshot(context), snapshot);
     problems.forEach(problem => console.log(`DIFFERS ${problem}`));
-    console.log(problems.length === 0 ? 'snapshots match' : `${problems.length} differ`);
+    console.log(problems.length === 0 ? 'snapshots match' : RegenerateAdvice(problems.length));
     return problems.length === 0 ? 0 : 1;
   }
   return 0;
