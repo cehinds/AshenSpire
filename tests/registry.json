@@ -19174,11 +19174,12 @@
       "on": true,
       "tests": {
         "no game file holds more literals than its max": true,
-        "no max sits above its file count": true,
-        "every allowlist entry names a scanned file above the unlisted max": true,
         "a new file with literals and no entry is caught": true,
         "a file that gains a literal over its max is caught": true,
-        "a file at its max passes": true
+        "a file at its max passes": true,
+        "a file that drops below its max passes without a register run": true,
+        "register lowers maxes and drops gone files but never raises or adds": true,
+        "register raises and adds only with the allow-raise flag": true
       }
     },
     "tests/score-studio-game-write-buttons.test.mjs": {
