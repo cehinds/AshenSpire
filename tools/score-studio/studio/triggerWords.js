@@ -3,6 +3,7 @@
 import triggerConfig from './config/cardTriggers.json' with { type: 'json' };
 import inspector from './workspace/config/inspector.json' with { type: 'json' };
 import { ExpandCustomTags } from '../../../src/model/customTags.js';
+import { ProjectEffectsLikeCard } from '../../../src/model/cardMechanicalProjection.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
 
@@ -122,7 +123,7 @@ export function TriggerSentences(def, clauseOf)
     const joiner = sentenceWord(words.joiner);
     return (ExpandCustomTags(def).triggers || []).map((trigger) =>
     {
-        const effectsText = (trigger.do || [])
+        const effectsText = ProjectEffectsLikeCard(def, trigger.do || [])
             .map((effect) => literalClause(effect, clauseOf))
             .join(joiner);
         return TriggerSentence(trigger, effectsText);
