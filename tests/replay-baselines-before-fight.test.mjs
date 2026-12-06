@@ -11,6 +11,7 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { InstallBaselines } from '../src/dev/studioDebugPatch.js';
 import { TakeReplayBaselines } from '../src/dev/replayBaselines.js';
 import { StoreReplayBaselines } from '../tools/score-studio/studio/playDebug/replayAddress.js';
+import { StartPatches } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
 
 const CLASS_ID = 'reaver';
 const EXPANSION_VERSION = 2;
@@ -47,7 +48,7 @@ function deckOf(registries, run)
     };
 }
 
-function openingHand({ seed, baselines })
+function openingHand({ seed, baselines, journalEdit })
 {
     const registries = createRegistries(contentBundle);
     const run = newRun(registries, seed);
@@ -61,12 +62,22 @@ function openingHand({ seed, baselines })
         };
         const spec = protocol.patch.records.card;
         const builders = {
-            [spec.builder]: () => ({ [spec.registry]: new Map([[other, innate]]) }),
+            [spec.builder]: (values) => ({ [spec.registry]: new Map([[other, values.at(-1)]]) }),
         };
+        const installing = journalEdit
+            ? StartPatches(
+                [{
+                    at: 0,
+                    changes: [{ kind: kinds.record, record: 'card', id: other, value: innate }],
+                }],
+                [{ record: 'card', id: other, value: registries.cards.get(other) }],
+                kinds,
+            )
+            : [{ kind: kinds.record, record: 'card', id: other, value: innate }];
         const failed = InstallBaselines(
             { registries, gameProfile: run.gameProfile },
             builders,
-            [{ kind: kinds.record, record: 'card', id: other, value: innate }],
+            installing,
         );
         assert.deepEqual(failed, []);
     }
@@ -112,4 +123,20 @@ test('the baselines go through session storage and the address names them', () =
     assert.deepEqual(TakeReplayBaselines(storage, params), [], 'read once');
     assert.deepEqual(TakeReplayBaselines(storage, new URLSearchParams()), [], 'only when named');
     assert.equal(StoreReplayBaselines(storage, []), null, 'nothing to hand over, no flag');
+});
+
+test('an edit made at command 0 is not in the start patches, so the opening hand lacks it', () =>
+{
+    const seed = SEEDS.find((candidate) =>
+    {
+        const plain = openingHand({ seed: candidate });
+        return !plain.hand.includes(plain.other);
+    });
+    assert.ok(seed, 'some seed leaves the card out of the plain opening hand');
+    const hand = openingHand({
+        seed,
+        baselines: true,
+        journalEdit: true,
+    });
+    assert.ok(!hand.hand.includes(hand.other), 'the command 0 edit waits for the fight');
 });

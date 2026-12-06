@@ -22,7 +22,7 @@ import {
     ReleaseReplayHold,
 } from './liveEditState.js';
 import { ShowAdoptedRecords } from './liveEditActions.js';
-import { BaselineLookup, CarriedBaselinePatches, LeadPatches } from './liveEditModel.js';
+import { StartPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
 const { replay } = config;
@@ -71,20 +71,11 @@ function finish()
     done?.();
 }
 
-// The records and definitions the fight must start with: the state at command 0 and the
-// baselines the replay carries. The game installs them before it builds the fight.
+// The records and definitions the fight must start with: their values as the fight began. The
+// game installs them before it builds the fight; the journal's edits apply after it arrives.
 function startPatchesOf(record)
 {
-    const journalLead = LeadPatches(
-        record.patches ?? [],
-        NO_COMMANDS,
-        protocol.patch.kinds,
-        BaselineLookup(record.baselines),
-    );
-    return [
-        ...journalLead,
-        ...CarriedBaselinePatches(record.baselines, journalLead, protocol.patch.kinds),
-    ];
+    return StartPatches(record.patches ?? [], record.baselines, protocol.patch.kinds);
 }
 
 function load(record)

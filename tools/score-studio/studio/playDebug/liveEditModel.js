@@ -7,6 +7,7 @@ const NO_PATH = '';
 const ONE_STEP = 1;
 const NONE = 0;
 const NO_ITEMS = [];
+const BEFORE_ANY_COMMAND = -1;
 const supported = new Set(applyKinds.list);
 
 function RecordKey(record, id)
@@ -267,6 +268,17 @@ export function LeadPatches(journal, index, kinds, baselineOf)
         ...StatePatchAt(journal, index, kinds.record, baselineOf),
         ...DefPatchAt(journal, index, kinds.def),
     ];
+}
+
+/**
+ * What the fight must be built with for a replay: every edited record and definition at its value
+ * before any command, plus the carried baselines. Every journal edit, one made at command 0 too,
+ * applies after the fight arrives, at its recorded position.
+ */
+export function StartPatches(journal, baselines, kinds)
+{
+    const lead = LeadPatches(journal, BEFORE_ANY_COMMAND, kinds, BaselineLookup(baselines));
+    return [...lead, ...CarriedBaselinePatches(baselines, lead, kinds)];
 }
 
 /** Each record a journal edits with its value as the fight began, for a replay to carry. */
