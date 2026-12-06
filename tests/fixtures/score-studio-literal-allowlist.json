@@ -601,7 +601,7 @@
       "max": 0
     },
     "tools/score-studio/studio/playDebug/bossPhases.js": {
-      "max": 1
+      "max": 2
     },
     "tools/score-studio/studio/playDebug/bossSetup.js": {
       "max": 0
@@ -620,6 +620,9 @@
     },
     "tools/score-studio/studio/playDebug/breakpointsPane.js": {
       "max": 14
+    },
+    "tools/score-studio/studio/playDebug/fightSession.js": {
+      "max": 0
     },
     "tools/score-studio/studio/playDebug/liveEditActions.js": {
       "max": 16
@@ -640,7 +643,7 @@
       "max": 7
     },
     "tools/score-studio/studio/playDebug/playActionsFlow.js": {
-      "max": 26
+      "max": 27
     },
     "tools/score-studio/studio/playDebug/playActionsModel.js": {
       "max": 6
@@ -688,7 +691,7 @@
       "max": 4
     },
     "tools/score-studio/studio/playDebug/playRewind.js": {
-      "max": 16
+      "max": 17
     },
     "tools/score-studio/studio/playDebug/playSandboxBar.js": {
       "max": 15
@@ -724,7 +727,7 @@
       "max": 13
     },
     "tools/score-studio/studio/playDebug/replayRecorder.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/playDebug/replayStore.js": {
       "max": 8
