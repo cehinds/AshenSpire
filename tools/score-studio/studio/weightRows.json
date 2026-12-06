@@ -17,6 +17,11 @@
   "keySeparator": ":",
   "pathSeparator": ".",
   "objectType": "object",
+  "unsafeKeys": [
+    "__proto__",
+    "constructor",
+    "prototype"
+  ],
   "hybridCategory": "hybrid",
   "fixedCostPer": 1,
   "countRules": {

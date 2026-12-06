@@ -28,7 +28,7 @@ import {
 } from './scoringRules.js';
 import rowsConfig from './weightRows.json' with { type: 'json' };
 
-// Fallback weights from shipped scoring.json when a draft has no effectCount or drawbackCount block.
+// Shipped fallback weights when a draft has no effectCount or drawbackCount block.
 export const COUNT_RULE_FALLBACKS = COUNT_RULE_SHIPPED;
 // The weight group keys, which are also the scoring.json sections the rows edit.
 export const WeightGroup = Object.freeze(rowsConfig.groups);
@@ -36,6 +36,7 @@ export const WeightGroup = Object.freeze(rowsConfig.groups);
 export const WEIGHT_KEY_SEPARATOR = rowsConfig.keySeparator;
 const PATH_SEPARATOR = rowsConfig.pathSeparator;
 const OBJECT_TYPE = rowsConfig.objectType;
+const UNSAFE_KEYS = new Set(rowsConfig.unsafeKeys);
 const HYBRID_CATEGORY = rowsConfig.hybridCategory;
 const CountRule = Object.freeze(rowsConfig.countRules);
 const RankField = Object.freeze(rowsConfig.rankFields);
@@ -332,12 +333,17 @@ function rankRows(repo)
     ];
 }
 
+function isPlainObject(value)
+{
+    return Boolean(value) && typeof value === OBJECT_TYPE && !Array.isArray(value);
+}
+
 function readPath(root, path)
 {
     let current = root;
     for (const part of path.split(PATH_SEPARATOR))
     {
-        if (!current || typeof current !== OBJECT_TYPE)
+        if (!isPlainObject(current) || !Object.hasOwn(current, part))
         {
             return undefined;
         }
@@ -353,11 +359,19 @@ function writePath(
 )
 {
     const parts = path.split(PATH_SEPARATOR);
+    if (parts.some((part) => UNSAFE_KEYS.has(part)))
+    {
+        return;
+    }
     const leaf = parts.pop();
     let current = root;
     for (const part of parts)
     {
-        current = (current[part] ||= {});
+        if (!isPlainObject(current[part]))
+        {
+            current[part] = {};
+        }
+        current = current[part];
     }
     current[leaf] = value;
 }

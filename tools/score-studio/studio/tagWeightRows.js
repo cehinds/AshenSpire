@@ -206,10 +206,10 @@ function firstStack(rule)
         : 0;
 }
 
-function upgradeValue(rule)
+function upgradeValue(rule, scoringRef)
 {
     return isMultiplicative(rule)
-        ? (rule.pMultiplier ?? TagDefault(TagDefaultField.upgradeMultiplier))
+        ? (rule.pMultiplier ?? TagDefault(TagDefaultField.upgradeMultiplier, scoringRef))
         : (rule.base ?? firstStack(rule));
 }
 
@@ -278,7 +278,7 @@ function upgradeTagRow(
         label: withKeyLabel(entry, key),
         val: upgradeValue(entry),
         base: repoEntry
-            ? upgradeValue(repoEntry)
+            ? upgradeValue(repoEntry, repo)
             : undefined,
         step: StepFor(isMult),
         set: (value) => setUpgradeValue(key, value),
@@ -299,12 +299,13 @@ function upgradeTagRow(
 
 function improvedMultRow(repo)
 {
-    const fallback = TagDefault(TagDefaultField.improvedMult);
+    const liveFallback = TagDefault(TagDefaultField.improvedMult);
+    const repoFallback = TagDefault(TagDefaultField.improvedMult, repo);
     return {
         id: IMPROVED_MULT_ID,
         label: itemLabelText.improvedMult(),
-        val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? fallback,
-        base: repo.upgradeTags?.improved?.effectMultPerStack ?? fallback,
+        val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? liveFallback,
+        base: repo.upgradeTags?.improved?.effectMultPerStack ?? repoFallback,
         step: MULTIPLIER_STEP,
         set: (value) =>
         {

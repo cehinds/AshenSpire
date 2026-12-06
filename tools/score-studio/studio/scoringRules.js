@@ -7,7 +7,6 @@ import { shippedScoring } from './studioCore.js';
 const ModelField = rulesConfig.model;
 const RankField = rulesConfig.rank;
 const CardModelField = rulesConfig.cardModel;
-const ItemField = rulesConfig.items;
 const CountRuleId = rulesConfig.countRules;
 
 function currentScoring(scoring)
@@ -15,25 +14,49 @@ function currentScoring(scoring)
     return scoring || state.scoring || shippedScoring;
 }
 
+function ownValue(container, key)
+{
+    return container && Object.hasOwn(container, key)
+        ? container[key]
+        : undefined;
+}
+
+function finiteOr(candidate, fallback)
+{
+    return Number.isFinite(candidate)
+        ? candidate
+        : fallback;
+}
+
+function positiveOr(candidate, fallback)
+{
+    return Number.isFinite(candidate) && candidate > 0
+        ? candidate
+        : fallback;
+}
+
 /** How many enemies an area card scores against (scoring.model.ENEMIES). */
 export function AreaEnemies(scoring)
 {
     const table = currentScoring(scoring);
-    return table?.model?.[ModelField.enemies] ?? shippedScoring.model[ModelField.enemies];
+    const field = ModelField.enemies;
+    return positiveOr(ownValue(table?.model, field), shippedScoring.model[field]);
 }
 
 /** Rounds a status is valued over (scoring.model.R). */
 export function StatusRounds(scoring)
 {
     const table = currentScoring(scoring);
-    return table?.model?.[ModelField.rounds] ?? shippedScoring.model[ModelField.rounds];
+    const field = ModelField.rounds;
+    return positiveOr(ownValue(table?.model, field), shippedScoring.model[field]);
 }
 
 /** Highest rank band (scoring.rank.maxRank). */
 export function MaxRank(scoring)
 {
     const table = currentScoring(scoring);
-    return table?.rank?.[RankField.maxRank] ?? shippedScoring.rank[RankField.maxRank];
+    const field = RankField.maxRank;
+    return positiveOr(ownValue(table?.rank, field), shippedScoring.rank[field]);
 }
 
 /** Magic share of a Martial + Magic hybrid card (scoring.cardModel.hybridMagicShare). */
@@ -41,7 +64,7 @@ export function HybridMagicShare(scoring)
 {
     const table = currentScoring(scoring);
     const field = CardModelField.hybridMagicShare;
-    return table?.cardModel?.[field] ?? shippedScoring.cardModel[field];
+    return finiteOr(ownValue(table?.cardModel, field), shippedScoring.cardModel[field]);
 }
 
 /** Score-chip adjustment note threshold (scoring.cardModel.scoreMatchTolerance). */
@@ -49,7 +72,10 @@ export function ScoreMatchTolerance(scoring)
 {
     const table = currentScoring(scoring);
     const field = CardModelField.scoreMatchTolerance;
-    return table?.cardModel?.[field] ?? shippedScoring.cardModel[field];
+    const candidate = ownValue(table?.cardModel, field);
+    return Number.isFinite(candidate) && candidate >= 0
+        ? candidate
+        : shippedScoring.cardModel[field];
 }
 
 /** Upper bound for status stacks in the inspector (scoring.cardModel.maxStacks). */
@@ -57,7 +83,7 @@ export function MaxStacksLimit(scoring)
 {
     const table = currentScoring(scoring);
     const field = CardModelField.maxStacks;
-    return table?.cardModel?.[field] ?? shippedScoring.cardModel[field];
+    return positiveOr(ownValue(table?.cardModel, field), shippedScoring.cardModel[field]);
 }
 
 /** Upper bound for effect amounts in the inspector (scoring.cardModel.maxAmount). */
@@ -65,13 +91,13 @@ export function MaxAmountLimit(scoring)
 {
     const table = currentScoring(scoring);
     const field = CardModelField.maxAmount;
-    return table?.cardModel?.[field] ?? shippedScoring.cardModel[field];
+    return positiveOr(ownValue(table?.cardModel, field), shippedScoring.cardModel[field]);
 }
 
 /** Shipped fallback weight for effectCount or drawbackCount (scoring[ruleId].weight). */
 export function CountRuleFallback(ruleId)
 {
-    return shippedScoring[ruleId]?.weight;
+    return ownValue(shippedScoring, ruleId)?.weight;
 }
 
 /** Shipped count-rule fallback map keyed by effectCount / drawbackCount. */
@@ -83,22 +109,27 @@ export const COUNT_RULE_SHIPPED = Object.freeze({
 /** Tag/upgrade fallback number from scoring.cardModel.tagDefaults[field]. */
 export function TagDefault(field, scoring)
 {
-    const table = currentScoring(scoring);
     const group = CardModelField.tagDefaults;
-    return table?.cardModel?.[group]?.[field] ?? shippedScoring.cardModel[group][field];
+    const fallback = ownValue(shippedScoring.cardModel[group], field);
+    if (fallback === undefined)
+    {
+        return undefined;
+    }
+    const table = currentScoring(scoring);
+    return finiteOr(ownValue(table?.cardModel?.[group], field), fallback);
 }
 
-/** Shipped defaults object for an items scoring block (e.g. weaponPoiseDamage, plays, range). */
+/** Shallow copy of shipped defaults for an items scoring block (e.g. weaponPoiseDamage, plays). */
 export function ItemBlockDefaults(block)
 {
-    return shippedScoring.items?.[block] || {};
+    const entry = ownValue(shippedScoring.items, block);
+    return entry && typeof entry === typeof shippedScoring
+        ? { ...entry }
+        : {};
 }
 
 /** Shipped fallback for a top-level numeric field in scoring.items. */
 export function ItemScoringFallback(field)
 {
-    return shippedScoring.items?.[field];
+    return ownValue(shippedScoring.items, field);
 }
-
-/** Shipped fallback for items.conditionFactor and items.attributeBudgetCost. */
-export const ItemFallbackField = Object.freeze(ItemField);

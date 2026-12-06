@@ -288,7 +288,8 @@ function stacksControlHtml(effect, index)
         return formulaHtml(rowText.stacksFormulaTip);
     }
     const stacks = EscapeHtml(SafeNum(effect.stacks, DEFAULT_STACKS));
-    return `<input type="number" min="1" max="${MaxStacksLimit()}" value="${stacks}" `
+    const maxStacks = EscapeHtml(MaxStacksLimit());
+    return `<input type="number" min="1" max="${maxStacks}" value="${stacks}" `
         + `data-eff-stacks="${index}" />`;
 }
 
@@ -331,7 +332,8 @@ function chargeFieldHtml(
 )
 {
     const value = EscapeHtml(effect[field]);
-    const input = `<input type="number" min="0" max="${MaxAmountLimit()}" value="${value}" `
+    const maxAmount = EscapeHtml(MaxAmountLimit());
+    const input = `<input type="number" min="0" max="${maxAmount}" value="${value}" `
         + `data-eff-charge="${index}" data-charge-field="${field}" />`;
     return `<label>${EscapeHtml(label)}${input}</label>`;
 }
@@ -382,7 +384,8 @@ function amountControlHtml(
     const titleTokens = isDirectStacks
         ? { poisePerStack: BarrierPoisePerStack() }
         : undefined;
-    return `<input type="number" min="0" max="${MaxAmountLimit()}" value="${EscapeHtml(shown)}" `
+    const maxAmount = EscapeHtml(MaxAmountLimit());
+    return `<input type="number" min="0" max="${maxAmount}" value="${EscapeHtml(shown)}" `
         + `data-eff-amt="${index}" title="${text(titleSource, titleTokens)}" />`;
 }
 

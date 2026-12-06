@@ -1,5 +1,5 @@
 {
-  "$note": "The Weights menu's bulk actions, read by studio/weightBulk.js. Set to 0 leaves every row of a group in zeroSkipGroups alone (Rank Bands must stay above 0). Export writes a file of kind exportKind, version exportVersion, named exportFileName; Import reads the same shape.",
+  "$note": "The Weights menu's bulk actions, read by studio/weightBulk.js. Set to 0 leaves every row of a group in zeroSkipGroups alone (Rank Bands and Scoring Rules must stay above 0). Export writes a file of kind exportKind, version exportVersion, named exportFileName; Import reads the same shape.",
   "zeroSkipGroups": [
     "rank",
     "scoringRules"

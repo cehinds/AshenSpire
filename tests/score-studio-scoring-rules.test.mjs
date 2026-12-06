@@ -74,3 +74,32 @@ test('scoringRules reflects live edits made on the Weights tab without code chan
     assert.equal(MaxAmountLimit(edited), 150);
     assert.equal(TagDefault('maxStacks', edited), 6);
 });
+
+test('scoringRules rejects non-finite, zero, and prototype-property inputs safely', () =>
+{
+    const invalid = {
+        model: {
+            ENEMIES: 0,
+            R: 'bad',
+        },
+        rank: {
+            maxRank: -1,
+        },
+        cardModel: {
+            hybridMagicShare: Number.NaN,
+            scoreMatchTolerance: -5,
+            maxStacks: '" onclick="x',
+            maxAmount: 0,
+        },
+    };
+    assert.equal(AreaEnemies(invalid), scoringSource.model.ENEMIES);
+    assert.equal(StatusRounds(invalid), scoringSource.model.R);
+    assert.equal(MaxRank(invalid), scoringSource.rank.maxRank);
+    assert.equal(HybridMagicShare(invalid), scoringSource.cardModel.hybridMagicShare);
+    assert.equal(ScoreMatchTolerance(invalid), scoringSource.cardModel.scoreMatchTolerance);
+    assert.equal(MaxStacksLimit(invalid), scoringSource.cardModel.maxStacks);
+    assert.equal(MaxAmountLimit(invalid), scoringSource.cardModel.maxAmount);
+    assert.equal(TagDefault('toString', {}), undefined);
+    assert.deepEqual(ItemBlockDefaults('constructor'), {});
+    assert.equal(ItemScoringFallback('constructor'), undefined);
+});
