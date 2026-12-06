@@ -25,7 +25,7 @@
 import { balanceRarities } from '../content/generated/balanceRarities.js';
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
-import { VOCAB_KINDS, VocabIds, VocabIdsWhere } from './ruleVocab.js';
+import { VOCAB_KINDS, VocabEntries, VocabIds, VocabIdsWhere } from './ruleVocab.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -43,75 +43,10 @@ import { RESOURCE_WEIGHTS, HUD_SURFACES } from './resources.js';
 // the bar vocabulary above. disclosure.js imports nothing — no cycle.
 import { DISCLOSURE_TIERS } from './disclosure.js';
 
-export const COMBAT_OPCODES = Object.freeze([
-  'damage',
-  'block',
-  // A Poise / Ward guard (the Dodge Roll): absorbs physical / magical impact
-  // before the matching meter fills, until the owner's next turn.
-  'gainPoise',
-  'gainWard',
-  // Refills Poise (the Poise twin of gainWard's restore); never a guard.
-  'restorePoise',
-  'gainBarrier',
-  // Counter / Reflect stack counts on the combat entity (owner 2026-10-31): gainCounterStacks is the Counter card's own
-  // rider (amount defaults to the owner's Block); applyReflect is authored.
-  'gainCounterStacks',
-  'applyReflect',
-  'buildup',
-  'wardDamage',
-  'completeCombatAction',
-  'grantRollMode',
-  'retain',
-  'dodgeRoll',
-  'moveEngagement',
-  'swapRows',
-  'pullEnemy',
-  'applyStatus',
-  'changeAttribute',
-  'removeStatus',
-  'grantCardCharge',
-  'modifyCards',
-  'castLinkedSpell',
-  'addBurden',
-  'revealIntent',
-  'moveCards',
-  'draw',
-  'discard',
-  'exhaust',
-  'addCard',
-  'gainEnergy',
-  'restoreMana',
-  'restoreStamina',
-  'loseHp',
-  'heal',
-  'shuffleDiscardIntoDraw',
-  'enterStance',
-  'poiseDamage',
-  'stagger',
-  // Arcane Exposure buildup dealt directly, not by a hit (plan phase 8): a
-  // focus property spreads a break to the other foes (`resonance`).
-  'arcaneBuildup',
-]);
+// The actions a rule can run, from the actions vocabulary: combat ones, then run-level ones.
+export const COMBAT_OPCODES = Object.freeze(VocabIdsWhere(VOCAB_KINDS.actions, 'scope', 'combat'));
 
-export const RUN_OPCODES = Object.freeze([
-  'addCinders',
-  'addCardToDeck',
-  'removeCardFromDeck',
-  'upgradeCard',
-  // W25-R: raise one owned card's rank (Core 2); `cost` cinders are paid only when a card rises.
-  'rankUpCard',
-  'addRelic',
-  'addFlask',
-  'addFlaskCapacity',
-  'loseMaxHpPct',
-  'startCombat',
-  // Plan phase 5c: the class swap — an event or a boss's gift, never a menu.
-  'swapClass',
-  // Plan phase 7: the grace refill as a rule's effect — the `restFlasks`
-  // location tag fires it on `arrived`. Idempotent (a top-up), so a re-entry
-  // cannot double-pour.
-  'refillFlasks',
-]);
+export const RUN_OPCODES = Object.freeze(VocabIdsWhere(VOCAB_KINDS.actions, 'scope', 'run'));
 
 export const OPCODES = Object.freeze([...COMBAT_OPCODES, ...RUN_OPCODES]);
 
@@ -431,79 +366,9 @@ export const REGISTRY_TYPES = Object.freeze([
 // Per-opcode field contracts used by validate.js. `refs` maps a field to the
 // registry its value must resolve in. Common fields allowed on any opcode:
 // op, target, amount, if, repeat (SPEC §3.4).
-export const EFFECT_SPECS = Object.freeze({
-  // `tags` scopes the hit for tag-scoped vulnerability (frost/insanity
-  // exposure): values must exist in the card-tag registry (one vocabulary,
-  // two carriers — card chips for display, effect tags for combat).
-  damage: { allowed: ['hits', 'tags', 'attack', 'breakBlock', 'breakPoise', 'blockBreak'], required: ['amount'], refs: {} },
-  block: { allowed: [], required: ['amount'], refs: {} },
-  // `amount` plus the card's Block rating bonus (engine/actions.js
-  // computeMeterGuardGain), held as entity.poiseGuard / entity.wardGuard.
-  gainPoise: { allowed: [], required: ['amount'], refs: {} },
-  gainWard: { allowed: ['oncePerCombat'], required: ['amount'], refs: {} },
-  restorePoise: { allowed: ['oncePerCombat'], required: ['amount'], refs: {} },
-  grantRollMode: { allowed: ['roll', 'advantage', 'disadvantage'], required: ['roll'], refs: {} },
-  retain: { allowed: [], required: ['amount'], refs: {} },
-  gainBarrier: { allowed: [], required: ['amount'], refs: {} },
-  gainCounterStacks: { allowed: ['amount'], required: [], refs: {} },
-  applyReflect: { allowed: [], required: ['amount'], refs: {} },
-  wardDamage: { allowed: [], required: ['amount'], refs: {} },
-  completeCombatAction: { allowed: [], required: [], refs: {} },
-  buildup: { allowed: ['status', 'camp', 'recoveryProfile', 'traits', 'chance', 'advantage', 'disadvantage'], required: ['status', 'amount'], refs: { status: 'statuses' } },
-  // The dodge roll (framework contract: Weight Class and Dodge Roll): a
-  // target and nothing else — the check, the die and the guard are the
-  // framework's, and the price is the Weight Class's.
-  dodgeRoll: { allowed: [], required: [], refs: {} },
-  moveEngagement: { allowed: ['bands'], required: ['target', 'bands'], refs: {} },
-  swapRows: { allowed: [], required: ['target'], refs: {} },
-  pullEnemy: { allowed: [], required: ['target'], refs: {} },
-  changeAttribute: { allowed: ['attribute', 'amount', 'thisTurn'], required: ['attribute', 'amount'], refs: {} },
-  applyStatus: { allowed: ['status', 'stacks', 'tags', 'thisTurn'], required: ['status'], refs: { status: 'statuses' } },
-  removeStatus: { allowed: ['status', 'amount'], required: ['status'], refs: { status: 'statuses' } },
-  grantCardCharge: { allowed: ['key', 'cardType', 'cardTag', 'abilityKind', 'damage', 'damageScope', 'manaDiscount', 'block', 'heal', 'break', 'buildup', 'buildupStatus'], required: ['key'], refs: { buildupStatus: 'statuses' } },
-  modifyCards: { allowed: ['from','selection','look','changes'], required: ['from','amount','changes'], refs: {} },
-  castLinkedSpell:{allowed:['card'],required:['card'],refs:{card:'cards'}},
-  addBurden:{allowed:['card','count','pile'],required:['card'],refs:{card:'cards'}},
-  revealIntent:{allowed:[],required:['amount'],refs:{}},
-  moveCards: { allowed: ['from','to','selection','position','look','transformTo'], required: ['from','to','amount'], refs: { transformTo: 'cards' } },
-  draw: { allowed: [], required: ['amount'], refs: {} },
-  discard: { allowed: ['random', 'choose'], required: [], refs: {} },
-  exhaust: { allowed: ['random'], required: [], refs: {} },
-  addCard: { allowed: ['card', 'pile', 'position', 'count'], required: ['card'], refs: { card: 'cards' } },
-  gainEnergy: { allowed: ['funded'], required: ['amount'], refs: {} },
-  restoreStamina: { allowed: [], required: ['amount'], refs: {} },
-  // `amount` restores that much; `toFloorPct` (plan phase 7, the rest's
-  // floorOrFull mode) restores TO that percent of max, or to full when the
-  // pool already stands at or above the floor. Exactly one of the two —
-  // validate.js refuses neither and both.
-  restoreMana: { allowed: ['toFloorPct', 'funded'], required: [], refs: {} },
-  loseHp: { allowed: ['cause', 'nonlethal', 'offering'], required: ['amount'], refs: {} },
-  heal: { allowed: [], required: ['amount'], refs: {} },
-  shuffleDiscardIntoDraw: { allowed: [], required: [], refs: {} },
-  // Exactly one of `stance` (a fixed stance) or `choose` (a pending choice the
-  // play intent answers, model/cardChoices.js); validate.js refuses neither and both.
-  enterStance: { allowed: ['stance', 'choose','maneuver'], required: [], refs: { stance: 'stances' } },
-  poiseDamage: { allowed: [], required: ['amount'], refs: {} },
-  // Exactly one of `amount` (points) or `pct` (of the target's own threshold);
-  // validate.js refuses neither or both. The school is the firing event's.
-  arcaneBuildup: { allowed: ['amount', 'pct'], required: [], refs: {} },
-  // Direct stagger (insanity's proc): breaks the target's next move outright,
-  // bypassing the poise bar. Enemy targets only — validated in validate.js.
-  stagger: { allowed: [], required: [], refs: {} },
-  addCinders: { allowed: [], required: ['amount'], refs: {} },
-  addCardToDeck: { allowed: ['card'], required: ['card'], refs: { card: 'cards' } },
-  removeCardFromDeck: { allowed: ['card', 'random'], required: [], refs: { card: 'cards' } },
-  upgradeCard: { allowed: ['card', 'random'], required: [], refs: { card: 'cards' } },
-  rankUpCard: { allowed: ['random', 'cost'], required: [], refs: {} },
-  addRelic: { allowed: ['id', 'random'], required: [], refs: { id: 'relics' } },
-  addFlask: { allowed: ['id', 'random'], required: [], refs: { id: 'flasks' } },
-  addFlaskCapacity: { allowed: ['kind', 'amount'], required: ['kind', 'amount'], refs: {} },
-  loseMaxHpPct: { allowed: ['pct'], required: ['pct'], refs: {} },
-  startCombat: { allowed: ['encounterId'], required: ['encounterId'], refs: { encounterId: 'encounters' } },
-  // `classId` names the class; `random: true` picks any class but the run's own.
-  swapClass: { allowed: ['classId', 'random'], required: [], refs: { classId: 'classes' } },
-  refillFlasks: { allowed: [], required: [], refs: {} },
-});
+export const EFFECT_SPECS = Object.freeze(Object.fromEntries(
+  VocabEntries(VOCAB_KINDS.actions).map((entry) => [entry.id, entry.spec]),
+));
 
 // ---------------------------------------------------------------------------
 // Descriptor helpers
