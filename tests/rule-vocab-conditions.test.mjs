@@ -20,6 +20,7 @@ const CARD_TAG_FAMILY = 'card';
 const ENEMY_IDS = ['wanderingSoldier'];
 const PLAIN_ID = 'fixture.trigger.plain';
 const COSTLY_ID = 'fixture.cond.costly';
+const VARIABLE_ID = 'fixture.cond.variable';
 const WATCH_ID = 'fixture.cond.compareWatch';
 const MOVER_ID = fixture.playerId;
 const FIXTURE_TAG = fixture.tags[0];
@@ -34,6 +35,12 @@ const costlyCard = {
     id: COSTLY_ID,
     cost: 2,
     staminaCost: 2,
+};
+const variableCard = {
+    ...baseCard,
+    id: VARIABLE_ID,
+    cost: 'X',
+    staminaCost: 'X',
 };
 const watchCard = {
     ...baseCard,
@@ -52,8 +59,8 @@ const watchCard = {
 
 function registriesWithFixtures()
 {
-    const cards = [...contentBundle.cards, ...fixture.cards, costlyCard, watchCard];
-    const added = [costlyCard, watchCard].flatMap((card) => fixture.tags.map((tagId) => (
+    const cards = [...contentBundle.cards, ...fixture.cards, costlyCard, variableCard, watchCard];
+    const added = [costlyCard, variableCard, watchCard].flatMap((card) => fixture.tags.map((tagId) => (
         {
             family: CARD_TAG_FAMILY,
             scope: '',
@@ -156,6 +163,18 @@ test('count reads a zone and filters by tag, type and cost', () =>
     assert.equal(holds(combat, compareTo(countOf({ type: FIXTURE_KIND }), 'eq', 3)), true);
     assert.equal(holds(combat, compareTo(countOf({ cost: { op: 'ge', value: 2 } }), 'eq', 1)), true);
     assert.equal(holds(combat, compareTo(countOf({ cost: { op: 'lt', value: 2 } }), 'eq', 2)), true);
+});
+
+test('a variable-cost card is counted without a cost filter and matches no cost filter', () =>
+{
+    const combat = startFight([PLAIN_ID, VARIABLE_ID]);
+    assert.equal(holds(combat, compareTo(countOf({}), 'eq', 2)), true);
+    for (const operator of ['lt', 'le', 'eq', 'ne', 'ge', 'gt'])
+    {
+        const filtered = countOf({ cost: { op: operator, value: 0 } });
+        const expected = operator === 'le' || operator === 'eq' || operator === 'ge' ? 1 : 0;
+        assert.equal(holds(combat, compareTo(filtered, 'eq', expected)), true, operator);
+    }
 });
 
 test('count reads each zone, and any equals owner when nothing else holds cards', () =>

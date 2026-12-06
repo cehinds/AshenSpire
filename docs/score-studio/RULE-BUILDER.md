@@ -86,6 +86,7 @@ A condition is an object with `p` naming its entry in `conditions.json`; a value
 
 Value sources (`values.json`, scope `condition`): `count` (`zone`, `of`, optional `tag`, `type`, `cost: { op, value }`), `stat` (`of`, `key`), `resource` (`of`, `key` hp, sp, mp or block), `hpPct` (`of`, floored 0 to 100), `statusStacks` (`of`, `status`), `turn`, `eventValue` (`field`, numbers only).
 `of` is `self`, `target` or `source` for entities, and `owner`, `opponent` or `any` for card zones.
+A `count` cost filter reads the card's charged Stamina price; a card with a variable (X) cost has no number there, so it is counted without a cost filter and matches no cost filter, whatever the operator.
 A source that cannot be resolved (no such zone, entity, key or field) makes the compare false and never throws; the validator warns on a count over an opponent.
 
 ## 4. Vocabularies are registries
