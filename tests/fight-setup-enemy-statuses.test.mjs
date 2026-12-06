@@ -331,3 +331,21 @@ test('a setup saved with a duration status keeps its remaining turns', () =>
     const loaded = fight([SOLDIER_ID], FightSetupHooks(FightSetupPlan(setup)));
     assert.equal(loaded.enemies[FIRST].statuses[DURATION_STATUS].duration, ONE_TURN_LEFT);
 });
+
+const BAD_DURATIONS = ['2', -1, 1.5, null];
+
+test('a saved duration that is not a whole number of turns is dropped, not loaded', () =>
+{
+    const source = fight([SOLDIER_ID]);
+    SetStatusTotal(source, source.enemies[FIRST], DURATION_STATUS, STATUS_STACKS);
+    const setup = FightSetupOf(DescribeFight(source), RECORDING, 'fight_x', 'Saved');
+    BAD_DURATIONS.forEach((duration) =>
+    {
+        setup.enemies[FIRST].statuses[FIRST].duration = duration;
+        const rows = FightSetupPlan(setup).enemyStatusRows[FIRST];
+        assert.equal(Object.hasOwn(rows[FIRST], 'duration'), false);
+        const loaded = fight([SOLDIER_ID], FightSetupHooks(FightSetupPlan(setup)));
+        const held = loaded.enemies[FIRST].statuses[DURATION_STATUS];
+        assert.ok(Number.isInteger(held.duration), 'the duration stays a whole number');
+    });
+});

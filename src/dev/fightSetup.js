@@ -369,7 +369,11 @@ function paramValues(setup, randomSeed)
 
 function statusList(statuses)
 {
-    return listOf(statuses).map((entry) => ({ ...entry }));
+    return listOf(statuses).map(({ duration, ...entry }) => (
+        isWhole(duration, MIN_COUNT)
+            ? { ...entry, duration }
+            : { ...entry }
+    ));
 }
 
 /**
