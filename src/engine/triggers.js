@@ -18,7 +18,7 @@ import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
 import { CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
-import { ConditionHandlers } from './conditionHandlers.js';
+import { ConditionHandlers, NormalizeConditionContext } from './conditionHandlers.js';
 import { ConditionValueVocab, ValueSourceHandlers } from './valueSources.js';
 import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
@@ -423,7 +423,7 @@ export function evalPredicate(ctx, pred, pctx = {}) {
   if (!handler) {
     throw new Error(`Unknown predicate '${pred.p}'`);
   }
-  return handler(ctx, pred, pctx, evalPredicate);
+  return handler(ctx, pred, NormalizeConditionContext(pctx), evalPredicate);
 }
 
 // Sanity: every event name a trigger may declare is in the closed set.

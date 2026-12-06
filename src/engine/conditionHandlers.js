@@ -14,13 +14,7 @@ import { HoldsManeuver } from '../model/stanceTriangle.js';
 import { actorRangeKey, rangePairKey } from '../model/combatEngagement.js';
 import { RANGES } from '../model/combatRanges.js';
 import { abilityMetric, priorAbilityEntity } from './abilityRiders.js';
-import {
-    PileHolders,
-    ReadValueSource,
-    TriggerCardId,
-    TriggeringEvent,
-    ValueEntity,
-} from './valueSources.js';
+import { PileHolders, ReadValueSource, ValueEntity } from './valueSources.js';
 import { CompareNumbers } from '../model/compareOperators.js';
 import { PILES } from '../model/schemas.js';
 import { conditionMacroTrees } from '../model/ruleVocab.js';
@@ -40,6 +34,26 @@ const DEFAULT_AT_LEAST = 1;
 const MANA_RESOURCE = 'mana';
 const MANA_SPENT_FIELD = 'manaSpent';
 const STAMINA_SPENT_FIELD = 'staminaSpent';
+
+/**
+ * The context every condition handler sees. A trigger's own gate carries the firing event and its
+ * card; an effect's gate carries them in the queued action's meta. Lifting them to the top here,
+ * once, means no handler needs to know which level it runs at.
+ */
+export function NormalizeConditionContext(pctx)
+{
+    const event = pctx.event ?? pctx.meta?.event;
+    const selfCard = pctx.selfCard ?? pctx.meta?.selfCard;
+    if (event === pctx.event && selfCard === pctx.selfCard)
+    {
+        return pctx;
+    }
+    return {
+        ...pctx,
+        event,
+        selfCard,
+    };
+}
 
 /**
  * The skill ledger a gate reads for `owner`: in co-op the seat that owns the carrier (its own
@@ -473,8 +487,8 @@ function tagOn(ctx, pred, pctx)
 function inZone(ctx, pred, pctx)
 {
     const instanceId = pred.card === SELF_CARD
-        ? TriggerCardId(pctx)
-        : TriggeringEvent(pctx)?.cardInstanceId;
+        ? pctx.selfCard
+        : pctx.event?.cardInstanceId;
     if (instanceId == null || !PILES.includes(pred.zone))
     {
         return false;
