@@ -1,0 +1,17 @@
+{
+  "$note": "Configuration for Content and File > New menu actions (contentMenuActions.js).",
+  "panes": {
+    "gallery": "gallery",
+    "deploy": "F",
+    "rules": "X:rules"
+  },
+  "loadoutKind": "loadout",
+  "firstSlot": 0,
+  "sectionPrefix": "C:",
+  "sectionSelector": "[data-node=\"{id}\"], [data-pane=\"{id}\"]",
+  "idToken": "{id}",
+  "scroll": {
+    "behavior": "smooth",
+    "block": "start"
+  }
+}
