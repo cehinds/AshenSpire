@@ -58,6 +58,11 @@ function derivedValues(combat, spec, args, target)
     const derived = {};
     Object.entries(spec.derive ?? {}).forEach(([name, rule]) =>
     {
+        if (rule.clamp !== undefined)
+        {
+            derived[name] = Math.max(NONE, Math.min(Number(args[rule.clamp]), target[rule.max]));
+            return;
+        }
         if (rule.set !== undefined)
         {
             const wanted = Math.min(Number(args[rule.set]), target[rule.max]);

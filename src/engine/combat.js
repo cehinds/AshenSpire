@@ -1019,6 +1019,8 @@ function settleBrokenEnemyStances(combat)
     }
 }
 
+const DEBUG_HP_CAUSE = 'debug';
+
 // What a debug action may call by name: the fight's own queue drain and enemy intent, and a card's
 // upgraded flag, which the engine's upgrade opcode sets the same way.
 const debugActionHooks = {
@@ -1029,11 +1031,24 @@ const debugActionHooks = {
         upgradeInstance: (combat, scope) => UpgradeInstance(combat, scope.args.cardInstanceId),
         duplicateInstance: (combat, scope) => DuplicateInstance(combat, scope.args.cardInstanceId),
         restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
+        setHp: (combat, scope) => SetFighterHp(combat, scope.entity, scope.derived.wanted),
         // An absolute set: gain modifiers (resistance) and hooks do not run again on a restore.
         restoreStatusState: (combat, scope) =>
             RestoreStatusState(combat, scope.entity, scope.args.status, scope.args.state),
     },
 };
+
+// An absolute HP through the plain HP paths (clamps, events, death checks), so no healing
+// modifier or Survivor allowance applies, as a heal would.
+function SetFighterHp(combat, fighter, wanted)
+{
+    if (wanted < fighter.hp)
+    {
+        A.applyLoseHp(combat, fighter, fighter.hp - wanted, DEBUG_HP_CAUSE);
+        return;
+    }
+    A.applyHeal(combat, fighter, wanted - fighter.hp);
+}
 
 // The card a debug action names, wherever it lies in the piles.
 function CardInPlay(combat, instanceId)
