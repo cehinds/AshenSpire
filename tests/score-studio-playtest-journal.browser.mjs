@@ -456,13 +456,14 @@ async function assertRewoundMarkKeepsItsBefore(browser, server)
     const { page, errors } = await OpenPlaytest(browser, server);
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 1);
+    const gameHp = (await EngineFight(page)).enemyHp;
     await page.evaluate(async ({ path, before, value }) =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
         state.SetLiveValue(path, value, before);
     }, {
         path: HP_PATH,
-        before: ORIGINAL_HP,
+        before: gameHp,
         value: EDITED_HP,
     });
     await RunDebugActionInStudio(page, 'healPlayer', {});
@@ -480,7 +481,7 @@ async function assertRewoundMarkKeepsItsBefore(browser, server)
     });
     assert.deepEqual(
         [mark?.before, mark?.value],
-        [ORIGINAL_HP, EDITED_HP],
+        [gameHp, EDITED_HP],
         'Revert all would restore the original',
     );
     assert.deepEqual(errors, []);
