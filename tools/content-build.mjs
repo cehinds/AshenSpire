@@ -91,6 +91,8 @@ import { FillTemplate } from '../src/model/textTemplate.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'content', 'source');
+// Tests point the rule vocabulary step at a temp copy of its files; a normal build leaves it unset.
+const RULE_VOCAB_ROOT_ENV = 'ASHEN_RULE_VOCAB_ROOT';
 const FEATURE_CATALOG_NAME = 'featureCatalog';
 const OUT = join(ROOT, 'src', 'content', 'generated');
 // The tree's variable bindings name balance rows; the framework derivation
@@ -750,6 +752,7 @@ function compileDir(srcDir, outDir, { write } = {})
                     'fixCoreProtection.js',
                     'combatPower.js',
                     'levelLists.js',
+                    'ruleVocab.js',
                 ].includes(f))
         )
         : [];
@@ -2761,6 +2764,15 @@ else
     }
     const { compileBrowserMechanics } = await import('./mechanics-browser.mjs');
     compileBrowserMechanics({ check: CHECK });
+    const { CompileRuleVocab } = await import('./rule-vocab.mjs');
+    try
+    {
+        CompileRuleVocab({ check: CHECK, root: process.env[RULE_VOCAB_ROOT_ENV] || ROOT });
+    }
+    catch (e)
+    {
+        fail(e.message);
+    }
     let r;
     try
     {

@@ -1,0 +1,844 @@
+{
+  "$note": "Every action a rule can run. scope: combat or run. handler: the engine handler (preDispatch actions are resolved before the handler table). spec: the fields it allows, requires and resolves as references. refusedInTriggers: the choosing forms a card or tag trigger may not use. flags.hiddenInTriggerPicker: the trigger picker does not offer it.",
+  "entries": [
+    {
+      "id": "damage",
+      "words": "deal damage",
+      "scope": "combat",
+      "handler": "damage",
+      "spec": {
+        "allowed": [
+          "hits",
+          "tags",
+          "attack",
+          "breakBlock",
+          "breakPoise",
+          "blockBreak"
+        ],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "block",
+      "words": "gain Block",
+      "scope": "combat",
+      "handler": "block",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "gainPoise",
+      "words": "gain Poise guard",
+      "scope": "combat",
+      "handler": "gainPoise",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "gainWard",
+      "words": "gain Ward",
+      "scope": "combat",
+      "handler": "gainWard",
+      "spec": {
+        "allowed": [
+          "oncePerCombat"
+        ],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "restorePoise",
+      "words": "restore Poise",
+      "scope": "combat",
+      "handler": "restorePoise",
+      "spec": {
+        "allowed": [
+          "oncePerCombat"
+        ],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "gainBarrier",
+      "words": "gain Barrier",
+      "scope": "combat",
+      "handler": "gainBarrier",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "gainCounterStacks",
+      "words": "gain Counter stacks",
+      "scope": "combat",
+      "spec": {
+        "allowed": [
+          "amount"
+        ],
+        "required": [],
+        "refs": {}
+      },
+      "flags": {
+        "preDispatch": true
+      }
+    },
+    {
+      "id": "applyReflect",
+      "words": "gain Reflect stacks",
+      "scope": "combat",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      },
+      "flags": {
+        "preDispatch": true
+      }
+    },
+    {
+      "id": "buildup",
+      "words": "build up a status",
+      "scope": "combat",
+      "handler": "buildup",
+      "spec": {
+        "allowed": [
+          "status",
+          "camp",
+          "recoveryProfile",
+          "traits",
+          "chance",
+          "advantage",
+          "disadvantage"
+        ],
+        "required": [
+          "status",
+          "amount"
+        ],
+        "refs": {
+          "status": "statuses"
+        }
+      }
+    },
+    {
+      "id": "wardDamage",
+      "words": "damage Ward",
+      "scope": "combat",
+      "handler": "wardDamage",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "completeCombatAction",
+      "words": "finish the combat action",
+      "scope": "combat",
+      "spec": {
+        "allowed": [],
+        "required": [],
+        "refs": {}
+      },
+      "flags": {
+        "preDispatch": true
+      }
+    },
+    {
+      "id": "grantRollMode",
+      "words": "change how a roll is made",
+      "scope": "combat",
+      "handler": "grantRollMode",
+      "spec": {
+        "allowed": [
+          "roll",
+          "advantage",
+          "disadvantage"
+        ],
+        "required": [
+          "roll"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "retain",
+      "words": "retain cards",
+      "scope": "combat",
+      "handler": "retain",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "dodgeRoll",
+      "words": "make a dodge roll",
+      "scope": "combat",
+      "handler": "dodgeRoll",
+      "spec": {
+        "allowed": [],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "moveEngagement",
+      "words": "change the range",
+      "scope": "combat",
+      "handler": "moveEngagement",
+      "spec": {
+        "allowed": [
+          "bands"
+        ],
+        "required": [
+          "target",
+          "bands"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "swapRows",
+      "words": "swap rows",
+      "scope": "combat",
+      "handler": "swapRows",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "target"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "pullEnemy",
+      "words": "pull an enemy closer",
+      "scope": "combat",
+      "handler": "pullEnemy",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "target"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "applyStatus",
+      "words": "apply a status",
+      "scope": "combat",
+      "handler": "applyStatus",
+      "spec": {
+        "allowed": [
+          "status",
+          "stacks",
+          "tags",
+          "thisTurn"
+        ],
+        "required": [
+          "status"
+        ],
+        "refs": {
+          "status": "statuses"
+        }
+      }
+    },
+    {
+      "id": "changeAttribute",
+      "words": "change an attribute",
+      "scope": "combat",
+      "handler": "changeAttribute",
+      "spec": {
+        "allowed": [
+          "attribute",
+          "amount",
+          "thisTurn"
+        ],
+        "required": [
+          "attribute",
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "removeStatus",
+      "words": "remove a status",
+      "scope": "combat",
+      "handler": "removeStatus",
+      "spec": {
+        "allowed": [
+          "status",
+          "amount"
+        ],
+        "required": [
+          "status"
+        ],
+        "refs": {
+          "status": "statuses"
+        }
+      }
+    },
+    {
+      "id": "grantCardCharge",
+      "words": "give a card a charge",
+      "scope": "combat",
+      "handler": "grantCardCharge",
+      "spec": {
+        "allowed": [
+          "key",
+          "cardType",
+          "cardTag",
+          "abilityKind",
+          "damage",
+          "damageScope",
+          "manaDiscount",
+          "block",
+          "heal",
+          "break",
+          "buildup",
+          "buildupStatus"
+        ],
+        "required": [
+          "key"
+        ],
+        "refs": {
+          "buildupStatus": "statuses"
+        }
+      }
+    },
+    {
+      "id": "modifyCards",
+      "words": "change cards",
+      "scope": "combat",
+      "handler": "modifyCards",
+      "spec": {
+        "allowed": [
+          "from",
+          "selection",
+          "look",
+          "changes"
+        ],
+        "required": [
+          "from",
+          "amount",
+          "changes"
+        ],
+        "refs": {}
+      },
+      "refusedInTriggers": [
+        {
+          "field": "selection",
+          "value": "choose"
+        }
+      ],
+      "flags": {
+        "hiddenInTriggerPicker": true
+      }
+    },
+    {
+      "id": "castLinkedSpell",
+      "words": "cast the linked spell",
+      "scope": "combat",
+      "handler": "castLinkedSpell",
+      "spec": {
+        "allowed": [
+          "card"
+        ],
+        "required": [
+          "card"
+        ],
+        "refs": {
+          "card": "cards"
+        }
+      }
+    },
+    {
+      "id": "addBurden",
+      "words": "add a burden",
+      "scope": "combat",
+      "handler": "addBurden",
+      "spec": {
+        "allowed": [
+          "card",
+          "count",
+          "pile"
+        ],
+        "required": [
+          "card"
+        ],
+        "refs": {
+          "card": "cards"
+        }
+      }
+    },
+    {
+      "id": "revealIntent",
+      "words": "reveal an enemy intent",
+      "scope": "combat",
+      "handler": "revealIntent",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "moveCards",
+      "words": "move cards",
+      "scope": "combat",
+      "handler": "moveCards",
+      "spec": {
+        "allowed": [
+          "from",
+          "to",
+          "selection",
+          "position",
+          "look",
+          "transformTo"
+        ],
+        "required": [
+          "from",
+          "to",
+          "amount"
+        ],
+        "refs": {
+          "transformTo": "cards"
+        }
+      },
+      "refusedInTriggers": [
+        {
+          "field": "selection",
+          "value": "choose"
+        }
+      ],
+      "flags": {
+        "hiddenInTriggerPicker": true
+      }
+    },
+    {
+      "id": "draw",
+      "words": "draw cards",
+      "scope": "combat",
+      "handler": "draw",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "discard",
+      "words": "discard cards",
+      "scope": "combat",
+      "handler": "discard",
+      "spec": {
+        "allowed": [
+          "random",
+          "choose"
+        ],
+        "required": [],
+        "refs": {}
+      },
+      "refusedInTriggers": [
+        {
+          "field": "choose"
+        }
+      ]
+    },
+    {
+      "id": "exhaust",
+      "words": "exhaust cards",
+      "scope": "combat",
+      "handler": "exhaust",
+      "spec": {
+        "allowed": [
+          "random"
+        ],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "addCard",
+      "words": "add a card",
+      "scope": "combat",
+      "handler": "addCard",
+      "spec": {
+        "allowed": [
+          "card",
+          "pile",
+          "position",
+          "count"
+        ],
+        "required": [
+          "card"
+        ],
+        "refs": {
+          "card": "cards"
+        }
+      }
+    },
+    {
+      "id": "gainEnergy",
+      "words": "gain Energy",
+      "scope": "combat",
+      "handler": "gainEnergy",
+      "spec": {
+        "allowed": [
+          "funded"
+        ],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "restoreMana",
+      "words": "restore Mana",
+      "scope": "combat",
+      "handler": "restoreMana",
+      "spec": {
+        "allowed": [
+          "toFloorPct",
+          "funded"
+        ],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "restoreStamina",
+      "words": "restore Stamina",
+      "scope": "combat",
+      "handler": "restoreStamina",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "loseHp",
+      "words": "lose HP",
+      "scope": "combat",
+      "handler": "loseHp",
+      "spec": {
+        "allowed": [
+          "cause",
+          "nonlethal",
+          "offering"
+        ],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "heal",
+      "words": "heal",
+      "scope": "combat",
+      "handler": "heal",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "shuffleDiscardIntoDraw",
+      "words": "shuffle the discard pile into the draw pile",
+      "scope": "combat",
+      "handler": "shuffleDiscardIntoDraw",
+      "spec": {
+        "allowed": [],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "enterStance",
+      "words": "enter a stance",
+      "scope": "combat",
+      "handler": "enterStance",
+      "spec": {
+        "allowed": [
+          "stance",
+          "choose",
+          "maneuver"
+        ],
+        "required": [],
+        "refs": {
+          "stance": "stances"
+        }
+      },
+      "refusedInTriggers": [
+        {
+          "field": "choose"
+        }
+      ]
+    },
+    {
+      "id": "poiseDamage",
+      "words": "damage Poise",
+      "scope": "combat",
+      "handler": "poiseDamage",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "stagger",
+      "words": "stagger",
+      "scope": "combat",
+      "handler": "stagger",
+      "spec": {
+        "allowed": [],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "arcaneBuildup",
+      "words": "build up Arcane Exposure",
+      "scope": "combat",
+      "handler": "arcaneBuildup",
+      "spec": {
+        "allowed": [
+          "amount",
+          "pct"
+        ],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "addCinders",
+      "words": "gain Cinders",
+      "scope": "run",
+      "handler": "addCinders",
+      "spec": {
+        "allowed": [],
+        "required": [
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "addCardToDeck",
+      "words": "add a card to the deck",
+      "scope": "run",
+      "handler": "addCardToDeck",
+      "spec": {
+        "allowed": [
+          "card"
+        ],
+        "required": [
+          "card"
+        ],
+        "refs": {
+          "card": "cards"
+        }
+      }
+    },
+    {
+      "id": "removeCardFromDeck",
+      "words": "remove a card from the deck",
+      "scope": "run",
+      "handler": "removeCardFromDeck",
+      "spec": {
+        "allowed": [
+          "card",
+          "random"
+        ],
+        "required": [],
+        "refs": {
+          "card": "cards"
+        }
+      }
+    },
+    {
+      "id": "upgradeCard",
+      "words": "upgrade a card",
+      "scope": "run",
+      "handler": "upgradeCard",
+      "spec": {
+        "allowed": [
+          "card",
+          "random"
+        ],
+        "required": [],
+        "refs": {
+          "card": "cards"
+        }
+      }
+    },
+    {
+      "id": "rankUpCard",
+      "words": "raise a card rank",
+      "scope": "run",
+      "handler": "rankUpCard",
+      "spec": {
+        "allowed": [
+          "random",
+          "cost"
+        ],
+        "required": [],
+        "refs": {}
+      }
+    },
+    {
+      "id": "addRelic",
+      "words": "gain a relic",
+      "scope": "run",
+      "handler": "addRelic",
+      "spec": {
+        "allowed": [
+          "id",
+          "random"
+        ],
+        "required": [],
+        "refs": {
+          "id": "relics"
+        }
+      }
+    },
+    {
+      "id": "addFlask",
+      "words": "gain a flask",
+      "scope": "run",
+      "handler": "addFlask",
+      "spec": {
+        "allowed": [
+          "id",
+          "random"
+        ],
+        "required": [],
+        "refs": {
+          "id": "flasks"
+        }
+      }
+    },
+    {
+      "id": "addFlaskCapacity",
+      "words": "raise flask capacity",
+      "scope": "run",
+      "handler": "addFlaskCapacity",
+      "spec": {
+        "allowed": [
+          "kind",
+          "amount"
+        ],
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "loseMaxHpPct",
+      "words": "lose a share of max HP",
+      "scope": "run",
+      "handler": "loseMaxHpPct",
+      "spec": {
+        "allowed": [
+          "pct"
+        ],
+        "required": [
+          "pct"
+        ],
+        "refs": {}
+      }
+    },
+    {
+      "id": "startCombat",
+      "words": "start a fight",
+      "scope": "run",
+      "handler": "startCombat",
+      "spec": {
+        "allowed": [
+          "encounterId"
+        ],
+        "required": [
+          "encounterId"
+        ],
+        "refs": {
+          "encounterId": "encounters"
+        }
+      }
+    },
+    {
+      "id": "swapClass",
+      "words": "swap class",
+      "scope": "run",
+      "handler": "swapClass",
+      "spec": {
+        "allowed": [
+          "classId",
+          "random"
+        ],
+        "required": [],
+        "refs": {
+          "classId": "classes"
+        }
+      }
+    },
+    {
+      "id": "refillFlasks",
+      "words": "refill flasks",
+      "scope": "run",
+      "handler": "refillFlasks",
+      "spec": {
+        "allowed": [],
+        "required": [],
+        "refs": {}
+      }
+    }
+  ]
+}
