@@ -110,9 +110,8 @@ export function FightSetupOf(description, recording, id, name)
             ...(whenWhole(description.pools?.maxStamina)
                 ? { maxStamina: description.pools.maxStamina }
                 : {}),
-            ...(statusLines(description.statuses).length > NONE
-                ? { statuses: statusLines(description.statuses) }
-                : {}),
+            // The player's whole set of totals, absolute; an empty list clears the rest.
+            statusTotals: statusLines(description.statuses),
         },
         enemies: enemyLines(description.enemies),
         ...battlefieldOf(recording?.params),

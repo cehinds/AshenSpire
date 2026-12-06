@@ -132,7 +132,28 @@
     },
     {
       "path": "player.statuses",
-      "label": "Player statuses",
+      "label": "Player statuses (buffs)",
+      "type": "objects",
+      "omitEmpty": true,
+      "fields": [
+        {
+          "path": "status",
+          "label": "Status",
+          "type": "text",
+          "suggest": {
+            "file": "content/source/statuses.json"
+          }
+        },
+        {
+          "path": "stacks",
+          "label": "Stacks",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "path": "player.statusTotals",
+      "label": "Player status totals (saved)",
       "type": "objects",
       "omitEmpty": true,
       "fields": [

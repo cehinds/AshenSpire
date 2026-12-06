@@ -10,7 +10,12 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { applyStatus, decayAtTurnEnd, getStacks, SetStatusTotal } from '../src/engine/statuses.js';
 import { DescribeFight } from '../src/dev/studioDebugDescribe.js';
 import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
-import { FightSetupHooks, FightSetupPlan, SetEnemyStatusTotals } from '../src/dev/fightSetup.js';
+import {
+    FighterStatusRows,
+    FightSetupHooks,
+    FightSetupPlan,
+    SetFighterStatusTotals,
+} from '../src/dev/fightSetup.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
@@ -93,17 +98,17 @@ test('an unmodified fight keeps its statuses through every save and load', () =>
 test('a saved status loads as exactly its saved total', () =>
 {
     const combat = fight([SOLDIER_ID, SOLDIER_ID]);
-    SetEnemyStatusTotals(combat, [[{ status: BURN, stacks: BURN_STACKS }], []]);
+    SetFighterStatusTotals(combat, [null, ...[[{ status: BURN, stacks: BURN_STACKS }], []]]);
     assert.equal(combat.enemies[FIRST].statuses[BURN].stacks, BURN_STACKS);
     assert.equal(combat.enemies[SECOND].statuses[BURN], undefined);
-    SetEnemyStatusTotals(combat, [[{ status: BURN, stacks: BURN_STACKS }], []]);
+    SetFighterStatusTotals(combat, [null, ...[[{ status: BURN, stacks: BURN_STACKS }], []]]);
     assert.equal(combat.enemies[FIRST].statuses[BURN].stacks, BURN_STACKS, 'a set, not an add');
 });
 
 test('a status the fight start gave but the save lacks is cleared', () =>
 {
     const combat = fight([GUARDED_ID]);
-    SetEnemyStatusTotals(combat, [[]]);
+    SetFighterStatusTotals(combat, [null, ...[[]]]);
     assert.equal(combat.enemies[FIRST].statuses[BARRIER], undefined);
 });
 
@@ -111,7 +116,7 @@ test('a line with no saved statuses leaves the fight start alone', () =>
 {
     const combat = fight([GUARDED_ID]);
     const before = totalsOf(combat.enemies[FIRST]);
-    SetEnemyStatusTotals(combat, [null]);
+    SetFighterStatusTotals(combat, [null, ...[null]]);
     assert.deepEqual(totalsOf(combat.enemies[FIRST]), before);
 });
 
@@ -135,11 +140,11 @@ test('a saved status that skips the turn shows on the first intent', () =>
 {
     const skipRows = [[{ status: SKIP_TURN_STATUS, stacks: STATUS_STACKS }]];
     const hooked = fight([SOLDIER_ID], {
-        beforeFirstIntents: (started) => SetEnemyStatusTotals(started, skipRows),
+        beforeFirstIntents: (started) => SetFighterStatusTotals(started, [null, ...skipRows]),
     });
     assert.equal(hooked.enemies[FIRST].intent.kind, SKIP_INTENT);
     const after = fight([SOLDIER_ID]);
-    SetEnemyStatusTotals(after, skipRows);
+    SetFighterStatusTotals(after, [null, ...skipRows]);
     assert.notEqual(after.enemies[FIRST].intent.kind, SKIP_INTENT, 'setting it later is too late');
 });
 
@@ -158,7 +163,7 @@ for (const status of PROC_STATUSES)
         assert.deepEqual(saved.find((entry) => entry.status === status)?.stacks, PROC_TOTAL);
         const setup = FightSetupOf(description, RECORDING, 'fight_x', 'Saved');
         const loaded = fight([SOLDIER_ID]);
-        SetEnemyStatusTotals(loaded, FightSetupPlan(setup).enemyStatusRows);
+        SetFighterStatusTotals(loaded, FighterStatusRows(FightSetupPlan(setup)));
         const enemy = loaded.enemies[FIRST];
         assert.equal(getStacks(enemy, status), PROC_TOTAL, 'it reloads at the saved total');
         assert.doesNotThrow(() => applyStatus(loaded, enemy, status, ONE_MORE));
@@ -211,7 +216,7 @@ test('a restored Barrier sizes the poise pool, and clearing it takes the size ba
     const bonus = POISE_BARRIER * BARRIER_POISE_EACH;
     assert.equal(enemy.persistentPoise.barrierBonus, bonus);
     assert.ok(enemy.persistentPoise.max >= bonus, 'the pool holds the barrier points');
-    SetEnemyStatusTotals(combat, [[]]);
+    SetFighterStatusTotals(combat, [null, ...[[]]]);
     assert.equal(
         enemy.persistentPoise.barrierBonus,
         undefined,
@@ -247,4 +252,39 @@ test('a saved low HP fires its passed phase before turn 1', () =>
     assert.equal(enemy.hp, PHASE_HP);
     assert.equal(loaded.triggerState.get(`phase:${enemy.id}:0`).fires, 1);
     assert.ok(enemy.unlockedMoves.includes(LOCKED_MOVE), 'the phase unlocked its move');
+});
+
+const RESIST_STATUS = 'bleedResist';
+const RESISTED_STATUS = 'bleed';
+const SAVED_PLAYER_BLEED = 2;
+
+function playerTotalsOf(combat)
+{
+    return Object.fromEntries(
+        Object.entries(combat.player.statuses)
+            .map(([status, held]) => [status, held.stacks]),
+    );
+}
+
+test('a saved player status reloads at its total even when a gain modifier resists it', () =>
+{
+    const source = fight([SOLDIER_ID]);
+    SetStatusTotal(source, source.player, RESIST_STATUS, STATUS_STACKS);
+    SetStatusTotal(source, source.player, RESISTED_STATUS, SAVED_PLAYER_BLEED);
+    const description = DescribeFight(source);
+    const setup = FightSetupOf(description, RECORDING, 'fight_x', 'Saved');
+    const loaded = fight([SOLDIER_ID], FightSetupHooks(FightSetupPlan(setup)));
+    assert.equal(getStacks(loaded.player, RESISTED_STATUS), SAVED_PLAYER_BLEED);
+    assert.equal(getStacks(loaded.player, RESIST_STATUS), STATUS_STACKS);
+    assert.deepEqual(playerTotalsOf(loaded), playerTotalsOf(source));
+});
+
+test('an old setup with player statuses still applies them as buffs', () =>
+{
+    const setup = FightSetupOf({ classId: CLASS_ID, enemies: [] }, RECORDING, 'fight_x', 'Saved');
+    delete setup.player.statusTotals;
+    setup.player.statuses = [{ status: RESISTED_STATUS, stacks: SAVED_PLAYER_BLEED }];
+    const plan = FightSetupPlan(setup);
+    assert.equal(plan.playerStatusRows, null);
+    assert.deepEqual(plan.playerStatuses, setup.player.statuses);
 });

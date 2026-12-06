@@ -62,7 +62,7 @@ test(
         assert.deepEqual(setup.player.deck, description().deck);
         assert.deepEqual(setup.player.startingHand, description().hand);
         assert.equal(setup.player.maxHp, 40);
-        assert.deepEqual(setup.player.statuses, [{ status: 'test-status', stacks: 2 }]);
+        assert.deepEqual(setup.player.statusTotals, [{ status: 'test-status', stacks: 2 }]);
         assert.deepEqual(setup.enemies, [
             {
                 enemy: 'test-boss',
@@ -104,6 +104,7 @@ test('a version the setup does not know and an empty scene are left out', () =>
     );
     assert.equal(setup.rules, undefined);
     assert.equal(setup.battlefield, undefined);
+    assert.deepEqual(setup.player.statusTotals, []);
     assert.equal(setup.player.statuses, undefined);
     assert.equal(setup.player.startingHand, undefined);
     assert.equal(setup.seed.value, '7');

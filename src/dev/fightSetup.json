@@ -133,6 +133,7 @@
     "lineStatuses": "statuses",
     "lineMaxHp": "maxHp",
     "player": "player",
+    "playerStatusTotals": "player.statusTotals",
     "rules": "rules",
     "seedMode": "seed.mode"
   }

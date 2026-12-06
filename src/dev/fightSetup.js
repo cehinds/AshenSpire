@@ -190,6 +190,7 @@ function playerProblems(player, known)
         ...numberProblems(player),
         ...cardProblems(player, known),
         ...statusProblems(player.statuses, `${paths.player}.statuses`),
+        ...statusProblems(player.statusTotals, paths.playerStatusTotals),
     ];
     if (player.class && known.classes && !known.classes.has(player.class))
     {
@@ -389,6 +390,10 @@ export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
                 ? null
                 : statusList(fighter.statuses)
         ),
+        // The player's saved totals are absolute; `statuses` is the old additive buff list.
+        playerStatusRows: setup.player?.statusTotals === NOT_PRESENT
+            ? null
+            : statusList(setup.player?.statusTotals),
         playerStatuses: statusList(setup.player?.statuses),
         enemyStatuses: statusList(setup.enemyStatuses),
     };
@@ -480,26 +485,32 @@ export function ApplyEnemyHp(enemies, enemyHp, enemyMaxHp = NO_LINES)
     });
 }
 
-/**
- * Sets each enemy's statuses to the totals its own line saved: what the fight start gave is
- * replaced, and a status the line does not list is cleared. A set, not an add, and nothing is
- * fired as if it were gained. (The old setup-wide `enemyStatuses` list is the additive path: it is
- * applied by the fight start as authored buffs.)
- */
-export function SetEnemyStatusTotals(combat, enemyStatusRows)
+/** The saved status rows in fighter order: the player first, then each enemy. */
+export function FighterStatusRows(plan)
 {
-    const rows = enemyStatusRows ?? NO_LINES;
-    combat.enemies.forEach((enemy, index) =>
+    return [plan.playerStatusRows ?? null, ...(plan.enemyStatusRows ?? NO_LINES)];
+}
+
+/**
+ * Sets each fighter's statuses (the player, then the enemies) to the totals its own saved row
+ * holds: what the fight start gave is replaced, and a status the row does not list is cleared. A
+ * set, not an add, and nothing is fired as if it were gained. (The old `player.statuses` and
+ * setup-wide `enemyStatuses` lists are the additive path: the fight start applies them as authored
+ * buffs.) A fighter with no row keeps what the fight start gave it.
+ */
+export function SetFighterStatusTotals(combat, rows)
+{
+    [combat.player, ...combat.enemies].forEach((fighter, index) =>
     {
-        const saved = rows[index];
+        const saved = rows?.[index];
         if (!saved)
         {
             return;
         }
         const totals = new Map(saved.map((entry) => [entry.status, entry.stacks]));
-        const dropped = Object.keys(enemy.statuses ?? {}).filter((status) => !totals.has(status));
-        dropped.forEach((status) => SetStatusTotal(combat, enemy, status, NO_COUNT));
-        totals.forEach((stacks, status) => SetStatusTotal(combat, enemy, status, stacks));
+        const dropped = Object.keys(fighter.statuses ?? {}).filter((status) => !totals.has(status));
+        dropped.forEach((status) => SetStatusTotal(combat, fighter, status, NO_COUNT));
+        totals.forEach((stacks, status) => SetStatusTotal(combat, fighter, status, stacks));
     });
 }
 
@@ -507,7 +518,7 @@ export function SetEnemyStatusTotals(combat, enemyStatusRows)
 function restoreBeforeIntents(plan, combat)
 {
     ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
-    SetEnemyStatusTotals(combat, plan.enemyStatusRows);
+    SetFighterStatusTotals(combat, FighterStatusRows(plan));
     checkPhases(combat);
     SettleQueue(combat);
 }
@@ -522,7 +533,7 @@ export function FightSetupHooks(plan)
 {
     return {
         beforeFirstIntents: (combat) => restoreBeforeIntents(plan, combat),
-        afterFirstIntents: (combat) => SetEnemyStatusTotals(combat, plan.enemyStatusRows),
+        afterFirstIntents: (combat) => SetFighterStatusTotals(combat, FighterStatusRows(plan)),
     };
 }
 
