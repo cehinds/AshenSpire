@@ -73,7 +73,7 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
         {
             (cardTriggerList(owner.registries, card) || []).forEach((trigger, index) =>
             {
-                if (trigger.on !== eventType)
+                if (eventType && trigger.on !== eventType)
                 {
                     return;
                 }
@@ -90,7 +90,7 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
 }
 
 /**
- * Live card trigger rows for an event type: { key, trigger, owner, origin }. ownerKeyOf names an
+ * Live card trigger rows for an event type (every type when null): { key, trigger, owner, origin }. ownerKeyOf names an
  * entity's gate key; onlyEntity limits the rows to that entity's own cards.
  */
 export function CardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
