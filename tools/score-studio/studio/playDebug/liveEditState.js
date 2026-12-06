@@ -7,6 +7,7 @@ import { state } from '../studioState.js';
 import { OnStudioEvent, StudioEventNames } from '../studioEvents.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { StudioText } from '../../studioText.js';
+import { RecordedCount } from './replayRecorder.js';
 import {
     ObservePlayDebug,
     PlayDebugState,
@@ -34,6 +35,8 @@ const store = {
     sent: new Map(),
     liveValues: new Map(),
     acted: [],
+    journal: [],
+    rewinding: false,
     requests: 0,
     busy: false,
 };
@@ -141,10 +144,15 @@ function patchChange(change, record)
 
 function send(changes)
 {
-    if (changes.length === NONE || !PlayDebugState().ready)
+    if (changes.length === NONE || !PlayDebugState().ready || store.rewinding)
     {
         return;
     }
+    // Each change is kept with the number of commands run so far, so a rewind can put it back at its place.
+    store.journal.push({
+        at: RecordedCount(),
+        changes: structuredClone(changes),
+    });
     store.requests += 1;
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
@@ -205,6 +213,7 @@ export function CaptureLiveBaseline()
     store.sent = new Map();
     store.liveValues = new Map();
     store.acted = [];
+    store.journal = [];
     notify();
 }
 
@@ -303,6 +312,10 @@ function onResult(payload)
 // is the baseline the next edits are measured from.
 function onFight()
 {
+    if (store.rewinding)
+    {
+        return;
+    }
     if (store.changes.size === NONE && store.liveValues.size === NONE)
     {
         CaptureLiveBaseline();
@@ -359,7 +372,13 @@ export function IsLiveBusy()
 /** Remembers an action done to the fight that can be taken back: { action, args, revert }. */
 export function RecordActed(entry)
 {
-    store.acted = [...store.acted, entry];
+    store.acted = [
+        ...store.acted,
+        {
+            ...entry,
+            at: RecordedCount(),
+        },
+    ];
     notify();
 }
 
@@ -377,4 +396,62 @@ export function ForgetActed()
 {
     store.acted = [];
     notify();
+}
+
+/** The live edits so far, each with the number of commands that had run when it was made. */
+export function LiveJournal()
+{
+    return structuredClone(store.journal);
+}
+
+function lastRecordValues(entries)
+{
+    const values = new Map();
+    entries.forEach((entry) => entry.changes
+        .filter((change) => change.kind === patch.kinds.record)
+        .forEach((change) => values.set(keyOf(change.record, change.id), change.value)));
+    return values;
+}
+
+/**
+ * Starts a rewind to the point after `target` commands: edits made after it are dropped, edits
+ * made before it stay, and nothing is sent to the game while the fight is rebuilt. Returns the
+ * edits that stay and the record each changed card should hold at that point.
+ */
+export function PrepareRewind(target)
+{
+    store.rewinding = true;
+    store.journal = store.journal.filter((entry) => entry.at <= target);
+    store.acted = store.acted.filter((entry) => entry.at <= target);
+    const liveKept = new Set(store.journal
+        .flatMap((entry) => entry.changes)
+        .filter((change) => change.kind === patch.kinds.live)
+        .map((change) => change.path));
+    store.liveValues = new Map([...store.liveValues].filter(([path]) => liveKept.has(path)));
+    return {
+        journal: structuredClone(store.journal),
+        records: lastRecordValues(store.journal),
+    };
+}
+
+/** The records Studio holds are at the rewound point: what the game will be told is what it is told. */
+export function FinishRewind(records)
+{
+    store.sent = new Map([...records]
+        .map(([key, value]) => [key, JSON.stringify(ownRecord(value))])
+        .filter(([key, json]) => store.baseline.get(key)?.json !== json));
+    store.rewinding = false;
+    RecomputeLiveChanges();
+}
+
+/** True while a rewind is rebuilding the fight. */
+export function IsRewinding()
+{
+    return store.rewinding;
+}
+
+/** True when the two records are the same apart from Studio's own bookkeeping keys. */
+export function SameRecord(left, right)
+{
+    return JSON.stringify(ownRecord(left)) === JSON.stringify(ownRecord(right));
 }
