@@ -1,4 +1,5 @@
 // The Art & Layers tab: layer lists, the PNG asset gallery, the Design picker and its preview.
+import artConfig from './artTab.json' with { type: 'json' };
 import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
 import { ITEM_MOTIF_OPTIONS } from '../itemStudio.js';
 import {
@@ -9,7 +10,6 @@ import {
 } from '../workingContext.js';
 import { state } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
-import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import {
@@ -26,99 +26,54 @@ import {
     ActiveArtLayersObj,
     SetActiveArtLayerIdx,
 } from './artLayers.js';
+import { DomEvent } from './kit/dom.js';
+import {
+    DomIds,
+    StudioSettings,
+} from './kit/studioConfig.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
+import { FillSelect } from './kit/optionList.js';
 
-export const ART_PREVIEW_SELECT_ID = 'art-preview-card-select';
-const ART_LIVE_PREVIEW_ID = 'art-live-preview';
-const ArtId = Object.freeze({
-    assetSearch: 'asset-search',
-    assetGallery: 'asset-gallery',
-    assetCount: 'asset-count',
-    targetCards: 'btn-art-target-cards',
-    targetItems: 'btn-art-target-items',
-    description: 'art-layers-desc',
-    layersList: 'art-layers-list',
-});
-const ArtClass = Object.freeze({
-    layerCard: 'layer-card',
-    selected: ' is-selected',
-    assetThumb: 'asset-thumb',
-    active: 'is-active',
-});
-const DIV_TAG = 'div';
-const CLICK_EVENT = 'click';
+export const ART_PREVIEW_SELECT_ID = DomIds.artPreviewSelect;
+const ART_LIVE_PREVIEW_ID = artConfig.ids.livePreview;
+const ArtId = Object.freeze(artConfig.ids);
+const ArtClass = Object.freeze(artConfig.classes);
+const ArtField = Object.freeze(artConfig.fields);
+const ArtAttr = Object.freeze(artConfig.attributes);
+const ArtStyle = Object.freeze(artConfig.styles);
+const DIV_TAG = artConfig.divTag;
+const CLICK_EVENT = DomEvent.Click;
 // The picker's placeholder value when no card or item is active.
-const NO_ENTITY_OPTION_VALUE = '';
-const NoActiveEntityOption = Object.freeze({
-    [GalleryKind.Cards]: StudioText('artTab.preview.noCard'),
-    [GalleryKind.Items]: StudioText('artTab.preview.noItem'),
-});
-const ITEMS_TARGET = 'items';
-const ASSET_GALLERY_LIMIT = 60;
-const ITEM_KINDS = Object.freeze([
-    'weapon',
-    'armour',
-    'relic',
-]);
-const BLEND_MODES = Object.freeze([
-    'normal',
-    'screen',
-    'multiply',
-    'overlay',
-    'color',
-]);
-const ITEM_MATCH_KINDS = Object.freeze([
-    'trait',
-    'element',
-    'poise',
-    'gearType',
-    'armourGroup',
-    'rarity',
-    'tag',
-    'default',
-]);
-const CARD_MATCH_KINDS = Object.freeze([
-    'tag',
-    'status',
-    'type',
-    'default',
-]);
-const ITEM_MODES = Object.freeze([
-    'under',
-    'stack',
-]);
-const CARD_MODES = Object.freeze([
-    'stack',
-    'replace',
-]);
+const NO_ENTITY_OPTION_VALUE = artConfig.noEntityOptionValue;
+const ITEMS_TARGET = artConfig.itemsTarget;
+const ASSET_GALLERY_LIMIT = StudioSettings.limits.assetGalleryItems;
+const ITEM_KINDS = Object.freeze(artConfig.itemKinds);
+const BLEND_MODES = Object.freeze(artConfig.blendModes);
+const ITEM_MATCH_KINDS = Object.freeze(artConfig.itemMatchKinds);
+const CARD_MATCH_KINDS = Object.freeze(artConfig.cardMatchKinds);
+const ITEM_MODES = Object.freeze(artConfig.itemModes);
+const CARD_MODES = Object.freeze(artConfig.cardModes);
 // The artTab.json groups that name each choice of a layer's checkboxes and selects.
-const ChoiceTextGroup = Object.freeze({
-    itemKinds: 'artTab.itemKinds',
-    matchRules: 'artTab.matchRules',
-    itemModes: 'artTab.itemModes',
-    cardModes: 'artTab.cardModes',
-    blendModes: 'artTab.blendModes',
-});
-const ITEM_MATCH_PLACEHOLDER = StudioText('artTab.layerCard.itemMatchPlaceholder');
-const CARD_MATCH_PLACEHOLDER = StudioText('artTab.layerCard.cardMatchPlaceholder');
-const DEFAULT_TINT = '#c9a227';
+const ChoiceTextGroup = Object.freeze(artConfig.choiceTextGroups);
+const DEFAULT_TINT = artConfig.defaultTint;
 // What a layer field shows when the layer leaves it unset.
-const LayerFallback = Object.freeze({
-    opacity: 100,
-    scale: 80,
-    x: 50,
-    y: 50,
-    zIndex: 1,
+const LayerFallback = Object.freeze(artConfig.layerFallbacks);
+const PercentRange = Object.freeze(artConfig.percentRange);
+const ScaleRange = Object.freeze(artConfig.scaleRange);
+const PERCENT_SUFFIX = artConfig.percentSuffix;
+const KEY_SEPARATOR = artConfig.keySeparator;
+const LINE_BREAK = artConfig.lineBreak;
+const previewText = TextGroup(artConfig.textGroups.preview);
+const layerCardText = TextGroup(artConfig.textGroups.layerCard);
+const layersText = TextGroup(artConfig.textGroups.layers);
+const assetsText = TextGroup(artConfig.textGroups.assets);
+const NoActiveEntityText = Object.freeze({
+    [GalleryKind.Cards]: previewText.noCard,
+    [GalleryKind.Items]: previewText.noItem,
 });
-const PercentRange = Object.freeze({
-    min: 0,
-    max: 100,
-});
-const ScaleRange = Object.freeze({
-    min: 10,
-    max: 150,
-});
-const ITEMS_DESCRIPTION = StudioText('artTab.layers.itemsDescription');
-const CARDS_DESCRIPTION = StudioText('artTab.layers.description');
 
 function attributeIf(on, attribute)
 {
@@ -135,7 +90,7 @@ function rangeAttributes(range)
 
 function choiceText(group, value)
 {
-    return StudioText(`${group}.${value}`);
+    return StudioText(`${group}${KEY_SEPARATOR}${value}`);
 }
 
 // [value, label] pairs for a select, the labels read from one artTab.json group.
@@ -169,7 +124,6 @@ export function RenderArtPreviewOnly()
 function renderArtPicker()
 {
     const pickerSelect = document.getElementById(ART_PREVIEW_SELECT_ID);
-    pickerSelect.innerHTML = '';
     const pickerKind = ToGalleryKind(state.artTarget);
     const pickerEntities = GalleryEntity[pickerKind];
     const options = pickerEntities.list(state).map((entity) => [
@@ -177,16 +131,19 @@ function renderArtPicker()
         GalleryView[pickerKind].optionLabel(entity),
     ]);
     const activeId = activeEntities.get(pickerKind);
-    if (!activeId)
-    {
-        const placeholder = NoActiveEntityOption[pickerKind];
-        pickerSelect.appendChild(new Option(placeholder, NO_ENTITY_OPTION_VALUE));
-    }
-    for (const [value, text] of options)
-    {
-        pickerSelect.appendChild(new Option(text, value));
-    }
-    pickerSelect.value = activeId || NO_ENTITY_OPTION_VALUE;
+    FillSelect(
+        pickerSelect,
+        options,
+        {
+            placeholder: !activeId
+                ? [
+                    NO_ENTITY_OPTION_VALUE,
+                    NoActiveEntityText[pickerKind](),
+                ]
+                : null,
+            selected: activeId || NO_ENTITY_OPTION_VALUE,
+        },
+    );
 }
 
 function kindCheckHtml(
@@ -196,8 +153,8 @@ function kindCheckHtml(
 )
 {
     const kinds = layer.entityKinds || ITEM_KINDS;
-    return `<label class="studio-check"><input type="checkbox" data-l-kind="${kind}" `
-        + `data-l-idx="${idx}" ${attributeIf(kinds.includes(kind), 'checked')} /> `
+    return `<label class="${ArtClass.studioCheck}"><input type="checkbox" data-l-kind="${kind}" `
+        + `data-l-idx="${idx}" ${attributeIf(kinds.includes(kind), ArtAttr.checked)} /> `
         + `${choiceText(ChoiceTextGroup.itemKinds, kind)}</label>`;
 }
 
@@ -218,8 +175,8 @@ function kindsHtml(
             kind,
         )
     ).join('');
-    return '<div class="layer-kind-checks" style="grid-column: span 2;">'
-        + `<span>${StudioText('artTab.layerCard.appliesTo')}</span>${checks}</div>`;
+    return `<div class="${ArtClass.layerKindChecks}" style="${ArtStyle.spanTwo}">`
+        + `<span>${layerCardText.appliesTo()}</span>${checks}</div>`;
 }
 
 function optionHtml(
@@ -228,7 +185,7 @@ function optionHtml(
     selected,
 )
 {
-    return `<option value="${value}" ${attributeIf(selected, 'selected')}>${label}</option>`;
+    return `<option value="${value}" ${attributeIf(selected, ArtAttr.selected)}>${label}</option>`;
 }
 
 function selectedOptionsHtml(options, current)
@@ -249,8 +206,8 @@ function motifOptionsHtml(layer)
     return ITEM_MOTIF_OPTIONS
         .map((motif) =>
         {
-            const selected = attributeIf((layer.motif || '') === motif, 'selected');
-            const label = motif || StudioText('artTab.layerCard.noMotif');
+            const selected = attributeIf((layer.motif || '') === motif, ArtAttr.selected);
+            const label = motif || layerCardText.noMotif();
             return `<option value="${EscapeHtml(motif)}" ${selected}>${label}</option>`;
         })
         .join('');
@@ -296,30 +253,30 @@ function extraItemFieldsHtml(
         return '';
     }
     const tint = textFieldHtml(
-        StudioText('artTab.layerCard.tint'),
-        'color',
+        layerCardText.tint(),
+        ArtField.color,
         idx,
         layer.color || DEFAULT_TINT,
         DEFAULT_TINT,
     );
     const glow = textFieldHtml(
-        StudioText('artTab.layerCard.glow'),
-        'glow',
+        layerCardText.glow(),
+        ArtField.glow,
         idx,
         layer.glow || '',
-        StudioText('artTab.layerCard.glowPlaceholder'),
+        layerCardText.glowPlaceholder(),
     );
     return [
         '',
         ...selectLines(
-            StudioText('artTab.layerCard.motif'),
-            'motif',
+            layerCardText.motif(),
+            ArtField.motif,
             idx,
             motifOptionsHtml(layer),
         ),
         `        ${tint}`,
         `        ${glow}`,
-    ].join('\n');
+    ].join(LINE_BREAK);
 }
 
 function numberFieldHtml(
@@ -337,12 +294,12 @@ function numberFieldHtml(
 function opacityFieldHtml(layer, idx)
 {
     const opacity = EscapeHtml(SafeNum(layer.opacity, LayerFallback.opacity));
-    const label = StudioText('artTab.layerCard.opacity', {
-        value: `<span class="opacity-val">${opacity}%</span>`,
+    const label = layerCardText.opacity({
+        value: `<span class="${ArtClass.opacityVal}">${opacity}${PERCENT_SUFFIX}</span>`,
     });
-    return '<label style="grid-column: span 2;"><span style="white-space:nowrap;">'
+    return `<label style="${ArtStyle.spanTwo}"><span style="${ArtStyle.nowrap}">`
         + `${label}</span><input type="range" `
-        + `data-l-num="opacity" data-l-idx="${idx}" ${rangeAttributes(PercentRange)}`
+        + `data-l-num="${ArtField.opacity}" data-l-idx="${idx}" ${rangeAttributes(PercentRange)}`
         + `value="${opacity}" /></label>`;
 }
 
@@ -352,26 +309,26 @@ function layerHeadLines(
     count,
 )
 {
-    const enabled = attributeIf(layer.enabled !== false, 'checked');
-    const heading = StudioText('artTab.layerCard.heading', {
+    const enabled = attributeIf(layer.enabled !== false, ArtAttr.checked);
+    const heading = layerCardText.heading({
         number: idx + 1,
         name: EscapeHtml(layer.name || layer.id),
     });
     return [
         '',
-        '      <div class="layer-card-head">',
+        `      <div class="${ArtClass.layerCardHead}">`,
         `        <strong>${heading}</strong>`,
         '        <div>',
-        `          <label class="studio-toggle"><input type="checkbox" data-l-enabled="${idx}" `
-        + `${enabled} /> ${StudioText('artTab.layerCard.on')}</label>`,
-        `          <button class="s-btn s-btn-sm" data-l-up="${idx}" `
-        + `${attributeIf(idx === 0, 'disabled')}>`
-        + `${StudioText('artTab.layerCard.moveUp')}</button>`,
-        `          <button class="s-btn s-btn-sm" data-l-down="${idx}" `
-        + `${attributeIf(idx === count - 1, 'disabled')}>`
-        + `${StudioText('artTab.layerCard.moveDown')}</button>`,
-        `          <button class="s-btn s-btn-sm s-btn-warn" data-l-del="${idx}">`
-        + `${StudioText('artTab.layerCard.remove')}</button>`,
+        `          <label class="${ArtClass.studioToggle}"><input type="checkbox" `
+        + `data-l-enabled="${idx}" ${enabled} /> ${layerCardText.on()}</label>`,
+        `          <button class="${ArtClass.smallButton}" data-l-up="${idx}" `
+        + `${attributeIf(idx === 0, ArtAttr.disabled)}>`
+        + `${layerCardText.moveUp()}</button>`,
+        `          <button class="${ArtClass.smallButton}" data-l-down="${idx}" `
+        + `${attributeIf(idx === count - 1, ArtAttr.disabled)}>`
+        + `${layerCardText.moveDown()}</button>`,
+        `          <button class="${ArtClass.warnSmallButton}" data-l-del="${idx}">`
+        + `${layerCardText.remove()}</button>`,
         '        </div>',
         '      </div>',
     ];
@@ -388,26 +345,26 @@ function layerMatchLines(
         : CARD_MATCH_KINDS;
     const matchOptions = choiceOptions(matchKinds, ChoiceTextGroup.matchRules);
     const placeholder = isItems
-        ? ITEM_MATCH_PLACEHOLDER
-        : CARD_MATCH_PLACEHOLDER;
+        ? layerCardText.itemMatchPlaceholder()
+        : layerCardText.cardMatchPlaceholder();
     const matchValue = textFieldHtml(
-        StudioText('artTab.layerCard.matchValue'),
-        'matchValue',
+        layerCardText.matchValue(),
+        ArtField.matchValue,
         idx,
         layer.matchValue,
         placeholder,
     );
     const assetId = textFieldHtml(
-        StudioText('artTab.layerCard.assetId'),
-        'assetId',
+        layerCardText.assetId(),
+        ArtField.assetId,
         idx,
         layer.assetId,
-        StudioText('artTab.layerCard.assetIdPlaceholder'),
+        layerCardText.assetIdPlaceholder(),
     );
     return [
         ...selectLines(
-            StudioText('artTab.layerCard.matchRule'),
-            'matchKind',
+            layerCardText.matchRule(),
+            ArtField.matchKind,
             idx,
             selectedOptionsHtml(matchOptions, layer.matchKind),
         ),
@@ -420,29 +377,29 @@ function layerPlacementLines(layer, idx)
 {
     const position = rangeAttributes(PercentRange);
     const scale = numberFieldHtml(
-        StudioText('artTab.layerCard.scale'),
-        'scale',
+        layerCardText.scale(),
+        ArtField.scale,
         idx,
         SafeNum(layer.scale, LayerFallback.scale),
         rangeAttributes(ScaleRange),
     );
     const positionX = numberFieldHtml(
-        StudioText('artTab.layerCard.x'),
-        'x',
+        layerCardText.x(),
+        ArtField.x,
         idx,
         SafeNum(layer.x, LayerFallback.x),
         position,
     );
     const positionY = numberFieldHtml(
-        StudioText('artTab.layerCard.y'),
-        'y',
+        layerCardText.y(),
+        ArtField.y,
         idx,
         SafeNum(layer.y, LayerFallback.y),
         position,
     );
     const zIndex = numberFieldHtml(
-        StudioText('artTab.layerCard.zIndex'),
-        'zIndex',
+        layerCardText.zIndex(),
+        ArtField.zIndex,
         idx,
         SafeNum(layer.zIndex, LayerFallback.zIndex),
     );
@@ -476,14 +433,14 @@ function layerModeLines(
         .join('');
     return [
         ...selectLines(
-            StudioText('artTab.layerCard.mode'),
-            'mode',
+            layerCardText.mode(),
+            ArtField.mode,
             idx,
             selectedOptionsHtml(modeOptions, layer.mode),
         ),
         ...selectLines(
-            StudioText('artTab.layerCard.blendMode'),
-            'blendMode',
+            layerCardText.blendMode(),
+            ArtField.blendMode,
             idx,
             blendOptions,
         ),
@@ -496,8 +453,8 @@ function layerGridLines(
     isItems,
 )
 {
-    const nameLabel = StudioText('artTab.layerCard.name');
-    const nameField = `<label>${nameLabel} <input type="text" data-l-field="name" `
+    const nameLabel = layerCardText.name();
+    const nameField = `<label>${nameLabel} <input type="text" data-l-field="${ArtField.name}" `
         + `data-l-idx="${idx}" value="${EscapeHtml(layer.name)}" /></label>`;
     const kinds = kindsHtml(
         layer,
@@ -510,7 +467,7 @@ function layerGridLines(
         isItems,
     );
     return [
-        '      <div class="layer-grid">',
+        `      <div class="${ArtClass.layerGrid}">`,
         `        ${kinds}`,
         `        ${nameField}`,
         ...layerMatchLines(
@@ -553,7 +510,7 @@ function layerCard(
             idx,
             isItems,
         ),
-    ].join('\n');
+    ].join(LINE_BREAK);
     return card;
 }
 
@@ -582,10 +539,10 @@ function assignAsset(
         RenderCardsGrid();
         RenderInspector();
     }
-    Toast(StudioText('artTab.assets.assigned', {
+    Notify(assetsText.assigned, {
         id: asset.id,
         number: ActiveArtLayerIdx() + 1,
-    }));
+    });
 }
 
 function assetThumb(
@@ -598,7 +555,7 @@ function assetThumb(
     const thumb = document.createElement(DIV_TAG);
     thumb.className = ArtClass.assetThumb;
     const layerNumber = selectedIdx + 1;
-    thumb.title = StudioText('artTab.assets.thumbTip', {
+    thumb.title = assetsText.thumbTip({
         id: asset.id,
         name: asset.name,
         number: layerNumber,
@@ -648,8 +605,8 @@ function renderArtTargetChrome(isItems)
     if (description)
     {
         description.textContent = isItems
-            ? ITEMS_DESCRIPTION
-            : CARDS_DESCRIPTION;
+            ? layersText.itemsDescription()
+            : layersText.description();
     }
 }
 

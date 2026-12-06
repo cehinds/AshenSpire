@@ -7,6 +7,5 @@
   "targetingTagPrefixes": [
     "targeting:",
     "targeting."
-  ],
-  "defaultEnemies": 2
+  ]
 }

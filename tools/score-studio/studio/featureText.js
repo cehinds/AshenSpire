@@ -1,5 +1,6 @@
 // Feature descriptions: what a status, keyword, tag or effect does in play, and how it scores.
 // Game text is what the game already shows players; scoring text comes from the scoring table.
+import featureConfig from './featureText.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { ActiveCustomTags } from '../../../src/model/customTags.js';
 import {
@@ -11,127 +12,27 @@ import { TagTriggerSentences } from './effectText.js';
 import { TextGroup } from './kit/text.js';
 import { DomEvent } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
+import {
+    FeatureKind,
+    ParseFeatureValue,
+} from './kit/features.js';
 
 // Each effect op's ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry.
-export const EFFECT_SCORE_KEYS = Object.freeze({
-    damage: {
-        part: 'damage',
-        weight: 'damage',
-    },
-    block: {
-        part: 'block',
-        weight: 'block',
-    },
-    ward: {
-        part: 'block',
-        weight: 'block',
-    },
-    gainWard: {
-        part: 'block',
-        weight: 'block',
-    },
-    restorePoise: {
-        part: 'block',
-        weight: 'block',
-    },
-    poiseDamage: {
-        part: 'poise',
-        weight: 'poiseDamage',
-    },
-    draw: {
-        part: 'draw',
-        weight: 'draw',
-    },
-    heal: {
-        part: 'heal',
-        weight: 'heal',
-    },
-    discard: {
-        part: 'discard',
-        weight: 'discard',
-    },
-    restoreStamina: {
-        part: 'SP restore',
-        weight: 'restoreStamina',
-    },
-    gainEnergy: {
-        part: 'SP restore',
-        weight: 'restoreStamina',
-    },
-    restoreMana: {
-        part: 'MP restore',
-        weight: 'restoreMana',
-    },
-    removeStatus: {
-        part: 'cleanse',
-        weight: 'removeStatus',
-    },
-    applyReflect: {
-        part: 'reflect',
-        weight: 'applyReflect',
-    },
-    gainCounterStacks: {
-        part: 'counter',
-        weight: 'counterStack',
-    },
-    pullEnemy: {
-        part: 'pull',
-        weight: 'pullEnemy',
-    },
-    swapRows: {
-        part: 'pull',
-        weight: 'pullEnemy',
-    },
-    moveEngagement: {
-        part: 'move',
-        weight: 'moveEngagement',
-    },
-});
-const FeatureKind = Object.freeze({
-    status: 'status',
-    keyword: 'keyword',
-    tag: 'tag',
-    effect: 'effect',
-    cost: 'cost',
-});
+export const EFFECT_SCORE_KEYS = Object.freeze(featureConfig.effectScoreKeys);
 // Statuses, keywords and tags have player text in the game; effects and costs do not.
 // So effects and costs get no "Does" line rather than a gap.
-const KINDS_WITH_GAME_TEXT = new Set([
-    FeatureKind.status,
-    FeatureKind.keyword,
-    FeatureKind.tag,
-]);
-// The prefix of an Add feature value (prefix:key) and the feature kind it names.
-const FEATURE_VALUE_KINDS = Object.freeze({
-    effect: FeatureKind.effect,
-    status: FeatureKind.status,
-    kw: FeatureKind.keyword,
-    tag: FeatureKind.tag,
-});
-const COST_PART_KEYS = new Set([
-    'SP',
-    'MP',
-]);
-const BONUS_POISE_EFFECT = 'gainBarrier';
-const BONUS_POISE_STATUS = 'barrier';
-const FEATURE_VALUE_SEPARATOR = ':';
-const featureInfoText = TextGroup('cardsTab.featureInfo');
-const FeatureClass = Object.freeze({
-    infoButton: 'info-btn',
-    description: 'feature-desc',
-    noDescription: 'no-desc',
-    scores: 'desc-scores',
-});
-const TITLE_LINE_BREAK = '\n';
-const INFO_BUTTON_SELECTOR = `.${FeatureClass.infoButton}`;
-const FEATURE_DESCRIPTION_SELECTOR = `.${FeatureClass.description}`;
-const ADD_FEATURE_DESCRIPTION_ID = 'add-feature-desc';
+const KINDS_WITH_GAME_TEXT = new Set(featureConfig.kindsWithGameText);
+const COST_PART_KEYS = new Set(featureConfig.costPartKeys);
+const BONUS_POISE_EFFECT = featureConfig.bonusPoiseEffect;
+const BONUS_POISE_STATUS = featureConfig.bonusPoiseStatus;
+const featureInfoText = TextGroup(featureConfig.textGroup);
+const FeatureClass = Object.freeze(featureConfig.classes);
+const TITLE_LINE_BREAK = featureConfig.titleLineBreak;
+const INFO_BUTTON_SELECTOR = featureConfig.selectors.infoButton;
+const FEATURE_DESCRIPTION_SELECTOR = featureConfig.selectors.description;
+const ADD_FEATURE_DESCRIPTION_ID = featureConfig.addFeatureDescriptionId;
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
-const ARIA_EXPANDED = 'aria-expanded';
-const INFO_BUTTON_LABEL = EscapeHtml(featureInfoText.infoLabel());
-const INFO_BUTTON_HTML = `<button type="button" class="${FeatureClass.infoButton}" `
-    + `${ARIA_EXPANDED}="false" aria-label="${INFO_BUTTON_LABEL}">`
-    + `${EscapeHtml(featureInfoText.infoIcon())}</button>`;
+const ARIA_EXPANDED = featureConfig.ariaExpanded;
 const TAG_INFO = new Map(
     (Array.isArray(registries.tags)
         ? registries.tags
@@ -440,7 +341,10 @@ export function FeatureTitleText(info)
 // The ⓘ button that opens a feature row's hidden description line.
 export function InfoButtonHtml()
 {
-    return INFO_BUTTON_HTML;
+    const label = EscapeHtml(featureInfoText.infoLabel());
+    const icon = EscapeHtml(featureInfoText.infoIcon());
+    return `<button type="button" class="${FeatureClass.infoButton}" `
+        + `${ARIA_EXPANDED}="false" aria-label="${label}">${icon}</button>`;
 }
 
 // The hidden description line an ⓘ button opens.
@@ -479,16 +383,9 @@ export function WireInfoButtons(container, rowSelector)
 // The feature an Add feature value (prefix:key) names, described, or null.
 export function FeatureValueInfo(value)
 {
-    if (!value)
-    {
-        return null;
-    }
-    const separatorIndex = value.indexOf(FEATURE_VALUE_SEPARATOR);
-    const prefix = value.slice(0, separatorIndex);
-    const key = value.slice(separatorIndex + 1);
-    const kind = FEATURE_VALUE_KINDS[prefix];
-    return kind
-        ? DescribeFeature(kind, key)
+    const parsed = ParseFeatureValue(value);
+    return parsed
+        ? DescribeFeature(parsed.kind, parsed.id)
         : null;
 }
 

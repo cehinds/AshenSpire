@@ -1,5 +1,6 @@
 // Inspector score chips: what each Active Features row and cost adds to the raw score.
 // It also draws the banner's rank, rarity and CP, and rescores live while a number is typed.
+import scoreConfig from './inspectorScore.json' with { type: 'json' };
 import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
@@ -16,83 +17,33 @@ import { RenderShownCosts, ShownTagsOf } from './inspector.js';
 import { RenderCardTextView, RenderUpgradeTextView } from './cardTextView.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { TextGroup } from './kit/text.js';
+import { ScoreMatchTolerance } from './scoringRules.js';
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
-const COUNTED_ONCE_OPS = new Set([
-    'removeStatus',
-    'pullEnemy',
-    'swapRows',
-    'moveEngagement',
-]);
+const COUNTED_ONCE_OPS = new Set(scoreConfig.countedOnceOps);
 // Statuses ScoreCard values in closed form, not weight x stacks (exactStatus in combatPower.js).
-const EXACT_SCORED_STATUSES = new Set([
-    'burn',
-    'venom',
-    'shock',
-    'chill',
-]);
-const scoreText = TextGroup('weightsTab.inspectorScore');
-const SCORE_MATCH_TOLERANCE = 0.05;
+const EXACT_SCORED_STATUSES = new Set(scoreConfig.exactScoredStatuses);
+const scoreText = TextGroup(scoreConfig.textGroup);
 // Scores show one decimal place.
-const SCORE_ROUNDING = 10;
+const SCORE_ROUNDING = scoreConfig.scoreRounding;
 // Score parts whose amount the reference fight measures with the hero's bonus, and the face field.
-const HERO_SCORED_COUNTS = Object.freeze({
-    damage: 'dmg',
-    block: 'blk',
-});
-const RARITY_ORDER = Object.freeze([
-    'starter',
-    'common',
-    'uncommon',
-    'rare',
-    'boss',
-]);
-const ScoreTone = Object.freeze({
-    positive: 'is-pos',
-    negative: 'is-neg',
-    zero: 'is-zero',
-});
-const EffectOp = Object.freeze({
-    loseHp: 'loseHp',
-    applyStatus: 'applyStatus',
-    gainBarrier: 'gainBarrier',
-    removeStatus: 'removeStatus',
-    damage: 'damage',
-});
-const BARRIER_STATUS = 'barrier';
-const SELF_TARGET = 'self';
-const CostChipId = Object.freeze({
-    sp: 'cost-score-sp',
-    mp: 'cost-score-mp',
-    hp: 'cost-score-hp',
-});
-const CostPart = Object.freeze({
-    sp: 'SP',
-    mp: 'MP',
-    hp: 'HP cost',
-});
-const FEATURE_SCORE_OPEN = '<span class="feature-score';
-const SCORE_SUMMARY_ID = 'inspector-score-summary';
-const INSPECTOR_PREVIEW_ID = 'inspector-card-preview';
-const FEATURE_ROW_SELECTOR = '#active-features-list .feature-row';
-const FEATURE_SCORE_SELECTOR = '.feature-score';
-const TREND_UP_CLASS = ' is-up';
-const TREND_DOWN_CLASS = ' is-down';
-const CP_TREND_CLASS = 'cp-trend';
-const ARIA_HIDDEN_ATTRIBUTE = 'aria-hidden="true"';
-const SummaryClass = Object.freeze({
-    rank: 'inspector-score-rank',
-    rarity: 'inspector-score-rarity',
-    cp: 'inspector-score-big',
-});
-const IS_UP_CLASS = 'is-up';
-const IS_DOWN_CLASS = 'is-down';
-const IS_ZERO_CLASS = 'is-zero';
-const FEATURE_SCORE_CLASS = 'feature-score';
-const FEATURE_COUNT_CLASS = 'feature-count';
-const FEATURE_TOTAL_CLASS = 'feature-total';
-const ZERO_SCORE = '0';
-const PLUS_SIGN = '+';
+const HERO_SCORED_COUNTS = Object.freeze(scoreConfig.heroScoredCounts);
+const RARITY_ORDER = Object.freeze(scoreConfig.rarityOrder);
+const ScoreTone = Object.freeze(scoreConfig.scoreTones);
+const EffectOp = Object.freeze(scoreConfig.effectOps);
+const BARRIER_STATUS = scoreConfig.barrierStatus;
+const SELF_TARGET = scoreConfig.selfTarget;
+const CostChipId = Object.freeze(scoreConfig.costChipIds);
+const CostPart = Object.freeze(scoreConfig.costParts);
+const FEATURE_SCORE_OPEN = scoreConfig.featureScoreOpen;
+const SCORE_SUMMARY_ID = scoreConfig.ids.scoreSummary;
+const INSPECTOR_PREVIEW_ID = scoreConfig.ids.inspectorPreview;
+const FEATURE_ROW_SELECTOR = scoreConfig.selectors.featureRow;
+const FEATURE_SCORE_SELECTOR = scoreConfig.selectors.featureScore;
+const ScoreClass = Object.freeze(scoreConfig.classes);
+const ARIA_HIDDEN_ATTRIBUTE = scoreConfig.ariaHiddenAttribute;
+const SummaryClass = Object.freeze(scoreConfig.summaryClasses);
+const Symbols = Object.freeze(scoreConfig.symbols);
 const FIRST_LETTER = /^./;
 
 function scoreClass(value)
@@ -134,7 +85,7 @@ function statusScoreRow(effect)
 
 function barrierScoreRow(effect)
 {
-    const status = state.scoring.statuses?.barrier;
+    const status = state.scoring.statuses?.[BARRIER_STATUS];
     return {
         part: status
             ? BARRIER_STATUS
@@ -233,7 +184,7 @@ function scoreNote(
     {
         return scoreText.capped();
     }
-    return Math.abs(expected - total) > SCORE_MATCH_TOLERANCE
+    return Math.abs(expected - total) > ScoreMatchTolerance()
         ? scoreText.adjusted()
         : '';
 }
@@ -307,7 +258,7 @@ function chipCountHtml(chip)
     {
         return '';
     }
-    return `<span class="${FEATURE_COUNT_CLASS}">×${chip.count}</span>`;
+    return `<span class="${ScoreClass.featureCount}">${Symbols.times}${chip.count}</span>`;
 }
 
 // A row whose part the row above already totals.
@@ -315,8 +266,8 @@ function sharedChipHtml(countHtml)
 {
     const title = EscapeHtml(scoreText.sharedTitle());
     const shared = EscapeHtml(scoreText.shared());
-    return `<span class="${FEATURE_SCORE_CLASS} ${IS_ZERO_CLASS}" title="${title}">${countHtml}`
-        + `<span class="${FEATURE_TOTAL_CLASS}">${shared}</span></span>`;
+    return `<span class="${ScoreClass.featureScore} ${ScoreClass.isZero}" title="${title}">`
+        + `${countHtml}<span class="${ScoreClass.featureTotal}">${shared}</span></span>`;
 }
 
 function costScoreRows(def)
@@ -364,8 +315,8 @@ function trendClass(now, then)
         return '';
     }
     return now > then
-        ? TREND_UP_CLASS
-        : TREND_DOWN_CLASS;
+        ? ScoreClass.trendUp
+        : ScoreClass.trendDown;
 }
 
 function trendTitle(
@@ -389,7 +340,7 @@ function cpTrendHtml(scored, before)
 {
     if (!Number.isFinite(before?.cp) || before.cp === scored.cp)
     {
-        return `<span class="${CP_TREND_CLASS}" ${ARIA_HIDDEN_ATTRIBUTE}></span>`;
+        return `<span class="${ScoreClass.cpTrend}" ${ARIA_HIDDEN_ATTRIBUTE}></span>`;
     }
     const down = scored.cp < before.cp;
     const wordsEntry = down
@@ -397,13 +348,13 @@ function cpTrendHtml(scored, before)
         : scoreText.cpUp;
     const words = EscapeHtml(wordsEntry({ cp: before.cp }));
     const trendClassName = down
-        ? IS_DOWN_CLASS
-        : IS_UP_CLASS;
+        ? ScoreClass.isDown
+        : ScoreClass.isUp;
     const arrowEntry = down
         ? scoreText.arrowDown
         : scoreText.arrowUp;
     const arrow = EscapeHtml(arrowEntry());
-    const cpTrendClass = `${CP_TREND_CLASS} ${trendClassName}`;
+    const cpTrendClass = `${ScoreClass.cpTrend} ${trendClassName}`;
     const attributes = `class="${cpTrendClass}" title="${words}" aria-label="${words}"`;
     return `<span ${attributes}>${arrow}</span>`;
 }
@@ -501,10 +452,10 @@ export function FormatScore(value)
     const rounded = RoundedScore(value);
     if (rounded === 0)
     {
-        return ZERO_SCORE;
+        return Symbols.zero;
     }
     const sign = rounded > 0
-        ? PLUS_SIGN
+        ? Symbols.plus
         : '';
     return `${sign}${rounded}`;
 }
@@ -580,8 +531,8 @@ export function ChipHtml(chip)
         return sharedChipHtml(countHtml);
     }
     const title = EscapeHtml(chip.title);
-    const total = `<span class="${FEATURE_TOTAL_CLASS}">${FormatScore(chip.total)}</span>`;
-    const chipClass = `${FEATURE_SCORE_CLASS} ${scoreClass(chip.total)}`;
+    const total = `<span class="${ScoreClass.featureTotal}">${FormatScore(chip.total)}</span>`;
+    const chipClass = `${ScoreClass.featureScore} ${scoreClass(chip.total)}`;
     return `<span class="${chipClass}" title="${title}">${countHtml}${total}</span>`;
 }
 
@@ -606,7 +557,7 @@ export function RenderCostChips(def, scored)
                 total,
             ),
         };
-        const withId = `<span id="${row.id}" class="${FEATURE_SCORE_CLASS}`;
+        const withId = `<span id="${row.id}" class="${ScoreClass.featureScore}`;
         chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
     }
 }

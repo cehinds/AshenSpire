@@ -1,5 +1,6 @@
 import { baseCardDefinitions, baseCardTagging, baseCardRewardIds, baseCardStatuses, baseCardStatusRules } from './generated/baseCards.js';
 import { featureCatalog } from './generated/featureCatalog.js';
+import { scoring as shippedScoring } from './generated/scoring.js';
 // src/content/index.js — the content bundle (shape: ENGINE-API §1)
 //
 // Aggregates every content file into the bundle createRegistries() consumes.
@@ -201,6 +202,6 @@ export const coreContentBundle = {
 };
 
 // Not part of the bundle (UI-only data / M1 flow):
-export { LOCKED_CLASSES, featureCatalog };
+export { LOCKED_CLASSES, featureCatalog, shippedScoring };
 
 export const contentBundle = composeProgressionContent(coreContentBundle, [progressionCardModule, progressionFeatModule, progressionRelicModule], { rules: progressionRules, unlocks: progressionUnlocks });

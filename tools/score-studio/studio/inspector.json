@@ -50,16 +50,6 @@
     "stacks": 1,
     "amount": 1
   },
-  "limits": {
-    "maxStacks": 30,
-    "maxAmount": 99
-  },
-  "featureKinds": {
-    "status": "status",
-    "effect": "effect",
-    "keyword": "keyword",
-    "tag": "tag"
-  },
   "effectOps": {
     "loseHp": "loseHp",
     "applyStatus": "applyStatus",

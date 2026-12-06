@@ -1,5 +1,6 @@
 // Scoring persistence: loading the repo config, the weight diff, export, import and download.
 // It also keeps the studio's saved config and reverts to the repo version.
+import persistConfig from './scoringPersistence.json' with { type: 'json' };
 import { contentBundle } from '../../../src/content/index.js';
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
@@ -16,11 +17,11 @@ import {
     StudioUi,
 } from './studioState.js';
 import {
+    BuildCardList,
     Clone,
     EscapeHtml,
     studioCardOverrides,
 } from './studioCore.js';
-import { Toast } from './toast.js';
 import {
     ArtLayersChanged,
     EditedCards,
@@ -38,68 +39,42 @@ import {
     StageWholeScoring,
 } from './weightStaging.js';
 import { RecomputeBaselineRanks, RenderRankShiftList } from './scoringRanks.js';
-import { BuildCardList } from './studioCore.js';
 import { isLocalServer } from './studioEnv.js';
 import { CloseMenus } from './menus.js';
-import { StudioText } from '../studioText.js';
 import { LoadShippedLoadouts } from '../loadoutStore.js';
+import {
+    Notify,
+    TextGroup,
+} from './kit/text.js';
+import { StudioSettings } from './kit/studioConfig.js';
 
-export const GAME_SCORING_PATH = 'content/source/scoring.json';
-const SCORING_ENDPOINT = '/__studio/scoring';
-const CONFIG_ENDPOINT = '/__studio/config';
-const REPO_PATH_INPUT_ID = 'repo-path-input';
-const PATH_STATUS_ID = 'path-status';
-const DIFF_PREVIEW_LIMIT = 80;
-const DOWNLOAD_NAME = 'scoring.json';
-const URL_REVOKE_DELAY_MS = 1000;
-const SUBCLASS_DECK_PREFIX = 'subclass-list.';
-const JSON_TYPE = 'application/json';
-const JSON_HEADERS = Object.freeze({ 'Content-Type': JSON_TYPE });
-const DRAFT_STATUS_ID = 'draft-status';
-const OBJECT_TYPE = 'object';
-const LINE_BREAK = '\n';
-const POST_METHOD = 'POST';
-const LINK_ELEMENT = 'a';
-const JSON_INDENT = 2;
-const ExportModalId = Object.freeze({
-    modal: 'export-modal',
-    path: 'export-modal-path',
-    diff: 'export-modal-diff',
-    naming: 'export-modal-naming',
+export const GAME_SCORING_PATH = persistConfig.gameScoringPath;
+const SCORING_ENDPOINT = persistConfig.endpoints.scoring;
+const CONFIG_ENDPOINT = persistConfig.endpoints.config;
+const SCORING_PATH_QUERY = persistConfig.scoringPathQuery;
+const REPO_PATH_INPUT_ID = persistConfig.ids.repoPathInput;
+const PATH_STATUS_ID = persistConfig.ids.pathStatus;
+const DRAFT_STATUS_ID = persistConfig.ids.draftStatus;
+const DIFF_PREVIEW_LIMIT = StudioSettings.limits.diffPreviewLines;
+const DOWNLOAD_NAME = persistConfig.downloadName;
+const URL_REVOKE_DELAY_MS = persistConfig.urlRevokeDelayMs;
+const SUBCLASS_DECK_PREFIX = persistConfig.subclassDeckPrefix;
+const JSON_TYPE = persistConfig.jsonType;
+const JSON_HEADERS = Object.freeze({
+    [persistConfig.contentTypeHeader]: JSON_TYPE,
 });
-const PersistText = Object.freeze({
-    pathLoaded: 'weightsTab.persistence.pathLoaded',
-    pathNew: 'weightsTab.persistence.pathNew',
-    repoFileTip: 'weightsTab.persistence.repoFileTip',
-    readFailed: 'weightsTab.persistence.readFailed',
-    loadedToast: 'weightsTab.persistence.loadedToast',
-    loadingCards: 'cardsTab.loading.title',
-    readingRepo: 'weightsTab.persistence.readingRepo',
-    preparingCards: 'menus.boot.cardsDetail',
-    offline: 'weightsTab.persistence.offline',
-    stagedNotIncluded: 'weightsTab.persistence.stagedNotIncluded',
-    validationFailed: 'weightsTab.ranks.validationFailed',
-    exportTarget: 'weightsTab.persistence.exportTarget',
-    noDiff: 'weightsTab.persistence.noDiff',
-    diffLine: 'weightsTab.persistence.diffLine',
-    exported: 'weightsTab.persistence.exported',
-    written: 'weightsTab.persistence.written',
-    exportFailed: 'weightsTab.persistence.exportFailed',
-    downloaded: 'weightsTab.persistence.downloaded',
-    invalidJson: 'weightsTab.persistence.invalidJson',
-    savedTo: 'weightsTab.persistence.savedTo',
-    saveFailed: 'artTab.layerEdits.saveFailed',
-    nothingSaved: 'weightsTab.persistence.nothingSaved',
-    savedConfigName: 'weightsTab.persistence.savedConfigName',
-    openSavedFailed: 'weightsTab.persistence.openSavedFailed',
-    weightChanges: 'weightsTab.persistence.weightChanges',
-    editedCards: 'weightsTab.persistence.editedCards',
-    gameRulesEdited: 'weightsTab.persistence.gameRulesEdited',
-    artChanged: 'weightsTab.persistence.artChanged',
-    artUnchanged: 'weightsTab.persistence.artUnchanged',
-    reverted: 'weightsTab.persistence.reverted',
-    revertedOffline: 'weightsTab.persistence.revertedOffline',
-});
+const OBJECT_TYPE = persistConfig.objectType;
+const PATH_SEPARATOR = persistConfig.pathSeparator;
+const LINE_BREAK = persistConfig.lineBreak;
+const POST_METHOD = persistConfig.postMethod;
+const LINK_ELEMENT = persistConfig.linkElement;
+const JSON_INDENT = persistConfig.jsonIndent;
+const ExportModalId = Object.freeze(persistConfig.exportModalIds);
+const persistText = TextGroup(persistConfig.textGroups.persistence);
+const loadingText = TextGroup(persistConfig.textGroups.loading);
+const bootText = TextGroup(persistConfig.textGroups.boot);
+const ranksText = TextGroup(persistConfig.textGroups.ranks);
+const layerEditsText = TextGroup(persistConfig.textGroups.layerEdits);
 
 function diffWalk(
     lines,
@@ -115,7 +90,7 @@ function diffWalk(
     for (const key of keys)
     {
         const path = prefix
-            ? `${prefix}.${key}`
+            ? `${prefix}${PATH_SEPARATOR}${key}`
             : key;
         const left = before?.[key];
         const right = after?.[key];
@@ -132,7 +107,7 @@ function diffWalk(
         }
         else if (JSON.stringify(left) !== JSON.stringify(right))
         {
-            lines.push(StudioText(PersistText.diffLine, {
+            lines.push(persistText.diffLine({
                 path,
                 before: JSON.stringify(left),
                 after: JSON.stringify(right),
@@ -185,29 +160,29 @@ function showRepoPath(data)
     state.repoPath = data.scoringPath;
     localStorage.setItem(PATH_STORAGE_KEY, state.repoPath);
     document.getElementById(REPO_PATH_INPUT_ID).value = state.repoPath;
-    const pathKey = data.scoringExists
-        ? PersistText.pathLoaded
-        : PersistText.pathNew;
+    const pathEntry = data.scoringExists
+        ? persistText.pathLoaded
+        : persistText.pathNew;
     const path = { path: data.scoringPath };
-    document.getElementById(PATH_STATUS_ID).textContent = StudioText(pathKey, path);
-    document.getElementById(DRAFT_STATUS_ID).title = StudioText(PersistText.repoFileTip, path);
+    document.getElementById(PATH_STATUS_ID).textContent = pathEntry(path);
+    document.getElementById(DRAFT_STATUS_ID).title = persistText.repoFileTip(path);
 }
 
 async function readRepoConfig(customPath)
 {
     const response = await fetch(
-        `${CONFIG_ENDPOINT}?scoringPath=${encodeURIComponent(customPath)}`,
+        `${CONFIG_ENDPOINT}${SCORING_PATH_QUERY}${encodeURIComponent(customPath)}`,
     );
     const data = await response.json();
     if (!data.ok)
     {
-        throw new Error(data.error || StudioText(PersistText.readFailed));
+        throw new Error(data.error || persistText.readFailed());
     }
     applyRepoConfig(data);
     showRepoPath(data);
     RecomputeBaselineRanks();
     SyncAllViews();
-    Toast(StudioText(PersistText.loadedToast, { path: data.scoringPath }));
+    Notify(persistText.loadedToast, { path: data.scoringPath });
 }
 
 function postScoring(body)
@@ -224,7 +199,7 @@ function postScoring(body)
 async function stageSavedConfig()
 {
     const query = encodeURIComponent(STUDIO_SAVE_PATH);
-    const response = await fetch(`${CONFIG_ENDPOINT}?scoringPath=${query}`);
+    const response = await fetch(`${CONFIG_ENDPOINT}${SCORING_PATH_QUERY}${query}`);
     const data = await response.json();
     if (!data.ok)
     {
@@ -232,7 +207,7 @@ async function stageSavedConfig()
     }
     if (!data.scoringExists)
     {
-        Toast(StudioText(PersistText.nothingSaved));
+        Notify(persistText.nothingSaved);
         return;
     }
     // The saved config's name sets join the list, and its weights are staged.
@@ -243,7 +218,7 @@ async function stageSavedConfig()
         StoreNameSets();
         RenderNameSetsList();
     }
-    StageWholeScoring(saved.scoring, StudioText(PersistText.savedConfigName));
+    StageWholeScoring(saved.scoring, persistText.savedConfigName());
 }
 
 // The edited content goes back to the authored cards, items, decks and an empty history.
@@ -283,11 +258,11 @@ export async function LoadFromRepo(customPath = state.repoPath)
 {
     ClearPendingWeights();
     const loadingDetail = isLocalServer
-        ? StudioText(PersistText.readingRepo)
-        : StudioText(PersistText.preparingCards);
+        ? persistText.readingRepo()
+        : bootText.cardsDetail();
     SetCardsLoading(
         true,
-        StudioText(PersistText.loadingCards),
+        loadingText.title(),
         loadingDetail,
     );
     await LoadShippedLoadouts(fetch, { fromSource: isLocalServer });
@@ -304,7 +279,7 @@ export async function LoadFromRepo(customPath = state.repoPath)
     }
     catch (err)
     {
-        const status = StudioText(PersistText.offline, { message: err.message });
+        const status = persistText.offline({ message: err.message });
         document.getElementById(PATH_STATUS_ID).textContent = status;
         // Still show the shipped scoring so the studio works without the local server.
         RecomputeBaselineRanks();
@@ -323,7 +298,7 @@ export function StagedNotIncludedNote()
 {
     const count = PendingWeightCount();
     return count
-        ? StudioText(PersistText.stagedNotIncluded, { count })
+        ? persistText.stagedNotIncluded({ count })
         : '';
 }
 
@@ -332,25 +307,25 @@ export function OpenExportDialog()
     const errors = ValidateScoringConfig(state.scoring);
     if (errors.length)
     {
-        Toast(StudioText(PersistText.validationFailed, { error: errors[0] }));
+        Notify(ranksText.validationFailed, { error: errors[0] });
         return;
     }
     const diff = BuildScoringDiff();
-    const target = StudioText(PersistText.exportTarget, {
+    const target = persistText.exportTarget({
         path: ExportPath(),
         count: diff.length,
     });
     document.getElementById(ExportModalId.path).textContent = target;
     document.getElementById(ExportModalId.diff).textContent = diff.length
         ? diff.slice(0, DIFF_PREVIEW_LIMIT).join(LINE_BREAK)
-        : StudioText(PersistText.noDiff);
+        : persistText.noDiff();
     document.getElementById(ExportModalId.naming).textContent = StagedNotIncludedNote();
     RenderRankShiftList();
     document.getElementById(ExportModalId.modal).showModal();
 }
 
 // Writes the applied scoring to a repo file and rebuilds the game's scoring and Act tables.
-export async function WriteScoringToGame(path, doneNote = StudioText(PersistText.exported))
+export async function WriteScoringToGame(path, doneNote = persistText.exported())
 {
     try
     {
@@ -368,16 +343,16 @@ export async function WriteScoringToGame(path, doneNote = StudioText(PersistText
         RecomputeBaselineRanks();
         SyncAllViews();
         WriteDraftNow();
-        Toast(StudioText(PersistText.written, {
+        Notify(persistText.written, {
             note: doneNote,
             path: data.path,
             count: data.rebuilt.length,
-        }));
+        });
         return true;
     }
     catch (err)
     {
-        Toast(StudioText(PersistText.exportFailed, { message: err.message }));
+        Notify(persistText.exportFailed, { message: err.message });
         return false;
     }
 }
@@ -397,7 +372,7 @@ export function DownloadScoringJson()
     });
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), URL_REVOKE_DELAY_MS);
-    Toast(StudioText(PersistText.downloaded, { note: StagedNotIncludedNote() }));
+    Notify(persistText.downloaded, { note: StagedNotIncludedNote() });
 }
 
 // An imported file is staged, not applied: the owner reviews it in the Weights tab, then Applies.
@@ -415,7 +390,7 @@ export async function ImportScoringFile(event)
     }
     catch (err)
     {
-        Toast(StudioText(PersistText.invalidJson, { message: err.message }));
+        Notify(persistText.invalidJson, { message: err.message });
     }
     event.target.value = '';
 }
@@ -435,14 +410,14 @@ export async function SaveStudioConfig()
         {
             throw new Error(data.error);
         }
-        Toast(StudioText(PersistText.savedTo, {
+        Notify(persistText.savedTo, {
             path: data.path,
             note: StagedNotIncludedNote(),
-        }));
+        });
     }
     catch (err)
     {
-        Toast(StudioText(PersistText.saveFailed, { message: err.message }));
+        Notify(layerEditsText.saveFailed, { message: err.message });
     }
 }
 
@@ -454,7 +429,7 @@ export async function OpenSavedConfig()
     }
     catch (err)
     {
-        Toast(StudioText(PersistText.openSavedFailed, { message: err.message }));
+        Notify(persistText.openSavedFailed, { message: err.message });
     }
 }
 
@@ -463,12 +438,12 @@ export function DiscardSummaryHtml()
     const weightChanges = WeightChangeCount();
     const cardsEdited = EditedCards().length;
     const lines = [
-        StudioText(PersistText.weightChanges, { count: weightChanges }),
-        StudioText(PersistText.editedCards, { count: cardsEdited }),
-        StudioText(PersistText.gameRulesEdited, { count: GameContentCount() }),
+        persistText.weightChanges({ count: weightChanges }),
+        persistText.editedCards({ count: cardsEdited }),
+        persistText.gameRulesEdited({ count: GameContentCount() }),
         ArtLayersChanged()
-            ? StudioText(PersistText.artChanged)
-            : StudioText(PersistText.artUnchanged),
+            ? persistText.artChanged()
+            : persistText.artUnchanged(),
     ];
     return `<ul>${lines.map((line) => `<li>${EscapeHtml(line)}</li>`).join('')}</ul>`;
 }
@@ -495,8 +470,8 @@ export async function RevertToRepo()
     SyncAllViews();
     // Keeps the revert as a draft when it differs from the Studio save files; refreshes status.
     WriteDraftNow();
-    const revertedKey = reloaded
-        ? PersistText.reverted
-        : PersistText.revertedOffline;
-    Toast(StudioText(revertedKey));
+    const revertedEntry = reloaded
+        ? persistText.reverted
+        : persistText.revertedOffline;
+    Notify(revertedEntry);
 }

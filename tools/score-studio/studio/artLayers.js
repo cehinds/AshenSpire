@@ -1,4 +1,5 @@
 // Card and item art layers: matching, the active list, one control edit and the rows by the card.
+import layersConfig from './artLayers.json' with { type: 'json' };
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
@@ -9,53 +10,31 @@ import { RefreshGalleryArtSoon, ShowGallery } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
-import { StudioText } from '../studioText.js';
+import { FillConfigTemplate } from './kit/studioConfig.js';
+import { TextGroup } from './kit/text.js';
 
-const ITEMS_TARGET = 'items';
-const DEFAULT_ENTITY_KINDS = Object.freeze([
-    'weapon',
-    'armour',
-    'relic',
-]);
-const FULL_OPACITY = 100;
-const NO_OPACITY = 0;
-const OPACITY_FIELD = 'opacity';
-const DEFAULT_MATCH = 'default';
-const APPLY_STATUS_OP = 'applyStatus';
-const MatchKind = Object.freeze({
-    type: 'type',
-    tag: 'tag',
-    status: 'status',
-});
-const Selector = Object.freeze({
-    label: 'label',
-    opacityValue: '.opacity-val',
-    opacityControl: '[data-l-num="opacity"]',
-    nameField: '[data-l-field="name"]',
-    contextRow: '.art-context-row',
-    editButton: '[data-layer-edit]',
-    section: 'details',
-    input: 'input',
-});
-const CONTEXT_LIST_CLASS = 'art-context-list';
-const OFF_CLASS = 'is-off';
-const DIV_TAG = 'div';
-const ContextEvent = Object.freeze({
-    focusIn: 'focusin',
-    input: 'input',
-    pointerDown: 'pointerdown',
-    pointerUp: 'pointerup',
-    change: 'change',
-    click: 'click',
-});
-const CENTER_SCROLL = Object.freeze({ block: 'center' });
-const NO_SCROLL = Object.freeze({ preventScroll: true });
-const NO_MATCH_HTML = '<p class="studio-muted art-context-empty">'
-    + `${StudioText('artTab.context.noMatch')}</p>`;
+const ITEMS_TARGET = layersConfig.itemsTarget;
+const DEFAULT_ENTITY_KINDS = Object.freeze(layersConfig.defaultEntityKinds);
+const FULL_OPACITY = layersConfig.fullOpacity;
+const NO_OPACITY = layersConfig.noOpacity;
+const OPACITY_FIELD = layersConfig.opacityField;
+const PERCENT_SUFFIX = layersConfig.percentSuffix;
+const DEFAULT_MATCH = layersConfig.defaultMatch;
+const APPLY_STATUS_OP = layersConfig.applyStatusOp;
+const MatchKind = Object.freeze(layersConfig.matchKinds);
+const Selector = Object.freeze(layersConfig.selectors);
+const LayerClass = Object.freeze(layersConfig.classes);
+const DIV_TAG = layersConfig.divTag;
+const CHECKED_ATTRIBUTE = layersConfig.checkedAttribute;
+const LINE_BREAK = layersConfig.lineBreak;
+const ContextEvent = Object.freeze(layersConfig.events);
+const CENTER_SCROLL = Object.freeze(layersConfig.centerScroll);
+const NO_SCROLL = Object.freeze(layersConfig.noScroll);
+const contextText = TextGroup(layersConfig.textGroup);
 
 function listLayerCardSelector(idx)
 {
-    return `#art-layers-list .layer-card[data-layer-card-idx="${idx}"]`;
+    return FillConfigTemplate(Selector.listLayerCardTemplate, { idx });
 }
 
 function matchesCard(
@@ -156,7 +135,7 @@ function setLayerNumber(control, layer)
     const span = control.closest(Selector.label)?.querySelector(Selector.opacityValue);
     if (span)
     {
-        span.textContent = `${layer.opacity}%`;
+        span.textContent = `${layer.opacity}${PERCENT_SUFFIX}`;
     }
 }
 
@@ -209,7 +188,9 @@ function mirrorArtListControls(idx, layer)
     {
         return;
     }
-    const show = cardElement.querySelector(`[data-l-enabled="${idx}"]`);
+    const show = cardElement.querySelector(
+        FillConfigTemplate(Selector.layerEnabledTemplate, { idx }),
+    );
     if (show)
     {
         show.checked = layer.enabled !== false;
@@ -223,7 +204,7 @@ function mirrorArtListControls(idx, layer)
     const span = opacity.closest(Selector.label)?.querySelector(Selector.opacityValue);
     if (span)
     {
-        span.textContent = `${SafeNum(layer.opacity, FULL_OPACITY)}%`;
+        span.textContent = `${SafeNum(layer.opacity, FULL_OPACITY)}${PERCENT_SUFFIX}`;
     }
 }
 
@@ -251,31 +232,33 @@ function artContextRowHtml(layer, idx)
 {
     const name = layer.name || layer.id;
     const safeName = EscapeHtml(name);
-    const opacityLabel = EscapeHtml(StudioText('artTab.context.opacityLabel', { name }));
-    const showLabel = EscapeHtml(StudioText('artTab.context.showLabel', { name }));
-    const editLabel = EscapeHtml(StudioText('artTab.context.editLabel', { name }));
+    const opacityLabel = EscapeHtml(contextText.opacityLabel({ name }));
+    const showLabel = EscapeHtml(contextText.showLabel({ name }));
+    const editLabel = EscapeHtml(contextText.editLabel({ name }));
     const opacity = EscapeHtml(SafeNum(layer.opacity, FULL_OPACITY));
     const off = layer.enabled === false
-        ? ` ${OFF_CLASS}`
+        ? ` ${LayerClass.off}`
         : '';
     const checked = layer.enabled !== false
-        ? 'checked'
+        ? CHECKED_ATTRIBUTE
         : '';
     return [
-        `<div class="art-context-row${off}" data-layer-idx="${idx}">`,
-        `      <span class="art-context-name" title="${safeName}">${safeName}</span>`,
-        '      <label class="art-context-show">'
+        `<div class="${LayerClass.row}${off}" data-layer-idx="${idx}">`,
+        `      <span class="${LayerClass.name}" title="${safeName}">${safeName}</span>`,
+        `      <label class="${LayerClass.show}">`
         + `<input type="checkbox" data-l-enabled="${idx}" ${checked} `
-        + `aria-label="${showLabel}" /> ${StudioText('artTab.context.show')}</label>`,
-        '      <button type="button" class="s-btn s-btn-sm art-context-edit" '
+        + `aria-label="${showLabel}" /> ${contextText.show()}</label>`,
+        `      <button type="button" class="${LayerClass.edit}" `
         + `data-layer-edit="${idx}" `
-        + `aria-label="${editLabel}">${StudioText('artTab.context.edit')}</button>`,
-        `      <label class="art-context-opacity"><input type="range" data-l-num="opacity" `
+        + `aria-label="${editLabel}">${contextText.edit()}</button>`,
+        `      <label class="${LayerClass.opacity}"><input type="range" `
+        + `data-l-num="${OPACITY_FIELD}" `
         + `data-l-idx="${idx}" min="${NO_OPACITY}" max="${FULL_OPACITY}" value="${opacity}" `
-        + `aria-label="${opacityLabel}" /><span class="opacity-val">${opacity}%</span>`
+        + `aria-label="${opacityLabel}" />`
+        + `<span class="${LayerClass.opacityVal}">${opacity}${PERCENT_SUFFIX}</span>`
         + '</label>',
         '    </div>',
-    ].join('\n');
+    ].join(LINE_BREAK);
 }
 
 // One edit in a row beside the card: one undo step per control in use.
@@ -299,7 +282,7 @@ function onArtContextInput(event, edit)
         false,
     );
     const row = event.target.closest(Selector.contextRow);
-    row?.classList.toggle(OFF_CLASS, layer.enabled === false);
+    row?.classList.toggle(LayerClass.off, layer.enabled === false);
     mirrorArtListControls(idx, layer);
 }
 
@@ -370,10 +353,10 @@ export function RenderCardArtFields(container, def)
     container.artLayersRef = allLayers;
     const layers = MatchingCustomLayers(def, { includeDisabled: true });
     const list = document.createElement(DIV_TAG);
-    list.className = CONTEXT_LIST_CLASS;
+    list.className = LayerClass.contextList;
     if (!layers.length)
     {
-        list.innerHTML = NO_MATCH_HTML;
+        list.innerHTML = `<p class="${LayerClass.empty}">${contextText.noMatch()}</p>`;
         container.replaceChildren(list);
         return true;
     }

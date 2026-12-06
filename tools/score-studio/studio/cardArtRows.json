@@ -80,7 +80,6 @@
   "tags": {
     "row": "div",
     "button": "button",
-    "option": "option",
     "select": "select",
     "image": "img",
     "input": "input",

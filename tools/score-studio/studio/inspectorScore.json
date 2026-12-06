@@ -1,0 +1,83 @@
+{
+  "$note": "Inspector score chips and banner config, read by studio/inspectorScore.js: ops, exact statuses, tolerances, rounding, rarity order, ids, selectors, classes, and StudioText group.",
+  "countedOnceOps": [
+    "removeStatus",
+    "pullEnemy",
+    "swapRows",
+    "moveEngagement"
+  ],
+  "exactScoredStatuses": [
+    "burn",
+    "venom",
+    "shock",
+    "chill"
+  ],
+  "textGroup": "weightsTab.inspectorScore",
+  "scoreRounding": 10,
+  "heroScoredCounts": {
+    "damage": "dmg",
+    "block": "blk"
+  },
+  "rarityOrder": [
+    "starter",
+    "common",
+    "uncommon",
+    "rare",
+    "boss"
+  ],
+  "scoreTones": {
+    "positive": "is-pos",
+    "negative": "is-neg",
+    "zero": "is-zero"
+  },
+  "effectOps": {
+    "loseHp": "loseHp",
+    "applyStatus": "applyStatus",
+    "gainBarrier": "gainBarrier",
+    "removeStatus": "removeStatus",
+    "damage": "damage"
+  },
+  "barrierStatus": "barrier",
+  "selfTarget": "self",
+  "costChipIds": {
+    "sp": "cost-score-sp",
+    "mp": "cost-score-mp",
+    "hp": "cost-score-hp"
+  },
+  "costParts": {
+    "sp": "SP",
+    "mp": "MP",
+    "hp": "HP cost"
+  },
+  "ids": {
+    "scoreSummary": "inspector-score-summary",
+    "inspectorPreview": "inspector-card-preview"
+  },
+  "selectors": {
+    "featureRow": "#active-features-list .feature-row",
+    "featureScore": ".feature-score"
+  },
+  "classes": {
+    "trendUp": " is-up",
+    "trendDown": " is-down",
+    "cpTrend": "cp-trend",
+    "isUp": "is-up",
+    "isDown": "is-down",
+    "isZero": "is-zero",
+    "featureScore": "feature-score",
+    "featureCount": "feature-count",
+    "featureTotal": "feature-total"
+  },
+  "summaryClasses": {
+    "rank": "inspector-score-rank",
+    "rarity": "inspector-score-rarity",
+    "cp": "inspector-score-big"
+  },
+  "featureScoreOpen": "<span class=\"feature-score",
+  "ariaHiddenAttribute": "aria-hidden=\"true\"",
+  "symbols": {
+    "zero": "0",
+    "plus": "+",
+    "times": "×"
+  }
+}

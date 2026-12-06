@@ -1,5 +1,6 @@
 // Gallery view chrome: the rank, type, class and rarity choices, and the gallery tabs.
 // It also keeps each gallery's scroll and redraws art after an art layer edit.
+import galleryConfig from './galleryView.json' with { type: 'json' };
 import { RankName } from '../../../src/model/combatPower.js';
 import {
     CARD_RARITIES,
@@ -7,59 +8,33 @@ import {
 } from '../../../src/model/schemas.js';
 import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import { Capitalise, EscapeHtml } from './studioCore.js';
+import { Capitalise } from './studioCore.js';
 import { RenderCardsGrid, RevealActiveTile } from './cardGallery.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { RenderItemsGrid } from './itemsGallery.js';
-import { StudioText } from '../studioText.js';
 import {
     DomIds,
     DomSelectors,
     FillConfigTemplate,
 } from './kit/studioConfig.js';
+import { TextGroup } from './kit/text.js';
+import { FillSelect } from './kit/optionList.js';
+import { MaxRank } from './scoringRules.js';
 
 const GalleryGridId = Object.freeze({
     [GalleryKind.Cards]: DomIds.cardsGrid,
-    [GalleryKind.Items]: 'items-grid',
+    [GalleryKind.Items]: galleryConfig.itemsGridId,
 });
-const RANK_FILTER_ID = 'filter-rank';
-const OPTION_TAG = 'option';
-const FilterAllKey = Object.freeze({
-    ranks: 'dialogs.cardFilters.allRanks',
-    types: 'dialogs.cardFilters.allTypes',
-    classes: 'dialogs.cardFilters.allClasses',
-});
-const PoolLabelKey = Object.freeze({
-    activeDeck: 'gallery.pool.activeDeck',
-    core: 'gallery.pool.core',
-});
-// The rank filter's last rank when scoring.json sets no maxRank.
-const DEFAULT_MAX_RANK = 10;
-const ART_TARGET_ITEMS = 'items';
-const POOL_LABEL_SELECTOR = '.pool-label';
+const RANK_FILTER_ID = galleryConfig.rankFilterId;
+const filterText = TextGroup(galleryConfig.textGroups.cardFilters);
+const poolText = TextGroup(galleryConfig.textGroups.pool);
+const ART_TARGET_ITEMS = galleryConfig.artTargetItems;
+const POOL_LABEL_SELECTOR = galleryConfig.poolLabelSelector;
 // The card field each select offers choices from, and the value a card without it counts as.
-const CardOptionField = Object.freeze({
-    type: {
-        field: 'type',
-        fallback: 'attack',
-    },
-    class: {
-        field: 'class',
-        fallback: 'colorless',
-    },
-    rarity: {
-        field: 'rarity',
-        fallback: 'common',
-    },
-});
-const CardOptionSelectId = Object.freeze({
-    filterType: 'filter-type',
-    filterClass: 'filter-class',
-    editClass: 'edit-class',
-    editRarity: 'edit-rarity',
-});
+const CardOptionField = Object.freeze(galleryConfig.cardOptionFields);
+const CardOptionSelectId = Object.freeze(galleryConfig.selectIds);
 
-export const FILTER_ALL = 'all';
+export const FILTER_ALL = galleryConfig.filterAll;
 
 // Each gallery keeps its own place: the grid scrolls on desktop, the page on narrow screens.
 const galleryScroll = PerGallery(null);
@@ -69,32 +44,29 @@ export function GalleryGrid(kind)
     return document.getElementById(GalleryGridId[kind]);
 }
 
-function allRanksOptionHtml()
-{
-    return `<option value="${FILTER_ALL}">${EscapeHtml(StudioText(FilterAllKey.ranks))}</option>`;
-}
-
 export function PopulateRankFilter()
 {
     const select = document.getElementById(RANK_FILTER_ID);
-    const previous = select.value;
-    select.innerHTML = allRanksOptionHtml();
-    const maxRank = state.scoring.rank?.maxRank ?? DEFAULT_MAX_RANK;
+    const maxRank = MaxRank();
+    const ranks = [];
     for (let rank = 0; rank <= maxRank; rank++)
     {
-        const option = document.createElement(OPTION_TAG);
-        option.value = String(rank);
-        option.textContent = RankName(rank);
-        select.appendChild(option);
+        ranks.push([
+            String(rank),
+            RankName(rank),
+        ]);
     }
-    select.value = previous || FILTER_ALL;
-}
-
-function fallbackChoice(allLabel, values)
-{
-    return allLabel
-        ? FILTER_ALL
-        : values[0] ?? '';
+    FillSelect(
+        select,
+        ranks,
+        {
+            placeholder: [
+                FILTER_ALL,
+                filterText.allRanks(),
+            ],
+            selected: select.value || FILTER_ALL,
+        },
+    );
 }
 
 // Fills a select with the values that occur, keeping the current choice when it still exists.
@@ -104,22 +76,26 @@ function fillSelect(
     allLabel = null,
 )
 {
-    const previous = select.value;
-    select.innerHTML = '';
-    if (allLabel)
-    {
-        select.append(new Option(allLabel, FILTER_ALL));
-    }
-    for (const value of values)
-    {
-        select.append(new Option(Capitalise(value), value));
-    }
-    const keep = previous === FILTER_ALL
-        ? Boolean(allLabel)
-        : values.includes(previous);
-    select.value = keep
-        ? previous
-        : fallbackChoice(allLabel, values);
+    const options = values.map(value => [
+        value,
+        Capitalise(value),
+    ]);
+    FillSelect(
+        select,
+        options,
+        {
+            placeholder: allLabel
+                ? [
+                    FILTER_ALL,
+                    allLabel,
+                ]
+                : null,
+            keepCurrent: true,
+            fallback: allLabel
+                ? FILTER_ALL
+                : (values[0] ?? ''),
+        },
+    );
 }
 
 export function ShowGallery(kind)
@@ -208,9 +184,9 @@ function poolLabelText()
     const total = state.cards.length;
     if (!activeDeck)
     {
-        return StudioText(PoolLabelKey.core, { total });
+        return poolText.core({ total });
     }
-    return StudioText(PoolLabelKey.activeDeck, {
+    return poolText.activeDeck({
         name: activeDeck.name,
         count: activeDeck.cardIds.length,
         total,
@@ -231,19 +207,19 @@ export function PopulateCardOptions()
     fillSelect(
         selectById(CardOptionSelectId.filterType),
         types,
-        StudioText(FilterAllKey.types),
+        filterText.allTypes(),
     );
     fillSelect(
         selectById(CardOptionSelectId.filterClass),
         classes,
-        StudioText(FilterAllKey.classes),
+        filterText.allClasses(),
     );
     fillSelect(selectById(CardOptionSelectId.editClass), classes);
     fillSelect(selectById(CardOptionSelectId.editRarity), rarities);
     StudioUi.studioToolsUi?.populateDeckAndClassDropdowns();
-    const poolText = poolLabelText();
+    const poolTextLine = poolLabelText();
     document.querySelectorAll(POOL_LABEL_SELECTOR).forEach(label =>
     {
-        label.textContent = poolText;
+        label.textContent = poolTextLine;
     });
 }

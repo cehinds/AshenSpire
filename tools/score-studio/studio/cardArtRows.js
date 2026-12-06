@@ -22,6 +22,7 @@ import {
     MaybeById,
 } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { FillSelect } from './kit/optionList.js';
 
 const Id = rowConfig.ids;
 const Cls = rowConfig.classes;
@@ -253,15 +254,6 @@ function assetName(assetId)
     return [assetId, name].join(Text.optionJoin);
 }
 
-function assetOption(assetId, selected)
-{
-    const option = document.createElement(Tag.option);
-    option.value = assetId;
-    option.textContent = assetName(assetId);
-    option.selected = assetId === selected;
-    return option;
-}
-
 // The assets a layer may show: its kind's list, and the one it shows now.
 function assetIdsOf(layerId, effectiveAsset)
 {
@@ -279,15 +271,22 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
     const select = document.createElement(Tag.select);
     select.className = Cls.asset;
     select.setAttribute(Text.ariaLabel, layerLabel(layerId, sprite));
-    const defaultOption = document.createElement(Tag.option);
-    defaultOption.value = rowConfig.noText;
-    defaultOption.textContent = StudioText(rowConfig.text.defaultOption);
-    defaultOption.selected = !ownAsset;
-    select.append(defaultOption);
-    for (const assetId of assetIdsOf(layerId, effectiveAsset))
-    {
-        select.append(assetOption(assetId, ownAsset));
-    }
+    const options = [...assetIdsOf(layerId, effectiveAsset)].map(assetId => ({
+        value: assetId,
+        label: assetName(assetId),
+        selected: assetId === ownAsset,
+    }));
+    FillSelect(
+        select,
+        options,
+        {
+            placeholder: {
+                value: rowConfig.noText,
+                label: StudioText(rowConfig.text.defaultOption),
+                selected: !ownAsset,
+            },
+        },
+    );
     select.addEventListener(DomEvent.Change, () => setAsset(layerId, select.value));
     return select;
 }
