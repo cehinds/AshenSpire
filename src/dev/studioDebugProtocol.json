@@ -317,7 +317,9 @@
       "piles": {
         "path": "piles",
         "names": ["draw", "hand", "discard", "exhaust"],
-        "cardIdField": "cardId"
+        "cardIdField": "cardId",
+        "countsKey": "pileCounts",
+        "$note_countsKey": "The snapshot field holding each pile's true size, since the card list is cut to a fixed length when it is posted."
       }
     },
     "replay": {

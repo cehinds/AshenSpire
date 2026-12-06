@@ -123,7 +123,16 @@ function pilesOf(combat)
     ]));
 }
 
-/** The fight's live state: { turn, phase, result, sides: [fighter], piles: { name: [cardId] } }. */
+function pileCountsOf(combat)
+{
+    const piles = valueAt(combat, config.piles.path) ?? {};
+    return Object.fromEntries(config.piles.names.map((name) => [
+        name,
+        (piles[name] ?? NO_ITEMS).length,
+    ]));
+}
+
+/** The fight's live state: { turn, phase, result, sides, piles: { name: [cardId] }, pileCounts }. */
 export function WatchSnapshot(combat)
 {
     return {
@@ -132,5 +141,6 @@ export function WatchSnapshot(combat)
         result: valueAt(combat, config.result) ?? NO_TEXT,
         sides: sidesOf(combat),
         piles: pilesOf(combat),
+        [config.piles.countsKey]: pileCountsOf(combat),
     };
 }

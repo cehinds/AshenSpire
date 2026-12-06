@@ -162,3 +162,22 @@ test('a pinned sum follows the fight and marks its change', () =>
     UnpinExpression('me.hp + me.block');
     assert.equal(PinnedValues().length, 0);
 });
+
+test('a pile cut to fit the message still reports its true count', () =>
+{
+    const posted = Array.from({ length: 40 }, (unused, index) => `test-card-${index}`);
+    const full = 50;
+    const tree = WatchTree({
+        ...snapshot(),
+        piles: { draw: [...posted, '...'] },
+        pileCounts: { draw: full },
+    });
+    assert.equal(tree.piles.draw.count, full);
+    assert.ok(tree.piles.draw.names.length < full, 'the names list is still cut');
+    const group = WatchGroups({
+        ...snapshot(),
+        piles: { draw: [...posted, '...'] },
+        pileCounts: { draw: full },
+    }).find((entry) => entry.id === 'piles');
+    assert.ok(group.rows[0].text.includes(String(full)));
+});

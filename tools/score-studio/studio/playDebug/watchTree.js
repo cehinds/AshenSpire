@@ -2,6 +2,7 @@
 // piles.hand.count) and as the rows the Watch pane lists. It draws nothing, so the pane and the
 // tests share it.
 import config from './playWatch.json' with { type: 'json' };
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 
 const { watch } = config;
@@ -34,12 +35,18 @@ function fighterNode(fighter)
     };
 }
 
-function pilesNode(piles)
+// The posted card list is cut when long, so the game's own count is the true size of a pile.
+function pileCount(snapshot, name, cards)
 {
-    return Object.fromEntries(Object.entries(piles ?? {}).map(([name, cards]) => [
+    return snapshot?.[protocol.watch.snapshot.piles.countsKey]?.[name] ?? cards.length;
+}
+
+function pilesNode(snapshot)
+{
+    return Object.fromEntries(Object.entries(snapshot?.piles ?? {}).map(([name, cards]) => [
         name,
         {
-            [watch.countKey]: cards.length,
+            [watch.countKey]: pileCount(snapshot, name, cards),
             [watch.namesKey]: cards,
         },
     ]));
@@ -57,7 +64,7 @@ export function WatchTree(snapshot)
     {
         tree[fighter.id] = fighterNode(fighter);
     });
-    tree[watch.pilesKey] = pilesNode(snapshot?.piles);
+    tree[watch.pilesKey] = pilesNode(snapshot);
     return tree;
 }
 
@@ -226,7 +233,7 @@ function pilesGroup(snapshot)
             path: `${watch.pilesKey}.${name}.${watch.countKey}`,
             label: words(name),
             text: words('pileValue', {
-                count: cards.length,
+                count: pileCount(snapshot, name, cards),
                 names: cards.slice(NONE, watch.maxNames).join(watch.namesJoin),
             }),
             valuePath: `${watch.pilesKey}.${name}`,

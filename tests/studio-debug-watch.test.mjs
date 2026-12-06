@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WatchSnapshot } from '../src/dev/studioDebugWatch.js';
+import { SafeData } from '../src/dev/studioDebugSafe.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
@@ -78,4 +79,19 @@ test('reading a snapshot changes nothing in the fight', () =>
     const first = JSON.stringify(combat.player);
     WatchSnapshot(combat);
     assert.equal(JSON.stringify(combat.player), first);
+});
+
+test('the snapshot carries each pile\'s full size beside its card list', () =>
+{
+    const size = 50;
+    const combat = seededFight();
+    combat.piles.draw = Array.from({ length: size }, (unused, index) => (
+        {
+            cardId: `test-card-${index}`,
+            instanceId: `test-${index}`,
+        }
+    ));
+    const snapshot = WatchSnapshot(combat);
+    assert.equal(snapshot.pileCounts.draw, size);
+    assert.equal(SafeData(snapshot).piles.draw.length < size, true, 'the posted list is cut');
 });
