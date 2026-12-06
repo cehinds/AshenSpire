@@ -714,6 +714,9 @@ export const ruleVocab = {
         "stance",
         "of",
         "snapshot"
+      ],
+      "required": [
+        "stance"
       ]
     },
     {
@@ -723,6 +726,9 @@ export const ruleVocab = {
       "fields": [
         "range",
         "of"
+      ],
+      "required": [
+        "range"
       ]
     },
     {
@@ -734,6 +740,10 @@ export const ruleVocab = {
         "status",
         "atLeast",
         "snapshot"
+      ],
+      "required": [
+        "of",
+        "status"
       ]
     },
     {
@@ -743,6 +753,9 @@ export const ruleVocab = {
       "fields": [
         "of",
         "snapshot"
+      ],
+      "required": [
+        "of"
       ]
     },
     {
@@ -753,6 +766,10 @@ export const ruleVocab = {
         "of",
         "pct",
         "snapshot"
+      ],
+      "required": [
+        "of",
+        "pct"
       ]
     },
     {
@@ -773,6 +790,9 @@ export const ruleVocab = {
       "handler": "cardTypeIs",
       "fields": [
         "type"
+      ],
+      "required": [
+        "type"
       ]
     },
     {
@@ -780,6 +800,9 @@ export const ruleVocab = {
       "words": "the card has a tag",
       "handler": "cardTagIs",
       "fields": [
+        "tag"
+      ],
+      "required": [
         "tag"
       ]
     },
@@ -790,6 +813,9 @@ export const ruleVocab = {
       "fields": [
         "tag",
         "of"
+      ],
+      "required": [
+        "tag"
       ]
     },
     {
@@ -798,6 +824,9 @@ export const ruleVocab = {
       "handler": "everyNthCardThisCombat",
       "fields": [
         "n"
+      ],
+      "required": [
+        "n"
       ]
     },
     {
@@ -805,6 +834,9 @@ export const ruleVocab = {
       "words": "a chance comes up",
       "handler": "random",
       "fields": [
+        "pct"
+      ],
+      "required": [
         "pct"
       ]
     },
@@ -850,6 +882,9 @@ export const ruleVocab = {
       "handler": "eventStatusIs",
       "fields": [
         "status"
+      ],
+      "required": [
+        "status"
       ]
     },
     {
@@ -859,6 +894,10 @@ export const ruleVocab = {
       "fields": [
         "skill",
         "level"
+      ],
+      "required": [
+        "skill",
+        "level"
       ]
     },
     {
@@ -866,6 +905,9 @@ export const ruleVocab = {
       "words": "the class is at a level",
       "handler": "classLevelAtLeast",
       "fields": [
+        "level"
+      ],
+      "required": [
         "level"
       ]
     },
@@ -878,7 +920,10 @@ export const ruleVocab = {
       ],
       "flags": {
         "combinator": true
-      }
+      },
+      "required": [
+        "preds"
+      ]
     },
     {
       "id": "any",
@@ -889,7 +934,10 @@ export const ruleVocab = {
       ],
       "flags": {
         "combinator": true
-      }
+      },
+      "required": [
+        "preds"
+      ]
     },
     {
       "id": "not",
@@ -900,13 +948,19 @@ export const ruleVocab = {
       ],
       "flags": {
         "combinator": true
-      }
+      },
+      "required": [
+        "pred"
+      ]
     },
     {
       "id": "compare",
       "words": "two numbers compare",
       "handler": "compare",
       "fields": [
+        "args"
+      ],
+      "required": [
         "args"
       ]
     },
@@ -922,6 +976,10 @@ export const ruleVocab = {
         "source",
         "target",
         "card"
+      ],
+      "required": [
+        "of",
+        "tag"
       ]
     },
     {
@@ -941,6 +999,11 @@ export const ruleVocab = {
       "cards": [
         "self",
         "event"
+      ],
+      "required": [
+        "card",
+        "zone",
+        "of"
       ]
     },
     {
@@ -952,7 +1015,10 @@ export const ruleVocab = {
       ],
       "flags": {
         "reference": true
-      }
+      },
+      "required": [
+        "id"
+      ]
     }
   ],
   "values": [
@@ -1044,6 +1110,10 @@ export const ruleVocab = {
         "owner",
         "opponent",
         "any"
+      ],
+      "required": [
+        "zone",
+        "of"
       ]
     },
     {
@@ -1059,6 +1129,10 @@ export const ruleVocab = {
         "self",
         "target",
         "source"
+      ],
+      "required": [
+        "of",
+        "key"
       ]
     },
     {
@@ -1086,7 +1160,11 @@ export const ruleVocab = {
         "sp": "stamina",
         "mp": "mana",
         "block": "block"
-      }
+      },
+      "required": [
+        "of",
+        "key"
+      ]
     },
     {
       "id": "hpPct",
@@ -1100,6 +1178,9 @@ export const ruleVocab = {
         "self",
         "target",
         "source"
+      ],
+      "required": [
+        "of"
       ]
     },
     {
@@ -1115,6 +1196,10 @@ export const ruleVocab = {
         "self",
         "target",
         "source"
+      ],
+      "required": [
+        "of",
+        "status"
       ]
     },
     {
@@ -1130,6 +1215,9 @@ export const ruleVocab = {
       "scope": "condition",
       "handler": "eventValue",
       "fields": [
+        "field"
+      ],
+      "required": [
         "field"
       ]
     }

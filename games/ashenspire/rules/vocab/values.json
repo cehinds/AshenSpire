@@ -1,5 +1,5 @@
 {
-  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts.",
+  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use.",
   "entries": [
     {
       "id": "add",
@@ -89,6 +89,10 @@
         "owner",
         "opponent",
         "any"
+      ],
+      "required": [
+        "zone",
+        "of"
       ]
     },
     {
@@ -104,6 +108,10 @@
         "self",
         "target",
         "source"
+      ],
+      "required": [
+        "of",
+        "key"
       ]
     },
     {
@@ -131,7 +139,11 @@
         "sp": "stamina",
         "mp": "mana",
         "block": "block"
-      }
+      },
+      "required": [
+        "of",
+        "key"
+      ]
     },
     {
       "id": "hpPct",
@@ -145,6 +157,9 @@
         "self",
         "target",
         "source"
+      ],
+      "required": [
+        "of"
       ]
     },
     {
@@ -160,6 +175,10 @@
         "self",
         "target",
         "source"
+      ],
+      "required": [
+        "of",
+        "status"
       ]
     },
     {
@@ -175,6 +194,9 @@
       "scope": "condition",
       "handler": "eventValue",
       "fields": [
+        "field"
+      ],
+      "required": [
         "field"
       ]
     }

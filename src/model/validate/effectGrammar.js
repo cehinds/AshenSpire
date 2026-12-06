@@ -17,6 +17,7 @@ import {
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
 import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
+import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
@@ -521,6 +522,10 @@ export function validatePredicate(pred, path, vctx)
         {
             err(`${path}.${key}`, `Unknown field '${key}' on predicate '${pred.p}'`);
         }
+    }
+    for (const problem of MissingRequiredFields(pred, VocabEntry(VOCAB_KINDS.conditions, pred.p), path))
+    {
+        err(path, problem);
     }
     const PRED_OF = VocabEntry(VOCAB_KINDS.conditions, pred.p)?.of ?? [
         'self',

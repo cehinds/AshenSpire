@@ -12,6 +12,7 @@ import {
     VocabMacros,
     VocabScoped,
 } from '../ruleVocab.js';
+import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { describe, isPlainObject } from './shared.js';
 
 const COMPARE_PARTS = 3;
@@ -101,7 +102,8 @@ export function ValidateValueOperand(operand, path, vctx)
         return;
     }
     checkAllowedFields(operand, entry, path, err);
-    if (entry.of && !entry.of.includes(operand.of))
+    MissingRequiredFields(operand, entry, path).forEach((problem) => err(path, problem));
+    if (entry.of && operand.of !== undefined && !entry.of.includes(operand.of))
     {
         err(`${path}.of`, `Unknown entity ref '${operand.of}' (allowed: ${entry.of.join(', ')})`);
     }

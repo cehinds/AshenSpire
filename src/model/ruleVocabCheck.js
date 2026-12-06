@@ -8,6 +8,8 @@ const PRE_DISPATCH_FLAG = 'preDispatch';
 const WORDS_FIELD = 'words';
 const ID_FIELD = 'id';
 const FLAGS_FIELD = 'flags';
+const FIELDS_FIELD = 'fields';
+const REQUIRED_FIELD = 'required';
 
 function isPlainObject(value)
 {
@@ -40,6 +42,14 @@ function entryProblems(kind, entry, position)
         problems.push(`${label} (${entry[ID_FIELD]}) flags must be an object`);
     }
     const resolvedBeforeHandlers = entry[FLAGS_FIELD]?.[PRE_DISPATCH_FLAG] === true;
+    const accepted = entry[FIELDS_FIELD] ?? [];
+    const stranded = (entry[REQUIRED_FIELD] ?? []).filter((field) => !accepted.includes(field));
+    if (stranded.length > 0)
+    {
+        problems.push(
+            `${label} (${entry[ID_FIELD]}) requires fields it does not accept: ${stranded.join(', ')}`,
+        );
+    }
     const needsHandler = KINDS_WITH_HANDLERS.includes(kind)
         && entry[MACRO_FIELD] === undefined
         && !resolvedBeforeHandlers;
@@ -107,7 +117,13 @@ export function ValidateMacros(macros)
     return [...problems, ...duplicateProblems('macro', macros)];
 }
 
-const FIELDS_FIELD = 'fields';
+/** The `required` fields of an entry that a use leaves out, as problem strings. */
+export function MissingRequiredFields(use, entry, path)
+{
+    return (entry[REQUIRED_FIELD] ?? [])
+        .filter((field) => use[field] === undefined)
+        .map((field) => `${path}.${field} is required by '${entry[ID_FIELD]}'`);
+}
 const CONDITION_KEY = 'p';
 const SUBCONDITION_LISTS = Object.freeze(['preds']);
 const SUBCONDITION_SINGLES = Object.freeze(['pred']);
@@ -115,9 +131,10 @@ const SUBCONDITION_SINGLES = Object.freeze(['pred']);
 function fieldProblems(node, entry, path)
 {
     const allowed = new Set([CONDITION_KEY, ...(entry[FIELDS_FIELD] ?? [])]);
-    return Object.keys(node)
+    const stray = Object.keys(node)
         .filter((key) => !allowed.has(key))
         .map((key) => `${path}.${key} is not a field of '${node[CONDITION_KEY]}'`);
+    return [...stray, ...MissingRequiredFields(node, entry, path)];
 }
 
 function subconditions(node, path)

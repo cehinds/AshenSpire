@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validatePredicate } from '../src/model/validate.js';
+import { ValidateConditionTree, ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
 
 const KNOWN_TAG = 'fixture.knownTag';
 const KNOWN_STATUS = 'fixture.knownStatus';
@@ -92,4 +93,41 @@ test('the new conditions nest inside all, any and not', () =>
     assert.deepEqual(check(nested), { errors: [], warnings: [] });
     nested.preds[0] = compare(count({ zone: 'nowhere' }), 'ge', 2);
     assert.equal(check(nested).errors.length, 1);
+});
+
+test('a field a condition entry marks required must be given, for every condition', () =>
+{
+    const missing = (condition) => check(condition).errors.map((error) => error.message).join('|');
+    assert.match(missing({ p: 'tagOn', tag: KNOWN_TAG }), /\.of is required by 'tagOn'/);
+    assert.match(missing({ p: 'inZone', card: 'self', zone: 'hand' }), /\.of is required by 'inZone'/);
+    assert.match(missing({ p: 'inZone', zone: 'hand', of: 'owner' }), /\.card is required by 'inZone'/);
+    assert.match(missing({ p: 'compare' }), /\.args is required by 'compare'/);
+    assert.match(missing({ p: 'macro' }), /\.id is required by 'macro'/);
+    assert.match(missing({ p: 'hasStatus', of: 'self' }), /\.status is required by 'hasStatus'/);
+    assert.match(missing({ p: 'random' }), /\.pct is required by 'random'/);
+    assert.match(missing({ p: 'not' }), /\.pred is required by 'not'/);
+});
+
+test('a value source must be given its required fields', () =>
+{
+    const missing = (source) => check(compare(source, 'eq', 1)).errors.map((error) => error.message).join('|');
+    assert.match(missing({ f: 'count', of: 'owner' }), /\.zone is required by 'count'/);
+    assert.match(missing({ f: 'count', zone: 'hand' }), /\.of is required by 'count'/);
+    assert.match(missing({ f: 'resource', of: 'self' }), /\.key is required by 'resource'/);
+    assert.match(missing({ f: 'eventValue' }), /\.field is required by 'eventValue'/);
+});
+
+test('a vocabulary entry cannot require a field it does not accept', () =>
+{
+    const problems = ValidateVocabulary('conditions', [
+        { id: 'fixtureCheck', words: 'w', handler: 'h', fields: ['a'], required: ['a', 'b'] },
+    ]);
+    assert.match(problems[0], /requires fields it does not accept: b/);
+});
+
+test('a macro body missing a required field is named', () =>
+{
+    const entries = [{ id: 'random', words: 'w', handler: 'h', fields: ['pct'], required: ['pct'] }];
+    const problems = ValidateConditionTree({ p: 'random' }, entries, 'macros.fixtureM');
+    assert.match(problems[0], /macros\.fixtureM\.pct is required by 'random'/);
 });
