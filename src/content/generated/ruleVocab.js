@@ -907,62 +907,179 @@ export const ruleVocab = {
     {
       "id": "add",
       "words": "the sum of these",
-      "handler": "add"
+      "handler": "add",
+      "scope": "formula"
     },
     {
       "id": "mul",
       "words": "these multiplied together",
-      "handler": "mul"
+      "handler": "mul",
+      "scope": "formula"
     },
     {
       "id": "percentMaxHp",
       "words": "a share of max health",
-      "handler": "percentMaxHp"
+      "handler": "percentMaxHp",
+      "scope": "formula"
     },
     {
       "id": "missingHp",
       "words": "the health someone is missing",
-      "handler": "missingHp"
+      "handler": "missingHp",
+      "scope": "formula"
     },
     {
       "id": "missingMana",
       "words": "the Mana someone is missing",
-      "handler": "missingMana"
+      "handler": "missingMana",
+      "scope": "formula"
     },
     {
       "id": "stacks",
       "words": "the stacks of a status",
-      "handler": "stacks"
+      "handler": "stacks",
+      "scope": "formula"
     },
     {
       "id": "energySpent",
       "words": "the Stamina spent",
-      "handler": "energySpent"
+      "handler": "energySpent",
+      "scope": "formula"
     },
     {
       "id": "blockOf",
       "words": "someone's Block",
-      "handler": "blockOf"
+      "handler": "blockOf",
+      "scope": "formula"
     },
     {
       "id": "hpOf",
       "words": "someone's health",
-      "handler": "hpOf"
+      "handler": "hpOf",
+      "scope": "formula"
     },
     {
       "id": "cardsPlayedThisTurn",
       "words": "the cards played this turn",
-      "handler": "cardsPlayedThisTurn"
+      "handler": "cardsPlayedThisTurn",
+      "scope": "formula"
     },
     {
       "id": "metric",
       "words": "a combat count",
-      "handler": "metric"
+      "handler": "metric",
+      "scope": "formula"
     },
     {
       "id": "traitBonus",
       "words": "a card trait bonus on a base amount",
-      "handler": "traitBonus"
+      "handler": "traitBonus",
+      "scope": "formula"
+    },
+    {
+      "id": "count",
+      "words": "the number of cards in a zone",
+      "scope": "condition",
+      "handler": "count",
+      "fields": [
+        "zone",
+        "of",
+        "tag",
+        "type",
+        "cost"
+      ],
+      "of": [
+        "owner",
+        "opponent",
+        "any"
+      ]
+    },
+    {
+      "id": "stat",
+      "words": "an attribute or stat",
+      "scope": "condition",
+      "handler": "stat",
+      "fields": [
+        "of",
+        "key"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ]
+    },
+    {
+      "id": "resource",
+      "words": "a resource pool",
+      "scope": "condition",
+      "handler": "resource",
+      "fields": [
+        "of",
+        "key"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ],
+      "keys": [
+        "hp",
+        "sp",
+        "mp",
+        "block"
+      ],
+      "entityFields": {
+        "hp": "hp",
+        "sp": "stamina",
+        "mp": "mana",
+        "block": "block"
+      }
+    },
+    {
+      "id": "hpPct",
+      "words": "the share of health left",
+      "scope": "condition",
+      "handler": "hpPct",
+      "fields": [
+        "of"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ]
+    },
+    {
+      "id": "statusStacks",
+      "words": "the stacks of a status",
+      "scope": "condition",
+      "handler": "statusStacks",
+      "fields": [
+        "of",
+        "status"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ]
+    },
+    {
+      "id": "turn",
+      "words": "the turn number",
+      "scope": "condition",
+      "handler": "turn",
+      "fields": []
+    },
+    {
+      "id": "eventValue",
+      "words": "a number carried by the event",
+      "scope": "condition",
+      "handler": "eventValue",
+      "fields": [
+        "field"
+      ]
     }
   ],
   "operators": [

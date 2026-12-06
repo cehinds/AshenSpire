@@ -76,6 +76,18 @@ export function ExpandedVocabMacros(kind, vocab = ruleVocab)
 /** The shipped condition macros, expanded once at load. */
 export const conditionMacroTrees = ExpandedVocabMacros('conditions');
 
+/** The value scopes: a formula op in an amount, or a value a condition reads. */
+export const VALUE_SCOPES = Object.freeze({
+    formula: 'formula',
+    condition: 'condition',
+});
+
+/** A vocabulary holding only the entries of one scope, for the load checks. */
+export function VocabScoped(kind, scope, vocab = ruleVocab)
+{
+    return { [kind]: VocabEntries(kind, vocab).filter((entry) => entry.scope === scope) };
+}
+
 /** One entry by id, or undefined. */
 export function VocabEntry(kind, id, vocab = ruleVocab)
 {
