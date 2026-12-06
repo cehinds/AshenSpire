@@ -45,13 +45,18 @@ export async function InstallLabelParentsSave()
         },
         tell: toast,
     });
+    let unsaved = false;
     try
     {
-        await sync.Load();
+        unsaved = await sync.Load();
     }
     catch
     {
         return;
     }
     LabelStore.Subscribe((what) => onChange(sync, what));
+    if (unsaved)
+    {
+        sync.Save();
+    }
 }

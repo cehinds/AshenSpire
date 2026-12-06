@@ -39,6 +39,7 @@ function setup(initial)
     };
     const store = {
         Mapping: () => state.mapping,
+        HasKeptMapping: () => false,
         AdoptMapping: (mapping) =>
         {
             state.mapping = {
@@ -212,4 +213,56 @@ test('undo after a merge cannot drop the other tab change', () =>
         x: 'mine',
         y: 'theirs',
     });
+});
+
+test('a failed save, then a reload with the server back, keeps the change and saves it', async () =>
+{
+    const storage = memoryStorage();
+    const disk = { text: fileOf({ a: 'x' }) };
+    let serverUp = false;
+    const api = {
+        ReadFile: async () => disk.text,
+        SaveFile: async (path, text) =>
+        {
+            if (!serverUp)
+            {
+                throw new Error('no server');
+            }
+            disk.text = text;
+        },
+    };
+    const make = () =>
+    {
+        const store = CreateLabelState({
+            fileMapping: JSON.parse(disk.text),
+            storage,
+        });
+        const sync = CreateParentsSync({
+            api,
+            store,
+            settings: {
+                file: FILE,
+                indent: INDENT,
+            },
+            tell: () => {},
+        });
+        return {
+            store,
+            sync,
+        };
+    };
+    const first = make();
+    await first.sync.Load();
+    first.store.SetParent('b', 'mine');
+    assert.equal(await first.sync.Save(), false);
+    serverUp = true;
+    const second = make();
+    assert.equal(await second.sync.Load(), true);
+    assert.equal(second.store.Mapping().parents.b, 'mine');
+    assert.equal(await second.sync.Save(), true);
+    assert.deepEqual(JSON.parse(disk.text).parents, {
+        a: 'x',
+        b: 'mine',
+    });
+    assert.equal(second.store.HasKeptMapping(), false);
 });

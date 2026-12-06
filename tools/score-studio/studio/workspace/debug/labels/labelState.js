@@ -103,6 +103,8 @@ export function CreateLabelState({
 
     return {
         Mapping: () => mapping,
+        /** True while this browser holds a mapping the shared file has not taken yet. */
+        HasKeptMapping: () => keepMapping,
         Choice: () => choice,
         Version: () => version,
         CanUndo: () => undoStack.length > 0,

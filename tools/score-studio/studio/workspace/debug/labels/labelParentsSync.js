@@ -3,7 +3,7 @@
 import { MergeMappings } from './labelParentsMerge.js';
 
 /**
- * api: { ReadFile, SaveFile }; store: { Mapping, AdoptMapping, MergeMapping, ClearStoredMapping };
+ * api: { ReadFile, SaveFile }; store: { Mapping, HasKeptMapping, AdoptMapping, MergeMapping, ClearStoredMapping };
  * settings: { file, indent }; tell(key, tokens) shows a toast.
  */
 export function CreateParentsSync({ api, store, settings, tell })
@@ -46,11 +46,21 @@ export function CreateParentsSync({ api, store, settings, tell })
     }
 
     return {
-        /** Reads the file and adopts it as the mapping; throws when it cannot be read. */
+        /**
+         * Reads the file and adopts it as the mapping; throws when it cannot be read. A copy this
+         * browser kept (a save that failed) is merged onto the file, and true says it is unsaved.
+         */
         async Load()
         {
             baseText = await api.ReadFile(settings.file);
-            store.AdoptMapping(JSON.parse(baseText));
+            const shared = JSON.parse(baseText);
+            if (!store.HasKeptMapping())
+            {
+                store.AdoptMapping(shared);
+                return false;
+            }
+            store.MergeMapping(MergeMappings(shared, store.Mapping(), shared));
+            return true;
         },
         /** Saves the mapping; true when the file took it. */
         async Save()
