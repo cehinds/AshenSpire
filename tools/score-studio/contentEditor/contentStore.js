@@ -91,7 +91,11 @@ export class ContentStore
         }
         await Promise.all(paths.map((path) => this.Load(path)));
         await this.LoadFilterTemplates(folder, filter);
-        return paths.filter((path) => this.PassesFilter(folder, path, this.Root(path)));
+        return paths.filter((path) => this.PassesFilter(
+            folder,
+            path,
+            this.Root(path)
+        ));
     }
 
     // A filter that names a templates kind reads each sheet resolved over its template, since a
@@ -111,7 +115,11 @@ export class ContentStore
     }
 
     // True when the file's value, resolved over its template, passes the folder's filter.
-    PassesFilter(folder, path, value)
+    PassesFilter(
+        folder,
+        path,
+        value
+    )
     {
         const templates = this.filterTemplates.get(folder);
         const resolved = templates
@@ -137,7 +145,11 @@ export class ContentStore
         const filter = this.folderFilters?.[folder];
         return this.LoadedFiles()
             .filter((file) => file.path.startsWith(start))
-            .filter((file) => !filter || this.PassesFilter(folder, file.path, file.value))
+            .filter((file) => !filter || this.PassesFilter(
+                folder,
+                file.path,
+                file.value
+            ))
             .sort((first, second) => first.path.localeCompare(second.path))
             .map((file) => file.value);
     }
