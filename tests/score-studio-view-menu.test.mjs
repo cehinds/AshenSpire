@@ -9,7 +9,15 @@ const VIEW_SECTION = 'view';
 const LAYOUTS_SECTION = 'layouts';
 const TOOL_WINDOWS = ['U', 'P', 'D', 'K', 'N', 'Y', 'L', 'OUT', 'F'];
 const OTHER_WINDOWS = ['J', 'X:rules', 'X:effects', 'X:sandbox', 'X:weights', 'X:design'];
-const GALLERY_PANES = ['gallery', 'C:loadout', 'C:deck', 'C:class', 'C:card', 'C:item'];
+const GALLERY_PANES = [
+    'gallery',
+    'C:loadout',
+    'C:deck',
+    'C:class',
+    'C:card',
+    'C:item',
+    'C:character',
+];
 const CARD_SECTIONS = ['E2', 'E3', 'E4', 'E6', 'E5'];
 const INSPECTOR_VIEW_PREFIX = 'menu-window-';
 

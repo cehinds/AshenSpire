@@ -1,4 +1,4 @@
-// The workspace menu bar (A2): File Edit View Git Tools Window Help on the mockup's buttons. Each
+// The workspace menu bar (A2): File Edit View Content Debug Git Tools Window Help. Each
 // row runs a Studio command through RunMenuCommand (menuMap.json says which); the rows come from
 // menuModel.js, and what is off right now follows the command's own button.
 import topbar from '../config/topbar.json' with { type: 'json' };
@@ -40,6 +40,7 @@ import {
     BuildMergedRows,
 } from './menuModel.js';
 import { ViewMenuItems } from '../status/viewScale.js';
+import { ContentMenuActions } from './contentMenuActions.js';
 import { PaneRow } from './windowPanes.js';
 import {
     LayoutRows,
@@ -84,6 +85,7 @@ function clickRow(entry)
 const ACTIONS = {
     pane: PaneRow,
     clickId: clickRow,
+    ...ContentMenuActions,
     manageBranches: () => ({
         label: DeployText(Words.topbar.manageBranches),
         run: ManageBranches,

@@ -160,11 +160,51 @@ test('every head and word key in the menu map resolves to text', () =>
     [...labelKeys, ...heads].forEach((key) => assert.notEqual(StudioText(key), key, key));
 });
 
-test('the menu bar names the mockup menus plus Debug before Git and keeps the Window menu shown', () =>
+test('the menu bar names File, Edit, View, Content, Debug, Git, Tools, Window, Help', () =>
 {
-    assert.deepEqual(menuMap.heads, ['File', 'Edit', 'View', 'Debug', 'Git', 'Tools', 'Window', 'Help']);
+    assert.deepEqual(
+        menuMap.heads,
+        ['File', 'Edit', 'View', 'Content', 'Debug', 'Git', 'Tools', 'Window', 'Help'],
+    );
     assert.equal(menuMap.lockedMenu, 'Window');
     assert.deepEqual(Object.keys(menuMap.menus), menuMap.heads);
+});
+
+test('File lists Project before New, wires New loadout, and Content covers all content kinds', () =>
+{
+    const fileHeads = menuMap.menus.File
+        .filter((entry) => entry.head)
+        .map((entry) => entry.head);
+    assert.deepEqual(fileHeads, [
+        'workspaceTopbar.menus.heads.project',
+        'workspaceTopbar.menus.heads.new',
+    ]);
+    assert.ok(menuMap.menus.File.some((entry) => entry.action === 'newLoadout'));
+
+    const contentHeads = menuMap.menus.Content
+        .filter((entry) => entry.head)
+        .map((entry) => entry.head);
+    assert.deepEqual(contentHeads, [
+        'workspaceTopbar.menus.heads.cards',
+        'workspaceTopbar.menus.heads.deck',
+        'workspaceTopbar.menus.heads.loadouts',
+        'workspaceTopbar.menus.heads.items',
+        'workspaceTopbar.menus.heads.classes',
+        'workspaceTopbar.menus.heads.characters',
+    ]);
+
+    const ruleSections = mapEntries()
+        .filter((entry) => entry.action === 'rulesSection')
+        .map((entry) => entry.arg);
+    assert.ok(ruleSections.length > 0);
+    ruleSections.forEach((sectionId) =>
+    {
+        const sectionFile = fileURLToPath(
+            new URL(`../tools/score-studio/contentEditor/sections/${sectionId}.json`, import.meta.url),
+        );
+        const section = JSON.parse(readFileSync(sectionFile, 'utf8'));
+        assert.equal(section.id, sectionId, `rulesSection ${sectionId} exists`);
+    });
 });
 
 // The menu model: rows from the map, with Studio's state handed in.
