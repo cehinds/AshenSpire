@@ -13,16 +13,23 @@
 // Headless: no document/window/localStorage/timers.
 
 import { ValueHandlers } from './formulaHandlers.js';
-import { AssertVocabHandlers, VALUE_SCOPES, VOCAB_KINDS, VocabEntries, VocabScoped } from './ruleVocab.js';
+import {
+  AssertVocabHandlers,
+  VALUE_SCOPES,
+  VOCAB_KINDS,
+  VocabEntries,
+  VocabScoped,
+} from './ruleVocab.js';
 
 const FORMULA_VOCAB = VocabScoped(VOCAB_KINDS.values, VALUE_SCOPES.formula);
-export const FORMULA_OPS = Object.freeze(VocabEntries(VOCAB_KINDS.values, FORMULA_VOCAB).map((entry) => entry.id));
+const FORMULA_ENTRIES = VocabEntries(VOCAB_KINDS.values, FORMULA_VOCAB);
+export const FORMULA_OPS = Object.freeze(FORMULA_ENTRIES.map((entry) => entry.id));
 
 // Every value the vocabulary names must have a handler, or the model does not load.
 const VALUE_HANDLERS = ValueHandlers();
 AssertVocabHandlers(VOCAB_KINDS.values, VALUE_HANDLERS, FORMULA_VOCAB);
 const VALUE_HANDLER_BY_OP = Object.freeze(Object.fromEntries(
-  VocabEntries(VOCAB_KINDS.values, FORMULA_VOCAB).map((entry) => [entry.id, VALUE_HANDLERS[entry.handler]]),
+  FORMULA_ENTRIES.map((entry) => [entry.id, VALUE_HANDLERS[entry.handler]]),
 ));
 
 // Entity references usable in a formula's `of` field.

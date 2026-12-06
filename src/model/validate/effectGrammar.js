@@ -523,7 +523,8 @@ export function validatePredicate(pred, path, vctx)
             err(`${path}.${key}`, `Unknown field '${key}' on predicate '${pred.p}'`);
         }
     }
-    for (const problem of MissingRequiredFields(pred, VocabEntry(VOCAB_KINDS.conditions, pred.p), path))
+    const conditionEntry = VocabEntry(VOCAB_KINDS.conditions, pred.p);
+    for (const problem of MissingRequiredFields(pred, conditionEntry, path))
     {
         err(path, problem);
     }

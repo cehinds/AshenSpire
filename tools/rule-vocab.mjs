@@ -5,7 +5,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
-import { ValidateMacroBodies, ValidateMacros, ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
+import {
+    ValidateMacroBodies,
+    ValidateMacros,
+    ValidateVocabulary,
+} from '../src/model/ruleVocabCheck.js';
 import { ExpandConditionMacros } from '../src/model/ruleMacros.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,9 +34,8 @@ function readMacros(config, root, vocabularies, problems)
         const bodyProblems = kind === CONDITIONS_KIND
             ? ValidateMacroBodies(macros[kind], vocabularies[kind] ?? [])
             : [];
-        problems.push(
-            ...[...ValidateMacros(macros[kind]), ...bodyProblems].map((problem) => `${fileName}: ${problem}`),
-        );
+        const found = [...ValidateMacros(macros[kind]), ...bodyProblems];
+        problems.push(...found.map((problem) => `${fileName}: ${problem}`));
     }
     return macros;
 }

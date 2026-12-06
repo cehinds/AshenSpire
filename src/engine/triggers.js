@@ -184,7 +184,17 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   if (!player) return; // run-level contexts have no combat trigger sources
   const pKey = ownerKeyFor(ctx, player);
   const schedule = (key, trigger, owner, after, origin, selfCard) => {
-    const fired = maybeFire(ctx, key, trigger, owner, event, origin, rangeCarrier, selfCard); if (fired) after?.();
+    const fired = maybeFire(
+      ctx,
+      key,
+      trigger,
+      owner,
+      event,
+      origin,
+      rangeCarrier,
+      selfCard,
+    );
+    if (fired) after?.();
   };
 
   // A heal names its seat (targetPlayerId), so every seat's mounts hear it
@@ -308,7 +318,16 @@ export function fireOwnerHooks(ctx, entity, hookName) {
 
 // Gate a trigger through once / limitPerTurn / if, then enqueue its effects.
 // Returns true if it fired.
-function maybeFire(ctx, key, trigger, owner, event, origin = null, rangeCarrier = null, selfCard = null) {
+function maybeFire(
+  ctx,
+  key,
+  trigger,
+  owner,
+  event,
+  origin = null,
+  rangeCarrier = null,
+  selfCard = null,
+) {
   let st = ctx.triggerState.get(key);
   if (!st) {
     st = { fires: 0, turn: -1, turnFires: 0 };
@@ -322,7 +341,8 @@ function maybeFire(ctx, key, trigger, owner, event, origin = null, rangeCarrier 
   if (trigger.limitPerTurn != null && st.turnFires >= trigger.limitPerTurn) return false;
 
   const target = resolveEventEntity(ctx, event);
-  if (trigger.if && !evalPredicate(ctx, trigger.if, { owner, target, event, selfCard })) return false;
+  const gateContext = { owner, target, event, selfCard };
+  if (trigger.if && !evalPredicate(ctx, trigger.if, gateContext)) return false;
 
   st.fires += 1;
   st.turnFires += 1;

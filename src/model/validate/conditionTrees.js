@@ -53,15 +53,24 @@ function checkCountFilters(operand, path, vctx)
     if (cost !== undefined)
     {
         const operatorIds = VocabIds(VOCAB_KINDS.operators);
-        const valid = isPlainObject(cost) && operatorIds.includes(cost.op) && Number.isFinite(cost.value);
+        const valid = isPlainObject(cost)
+            && operatorIds.includes(cost.op)
+            && Number.isFinite(cost.value);
         if (!valid)
         {
-            err(`${path}.cost`, 'cost needs an operator from the operators vocabulary and a number');
+            err(
+                `${path}.cost`,
+                'cost needs an operator from the operators vocabulary and a number',
+            );
         }
     }
     if (OPPONENT_SIDES.includes(operand.of))
     {
-        vctx.warn?.(path, `'${operand.of}' reads an opponent's card zones, which a fight does not hold, so a compare over it is false`);
+        vctx.warn?.(
+            path,
+            `'${operand.of}' reads an opponent's card zones, which a fight does not hold, `
+                + 'so a compare over it is false',
+        );
     }
 }
 
@@ -127,7 +136,8 @@ function validateCompare(pred, path, vctx)
     {
         err(
             `${path}.args[${OPERATOR_POSITION}]`,
-            `Unknown operator '${pred.args[OPERATOR_POSITION]}' (allowed: ${operatorIds.join(', ')})`,
+            `Unknown operator '${pred.args[OPERATOR_POSITION]}' `
+                + `(allowed: ${operatorIds.join(', ')})`,
         );
     }
     ValidateValueOperand(pred.args[0], `${path}.args[0]`, vctx);
@@ -138,7 +148,10 @@ function validateTagOn(pred, path, vctx)
 {
     if (typeof pred.tag !== 'string' || !vctx.nodeIds?.has(pred.tag))
     {
-        vctx.err(`${path}.tag`, `Unknown tag '${pred.tag}' - not a node in content/source/nodes.csv`);
+        vctx.err(
+            `${path}.tag`,
+            `Unknown tag '${pred.tag}' - not a node in content/source/nodes.csv`,
+        );
     }
 }
 
@@ -147,7 +160,10 @@ function validateInZone(pred, path, vctx)
     const cardRefs = condition('conditions', 'inZone').cards ?? [];
     if (!cardRefs.includes(pred.card))
     {
-        vctx.err(`${path}.card`, `Unknown card ref '${pred.card}' (allowed: ${cardRefs.join(', ')})`);
+        vctx.err(
+            `${path}.card`,
+            `Unknown card ref '${pred.card}' (allowed: ${cardRefs.join(', ')})`,
+        );
     }
     if (!PILES.includes(pred.zone))
     {
@@ -155,7 +171,10 @@ function validateInZone(pred, path, vctx)
     }
     if (OPPONENT_SIDES.includes(pred.of))
     {
-        vctx.warn?.(path, `'${pred.of}' reads an opponent's card zones, which a fight does not hold`);
+        vctx.warn?.(
+            path,
+            `'${pred.of}' reads an opponent's card zones, which a fight does not hold`,
+        );
     }
 }
 

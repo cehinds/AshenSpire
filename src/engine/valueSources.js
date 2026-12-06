@@ -140,7 +140,8 @@ function cardMatches(holder, card, node)
     }
     if (node.cost !== undefined)
     {
-        return CompareNumbers(node.cost.op, NumericStaminaCost(resolved, undefined), node.cost.value);
+        const price = NumericStaminaCost(resolved, undefined);
+        return CompareNumbers(node.cost.op, price, node.cost.value);
     }
     return true;
 }
@@ -159,7 +160,8 @@ function count(ctx, node, pctx)
     {
         return undefined;
     }
-    const holders = PileHolders(ctx, pctx, node.of).filter((holder) => Array.isArray(holder.piles[node.zone]));
+    const holders = PileHolders(ctx, pctx, node.of)
+        .filter((holder) => Array.isArray(holder.piles[node.zone]));
     if (holders.length === 0)
     {
         return undefined;
@@ -249,7 +251,8 @@ export function ConditionValueVocab()
 /** The number a value source reads in this context, or undefined when it cannot be resolved. */
 export function ReadValueSource(ctx, node, pctx, handlers = ValueSourceHandlers())
 {
-    const entry = VocabEntries(VOCAB_KINDS.values, CONDITION_VALUES).find((row) => row.id === node?.f);
+    const entries = VocabEntries(VOCAB_KINDS.values, CONDITION_VALUES);
+    const entry = entries.find((row) => row.id === node?.f);
     if (!entry)
     {
         return undefined;

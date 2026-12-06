@@ -47,7 +47,8 @@ function entryProblems(kind, entry, position)
     if (stranded.length > 0)
     {
         problems.push(
-            `${label} (${entry[ID_FIELD]}) requires fields it does not accept: ${stranded.join(', ')}`,
+            `${label} (${entry[ID_FIELD]}) requires fields it does not accept: `
+                + stranded.join(', '),
         );
     }
     const needsHandler = KINDS_WITH_HANDLERS.includes(kind)
@@ -169,6 +170,10 @@ export function ValidateConditionTree(node, conditionEntries, path)
 export function ValidateMacroBodies(macros, conditionEntries)
 {
     return macros.flatMap((macro) => (
-        ValidateConditionTree(macro[MACRO_BODY_FIELD], conditionEntries, `macros.${macro[MACRO_ID_FIELD]}`)
+        ValidateConditionTree(
+            macro[MACRO_BODY_FIELD],
+            conditionEntries,
+            `macros.${macro[MACRO_ID_FIELD]}`,
+        )
     ));
 }
