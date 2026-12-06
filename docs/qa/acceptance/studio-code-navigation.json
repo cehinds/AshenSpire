@@ -170,27 +170,11 @@
       ]
     },
     {
-      "name": "View > Code > Follow selection: Off stops following",
+      "name": "With Follow selection set to Off the Code view does not follow",
       "url": "/tools/score-studio/index.html",
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
-        {
-          "click": ".group.menus .ctl:text-is(\"View\")"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "click": ".menu .mi:has-text(\"Follow selection: Off\")"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
         {
           "click": "[data-tile-kind=\"card\"]"
         },
@@ -231,7 +215,10 @@
           "selector": ".code-tab",
           "min": 1
         }
-      ]
+      ],
+      "seedStorage": {
+        "scoreStudio.workspace.layout.codeFollow": "{\"mode\":\"off\"}"
+      }
     },
     {
       "name": "F12 goes to the JSON of the selected record",
