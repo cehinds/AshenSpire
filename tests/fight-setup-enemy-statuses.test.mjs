@@ -17,6 +17,9 @@ const GUARDED_ID = 'stitchCrab';
 const EXPANSION_VERSION = 2;
 const BURN = 'burn';
 const BARRIER = 'barrier';
+const SKIP_TURN_STATUS = 'entombed';
+const SKIP_INTENT = 'staggered';
+const STATUS_STACKS = 1;
 const BURN_STACKS = 2;
 const FIRST = 0;
 const SECOND = 1;
@@ -126,4 +129,16 @@ test('an old setup-wide list still adds to every enemy at the fight start', () =
     const combat = fight([SOLDIER_ID, SOLDIER_ID], { enemyStatuses: plan.enemyStatuses });
     assert.equal(combat.enemies[FIRST].statuses[BURN]?.stacks, BURN_STACKS);
     assert.equal(combat.enemies[SECOND].statuses[BURN]?.stacks, BURN_STACKS);
+});
+
+test('a saved status that skips the turn shows on the first intent', () =>
+{
+    const skipRows = [[{ status: SKIP_TURN_STATUS, stacks: STATUS_STACKS }]];
+    const hooked = fight([SOLDIER_ID], {
+        beforeFirstIntents: (started) => SetEnemyStatusTotals(started, skipRows),
+    });
+    assert.equal(hooked.enemies[FIRST].intent.kind, SKIP_INTENT);
+    const after = fight([SOLDIER_ID]);
+    SetEnemyStatusTotals(after, skipRows);
+    assert.notEqual(after.enemies[FIRST].intent.kind, SKIP_INTENT, 'setting it later is too late');
 });

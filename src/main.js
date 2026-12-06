@@ -2167,10 +2167,13 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     enemyDamageMult: cm.damageMult,
     enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
     playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
+    // A saved setup's per-enemy statuses land before turn 1's intents are rolled.
+    beforeFirstIntents: fightSetupPlan
+      ? (started) => SetEnemyStatusTotals(started, fightSetupPlan.enemyStatusRows)
+      : null,
   }));
   if (fightSetupPlan && !savedSnapshot && !prebuilt) {
     ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp, fightSetupPlan.enemyMaxHp);
-    SetEnemyStatusTotals(combat, fightSetupPlan.enemyStatusRows);
   }
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
