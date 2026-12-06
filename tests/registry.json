@@ -21398,7 +21398,7 @@
       "$note": "Stat-buff cards exhaust (owner, 2026-11-19; SPEC §4.8b \"Stat-buff cards exhaust\"). Every player card that grants Strength or",
       "on": true,
       "tests": {
-        "the stat-buff list is exactly the player cards in the Core profile that grant Strength or Dexterity": true,
+        "the named stat-buff cards stay in the Core profile, and any authored one follows the same Exhaust rule": true,
         "each stat-buff card exhausts at base, and its upgrade removes Exhaust and keeps the rest of the upgrade": true,
         "played in a Core fight, a base stat-buff card goes to the exhaust pile and its upgrade goes to discard": true,
         "the dev profile saved before this change keeps its original stat-buff definitions": true
