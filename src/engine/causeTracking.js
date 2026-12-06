@@ -14,7 +14,8 @@ export const CAUSE_KINDS = Object.freeze({
     trigger: 'trigger',
 });
 
-const CONFIG_PATH_MISSING = 'Cause tracking needs balance.combatRules.causeTracking or explicit limits';
+const CONFIG_PATH_MISSING =
+    'Cause tracking needs balance.combatRules.causeTracking or explicit limits';
 const FIRST_ID = 1;
 
 // combat object -> tracker. A weak key, so a dropped combat frees its causes.

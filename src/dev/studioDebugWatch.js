@@ -74,8 +74,9 @@ function phasesOf(combat, fighter)
     return list.map((phase, index) => (
         {
             ...pickFields(phase, spec.fields),
-            fired: (fired?.get?.(spec.firedKey.replace('{id}', fighter.id).replace('{index}', index))
-                ?.[spec.firedField] ?? FIRST_COUNT) > FIRST_COUNT,
+            fired:
+                (fired?.get?.(spec.firedKey.replace('{id}', fighter.id).replace('{index}', index))
+                    ?.[spec.firedField] ?? FIRST_COUNT) > FIRST_COUNT,
         }
     ));
 }
@@ -132,7 +133,10 @@ function pileCountsOf(combat)
     ]));
 }
 
-/** The fight's live state: { turn, phase, result, sides, piles: { name: [cardId] }, pileCounts }. */
+/**
+ * The fight's live state: { turn, phase, result, sides, piles: { name: [cardId] }, pileCounts
+ * }.
+ */
 export function WatchSnapshot(combat)
 {
     return {

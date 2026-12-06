@@ -46,9 +46,12 @@ function capOf(combat, fighter, field)
 function clamped(combat, fighter, field, value)
 {
     const cap = capOf(combat, fighter, field);
-    return Math.max(NO_ITEMS, cap === null || cap === undefined
-        ? value
-        : Math.min(value, cap));
+    return Math.max(
+        NO_ITEMS,
+        cap === null || cap === undefined
+            ? value
+            : Math.min(value, cap),
+    );
 }
 
 // A fighter's HP changes through the engine's own loss and heal, so death and events are normal.
@@ -126,7 +129,9 @@ function valueProblem(rule, value, definition)
 function reserveProblem(definition, rule)
 {
     const moves = definition?.[rule.movesPath] ?? {};
-    const locked = new Set(Object.keys(moves).filter((id) => moves[id]?.[rule.lockedFlag] === true));
+    const locked = new Set(
+        Object.keys(moves).filter((id) => moves[id]?.[rule.lockedFlag] === true),
+    );
     const unlocked = new Set((definition?.[rule.phasesPath] ?? [])
         .flatMap((phase) => phase?.[rule.unlockField] ?? []));
     const allUnlocked = [...locked].every((id) => unlocked.has(id));
@@ -136,7 +141,8 @@ function reserveProblem(definition, rule)
         : patch.reasons.reserveRule;
 }
 
-// The definition with one field set (the field must exist): a clone, so the registry's own stays whole.
+// The definition with one field set (the field must exist): a clone, so the registry's own stays
+// whole.
 function withField(definition, path, value)
 {
     const next = structuredClone(definition);
@@ -188,12 +194,16 @@ function applyDef(combat, change)
 
 function recordChanges(changes, kind)
 {
-    return changes.filter((change) => change.kind === patch.kinds.record
-        && change.record === kind);
+    return changes.filter((change) =>
+        change.kind === patch.kinds.record
+        && change.record === kind
+    );
 }
 
-// A fight under a game profile reads its cards from the profile's content. The profile is hashed and
-// saved, so the authored record is laid over it in a debug-only overlay instead (model/debugOverlay.js).
+// A fight under a game profile reads its cards from the profile's content. The profile is hashed
+// and
+// saved, so the authored record is laid over it in a debug-only overlay instead
+// (model/debugOverlay.js).
 export function ReplaceProfileRecord(combat, section, record)
 {
     if (!Array.isArray(combat.gameProfile?.content?.[section]))
@@ -329,22 +339,28 @@ export function CreatePatcher({
         // A retry belongs to the fight the edit was made in; a rewound or restarted one is not it.
         if (fight && request.fight && fight !== request.fight)
         {
-            finish(request, request.changes.map((change) => (
-                {
-                    change,
-                    reason: patch.reasons.replaced,
-                }
-            )));
+            finish(
+                request,
+                request.changes.map((change) => (
+                    {
+                        change,
+                        reason: patch.reasons.replaced,
+                    }
+                )),
+            );
             return;
         }
         if (!fight)
         {
-            finish(request, request.changes.map((change) => (
-                {
-                    change,
-                    reason: patch.reasons.noFight,
-                }
-            )));
+            finish(
+                request,
+                request.changes.map((change) => (
+                    {
+                        change,
+                        reason: patch.reasons.noFight,
+                    }
+                )),
+            );
             return;
         }
         const screen = screenOf(fight);
@@ -352,12 +368,15 @@ export function CreatePatcher({
         {
             if (tries >= patch.safePoint.maxTries)
             {
-                finish(request, request.changes.map((change) => (
-                    {
-                        change,
-                        reason: patch.reasons.timeout,
-                    }
-                )));
+                finish(
+                    request,
+                    request.changes.map((change) => (
+                        {
+                            change,
+                            reason: patch.reasons.timeout,
+                        }
+                    )),
+                );
                 return;
             }
             win.setTimeout(() => attempt(request, tries + ONE), patch.safePoint.retryMs);
@@ -369,7 +388,8 @@ export function CreatePatcher({
     }
 
     return {
-        // Applies changes at once, for a replay that is already at a safe point; returns the failures.
+        // Applies changes at once, for a replay that is already at a safe point; returns the
+        // failures.
         Apply(changes)
         {
             const fight = combat();
@@ -381,14 +401,15 @@ export function CreatePatcher({
             return failures;
         },
         handlers: {
-            [toGame.apply]: (payload) => attempt({
-                requestId: payload?.requestId,
-                fight: combat(),
-                changes: Array.isArray(payload?.changes)
-                    ? payload.changes
-                    : [],
-                now: Boolean(payload?.now),
-            }, NO_ITEMS),
+            [toGame.apply]: (payload) =>
+                attempt({
+                    requestId: payload?.requestId,
+                    fight: combat(),
+                    changes: Array.isArray(payload?.changes)
+                        ? payload.changes
+                        : [],
+                    now: Boolean(payload?.now),
+                }, NO_ITEMS),
         },
     };
 }

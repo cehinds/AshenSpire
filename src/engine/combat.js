@@ -1014,7 +1014,8 @@ const debugActionHooks = {
     },
 };
 
-// Puts a card's upgrade fields back as a debug action captured them; null means the field was absent.
+// Puts a card's upgrade fields back as a debug action captured them; null means the field was
+// absent.
 function RestoreInstance(combat, args)
 {
     const card = Object.values(combat.piles).flat()
@@ -1032,7 +1033,11 @@ function RestoreInstance(combat, args)
         }
         card[field] = structuredClone(args[field]);
     });
-    combat.emit('cardModified', { cardInstanceId: card.instanceId, cardId: card.cardId, changes: { restored: true } });
+    combat.emit('cardModified', {
+        cardInstanceId: card.instanceId,
+        cardId: card.cardId,
+        changes: { restored: true },
+    });
 }
 
 // An upgrade the way the game gives one: with card ranks on (Core) the next step of the upgrade
@@ -1056,7 +1061,11 @@ function UpgradeInstance(combat, instanceId)
     {
         card.upgraded = true;
     }
-    combat.emit('cardModified', { cardInstanceId: instanceId, cardId: card.cardId, changes: { upgraded: true } });
+    combat.emit('cardModified', {
+        cardInstanceId: instanceId,
+        cardId: card.cardId,
+        changes: { upgraded: true },
+    });
 }
 
 /** Makes this enemy's next move the named one, as its shown intent (a debug action). */

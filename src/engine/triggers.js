@@ -425,7 +425,13 @@ function firePhase(ctx, enemy, phase, index, event) {
   const phaseCause = Causes.BeginTriggerCause(ctx, key, { kind: 'phase', id: enemy.enemyId });
   try {
     for (const eff of phase.do || []) {
-      ctx.enqueue({ effect: eff, source: enemy, owner: enemy, target: ctx.player, meta: { event } });
+      ctx.enqueue({
+        effect: eff,
+        source: enemy,
+        owner: enemy,
+        target: ctx.player,
+        meta: { event },
+      });
     }
   } finally {
     Causes.EndTriggerCause(phaseCause);

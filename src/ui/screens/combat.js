@@ -4523,7 +4523,10 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     // A debugger changed a value or a definition under the fight: draw it again as it stands.
     Refresh: () => {
       if (busy || enemyPlayback) return;
-      previewMemo.invalidate(); handRenderKey = null; handPreviewCache = { stateKey: null, cards: new Map() }; // a changed definition is not in the state key
+      // a changed definition is not in the state key
+      previewMemo.invalidate();
+      handRenderKey = null;
+      handPreviewCache = { stateKey: null, cards: new Map() };
       render();
     },
   });

@@ -146,7 +146,8 @@ function runStep(combat, spec, step, scope, hooks)
     if (step.zoneMove)
     {
         const { pile } = instanceOf(combat, scope.args.cardInstanceId);
-        MoveCardsById(combat, [scope.args.cardInstanceId], pile, step.zoneMove.to, step.zoneMove.position);
+        const { to, position } = step.zoneMove;
+        MoveCardsById(combat, [scope.args.cardInstanceId], pile, to, position);
         return;
     }
     if (step.call)
@@ -184,7 +185,9 @@ function checkArg(combat, name, kind, value)
     }
     const checks = {
         fighter: () => [combat.player, ...(combat.enemies ?? [])].some((own) => own?.id === value),
-        instance: () => PILE_NAMES.some((pile) => combat.piles[pile].some((own) => own.instanceId === value)),
+        instance: () => PILE_NAMES.some((pile) => (
+            combat.piles[pile].some((own) => own.instanceId === value)
+        )),
         status: () => typeof value === 'string' && combat.registries.statuses.has(value),
         card: () => typeof value === 'string' && combat.registries.cards.has(value),
         pile: () => registry.argTypes.piles.includes(value),
@@ -196,7 +199,9 @@ function checkArg(combat, name, kind, value)
 
 function checkArgs(combat, spec, args)
 {
-    Object.entries(spec.args ?? {}).forEach(([name, kind]) => checkArg(combat, name, kind, args[name]));
+    Object.entries(spec.args ?? {}).forEach(([name, kind]) => (
+        checkArg(combat, name, kind, args[name])
+    ));
 }
 
 /** The named action of a debug command; throws on an unknown id. */
@@ -247,7 +252,10 @@ function capturedValues(combat, spec, args, scope)
     }));
 }
 
-/** The debugAction intent that puts back what this one changes, worked out before it runs, or null. */
+/**
+ * The debugAction intent that puts back what this one changes, worked out before it runs, or
+ * null.
+ */
 export function RevertOf(combat, intent)
 {
     const spec = DebugActionSpec(intent.action);

@@ -4,20 +4,9 @@
 // and Run. docs/score-studio/PLAYTEST-DEBUGGER.md describes every message.
 import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 import { dispatch } from '../engine/combat.js';
-import {
-    CombatScreenOf,
-    MountedCombat,
-    SetDispatchObserver,
-} from '../engine/dispatchObserver.js';
-import {
-    CauseInfoOf,
-    CommandCauseId,
-    EnsureCauseTracking,
-} from './studioDebugCauses.js';
-import {
-    CreateGate,
-    Verdict,
-} from './studioDebugGate.js';
+import { CombatScreenOf, MountedCombat, SetDispatchObserver } from '../engine/dispatchObserver.js';
+import { CauseInfoOf, CommandCauseId, EnsureCauseTracking } from './studioDebugCauses.js';
+import { CreateGate, Verdict } from './studioDebugGate.js';
 import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
 import { debugActions } from '../content/generated/debugActions.js';
@@ -127,10 +116,11 @@ function createBridge(win, params, builders)
         restoring: false,
         headless: null,
     };
-    const post = (kind, payload) => win.parent.postMessage(
-        envelope(kind, payload),
-        win.location.origin,
-    );
+    const post = (kind, payload) =>
+        win.parent.postMessage(
+            envelope(kind, payload),
+            win.location.origin,
+        );
     const currentCombat = () => view.headless ?? MountedCombat() ?? view.combat;
     const inspector = CreateInspector({
         win,
@@ -195,7 +185,8 @@ function createBridge(win, params, builders)
         };
     }
 
-    // A checkpoint is the fight as a save would write it with the dice counters beside it, kept every checkpointEvery commands.
+    // A checkpoint is the fight as a save would write it with the dice counters beside it, kept
+    // every checkpointEvery commands.
     function takeCheckpoint(combat)
     {
         const every = view.checkpointEvery;
@@ -274,8 +265,13 @@ function createBridge(win, params, builders)
             const played = win.performance?.now() ?? FIRST_COMMAND;
             view.headless = null;
             view.restoring = true;
-            view.timing = { restoreMs: restored - started, playMs: played - restored, started: played };
-            // The checkpoint stands in as the entry snapshot; the fight itself is the replayed combat.
+            view.timing = {
+                restoreMs: restored - started,
+                playMs: played - restored,
+                started: played,
+            };
+            // The checkpoint stands in as the entry snapshot; the fight itself is the replayed
+            // combat.
             builders.resumeFromSnapshot(checkpoint.snapshot, combat);
         }
         catch (error)
@@ -636,9 +632,11 @@ function createBridge(win, params, builders)
         {
             const released = gate.Step();
             postState();
-            release(released
-                ? [released]
-                : []);
+            release(
+                released
+                    ? [released]
+                    : [],
+            );
         },
     };
 

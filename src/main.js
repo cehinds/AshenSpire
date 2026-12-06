@@ -286,7 +286,8 @@ function sameRegistryProfile(a, b) {
   return a === b || (typeof a?.hash === 'string' && a.hash === b?.hash);
 }
 
-// What the last build read, so a debug tool can build the same registries with some cards authored differently.
+// What the last build read, so a debug tool can build the same registries with some cards authored
+// differently.
 let lastRegistryInputs = { configuration: {}, gameProfile: null };
 function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile) {
   registryGameProfile = gameProfile;
@@ -335,9 +336,11 @@ function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile
 // thing that makes the gate below reach every state; keep the count at one.
 const shotParams = new URLSearchParams(location.search);
 // A fightSetup address is a ?shot=combat boot: src/dev/fightSetupEntry.js sets its poses below.
-if (shotParams.has(FightSetupParamName()) && !shotParams.has('shot')) shotParams.set('shot', 'combat');
+if (shotParams.has(FightSetupParamName()) && !shotParams.has('shot'))
+  shotParams.set('shot', 'combat');
 const shotState = shotParams.get('shot');
-// What a fightSetup asked beyond the ?shot= poses (rows, starting statuses, enemy hp); null without one.
+// What a fightSetup asked beyond the ?shot= poses (rows, starting statuses, enemy hp); null without
+// one.
 let fightSetupPlan = null;
 // The dev-only photograph modules load lazily, and only for a ?shot= boot: a
 // normal boot never fetches or evaluates them. Each path is a literal so the
@@ -356,7 +359,8 @@ let devKit = null;
 // into a save. Null means "no override; derive from the loadout receipt".
 let shotPoiseMaxOverride = null;
 // Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
-// buildCards(cards) is the registries this game would build had these cards been authored so; the bridge reads their cards.
+// buildCards(cards) is the registries this game would build had these cards been authored so; the
+// bridge reads their cards.
 const studioDebugBuilders = {
   // Mounts the fight on screen again from a combat snapshot, as resuming a saved fight does.
   // The fight of a combat snapshot as an object, not mounted (a rewind plays commands on it first).
@@ -389,11 +393,16 @@ const studioDebugBuilders = {
     const merged = (authored.cards || []).map((card) => replaced.get(card.id) ?? card);
     const added = cards.filter((card) => !(authored.cards || []).some((own) => own.id === card.id));
     const bundle = { ...authored, cards: [...merged, ...added] };
-    const configured = isConfiguredRun(profile) ? bundle : configuredContentBundle(bundle, configuration);
+    const configured = isConfiguredRun(profile)
+      ? bundle
+      : configuredContentBundle(bundle, configuration);
     return bindGameProfileRegistries(createRegistries(configured), profile);
   },
 };
-if (StudioDebugRequested(shotParams)) import('./dev/studioDebugBridge.js').then((bridge) => bridge.InstallStudioDebugBridge(globalThis, shotParams, studioDebugBuilders));
+if (StudioDebugRequested(shotParams))
+  import('./dev/studioDebugBridge.js').then((bridge) => (
+    bridge.InstallStudioDebugBridge(globalThis, shotParams, studioDebugBuilders)
+  ));
 const shotEvidence = shotParams.get('shotEvidence');
 if (shotEvidence) document.documentElement.dataset.shotEvidence = shotEvidence;
 if (shotParams.get('shotArcane') === 'matrix') document.documentElement.dataset.shotArcane = 'matrix';
@@ -2159,7 +2168,8 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
     playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
   }));
-  if (fightSetupPlan && !savedSnapshot && !prebuilt) ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp);
+  if (fightSetupPlan && !savedSnapshot && !prebuilt)
+    ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp);
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)
@@ -2226,7 +2236,8 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
   // a deck too small to reach the asked hand refuses rather than photograph an
   // eight-card hand labelled ten — a silent shortfall here would quietly turn
   // every downstream sliver measurement into a fact about a different hand.
-  // A fight handed in already built (a rewound one) is exactly what the player had: the opening poses
+  // A fight handed in already built (a rewound one) is exactly what the player had: the opening
+  // poses
   // a setup or capture asks for would put its hand and values back.
   const fightPosesOn = shotState === 'combat' && !prebuilt;
   if (fightPosesOn && shotParams.get('shotKit') === '1') devKit.drawArmamentKitPreview(combat);

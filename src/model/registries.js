@@ -102,7 +102,8 @@ function makeRegistry(typeName, defs, key = 'id') {
     /** Debug tools only: puts a definition in place of the one with its id, or adds it. */
     Replace(def) {
       if (!def || typeof def[key] !== 'string') {
-        throw new Error(`Every ${typeName} def must have a string ${key} (got ${JSON.stringify(def && def[key])})`);
+        const got = JSON.stringify(def && def[key]);
+        throw new Error(`Every ${typeName} def must have a string ${key} (got ${got})`);
       }
       byId.set(def[key], deepFreeze(def));
       return def;

@@ -227,7 +227,8 @@ export function restoreCombatSnapshot({
   for (const entity of [saved?.player, ...enemies]) { clampStackCounts(entity, saved?.fixCoreRules?.statusCaps === 'none'); repairPoiseBonus(entity); }
   if (saved?.fixCoreRules) saved.fixCoreRules = normalizeFixCoreRules(saved.fixCoreRules);
   assertCombatSnapshot(saved);
-  // A debug restore of a snapshot this page just wrote (trustedProfile) skips re-checking the profile it carries.
+  // A debug restore of a snapshot this page just wrote (trustedProfile) skips re-checking the
+  // profile it carries.
   if (saved.gameProfile && !trustedProfile) validateGameProfileSnapshot(saved.gameProfile);
   if (expectedGameProfile && saved.gameProfile?.hash !== expectedGameProfile.hash) throw new Error('Combat game profile does not match the run configuration');
   if (saved.pendingCardChoice?.effect?.transformTo) registries.cards.get(saved.pendingCardChoice.effect.transformTo);

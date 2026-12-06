@@ -154,7 +154,8 @@ export function CreateInspector({
     // A right press while inspecting belongs to the menu, never to the game's own gestures.
     SECONDARY_PRESSES.forEach((name) => win.addEventListener(name, (event) =>
     {
-        if (event.button === SECONDARY_BUTTON && (state.on || event.altKey || paused() || actsOn(event.target)))
+        const wanted = state.on || event.altKey || paused() || actsOn(event.target);
+        if (event.button === SECONDARY_BUTTON && wanted)
         {
             event.stopPropagation();
         }
