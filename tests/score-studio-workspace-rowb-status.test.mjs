@@ -49,7 +49,7 @@ function startingRows()
 test('the starting filter shows the configured types in the mockup type order', () =>
 {
     const filter = freshFilter();
-    assert.deepEqual(filter.order, ['class', 'loadout', 'deck', 'card', 'item']);
+    assert.deepEqual(filter.order, ['loadout', 'deck', 'class', 'card', 'item']);
     const names = namesOf(ApplyFilter(filter, ROWS, ''));
     assert.deepEqual(names, namesOf(startingRows()));
 });

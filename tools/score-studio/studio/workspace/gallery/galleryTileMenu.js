@@ -9,6 +9,7 @@ import { OpenEntry } from './galleryActions.js';
 
 const { tileMenu, selectors, events } = gallery;
 const EDIT_ACTION = 'edit';
+const DELETE_ACTION = 'delete';
 const entriesByTile = new WeakMap();
 const NO_BOX = 0;
 
@@ -22,6 +23,10 @@ export function RememberTileEntry(tile, entry)
 function menuRun(item, entry, tile)
 {
     if (tileMenu.unwired.includes(item.id))
+    {
+        return undefined;
+    }
+    if (item.id === DELETE_ACTION && entry.builtin)
     {
         return undefined;
     }

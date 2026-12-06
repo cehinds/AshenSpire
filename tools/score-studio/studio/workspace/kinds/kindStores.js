@@ -9,6 +9,9 @@ import {
     UpsertLoadout,
 } from '../../../loadoutStore.js';
 import { registries } from '../../studioCore.js';
+import { BoxArtFromCard } from '../../boxArt/boxArtModel.js';
+import starterDeck from '../../../../../games/ashenspire/packs/core/starterDeck.json' with { type: 'json' };
+import { startingKits } from '../../../../../src/content/generated/startingKits.js';
 import {
     RegisterBuiltinRecords,
     RegisterRecordFactory,
@@ -19,6 +22,21 @@ const LOADOUTS_STORE = 'loadouts';
 const GAME_CLASSES = 'classes';
 const CUSTOM_CLASS_FACTORY = 'customClass';
 
+// A game class always opens with one starter deck and the starting kits that name it.
+function starterLoadouts(classId)
+{
+    return startingKits.filter(kit => kit.classId === classId);
+}
+
+// Until art is chosen, a class shows its special card, which the starter deck holds.
+function defaultArt(classId)
+{
+    const special = starterDeck.classSpecials[classId];
+    return special
+        ? BoxArtFromCard(special)
+        : null;
+}
+
 function builtinClass(row)
 {
     return {
@@ -27,6 +45,13 @@ function builtinClass(row)
         tint: row.cardTint,
         maxHp: row.maxHp,
         description: row.description || StudioText('workspaceGallery.meta.noDescription'),
+        starterDecks: 1,
+        starterLoadouts: starterLoadouts(row.id).length,
+        starterNames: [
+            StudioText('workspaceGallery.meta.starterDeck'),
+            ...starterLoadouts(row.id).map(kit => kit.label),
+        ],
+        boxArt: defaultArt(row.id),
     };
 }
 

@@ -9,6 +9,7 @@ const factories = new Map();
 const NO_RECORDS = [];
 const COLOR_PATTERN = /^#[0-9a-f]{3,8}$/i;
 const EMPTY_VALUE = '';
+const OVERRIDE_FIELD = '_override';
 
 /** The types a kind file gives its fields. */
 export const FieldTypes = Object.freeze({
@@ -75,9 +76,22 @@ export function BuiltinRecordsOf(kindId)
 export function RecordsOf(kindId)
 {
     const { idField } = sourceOf(kindId);
-    const own = CustomRecordsOf(kindId);
-    const taken = new Set(own.map(record => record[idField]));
-    const inherited = BuiltinRecordsOf(kindId).filter(row => !taken.has(row[idField]));
+    const builtin = BuiltinRecordsOf(kindId);
+    const overrides = new Map(
+        CustomRecordsOf(kindId)
+            .filter(record => record[OVERRIDE_FIELD])
+            .map(record => [record[idField], record]),
+    );
+    const own = CustomRecordsOf(kindId).filter(record => !record[OVERRIDE_FIELD]);
+    const inherited = builtin.map(row => (
+        overrides.has(row[idField])
+            ? {
+                ...row,
+                ...overrides.get(row[idField]),
+                builtin: true,
+            }
+            : row
+    ));
     return [
         ...inherited,
         ...own,
@@ -181,9 +195,27 @@ function writeRecord(kindId, id, change)
     held.upsert(change(current));
 }
 
-/** Replaces a record of the kind's own list by what change returns for it. */
+/**
+ * Replaces a record of the kind's own list by what change returns for it. A built-in record
+ * keeps an override beside it, so what is changed on it (its art) is saved with the rest.
+ */
 export function UpdateRecord(kindId, id, change)
 {
+    const { idField } = sourceOf(kindId);
+    if (BuiltinRecordsOf(kindId).some(row => row[idField] === id))
+    {
+        const held = ownList(kindId).find(record => record[idField] === id);
+        const base = held ?? {
+            [idField]: id,
+            [OVERRIDE_FIELD]: true,
+        };
+        const next = change(base);
+        state[sourceOf(kindId).list] = [
+            ...ownList(kindId).filter(record => record[idField] !== id),
+            next,
+        ];
+        return;
+    }
     writeRecord(kindId, id, change);
 }
 

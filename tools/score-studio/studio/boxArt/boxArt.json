@@ -61,11 +61,13 @@
     "dragKinds": {
       "card": [
         "deck",
-        "loadout"
+        "loadout",
+        "class"
       ]
     },
     "wholeTileArt": [
-      "loadout"
+      "loadout",
+      "class"
     ],
     "attributes": {
       "zone": "dropZone",

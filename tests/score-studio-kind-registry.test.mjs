@@ -43,7 +43,7 @@ function kindFile(id, sections, picker, extra = {})
 
 test('the registry loads every kind file in section order', () =>
 {
-    assert.deepEqual(kinds.map(kind => kind.id), [ADDED_KIND, ...golden.gallery.kindOrder]);
+    assert.deepEqual(kinds.map(kind => kind.id), golden.gallery.kindOrder.flatMap(id => (id === 'deck' ? [id, ADDED_KIND] : [id])));
     assert.equal(KindRegistry.byId.get('deck').tile.contentId, 'decks');
 });
 
@@ -92,10 +92,10 @@ test('the section panes and the filter types equal the hand-kept ones', () =>
     assert.deepEqual(FilterKindIds(KINDS_BEFORE), golden.panes.kinds);
 });
 
-test('a class is the first section and counts the decks and loadouts that name it', () =>
+test('a class follows the decks and counts the decks and loadouts that name it', () =>
 {
     const kind = KindRegistry.byId.get(ADDED_KIND);
-    assert.equal(kinds[0], kind);
+    assert.equal(kinds[kinds.indexOf(KindRegistry.byId.get('deck')) + 1], kind);
     assert.deepEqual(kind.tile.counts.map(count => count.kind), ['deck', 'loadout']);
     assert.deepEqual(kind.sections.map(section => section.id), ['basics', 'holds']);
 });
@@ -195,7 +195,7 @@ test('a class row counts the decks and loadouts that name it and lists their nam
         { id: 'load-a', name: 'Ash Gear', assignedClassId: 'custom_ash', itemKeys: [] },
     ];
     const classes = [
-        { id: 'reaver', name: 'Reaver', builtin: true },
+        { id: 'reaver', name: 'Reaver', builtin: true, starterDecks: 1, starterLoadouts: 2 },
         { id: 'custom_ash', name: 'Ashblade', tint: '#7aa2f7' },
     ];
     const source = {
@@ -211,7 +211,7 @@ test('a class row counts the decks and loadouts that name it and lists their nam
     };
     const rows = BuildGalleryEntries(source).filter(row => row.kind === ADDED_KIND);
     assert.deepEqual(rows.map(row => row.id), ['reaver', 'custom_ash']);
-    assert.equal(rows[0].meta, 'Built in · 0 decks · 0 loadouts');
+    assert.equal(rows[0].meta, 'Built in · 1 deck (1 starter) · 2 loadouts (2 starter)');
     assert.equal(rows[1].meta, 'Custom · 1 deck · 1 loadout');
     assert.deepEqual(rows[1].items, ['Starseer List', 'Ash Gear']);
     assert.equal(rows[1].cls, 'Ashblade');

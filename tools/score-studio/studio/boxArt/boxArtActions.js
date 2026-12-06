@@ -6,7 +6,7 @@ import { PushHistory } from '../history.js';
 import { Toast } from '../toast.js';
 import { StudioText } from '../../studioText.js';
 import { ShowMenu } from '../workspace/kit/menu.js';
-import { CustomRecordsOf, UpdateRecord } from '../workspace/kinds/kindRecords.js';
+import { RecordsOf, UpdateRecord } from '../workspace/kinds/kindRecords.js';
 import {
     GetLoadout,
     ListLoadouts,
@@ -46,7 +46,7 @@ export function CurrentArtTargets()
     return ArtTargets(
         state.customDecks || [],
         ListLoadouts(),
-        CustomRecordsOf(kinds.class),
+        RecordsOf(kinds.class),
     );
 }
 

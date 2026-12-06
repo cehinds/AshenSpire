@@ -29,6 +29,7 @@ function metaNode(entry)
         ? entry.meta
         : `${entry.cls}${separator}${entry.meta}`;
     const meta = El(tags.div, classes.meta, text);
+    meta.title = text;
     if (entry.kind === kinds.card && HasStaleText(entry.def))
     {
         const chip = El(tags.span, classes.staleChip, StudioText('cardsTab.textWarnings.chip'));

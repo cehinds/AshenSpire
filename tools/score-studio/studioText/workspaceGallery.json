@@ -46,7 +46,9 @@
     },
     "classBuiltIn": "Built in",
     "classCustom": "Custom",
-    "noDescription": "No description."
+    "noDescription": "No description.",
+    "classStarter": "{starter} starter",
+    "starterDeck": "Starter deck"
   },
   "preview": {
     "$note": "What a deck or loadout tile shows while it is empty.",

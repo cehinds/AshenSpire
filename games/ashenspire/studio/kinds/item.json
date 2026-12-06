@@ -2,7 +2,7 @@
   "$note": "The Item kind (gear): what the gallery, explorer and tile menu need to list items.",
   "id": "item",
   "order": {
-    "sections": 4,
+    "sections": 5,
     "picker": 2
   },
   "source": {

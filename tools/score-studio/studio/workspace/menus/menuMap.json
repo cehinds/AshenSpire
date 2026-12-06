@@ -73,9 +73,9 @@
       { "action": "pane", "arg": "F" },
       { "head": "workspaceTopbar.menus.heads.gallery" },
       { "action": "pane", "arg": "gallery" },
-      { "action": "pane", "arg": "C:class" },
       { "action": "pane", "arg": "C:loadout" },
       { "action": "pane", "arg": "C:deck" },
+      { "action": "pane", "arg": "C:class" },
       { "action": "pane", "arg": "C:card" },
       { "action": "pane", "arg": "C:item" },
       {

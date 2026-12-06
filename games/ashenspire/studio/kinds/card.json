@@ -2,7 +2,7 @@
   "$note": "The Card kind: what the gallery, explorer and tile menu need to list and make cards.",
   "id": "card",
   "order": {
-    "sections": 3,
+    "sections": 4,
     "picker": 1
   },
   "source": {

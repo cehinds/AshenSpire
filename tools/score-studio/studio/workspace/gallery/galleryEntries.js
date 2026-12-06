@@ -10,6 +10,7 @@ import { KindOf } from '../kinds/kindRegistry.js';
 
 const { kinds, classlessId, orderKeys, textKeys } = gallery;
 const NO_ITEMS = [];
+const NO_STARTER = 0;
 const NO_ORDER = [];
 const NO_COST = () => null;
 
@@ -76,6 +77,16 @@ function holdings(source, record)
     ));
 }
 
+// A built-in class counts its starter deck or kits too, and says how many of the count they are.
+function countText(rule, records, record)
+{
+    const starter = record[rule.starterField] ?? NO_STARTER;
+    const text = PluralStudioText(rule.textKey, records.length + starter);
+    return starter
+        ? `${text} (${StudioText(rule.starterTextKey, { starter })})`
+        : text;
+}
+
 function classEntry(source, record)
 {
     const held = holdings(source, record);
@@ -83,10 +94,7 @@ function classEntry(source, record)
     const origin = StudioText(record.builtin
         ? textKeys.classBuiltIn
         : textKeys.classCustom);
-    const counts = held.map(({ rule, held: records }) => PluralStudioText(
-        rule.textKey,
-        records.length,
-    ));
+    const counts = held.map(({ rule, held: records }) => countText(rule, records, record));
     const meta = [origin, ...counts].join(separator);
     return {
         ...containerFacts(kinds.class, meta),
@@ -100,7 +108,10 @@ function classEntry(source, record)
         builtin: Boolean(record.builtin),
         tint: record.tint,
         cp: 0,
-        items: held.flatMap(({ held: records }) => records.map(row => row.name)),
+        items: [
+            ...(record.starterNames ?? NO_ITEMS),
+            ...held.flatMap(({ held: records }) => records.map(row => row.name)),
+        ],
         boxArt: ResolveBoxArt(record.boxArt, source.cards),
         def: record,
     };

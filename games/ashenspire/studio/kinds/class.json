@@ -2,7 +2,7 @@
   "$note": "The Class kind: a named role that holds decks and loadouts. Custom classes are edited here; the built-in ones are listed read-only so their decks and loadouts count.",
   "id": "class",
   "order": {
-    "sections": 0,
+    "sections": 3,
     "picker": 5
   },
   "source": {
@@ -24,12 +24,16 @@
       {
         "kind": "deck",
         "field": "assignedClassId",
-        "textKey": "workspaceGallery.meta.classDecks"
+        "textKey": "workspaceGallery.meta.classDecks",
+        "starterField": "starterDecks",
+        "starterTextKey": "workspaceGallery.meta.classStarter"
       },
       {
         "kind": "loadout",
         "field": "assignedClassId",
-        "textKey": "workspaceGallery.meta.classLoadouts"
+        "textKey": "workspaceGallery.meta.classLoadouts",
+        "starterField": "starterLoadouts",
+        "starterTextKey": "workspaceGallery.meta.classStarter"
       }
     ]
   },
