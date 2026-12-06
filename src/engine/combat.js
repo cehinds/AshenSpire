@@ -4245,7 +4245,7 @@ export function previewCard(
                     enemy.intent = { kind: 'unknown', moveId: null };
                     delete enemy.combatStance;
                     // Its stance is unknown, not Idle: the preview prices no stance weakness for it (theme B; live pays the real stance's),
-                    // and a stance condition reads it as no stance at all (engine/triggers.js entityInStance).
+                    // and a stance condition reads it as no stance at all (engine/conditionHandlers.js entityInStance).
                     enemy.combatStanceUnknown = true;
                     delete enemy.combatCounter;
                     delete enemy.pendingMove;
