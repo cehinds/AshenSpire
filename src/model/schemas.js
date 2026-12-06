@@ -245,7 +245,7 @@ export const TRIGGER_EVENTS = Object.freeze([
 ]);
 
 // Events a card's own triggers cannot use: an enemy-phase threshold has no card to ask.
-export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct']);
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatEnd']);
 
 // Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
 // triggers on their firing event's payload (e.g. a stance hook on damageDealt

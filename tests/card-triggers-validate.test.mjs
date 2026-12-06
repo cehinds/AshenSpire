@@ -8,6 +8,7 @@ import { CARD_TRIGGER_EXCLUDED_EVENTS, TRIGGER_EVENTS } from '../src/model/schem
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
 const BAD_EVENT = 'notAnEvent';
+const COMBAT_END_EVENT = 'combatEnd';
 
 function bundleWith(card)
 {
@@ -222,4 +223,24 @@ test('a discard that does not choose is still a valid trigger effect', () =>
         ],
     };
     assert.deepEqual(triggerErrors(card), []);
+});
+
+test('every event the card list leaves out is refused on a card trigger', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    for (const event of CARD_TRIGGER_EXCLUDED_EVENTS)
+    {
+        const broken = {
+            ...watch,
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    on: event,
+                },
+            ],
+        };
+        const errors = triggerErrors(broken).filter(error => error.path.endsWith('triggers[0].on'));
+        assert.equal(errors.length, 1, event);
+    }
+    assert.ok(CARD_TRIGGER_EXCLUDED_EVENTS.includes(COMBAT_END_EVENT));
 });
