@@ -22,10 +22,8 @@ function onPaneBodyDrawn(body, id)
     {
         return;
     }
-    if (!OpenTabs().length)
-    {
-        FollowSelection(true);
-    }
+    // A selection made while Code was hidden is followed now; with no tab open, always.
+    FollowSelection(!OpenTabs().length);
     DrawCodeBody(body);
 }
 
