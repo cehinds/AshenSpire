@@ -22,6 +22,7 @@ const MODULE_DIR = 'studio';
 const {
     contracts,
     tableContracts,
+    valueContracts = [],
 } = JSON.parse(readFileSync(CONTRACTS_FILE, 'utf8'));
 
 // The rows of a Studio JSON table that match every field in contract.where.
@@ -150,6 +151,20 @@ for (const contract of tableContracts)
             rows[0][contract.field],
             contract.equals,
             message,
+        );
+    });
+}
+
+for (const contract of valueContracts)
+{
+    test(`score studio value contract: ${contract.id}`, () =>
+    {
+        const tablePath = join(STUDIO_ROOT, contract.file);
+        const table = JSON.parse(readFileSync(tablePath, 'utf8'));
+        assert.deepEqual(
+            ValueAtPath(table, contract.path),
+            contract.equals,
+            `${contract.id}: ${contract.why}`,
         );
     });
 }

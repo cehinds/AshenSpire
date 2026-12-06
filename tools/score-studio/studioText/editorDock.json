@@ -367,6 +367,46 @@
     "applied": "Applied {template} to {name}.",
     "rebalance": "Rebalance power"
   },
+  "effectClauses": {
+    "$note": "Auto-generated card text clauses written by studio/effectText.js. Placeholders like {damage} and {block} remain as card-text tokens; {amount}, {area}, {times}, {plural}, {verb}, {statusToken}, {label}, {op}, {keyword} and {hits} are filled.",
+    "noEffect": "No effect.",
+    "areaSuffix": " to ALL enemies",
+    "hitsTimes": " {hits} times",
+    "pluralSuffix": "s",
+    "gainVerb": "Gain",
+    "applyVerb": "Apply",
+    "statusTemplate": "{verb} {statusToken} {label}{area}.",
+    "fallbackAmount": " {amount}",
+    "fallbackTemplate": "{op}{amount}.",
+    "keywordTemplate": "{keyword}.",
+    "statuses": {
+      "$note": "Statuses whose auto-written clause uses fixed text rather than Gain/Apply {status} Label.",
+      "barrier": "Gain {barrier} Poise.",
+      "ward": "Gain {ward} Ward."
+    },
+    "ops": {
+      "$note": "Per-effect-op auto-written card text templates. Adding or editing an entry here updates auto-generated card text with no code change.",
+      "damage": "Deal {damage} damage{times}{area}.",
+      "block": "Gain {block} Block.",
+      "ward": "Gain {amount} Ward.",
+      "gainBarrier": "Gain {gainBarrier} Poise.",
+      "poiseDamage": "Deal {poiseDamage} Poise damage{area}.",
+      "restorePoise": "Restore {restorePoise} Poise.",
+      "draw": "Draw {draw}.",
+      "discard": "Discard {amount} card{plural}.",
+      "heal": "Heal {amount} HP.",
+      "loseHp": "Lose {amount} HP.",
+      "restoreStamina": "Gain {amount} SP.",
+      "gainEnergy": "Gain {amount} SP.",
+      "restoreMana": "Gain {amount} MP.",
+      "applyReflect": "Gain {amount} Reflect.",
+      "gainCounterStacks": "Gain {amount} Counter.",
+      "removeStatus": "Remove a debuff.",
+      "moveEngagement": "Shift engagement.",
+      "pullEnemy": "Pull enemy.",
+      "swapRows": "Swap rows."
+    }
+  },
   "viewOff": "{view} is switched off in Settings.",
   "viewUnknown": "There is no view called {view}."
 }

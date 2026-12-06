@@ -1,0 +1,20 @@
+{
+  "$note": "Auto-generated card text config, read by studio/effectText.js: prefixes, tags, defaults, separators, and StudioText clause groups.",
+  "subclassPrefix": "subclass.",
+  "areaTag": "targeting:area",
+  "selfTarget": "self",
+  "applyStatusOp": "applyStatus",
+  "defaultAmount": 1,
+  "singleCount": 1,
+  "numberType": "number",
+  "clauseSeparator": " ",
+  "tokenOpen": "{",
+  "tokenClose": "}",
+  "keySeparator": ".",
+  "noteField": "$note",
+  "textGroups": {
+    "clauses": "editorDock.effectClauses",
+    "statuses": "editorDock.effectClauses.statuses",
+    "ops": "editorDock.effectClauses.ops"
+  }
+}
