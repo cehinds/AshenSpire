@@ -7,7 +7,7 @@ const STRIKE_PICK = Object.freeze({
     withOps: ['damage'],
 });
 const DEFAULT_COPIES = 3;
-const INSTANCE_PREFIX = 'fixture-strike:';
+const INSTANCE_PREFIX = 'fixture-strike-';
 
 function fixtureCount(combat)
 {
