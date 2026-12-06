@@ -100,7 +100,7 @@ function digest(combat)
 {
     const log = JSON.stringify(combat.eventLog, (key, value) => (value instanceof Map ? { map: [...value] } : value));
     return {
-        log: createHash('sha256').update(log).digest('hex').slice(0, DIGEST_LENGTH),
+        log: hexOf(createHash('sha256').update(log).digest()).slice(0, DIGEST_LENGTH),
         events: combat.eventLog.length,
     };
 }
