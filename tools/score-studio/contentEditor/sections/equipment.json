@@ -18,7 +18,8 @@
       "options": [
         "weapon",
         "armor",
-        "shield"
+        "shield",
+        "staff"
       ]
     },
     {
@@ -44,7 +45,7 @@
     },
     {
       "path": "modifiers",
-      "label": "Passive & conditional modifiers",
+      "label": "Modifiers",
       "type": "json",
       "omitEmpty": true,
       "hint": "List of { target, delta, op?, if? } rules (for example stat.might, pool.stamina, pool.mana, pool.draw, calc.blockGained, calc.incomingDamage, calc.outgoingDamage)."

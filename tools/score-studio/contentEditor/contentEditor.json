@@ -1128,7 +1128,7 @@
           "hint": "List of { target, delta, op?, if? } passive or conditional modifiers."
         },
         {
-          "path": "triggers",
+          "path": "eventTriggers",
           "label": "Triggers",
           "type": "json",
           "omitEmpty": true,

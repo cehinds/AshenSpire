@@ -8,6 +8,8 @@ export const MODIFIER_TRANSITION = Object.freeze(config.transitions);
 export const DEFAULT_EQUIPMENT_BUDGET = Object.freeze(config.defaults.budget);
 
 const STAT_PREFIX = config.statPrefix;
+const PLAYER_KIND = config.playerKind;
+const ETHEREAL_KEYWORD = config.etherealKeyword;
 const TAG_PREFIXES = config.tagPrefixes;
 const ZERO = config.defaults.zero;
 const ONE = config.defaults.one;
@@ -26,6 +28,10 @@ function ownerKeyOf(ctx, entity)
     if (ctx?.playerIdForEntity)
     {
         return ctx.playerIdForEntity(entity) || entity?.id;
+    }
+    if (entity?.kind === PLAYER_KIND && ctx?.playerKey)
+    {
+        return ctx.playerKey;
     }
     return entity?.id;
 }
@@ -144,68 +150,101 @@ export function EffectiveEntityAttributes(ctx, entity, baseAttributes, predicate
     return result;
 }
 
-/** Applies mounted pool.hp / pool.stamina / pool.mana / pool.draw modifiers idempotently on an entity. */
+/** Applies mounted pool.hp / pool.stamina / pool.mana / pool.draw modifiers idempotently without floor-clamp drift. */
 export function ApplyPoolModifiersToEntity(ctx, entity, predicateCheck = null)
 {
     if (!entity)
     {
         return;
     }
-    const prior = entity._appliedPoolModifiers || { hp: ZERO, stamina: ZERO, mana: ZERO, draw: ZERO };
-    const next = {
-        hp: Math.trunc(ModifierDelta(ctx, entity, MODIFIER_TARGET.poolHp, predicateCheck)),
-        stamina: Math.trunc(ModifierDelta(ctx, entity, MODIFIER_TARGET.poolStamina, predicateCheck)),
-        mana: Math.trunc(ModifierDelta(ctx, entity, MODIFIER_TARGET.poolMana, predicateCheck)),
-        draw: Math.trunc(ModifierDelta(ctx, entity, MODIFIER_TARGET.poolDraw, predicateCheck)),
+    const prior = entity._appliedPoolDeltas || { hp: ZERO, stamina: ZERO, mana: ZERO, draw: ZERO };
+    const baseHp = Number.isFinite(entity.maxHp) ? entity.maxHp - prior.hp : null;
+    const baseSp = Number.isFinite(entity.maxStamina) ? entity.maxStamina - prior.stamina : null;
+    const baseMp = Number.isFinite(entity.maxMana) ? entity.maxMana - prior.mana : null;
+    const baseDraw = Number.isFinite(entity.drawPerTurn) ? entity.drawPerTurn - prior.draw : null;
+
+    const nextHp = baseHp === null
+        ? null
+        : Math.max(MIN_HP, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolHp, baseHp, predicateCheck)));
+    const nextSp = baseSp === null
+        ? null
+        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolStamina, baseSp, predicateCheck)));
+    const nextMp = baseMp === null
+        ? null
+        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolMana, baseMp, predicateCheck)));
+    const nextDraw = baseDraw === null
+        ? null
+        : Math.max(ZERO, Math.trunc(ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.poolDraw, baseDraw, predicateCheck)));
+
+    const applied = {
+        hp: nextHp === null ? ZERO : nextHp - baseHp,
+        stamina: nextSp === null ? ZERO : nextSp - baseSp,
+        mana: nextMp === null ? ZERO : nextMp - baseMp,
+        draw: nextDraw === null ? ZERO : nextDraw - baseDraw,
     };
-    const dHp = next.hp - prior.hp;
-    const dSp = next.stamina - prior.stamina;
-    const dMp = next.mana - prior.mana;
-    const dDraw = next.draw - prior.draw;
-    if (dHp && Number.isFinite(entity.maxHp))
+    const dHp = applied.hp - prior.hp;
+    const dSp = applied.stamina - prior.stamina;
+    const dMp = applied.mana - prior.mana;
+    const dDraw = applied.draw - prior.draw;
+
+    if (dHp && nextHp !== null)
     {
-        entity.maxHp = Math.max(MIN_HP, entity.maxHp + dHp);
-        entity.hp = Math.min(entity.maxHp, Math.max(MIN_HP, (entity.hp ?? entity.maxHp) + dHp));
+        entity.maxHp = nextHp;
+        entity.hp = Math.min(nextHp, Math.max(MIN_HP, (entity.hp ?? nextHp) + dHp));
     }
-    if (dSp && Number.isFinite(entity.maxStamina))
+    if (dSp && nextSp !== null)
     {
-        entity.maxStamina = Math.max(ZERO, entity.maxStamina + dSp);
-        entity.energyMax = entity.maxStamina;
-        entity.stamina = Math.min(entity.maxStamina, Math.max(ZERO, (entity.stamina ?? entity.maxStamina) + dSp));
+        entity.maxStamina = nextSp;
+        entity.energyMax = nextSp;
+        entity.stamina = Math.min(nextSp, Math.max(ZERO, (entity.stamina ?? nextSp) + dSp));
         entity.energy = entity.stamina;
     }
-    if (dMp && Number.isFinite(entity.maxMana))
+    if (dMp && nextMp !== null)
     {
-        entity.maxMana = Math.max(ZERO, entity.maxMana + dMp);
-        entity.mana = Math.min(entity.maxMana, Math.max(ZERO, (entity.mana ?? entity.maxMana) + dMp));
+        entity.maxMana = nextMp;
+        entity.mana = Math.min(nextMp, Math.max(ZERO, (entity.mana ?? nextMp) + dMp));
     }
-    if (dDraw && Number.isFinite(entity.drawPerTurn))
+    if (dDraw && nextDraw !== null)
     {
-        entity.drawPerTurn = Math.max(ZERO, entity.drawPerTurn + dDraw);
+        entity.drawPerTurn = nextDraw;
         if (entity === ctx?.player && Number.isFinite(ctx?.drawPerTurn))
         {
             ctx.drawPerTurn = Math.max(ZERO, ctx.drawPerTurn + dDraw);
         }
     }
-    entity._appliedPoolModifiers = next;
+    entity._appliedPoolDeltas = applied;
 }
 
-function cardMatchesTag(card, tag)
+function cardDefinition(card, resolveDef)
+{
+    if (!resolveDef)
+    {
+        return card;
+    }
+    return resolveDef(card) || card;
+}
+
+function isEtherealCard(def)
+{
+    return Array.isArray(def?.keywords) && def.keywords.includes(ETHEREAL_KEYWORD);
+}
+
+function cardMatchesTag(def, tag)
 {
     if (!tag)
     {
         return true;
     }
-    const tags = [...(card?.authoredTags || []), ...(card?.tags || [])];
-    if (tags.includes(tag) || card?.type === tag)
+    const tags = [...(def?.authoredTags || []), ...(def?.tags || [])];
+    if (tags.includes(tag) || def?.type === tag)
     {
         return true;
     }
     return TAG_PREFIXES.some((prefix) => tags.includes(prefix + tag));
 }
 
-/** Resolves an extended retain action supporting tag filters, choose-max allowances, and stacking. */
-export function ResolveRetainAction(ctx, owner, hand, eff, count)
+/** Resolves an extended retain action supporting real hand instances, Ethereal exclusion, tag filters, and stacking. */
+export function ResolveRetainAction(ctx, owner, hand, eff, count, resolveDef = null)
 {
     if (!owner || !Array.isArray(hand) || count <= ZERO)
     {
@@ -227,10 +266,16 @@ export function ResolveRetainAction(ctx, owner, hand, eff, count)
         }
     }
     const eligible = hand.filter((card) =>
-        !owner.combatRetainedCards.includes(card.instanceId) && cardMatchesTag(card, tag)
-    );
+    {
+        if (owner.combatRetainedCards.includes(card.instanceId))
+        {
+            return false;
+        }
+        const def = cardDefinition(card, resolveDef);
+        return !isEtherealCard(def) && cardMatchesTag(def, tag);
+    });
     const chosenIds = Array.isArray(ctx?.retainChoiceIds)
-        ? ctx.retainChoiceIds
+        ? [...new Set(ctx.retainChoiceIds)]
         : null;
     const picks = chosenIds
         ? chosenIds
@@ -249,7 +294,9 @@ export function ResolveRetainAction(ctx, owner, hand, eff, count)
 export function EvaluateEquipmentBudget(item, rules = DEFAULT_EQUIPMENT_BUDGET)
 {
     const modifiers = Array.isArray(item?.modifiers) ? item.modifiers : [];
-    const triggers = Array.isArray(item?.triggers) ? item.triggers : [];
+    const triggers = Array.isArray(item?.triggers)
+        ? item.triggers
+        : (Array.isArray(item?.eventTriggers) ? item.eventTriggers : []);
     const effectCount = modifiers.length + triggers.length;
     let netBudget = ZERO;
     let hasDrawback = false;
@@ -257,7 +304,7 @@ export function EvaluateEquipmentBudget(item, rules = DEFAULT_EQUIPMENT_BUDGET)
     for (const mod of modifiers)
     {
         const sign = BENEFIT_SIGN?.[mod?.target] ?? ONE;
-        const raw = Number(mod?.weight ?? mod?.delta ?? mod?.amount ?? ZERO);
+        const raw = Number(mod?.weight ?? mod?.delta ?? mod?.amount ?? mod?.value ?? ZERO);
         const weight = mod?.weight !== undefined ? raw : raw * sign;
         if (Number.isFinite(weight))
         {

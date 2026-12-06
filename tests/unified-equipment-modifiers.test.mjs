@@ -270,5 +270,46 @@ test('Score Studio contentEditor exposes Equipment & gear section with modifiers
     assert.ok(equipment.fields.some((f) => f.path === 'modifiers'));
     assert.ok(equipment.fields.some((f) => f.path === 'triggers'));
     assert.ok(relics.fields.some((f) => f.path === 'modifiers'));
-    assert.ok(relics.fields.some((f) => f.path === 'triggers'));
+    assert.ok(relics.fields.some((f) => f.path === 'eventTriggers'));
+});
+
+test('Review hardening: real hand instances, Ethereal exclusion, co-op playerKey, mul/set ops, and floor-clamp idempotence', () =>
+{
+    const ctx = makeContext({ maxStamina: 1, stamina: 1, energyMax: 1, energy: 1 });
+    ctx.playerKey = 'seat-1';
+    mountProperties(ctx, {
+        kind: 'armour',
+        id: 'heavyMinus2',
+        ownerKey: 'seat-1',
+        tagIds: [],
+        modifiers: [{ target: 'pool.stamina', delta: -2 }],
+    });
+    ApplyPoolModifiersToEntity(ctx, ctx.player, (p) => ctx.evalPredicate(p, { owner: ctx.player }));
+    assert.equal(ctx.player.maxStamina, 0, 'clamped to 0 with -2 SP on 1 base SP');
+    delete ctx.propertyMounts['seat-1'];
+    ApplyPoolModifiersToEntity(ctx, ctx.player, (p) => ctx.evalPredicate(p, { owner: ctx.player }));
+    assert.equal(ctx.player.maxStamina, 1, 'restores exact base 1 SP without floor-clamp inflation');
+
+    // Non-add ops (mul / set) work on LiveAttribute.
+    mountProperties(ctx, {
+        kind: 'relic',
+        id: 'doubleMight',
+        ownerKey: 'seat-1',
+        tagIds: [],
+        modifiers: [{ target: 'stat.might', op: 'mul', delta: 2 }],
+    });
+    ctx.player.attributes.might = 3;
+    assert.equal(LiveAttribute(ctx.player, 'might', ctx), 6);
+
+    // Real hand instances resolve definitions and skip Ethereal cards.
+    const defs = new Map([
+        ['etherealSpell', { id: 'etherealSpell', tags: ['spell'], keywords: ['ethereal'] }],
+        ['realSpell', { id: 'realSpell', tags: ['camp:spell'], keywords: [] }],
+    ]);
+    const hand = [
+        { instanceId: 'i1', cardId: 'etherealSpell' },
+        { instanceId: 'i2', cardId: 'realSpell' },
+    ];
+    const kept = ResolveRetainAction(ctx, ctx.player, hand, { tag: 'spell', choose: true }, 1, (c) => defs.get(c.cardId));
+    assert.deepEqual(kept.map((c) => c.instanceId), ['i2'], 'skips Ethereal and retains real spell instance');
 });

@@ -664,7 +664,6 @@ export function createCombat({
     // …and the relics the player carries, whose triggers are property rules too
     // since plan phase 2. Mounted before the first emit for the same reason.
     syncRelicProperties(combat);
-    ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
     // …and the class card, the core zone's one card (plan phase 5a): its
     // `favored` leaning is a property like any other.
     syncClassProperties(combat);
@@ -790,6 +789,7 @@ export function createCombat({
         }
     }
     syncConfiguredEnemyProperties(combat);
+    ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
     if (combatExpansionVersion === 2)
     {
         for (const entity of [combat.player, ...combat.enemies])
@@ -1118,6 +1118,7 @@ function startPlayerTurn(combat)
     decayAtTurnStart(combat, p);
     R.beginAbilityTurn(p);
     delete p.combatRetainedCards;
+    delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {
@@ -2729,6 +2730,7 @@ function doSwapArmament(combat, { slotId, setIndex })
     // The hand now holds a different set: its old piece's properties leave with
     // it and the new piece's arrive (source ownership, engine/properties.js).
     syncLoadoutProperties(combat);
+    ApplyPoolModifiersToEntity(combat, p, (pred) => evalPredicate(combat, pred, { owner: p }));
     RefreshGearItemProps(combat);
     if (activeBefore !== combat.loadout.active[slotId])
     {
@@ -2970,6 +2972,7 @@ function doChangeEquipment(combat, { slotId, setIndex, pieceId = null })
     // Unmount the outgoing piece's properties and mount the incoming piece's,
     // now that equipPiece has committed (engine/properties.js).
     syncLoadoutProperties(combat);
+    ApplyPoolModifiersToEntity(combat, p, (pred) => evalPredicate(combat, pred, { owner: p }));
     RefreshGearItemProps(combat);
     const poolAfter = combatEquipmentPoolProjection(combat);
     ShiftLiveEquipmentPools(p, poolBefore, poolAfter);

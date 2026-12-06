@@ -1,6 +1,8 @@
 {
   "$note": "Generic entity modifier targets, operators, retain tag prefixes, and equipment budget defaults (src/model/entityModifiers.js).",
   "statPrefix": "stat.",
+  "playerKind": "player",
+  "etherealKeyword": "ethereal",
   "targets": {
     "poolHp": "pool.hp",
     "poolStamina": "pool.stamina",

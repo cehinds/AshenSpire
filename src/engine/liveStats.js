@@ -20,7 +20,7 @@ import { turnStaminaAliasData } from '../model/turnStamina.js';
 import { handRow, scaledCards } from '../model/handRules.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
-import { ModifierDelta, StatModifierTarget } from '../model/entityModifiers.js';
+import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifiers.js';
 
 export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
 const RATING_IDS = ['ar', 'dr', 'pr', 'ward', 'poise'];
@@ -41,7 +41,7 @@ export function LiveAttribute(entity, id, ctx = null) {
   const base = Number.isFinite(value) ? value : 0;
   if (!ctx) return base;
   const check = ctx.evalPredicate ? (pred) => ctx.evalPredicate(pred, { owner: entity }) : null;
-  return base + ModifierDelta(ctx, entity, StatModifierTarget(id), check);
+  return ApplyEntityModifiers(ctx, entity, StatModifierTarget(id), base, check);
 }
 
 /** StatScaledNumber(entity, ids, mode) -> the sum (or the highest) of the entity's CURRENT attributes `ids`: the one reader every stat-scaled number uses. */

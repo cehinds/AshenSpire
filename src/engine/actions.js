@@ -162,12 +162,15 @@ export function computeAttackDamage(ctx, source, target, base, attackTags, carri
     // protection math. Live application supplies that defense receipt once.
     return beforeDefense ? receipt.raw : receipt.amount;
   }
-  const offenseCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: source, target, card: carrier, event: { cardTags: carrier?.authoredTags || carrier?.tags || [] } });
+  const cardTags = [...(carrier?.authoredTags || []), ...(carrier?.tags || [])];
+  const offenseCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: source, target, ...(carrier?.cardId || cardTags.length ? { card: carrier } : {}), event: { cardTags } });
   const scalingInputs = EntityScalingInputs(ctx, source);
   const effectiveAttrs = EffectiveEntityAttributes(ctx, source, scalingInputs.attributes, offenseCheck);
   const scalingDmg = carrier?.skipRatingBonus ? 0 : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, effectiveAttrs, scalingInputs.level);
   const ratingDmg = !CombatRatingsEnabled(ctx) || carrier?.skipRatingBonus ? 0 : Ratings.cardRatingBonus(ctx, source, carrier, 'damage', base);
-  const ratedBase = ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, base + ratingDmg + scalingDmg, offenseCheck);
+  const ratedBase = carrier?.skipRatingBonus
+    ? base
+    : ApplyEntityModifiers(ctx, source, MODIFIER_TARGET.outgoingDamage, base + ratingDmg + scalingDmg, offenseCheck);
   let dmg = ratedBase * stanceEffectiveness(ctx, source, carrier);
   const school = carrier && carrier.damageSchool;
   if (source && source.kind === 'player' && school) {
@@ -178,6 +181,10 @@ export function computeAttackDamage(ctx, source, target, base, attackTags, carri
   dmg += statuses.getAdd(ctx, source, 'attackDamageAdd');
   dmg *= statuses.getMult(ctx, source, 'damageDealtMult') * spellDamageDealtMultiplier(ctx, source, carrier);
   if (target) dmg *= statuses.getMult(ctx, target, 'damageTakenMult');
+  if (target && dmg > 0) {
+    const defCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: target, source, ...(carrier?.cardId || cardTags.length ? { card: carrier } : {}), event: { cardTags } });
+    dmg = Math.max(0, ApplyEntityModifiers(ctx, target, MODIFIER_TARGET.incomingDamage, dmg, defCheck));
+  }
   // Pools only in expanded combat (owner decision, 2026-10-12): no Poise or Ward rating cut. Legacy keeps it.
   if (target && !beforeDefense && ctx.combatExpansionVersion !== 2) dmg *= ratingDamageMultiplier(ctx, target, isMagicalAttack(ctx, carrier));
   // Tag-scoped extra vulnerability (#61): statuses whose taggedVulnerability
@@ -1266,16 +1273,17 @@ function configuredBlockGain(ctx, entity, base, card)
     : fixCoreEnabled(ctx)
       ? ratingValue(ctx, entity, 'dr')
       : entity?.ratings?.dr || 0;
-  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, card, event: { cardTags: card?.authoredTags || card?.tags || [] } });
+  const cardTags = [...(card?.authoredTags || []), ...(card?.tags || [])];
+  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, ...(card?.cardId || cardTags.length ? { card } : {}), event: { cardTags } });
   const scalingInputs = EntityScalingInputs(ctx, entity);
   const effectiveAttrs = EffectiveEntityAttributes(ctx, entity, scalingInputs.attributes, blockCheck);
   const scalingBlock = card?.syntheticDefense
     ? 0
     : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, effectiveAttrs, scalingInputs.level);
-  const modBlock = card?.syntheticDefense
-    ? 0
-    : ModifierDelta(ctx, entity, MODIFIER_TARGET.blockGained, blockCheck);
-  const rated = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr') + scalingBlock + modBlock;
+  const preMod = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr') + scalingBlock;
+  const rated = card?.syntheticDefense
+    ? preMod
+    : ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.blockGained, preMod, blockCheck);
   const scaled = rated
     * stanceEffectiveness(ctx, entity, card)
     * BlockGainMultiplier(ctx, entity, card)
@@ -1296,16 +1304,18 @@ export function computeBlockGain(ctx, entity, base, card = null) {
   const split = computeSpellDefenseGain(ctx, entity, base, card);
   if (split) return split.block + split.ward;
   const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
-  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, card, event: { cardTags: card?.authoredTags || card?.tags || [] } });
+  const cardTags = [...(card?.authoredTags || []), ...(card?.tags || [])];
+  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, ...(card?.cardId || cardTags.length ? { card } : {}), event: { cardTags } });
   const scalingInputs = EntityScalingInputs(ctx, entity);
   const effectiveAttrs = EffectiveEntityAttributes(ctx, entity, scalingInputs.attributes, blockCheck);
   const scalingBlock = card?.syntheticDefense
     ? 0
     : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, effectiveAttrs, scalingInputs.level);
-  const modBlock = card?.syntheticDefense
-    ? 0
-    : ModifierDelta(ctx, entity, MODIFIER_TARGET.blockGained, blockCheck);
-  let amt = base + ratingAdd + scalingBlock + modBlock + statuses.getAdd(ctx, entity, 'blockAdd');
+  const preMod = base + ratingAdd + scalingBlock;
+  const modified = card?.syntheticDefense
+    ? preMod
+    : ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.blockGained, preMod, blockCheck);
+  let amt = modified + statuses.getAdd(ctx, entity, 'blockAdd');
   amt *= statuses.getMult(ctx, entity, 'blockGainedMult') * stanceEffectiveness(ctx, entity, card);
   amt = Math.floor(amt);
   return amt < 0 ? 0 : amt;
@@ -2075,7 +2085,8 @@ export const OPCODE_HANDLERS = Object.freeze({
       const owner = action.owner || action.source;
       const piles = ctx.players?.get(ctx.playerIdForEntity?.(owner))?.piles || ctx.piles;
       const count = Math.max(0, evalNum(ctx, action, eff.max ?? eff.amount, 0));
-      ResolveRetainAction(ctx, owner, piles.hand, eff, count);
+      const resolveDef = (card) => (card?.cardId && ctx.registries?.cards?.has?.(card.cardId) ? ctx.registries.cards.get(card.cardId) : card);
+      ResolveRetainAction(ctx, owner, piles.hand, eff, count, resolveDef);
       return;
     },
     damage: (ctx, action, eff) => {
