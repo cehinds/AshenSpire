@@ -941,6 +941,16 @@
       "size": ""
     },
     {
+      "id": "featureReconcilerInternal",
+      "match": "content/source/featureReconciler.json",
+      "area": "Engine contracts and catalogues",
+      "studio": "Internal",
+      "where": "constants and ranking weights src/model/featureReconciler.js reads",
+      "gap": "",
+      "surface": "",
+      "size": ""
+    },
+    {
       "id": "combatRulesFull",
       "match": [
         "content/source/balanceCombatRules.json",
@@ -1441,23 +1451,41 @@
       "size": ""
     },
     {
-      "id": "statRulesFull",
-      "match": [
-        "content/source/attributes.json",
-        "content/source/derivedStatRules.json"
-      ],
+      "id": "attributesFull",
+      "match": "content/source/attributes.json",
       "area": "Classes & characters",
       "studio": "Full",
-      "where": "Game rules > Attributes, Stat formulas",
+      "where": "Game rules > Attributes",
       "gap": "",
       "surface": "",
       "size": ""
     },
     {
+      "id": "derivedStatRulesPartial",
+      "match": "content/source/derivedStatRules.json",
+      "area": "Classes & characters",
+      "studio": "Partial",
+      "where": "Game rules > Stat formulas",
+      "gap": "The section edits only base, perLevel, min, max and attributeBaseline. The attribute weights, byClass overrides, presentation labels, order and hints, and the defaults have no form.",
+      "surface": "Add fields to the Stat formulas section for the attribute weights, byClass rows, presentation and defaults.",
+      "size": "S",
+      "task": "CM3"
+    },
+    {
+      "id": "entityModifiersNone",
+      "match": "content/source/entityModifiers.json",
+      "area": "Classes & characters",
+      "studio": "None",
+      "where": "no section",
+      "gap": "defaults.budget (minEffects, maxEffects, maxBudget, requireDrawbackOrCondition) and benefitSignByTarget are tuning values with no form; the target, operator and tag names are engine vocabulary.",
+      "surface": "A section for the equipment budget defaults and the benefit sign per target.",
+      "size": "S",
+      "task": "CM3"
+    },
+    {
       "id": "statRuleVocab",
       "match": [
         "content/source/combatScaling.json",
-        "content/source/entityModifiers.json",
         "content/source/simpleCombatFlags.json"
       ],
       "area": "Engine contracts and catalogues",
