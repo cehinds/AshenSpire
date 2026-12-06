@@ -1,6 +1,8 @@
+import { fightSetupConfig } from '../content/generated/fightSetupConfig.js';
+
 const NOT_FOUND = -1;
 const ONE_CARD = 1;
-const INSTANCE_PREFIX = 'cards-shot-';
+const INSTANCE_PREFIX = fightSetupConfig.poseInstancePrefix;
 
 function takeCard(pool, cardId)
 {

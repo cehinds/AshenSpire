@@ -28,6 +28,8 @@
     1,
     2
   ],
+  "poseInstancePrefix": "cards-shot-",
+  "$note_poseInstancePrefix": "The id prefix of a hand card the pose makes because the deck holds none of it.",
   "limits": {
     "maxCount": 12,
     "maxHandSize": 10
