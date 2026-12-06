@@ -30,6 +30,18 @@ function slotText(slot)
     return text;
 }
 
+// Plain code-unit order, so codes are the same on every machine and locale.
+function byKey(left, right)
+{
+    if (left.key === right.key)
+    {
+        return 0;
+    }
+    return left.key < right.key
+        ? -1
+        : 1;
+}
+
 function groupsByParent(nodes)
 {
     const groups = new Map();
@@ -39,7 +51,7 @@ function groupsByParent(nodes)
         siblings.push(node);
         groups.set(node.parentKey, siblings);
     });
-    groups.forEach((siblings) => siblings.sort((left, right) => left.key.localeCompare(right.key)));
+    groups.forEach((siblings) => siblings.sort(byKey));
     return groups;
 }
 

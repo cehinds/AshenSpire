@@ -6,12 +6,21 @@ const { scan } = rules;
 const BLANKS = /\s+/g;
 const SINGLE_SPACE = ' ';
 
-function tidy(text)
+function tidy(text, limit = scan.nameMaxChars)
 {
     const flat = (text ?? '').replace(BLANKS, SINGLE_SPACE).trim();
-    return flat.length > scan.nameMaxChars
-        ? flat.slice(0, scan.nameMaxChars)
+    return flat.length > limit
+        ? flat.slice(0, limit)
         : flat;
+}
+
+// The element's own words: a check glyph, a shortcut hint or a remove button inside it are
+// decoration that changes while the element stays the same, so they are left out.
+function ownText(node)
+{
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll(scan.decorationSelector).forEach((extra) => extra.remove());
+    return copy.textContent;
 }
 
 function nearestOwnerKey(node, context)
@@ -33,25 +42,31 @@ const READERS = {
     dataset: (node, part) => tidy(node.dataset[part.name]),
     id: (node) => node.id,
     idOrClass: (node) => node.id || node.classList[0] || '',
-    text: (node) => tidy(node.textContent),
+    text: (node, part, context) => tidy(ownText(node), context.textLimit),
     title: (node) => tidy(node.title),
-    child: (node, part) => tidy(node.querySelector(part.selector)?.textContent),
+    child: (node, part, context) => tidy(
+        node.querySelector(part.selector)?.textContent,
+        context.textLimit,
+    ),
     ownerKey: (node, part, context) => nearestOwnerKey(node, context),
     openMenuAnchor: (node, part, context) => tidy(context.openMenuAnchor()?.textContent),
 };
 
-function readPart(node, part, context)
+function readPart(node, part, context, textLimit = scan.nameMaxChars)
 {
     const reader = READERS[part.from];
     return reader
-        ? reader(node, part, context)
+        ? reader(node, part, {
+            ...context,
+            textLimit,
+        })
         : '';
 }
 
-/** The key from all its parts joined, or '' when any part is empty. */
+/** The key from all its parts joined, or '' when any part is empty. Text is never cut short. */
 export function ReadKey(node, parts, context)
 {
-    const texts = parts.map((part) => readPart(node, part, context));
+    const texts = parts.map((part) => readPart(node, part, context, Infinity));
     return texts.every(Boolean)
         ? texts.join(rules.keys.partSeparator)
         : '';

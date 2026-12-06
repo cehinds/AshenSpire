@@ -36,9 +36,10 @@
     "jsonIndent": 2
   },
   "scan": {
-    "$note": "Nodes inside ignore are never labelled (the label tools' own windows). nameMaxChars shortens a name taken from text.",
+    "$note": "Nodes inside ignore are never labelled (the label tools' own windows). nameMaxChars shortens a name taken from text, never a key. decorationSelector names what an element's text leaves out (check glyph, shortcut hint, remove button), so a key does not change when those do.",
     "ignore": ".dbg-layer, .lbl-dialog, .dbg-pick, .dbg-pick-tip",
     "nameMaxChars": 40,
+    "decorationSelector": ".ic, .hint, .mi-remove",
     "attributes": [
       "id",
       "data-node",
