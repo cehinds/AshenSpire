@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Character sheets and Character cards** ([#3286](https://github.com/cehinds/AshenSpire/pull/3286), `0.7.5.504`). Every character, players and enemies, now has its own sheet, and Score Studio shows them as Character cards nested Character, Class, Loadout in the Solution Explorer. The game plays exactly as before.
 - **Score Studio coverage guards** ([#3281](https://github.com/cehinds/AshenSpire/pull/3281), `0.7.5.504`). Studio coverage can no longer drop below its floor, and Studio and engine code can no longer gain game-specific literals or references. Both limits only go down.
 
 ## 2026-12-05
