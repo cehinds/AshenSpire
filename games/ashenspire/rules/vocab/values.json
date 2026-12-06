@@ -1,5 +1,5 @@
 {
-  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use.",
+  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use. tables: the entity tables a stat key is looked up in, in order.",
   "entries": [
     {
       "id": "add",
@@ -97,7 +97,7 @@
     },
     {
       "id": "stat",
-      "words": "an attribute or stat",
+      "words": "an attribute or derived stat",
       "scope": "condition",
       "handler": "stat",
       "fields": [
@@ -112,6 +112,10 @@
       "required": [
         "of",
         "key"
+      ],
+      "tables": [
+        "attributes",
+        "ratings"
       ]
     },
     {

@@ -1118,7 +1118,7 @@ export const ruleVocab = {
     },
     {
       "id": "stat",
-      "words": "an attribute or stat",
+      "words": "an attribute or derived stat",
       "scope": "condition",
       "handler": "stat",
       "fields": [
@@ -1133,6 +1133,10 @@ export const ruleVocab = {
       "required": [
         "of",
         "key"
+      ],
+      "tables": [
+        "attributes",
+        "ratings"
       ]
     },
     {

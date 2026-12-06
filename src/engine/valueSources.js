@@ -186,12 +186,13 @@ function count(ctx, node, pctx)
         .filter((card) => cardMatches(holder, card, node)).length, 0);
 }
 
-function stat(ctx, node, pctx)
+// The first table of the entry's `tables` (attributes, then derived ratings) that holds the key.
+function stat(ctx, node, pctx, entry)
 {
-    const value = ValueEntity(ctx, pctx, node.of)?.attributes?.[node.key];
-    return isNumber(value)
-        ? value
-        : undefined;
+    const entity = ValueEntity(ctx, pctx, node.of);
+    const tables = (entry.tables ?? []).map((name) => entity?.[name]);
+    const found = tables.map((table) => table?.[node.key]).find(isNumber);
+    return found;
 }
 
 function resource(ctx, node, pctx, entry)

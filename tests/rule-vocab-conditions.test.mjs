@@ -380,3 +380,25 @@ test('a seeded fight: an effect gated on the event amount fires for a positive a
     playMover(combat);
     assert.equal(combat.player.block, MOVER_BLOCK + WATCH_BLOCK);
 });
+
+test('stat reads an attribute, then a derived rating, from the vocabulary table order', () =>
+{
+    const combat = startFight();
+    combat.player.attributes = { fixtureShared: 2, fixtureAttribute: 4 };
+    combat.player.ratings = { fixtureShared: 9, fixtureRating: 7 };
+    const is = (key, value) => holds(combat, compareTo({ f: 'stat', of: 'self', key }, 'eq', value));
+    assert.equal(is('fixtureAttribute', 4), true);
+    assert.equal(is('fixtureRating', 7), true);
+    assert.equal(is('fixtureShared', 2), true);
+    assert.equal(holds(combat, compareTo({ f: 'stat', of: 'self', key: 'fixtureNone' }, 'ge', 0)), false);
+});
+
+test('the derived ratings a configured fight holds are readable as stats', () =>
+{
+    const combat = startFight();
+    combat.player.ratings = { ar: 3, dr: 1, pr: 0 };
+    const is = (key, value) => holds(combat, compareTo({ f: 'stat', of: 'self', key }, 'eq', value));
+    assert.equal(is('ar', 3), true);
+    assert.equal(is('dr', 1), true);
+    assert.equal(is('pr', 0), true);
+});
