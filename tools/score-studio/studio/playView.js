@@ -1,5 +1,15 @@
 import playConfig from './playView.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
+import fitConfig from './playFit.json' with { type: 'json' };
+import {
+    FightAddress,
+    StartsInFightOnReload,
+    WirePlayFight,
+} from './playFightView.js';
+import {
+    SetPlayPreset,
+    WirePlayFit,
+} from './playFitView.js';
 
 export const PLAY_VIEW_ID = playConfig.viewId;
 export const PLAY_HOST_ID = playConfig.hostId;
@@ -22,6 +32,9 @@ function setViewportMode(isMobile)
     frame?.classList.toggle(playConfig.mobileClass, isMobile);
     desktop?.classList.toggle(playConfig.activeClass, !isMobile);
     mobile?.classList.toggle(playConfig.activeClass, isMobile);
+    SetPlayPreset(isMobile
+        ? fitConfig.mobilePreset
+        : fitConfig.defaultPreset);
 }
 
 function cacheBustedUrl(baseUrl)
@@ -63,7 +76,7 @@ export function MountPlayInTab()
     EnsurePlayViewLoaded();
 }
 
-export function ReloadPlayView()
+function reloadFrame(opensInFight)
 {
     const frame = frameElement();
     if (!frame)
@@ -71,14 +84,31 @@ export function ReloadPlayView()
         return;
     }
     const baseSrc = frame.dataset[playConfig.dataSrcField] || frame.src;
-    if (baseSrc)
+    if (!baseSrc)
     {
-        frame.src = cacheBustedUrl(baseSrc);
+        return;
     }
+    frame.src = opensInFight
+        ? cacheBustedUrl(FightAddress(baseSrc))
+        : cacheBustedUrl(baseSrc);
+}
+
+/** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */
+export function ReloadPlayView()
+{
+    reloadFrame(StartsInFightOnReload());
+}
+
+/** Reloads the game straight into a fight with the deployed deck. */
+export function StartPlayFight()
+{
+    reloadFrame(true);
 }
 
 export function Wire()
 {
+    WirePlayFit();
+    WirePlayFight(StartPlayFight);
     document.getElementById(playConfig.reloadId)?.addEventListener(
         DomEvent.Click,
         ReloadPlayView,

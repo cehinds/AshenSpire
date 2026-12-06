@@ -244,6 +244,11 @@ export const TRIGGER_EVENTS = Object.freeze([
   'hpBelowPct',
 ]);
 
+// Events a card or custom-tag trigger cannot use: `hpBelowPct` is an enemy-phase threshold with no card
+// to ask; `combatStart` fires before the opening hand is drawn and `combatEnd` when the fight is
+// over, so no card is live for either.
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatStart', 'combatEnd']);
+
 // Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
 // triggers on their firing event's payload (e.g. a stance hook on damageDealt
 // that only reacts to the owner's own attack hits).
@@ -269,6 +274,8 @@ export const PREDICATES = Object.freeze([
   // Plan phase 3c: the card's tags UNION the action snapshot's derived tags
   // (the grip's) — never the card row alone, never a tag written to a card.
   'cardTagIs',
+  // The named entity's own tags (an enemy's creature tags); `of` defaults to the event's target.
+  'entityTagIs',
   'everyNthCardThisCombat',
   'random',
   'eventIsAttack',
@@ -948,6 +955,8 @@ export const SCHEMAS = Object.freeze({
     // Effects fired at the player's turn end for each copy still in hand
     // (before the hand is discarded) — e.g. Guilt's HP loss (SPEC §5.2).
     onTurnEndInHand: opt(effects),
+    // Triggers live while the card sits in a zone of balance.combatRules.cardTriggers.zones (SPEC §3.6).
+    triggers: opt({ k: 'triggers', excludeEvents: CARD_TRIGGER_EXCLUDED_EVENTS, refuseChoices: true }),
     textTemplate: str,
     // The glance face's authored summary: at most two short lines (five words each), same {tokens} as textTemplate. The face shows it in place of the Inspect cue when the computed face cannot be said in five-word clauses (SPEC card face rules).
     faceTemplate: opt(arr(str)),

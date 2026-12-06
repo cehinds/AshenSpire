@@ -5,6 +5,8 @@ import { COMBAT_OPCODES } from '../../../src/model/schemas.js';
 import { StudioText } from '../studioText.js';
 import { Capitalise, studioRegistries } from '../studio/studioCore.js';
 import { NewEffect } from '../studio/featureDefaults.js';
+import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
+import { TriggerRowNodes, TriggersAddLink } from '../studio/workspace/inspector/triggersEditor.js';
 import { Button, El } from './dom.js';
 
 const REMOVE_MARK = '×';
@@ -150,6 +152,7 @@ export class CustomTagsDialogs
         const draft = structuredClone(entry);
         draft.members = Array.isArray(draft.members) ? draft.members : [];
         draft.effects = Array.isArray(draft.effects) ? draft.effects : [];
+        draft.triggers = Array.isArray(draft.triggers) ? draft.triggers : [];
         const problem = El('div', { className: this.classes.problem });
         const controls = this.HeaderControls(draft, isNew);
         const title = isNew
@@ -162,6 +165,7 @@ export class CustomTagsDialogs
             this.Field(this.text.iconLabel, controls.iconSelect),
             this.MembersEditor(draft),
             this.EffectsEditor(draft),
+            this.TriggersEditor(draft),
             problem,
         ]);
         const onConfirm = () => this.SaveEditedTag({
@@ -209,6 +213,11 @@ export class CustomTagsDialogs
         {
             problem.textContent = error;
             return;
+        }
+        const triggerList = draft.triggers ?? [];
+        if (!triggerList.length)
+        {
+            delete draft.triggers;
         }
         dialog.close();
         onSave(draft);
@@ -414,6 +423,35 @@ export class CustomTagsDialogs
             listHost,
             select,
             addButton,
+        );
+    }
+
+    // The same Triggers editor a card's Triggers section draws, bound to this tag's draft.
+    TriggersEditor(draft)
+    {
+        const host = El('div', { className: this.classes.triggersList });
+        const render = () =>
+        {
+            const binding = {
+                record: draft,
+                edit: (change) =>
+                {
+                    change(draft);
+                    render();
+                },
+                announce: () => undefined,
+                tagChoices: TagChoices,
+            };
+            host.replaceChildren(TriggersAddLink(binding), ...TriggerRowNodes(binding));
+        };
+        render();
+        return El(
+            'div',
+            {},
+            [
+                El('h4', { className: this.classes.sectionTitle, text: this.text.triggersTitle }),
+                host,
+            ],
         );
     }
 

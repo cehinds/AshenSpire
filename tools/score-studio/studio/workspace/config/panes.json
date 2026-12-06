@@ -60,7 +60,7 @@
     { "id": "E3", "feature": "properties", "home": { "stack": "D" } },
     { "id": "E4", "feature": "properties", "home": { "stack": "D" } },
     { "id": "E5", "feature": "properties", "home": { "stack": "D" } },
-    { "id": "E6", "feature": "properties", "hidden": true, "home": { "stack": "D" } },
+    { "id": "E6", "feature": "properties", "home": { "stack": "D" } },
     { "id": "F", "feature": "deploy", "home": { "stack": "P", "fallbackZone": "right" } },
     { "id": "J", "feature": "play", "home": { "well": true } },
     { "id": "K", "feature": null, "home": { "well": true } },

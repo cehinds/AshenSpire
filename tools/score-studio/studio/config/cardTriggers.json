@@ -1,0 +1,102 @@
+{
+  "$note": "What the Triggers section adds from the engine's trigger events (studio/triggerEvents.js). The ids are the engine's own list; the words are in studioText/cardTriggers.json.",
+  "pickerOrder": [
+    "playerTurnStart",
+    "playerTurnEnd",
+    "enemyTurnStart",
+    "enemyTurnEnd",
+    "cardDrawn",
+    "cardPlayed",
+    "cardExhausted",
+    "cardDiscarded",
+    "deckShuffled",
+    "damageDealt",
+    "hpLost",
+    "healed",
+    "blockGained",
+    "blockBroken",
+    "poiseBroken",
+    "statusApplied",
+    "statusExpired",
+    "stanceEntered",
+    "stanceExited",
+    "enemyDied",
+    "enemySpawned",
+    "enemyStaggered",
+    "flaskUsed",
+    "critHit",
+    "attackEvaded",
+    "reflectTriggered",
+    "energySpent",
+    "manaRestored"
+  ],
+  "$note_pickerOrder": "The events the + Add picker offers, in this order; any other engine event can be typed in the Code view.",
+  "eventIf": {
+    "damageDealt": {
+      "p": "eventSourceIsOwner"
+    },
+    "hpLost": {
+      "p": "eventTargetIsOwner"
+    },
+    "healed": {
+      "p": "eventTargetIsOwner"
+    }
+  },
+  "$note_eventIf": "A predicate a new trigger on this event starts with, so it reacts to the card holder's own event.",
+  "newTrigger": {
+    "once": false,
+    "limitPerTurn": 1
+  },
+  "$note_newTrigger": "The values a trigger takes when its once or per-turn toggle is switched on.",
+  "text": {
+    "$note": "How triggerWords.js finds its words and reads event ids: the studioText paths, the sentence word ids, and the rule that splits an unlabelled camelCase id into words.",
+    "pathSeparator": ".",
+    "sentencePath": "cardTriggers.sentence",
+    "eventsPath": "cardTriggers.events.labels",
+    "words": {
+      "when": "when",
+      "once": "once",
+      "limitPerTurn": "limitPerTurn",
+      "joiner": "joiner"
+    },
+    "camel": {
+      "pattern": "([a-z0-9])([A-Z])",
+      "flags": "g",
+      "replacement": "$1 $2"
+    },
+    "defaultAmount": 1,
+    "noArea": "",
+    "tokens": {
+      "event": "event",
+      "effects": "effects",
+      "count": "count",
+      "filters": "filters",
+      "tag": "tag"
+    },
+    "filterWords": {
+      "card": "filterCard",
+      "target": "filterTarget"
+    }
+  },
+  "flags": {
+    "$note": "The trigger fields the once and per-turn switches write.",
+    "once": "once",
+    "perTurn": "limitPerTurn"
+  },
+  "featureSeparator": ":",
+  "tagFilters": {
+    "$note": "The tag filters a trigger row offers: each is a predicate the engine already has, with the entity it reads. The words are in studioText/cardTriggers.json (filters) and workspaceInspector.json (triggers group).",
+    "card": {
+      "p": "cardTagIs"
+    },
+    "target": {
+      "p": "entityTagIs",
+      "of": "target"
+    }
+  },
+  "filterPredicates": {
+    "$note": "The predicate that joins more than one condition on a trigger: the engine's own all, listing its parts under preds.",
+    "join": "all",
+    "list": "preds"
+  }
+}

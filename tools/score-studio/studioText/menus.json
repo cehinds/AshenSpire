@@ -145,11 +145,13 @@
     "balanceItems": "Rebalance power for items…",
     "lists": "Lists",
     "deckLists": "Deck lists…",
+    "defaultDeckRules": "Default deck rules…",
     "addSelectedToDeck": "Add selected cards to a deck…",
     "removeSelectedFromDeck": "Remove selected cards from a deck…"
   },
   "gitMenu": {
     "$note": "Git menu links to this checkout's GitHub pages.",
+    "newBranch": "New branch…",
     "repository": "Open GitHub repository",
     "pullRequests": "Pull requests",
     "devHistory": "Dev commit history"

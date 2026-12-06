@@ -30,52 +30,6 @@ body.studio-body [data-studio-hosted] .content-editor
     }
 }
 
-/* The Play element in a pane or Inspector view: the frame fills the width and fits the page;
-   Mobile makes it a phone-sized frame, Desktop a full-width one. */
-body.studio-body [data-studio-hosted] .play-game-host
-{
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-body.studio-body [data-studio-hosted] .play-frame-toolbar
-{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
-
-body.studio-body [data-studio-hosted] .play-viewport-switch
-{
-    display: inline-flex;
-}
-
-body.studio-body [data-studio-hosted] .play-frame-stage
-{
-    display: flex;
-    justify-content: center;
-    min-height: 520px;
-    overflow: auto;
-}
-
-body.studio-body [data-studio-hosted] .play-game-frame
-{
-    width: 100%;
-    height: 520px;
-    border: 0;
-}
-
-body.studio-body [data-studio-hosted] .play-game-frame.is-mobile
-{
-    width: 390px;
-    max-width: 100%;
-    height: 844px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-}
-
 /* The Output pane's rows: one line each (the end cut with an ellipsis, the full text in the tip)
    until Word wrap is on, then a row grows to its text. Rows never overlap in either mode. */
 #output-list

@@ -255,6 +255,12 @@
       "after": "  .tile:hover > .check, .tile:hover > .more, .tile.selected > .check, .tile.demo > .check, .tile.demo > .more { opacity: 1; }"
     },
     {
+      "file": "70-dock-zones.css",
+      "line": 520,
+      "before": "  #zone-bottom > .node { flex: 1 1 0 !important; border-top: 0; }",
+      "after": "  #zone-bottom > .node { flex: 1 1 0; border-top: 0; }"
+    },
+    {
       "file": "72-overlays-tiles.css",
       "line": 626,
       "before": "  .tile .cell { display: none; }",

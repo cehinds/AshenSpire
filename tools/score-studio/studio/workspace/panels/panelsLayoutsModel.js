@@ -9,6 +9,7 @@ import { NormalizeLayout } from './panelsNormalize.js';
 import { PlacedPanel } from './panelsQueries.js';
 import {
     ClonePlain,
+    DropTypes,
     Ids,
     LayoutConfig,
     ONE,
@@ -98,9 +99,18 @@ function showWellTab(panels, id)
     }
 }
 
+// Puts each named pane in the dock zone the recipe gives, wherever its home is.
+function placePanes(panels, placements)
+{
+    Object.entries(placements).forEach(([id, zone]) =>
+    {
+        MoveTo(panels, id, { type: DropTypes.zone, zone });
+    });
+}
+
 /**
  * Applies a recipe on top of the panels: hides panes, opens panes at their homes and sets
- * which docks fold to an edge. Returns where the game should open, if the recipe says.
+ * which docks fold to an edge, moves panes to chosen zones and sets dock sizes. Returns where the game should open, if the recipe says.
  */
 export function ApplyRecipe(panels, recipe)
 {
@@ -112,7 +122,9 @@ export function ApplyRecipe(panels, recipe)
     {
         MoveTo(panels, id, HomeTarget(panels, id));
     });
+    placePanes(panels, recipe.place || {});
     Object.assign(panels.autoHide, recipe.autoHide || {});
+    Object.assign(panels.sizes, recipe.sizes || {});
     if (recipe.toolbars)
     {
         panels.toolbars = ClonePlain(recipe.toolbars);

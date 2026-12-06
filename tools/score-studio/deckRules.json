@@ -8,6 +8,10 @@
     "maxSize": 40,
     "allowedClasses": []
   },
+  "limits": {
+    "$note": "The least any size or count may be; Smallest deck may not pass Largest deck.",
+    "min": 0
+  },
   "alwaysAllowedClass": "colorless",
   "codes": {
     "copies": "copies",
@@ -29,7 +33,11 @@
     "field": "deck-rules-field",
     "chip": "deck-rule-chip",
     "chips": "deck-rule-chips",
-    "summary": "deck-rules-summary"
+    "summary": "deck-rules-summary",
+    "reset": "deck-rules-reset",
+    "problem": "deck-rules-problem",
+    "invalid": "is-invalid",
+    "overridden": "is-overridden"
   },
   "noLimit": "",
   "chipKeys": {
@@ -38,5 +46,27 @@
     "class": "gallery.deckRules.chipClass",
     "tooSmall": "gallery.deckRules.chipTooSmall",
     "tooBig": "gallery.deckRules.chipTooBig"
+  },
+  "breakFields": {
+    "$note": "The rule field that fixes each kind of rule break; its input takes the focus.",
+    "copies": "maxCopies",
+    "rarity": "rarityLimits",
+    "class": "allowedClasses",
+    "tooSmall": "minSize",
+    "tooBig": "maxSize"
+  },
+  "resetMark": "↺",
+  "fieldWords": {
+    "$note": "The words that name each field in a problem message.",
+    "maxCopies": "gallery.deckRules.maxCopies",
+    "minSize": "gallery.deckRules.minSize",
+    "maxSize": "gallery.deckRules.maxSize",
+    "rarityLimits": "gallery.deckRules.rarityLimit"
+  },
+  "problemKey": "gallery.deckRules.problems.",
+  "save": {
+    "$note": "Where the Default deck rules dialog saves the defaults, and the JSON indent it keeps.",
+    "path": "tools/score-studio/deckRules.json",
+    "indent": 2
   }
 }

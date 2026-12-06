@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { FailureGroup } from '../tools/score-studio/studio/workspace/hosted/outputCollector.js';
+import hostedConfig from '../tools/score-studio/studio/workspace/config/hosted.json' with { type: 'json' };
 import {
   InstallOutputCollector,
 } from '../tools/score-studio/studio/workspace/hosted/outputCollector.js';
@@ -253,3 +255,40 @@ test('a console argument is described within the configured size', () =>
   assert.ok(text.length <= limits.maxChars + limits.ellipsis.length);
 });
 
+
+test('failures of one folder group into one line that lists its files', () =>
+{
+  const log = CreateOutputLog();
+  const group = (file) => ({
+    key: 'Failed to load http://x/art/*',
+    member: `http://x/art/${file}`,
+    label: 'Failed to load http://x/art/*',
+  });
+  const failure = (file) => entry('network', `Failed to load http://x/art/${file}`, {
+    source: 'resource',
+    group: group(file),
+  });
+  log.Add(failure('a.png'));
+  log.Add(failure('a.png'));
+  assert.equal(log.Lines().length, 1);
+  assert.equal(log.Lines()[0].message, 'Failed to load http://x/art/a.png');
+  log.Add(failure('b.png'));
+  const [line] = log.Lines();
+  assert.equal(log.Lines().length, 1);
+  assert.equal(line.count, 3);
+  assert.equal(line.message, 'Failed to load http://x/art/* (2 files)');
+  assert.deepEqual(line.members.map((member) => member.count), [2, 1]);
+  assert.ok(LineText(line).includes('http://x/art/a.png (x2)'));
+  assert.equal(log.Counts().network, 3);
+});
+
+
+const FAILED_REQUEST_WORD = hostedConfig.output.group.words.failedRequest;
+
+test('two failed requests that differ only in their query stay two files', () =>
+{
+  const first = FailureGroup(FAILED_REQUEST_WORD, '/__content/file?path=a.json', {});
+  const second = FailureGroup(FAILED_REQUEST_WORD, '/__content/file?path=b.json', {});
+  assert.equal(first.key, second.key);
+  assert.notEqual(first.member, second.member);
+});

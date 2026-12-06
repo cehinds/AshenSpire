@@ -1,0 +1,18 @@
+{
+  "$note": "How the Playtest pane fits the game: each preset is the size the game is drawn at, then scaled evenly to the pane.",
+  "presets": {
+    "desktop": { "width": 1280, "height": 800 },
+    "mobile": { "width": 390, "height": 844 }
+  },
+  "defaultPreset": "desktop",
+  "mobilePreset": "mobile",
+  "minScale": 0.2,
+  "$note_minScale": "The smallest the game is drawn; a pane too small for it crops the game.",
+  "maxScale": 1,
+  "$note_maxScale": "The largest the game is drawn; 1 never enlarges past its own size.",
+  "scalerClass": "play-frame-scaler",
+  "fittedClass": "is-fitted",
+  "$note_fittedClass": "Put on the scaler once its first fit is placed; until then the game is hidden, so it never shows tiny in a corner and jumps.",
+  "stageClass": "play-frame-stage",
+  "scaleProperty": "--play-scale"
+}

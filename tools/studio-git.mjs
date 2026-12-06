@@ -16,7 +16,7 @@ const CURRENT_BRANCH_ARGS = [
     '--show-current',
 ];
 
-function runGit(root, args)
+export function RunGit(root, args)
 {
     return new Promise((done) =>
     {
@@ -47,8 +47,8 @@ function branchNameProblem(name, config)
 
 export async function ListBranches(root)
 {
-    const listed = await runGit(root, BRANCH_LIST_ARGS);
-    const current = await runGit(root, CURRENT_BRANCH_ARGS);
+    const listed = await RunGit(root, BRANCH_LIST_ARGS);
+    const current = await RunGit(root, CURRENT_BRANCH_ARGS);
     if (!listed.ok || !current.ok)
     {
         return listed.ok ? current : listed;
@@ -60,6 +60,12 @@ export async function ListBranches(root)
     };
 }
 
+/** The checked-out branch; { ok, output } with an empty output when HEAD is detached. */
+export function CurrentBranchName(root)
+{
+    return RunGit(root, CURRENT_BRANCH_ARGS);
+}
+
 async function runNamedBranchCommand(root, name, gitArgs, config)
 {
     const problem = branchNameProblem(name, config);
@@ -67,7 +73,7 @@ async function runNamedBranchCommand(root, name, gitArgs, config)
     {
         return { ok: false, error: problem };
     }
-    return runGit(root, [...gitArgs, name]);
+    return RunGit(root, [...gitArgs, name]);
 }
 
 export function SwitchBranch(root, name, config = LoadDeployConfig())
@@ -90,7 +96,7 @@ export function CreateBranch(root, name, config = LoadDeployConfig())
 
 export function FetchRemote(root, config = LoadDeployConfig())
 {
-    return runGit(root, [
+    return RunGit(root, [
         'fetch',
         '--prune',
         config.gitRemote,

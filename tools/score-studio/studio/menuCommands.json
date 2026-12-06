@@ -552,6 +552,12 @@
           "focusSelector": "[data-deck-select]"
         },
         {
+          "kind": "command",
+          "id": "menu-default-deck-rules",
+          "labelKey": "menus.toolsMenu.defaultDeckRules",
+          "action": "defaultDeckRules"
+        },
+        {
           "kind": "separator"
         },
         {
@@ -560,6 +566,14 @@
           "panelId": "studio-git-menu",
           "labelKey": "menus.menubar.git",
           "entries": [
+            {
+              "kind": "command",
+              "id": "menu-git-new-branch",
+              "labelKey": "menus.gitMenu.newBranch",
+              "action": "studioUi",
+              "ui": "gitBranchUi",
+              "method": "NewBranch"
+            },
             {
               "kind": "link",
               "id": "menu-git-repository",

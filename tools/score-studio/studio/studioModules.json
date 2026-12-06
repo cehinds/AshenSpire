@@ -152,6 +152,24 @@
       "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
     },
     {
+      "id": "newBranchFlow",
+      "path": "./git/newBranchFlow.js",
+      "enabled": true,
+      "$note": "The New branch flow both branch menus share: Studio's name modal, the server's create route, a toast."
+    },
+    {
+      "id": "branchFilter",
+      "path": "./git/branchFilter.js",
+      "enabled": true,
+      "$note": "Which branch names the Manage branches search keeps: every typed word in the name, any case."
+    },
+    {
+      "id": "featureDeploy",
+      "path": "./git/featureDeploy.js",
+      "enabled": true,
+      "$note": "Run for the Feature branch target: offers New branch off a feature branch, then asks the server to commit Studio's saved files and push."
+    },
+    {
       "id": "branchSwitchStudio",
       "path": "./git/branchSwitchStudio.js",
       "enabled": true,
@@ -723,6 +741,12 @@
       "$note": "Lifts an all-enemies card's multiplier out of its score parts into a part of its own, from scorePartsSplit.json. No listeners."
     },
     {
+      "id": "triggerWords",
+      "path": "./triggerWords.js",
+      "enabled": true,
+      "$note": "The words a card trigger reads in and the sentences its triggers add to the card text, from studioText/cardTriggers.json. No listeners."
+    },
+    {
       "id": "effectText",
       "path": "./effectText.js",
       "enabled": true,
@@ -1210,6 +1234,30 @@
       "enabled": true,
       "wiredByBoot": true,
       "$note": "Local game build test view and pane: lazy iframe load, reload and desktop/mobile viewport toggle."
+    },
+    {
+      "id": "playFit",
+      "path": "./playFit.js",
+      "enabled": true,
+      "$note": "Fit math for the Playtest pane: the game's design size per preset and the even scale and centring that fit it to a pane."
+    },
+    {
+      "id": "playFitView",
+      "path": "./playFitView.js",
+      "enabled": true,
+      "$note": "Keeps the Playtest game scaled to its stage: measures it on resize and when the preset changes."
+    },
+    {
+      "id": "playFight",
+      "path": "./playFight.js",
+      "enabled": true,
+      "$note": "The game address that opens in a fight with the deployed deck, and the class it uses."
+    },
+    {
+      "id": "playFightView",
+      "path": "./playFightView.js",
+      "enabled": true,
+      "$note": "The Start in a fight button and the remembered Start in a fight on reload choice."
     },
     {
       "id": "cardContextMenu",
