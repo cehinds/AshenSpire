@@ -14,6 +14,12 @@
       "$note": "The one reader for studio/config/*.json: ConfigValue by dot path, ConfigSection, FillConfigTemplate, and DomIds and DomSelectors for the shared ids and selector templates in config/dom.json. No listeners."
     },
     {
+      "id": "kitStorage",
+      "path": "./kit/storage.js",
+      "enabled": true,
+      "$note": "Every localStorage key by name from config/storage.json: StorageKeys.<name>, and StorageKey(name) for a name held in data. An unknown name throws. No listeners."
+    },
+    {
       "id": "kitControlBinder",
       "path": "./kit/controlBinder.js",
       "enabled": true,

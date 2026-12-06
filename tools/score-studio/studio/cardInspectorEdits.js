@@ -32,6 +32,7 @@ import {
 } from './studioEnv.js';
 import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { StorageKey } from './kit/storage.js';
 
 const FieldId = Object.freeze(editTable.inspectorFieldIds);
 const CARDS_LAYOUT_SELECTOR = '.cards-layout';
@@ -184,7 +185,7 @@ function toggleAutoText()
 function restoreInspectorWidth()
 {
     const width = editTable.inspectorWidth;
-    const savedWidth = Number(ReadStoredJson(width.storage, 0));
+    const savedWidth = Number(ReadStoredJson(StorageKey(width.storageKey), 0));
     if (savedWidth >= width.min && savedWidth <= width.max)
     {
         const cardsLayout = document.querySelector(CARDS_LAYOUT_SELECTOR);
