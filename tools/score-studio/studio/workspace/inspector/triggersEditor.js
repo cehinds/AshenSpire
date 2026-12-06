@@ -1,6 +1,6 @@
 // The Triggers editor, bound to whichever record it edits (a card, a custom tag): one dense row
-// per trigger, when · effect · amount · target, with Once and Per turn switches, tag filters and
-// × to remove. + Add picks an event, then an effect from the Effects list. The binding says how
+// per trigger, when Â· effect Â· amount Â· target, with Once and Per turn switches, tag filters and
+// Ã— to remove. + Add picks an event, then an effect from the Effects list. The binding says how
 // a change reaches the record: { record, edit(change), announce(text), tagChoices() }.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -9,7 +9,7 @@ import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { StatusChoices, TargetChoices } from './effectsViewModel.js';
-import { FeatureChoices } from './featureChoices.js';
+import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import { AddLink, MutedLine, ValueButton } from './inspectorUi.js';
 import {
     AddTagFilter,
@@ -75,7 +75,7 @@ function addTrigger(binding, eventId, featureValue)
 // Step two of + Add: the effect, picked from the same list the Effects section offers.
 function pickEffect(anchor, binding, eventId)
 {
-    const choices = FeatureChoices(triggersSection.addPrefixes);
+    const choices = TriggerEffectChoices();
     ValuePicker(
         anchor,
         choices,

@@ -145,3 +145,7 @@ One component, the `rules` section renderer, used by every kind (KR5 named rende
 | 6 | RB6 | Scoring and card text for every new block | No |
 | 7 | RB7 | The visual builder in the Inspector, for every kind | No |
 | 8 | RB8 | Test this rule in the Playtest sandbox | No |
+
+## Later
+
+- Trigger-owned player choices (a card or tag trigger that discards or moves a chosen card, or enters a chosen stance) wait for the builder. Until then the validator refuses them (`balance.combatRules.cardTriggers.refusedEffects`) and the trigger effect picker hides the card-zone moves.

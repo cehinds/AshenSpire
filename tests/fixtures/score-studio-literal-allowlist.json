@@ -1260,6 +1260,9 @@
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/triggerTagChoices.js": {
       "max": 0
     },

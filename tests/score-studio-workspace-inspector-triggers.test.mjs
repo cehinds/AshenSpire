@@ -180,3 +180,21 @@ test('tag filters join the trigger condition and can be removed one by one', () 
     edits.RemoveIfPredicate(card, 0, 0);
     assert.equal(card.triggers[0].if, undefined);
 });
+
+test('the trigger effect picker leaves out the card-zone moves and keeps discard', async () =>
+{
+    const { TriggerEffectChoices } = await import(
+        '../tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js'
+    );
+    const groups = {
+        Effects: [
+            ['effect:discard', 'Discard Cards'],
+            ['effect:moveCards', 'Move Cards'],
+            ['effect:modifyCards', 'Modify Cards'],
+            ['effect:block', 'Block'],
+        ],
+    };
+    const values = TriggerEffectChoices({ groupsOf: () => groups, recentOf: () => [] })
+        .map(choice => choice.value);
+    assert.deepEqual(values, ['effect:discard', 'effect:block']);
+});
