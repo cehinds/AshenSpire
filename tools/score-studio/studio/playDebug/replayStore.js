@@ -20,7 +20,7 @@ const listeners = new Set();
 let records = null;
 let nextNumber = 1;
 
-function loaded()
+function ensureLoaded()
 {
     if (records === null)
     {
@@ -44,14 +44,14 @@ function reserve(record)
 
 function changed()
 {
-    WriteStoredJson(STORAGE_KEY, loaded());
-    listeners.forEach((listener) => listener(loaded()));
+    WriteStoredJson(STORAGE_KEY, ensureLoaded());
+    listeners.forEach((listener) => listener(ensureLoaded()));
 }
 
 /** The saved replays, oldest first. */
 export function Replays()
 {
-    return loaded();
+    return ensureLoaded();
 }
 
 /** Calls the listener whenever the replays change; returns the remover. */
@@ -76,6 +76,7 @@ export function ReplayProblem(record)
 
 function withId(record)
 {
+    ensureLoaded();
     const id = `${replay.idPrefix}${nextNumber}`;
     nextNumber += 1;
     return {
@@ -88,7 +89,7 @@ function withId(record)
 export function AddReplay(record)
 {
     const saved = withId(record);
-    loaded().push(saved);
+    ensureLoaded().push(saved);
     changed();
     return saved;
 }
@@ -96,7 +97,7 @@ export function AddReplay(record)
 /** Changes the name and notes of the replay with this id. */
 export function UpdateReplay(id, fields)
 {
-    const record = loaded().find((candidate) => candidate.id === id);
+    const record = ensureLoaded().find((candidate) => candidate.id === id);
     if (record)
     {
         Object.assign(record, fields);
@@ -107,12 +108,12 @@ export function UpdateReplay(id, fields)
 /** Deletes the replay with this id. */
 export function RemoveReplay(id)
 {
-    records = loaded().filter((record) => record.id !== id);
+    records = ensureLoaded().filter((record) => record.id !== id);
     changed();
 }
 
 /** The export document of these replays. */
-export function ReplaysDocument(list = loaded())
+export function ReplaysDocument(list = ensureLoaded())
 {
     return {
         schema: replay.schema,
@@ -143,14 +144,14 @@ export function ImportReplays(document)
             result.problems.push(problem);
             return;
         }
-        const known = loaded().find((candidate) => candidate.name === record.name);
+        const known = ensureLoaded().find((candidate) => candidate.name === record.name);
         if (known)
         {
             Object.assign(known, record, { id: known.id });
             result.replaced += 1;
             return;
         }
-        loaded().push(withId(record));
+        ensureLoaded().push(withId(record));
         result.added += 1;
     });
     changed();

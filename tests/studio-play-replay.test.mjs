@@ -332,3 +332,28 @@ test('a debug action with a bad name or number is answered with a refusal, not t
     assert.deepEqual(results.map((result) => result.ok), [false, false]);
     assert.match(results[0].message, /Unknown debug action/);
 });
+
+test('a replay added before the store is read gets an id no stored replay has', async () =>
+{
+    const stored = new Map();
+    globalThis.location = {
+        hostname: 'localhost',
+        pathname: '/tools/score-studio/',
+    };
+    globalThis.localStorage = {
+        getItem: (key) => stored.get(key) ?? null,
+        setItem: (key, value) => stored.set(key, value),
+    };
+    const url = '../tools/score-studio/studio/playDebug/replayStore.js';
+    const first = await import(`${url}?seed`);
+    first.AddReplay(sampleReplay('one'));
+    first.AddReplay(sampleReplay('two'));
+    const reloaded = await import(`${url}?reload`);
+    const added = reloaded.AddReplay(sampleReplay('three'));
+    const ids = reloaded.Replays().map((record) => record.id);
+    assert.equal(new Set(ids).size, ids.length, 'every id is unique');
+    reloaded.UpdateReplay(added.id, { name: 'renamed' });
+    assert.deepEqual(reloaded.Replays().map((record) => record.name), ['one', 'two', 'renamed']);
+    reloaded.RemoveReplay(added.id);
+    assert.deepEqual(reloaded.Replays().map((record) => record.name), ['one', 'two']);
+});
