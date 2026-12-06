@@ -573,7 +573,7 @@ test('Force next card drops the counter an earlier forced move armed', () =>
     });
     force('parry');
     assert.ok(enemy.combatCounter, 'parry arms a counter');
-    force('thrust');
-    assert.equal(enemy.intent.moveId, 'thrust');
+    force('rally');
+    assert.equal(enemy.intent.moveId, 'rally');
     assert.equal(enemy.combatCounter, undefined);
 });
