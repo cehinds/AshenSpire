@@ -15,17 +15,9 @@ import { RefContextFor } from './cardModel.js';
 import { StudioText } from '../studioText.js';
 
 // Studio bookkeeping on a card definition that the game never reads.
+const STUDIO_FIELD_PREFIX = '_';
 const STUDIO_ONLY_FIELDS = Object.freeze([
-    '_edited',
-    '_custom',
-    '_generated',
-    '_cpMiss',
     'scoringOverride',
-    '_autoName',
-    '_autoNameCore',
-    '_autoNameBudget',
-    '_upgradeEdited',
-    '_nameRoll',
 ]);
 const TOKEN_OPEN = '{';
 const TOKEN_PATH_SEPARATOR = '.';
@@ -68,7 +60,9 @@ export const STALE_TEXT_CHIP = `<span class="${STALE_CHIP_CLASS}" `
 
 function authoredFields(def)
 {
-    const entries = Object.entries(def).filter(([key]) => !STUDIO_ONLY_FIELDS.includes(key));
+    const entries = Object.entries(def).filter(
+        ([key]) => !key.startsWith(STUDIO_FIELD_PREFIX) && !STUDIO_ONLY_FIELDS.includes(key),
+    );
     return Object.fromEntries(entries);
 }
 

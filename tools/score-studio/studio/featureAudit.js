@@ -17,6 +17,7 @@ import {
     ApplyStudioQuarantine,
     BuildStudioFeatureManifest,
     NonOperationalEntries,
+    PostStripReplaceableCards,
     RunStudioFeatureAudit,
     StudioReplacementChoices,
 } from './featureAuditModel.js';
@@ -29,12 +30,14 @@ const {
     dom,
     empty,
     entityKinds,
+    signatureSeparator,
     tabs,
     text,
     zero,
 } = config;
 const { ariaLabelledBy, buttonType, checkboxType, classes, tags } = dom;
-let bannerDismissed = false;
+let dismissedSignature = empty;
+let bannerQueued = false;
 
 function makeNode(tag, className = empty, content = empty)
 {
@@ -61,10 +64,12 @@ function makeButton(label, className, onClick)
 function currentManifest()
 {
     return BuildStudioFeatureManifest({
+        featureCatalog: contentBundle.featureCatalog,
         attributes: contentBundle.attributes,
         statuses: contentBundle.statuses,
         keywords: contentBundle.keywords,
         stances: contentBundle.stances,
+        gameContent: state.gameContent,
     });
 }
 
@@ -77,11 +82,11 @@ function currentAudit()
 function commitMutation(toastKey, tokens, refreshDialog)
 {
     studioCardOverrides.clear();
-    SaveDraft();
     SyncAllViews();
+    SaveDraft();
     StudioUi.cardSaveButtonUi?.refresh?.();
     Notify(toastKey, tokens);
-    RefreshFeatureAuditBanner();
+    scheduleBannerRefresh();
     refreshDialog?.();
 }
 
@@ -108,57 +113,75 @@ function formatOptionLabel(choice, matchPower)
     return StudioText(text.replaceOptionOther, { label: choice.label, amount: amountText });
 }
 
+function pickReplaceable(removedList, manifest)
+{
+    for (const item of removedList || [])
+    {
+        if (StudioReplacementChoices(item, manifest, state.scoring).length > zero)
+        {
+            return item;
+        }
+    }
+    return (removedList || [])[zero] || null;
+}
+
+function fillChoiceOptions(select, choices, matchPower)
+{
+    const prev = select.value;
+    select.replaceChildren(...choices.map((choice, idx) =>
+    {
+        const opt = makeNode(tags.option, empty, formatOptionLabel(choice, matchPower));
+        opt.value = String(idx);
+        return opt;
+    }));
+    if (prev)
+    {
+        select.value = prev;
+    }
+}
+
+function applyReplacement(removedEntry, chosen, cardIds, matchPowerScore, onDone)
+{
+    const res = ApplyStudioFeatureReplace(state.cards, removedEntry, chosen, {
+        cardIds,
+        matchPowerScore,
+    });
+    if (res.count === zero)
+    {
+        Notify(text.toastReplaced, { count: zero, feature: chosen.label });
+        return;
+    }
+    PushHistory();
+    state.cards = res.cards;
+    commitMutation(text.toastReplaced, { count: res.count, feature: chosen.label }, onDone);
+}
+
 function renderReplaceBox(host, removedEntry, cardIds, manifest, onDone)
 {
     const choices = StudioReplacementChoices(removedEntry, manifest, state.scoring);
     const box = makeNode(tags.div, classes.replaceBox);
-    box.append(makeNode(
-        tags.subheading,
-        empty,
-        StudioText(text.replaceHeading, { feature: removedEntry.label || removedEntry.id }),
-    ));
+    const title = StudioText(text.replaceHeading, {
+        feature: removedEntry.label || removedEntry.id,
+    });
+    box.append(makeNode(tags.subheading, empty, title));
     const select = makeNode(tags.select);
     const checkLabel = makeNode(tags.label, classes.check);
     const powerCheck = makeNode(tags.input);
     powerCheck.type = checkboxType;
     powerCheck.checked = defaultMatchPowerScore;
     checkLabel.append(powerCheck, StudioText(text.replacePowerToggle));
-    const fillOptions = () =>
-    {
-        const prev = select.value;
-        select.replaceChildren(...choices.map((choice, idx) =>
-        {
-            const opt = makeNode(tags.option, empty, formatOptionLabel(choice, powerCheck.checked));
-            opt.value = String(idx);
-            return opt;
-        }));
-        if (prev)
-        {
-            select.value = prev;
-        }
-    };
-    fillOptions();
-    powerCheck.addEventListener(DomEvent.Change, fillOptions);
+    const update = () => fillChoiceOptions(select, choices, powerCheck.checked);
+    update();
+    powerCheck.addEventListener(DomEvent.Change, update);
     const row = makeNode(tags.div, classes.rowActions);
     row.append(
         makeButton(StudioText(text.replaceApply), classes.primary, () =>
         {
             const chosen = choices[Number(select.value)];
-            if (!chosen)
+            if (chosen)
             {
-                return;
+                applyReplacement(removedEntry, chosen, cardIds, powerCheck.checked, onDone);
             }
-            PushHistory();
-            const res = ApplyStudioFeatureReplace(state.cards, removedEntry, chosen, {
-                cardIds,
-                matchPowerScore: powerCheck.checked,
-            });
-            state.cards = res.cards;
-            commitMutation(
-                text.toastReplaced,
-                { count: res.count, feature: chosen.label },
-                onDone,
-            );
         }),
         makeButton(StudioText(text.replaceCancel), classes.button, () => host.replaceChildren()),
     );
@@ -166,40 +189,46 @@ function renderReplaceBox(host, removedEntry, cardIds, manifest, onDone)
     host.replaceChildren(box);
 }
 
-function buildChangedRow(entry, kind, manifest, replaceHost, dialog, refreshDialog)
+function openEntity(entry, kind, dialog)
+{
+    if (kind === entityKinds.card)
+    {
+        SelectStudioCard(entry.id);
+    }
+    else
+    {
+        SelectStudioItem(entry.key || entry.id);
+    }
+    dialog.close();
+}
+
+function buildChangedRow(entry, kind, ctx)
 {
     const li = makeNode(tags.li, classes.row);
     const info = makeNode(tags.div, classes.rowInfo);
-    const title = makeNode(tags.span, empty, entry.name);
-    const detail = makeNode(
-        tags.span,
-        classes.badge,
-        entry.reasons.join(commaJoin),
+    info.append(
+        makeNode(tags.span, empty, entry.name),
+        makeNode(tags.span, classes.badge, entry.reasons.join(commaJoin)),
     );
-    info.append(title, detail);
     const actions = makeNode(tags.div, classes.rowActions);
-    actions.append(makeButton(StudioText(text.editBtn), classes.button, () =>
-    {
-        if (kind === entityKinds.card)
-        {
-            SelectStudioCard(entry.id);
-        }
-        else
-        {
-            SelectStudioItem(entry.id);
-        }
-        dialog.close();
-    }));
-    if (kind === entityKinds.card && entry.removed.length > zero)
+    actions.append(makeButton(
+        StudioText(text.editBtn),
+        classes.button,
+        () => openEntity(entry, kind, ctx.dialog),
+    ));
+    const candidate = kind === entityKinds.card
+        ? pickReplaceable(entry.removed, ctx.manifest)
+        : null;
+    if (candidate)
     {
         actions.append(makeButton(StudioText(text.replaceBtn), classes.button, () =>
         {
             renderReplaceBox(
-                replaceHost,
-                entry.removed[zero],
+                ctx.replaceHost,
+                candidate,
                 [entry.id],
-                manifest,
-                refreshDialog,
+                ctx.manifest,
+                ctx.refreshDialog,
             );
         }));
     }
@@ -207,8 +236,35 @@ function buildChangedRow(entry, kind, manifest, replaceHost, dialog, refreshDial
     return li;
 }
 
-function buildNonOpRow(entry, kind, manifest, replaceHost, dialog, refreshDialog)
+function runQuarantine(ids, kind, refreshDialog)
 {
+    const res = ApplyStudioQuarantine(state.cards, state.items, ids, kind);
+    if (res.count === zero)
+    {
+        return;
+    }
+    PushHistory();
+    state.cards = res.cards;
+    state.items = res.items;
+    commitMutation(text.toastQuarantined, { count: res.count }, refreshDialog);
+}
+
+function runDelete(ids, kind, refreshDialog)
+{
+    const res = ApplyStudioDelete(state.cards, state.items, ids, kind);
+    if (res.count === zero)
+    {
+        return;
+    }
+    PushHistory();
+    state.cards = res.cards;
+    state.items = res.items;
+    commitMutation(text.toastDeleted, { count: res.count }, refreshDialog);
+}
+
+function buildNonOpRow(entry, kind, ctx)
+{
+    const targetId = kind === entityKinds.item ? (entry.key || entry.id) : entry.id;
     const li = makeNode(tags.li, classes.row);
     const info = makeNode(tags.div, classes.rowInfo);
     info.append(
@@ -216,46 +272,37 @@ function buildNonOpRow(entry, kind, manifest, replaceHost, dialog, refreshDialog
         makeNode(tags.span, classes.badgeWarn, entry.reasons.join(commaJoin)),
     );
     const actions = makeNode(tags.div, classes.rowActions);
-    actions.append(
-        makeButton(StudioText(text.editBtn), classes.button, () =>
-        {
-            if (kind === entityKinds.card)
-            {
-                SelectStudioCard(entry.id);
-            }
-            else
-            {
-                SelectStudioItem(entry.id);
-            }
-            dialog.close();
-        }),
-        makeButton(StudioText(text.quarantineBtn), classes.button, () =>
-        {
-            PushHistory();
-            const res = ApplyStudioQuarantine(state.cards, state.items, [entry.id], kind);
-            state.cards = res.cards;
-            state.items = res.items;
-            commitMutation(text.toastQuarantined, { count: res.count }, refreshDialog);
-        }),
-        makeButton(StudioText(text.deleteBtn), classes.danger, () =>
-        {
-            PushHistory();
-            const res = ApplyStudioDelete(state.cards, state.items, [entry.id], kind);
-            state.cards = res.cards;
-            state.items = res.items;
-            commitMutation(text.toastDeleted, { count: res.count }, refreshDialog);
-        }),
-    );
-    if (kind === entityKinds.card && entry.removed.length > zero)
+    actions.append(makeButton(
+        StudioText(text.editBtn),
+        classes.button,
+        () => openEntity(entry, kind, ctx.dialog),
+    ));
+    if (!entry.disabled)
+    {
+        actions.append(makeButton(
+            StudioText(text.quarantineBtn),
+            classes.button,
+            () => runQuarantine([targetId], kind, ctx.refreshDialog),
+        ));
+    }
+    actions.append(makeButton(
+        StudioText(text.deleteBtn),
+        classes.danger,
+        () => runDelete([targetId], kind, ctx.refreshDialog),
+    ));
+    const candidate = kind === entityKinds.card
+        ? pickReplaceable(entry.removed, ctx.manifest)
+        : null;
+    if (candidate)
     {
         actions.append(makeButton(StudioText(text.replaceBtn), classes.button, () =>
         {
             renderReplaceBox(
-                replaceHost,
-                entry.removed[zero],
+                ctx.replaceHost,
+                candidate,
                 [entry.id],
-                manifest,
-                refreshDialog,
+                ctx.manifest,
+                ctx.refreshDialog,
             );
         }));
     }
@@ -263,11 +310,183 @@ function buildNonOpRow(entry, kind, manifest, replaceHost, dialog, refreshDialog
     return li;
 }
 
+function buildCardFeatureGroups(audit)
+{
+    const cardIdSet = new Set(audit.cardEntries.map((e) => e.id));
+    return (audit.byFeature || [])
+        .map((feat) => ({
+            ...feat,
+            cardIds: (feat.entityIds || []).filter((id) => cardIdSet.has(id)),
+        }))
+        .filter((feat) => feat.cardIds.length > zero);
+}
+
+function buildFeatureBar(audit, isChangedTab, ctx)
+{
+    const bar = makeNode(tags.div, classes.featureBar);
+    if (!isChangedTab)
+    {
+        return bar;
+    }
+    for (const feat of buildCardFeatureGroups(audit))
+    {
+        bar.append(makeButton(
+            StudioText(text.replaceChip, { label: feat.label, count: feat.cardIds.length }),
+            classes.button,
+            () => renderReplaceBox(
+                ctx.replaceHost,
+                feat.sampleRemoved,
+                feat.cardIds,
+                ctx.manifest,
+                ctx.refreshDialog,
+            ),
+        ));
+    }
+    return bar;
+}
+
+function buildChangedRows(audit, ctx)
+{
+    const cardChanged = audit.cardEntries.filter((e) => e.changed);
+    const itemChanged = audit.itemEntries.filter((e) => e.changed);
+    const shownCardIds = new Set(cardChanged.map((e) => e.id));
+    const postStrip = PostStripReplaceableCards(state.cards)
+        .filter(({ card }) => !shownCardIds.has(card.id))
+        .map(({ card }) => ({
+            id: card.id,
+            name: card.name || card.id,
+            removed: card._strippedFeatures,
+            reasons: card._strippedFeatures.map((f) => f.label || f.id),
+        }));
+    return [
+        ...cardChanged.map((e) => buildChangedRow(e, entityKinds.card, ctx)),
+        ...itemChanged.map((e) => buildChangedRow(e, entityKinds.item, ctx)),
+        ...postStrip.map((e) => buildChangedRow(e, entityKinds.card, ctx)),
+    ];
+}
+
+function buildAuditFooter(audit, nonOp, isChangedTab, ctx)
+{
+    const footer = makeNode(tags.div, classes.actions);
+    if (isChangedTab && audit.strippableCount > zero)
+    {
+        footer.append(makeButton(StudioText(text.applyStrip), classes.primary, () =>
+        {
+            const res = ApplyStudioAutoStrip(state.cards, state.items, audit);
+            if (res.changedCards === zero && res.changedItems === zero)
+            {
+                return;
+            }
+            PushHistory();
+            state.cards = res.cards;
+            state.items = res.items;
+            commitMutation(text.toastStripped, res, ctx.refreshDialog);
+        }));
+    }
+    const activeCards = nonOp.cards.filter((e) => !e.disabled);
+    const activeItems = nonOp.items.filter((e) => !e.disabled);
+    if (!isChangedTab && (activeCards.length > zero || activeItems.length > zero))
+    {
+        footer.append(makeButton(StudioText(text.quarantineAll), classes.button, () =>
+        {
+            quarantineAllNonOp(activeCards, activeItems, ctx.refreshDialog);
+        }));
+    }
+    if (!isChangedTab && (nonOp.cards.length > zero || nonOp.items.length > zero))
+    {
+        footer.append(makeButton(StudioText(text.deleteAll), classes.danger, () =>
+        {
+            deleteAllNonOp(nonOp.cards, nonOp.items, ctx.refreshDialog);
+        }));
+    }
+    footer.append(makeButton(StudioText(text.close), classes.button, () => ctx.dialog.close()));
+    return footer;
+}
+
+function quarantineAllNonOp(cards, items, refreshDialog)
+{
+    const cRes = ApplyStudioQuarantine(
+        state.cards,
+        state.items,
+        cards.map((e) => e.id),
+        entityKinds.card,
+    );
+    const iRes = ApplyStudioQuarantine(
+        cRes.cards,
+        cRes.items,
+        items.map((e) => e.key || e.id),
+        entityKinds.item,
+    );
+    const total = cRes.count + iRes.count;
+    if (total === zero)
+    {
+        return;
+    }
+    PushHistory();
+    state.cards = iRes.cards;
+    state.items = iRes.items;
+    commitMutation(text.toastQuarantined, { count: total }, refreshDialog);
+}
+
+function deleteAllNonOp(cards, items, refreshDialog)
+{
+    const cRes = ApplyStudioDelete(
+        state.cards,
+        state.items,
+        cards.map((e) => e.id),
+        entityKinds.card,
+    );
+    const iRes = ApplyStudioDelete(
+        cRes.cards,
+        cRes.items,
+        items.map((e) => e.key || e.id),
+        entityKinds.item,
+    );
+    const total = cRes.count + iRes.count;
+    if (total === zero)
+    {
+        return;
+    }
+    PushHistory();
+    state.cards = iRes.cards;
+    state.items = iRes.items;
+    commitMutation(text.toastDeleted, { count: total }, refreshDialog);
+}
+
+function buildTabBar(audit, activeTabRef, refreshDialog)
+{
+    const tabBar = makeNode(tags.div, classes.tabs);
+    const isChanged = activeTabRef.current === tabs.changed;
+    tabBar.append(
+        makeButton(
+            StudioText(text.tabChanged, { count: audit.totalChanged }),
+            isChanged ? classes.tabActive : classes.tab,
+            () =>
+            {
+                activeTabRef.current = tabs.changed;
+                refreshDialog();
+            },
+        ),
+        makeButton(
+            StudioText(text.tabNonOp, { count: audit.totalNonOperational }),
+            !isChanged ? classes.tabActive : classes.tab,
+            () =>
+            {
+                activeTabRef.current = tabs.nonOperational;
+                refreshDialog();
+            },
+        ),
+    );
+    return tabBar;
+}
+
 function renderAuditBody(body, dialog, activeTabRef)
 {
     const { manifest, audit } = currentAudit();
     const nonOp = NonOperationalEntries(audit);
     const refreshDialog = () => renderAuditBody(body, dialog, activeTabRef);
+    const replaceHost = makeNode(tags.div);
+    const ctx = { manifest, replaceHost, dialog, refreshDialog };
     const heading = makeNode(tags.heading, empty, StudioText(text.heading));
     heading.id = dom.headingId;
     const intro = makeNode(tags.paragraph, classes.summary, StudioText(text.intro));
@@ -277,108 +496,19 @@ function renderAuditBody(body, dialog, activeTabRef)
         classes.summary,
         hasIssues ? StudioText(text.summary, audit) : StudioText(text.allClear),
     );
-    const tabBar = makeNode(tags.div, classes.tabs);
     const isChangedTab = activeTabRef.current === tabs.changed;
-    tabBar.append(
-        makeButton(
-            StudioText(text.tabChanged, { count: audit.totalChanged }),
-            isChangedTab ? classes.tabActive : classes.tab,
-            () =>
-            {
-                activeTabRef.current = tabs.changed;
-                refreshDialog();
-            },
-        ),
-        makeButton(
-            StudioText(text.tabNonOp, { count: audit.totalNonOperational }),
-            !isChangedTab ? classes.tabActive : classes.tab,
-            () =>
-            {
-                activeTabRef.current = tabs.nonOperational;
-                refreshDialog();
-            },
-        ),
-    );
-    const replaceHost = makeNode(tags.div);
-    const featureBar = makeNode(tags.div, classes.featureBar);
-    if (isChangedTab && audit.byFeature.length > zero)
-    {
-        for (const feat of audit.byFeature)
-        {
-            const chip = makeButton(
-                StudioText(text.replaceChip, { label: feat.label, count: feat.count }),
-                classes.button,
-                () => renderReplaceBox(
-                    replaceHost,
-                    feat.sampleRemoved,
-                    feat.entityIds,
-                    manifest,
-                    refreshDialog,
-                ),
-            );
-            featureBar.append(chip);
-        }
-    }
+    const tabBar = buildTabBar(audit, activeTabRef, refreshDialog);
+    const featureBar = buildFeatureBar(audit, isChangedTab, ctx);
     const list = makeNode(tags.ul, classes.list);
-    if (isChangedTab)
-    {
-        const rows = [
-            ...audit.cardEntries.map((e) =>
-                buildChangedRow(e, entityKinds.card, manifest, replaceHost, dialog, refreshDialog)),
-            ...audit.itemEntries.map((e) =>
-                buildChangedRow(e, entityKinds.item, manifest, replaceHost, dialog, refreshDialog)),
+    const rows = isChangedTab
+        ? buildChangedRows(audit, ctx)
+        : [
+            ...nonOp.cards.map((e) => buildNonOpRow(e, entityKinds.card, ctx)),
+            ...nonOp.items.map((e) => buildNonOpRow(e, entityKinds.item, ctx)),
         ];
-        list.append(...(rows.length
-            ? rows
-            : [makeNode(tags.li, classes.summary, StudioText(text.emptyChanged))]));
-    }
-    else
-    {
-        const rows = [
-            ...nonOp.cards.map((e) =>
-                buildNonOpRow(e, entityKinds.card, manifest, replaceHost, dialog, refreshDialog)),
-            ...nonOp.items.map((e) =>
-                buildNonOpRow(e, entityKinds.item, manifest, replaceHost, dialog, refreshDialog)),
-        ];
-        list.append(...(rows.length
-            ? rows
-            : [makeNode(tags.li, classes.summary, StudioText(text.emptyNonOp))]));
-    }
-    const footer = makeNode(tags.div, classes.actions);
-    if (isChangedTab && audit.totalChanged > zero)
-    {
-        footer.append(makeButton(StudioText(text.applyStrip), classes.primary, () =>
-        {
-            PushHistory();
-            const res = ApplyStudioAutoStrip(state.cards, state.items, audit);
-            state.cards = res.cards;
-            state.items = res.items;
-            commitMutation(text.toastStripped, res, refreshDialog);
-        }));
-    }
-    if (!isChangedTab && nonOp.cards.length > zero)
-    {
-        const ids = nonOp.cards.map((e) => e.id);
-        footer.append(
-            makeButton(StudioText(text.quarantineAll), classes.button, () =>
-            {
-                PushHistory();
-                const res = ApplyStudioQuarantine(state.cards, state.items, ids, entityKinds.card);
-                state.cards = res.cards;
-                state.items = res.items;
-                commitMutation(text.toastQuarantined, { count: res.count }, refreshDialog);
-            }),
-            makeButton(StudioText(text.deleteAll), classes.danger, () =>
-            {
-                PushHistory();
-                const res = ApplyStudioDelete(state.cards, state.items, ids, entityKinds.card);
-                state.cards = res.cards;
-                state.items = res.items;
-                commitMutation(text.toastDeleted, { count: res.count }, refreshDialog);
-            }),
-        );
-    }
-    footer.append(makeButton(StudioText(text.close), classes.button, () => dialog.close()));
+    const emptyKey = isChangedTab ? text.emptyChanged : text.emptyNonOp;
+    list.append(...(rows.length ? rows : [makeNode(tags.li, classes.summary, StudioText(emptyKey))]));
+    const footer = buildAuditFooter(audit, nonOp, isChangedTab, ctx);
     body.replaceChildren(heading, intro, summary, tabBar, featureBar, replaceHost, list, footer);
 }
 
@@ -398,30 +528,42 @@ export function OpenFeatureAuditDialog(initialTab = tabs.changed)
     dialog.showModal();
 }
 
-/** Shows or hides the non-blocking preview/confirmation banner when rules/features affect content. */
+/** Shows or hides the floating preview/confirmation banner when rules/features affect content. */
 export function RefreshFeatureAuditBanner()
 {
     const existing = document.getElementById(dom.bannerId);
-    if (!state.cards?.length || bannerDismissed)
+    if (!state.cards?.length)
     {
         existing?.remove();
         return;
     }
     const { audit } = currentAudit();
-    if (audit.totalChanged === zero && audit.totalNonOperational === zero)
+    const actionableChanged = audit.strippableCount;
+    const actionableNonOp = audit.activeNonOperational;
+    if (actionableChanged === zero && actionableNonOp === zero)
+    {
+        dismissedSignature = empty;
+        existing?.remove();
+        return;
+    }
+    const sig = `${actionableChanged}${signatureSeparator}${actionableNonOp}`;
+    if (dismissedSignature === sig)
     {
         existing?.remove();
         return;
     }
     const banner = existing || makeNode(tags.div, classes.banner);
     banner.id = dom.bannerId;
-    const msg = makeNode(tags.span, classes.bannerText, StudioText(text.bannerMessage, audit));
+    const msg = makeNode(tags.span, classes.bannerText, StudioText(text.bannerMessage, {
+        ...audit,
+        totalNonOperational: actionableNonOp,
+    }));
     const actions = makeNode(tags.div, classes.bannerActions);
     actions.append(
         makeButton(StudioText(text.bannerReview), classes.primary, () => OpenFeatureAuditDialog()),
         makeButton(StudioText(text.bannerDismiss), classes.button, () =>
         {
-            bannerDismissed = true;
+            dismissedSignature = sig;
             banner.remove();
         }),
     );
@@ -432,6 +574,20 @@ export function RefreshFeatureAuditBanner()
     }
 }
 
+function scheduleBannerRefresh()
+{
+    if (bannerQueued)
+    {
+        return;
+    }
+    bannerQueued = true;
+    queueMicrotask(() =>
+    {
+        bannerQueued = false;
+        RefreshFeatureAuditBanner();
+    });
+}
+
 export function Wire()
 {
     StudioUi.featureAuditUi = {
@@ -439,10 +595,10 @@ export function Wire()
         refresh: RefreshFeatureAuditBanner,
         resetDismiss: () =>
         {
-            bannerDismissed = false;
+            dismissedSignature = empty;
             RefreshFeatureAuditBanner();
         },
     };
-    OnStudioEvent(StudioEventNames.content, RefreshFeatureAuditBanner);
-    OnStudioEvent(StudioEventNames.history, RefreshFeatureAuditBanner);
+    OnStudioEvent(StudioEventNames.content, scheduleBannerRefresh);
+    OnStudioEvent(StudioEventNames.history, scheduleBannerRefresh);
 }
