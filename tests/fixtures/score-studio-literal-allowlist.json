@@ -594,6 +594,9 @@
     "tools/score-studio/studio/playDebug/bossPhases.js": {
       "max": 1
     },
+    "tools/score-studio/studio/playDebug/bossSetup.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/breakpointHits.js": {
       "max": 2
     },
@@ -677,6 +680,9 @@
     },
     "tools/score-studio/studio/playDebug/playSandboxBar.js": {
       "max": 15
+    },
+    "tools/score-studio/studio/playDebug/playSaveSetup.js": {
+      "max": 14
     },
     "tools/score-studio/studio/playDebug/playSelection.js": {
       "max": 0

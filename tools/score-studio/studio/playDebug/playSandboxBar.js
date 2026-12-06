@@ -8,6 +8,7 @@ import { El } from '../workspace/kit/el.js';
 import { PlayDebugState, SubscribePlayDebug } from './playDebugChannel.js';
 import { RunSandboxControl } from './playActionsFlow.js';
 import { RestartFromHere } from './playRewind.js';
+import { SaveFightAsSetup } from './playSaveSetup.js';
 import { ScopedKey } from './playWatchScope.js';
 
 const { sandbox } = config;
@@ -53,7 +54,10 @@ function argsOf(control, input)
     return { [arg]: Math.max(min, typed) };
 }
 
-const LocalControls = Object.freeze({ restartHere: RestartFromHere });
+const LocalControls = Object.freeze({
+    restartHere: RestartFromHere,
+    saveSetup: SaveFightAsSetup,
+});
 
 function controlButton(control, input)
 {
