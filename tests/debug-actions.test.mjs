@@ -224,9 +224,11 @@ test('upgrade marks the card upgraded and its revert undoes it; a card with no u
         args: { cardInstanceId: upgradable.instanceId },
     });
     act(combat, 'upgradeCard', { cardInstanceId: upgradable.instanceId });
-    assert.equal(upgradable.upgraded, true);
+    const now = () => Object.values(combat.piles).flat()
+        .find((card) => card.instanceId === upgradable.instanceId);
+    assert.equal(now().upgraded, true);
     dispatch(combat, back);
-    assert.equal(upgradable.upgraded, false);
+    assert.equal(now().upgraded, false);
     const plain = combat.piles.hand.find((card) => !hasUpgrade(card));
     if (plain)
     {
