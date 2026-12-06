@@ -32,7 +32,8 @@
       "save": "Read-only: File > Save writes this file from what Studio holds.",
       "item": "Read-only: edit this equipment in the Inspector.",
       "deck": "Read-only: edit this deck in the Deploy and Lists pane.",
-      "loadout": "Read-only: edit this loadout in the Deploy and Lists pane."
+      "loadout": "Read-only: edit this loadout in the Deploy and Lists pane.",
+      "class": "Read-only: edit this class in the Inspector."
     },
     "status": {
       "$note": "The status line under the editor.",
@@ -66,6 +67,7 @@
     "newCard": "New card…",
     "newDeck": "New deck…",
     "newLoadout": "New loadout…",
+    "newClass": "New class…",
     "newItem": "New item…",
     "newItemWhy": "Studio cannot make equipment yet.",
     "toggleFold": "Fold or unfold",

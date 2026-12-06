@@ -1,6 +1,6 @@
 // How people reach Customize toolbar: two rows in View > Toolbars, and a
 // right-click on row B. The host is row B's own prefs and pin, passed in so nothing is cyclic.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RegisterMenuSection } from '../menus/menubar.js';

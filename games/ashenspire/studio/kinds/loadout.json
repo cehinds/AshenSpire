@@ -1,0 +1,81 @@
+{
+  "$note": "The Loadout kind: a named list of gear keys, optionally given to a class.",
+  "id": "loadout",
+  "order": {
+    "sections": 1,
+    "picker": 4
+  },
+  "source": {
+    "store": "loadouts",
+    "idField": "id",
+    "nameField": "name"
+  },
+  "tile": {
+    "contentId": "loadouts",
+    "typeKey": "gallery.toolbar.typeLoadouts",
+    "searchKey": "gallery.toolbar.searchLoadouts",
+    "gallery": null,
+    "orderKey": null,
+    "face": false,
+    "sized": true,
+    "icon": "◈"
+  },
+  "explorer": {
+    "folder": "loadouts",
+    "folded": true
+  },
+  "pane": {
+    "feature": null,
+    "home": {
+      "zone": "center"
+    }
+  },
+  "actions": {
+    "new": "newLoadout",
+    "menu": [
+      "edit",
+      "duplicate",
+      "toggleLocalDeploy",
+      "adjustArt",
+      "clearArt",
+      "separator",
+      "copyJson",
+      "exportJson",
+      "separator",
+      "delete"
+    ]
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.name",
+      "tipKey": "workspaceInspector.record.fieldTips.name"
+    },
+    {
+      "id": "assignedClassId",
+      "type": "ref",
+      "labelKey": "workspaceInspector.record.fields.assignedClassId",
+      "tipKey": "workspaceInspector.record.fieldTips.assignedClassId",
+      "kind": "class",
+      "empty": true
+    },
+    {
+      "id": "notes",
+      "type": "longText",
+      "labelKey": "workspaceInspector.record.fields.notes",
+      "tipKey": "workspaceInspector.record.fieldTips.notes"
+    }
+  ],
+  "sections": [
+    {
+      "id": "basics",
+      "titleKey": "workspaceInspector.record.sections.basics",
+      "fields": [
+        "name",
+        "assignedClassId",
+        "notes"
+      ]
+    }
+  ]
+}

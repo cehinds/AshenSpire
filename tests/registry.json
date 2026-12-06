@@ -411,6 +411,7 @@
         "build",
         "bundle",
         "bundled",
+        "separation",
         "ci",
         "git",
         "jev",
@@ -488,6 +489,7 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/character-replay.test.mjs": "replays 325 seeded enemy fights from their command lists, about two minutes",
         "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
         "tests/checker-parity.test.mjs": "runs each shadowed suite beside its legacy suite, so the 11 generator checks run twice",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
@@ -502,6 +504,7 @@
       "elsewhere": {
         "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tests/character-replay-coverage.test.mjs": "exports runCharacterReplayCoverageTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
     },
@@ -18725,6 +18728,18 @@
         "BindControls checks an optional row that matches nothing for its action and event": true
       }
     },
+    "tests/score-studio-coverage.test.mjs": {
+      "category": "tooling",
+      "$note": "Coverage ratchet: the studio-coverage check must pass and coverage must not sink below its floor.",
+      "on": true,
+      "tests": {
+        "the real coverage check passes: rules cover every source, above the floor": true,
+        "a config source with no rule fails the check": true,
+        "a stale coverage.json fails only the local fresh check": true,
+        "coverage below the floor fails the check": true,
+        "the floor file holds a number for every floor key": true
+      }
+    },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -19153,6 +19168,22 @@
         "line and pixel wheel modes produce the same normalized gallery step": true,
         "fractional wheel input accumulates and bounds reverse without a dead zone": true,
         "anchoring a short gallery never requests computed styles for Document": true
+      }
+    },
+    "tests/score-studio-game-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet for the game code: no file under src/ or engine/ may gain tunable literals.",
+      "on": true,
+      "tests": {
+        "no game file holds more literals than its max": true,
+        "a new file with literals and no entry is caught": true,
+        "a file that gains a literal over its max is caught": true,
+        "a file at its max passes": true,
+        "a file that drops below its max passes without a register run": true,
+        "register lowers maxes and drops gone files but never raises or adds": true,
+        "register raises and adds only with the allow-raise flag": true,
+        "a generated file with literals is ignored, a hand-written one beside it is not": true,
+        "the real exclude list covers the generated content mirrors": true
       }
     },
     "tests/score-studio-game-write-buttons.test.mjs": {
@@ -19777,6 +19808,24 @@
       "$note": "A SPENT BEAT BELONGS TO THE SCREEN THAT SPENT IT.",
       "on": true,
       "tests": {}
+    },
+    "tests/separation-guard.test.mjs": {
+      "category": "tooling",
+      "$note": "Separation guard: Studio code and engine core may not name the game package or import it.",
+      "on": true,
+      "tests": {
+        "today's tree has no hit beyond the baseline": true,
+        "the game ids come from the game package and are not empty": true,
+        "a word, a kind, an id and an import in Studio code are each counted": true,
+        "an id in engine core is counted": true,
+        "an allowed adapter may import the game, a clean file has no hit": true,
+        "planted hits fail against an empty baseline and pass against their own": true,
+        "a baseline above the hits passes: a drop never fails": true,
+        "deleting an id from the game package, a content-only change, does not fail": true,
+        "register lowers hits and drops clean files but never raises or adds": true,
+        "register raises and adds only with the allow-raise flag": true,
+        "a generated file that names the game is ignored when its path is excluded": true
+      }
     },
     "tests/serve-watch.test.mjs": {
       "category": "tooling",

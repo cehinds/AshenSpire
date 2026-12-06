@@ -4,7 +4,11 @@
 //
 //   node tools/studio-coverage.mjs          write coverage.json and the COVERAGE.md tables
 //   node tools/studio-coverage.mjs --check  exit 1 when a source has no rule, a rule contradicts
-//                                           Studio, or coverage.json / COVERAGE.md are stale
+//                                           Studio, or coverage fell below the floor
+//                                           (coverage-floor.json); this is what CI runs
+//   --check-fresh                           --check, plus coverage.json / COVERAGE.md are stale
+//                                           (local only: Studio edits change them constantly)
+//   --rules <file>                          read another rules file (the guard tests plant faults)
 import {
     existsSync,
     readFileSync,
@@ -18,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_FILE = 'docs/score-studio/coverage-rules.json';
 const CHECK_FLAG = '--check';
+const FRESH_FLAG = '--check-fresh';
+const RULES_FLAG = '--rules';
 const INCLUDE_KEY = '$include';
 const KIND_FILE = 'file';
 const KIND_FOLDER = 'folder';
@@ -26,11 +32,12 @@ const CODE_ANCHOR = '#';
 const JSON_INDENT = 2;
 const LINE_BREAK = '\n';
 const PERCENT = 100;
+const CRLF = /\r\n/g;
 
 function readText(relativePath)
 {
     return readFileSync(
-        join(ROOT, relativePath),
+        resolve(ROOT, relativePath),
         'utf8',
     );
 }
@@ -623,19 +630,44 @@ function buildOutputs(config)
     };
 }
 
+// A Windows checkout may hold CRLF; the generated text is LF, so compare without the CR.
+function sameText(first, second)
+{
+    return first.replace(CRLF, LINE_BREAK) === second.replace(CRLF, LINE_BREAK);
+}
+
 function staleProblems(outputs, settings)
 {
     const problems = [];
     const outputJson = join(ROOT, settings.output);
-    if (!existsSync(outputJson) || readText(settings.output) !== outputs.json)
+    if (!existsSync(outputJson) || !sameText(readText(settings.output), outputs.json))
     {
         problems.push(`${settings.output} is stale: run node tools/studio-coverage.mjs`);
     }
-    if (readText(settings.markdown) !== outputs.markdown)
+    if (!sameText(readText(settings.markdown), outputs.markdown))
     {
         problems.push(`${settings.markdown} tables are stale: run node tools/studio-coverage.mjs`);
     }
     return problems;
+}
+
+function rulesFile()
+{
+    const flagIndex = process.argv.indexOf(RULES_FLAG);
+    return flagIndex === -1
+        ? RULES_FILE
+        : process.argv[flagIndex + 1];
+}
+
+// The ratchet: coverage may rise past the floor file's values, never sink below them.
+function floorProblems(outputs, settings)
+{
+    const floor = readJson(settings.floor);
+    const total = JSON.parse(outputs.json).total;
+    return settings.floorKeys
+        .filter((key) => total[key] < floor[key])
+        .map((key) => `coverage ${key} fell to ${total[key]}% from the floor `
+            + `${floor[key]}% in ${settings.floor}; raise coverage or edit the floor only upward`);
 }
 
 export function BuildCoverage()
@@ -645,12 +677,17 @@ export function BuildCoverage()
 
 function main()
 {
-    const config = readJson(RULES_FILE);
+    const config = readJson(rulesFile());
     const outputs = buildOutputs(config);
     const problems = ruleProblems(outputs.rows, config);
-    if (process.argv.includes(CHECK_FLAG))
+    const wantsFresh = process.argv.includes(FRESH_FLAG);
+    if (process.argv.includes(CHECK_FLAG) || wantsFresh)
     {
-        problems.push(...staleProblems(outputs, config.settings));
+        if (wantsFresh)
+        {
+            problems.push(...staleProblems(outputs, config.settings));
+        }
+        problems.push(...floorProblems(outputs, config.settings));
         problems.forEach((problem) => console.error(`FAIL ${problem}`));
         process.exit(problems.length ? 1 : 0);
     }

@@ -297,6 +297,12 @@
       "$note": "The classes the gallery toolbar offers: the game class registry then the custom classes, and a class id's name. Pure reads, no listeners."
     },
     {
+      "id": "galleryToolbarConfig",
+      "path": "./galleryToolbarConfig.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's config: its JSON with the type picker's choices read from the kind registry. Pure, no listeners."
+    },
+    {
       "id": "galleryToolbarModel",
       "path": "./galleryToolbarModel.js",
       "enabled": true,

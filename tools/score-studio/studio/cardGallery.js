@@ -61,7 +61,7 @@ import {
 } from './galleryActive.js';
 export { SelectStudioCard, SelectStudioItem, RevealActiveTile };
 export { ComputeShiftCount, UpdateCardTileInPlace, GetFilteredCards };
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import {
     MatchesToolbar,
     SortRows,

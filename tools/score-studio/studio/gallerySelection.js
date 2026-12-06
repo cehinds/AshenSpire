@@ -1,6 +1,6 @@
 // One selection per tile kind for the gallery toolbar and the tile checkboxes. Cards keep using
 // the card selection (so its batch actions still work); items, decks and loadouts keep sets here.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioUi } from './studioState.js';
 import { SetTileSelectionProvider } from './kit/tileActions.js';
 

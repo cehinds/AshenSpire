@@ -32,6 +32,7 @@
     "X:design": "Design",
     "X:rules": "Game rules",
     "C:loadout": "Loadouts",
+    "C:class": "Classes",
     "C:deck": "Decks",
     "C:card": "Cards",
     "C:item": "Equipment"

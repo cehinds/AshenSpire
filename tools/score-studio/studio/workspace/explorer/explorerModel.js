@@ -1,6 +1,6 @@
 // The Solution Explorer's model: the files Studio lists as a tree, and the rows a search and the
 // fold state leave. Pure: the caller passes the records, so a test can feed fixtures.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 
 const { paths, kinds } = explorer;
 const NO_ITEMS = [];
@@ -45,7 +45,7 @@ function savedFile(saved)
 /**
  * Every file the explorer lists, from the records. source: { saveFiles: [{ name, path }],
  * cards: [{ id, name, changed }], items: [{ key, name }], decks: [{ id, name }],
- * loadouts: [{ id, name }] }.
+ * loadouts: [{ id, name }], classes: [{ id, name }] }. The classes share the decks' changed mark.
  */
 export function ExplorerFiles(source)
 {
@@ -63,6 +63,13 @@ export function ExplorerFiles(source)
                 loadout.id,
                 loadout.name,
                 source.loadoutsChanged,
+            )),
+        ...(source.classes || NO_ITEMS)
+            .map((record) => recordFile(
+                kinds.class,
+                record.id,
+                record.name,
+                source.decksChanged,
             )),
     ];
 }

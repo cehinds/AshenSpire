@@ -774,6 +774,14 @@ function checkDecksData(data)
         isPlainObject,
         'decks must be an array of objects.',
     );
+    if (data.classes !== undefined)
+    {
+        requireArrayOf(
+            data.classes,
+            isPlainObject,
+            'classes must be an array of objects.',
+        );
+    }
 }
 
 function isLoadout(loadout)
@@ -854,7 +862,10 @@ function validateStudioSaveDocument(name, document)
     {
         refuse(`${name} must have formatVersion ${StudioSaveFormatVersion}.`);
     }
-    const missingKeys = spec.dataKeys.filter((key) => !(key in document));
+    const optionalKeys = spec.optionalDataKeys ?? [];
+    const missingKeys = spec.dataKeys
+        .filter((key) => !optionalKeys.includes(key))
+        .filter((key) => !(key in document));
     if (missingKeys.length)
     {
         refuse(`${name} is missing ${missingKeys.join(', ')}.`);

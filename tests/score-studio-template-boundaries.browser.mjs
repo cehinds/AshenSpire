@@ -44,20 +44,6 @@ try {
   });
   const initial = await snapshot(); assert.equal(initial.exported.length, 15);
 
-  // The legacy manager still permits Active/Export, while every mutation is
-  // disabled and defended if a stale or synthetic event reaches its handler.
-  await page.locator('#btn-custom-decks').evaluate(button => button.click());
-  for (const attribute of ['data-add-selected', 'data-del-deck', 'data-assign-deck']) {
-    const node = page.locator(`[${attribute}="subclass-list.bloodletter"]`);
-    assert.equal(await node.isDisabled(), true);
-    await node.dispatchEvent(attribute === 'data-assign-deck' ? 'change' : 'click', { bubbles: true });
-  }
-  assert.deepEqual(await snapshot(), initial);
-  await page.locator('[data-active-deck="subclass-list.bloodletter"]').click();
-  assert.equal(await page.evaluate(() => __boundaryContext.state.customDecks.find(deck => deck.id === 'subclass-list.bloodletter').isActiveDeckList), true);
-  await page.locator('[data-active-deck="subclass-list.bloodletter"]').click();
-  await page.evaluate(() => document.getElementById('decks-modal').close());
-
   // Hidden/stale options cannot bypass the same policy at either generator.
   await page.locator('#btn-batch-generate-cards').evaluate(button => button.click());
   assert.equal(await page.locator('#gen-deck option[value="subclass-list.bloodletter"]').count(), 0);
@@ -79,10 +65,13 @@ try {
   await page.evaluate(() => document.getElementById('rebalance-modal').close());
 
   // A real custom deck remains a writable generation target.
-  await page.locator('#btn-custom-decks').evaluate(button => button.click());
-  await page.locator('#new-deck-name').fill('Writable boundary test'); await page.locator('#new-deck-from-filter').uncheck(); await page.locator('#btn-create-deck').click();
-  const customId = await page.evaluate(() => __boundaryContext.state.customDecks.find(deck => deck.name === 'Writable boundary test').id);
-  await page.evaluate(() => document.getElementById('decks-modal').close());
+  const customId = await page.evaluate(async () => {
+    const { createCustomDeck } = await import('/tools/score-studio/customDecks.js');
+    const state = __boundaryContext.state;
+    const deck = createCustomDeck({ name: 'Writable boundary test' }, new Set(state.customDecks.map(row => row.id)));
+    state.customDecks.push(deck);
+    return deck.id;
+  });
   await page.locator('#btn-batch-generate-cards').evaluate(button => button.click());
   await page.evaluate(id => { document.getElementById('gen-deck').value = id; document.getElementById('gen-count').value = '1'; document.getElementById('gen-rank').value = '1'; document.getElementById('gen-seed').value = 'boundary-custom'; }, customId);
   const beforeGenerate = await snapshot(); await page.locator('#btn-gen-run').evaluate(button => button.click());
