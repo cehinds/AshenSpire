@@ -9,6 +9,7 @@ import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
+import { getStacks } from '../src/engine/statuses.js';
 import { WatchSnapshot } from '../src/dev/studioDebugWatch.js';
 import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
 import { DescribeFight } from '../src/dev/studioDebugDescribe.js';
@@ -152,4 +153,31 @@ test('describing the fight gives the class, deck lines, hand, enemies and what t
     assert.equal(description.enemies[FIRST].enemy, BOSS_ID);
     assert.equal(description.enemies[FIRST].hp, combat.enemies[FIRST].hp);
     assert.equal(description.rules.combatVersion, 2);
+});
+
+test('a live HP edit that crosses a phase threshold applies every phase effect at once', () =>
+{
+    const combat = bossFight();
+    const boss = combat.enemies[FIRST];
+    const effects = registries.enemies.get(BOSS_ID).phases[FIRST].do
+        .filter((effect) => effect.op === 'applyStatus');
+    assert.ok(effects.length > FIRST, 'the phase applies statuses');
+    const result = applyPatch(combat, [
+        {
+            kind: kinds.live,
+            path: `${boss.id}.hp`,
+            value: 1,
+        },
+    ]);
+    assert.deepEqual(result.failed, []);
+    effects.forEach((effect) =>
+    {
+        const holder = effect.target === 'self'
+            ? boss
+            : combat.player;
+        assert.ok(
+            getStacks(holder, effect.status) >= effect.stacks,
+            `${effect.status} landed on ${effect.target} before the next command`,
+        );
+    });
 });

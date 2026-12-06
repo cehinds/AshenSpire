@@ -4,6 +4,7 @@
 import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 import { SetDebugRecord } from '../model/debugOverlay.js';
 import { applyHeal, applyLoseHp } from '../engine/actions.js';
+import { SettleQueue } from '../engine/combat.js';
 import { getCap } from '../engine/statuses.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
 import { ValueAt } from './studioDebugPath.js';
@@ -264,6 +265,7 @@ function applyAll(combat, builders, changes)
             });
         }
     });
+    SettleQueue(combat);
     return failures;
 }
 

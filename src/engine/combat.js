@@ -1088,6 +1088,12 @@ function executeForOwner(combat, action)
     combat.runForSeat(owner, () => A.executeAction(combat, action));
 }
 
+// Lets what a live edit queued (a boss phase, a trigger) settle the way a command's actions do.
+export function SettleQueue(combat)
+{
+    drainQueue(combat);
+}
+
 function drainQueue(combat)
 {
     let guard = 0;
