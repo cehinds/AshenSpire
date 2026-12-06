@@ -2,11 +2,8 @@
 // options the mockup lists for it, and a button that copies the reference.
 import debug from '../config/debug.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { WorkspaceToast } from '../kit/toast.js';
-import {
-    LabelPath,
-    LabelReference,
-} from './labelModel.js';
+import { CopyReference } from './labels/labelCopy.js';
+import { LabelPath } from './labelModel.js';
 
 const { overlay } = debug;
 const TEXT_ROOT = 'workspaceDebug';
@@ -67,20 +64,6 @@ export function StateText(node)
     return parts.join(STATE_JOIN);
 }
 
-async function copyReference(entry)
-{
-    const reference = LabelReference(entry);
-    try
-    {
-        await navigator.clipboard.writeText(reference);
-        WorkspaceToast(words('popover.copied', { reference }), null);
-    }
-    catch
-    {
-        WorkspaceToast(words('popover.copyFailed', { reference }), null);
-    }
-}
-
 function infoRow(text)
 {
     return {
@@ -116,7 +99,7 @@ export function PopoverRows(entry, node)
         {
             icon: COPY_ICON,
             label: words('popover.copy'),
-            run: () => copyReference(entry),
+            run: () => CopyReference(entry),
         },
     ];
 }
