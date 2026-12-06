@@ -89,7 +89,13 @@
       <div class="body" id="body">
         <div class="zone" id="zone-left" data-stack="zone:left"></div>
         <section class="gallery" id="gallery">
-          <div class="well" id="well"></div>
+          <div class="well" id="well">
+            <div class="studio-boot-state" id="studio-boot-state" role="status" aria-live="polite" aria-busy="true">
+              <div class="studio-boot-spinner" aria-hidden="true"></div>
+              <div class="studio-boot-title">Loading Score Studio…</div>
+              <div class="studio-boot-detail">Starting workspace and loading modules…</div>
+            </div>
+          </div>
           <div id="grid-holder" hidden><div class="grid" id="grid"></div></div>
         </section>
         <div class="zone" id="zone-right" data-stack="zone:right"></div>
@@ -1167,8 +1173,71 @@
 
   </div>
 
-  <script type="module" src="tools/score-studio/bootReload.js"></script>
-  <script type="module" src="tools/score-studio/studioTextApply.js"></script>
-  <script type="module" src="tools/score-studio/studio.js"></script>
+  <script>
+    (function () {
+      function isWorkspaceReady() {
+        var frame = document.getElementById('frame');
+        return Boolean(frame && frame.getAttribute('data-workspace-ready') === 'true');
+      }
+      function showBootError(title, detail) {
+        if (isWorkspaceReady()) return;
+        console.error(title + ':', detail);
+        var host = document.getElementById('well') || document.getElementById('gallery');
+        if (!host) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'studio-boot-state is-error';
+        wrap.setAttribute('role', 'alert');
+        var card = document.createElement('div');
+        card.className = 'studio-boot-error-card';
+        var head = document.createElement('div');
+        head.className = 'studio-boot-title';
+        head.textContent = title;
+        var msg = document.createElement('pre');
+        msg.className = 'studio-boot-message';
+        msg.textContent = detail;
+        var hint = document.createElement('div');
+        hint.className = 'studio-boot-detail';
+        hint.textContent = 'Check the browser console for details, then reload.';
+        var actions = document.createElement('div');
+        actions.className = 'studio-boot-actions';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ctl studio-boot-reload';
+        btn.textContent = 'Reload';
+        btn.addEventListener('click', function () { location.reload(); });
+        actions.appendChild(btn);
+        card.appendChild(head);
+        card.appendChild(msg);
+        card.appendChild(hint);
+        card.appendChild(actions);
+        wrap.appendChild(card);
+        host.replaceChildren(wrap);
+      }
+      window.__studioShowBootError = showBootError;
+      window.__studioOnModuleScriptError = function (scriptEl) {
+        if (window.__studioReloading) return;
+        var src = scriptEl && scriptEl.getAttribute ? (scriptEl.getAttribute('src') || 'module script') : 'module script';
+        showBootError(
+          'Score Studio failed to load',
+          'A required module script failed to load (' + src + '). A file in the module graph may be missing (HTTP 404) or failed to download.'
+        );
+      };
+      window.addEventListener('error', function (event) {
+        if (isWorkspaceReady() || window.__studioReloading) return;
+        if (event && event.target && event.target.tagName === 'SCRIPT') return;
+        var detail = (event && event.error && event.error.message) || (event && event.message) || 'Unexpected startup error.';
+        showBootError('Score Studio failed to start', detail);
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        if (isWorkspaceReady() || window.__studioReloading) return;
+        var reason = event && event.reason;
+        var detail = (reason && reason.message) ? reason.message : String(reason || 'Unexpected startup error.');
+        showBootError('Score Studio failed to start', detail);
+      });
+    })();
+  </script>
+  <script type="module" src="tools/score-studio/bootReload.js" onerror="window.__studioOnModuleScriptError && window.__studioOnModuleScriptError(this)"></script>
+  <script type="module" src="tools/score-studio/studioTextApply.js" onerror="window.__studioOnModuleScriptError && window.__studioOnModuleScriptError(this)"></script>
+  <script type="module" src="tools/score-studio/studio.js" onerror="window.__studioOnModuleScriptError && window.__studioOnModuleScriptError(this)"></script>
 </body>
 </html>
