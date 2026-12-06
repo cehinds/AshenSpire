@@ -16,6 +16,7 @@ import {
     AnchorMenu,
     CloseMenu,
     MarkFocusKey,
+    MenuHost,
     ShowMenu,
 } from '../tools/score-studio/studio/workspace/kit/menu.js';
 import { MenuPosition } from '../tools/score-studio/studio/workspace/kit/menuPlace.js';
@@ -32,6 +33,8 @@ import {
 import { StudioText } from '../tools/score-studio/studioText.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
+
+import kitConfig from '../tools/score-studio/studio/workspace/config/kit.json' with { type: 'json' };
 
 const FOLD_KEY = 'test:fold';
 
@@ -787,3 +790,17 @@ test('a menu entry with no action is a disabled item with the not-wired tip', ()
     }
 });
 
+
+test('a menu is hosted in the open dialog its anchor sits in, else in the frame', () =>
+{
+    const dialog = { id: 'dialog' };
+    const frame = { id: 'frame' };
+    ConfigureKit({ frame });
+    const inDialog = {
+        closest: selector => (selector === kitConfig.menu.dialogSelector ? dialog : null),
+    };
+    const outside = { closest: () => null };
+    assert.equal(MenuHost(inDialog), dialog);
+    assert.equal(MenuHost(outside), frame);
+    assert.equal(MenuHost({}), frame, 'an anchor with no closest falls back to the frame');
+});

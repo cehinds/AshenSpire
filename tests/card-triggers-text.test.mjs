@@ -71,3 +71,54 @@ test('every labelled and offered event is one the engine knows', () =>
     assert.deepEqual(unusable, []);
     assert.deepEqual(triggerConfig.pickerOrder.filter(id => !labelled.includes(id)), []);
 });
+
+test('a card with triggers prints its text on the face, trigger sentence included', async () =>
+{
+    const { cardFaceLines } = await import('../src/model/cardFaceText.js');
+    const damage = {
+        op: 'damage',
+        target: 'enemy',
+        amount: 3,
+    };
+    const card = {
+        ...watch,
+        type: 'attack',
+        effects: [damage],
+    };
+    assert.equal(cardFaceLines(card), null, 'the computed face leaves a trigger card to its text');
+    assert.match(TextFromEffects(card), /When you play a card: Gain 3 Block\.$/);
+});
+
+test('a tag filter is said in the trigger sentence', () =>
+{
+    const card = withTrigger({
+        if: {
+            p: 'all',
+            preds: [
+                {
+                    p: 'cardTagIs',
+                    tag: 'fire',
+                },
+                {
+                    p: 'entityTagIs',
+                    of: 'target',
+                    tag: 'undead',
+                },
+            ],
+        },
+    });
+    assert.equal(
+        TextFromEffects(card),
+        `${PLAIN_TEXT} When you play a card, if the card is tagged fire, if the target is tagged undead: Gain 3 Block.`,
+    );
+});
+
+test('a formula trigger amount reads as the number it equals', () =>
+{
+    const literal = TextFromEffects(withTrigger({ do: [{ op: 'block', target: 'self', amount: 5 }] }));
+    const formula = TextFromEffects(withTrigger({
+        do: [{ op: 'block', target: 'self', amount: { f: 'add', args: [2, 3] } }],
+    }));
+    assert.match(literal, /Gain 5 Block\.$/);
+    assert.equal(formula, literal);
+});

@@ -1,8 +1,6 @@
 {
   "$note": "What the Triggers section adds from the engine's trigger events (studio/triggerEvents.js). The ids are the engine's own list; the words are in studioText/cardTriggers.json.",
   "pickerOrder": [
-    "combatStart",
-    "combatEnd",
     "playerTurnStart",
     "playerTurnEnd",
     "enemyTurnStart",
@@ -71,7 +69,13 @@
     "tokens": {
       "event": "event",
       "effects": "effects",
-      "count": "count"
+      "count": "count",
+      "filters": "filters",
+      "tag": "tag"
+    },
+    "filterWords": {
+      "card": "filterCard",
+      "target": "filterTarget"
     }
   },
   "flags": {
@@ -79,5 +83,20 @@
     "once": "once",
     "perTurn": "limitPerTurn"
   },
-  "featureSeparator": ":"
+  "featureSeparator": ":",
+  "tagFilters": {
+    "$note": "The tag filters a trigger row offers: each is a predicate the engine already has, with the entity it reads. The words are in studioText/cardTriggers.json (filters) and workspaceInspector.json (triggers group).",
+    "card": {
+      "p": "cardTagIs"
+    },
+    "target": {
+      "p": "entityTagIs",
+      "of": "target"
+    }
+  },
+  "filterPredicates": {
+    "$note": "The predicate that joins more than one condition on a trigger: the engine's own all, listing its parts under preds.",
+    "join": "all",
+    "list": "preds"
+  }
 }

@@ -579,6 +579,13 @@
     "onceLabel": "Once",
     "onceTip": "On: fires only once per combat",
     "perTurnLabel": "Per turn",
-    "perTurnTip": "On: fires at most once each turn"
+    "perTurnTip": "On: fires at most once each turn",
+    "addFilter": "+ Tag filter",
+    "addFilterTip": "Only fire for events whose card or target carries a tag",
+    "searchFilterKind": "Filter on…",
+    "searchTag": "Search tags…",
+    "removeFilterTip": "Remove this tag filter",
+    "filterKindCard": "Card tagged",
+    "filterKindTarget": "Target tagged"
   }
 }

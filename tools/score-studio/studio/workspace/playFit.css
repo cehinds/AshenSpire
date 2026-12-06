@@ -19,6 +19,18 @@
     gap: 6px;
 }
 
+/* The workspace's Playtest head holds the one Reload control, so the old toolbar's is hidden. */
+body.studio-body #btn-play-reload
+{
+    display: none;
+}
+
+.tool-group
+{
+    display: inline-flex;
+    gap: 2px;
+}
+
 .play-viewport-switch
 {
     display: inline-flex;
@@ -37,6 +49,12 @@
     position: absolute;
     transform: scale(var(--play-scale, 1));
     transform-origin: top left;
+}
+
+/* Hidden until the first fit is placed (playFitView.js), so it never shows tiny then jumps. */
+.play-frame-scaler:not(.is-fitted)
+{
+    visibility: hidden;
 }
 
 .play-game-frame

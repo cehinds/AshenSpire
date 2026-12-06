@@ -1,5 +1,6 @@
 // Card text written from the card's effects: "Write from effects" and, while the card text's
 // Auto toggle is on, every feature edit. With Auto off the card text is the designer's own.
+import { ActiveCustomTags } from '../../../src/model/customTags.js';
 import { SubclassCardText } from '../../../src/model/subclassCardGenerator.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { Capitalise } from './studioCore.js';
@@ -113,6 +114,15 @@ function numberRepeatedTokens(clauses)
                     match.at(-1),
                 ].join('');
         }));
+}
+
+/** The trigger sentences of one custom tag, for the tag's tooltip; none for another tag. */
+export function TagTriggerSentences(tagId)
+{
+    const tag = ActiveCustomTags().tags.find((entry) => entry.id === tagId);
+    return tag?.triggers
+        ? TriggerSentences({ triggers: tag.triggers }, effectClause)
+        : [];
 }
 
 export function TextFromEffects(def)

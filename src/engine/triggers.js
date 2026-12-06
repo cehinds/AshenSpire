@@ -21,7 +21,7 @@ import { abilityMetric, recordAbilityEvent, priorAbilityEntity } from './ability
 import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
-import { cardTriggerSources, cardTriggersListen } from './cardTriggers.js';
+import { CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -143,7 +143,7 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
       for (const id of Object.keys(entity.statuses)) if (listens(ctx.registries.statuses.get(id).hooks)) return true;
     }
     for (const enemy of ctx.enemies || []) if (listens(ctx.registries.enemies.get(enemy.enemyId).phases)) return true;
-    if (cardTriggersListen(ctx, type)) return true;
+    if (CardTriggersListen(ctx, type)) return true;
     return false;
   } catch {
     return true;
@@ -160,6 +160,10 @@ export function rangeHookSources(ctx, owner, additionalStatuses = []) {
       let index=0;
       for (const rule of ctx.propertyMounts[key][sourceKey].rules || []) for (const trigger of rule.triggers || []) rows.push({key:`property:${key}:${sourceKey}:${index++}`,trigger});
     }
+  }
+  if (owner?.kind === 'player') {
+    // Live card triggers (a tag's included) schedule through maybeFire too, so the envelope plans them.
+    for (const {key: cardKey, trigger} of CardTriggerSources(ctx, null, (entity) => ownerKeyFor(ctx, entity), owner)) rows.push({key: cardKey, trigger});
   }
   for (const id of new Set([...Object.keys(owner?.statuses || {}),...additionalStatuses])) {
     const def=ctx.registries.statuses.has?.(id) ? ctx.registries.statuses.get(id) : null;
@@ -239,7 +243,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   }
 
   // A card's own triggers, live while it sits in a configured zone (cardTriggers.js).
-  for (const row of cardTriggerSources(ctx, event.type, (entity) => ownerKeyFor(ctx, entity)))
+  for (const row of CardTriggerSources(ctx, event.type, (entity) => ownerKeyFor(ctx, entity)))
   {
     schedule(row.key, row.trigger, row.owner, undefined, row.origin);
   }
@@ -290,7 +294,7 @@ export function fireOwnerHooks(ctx, entity, hookName) {
       maybeFire(ctx, `stance:${oKey}:${entity.stanceId}:${i}:${hookName}`, trig, entity, syntheticEvent, { kind: 'stance', id: entity.stanceId });
     });
   }
-  for (const row of cardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
+  for (const row of CardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
     maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin);
   }
 }
@@ -480,6 +484,10 @@ export function evalPredicate(ctx, pred, pctx = {}) {
         : pctx.event ? [pctx.event.cardTags, pctx.event.derivedTags] : [];
       return lists.some((list) => Array.isArray(list) && list.includes(pred.tag));
     }
+    case 'entityTagIs': {
+      const entity = resolveOf(ctx, pctx, pred.of || 'target');
+      return entityTagsOf(ctx, entity).includes(pred.tag);
+    }
     case 'cardTypeIs': {
       // `card.type` and `event.cardType` are the card's KIND (model/tree.js
       // cardKind), set where the card ref and the cardPlayed receipt are built
@@ -571,6 +579,12 @@ function engagedBand(ctx, from, to) {
   if (!ctx.rangeState?.policy?.enabled) return 0;
   const band = ctx.rangeState.engagements?.[rangePairKey(actorRangeKey(ctx, from), actorRangeKey(ctx, to))];
   return Number.isInteger(band) ? band : 0;
+}
+
+// An enemy's tags come from its definition; other entities carry none.
+function entityTagsOf(ctx, entity) {
+  const def = entity?.enemyId ? ctx.registries.enemies.get(entity.enemyId) : null;
+  return def?.tags || [];
 }
 
 function resolveOf(ctx, pctx, of) {

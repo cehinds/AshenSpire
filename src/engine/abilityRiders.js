@@ -198,9 +198,16 @@ export function requestAbilityDiscard(ctx, action, amount) {
   ctx.pendingAbilityDiscard = { count, playerId: ctx.playerKey || null, cardId: ctx.pendingAbilityPlay.instance.cardId };
 }
 
+// A choice asked in a seat is answered in that seat: the pending record names it (playerId).
 export function chooseAbilityDiscard(ctx, ids) {
   const pending = ctx.pendingAbilityDiscard;
   if (!pending) throw new Error('No discard choice is pending');
+  const seat = ctx.players?.get(pending.playerId)?.entity;
+  if (ctx.runForSeat && seat) return ctx.runForSeat(seat, (seated) => resolveAbilityDiscard(seated, ids, pending));
+  return resolveAbilityDiscard(ctx, ids, pending);
+}
+
+function resolveAbilityDiscard(ctx, ids, pending) {
   const stacked = stackedInstanceIds(ctx);
   if (!Array.isArray(ids) || ids.length !== pending.count || new Set(ids).size !== ids.length || ids.some(id => stacked.has(id) || !ctx.piles.hand.some(c => c.instanceId === id))) throw new Error(`Choose exactly ${pending.count} distinct cards from your hand`);
   for (const id of ids) {
