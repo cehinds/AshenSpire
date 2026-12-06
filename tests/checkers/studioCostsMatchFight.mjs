@@ -9,6 +9,7 @@ import {
     ChargedCardCosts,
     IsXCostCard,
     NormalizeStudioCosts,
+    ReferenceFight,
 } from '../../tools/score-studio/studio/chargedCosts.js';
 import {
     studioCardOverrides,
@@ -149,7 +150,11 @@ function pricedCardIds(registries)
 export function Check({ configs })
 {
     const registries = GameRegistries(configs, GAME_CONFIG);
-    const reference = SingleData(configs, PRICING_CONFIG).referenceFight;
+    const rawReference = SingleData(configs, PRICING_CONFIG).referenceFight;
+    const reference = {
+        ...ReferenceFight,
+        ...rawReference,
+    };
     const edits = SingleData(configs, EDITS_CONFIG);
     const editsById = new Map(edits.map(edit => [
         edit.id,
