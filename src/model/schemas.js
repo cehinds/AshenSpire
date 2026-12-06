@@ -152,55 +152,9 @@ export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(
   VocabIdsWhere(VOCAB_KINDS.events, 'flags.cardTrigger', false),
 );
 
-// Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
-// triggers on their firing event's payload (e.g. a stance hook on damageDealt
-// that only reacts to the owner's own attack hits).
-export const PREDICATES = Object.freeze([
-  'turnMetric',
-  'chargeAvailable',
-  'eventChargeConsumed',
-  'eventDiscardExplicit',
-  'enemyKilledWithStatus',
-  'enemyNegativeStatusNew',
-  'cardAbilityKindIs',
-  'cardTargetsAllEnemies',
-  'resourcePaid',
-  'inStance',
-  // The engagement band between the owner and `of` (default the target): melee, reach or ranged.
-  'atRange',
-  'hasStatus',
-  'hasBlock',
-  'hpBelowPct',
-  'firstCardThisTurn',
-  'firstAttackThisCombat',
-  'cardTypeIs',
-  // Plan phase 3c: the card's tags UNION the action snapshot's derived tags
-  // (the grip's) — never the card row alone, never a tag written to a card.
-  'cardTagIs',
-  // The named entity's own tags (an enemy's creature tags); `of` defaults to the event's target.
-  'entityTagIs',
-  'everyNthCardThisCombat',
-  'random',
-  'eventIsAttack',
-  'hpDamagePositive',
-  // A `healed` event that healed something: applyHeal emits the event at
-  // full HP with amount 0, and a once-per-combat rule must not spend itself
-  // on it (plan phase 5a's Waxen Seal was the first to).
-  'healPositive',
-  // A `manaRestored` event that restored something: restoreMana emits the
-  // event at full Mana with amount 0 (plan phase 5b's Attuned Mind).
-  'manaPositive',
-  'eventSourceIsOwner',
-  'eventTargetIsOwner',
-  'eventStatusIs',
-  // Progression gates (plan phase 1a). They read the skill and class ledger
-  // phase 4 adds to run state, and answer false until it exists.
-  'skillLevelAtLeast',
-  'classLevelAtLeast',
-  'all',
-  'any',
-  'not',
-]);
+// Predicates (SPEC §3.6): the ids of the conditions vocabulary. The event* predicates gate
+// triggers on their firing event's payload; their words and handlers are in the game package.
+export const PREDICATES = Object.freeze(VocabIds(VOCAB_KINDS.conditions));
 
 export const ABILITY_TURN_METRICS = Object.freeze(['tagPlays', 'distinctTagPlays', 'manaSpent', 'discarded', 'hpLostSinceTurnStart', 'offeringsPaid', 'cardsPlayed', 'previousSpell', 'turnStartHpPct', 'sameCardPlays', 'attacksPlayed', 'cardPlaysCombat']);
 
