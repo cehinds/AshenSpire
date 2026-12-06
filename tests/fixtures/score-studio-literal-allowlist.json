@@ -667,7 +667,7 @@
       "max": 4
     },
     "tools/score-studio/studio/playDebug/playRewind.js": {
-      "max": 12
+      "max": 13
     },
     "tools/score-studio/studio/playDebug/playSandboxBar.js": {
       "max": 15
@@ -697,7 +697,7 @@
       "max": 7
     },
     "tools/score-studio/studio/playDebug/replayPlayer.js": {
-      "max": 12
+      "max": 13
     },
     "tools/score-studio/studio/playDebug/replayRecorder.js": {
       "max": 0

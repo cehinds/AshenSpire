@@ -4,6 +4,7 @@ import config from './liveTiming.json' with { type: 'json' };
 
 const { timings, applyKinds, rules } = config;
 const NO_PATH = '';
+const ONE_STEP = 1;
 const NONE = 0;
 const NO_ITEMS = [];
 const supported = new Set(applyKinds.list);
@@ -133,4 +134,14 @@ export function LivePaths(journal, liveKind)
         .flatMap((entry) => entry.changes)
         .filter((change) => change.kind === liveKind)
         .map((change) => change.path));
+}
+
+/**
+ * True when stepping back from `recorded` commands would land before the command count at which
+ * Keep last wrote the edits: the fight cannot be rebuilt as it was, since the game loads what was
+ * deployed and the journal began again at the Keep.
+ */
+export function StepBackBlockedByKeep(recorded, keptAt)
+{
+    return recorded - ONE_STEP < keptAt;
 }

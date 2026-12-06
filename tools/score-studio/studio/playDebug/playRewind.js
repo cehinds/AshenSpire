@@ -6,8 +6,10 @@ import config from './playRewind.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
+import { StepBackBlockedByKeep } from './liveEditModel.js';
 import {
     FinishRewind,
+    KeptAt,
     LiveJournal,
     PrepareRewind,
 } from './liveEditState.js';
@@ -79,6 +81,10 @@ export function StepBackWhyNot()
     if (!HasRecording())
     {
         return 'nothingToUndo';
+    }
+    if (StepBackBlockedByKeep(RecordedCount(), KeptAt()))
+    {
+        return 'beforeKeep';
     }
     if (RecordedCount() > config.limits.maxCommands)
     {

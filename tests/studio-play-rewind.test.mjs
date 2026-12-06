@@ -13,7 +13,7 @@ import {
 } from '../src/engine/dispatchObserver.js';
 import { CreateCollector } from '../tools/score-studio/studio/playDebug/replayCollector.js';
 import { ReplaySteps } from '../tools/score-studio/studio/playDebug/replayStream.js';
-import { LivePaths, RewindJournal } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
+import { LivePaths, RewindJournal, StepBackBlockedByKeep } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
 
 const { watch, patch } = protocol;
 const FIRST = 0;
@@ -168,4 +168,21 @@ test('a rewind drops the edits made after its point and keeps the ones before it
     assert.deepEqual([...LivePaths(atFour.kept, patch.kinds.live)], ['e1.hp']);
     assert.deepEqual([...LivePaths(atTwo.kept, patch.kinds.live)], [], 'the live value came after');
     assert.equal(atFour.records.has('card:b'), false, 'a card edited only later is back to its baseline');
+});
+
+test('step back is refused past the command count of the last Keep, and allowed up to it', () =>
+{
+    const keptAt = 5;
+    assert.equal(StepBackBlockedByKeep(7, keptAt), false, 'from 7 to 6');
+    assert.equal(StepBackBlockedByKeep(6, keptAt), false, 'from 6 to 5, the Keep point itself');
+    assert.equal(StepBackBlockedByKeep(5, keptAt), true, 'from 5 to 4, before the Keep');
+    assert.equal(StepBackBlockedByKeep(3, keptAt), true);
+    assert.equal(StepBackBlockedByKeep(1, 0), false, 'with no Keep every step is allowed');
+});
+
+test('the reason for a refused step back has words', async () =>
+{
+    const words = (await import('../tools/score-studio/studioText/workspaceHosted.json',
+        { with: { type: 'json' } })).default;
+    assert.ok(words.rewind.button.off.beforeKeep.includes('Keep'));
 });

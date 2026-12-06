@@ -208,6 +208,7 @@
         "$note": "Why Step back is off.",
         "notConnected": "Available while a fight runs.",
         "rebuilding": "The fight is being rebuilt.",
+        "beforeKeep": "Keep wrote your edits at this point; going back past it would rebuild a different fight. Revert or Restart from here instead.",
         "nothingToUndo": "No command has been played yet.",
         "tooLong": "This fight is too long to replay; save a restart point earlier.",
         "limit": "Step back has reached its limit; play a command to start again."

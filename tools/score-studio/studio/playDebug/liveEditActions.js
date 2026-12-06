@@ -18,6 +18,7 @@ import {
     KIND_RULES,
     LiveBaselineOf,
     LiveChanges,
+    MarkKeptNow,
     RecomputeLiveChanges,
     RestoreLiveValues,
     SameRecord,
@@ -134,6 +135,7 @@ export async function KeepLiveChanges()
         }
         ForgetActed();
         CaptureLiveBaseline();
+        MarkKeptNow();
     }
     finally
     {

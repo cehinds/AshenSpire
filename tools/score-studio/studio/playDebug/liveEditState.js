@@ -40,6 +40,7 @@ const store = {
     acted: [],
     journal: [],
     rewinding: false,
+    keptAt: 0,
     requests: 0,
     busy: false,
 };
@@ -230,6 +231,18 @@ export function CaptureLiveBaseline()
     notify();
 }
 
+/** Notes that Keep wrote the edits now: a rewind cannot go back past this many commands. */
+export function MarkKeptNow()
+{
+    store.keptAt = RecordedCount();
+}
+
+/** The command count at the last Keep, or 0. */
+export function KeptAt()
+{
+    return store.keptAt;
+}
+
 /** The baseline record of a card or file, for Revert. */
 export function LiveBaselineOf(kind, id)
 {
@@ -331,6 +344,7 @@ function onFight()
     }
     if (store.changes.size === NONE && store.liveValues.size === NONE)
     {
+        store.keptAt = NONE;
         CaptureLiveBaseline();
         return;
     }
