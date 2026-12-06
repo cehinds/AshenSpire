@@ -266,7 +266,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `restore-published-main.mjs` | Restore only verified, exact published main; no match retains the strict rebuild. Run `node tools/restore-published-main.mjs --out <dir>`. | wf pages-builds; tests restore-published-main |
 | `reward-map-layout-qa.mjs` | Production reward/map mounts: column containment and touch response budget. | tools map-tap-latency |
 | `rogue-parity.mjs` | Rogue full-slice contract. Source/model only: no browser and no generated build. | tests content-validators; docs docs/ART-REPO-PLAN.md, docs/FINISH.md |
-| `rule-vocab.mjs` | Compiles the game's rule vocabularies (events, conditions, values, operators, actions) into one importable module; --check fails when it is stale. | tests rule-vocab |
+| `rule-vocab.mjs` | Compiles the game's rule vocabularies (events, conditions, values, operators, actions) into one importable module; `--check` fails when it is stale. | tests rule-vocab-loader; docs docs/score-studio/RULE-BUILDER.md |
 | `runcreation.mjs` | runcreation — WHO WROTE THIS NUMBER, AND WHAT DID THEY OVERWRITE? | tools onevocab, plantsites-baseline.json, saveroundtrip; other src/engine/save.js, src/model/healLedger.js |
 | `runsim-selftest-policy.mjs` | One budget owner for the simulator and its outer test-suite wrapper. | tests run-node, runsim-selftest-completion; tools runsim |
 | `runsim.mjs` | (no header comment) | tests a3-lean-retune, release-checklist, run-node-lanes +5; tools balance, contentreach, full-run-probe +10; docs DEVELOPER.md, SPEC.md, docs/BALANCE.md +9; other content/framework/mechanics.json, src/content/attributes.js +12 |

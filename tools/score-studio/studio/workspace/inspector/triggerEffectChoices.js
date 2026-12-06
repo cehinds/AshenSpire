@@ -2,7 +2,7 @@
 // actions vocabulary hides from triggers (flags.hiddenInTriggerPicker), since a trigger has no
 // played card to ask the player a question.
 import inspector from '../config/inspector.json' with { type: 'json' };
-import { VOCAB_KINDS, VocabIdsWhere } from '../../../../../src/model/ruleVocab.js';
+import { ActionIdsWithFlag } from '../../triggerWords.js';
 import { DefaultChoiceDeps, FeatureChoices } from './featureChoices.js';
 
 const { triggersSection } = inspector;
@@ -11,7 +11,7 @@ const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 
 function hiddenChoiceValues()
 {
-    return VocabIdsWhere(VOCAB_KINDS.actions, HIDDEN_FLAG, true)
+    return ActionIdsWithFlag(HIDDEN_FLAG, true)
         .map((actionId) => `${EFFECT_PREFIX}${actionId}`);
 }
 

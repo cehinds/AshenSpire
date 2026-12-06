@@ -1409,6 +1409,17 @@
       "task": "M5"
     },
     {
+      "id": "ruleVocab",
+      "match": "games/ashenspire/rules/vocab/*.json",
+      "area": "Combat rules & mechanics",
+      "studio": "Partial",
+      "where": "Inspector > Triggers reads the event words, picker order, presets and hidden effects",
+      "gap": "The vocabularies have no form of their own: conditions, values and operators are edited as files.",
+      "surface": "Condition picker and vocabulary words in the Inspector rule builder (RULE-BUILDER.md, RB7).",
+      "size": "M",
+      "task": "RB7"
+    },
+    {
       "id": "classesPartial",
       "match": "content/source/classes.json",
       "area": "Classes & characters",
