@@ -101,11 +101,27 @@ export function applyStatus(ctx, target, statusId, stacks = 1, source = null, op
 
 // The one place a status instance is built, for a gain and for a restore alike: meter and proc
 // statuses count in their meter, the rest in stacks, and a duration status starts its clock.
-function newStatusInstance(def) {
+function newStatusInstance(def)
+{
   const inst = { stacks: 0 };
-  if (def.meter) inst.meter = { value: 0, max: def.meter.max };
-  else if (def.proc) inst.meter = { value: 0, max: def.proc.threshold };
-  if (isDurationDecay(def.decay)) inst.duration = def.decay.duration;
+  if (def.meter)
+  {
+    inst.meter = {
+      value: 0,
+      max: def.meter.max,
+    };
+  }
+  else if (def.proc)
+  {
+    inst.meter = {
+      value: 0,
+      max: def.proc.threshold,
+    };
+  }
+  if (isDurationDecay(def.decay))
+  {
+    inst.duration = def.decay.duration;
+  }
   return inst;
 }
 
@@ -115,15 +131,30 @@ function newStatusInstance(def) {
  * no applied event, no gain hooks, no meter fill, but the derived Ward and Poise pools follow. Used
  * to load a saved fight; a total of 0 or less clears the status.
  */
-export function SetStatusTotal(ctx, target, statusId, total) {
-  if (!target) return;
-  if (total <= 0) {
+export function SetStatusTotal(ctx, target, statusId, total)
+{
+  if (!target)
+  {
+    return;
+  }
+  if (total <= 0)
+  {
     delete target.statuses[statusId];
-  } else {
+  }
+  else
+  {
     const def = statusDefinition(ctx, statusId);
-    const inst = target.statuses[statusId] ?? (target.statuses[statusId] = newStatusInstance(def));
-    if (inst.meter) inst.meter.value = total;
-    else inst.stacks = total;
+    const held = target.statuses[statusId];
+    const inst = held ?? newStatusInstance(def);
+    target.statuses[statusId] = inst;
+    if (inst.meter)
+    {
+      inst.meter.value = total;
+    }
+    else
+    {
+      inst.stacks = total;
+    }
   }
   // A status can carry a Ward or Poise bonus, so the derived pools follow the new total.
   syncPoolsAfterStatus(ctx, target);
