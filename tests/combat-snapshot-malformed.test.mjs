@@ -12,7 +12,8 @@ import { combatSnapshotProblems, combatSnapshotReferenceProblems } from '../src/
 import { applyGameProfileToContent, bindGameProfileRegistries, resolveGameProfile } from '../src/model/gameProfile.js';
 import { createRegistries } from '../src/model/registries.js';
 import { core2Registries, core2Run } from './helpers/core2.mjs';
-import { ReactionCarrierRegistries } from './helpers/reaction-carriers.mjs';
+import { HandReactionCarrier, ReactionCarrierRegistries } from './helpers/reaction-carriers.mjs';
+import { HandStrike } from './helpers/starter-strikes.mjs';
 
 const seed = 511;
 const wire = value => JSON.parse(JSON.stringify(value));
@@ -29,7 +30,8 @@ function pendingReaction() {
   const fight = createFight('a2_knight', ReactionCarrierRegistries());
   const { combat } = fight;
   combat.rangeState.engagements[Object.keys(combat.rangeState.engagements)[0]] = 1;
-  const strike = combat.piles.hand.find(card => card.cardId === 'core.strike');
+  HandReactionCarrier(combat);
+  const strike = HandStrike(combat);
   // The knight reacts to a hit of 8 or more (minIncoming); Core's x0.7 player side scale (owner, 2026-11-18) leaves a bare Strike below it, so lend the Strike attack rating.
   combat.player.ratings = { ...combat.player.ratings, ar: (combat.player.ratings?.ar || 0) + 8 };
   dispatch(combat, { type: 'playCard', cardInstanceId: strike.instanceId, targetId: combat.enemies[0].id });
