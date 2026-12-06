@@ -214,3 +214,31 @@ test('the form needs a value before a rule can be made', () =>
     assert.equal(RuleProblem('hpBelow', { value: 4 }), 'needs.choice');
     assert.equal(RuleProblem('nope', {}), 'noKind');
 });
+
+test('rules persist per project and count their hits', async () =>
+{
+    const stored = new Map();
+    globalThis.location = {
+        hostname: 'localhost',
+        pathname: '/tools/score-studio/',
+    };
+    globalThis.localStorage = {
+        getItem: (key) => stored.get(key) ?? null,
+        setItem: (key, value) => stored.set(key, value),
+    };
+    const store = await import('../tools/score-studio/studio/playDebug/breakpointStore.js');
+    const added = store.AddBreakpoint('cardPlayed', { value: CARD });
+    store.AddBreakpoint('turnReached', { value: 3 });
+    store.CountBreakpointHit(added.id);
+    store.SetBreakpointEnabled(added.id, false);
+    const [key] = [...stored.keys()];
+    const saved = JSON.parse(stored.get(key));
+    assert.equal(saved.length, 2);
+    assert.equal(saved[FIRST].hits, 1);
+    assert.equal(saved[FIRST].enabled, false);
+    assert.notEqual(saved[0].id, saved[1].id);
+    store.RemoveBreakpoint(added.id);
+    assert.equal(JSON.parse(stored.get(key)).length, 1);
+    store.ResetBreakpointHits();
+    assert.equal(store.BreakpointRules()[FIRST].hits, 0);
+});
