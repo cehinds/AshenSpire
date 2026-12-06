@@ -6,12 +6,13 @@ import {
     ResolveFeatures,
 } from './studio/features/features.js';
 import { ViewDescriptor } from './studio/features/featureViews.js';
+import { StorageKeys } from './studio/kit/storage.js';
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
-export const CARD_EDITOR_DOCK_KEY = 'ashenspire:scoreStudioEditorDocked:v1';
-const VIEW_KEY = 'ashenspire:scoreStudioCustomizationView:v1';
-const PREVIEW_KEY = 'ashenspire:scoreStudioEntityPreview:v1';
+export const CARD_EDITOR_DOCK_KEY = StorageKeys.editorDocked;
+const VIEW_KEY = StorageKeys.customizationView;
+const PREVIEW_KEY = StorageKeys.entityPreview;
 const DEFAULT_VIEW = 'properties';
 // Set by the workspace on an element a pane or Inspector view shows; this pane leaves it alone.
 const HOSTED_ATTRIBUTE = 'data-studio-hosted';
@@ -1499,7 +1500,7 @@ export function initCardEditorDock(ctx)
     });
     // Both galleries share one remembered width and the same live pane. The old
     // card-only resizer is replaced by these handlers at the composition root.
-    const WIDTH_KEY = 'ashenspire:studioInspectorW';
+    const WIDTH_KEY = StorageKeys.inspectorWidth;
     const MIN_WIDTH = 340, MAX_WIDTH = 780;
     let width = 420;
     try

@@ -32,9 +32,6 @@
     "tools/score-studio/bootReload.json": {
       "word": 1
     },
-    "tools/score-studio/cardEditorDock.js": {
-      "word": 4
-    },
     "tools/score-studio/cardPoolForm.js": {
       "import": 2
     },
@@ -231,9 +228,6 @@
     "tools/score-studio/focusedRebalanceUi.js": {
       "import": 1
     },
-    "tools/score-studio/galleryZoom.js": {
-      "word": 2
-    },
     "tools/score-studio/itemStudio.js": {
       "import": 5
     },
@@ -293,7 +287,6 @@
       "import": 6
     },
     "tools/score-studio/studio/cardEdit.js": {
-      "word": 1,
       "import": 1
     },
     "tools/score-studio/studio/cardFace.js": {
@@ -332,9 +325,6 @@
     "tools/score-studio/studio/cardInspectorEdits.js": {
       "import": 1
     },
-    "tools/score-studio/studio/cardInspectorEdits.json": {
-      "word": 1
-    },
     "tools/score-studio/studio/cardModel.js": {
       "id": 7,
       "import": 7
@@ -354,6 +344,9 @@
     "tools/score-studio/studio/chargedCosts.json": {
       "id": 2
     },
+    "tools/score-studio/studio/config/storage.json": {
+      "word": 1
+    },
     "tools/score-studio/studio/deckCardEdits.js": {
       "import": 1
     },
@@ -362,9 +355,6 @@
     },
     "tools/score-studio/studio/deployTopbar.json": {
       "word": 4
-    },
-    "tools/score-studio/studio/draft.json": {
-      "word": 1
     },
     "tools/score-studio/studio/draftRestore.js": {
       "word": 1,
@@ -416,7 +406,6 @@
       "word": 3
     },
     "tools/score-studio/studio/nameSetsUi.js": {
-      "word": 1,
       "import": 1
     },
     "tools/score-studio/studio/naming.js": {
@@ -477,7 +466,6 @@
       "import": 3
     },
     "tools/score-studio/studio/studioState.js": {
-      "word": 1,
       "id": 2,
       "import": 2
     },
@@ -575,9 +563,6 @@
     },
     "tools/score-studio/weightExamples.js": {
       "import": 2
-    },
-    "tools/score-studio/workingContext.js": {
-      "word": 1
     }
   }
 }
