@@ -170,6 +170,35 @@ function scopeOf(combat, spec, args)
     };
 }
 
+function checkArg(combat, name, kind, value)
+{
+    const refuse = (what) =>
+    {
+        throw new Error(`Argument '${name}' must be ${what}`);
+    };
+    if (typeof kind === 'object' && kind.type === 'number')
+    {
+        const ok = typeof value === 'number' && Number.isFinite(value)
+            && (!kind.whole || Number.isInteger(value)) && value >= kind.min && value <= kind.max;
+        return ok || refuse(`a whole number from ${kind.min} to ${kind.max}`);
+    }
+    const checks = {
+        fighter: () => [combat.player, ...(combat.enemies ?? [])].some((own) => own?.id === value),
+        instance: () => PILE_NAMES.some((pile) => combat.piles[pile].some((own) => own.instanceId === value)),
+        status: () => typeof value === 'string' && combat.registries.statuses.has(value),
+        card: () => typeof value === 'string' && combat.registries.cards.has(value),
+        pile: () => registry.argTypes.piles.includes(value),
+        flagOrNull: () => value === null || typeof value === 'boolean',
+        listOrNull: () => value === null || Array.isArray(value),
+    };
+    return !Object.hasOwn(checks, kind) || checks[kind]() || refuse(`a known ${kind}`);
+}
+
+function checkArgs(combat, spec, args)
+{
+    Object.entries(spec.args ?? {}).forEach(([name, kind]) => checkArg(combat, name, kind, args[name]));
+}
+
 /** The named action of a debug command; throws on an unknown id. */
 export function DebugActionSpec(id)
 {
@@ -190,6 +219,7 @@ export function DebugActionSpec(id)
 export function RunDebugAction(combat, intent, hooks)
 {
     const spec = DebugActionSpec(intent.action);
+    checkArgs(combat, spec, intent.args ?? {});
     const scope = scopeOf(combat, spec, intent.args ?? {});
     spec.steps.forEach((step) => runStep(combat, spec, step, scope, hooks));
 }

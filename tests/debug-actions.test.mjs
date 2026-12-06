@@ -312,3 +312,57 @@ test('every revert is a restore action built from what the fight held before', (
             assert.ok(registry.actions[spec.revert.action], `${id} reverts through an action`);
         });
 });
+
+test('number arguments must be whole numbers inside their range, and a refusal changes nothing', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    const before = JSON.stringify(serializeCombatSnapshot(combat));
+    const refused = [
+        ['setHp', { targetId: enemy.id, value: 1.5 }, /whole number from 0 to 9999/],
+        ['setHp', { targetId: enemy.id, value: -1 }, /whole number/],
+        ['setHp', { targetId: enemy.id, value: '4' }, /whole number/],
+        ['setHp', { targetId: enemy.id, value: Infinity }, /whole number/],
+        ['setHp', { targetId: enemy.id, value: NaN }, /whole number/],
+        ['addStatus', { targetId: enemy.id, status: 'frail', stacks: 0 }, /from 1 to 999/],
+        ['addStatus', { targetId: enemy.id, status: 'frail', stacks: 1000 }, /from 1 to 999/],
+        ['draw', { amount: 11 }, /from 1 to 10/],
+        ['draw', {}, /whole number/],
+    ];
+    refused.forEach(([action, args, message]) => assert.throws(() => act(combat, action, args), message));
+    assert.equal(JSON.stringify(serializeCombatSnapshot(combat)), before);
+});
+
+test('names must be known: a fighter, a card in play and a status', () =>
+{
+    const combat = seededFight();
+    assert.throws(() => act(combat, 'kill', { targetId: 'nobody' }), /known fighter/);
+    assert.throws(() => act(combat, 'discardCard', { cardInstanceId: 'nothing' }), /known instance/);
+    assert.throws(() => act(combat, 'addStatus', {
+        targetId: combat.enemies[FIRST].id,
+        status: 'not-a-status',
+        stacks: 1,
+    }), /known status/);
+    assert.throws(() => act(combat, 'addCard', {
+        cardId: 'not-a-card',
+        pile: 'hand',
+    }), /known card/);
+    assert.throws(() => act(combat, 'addCard', {
+        cardId: combat.piles.hand[FIRST].cardId,
+        pile: 'exhaust',
+    }), /known pile/);
+});
+
+test('an inherited name is not an action or a move: constructor is refused', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    ['constructor', '__proto__', 'toString', 'hasOwnProperty'].forEach((name) =>
+    {
+        assert.throws(() => act(combat, name), /Unknown debug action/);
+        assert.throws(() => act(combat, 'forceMove', {
+            targetId: enemy.id,
+            moveId: name,
+        }), /Cannot force move/);
+    });
+});

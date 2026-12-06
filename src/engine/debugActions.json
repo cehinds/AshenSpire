@@ -9,7 +9,12 @@
     "setHp": {
       "args": {
         "targetId": "fighter",
-        "value": "number"
+        "value": {
+          "type": "number",
+          "whole": true,
+          "min": 0,
+          "max": 9999
+        }
       },
       "targetArg": "targetId",
       "derive": {
@@ -61,7 +66,12 @@
       "args": {
         "targetId": "fighter",
         "status": "status",
-        "stacks": "number"
+        "stacks": {
+          "type": "number",
+          "whole": true,
+          "min": 1,
+          "max": 999
+        }
       },
       "targetArg": "targetId",
       "steps": [
@@ -262,7 +272,12 @@
     },
     "draw": {
       "args": {
-        "amount": "number"
+        "amount": {
+          "type": "number",
+          "whole": true,
+          "min": 1,
+          "max": 10
+        }
       },
       "steps": [
         {
@@ -387,7 +402,12 @@
       "args": {
         "targetId": "fighter",
         "status": "status",
-        "stacks": "number"
+        "stacks": {
+          "type": "number",
+          "whole": true,
+          "min": 0,
+          "max": 999
+        }
       },
       "targetArg": "targetId",
       "derive": {
@@ -427,8 +447,8 @@
     "restoreCard": {
       "args": {
         "cardInstanceId": "instance",
-        "upgraded": "any",
-        "upgradeSteps": "any"
+        "upgraded": "flagOrNull",
+        "upgradeSteps": "listOrNull"
       },
       "steps": [
         {
@@ -437,5 +457,13 @@
       ],
       "revert": null
     }
+  },
+  "argTypes": {
+    "$note": "How each kind of argument is checked before an action runs. A number is { type: number, whole, min, max }. fighter, instance, status, card and pile must name something in the fight; flagOrNull and listOrNull are for restoring a captured value.",
+    "piles": [
+      "hand",
+      "draw",
+      "discard"
+    ]
   }
 }
