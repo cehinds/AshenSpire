@@ -52,7 +52,6 @@
   "tags": {
     "row": "div",
     "span": "span",
-    "option": "option",
     "button": "button"
   },
   "buttonType": "button",

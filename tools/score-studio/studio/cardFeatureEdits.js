@@ -38,6 +38,12 @@ import {
     DomSelectors,
     FillConfigTemplate,
 } from './kit/studioConfig.js';
+import {
+    APPLY_STATUS_OP,
+    FeatureKind,
+    NormalizeFeatureKind,
+    ParseFeatureValue,
+} from './kit/features.js';
 
 const FieldId = Object.freeze(editTable.featureFieldIds);
 const featureUi = editTable.featureEdits;
@@ -48,9 +54,6 @@ const QUICK_ADD_SELECTOR = featureUi.quickAddSelector;
 const FEATURE_ROW_SELECTOR = featureUi.featureRowSelector;
 const SANDBOX_TAB = featureUi.sandboxTab;
 const SANDBOX_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: SANDBOX_TAB });
-const FEATURE_KIND_SEPARATOR = featureUi.featureKindSeparator;
-const FeatureKind = Object.freeze(featureUi.featureKinds);
-const APPLY_STATUS_OP = featureUi.applyStatusOp;
 const newFeature = editTable.newFeature;
 
 function newStatus(status)
@@ -66,28 +69,29 @@ function newStatus(status)
 /** Puts a feature of kind effect, status, kw or tag on the card, with its text clause. */
 export function AddFeatureTo(def, { kind, key })
 {
+    const normalized = NormalizeFeatureKind(kind);
     def.effects ||= [];
     def.keywords ||= [];
     def.tags ||= [];
-    if (kind === FeatureKind.effect)
+    if (normalized === FeatureKind.effect)
     {
         def.effects.push(NewEffect(def, key));
     }
-    else if (kind === FeatureKind.status)
+    else if (normalized === FeatureKind.status)
     {
         def.effects.push(newStatus(key));
     }
-    else if (kind === FeatureKind.keyword && !def.keywords.includes(key))
+    else if (normalized === FeatureKind.keyword && !def.keywords.includes(key))
     {
         def.keywords.push(key);
     }
-    else if (kind === FeatureKind.tag && !def.tags.includes(key))
+    else if (normalized === FeatureKind.tag && !def.tags.includes(key))
     {
         def.tags.push(key);
     }
     AppendClauseForFeature(
         def,
-        kind,
+        normalized || kind,
         key,
     );
 }
@@ -95,7 +99,8 @@ export function AddFeatureTo(def, { kind, key })
 // A list value is kind:key; picking adds at once, as do the quick-add chips.
 function addFeatureValue(value)
 {
-    if (!value)
+    const parsed = ParseFeatureValue(value);
+    if (!parsed)
     {
         return;
     }
@@ -105,12 +110,9 @@ function addFeatureValue(value)
         editTable.quickAddChips.recentLimit,
     );
     buildQuickChips();
-    const separator = value.indexOf(FEATURE_KIND_SEPARATOR);
-    const kind = value.slice(0, separator);
-    const key = value.slice(separator + 1);
     MutateSelectedCard(def => AddFeatureTo(def, {
-        kind,
-        key,
+        kind: parsed.kind,
+        key: parsed.id,
     }));
     ById(ADD_SELECT_ID).value = '';
 }

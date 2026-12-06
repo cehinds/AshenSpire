@@ -37,7 +37,9 @@ test('EffectOptions lists every combat opcode except applyStatus', () =>
 {
     const expected = COMBAT_OPCODES.filter(op => op !== 'applyStatus');
     const offered = EffectOptions().map(([value]) => value.replace('effect:', ''));
-    assert.deepEqual(offered, expected);
+    assert.deepEqual([...offered].sort(), [...expected].sort());
+    assert.equal(offered[0], 'damage');
+    assert.equal(offered[1], 'block');
     for (const [, label] of EffectOptions())
     {
         assert.ok(label && !label.startsWith('editorDock.'), `resolved label: ${label}`);

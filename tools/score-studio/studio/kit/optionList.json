@@ -1,0 +1,5 @@
+{
+  "$note": "Shared select and optgroup DOM tag names, read by studio/kit/optionList.js.",
+  "optionTag": "option",
+  "groupTag": "optgroup"
+}
