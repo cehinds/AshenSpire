@@ -84,5 +84,19 @@
     "maxEvents": 400,
     "cutMark": "…",
     "circularMark": "[Circular]"
+  },
+  "inspectMessages": {
+    "$note": "The messages of inspect and the cause chain view. Studio draws the outline and tip, so the game sends only what it found under the pointer.",
+    "toGame": {
+      "inspect": "inspect",
+      "causePath": "causePath",
+      "causeChildren": "causeChildren"
+    },
+    "toStudio": {
+      "hover": "inspectHover",
+      "menu": "inspectMenu",
+      "causePath": "causePath",
+      "causeChildren": "causeChildren"
+    }
   }
 }
