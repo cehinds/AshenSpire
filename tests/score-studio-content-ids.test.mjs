@@ -28,6 +28,42 @@ const { REF_CLASSES } = await import('../tools/score-studio/studio/cardModel.js'
 const { ReferenceFight } = await import('../tools/score-studio/studio/chargedCosts.js');
 const { state } = await import('../tools/score-studio/studio/studioState.js');
 
+function customRegistryFixture()
+{
+    const cards = new Map();
+    cards.set('sig.blade', { tags: ['camp:physical'] });
+    cards.set('sig.orb', { tags: ['camp:spell'] });
+    const knight = {
+        id: 'knight',
+        name: 'Knight',
+        startingSignatureCard: 'sig.blade',
+    };
+    const mage = {
+        id: 'mage',
+        name: 'Mage',
+        startingSignatureCard: 'sig.orb',
+    };
+    return {
+        classes: {
+            ids: () => [
+                'knight',
+                'mage',
+            ],
+            all: () => [
+                knight,
+                mage,
+            ],
+        },
+        cards: {
+            has: id => cards.has(id),
+            get: id => cards.get(id),
+        },
+        enemies: {
+            ids: () => ['goblin'],
+        },
+    };
+}
+
 test('contentIds mirrors engine registries for classes, enemies, statuses and keywords', () =>
 {
     assert.deepEqual([...CLASS_IDS], registries.classes.ids());
@@ -41,53 +77,20 @@ test('contentIds mirrors engine registries for classes, enemies, statuses and ke
     assert.equal(ReferenceFight.enemyId, DEFAULT_ENEMY_ID);
     assert.equal(state.sandbox.classId, DEFAULT_CLASS_ID);
     assert.equal(state.sandbox.enemyId, DEFAULT_ENEMY_ID);
-    assert.ok(CLASS_IDS.includes(SPELL_CLASS_ID));
+    assert.notEqual(SPELL_CLASS_ID, DEFAULT_CLASS_ID);
+    const spellClass = registries.classes.get(SPELL_CLASS_ID);
+    const sigCard = registries.cards.get(spellClass.startingSignatureCard);
+    assert.ok((sigCard?.tags || []).includes('camp:spell'));
 });
 
-test('contentIds adapts to any game package registry with no code changes', () =>
+test('contentIds adapts to any game package registry and handles empty fallbacks', () =>
 {
-    const cards = new Map([
-        [
-            'sig.blade',
-            { tags: ['camp:physical'] },
-        ],
-        [
-            'sig.orb',
-            { tags: ['camp:spell'] },
-        ],
-    ]);
-    const customRegistries = {
-        classes: {
-            ids: () => [
-                'knight',
-                'mage',
-            ],
-            all: () => [
-                {
-                    id: 'knight',
-                    name: 'Knight',
-                    startingSignatureCard: 'sig.blade',
-                },
-                {
-                    id: 'mage',
-                    name: 'Mage',
-                    startingSignatureCard: 'sig.orb',
-                },
-            ],
-        },
-        cards: {
-            has: id => cards.has(id),
-            get: id => cards.get(id),
-        },
-        enemies: {
-            ids: () => ['goblin'],
-        },
-    };
-    assert.deepEqual(ClassIds(customRegistries), [
+    const custom = customRegistryFixture();
+    assert.deepEqual(ClassIds(custom), [
         'knight',
         'mage',
     ]);
-    assert.deepEqual(ClassEntries(customRegistries), [
+    assert.deepEqual(ClassEntries(custom), [
         {
             id: 'knight',
             name: 'Knight',
@@ -97,7 +100,23 @@ test('contentIds adapts to any game package registry with no code changes', () =
             name: 'Mage',
         },
     ]);
-    assert.equal(DefaultClassId(customRegistries), 'knight');
-    assert.equal(SpellClassId(customRegistries), 'mage');
-    assert.equal(DefaultEnemyId(customRegistries), 'goblin');
+    assert.equal(DefaultClassId(custom), 'knight');
+    assert.equal(SpellClassId(custom), 'mage');
+    assert.equal(DefaultEnemyId(custom), 'goblin');
+    const empty = {
+        classes: {
+            ids: () => [],
+            all: () => [],
+        },
+        cards: {
+            has: () => false,
+            get: () => null,
+        },
+        enemies: {
+            ids: () => [],
+        },
+    };
+    assert.equal(DefaultClassId(empty), null);
+    assert.equal(SpellClassId(empty), null);
+    assert.equal(DefaultEnemyId(empty), null);
 });
