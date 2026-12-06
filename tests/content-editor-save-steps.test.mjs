@@ -58,10 +58,19 @@ const NEW_SAVED_AT = STACKS_FIELD.savedAt.replace(STACKS_NAME, NEW_NAME);
 const OTHER_TYPE = 'number';
 const NEW_LABEL = 'layer';
 
+// Shipped Ward without its own saved step or version, as a file nobody has written a step for.
+function bareWard()
+{
+    const ward = structuredClone(WARD);
+    delete ward.migrations;
+    delete ward.modelVersion;
+    return ward;
+}
+
 // Ward as a feature that owns its model, so a field can be renamed or removed.
 function ownModelWard()
 {
-    const ward = structuredClone(WARD);
+    const ward = bareWard();
     ward.extends = BASE_TEMPLATE;
     ward.model = {
         [STACKS_NAME]: structuredClone(STACKS_FIELD),
@@ -306,10 +315,12 @@ function wardPanels()
         () =>
         {},
     );
-    for (const file of [...Object.values(config.featureFiles), WARD_FILE])
+    for (const file of Object.values(config.featureFiles))
     {
         store.File(file).Reset(JSON.stringify(readRepoJson(file)));
     }
+    // Shipped Ward carries its own saved step; the panel tests start from one with none.
+    store.File(WARD_FILE).Reset(JSON.stringify(bareWard()));
     const entry = {
         key: WARD_FILE,
         file: WARD_FILE,
@@ -1036,7 +1047,7 @@ test('Write step never replaces a step already in the saved file', () =>
             scope: SCOPE,
             ops: [structuredClone(HAND_MAP_VALUE)],
         };
-        const saved = structuredClone(WARD);
+        const saved = bareWard();
         saved.migrations = [handStep];
         store.File(WARD_FILE).Reset(JSON.stringify(saved));
         moveStacks(entry.Read(), NEW_SAVED_AT);

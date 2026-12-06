@@ -145,6 +145,12 @@ export function ImportJsonFromKindsFolder(path)
     return importJson(KindsFolderUrl(path));
 }
 
+/** The URL of the game's containment rules file. */
+export function HierarchyUrl()
+{
+    return KindsFolderUrl(config.hierarchyFile);
+}
+
 /** The registry of the open game; loaded once, before any importer of this module runs. */
 export const KindRegistry = await LoadKindRegistry();
 

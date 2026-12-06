@@ -1,7 +1,5 @@
 // The files the Balance impact panel scores, each subject's file or folder loaded once.
 // It hands out saved and unsaved snapshots keyed by subject id.
-const FOLDER_SEPARATOR = '/';
-
 export class ImpactSources
 {
     // `store` is the editor's ContentStore; `subjects` come from balanceImpact.json.
@@ -19,8 +17,7 @@ export class ImpactSources
         {
             return [subject.file];
         }
-        const names = await this.store.api.ListFolder(subject.folder);
-        return names.map((name) => subject.folder + FOLDER_SEPARATOR + name);
+        return this.store.FolderFiles(subject.folder);
     }
 
     async LoadAll()

@@ -2,6 +2,9 @@
 // one record by id, what a record holds, and the edit, add and removal of a record.
 import { state } from '../../studioState.js';
 import { KindOf } from './kindRegistry.js';
+import { FieldTypes } from './fieldText.js';
+
+export { FieldText, FieldTypes } from './fieldText.js';
 
 const stores = new Map();
 const builtins = new Map();
@@ -10,15 +13,6 @@ const NO_RECORDS = [];
 const COLOR_PATTERN = /^#[0-9a-f]{3,8}$/i;
 const EMPTY_VALUE = '';
 const OVERRIDE_FIELD = '_override';
-
-/** The types a kind file gives its fields. */
-export const FieldTypes = Object.freeze({
-    text: 'text',
-    longText: 'longText',
-    number: 'number',
-    color: 'color',
-    ref: 'ref',
-});
 
 /** Registers a store of records outside Studio's state: { list(), upsert(record), remove(id) }. */
 export function RegisterRecordStore(name, store)

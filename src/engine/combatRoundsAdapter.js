@@ -143,7 +143,8 @@ export function extendEnemyQueue(enemy, def, queue, { isFirstTurn = false, pick,
   // Price the accepted sequence against the stance before each move; planning grants nothing.
   const pricingEnemy = { ...enemy };
   // Rows (W25-BANDS): the plan is priced against the bands as they stand at the coming enemy phase, after this turn's end-of-turn Advance decrement.
-  const pricing = policy ? { ...combat, rangeState: BandsActive(combat) ? BandsEnemyPhaseRangeState(combat) : combat.rangeState && structuredClone(combat.rangeState) } : combat;
+  // The fight's own range state rides along so a plan can tell a projected band from one already at the cap.
+  const pricing = policy ? { ...combat, liveRangeState: combat.rangeState, rangeState: BandsActive(combat) ? BandsEnemyPhaseRangeState(combat) : combat.rangeState && structuredClone(combat.rangeState) } : combat;
   for (const entry of queue) {
     if (policy) projectEnemyMovement(pricing, pricingEnemy, entry.moveId);
     const stance = stanceOf({ ...def.moves[entry.moveId], enemyId: enemy.enemyId, moveId: entry.moveId });

@@ -1058,8 +1058,7 @@
       "kilnCleave"
     ],
     "tests/combat-snapshot-malformed.test.mjs": [
-      "base.scout",
-      "core.strike"
+      "base.scout"
     ],
     "tests/combat-tactics-display.test.mjs": [
       "defend"
@@ -1679,7 +1678,7 @@
     "tests/enemy-retreat.test.mjs": [
       "warcry"
     ],
-    "tests/enemy-sheets.test.mjs": [
+    "tests/character-sheets.test.mjs": [
       "ashheartDragon.ashBreath"
     ],
     "tests/enemy-stance-sprites.test.mjs": [
@@ -3471,7 +3470,6 @@
       "strike"
     ],
     "tests/range-authored-runtime.test.mjs": [
-      "core.strike",
       "wanderingSoldier.advance"
     ],
     "tests/range-cap-reach.test.mjs": [
@@ -3504,22 +3502,14 @@
       "strike"
     ],
     "tests/range-lineage.test.mjs": [
-      "core.counter",
-      "core.strike"
-    ],
-    "tests/range-mixed-source.test.mjs": [
-      "core.strike"
+      "core.counter"
     ],
     "tests/range-runtime.test.mjs": [
       "core.counter",
-      "core.strike",
       "lethalDose"
     ],
     "tests/range-save-boundary.test.mjs": [
       "core.counter"
-    ],
-    "tests/range-trigger-envelope-death-chain.test.mjs": [
-      "core.strike"
     ],
     "tests/range-ui-engine-transition.test.mjs": [
       "core.strike"

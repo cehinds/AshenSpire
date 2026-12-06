@@ -2271,7 +2271,15 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity)
     const replacements = new Map(), rowIds = new Set();
     // A retreat (a move with its own retreatWeight) is offered only while the fight is closer than the enemy
     // prefers; maxConsecutive keeps it from repeating back to back, so the player is not chased out of reach forever.
+    const liveRangeState = combat.liveRangeState ?? combat.rangeState;
+    const atCap = Boolean(liveRangeState?.policy.enabled)
+        && engagementBand(
+            liveRangeState,
+            actorRangeKey(combat, enemy),
+            actorRangeKey(combat, combat.player),
+        ) >= bandCap(liveRangeState.policy);
     const wantsDistance = policy && combat.rangeState?.policy.enabled
+        && !atCap
         && def.startingRange !== undefined
         && engagementBand(
             combat.rangeState,
@@ -4237,7 +4245,7 @@ export function previewCard(
                     enemy.intent = { kind: 'unknown', moveId: null };
                     delete enemy.combatStance;
                     // Its stance is unknown, not Idle: the preview prices no stance weakness for it (theme B; live pays the real stance's),
-                    // and a stance condition reads it as no stance at all (engine/triggers.js entityInStance).
+                    // and a stance condition reads it as no stance at all (engine/conditionHandlers.js entityInStance).
                     enemy.combatStanceUnknown = true;
                     delete enemy.combatCounter;
                     delete enemy.pendingMove;

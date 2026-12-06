@@ -14,6 +14,9 @@
     "card": "card",
     "item": "gear",
     "class": "class",
+    "character": "character",
+    "enemy": "enemy",
+    "player": "player",
     "active": "active",
     "activeTip": "The active deck list. Playtest plays with it and the card pool counts it."
   },
@@ -44,6 +47,12 @@
       "one": "{count} loadout",
       "other": "{count} loadouts"
     },
+    "classCharacters": {
+      "$note": "Singular and plural forms of a class tile count.",
+      "one": "{count} character",
+      "other": "{count} characters"
+    },
+    "characterFact": "{label}: {value}",
     "classBuiltIn": "Built in",
     "classCustom": "Custom",
     "noDescription": "No description.",
@@ -54,13 +63,16 @@
     "$note": "What a deck or loadout tile shows while it is empty.",
     "emptyDeck": "Empty. Drag cards here.",
     "emptyLoadout": "Empty. Drag gear here.",
-    "emptyClass": "Holds nothing yet. Give it decks and loadouts."
+    "emptyClass": "Holds nothing yet. Give it decks and loadouts.",
+    "emptyCharacter": "No details."
   },
   "new": {
     "$note": "The + New tile: a word and a tip per kind, and the name of a new loadout. {label} and {tip} are filled in.",
     "loadoutLabel": "Loadout",
     "loadoutTip": "A gear list for a class.",
     "loadoutName": "New loadout",
+    "characterLabel": "Character",
+    "characterTip": "A player character or an enemy.",
     "classLabel": "Class",
     "classTip": "A role that holds decks and loadouts.",
     "deckLabel": "Deck",
