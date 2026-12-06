@@ -30,6 +30,10 @@
       "zone": "center"
     }
   },
+  "code": {
+    "$note": "How the Code view follows this kind: the Studio field that holds its selection (none when the Inspector holds it) and where the record sits in its JSON document.",
+    "recordPath": []
+  },
   "actions": {
     "new": "newLoadout",
     "menu": [

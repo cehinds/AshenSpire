@@ -11,6 +11,7 @@ const code = {
     drafts: new Map(),
     bases: new Map(),
     problems: new Map(),
+    preview: null,
 };
 
 /** Calls the listener after the tabs, the edits or the problems change; returns its stopper. */
@@ -47,14 +48,64 @@ export function ActivePath()
     return ActiveTab()?.path ?? null;
 }
 
-/** Opens the file in a tab (once) and shows it. */
-export function OpenTab(file)
+/**
+ * Opens the file in a tab (once) and shows it. A preview opens in the one preview tab, which it
+ * replaces; a file already open keeps its tab, pinned or not.
+ */
+export function OpenTab(file, { preview = false } = {})
 {
     if (!code.tabs.some((tab) => tab.path === file.path))
     {
-        code.tabs.push(file);
+        placeTab(file, preview);
     }
     code.active = file.path;
+    EmitCodeChange();
+}
+
+function placeTab(file, preview)
+{
+    const previewAt = code.tabs.findIndex((tab) => tab.path === code.preview);
+    if (preview && previewAt !== NOT_FOUND)
+    {
+        dropTabState(code.preview);
+        code.tabs.splice(previewAt, ONE, file);
+    }
+    else
+    {
+        code.tabs.push(file);
+    }
+    code.preview = preview
+        ? file.path
+        : code.preview;
+}
+
+function dropTabState(path)
+{
+    code.drafts.delete(path);
+    code.bases.delete(path);
+    code.problems.delete(path);
+}
+
+/** The path of the preview tab (shown in italics; the next preview replaces it), or null. */
+export function PreviewPath()
+{
+    return code.preview;
+}
+
+/** True for the preview tab. */
+export function IsPreview(path)
+{
+    return code.preview === path;
+}
+
+/** Turns the preview tab into an ordinary tab, so a later preview opens beside it. */
+export function PinTab(path)
+{
+    if (code.preview !== path)
+    {
+        return;
+    }
+    code.preview = null;
     EmitCodeChange();
 }
 
@@ -78,9 +129,11 @@ export function CloseTab(path)
         return;
     }
     code.tabs.splice(at, ONE);
-    code.drafts.delete(path);
-    code.bases.delete(path);
-    code.problems.delete(path);
+    dropTabState(path);
+    if (code.preview === path)
+    {
+        code.preview = null;
+    }
     if (code.active === path)
     {
         const next = code.tabs[Math.min(at, code.tabs.length - ONE)];
@@ -111,6 +164,10 @@ export function SetDraft(path, text)
         return;
     }
     code.drafts.set(path, text);
+    if (code.preview === path)
+    {
+        code.preview = null;
+    }
 }
 
 /** Keeps the record's text the first edit started from (once per draft). */
@@ -159,4 +216,5 @@ export function ResetCodeState()
     code.drafts.clear();
     code.bases.clear();
     code.problems.clear();
+    code.preview = null;
 }
