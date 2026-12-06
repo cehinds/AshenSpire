@@ -4,8 +4,18 @@
 import { ruleVocab as generatedVocab } from '../content/generated/ruleVocab.js';
 import { ValidateVocabulary } from './ruleVocabCheck.js';
 
+/** The vocabulary names, so no caller spells one as a literal. */
+export const VOCAB_KINDS = Object.freeze({
+    events: 'events',
+    conditions: 'conditions',
+    values: 'values',
+    operators: 'operators',
+    actions: 'actions',
+});
+
 const HANDLER_FIELD = 'handler';
 const FLAGS_FIELD = 'flags';
+const PATH_SEPARATOR = '.';
 
 function freezeDeep(value)
 {
@@ -15,6 +25,11 @@ function freezeDeep(value)
         Object.freeze(value);
     }
     return value;
+}
+
+function FieldAt(entry, fieldPath)
+{
+    return fieldPath.split(PATH_SEPARATOR).reduce((value, key) => value?.[key], entry);
 }
 
 freezeDeep(generatedVocab);
@@ -36,11 +51,11 @@ export function VocabIds(kind, vocab = ruleVocab, flag = null)
         .map((entry) => entry.id);
 }
 
-/** The ids whose flag is exactly `value`, for a flag that can also be switched off. */
-export function VocabIdsWhere(kind, flag, value, vocab = ruleVocab)
+/** The ids whose field (a dotted path such as `flags.cardTrigger`) equals `value`. */
+export function VocabIdsWhere(kind, fieldPath, value, vocab = ruleVocab)
 {
     return VocabEntries(kind, vocab)
-        .filter((entry) => entry[FLAGS_FIELD]?.[flag] === value)
+        .filter((entry) => FieldAt(entry, fieldPath) === value)
         .map((entry) => entry.id);
 }
 

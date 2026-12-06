@@ -2,7 +2,635 @@
 // Do not edit by hand: edit the vocabulary file and run node tools/rule-vocab.mjs.
 
 export const ruleVocab = {
-  "events": [],
+  "events": [
+    {
+      "id": "ashenBlightPaid",
+      "words": "ashen blight paid",
+      "source": "bus"
+    },
+    {
+      "id": "barrierGained",
+      "words": "barrier gained",
+      "source": "bus"
+    },
+    {
+      "id": "barrierBroken",
+      "words": "barrier broken",
+      "source": "bus"
+    },
+    {
+      "id": "wardBroken",
+      "words": "ward broken",
+      "source": "bus"
+    },
+    {
+      "id": "wardHpChanged",
+      "words": "ward hp changed",
+      "source": "bus"
+    },
+    {
+      "id": "poiseBroken",
+      "words": "Poise is broken",
+      "source": "bus",
+      "pickerOrder": 15
+    },
+    {
+      "id": "blockBroken",
+      "words": "Block is broken",
+      "source": "bus",
+      "pickerOrder": 14
+    },
+    {
+      "id": "enemyInterrupted",
+      "words": "enemy interrupted",
+      "source": "bus"
+    },
+    {
+      "id": "controlRecovered",
+      "words": "control recovered",
+      "source": "bus"
+    },
+    {
+      "id": "controlResolveScheduled",
+      "words": "control resolve scheduled",
+      "source": "bus"
+    },
+    {
+      "id": "persistentWardChanged",
+      "words": "persistent ward changed",
+      "source": "bus"
+    },
+    {
+      "id": "persistentPoiseChanged",
+      "words": "persistent poise changed",
+      "source": "bus"
+    },
+    {
+      "id": "statusGaugeFilled",
+      "words": "status gauge filled",
+      "source": "bus"
+    },
+    {
+      "id": "statusPoiseBreak",
+      "words": "status poise break",
+      "source": "bus"
+    },
+    {
+      "id": "statusPressure",
+      "words": "status pressure",
+      "source": "bus"
+    },
+    {
+      "id": "statusRecoveryRolled",
+      "words": "status recovery rolled",
+      "source": "bus"
+    },
+    {
+      "id": "combatAvoidanceResolved",
+      "words": "combat avoidance resolved",
+      "source": "bus"
+    },
+    {
+      "id": "combatEngagementMoved",
+      "words": "combat engagement moved",
+      "source": "bus"
+    },
+    {
+      "id": "combatRowChanged",
+      "words": "combat row changed",
+      "source": "bus"
+    },
+    {
+      "id": "combatAdvancedChanged",
+      "words": "combat advanced changed",
+      "source": "bus"
+    },
+    {
+      "id": "combatRetreatGranted",
+      "words": "combat retreat granted",
+      "source": "bus"
+    },
+    {
+      "id": "combatRangeReturnUnavailable",
+      "words": "combat range return unavailable",
+      "source": "bus"
+    },
+    {
+      "id": "combatRangeActionUnavailable",
+      "words": "combat range action unavailable",
+      "source": "bus"
+    },
+    {
+      "id": "combatCounterArmed",
+      "words": "combat counter armed",
+      "source": "bus"
+    },
+    {
+      "id": "combatCounterConsumed",
+      "words": "combat counter consumed",
+      "source": "bus"
+    },
+    {
+      "id": "combatCounterTriggered",
+      "words": "combat counter triggered",
+      "source": "bus"
+    },
+    {
+      "id": "combatWardStripped",
+      "words": "combat ward stripped",
+      "source": "bus"
+    },
+    {
+      "id": "combatMatchupApplied",
+      "words": "combat matchup applied",
+      "source": "bus"
+    },
+    {
+      "id": "combatDamageRider",
+      "words": "combat damage rider",
+      "source": "bus"
+    },
+    {
+      "id": "evadeGained",
+      "words": "evade gained",
+      "source": "bus"
+    },
+    {
+      "id": "attackEvaded",
+      "words": "an attack is evaded",
+      "source": "bus",
+      "pickerOrder": 25
+    },
+    {
+      "id": "counterStacksChanged",
+      "words": "counter stacks changed",
+      "source": "bus"
+    },
+    {
+      "id": "reflectStacksChanged",
+      "words": "reflect stacks changed",
+      "source": "bus"
+    },
+    {
+      "id": "reflectTriggered",
+      "words": "you reflect damage",
+      "source": "bus",
+      "pickerOrder": 26
+    },
+    {
+      "id": "impactDealt",
+      "words": "impact dealt",
+      "source": "bus"
+    },
+    {
+      "id": "manaRecovered",
+      "words": "mana recovered",
+      "source": "bus"
+    },
+    {
+      "id": "critHit",
+      "words": "you land a critical hit",
+      "source": "bus",
+      "pickerOrder": 24
+    },
+    {
+      "id": "combatStart",
+      "words": "combat start",
+      "source": "bus",
+      "flags": {
+        "cardTrigger": false
+      }
+    },
+    {
+      "id": "combatEnd",
+      "words": "combat ends",
+      "source": "bus",
+      "flags": {
+        "cardTrigger": false
+      }
+    },
+    {
+      "id": "playerTurnStart",
+      "words": "your turn starts",
+      "source": "bus",
+      "pickerOrder": 1
+    },
+    {
+      "id": "playerTurnEnd",
+      "words": "your turn ends",
+      "source": "bus",
+      "pickerOrder": 2
+    },
+    {
+      "id": "enemyTurnStart",
+      "words": "an enemy turn starts",
+      "source": "bus",
+      "pickerOrder": 3
+    },
+    {
+      "id": "enemyTurnEnd",
+      "words": "an enemy turn ends",
+      "source": "bus",
+      "pickerOrder": 4
+    },
+    {
+      "id": "enemyMoveStarted",
+      "words": "enemy move started",
+      "source": "bus"
+    },
+    {
+      "id": "enemyMoveEnded",
+      "words": "enemy move ended",
+      "source": "bus"
+    },
+    {
+      "id": "combatHitStarted",
+      "words": "combat hit started",
+      "source": "bus"
+    },
+    {
+      "id": "combatContactPrepared",
+      "words": "combat contact prepared",
+      "source": "bus"
+    },
+    {
+      "id": "enemyActorTurnStarted",
+      "words": "enemy actor turn started",
+      "source": "bus"
+    },
+    {
+      "id": "combatReactionOffered",
+      "words": "combat reaction offered",
+      "source": "bus"
+    },
+    {
+      "id": "combatReactionChosen",
+      "words": "combat reaction chosen",
+      "source": "bus"
+    },
+    {
+      "id": "combatReactionUnavailable",
+      "words": "combat reaction unavailable",
+      "source": "bus"
+    },
+    {
+      "id": "combatGuardBroken",
+      "words": "combat guard broken",
+      "source": "bus"
+    },
+    {
+      "id": "proposalHitAvoided",
+      "words": "proposal hit avoided",
+      "source": "bus"
+    },
+    {
+      "id": "enemyBurdenAdded",
+      "words": "enemy burden added",
+      "source": "bus"
+    },
+    {
+      "id": "enemyBurdenDrawn",
+      "words": "enemy burden drawn",
+      "source": "bus"
+    },
+    {
+      "id": "enemyBurdenBlocked",
+      "words": "enemy burden blocked",
+      "source": "bus"
+    },
+    {
+      "id": "intentRevealed",
+      "words": "intent revealed",
+      "source": "bus"
+    },
+    {
+      "id": "contestPassed",
+      "words": "contest passed",
+      "source": "bus"
+    },
+    {
+      "id": "contestFailed",
+      "words": "contest failed",
+      "source": "bus"
+    },
+    {
+      "id": "critRolled",
+      "words": "crit rolled",
+      "source": "bus"
+    },
+    {
+      "id": "perceptionRolled",
+      "words": "perception rolled",
+      "source": "bus"
+    },
+    {
+      "id": "statusChanceRolled",
+      "words": "status chance rolled",
+      "source": "bus"
+    },
+    {
+      "id": "cardModified",
+      "words": "card modified",
+      "source": "bus"
+    },
+    {
+      "id": "cardMoved",
+      "words": "card moved",
+      "source": "bus"
+    },
+    {
+      "id": "cardDrawn",
+      "words": "you draw a card",
+      "source": "bus",
+      "pickerOrder": 5
+    },
+    {
+      "id": "cardPlayed",
+      "words": "you play a card",
+      "source": "bus",
+      "pickerOrder": 6
+    },
+    {
+      "id": "cardPreparing",
+      "words": "card preparing",
+      "source": "bus"
+    },
+    {
+      "id": "cardResolved",
+      "words": "card resolved",
+      "source": "bus"
+    },
+    {
+      "id": "cardChargeConsumed",
+      "words": "card charge consumed",
+      "source": "bus"
+    },
+    {
+      "id": "hpOfferingPaid",
+      "words": "hp offering paid",
+      "source": "bus"
+    },
+    {
+      "id": "cardExhausted",
+      "words": "a card is exhausted",
+      "source": "bus",
+      "pickerOrder": 7
+    },
+    {
+      "id": "cardDiscarded",
+      "words": "you discard a card",
+      "source": "bus",
+      "pickerOrder": 8
+    },
+    {
+      "id": "deckShuffled",
+      "words": "you shuffle your deck",
+      "source": "bus",
+      "pickerOrder": 9
+    },
+    {
+      "id": "armamentSwapped",
+      "words": "armament swapped",
+      "source": "bus"
+    },
+    {
+      "id": "damageDealt",
+      "words": "you deal damage",
+      "source": "bus",
+      "pickerOrder": 10,
+      "cardIf": {
+        "p": "eventSourceIsOwner"
+      }
+    },
+    {
+      "id": "blockGained",
+      "words": "you gain Block",
+      "source": "bus",
+      "pickerOrder": 13
+    },
+    {
+      "id": "hpLost",
+      "words": "you take damage",
+      "source": "bus",
+      "pickerOrder": 11,
+      "cardIf": {
+        "p": "eventTargetIsOwner"
+      }
+    },
+    {
+      "id": "healed",
+      "words": "you heal",
+      "source": "bus",
+      "pickerOrder": 12,
+      "cardIf": {
+        "p": "eventTargetIsOwner"
+      }
+    },
+    {
+      "id": "statusApplied",
+      "words": "a status is applied",
+      "source": "bus",
+      "pickerOrder": 16
+    },
+    {
+      "id": "statusExpired",
+      "words": "a status expires",
+      "source": "bus",
+      "pickerOrder": 17
+    },
+    {
+      "id": "statusRemoved",
+      "words": "status removed",
+      "source": "bus"
+    },
+    {
+      "id": "meterFilled",
+      "words": "meter filled",
+      "source": "bus"
+    },
+    {
+      "id": "stanceEntered",
+      "words": "you enter a stance",
+      "source": "bus",
+      "pickerOrder": 18
+    },
+    {
+      "id": "stanceExited",
+      "words": "you leave a stance",
+      "source": "bus",
+      "pickerOrder": 19
+    },
+    {
+      "id": "enemySpawned",
+      "words": "an enemy appears",
+      "source": "bus",
+      "pickerOrder": 21
+    },
+    {
+      "id": "enemyDied",
+      "words": "an enemy dies",
+      "source": "bus",
+      "pickerOrder": 20
+    },
+    {
+      "id": "enemyStaggered",
+      "words": "an enemy is staggered",
+      "source": "bus",
+      "pickerOrder": 22
+    },
+    {
+      "id": "brokenEnded",
+      "words": "broken ended",
+      "source": "bus"
+    },
+    {
+      "id": "elementFluxChanged",
+      "words": "element flux changed",
+      "source": "bus"
+    },
+    {
+      "id": "weaknessTriggered",
+      "words": "weakness triggered",
+      "source": "bus"
+    },
+    {
+      "id": "manaLost",
+      "words": "mana lost",
+      "source": "bus"
+    },
+    {
+      "id": "playerStaggered",
+      "words": "player staggered",
+      "source": "bus"
+    },
+    {
+      "id": "procBurst",
+      "words": "proc burst",
+      "source": "bus"
+    },
+    {
+      "id": "procResisted",
+      "words": "proc resisted",
+      "source": "bus"
+    },
+    {
+      "id": "energyGained",
+      "words": "energy gained",
+      "source": "bus"
+    },
+    {
+      "id": "energySpent",
+      "words": "you spend Stamina",
+      "source": "bus",
+      "pickerOrder": 27
+    },
+    {
+      "id": "manaRestored",
+      "words": "you restore Mana",
+      "source": "bus",
+      "pickerOrder": 28
+    },
+    {
+      "id": "manaSpent",
+      "words": "mana spent",
+      "source": "bus"
+    },
+    {
+      "id": "staminaSpent",
+      "words": "stamina spent",
+      "source": "bus"
+    },
+    {
+      "id": "staminaRecovered",
+      "words": "stamina recovered",
+      "source": "bus"
+    },
+    {
+      "id": "dodgeRolled",
+      "words": "dodge rolled",
+      "source": "bus"
+    },
+    {
+      "id": "arcaneExposureChanged",
+      "words": "arcane exposure changed",
+      "source": "bus"
+    },
+    {
+      "id": "arcaneExposureRefused",
+      "words": "arcane exposure refused",
+      "source": "bus"
+    },
+    {
+      "id": "arcaneBreak",
+      "words": "arcane break",
+      "source": "bus"
+    },
+    {
+      "id": "arcaneStagger",
+      "words": "arcane stagger",
+      "source": "bus"
+    },
+    {
+      "id": "arcaneImpact",
+      "words": "arcane impact",
+      "source": "bus"
+    },
+    {
+      "id": "questCompleted",
+      "words": "quest completed",
+      "source": "bus"
+    },
+    {
+      "id": "arrived",
+      "words": "arrived",
+      "source": "bus",
+      "flags": {
+        "runLevel": true
+      }
+    },
+    {
+      "id": "rested",
+      "words": "rested",
+      "source": "bus",
+      "flags": {
+        "runLevel": true
+      }
+    },
+    {
+      "id": "flaskUsed",
+      "words": "you use a flask",
+      "source": "bus",
+      "pickerOrder": 23
+    },
+    {
+      "id": "relicTriggered",
+      "words": "relic triggered",
+      "source": "bus"
+    },
+    {
+      "id": "reviveSpent",
+      "words": "revive spent",
+      "source": "bus"
+    },
+    {
+      "id": "ownerTurnStart",
+      "words": "owner turn start",
+      "source": "ownerHook"
+    },
+    {
+      "id": "ownerTurnEnd",
+      "words": "owner turn end",
+      "source": "ownerHook"
+    },
+    {
+      "id": "hpBelowPct",
+      "words": "hp below pct",
+      "source": "phase",
+      "flags": {
+        "cardTrigger": false
+      }
+    }
+  ],
   "conditions": [],
   "values": [],
   "operators": [],

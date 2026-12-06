@@ -25,6 +25,7 @@
 import { balanceRarities } from '../content/generated/balanceRarities.js';
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
+import { VOCAB_KINDS, VocabIds, VocabIdsWhere } from './ruleVocab.js';
 
 /** Presentation schools carried explicitly by equipment-bound card profiles. */
 export const DAMAGE_SCHOOLS = Object.freeze(['physical', 'magic', 'arcane', 'holy', 'fire']);
@@ -132,122 +133,24 @@ export const TARGETS = Object.freeze([
 ]);
 
 // Event bus events emitted by executed actions (SPEC §3.10).
-export const EVENTS = Object.freeze([
-  'ashenBlightPaid', 'barrierGained', 'barrierBroken', 'wardBroken', 'wardHpChanged', 'poiseBroken', 'blockBroken', 'enemyInterrupted', 'controlRecovered', 'controlResolveScheduled', 'persistentWardChanged', 'persistentPoiseChanged', 'statusGaugeFilled', 'statusPoiseBreak', 'statusPressure', 'statusRecoveryRolled',
-  'combatAvoidanceResolved', 'combatEngagementMoved', 'combatRowChanged', 'combatAdvancedChanged', 'combatRetreatGranted', 'combatRangeReturnUnavailable', 'combatRangeActionUnavailable',
-  'combatCounterArmed', 'combatCounterConsumed', 'combatCounterTriggered',
-  'combatWardStripped', 'combatMatchupApplied', 'combatDamageRider',
-  'evadeGained', 'attackEvaded', 'counterStacksChanged', 'reflectStacksChanged', 'reflectTriggered', 'impactDealt', 'manaRecovered',
-  // A skill feat's critical hit landed (SPEC §13.4o).
-  'critHit',
-  'combatStart',
-  'combatEnd',
-  'playerTurnStart',
-  'playerTurnEnd',
-  'enemyTurnStart',
-  'enemyTurnEnd',
-  'enemyMoveStarted', 'enemyMoveEnded',
-  'combatHitStarted',
-  'combatContactPrepared',
-  'enemyActorTurnStarted', 'combatReactionOffered', 'combatReactionChosen',
-  // SPEC §4.10: why no reaction was offered; a Smash broke physical Guard.
-  'combatReactionUnavailable', 'combatGuardBroken',
-  'proposalHitAvoided',
-  'enemyBurdenAdded','enemyBurdenDrawn','enemyBurdenBlocked','intentRevealed',
-  // SPEC §17 Contests: an insight contest (d20 + attributes + rank vs Poise + attributes + level) passed or failed.
-  'contestPassed','contestFailed',
-  // SPEC combat log (owner, 2026-10-31): the rolls that were silent now say total vs DC.
-  'critRolled', 'perceptionRolled', 'statusChanceRolled',
-  'cardModified',
-  'cardMoved',
-  'cardDrawn',
-  'cardPlayed',
-  'cardPreparing',
-  'cardResolved',
-  'cardChargeConsumed',
-  'hpOfferingPaid',
-  'cardExhausted',
-  'cardDiscarded',
-  'deckShuffled',
-  'armamentSwapped',
-  'damageDealt',
-  'blockGained',
-  'hpLost',
-  'healed',
-  'statusApplied',
-  'statusExpired',
-  'statusRemoved',
-  'meterFilled',
-  'stanceEntered',
-  'stanceExited',
-  'enemySpawned',
-  'enemyDied',
-  'enemyStaggered',
-  // Wave 3: the end of Broken (poise.breakRule "broken"): { targetId, targetKind }; the owner's Poise has refilled to full.
-  'brokenEnded',
-  // W25-F: the caster's elemental flux changed { targetId, element } (element null: cleared).
-  'elementFluxChanged',
-  // Enemy weaknesses (SPEC 5.3): a hit met a weakness { targetId, to, effect, amount }; a weakness took enemy Mana.
-  'weaknessTriggered',
-  'manaLost',
-  // The player's poise meter filled (plan phase 8): { targetId, actionLoss,
-  // statuses } — what balance.stagger.player took from them.
-  'playerStaggered',
-  // Threshold-proc vocabulary (#61 direction): the burst is ITS OWN event in
-  // the damage record — never folded into the triggering hit (checkable
-  // invariant). procResisted is the refusal receipt: applying points into an
-  // active resistance answers visibly, never silently.
-  'procBurst',
-  'procResisted',
-  'energyGained',
-  'energySpent',
-  'manaRestored',
-  'manaSpent',
-  'staminaSpent',
-  'staminaRecovered', // framework Mana & Stamina rule: an idle turn's recovery
-  'dodgeRolled', // framework Weight Class & Dodge Roll: the roll's receipt
-  'arcaneExposureChanged',
-  'arcaneExposureRefused',
-  'arcaneBreak',
-  'arcaneStagger',
-  'arcaneImpact',
-  // Plan phase 10a: a quest completed, once per quest per run. Emitted only by
-  // the quest door (engine/quests.js completeQuest), for an event chain's
-  // completing choice and an atlas quest's claimed reward alike.
-  'questCompleted',
-  // Plan phase 7: a location is a property carrier, mounted from arrival to
-  // departure (engine/locations.js). `arrived` fires when the run reaches it,
-  // `rested` when the player takes its Rest; what the place restores is the
-  // sum of its tags' rules on these two events. Run-level only: no fight
-  // emits either.
-  'arrived',
-  'rested',
-  'flaskUsed',
-  'relicTriggered',
-  // SPEC §14.3: a revive token burned at the player's death point —
-  // { targetId, consumableId, hp, left } — recorded in the combat log.
-  'reviveSpent',
-]);
+export const EVENTS = Object.freeze(VocabIdsWhere(VOCAB_KINDS.events, 'source', 'bus'));
 
 // The events only the run-level door emits (engine/locations.js): a status,
 // stance or enemy-phase hook naming one could never fire, so validate.js
 // refuses it by name. A property rule may name them — that is how a location
 // confers what it does.
-export const RUN_LEVEL_EVENTS = Object.freeze(['arrived', 'rested']);
+export const RUN_LEVEL_EVENTS = Object.freeze(VocabIdsWhere(VOCAB_KINDS.events, 'flags.runLevel', true));
 
 // Names a trigger's `on` may use (SPEC §3.6): every bus event, the owner-
 // relative turn hooks, and the enemy-phase threshold trigger.
-export const TRIGGER_EVENTS = Object.freeze([
-  ...EVENTS,
-  'ownerTurnStart',
-  'ownerTurnEnd',
-  'hpBelowPct',
-]);
+export const TRIGGER_EVENTS = Object.freeze(VocabIds(VOCAB_KINDS.events));
 
 // Events a card or custom-tag trigger cannot use: `hpBelowPct` is an enemy-phase threshold with no card
 // to ask; `combatStart` fires before the opening hand is drawn and `combatEnd` when the fight is
 // over, so no card is live for either.
-export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatStart', 'combatEnd']);
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(
+  VocabIdsWhere(VOCAB_KINDS.events, 'flags.cardTrigger', false),
+);
 
 // Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
 // triggers on their firing event's payload (e.g. a stance hook on damageDealt

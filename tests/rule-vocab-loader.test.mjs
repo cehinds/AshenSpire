@@ -31,7 +31,7 @@ test('ids, words, flags and entries read from the registry they are given', () =
 {
     assert.deepEqual(VocabIds('conditions', FIXTURE), ['fixtureHas', 'fixtureAll']);
     assert.deepEqual(VocabIds('conditions', FIXTURE, 'combinator'), ['fixtureAll']);
-    assert.deepEqual(VocabIdsWhere('events', 'cardTrigger', false, FIXTURE), ['fixtureHidden']);
+    assert.deepEqual(VocabIdsWhere('events', 'flags.cardTrigger', false, FIXTURE), ['fixtureHidden']);
     assert.equal(VocabWords('events', 'fixtureStart', FIXTURE), 'the fixture starts');
     assert.equal(VocabEntry('conditions', 'missing', FIXTURE), undefined);
 });
