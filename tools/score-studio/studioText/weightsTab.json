@@ -20,6 +20,7 @@
     "keywords": "Keywords",
     "rarity": "Rarity Discounts",
     "rank": "Rank Bands",
+    "scoringRules": "Scoring Rules",
     "categories": "Categories",
     "tags": "Weighted Tags",
     "upgradeTags": "Upgrade Tags & Surcharges",
@@ -185,7 +186,17 @@
     "reachBonus": "Reach Weapon Bonus",
     "rangedBonus": "Ranged Weapon Bonus",
     "conditionFactor": "Conditional Trait Factor",
-    "attributeBudgetCost": "Gear Attribute Budget Cost"
+    "attributeBudgetCost": "Gear Attribute Budget Cost",
+    "areaEnemies": "Area Enemies (model.ENEMIES)",
+    "statusRounds": "Status Rounds (model.R)",
+    "hybridMagicShare": "Hybrid Magic Share",
+    "scoreMatchTolerance": "Score Chip Tolerance",
+    "maxStacks": "Max Status Stacks",
+    "maxAmount": "Max Effect Amount",
+    "tagUpgradeFallback": "Tag Upgrade Multiplier Fallback",
+    "tagDefaultMaxStacks": "Tag Default Max Stacks",
+    "tagStackGrowthBase": "Tag Stack Growth Base",
+    "tagImprovedFallback": "Improved Multiplier Fallback"
   },
   "rowControls": {
     "$note": "Each weight row's switches, number boxes and reset button: words, tooltips and screen-reader names.",

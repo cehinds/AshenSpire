@@ -1,0 +1,72 @@
+{
+  "$note": "Tag, upgrade-tag and item Weights row descriptors, read by studio/tagWeightRows.js. Numeric defaults come from scoring.json via scoringRules.js.",
+  "textGroup": "weightsTab.rowLabels",
+  "defaultTagMultiplierField": "pMultiplier",
+  "improvedMultId": "improved.effectMultPerStack",
+  "itemFields": {
+    "conditionFactor": "conditionFactor",
+    "attributeBudgetCost": "attributeBudgetCost"
+  },
+  "objectType": "object",
+  "modes": {
+    "multiplicative": "multiplicative",
+    "flat": "flat",
+    "linear": "linear"
+  },
+  "tagDefaultFields": {
+    "upgradeMultiplier": "upgradeMultiplier",
+    "maxStacks": "maxStacks",
+    "stackGrowthBase": "stackGrowthBase",
+    "improvedMult": "improvedMult"
+  },
+  "alwaysShownTag": "bonusPoise",
+  "tagPerOptions": [
+    "action",
+    "hit"
+  ],
+  "pathSeparator": ".",
+  "itemBlockRows": [
+    {
+      "block": "weaponPoiseDamage",
+      "field": "perPoint",
+      "label": "weaponPoisePerPoint",
+      "step": "quarter"
+    },
+    {
+      "block": "weaponPoiseDamage",
+      "field": "baseline",
+      "label": "weaponPoiseBaseline",
+      "step": "flat"
+    },
+    {
+      "block": "poiseThreshold",
+      "field": "perPoint",
+      "label": "armourPoisePerPoint",
+      "step": "quarter"
+    },
+    {
+      "block": "poiseThreshold",
+      "field": "baseline",
+      "label": "armourPoiseBaseline",
+      "step": "flat"
+    },
+    {
+      "block": "plays",
+      "field": "weaponArt",
+      "label": "weaponArtShare",
+      "step": "multiplier"
+    },
+    {
+      "block": "range",
+      "field": "reach",
+      "label": "reachBonus",
+      "step": "half"
+    },
+    {
+      "block": "range",
+      "field": "ranged",
+      "label": "rangedBonus",
+      "step": "half"
+    }
+  ]
+}

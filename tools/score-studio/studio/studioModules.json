@@ -44,6 +44,12 @@
       "$note": "One shared reader for status names, keyword names and feature values (such as barrier poisePerStack) from statuses.json, keywords.json and features/*.json. No listeners."
     },
     {
+      "id": "scoringRules",
+      "path": "./scoringRules.js",
+      "enabled": true,
+      "$note": "Reads every scoring-rule number (area enemies, status rounds, max rank, hybrid share, tolerance, max stacks/amount, tag and item defaults) directly from scoring.json. No listeners."
+    },
+    {
       "id": "kitControlBinder",
       "path": "./kit/controlBinder.js",
       "enabled": true,

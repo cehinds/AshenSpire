@@ -29,6 +29,10 @@ import {
     AreaPartKey,
     PartsWithAreaSplit,
 } from './scorePartsSplit.js';
+import {
+    AreaEnemies,
+    StatusRounds,
+} from './scoringRules.js';
 
 // Each target's label text key; a target not listed shows its own name, capitalised.
 const TARGET_LABELS = Object.freeze(breakdownConfig.targetLabels);
@@ -38,10 +42,6 @@ const SINGLE_ENEMY_COUNT = breakdownConfig.singleEnemyCount;
 const DEFAULT_AREA_TAG = breakdownConfig.defaultAreaTag;
 const SINGLE_TARGET_TAG = breakdownConfig.singleTargetTag;
 const TARGETING_TAG_PREFIXES = Object.freeze(breakdownConfig.targetingTagPrefixes);
-// How many enemies an area card scores against when scoring.json sets no model.ENEMIES.
-const DEFAULT_AREA_ENEMIES = breakdownConfig.defaultAreaEnemies;
-// The rounds a status is valued over when scoring.json sets no model.R.
-const DEFAULT_STATUS_ROUNDS = breakdownConfig.defaultStatusRounds;
 const NeutralChoice = Object.freeze(breakdownConfig.neutralChoices);
 const SCHOOL_CAMPS = Object.freeze(breakdownConfig.schoolCamps);
 // The Card Basics fields that carry a weight chip, by the chip id's suffix.
@@ -181,7 +181,7 @@ function targetScoreRow(def, scored)
         field: PropertyField.target,
         label: targetLabel(target),
         count: isArea
-            ? scoring.model?.ENEMIES ?? DEFAULT_AREA_ENEMIES
+            ? AreaEnemies(scoring)
             : null,
         value: targetDelta,
         text: signedDelta(targetDelta),
@@ -570,7 +570,7 @@ function featureFormula(
         ? areaNote(area)
         : '';
     return mathText.status({
-        rounds: scoring.model?.R || DEFAULT_STATUS_ROUNDS,
+        rounds: StatusRounds(scoring),
         area: statusArea,
     });
 }
@@ -718,7 +718,7 @@ function mathAreaCount(scored)
     const scoring = state.scoring;
     const isArea = (scored.face.tags || []).includes(areaTagOf(scoring));
     return isArea
-        ? (scoring.model?.ENEMIES || DEFAULT_AREA_ENEMIES)
+        ? AreaEnemies(scoring)
         : SINGLE_ENEMY_COUNT;
 }
 

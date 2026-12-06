@@ -1,4 +1,5 @@
 // The Weights rows for weighted tags, upgrade tags, equipment and gear traits.
+import tagRowsConfig from './tagWeightRows.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { SetTagForm, TagMultiplierKey } from '../weightExamples.js';
 import {
@@ -11,112 +12,32 @@ import {
     SurchargeSwitch,
 } from './weightRowKit.js';
 import { TextGroup } from './kit/text.js';
+import {
+    ItemBlockDefaults,
+    ItemScoringFallback,
+    TagDefault,
+} from './scoringRules.js';
 
-const itemLabelText = TextGroup('weightsTab.rowLabels');
-const DEFAULT_TAG_MULTIPLIER_KEY = 'pMultiplier';
-const IMPROVED_MULT_ID = 'improved.effectMultPerStack';
-const ItemField = Object.freeze({
-    conditionFactor: 'conditionFactor',
-    attributeBudgetCost: 'attributeBudgetCost',
-});
-const OBJECT_TYPE = 'object';
-const MULTIPLICATIVE_MODE = 'multiplicative';
-const FLAT_MODE = 'flat';
-const LINEAR_ESCALATION = 'linear';
-const DEFAULT_UPGRADE_MULTIPLIER = 0.1;
-const DEFAULT_MAX_STACKS = 3;
-const STACK_GROWTH_BASE = 2;
-const EMPTY_STACKS = Object.freeze([
-    0,
-    0,
-    0,
-]);
-const DEFAULT_IMPROVED_MULT = 1.1;
-const ALWAYS_SHOWN_TAG = 'bonusPoise';
+const itemLabelText = TextGroup(tagRowsConfig.textGroup);
+const DEFAULT_TAG_MULTIPLIER_KEY = tagRowsConfig.defaultTagMultiplierField;
+const IMPROVED_MULT_ID = tagRowsConfig.improvedMultId;
+const ItemField = Object.freeze(tagRowsConfig.itemFields);
+const OBJECT_TYPE = tagRowsConfig.objectType;
+const MULTIPLICATIVE_MODE = tagRowsConfig.modes.multiplicative;
+const FLAT_MODE = tagRowsConfig.modes.flat;
+const LINEAR_ESCALATION = tagRowsConfig.modes.linear;
+const TagDefaultField = Object.freeze(tagRowsConfig.tagDefaultFields);
+const ALWAYS_SHOWN_TAG = tagRowsConfig.alwaysShownTag;
+const PATH_SEPARATOR = tagRowsConfig.pathSeparator;
 // The values a tag's per can take: score once per action, or once per hit.
-export const TAG_PER_OPTIONS = Object.freeze([
-    'action',
-    'hit',
-]);
-const WEAPON_POISE_DEFAULTS = Object.freeze({
-    baseline: 1,
-    perPoint: 1,
+export const TAG_PER_OPTIONS = Object.freeze(tagRowsConfig.tagPerOptions);
+const StepByName = Object.freeze({
+    flat: FLAT_STEP,
+    quarter: QUARTER_STEP,
+    half: HALF_STEP,
+    multiplier: MULTIPLIER_STEP,
 });
-const ARMOUR_POISE_DEFAULTS = Object.freeze({
-    baseline: 0,
-    perPoint: 0.5,
-});
-const PLAYS_DEFAULTS = Object.freeze({
-    strike: 3,
-    defend: 2,
-    weaponArt: 0.25,
-});
-const RANGE_DEFAULTS = Object.freeze({
-    melee: 0,
-    reach: 2,
-    ranged: 3,
-});
-// Equipment rows that edit one field of a scoring.items block, made if missing from its defaults.
-const ITEM_BLOCK_ROWS = Object.freeze([
-    Object.freeze({
-        block: 'weaponPoiseDamage',
-        field: 'perPoint',
-        labelText: itemLabelText.weaponPoisePerPoint,
-        fallback: 1,
-        step: QUARTER_STEP,
-        defaults: WEAPON_POISE_DEFAULTS,
-    }),
-    Object.freeze({
-        block: 'weaponPoiseDamage',
-        field: 'baseline',
-        labelText: itemLabelText.weaponPoiseBaseline,
-        fallback: 1,
-        step: FLAT_STEP,
-        defaults: WEAPON_POISE_DEFAULTS,
-    }),
-    Object.freeze({
-        block: 'poiseThreshold',
-        field: 'perPoint',
-        labelText: itemLabelText.armourPoisePerPoint,
-        fallback: 0.5,
-        step: QUARTER_STEP,
-        defaults: ARMOUR_POISE_DEFAULTS,
-    }),
-    Object.freeze({
-        block: 'poiseThreshold',
-        field: 'baseline',
-        labelText: itemLabelText.armourPoiseBaseline,
-        fallback: 0,
-        step: FLAT_STEP,
-        defaults: ARMOUR_POISE_DEFAULTS,
-    }),
-    Object.freeze({
-        block: 'plays',
-        field: 'weaponArt',
-        labelText: itemLabelText.weaponArtShare,
-        fallback: 0.25,
-        step: MULTIPLIER_STEP,
-        defaults: PLAYS_DEFAULTS,
-    }),
-    Object.freeze({
-        block: 'range',
-        field: 'reach',
-        labelText: itemLabelText.reachBonus,
-        fallback: 2,
-        step: HALF_STEP,
-        defaults: RANGE_DEFAULTS,
-    }),
-    Object.freeze({
-        block: 'range',
-        field: 'ranged',
-        labelText: itemLabelText.rangedBonus,
-        fallback: 3,
-        step: HALF_STEP,
-        defaults: RANGE_DEFAULTS,
-    }),
-]);
-const CONDITION_FACTOR_FALLBACK = 0.65;
-const ATTRIBUTE_BUDGET_FALLBACK = 3;
+const ITEM_BLOCK_ROWS = Object.freeze(tagRowsConfig.itemBlockRows);
 
 // A tag, upgrade tag or gear trait row reads "<label> (<key>)".
 function withKeyLabel(entry, key)
@@ -288,7 +209,7 @@ function firstStack(rule)
 function upgradeValue(rule)
 {
     return isMultiplicative(rule)
-        ? (rule.pMultiplier ?? DEFAULT_UPGRADE_MULTIPLIER)
+        ? (rule.pMultiplier ?? TagDefault(TagDefaultField.upgradeMultiplier))
         : (rule.base ?? firstStack(rule));
 }
 
@@ -298,9 +219,10 @@ function stackValue(
     index,
 )
 {
+    const base = TagDefault(TagDefaultField.stackGrowthBase);
     return rule.escalate === LINEAR_ESCALATION
         ? value * (index + 1)
-        : value * Math.pow(STACK_GROWTH_BASE, index);
+        : value * Math.pow(base, index);
 }
 
 function setUpgradeValue(key, value)
@@ -312,7 +234,8 @@ function setUpgradeValue(key, value)
         return;
     }
     rule.base = value;
-    const maxStacks = Math.max(1, Number(rule.maxStacks) || DEFAULT_MAX_STACKS);
+    const defaultMax = TagDefault(TagDefaultField.maxStacks);
+    const maxStacks = Math.max(1, Number(rule.maxStacks) || defaultMax);
     rule.stacks = Array.from(
         { length: maxStacks },
         (_slot, index) =>
@@ -332,12 +255,13 @@ function setUpgradeForm(key, on)
         : FLAT_MODE;
     if (on && !Number.isFinite(rule.pMultiplier))
     {
-        rule.pMultiplier = DEFAULT_UPGRADE_MULTIPLIER;
+        rule.pMultiplier = TagDefault(TagDefaultField.upgradeMultiplier);
     }
     if (!on && !Number.isFinite(rule.base))
     {
         rule.base = 0;
-        rule.stacks = [...EMPTY_STACKS];
+        const defaultMax = Math.max(1, TagDefault(TagDefaultField.maxStacks));
+        rule.stacks = Array.from({ length: defaultMax }, () => 0);
     }
 }
 
@@ -375,11 +299,12 @@ function upgradeTagRow(
 
 function improvedMultRow(repo)
 {
+    const fallback = TagDefault(TagDefaultField.improvedMult);
     return {
         id: IMPROVED_MULT_ID,
         label: itemLabelText.improvedMult(),
-        val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
-        base: repo.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
+        val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? fallback,
+        base: repo.upgradeTags?.improved?.effectMultPerStack ?? fallback,
         step: MULTIPLIER_STEP,
         set: (value) =>
         {
@@ -392,18 +317,18 @@ function improvedMultRow(repo)
 function itemBlockRow(repo, {
     block,
     field,
-    labelText,
-    fallback,
+    label,
     step,
-    defaults,
 })
 {
+    const defaults = ItemBlockDefaults(block);
+    const fallback = defaults[field];
     return {
-        id: `${block}.${field}`,
-        label: labelText(),
+        id: `${block}${PATH_SEPARATOR}${field}`,
+        label: itemLabelText(label),
         val: state.scoring.items?.[block]?.[field] ?? fallback,
         base: repo.items?.[block]?.[field] ?? fallback,
-        step,
+        step: StepByName[step],
         set: (value) =>
         {
             const items = state.scoring.items ||= {};
@@ -450,13 +375,15 @@ export function UpgradeTagRows(repo)
 
 export function ItemRows(repo)
 {
+    const conditionFallback = ItemScoringFallback(ItemField.conditionFactor);
+    const budgetFallback = ItemScoringFallback(ItemField.attributeBudgetCost);
     return [
         ...ITEM_BLOCK_ROWS.map((row) => itemBlockRow(repo, row)),
         {
             id: ItemField.conditionFactor,
             label: itemLabelText.conditionFactor(),
-            val: state.scoring.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
-            base: repo.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
+            val: state.scoring.items?.conditionFactor ?? conditionFallback,
+            base: repo.items?.conditionFactor ?? conditionFallback,
             step: MULTIPLIER_STEP,
             set: (value) =>
             {
@@ -466,8 +393,8 @@ export function ItemRows(repo)
         {
             id: ItemField.attributeBudgetCost,
             label: itemLabelText.attributeBudgetCost(),
-            val: state.scoring.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
-            base: repo.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
+            val: state.scoring.items?.attributeBudgetCost ?? budgetFallback,
+            base: repo.items?.attributeBudgetCost ?? budgetFallback,
             step: FLAT_STEP,
             set: (value) =>
             {

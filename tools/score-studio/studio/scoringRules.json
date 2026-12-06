@@ -1,0 +1,25 @@
+{
+  "$note": "Scoring-rule field names read by studio/scoringRules.js directly from scoring.json (never hardcoded fallback numbers).",
+  "model": {
+    "enemies": "ENEMIES",
+    "rounds": "R"
+  },
+  "rank": {
+    "maxRank": "maxRank"
+  },
+  "cardModel": {
+    "hybridMagicShare": "hybridMagicShare",
+    "scoreMatchTolerance": "scoreMatchTolerance",
+    "maxStacks": "maxStacks",
+    "maxAmount": "maxAmount",
+    "tagDefaults": "tagDefaults"
+  },
+  "items": {
+    "conditionFactor": "conditionFactor",
+    "attributeBudgetCost": "attributeBudgetCost"
+  },
+  "countRules": {
+    "effectCount": "effectCount",
+    "drawbackCount": "drawbackCount"
+  }
+}

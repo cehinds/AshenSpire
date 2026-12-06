@@ -19,8 +19,6 @@
     "targeting:",
     "targeting."
   ],
-  "defaultAreaEnemies": 2,
-  "defaultStatusRounds": 3,
   "neutralChoices": {
     "cardClass": "colorless",
     "type": "skill",
