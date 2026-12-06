@@ -10,6 +10,7 @@ import { StartTagWeightEdit } from './tagWeightEdit.js';
 import { StudioText } from '../studioText.js';
 import {
     ApplyLiveCardEdit,
+    cardEditor,
     CommitLiveCardEdit,
     CreateEditBurst,
     MutateSelectedCard,
@@ -37,9 +38,7 @@ import {
     DomIds,
     DomSelectors,
     FillConfigTemplate,
-    StudioSettings,
 } from './kit/studioConfig.js';
-import { ReadNumberFields } from './kit/numberField.js';
 import {
     APPLY_STATUS_OP,
     FeatureKind,
@@ -319,32 +318,15 @@ function changeFeature(event, featureBurst)
     }
 }
 
-function readOverride()
-{
-    return ReadNumberFields({
-        rank: ById(FieldId.overrideRank).value,
-        cp: ById(FieldId.overrideCp).value,
-    }, StudioSettings.overrides.card);
-}
-
 function applyOverride()
 {
-    MutateSelectedCard(def =>
-    {
-        if (!ById(FieldId.overrideEnabled).checked)
-        {
-            delete def.scoringOverride;
-            if (state.scoring.overrides)
-            {
-                delete state.scoring.overrides[def.id];
-            }
-            return;
-        }
-        const override = readOverride();
-        def.scoringOverride = override;
-        state.scoring.overrides ||= {};
-        state.scoring.overrides[def.id] = override;
-    });
+    const override = ById(FieldId.overrideEnabled).checked
+        ? cardEditor.ReadOverride({
+            rank: ById(FieldId.overrideRank).value,
+            cp: ById(FieldId.overrideCp).value,
+        })
+        : null;
+    cardEditor.ApplyOverride(override);
 }
 
 /** Opens the Sandbox and plays the Studio deck, unsaved edits included. */

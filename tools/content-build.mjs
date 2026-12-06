@@ -78,7 +78,10 @@ import { manifestIds } from './art-source.mjs';
 import { holdForCli } from './lib/build-lock.mjs';
 import { LoadDeployConfig } from './deploy-lists-io.mjs';
 import { WriteLocalGenerated } from './deploy-overlay.mjs';
-import { ResolveContentEntries } from './lib/content-templates.mjs';
+import {
+    CONTENT_TEMPLATES_PATH,
+    ResolveContentEntries,
+} from './lib/content-templates.mjs';
 import { CustomTagNodes } from './custom-tag-nodes.mjs';
 import { RANGES as WEAPON_RANGES } from '../src/model/combatRanges.js';
 import {
@@ -95,6 +98,7 @@ const SRC = join(ROOT, 'content', 'source');
 // Tests point the rule vocabulary step at a temp copy of its files; a normal build leaves it unset.
 const RULE_VOCAB_ROOT_ENV = 'ASHEN_RULE_VOCAB_ROOT';
 const FEATURE_CATALOG_NAME = 'featureCatalog';
+const CONTENT_TEMPLATES_NAME = 'contentTemplates';
 const OUT = join(ROOT, 'src', 'content', 'generated');
 // The tree's variable bindings name balance rows; the framework derivation
 // resolves them at build (deriveFrameworkFromTree says why), so the one
@@ -706,6 +710,30 @@ function compileDir(srcDir, outDir, { write } = {})
             file: featureSource,
             name: FEATURE_CATALOG_NAME,
             rows: Object.keys(features.catalog.features).length,
+        });
+    }
+    const templatesAbs = join(ROOT, CONTENT_TEMPLATES_PATH);
+    if (resolve(outDir) === OUT && existsSync(templatesAbs))
+    {
+        let templatesData;
+        try
+        {
+            templatesData = JSON.parse(readFileSync(templatesAbs, 'utf8'));
+        }
+        catch (e)
+        {
+            bthrow(`${CONTENT_TEMPLATES_PATH}: ${e.message}`);
+        }
+        const templatesCode = emit(
+            CONTENT_TEMPLATES_NAME,
+            templatesData,
+            `../../${CONTENT_TEMPLATES_PATH}`,
+        );
+        stale += place(outDir, CONTENT_TEMPLATES_NAME, templatesCode, write, produced);
+        results.push({
+            file: CONTENT_TEMPLATES_PATH,
+            name: CONTENT_TEMPLATES_NAME,
+            rows: Object.keys(templatesData.kinds || {}).length,
         });
     }
     // THE TREE'S DERIVATIONS. Seven modules used to have sources of their own

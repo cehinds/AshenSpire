@@ -1,5 +1,7 @@
 {
-  "$note": "Card edit pipeline config, read by studio/cardEdit.js: page element ids and subclass prefix (burst delay lives in config/studioSettings.json).",
+  "$note": "Card edit pipeline config, read by studio/cardEdit.js: page element ids, entity key/override field names and subclass prefix (burst delay and override rules live in config/studioSettings.json).",
+  "keyField": "id",
+  "overrideField": "scoringOverride",
   "ids": {
     "autoTextToggle": "toggle-auto-text",
     "textInput": "edit-text",
