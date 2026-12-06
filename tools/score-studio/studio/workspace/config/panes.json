@@ -67,6 +67,7 @@
     { "id": "K", "feature": null, "home": { "well": true } },
     { "id": "L", "feature": null, "home": { "zone": "bottom" } },
     { "id": "OUT", "feature": null, "home": { "zone": "bottom" } },
+    { "id": "CAU", "feature": null, "home": { "zone": "bottom" } },
     { "id": "BP", "feature": null, "home": { "zone": "bottom" } },
     { "id": "WA", "feature": null, "home": { "zone": "right" } },
     { "id": "RP", "feature": null, "home": { "zone": "bottom" } },

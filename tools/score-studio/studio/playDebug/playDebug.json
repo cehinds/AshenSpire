@@ -76,5 +76,9 @@
   },
   "classes": {
     "pausedOn": "primary"
+  },
+  "causes": {
+    "$note": "The Causes pane: how many children one request asks for. Show more asks for the next page.",
+    "pageSize": 50
   }
 }

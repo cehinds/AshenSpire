@@ -6,6 +6,7 @@ import protocol from './studioDebugProtocol.json' with { type: 'json' };
 import { dispatch } from '../engine/combat.js';
 import {
     CombatScreenOf,
+    MountedCombat,
     SetDispatchObserver,
 } from '../engine/dispatchObserver.js';
 import {
@@ -17,6 +18,8 @@ import {
     CreateGate,
     Verdict,
 } from './studioDebugGate.js';
+import { CreateCauseTree } from './studioDebugCauseTree.js';
+import { CreateInspector } from './studioDebugInspector.js';
 import { SafeData } from './studioDebugSafe.js';
 import { WatchSnapshot } from './studioDebugWatch.js';
 
@@ -110,7 +113,22 @@ function createBridge(win, params)
         envelope(kind, payload),
         win.location.origin,
     );
-    const postState = () => post(toStudio.state, gate.Snapshot());
+    const currentCombat = () => MountedCombat() ?? view.combat;
+    const inspector = CreateInspector({
+        win,
+        post,
+        combat: currentCombat,
+        paused: () => gate.Snapshot().mode === modes.paused,
+    });
+    const causeTree = CreateCauseTree({
+        post,
+        combat: currentCombat,
+    });
+    const postState = () =>
+    {
+        post(toStudio.state, gate.Snapshot());
+        inspector.Refresh();
+    };
     const postSnapshot = (combat) => post(watch.toStudio.snapshot, {
         seq: view.commands,
         state: SafeData(WatchSnapshot(combat)),
@@ -141,6 +159,7 @@ function createBridge(win, params)
         Before(combat, intent)
         {
             EnsureCauseTracking(combat);
+            view.combat = combat;
             const verdict = gate.Decide(intent, view.releasing !== null);
             view.stepped = verdict === Verdict.stepped;
             if (verdict !== Verdict.hold)
@@ -187,6 +206,7 @@ function createBridge(win, params)
                     causes: events.map((event) => CauseInfoOf(combat, event)),
                 });
             }
+            inspector.Refresh();
             postSnapshot(combat);
         },
 
@@ -300,6 +320,8 @@ function createBridge(win, params)
     }
 
     const handlers = {
+        ...inspector.handlers,
+        ...causeTree.handlers,
         [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>
         {

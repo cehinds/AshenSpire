@@ -99,3 +99,9 @@ export function UnregisterCombatScreen(combat)
         tell('ScreenGone', combat);
     }
 }
+
+/** The fight whose screen is showing now, or null. */
+export function MountedCombat()
+{
+    return showingCombat;
+}

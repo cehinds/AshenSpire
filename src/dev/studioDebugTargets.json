@@ -1,0 +1,138 @@
+{
+  "$note": "What Studio's inspect can point at in the game, and which live values it shows. A target is found from the element under the pointer, innermost first, in this order. Add a target or a row here; no code change is needed.",
+  "holdKey": {
+    "$note": "Holding this key inspects without Pause or the Inspect button.",
+    "name": "Alt"
+  },
+  "targets": [
+    {
+      "$note": "kind names the object. selector finds its element. id and instance are read from an attribute (or a fixed value); owner is the nearest element that holds the object, for objects that belong to a combatant.",
+      "kind": "status",
+      "selector": ".status-icon[data-status-id]",
+      "id": { "attribute": "data-status-id" },
+      "owner": { "selector": "[data-eid]", "attribute": "data-eid" }
+    },
+    {
+      "kind": "intent",
+      "selector": ".intent",
+      "owner": { "selector": "[data-eid]", "attribute": "data-eid" }
+    },
+    {
+      "kind": "relic",
+      "selector": "[data-relic-id]",
+      "id": { "attribute": "data-relic-id" }
+    },
+    {
+      "kind": "card",
+      "selector": ".card[data-card-id]",
+      "id": { "attribute": "data-card-id" },
+      "instance": { "attribute": "data-instance-id" }
+    },
+    {
+      "kind": "potion",
+      "selector": "[data-potion-key]",
+      "id": { "attribute": "data-potion-key" }
+    },
+    {
+      "kind": "enemy",
+      "selector": ".combatant.enemy[data-eid], .target-hud-detail[data-role=\"enemy\"]",
+      "instance": { "attribute": "data-eid" }
+    },
+    {
+      "kind": "player",
+      "selector": ".combatant.player[data-eid], .target-hud-detail[data-role=\"player\"]",
+      "instance": { "attribute": "data-eid" }
+    },
+    {
+      "$note": "A fallback target is used only when no other target is found anywhere above the pointer.",
+      "kind": "hud",
+      "fallback": true,
+      "selector": ".energy-orb",
+      "id": { "value": "energy-orb" }
+    },
+    {
+      "kind": "hud",
+      "fallback": true,
+      "selector": "[data-ui-component]",
+      "id": { "attribute": "data-ui-component" }
+    }
+  ],
+  "live": {
+    "$note": "How a target finds its live record in the fight (lists are paths to arrays or single records, key is the field matched against the instance or the owner), its definition in a registry, and the rows its tip shows. A row is a template over { id, instance, owner, zone, record, def }, or pairs of an object, or a list; a row with a missing value is left out.",
+    "card": {
+      "record": {
+        "lists": ["piles.hand", "piles.draw", "piles.discard", "piles.exhaust"],
+        "key": "instanceId",
+        "match": "instance"
+      },
+      "idOf": "record.cardId",
+      "definition": { "registry": "cards", "key": "id" },
+      "name": "def.name",
+      "rows": [
+        { "label": "Zone", "template": "{zone}" },
+        { "label": "Type", "template": "{def.type}" },
+        { "label": "Cost", "template": "{def.staminaCost} stamina, {def.manaCost} mana" },
+        { "label": "Effects", "list": "def.effects", "template": "{op} {amount}" },
+        { "label": "Upgraded", "template": "{record.upgraded}" }
+      ]
+    },
+    "enemy": {
+      "record": { "lists": ["enemies"], "key": "id", "match": "instance" },
+      "idOf": "record.enemyId",
+      "definition": { "registry": "enemies", "key": "id" },
+      "name": "def.name",
+      "rows": [
+        { "label": "Field id", "template": "{instance}" },
+        { "label": "Level", "template": "{record.level}" },
+        { "label": "HP", "template": "{record.hp} / {record.maxHp}" },
+        { "label": "Block", "template": "{record.block}" },
+        { "label": "Statuses", "pairs": "record.statuses", "template": "{key} {stacks}" },
+        { "label": "Intent", "template": "{record.intent.kind} {record.intent.moveId}" },
+        { "label": "Damage", "template": "{record.intent.damage} x {record.intent.hits}" }
+      ]
+    },
+    "player": {
+      "record": { "lists": ["player"], "key": "id", "match": "instance" },
+      "idOf": "record.classId",
+      "name": "record.classId",
+      "rows": [
+        { "label": "HP", "template": "{record.hp} / {record.maxHp}" },
+        { "label": "Block", "template": "{record.block}" },
+        { "label": "Stamina", "template": "{record.stamina} / {record.maxStamina}" },
+        { "label": "Mana", "template": "{record.mana} / {record.maxMana}" },
+        { "label": "Stance", "template": "{record.stanceId}" },
+        { "label": "Statuses", "pairs": "record.statuses", "template": "{key} {stacks}" }
+      ]
+    },
+    "status": {
+      "record": { "lists": ["player", "enemies"], "key": "id", "match": "owner" },
+      "definition": { "registry": "statuses", "key": "id" },
+      "name": "def.name",
+      "rows": [
+        { "label": "On", "template": "{owner}" },
+        { "label": "Stacks", "template": "{record.statuses.$id.stacks}" },
+        { "label": "Turns left", "template": "{record.statuses.$id.duration}" }
+      ]
+    },
+    "intent": {
+      "record": { "lists": ["enemies"], "key": "id", "match": "owner" },
+      "idOf": "record.intent.moveId",
+      "name": "record.intent.moveId",
+      "rows": [
+        { "label": "From", "template": "{owner}" },
+        { "label": "Kind", "template": "{record.intent.kind}" },
+        { "label": "Damage", "template": "{record.intent.damage} x {record.intent.hits}" },
+        { "label": "Block", "template": "{record.intent.block}" }
+      ]
+    },
+    "relic": {
+      "definition": { "registry": "relics", "key": "id" },
+      "name": "def.name",
+      "rows": [
+        { "label": "Rarity", "template": "{def.rarity}" }
+      ]
+    },
+    "potion": { "rows": [] },
+    "hud": { "rows": [] }
+  }
+}

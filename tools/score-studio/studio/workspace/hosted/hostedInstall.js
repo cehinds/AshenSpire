@@ -13,6 +13,7 @@ import {
     ReleaseDetached,
     RunPendingStarts,
 } from './hostElement.js';
+import { DrawCausesBody } from './causesPane.js';
 import { DrawPlayBody, DrawPlayTools } from './playPane.js';
 import { InstallOutputBadge } from './outputBadge.js';
 import {
@@ -30,13 +31,23 @@ import {
 import { DrawToolPane, IsToolShownElsewhere, ToolPaneOfTabButton } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 import { InstallPlayDebug } from '../../playDebug/playDebugChannel.js';
+import { InstallPlayInspect } from '../../playDebug/playDebugInspectInstall.js';
 import {
     DrawDebugPane,
     InstallPlayWatch,
     IsDebugPane,
 } from '../../playDebug/playDebugPanes.js';
 
-const { selectors, events, play, terminal, git, history, output } = hosted;
+const {
+    selectors,
+    events,
+    play,
+    terminal,
+    git,
+    history,
+    output,
+    causes,
+} = hosted;
 let installed = false;
 
 const BodyDrawers = new Map([
@@ -45,6 +56,7 @@ const BodyDrawers = new Map([
     [output.pane, DrawOutputBody],
     [git.pane, DrawGitBody],
     [history.pane, DrawHistoryBody],
+    [causes.pane, DrawCausesBody],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],
@@ -123,6 +135,7 @@ export function InstallHosted()
     InstallOutputPane();
     InstallOutputBadge();
     InstallPlayDebug();
+    InstallPlayInspect();
     InstallPlayWatch();
     document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);

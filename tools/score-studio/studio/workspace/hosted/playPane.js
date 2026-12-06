@@ -7,6 +7,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
 import {
+    BindInspectButton,
     BindPauseButton,
     BindStepButton,
 } from '../../playDebug/playDebugButtons.js';
@@ -156,6 +157,7 @@ function runGame()
 const DebugBinders = Object.freeze({
     pause: BindPauseButton,
     step: BindStepButton,
+    inspect: BindInspectButton,
 });
 
 function runControlButton(control)

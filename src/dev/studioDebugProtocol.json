@@ -85,6 +85,20 @@
     "cutMark": "…",
     "circularMark": "[Circular]"
   },
+  "inspectMessages": {
+    "$note": "The messages of inspect and the cause chain view. Studio draws the outline and tip, so the game sends only what it found under the pointer.",
+    "toGame": {
+      "inspect": "inspect",
+      "causePath": "causePath",
+      "causeChildren": "causeChildren"
+    },
+    "toStudio": {
+      "hover": "inspectHover",
+      "menu": "inspectMenu",
+      "causePath": "causePath",
+      "causeChildren": "causeChildren"
+    }
+  },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
     "toGame": {

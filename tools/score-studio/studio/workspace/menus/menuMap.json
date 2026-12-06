@@ -69,6 +69,7 @@
       { "action": "pane", "arg": "Y" },
       { "action": "pane", "arg": "L" },
       { "action": "pane", "arg": "OUT" },
+      { "action": "pane", "arg": "CAU" },
       { "action": "pane", "arg": "BP" },
       { "action": "pane", "arg": "WA" },
       { "action": "pane", "arg": "RP" },

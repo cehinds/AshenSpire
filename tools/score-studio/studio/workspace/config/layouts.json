@@ -239,9 +239,9 @@
         "id": "playtesting",
         "gameWhere": "center",
         "open": ["J", "U", "F", "WA", "BP", "RP"],
-        "hide": ["L", "P"],
-        "place": { "F": "left", "WA": "right" },
-        "autoHide": { "left": false, "right": false, "bottom": false },
+        "hide": ["L"],
+        "place": { "F": "left", "WA": "bottom" },
+        "autoHide": { "left": false, "right": true, "bottom": false },
         "sizes": { "left": 280, "right": 300, "bottom": 0.4 }
       },
       {

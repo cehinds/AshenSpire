@@ -28,7 +28,8 @@ function nameOf(record)
         : NO_NAME;
 }
 
-function rowAncestor(combat, record)
+/** The nearest record that has a row of its own in Output: the record itself or a cause above. */
+export function RowAncestor(combat, record)
 {
     let current = record;
     while (current && !rowKinds.includes(current.kind))
@@ -58,7 +59,7 @@ export function CauseInfoOf(combat, event)
             kind: parent.kind,
             name: nameOf(parent),
         },
-        rowId: rowAncestor(combat, parent)?.id ?? null,
+        rowId: RowAncestor(combat, parent)?.id ?? null,
     };
 }
 

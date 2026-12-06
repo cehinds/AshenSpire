@@ -1,6 +1,7 @@
 // Makes a Pause or Step button drive the debugger and follow its state: off until the game has
 // connected, Pause lit while paused, Step live only while paused.
 import config from './playDebug.json' with { type: 'json' };
+import inspectConfig from './playDebugInspect.json' with { type: 'json' };
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { DomEvent } from '../kit/dom.js';
@@ -10,8 +11,16 @@ import {
     SubscribePlayDebug,
     TogglePausePlayDebug,
 } from './playDebugChannel.js';
+import {
+    IsPlayInspecting,
+    SetPlayInspect,
+    SubscribePlayInspect,
+} from './playDebugInspectInstall.js';
 
 const TIPS_ROOT = 'workspaceHosted.debug.tips';
+const INSPECT_ROOT = 'workspaceHosted.inspect.button';
+const INSPECT_TIP_ON = 'onTip';
+const INSPECT_TIP_OFF = 'tip';
 const { modes } = protocol;
 
 function tip(name)
@@ -71,4 +80,32 @@ export function BindPauseButton(button)
 export function BindStepButton(button)
 {
     bind(button, StepPlayDebug, paintStep);
+}
+
+function inspectTip(state, on)
+{
+    if (!state.ready)
+    {
+        return tip('notReady');
+    }
+    const key = on
+        ? INSPECT_TIP_ON
+        : INSPECT_TIP_OFF;
+    return StudioText(`${INSPECT_ROOT}.${key}`);
+}
+
+function paintInspect(button, state)
+{
+    const on = IsPlayInspecting();
+    button.disabled = !state.ready;
+    button.title = inspectTip(state, on);
+    button.classList.toggle(config.classes.pausedOn, on);
+    button.setAttribute(inspectConfig.button.pressedAttribute, String(on));
+}
+
+/** Wires `button` as Inspect: pressed while the game inspects, live once the game connects. */
+export function BindInspectButton(button)
+{
+    bind(button, () => SetPlayInspect(!IsPlayInspecting()), paintInspect);
+    SubscribePlayInspect(() => paintInspect(button, PlayDebugState()));
 }

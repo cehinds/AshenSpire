@@ -64,3 +64,39 @@ Every message is `{ channel, version, kind, payload }`.
 3. Studio side: handle it in `handlers` in `playDebug/playDebugChannel.js`; rows go through `playDebugRows.js`.
 4. Add its words to `workspaceHosted.debug` and a row to the table above.
 5. Test it in `tests/studio-debug-bridge.test.mjs`.
+
+## Inspect
+
+- Hover in the Playtest pane outlines the game object under the pointer and shows its kind, id and live values.
+- It works while paused, with the Inspect button on, or any time with Alt held.
+- Right-click while inspecting opens Studio's menu: Open in Inspector, Open in Code, Find references, Copy label.
+- The game finds the object; Studio draws the outline and tip at full size, so a scaled game stays readable.
+- What counts as an object, and which values show, is data: `src/dev/studioDebugTargets.json`.
+- Which Studio record an object opens is data: `tools/score-studio/studio/playDebug/playDebugInspect.json`.
+- A kind Studio has no record for shows the menu entries greyed, with the reason.
+
+| Direction | Kind | Payload | Meaning |
+| --- | --- | --- | --- |
+| Studio to game | `inspect` | `{ on }` | The Inspect button: inspect without Alt or Pause. |
+| game to Studio | `inspectHover` | `{ hit, rows, rect, point, viewport }` | The pointer is over `hit`, or `hit` is null when it left. |
+| game to Studio | `inspectMenu` | `{ hit, rows, point, viewport }` | A right-click while inspecting. |
+
+- `hit` is `{ kind, id, instance, owner, name }`; `rect` and `point` are in the game's own pixels, `viewport` is its size.
+- `rows` are `{ label, text }` lines of live values.
+
+## The Causes pane
+
+- The pane shows the whole cause tree of one event: the root command, the actions it queued, the events they emitted and the trigger firings.
+- It opens from an Output row's "caused by" link or from right-click, Show cause chain.
+- Each node has a one-line summary and expands to the records it caused directly.
+- A node selects its Output row; a node that is a card, trigger source or status opens in the Inspector.
+- Children load a page at a time (`causes.pageSize` in `playDebug.json`), with a "show more" for the rest.
+
+| Direction | Kind | Payload | Meaning |
+| --- | --- | --- | --- |
+| Studio to game | `causePath` | `{ requestId, id }` | The records from the root command down to `id`. |
+| Studio to game | `causeChildren` | `{ requestId, id, offset, limit }` | One page of the records `id` caused. |
+| game to Studio | `causePath` | `{ requestId, id, nodes }` | The path, root first. |
+| game to Studio | `causeChildren` | `{ requestId, id, nodes, total, offset }` | One page and the total. |
+
+- A node is `{ id, kind, name, summary, rowId, childCount, target }`; `target` is `{ kind, id }` or null.
