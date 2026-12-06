@@ -24,6 +24,7 @@ export function CustomTagTriggerProblems(bundle, vctx)
             `${TAGS_PATH}.${tag.id}.triggers`,
             vctx,
             CARD_TRIGGER_EXCLUDED_EVENTS,
+            true,
         );
     });
 }
