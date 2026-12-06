@@ -30,6 +30,7 @@ import { FillTagsSection } from './tagsSection.js';
 import { InstallSectionReach } from './sectionReach.js';
 import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
+import { FillTriggersSection } from './triggersSection.js';
 import { InspectedKindOfLastVisit } from './inspectedKindMemory.js';
 import { FillItemSection } from './itemSections.js';
 import { InspectedItemSectionTitle } from './itemTitles.js';
@@ -44,6 +45,7 @@ const SectionFillers = Object.freeze({
     [ids.effects]: FillEffectsSection,
     [ids.tags]: FillTagsSection,
     [ids.text]: FillTextSection,
+    [ids.triggers]: FillTriggersSection,
 });
 const shownKeys = {
     [GalleryKind.Cards]: undefined,

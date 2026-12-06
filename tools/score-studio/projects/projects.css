@@ -33,7 +33,8 @@ body.studio-body .project-row:focus-visible { border-color: var(--st-border); ba
 body.studio-body .project-row.is-current .project-row-name { font-weight: 700; }
 body.studio-body .project-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.studio-body .project-row-meta { color: var(--st-muted); font-size: 12px; white-space: nowrap; text-align: right; }
-body.studio-body .project-field input[type="text"] {
+body.studio-body .project-field input[type="text"],
+body.studio-body .project-field input[type="search"] {
   width: 100%;
   min-width: 0;
   height: var(--studio-control-h);

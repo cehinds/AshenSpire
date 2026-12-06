@@ -557,5 +557,35 @@
       "tip": "Step {name} back one change ({count} kept)",
       "nothing": "nothing to undo yet."
     }
+  },
+  "triggers": {
+    "$note": "The Triggers section: its + Add steps (event, then effect), row tips and toasts. {name} is the event or effect, {value} what it became.",
+    "add": "+ Add",
+    "addTip": "Add a trigger: pick when it fires, then what it does",
+    "searchEvent": "Search events…",
+    "searchEffect": "Search effects and statuses…",
+    "searchTarget": "Search targets…",
+    "searchStatus": "Search statuses…",
+    "typeNumber": "Type a number",
+    "none": "No triggers. + Add makes the card react to an event.",
+    "added": "Added a trigger: {name}.",
+    "removed": "Removed the {name} trigger.",
+    "changed": "Changed {name}: {value}.",
+    "eventTip": "When the trigger fires",
+    "amountTip": "How much the effect does",
+    "stacksTip": "Stacks the effect applies",
+    "targetTip": "Who the effect hits",
+    "removeTip": "Remove this trigger",
+    "onceLabel": "Once",
+    "onceTip": "On: fires only once per combat",
+    "perTurnLabel": "Per turn",
+    "perTurnTip": "On: fires at most once each turn",
+    "addFilter": "+ Tag filter",
+    "addFilterTip": "Only fire for events whose card or target carries a tag",
+    "searchFilterKind": "Filter on…",
+    "searchTag": "Search tags…",
+    "removeFilterTip": "Remove this tag filter",
+    "filterKindCard": "Card tagged",
+    "filterKindTarget": "Target tagged"
   }
 }

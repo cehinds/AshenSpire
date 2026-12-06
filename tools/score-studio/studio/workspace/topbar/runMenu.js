@@ -23,6 +23,7 @@ import {
     OnRunTargetChanged,
 } from '../../deployRunTarget.js';
 import { RevealDeployPane } from '../../deployPaneRegistry.js';
+import { DeployToFeatureBranch } from '../../git/featureDeploy.js';
 import {
     ReadStoredJson,
     WriteStoredJson,
@@ -35,6 +36,7 @@ import { DockZoneOf } from '../panels/panelsQueries.js';
 import { MovePane } from '../panels/panelsActions.js';
 import { DropTypes } from '../panels/panelsShared.js';
 import { GetPanels } from '../panels/panelsStore.js';
+import { RefreshBranches } from './branchMenu.js';
 import { ShowGame } from './showGame.js';
 import { BindStateMenu } from './stateMenu.js';
 
@@ -102,6 +104,11 @@ export async function RunChosenTarget()
     {
         window.open(target.url, topbarConfig.openUrlTarget, topbarConfig.openUrlFeatures);
         NotifyInfo(DeployText(Words.topbar.toasts.runUrl, { target: targetLabel(target) }));
+        return;
+    }
+    if (target.action === Actions.featureBranch)
+    {
+        await DeployToFeatureBranch(RefreshBranches);
         return;
     }
     if (target.action === Actions.stock && !(await restoreStock()))

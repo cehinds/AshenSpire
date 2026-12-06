@@ -1,0 +1,52 @@
+{
+  "$note": "Desktop only: on a phone the docks stack and the splitter is off screen. The double-click that evens the halves is not a runner action; tests/score-studio-workspace-panels-drag.test.mjs covers it.",
+  "request": "The Terminal/Output splitter drags.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "terminal output splitter drags",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "drag": {
+            "from": "#zone-bottom .stack-splitter",
+            "to": "#zone-bottom > section.node:first-of-type"
+          }
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The splitter is still on the bottom dock",
+          "selector": "#zone-bottom .stack-splitter"
+        },
+        {
+          "$include": "shared/studio-no-console-errors.json"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "style",
+          "label": "The drag changed nothing (halves stay equal)",
+          "selector": "#zone-bottom > section.node:first-of-type",
+          "prop": "flex-grow",
+          "equals": "1"
+        }
+      ]
+    }
+  ]
+}

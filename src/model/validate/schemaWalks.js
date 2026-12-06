@@ -21,6 +21,7 @@ import {
 import { derivedStatFloorProblems } from '../startingStatConfig.js';
 import { walkSchema } from './schemaWalk.js';
 import { propertyRuleProblems } from './propertyRules.js';
+import { CustomTagTriggerProblems } from './customTagTriggers.js';
 
 export function schemaWalkProblems(b, err, ctx) {
   const { vctx } = ctx;
@@ -56,6 +57,7 @@ export function schemaWalkProblems(b, err, ctx) {
     });
   }
   propertyRuleProblems(b, vctx);
+  CustomTagTriggerProblems(b, vctx);
   // The tree the tag tables and the property rules are derived from: parents,
   // cycles, edges, families, variables against bindings, kinds against
   // collections (model/tree.js says what each refusal is).

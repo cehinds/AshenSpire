@@ -78,6 +78,7 @@ import { holdForCli } from './lib/build-lock.mjs';
 import { LoadDeployConfig } from './deploy-lists-io.mjs';
 import { WriteLocalGenerated } from './deploy-overlay.mjs';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
+import { CustomTagNodes } from './custom-tag-nodes.mjs';
 import { RANGES as WEAPON_RANGES } from '../src/model/combatRanges.js';
 import {
     StudioSaveDir,
@@ -508,6 +509,10 @@ function compileDir(srcDir, outDir, { write } = {})
         if (name === 'spellTraditions')
         {
             checkSpellTraditions(data, file);
+        }
+        if (name === 'nodes')
+        {
+            data = [...data, ...CustomTagNodes(parsed.get('balanceCustomTags'), data)];
         }
         parsed.set(name, data);
         stale += place(outDir, name, emit(name, data, file), write, produced);

@@ -83,9 +83,11 @@ export function candidateState(ctx, { detached = false } = {}) {
     for (const [id, seat] of candidate.players) if (seat.entity === entity) return id;
     return null;
   };
-  if (ctx.players) candidate.drawCardsFor = (entity, amount) => {
+  // Runs `run(candidate)` with the seat that owns `entity` as the active one (its piles, hand rules, attributes),
+  // then puts the active seat back. An entity that sits in no seat runs as it is.
+  if (ctx.players) candidate.runForSeat = (entity, run) => {
     const seat = candidate.players.get(candidate.playerIdForEntity(entity));
-    if (!seat) return Actions.drawCards(candidate, amount);
+    if (!seat) return run(candidate);
     const fields = ['player', 'piles', 'playerKey', 'registries', 'attributes', 'allocatedAttributes', 'combatExpansionVersion',
       'loadout', 'itemUpgradeLevels', 'skills', 'attributeMode', 'orderedDraw', 'handRules', 'handMax', 'classId', 'characterLevel', 'derivedStatRuleSnapshot'];
     const previous = Object.fromEntries(fields.map(key => [key, candidate[key]]));
@@ -96,9 +98,10 @@ export function candidateState(ctx, { detached = false } = {}) {
       loadout: seat.loadout, itemUpgradeLevels: seat.itemUpgradeLevels, skills: seat.skills || {}, attributeMode: seat.attributeMode || null,
       orderedDraw: seat.orderedDraw || null, handRules: seat.handRules, handMax: seat.handMax,
       classId: seat.entity.classId, characterLevel: seat.level, derivedStatRuleSnapshot: seat.derivedStatRuleSnapshot });
-    try { return Actions.drawCards(candidate, amount); }
+    try { return run(candidate); }
     finally { Object.assign(candidate, previous); }
   };
+  if (ctx.players) candidate.drawCardsFor = (entity, amount) => candidate.runForSeat(entity, (seated) => Actions.drawCards(seated, amount));
   return candidate;
 }
 

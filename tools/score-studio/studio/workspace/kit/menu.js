@@ -131,10 +131,16 @@ function applyScroll(menuNode)
     });
 }
 
-/** Puts the menu in the frame under the anchor and makes it the open menu. */
+/** Where a menu for the anchor is drawn: its open dialog (a modal makes the frame inert), else the frame. */
+export function MenuHost(anchor)
+{
+    return anchor.closest?.(menu.dialogSelector) ?? KitFrame();
+}
+
+/** Puts the menu in the anchor's dialog or the frame, under the anchor, as the open menu. */
 export function PlaceMenu(menuNode, anchor)
 {
-    const frame = KitFrame();
+    const frame = MenuHost(anchor);
     installDismiss();
     menuNode.style.maxHeight = menu.naturalHeight;
     frame.append(menuNode);

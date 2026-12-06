@@ -82,9 +82,16 @@ export function moveCards(ctx, action, amount) {
   const ordered = effect.selection === 'random' ? ctx.rng.shuffle('shuffle', candidates) : candidates;
   applyMove(ctx, effect, ordered.slice(0, count).map(c => c.instanceId));
 }
+// A choice asked in a seat is answered in that seat: the pending record names it (playerId).
 export function chooseZoneCards(ctx, ids) {
   const pending = ctx.pendingCardChoice;
   if (!pending) throw new Error('No card-zone choice is pending');
+  const seat = ctx.players?.get(pending.playerId)?.entity;
+  if (ctx.runForSeat && seat) return ctx.runForSeat(seat, (seated) => resolveZoneChoice(seated, ids, pending));
+  return resolveZoneChoice(ctx, ids, pending);
+}
+
+function resolveZoneChoice(ctx, ids, pending) {
   const valid = new Set(zoneCandidates(ctx, pending.effect).map(c => c.instanceId));
   if (!Array.isArray(ids) || ids.length !== pending.count || new Set(ids).size !== ids.length || ids.some(id => !pending.candidateIds.includes(id) || !valid.has(id))) throw new Error(`Choose exactly ${pending.count} distinct eligible cards`);
   applyMove(ctx, pending.effect, ids);

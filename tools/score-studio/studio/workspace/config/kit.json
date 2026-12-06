@@ -79,6 +79,8 @@
     "gapPx": 4,
     "minRoomBelowPx": 120,
     "naturalHeight": "none",
+    "dialogSelector": "dialog[open]",
+    "$note_dialogSelector": "A menu whose anchor sits in an open dialog is drawn inside that dialog, since a modal makes the frame inert.",
     "separatorEntry": "-",
     "removeGlyph": "✕",
     "anchorDataKey": "menu",

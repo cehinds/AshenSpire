@@ -90,10 +90,12 @@ function insertNewCard(build, { autoName = false, message })
 
 function blankCard(id)
 {
-    return NormalizeStudioCard({
+    const card = NormalizeStudioCard({
         id,
         ...Clone(commandTable.blankCard),
     });
+    card.textTemplate = TextFromEffects(card);
+    return card;
 }
 
 // Forgets the studio's scored copies of a card, live and committed.

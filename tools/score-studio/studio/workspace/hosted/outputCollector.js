@@ -75,16 +75,33 @@ function requestUrl(input)
         : (input?.url ?? String(input));
 }
 
+// Failures of the same kind in one folder share a group, so a missing-art flood is one row.
+export function FailureGroup(wordName, url, tokens)
+{
+    const path = url.split(output.group.queryMark)[output.group.pathPart];
+    const folder = path.slice(0, path.lastIndexOf(output.group.pathSeparator) + 1);
+    const pattern = `${folder}${output.group.wildcard}`;
+    const label = words(wordName, { ...tokens, pattern });
+    // The query can name the file (Studio's content API), so a member keeps the whole URL.
+    return {
+        key: label,
+        member: url,
+        label,
+    };
+}
+
 function failedRequest(input, init, status)
 {
+    const tokens = {
+        status,
+        method: init?.method ?? input?.method ?? output.defaultMethod,
+    };
+    const url = requestUrl(input);
     return {
         level: levels.network,
         source: sources.fetch,
-        message: words('failedRequest', {
-            status,
-            method: init?.method ?? input?.method ?? output.defaultMethod,
-            url: requestUrl(input),
-        }),
+        message: words('failedRequest', { ...tokens, url }),
+        group: FailureGroup(output.group.words.failedRequest, url, tokens),
     };
 }
 
@@ -138,10 +155,12 @@ function resourceUrl(element)
 
 function resourceEntry(element)
 {
+    const url = resourceUrl(element);
     return {
         level: levels.network,
         source: sources.resource,
-        message: words('resourceFailed', { url: resourceUrl(element) }),
+        message: words('resourceFailed', { url }),
+        group: FailureGroup(output.group.words.resource, url, {}),
     };
 }
 

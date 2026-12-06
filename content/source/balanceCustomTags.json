@@ -1,3 +1,9 @@
 {
+  "$note": "Custom tags made in Score Studio. Each becomes a tag under parentNode when the content builds, wearing the chip below; a tag whose id is already a tag only adds its triggers.",
+  "parentNode": "card",
+  "chip": {
+    "color": "7FA8C9",
+    "glyph": "◆"
+  },
   "tags": []
 }

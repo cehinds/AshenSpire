@@ -28,6 +28,7 @@
 .ct-add-row { display: flex; gap: 6px; align-items: center; }
 .ct-add-row select { flex: 1 1 auto; min-width: 0; }
 .ct-effects { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.ct-triggers.rows .add-link { opacity: 1; pointer-events: auto; display: inline-block; margin: 4px 0; }
 .ct-effect-row { display: flex; align-items: center; gap: 6px; }
 .ct-effect-op { flex: 1 1 auto; min-width: 0; font-size: 12px; }
 .ct-effect-amount { width: 5em; flex: none; }
