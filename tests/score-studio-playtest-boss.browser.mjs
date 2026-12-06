@@ -42,6 +42,8 @@ const DEF_PATH = 'phases.0.pct';
 const ORIGINAL_THRESHOLD = 50;
 const RAISED_THRESHOLD = 80;
 const SHORT_COUNT = 2;
+const THRESHOLD_POLLS = 20;
+const THRESHOLD_POLL_MS = 500;
 const PASS_MESSAGE = 'PASS boss phases show, edit live, jump back and save as a Fight setup.';
 
 async function phaseText(page, suffix)
@@ -127,7 +129,8 @@ async function assertStepBackRestoresDefValue(page)
 }
 
 // A replay saved after a kept threshold edit, shortened to before the edit, still carries the
-// field as the fight began it, and playing it puts that value back.
+// field as the fight began it; playing it installs that value, and the edit open before the load
+// applies again once the replay is adopted.
 async function assertShortenedReplayCarriesDefBaseline(browser, server)
 {
     const { page, errors } = await OpenSetupPlaytest(browser, server, SETUP);
@@ -191,13 +194,19 @@ async function assertShortenedReplayCarriesDefBaseline(browser, server)
         [['def', 'enemies', BOSS_ID, DEF_PATH, ORIGINAL_THRESHOLD]],
         'playback installs the carried field though no journal entry names it',
     );
-    const held = await GameFrame(page).evaluate(async ({ id, path }) =>
+    // The edit open before the load is the player's: it applies once the replay is adopted.
+    let held = null;
+    for (let attempt = 0; attempt < THRESHOLD_POLLS && held !== RAISED_THRESHOLD; attempt += 1)
     {
-        const observer = await import('/src/engine/dispatchObserver.js');
-        const registry = observer.MountedCombat().registries.enemies;
-        return path.split('.').reduce((node, part) => node?.[part], registry.get(id));
-    }, { id: BOSS_ID, path: DEF_PATH });
-    assert.equal(held, ORIGINAL_THRESHOLD, 'the replayed fight holds the original threshold');
+        await Pause(THRESHOLD_POLL_MS);
+        held = await GameFrame(page).evaluate(async ({ id, path }) =>
+        {
+            const observer = await import('/src/engine/dispatchObserver.js');
+            const registry = observer.MountedCombat().registries.enemies;
+            return path.split('.').reduce((node, part) => node?.[part], registry.get(id));
+        }, { id: BOSS_ID, path: DEF_PATH });
+    }
+    assert.equal(held, RAISED_THRESHOLD, 'the open threshold edit applies after the replay');
     assert.deepEqual(errors, []);
     await page.close();
 }
