@@ -13,3 +13,23 @@ export function RatchetMax(previous, found, allowRaise)
         refused,
     };
 }
+
+const GLOB_ANY = '\u0000';
+
+function globRegex(pattern)
+{
+    const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    const source = escaped
+        .replace(/\*\*/g, GLOB_ANY)
+        .replace(/\*/g, '[^/]*')
+        .replace(new RegExp(GLOB_ANY, 'g'), '.*');
+    return new RegExp(`^${source}$`);
+}
+
+// True when a repo-relative path matches an exclude glob (`**` any depth, `*` within a folder).
+// Generated outputs are excluded: their literals mirror authored JSON, so editing the JSON would
+// otherwise trip the ratchet.
+export function IsExcluded(path, patterns = [])
+{
+    return patterns.some((pattern) => globRegex(pattern).test(path));
+}

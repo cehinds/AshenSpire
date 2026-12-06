@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RatchetMax } from './ratchet-max.mjs';
+import { IsExcluded, RatchetMax } from './ratchet-max.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ALLOWLIST = 'tests/fixtures/score-studio-literal-allowlist.json';
@@ -465,7 +465,8 @@ export function ScanTargets(scanRules, root = ROOT)
         folder => extensions.flatMap(extension => walk(join(root, folder), extension, [])),
     );
     const relativePaths = fromRoots.map(path => toPosix(relative(root, path)));
-    return [...new Set([...relativePaths, ...scanRules.extraFiles])].sort();
+    const targets = [...new Set([...relativePaths, ...scanRules.extraFiles])];
+    return targets.filter(path => !IsExcluded(path, scanRules.exclude)).sort();
 }
 
 // Literal counts for every scanned file, keyed by repo-relative path.

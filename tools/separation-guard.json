@@ -67,5 +67,9 @@
     "roots": ["src/", "games/"],
     "allowedAdapters": ["games/ashenspire/studio/adapter.js"]
   },
+  "exclude": {
+    "$note": "Generated outputs (globs: `**` any depth, `*` within a folder) that no scope scans: they mirror authored files, so the source is where a reference is fixed.",
+    "paths": ["src/content/generated/**", "src/config/generated/**", "src/framework/data/**", "**/*.generated.js", "src/content/alternativeCardAnimations.js", "src/content/alternativeStances.js", "src/content/classSmashAnimations.js", "src/content/combatEffectArt.js", "src/content/layeredEnvironments.js", "src/content/playerAttackSprites.js", "src/content/playerCounterSweepSprites.js", "src/content/playerHurtFrames.js", "src/content/poseSprites.js", "src/content/readinessPoseArt.js", "src/ui/alternativeArtCatalog.js", "src/ui/extendedCardArtwork.js"]
+  },
   "baseline": "tests/fixtures/separation-baseline.json"
 }

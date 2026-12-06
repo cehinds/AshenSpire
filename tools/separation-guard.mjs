@@ -19,7 +19,7 @@ import {
     resolve,
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RatchetMax } from './ratchet-max.mjs';
+import { IsExcluded, RatchetMax } from './ratchet-max.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_FILE = 'tools/separation-guard.json';
@@ -77,12 +77,13 @@ function walk(folder, root)
     });
 }
 
-function scopeFiles(scope, root)
+function scopeFiles(scope, root, excluded)
 {
     return scope.roots
         .flatMap((folder) => walk(folder, root))
         .filter((path) => scope.extensions.some((extension) => path.endsWith(extension)))
-        .filter((path) => !scope.skip.some((part) => `/${path}`.includes(part)));
+        .filter((path) => !scope.skip.some((part) => `/${path}`.includes(part)))
+        .filter((path) => !IsExcluded(path, excluded));
 }
 
 function idsFromSource(source, root)
@@ -181,7 +182,7 @@ export function MeasureHits(config, root = ROOT)
     const measured = {};
     for (const scope of config.scopes)
     {
-        for (const path of scopeFiles(scope, root))
+        for (const path of scopeFiles(scope, root, config.exclude?.paths))
         {
             const text = readFileSync(resolve(root, path), 'utf8');
             const counts = CountHits(text, path, matchers, config.forbiddenImports);

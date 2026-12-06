@@ -1,7 +1,7 @@
 {
   "$note": "Literal count caps for the game code under src/ and engine/ (tests/score-studio-game-literals.test.mjs). A shrink-only baseline: a file may hold no more literals than its max, and a file with no entry may hold none. Lower maxes as values move to JSON; never raise. Regenerate with: npm run literals:register-game.",
   "scan": {
-    "$note": "Same counting rules as the Score Studio allowlist. `unlistedMax` is the cap for a file with no entry; a file at or below it is left out of `files`. `extension` may be a list.",
+    "$note": "Same counting rules as the Score Studio allowlist. `unlistedMax` is the cap for a file with no entry; a file at or below it is left out of `files`. `extension` may be a list. `exclude` lists generated outputs (globs: `**` any depth, `*` within a folder) that are never counted; their literals mirror authored JSON or art tools, so the source is where a value changes.",
     "roots": [
       "src",
       "engine"
@@ -17,7 +17,25 @@
       -1
     ],
     "countEmptyStrings": false,
-    "unlistedMax": 0
+    "unlistedMax": 0,
+    "exclude": [
+      "src/content/generated/**",
+      "src/config/generated/**",
+      "src/framework/data/**",
+      "**/*.generated.js",
+      "src/content/alternativeCardAnimations.js",
+      "src/content/alternativeStances.js",
+      "src/content/classSmashAnimations.js",
+      "src/content/combatEffectArt.js",
+      "src/content/layeredEnvironments.js",
+      "src/content/playerAttackSprites.js",
+      "src/content/playerCounterSweepSprites.js",
+      "src/content/playerHurtFrames.js",
+      "src/content/poseSprites.js",
+      "src/content/readinessPoseArt.js",
+      "src/ui/alternativeArtCatalog.js",
+      "src/ui/extendedCardArtwork.js"
+    ]
   },
   "files": {
     "engine/kernel/gameConfig.js": {
@@ -62,20 +80,11 @@
     "src/config/extendsMerge.js": {
       "max": 10
     },
-    "src/config/generated/ui.js": {
-      "max": 1756
-    },
     "src/content/aiDisclosure.js": {
       "max": 26
     },
-    "src/content/alternativeCardAnimations.js": {
-      "max": 2975
-    },
     "src/content/alternativeSelectedStances.js": {
       "max": 2628
-    },
-    "src/content/alternativeStances.js": {
-      "max": 5385
     },
     "src/content/ashenBlight.js": {
       "max": 43
@@ -98,20 +107,11 @@
     "src/content/cardArtAssets.js": {
       "max": 8
     },
-    "src/content/cardComponents.generated.js": {
-      "max": 10791
-    },
     "src/content/cards/coop.js": {
       "max": 54
     },
-    "src/content/changelog.generated.js": {
-      "max": 195
-    },
     "src/content/changelog.js": {
       "max": 9
-    },
-    "src/content/classSmashAnimations.js": {
-      "max": 712
     },
     "src/content/combatBodyLandmarks.js": {
       "max": 297
@@ -127,9 +127,6 @@
     },
     "src/content/combatEffectAnchors.js": {
       "max": 1
-    },
-    "src/content/combatEffectArt.js": {
-      "max": 392
     },
     "src/content/combatEffectRules.js": {
       "max": 493
@@ -191,548 +188,11 @@
     "src/content/formationPositioningPresets.js": {
       "max": 385
     },
-    "src/content/generated/act1Enemies.js": {
-      "max": 1935
-    },
-    "src/content/generated/act2Enemies.js": {
-      "max": 2085
-    },
-    "src/content/generated/act3Enemies.js": {
-      "max": 1806
-    },
-    "src/content/generated/actionCosts.js": {
-      "max": 633
-    },
-    "src/content/generated/armouryUi.js": {
-      "max": 197
-    },
-    "src/content/generated/attributeRules.js": {
-      "max": 249
-    },
-    "src/content/generated/attributes.js": {
-      "max": 59
-    },
-    "src/content/generated/balanceArcaneExposure.js": {
-      "max": 8
-    },
-    "src/content/generated/balanceBlockBreakFace.js": {
-      "max": 11
-    },
-    "src/content/generated/balanceBossTiers.js": {
-      "max": 20
-    },
-    "src/content/generated/balanceCardArt.js": {
-      "max": 325
-    },
-    "src/content/generated/balanceCardCharge.js": {
-      "max": 21
-    },
-    "src/content/generated/balanceCardIconRail.js": {
-      "max": 182
-    },
-    "src/content/generated/balanceCardTypes.js": {
-      "max": 147
-    },
-    "src/content/generated/balanceCardUpgrades.js": {
-      "max": 113
-    },
-    "src/content/generated/balanceClassLevelBonus.js": {
-      "max": 17
-    },
-    "src/content/generated/balanceClassMastery.js": {
-      "max": 48
-    },
-    "src/content/generated/balanceClassTree.js": {
-      "max": 94
-    },
-    "src/content/generated/balanceCombatRules.js": {
-      "max": 282
-    },
-    "src/content/generated/balanceCore.js": {
-      "max": 78
-    },
-    "src/content/generated/balanceCosts.js": {
-      "max": 6
-    },
-    "src/content/generated/balanceCounterReturn.js": {
-      "max": 14
-    },
-    "src/content/generated/balanceCustomTags.js": {
-      "max": 10
-    },
-    "src/content/generated/balanceDeck.js": {
-      "max": 15
-    },
-    "src/content/generated/balanceDesignChoices.js": {
-      "max": 8
-    },
-    "src/content/generated/balanceEndless.js": {
-      "max": 12
-    },
-    "src/content/generated/balanceEquipment.js": {
-      "max": 291
-    },
-    "src/content/generated/balanceExposure.js": {
-      "max": 48
-    },
-    "src/content/generated/balanceGauntlet.js": {
-      "max": 19
-    },
-    "src/content/generated/balanceHandRules.js": {
-      "max": 14
-    },
-    "src/content/generated/balanceHudBars.js": {
-      "max": 82
-    },
-    "src/content/generated/balanceIllustratedCard.js": {
-      "max": 156
-    },
-    "src/content/generated/balanceLevelUp.js": {
-      "max": 74
-    },
-    "src/content/generated/balanceLevels.js": {
-      "max": 51
-    },
-    "src/content/generated/balanceMana.js": {
-      "max": 6
-    },
-    "src/content/generated/balancePoise.js": {
-      "max": 20
-    },
-    "src/content/generated/balancePowers.js": {
-      "max": 148
-    },
-    "src/content/generated/balanceProgression.js": {
-      "max": 238
-    },
-    "src/content/generated/balanceProgressionFeats.js": {
-      "max": 278
-    },
-    "src/content/generated/balanceProgressionRelics.js": {
-      "max": 30
-    },
-    "src/content/generated/balanceRarities.js": {
-      "max": 26
-    },
-    "src/content/generated/balanceRecovery.js": {
-      "max": 19
-    },
-    "src/content/generated/balanceRest.js": {
-      "max": 24
-    },
-    "src/content/generated/balanceRewards.js": {
-      "max": 117
-    },
-    "src/content/generated/balanceSaveUpgrades.js": {
-      "max": 78
-    },
-    "src/content/generated/balanceSeatTiers.js": {
-      "max": 8
-    },
-    "src/content/generated/balanceShop.js": {
-      "max": 72
-    },
-    "src/content/generated/balanceSigils.js": {
-      "max": 60
-    },
-    "src/content/generated/balanceSkill.js": {
-      "max": 147
-    },
-    "src/content/generated/balanceSmithing.js": {
-      "max": 56
-    },
-    "src/content/generated/balanceStagger.js": {
-      "max": 12
-    },
-    "src/content/generated/balanceStaminaOrb.js": {
-      "max": 112
-    },
-    "src/content/generated/balanceStanceDefense.js": {
-      "max": 27
-    },
-    "src/content/generated/balanceStanceReading.js": {
-      "max": 105
-    },
-    "src/content/generated/balanceTagMechanics.js": {
-      "max": 40
-    },
-    "src/content/generated/balanceUi.js": {
-      "max": 504
-    },
-    "src/content/generated/balanceXp.js": {
-      "max": 50
-    },
-    "src/content/generated/baseCards.js": {
-      "max": 5842
-    },
-    "src/content/generated/basicCardProfiles.js": {
-      "max": 406
-    },
-    "src/content/generated/cardEquipmentExceptions.js": {
-      "max": 4
-    },
-    "src/content/generated/cardExposure.js": {
-      "max": 795
-    },
-    "src/content/generated/cardManaPolicy.js": {
-      "max": 18
-    },
-    "src/content/generated/cards/armamentCards.js": {
-      "max": 392
-    },
-    "src/content/generated/cards/colorlessCards.js": {
-      "max": 1269
-    },
-    "src/content/generated/cards/combatExpansionNewCards.js": {
-      "max": 1231
-    },
-    "src/content/generated/cards/corruptedCards.js": {
-      "max": 107
-    },
-    "src/content/generated/cards/heraldCards.js": {
-      "max": 2348
-    },
-    "src/content/generated/cards/reaverCards.js": {
-      "max": 3004
-    },
-    "src/content/generated/cards/rogueCards.js": {
-      "max": 3316
-    },
-    "src/content/generated/cards/starseerCards.js": {
-      "max": 4220
-    },
-    "src/content/generated/characterCreation.js": {
-      "max": 127
-    },
-    "src/content/generated/classMastery.js": {
-      "max": 828
-    },
-    "src/content/generated/classSkillFeats.js": {
-      "max": 112
-    },
-    "src/content/generated/classTree.js": {
-      "max": 224
-    },
-    "src/content/generated/classes.js": {
-      "max": 291
-    },
-    "src/content/generated/combatExpansionCardOverlay.js": {
-      "max": 595
-    },
-    "src/content/generated/combatExpansionCardTables.js": {
-      "max": 131
-    },
-    "src/content/generated/combatExpansionEquipment.js": {
-      "max": 1105
-    },
-    "src/content/generated/combatExpansionLore.js": {
-      "max": 64
-    },
-    "src/content/generated/combatExpansionMartialOverlay.js": {
-      "max": 487
-    },
-    "src/content/generated/combatExpansionMartialTables.js": {
-      "max": 88
-    },
-    "src/content/generated/combatExpansionMatchups.js": {
-      "max": 256
-    },
-    "src/content/generated/combatExpansionSpellProfiles.js": {
-      "max": 36
-    },
-    "src/content/generated/combatFeel.js": {
-      "max": 48
-    },
-    "src/content/generated/combatIntent.js": {
-      "max": 20
-    },
-    "src/content/generated/combatMatchups.js": {
-      "max": 167
-    },
-    "src/content/generated/combatMechanics.js": {
-      "max": 542
-    },
-    "src/content/generated/combatPower.js": {
-      "max": 2364
-    },
-    "src/content/generated/companions.js": {
-      "max": 30
-    },
-    "src/content/generated/consumableBooks.js": {
-      "max": 147
-    },
-    "src/content/generated/consumableTokens.js": {
-      "max": 21
-    },
-    "src/content/generated/creationModes.js": {
-      "max": 96
-    },
-    "src/content/generated/defeatedArt.js": {
-      "max": 343
-    },
-    "src/content/generated/derivedStatRules.js": {
-      "max": 170
-    },
-    "src/content/generated/effectScales.js": {
-      "max": 13
-    },
-    "src/content/generated/enemyBodyLandmarks.js": {
-      "max": 5033
-    },
-    "src/content/generated/enemyStateArt.js": {
-      "max": 66
-    },
-    "src/content/generated/equipMods.js": {
-      "max": 1096
-    },
-    "src/content/generated/equipSlots.js": {
-      "max": 139
-    },
-    "src/content/generated/equipTargets.js": {
-      "max": 36
-    },
-    "src/content/generated/equipmentRequirements.js": {
-      "max": 48
-    },
-    "src/content/generated/equipmentTypes.js": {
-      "max": 476
-    },
-    "src/content/generated/eventChoiceHistoryRequirements.js": {
-      "max": 49
-    },
-    "src/content/generated/eventChoiceIds.js": {
-      "max": 97
-    },
-    "src/content/generated/eventHistoryRequirements.js": {
-      "max": 34
-    },
-    "src/content/generated/eventSpeakers.js": {
-      "max": 10
-    },
-    "src/content/generated/events.js": {
-      "max": 996
-    },
-    "src/content/generated/familyNodes.js": {
-      "max": 516
-    },
-    "src/content/generated/featureCatalog.js": {
-      "max": 6828
-    },
-    "src/content/generated/fixCoreMechanics.js": {
-      "max": 368
-    },
-    "src/content/generated/fixCoreProtection.js": {
-      "max": 756
-    },
-    "src/content/generated/flasks.js": {
-      "max": 165
-    },
-    "src/content/generated/gameProfiles.js": {
-      "max": 1866
-    },
-    "src/content/generated/itemArtLayers.js": {
-      "max": 964
-    },
-    "src/content/generated/itemProperties.js": {
-      "max": 1029
-    },
-    "src/content/generated/itemUpgradeChanges.js": {
-      "max": 1967
-    },
-    "src/content/generated/keywords.js": {
-      "max": 30
-    },
-    "src/content/generated/legacyActBosses.js": {
-      "max": 6
-    },
-    "src/content/generated/levelLists.js": {
-      "max": 921
-    },
-    "src/content/generated/locationPresentation.js": {
-      "max": 1235
-    },
-    "src/content/generated/mapActShape.js": {
-      "max": 56
-    },
-    "src/content/generated/mapShapeLimits.js": {
-      "max": 4
-    },
-    "src/content/generated/marchesEncounters.js": {
-      "max": 507
-    },
-    "src/content/generated/music.js": {
-      "max": 413
-    },
-    "src/content/generated/nodeEffects.js": {
-      "max": 3932
-    },
-    "src/content/generated/nodeRelations.js": {
-      "max": 216
-    },
-    "src/content/generated/nodeTerms.js": {
-      "max": 1097
-    },
-    "src/content/generated/nodeVariables.js": {
-      "max": 1182
-    },
-    "src/content/generated/nodes.js": {
-      "max": 84
-    },
-    "src/content/generated/outfits.js": {
-      "max": 1140
-    },
-    "src/content/generated/paintedOutfits.js": {
-      "max": 3216
-    },
-    "src/content/generated/preventionTooltips.js": {
-      "max": 12
-    },
-    "src/content/generated/progressionCardFamilies.js": {
-      "max": 5760
-    },
-    "src/content/generated/progressionCardLore.js": {
-      "max": 160
-    },
-    "src/content/generated/progressionFeatRows.js": {
-      "max": 390
-    },
-    "src/content/generated/progressionFeatUnlocks.js": {
-      "max": 390
-    },
-    "src/content/generated/progressionGearRequirements.js": {
-      "max": 440
-    },
-    "src/content/generated/progressionGradeRules.js": {
-      "max": 23
-    },
-    "src/content/generated/progressionLessonRecipes.js": {
-      "max": 6221
-    },
-    "src/content/generated/progressionRelicUnlocks.js": {
-      "max": 80
-    },
-    "src/content/generated/progressionRelics.js": {
-      "max": 140
-    },
-    "src/content/generated/progressionUnlockRows.js": {
-      "max": 508
-    },
-    "src/content/generated/propertyRuleEffects.js": {
-      "max": 3932
-    },
-    "src/content/generated/propertyRules.js": {
-      "max": 1035
-    },
-    "src/content/generated/questChains.js": {
-      "max": 35
-    },
-    "src/content/generated/reachEncounters.js": {
-      "max": 464
-    },
-    "src/content/generated/relics.js": {
-      "max": 905
-    },
-    "src/content/generated/runtimeHistory.js": {
-      "max": 217
-    },
-    "src/content/generated/scoring.js": {
-      "max": 366
-    },
-    "src/content/generated/seats.js": {
-      "max": 26
-    },
-    "src/content/generated/sfxFamilyIds.js": {
-      "max": 6
-    },
-    "src/content/generated/sfxHitTiers.js": {
-      "max": 11
-    },
-    "src/content/generated/sfxRecipes.js": {
-      "max": 641
-    },
-    "src/content/generated/sharedOutfitArt.js": {
-      "max": 149
-    },
-    "src/content/generated/shops.js": {
-      "max": 766
-    },
-    "src/content/generated/sigils.js": {
-      "max": 64
-    },
-    "src/content/generated/skillFeats.js": {
-      "max": 15
-    },
-    "src/content/generated/speakers.js": {
-      "max": 28
-    },
-    "src/content/generated/spellTraditions.js": {
-      "max": 57
-    },
-    "src/content/generated/stances.js": {
-      "max": 103
-    },
-    "src/content/generated/startingKits.js": {
-      "max": 83
-    },
-    "src/content/generated/statuses.js": {
-      "max": 1785
-    },
-    "src/content/generated/studioDecks.js": {
-      "max": 21818
-    },
-    "src/content/generated/studioDeploy.js": {
-      "max": 16
-    },
-    "src/content/generated/studioLoadouts.js": {
-      "max": 39
-    },
-    "src/content/generated/tagDomains.js": {
-      "max": 194
-    },
-    "src/content/generated/tagFamilies.js": {
-      "max": 179
-    },
-    "src/content/generated/tagFamilyDomains.js": {
-      "max": 516
-    },
-    "src/content/generated/tagging.js": {
-      "max": 1002
-    },
-    "src/content/generated/tags.js": {
-      "max": 5713
-    },
-    "src/content/generated/uiStrings.js": {
-      "max": 293
-    },
-    "src/content/generated/unlocks.js": {
-      "max": 223
-    },
-    "src/content/generated/variableBindings.js": {
-      "max": 1773
-    },
-    "src/content/generated/wealdEncounters.js": {
-      "max": 417
-    },
-    "src/content/generated/weaponCardPackages.js": {
-      "max": 1159
-    },
-    "src/content/generated/weapons.js": {
-      "max": 2754
-    },
     "src/content/haptics.js": {
       "max": 23
     },
     "src/content/index.js": {
       "max": 2
-    },
-    "src/content/layeredCardArt.generated.js": {
-      "max": 8976
-    },
-    "src/content/layeredEnvironments.js": {
-      "max": 3225
-    },
-    "src/content/mapArt.generated.js": {
-      "max": 220
     },
     "src/content/mapconfig.js": {
       "max": 2
@@ -749,20 +209,8 @@
     "src/content/packTwins.js": {
       "max": 2
     },
-    "src/content/playerAttackSprites.js": {
-      "max": 1796
-    },
-    "src/content/playerCounterSweepSprites.js": {
-      "max": 844
-    },
-    "src/content/playerHurtFrames.js": {
-      "max": 20
-    },
     "src/content/poseEffectArt.js": {
       "max": 168
-    },
-    "src/content/poseSprites.js": {
-      "max": 5060
     },
     "src/content/progression/cardRecipeText.js": {
       "max": 257
@@ -779,9 +227,6 @@
     "src/content/propertyRules.js": {
       "max": 5
     },
-    "src/content/readinessPoseArt.js": {
-      "max": 300
-    },
     "src/content/recipientEffectAtlas.js": {
       "max": 2
     },
@@ -790,9 +235,6 @@
     },
     "src/content/retiredNames.js": {
       "max": 1
-    },
-    "src/content/reviewedCardArt.generated.js": {
-      "max": 577
     },
     "src/content/sceneThemes.js": {
       "max": 24
@@ -1096,30 +538,6 @@
     },
     "src/framework/costs.js": {
       "max": 28
-    },
-    "src/framework/data/assets.js": {
-      "max": 53
-    },
-    "src/framework/data/confirmationPolicies.js": {
-      "max": 137
-    },
-    "src/framework/data/entities.js": {
-      "max": 104
-    },
-    "src/framework/data/mechanics.js": {
-      "max": 197
-    },
-    "src/framework/data/properties.js": {
-      "max": 991
-    },
-    "src/framework/data/relations.js": {
-      "max": 187
-    },
-    "src/framework/data/terms.js": {
-      "max": 544
-    },
-    "src/framework/data/theme.js": {
-      "max": 172
     },
     "src/framework/deck.js": {
       "max": 22
@@ -2366,9 +1784,6 @@
     "src/ui/alternativeArt.js": {
       "max": 181
     },
-    "src/ui/alternativeArtCatalog.js": {
-      "max": 10352
-    },
     "src/ui/alternativeAuraRenderer.js": {
       "max": 37
     },
@@ -3022,9 +2437,6 @@
     },
     "src/ui/enemyStates.js": {
       "max": 77
-    },
-    "src/ui/extendedCardArtwork.js": {
-      "max": 474
     },
     "src/ui/frameMeasure.js": {
       "max": 6

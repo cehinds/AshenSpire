@@ -19179,7 +19179,9 @@
         "a file at its max passes": true,
         "a file that drops below its max passes without a register run": true,
         "register lowers maxes and drops gone files but never raises or adds": true,
-        "register raises and adds only with the allow-raise flag": true
+        "register raises and adds only with the allow-raise flag": true,
+        "a generated file with literals is ignored, a hand-written one beside it is not": true,
+        "the real exclude list covers the generated content mirrors": true
       }
     },
     "tests/score-studio-game-write-buttons.test.mjs": {
@@ -19819,7 +19821,8 @@
         "a baseline above the hits passes: a drop never fails": true,
         "deleting an id from the game package, a content-only change, does not fail": true,
         "register lowers hits and drops clean files but never raises or adds": true,
-        "register raises and adds only with the allow-raise flag": true
+        "register raises and adds only with the allow-raise flag": true,
+        "a generated file that names the game is ignored when its path is excluded": true
       }
     },
     "tests/serve-watch.test.mjs": {

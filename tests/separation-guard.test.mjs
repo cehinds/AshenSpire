@@ -25,6 +25,8 @@ const FAKE_PACKAGE_FILE = 'pkg/widgets.json';
 const STUDIO_FILE = 'studio/panel.js';
 const ADAPTER_FILE = 'studio/adapter.js';
 const ENGINE_FILE = 'core/kernel.js';
+const GENERATED_FILE = 'studio/generated/mirror.js';
+const GENERATED_GLOB = 'studio/generated/**';
 const CLEAN_FILE = 'studio/clean.js';
 const GAME_WORD = ['ashen', 'spire'].join('');
 const KIND_NAME = 'zzFakeKind';
@@ -220,4 +222,20 @@ test('register raises and adds only with the allow-raise flag', () =>
     const raised = RegisterBaseline({ files: {} }, measured, true);
     assert.deepEqual(raised.files, measured);
     assert.deepEqual(raised.refused, []);
+});
+
+test('a generated file that names the game is ignored when its path is excluded', () =>
+{
+    withPlantedTree((root) =>
+    {
+        writeAt(root, GENERATED_FILE, PLANTED_STUDIO);
+        const config = {
+            ...plantedConfig(),
+            exclude: { paths: [GENERATED_GLOB] },
+        };
+        const measured = MeasureHits(config, root);
+        assert.equal(measured[GENERATED_FILE], undefined);
+        assert.ok(measured[STUDIO_FILE]);
+        assert.ok(MeasureHits(plantedConfig(), root)[GENERATED_FILE]);
+    });
 });

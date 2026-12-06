@@ -252,7 +252,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `quick-start-inputs.mjs` | Count real native inputs from the default Core New Game menu to its first | wf quick-start; tests quick-start-tutorial-input, quick-start; tools map-camera-persistence; docs docs/FINISH.md |
 | `readme-sync.mjs` | readme-sync — keeps the generated parts of README.md current. | wf readme-sync; tests readme-sync |
 | `rear-qa-runtime.mjs` | Browser-test instrumentation only. The on-disk package stays unchanged; | tools combat-attached-details-qa, combat-card-stability-qa, combat-layer-qa +2 |
-| `ratchet-max.mjs` | The shared rule of a shrink-only baseline: a register run lowers a max and never raises one without `--allow-raise`. | tools score-studio-literal-baseline, separation-guard |
+| `ratchet-max.mjs` | The shared rule of a shrink-only baseline: a register run lowers a max and never raises one without `--allow-raise`; also the exclude glob matcher for generated outputs. | tools score-studio-literal-baseline, separation-guard |
 | `rebuild-matches.mjs` | rebuild-matches — does a build from THIS source reproduce what is | tools buildversion, bundle; docs docs/EXTERNAL-ASSETS-PLAN.md, docs/versioning.md; other src/buildversion.js |
 | `receipts.mjs` | receipts — EVERY MERGED PULL REQUEST HAS A RECEIPT BEFORE IT IS PROMOTED. | wf receipts, worker-check; tests receipts-pr, receipts-root, receipts-window; tools about-changelog, build-stamp, equipment-surface-receipts +3; docs CHANGELOG.md, DEVELOPER.md, docs/FINISH.md +4; other package.json, src/model/equipmentPresentation.js +1 |
 | `redraw-probe.mjs` | Measures how much DOM one small action rebuilds (owner, 2026-11-18): nodes added and removed, scroll position and focus kept. | npm qa:redraw-probe |

@@ -23,6 +23,8 @@ const TEMP_PREFIX = 'game-literals-';
 const PLANTED_FILE = 'src/planted.js';
 const PLANTED_SOURCE = 'const label = \'new\';\nconst count = 7;\nconst other = \'two\';\n';
 const PLANTED_COUNT = 3;
+const GENERATED_FILE = 'src/generated/mirror.js';
+const GENERATED_GLOB = 'src/generated/**';
 const LOWERED_BY = 4;
 const LOWERABLE_FILE = 'src/lowerable.js';
 const LOWERABLE_MAX = 6;
@@ -145,4 +147,25 @@ test('register raises and adds only with the allow-raise flag', () =>
         [NEW_FILE]: { max: NEW_COUNT },
     });
     assert.deepEqual(refused, []);
+});
+
+test('a generated file with literals is ignored, a hand-written one beside it is not', () =>
+{
+    withPlantedTree((root) =>
+    {
+        mkdirSync(join(root, 'src', 'generated'));
+        writeFileSync(join(root, GENERATED_FILE), PLANTED_SOURCE);
+        const planted = plantedAllowlist({});
+        planted.scan.exclude = [GENERATED_GLOB];
+        const found = MeasureFiles(planted.scan, root);
+        assert.equal(found[GENERATED_FILE], undefined);
+        assert.deepEqual(FindOverMax(found, planted), [`${PLANTED_FILE}: ${PLANTED_COUNT} > 0`]);
+    });
+});
+
+test('the real exclude list covers the generated content mirrors', () =>
+{
+    assert.ok(allowlist.scan.exclude.includes('src/content/generated/**'));
+    const counted = Object.keys(measured).filter(path => path.startsWith('src/content/generated/'));
+    assert.deepEqual(counted, []);
 });
