@@ -941,14 +941,15 @@
       "size": ""
     },
     {
-      "id": "featureReconcilerInternal",
+      "id": "featureReconcilerNone",
       "match": "content/source/featureReconciler.json",
-      "area": "Engine contracts and catalogues",
-      "studio": "Internal",
-      "where": "constants and ranking weights src/model/featureReconciler.js reads",
-      "gap": "",
-      "surface": "",
-      "size": ""
+      "area": "Combat rules & mechanics",
+      "studio": "None",
+      "where": "no section",
+      "gap": "The ranking weights and the reason templates src/model/featureReconciler.js reads are tuning values and player-facing text with no form.",
+      "surface": "A section for the reconciler ranking weights and reason templates.",
+      "size": "S",
+      "task": "R2"
     },
     {
       "id": "combatRulesFull",
