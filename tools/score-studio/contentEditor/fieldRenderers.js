@@ -5,6 +5,8 @@ import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
+import { ModifiersFieldRenderer } from './formKit/modifiersField.js';
+import { TriggersFieldRenderer } from './formKit/triggersField.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
 import { JsonRenderer } from './jsonRenderer.js';
 import { ListRenderer, ObjectsRenderer } from './listRenderers.js';
@@ -33,6 +35,8 @@ const RENDERER_TYPES = {
     choiceLines: ChoiceLinesRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
     tagArt: TagArtRenderer,
+    modifiers: ModifiersFieldRenderer,
+    triggers: TriggersFieldRenderer,
 };
 const keepControl = (control) => control;
 const FORM_CONTROLS = 'input, select, textarea, button';

@@ -193,7 +193,7 @@
       "max": 0
     },
     "tools/score-studio/studio/cardText.js": {
-      "max": 44
+      "max": 36
     },
     "tools/score-studio/studio/cardTextView.js": {
       "max": 0
@@ -314,6 +314,12 @@
     },
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/featureAudit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/featureAuditModel.js": {
+      "max": 0
     },
     "tools/score-studio/studio/featureBlocks.js": {
       "max": 0
