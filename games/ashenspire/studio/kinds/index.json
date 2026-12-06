@@ -1,0 +1,10 @@
+{
+  "$note": "The record kinds Score Studio shows for this game, one kind file each, in no particular order (each file's order says where it sits).",
+  "kinds": [
+    "card",
+    "item",
+    "deck",
+    "loadout",
+    "class"
+  ]
+}

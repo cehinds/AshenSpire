@@ -1,6 +1,6 @@
 // The toolbar's filter model and the re-render of a gallery's current content.
 // Split from galleryToolbar.js with no change in behaviour.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import {
     ResetGalleryOf,
     ToolbarFilterCount,

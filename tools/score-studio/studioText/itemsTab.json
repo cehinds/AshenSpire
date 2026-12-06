@@ -6,8 +6,6 @@
     "deckList": "Item deck list",
     "rebalanceTip": "Deterministically rebalance weapons, armours, and relics to hit rank and rarity quotas",
     "batchGenerateTip": "Batch procedurally generate weapons, armours, and relics with optional criteria",
-    "customDecks": "Decks & Lists…",
-    "customDecksTip": "Manage custom decks, classes, and export/load JSON bundles",
     "renameAllTip": "Apply convention names to every weapon, armour, and relic in the studio",
     "restoreNames": "Restore names",
     "restoreNamesTip": "Restore the shipped authored item names"

@@ -11,6 +11,7 @@ const { views, sections } = inspector;
 const listeners = new Set();
 const ui = {
     kind: GalleryKind.Cards,
+    record: null,
     view: views.default,
     lockedCardId: null,
     openEffectKey: null,
@@ -122,6 +123,32 @@ export function InspectedCard()
 export function InspectedKind()
 {
     return ui.kind;
+}
+
+/** True while the inspector shows a record that is neither a card nor gear. */
+export function ShowsRecord()
+{
+    return ui.kind === inspector.record.inspectedKind;
+}
+
+/** The { kind, id } of the record the inspector shows, or null when it shows a card or gear. */
+export function InspectedRecord()
+{
+    return ShowsRecord()
+        ? ui.record
+        : null;
+}
+
+/** Shows a record in Properties; the inspector redraws. */
+export function ShowInspectedRecord(kind, id)
+{
+    ui.record = {
+        kind,
+        id,
+    };
+    ui.view = views.default;
+    ShowInspectedKind(inspector.record.inspectedKind);
+    NotifyInspectorChange();
 }
 
 /** Sets what the inspector shows without a redraw; true when it was another kind. */

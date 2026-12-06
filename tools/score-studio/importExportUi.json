@@ -1,5 +1,5 @@
 {
-  "$note": "The Import / export dialog (importExportUi.js): one row per config, read from this table, so a new config is a new row. Each action clicks the button or file input the Studio already has (click, in order), then optionally focuses one (focus); a projectUi action calls a ProjectUi method. A row's words are in studioText/fileMenu.json under importExport.rows.<id>, an action's under importExport.actions.<textKey>.",
+  "$note": "The Import / export dialog (importExportUi.js): one row per config, read from this table, so a new config is a new row. Each action clicks the button or file input the Studio already has (click, in order), then optionally focuses one (focus); a projectUi action calls a ProjectUi method; a studioUi action calls a method of a Studio UI handle (ui, method). A row's words are in studioText/fileMenu.json under importExport.rows.<id>, an action's under importExport.actions.<textKey>.",
   "textBase": "fileMenu.importExport",
   "hiddenClass": "hidden",
   "rowClass": "import-export-row",
@@ -11,21 +11,17 @@
       "actions": [
         {
           "textKey": "import",
-          "click": [
-            "input-decks-load-json"
-          ]
+          "studioUi": {
+            "ui": "bundleUi",
+            "method": "Import"
+          }
         },
         {
           "textKey": "download",
-          "click": [
-            "btn-decks-export-json"
-          ]
-        },
-        {
-          "textKey": "saveToGame",
-          "click": [
-            "btn-decks-save-repo"
-          ]
+          "studioUi": {
+            "ui": "bundleUi",
+            "method": "Export"
+          }
         }
       ]
     },

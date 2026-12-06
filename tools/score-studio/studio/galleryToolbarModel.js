@@ -1,6 +1,6 @@
 // What the gallery toolbar's class, kind and sort choices do to a list of rows. Pure: the galleries
 // and the lists view pass rows in and read rows back; nothing here touches the page.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 
 const {
     classes: classConfig,

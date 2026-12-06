@@ -1,0 +1,26 @@
+{
+  "$note": "Where the kind registry reads the game's record kinds from (kindRegistry.js). folder is relative to kindRegistry.js; index lists the kind files; a kind file is <id>.json beside it.",
+  "folder": "../../../../../games/ashenspire/studio/kinds/",
+  "index": "index.json",
+  "fileExtension": ".json",
+  "jsonImportOptions": {
+    "with": {
+      "type": "json"
+    }
+  },
+  "required": [
+    "id",
+    "order",
+    "source",
+    "tile",
+    "explorer",
+    "actions"
+  ],
+  "text": {
+    "missingKey": "Kind file {file} has no {key}.",
+    "idMismatch": "Kind file {file} says its id is {id}.",
+    "duplicateId": "Two kind files share the id {id}.",
+    "unknownKind": "Kind {id} points at {target}, which is not a kind.",
+    "duplicateOrder": "Kinds {first} and {second} share {slot} position {position}."
+  }
+}

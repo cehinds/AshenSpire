@@ -19,7 +19,7 @@ import {
     BuildGalleryTile,
     GalleryMetaText,
 } from './galleryTile.js';
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import {
     MatchesToolbar,
     SortRows,

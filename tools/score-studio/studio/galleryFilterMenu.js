@@ -1,6 +1,6 @@
 // The funnel button and its popover: sort order, kind checkboxes, the old filters dialog and
 // Clear all filters. The popover is built when it opens, so a render never rebuilds it.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 

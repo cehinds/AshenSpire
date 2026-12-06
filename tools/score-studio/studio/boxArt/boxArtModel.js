@@ -331,6 +331,18 @@ export function WithBoxArt(record, boxArt)
         : rest;
 }
 
+/**
+ * Like WithBoxArt, but a cleared art stays as an explicit null, so an override of a built-in
+ * record hides the built-in's default art instead of letting it show through.
+ */
+export function WithBoxArtOrCleared(record, boxArt)
+{
+    return {
+        ...WithBoxArt(record, boxArt),
+        [field]: NormalizeBoxArt(boxArt),
+    };
+}
+
 /** The box art a record holds, cleaned, or null. */
 export function BoxArtOf(record)
 {

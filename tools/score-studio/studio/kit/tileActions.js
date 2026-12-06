@@ -4,6 +4,7 @@ import tileConfig from './tileActions.json' with { type: 'json' };
 import { ContextMenu } from './contextMenu.js';
 import { DomEvent } from './dom.js';
 import { StudioText } from '../../studioText.js';
+import { TileMenuKinds } from '../workspace/kinds/kindViews.js';
 
 const {
     sizes,
@@ -12,7 +13,6 @@ const {
     selectors,
     attributes,
     entries,
-    kinds,
 } = tileConfig;
 const {
     actionKind: TILE_ACTION,
@@ -29,6 +29,7 @@ const {
     selectLabelKey: SELECT_LABEL_KEY,
 } = tileConfig.dom;
 
+const kinds = TileMenuKinds();
 const handlers = new Map();
 const selectionProviders = new Map();
 let tileMenu = null;
@@ -49,6 +50,9 @@ function entryItem(name)
         iconPath: entry.iconPath,
         shortcut: entry.shortcut,
         danger: Boolean(entry.danger),
+        activeLabel: entry.activeTextKey
+            ? StudioText(entry.activeTextKey)
+            : undefined,
     };
 }
 
