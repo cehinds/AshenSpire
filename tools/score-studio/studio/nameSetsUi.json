@@ -13,6 +13,24 @@
     "renameAllButton": "btn-rename-all",
     "restoreApplyButton": "btn-restore-names-apply"
   },
+  "textGroup": "cardsTab.nameSets",
+  "emptySetsJson": "[]",
+  "fileType": "application/json",
+  "jsonIndent": 2,
+  "objectUrlRevokeDelayMs": 1000,
+  "choices": {
+    "save": "save",
+    "skip": "skip"
+  },
+  "inputName": "name-set",
+  "deleteSelector": "[data-name-set-delete]",
+  "poolGeneratorModule": "poolGenerator",
+  "linkTag": "a",
+  "checkedAttribute": "checked",
+  "classes": {
+    "row": "name-set-row",
+    "delete": "name-set-delete"
+  },
   "bindings": {
     "$note": "beforePoolGenerator binds, then Generate cards is wired, then afterPoolGenerator binds.",
     "beforePoolGenerator": [

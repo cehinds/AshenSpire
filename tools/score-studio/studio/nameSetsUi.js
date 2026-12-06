@@ -43,21 +43,18 @@ import { StorageKeys } from './kit/storage.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = StorageKeys.nameSets;
-const EMPTY_SETS_JSON = '[]';
-const NAMES_FILE_TYPE = 'application/json';
-const JSON_INDENT = 2;
-const OBJECT_URL_REVOKE_DELAY_MS = 1000;
-const SAVE_CHOICE = 'save';
-const SKIP_CHOICE = 'skip';
-const NAME_SET_INPUT_NAME = 'name-set';
-const DELETE_SET_SELECTOR = '[data-name-set-delete]';
-const POOL_GENERATOR_MODULE = 'poolGenerator';
-const LINK_TAG = 'a';
-const CHECKED_ATTRIBUTE = 'checked';
-const NameSetClass = Object.freeze({
-    row: 'name-set-row',
-    delete: 'name-set-delete',
-});
+const EMPTY_SETS_JSON = nameSetsTable.emptySetsJson;
+const NAMES_FILE_TYPE = nameSetsTable.fileType;
+const JSON_INDENT = nameSetsTable.jsonIndent;
+const OBJECT_URL_REVOKE_DELAY_MS = nameSetsTable.objectUrlRevokeDelayMs;
+const SAVE_CHOICE = nameSetsTable.choices.save;
+const SKIP_CHOICE = nameSetsTable.choices.skip;
+const NAME_SET_INPUT_NAME = nameSetsTable.inputName;
+const DELETE_SET_SELECTOR = nameSetsTable.deleteSelector;
+const POOL_GENERATOR_MODULE = nameSetsTable.poolGeneratorModule;
+const LINK_TAG = nameSetsTable.linkTag;
+const CHECKED_ATTRIBUTE = nameSetsTable.checkedAttribute;
+const NameSetClass = Object.freeze(nameSetsTable.classes);
 const NameSetActions = Object.freeze({
     saveNames,
     openSaveNamesAs: openSaveNamesAsDialog,
@@ -72,7 +69,7 @@ const NameSetActions = Object.freeze({
 });
 const ElementId = Object.freeze(nameSetsTable.elementIds);
 const nameSetBindings = nameSetsTable.bindings;
-const nameSetText = TextGroup('cardsTab.nameSets');
+const nameSetText = TextGroup(nameSetsTable.textGroup);
 
 function nameSetById(id)
 {

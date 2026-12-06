@@ -1,0 +1,34 @@
+{
+  "$note": "Card context weight rows config, read by studio/cardWeightRows.js: score-part-to-weight mappings, max feature rows shown beside a card, text group, and header markup attributes.",
+  "scorePartEffectWeights": {
+    "$note": "The weight row a ScoreCard part is scored by, where the part is not named after it.",
+    "HP cost": "loseHp",
+    "counter": "counterStack",
+    "blockBreak": "blockBreak"
+  },
+  "categoryPartPrefix": "category:",
+  "contextFeatureRows": 4,
+  "headTextGroup": "weightsTab.contextHead",
+  "sentenceClass": "weight-sentence",
+  "contextHeadClass": "weight-context-head",
+  "contextHeadSelector": ".weight-context-head",
+  "headElement": "div",
+  "ariaHidden": "aria-hidden",
+  "ariaHiddenOn": "true",
+  "costPart": {
+    "sp": "SP",
+    "mp": "MP"
+  },
+  "countPart": {
+    "effect count": "effectCount",
+    "drawback count": "drawbackCount"
+  },
+  "effectOp": {
+    "damage": "damage"
+  },
+  "costId": {
+    "sp": "sp",
+    "mp": "mp"
+  },
+  "compactRow": true
+}

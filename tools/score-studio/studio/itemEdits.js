@@ -27,19 +27,15 @@ import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze(itemTable.fieldIds);
-const QUICK_TRAIT_SELECTOR = '[data-item-quick-trait]';
-const PREVIEW_LEVEL = 'inspect';
-const MOD_SEPARATOR = '=';
-const FIRST_PART = 0;
-const AMOUNT_PART = 1;
-const NO_AMOUNT = 0;
-const FIELD_SEPARATOR = '.';
-const ItemKind = Object.freeze({
-    weapon: 'weapon',
-    armour: 'armour',
-    relic: 'relic',
-});
-const itemText = TextGroup('itemsTab.itemEdits');
+const QUICK_TRAIT_SELECTOR = itemTable.quickTraitSelector;
+const PREVIEW_LEVEL = itemTable.previewLevel;
+const MOD_SEPARATOR = itemTable.modSeparator;
+const FIRST_PART = itemTable.firstPart;
+const AMOUNT_PART = itemTable.amountPart;
+const NO_AMOUNT = itemTable.noAmount;
+const FIELD_SEPARATOR = itemTable.fieldSeparator;
+const ItemKind = Object.freeze(itemTable.itemKinds);
+const itemText = TextGroup(itemTable.textGroup);
 const fallbacks = itemTable.fallbacks;
 const itemFilters = GalleryFilters[GalleryKind.Items];
 const ItemActions = Object.freeze({

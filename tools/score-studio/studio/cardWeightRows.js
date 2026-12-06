@@ -18,36 +18,22 @@ import { BuildWeightRow } from './weightRow.js';
 import { WeightGroupsShown } from './weightsPanel.js';
 import { EscapeHtml } from './studioCore.js';
 import { TextGroup } from './kit/text.js';
+import weightRowsConfig from './cardWeightRows.json' with { type: 'json' };
 
-// The weight row a ScoreCard part is scored by, where the part is not named after it.
-const SCORE_PART_EFFECT_WEIGHTS = Object.freeze({
-    'HP cost': 'loseHp',
-    counter: 'counterStack',
-    blockBreak: 'blockBreak',
-});
-const CATEGORY_PART_PREFIX = 'category:';
-// The weights most edited for one card are its costs, its card type, then this many features.
-const CONTEXT_FEATURE_ROWS = 4;
-const headText = TextGroup('weightsTab.contextHead');
-const SENTENCE_CLASS = 'weight-sentence';
-const CONTEXT_HEAD_CLASS = 'weight-context-head';
-const CONTEXT_HEAD_SELECTOR = `.${CONTEXT_HEAD_CLASS}`;
-const HEAD_ELEMENT = 'div';
-const ARIA_HIDDEN = 'aria-hidden';
-const ARIA_HIDDEN_ON = 'true';
-const CostPart = Object.freeze({
-    sp: 'SP',
-    mp: 'MP',
-});
-const CountPart = Object.freeze({
-    'effect count': 'effectCount',
-    'drawback count': 'drawbackCount',
-});
-const EffectOp = Object.freeze({ damage: 'damage' });
-const CostId = Object.freeze({
-    sp: 'sp',
-    mp: 'mp',
-});
+const SCORE_PART_EFFECT_WEIGHTS = Object.freeze(weightRowsConfig.scorePartEffectWeights);
+const CATEGORY_PART_PREFIX = weightRowsConfig.categoryPartPrefix;
+const CONTEXT_FEATURE_ROWS = weightRowsConfig.contextFeatureRows;
+const headText = TextGroup(weightRowsConfig.headTextGroup);
+const SENTENCE_CLASS = weightRowsConfig.sentenceClass;
+const CONTEXT_HEAD_CLASS = weightRowsConfig.contextHeadClass;
+const CONTEXT_HEAD_SELECTOR = weightRowsConfig.contextHeadSelector;
+const HEAD_ELEMENT = weightRowsConfig.headElement;
+const ARIA_HIDDEN = weightRowsConfig.ariaHidden;
+const ARIA_HIDDEN_ON = weightRowsConfig.ariaHiddenOn;
+const CostPart = Object.freeze(weightRowsConfig.costPart);
+const CountPart = Object.freeze(weightRowsConfig.countPart);
+const EffectOp = Object.freeze(weightRowsConfig.effectOp);
+const CostId = Object.freeze(weightRowsConfig.costId);
 
 function upgradeWeightKey(def, part)
 {
@@ -207,7 +193,7 @@ export function RenderCardWeightFields(container, def)
             group,
             entry,
             appliedGroups,
-            { compact: true },
+            { compact: weightRowsConfig.compactRow },
         ));
     }
     return container.children.length > 0;
