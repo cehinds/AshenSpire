@@ -13,11 +13,12 @@ import { TileMenuEntries } from '../gallery/galleryTileMenu.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
 import { MenuButton } from '../kit/components.js';
-import { Modal } from '../kit/modal.js';
+import { CustomModal, Modal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { OpenRecordJson } from '../nav/navCode.js';
 import { InspectedRecord, ShowInspectedRecord } from '../inspector/inspectorState.js';
 import { RedrawInspector } from '../inspector/inspectorRedraw.js';
+import { BuildCharacterDiffSummary } from './characterPersistence.js';
 import {
     DeleteCustomCharacter,
     DuplicateCharacterRecord,
@@ -26,11 +27,12 @@ import {
     PatchCharacter,
     RevertCharacter,
     SaveCharacterNow,
+    StockCharacterSnapshot,
 } from './characterModel.js';
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
 const { classes: inspClasses, tags: inspTags, attributes: inspAttrs, record: layout } = inspector;
-const { classes, glyphs, kindId, strings } = config;
+const { classes, glyphs, kindId, separators, strings } = config;
 const { header: hKeys } = textKeys;
 const REDO_STEP = 1;
 
@@ -76,17 +78,67 @@ function kindBadge(character)
     return El(inspTags.span, layout.kindLabelClasses, StudioText(key));
 }
 
-function dirtyBadge(isDirty)
+async function openReviewDiffModal(character)
 {
-    const pill = El(
-        inspTags.span,
-        classes.dirtyPill,
-        TextOf(isDirty
-            ? hKeys.dirtyBadge
-            : hKeys.cleanBadge),
+    const stock = StockCharacterSnapshot(character.id);
+    const diff = BuildCharacterDiffSummary(stock, character);
+    const wrap = El(inspTags.div, classes.diffList);
+    wrap.append(El(
+        inspTags.div,
+        classes.diffTarget,
+        TextOf(hKeys.diffTargetPrefix, {
+            files: diff.targetFiles.join(separators.comma),
+        }),
+    ));
+    if (!diff.entries.length)
+    {
+        wrap.append(El(inspTags.div, classes.muted, TextOf(hKeys.diffEmpty)));
+    }
+    for (const item of diff.entries)
+    {
+        const row = El(inspTags.div, classes.diffRow);
+        row.append(
+            El(inspTags.span, classes.diffField, TextOf(item.key)),
+            El(
+                inspTags.span,
+                classes.diffVals,
+                [item.before || glyphs.minus, item.after || glyphs.minus].join(separators.arrow),
+            ),
+        );
+        wrap.append(row);
+    }
+    const ok = await CustomModal({
+        title: TextOf(hKeys.diffTitle, { name: character.name }),
+        confirm: TextOf(hKeys.diffSaveConfirm),
+        cancel: TextOf(hKeys.cancel),
+        fill: (box) =>
+        {
+            box.append(wrap);
+            return {
+                read: () => true,
+                focus: (confirm) => confirm?.focus(),
+                enterConfirms: true,
+            };
+        },
+    });
+    if (ok)
+    {
+        await handleSave(character);
+    }
+}
+
+function dirtyBadge(character, isDirty)
+{
+    if (!isDirty)
+    {
+        return El(inspTags.span, classes.dirtyPill, TextOf(hKeys.cleanBadge));
+    }
+    return ActionButton(
+        TextOf(hKeys.dirtyBadge),
+        classes.dirtyClickable,
+        () => openReviewDiffModal(character),
+        TextOf(hKeys.reviewChangesTip),
     );
-    pill.classList.toggle(classes.dirtyOn, isDirty);
-    return pill;
 }
 
 async function handleSave(character)
@@ -217,7 +269,7 @@ function buildActionToolbar(character, isDirty)
         TextOf(hKeys.testSandboxTip),
     );
     bar.append(
-        dirtyBadge(isDirty),
+        dirtyBadge(character, isDirty),
         undoBtn,
         redoBtn,
         revertBtn,

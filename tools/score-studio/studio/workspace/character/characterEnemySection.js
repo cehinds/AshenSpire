@@ -2,10 +2,17 @@
 // editable AI Moves list, Weaknesses list, and Arcane Exposure settings.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { SelectStudioCard } from '../../cardGallery.js';
 import { DomEvent } from '../../kit/dom.js';
+import { registries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
 import { PatchCharacter } from './characterModel.js';
-import { ActionButton, SectionCard, TextOf } from './characterUiHelpers.js';
+import {
+    ActionButton,
+    SearchablePicker,
+    SectionCard,
+    TextOf,
+} from './characterUiHelpers.js';
 
 const {
     tags,
@@ -16,12 +23,62 @@ const {
     tiers,
     sizes,
     enemyIntents,
+    enemyWeaknessTypes,
+    enemyWeaknessEffects,
+    cardEffectTypes,
     arcaneModes,
     defaults,
     separators,
     strings,
 } = config;
 const { enemy: eKeys, sections: secKeys } = textKeys;
+
+function findCardDef(cardId)
+{
+    return cardId && registries.cards?.has?.(cardId)
+        ? registries.cards.get(cardId)
+        : null;
+}
+
+function cardChoices()
+{
+    const cards = registries.cards?.all?.() ?? [];
+    return cards.map((card) => ({
+        id: card.id,
+        label: card.name || card.id,
+        sub: card.id,
+    }));
+}
+
+function cardEffectTotal(card, effectType)
+{
+    if (!card)
+    {
+        return 0;
+    }
+    const direct = Number(card[effectType]);
+    if (Number.isFinite(direct) && direct > 0)
+    {
+        return direct;
+    }
+    return (card.effects ?? []).reduce((sum, effect) =>
+    {
+        if (effect?.op === effectType || effect?.type === effectType)
+        {
+            return sum + (Number(effect.amount ?? effect.value) || 0);
+        }
+        return sum;
+    }, 0);
+}
+
+function optionsWithCurrent(baseList, current)
+{
+    if (!current || baseList.includes(current))
+    {
+        return baseList;
+    }
+    return [...baseList, current];
+}
 
 function numberField(labelText, value, onChange)
 {
@@ -108,9 +165,9 @@ function buildProfileBlock(character)
     return grid;
 }
 
-function buildMoveRow(characterId, move, index)
+function buildMoveRow(characterId, move, index, choices)
 {
-    const row = El(tags.div, classes.enemyRow);
+    const card = El(tags.div, [classes.enemyMoveCard, classes.enemyRow].join(separators.space));
     const updateMove = (mutator) => PatchCharacter(characterId, (draft) =>
     {
         const target = draft.enemyProfile.moves[index];
@@ -119,6 +176,40 @@ function buildMoveRow(characterId, move, index)
             mutator(target);
         }
     });
+    const cardDef = findCardDef(move.cardId);
+    const cardDmg = cardEffectTotal(cardDef, cardEffectTypes.damage);
+    const cardBlk = cardEffectTotal(cardDef, cardEffectTypes.block);
+    const top = El(tags.div, classes.enemyMoveTop);
+    const picker = SearchablePicker({
+        placeholder: TextOf(eKeys.moveCardPlaceholder),
+        ariaLabel: TextOf(eKeys.moveCard),
+        items: choices,
+        value: move.cardId,
+        onPick: (picked) => updateMove((m) =>
+        {
+            m.cardId = picked;
+            const nextDef = findCardDef(picked);
+            if (nextDef?.type && enemyIntents.includes(nextDef.type))
+            {
+                m.intent = nextDef.type;
+            }
+        }),
+    });
+    top.append(picker);
+    if (cardDef)
+    {
+        top.append(ActionButton(
+            glyphs.inspect,
+            classes.iconBtn,
+            () => SelectStudioCard(cardDef.id),
+            TextOf(eKeys.inspectMoveCard),
+        ));
+    }
+    top.append(ActionButton(glyphs.remove, classes.iconBtn, () => PatchCharacter(characterId, (d) =>
+    {
+        d.enemyProfile.moves.splice(index, 1);
+    }), TextOf(eKeys.remove)));
+    const nums = El(tags.div, classes.enemyMoveNums);
     const intentSelect = El(tags.select, classes.select);
     for (const intent of enemyIntents)
     {
@@ -133,7 +224,7 @@ function buildMoveRow(characterId, move, index)
     }));
     const dmgInput = El(tags.input, classes.input);
     dmgInput.type = inputTypes.number;
-    dmgInput.value = String(move.damage ?? 0);
+    dmgInput.value = String(move.damage || cardDmg || 0);
     dmgInput.title = TextOf(eKeys.moveDamage);
     dmgInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
     {
@@ -155,22 +246,17 @@ function buildMoveRow(characterId, move, index)
     {
         m.maxConsecutive = Math.max(1, Number(streakInput.value) || 1);
     }));
-    const removeBtn = ActionButton(glyphs.remove, classes.ctlBtn, () => PatchCharacter(characterId, (d) =>
+    nums.append(intentSelect, dmgInput, weightInput, streakInput);
+    card.append(top, nums);
+    if (cardDef)
     {
-        d.enemyProfile.moves.splice(index, 1);
-    }), TextOf(eKeys.remove));
-    row.append(
-        textInput(move.cardId, TextOf(eKeys.moveCard), (val) => updateMove((m) =>
-        {
-            m.cardId = val;
-        })),
-        intentSelect,
-        dmgInput,
-        weightInput,
-        streakInput,
-        removeBtn,
-    );
-    return row;
+        card.append(El(tags.div, classes.enemyMoveMeta, TextOf(eKeys.moveCardMeta, {
+            intent: cardDef.type || move.intent,
+            dmg: cardDmg,
+            blk: cardBlk,
+        })));
+    }
+    return card;
 }
 
 function buildMovesBlock(character)
@@ -200,20 +286,34 @@ function buildMovesBlock(character)
     }
     else
     {
+        const choices = cardChoices();
         const colHead = El(tags.div, classes.enemyTableHead);
         colHead.append(
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveCard)),
             El(tags.span, classes.fieldLabel, TextOf(eKeys.moveIntent)),
             El(tags.span, classes.fieldLabel, TextOf(eKeys.moveDamage)),
             El(tags.span, classes.fieldLabel, TextOf(eKeys.moveWeight)),
             El(tags.span, classes.fieldLabel, TextOf(eKeys.moveMaxConsecutive)),
-            El(tags.span, classes.fieldLabel, strings.empty),
         );
         table.append(colHead);
-        moves.forEach((move, idx) => table.append(buildMoveRow(character.id, move, idx)));
+        moves.forEach((move, idx) => table.append(buildMoveRow(character.id, move, idx, choices)));
     }
     wrap.append(head, table);
     return wrap;
+}
+
+function inlineSelect(values, current, labelText, onChange)
+{
+    const select = El(tags.select, classes.select);
+    select.setAttribute(attributes.ariaLabel, labelText);
+    for (const val of optionsWithCurrent(values, current))
+    {
+        const opt = El(tags.option, strings.empty, val || glyphs.minus);
+        opt.value = val;
+        opt.selected = val === current;
+        select.append(opt);
+    }
+    select.addEventListener(DomEvent.Change, () => onChange(select.value));
+    return select;
 }
 
 function buildWeaknessesBlock(character)
@@ -250,18 +350,28 @@ function buildWeaknessesBlock(character)
     {
         const row = El(tags.div, classes.enemyWeakRow);
         row.append(
-            textInput(item.to, TextOf(eKeys.weaknessTo), (val) => PatchCharacter(character.id, (d) =>
-            {
-                d.enemyProfile.weaknesses[index].to = val;
-            })),
-            textInput(item.effect, TextOf(eKeys.weaknessEffect), (val) => PatchCharacter(character.id, (d) =>
-            {
-                d.enemyProfile.weaknesses[index].effect = val;
-            })),
-            ActionButton(glyphs.remove, classes.ctlBtn, () => PatchCharacter(character.id, (d) =>
+            inlineSelect(
+                enemyWeaknessTypes,
+                item.to,
+                TextOf(eKeys.weaknessTo),
+                (val) => PatchCharacter(character.id, (d) =>
+                {
+                    d.enemyProfile.weaknesses[index].to = val;
+                }),
+            ),
+            inlineSelect(
+                enemyWeaknessEffects,
+                item.effect,
+                TextOf(eKeys.weaknessEffect),
+                (val) => PatchCharacter(character.id, (d) =>
+                {
+                    d.enemyProfile.weaknesses[index].effect = val;
+                }),
+            ),
+            ActionButton(glyphs.remove, classes.iconBtn, () => PatchCharacter(character.id, (d) =>
             {
                 d.enemyProfile.weaknesses.splice(index, 1);
-            })),
+            }), TextOf(eKeys.remove)),
         );
         list.append(row);
     });

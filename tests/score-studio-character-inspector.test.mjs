@@ -36,6 +36,8 @@ const {
     '../tools/score-studio/studio/workspace/character/characterSprites.js'
 );
 const {
+    BuildCharacterDiffSummary,
+    SerializeDefeatedArtEntry,
     SerializeEnemySheet,
     SerializePlayerRow,
 } = await import(
@@ -392,4 +394,60 @@ test('BuildPlaySandboxSetup forwards derived playerStats and enemyStats as valid
     assert.equal(setup.enemies[0].maxHp, 64);
 
     assert.deepEqual(ValidateFightSetup(setup), []);
+});
+
+test('SerializeDefeatedArtEntry and BuildCharacterDiffSummary track defeated art and changed fields', () =>
+{
+    const defeated = SerializeDefeatedArtEntry(
+        { file: 'assets/defeated-poses/old.webp', scale: 1 },
+        {
+            id: 'fixtureHero',
+            enemy: false,
+            sprites: {
+                defeated: {
+                    file: 'assets/studio-uploads/fixtureHero/defeated.png',
+                    scale: 1.15,
+                    anchorX: 6,
+                    anchorY: -4,
+                },
+            },
+        },
+    );
+    assert.equal(defeated.file, 'assets/studio-uploads/fixtureHero/defeated.png');
+    assert.equal(defeated.scale, 1.15);
+    assert.equal(defeated.anchorX, 6);
+    assert.equal(defeated.anchorY, -4);
+    assert.equal(defeated.kind, 'player');
+
+    const stock = {
+        id: 'fixtureHero',
+        name: 'Fixture Hero',
+        enemy: false,
+        classId: 'classA',
+        level: 1,
+        attributes: { strength: 2, dexterity: 2, constitution: 2, wisdom: 1, intelligence: 1 },
+        loadout: { mainHand: 'swordA', offHand: '', armor: '', equipSlot: '', relics: [] },
+        deck: { entries: [{ cardId: 'cardA', copies: 2 }] },
+        presentation: { art: 'fixtureHero' },
+        sprites: {},
+    };
+    const edited = {
+        ...stock,
+        name: 'Fixture Hero II',
+        level: 3,
+        attributes: { ...stock.attributes, constitution: 4 },
+        sprites: {
+            defeated: {
+                file: 'assets/studio-uploads/fixtureHero/defeated.png',
+                scale: 1.2,
+            },
+        },
+    };
+    const diff = BuildCharacterDiffSummary(stock, edited);
+    assert.ok(diff.entries.some((row) => row.key === 'header.diffName'));
+    assert.ok(diff.entries.some((row) => row.key === 'header.diffLevel'));
+    assert.ok(diff.entries.some((row) => row.key === 'header.diffAttributes'));
+    assert.ok(diff.entries.some((row) => row.key === 'header.diffDefeated'));
+    assert.ok(diff.targetFiles.includes('games/ashenspire/packs/core/characters.json'));
+    assert.ok(diff.targetFiles.includes('content/source/defeatedArt.json'));
 });

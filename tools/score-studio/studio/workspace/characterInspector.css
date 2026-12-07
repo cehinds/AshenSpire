@@ -1,3 +1,10 @@
+/* Keep workspace toasts anchored bottom-right above the status bar so they never block Inspector controls. */
+.toast-stack {
+  top: auto !important;
+  bottom: 34px;
+  right: 12px;
+}
+
 /* Unified Character Inspector & Character Gallery filter bar styling. */
 .ci-root {
   display: flex;
@@ -61,6 +68,20 @@
   border-color: var(--warn, #e3a73b);
   color: var(--warn, #e3a73b);
   background: rgba(227, 167, 59, 0.12);
+}
+
+.ci-dirty-pill.is-clickable {
+  cursor: pointer;
+}
+
+.ci-dirty-pill.is-clickable:hover {
+  background: rgba(227, 167, 59, 0.24);
+}
+
+.ci-icon-btn {
+  min-width: 26px;
+  padding: 2px 6px;
+  justify-content: center;
 }
 
 .ci-btn {
@@ -161,18 +182,43 @@
 }
 
 .ci-portrait-img {
+  position: relative;
+  z-index: 1;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
 }
 
 .ci-portrait-missing {
+  position: relative;
+  z-index: 2;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 11px;
   color: var(--warn, #e3a73b);
-  background: rgba(227, 167, 59, 0.14);
+  background: rgba(16, 19, 25, 0.82);
+  border: 1px solid rgba(227, 167, 59, 0.4);
   text-align: center;
+}
+
+.ci-portrait-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 3px 6px;
+  font-size: 10px;
+  text-align: center;
+  color: #e6ebf5;
+  background: rgba(12, 15, 22, 0.78);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.ci-portrait-box:hover .ci-portrait-hint {
+  opacity: 1;
 }
 
 .ci-portrait-actions {
@@ -331,9 +377,81 @@
   color: var(--muted, #9aa4b2);
 }
 
+.ci-stat-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
 .ci-stat-value {
   font: 600 15px var(--mono, monospace);
   color: var(--fg, #e6ebf5);
+}
+
+.ci-stat-delta {
+  font: 600 11px var(--mono, monospace);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+.ci-stat-delta.is-pos {
+  color: #5cd68d;
+  background: rgba(92, 214, 141, 0.14);
+}
+
+.ci-stat-delta.is-neg {
+  color: #ef6666;
+  background: rgba(239, 102, 102, 0.14);
+}
+
+.ci-level-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--line, #2a3140);
+  border-radius: 5px;
+  background: var(--bg, #101319);
+}
+
+.ci-level-range {
+  width: 100%;
+  accent-color: var(--accent, #5b8cff);
+}
+
+.ci-diff-list,
+.ci-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(440px, 82vw);
+}
+
+.ci-diff-target {
+  font-size: 11px;
+  color: var(--accent, #8ab0ff);
+  word-break: break-all;
+}
+
+.ci-diff-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--line, #2a3140);
+  border-radius: 4px;
+  background: var(--bg, #101319);
+  font-size: 11.5px;
+}
+
+.ci-diff-field {
+  font-weight: 600;
+  color: var(--muted, #9aa4b2);
+}
+
+.ci-diff-vals {
+  color: var(--fg, #e6ebf5);
+  word-break: break-word;
 }
 
 .ci-breakdown-box {
@@ -517,11 +635,40 @@
   gap: 6px;
 }
 
-.ci-enemy-row {
+.ci-enemy-row.ci-enemy-head {
   display: grid;
-  grid-template-columns: minmax(90px, 1.5fr) minmax(72px, 1fr) 48px 48px 48px auto;
+  grid-template-columns: minmax(84px, 1.2fr) 58px 58px 58px;
   gap: 4px;
   align-items: center;
+}
+
+.ci-enemy-move-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid var(--line, #2a3140);
+  border-radius: 5px;
+  background: var(--bg, #101319);
+}
+
+.ci-enemy-move-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px;
+  align-items: center;
+}
+
+.ci-enemy-move-nums {
+  display: grid;
+  grid-template-columns: minmax(84px, 1.2fr) 58px 58px 58px;
+  gap: 4px;
+  align-items: center;
+}
+
+.ci-enemy-move-meta {
+  font-size: 10.5px;
+  color: var(--muted, #9aa4b2);
 }
 
 .ci-enemy-weak-row {
@@ -660,9 +807,15 @@
 
 .ci-sprite-tile-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
+}
+
+.ci-sprite-tile-head .ci-slot-name {
+  white-space: normal;
+  line-height: 1.2;
 }
 
 .ci-sprite-tile-img {
@@ -684,6 +837,7 @@
 
 .ci-sprite-tile-actions {
   display: flex;
+  justify-content: flex-end;
   gap: 4px;
 }
 
@@ -868,6 +1022,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Keep character gallery portraits cleanly framed (contain) instead of stretching edge-to-edge. */
+.tile[data-tile-kind="character"] .box-art-image {
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
 
 body.ci-drag-item .ci-slot-card:not(.is-disabled),

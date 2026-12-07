@@ -108,6 +108,10 @@ async function run()
         assert.ok(await page.locator('.ci-dirty-pill.is-dirty').isVisible(), 'dirty pill should appear');
 
         // 2b. Portrait drag-and-drop calls upload-art endpoint, updates live preview, and Reset Art works
+        assert.ok(
+            await page.locator('.ci-portrait-box .ci-glyph-fallback').count() === 1,
+            'expected portrait box to include tinted glyph fallback emblem',
+        );
         await dropPngOnSelector(page, '.ci-portrait-box', 'dropped-portrait.png');
         await page.waitForTimeout(250);
         assert.ok(uploadedArtCalls.length >= 1, 'expected portrait drop to POST /__studio/upload-art');
@@ -119,6 +123,24 @@ async function run()
         await page.waitForTimeout(200);
         await dropPngOnSelector(page, '.ci-portrait-box', 'dropped-portrait.png');
         await page.waitForTimeout(250);
+
+        // Verify toast stack is anchored at bottom-right so it never obscures the Inspector header
+        const toastBounds = await page.evaluate(() =>
+        {
+            const stack = document.querySelector('.toast-stack');
+            const bar = document.querySelector('.ci-header-bar');
+            if (!stack || !bar)
+            {
+                return null;
+            }
+            const s = stack.getBoundingClientRect();
+            const b = bar.getBoundingClientRect();
+            return { toastTop: s.top, headerBottom: b.bottom };
+        });
+        assert.ok(
+            toastBounds && toastBounds.toastTop > toastBounds.headerBottom,
+            `toast stack should sit below Inspector header (${JSON.stringify(toastBounds)})`,
+        );
 
         // 2b-ii. Sticky jump bar expands a collapsed section and scrolls cleanly
         assert.ok(await page.locator('.ci-jump-bar').isVisible(), 'sticky jump bar missing');
@@ -141,13 +163,33 @@ async function run()
         await classOptions.nth(pickIndex).click();
         await page.waitForTimeout(200);
 
-        // 3. Level & Attributes -> Live Derived Stats & Formula Breakdown
+        // 3. Level & Attributes -> Live Derived Stats, Delta Badges, Level Scaling Preview & Breakdown
         const hpBefore = Number(await page.locator('.ci-stat-card[data-ci-stat="hp"] .ci-stat-value').textContent());
         const conInc = page.locator('.ci-attr-cell[data-ci-attr="constitution"] button').last();
         await conInc.click();
         await page.waitForTimeout(200);
         const hpAfter = Number(await page.locator('.ci-stat-card[data-ci-stat="hp"] .ci-stat-value').textContent());
         assert.ok(hpAfter > hpBefore, `expected HP to increase on CON +1 (${hpBefore} -> ${hpAfter})`);
+        const hpDelta = await page.locator('.ci-stat-card[data-ci-stat="hp"] .ci-stat-delta').textContent();
+        assert.ok(hpDelta && hpDelta.startsWith('+'), `expected positive HP delta badge, got ${hpDelta}`);
+
+        // Non-destructive level scaling preview slider
+        const previewSlider = page.locator('.ci-level-range');
+        await previewSlider.fill('5');
+        await previewSlider.dispatchEvent('input');
+        await page.waitForTimeout(150);
+        const hpPreview = Number(await page.locator('.ci-stat-card[data-ci-stat="hp"] .ci-stat-value').textContent());
+        assert.ok(hpPreview > hpAfter, `expected Level 5 preview HP > Level 1 HP (${hpAfter} -> ${hpPreview})`);
+        await page.locator('.ci-level-preview button', { hasText: 'Reset Preview' }).click();
+        await page.waitForTimeout(150);
+        const hpRestored = Number(await page.locator('.ci-stat-card[data-ci-stat="hp"] .ci-stat-value').textContent());
+        assert.equal(hpRestored, hpAfter, 'Reset Preview should return derived HP to starting level');
+
+        // Review Changes diff modal from clickable Unsaved pill
+        await page.locator('.ci-dirty-pill.is-clickable').click();
+        await page.waitForSelector('.ci-diff-list', { timeout: 5000 });
+        assert.ok(await page.locator('.ci-diff-row').count() >= 1, 'expected changed fields in Review Changes modal');
+        await page.locator('.modal button', { hasText: 'Cancel' }).first().click();
 
         const breakdownBtn = page.locator('section[data-ci-section="sections.stats"] button', { hasText: 'Breakdown' });
         await breakdownBtn.click();
@@ -267,6 +309,17 @@ async function run()
             await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-head').first().isVisible(),
             'expected labeled column header above Enemy AI Moves',
         );
+        assert.ok(
+            await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-move-card .pane-deck-search').first().isVisible(),
+            'expected searchable card picker inside Enemy AI Moves',
+        );
+        if (await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-weak-row:not(.ci-enemy-head)').count() > 0)
+        {
+            assert.ok(
+                await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-weak-row:not(.ci-enemy-head) select').count() >= 2,
+                'expected structured dropdowns for Enemy Weaknesses',
+            );
+        }
 
         if (process.env.CI_SHOT_ENEMY)
         {
@@ -289,16 +342,20 @@ async function run()
         await page.locator('.ci-header-bar button', { hasText: 'Test in Sandbox' }).click();
         await page.waitForTimeout(300);
 
-        // Return to Character Gallery to create a custom character & verify Save/Reload persistence
+        // Return to Character Gallery to create a custom character via Clone Template modal
         await page.locator('.well-tab', { hasText: 'Gallery' }).first().click();
         await page.waitForSelector('.ci-gallery-bar', { timeout: 8000 });
         await page.locator('.ci-gallery-bar button', { hasText: '+ Character' }).click();
+        await page.waitForSelector('.ci-modal-form', { timeout: 5000 });
+        await page.locator('.ci-modal-form input[type="text"]').fill('Vanguard Clone');
+        await page.locator('.ci-modal-form select').selectOption(firstPlayerId);
+        await page.locator('.modal button', { hasText: 'Create Character' }).click();
         await page.waitForTimeout(250);
         const newName = await page.locator('.d-card input.name-edit').inputValue();
-        assert.ok(newName.length > 0, 'new custom character should open in Inspector');
+        assert.equal(newName, 'Vanguard Clone', 'cloned custom character should open in Inspector');
 
         // Save draft & verify disk save endpoint payload + reload persistence
-        await page.locator('.ci-header-bar button', { hasText: 'Save' }).click();
+        await page.locator('.ci-header-bar').getByRole('button', { name: 'Save', exact: true }).click();
         await page.waitForTimeout(350);
         assert.ok(saveFileCalls.length >= 1, 'expected Save button to invoke PUT /__content/file');
         assert.ok(

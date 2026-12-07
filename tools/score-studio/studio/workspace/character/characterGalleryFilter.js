@@ -4,16 +4,21 @@ import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
+import { state } from '../../studioState.js';
 import { El } from '../kit/el.js';
+import { CustomModal } from '../kit/modal.js';
+import { WorkspaceToast } from '../kit/toast.js';
 import { NotifyGalleryFilter } from '../gallery/galleryFilterState.js';
-import { CreateRecord } from '../kinds/kindActions.js';
+import { BuiltinRecordsOf } from '../kinds/kindRecords.js';
 import { ShowInspectedRecord } from '../inspector/inspectorState.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { CreateCharacterFromTemplate } from './characterModel.js';
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
 const {
     tags,
+    inputTypes,
     attributes,
     classes,
     characterKinds,
@@ -21,7 +26,7 @@ const {
     kindId,
     strings,
 } = config;
-const { gallery: gKeys } = textKeys;
+const { gallery: gKeys, header: hKeys } = textKeys;
 
 const filterState = {
     kind: characterKinds.all,
@@ -130,6 +135,90 @@ function buildFilterSelect(labelText, allLabel, options, current, onChange)
     return select;
 }
 
+function templateOptions()
+{
+    const seen = new Set();
+    const out = [];
+    for (const row of [...BuiltinRecordsOf(kindId), ...(state.characterOverrides ?? [])])
+    {
+        if (!row?.id || seen.has(row.id))
+        {
+            continue;
+        }
+        seen.add(row.id);
+        out.push({
+            value: row.id,
+            label: row.name || row.id,
+        });
+    }
+    return out;
+}
+
+async function openCreateCharacterModal()
+{
+    let selectedEnemy = filterState.kind === characterKinds.enemy;
+    const result = await CustomModal({
+        title: TextOf(gKeys.createTitle),
+        confirm: TextOf(gKeys.createConfirm),
+        cancel: TextOf(hKeys.cancel),
+        fill: (box) =>
+        {
+            const form = El(tags.div, classes.modalForm);
+            const nameInput = El(tags.input, classes.input);
+            nameInput.type = inputTypes.text;
+            nameInput.placeholder = TextOf(gKeys.createNamePlaceholder);
+            const kindSeg = El(tags.div, classes.segmented);
+            const playerBtn = ActionButton(TextOf(gKeys.player), classes.segBtn, () =>
+            {
+                selectedEnemy = false;
+                playerBtn.classList.add(classes.segActive);
+                enemyBtn.classList.remove(classes.segActive);
+            });
+            const enemyBtn = ActionButton(TextOf(gKeys.enemy), classes.segBtn, () =>
+            {
+                selectedEnemy = true;
+                enemyBtn.classList.add(classes.segActive);
+                playerBtn.classList.remove(classes.segActive);
+            });
+            playerBtn.classList.toggle(classes.segActive, !selectedEnemy);
+            enemyBtn.classList.toggle(classes.segActive, selectedEnemy);
+            kindSeg.append(playerBtn, enemyBtn);
+            const templateSelect = buildFilterSelect(
+                TextOf(gKeys.createTemplateLabel),
+                TextOf(gKeys.createBlankTemplate),
+                templateOptions(),
+                strings.empty,
+                () => {},
+            );
+            const nameWrap = El(tags.div, classes.field);
+            nameWrap.append(El(tags.label, classes.fieldLabel, TextOf(gKeys.createNameLabel)), nameInput);
+            const kindWrap = El(tags.div, classes.field);
+            kindWrap.append(El(tags.label, classes.fieldLabel, TextOf(gKeys.createKindLabel)), kindSeg);
+            const tplWrap = El(tags.div, classes.field);
+            tplWrap.append(El(tags.label, classes.fieldLabel, TextOf(gKeys.createTemplateLabel)), templateSelect);
+            form.append(nameWrap, kindWrap, tplWrap);
+            box.append(form);
+            return {
+                read: () => ({
+                    name: nameInput.value.trim(),
+                    enemy: selectedEnemy,
+                    templateId: templateSelect.value,
+                }),
+                focus: () => nameInput.focus(),
+                enterConfirms: true,
+            };
+        },
+    });
+    if (!result)
+    {
+        return;
+    }
+    const created = CreateCharacterFromTemplate(result);
+    ShowInspectedRecord(kindId, created.id);
+    RevealPane(inspector.ids.properties);
+    WorkspaceToast(TextOf(gKeys.createdToast, { name: created.name }), null);
+}
+
 /** Builds the Character Gallery filter bar (All/Player/Enemy, Class, Tier, + Character). */
 export function CharacterGalleryFilterBar()
 {
@@ -159,12 +248,7 @@ export function CharacterGalleryFilterBar()
     const createBtn = ActionButton(
         TextOf(gKeys.newCharacter),
         classes.primaryBtn,
-        () =>
-        {
-            const created = CreateRecord(kindId, {});
-            ShowInspectedRecord(kindId, created.id);
-            RevealPane(inspector.ids.properties);
-        },
+        () => openCreateCharacterModal(),
         TextOf(gKeys.newCharacterTip),
     );
     bar.append(buildKindPills(), classSelect, tierSelect, createBtn);
