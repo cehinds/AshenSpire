@@ -131,6 +131,27 @@ function effectScoreRow(def, effect)
     };
 }
 
+function attributeScoreRow(effect)
+{
+    const status = effect.target === SELF_TARGET
+        ? state.scoring.statuses?.[effect.attribute]
+        : null;
+    const rawAmount = effect.amount ?? 1;
+    return {
+        part: status
+            ? effect.attribute
+            : null,
+        count: Math.abs(rawAmount),
+        unitWeight: status?.weight,
+        per: 1,
+        sign: rawAmount < 0
+            ? -1
+            : 1,
+        exact: false,
+        capAt: null,
+    };
+}
+
 function effectRowFor(def, effect)
 {
     if (effect.op === EffectOp.applyStatus)
@@ -140,6 +161,10 @@ function effectRowFor(def, effect)
     if (effect.op === EffectOp.gainBarrier)
     {
         return barrierScoreRow(effect);
+    }
+    if (effect.op === 'changeAttribute' && typeof effect.attribute === 'string')
+    {
+        return attributeScoreRow(effect);
     }
     return effectScoreRow(def, effect);
 }

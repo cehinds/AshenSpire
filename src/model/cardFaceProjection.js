@@ -288,7 +288,7 @@ function computedFaceProjection(def, { lines, authoredHtml, registries, effects,
     return {
       clauses: triggerClauses,
       hiddenDownsides: [],
-      maxLines: FACE_EFFECT_LINES,
+      maxLines: Math.min(6, Math.max(FACE_EFFECT_LINES, triggerClauses.length)),
       omitted: false,
     };
   }

@@ -191,35 +191,29 @@ function attributeButton(binding, row, part)
 
 function durationButton(binding, row, part)
 {
-    const choices = [
-        { value: false, label: triggerWords(wordIds.durationCombat) },
-        { value: true, label: triggerWords(wordIds.durationTurn) },
-    ];
     const current = Boolean(part.thisTurn);
-    return styledValueButton(
-        labelOf(choices, current),
-        triggerWords(wordIds.durationTip),
-        (anchor) => pickValue(
-            anchor,
-            choices,
-            current,
-            (thisTurn) => changeValue(
-                binding,
-                part.name,
-                current,
-                {
-                    value: thisTurn,
-                    shown: labelOf(choices, thisTurn),
-                },
-                () => binding.edit(
-                    (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'thisTurn', thisTurn),
-                ),
-            ),
-            wordIds.searchDuration,
-            { searchable: false },
-        ),
-        'trigger-duration-pick',
-    );
+    const label = current
+        ? triggerWords(wordIds.durationTurn)
+        : triggerWords(wordIds.durationCombat);
+    const nextLabel = current
+        ? triggerWords(wordIds.durationCombat)
+        : triggerWords(wordIds.durationTurn);
+    const button = El(tags.button, 'ctl val trigger-ctl trigger-duration-pick', label);
+    button.type = 'button';
+    button.title = `${triggerWords(wordIds.durationTip)} Click to switch to ${nextLabel}.`;
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        const next = !current;
+        binding.edit(
+            (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'thisTurn', next),
+        );
+        binding.announce(triggerWords(wordIds.changed, {
+            [tokens.name]: part.name,
+            [tokens.value]: nextLabel,
+        }));
+    });
+    return button;
 }
 
 function statusParamButton(binding, row, part)

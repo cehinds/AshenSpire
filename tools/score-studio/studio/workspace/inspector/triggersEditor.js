@@ -282,7 +282,18 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
     if (isCollapsed)
     {
         const countWord = row.effects.length === 1 ? '1 effect' : `${row.effects.length} effects`;
-        center.append(El(tags.span, 'trigger-collapsed-meta', `${countWord} · ${limitSummaryText(row)}`));
+        const metaParts = [countWord];
+        if (row.conditions?.length)
+        {
+            const combo = row.conditions.length > 1 ? ` (${row.combinator === 'any' ? 'ANY' : 'ALL'})` : '';
+            metaParts.push(`${row.conditions.length} IF${combo}`);
+        }
+        if (row.advanced?.chancePct < 100)
+        {
+            metaParts.push(`${row.advanced.chancePct}%`);
+        }
+        metaParts.push(limitSummaryText(row));
+        center.append(El(tags.span, 'trigger-collapsed-meta', metaParts.join(' · ')));
     }
     section.append(
         leftGroup,

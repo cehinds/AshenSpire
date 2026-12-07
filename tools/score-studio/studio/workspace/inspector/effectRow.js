@@ -127,31 +127,29 @@ function attributePicker(card, row)
     };
 }
 
-function durationPicker(card, row)
+function durationToggleButton(card, row)
 {
-    const choices = [
-        { value: false, label: triggerWords('durationCombat') },
-        { value: true, label: triggerWords('durationTurn') },
-    ];
     const current = Boolean(row.thisTurn);
-    return (anchor) => ValuePicker(
-        anchor,
-        choices,
-        current,
-        (thisTurn) =>
-        {
-            if (thisTurn === current)
-            {
-                return;
-            }
-            FeatureEdits.setField(card.id, row.index, 'thisTurn', thisTurn);
-            ToastWithUndo(triggerWords('changed', {
-                name: row.name,
-                value: labelOf(choices, thisTurn),
-            }));
-        },
-        { searchable: false },
-    );
+    const label = current
+        ? triggerWords('durationTurn')
+        : triggerWords('durationCombat');
+    const nextLabel = current
+        ? triggerWords('durationCombat')
+        : triggerWords('durationTurn');
+    const button = El(tags.button, `${classes.ctl} ${classes.val} effect-duration-toggle`, label);
+    button.type = 'button';
+    button.title = `${triggerWords('durationTip')} Click to switch to ${nextLabel}.`;
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        const next = !current;
+        FeatureEdits.setField(card.id, row.index, 'thisTurn', next);
+        ToastWithUndo(triggerWords('changed', {
+            name: row.name,
+            value: nextLabel,
+        }));
+    });
+    return button;
 }
 
 function statusParamPicker(card, row)
@@ -232,7 +230,6 @@ function pickerOf(card, row)
         name: effectSwapPicker(card, row),
         target: targetPicker(card, row),
         attribute: attributePicker(card, row),
-        duration: durationPicker(card, row),
         statusParam: statusParamPicker(card, row),
         stance: stancePicker(card, row),
         cardParam: cardParamPicker(card, row),
@@ -325,10 +322,7 @@ function extraInlineButtons(row, picker)
     }
     if (row.thisTurn !== null)
     {
-        const label = row.thisTurn
-            ? triggerWords('durationTurn')
-            : triggerWords('durationCombat');
-        nodes.push(valueButton(label, triggerWords('durationTip'), picker.duration));
+        nodes.push(durationToggleButton(card, row));
     }
     return nodes;
 }
