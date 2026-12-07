@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-07
 
-- **Score Studio Game Rules single-column collapsible accordion layout** ([#3357](https://github.com/cehinds/AshenSpire/pull/3357), `0.7.5.592`). Replaces the cramped 2-column list/form split inside Game Rules with one full-width scrollable column of collapsible VS Code Settings-style section cards that expand their form inline on click, and hides the Balance impact banner on non-balance sections like Studio settings when no balance changes exist.
+- **Score Studio Game Rules single-column collapsible accordion layout** ([#3357](https://github.com/cehinds/AshenSpire/pull/3357), `0.7.5.594`). Replaces the cramped 2-column list/form split inside Game Rules with one full-width scrollable column of collapsible VS Code Settings-style section cards that expand their form inline on click, and hides the Balance impact banner on non-balance sections like Studio settings when no balance changes exist.
 
 ## 2026-12-06
 
