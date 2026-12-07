@@ -27,6 +27,8 @@ import {
 } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -43,6 +45,7 @@ const {
 } = config;
 const { loadout: lKeys, sections: secKeys } = textKeys;
 const expandedSlots = new Set();
+const swapOpenSlots = new Set();
 
 function findArmament(id)
 {
@@ -102,7 +105,11 @@ function studioItemKeyFor(kind, piece, classId)
         const found = state.items.find((item) => item.kind === itemKinds.armour
             && item.pieceId === piece.id
             && (!cls || item.classId === cls));
-        return found?.key ?? [itemKinds.armour, [cls, piece.id].join(separators.dot)].join(separators.colon);
+        const fallbackKey = [
+            itemKinds.armour,
+            [cls, piece.id].join(separators.dot),
+        ].join(separators.colon);
+        return found?.key ?? fallbackKey;
     }
     return [kind, piece.id].join(separators.colon);
 }
@@ -132,9 +139,9 @@ function readDroppedItemId(event)
     }
     if (trimmed.includes(separators.colon))
     {
-        const after = trimmed.split(separators.colon)[1] ?? strings.empty;
+        const after = trimmed.split(separators.colon)[ciNums.one] ?? strings.empty;
         return after.includes(separators.dot)
-            ? after.split(separators.dot)[1]
+            ? after.split(separators.dot)[ciNums.one]
             : after;
     }
     return trimmed;
@@ -243,6 +250,7 @@ function buildSlotActions({
     classId,
     onClear,
     detailNode,
+    pickerRow,
 })
 {
     const actions = El(tags.div, classes.slotActions);
@@ -269,6 +277,29 @@ function buildSlotActions({
         },
         TextOf(lKeys.expand),
     );
+    const swapBtn = ActionButton(
+        TextOf(lKeys.swap),
+        classes.ctlBtn,
+        () =>
+        {
+            const next = !swapOpenSlots.has(slotKey);
+            if (next)
+            {
+                swapOpenSlots.add(slotKey);
+            }
+            else
+            {
+                swapOpenSlots.delete(slotKey);
+            }
+            if (pickerRow)
+            {
+                pickerRow.hidden = !next;
+            }
+            swapBtn.classList.toggle(classes.segActive, next);
+        },
+        TextOf(lKeys.swapTip),
+    );
+    swapBtn.classList.toggle(classes.segActive, swapOpenSlots.has(slotKey));
     const inspectBtn = ActionButton(
         TextOf(lKeys.inspectItem),
         classes.ctlBtn,
@@ -279,8 +310,19 @@ function buildSlotActions({
         classes.ctlBtn,
         () => OpenCodeLocation(itemCodePlace(kind, piece)),
     );
-    const clearBtn = ActionButton(glyphs.remove, classes.ctlBtn, onClear, TextOf(lKeys.clear));
-    actions.append(expandBtn, inspectBtn, codeBtn, clearBtn);
+    const clearBtn = ActionButton(
+        glyphs.remove,
+        classes.ctlBtn,
+        onClear,
+        TextOf(lKeys.clear),
+    );
+    actions.append(
+        expandBtn,
+        swapBtn,
+        inspectBtn,
+        codeBtn,
+        clearBtn,
+    );
     return actions;
 }
 
@@ -300,6 +342,7 @@ function buildEquipmentSlotCard({
     const card = El(tags.div, classes.slotCard);
     card.dataset[attributes.slotData] = slotKey;
     card.classList.toggle(classes.slotDisabled, Boolean(disabled));
+    card.classList.toggle(classes.slotEmpty, !piece);
     const head = El(tags.div, classes.slotHeader);
     const thumb = buildThumbNode(itemThumbnailFor(kind, piece, classId), piece?.name || slotLabel);
     const info = El(tags.div, classes.slotInfo);
@@ -311,6 +354,27 @@ function buildEquipmentSlotCard({
     const detail = piece
         ? buildSlotDetailNode(kind, piece, expandedSlots.has(slotKey))
         : null;
+    let pickerRow = null;
+    if (!(disabled && disabledNote))
+    {
+        pickerRow = El(tags.div, classes.slotPickerRow);
+        pickerRow.append(SearchablePicker({
+            placeholder: TextOf(lKeys.pickPlaceholder),
+            ariaLabel: slotLabel,
+            items: choices,
+            value: piece?.id || strings.empty,
+            onPick: (pickedId) =>
+            {
+                swapOpenSlots.delete(slotKey);
+                onAssign(pickedId);
+            },
+        }));
+        if (piece && !swapOpenSlots.has(slotKey))
+        {
+            pickerRow.hidden = ciFlags.yes;
+        }
+        bindSlotDrop(card, slotLabel, onAssign);
+    }
     if (piece && detail)
     {
         head.append(buildSlotActions({
@@ -320,6 +384,7 @@ function buildEquipmentSlotCard({
             classId,
             onClear,
             detailNode: detail,
+            pickerRow,
         }));
     }
     card.append(head);
@@ -327,18 +392,9 @@ function buildEquipmentSlotCard({
     {
         card.append(El(tags.div, classes.noteBanner, disabledNote));
     }
-    else
+    else if (pickerRow)
     {
-        const pickerRow = El(tags.div, classes.slotPickerRow);
-        pickerRow.append(SearchablePicker({
-            placeholder: TextOf(lKeys.pickPlaceholder),
-            ariaLabel: slotLabel,
-            items: choices,
-            value: piece?.id || strings.empty,
-            onPick: onAssign,
-        }));
         card.append(pickerRow);
-        bindSlotDrop(card, slotLabel, onAssign);
     }
     if (detail)
     {
@@ -368,10 +424,10 @@ function armourChoices(classId)
         {
             if (seen.has(piece.id))
             {
-                return false;
+                return ciFlags.no;
             }
             seen.add(piece.id);
-            return true;
+            return ciFlags.yes;
         })
         .map((piece) => ({
             id: piece.id,
@@ -478,23 +534,34 @@ function buildRelicsBlock(character, choices)
     return wrap;
 }
 
-function buildFlaskInput(character, labelText, fieldKey, current)
+function buildFlaskInput(
+    character,
+    labelText,
+    fieldKey,
+    current,
+)
 {
     const wrap = El(tags.div, classes.field);
     const input = El(tags.input, classes.input);
     input.type = inputTypes.number;
     input.min = strings.zeroText;
-    input.value = String(current ?? 0);
+    input.value = String(current ?? ciNums.zero);
     input.setAttribute(attributes.ariaLabel, labelText);
     input.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (draft) =>
     {
-        draft.loadout.flasks[fieldKey] = Math.max(0, Math.round(Number(input.value) || 0));
+        const rawVal = Math.round(Number(input.value) || ciNums.zero);
+        draft.loadout.flasks[fieldKey] = Math.max(ciNums.zero, rawVal);
     }));
     wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
     return wrap;
 }
 
-function buildCardSlotRow(labelText, cardId, cardItems, onPick)
+function buildCardSlotRow(
+    labelText,
+    cardId,
+    cardItems,
+    onPick,
+)
 {
     const wrap = El(tags.div, classes.fieldFull);
     wrap.append(El(tags.label, classes.fieldLabel, labelText));
@@ -510,7 +577,11 @@ function buildCardSlotRow(labelText, cardId, cardItems, onPick)
     {
         row.append(
             ActionButton(glyphs.inspect, classes.ctlBtn, () => SelectStudioCard(cardId)),
-            ActionButton(glyphs.code, classes.ctlBtn, () => OpenRecordJson(config.cardKindId, cardId)),
+            ActionButton(
+                glyphs.code,
+                classes.ctlBtn,
+                () => OpenRecordJson(config.cardKindId, cardId),
+            ),
         );
     }
     wrap.append(row);
@@ -528,22 +599,42 @@ function buildPlayerExtrasBlock(character)
         badge: card.type || strings.empty,
     }));
     grid.append(
-        buildFlaskInput(character, TextOf(lKeys.hpFlasks), config.statIds.hp, character.loadout.flasks?.hp),
-        buildFlaskInput(character, TextOf(lKeys.manaFlasks), config.derivedRuleIds.mp, character.loadout.flasks?.mana),
-        buildCardSlotRow(TextOf(lKeys.abilityCard), character.loadout.abilityCard, cardItems, (val) =>
-        {
-            PatchCharacter(character.id, (draft) =>
+        buildFlaskInput(
+            character,
+            TextOf(lKeys.hpFlasks),
+            config.statIds.hp,
+            character.loadout.flasks?.hp,
+        ),
+        buildFlaskInput(
+            character,
+            TextOf(lKeys.manaFlasks),
+            config.derivedRuleIds.mp,
+            character.loadout.flasks?.mana,
+        ),
+        buildCardSlotRow(
+            TextOf(lKeys.abilityCard),
+            character.loadout.abilityCard,
+            cardItems,
+            (val) =>
             {
-                draft.loadout.abilityCard = val;
-            });
-        }),
-        buildCardSlotRow(TextOf(lKeys.signatureCard), character.loadout.signatureCard, cardItems, (val) =>
-        {
-            PatchCharacter(character.id, (draft) =>
+                PatchCharacter(character.id, (draft) =>
+                {
+                    draft.loadout.abilityCard = val;
+                });
+            },
+        ),
+        buildCardSlotRow(
+            TextOf(lKeys.signatureCard),
+            character.loadout.signatureCard,
+            cardItems,
+            (val) =>
             {
-                draft.loadout.signatureCard = val;
-            });
-        }),
+                PatchCharacter(character.id, (draft) =>
+                {
+                    draft.loadout.signatureCard = val;
+                });
+            },
+        ),
     );
     const featWrap = El(tags.div, classes.fieldFull);
     featWrap.append(El(tags.label, classes.fieldLabel, TextOf(lKeys.skillFeats)));
@@ -551,10 +642,15 @@ function buildPlayerExtrasBlock(character)
     for (const featId of character.loadout.skillFeats ?? [])
     {
         const chip = El(tags.span, classes.chip, featId);
-        chip.append(ActionButton(glyphs.remove, classes.chipRemove, () => PatchCharacter(character.id, (d) =>
-        {
-            d.loadout.skillFeats = (d.loadout.skillFeats ?? []).filter((id) => id !== featId);
-        })));
+        const rmFeat = ActionButton(
+            glyphs.remove,
+            classes.chipRemove,
+            () => PatchCharacter(character.id, (d) =>
+            {
+                d.loadout.skillFeats = (d.loadout.skillFeats ?? []).filter((id) => id !== featId);
+            }),
+        );
+        chip.append(rmFeat);
         chips.append(chip);
     }
     const featItems = (registries.classSkillFeats ?? []).map((feat) => ({
@@ -679,6 +775,16 @@ export function BuildLoadoutSection(character)
             cards: syncInfo.cards,
         })));
     }
-    const meta = [character.loadout.mainHand, character.loadout.armor].filter(Boolean).join(separators.comma);
-    return SectionCard(secKeys.loadout, TextOf(secKeys.loadout), meta, nodes);
+    const meta = [
+        character.loadout.mainHand,
+        character.loadout.armor,
+    ]
+        .filter(Boolean)
+        .join(separators.comma);
+    return SectionCard(
+        secKeys.loadout,
+        TextOf(secKeys.loadout),
+        meta,
+        nodes,
+    );
 }

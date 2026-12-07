@@ -344,7 +344,212 @@ function checkWeaponRanges(rows, file)
     });
 }
 
-function checkSpellTraditions(data, file)
+function assertPlainObject(value, file, label)
+{
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+    {
+        bthrow(`${file}: ${label} must be a JSON object`);
+    }
+}
+
+function assertFiniteNumbers(obj, keys, file)
+{
+    for (const key of keys)
+    {
+        if (!Number.isFinite(obj[key]))
+        {
+            bthrow(`${file}: '${key}' must be a finite number`);
+        }
+    }
+}
+
+function assertNonEmptyStrings(obj, keys, file)
+{
+    for (const key of keys)
+    {
+        if (typeof obj[key] !== 'string' || !obj[key].length)
+        {
+            bthrow(`${file}: '${key}' must be a non-empty string`);
+        }
+    }
+}
+
+function checkLevelsConfig(data, file)
+{
+    assertPlainObject(data, file, 'root');
+    if (
+        !Array.isArray(data.allowedLevelFields)
+        || !data.allowedLevelFields.length
+        || data.allowedLevelFields.some(field => typeof field !== 'string' || !field.length)
+    )
+    {
+        bthrow(`${file}: 'allowedLevelFields' must be a non-empty array of strings`);
+    }
+    assertFiniteNumbers(
+        data,
+        [
+            'defaultAct',
+            'defaultActCount',
+            'defaultFloor',
+            'defaultLevel',
+            'defaultSeed',
+            'defaultHpMult',
+            'defaultDamageMult',
+            'minEnemyCountFallback',
+            'maxEnemyCountFallback',
+            'stepIncrement',
+            'zero',
+            'percentScale',
+            'roundTenths',
+            'roundHundredths',
+            'minFightsPerPoint',
+            'maxFightsPerPoint',
+        ],
+        file,
+    );
+    assertNonEmptyStrings(
+        data,
+        ['defaultPool', 'elitePool', 'bossPool', 'reactionDeclineChoice'],
+        file,
+    );
+    for (const section of [
+        'progressionModes',
+        'fallbackStats',
+        'fallbackPerLevel',
+        'moveOps',
+        'crBreakdownLabels',
+        'statusIds',
+        'compositionStrategies',
+        'curveFloors',
+        'outcomes',
+        'intents',
+        'reasons',
+    ])
+    {
+        assertPlainObject(data[section], file, section);
+    }
+    if (!Array.isArray(data.crBands) || !data.crBands.length)
+    {
+        bthrow(`${file}: 'crBands' must be a non-empty array`);
+    }
+    if (!Array.isArray(data.largeSizes) || !data.largeSizes.length)
+    {
+        bthrow(`${file}: 'largeSizes' must be a non-empty array`);
+    }
+}
+
+function checkAttributeMigrationConfig(data, file)
+{
+    assertPlainObject(data, file, 'root');
+    assertNonEmptyStrings(
+        data,
+        [
+            'planName',
+            'defaultPolicy',
+            'disclosure',
+            'icon',
+            'idSanitizePattern',
+            'sourceSplitPattern',
+            'sourceJoinSeparator',
+            'senseTemplate',
+            'senseIdToken',
+            'newRowIdPrefix',
+            'newRowLabelPrefix',
+            'newRowShortPrefix',
+        ],
+        file,
+    );
+    assertFiniteNumbers(
+        data,
+        [
+            'startingValue',
+            'initialOrder',
+            'orderStep',
+            'shortLabelLength',
+            'firstSliceIndex',
+            'capitalizeIndex',
+            'capitalizeTailIndex',
+            'minMappingRows',
+            'spliceDeleteCount',
+        ],
+        file,
+    );
+    for (const patternKey of ['idSanitizePattern', 'sourceSplitPattern'])
+    {
+        try
+        {
+            new RegExp(data[patternKey]);
+        }
+        catch (err)
+        {
+            bthrow(`${file}: invalid regex in '${patternKey}': ${err.message}`);
+        }
+    }
+    if (
+        !Array.isArray(data.mergePolicies)
+        || !data.mergePolicies.length
+        || data.mergePolicies.some(policy => typeof policy !== 'string' || !policy.length)
+    )
+    {
+        bthrow(`${file}: 'mergePolicies' must be a non-empty array of strings`);
+    }
+    assertPlainObject(data.policyIds, file, 'policyIds');
+    assertPlainObject(data.defaultFiveToFourMigration, file, 'defaultFiveToFourMigration');
+    if (
+        !Array.isArray(data.derivedNonAttrKeys)
+        || !data.derivedNonAttrKeys.length
+        || data.derivedNonAttrKeys.some(key => typeof key !== 'string' || !key.length)
+    )
+    {
+        bthrow(`${file}: 'derivedNonAttrKeys' must be a non-empty array of strings`);
+    }
+    if (
+        !Array.isArray(data.palette)
+        || !data.palette.length
+        || data.palette.some(color => typeof color !== 'string' || !color.length)
+    )
+    {
+        bthrow(`${file}: 'palette' must be a non-empty array of color strings`);
+    }
+}
+
+function checkRewardSettlementConfig(data, file)
+{
+    assertPlainObject(data, file, 'root');
+    assertNonEmptyStrings(
+        data,
+        [
+            'dynamicInstancePrefix',
+            'instanceDelimiter',
+            'instanceKindSegment',
+            'flaskChargeSuffix',
+            'summarySeparator',
+            'spoilsTag',
+            'spoilsLineClass',
+        ],
+        file,
+    );
+    assertFiniteNumbers(
+        data,
+        [
+            'chargeStep',
+            'minCount',
+            'defaultStampAct',
+            'defaultStampFloor',
+            'defaultFightsWon',
+            'defaultFlaskAmount',
+            'defaultXpAmount',
+            'defaultFeatAmount',
+        ],
+        file,
+    );
+    assertPlainObject(data.spoilKinds, file, 'spoilKinds');
+    assertPlainObject(data.stringKeys, file, 'stringKeys');
+    assertNonEmptyStrings(data.spoilKinds, Object.keys(data.spoilKinds), file);
+    assertNonEmptyStrings(data.stringKeys, Object.keys(data.stringKeys), file);
+}
+
+function checkSpellTraditions(data, file, attributeIds = null)
 {
     const allowed = [
         'version',
@@ -380,7 +585,8 @@ function checkSpellTraditions(data, file)
                 !['label', 'attribute', 'offense', 'support'].includes(key)
             )
             || typeof row.label !== 'string' || !row.label.trim()
-            || !['intelligence', 'wisdom'].includes(row.attribute)
+            || typeof row.attribute !== 'string' || !row.attribute.trim()
+            || (Array.isArray(attributeIds) && attributeIds.length > 0 && !attributeIds.includes(row.attribute))
             || ![row.offense, row.support].every(value => Number.isInteger(value) && value > 0)
         )
         {
@@ -513,9 +719,23 @@ function compileDir(srcDir, outDir, { write } = {})
         {
             checkWeaponRanges(data, file);
         }
+        if (name === 'levelsConfig')
+        {
+            checkLevelsConfig(data, file);
+        }
+        if (name === 'attributeMigrationConfig')
+        {
+            checkAttributeMigrationConfig(data, file);
+        }
+        if (name === 'rewardSettlementConfig')
+        {
+            checkRewardSettlementConfig(data, file);
+        }
         if (name === 'spellTraditions')
         {
-            checkSpellTraditions(data, file);
+            const attrRows = parsed.get('attributes');
+            const attrIds = Array.isArray(attrRows) ? attrRows.map(row => row?.id).filter(Boolean) : null;
+            checkSpellTraditions(data, file, attrIds);
         }
         if (name === 'nodes')
         {

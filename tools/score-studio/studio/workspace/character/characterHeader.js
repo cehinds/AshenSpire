@@ -31,10 +31,24 @@ import {
 } from './characterModel.js';
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
-const { classes: inspClasses, tags: inspTags, attributes: inspAttrs, record: layout } = inspector;
-const { classes, glyphs, kindId, separators, strings } = config;
+const {
+    classes: inspClasses,
+    tags: inspTags,
+    attributes: inspAttrs,
+    record: layout,
+} = inspector;
+const {
+    numbers: ciNums,
+    flags: ciFlags,
+    classes,
+    glyphs,
+    kindId,
+    defaults,
+    separators,
+    strings,
+} = config;
 const { header: hKeys } = textKeys;
-const REDO_STEP = 1;
+const REDO_STEP = defaults.redoStep;
 
 function commitName(character, nextName)
 {
@@ -115,9 +129,9 @@ async function openReviewDiffModal(character)
         {
             box.append(wrap);
             return {
-                read: () => true,
+                read: () => ciFlags.yes,
                 focus: (confirm) => confirm?.focus(),
-                enterConfirms: true,
+                enterConfirms: ciFlags.yes,
             };
         },
     });
@@ -164,11 +178,11 @@ function handleTestSandbox(character)
     const patch = character.enemy
         ? {
             enemyId: character.id,
-            customActive: true,
+            customActive: ciFlags.yes,
         }
         : {
             classId: character.classId || character.id,
-            customActive: true,
+            customActive: ciFlags.yes,
         };
     UpdateSandboxScenario(patch);
     ShowGame();
@@ -198,7 +212,7 @@ async function handleDelete(character)
         text: TextOf(hKeys.confirmDeleteBody, { name: character.name }),
         confirm: TextOf(hKeys.confirmDeleteButton),
         cancel: TextOf(hKeys.cancel),
-        danger: true,
+        danger: ciFlags.yes,
     });
     if (ok)
     {
@@ -218,7 +232,7 @@ function buildMoreMenu(character, target)
         {
             icon: glyphs.remove,
             label: TextOf(hKeys.delete),
-            danger: true,
+            danger: ciFlags.yes,
             run: character.builtin
                 ? undefined
                 : () => handleDelete(character),
@@ -233,7 +247,7 @@ function buildActionToolbar(character, isDirty)
     const bar = El(inspTags.div, classes.headerBar);
     const saveBtn = ActionButton(
         TextOf(hKeys.save),
-        classes.primaryBtn,
+        isDirty ? classes.primaryBtn : classes.cleanSaveBtn,
         () => handleSave(character),
         TextOf(hKeys.saveTip),
     );
@@ -264,7 +278,7 @@ function buildActionToolbar(character, isDirty)
     );
     const sandboxBtn = ActionButton(
         TextOf(hKeys.testSandbox),
-        classes.primaryBtn,
+        classes.accentBtn,
         () => handleTestSandbox(character),
         TextOf(hKeys.testSandboxTip),
     );

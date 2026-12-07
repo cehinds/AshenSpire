@@ -91,7 +91,8 @@ import { CreatePreparedRun } from './services/runBirth.js';
 import { CreateRunPersistence } from './services/runPersistence.js';
 import { openOfflinePlay } from './ui/components/offlinePlay.js';
 import { modalOpen, onModalsClosed } from './ui/modalState.js';
-import { rollEncounter, rollRuneReward } from './engine/encounters.js';
+import { rollEncounter, rollRuneReward, RollDynamicCombatRewards } from './engine/encounters.js';
+import { ApplyDynamicSpoilsToRun } from './model/rewardRules.js';
 import { configuredShopKind, ConfiguredTraderOffersSmith, ConfiguredTraderDock } from './model/gameProfileShopKind.js';
 import { commitGameProfileShopSale } from './model/gameProfileShopSales.js';
 import { blacksmithVisitStock } from './engine/shopKinds.js';
@@ -104,6 +105,7 @@ import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
 import { refreshHudQuickSettings } from './ui/components/hudQuickSettings.js';
+import { InitUiLayoutRuntime } from './ui/uiLayoutRuntime.js';
 import { mountProfileNotice } from './ui/screens/profileNotice.js';
 import { openProfileArchive } from './ui/screens/profileArchive.js';
 import { mountCustomize } from './ui/screens/customize.js';
@@ -657,6 +659,7 @@ function applyRestoredSettings(restored) {
   activeMeta.settings = activeSettings;
   applyDisplaySettings(settings); // sprites, contrast, motion, text size, shake, motif
   applyUiScale(settings);         // UI zoom / Auto fit
+  InitUiLayoutRuntime(() => app?.dataset?.screen);
   if (settings.bindings) setBindings(settings.bindings);
   if (settings.keyBindings) setKeyBindings(settings.keyBindings);
   refreshHudQuickSettings(app, settings);
@@ -2505,15 +2508,76 @@ async function onCombatEnd(result, combat, enc) {
   // The receipt reflects the settled (rate-scaled) awards, never raw combat XP.
   // The cinders won are paid here and written into the receipt with the new total, so the spoils line (and a reload of it)
   // shows the number that was paid and never a live recomputation.
-  const cindersGained = Math.floor(rollRuneReward(registries, rng, enc.pool, run.relics));
+  const dynamicSpoils = RollDynamicCombatRewards(registries, rng, run, {
+    event: 'combatWon',
+    pool: enc.pool,
+    enemyIds: enc.enemies || [],
+  });
+  const cindersGained = Math.floor(rollRuneReward(registries, rng, enc.pool, run.relics)) + (dynamicSpoils.cinders || 0);
   run.cinders += cindersGained;
-  const victoryReceipt = { title: victoryTitle(enc), xpBefore, ...(smithingStoneReceipt ? { smithingStoneReceipt } : {}),
-    cinders: { gained: cindersGained, total: run.cinders },
-    xpGains: combatXpGains({ awards: [classAward, ...trackAwards], levelGained: levelAward.gained }) };
+  const dynamicSettled = ApplyDynamicSpoilsToRun(registries, run, dynamicSpoils, {
+    awardXp: (amount) => awardLevelXp(registries, run, amount, {
+      pointsPerLevel: gameModule(run, 'progression')?.attributePointsPerLevel || 0,
+      grantStats: !!gameModule(run, 'stats'),
+    }),
+  });
+  const totalLevelXpGained = (levelAward.gained || 0) + (dynamicSettled.xpAward?.gained || 0);
+  const totalLevelsEarned = levelsEarned + (dynamicSettled.xpAward?.levelUps || 0);
+  const hasSpoils = dynamicSpoils.grants.length > 0 || dynamicSettled.applied.length > 0;
+  const spoilsReceipt = hasSpoils
+    ? {
+      ...dynamicSpoils,
+      applied: dynamicSettled.applied,
+    }
+    : null;
+  const xpGains = combatXpGains({
+    awards: [classAward, ...trackAwards],
+    levelGained: totalLevelXpGained,
+  });
+  const victoryReceipt = {
+    title: victoryTitle(enc),
+    xpBefore,
+    cinders: {
+      gained: cindersGained,
+      total: run.cinders,
+    },
+    xpGains,
+  };
+  if (smithingStoneReceipt)
+  {
+    victoryReceipt.smithingStoneReceipt = smithingStoneReceipt;
+  }
+  if (spoilsReceipt)
+  {
+    victoryReceipt.dynamicSpoils = spoilsReceipt;
+  }
   const boss = enc.pool === 'boss';
   if (boss) run.bossesBeaten = [...new Set([...(run.bossesBeaten || []), ...enc.enemies])];
-  if (boss && run.actNumber >= (gameModule(run, 'routes')?.acts || 3)) return beginGameProfileReward({ after: 'victory', progression, noticeOnly: true, victoryReceipt });
-  return beginGameProfileReward({ source: 'combat', after: boss ? 'advanceAct' : 'map', levelOffers: levelsEarned, progression, victoryReceipt, pool: enc.pool, eliteRelic: enc.pool === 'elite' && !!gameContent(run, 'rewards')?.eliteRelic, armamentReward: ArmamentRewardRule(run, enc.pool) ? enc.pool : '' });
+  if (boss && run.actNumber >= (gameModule(run, 'routes')?.acts || 3))
+  {
+    return beginGameProfileReward({
+      after: 'victory',
+      progression,
+      noticeOnly: true,
+      victoryReceipt,
+    });
+  }
+  const afterRoute = boss
+    ? 'advanceAct'
+    : 'map';
+  const armamentPool = ArmamentRewardRule(run, enc.pool)
+    ? enc.pool
+    : '';
+  return beginGameProfileReward({
+    source: 'combat',
+    after: afterRoute,
+    levelOffers: totalLevelsEarned,
+    progression,
+    victoryReceipt,
+    pool: enc.pool,
+    eliteRelic: enc.pool === 'elite' && Boolean(gameContent(run, 'rewards')?.eliteRelic),
+    armamentReward: armamentPool,
+  });
 }
 
 // ---- non-combat nodes -----------------------------------------------------------------
@@ -3247,6 +3311,7 @@ function showFirstScreen() {
   devModules.then(([shots, kit]) => { devKit = kit; showFirstScreenNow(shots.createShotStates); });
 }
 function showFirstScreenNow(createShotStates) {
+  InitUiLayoutRuntime(() => app?.dataset?.screen);
   // The posed `?shot=` states live in src/dev/shotStates.js. The table is built
   // here, on each call, so the ctx getters see the bindings as they stand now.
   const shotStates = shotState ? createShotStates({

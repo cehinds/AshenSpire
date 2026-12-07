@@ -2,58 +2,169 @@
 // for both Player characters and Enemies, preserving scroll position across live edits.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { ComputeEnemyCR } from '../../../../../src/model/enemyCR.js';
+import { studioRegistries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
 import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
 import { HydrateCharacter } from './characterModel.js';
 import { CharacterActionToolbar } from './characterHeader.js';
-import { ActionButton, ExpandSection, TextOf } from './characterUiHelpers.js';
+import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
 import { BuildIdentitySection } from './characterIdentitySection.js';
 import { BuildStatsSection } from './characterStatsSection.js';
 import { BuildLoadoutSection } from './characterLoadoutSection.js';
 import { BuildDeckSection } from './characterDeckSection.js';
 import { BuildEnemySection } from './characterEnemySection.js';
 import { BuildSpritesSection } from './characterSpritesSection.js';
+import {
+    ActionButton,
+    OpenSection,
+    SetAllSectionsCollapsed,
+    TextOf,
+} from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     attributes,
     classes,
     kindId,
-    characterKinds,
-    jumpOrder,
+    tabs,
+    sectionKeys,
+    selectors,
     scrollOptions,
     separators,
     strings,
 } = config;
-const { jump: jKeys, sections: secKeys } = textKeys;
+const {
+    sections: secKeys,
+    nav: navKeys,
+} = textKeys;
 const scrollByCharacter = new Map();
+const activeTabByCharacter = new Map();
+const focusModeByCharacter = new Map();
+const ALL_TAB = tabs.all;
 
-function findSectionNode(root, sectionId)
+function buildEnemyCrSummary(character, fallbackHp)
 {
-    return Array.from(root.children).find(
-        (child) => child.dataset?.[attributes.sectionData] === sectionId,
+    if (!character.enemy)
+    {
+        return null;
+    }
+    const enemyDef = studioRegistries.enemies?.has?.(character.id)
+        ? studioRegistries.enemies.get(character.id)
+        : {
+            id: character.id,
+            hp: [fallbackHp, fallbackHp],
+            poiseMax: character.enemyProfile?.poiseMax ?? ciNums.zero,
+            attributes: character.attributes,
+            moves: {},
+        };
+    return ComputeEnemyCR(
+        enemyDef,
+        studioRegistries.balance?.levels || {},
+        { level: character.level },
     );
 }
 
-function buildJumpBar(character, root)
+function buildStickyNav({
+    character,
+    body,
+    sectionDefs,
+    activeTab,
+    focusMode,
+})
 {
-    const nav = El(tags.div, classes.jumpBar);
-    for (const key of jumpOrder)
+    const nav = El(tags.div, classes.stickyNav);
+    const summary = El(tags.div, classes.stickySummary);
+    const stats = El(tags.div, classes.stickyStats);
+    const derived = ComputeCharacterDerivedStats(character, studioRegistries);
+    const { hp, sp, mp } = derived.byId;
+    const enemyCr = buildEnemyCrSummary(character, hp.total);
+    const hasEffectiveHp = enemyCr
+        && Number.isFinite(enemyCr.effectiveHp)
+        && enemyCr.effectiveHp > ciNums.zero;
+    const displayHp = hasEffectiveHp
+        ? enemyCr.effectiveHp
+        : hp.total;
+    stats.append(
+        El(tags.span, classes.statPill, TextOf(navKeys.hpPill, { value: displayHp })),
+        El(tags.span, classes.statPill, TextOf(navKeys.spPill, { value: sp.total })),
+        El(tags.span, classes.statPill, TextOf(navKeys.mpPill, { value: mp.total })),
+    );
+    if (enemyCr)
     {
-        if (key === characterKinds.enemy && !character.enemy)
-        {
-            continue;
-        }
-        const sectionId = secKeys[key];
-        const pill = ActionButton(TextOf(jKeys[key]), classes.jumpPill, () =>
-        {
-            const target = findSectionNode(root, sectionId);
-            ExpandSection(sectionId, target);
-            target?.scrollIntoView?.(scrollOptions);
-        });
-        pill.dataset[attributes.jumpData] = key;
-        nav.append(pill);
+        const crPillText = TextOf(navKeys.crPill, { value: enemyCr.cr });
+        stats.append(El(tags.span, classes.statPillCr, crPillText));
     }
+    const allIds = sectionDefs.map((item) => item.id);
+    const foldBtns = El(tags.div, classes.stickyStats);
+    foldBtns.hidden = focusMode;
+    foldBtns.append(
+        ActionButton(
+            TextOf(navKeys.expand),
+            classes.ctlBtn,
+            () =>
+            {
+                focusModeByCharacter.set(character.id, ciFlags.no);
+                activeTabByCharacter.set(character.id, ALL_TAB);
+                SetAllSectionsCollapsed(allIds, ciFlags.no);
+                DrawCharacterInspector(body);
+            },
+            TextOf(navKeys.expandTip),
+        ),
+        ActionButton(
+            TextOf(navKeys.collapse),
+            classes.ctlBtn,
+            () =>
+            {
+                focusModeByCharacter.set(character.id, ciFlags.no);
+                activeTabByCharacter.set(character.id, ALL_TAB);
+                SetAllSectionsCollapsed(allIds, ciFlags.yes);
+                DrawCharacterInspector(body);
+            },
+            TextOf(navKeys.collapseTip),
+        ),
+    );
+    summary.append(stats, foldBtns);
+
+    const jumpRow = El(tags.div, classes.jumpRow);
+    const allBtn = ActionButton(TextOf(navKeys.all), classes.jumpPill, () =>
+    {
+        focusModeByCharacter.set(character.id, ciFlags.no);
+        activeTabByCharacter.set(character.id, ALL_TAB);
+        DrawCharacterInspector(body);
+    });
+    allBtn.classList.toggle(classes.active, !focusMode && activeTab === ALL_TAB);
+    jumpRow.append(allBtn);
+    for (const item of sectionDefs)
+    {
+        const pill = ActionButton(item.short, classes.jumpPill, () =>
+        {
+            const alreadySelected = activeTabByCharacter.get(character.id) === item.id;
+            activeTabByCharacter.set(character.id, item.id);
+            if (alreadySelected)
+            {
+                focusModeByCharacter.set(character.id, !focusModeByCharacter.get(character.id));
+            }
+            OpenSection(item.id);
+            DrawCharacterInspector(body);
+            if (focusModeByCharacter.get(character.id))
+            {
+                body.scrollTop = ciNums.zero;
+            }
+            else
+            {
+                const sectionSelector = `[${selectors.sectionDataAttr}="${item.id}"]`;
+                const target = body.querySelector(sectionSelector);
+                target?.scrollIntoView?.(scrollOptions);
+            }
+        });
+        pill.classList.toggle(classes.active, activeTab === item.id);
+        pill.dataset[attributes.jumpData] = item.key;
+        jumpRow.append(pill);
+    }
+    nav.append(summary, jumpRow);
     return nav;
 }
 
@@ -61,6 +172,52 @@ function buildJumpBar(character, root)
 export function IsCharacterInspected()
 {
     return ShowsRecord() && InspectedRecord()?.kind === kindId;
+}
+
+function buildSectionDefs(character)
+{
+    const defs = [
+        {
+            key: sectionKeys.identity,
+            id: secKeys.identity,
+            short: TextOf(navKeys.identity),
+            build: () => BuildIdentitySection(character),
+        },
+        {
+            key: sectionKeys.stats,
+            id: secKeys.stats,
+            short: TextOf(navKeys.stats),
+            build: () => BuildStatsSection(character),
+        },
+        {
+            key: sectionKeys.loadout,
+            id: secKeys.loadout,
+            short: TextOf(navKeys.loadout),
+            build: () => BuildLoadoutSection(character),
+        },
+        {
+            key: sectionKeys.deck,
+            id: secKeys.deck,
+            short: TextOf(navKeys.deck),
+            build: () => BuildDeckSection(character),
+        },
+    ];
+    if (character.enemy)
+    {
+        defs.push({
+            key: sectionKeys.enemy,
+            id: secKeys.enemy,
+            short: TextOf(navKeys.enemy),
+            build: () => BuildEnemySection(character),
+        });
+    }
+    defs.push({
+        key: sectionKeys.sprites,
+        id: secKeys.sprites,
+        short: TextOf(navKeys.sprites),
+        build: () => BuildSpritesSection(character),
+    });
+    return defs;
 }
 
 /** Renders the full unified Character Inspector into pane D's body node. */
@@ -77,24 +234,37 @@ export function DrawCharacterInspector(body)
     {
         scrollByCharacter.set(character.id, body.scrollTop);
     }
-    const root = El(tags.div, classes.root);
-    const sections = [
-        CharacterActionToolbar(character),
-        buildJumpBar(character, root),
-        BuildIdentitySection(character),
-        BuildStatsSection(character),
-        BuildLoadoutSection(character),
-        BuildDeckSection(character),
-    ];
-    if (character.enemy)
+    const sectionDefs = buildSectionDefs(character);
+    let activeTab = activeTabByCharacter.get(character.id) || ALL_TAB;
+    if (activeTab !== ALL_TAB && !sectionDefs.some((item) => item.id === activeTab))
     {
-        sections.push(BuildEnemySection(character));
+        activeTab = ALL_TAB;
+        activeTabByCharacter.set(character.id, ALL_TAB);
+        focusModeByCharacter.set(character.id, ciFlags.no);
     }
-    sections.push(BuildSpritesSection(character));
-    root.append(...sections);
+    const focusMode = Boolean(focusModeByCharacter.get(character.id)) && activeTab !== ALL_TAB;
+    const root = El(tags.div, classes.root);
+    const stickyTop = El(tags.div, classes.stickyChrome);
+    stickyTop.append(
+        CharacterActionToolbar(character),
+        buildStickyNav({
+            character,
+            body,
+            sectionDefs,
+            activeTab,
+            focusMode,
+        }),
+    );
+    const sectionNodes = sectionDefs.map((item) =>
+    {
+        const node = item.build();
+        node.hidden = focusMode && activeTab !== item.id;
+        return node;
+    });
+    root.append(stickyTop, ...sectionNodes);
     body.replaceChildren(root);
     const savedScroll = scrollByCharacter.get(character.id);
-    if (savedScroll)
+    if (savedScroll && !focusMode)
     {
         body.scrollTop = savedScroll;
     }

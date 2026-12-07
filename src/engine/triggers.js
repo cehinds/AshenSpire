@@ -22,6 +22,7 @@ import { ConditionHandlers, NormalizeConditionContext } from './conditionHandler
 import { ConditionValueVocab, ValueSourceHandlers } from './valueSources.js';
 import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 import * as Causes from './causeTracking.js';
+import { HasAttributeTriggersForEvent, ScanAttributeTriggers } from './attributeTriggers.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -154,6 +155,7 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
     }
     for (const enemy of ctx.enemies || []) if (listens(ctx.registries.enemies.get(enemy.enemyId).phases)) return true;
     if (CardTriggersListen(ctx, type)) return true;
+    if (HasAttributeTriggersForEvent(ctx, type)) return true;
     return false;
   } catch {
     return true;
@@ -278,6 +280,9 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
       firePhase(ctx, enemy, phase, i, event);
     });
   }
+
+  // Dynamic attribute triggered rules (`content/source/attributes.json` -> `triggeredRules`).
+  ScanAttributeTriggers(ctx, event, owners, rangeCarrier);
 }
 
 function allCombatants(ctx) {

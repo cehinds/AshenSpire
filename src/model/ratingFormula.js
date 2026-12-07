@@ -42,9 +42,10 @@ export function attributeRatingReceipt(config, attributes, id, level = undefined
   const legacyMultiplier = Number.isFinite(config.multiplier) && config.multiplier !== 1 && rule.multiplier === undefined;
   const row = legacyMultiplier ? { ...rule, multiplier: config.multiplier } : rule;
   const receipt = statRowValue(row, { attributes, level, statId: id, lenientAttributes: true });
-  const values = Object.fromEntries(ids.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0]));
-  const weights = Object.fromEntries(ids.map((attributeId) => [attributeId, row[attributeId] || 0]));
-  const terms = Object.fromEntries(ids.map((attributeId) => [attributeId, receipt.terms[attributeId] || 0]));
+  const attrIds = [...new Set([...ids, ...Object.keys(attributes || {})])];
+  const values = Object.fromEntries(attrIds.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0]));
+  const weights = Object.fromEntries(attrIds.map((attributeId) => [attributeId, row[attributeId] || 0]));
+  const terms = Object.fromEntries(attrIds.map((attributeId) => [attributeId, receipt.terms[attributeId] || 0]));
   return {
     id,
     base: receipt.base,

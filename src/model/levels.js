@@ -6,6 +6,8 @@
 //
 // Headless: no document/window/localStorage/timers.
 
+import { levelsConfig } from '../content/generated/levelsConfig.js';
+
 export const ENCOUNTER_LEVEL_SEAM = 'encounter-level-planning/v1';
 export const LEVEL_SCALING_ROUNDING = Object.freeze(['floor', 'round', 'ceil']);
 export const ENEMY_SCALING_STATS = Object.freeze(['hp', 'damage', 'block', 'poise']);
@@ -31,8 +33,9 @@ export function levelConfigProblems(balance) {
   const levels = balance && balance.levels;
   if (!isObject(levels)) return [{ path: 'balance.levels', msg: 'must be an object with playerStartingLevel and enemyScaling' }];
   const problems = [];
+  const allowedLevelFields = levelsConfig.allowedLevelFields;
   for (const key of Object.keys(levels)) {
-    if (!['playerStartingLevel', 'enemyScaling'].includes(key)) problems.push({ path: `balance.levels.${key}`, msg: 'unknown field' });
+    if (!allowedLevelFields.includes(key)) problems.push({ path: `balance.levels.${key}`, msg: 'unknown field' });
   }
   if (!isPositiveInt(levels.playerStartingLevel)) {
     problems.push({ path: 'balance.levels.playerStartingLevel', msg: 'must be a positive integer' });

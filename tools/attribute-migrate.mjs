@@ -1,0 +1,306 @@
+#!/usr/bin/env node
+// tools/attribute-migrate.mjs — CLI & local Studio server backend for dynamic attribute authoring
+// and safe retroactive migration with itemized diff preview, automatic backups, and rebuild.
+import {
+    existsSync,
+    mkdirSync,
+    readdirSync,
+    readFileSync,
+    writeFileSync,
+} from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import {
+    GetFolderGroup,
+    GetPathBundleMap,
+    GetPathConfig,
+    GetPathGroup,
+    GetRebuildCommands,
+    GetRepoFolder,
+} from '../src/model/pathRegistry.js';
+import {
+    DEFAULT_5_TO_4_MIGRATION,
+    PlanAttributeMigration,
+} from '../src/model/attributeMigration.js';
+
+const ROOT_DEFAULT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PATH_CFG = GetPathConfig();
+const {
+    encoding: FILE_ENCODING,
+    numbers: PATH_NUMS,
+    flags: PATH_FLAGS,
+    extensions: PATH_EXTS,
+    prefixes: PATH_PREFIXES,
+    patterns: PATH_PATTERNS,
+    cliFlags: CLI_FLAGS,
+} = PATH_CFG;
+
+const JSON_INDENT = PATH_NUMS.jsonIndent;
+const ERROR_PREVIEW_CHARS = PATH_NUMS.migrationErrorPreviewChars;
+const JSON_EXT = PATH_EXTS.json;
+const IGNORED_PREFIX = PATH_PREFIXES.ignoredFile;
+const BACKUP_ID_PREFIX = PATH_PREFIXES.backupIdPrefix;
+const BACKUP_DIR_REL = GetRepoFolder('migrationBackupsDir');
+const STATIC_MIGRATION_PATHS = GetPathGroup('migrationStaticFiles');
+const DYNAMIC_FOLDERS = GetFolderGroup('migrationDynamicFolders');
+const REBUILD_STEPS = GetRebuildCommands('attributeMigration');
+const BUNDLE_PATHS = GetPathBundleMap('attributeStudio');
+const SAFE_BACKUP_ID_RE = new RegExp(PATH_PATTERNS.safeBackupId, 'g');
+
+/** Read all attribute-bearing files in the workspace into a repo-relative text map. */
+export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
+{
+    const filesMap = {};
+    for (const relPath of STATIC_MIGRATION_PATHS)
+    {
+        const fullPath = resolve(rootDir, relPath);
+        if (existsSync(fullPath))
+        {
+            filesMap[relPath] = readFileSync(fullPath, FILE_ENCODING);
+        }
+    }
+    for (const folderRel of DYNAMIC_FOLDERS)
+    {
+        const folderAbs = resolve(rootDir, folderRel);
+        if (!existsSync(folderAbs))
+        {
+            continue;
+        }
+        for (const name of readdirSync(folderAbs).sort())
+        {
+            if (!name.endsWith(JSON_EXT) || name.startsWith(IGNORED_PREFIX))
+            {
+                continue;
+            }
+            const relPath = `${folderRel}${PATH_PREFIXES.pathSlash}${name}`;
+            filesMap[relPath] = readFileSync(resolve(folderAbs, name), FILE_ENCODING);
+        }
+    }
+    return filesMap;
+}
+
+/** Run rebuild scripts after saving attribute definitions or applying a migration. */
+export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
+{
+    const rebuilt = [];
+    const errors = [];
+    for (const args of REBUILD_STEPS)
+    {
+        const scriptAbs = resolve(rootDir, args[PATH_NUMS.zero]);
+        if (!existsSync(scriptAbs))
+        {
+            continue;
+        }
+        const cmdArgs = [scriptAbs, ...args.slice(PATH_NUMS.one)];
+        const run = spawnSync(
+            process.execPath,
+            cmdArgs,
+            {
+                cwd: rootDir,
+                encoding: FILE_ENCODING,
+            },
+        );
+        const stepName = args.join(' ');
+        if (run.status === PATH_NUMS.zero)
+        {
+            rebuilt.push(stepName);
+        }
+        else
+        {
+            const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
+            errors.push({
+                step: stepName,
+                message: rawMsg.trim().slice(PATH_NUMS.zero, ERROR_PREVIEW_CHARS),
+            });
+        }
+    }
+    return { rebuilt, errors };
+}
+
+/** Compute an itemized preview diff without mutating any files on disk. */
+export function PreviewAttributeMigration(
+    rootDir = ROOT_DEFAULT,
+    plan = DEFAULT_5_TO_4_MIGRATION,
+)
+{
+    const filesMap = ReadMigrationFileSet(rootDir);
+    const result = PlanAttributeMigration(filesMap, plan);
+    return {
+        targetAttributes: result.targetAttributes,
+        retiredIds: result.retiredIds,
+        summary: result.summary,
+        danglingLegacy: result.danglingLegacy,
+        changes: result.changes.map(({ nextText: _omitted, ...meta }) => meta),
+    };
+}
+
+/** Apply a planned migration atomically with an automatic rollback backup. */
+export function ApplyAttributeMigration(
+    rootDir = ROOT_DEFAULT,
+    plan = DEFAULT_5_TO_4_MIGRATION,
+    { rebuild = PATH_FLAGS.yes } = {},
+)
+{
+    const filesMap = ReadMigrationFileSet(rootDir);
+    const result = PlanAttributeMigration(filesMap, plan);
+    const backupId = `${BACKUP_ID_PREFIX}${Date.now()}`;
+    const backupDir = resolve(rootDir, BACKUP_DIR_REL);
+    mkdirSync(backupDir, { recursive: PATH_FLAGS.yes });
+    const backupEntries = result.changes.map(
+        change => [change.path, filesMap[change.path]],
+    );
+    const backupPayload = {
+        id: backupId,
+        createdAt: new Date().toISOString(),
+        files: Object.fromEntries(backupEntries),
+    };
+    const backupPath = resolve(backupDir, `${backupId}${JSON_EXT}`);
+    writeFileSync(
+        backupPath,
+        `${JSON.stringify(backupPayload, null, JSON_INDENT)}\n`,
+        FILE_ENCODING,
+    );
+
+    for (const change of result.changes)
+    {
+        const target = resolve(rootDir, change.path);
+        mkdirSync(dirname(target), { recursive: PATH_FLAGS.yes });
+        writeFileSync(target, change.nextText, FILE_ENCODING);
+    }
+
+    const rebuildReport = rebuild
+        ? RebuildAfterAttributeChange(rootDir)
+        : { rebuilt: [], errors: [] };
+
+    return {
+        backupId,
+        summary: result.summary,
+        danglingLegacy: result.danglingLegacy,
+        changes: result.changes.map(({ nextText: _omitted, ...meta }) => meta),
+        ...rebuildReport,
+    };
+}
+
+/** Restore a previous attribute migration backup by id. */
+export function RestoreAttributeMigrationBackup(
+    rootDir = ROOT_DEFAULT,
+    backupId,
+    { rebuild = PATH_FLAGS.yes } = {},
+)
+{
+    const cleanId = String(backupId || '').replace(SAFE_BACKUP_ID_RE, '');
+    if (!cleanId)
+    {
+        throw new Error('Missing backupId');
+    }
+    const backupPath = resolve(rootDir, BACKUP_DIR_REL, `${cleanId}${JSON_EXT}`);
+    if (!existsSync(backupPath))
+    {
+        throw new Error(`Backup '${cleanId}' not found`);
+    }
+    const payload = JSON.parse(readFileSync(backupPath, FILE_ENCODING));
+    const restoredPaths = [];
+    for (const [relPath, text] of Object.entries(payload.files || {}))
+    {
+        writeFileSync(
+            resolve(rootDir, relPath),
+            text,
+            FILE_ENCODING,
+        );
+        restoredPaths.push(relPath);
+    }
+    const rebuildReport = rebuild
+        ? RebuildAfterAttributeChange(rootDir)
+        : { rebuilt: [], errors: [] };
+    return {
+        backupId: cleanId,
+        restoredCount: restoredPaths.length,
+        restoredPaths,
+        ...rebuildReport,
+    };
+}
+
+/** Read the full Attribute Studio configuration bundle from disk. */
+export function ReadAttributeStudioConfig(rootDir = ROOT_DEFAULT)
+{
+    const readJson = relPath => JSON.parse(
+        readFileSync(resolve(rootDir, relPath), FILE_ENCODING),
+    );
+    return {
+        attributes: readJson(BUNDLE_PATHS.attributes),
+        derivedStatRules: readJson(BUNDLE_PATHS.derivedStatRules),
+        attributeRules: readJson(BUNDLE_PATHS.attributeRules),
+        creationModes: readJson(BUNDLE_PATHS.creationModes),
+        coreStats: readJson(BUNDLE_PATHS.coreStats),
+        charactersDefaults: readJson(BUNDLE_PATHS.charactersDefaults),
+    };
+}
+
+/** Save live Attribute Designer edits atomically and rebuild derived tables. */
+export function SaveAttributeStudioConfig(
+    rootDir = ROOT_DEFAULT,
+    payload = {},
+    { rebuild = PATH_FLAGS.yes } = {},
+)
+{
+    const written = [];
+    const writeJson = (relPath, data) =>
+    {
+        if (data === undefined)
+        {
+            return;
+        }
+        const serialized = `${JSON.stringify(data, null, JSON_INDENT)}\n`;
+        writeFileSync(
+            resolve(rootDir, relPath),
+            serialized,
+            FILE_ENCODING,
+        );
+        written.push(relPath);
+    };
+    writeJson(BUNDLE_PATHS.attributes, payload.attributes);
+    writeJson(BUNDLE_PATHS.derivedStatRules, payload.derivedStatRules);
+    writeJson(BUNDLE_PATHS.attributeRules, payload.attributeRules);
+    if (payload.coreStats)
+    {
+        writeJson(BUNDLE_PATHS.coreStats, payload.coreStats);
+    }
+    if (payload.charactersDefaults)
+    {
+        writeJson(BUNDLE_PATHS.charactersDefaults, payload.charactersDefaults);
+    }
+    const rebuildReport = rebuild
+        ? RebuildAfterAttributeChange(rootDir)
+        : { rebuilt: [], errors: [] };
+    return { written, ...rebuildReport };
+}
+
+const entryArg = process.argv[PATH_NUMS.one];
+if (entryArg && resolve(entryArg) === fileURLToPath(import.meta.url))
+{
+    const apply = process.argv.includes(CLI_FLAGS.apply);
+    const restoreIndex = process.argv.indexOf(CLI_FLAGS.restore);
+    if (restoreIndex >= PATH_NUMS.zero && process.argv[restoreIndex + PATH_NUMS.one])
+    {
+        const out = RestoreAttributeMigrationBackup(
+            ROOT_DEFAULT,
+            process.argv[restoreIndex + PATH_NUMS.one],
+        );
+        console.log(JSON.stringify(out, null, JSON_INDENT));
+    }
+    else if (apply)
+    {
+        const out = ApplyAttributeMigration(ROOT_DEFAULT, DEFAULT_5_TO_4_MIGRATION);
+        console.log(JSON.stringify(out, null, JSON_INDENT));
+        if (out.errors.length > PATH_NUMS.zero)
+        {
+            process.exitCode = PATH_NUMS.one;
+        }
+    }
+    else
+    {
+        const preview = PreviewAttributeMigration(ROOT_DEFAULT, DEFAULT_5_TO_4_MIGRATION);
+        console.log(JSON.stringify(preview, null, JSON_INDENT));
+    }
+}

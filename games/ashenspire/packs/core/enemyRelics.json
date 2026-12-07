@@ -3,10 +3,10 @@
     "id": "enemy.relic.ashenBlightCore",
     "name": "Ashen_Blight_Core",
     "modifiers": [
-      "self.strength=+2",
-      "self.constitution=+2",
-      "self.wisdom=-1",
-      "self.sp=-2"
+      "self.sp=-2",
+      "self.might=+2",
+      "self.mind=-1",
+      "self.constitution=+2"
     ],
     "text": "STR +2, CON +2, WIS -1, SP -2"
   },
@@ -22,7 +22,7 @@
     "id": "enemy.relic.graveSeal",
     "name": "Grave_Seal",
     "modifiers": [
-      "self.strength=+2"
+      "self.might=+2"
     ],
     "text": "STR +2"
   },
@@ -30,9 +30,9 @@
     "id": "enemy.relic.titanHeart",
     "name": "Titan_Heart",
     "modifiers": [
-      "self.constitution=+2",
-      "self.strength=+1",
-      "self.sp=-1"
+      "self.sp=-1",
+      "self.might=+1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, STR +1, SP -1"
   },
@@ -40,10 +40,10 @@
     "id": "enemy.relic.ashenCore",
     "name": "Ashen_Core",
     "modifiers": [
-      "self.constitution=+2",
-      "self.strength=+2",
-      "self.wisdom=+1",
-      "self.sp=-2"
+      "self.sp=-2",
+      "self.might=+2",
+      "self.mind=+1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, STR +2, WIS +1, SP -2"
   },
@@ -59,9 +59,8 @@
     "id": "enemy.relic.abyssalCrown",
     "name": "Abyssal_Crown",
     "modifiers": [
-      "self.constitution=+2",
-      "self.wisdom=+2",
-      "self.intelligence=+1"
+      "self.mind=+2",
+      "self.constitution=+2"
     ],
     "text": "CON +2, WIS +2, INT +1"
   },
@@ -69,7 +68,7 @@
     "id": "enemy.relic.titheBand",
     "name": "Tithe_Band",
     "modifiers": [
-      "self.wisdom=+1",
+      "self.mind=+1",
       "self.constitution=+1"
     ],
     "text": "WIS +1, CON +1"
@@ -78,8 +77,8 @@
     "id": "enemy.relic.siltCrown",
     "name": "Silt_Crown",
     "modifiers": [
-      "self.constitution=+2",
-      "self.strength=+1"
+      "self.might=+1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, STR +1"
   },
@@ -87,7 +86,7 @@
     "id": "enemy.relic.wickerAntlers",
     "name": "Wicker_Antlers",
     "modifiers": [
-      "self.wisdom=+2",
+      "self.mind=+2",
       "self.constitution=+1"
     ],
     "text": "WIS +2, CON +1"
@@ -96,8 +95,8 @@
     "id": "enemy.relic.pearlShell",
     "name": "Pearl_Shell",
     "modifiers": [
-      "self.constitution=+3",
-      "self.sp=-1"
+      "self.sp=-1",
+      "self.constitution=+3"
     ],
     "text": "CON +3, SP -1"
   },
@@ -105,8 +104,8 @@
     "id": "enemy.relic.woundwoodHeart",
     "name": "Woundwood_Heart",
     "modifiers": [
-      "self.constitution=+3",
-      "self.strength=+1"
+      "self.might=+1",
+      "self.constitution=+3"
     ],
     "text": "CON +3, STR +1"
   },
@@ -114,8 +113,8 @@
     "id": "enemy.relic.knellcapHelm",
     "name": "Knellcap_Helm",
     "modifiers": [
-      "self.constitution=+2",
-      "self.sp=-1"
+      "self.sp=-1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, SP -1"
   },
@@ -123,8 +122,8 @@
     "id": "enemy.relic.oathPack",
     "name": "Oath_Pack",
     "modifiers": [
-      "self.constitution=+2",
-      "self.wisdom=+1"
+      "self.mind=+1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, WIS +1"
   },
@@ -132,8 +131,7 @@
     "id": "enemy.relic.inkVeil",
     "name": "Ink_Veil",
     "modifiers": [
-      "self.wisdom=+2",
-      "self.intelligence=+1"
+      "self.mind=+2"
     ],
     "text": "WIS +2, INT +1"
   },
@@ -141,8 +139,8 @@
     "id": "enemy.relic.saltBlubber",
     "name": "Salt_Blubber",
     "modifiers": [
-      "self.constitution=+3",
-      "self.sp=-1"
+      "self.sp=-1",
+      "self.constitution=+3"
     ],
     "text": "CON +3, SP -1"
   },
@@ -150,8 +148,8 @@
     "id": "enemy.relic.judgeSeal",
     "name": "Judge_Seal",
     "modifiers": [
-      "self.strength=+2",
-      "self.wisdom=+1"
+      "self.might=+2",
+      "self.mind=+1"
     ],
     "text": "STR +2, WIS +1"
   },
@@ -159,9 +157,9 @@
     "id": "enemy.relic.hearseFrame",
     "name": "Hearse_Frame",
     "modifiers": [
-      "self.constitution=+3",
-      "self.strength=+1",
-      "self.sp=-1"
+      "self.sp=-1",
+      "self.might=+1",
+      "self.constitution=+3"
     ],
     "text": "CON +3, STR +1, SP -1"
   },
@@ -169,7 +167,7 @@
     "id": "enemy.relic.brassThroat",
     "name": "Brass_Throat",
     "modifiers": [
-      "self.wisdom=+2",
+      "self.mind=+2",
       "self.constitution=+1"
     ],
     "text": "WIS +2, CON +1"
@@ -178,8 +176,8 @@
     "id": "enemy.relic.kilnbackFurnace",
     "name": "Kilnback_Furnace",
     "modifiers": [
-      "self.constitution=+2",
-      "self.strength=+1"
+      "self.might=+1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, STR +1"
   },
@@ -187,8 +185,8 @@
     "id": "enemy.relic.ironVow",
     "name": "Iron_Vow",
     "modifiers": [
-      "self.constitution=+2",
-      "self.strength=+1"
+      "self.might=+1",
+      "self.constitution=+2"
     ],
     "text": "CON +2, STR +1"
   },
@@ -196,8 +194,8 @@
     "id": "enemy.relic.crucibleHeart",
     "name": "Crucible_Heart",
     "modifiers": [
-      "self.constitution=+3",
-      "self.strength=+1"
+      "self.might=+1",
+      "self.constitution=+3"
     ],
     "text": "CON +3, STR +1"
   },
@@ -205,9 +203,9 @@
     "id": "enemy.relic.funeralPall",
     "name": "Funeral_Pall",
     "modifiers": [
-      "self.constitution=+3",
-      "self.wisdom=+1",
-      "self.sp=-2"
+      "self.sp=-2",
+      "self.mind=+1",
+      "self.constitution=+3"
     ],
     "text": "CON +3, WIS +1, SP -2"
   }

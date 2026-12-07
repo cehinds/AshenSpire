@@ -13,6 +13,7 @@ import { El } from '../workspace/kit/el.js';
 import { BindMenu } from '../workspace/kit/menu.js';
 import {
     ActiveEditedCard,
+    RollSandboxScenarioSpoils,
     SandboxScenarioState,
     UpdateSandboxScenario,
 } from './playSandboxScenarioModel.js';
@@ -57,6 +58,86 @@ function enemyChoices()
         id: entry.id,
         label: entry.name || entry.id,
     }));
+}
+
+function encounterChoices()
+{
+    const list = registries.encounters?.all?.() ?? [];
+    return [
+        { id: emptyText, label: words(textKeys.singleEnemyOption) },
+        ...list.map((entry) => ({
+            id: entry.id,
+            label: `${entry.name || entry.id} (${(entry.enemies || []).length})`,
+        })),
+    ];
+}
+
+function rangeChoices(min, max)
+{
+    const items = [];
+    for (let value = min; value <= max; value += numbers.one)
+    {
+        items.push({ id: String(value), label: String(value) });
+    }
+    return items;
+}
+
+function joinIds(list, separator)
+{
+    return list
+        .map((item) => item.id)
+        .join(separator);
+}
+
+function formatSpoilsParts(spoils)
+{
+    const itemJoin = config.spoilsItemJoin;
+    const parts = [];
+    if (spoils.cinders > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsCinders, { count: spoils.cinders }));
+    }
+    if (spoils.cards.length > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsCards, { count: spoils.cards.length }));
+    }
+    if (spoils.relics.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsRelics, { items: joinIds(spoils.relics, itemJoin) }),
+        );
+    }
+    if (spoils.weapons.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsWeapons, { items: joinIds(spoils.weapons, itemJoin) }),
+        );
+    }
+    if (spoils.armors.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsArmors, { items: joinIds(spoils.armors, itemJoin) }),
+        );
+    }
+    if (spoils.flasks > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsFlasks, { count: spoils.flasks }));
+    }
+    if (spoils.xp > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsXp, { count: spoils.xp }));
+    }
+    if (spoils.feats > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsFeats, { count: spoils.feats }));
+    }
+    if (spoils.firedRules.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsRules, { rules: spoils.firedRules.join(itemJoin) }),
+        );
+    }
+    return parts;
 }
 
 function clickSlotButton(id)
@@ -163,9 +244,31 @@ export function CreateSandboxScenarioRow({ onApply })
         textKeys.enemyTip,
         (enemyId) =>
         {
-            UpdateSandboxScenario({ enemyId, customActive: true });
+            UpdateSandboxScenario({ enemyId, encounterId: emptyText, customActive: true });
             applyCustomScenario(onApply);
         },
+    );
+
+    const encounterField = buildSelectField(
+        textKeys.encounterLabel,
+        textKeys.encounterTip,
+        (encounterId) =>
+        {
+            UpdateSandboxScenario({ encounterId, customActive: true });
+            applyCustomScenario(onApply);
+        },
+    );
+
+    const actField = buildSelectField(
+        textKeys.actLabel,
+        textKeys.actTip,
+        (value) => UpdateSandboxScenario({ act: Number(value) || numbers.defaultAct }),
+    );
+
+    const floorField = buildSelectField(
+        textKeys.floorLabel,
+        textKeys.floorTip,
+        (value) => UpdateSandboxScenario({ floor: Number(value) || numbers.defaultFloor }),
     );
 
     const editedLabel = El(tags.label, classes.check);
@@ -197,12 +300,57 @@ export function CreateSandboxScenarioRow({ onApply })
     applyButton.title = words(textKeys.applyTip);
     applyButton.addEventListener(events.click, () => applyCustomScenario(onApply));
 
+    const spoilsStrip = El(tags.span, classes.spoilsStrip);
+    spoilsStrip.hidden = true;
+
+    const spoilsButton = El(tags.button, classes.button, words(textKeys.rollSpoils));
+    spoilsButton.type = config.buttonType;
+    spoilsButton.title = words(textKeys.rollSpoilsTip);
+    spoilsButton.addEventListener(events.click, () =>
+    {
+        const rolled = RollSandboxScenarioSpoils();
+        const parts = formatSpoilsParts(rolled.spoils);
+        spoilsStrip.hidden = false;
+        spoilsStrip.textContent = parts.length > numbers.zero
+            ? words(textKeys.spoilsSummary, {
+                act: rolled.act,
+                floor: rolled.floor,
+                pool: rolled.pool,
+                parts: parts.join(config.spoilsPartJoin),
+            })
+            : words(textKeys.spoilsEmpty, {
+                act: rolled.act,
+                floor: rolled.floor,
+                pool: rolled.pool,
+            });
+    });
+
     const paint = () =>
     {
         const current = SandboxScenarioState();
         slotPill.textContent = state.abSlots?.activeLabel || words(textKeys.draft);
         populateSelect(classField.select, classChoices(), current.classId);
         populateSelect(enemyField.select, enemyChoices(), current.enemyId);
+        const actOptions = rangeChoices(numbers.minAct, numbers.maxAct);
+        const floorOptions = rangeChoices(numbers.minFloor, numbers.maxFloor);
+        const selectedAct = String(current.act || numbers.defaultAct);
+        const selectedFloor = String(current.floor || numbers.defaultFloor);
+        populateSelect(
+            encounterField.select,
+            encounterChoices(),
+            current.encounterId || emptyText,
+        );
+        populateSelect(
+            actField.select,
+            actOptions,
+            selectedAct,
+        );
+        populateSelect(
+            floorField.select,
+            floorOptions,
+            selectedFloor,
+        );
+        enemyField.select.disabled = Boolean(current.encounterId);
         editedInput.checked = Boolean(current.includeEditedCard);
         const edited = ActiveEditedCard();
         editedLabel.title = edited
@@ -235,10 +383,15 @@ export function CreateSandboxScenarioRow({ onApply })
         slotsButton,
         slotPill,
         classField.wrapper,
+        encounterField.wrapper,
         enemyField.wrapper,
+        actField.wrapper,
+        floorField.wrapper,
         editedLabel,
         deckChip,
         applyButton,
+        spoilsButton,
+        spoilsStrip,
     );
     paint();
     return row;

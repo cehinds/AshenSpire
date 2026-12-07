@@ -3,11 +3,10 @@
     "id": "gildedKnight",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "equipmentPower": 0.3,
     "size": "medium",
@@ -77,11 +76,10 @@
   {
     "id": "courtSurgeon",
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 4,
-      "intelligence": 4
+      "mind": 4
     },
     "equipmentPower": 0.1,
     "size": "medium",
@@ -161,11 +159,10 @@
   {
     "id": "stitchedHound",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "small",
     "tint": "var(--blood)",
@@ -216,11 +213,10 @@
   {
     "id": "courtMarionette",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "equipmentPower": 0.1,
     "size": "small",
@@ -272,11 +268,10 @@
     "id": "livingArmor",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "equipmentPower": 0.4,
     "size": "medium",
@@ -340,11 +335,10 @@
     "id": "courtDuelist",
     "equipmentSp": 2,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "equipmentPower": 0.25,
     "size": "large",
@@ -422,11 +416,10 @@
     "id": "stitchedKing",
     "equipmentSp": 2,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "equipmentPower": 0.25,
     "size": "large",
@@ -512,11 +505,10 @@
   {
     "id": "mirrorScribe",
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 5,
-      "intelligence": 4
+      "mind": 5
     },
     "name": "Mirror Scribe",
     "size": "medium",
@@ -577,11 +569,10 @@
     "id": "stitchCrab",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "name": "Stitch Crab",
     "size": "small",
@@ -646,11 +637,10 @@
     "id": "glassRegent",
     "equipmentSp": 0,
     "attributes": {
-      "strength": 4,
-      "dexterity": 2,
+      "might": 4,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 5,
-      "intelligence": 5
+      "mind": 5
     },
     "name": "The Glass Regent",
     "size": "large",
@@ -728,11 +718,10 @@
   {
     "id": "marrowOrganist",
     "attributes": {
-      "strength": 3,
-      "dexterity": 1,
+      "might": 3,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 5,
-      "intelligence": 5
+      "mind": 5
     },
     "name": "The Marrow Organist",
     "size": "large",
@@ -819,11 +808,10 @@
     "id": "quarryRam",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 1,
-      "intelligence": 1
+      "mind": 1
     },
     "size": "medium",
     "name": "Quarry Ram",
@@ -877,11 +865,10 @@
     "id": "tollgateHookman",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 1,
-      "intelligence": 1
+      "mind": 1
     },
     "size": "medium",
     "name": "Tollgate Hookman",
@@ -943,11 +930,10 @@
     "id": "waxsealBailiff",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 3,
-      "dexterity": 2,
+      "might": 3,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 4,
-      "intelligence": 3
+      "mind": 4
     },
     "size": "medium",
     "name": "Waxseal Bailiff",
@@ -1021,11 +1007,10 @@
     "id": "carrionHeadsman",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 1,
-      "intelligence": 1
+      "mind": 1
     },
     "size": "medium",
     "name": "Carrion Headsman",
@@ -1093,11 +1078,10 @@
   {
     "id": "knellcapSentinel",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 4,
-      "wisdom": 2,
-      "intelligence": 1
+      "mind": 2
     },
     "size": "medium",
     "name": "Knellcap Sentinel",
@@ -1151,11 +1135,10 @@
     "id": "pallidOathCamel",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "large",
     "name": "Pallid Oath Camel",
@@ -1221,11 +1204,10 @@
   {
     "id": "inkveilNautilus",
     "attributes": {
-      "strength": 2,
-      "dexterity": 2,
+      "might": 2,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 5,
-      "intelligence": 4
+      "mind": 5
     },
     "size": "large",
     "name": "Inkveil Nautilus",
@@ -1299,11 +1281,10 @@
     "id": "mirrorFanAbbess",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "large",
     "name": "Mirror-Fan Abbess",
@@ -1365,11 +1346,10 @@
   {
     "id": "saltChoirWalrus",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 4,
-      "wisdom": 2,
-      "intelligence": 1
+      "mind": 2
     },
     "size": "large",
     "name": "Salt Choir Walrus",
@@ -1442,11 +1422,10 @@
     "id": "rimewheelPenitent",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "large",
     "name": "Rimewheel Penitent",
@@ -1514,11 +1493,10 @@
     "id": "veiledJusticiar",
     "equipmentSp": 3,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "size": "large",
     "name": "The Veiled Justiciar",
@@ -1627,11 +1605,10 @@
     "id": "sixleggedHearse",
     "equipmentSp": 3,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "size": "large",
     "name": "The Sixlegged Hearse",

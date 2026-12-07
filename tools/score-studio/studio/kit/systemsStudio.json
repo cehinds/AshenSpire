@@ -1,0 +1,329 @@
+{
+  "$note": "Shared configuration for the Dynamic Systems Studio tabs (Attributes, Rewards, Progression & CR, UI Layout): draft storage, undo history limit, keyboard shortcuts, panel registrations, attribute defaults, and shared chrome/UI config.",
+  "draftStoragePrefix": "ashenspire:systemsDraft:v1:",
+  "undoLimit": 40,
+  "emptyCount": 0,
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "percentScale": 100,
+    "jsonIndent": 2
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
+  "endpoints": {
+    "attributesConfig": "/__studio/attributes/config",
+    "attributesMigratePreview": "/__studio/attributes/migrate-preview",
+    "attributesMigrateApply": "/__studio/attributes/migrate-apply",
+    "attributesMigrateRestore": "/__studio/attributes/migrate-restore",
+    "rewardsConfig": "/__studio/rewards/config",
+    "progressionConfig": "/__studio/progression/config",
+    "uiLayoutBundle": "/__studio/ui-layout/bundle",
+    "uiLayoutSave": "/__studio/ui-layout/save"
+  },
+  "http": {
+    "methodPost": "POST",
+    "contentTypeHeader": "Content-Type",
+    "jsonMime": "application/json"
+  },
+  "classIds": [
+    "reaver",
+    "rogue",
+    "starseer",
+    "herald"
+  ],
+  "pools": [
+    "normal",
+    "elite",
+    "boss"
+  ],
+  "acts": [
+    "act1",
+    "act2",
+    "act3"
+  ],
+  "toastLevels": {
+    "error": "error"
+  },
+  "historyActions": {
+    "undo": "undo",
+    "redo": "redo",
+    "revert": "revert"
+  },
+  "chrome": {
+    "badgeOkClass": "is-ok",
+    "badgeWarnClass": "is-warn",
+    "badgeErrClass": "is-err",
+    "activeSubtabClass": " is-active",
+    "attrDisabled": " disabled",
+    "attrChecked": " checked",
+    "attrSelected": " selected"
+  },
+  "shortcuts": {
+    "undoKey": "z",
+    "redoKey": "y",
+    "textEntryTags": [
+      "INPUT",
+      "TEXTAREA",
+      "SELECT"
+    ],
+    "nonTextInputTypes": [
+      "checkbox",
+      "radio",
+      "button",
+      "range"
+    ]
+  },
+  "panels": {
+    "attributes": {
+      "draftKey": "attributes",
+      "panelId": "tab-attributes",
+      "quickButtonId": "quick-attributes",
+      "tabSelector": ".studio-tab[data-tab=\"attributes\"]",
+      "restoredToastKey": "panels.attributes.restoredToast"
+    },
+    "rewards": {
+      "draftKey": "rewards",
+      "panelId": "tab-rewards",
+      "quickButtonId": "quick-rewards",
+      "tabSelector": ".studio-tab[data-tab=\"rewards\"]",
+      "restoredToastKey": "panels.rewards.restoredToast"
+    },
+    "progression": {
+      "draftKey": "progression",
+      "panelId": "tab-progression",
+      "quickButtonId": "quick-progression",
+      "tabSelector": ".studio-tab[data-tab=\"progression\"]",
+      "restoredToastKey": "panels.progression.restoredToast"
+    },
+    "uiLayout": {
+      "draftKey": "uiLayout",
+      "panelId": "tab-ui-layout",
+      "quickButtonId": "quick-ui-layout",
+      "tabSelector": ".studio-tab[data-tab=\"ui-layout\"]",
+      "restoredToastKey": "panels.uiLayout.restoredToast"
+    }
+  },
+  "attributeDefaults": {
+    "planName": "custom-n-to-m",
+    "defaultPolicy": "max",
+    "disclosure": "face",
+    "icon": "spark",
+    "startingValue": 1,
+    "defaultCalcClass": "reaver",
+    "defaultCalcLevel": 1,
+    "derivedRowIds": [
+      "ar",
+      "pr",
+      "dr",
+      "hp",
+      "mana",
+      "stamina",
+      "poise",
+      "ward",
+      "draw",
+      "openingHand",
+      "handSize"
+    ],
+    "defaultSwatchColor": "#d9b25f",
+    "derivedRulesetVersion": 9,
+    "defaultRuleMode": "lean",
+    "diffEntryPreviewLimit": 6,
+    "ruleMaxCount": 99,
+    "ruleMinFlat": -99,
+    "ruleMaxScale": 20,
+    "ruleScaleStep": 0.5,
+    "poolRulePairs": [
+      [
+        "hp",
+        "hp"
+      ],
+      [
+        "mp",
+        "mana"
+      ],
+      [
+        "sp",
+        "stamina"
+      ]
+    ],
+    "defaultTriggerAction": {
+      "op": "block",
+      "target": "self",
+      "scaleByAttribute": true,
+      "scale": 1,
+      "flat": 0
+    },
+    "palette": [
+      "#c0442a",
+      "#2e9e64",
+      "#b8860b",
+      "#4ea8de",
+      "#9b6dff",
+      "#e07a5f"
+    ]
+  },
+  "rewardsUi": {
+    "defaultSubTab": "rules",
+    "defaultSimAct": 1,
+    "defaultSimPool": "normal",
+    "defaultSimClass": "reaver",
+    "defaultSimFights": 100,
+    "fallbackRelicId": "amberShard",
+    "simSeed": 42,
+    "cardCatalogLimit": 200,
+    "defaultCindersMin": 15,
+    "defaultCindersMax": 30,
+    "defaultOfferChoices": 3,
+    "defaultLootWeight": 10,
+    "minClassAffinityMult": 0.1,
+    "enemyDropDefaultCindersMin": 20,
+    "enemyDropDefaultCindersMax": 40,
+    "enemyDropDefaultXp": 15,
+    "defaultFlaskBasePct": 35,
+    "defaultFlaskStepPct": 10,
+    "defaultCardOfferPct": 10,
+    "simBarMax": {
+      "cards": 20,
+      "relics": 15,
+      "flasks": 15,
+      "feats": 10,
+      "cinders": 3000
+    },
+    "actNumbers": [
+      1,
+      2,
+      3
+    ],
+    "subTabIds": {
+      "rules": "rules",
+      "tables": "tables",
+      "enemies": "enemies",
+      "pools": "pools"
+    },
+    "defaultClassAffinityMult": 1.5,
+    "defaultBonusDropChancePct": 50,
+    "defaultPity": {
+      "enabled": false,
+      "basePct": 25,
+      "stepPct": 15,
+      "resetOnDrop": true
+    },
+    "newRulePity": {
+      "enabled": true,
+      "basePct": 40,
+      "stepPct": 20,
+      "resetOnDrop": true
+    },
+    "newRuleGive": {
+      "kind": "cinders",
+      "min": 25,
+      "max": 50,
+      "choices": 1
+    },
+    "subTabs": [
+      {
+        "id": "rew-sub-rules",
+        "tab": "rules",
+        "labelKey": "rewards.subTabs.rules"
+      },
+      {
+        "id": "rew-sub-tables",
+        "tab": "tables",
+        "labelKey": "rewards.subTabs.tables"
+      },
+      {
+        "id": "rew-sub-enemies",
+        "tab": "enemies",
+        "labelKey": "rewards.subTabs.enemies"
+      },
+      {
+        "id": "rew-sub-pools",
+        "tab": "pools",
+        "labelKey": "rewards.subTabs.pools"
+      }
+    ]
+  },
+  "progressionUi": {
+    "healthyWinRatePct": 60,
+    "defaultCalibrationFights": 2,
+    "defaultInspectLevel": 1,
+    "defaultFloorsPerStep": 3,
+    "defaultHpPerStep": 0.08,
+    "defaultBossSteps": 2,
+    "minCurveMaxCr": 100,
+    "percentScale": 100,
+    "defaultSubTab": "encounters",
+    "defaultCurvePool": "normal",
+    "allPoolId": "all",
+    "listDelimiter": ",",
+    "memberSeparator": ", ",
+    "levelRangeModes": {
+      "clamp": "clamp",
+      "actTable": "actTable"
+    },
+    "subTabIds": {
+      "encounters": "encounters",
+      "scaling": "scaling",
+      "formula": "formula"
+    },
+    "formulaKeys": [
+      "hpWeight",
+      "poiseWeight",
+      "attributeWeight",
+      "damageWeight",
+      "blockWeight",
+      "statusWeight",
+      "deckCpWeight",
+      "traitWeight"
+    ],
+    "defaultActLevels": {
+      "minion": [
+        1,
+        2,
+        3
+      ],
+      "elite": [
+        2,
+        3,
+        4
+      ],
+      "boss": 5
+    },
+    "pools": [
+      "normal",
+      "elite",
+      "boss"
+    ],
+    "subTabs": [
+      {
+        "id": "prog-sub-enc",
+        "tab": "encounters",
+        "labelKey": "progression.subTabs.encounters"
+      },
+      {
+        "id": "prog-sub-scale",
+        "tab": "scaling",
+        "labelKey": "progression.subTabs.scaling"
+      },
+      {
+        "id": "prog-sub-form",
+        "tab": "formula",
+        "labelKey": "progression.subTabs.formula"
+      }
+    ],
+    "encounterColumns": [
+      "progression.columns.encounter",
+      "progression.columns.pool",
+      "progression.columns.enemies",
+      "progression.columns.crTarget",
+      "progression.columns.status",
+      "progression.columns.lock",
+      "progression.columns.action"
+    ]
+  }
+}

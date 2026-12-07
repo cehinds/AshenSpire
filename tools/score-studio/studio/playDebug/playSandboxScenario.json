@@ -18,9 +18,23 @@
     "saveB": "btn-slot-b-save",
     "loadB": "btn-slot-b-load"
   },
+  "pools": {
+    "normal": "normal",
+    "elite": "elite",
+    "boss": "boss"
+  },
+  "spoilsEvent": "combatWon",
+  "spoilsPartJoin": " · ",
+  "spoilsItemJoin": ", ",
   "numbers": {
     "zero": 0,
     "one": 1,
+    "defaultAct": 1,
+    "defaultFloor": 1,
+    "minAct": 1,
+    "maxAct": 3,
+    "minFloor": 1,
+    "maxFloor": 9,
     "defaultHandSize": 5,
     "maxHandSize": 10,
     "notFound": -1
@@ -44,7 +58,8 @@
     "button": "ctl",
     "apply": "ctl sandbox-apply-btn",
     "deckChip": "sandbox-deck-chip",
-    "deckClear": "sandbox-deck-clear"
+    "deckClear": "sandbox-deck-clear",
+    "spoilsStrip": "sandbox-spoils-strip"
   },
   "events": {
     "click": "click",
@@ -71,7 +86,27 @@
     "clearDeckTip": "clearDeckTip",
     "clearGlyph": "clearGlyph",
     "unsavedCardNote": "unsavedCardNote",
-    "emptyDeck": "emptyDeck"
+    "emptyDeck": "emptyDeck",
+    "encounterLabel": "encounterLabel",
+    "encounterTip": "encounterTip",
+    "singleEnemyOption": "singleEnemyOption",
+    "actLabel": "actLabel",
+    "actTip": "actTip",
+    "floorLabel": "floorLabel",
+    "floorTip": "floorTip",
+    "rollSpoils": "rollSpoils",
+    "rollSpoilsTip": "rollSpoilsTip",
+    "spoilsSummary": "spoilsSummary",
+    "spoilsEmpty": "spoilsEmpty",
+    "spoilsCinders": "spoilsCinders",
+    "spoilsCards": "spoilsCards",
+    "spoilsRelics": "spoilsRelics",
+    "spoilsWeapons": "spoilsWeapons",
+    "spoilsArmors": "spoilsArmors",
+    "spoilsFlasks": "spoilsFlasks",
+    "spoilsXp": "spoilsXp",
+    "spoilsFeats": "spoilsFeats",
+    "spoilsRules": "spoilsRules"
   },
   "aria": {
     "label": "aria-label"

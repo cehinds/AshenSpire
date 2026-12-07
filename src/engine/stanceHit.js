@@ -1,5 +1,6 @@
 import * as Engagement from './combatEngagement.js';
 import { fixCoreEnabled, FixCoreHitRollOff } from '../model/fixCoreMechanics.js';
+import { AttributeShortLabel, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { stanceMitigation } from './stanceMitigation.js';
 import { proposalTargetPlan } from './proposalStatusRuntime.js';
@@ -40,18 +41,35 @@ function mixLevel(ctx, entity) {
   const definition = entity?.kind === 'enemy' && entity.enemyId && ctx.registries?.enemies?.has?.(entity.enemyId) ? ctx.registries.enemies.get(entity.enemyId) : null;
   return entity?.kind === 'enemy' && !definition?.levelProfile ? 0 : levelOf(ctx, entity);
 }
-/** FixCore stat mix: floor(0.5 DEX + 0.1 STR + 0.2 (WIS + INT) + level), weights from `accuracy.precisionWeights`. */
+function attrValueForChannel(ctx, attrs, channelId, legacyId) {
+  const dynamicId = PrimaryChannelAttribute(channelId, ctx?.registries);
+  if (dynamicId && Number.isFinite(Number(attrs?.[dynamicId]))) return Number(attrs[dynamicId]);
+  if (legacyId && Number.isFinite(Number(attrs?.[legacyId]))) return Number(attrs[legacyId]);
+  return 0;
+}
+
+/** FixCore stat mix: weighted sum of offense/defense/mind attributes + level, weights from `accuracy.precisionWeights`. */
 export function precisionStatMix(ctx, entity, carrier = null) {
   const wt = fixCoreRules(ctx, entity, carrier).accuracy.precisionWeights, attrs = attributesOf(ctx, entity) || {};
-  return Math.floor(wt.dex * (Number(attrs.dexterity) || 0) + wt.str * (Number(attrs.strength) || 0)
-    + wt.wis * (Number(attrs.wisdom) || 0) + wt.int * (Number(attrs.intelligence) || 0) + wt.level * mixLevel(ctx, entity));
+  const dex = attrValueForChannel(ctx, attrs, 'dr', 'dexterity');
+  const str = attrValueForChannel(ctx, attrs, 'ar', 'strength');
+  const prAttr = PrimaryChannelAttribute('pr', ctx?.registries);
+  const wis = Number.isFinite(Number(attrs.wisdom)) ? Number(attrs.wisdom) : Number(attrs[prAttr]) || 0;
+  const intl = Number.isFinite(Number(attrs.intelligence)) ? Number(attrs.intelligence) : Number(attrs[prAttr]) || 0;
+  return Math.floor(wt.dex * dex + wt.str * str + wt.wis * wis + wt.int * intl + wt.level * mixLevel(ctx, entity));
 }
 /** The stat mix itemised for the roll receipt: one part per non-zero contributor, plus a rounding part so the parts add up to the floored mix exactly. Display only; weights come from `accuracy.precisionWeights`. */
 export function precisionStatParts(ctx, entity, carrier = null) {
   const wt = fixCoreRules(ctx, entity, carrier).accuracy.precisionWeights, attrs = attributesOf(ctx, entity) || {};
   const cents = n => Math.round(n * 100) / 100;
-  const raw = [['DEX', Number(attrs.dexterity) || 0, wt.dex], ['STR', Number(attrs.strength) || 0, wt.str], ['INT', Number(attrs.intelligence) || 0, wt.int], ['WIS', Number(attrs.wisdom) || 0, wt.wis]]
-    .map(([label, score, weight]) => ({ label, value: cents(score * weight), note: `${score} ×${weight}` }));
+  const drAttr = PrimaryChannelAttribute('dr', ctx?.registries);
+  const arAttr = PrimaryChannelAttribute('ar', ctx?.registries);
+  const prAttr = PrimaryChannelAttribute('pr', ctx?.registries);
+  const raw = [
+    [AttributeShortLabel(drAttr, ctx?.registries), attrValueForChannel(ctx, attrs, 'dr', 'dexterity'), wt.dex],
+    [AttributeShortLabel(arAttr, ctx?.registries), attrValueForChannel(ctx, attrs, 'ar', 'strength'), wt.str],
+    [AttributeShortLabel(prAttr, ctx?.registries), Number(attrs[prAttr]) || 0, (wt.int || 0) + (wt.wis || 0)],
+  ].map(([label, score, weight]) => ({ label, value: cents(score * weight), note: `${score} ×${weight}` }));
   const level = mixLevel(ctx, entity);
   raw.push({ label: 'level', value: cents(level * wt.level), ...(wt.level === 1 ? {} : { note: `${level} ×${wt.level}` }) });
   const parts = raw.filter(part => part.value), total = precisionStatMix(ctx, entity, carrier);
@@ -62,19 +80,19 @@ export function precisionStatParts(ctx, entity, carrier = null) {
 export const accuracyRules = () => mechanics.accuracy;
 /** Precision stacks an offensive stance entry grants under FixCore: the base grant only (owner, 2026-10-31; the stat mix is Precision, not stacks). */
 export const precisionEntryGrant = (ctx, entity, base, carrier = null) => base > 0 ? base : 0;
-/** Evade stacks one Evade play adds under FixCore: evadeStackBase + evadeStackDex × DEX (config, owner 2026-10-19); 0 elsewhere. */
+/** Evade stacks one Evade play adds under FixCore: evadeStackBase + evadeStackDex × DR-attribute (config); 0 elsewhere. */
 export function evadeStackGain(ctx, entity, carrier = null) {
   if (!fixCoreEnabled(ctx) || !entity) return 0;
   const cfg = fixCoreRules(ctx, entity, carrier).accuracy;
   // Owner, 2026-11-14: without the hit roll one Evade card is one stack that cancels the next attack.
   if (FixCoreHitRollOff({ accuracy: cfg })) return Math.floor(cfg.evadeStacksPerCard ?? 1);
-  return Math.floor(cfg.evadeStackBase + cfg.evadeStackDex * (Number(attributesOf(ctx, entity)?.dexterity) || 0));
+  return Math.floor(cfg.evadeStackBase + cfg.evadeStackDex * attrValueForChannel(ctx, attributesOf(ctx, entity), 'dr', 'dexterity'));
 }
 export function effectiveEvasion(ctx, entity, { evadeDisabled = false, baseEntity = entity } = {}) {
   const prepared = !evadeDisabled && eligiblePreparedEvade(entity);
   if (fixCoreEnabled(ctx)) {
-    const dex = Number(attributesOf(ctx, baseEntity)?.dexterity) || 0;
-    // Fixed defense (owner, 2026-10-31): 8 + DEX + flat gear + 2 per Evade stack + prepared bonus.
+    const dex = attrValueForChannel(ctx, attributesOf(ctx, baseEntity), 'dr', 'dexterity');
+    // Fixed defense: base + defense-attribute + flat gear + 2 per Evade stack + prepared bonus.
     const acc = accuracyRules(), perStack = acc.evadePerStack;
     return acc.evasionBase + dex + (Number(baseEntity?.baseEvasionBonus) || 0)
       + (evadeDisabled ? 0 : perStack * stacks(entity, 'evade') + (prepared ? Number(prepared.bonus) || 0 : 0));

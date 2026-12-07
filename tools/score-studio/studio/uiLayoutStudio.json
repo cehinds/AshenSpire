@@ -1,0 +1,158 @@
+{
+  "$note": "Configuration for the Visual + Programmatic + JSON UI Layout Studio (uiLayoutStudio.js): canvas viewport limits, grid snap, safe area, live underlay shot mapping, right tabs, scopes, and mock preview labels.",
+  "defaults": {
+    "screenId": "combat",
+    "breakpoint": "desktop",
+    "rightTab": "inspector",
+    "jsonScope": "screenLayouts",
+    "defaultComponentId": "hud",
+    "samplePatchDx": 24,
+    "diffSnippetChars": 320,
+    "snapGrid": true,
+    "showSafeArea": true,
+    "showLiveUnderlay": true,
+    "showOverlays": false,
+    "zoomMode": "fit",
+    "apiScript": "uiLayout.move(\"combat\", \"hud\", { dx: 16, dy: 8, breakpoint: \"desktop\" })"
+  },
+  "rightTabIds": {
+    "inspector": "inspector",
+    "hudTokens": "hudTokens",
+    "json": "json",
+    "api": "api",
+    "diff": "diff"
+  },
+  "rightTabs": [
+    {
+      "selector": "#uil-rt-insp",
+      "tab": "inspector",
+      "labelKey": "uiLayout.rightTabs.inspector"
+    },
+    {
+      "selector": "#uil-rt-hud",
+      "tab": "hudTokens",
+      "labelKey": "uiLayout.rightTabs.hudTokens"
+    },
+    {
+      "selector": "#uil-rt-json",
+      "tab": "json",
+      "labelKey": "uiLayout.rightTabs.json"
+    },
+    {
+      "selector": "#uil-rt-api",
+      "tab": "api",
+      "labelKey": "uiLayout.rightTabs.api"
+    },
+    {
+      "selector": "#uil-rt-diff",
+      "tab": "diff",
+      "labelKey": "uiLayout.rightTabs.diff"
+    }
+  ],
+  "jsonScopes": {
+    "screenLayouts": "screenLayouts",
+    "hudLayout": "hudLayout",
+    "screen": "screen",
+    "component": "component"
+  },
+  "patchOps": {
+    "replaceJson": "replaceJson"
+  },
+  "clearDraftReasons": [
+    "saved",
+    "resetToDefault"
+  ],
+  "keywordTokenType": "keyword",
+  "zoomModes": {
+    "fit": "fit",
+    "actual": "actual",
+    "fitLabel": "Fit",
+    "actualLabel": "Std"
+  },
+  "overlays": {
+    "slotPrefix": "overlay",
+    "componentIds": [
+      "cardInspect",
+      "inspector"
+    ]
+  },
+  "classes": {
+    "active": " is-active",
+    "overlay": " is-overlay"
+  },
+  "canvas": {
+    "maxWidth": 760,
+    "maxHeight": 480,
+    "stageMinMeasurePx": 120,
+    "stagePadX": 24,
+    "stagePadY": 56,
+    "minFitScale": 0.24,
+    "maxScale": 1,
+    "percentScale": 100,
+    "centerDivisor": 2,
+    "minZIndex": 0,
+    "snapStepOff": 1,
+    "selectorPrefixLength": 1,
+    "resizeDeltaThresholdPx": 6,
+    "minRenderedBoxWidthPx": 24,
+    "minRenderedBoxHeightPx": 20,
+    "slotLabelMinBoxWidthPx": 145,
+    "previewTextMinBoxHeightPx": 46,
+    "snapStepPx": 8,
+    "centerSnapTolerancePx": 10,
+    "minWidthPx": 32,
+    "minHeightPx": 24,
+    "alignMarginPx": 16,
+    "zStep": 10,
+    "dragThresholdPx": 2,
+    "underlayBasePath": "../../index.html"
+  },
+  "screenShotMap": {
+    "combat": "combat",
+    "map": "map",
+    "rest": "rest",
+    "shop": "shop",
+    "rewards": "rewards",
+    "characterCreation": "customize",
+    "title": "startup",
+    "armoury": "armoury",
+    "event": "event"
+  },
+  "mockPreview": {
+    "hud": "HP 65/65 · MP 3/3 · SP 4/4 · Floor 2",
+    "enemyPanel": "Wandering Soldier · HP 38/38 · Intent: Strike 9",
+    "playerPanel": "Reaver · MGT 3 AGI 1 CON 2 MND 1",
+    "combatTargetHud": "Focus Target · Block 6 · Poise 4/8",
+    "hand": "[Strike] [Defend] [Arcane Bolt] [Guard]",
+    "endTurnButton": "END TURN",
+    "cardInspect": "Card Inspect Overlay",
+    "inspector": "Combatant Inspector (enemy_visibility)"
+  },
+  "fallbackBundle": {
+    "screens": {
+      "combat": {
+        "id": "combat",
+        "regions": [
+          { "slot": "header", "component": "hud" },
+          { "slot": "formation.player", "component": "playerPanel" },
+          { "slot": "formation.enemies", "component": "enemyPanel" },
+          { "slot": "targetLayer", "component": "combatTargetHud" },
+          { "slot": "hand", "component": "hand" },
+          { "slot": "footer", "component": "endTurnButton" }
+        ]
+      }
+    },
+    "components": {},
+    "commands": {},
+    "screenLayouts": {
+      "positioning": {
+        "breakpoints": {
+          "desktop": {},
+          "widescreen": {},
+          "mobile": {},
+          "tablet": {}
+        }
+      }
+    }
+  }
+}

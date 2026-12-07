@@ -36,7 +36,7 @@ const contentBundle = { ...shippedBundle, equipment: { ...shippedBundle.equipmen
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const baseRegistries = createRegistries(withWeaponRack(contentBundle)); // the swap below needs a second set, which the shipped hands no longer carry
 const ownsEverything = { has: () => true };
-const atCamp = { inCombat: false, classId: 'reaver', attributes: { strength: 20, dexterity: 20, constitution: 20, wisdom: 20, intelligence: 20 } };
+const atCamp = { inCombat: false, classId: 'reaver', attributes: Object.fromEntries(baseRegistries.attributes.ids().map(id => [id, 20])) };
 let failed = 0;
 let checks = 0;
 

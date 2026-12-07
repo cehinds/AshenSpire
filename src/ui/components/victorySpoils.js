@@ -7,6 +7,7 @@ import { rewardProgress } from '../../model/rewardprogress.js';
 import { orderedXpRows, scopeXpProgress } from '../../model/rewardXpPresentation.js';
 import { smithingStoneRowCopy, smithingStonesPaid } from '../../model/rewardplan.js';
 import { LevelUpPointsButton } from './progressionCards.js';
+import { rewardSettlementConfig } from '../../content/generated/rewardSettlementConfig.js';
 
 function xpRow(row) {
   const shown = Math.min(row.xp, row.xpToNext || row.xp);
@@ -43,6 +44,51 @@ export function VictorySpoils(registries, run, receipt, { settings = {}, onAlloc
   }
   if (smithingStonesPaid(receipt.smithingStoneReceipt)) {
     lines.push(el('p', { class: 'spoils-line spoils-stone', text: smithingStoneRowCopy(receipt.smithingStoneReceipt, t).title }));
+  }
+  const bonusItems = receipt.dynamicSpoils?.applied || [];
+  if (bonusItems.length > rewardSettlementConfig.minCount)
+  {
+    const {
+      spoilKinds,
+      defaultFlaskAmount,
+      defaultXpAmount,
+      defaultFeatAmount,
+      summarySeparator,
+      spoilsTag,
+      spoilsLineClass,
+    } = rewardSettlementConfig;
+    const labelFor = item =>
+    {
+      if (item.kind === spoilKinds.flasks)
+      {
+        return t('reward.spoils.flaskCharge', { amount: item.amount ?? defaultFlaskAmount });
+      }
+      if (item.kind === spoilKinds.xp)
+      {
+        return t('reward.spoils.bonusXp', { amount: item.amount ?? defaultXpAmount });
+      }
+      if (item.kind === spoilKinds.feats)
+      {
+        return t('reward.spoils.featPoint', { amount: item.amount ?? defaultFeatAmount });
+      }
+      return item.name || item.id || '';
+    };
+    const summary = bonusItems
+      .map(labelFor)
+      .filter(Boolean)
+      .join(summarySeparator);
+    if (summary)
+    {
+      lines.push(
+        el(
+          spoilsTag,
+          {
+            class: spoilsLineClass,
+            text: t('reward.spoils.bonus', { summary }),
+          },
+        ),
+      );
+    }
   }
   const progress = receipt.xpGains ? scopeXpProgress(rewardProgress(registries, run, receipt.xpGains, { maxSkills: Infinity })) : null;
   const rows = progress ? orderedXpRows(progress) : [];
