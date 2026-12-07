@@ -104,10 +104,10 @@ function buildPreviewStage()
 
 function buildChoiceRow(choice, index, current, view)
 {
-    const currentClass = choice.value === current
-        ? ` ${classes.current}`
-        : '';
-    const row = El(tags.div, classes.item + currentClass);
+    const rowClass = choice.value === current
+        ? [classes.item, classes.current].join(kit.classSeparator)
+        : classes.item;
+    const row = El(tags.div, rowClass);
     const tip = choice.tip || LabelTip(choice.label);
     if (tip)
     {

@@ -12,20 +12,22 @@ import { AddLink, EmptyLine, MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { CardEffectChoices } from './triggerEffectChoices.js';
 
-const { effects } = inspector;
-const EFFECTS_TEXT = 'workspaceInspector.effects';
-const NO_CARD_TEXT = 'workspaceInspector.basics.noCard';
+const { effects, triggersSection } = inspector;
+const { wordIds: effectWordIds } = effects;
+const EFFECTS_TEXT = effects.textPath;
+const NO_CARD_TEXT = effects.noCardText;
+const PATH_SEP = triggersSection.pathSeparator;
 
 function effectsWords(key, tokens)
 {
-    return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
+    return StudioText([EFFECTS_TEXT, key].join(PATH_SEP), tokens);
 }
 
 function addFeature(card, choices, value)
 {
     const picked = choices.find((choice) => choice.value === value);
     FeatureEdits.addFeature(card.id, value);
-    ToastWithUndo(effectsWords('added', { name: picked?.label ?? value }));
+    ToastWithUndo(effectsWords(effectWordIds.added, { name: picked?.label ?? value }));
 }
 
 function addEffectPicker(anchor, card)
@@ -38,7 +40,7 @@ function addEffectPicker(anchor, card)
         (value) => addFeature(card, choices, value),
         {
             grouped: true,
-            placeholder: effectsWords('searchAdd'),
+            placeholder: effectsWords(effectWordIds.searchAdd),
             rank: RankFeatureChoices,
         },
     );
@@ -53,8 +55,8 @@ export function FillEffectsSection(rows, label, card)
         return;
     }
     const add = AddLink(
-        effectsWords('add'),
-        effectsWords('addTip'),
+        effectsWords(effectWordIds.add),
+        effectsWords(effectWordIds.addTip),
         (anchor) => addEffectPicker(anchor, card),
     );
     if (effects.alwaysShowAdd)
@@ -71,6 +73,6 @@ export function FillEffectsSection(rows, label, card)
     list.forEach((row) => rows.append(EffectRowNode(card, row)));
     if (!list.length)
     {
-        rows.append(MutedLine(effectsWords('none')));
+        rows.append(MutedLine(effectsWords(effectWordIds.none)));
     }
 }

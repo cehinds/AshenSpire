@@ -129,10 +129,10 @@
     "tools/score-studio/studio/cardArtRows.js": {
       "max": 0
     },
-    "tools/score-studio/studio/cardComponentRows.js": {
+    "tools/score-studio/studio/cardCommands.js": {
       "max": 0
     },
-    "tools/score-studio/studio/cardCommands.js": {
+    "tools/score-studio/studio/cardComponentRows.js": {
       "max": 0
     },
     "tools/score-studio/studio/cardContextMenu.js": {
@@ -694,7 +694,7 @@
       "max": 9
     },
     "tools/score-studio/studio/playDebug/liveEditState.js": {
-      "max": 10
+      "max": 0
     },
     "tools/score-studio/studio/playDebug/liveEditUi.js": {
       "max": 16
@@ -823,7 +823,7 @@
       "max": 0
     },
     "tools/score-studio/studio/playDebug/watchTree.js": {
-      "max": 35
+      "max": 0
     },
     "tools/score-studio/studio/playFight.js": {
       "max": 0
@@ -1420,7 +1420,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryGrid.js": {
-      "max": 4
+      "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryInfo.js": {
       "max": 7
@@ -1621,7 +1621,7 @@
       "max": 13
     },
     "tools/score-studio/studio/workspace/inspector/choiceRows.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/confirmAction.js": {
       "max": 0
@@ -1639,13 +1639,13 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/effectsSection.js": {
-      "max": 8
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/effectsViewModel.js": {
-      "max": 8
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/featureChoices.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/featureEdits.js": {
       "max": 0
@@ -1744,13 +1744,13 @@
       "max": 4
     },
     "tools/score-studio/studio/workspace/inspector/studioEdits.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/studioSections.js": {
-      "max": 6
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
-      "max": 64
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/tagPicker.js": {
       "max": 9
@@ -1795,7 +1795,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/upgradeExtras.js": {
-      "max": 30
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/upgradeMutation.js": {
       "max": 0
@@ -1888,7 +1888,7 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/menus/contentMenuActions.js": {
       "max": 0

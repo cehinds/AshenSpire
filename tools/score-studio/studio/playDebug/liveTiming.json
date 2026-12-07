@@ -40,6 +40,14 @@
   },
   "ignoreKeyPrefix": "_",
   "$note_ignoreKeyPrefix": "Keys that start with this are Studio's own bookkeeping, not part of the record.",
+  "kinds": {
+    "$note": "The record kinds liveEditState tracks.",
+    "card": "card",
+    "rules": "rules",
+    "live": "live"
+  },
+  "textRoot": "workspaceHosted.live",
+  "keySeparator": ":",
   "pathSeparator": ".",
   "wildcard": "*",
   "rules": [

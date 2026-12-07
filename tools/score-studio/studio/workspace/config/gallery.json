@@ -98,7 +98,15 @@
     "classCustom": "workspaceGallery.meta.classCustom",
     "activeBadge": "workspaceGallery.badge.active",
     "activeBadgeTip": "workspaceGallery.badge.activeTip",
-    "previewEmptyPrefix": "workspaceGallery.preview.empty"
+    "previewEmptyPrefix": "workspaceGallery.preview.empty",
+    "hiddenByFilter": "workspaceGallery.empty.hiddenByFilter"
+  },
+  "selectorTokens": {
+    "key": "{key}",
+    "kind": "{kind}"
+  },
+  "scrollOptions": {
+    "block": "nearest"
   },
   "layout": {
     "$note": "One combined set (row B's Group): one holder before the sections, which hide while it shows; a type the Filter hides hides its section.",

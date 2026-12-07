@@ -14,7 +14,7 @@ const {
     basics,
     studioSections,
 } = inspector;
-const PIXELS = 'px';
+const PIXELS = studioSections.pixelUnit;
 
 /** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
 export function PickRowValue(anchor, row, options)

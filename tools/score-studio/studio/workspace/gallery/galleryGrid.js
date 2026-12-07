@@ -208,7 +208,7 @@ export function FillSectionHost(host, kind)
         }
         forgetWaiting(tiles);
         tiles.replaceChildren(
-            El(tags.div, layout.emptyClass, StudioText('workspaceGallery.empty.hiddenByFilter')),
+            El(tags.div, layout.emptyClass, StudioText(gallery.textKeys.hiddenByFilter)),
         );
         return;
     }
@@ -236,10 +236,10 @@ function newIdOfKind(kind, entries)
 
 function revealNew(kind, id)
 {
-    const query = selectors.tileByKey.replace('{key}', CSS.escape(id));
+    const query = selectors.tileByKey.replace(gallery.selectorTokens.key, CSS.escape(id));
     const tile = [...document.querySelectorAll(query)]
         .find(candidate => candidate.dataset.tileKind === kind);
-    tile?.scrollIntoView({ block: 'nearest' });
+    tile?.scrollIntoView(gallery.scrollOptions);
 }
 
 function flashNew(entries)
@@ -282,7 +282,7 @@ export function MarkCurrentTiles(galleryKind)
 {
     const kind = gallery.galleryKinds[galleryKind] ?? galleryKind;
     const activeId = currentIdOf(kind);
-    const query = selectors.currentTiles.replace('{kind}', kind);
+    const query = selectors.currentTiles.replace(gallery.selectorTokens.kind, kind);
     document.querySelectorAll(query).forEach(tile =>
     {
         tile.classList.toggle(classes.current, tile.dataset[gallery.attributes.key] === activeId);

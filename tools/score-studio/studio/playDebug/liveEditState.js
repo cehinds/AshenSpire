@@ -26,16 +26,17 @@ import {
     RewindJournal,
 } from './liveEditModel.js';
 
-const { patch, watch } = protocol;
+const {
+    patch,
+    watch,
+} = protocol;
 const UNDO_LIVE = patch.kinds.live;
 const UNDO_DEF = patch.kinds.def;
-const KIND_CARD = 'card';
-const KIND_RULES = 'rules';
-const KIND_LIVE = 'live';
-const TEXT_ROOT = 'workspaceHosted.live';
-const NONE = 0;
-const ONE = 1;
 const {
+    kinds,
+    textRoot,
+    keySeparator,
+    pathSeparator,
     refusals,
     logLevels,
     logSource,
@@ -43,12 +44,19 @@ const {
     entryStates,
     draftSync,
 } = timing;
+const KIND_CARD = kinds.card;
+const KIND_RULES = kinds.rules;
+const KIND_LIVE = kinds.live;
+const TEXT_ROOT = textRoot;
+const NONE = 0;
+const ONE = 1;
 const ENTRY_KEPT = entryStates.kept;
 const ENTRY_SETTLED = entryStates.settled;
 const ENTRY_REVERTED = entryStates.reverted;
 const ENTRY_OPEN = entryStates.open;
 const NO_TEXT = null;
-const keyOf = (kind, id) => `${kind}:${id}`;
+const keyOf = (kind, id) => [kind, id].join(keySeparator);
+const joinPath = (...parts) => parts.join(pathSeparator);
 const listeners = new Set();
 const store = {
     baseline: new Map(),
@@ -130,7 +138,7 @@ function notify()
 
 function say(key, tokens)
 {
-    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+    return StudioText(joinPath(TEXT_ROOT, key), tokens);
 }
 
 function recordChanges()
@@ -220,7 +228,7 @@ function warnNotSent(changes, reason)
             logLevels.warn,
             say(texts.notSent, {
                 id: change.id ?? change.path,
-                reason: say(`${texts.refused}.${reason}`),
+                reason: say(joinPath(texts.refused, reason)),
             }),
         )
     );
@@ -450,8 +458,9 @@ export function AdoptReplay(record, count)
 function adoptedCards(carriedBaselines, openCards)
 {
     const { records } = RewindJournal(store.journal, Infinity, patch.kinds.record);
+    const cardPrefix = keyOf(KIND_CARD, '');
     const adopted = new Map(
-        [...records].filter(([key]) => key.startsWith(`${KIND_CARD}:`) && !openCards.has(key)),
+        [...records].filter(([key]) => key.startsWith(cardPrefix) && !openCards.has(key)),
     );
     adopted.forEach((value, key) =>
     {
@@ -749,14 +758,14 @@ function onResult(payload)
     notify();
     if (payload?.deferred)
     {
-        logLine(logLevels.info, say(`${texts.reasons}.${payload.deferred}`));
+        logLine(logLevels.info, say(joinPath(texts.reasons, payload.deferred)));
     }
     (cancelled ? [] : payload?.failed ?? []).forEach((failure) =>
         logLine(
             logLevels.warn,
             say(texts.notApplied, {
                 id: failure.id,
-                reason: say(`${texts.reasons}.${failure.reason}`),
+                reason: say(joinPath(texts.reasons, failure.reason)),
             }),
         )
     );
