@@ -158,7 +158,8 @@
       "record": "record",
       "live": "live",
       "def": "def",
-      "spriteRig": "spriteRig"
+      "spriteRig": "spriteRig",
+      "backdrop": "backdrop"
     },
     "defs": {
       "$note": "Field changes to a definition in a registry (a boss phase's threshold or the moves it unlocks). path says which field of the definition may change, with * for any index; fields says how a value is checked, by the last part of the path.",

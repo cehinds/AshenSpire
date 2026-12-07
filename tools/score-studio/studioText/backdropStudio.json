@@ -1,0 +1,100 @@
+{
+  "$note": "Localized words for Score Studio's Unity-style Combat Backdrop & Map Layer Studio (tools/score-studio/studio/workspace/backdrops/*.js).",
+  "toolbar": {
+    "sceneLabel": "Combat Scene",
+    "scenePlaceholder": "Search combat scenes…",
+    "playScroll": "Play Loop",
+    "pauseScroll": "Pause Loop",
+    "undo": "Undo",
+    "resetScene": "Reset Scene",
+    "viewCode": "View JSON",
+    "save": "Save JSON",
+    "testLive": "Test Live in Combat",
+    "savedToast": "Saved combatBackdropOverrides.json ({scene}).",
+    "savedDraftToast": "Saved {scene} backdrop edits to local Studio session.",
+    "pushedLiveToast": "Applied {scene} backdrop live in Playtest.",
+    "resetToast": "Reset {scene} backdrop overrides back to stock.",
+    "presets": {
+      "desktop": "Desktop 16:9",
+      "widescreen": "Wide 21:9",
+      "tablet": "Tablet 4:3",
+      "mobile": "Mobile"
+    }
+  },
+  "layers": {
+    "title": "Scene Layers (Unity Stack)",
+    "addLayer": "+ Layer",
+    "newLayerName": "Custom Layer {index}",
+    "dragHint": "Drag layers to reorder, or drop an asset/image onto the stack",
+    "empty": "No layers configured for this scene.",
+    "assetsTitle": "Backdrop Layer Asset Library",
+    "assetsSearch": "Filter backdrop assets…",
+    "reorderedToast": "Reordered backdrop layers.",
+    "addedToast": "Added layer {name}.",
+    "stacks": {
+      "rear": "Rear (Behind)",
+      "foreground": "Foreground (Over)"
+    },
+    "motions": {
+      "fixed": "Fixed",
+      "parallax": "Parallax",
+      "loop": "Loop Scroll"
+    }
+  },
+  "stage": {
+    "title": "Unity Viewport & Camera Crop Stage",
+    "viewportSummary": "Viewport {w}% × {h}% · Floor {floor}% · Zoom {zoom}x",
+    "dragHint": "Drag the blue camera frame to pan visible viewport bounds; drop images here to add a layer",
+    "cameraTitle": "Viewport Visibility & Camera Limits",
+    "cropX": "Viewport X",
+    "cropY": "Viewport Y",
+    "cropW": "Visible Width",
+    "cropH": "Visible Height",
+    "floorPercent": "Floor Horizon %",
+    "zoom": "Camera Zoom"
+  },
+  "rules": {
+    "title": "Map Act / Seat / Node-Tag Generation Rules",
+    "addRule": "+ Rule",
+    "simTitle": "Simulate Map Node Selection",
+    "simResolved": "Matched Rule → {scene} ({rule})",
+    "simFallback": "Stock Fallback → {scene}",
+    "loadResolved": "Open Scene",
+    "seat": "Seat / Act",
+    "region": "Region",
+    "nodeType": "Node Type",
+    "nodeTag": "Node Tag",
+    "time": "Time",
+    "weather": "Weather",
+    "scene": "Target Scene",
+    "weight": "Weight",
+    "anyOption": "Any",
+    "empty": "No custom Seat / Node-Tag backdrop rules yet. Click + Rule to bind map nodes to layered scenes."
+  },
+  "inspector": {
+    "layerTitle": "Layer Inspector",
+    "noLayer": "Select a layer in the stack to edit Fixed / Parallax / Looping properties.",
+    "name": "Layer Name",
+    "asset": "Asset Path / URL",
+    "role": "Layer Role",
+    "stack": "Depth Band",
+    "motionMode": "Motion Mode",
+    "opacity": "Opacity",
+    "scale": "Scale",
+    "offsetX": "Offset X",
+    "offsetY": "Offset Y",
+    "parallaxDepth": "Parallax Depth",
+    "speedX": "Loop Travel X (px)",
+    "speedY": "Loop Travel Y (px)",
+    "durationMs": "Loop Duration (ms)",
+    "repeatX": "Tile Horizontally (Repeat X)",
+    "repeatY": "Tile Vertically (Repeat Y)",
+    "clipToViewport": "Clip to Viewport Bounds",
+    "sourceLinksTitle": "Open Source Configs",
+    "openOverrides": "combatBackdropOverrides.json",
+    "openLocations": "locationPresentation.json",
+    "openEnvironments": "environments.json",
+    "openSeats": "seats.json",
+    "liveJsonTitle": "Live Backdrop JSON"
+  }
+}
