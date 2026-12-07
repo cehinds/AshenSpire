@@ -1,4 +1,5 @@
-// The searchable entry list: dense one-line rows, value right-aligned, details on hover.
+// The collapsible single-column entry list: each entry renders as a full-width accordion card
+// whose header shows a chevron, title, and right-aligned value, and expands its form inline.
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ListTemplateValues } from './listValues.js';
@@ -12,10 +13,17 @@ const WORD_DEFAULT_KEY = 'default';
 const REVEAL_NEAREST = {
     block: 'nearest',
 };
+const CARD_CLASS = 'ce-accordion-card';
+const CARD_OPEN_CLASS = 'is-open';
+const CHEVRON_CLASS = 'ce-accordion-chevron';
+const BODY_CLASS = 'ce-accordion-body';
+const CHEVRON_OPEN = '▾';
+const CHEVRON_CLOSED = '▸';
+const TOGGLE_KEYS = ['Enter', ' '];
 
 export class EntryList
 {
-    /** `host` holds the rows; `onSelect(entry)` runs when a row is clicked. */
+    /** `host` holds the accordion cards; `onSelect(entry | null)` runs on header toggle. */
     constructor({
         host,
         section,
@@ -28,6 +36,9 @@ export class EntryList
         this.classes = ui.classes;
         this.onSelect = onSelect;
         this.rows = new Map();
+        this.cards = new Map();
+        this.shownEntries = [];
+        this.selected = null;
         this.filterText = '';
     }
 
@@ -69,12 +80,37 @@ export class EntryList
         return this.Fill(this.section.listValue, entry);
     }
 
-    Row(entry, selected)
+    ToggleEntry(entry)
+    {
+        const canCollapse = this.shownEntries.length > 1;
+        if (entry === this.selected && canCollapse)
+        {
+            this.onSelect(null);
+            return;
+        }
+        this.onSelect(entry);
+    }
+
+    Chevron(isOpen)
+    {
+        return El('span', {
+            className: CHEVRON_CLASS,
+            text: isOpen
+                ? CHEVRON_OPEN
+                : CHEVRON_CLOSED,
+            attributes: {
+                'aria-hidden': 'true',
+            },
+        });
+    }
+
+    Header(entry, isOpen)
     {
         const detail = this.Fill(this.section.listDetail, entry);
+        const chevron = this.Chevron(isOpen);
         const name = El('span', { className: this.classes.entryName, text: entry.Label() });
         const value = El('span', { className: this.classes.entryValue, text: this.Value(entry) });
-        const row = El(
+        const header = El(
             'div',
             {
                 className: this.classes.entry,
@@ -82,18 +118,61 @@ export class EntryList
                 attributes: {
                     role: OPTION_ROLE,
                     tabindex: FOCUSABLE,
+                    'aria-expanded': String(isOpen),
                 },
                 on: {
-                    click: () => this.onSelect(entry),
+                    click: () => this.ToggleEntry(entry),
+                    keydown: (event) => this.OnHeaderKey(event, entry),
                 },
             },
             [
+                chevron,
                 name,
                 value,
             ],
         );
-        row.classList.toggle(this.classes.selected, entry === selected);
-        return row;
+        header.classList.toggle(this.classes.selected, isOpen);
+        return {
+            header,
+            chevron,
+            name,
+            value,
+        };
+    }
+
+    OnHeaderKey(event, entry)
+    {
+        if (TOGGLE_KEYS.includes(event.key))
+        {
+            event.preventDefault();
+            this.ToggleEntry(entry);
+        }
+    }
+
+    Card(entry, selected)
+    {
+        const isOpen = entry === selected;
+        const headerParts = this.Header(entry, isOpen);
+        const body = El('div', {
+            className: BODY_CLASS,
+        });
+        body.hidden = !isOpen;
+        const card = El(
+            'div',
+            {
+                className: CARD_CLASS,
+            },
+            [
+                headerParts.header,
+                body,
+            ],
+        );
+        card.classList.toggle(CARD_OPEN_CLASS, isOpen);
+        return {
+            card,
+            ...headerParts,
+            body,
+        };
     }
 
     Matches(entry)
@@ -105,42 +184,18 @@ export class EntryList
     Render(entries, selected)
     {
         this.rows.clear();
+        this.cards.clear();
+        this.selected = selected;
         const shown = entries.filter((entry) => this.Matches(entry));
-        const rows = shown.map((entry) =>
+        this.shownEntries = shown;
+        const elements = shown.map((entry) =>
         {
-            const row = this.Row(entry, selected);
-            this.rows.set(entry, row);
-            return row;
+            const parts = this.Card(entry, selected);
+            this.rows.set(entry, parts.header);
+            this.cards.set(entry, parts);
+            return parts.card;
         });
-        this.entrySelect = this.EntrySelect(shown, selected);
-        this.host.replaceChildren(
-            this.entrySelect,
-            ...rows,
-        );
-    }
-
-    // The compact picker the narrow Customize pane shows instead of the rows.
-    EntrySelect(entries, selected)
-    {
-        const options = entries.map((entry, index) => El('option', {
-            text: entry.Label(),
-            attributes: {
-                value: String(index),
-            },
-        }));
-        const select = El(
-            'select',
-            {
-                className: this.classes.entrySelect,
-                on: {
-                    change: () => this.onSelect(entries[Number(select.value)]),
-                },
-            },
-            options,
-        );
-        select.value = String(Math.max(0, entries.indexOf(selected)));
-        this.shownEntries = entries;
-        return select;
+        this.host.replaceChildren(...elements);
     }
 
     Filter(
@@ -155,32 +210,62 @@ export class EntryList
 
     MarkSelected(selected)
     {
-        if (this.entrySelect)
+        this.selected = selected;
+        for (const [entry, parts] of this.cards)
         {
-            this.entrySelect.value = String(Math.max(0, this.shownEntries.indexOf(selected)));
-        }
-        for (const [entry, row] of this.rows)
-        {
-            row.classList.toggle(this.classes.selected, entry === selected);
+            const isOpen = entry === selected;
+            parts.card.classList.toggle(CARD_OPEN_CLASS, isOpen);
+            parts.header.classList.toggle(this.classes.selected, isOpen);
+            parts.header.setAttribute('aria-expanded', String(isOpen));
+            parts.chevron.textContent = isOpen
+                ? CHEVRON_OPEN
+                : CHEVRON_CLOSED;
+            parts.body.hidden = !isOpen;
         }
     }
 
-    // Scrolls the list just enough to show `entry`, such as one just added at the end.
+    /** Places the active form container inline inside `entry`'s expanded accordion body. */
+    AttachForm(entry, formContainer)
+    {
+        if (!formContainer)
+        {
+            return false;
+        }
+        const parts = entry
+            ? this.cards.get(entry)
+            : null;
+        if (!parts)
+        {
+            formContainer.hidden = true;
+            return false;
+        }
+        formContainer.hidden = false;
+        parts.body.hidden = false;
+        if (formContainer.parentNode !== parts.body)
+        {
+            parts.body.replaceChildren(formContainer);
+        }
+        return true;
+    }
+
+    // Scrolls the accordion card into view, such as when picked from the search dropdown.
     Reveal(entry)
     {
-        this.rows.get(entry)?.scrollIntoView(REVEAL_NEAREST);
+        const parts = this.cards.get(entry);
+        (parts?.card ?? this.rows.get(entry))?.scrollIntoView(REVEAL_NEAREST);
     }
 
-    /** Redraws one row's name and value after an edit. */
+    /** Updates one card header's name and value in place without detaching its inline form. */
     Update(entry)
     {
-        const row = this.rows.get(entry);
-        if (!row)
+        const parts = this.cards.get(entry);
+        if (!parts)
         {
             return;
         }
-        const fresh = this.Row(entry, entry);
-        row.replaceWith(fresh);
-        this.rows.set(entry, fresh);
+        const detail = this.Fill(this.section.listDetail, entry);
+        parts.header.title = detail || entry.key;
+        parts.name.textContent = entry.Label();
+        parts.value.textContent = this.Value(entry);
     }
 }
