@@ -64,6 +64,10 @@ export function WatchTree(snapshot)
         tree[fighter.id] = fighterNode(fighter);
     });
     tree[watch.pilesKey] = pilesNode(snapshot);
+    if (Array.isArray(snapshot?.triggers) && snapshot.triggers.length > NONE)
+    {
+        tree.triggers = snapshot.triggers;
+    }
     return tree;
 }
 
@@ -245,16 +249,58 @@ function pilesGroup(snapshot)
     };
 }
 
-/** The groups of rows the pane lists: the fight, each fighter, then the piles. */
+function triggerCounterText(entry)
+{
+    const parts = [];
+    if (entry.limitPerCombat !== null)
+    {
+        parts.push(`${entry.fires}/${entry.limitPerCombat} combat (${entry.remainingCombat} left)`);
+    }
+    if (entry.limitPerTurn !== null)
+    {
+        parts.push(`${entry.turnFires}/${entry.limitPerTurn} turn (${entry.remainingTurn} left)`);
+    }
+    return parts.length
+        ? parts.join(' · ')
+        : `${entry.fires} fired (unlimited)`;
+}
+
+function triggersGroup(snapshot)
+{
+    const list = snapshot.triggers ?? NO_ITEMS;
+    if (list.length === NONE)
+    {
+        return null;
+    }
+    return {
+        id: 'triggers',
+        title: 'Card Triggers',
+        rows: list.map((entry, index) => (
+            {
+                path: `triggers.${index}.fires`,
+                label: `${entry.cardName || entry.cardId} (${entry.event})`,
+                text: triggerCounterText(entry),
+            }
+        )),
+    };
+}
+
+/** The groups of rows the pane lists: the fight, each fighter, the piles, and active card triggers. */
 export function WatchGroups(snapshot)
 {
     if (!snapshot)
     {
         return NO_ITEMS;
     }
-    return [
+    const groups = [
         fightGroup(snapshot),
         ...snapshot.sides.map(fighterGroup),
         pilesGroup(snapshot),
     ];
+    const triggers = triggersGroup(snapshot);
+    if (triggers)
+    {
+        groups.push(triggers);
+    }
+    return groups;
 }

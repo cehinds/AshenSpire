@@ -27,6 +27,13 @@ function ownKeywords(definition)
     return upgrade.keywords;
 }
 
+function ownTriggers(definition)
+{
+    const upgrade = UpgradeOf(definition);
+    upgrade.triggers ||= structuredClone(definition.triggers || []);
+    return upgrade.triggers;
+}
+
 function clearUpgradeFields(definition, fields)
 {
     if (!definition.upgrade)
@@ -42,10 +49,12 @@ export const UpgradeCostPools = CostPool;
 export function UpgradedView(definition)
 {
     const upgrade = definition.upgrade || {};
+    const triggers = upgrade.triggers ?? definition.triggers;
     return {
         ...definition,
         ...upgrade,
         effects: upgrade.effects ?? definition.effects,
+        ...(triggers != null ? { triggers } : {}),
         keywords: upgrade.keywords ?? definition.keywords ?? [],
         textTemplate: upgrade.textTemplate ?? definition.textTemplate,
     };
@@ -118,6 +127,82 @@ export function SetUpgradeEffectTarget(
 export function RemoveUpgradeEffect(definition, index)
 {
     ownEffects(definition).splice(index, 1);
+}
+
+export function SetUpgradeTriggerNumber(
+    definition,
+    triggerIndex,
+    doIndex,
+    field,
+    value,
+)
+{
+    const triggers = ownTriggers(definition);
+    const effect = triggers[triggerIndex]?.do?.[doIndex];
+    if (!effect)
+    {
+        return;
+    }
+    effect[field] = Number(value);
+}
+
+export function SetUpgradeTriggerLimit(
+    definition,
+    triggerIndex,
+    limitKind,
+    value,
+)
+{
+    const triggers = ownTriggers(definition);
+    const trigger = triggers[triggerIndex];
+    if (!trigger)
+    {
+        return;
+    }
+    if (value === null || value === '' || value === undefined)
+    {
+        if (limitKind === 'limitPerCombat')
+        {
+            delete trigger.once;
+            delete trigger.limitPerCombat;
+        }
+        else if (limitKind === 'limitPerTurn')
+        {
+            delete trigger.limitPerTurn;
+        }
+        return;
+    }
+    const count = Math.max(1, Math.round(Number(value) || 1));
+    if (limitKind === 'limitPerCombat')
+    {
+        if (count === 1)
+        {
+            trigger.once = true;
+            delete trigger.limitPerCombat;
+        }
+        else
+        {
+            trigger.limitPerCombat = count;
+            delete trigger.once;
+        }
+        if (trigger.limitPerTurn && trigger.limitPerTurn >= count)
+        {
+            delete trigger.limitPerTurn;
+        }
+        return;
+    }
+    if (limitKind === 'limitPerTurn')
+    {
+        trigger.limitPerTurn = count;
+        if (trigger.once)
+        {
+            delete trigger.once;
+        }
+        if (trigger.limitPerCombat && trigger.limitPerCombat <= count)
+        {
+            delete trigger.limitPerCombat;
+        }
+    }
 }
 
 export function ToggleUpgradeKeyword(definition, keyword)

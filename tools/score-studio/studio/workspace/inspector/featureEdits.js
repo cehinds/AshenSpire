@@ -6,21 +6,28 @@ import { state } from '../../studioState.js';
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { AddFeatureTo } from '../../cardFeatureEdits.js';
 import { AuthoredAmountForFace, DropStaleTextClauses } from '../../cardText.js';
+import { NewEffect, NewStatusEffect } from '../../featureDefaults.js';
 import { NextRecentFeatures } from '../../quickChips.js';
 import { CommitTagWeight } from '../../tagWeightEdit.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 
-const { effects } = inspector;
+const { effects, triggersSection } = inspector;
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const KIND_SEPARATOR = ':';
 const NO_COUNT = 0;
+const UNSCALED_OPS = new Set(['changeAttribute', 'addCard', 'addBurden', 'moveEngagement', 'draw', 'discard', 'exhaust', 'retain', 'restoreMana', 'restoreStamina', 'gainEnergy']);
 
 /** The count the card will hold for a typed one: whole, and inside the field's range. */
 export function ClampCount(field, value)
 {
-    const { min, max } = effects.ranges[field];
-    const whole = Math.round(Number(value) || NO_COUNT);
-    return Math.min(max, Math.max(min, whole));
+    const range = effects.ranges[field]
+        || triggersSection.ranges[field]
+        || effects.ranges.amount;
+    const parsed = Number(value);
+    const whole = Math.round(Number.isFinite(parsed)
+        ? parsed
+        : NO_COUNT);
+    return Math.min(range.max, Math.max(range.min, whole));
 }
 
 function onEffect(cardId, index, change)
@@ -31,9 +38,9 @@ function onEffect(cardId, index, change)
     );
 }
 
-function setCount(cardId, index, field, value)
+function setCount(cardId, index, field, value, rangeKey = field)
 {
-    const wanted = ClampCount(field, value);
+    const wanted = ClampCount(rangeKey, value);
     onEffect(cardId, index, (effect, def) =>
     {
         if (field === effects.stacksField)
@@ -41,9 +48,51 @@ function setCount(cardId, index, field, value)
             effect.stacks = wanted;
             return;
         }
-        effect.amount = DIRECT_STACK_OPS.includes(effect.op)
+        if (field !== effects.amountField)
+        {
+            effect[field] = wanted;
+            return;
+        }
+        effect.amount = DIRECT_STACK_OPS.includes(effect.op) || UNSCALED_OPS.has(effect.op)
             ? wanted
             : AuthoredAmountForFace(def, index, wanted);
+    });
+}
+
+function replaceEffect(cardId, index, featureValue)
+{
+    const at = featureValue.indexOf(KIND_SEPARATOR);
+    if (at < 0)
+    {
+        return;
+    }
+    const kind = featureValue.slice(0, at);
+    const key = featureValue.slice(at + KIND_SEPARATOR.length);
+    WithCardSelected(cardId, () => MutateSelectedCard((def) =>
+    {
+        const next = kind === effects.kinds.status
+            ? NewStatusEffect(key, state.scoring)
+            : NewEffect(def, key);
+        def.effects[index] = next;
+    }));
+}
+
+function setField(cardId, index, field, value)
+{
+    onEffect(cardId, index, (effect) =>
+    {
+        if (
+            value === undefined
+            || value === null
+            || value === ''
+            || (field === 'thisTurn' && value === false)
+            || (field === 'random' && value === false)
+        )
+        {
+            delete effect[field];
+            return;
+        }
+        effect[field] = value;
     });
 }
 
@@ -90,10 +139,12 @@ function removeTag(cardId, tag)
 /** Every edit the Effects and Tags sections make, by action id; each names its card. */
 export const FeatureEdits = Object.freeze({
     addFeature,
+    replaceEffect,
     removeEffect,
     removeKeyword,
     removeTag,
     setCount,
+    setField,
     setStatus: (cardId, index, status) => onEffect(cardId, index, (effect) =>
     {
         effect.status = status;

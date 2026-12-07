@@ -42,13 +42,72 @@ test('a card without triggers writes the same text as before', () =>
     assert.equal(TextFromEffects(plain), PLAIN_TEXT);
 });
 
-test('once and limitPerTurn add their words after the sentence', () =>
+test('once, limitPerCombat and limitPerTurn format cleanly without contradictions', () =>
 {
     assert.equal(TextFromEffects(withTrigger({ once: true })), `${WATCH_TEXT} Once per combat.`);
+    assert.equal(TextFromEffects(withTrigger({ limitPerCombat: 1 })), `${WATCH_TEXT} Once per combat.`);
+    assert.equal(
+        TextFromEffects(withTrigger({ limitPerCombat: 3 })),
+        `${WATCH_TEXT} Up to 3 times per combat.`,
+    );
+    assert.equal(
+        TextFromEffects(withTrigger({ limitPerTurn: 1 })),
+        `${WATCH_TEXT} Once per turn.`,
+    );
     assert.equal(
         TextFromEffects(withTrigger({ limitPerTurn: 2 })),
-        `${WATCH_TEXT} Up to 2 per turn.`,
+        `${WATCH_TEXT} Up to 2 times per turn.`,
     );
+    assert.equal(
+        TextFromEffects(withTrigger({ limitPerTurn: 1, limitPerCombat: 3 })),
+        `${WATCH_TEXT} Once per turn, up to 3 times per combat.`,
+    );
+    assert.equal(
+        TextFromEffects(withTrigger({ limitPerTurn: 2, limitPerCombat: 5 })),
+        `${WATCH_TEXT} Up to 2 times per turn, up to 5 times per combat.`,
+    );
+    assert.equal(
+        TextFromEffects(withTrigger({ once: true, limitPerTurn: 1 })),
+        `${WATCH_TEXT} Once per combat.`,
+        'contradictory once + 1/turn emits only the tighter combat limit',
+    );
+});
+
+test('changeAttribute trigger auto-text uses dynamic attribute labels and duration', async () =>
+{
+    const { state } = await import('../tools/score-studio/studio/studioState.js');
+    const card = withTrigger({
+        limitPerCombat: 2,
+        do: [
+            { op: 'changeAttribute', target: 'self', attribute: 'strength', amount: 2, thisTurn: true },
+            { op: 'draw', amount: 1 },
+        ],
+    });
+    assert.equal(
+        TextFromEffects(card),
+        `${PLAIN_TEXT} When you play a card: Gain +2 Strength this turn. Draw 1. Up to 2 times per combat.`,
+    );
+    const prevGameContent = state.gameContent;
+    state.gameContent = {
+        ...(prevGameContent || {}),
+        'content/source/attributes.json': [
+            { id: 'might', label: 'Might', shortLabel: 'MGT', order: 1 },
+        ],
+    };
+    try
+    {
+        const customCard = withTrigger({
+            do: [{ op: 'changeAttribute', target: 'self', attribute: 'might', amount: 3 }],
+        });
+        assert.equal(
+            TextFromEffects(customCard),
+            `${PLAIN_TEXT} When you play a card: Gain +3 Might for the fight.`,
+        );
+    }
+    finally
+    {
+        state.gameContent = prevGameContent;
+    }
 });
 
 test('an event with no phrase reads as its id split into words', () =>
@@ -121,4 +180,53 @@ test('a formula trigger amount reads as the number it equals', () =>
     }));
     assert.match(literal, /Gain 5 Block\.$/);
     assert.equal(formula, literal);
+});
+
+test('non-tag IF conditions, ALL/ANY combinators, NOT negation, and chance % format cleanly', () =>
+{
+    const single = withTrigger({
+        chance: 0.5,
+        if: { p: 'hpBelowPct', of: 'owner', pct: 50 },
+    });
+    assert.equal(
+        TextFromEffects(single),
+        `${PLAIN_TEXT} When you play a card, if your HP is 50% or below: 50% chance: Gain 3 Block.`,
+    );
+
+    const anyCombo = withTrigger({
+        if: {
+            p: 'any',
+            preds: [
+                { p: 'hasStatus', of: 'owner', status: 'frail', atLeast: 2 },
+                { p: 'not', pred: { p: 'firstCardThisTurn' } },
+                { p: 'everyNthCardThisCombat', n: 3 },
+                { p: 'cardTypeIs', type: 'attack' },
+            ],
+        },
+    });
+    const anyText = TextFromEffects(anyCombo);
+    assert.match(anyText, /if you have at least 2 Frail or it is not your first card this turn or every 3 cards played or the card is an Attack: Gain 3 Block\./);
+
+    const negatedStatus = withTrigger({
+        if: { p: 'not', pred: { p: 'hasBlock', of: 'target' } },
+    });
+    assert.equal(
+        TextFromEffects(negatedStatus),
+        `${PLAIN_TEXT} When you play a card, if the target has no Block: Gain 3 Block.`,
+    );
+
+    // Event preset predicate (actorIsOwner on damageDealt) should be omitted from auto-text
+    const withPreset = withTrigger({
+        on: 'damageDealt',
+        if: {
+            p: 'all',
+            preds: [
+                { p: 'actorIsOwner' },
+                { p: 'hpBelowPct', of: 'target', pct: 40 },
+            ],
+        },
+    });
+    const presetText = TextFromEffects(withPreset);
+    assert.match(presetText, /if target HP is 40% or below:/);
+    assert.doesNotMatch(presetText, /actorIsOwner/i);
 });

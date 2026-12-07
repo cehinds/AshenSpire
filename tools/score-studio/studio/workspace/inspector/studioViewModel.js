@@ -8,6 +8,7 @@ import { RankName } from '../../../../../src/model/combatPower.js';
 import { StudioText } from '../../../studioText.js';
 import { state } from '../../studioState.js';
 import { IsTargetlessOp, TARGET_OPTIONS, TargetLabel } from '../../featureDefaults.js';
+import { AttributeLabel } from '../../dynamicChoices.js';
 import { UpgradeCostOf, UpgradeCostPools } from '../../upgradeEdit.js';
 import { AppearancesOf } from '../../cardAppearances.js';
 import { ArtLayerList, ArtLayersCustomised } from '../../cardArtRows.js';
@@ -67,9 +68,15 @@ function valueFieldOf(effect)
 
 function upgradeEffectName(effect)
 {
-    return effect.op === effects.statusOp
-        ? StatusName(effect.status)
-        : EffectName(effect.op);
+    if (effect.op === effects.statusOp)
+    {
+        return StatusName(effect.status);
+    }
+    if (effect.op === 'changeAttribute' && effect.attribute)
+    {
+        return AttributeLabel(effect.attribute);
+    }
+    return EffectName(effect.op);
 }
 
 function targetChoices(current)
@@ -154,7 +161,164 @@ function upgradeCostRow(def, pool, deps)
     };
 }
 
-/** The upgrade's rows: each changed effect's number and target, then the SP and MP cost. */
+function positiveNumberChoices(max)
+{
+    return Array.from(
+        { length: max },
+        (unused, index) => (
+            {
+                value: index + 1,
+                label: String(index + 1),
+            }
+        ),
+    );
+}
+
+function signedNumberChoices(max)
+{
+    const choices = [];
+    for (let value = -5; value <= max; value += 1)
+    {
+        if (value === 0)
+        {
+            continue;
+        }
+        choices.push({
+            value,
+            label: value > 0
+                ? `+${value}`
+                : String(value),
+        });
+    }
+    return choices;
+}
+
+function upgradeTriggerEffectRow(effect, triggerIndex, doIndex)
+{
+    const field = valueFieldOf(effect);
+    if (!field)
+    {
+        return null;
+    }
+    const name = upgradeEffectName(effect);
+    const displayIndex = triggerIndex + 1;
+    const isSigned = effect.op === 'changeAttribute';
+    const rawValue = effect[field];
+    const label = studioWords('upgrade.triggerEffectLabel', {
+        index: displayIndex,
+        name,
+    });
+    return {
+        id: `trigger:${triggerIndex}:do:${doIndex}`,
+        label,
+        tip: studioWords('upgrade.triggerEffectTip', {
+            index: displayIndex,
+            name,
+        }),
+        text: isSigned && rawValue > 0
+            ? `+${rawValue}`
+            : String(rawValue),
+        value: rawValue,
+        choices: isSigned
+            ? signedNumberChoices(studioSections.countMax)
+            : numberChoices(studioSections.countMax),
+        allowNumber: true,
+        range: isSigned
+            ? {
+                min: -studioSections.countMax,
+                max: studioSections.countMax,
+            }
+            : rangeTo(studioSections.countMax),
+        action: 'upgradeTriggerValue',
+        args: [triggerIndex, doIndex, field],
+        changed: 'upgrade.changed',
+    };
+}
+
+function upgradeTriggerLimitRow(trigger, baseTrigger, triggerIndex, limitKind)
+{
+    const isCombat = limitKind === 'limitPerCombat';
+    const hasCurrent = isCombat
+        ? Boolean(trigger.once || trigger.limitPerCombat)
+        : Boolean(trigger.limitPerTurn);
+    const hasBase = isCombat
+        ? Boolean(baseTrigger?.once || baseTrigger?.limitPerCombat)
+        : Boolean(baseTrigger?.limitPerTurn);
+    if (!hasCurrent && !hasBase)
+    {
+        return null;
+    }
+    const current = isCombat
+        ? (trigger.limitPerCombat ?? (trigger.once ? 1 : null))
+        : (trigger.limitPerTurn ?? null);
+    const displayIndex = triggerIndex + 1;
+    const labelKey = isCombat
+        ? 'upgrade.triggerLimitCombatLabel'
+        : 'upgrade.triggerLimitTurnLabel';
+    const tipKey = isCombat
+        ? 'upgrade.triggerLimitCombatTip'
+        : 'upgrade.triggerLimitTurnTip';
+    return {
+        id: `trigger:${triggerIndex}:${limitKind}`,
+        label: studioWords(labelKey, { index: displayIndex }),
+        tip: studioWords(tipKey, { index: displayIndex }),
+        text: current === null
+            ? studioWords('upgrade.unlimited')
+            : String(current),
+        value: current,
+        choices: [
+            {
+                value: null,
+                label: studioWords('upgrade.unlimited'),
+            },
+            ...positiveNumberChoices(studioSections.countMax),
+        ],
+        allowNumber: true,
+        range: {
+            min: 1,
+            max: studioSections.countMax,
+        },
+        action: 'upgradeTriggerLimit',
+        args: [triggerIndex, limitKind],
+        changed: 'upgrade.changed',
+    };
+}
+
+function upgradeTriggerRows(def)
+{
+    const triggers = def.upgrade?.triggers ?? def.triggers ?? [];
+    if (!triggers.length)
+    {
+        return [];
+    }
+    const baseTriggers = def.triggers || [];
+    return triggers.flatMap((trigger, triggerIndex) =>
+    {
+        const baseTrigger = baseTriggers[triggerIndex];
+        const effectRows = (trigger?.do || [])
+            .map((effect, doIndex) => upgradeTriggerEffectRow(effect, triggerIndex, doIndex))
+            .filter(Boolean);
+        const turnLimitRow = upgradeTriggerLimitRow(
+            trigger,
+            baseTrigger,
+            triggerIndex,
+            'limitPerTurn',
+        );
+        const combatLimitRow = upgradeTriggerLimitRow(
+            trigger,
+            baseTrigger,
+            triggerIndex,
+            'limitPerCombat',
+        );
+        return [
+            ...effectRows,
+            ...(turnLimitRow ? [turnLimitRow] : []),
+            ...(combatLimitRow ? [combatLimitRow] : []),
+        ];
+    });
+}
+
+/** The upgrade's rows: each changed effect's number and target, trigger upgrades, then the SP and MP cost. */
 export function UpgradeRows(def, deps = DefaultStudioDeps)
 {
     const changed = (def.upgrade?.effects || [])
@@ -163,8 +327,9 @@ export function UpgradeRows(def, deps = DefaultStudioDeps)
             upgradeTargetRow(effect, index),
         ])
         .filter(Boolean);
+    const triggers = upgradeTriggerRows(def);
     const costs = studioSections.costPools.map((pool) => upgradeCostRow(def, pool, deps));
-    return [...changed, ...costs];
+    return [...changed, ...triggers, ...costs];
 }
 
 function starterLabel(entry)

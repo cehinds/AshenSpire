@@ -1,34 +1,57 @@
-// The Triggers editor, bound to whichever record it edits (a card, a custom tag): one dense row
-// per trigger, when · effect · amount · target, with Once and Per turn switches, tag filters and
-// × to remove. + Add picks an event, then an effect from the Effects list. The binding says how
-// a change reaches the record: { record, edit(change), announce(text), tagChoices() }.
-import inspector from '../config/inspector.json' with { type: 'json' };
+// The structured Triggers editor, bound to whichever record it edits (a card or a custom tag).
+// Separates every trigger cleanly into WHEN (event + CP badge + collapse), IF (conditions, tag
+// filters, ALL/ANY combinator, per-chip NOT), LIMIT (cadence + numeric caps + optional Advanced),
+// THEN (editable multi-effect list), and a live auto-text preview footer.
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
+import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
+import { StanceChoices } from '../../dynamicChoices.js';
+import { DomEvent, KeyName } from '../../kit/dom.js';
+import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
-import { StatusChoices, TargetChoices } from './effectsViewModel.js';
-import { TriggerEffectChoices } from './triggerEffectChoices.js';
+import { StatusChoices } from './effectsViewModel.js';
+import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { AddLink, MutedLine, ValueButton } from './inspectorUi.js';
+import { TriggerEffectChoices } from './triggerEffectChoices.js';
+import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
+    AddConditionPredicate,
     AddTagFilter,
+    AddTriggerEffect,
     AddTriggerTo,
     ClampTriggerCount,
+    DuplicateTriggerIn,
+    MoveTriggerIn,
     RemoveIfPredicate,
-    RemoveTriggerEffect,
     RemoveTriggerFrom,
-    SetTriggerCount,
+    SetIfCombinator,
+    SetTriggerAdvancedField,
+    SetTriggerCadence,
+    SetTriggerEffectField,
     SetTriggerEvent,
-    SetTriggerStatus,
+    SetTriggerLimitCount,
     SetTriggerTarget,
-    ToggleTriggerOnce,
-    ToggleTriggerPerTurn,
+    ToggleIfPredicateNegation,
+    UpdateIfPredicateField,
 } from './triggersEdits.js';
 import { TriggerEventChoices, TriggerRows } from './triggersModel.js';
+import { UnwrapPredicate } from '../../triggerWords.js';
 
-const { classes, tags, glyphs, attributes, effects, triggersSection } = inspector;
+const { tags, glyphs, attributes, triggersSection } = inspector;
 const { wordIds, tokens, pathSeparator, filterKindWordIds, filterLabelJoin } = triggersSection;
+const { cadenceModes, flags } = triggerConfig;
+const CONDITION_TEXT_PREFIX = `${triggersSection.textPath}.conditions.`;
+const MOVE_UP_GLYPH = '↑';
+const MOVE_DOWN_GLYPH = '↓';
+const DUPLICATE_GLYPH = '⧉';
+const COLLAPSED_GLYPH = '▸';
+const EXPANDED_GLYPH = '▾';
+const collapsedTriggers = new Set();
+const openAdvancedTriggers = new Set();
+
+const HP_PCT_CHOICES = Object.freeze([25, 40, 50, 60, 75].map((pct) => ({ value: pct, label: `${pct}%` })));
+const EVERY_NTH_CHOICES = Object.freeze([2, 3, 4, 5, 6].map((n) => ({ value: n, label: `Every ${n} cards` })));
 
 function triggerWords(wordId, wordTokens)
 {
@@ -40,7 +63,25 @@ function labelOf(choices, value)
     return choices.find((choice) => choice.value === value)?.label ?? String(value);
 }
 
-// Runs the edit and says what changed with an Undo; picking the value already set does nothing.
+function triggerUiKey(binding, index)
+{
+    return `${binding.record?.id || 'record'}:${index}`;
+}
+
+function pick(anchor, choices, current, onPick, placeholderId, extraOptions = {})
+{
+    ValuePicker(
+        anchor,
+        choices,
+        current,
+        onPick,
+        {
+            placeholder: triggerWords(placeholderId),
+            ...extraOptions,
+        },
+    );
+}
+
 function change(binding, name, current, picked, run)
 {
     if (picked.value === current)
@@ -54,17 +95,6 @@ function change(binding, name, current, picked, run)
     }));
 }
 
-function pick(anchor, choices, current, onPick, placeholderId)
-{
-    ValuePicker(
-        anchor,
-        choices,
-        current,
-        onPick,
-        { placeholder: triggerWords(placeholderId) },
-    );
-}
-
 function addTrigger(binding, eventId, featureValue)
 {
     const eventLabel = labelOf(TriggerEventChoices(), eventId);
@@ -72,54 +102,87 @@ function addTrigger(binding, eventId, featureValue)
     binding.announce(triggerWords(wordIds.added, { [tokens.name]: eventLabel }));
 }
 
-// Step two of + Add: the effect, picked from the same list the Effects section offers.
-function pickEffect(anchor, binding, eventId)
+function pickEffectForNewTrigger(anchor, binding, eventId)
 {
     const choices = TriggerEffectChoices();
-    ValuePicker(
+    pick(
         anchor,
         choices,
         null,
         (featureValue) => addTrigger(binding, eventId, featureValue),
+        wordIds.searchEffect,
         {
-            placeholder: triggerWords(wordIds.searchEffect),
+            grouped: true,
             rank: RankFeatureChoices,
         },
     );
 }
 
-function addPicker(anchor, binding)
+function openAddTriggerPicker(anchor, binding)
 {
     pick(
         anchor,
         TriggerEventChoices(),
         null,
-        (eventId) => pickEffect(anchor, binding, eventId),
+        (eventId) => pickEffectForNewTrigger(anchor, binding, eventId),
         wordIds.searchEvent,
     );
 }
 
-function countChoices(count)
+function badge(labelId, toneClass)
 {
-    const { min } = triggersSection.ranges[count.field];
-    const choices = triggersSection.countValues
-        .filter((value) => value >= min)
-        .map((value) => (
-            {
-                value,
-                label: String(value),
-            }
-        ));
-    const listed = choices.some((choice) => choice.value === count.value);
-    return listed
-        ? choices
-        : [...choices, { value: count.value, label: count.text }];
+    return El(tags.span, `trigger-badge ${toneClass}`, triggerWords(labelId));
+}
+
+function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
+{
+    const button = El(tags.button, `trigger-icon-btn ${extraClass}`.trim(), glyph);
+    button.type = 'button';
+    button.title = title;
+    button.disabled = disabled;
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onClick();
+    });
+    return button;
+}
+
+function limitSummaryText(row)
+{
+    const { mode, perTurn, perCombat } = row.limit;
+    if (mode === cadenceModes.perTurn)
+    {
+        return `${perTurn}/turn`;
+    }
+    if (mode === cadenceModes.perCombat)
+    {
+        return `${perCombat}/combat`;
+    }
+    if (mode === cadenceModes.both)
+    {
+        return `${perTurn}/turn · ${perCombat}/combat`;
+    }
+    return 'Unlimited';
+}
+
+function cpBadge(row)
+{
+    if (row.cpDelta === null)
+    {
+        return null;
+    }
+    const sign = row.cpDelta > 0 ? '+' : '';
+    const text = `${sign}${row.cpDelta} CP`;
+    const node = El(tags.span, 'trigger-cp-badge', text);
+    node.title = 'Estimated CP contribution of this trigger (scaled by event frequency, limit, conditions, and chance)';
+    return node;
 }
 
 function eventButton(binding, row)
 {
     const choices = TriggerEventChoices();
-    return ValueButton(
+    const button = ValueButton(
         row.eventText,
         triggerWords(wordIds.eventTip),
         (anchor) => pick(
@@ -140,192 +203,93 @@ function eventButton(binding, row)
         ),
         true,
     );
-}
-
-function countButton(binding, row, part)
-{
-    const { count } = part;
-    const tipId = count.field === effects.stacksField
-        ? wordIds.stacksTip
-        : wordIds.amountTip;
-    const button = ValueButton(
-        count.text,
-        triggerWords(tipId),
-        (anchor) => ValuePicker(
-            anchor,
-            countChoices(count),
-            count.value,
-            (typed) =>
-            {
-                const value = ClampTriggerCount(count.field, typed);
-                change(
-                    binding,
-                    part.name,
-                    count.value,
-                    {
-                        value,
-                        shown: value,
-                    },
-                    () => binding.edit((def) => SetTriggerCount(def, row.index, part.doIndex, count.field, value)),
-                );
-            },
-            {
-                allowNumber: true,
-                range: triggersSection.ranges[count.field],
-                placeholder: triggerWords(wordIds.typeNumber),
-            },
-        ),
-        true,
-    );
-    button.disabled = !count.editable;
+    button.classList.add('trigger-ctl', 'trigger-event-pick');
     return button;
 }
 
-function statusButton(binding, row, part)
+function triggerHeaderActions(binding, row, totalTriggers)
 {
-    const choices = StatusChoices();
-    return ValueButton(
-        part.name,
-        triggerWords(wordIds.searchStatus),
-        (anchor) => pick(
-            anchor,
-            choices,
-            part.id,
-            (status) => change(
-                binding,
-                part.name,
-                part.id,
-                {
-                    value: status,
-                    shown: labelOf(choices, status),
-                },
-                () => binding.edit((def) => SetTriggerStatus(def, row.index, part.doIndex, status)),
-            ),
-            wordIds.searchStatus,
-        ),
-        true,
-    );
-}
-
-function nameNode(binding, row, part)
-{
-    return part.isStatus
-        ? statusButton(binding, row, part)
-        : El(tags.span, classes.lineValue, part.name);
-}
-
-function targetButton(binding, row, part)
-{
-    const choices = TargetChoices();
-    return ValueButton(
-        part.targetText,
-        triggerWords(wordIds.targetTip),
-        (anchor) => pick(
-            anchor,
-            choices,
-            part.target,
-            (target) => change(
-                binding,
-                part.name,
-                part.target,
-                {
-                    value: target,
-                    shown: labelOf(choices, target),
-                },
-                () => binding.edit((def) => SetTriggerTarget(def, row.index, part.doIndex, target)),
-            ),
-            wordIds.searchTarget,
-        ),
-        true,
-    );
-}
-
-function effectNodes(binding, row, part)
-{
-    const nodes = [
-        El(tags.span, classes.caret, effects.separator),
-        nameNode(binding, row, part),
-    ];
-    if (part.count)
+    const actions = El(tags.div, 'trigger-row-actions');
+    const cp = cpBadge(row);
+    if (cp)
     {
-        nodes.push(countButton(binding, row, part));
+        actions.append(cp);
     }
-    if (part.target !== null)
+    if (totalTriggers > 1)
     {
-        nodes.push(
-            El(tags.span, classes.caret, effects.separator),
-            targetButton(binding, row, part),
+        actions.append(
+            actionIconButton(
+                MOVE_UP_GLYPH,
+                triggerWords(wordIds.moveUpTip),
+                () =>
+                {
+                    binding.edit((def) => MoveTriggerIn(def, row.index, -1));
+                    binding.announce(triggerWords(wordIds.reordered, { [tokens.name]: row.eventText }));
+                },
+                '',
+                row.index === 0,
+            ),
+            actionIconButton(
+                MOVE_DOWN_GLYPH,
+                triggerWords(wordIds.moveDownTip),
+                () =>
+                {
+                    binding.edit((def) => MoveTriggerIn(def, row.index, 1));
+                    binding.announce(triggerWords(wordIds.reordered, { [tokens.name]: row.eventText }));
+                },
+                '',
+                row.index === totalTriggers - 1,
+            ),
         );
     }
-    return nodes;
+    actions.append(
+        actionIconButton(
+            DUPLICATE_GLYPH,
+            triggerWords(wordIds.duplicateTip),
+            () =>
+            {
+                binding.edit((def) => DuplicateTriggerIn(def, row.index));
+                binding.announce(triggerWords(wordIds.duplicated, { [tokens.name]: row.eventText }));
+            },
+        ),
+        actionIconButton(
+            glyphs.remove,
+            triggerWords(wordIds.removeTip),
+            () =>
+            {
+                binding.edit((def) => RemoveTriggerFrom(def, row.index));
+                binding.announce(triggerWords(wordIds.removed, { [tokens.name]: row.eventText }));
+            },
+            'is-danger',
+        ),
+    );
+    return actions;
 }
 
-function switchButton(labelId, tipId, isOn, toggle)
+function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
 {
-    const button = ValueButton(triggerWords(labelId), triggerWords(tipId), toggle);
-    button.classList.toggle(triggersSection.onClass, isOn);
-    button.setAttribute(attributes.ariaPressed, String(isOn));
-    return button;
-}
-
-function removeButton(binding, row, run)
-{
-    const remove = El(tags.button, classes.remove, glyphs.remove);
-    remove.title = triggerWords(wordIds.removeTip);
-    remove.addEventListener(DomEvent.Click, (event) =>
+    const section = El(tags.div, 'trigger-section trigger-when');
+    const leftGroup = El(tags.div, 'trigger-when-lead');
+    const collapseBtn = actionIconButton(
+        isCollapsed ? COLLAPSED_GLYPH : EXPANDED_GLYPH,
+        isCollapsed ? 'Expand trigger' : 'Collapse trigger',
+        toggleCollapse,
+        'trigger-collapse-btn',
+    );
+    leftGroup.append(collapseBtn, badge(wordIds.whenLabel, 'is-when'));
+    const center = El(tags.div, 'trigger-when-main');
+    center.append(eventButton(binding, row));
+    if (isCollapsed)
     {
-        event.stopPropagation();
-        run();
-        binding.announce(triggerWords(wordIds.removed, { [tokens.name]: row.eventText }));
-    });
-    return remove;
-}
-
-function lineNode(row)
-{
-    const line = El(tags.div, classes.effectRow);
-    line.dataset[attributes.trigger] = String(row.index);
-    return line;
-}
-
-// The first line: the event, its first effect and the trigger's own switches and remove.
-function headLine(binding, row)
-{
-    const [first] = row.effects;
-    const line = lineNode(row);
-    line.append(
-        eventButton(binding, row),
-        ...(first
-            ? effectNodes(binding, row, first)
-            : []),
-        El(tags.span, classes.grow),
-        switchButton(
-            wordIds.onceLabel,
-            wordIds.onceTip,
-            row.once,
-            () => binding.edit((def) => ToggleTriggerOnce(def, row.index)),
-        ),
-        switchButton(
-            wordIds.perTurnLabel,
-            wordIds.perTurnTip,
-            row.perTurn,
-            () => binding.edit((def) => ToggleTriggerPerTurn(def, row.index)),
-        ),
-        removeButton(binding, row, () => binding.edit((def) => RemoveTriggerFrom(def, row.index))),
+        const countWord = row.effects.length === 1 ? '1 effect' : `${row.effects.length} effects`;
+        center.append(El(tags.span, 'trigger-collapsed-meta', `${countWord} · ${limitSummaryText(row)}`));
+    }
+    section.append(
+        leftGroup,
+        center,
+        triggerHeaderActions(binding, row, totalTriggers),
     );
-    return line;
-}
-
-// One more line per further effect of the trigger, with its own remove.
-function extraLine(binding, row, part)
-{
-    const line = lineNode(row);
-    line.append(
-        ...effectNodes(binding, row, part),
-        El(tags.span, classes.grow),
-        removeButton(binding, row, () => binding.edit((def) => RemoveTriggerEffect(def, row.index, part.doIndex))),
-    );
-    return line;
+    return section;
 }
 
 function filterKindChoices()
@@ -338,7 +302,6 @@ function filterKindChoices()
     ));
 }
 
-// Step two of + Tag filter: the tag, from the binding's tag list.
 function pickFilterTag(anchor, binding, row, kind)
 {
     pick(
@@ -350,23 +313,268 @@ function pickFilterTag(anchor, binding, row, kind)
     );
 }
 
-function filterChip(binding, row, filter)
+function conditionPickerChoices()
 {
-    const label = [
-        triggerWords(filterKindWordIds[filter.kind]),
-        filter.tag,
-    ].join(filterLabelJoin);
-    const chip = ValueButton(
-        label,
-        triggerWords(wordIds.removeFilterTip),
-        () => binding.edit((def) => RemoveIfPredicate(def, row.index, filter.position)),
-    );
+    const presets = (triggersSection.conditionPresets || []).map((preset) => (
+        {
+            value: `preset:${preset.id}`,
+            label: StudioText(`${CONDITION_TEXT_PREFIX}${preset.id}`),
+            group: 'Quick Conditions',
+            predicate: preset.predicate,
+        }
+    ));
+    const builders = [
+        { value: 'builder:ownerStatus', label: 'You have status…', group: 'Parameterized' },
+        { value: 'builder:targetStatus', label: 'Target has status…', group: 'Parameterized' },
+        { value: 'builder:inStance', label: 'In stance…', group: 'Parameterized' },
+        { value: 'builder:hpBelowOwner', label: 'Your HP at or below %…', group: 'Parameterized' },
+        { value: 'builder:hpBelowTarget', label: 'Target HP at or below %…', group: 'Parameterized' },
+        { value: 'builder:everyNth', label: 'Every Nth card played…', group: 'Parameterized' },
+    ];
+    return [...builders, ...presets];
+}
+
+function handleConditionBuilder(anchor, binding, row, builderId)
+{
+    if (builderId === 'ownerStatus' || builderId === 'targetStatus')
+    {
+        const of = builderId === 'targetStatus' ? 'target' : 'owner';
+        pick(
+            anchor,
+            StatusChoices(),
+            null,
+            (status) => binding.edit((def) => AddConditionPredicate(def, row.index, {
+                p: 'hasStatus',
+                of,
+                status,
+            })),
+            wordIds.searchStatus,
+        );
+        return;
+    }
+    if (builderId === 'inStance')
+    {
+        pick(
+            anchor,
+            StanceChoices(),
+            null,
+            (stance) => binding.edit((def) => AddConditionPredicate(def, row.index, {
+                p: 'inStance',
+                stance,
+                of: 'owner',
+            })),
+            wordIds.searchStance,
+        );
+        return;
+    }
+    if (builderId === 'hpBelowOwner' || builderId === 'hpBelowTarget')
+    {
+        const of = builderId === 'hpBelowTarget' ? 'target' : 'owner';
+        ValuePicker(
+            anchor,
+            HP_PCT_CHOICES,
+            50,
+            (pct) => binding.edit((def) => AddConditionPredicate(def, row.index, {
+                p: 'hpBelowPct',
+                of,
+                pct: Math.max(1, Math.min(99, Math.round(Number(pct) || 50))),
+            })),
+            {
+                allowNumber: true,
+                range: { min: 1, max: 99, whole: true },
+                placeholder: 'HP % threshold (1-99)',
+            },
+        );
+        return;
+    }
+    if (builderId === 'everyNth')
+    {
+        ValuePicker(
+            anchor,
+            EVERY_NTH_CHOICES,
+            3,
+            (n) => binding.edit((def) => AddConditionPredicate(def, row.index, {
+                p: 'everyNthCardThisCombat',
+                n: Math.max(2, Math.min(20, Math.round(Number(n) || 3))),
+            })),
+            {
+                allowNumber: true,
+                range: { min: 2, max: 20, whole: true },
+                placeholder: 'Every N cards (2-20)',
+            },
+        );
+    }
+}
+
+const CARD_TYPE_CHOICES = Object.freeze([
+    { value: 'attack', label: 'Attack' },
+    { value: 'skill', label: 'Skill' },
+    { value: 'power', label: 'Power' },
+]);
+const STACK_MIN_CHOICES = Object.freeze([1, 2, 3, 4, 5, 6, 8, 10].map((n) => ({ value: n, label: `≥ ${n}` })));
+
+function chipParamButton(text, title, onOpen)
+{
+    const btn = El(tags.button, 'trigger-chip-param', text);
+    btn.type = 'button';
+    btn.title = title;
+    btn.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onOpen(btn);
+    });
+    return btn;
+}
+
+function chipBodyNodes(binding, row, item)
+{
+    const { inner } = UnwrapPredicate(item.predicate);
+    if (item.isTagFilter)
+    {
+        return [
+            El(tags.span, 'trigger-chip-prefix', `${triggerWords(filterKindWordIds[item.kind])}${filterLabelJoin}`),
+            chipParamButton(item.tag, 'Click to change tag', (anchor) => pick(
+                anchor,
+                binding.tagChoices(),
+                item.tag,
+                (tag) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { tag })),
+                wordIds.searchTag,
+            )),
+        ];
+    }
+    if (inner?.p === 'hasStatus' && inner.status)
+    {
+        const subject = inner.of === 'target' ? 'Target has' : 'You have';
+        const statusChoices = StatusChoices();
+        const statusText = labelOf(statusChoices, inner.status);
+        const minVal = Number.isInteger(inner.atLeast) && inner.atLeast > 1 ? inner.atLeast : 1;
+        return [
+            El(tags.span, 'trigger-chip-prefix', subject),
+            chipParamButton(statusText, 'Click to change status', (anchor) => pick(
+                anchor,
+                statusChoices,
+                inner.status,
+                (status) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { status })),
+                wordIds.searchStatus,
+            )),
+            chipParamButton(
+                minVal > 1 ? `≥${minVal}` : '≥1',
+                'Click to set minimum stacks',
+                (anchor) => ValuePicker(
+                    anchor,
+                    STACK_MIN_CHOICES,
+                    minVal,
+                    (val) => binding.edit((def) => UpdateIfPredicateField(
+                        def,
+                        row.index,
+                        item.position,
+                        { atLeast: Math.max(1, Math.min(99, Math.round(Number(val) || 1))) },
+                    )),
+                    { allowNumber: true, range: { min: 1, max: 99, whole: true }, placeholder: 'Min stacks' },
+                ),
+            ),
+        ];
+    }
+    if (inner?.p === 'inStance' && inner.stance)
+    {
+        const stances = StanceChoices();
+        return [
+            El(tags.span, 'trigger-chip-prefix', 'In'),
+            chipParamButton(labelOf(stances, inner.stance), 'Click to change stance', (anchor) => pick(
+                anchor,
+                stances,
+                inner.stance,
+                (stance) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { stance })),
+                wordIds.searchStance,
+            )),
+        ];
+    }
+    if (inner?.p === 'hpBelowPct' && Number.isFinite(inner.pct))
+    {
+        const subject = inner.of === 'target' ? 'Target HP ≤' : 'Your HP ≤';
+        return [
+            El(tags.span, 'trigger-chip-prefix', subject),
+            chipParamButton(`${inner.pct}%`, 'Click to change HP % threshold', (anchor) => ValuePicker(
+                anchor,
+                HP_PCT_CHOICES,
+                inner.pct,
+                (pct) => binding.edit((def) => UpdateIfPredicateField(
+                    def,
+                    row.index,
+                    item.position,
+                    { pct: Math.max(1, Math.min(99, Math.round(Number(pct) || 50))) },
+                )),
+                { allowNumber: true, range: { min: 1, max: 99, whole: true }, placeholder: 'HP % (1-99)' },
+            )),
+        ];
+    }
+    if (inner?.p === 'everyNthCardThisCombat' && Number.isFinite(inner.n))
+    {
+        return [
+            El(tags.span, 'trigger-chip-prefix', 'Every'),
+            chipParamButton(`${inner.n}`, 'Click to change card interval', (anchor) => ValuePicker(
+                anchor,
+                EVERY_NTH_CHOICES,
+                inner.n,
+                (n) => binding.edit((def) => UpdateIfPredicateField(
+                    def,
+                    row.index,
+                    item.position,
+                    { n: Math.max(2, Math.min(20, Math.round(Number(n) || 3))) },
+                )),
+                { allowNumber: true, range: { min: 2, max: 20, whole: true }, placeholder: 'Every N cards' },
+            )),
+            El(tags.span, 'trigger-chip-prefix', 'cards'),
+        ];
+    }
+    if (inner?.p === 'cardTypeIs' && inner.type)
+    {
+        return [
+            El(tags.span, 'trigger-chip-prefix', 'Card is'),
+            chipParamButton(labelOf(CARD_TYPE_CHOICES, inner.type), 'Click to change card type', (anchor) => pick(
+                anchor,
+                CARD_TYPE_CHOICES,
+                inner.type,
+                (type) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { type })),
+                wordIds.searchCondition,
+                { searchable: false },
+            )),
+        ];
+    }
+    return [El(tags.span, 'trigger-chip-label', item.label)];
+}
+
+function conditionChip(binding, row, item)
+{
+    const chip = El(tags.span, `trigger-chip${item.negated ? ' is-negated' : ''}`);
+    const notBtn = El(tags.button, `trigger-chip-not${item.negated ? ' on' : ''}`, 'NOT');
+    notBtn.type = 'button';
+    notBtn.title = item.negated
+        ? 'Currently negated (NOT); click to require normally'
+        : 'Click to negate this condition (NOT)';
+    notBtn.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        binding.edit((def) => ToggleIfPredicateNegation(def, row.index, item.position));
+    });
+    chip.append(notBtn, ...chipBodyNodes(binding, row, item));
+    const remove = El(tags.button, 'trigger-chip-x', glyphs.remove);
+    remove.type = 'button';
+    remove.title = item.isTagFilter
+        ? triggerWords(wordIds.removeFilterTip)
+        : triggerWords(wordIds.removeConditionTip);
+    remove.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        binding.edit((def) => RemoveIfPredicate(def, row.index, item.position));
+    });
+    chip.append(remove);
     return chip;
 }
 
 function addFilterButton(binding, row)
 {
-    return ValueButton(
+    const button = ValueButton(
         triggerWords(wordIds.addFilter),
         triggerWords(wordIds.addFilterTip),
         (anchor) => pick(
@@ -377,46 +585,467 @@ function addFilterButton(binding, row)
             wordIds.searchFilterKind,
         ),
     );
+    button.classList.add('trigger-ctl', 'trigger-add-chip');
+    return button;
 }
 
-// The tag filters of one trigger, with the button that adds another.
-function filterLine(binding, row)
+function addConditionButton(binding, row)
 {
-    const line = lineNode(row);
-    line.append(
-        ...row.filters.map((filter) => filterChip(binding, row, filter)),
-        addFilterButton(binding, row),
+    const choices = conditionPickerChoices();
+    const button = ValueButton(
+        triggerWords(wordIds.addCondition),
+        triggerWords(wordIds.addConditionTip),
+        (anchor) => pick(
+            anchor,
+            choices,
+            null,
+            (pickedValue) =>
+            {
+                if (pickedValue.startsWith('builder:'))
+                {
+                    handleConditionBuilder(anchor, binding, row, pickedValue.slice('builder:'.length));
+                    return;
+                }
+                const preset = choices.find((choice) => choice.value === pickedValue);
+                if (preset?.predicate)
+                {
+                    binding.edit((def) => AddConditionPredicate(def, row.index, preset.predicate));
+                }
+            },
+            wordIds.searchCondition,
+            { grouped: true },
+        ),
     );
-    return line;
+    button.classList.add('trigger-ctl', 'trigger-add-chip');
+    return button;
 }
 
-function rowNodes(binding, row)
+function combinatorToggleButton(binding, row)
 {
-    const [, ...rest] = row.effects;
+    const isAny = row.combinator === 'any';
+    const button = ValueButton(
+        isAny ? 'Match ANY' : 'Match ALL',
+        'Toggle whether all conditions must match (AND) or any condition can match (OR)',
+        () => binding.edit((def) => SetIfCombinator(def, row.index, isAny ? 'all' : 'any')),
+    );
+    button.classList.add('trigger-ctl', 'trigger-combinator-btn');
+    if (isAny)
+    {
+        button.classList.add('on');
+    }
+    return button;
+}
+
+function ifSection(binding, row)
+{
+    const section = El(tags.div, 'trigger-section trigger-if');
+    const items = El(tags.div, 'trigger-chip-list');
+    if (row.conditions.length >= 2)
+    {
+        items.append(combinatorToggleButton(binding, row));
+    }
+    items.append(
+        ...row.conditions.map((item) => conditionChip(binding, row, item)),
+        addFilterButton(binding, row),
+        addConditionButton(binding, row),
+    );
+    section.append(
+        badge(wordIds.ifLabel, 'is-if'),
+        items,
+    );
+    return section;
+}
+
+function cadenceChoices()
+{
     return [
-        headLine(binding, row),
-        filterLine(binding, row),
-        ...rest.map((part) => extraLine(binding, row, part)),
+        { value: cadenceModes.unlimited, label: triggerWords(wordIds.cadenceUnlimited) },
+        { value: cadenceModes.perTurn, label: triggerWords(wordIds.cadencePerTurn) },
+        { value: cadenceModes.perCombat, label: triggerWords(wordIds.cadencePerCombat) },
+        { value: cadenceModes.both, label: triggerWords(wordIds.cadenceBoth) },
     ];
 }
 
-/** The + Add link of a Triggers section for the binding. */
+function limitNumberControl(binding, row, field, currentValue, prefixId, suffixId, ariaId)
+{
+    const wrap = El(tags.span, 'trigger-limit-field');
+    const input = El(tags.input, 'ctl trigger-limit-input');
+    input.type = 'number';
+    input.min = String(triggersSection.ranges.limit.min);
+    input.max = String(triggersSection.ranges.limit.max);
+    input.step = '1';
+    input.value = String(currentValue);
+    input.dataset.limitField = field;
+    input.setAttribute(attributes.ariaLabel, triggerWords(ariaId));
+    let committed = false;
+    const commit = () =>
+    {
+        if (committed)
+        {
+            return;
+        }
+        const next = ClampTriggerCount('limit', input.value);
+        input.value = String(next);
+        if (next === currentValue)
+        {
+            return;
+        }
+        committed = true;
+        binding.edit((def) => SetTriggerLimitCount(def, row.index, field, next));
+        binding.announce(triggerWords(wordIds.changed, {
+            [tokens.name]: triggerWords(ariaId),
+            [tokens.value]: String(next),
+        }));
+    };
+    input.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
+    input.addEventListener(DomEvent.Change, commit);
+    input.addEventListener(DomEvent.KeyDown, (event) =>
+    {
+        if (event.key === KeyName.Enter)
+        {
+            event.preventDefault();
+            commit();
+        }
+    });
+    wrap.append(
+        El(tags.span, 'trigger-limit-text', triggerWords(prefixId)),
+        input,
+        El(tags.span, 'trigger-limit-text', triggerWords(suffixId)),
+    );
+    return wrap;
+}
+
+function advancedDrawer(binding, row)
+{
+    const drawer = El(tags.div, 'trigger-advanced-drawer');
+    const chanceField = El(tags.span, 'trigger-adv-field');
+    chanceField.append(
+        El(tags.span, 'trigger-limit-text', 'Chance %'),
+        InlineNumberStepper({
+            value: row.advanced.chancePct,
+            range: { min: 5, max: 100 },
+            title: 'Trigger fire chance percent (100% = always)',
+            ariaLabel: 'Trigger chance percent',
+            onChange: (pct) => binding.edit((def) => SetTriggerAdvancedField(def, row.index, 'chance', pct)),
+        }),
+    );
+    const perActionField = El(tags.span, 'trigger-adv-field');
+    perActionField.append(
+        El(tags.span, 'trigger-limit-text', 'Max / action'),
+        InlineNumberStepper({
+            value: row.advanced.limitPerAction ?? 0,
+            range: { min: 0, max: 20 },
+            title: 'Max fires per triggering action (0 = unlimited)',
+            ariaLabel: 'Max fires per action',
+            onChange: (val) => binding.edit(
+                (def) => SetTriggerAdvancedField(def, row.index, 'limitPerAction', val),
+            ),
+        }),
+    );
+    const priorityField = El(tags.span, 'trigger-adv-field');
+    priorityField.append(
+        El(tags.span, 'trigger-limit-text', 'Priority'),
+        InlineNumberStepper({
+            value: row.advanced.priority,
+            range: { min: -10, max: 10 },
+            signed: true,
+            title: 'Trigger execution priority (-10 to +10; 0 = default)',
+            ariaLabel: 'Trigger priority',
+            onChange: (val) => binding.edit((def) => SetTriggerAdvancedField(def, row.index, 'priority', val)),
+        }),
+    );
+    drawer.append(chanceField, perActionField, priorityField);
+    return drawer;
+}
+
+function limitSection(binding, row, advOpen, toggleAdv)
+{
+    const section = El(tags.div, 'trigger-section trigger-limit');
+    const choices = cadenceChoices();
+    const { mode, perTurn, perCombat } = row.limit;
+    const cadenceBtn = ValueButton(
+        labelOf(choices, mode),
+        triggerWords(wordIds.cadenceTip),
+        (anchor) => pick(
+            anchor,
+            choices,
+            mode,
+            (nextMode) => change(
+                binding,
+                triggerWords(wordIds.limitLabel),
+                mode,
+                {
+                    value: nextMode,
+                    shown: labelOf(choices, nextMode),
+                },
+                () => binding.edit((def) => SetTriggerCadence(def, row.index, nextMode)),
+            ),
+            wordIds.searchCadence,
+            { searchable: false },
+        ),
+        true,
+    );
+    cadenceBtn.classList.add('trigger-ctl', 'trigger-cadence-pick');
+    const controls = El(tags.div, 'trigger-limit-controls');
+    controls.append(cadenceBtn);
+    if (perTurn !== null)
+    {
+        controls.append(limitNumberControl(
+            binding,
+            row,
+            flags.perTurn,
+            perTurn,
+            wordIds.maxPerTurnPrefix,
+            wordIds.maxPerTurnSuffix,
+            wordIds.limitPerTurnAria,
+        ));
+    }
+    if (perCombat !== null)
+    {
+        controls.append(limitNumberControl(
+            binding,
+            row,
+            flags.perCombat,
+            perCombat,
+            wordIds.maxPerCombatPrefix,
+            wordIds.maxPerCombatSuffix,
+            wordIds.limitPerCombatAria,
+        ));
+    }
+    const advLabel = row.advanced.hasAny
+        ? `⚙ ${row.advanced.chancePct < 100 ? `${row.advanced.chancePct}%` : 'Adv'}`
+        : '⚙';
+    const advBtn = ValueButton(
+        advLabel,
+        'Configure advanced trigger rules (chance %, max per action, priority)',
+        toggleAdv,
+    );
+    advBtn.classList.add('trigger-ctl', 'trigger-adv-toggle');
+    if (advOpen || row.advanced.hasAny)
+    {
+        advBtn.classList.add('on');
+    }
+    controls.append(advBtn);
+    const body = El(tags.div, 'trigger-limit-body');
+    body.append(controls);
+    if (advOpen)
+    {
+        body.append(advancedDrawer(binding, row));
+    }
+    section.append(
+        badge(wordIds.limitLabel, 'is-limit'),
+        body,
+    );
+    return section;
+}
+
+function addEffectButton(binding, row)
+{
+    const button = ValueButton(
+        triggerWords(wordIds.addEffect),
+        triggerWords(wordIds.addEffectTip),
+        (anchor) =>
+        {
+            const choices = TriggerEffectChoices();
+            pick(
+                anchor,
+                choices,
+                null,
+                (featureValue) =>
+                {
+                    binding.edit((def) => AddTriggerEffect(def, row.index, featureValue));
+                    binding.announce(triggerWords(wordIds.effectAdded, {
+                        [tokens.name]: labelOf(choices, featureValue),
+                    }));
+                },
+                wordIds.searchEffect,
+                {
+                    grouped: true,
+                    rank: RankFeatureChoices,
+                },
+            );
+        },
+    );
+    button.classList.add('trigger-ctl', 'trigger-add-effect');
+    return button;
+}
+
+function doSection(binding, row)
+{
+    const section = El(tags.div, 'trigger-section trigger-do');
+    const header = El(tags.div, 'trigger-do-head');
+    header.append(
+        badge(wordIds.doLabel, 'is-do'),
+        addEffectButton(binding, row),
+    );
+    const list = El(tags.div, 'trigger-effects-list');
+    if (row.effects.length)
+    {
+        list.append(...row.effects.map(
+            (part) => TriggerEffectRowNode(binding, row, part, row.effects.length),
+        ));
+    }
+    else
+    {
+        list.append(MutedLine(triggerWords(wordIds.noEffects)));
+    }
+    section.append(header, list);
+    return section;
+}
+
+function runWarningFix(binding, row, fix)
+{
+    if (!fix)
+    {
+        return;
+    }
+    if (fix.action === 'addEffect')
+    {
+        binding.edit((def) => AddTriggerEffect(def, row.index, fix.featureValue));
+        return;
+    }
+    if (fix.action === 'setTarget')
+    {
+        binding.edit((def) => SetTriggerTarget(def, row.index, fix.doIndex, fix.target));
+        return;
+    }
+    if (fix.action === 'setField')
+    {
+        binding.edit((def) => SetTriggerEffectField(def, row.index, fix.doIndex, fix.field, fix.value));
+    }
+}
+
+function warningsBanner(binding, row)
+{
+    if (!row.warnings?.length)
+    {
+        return null;
+    }
+    const wrap = El(tags.div, 'trigger-warnings');
+    for (const warning of row.warnings)
+    {
+        const line = El(tags.div, 'trigger-warning-row');
+        line.append(El(tags.span, 'trigger-warning-text', `⚠ ${warning.message}`));
+        if (warning.fixLabel && warning.fix)
+        {
+            const fixBtn = El(tags.button, 'trigger-warning-fix', warning.fixLabel);
+            fixBtn.type = 'button';
+            fixBtn.addEventListener(DomEvent.Click, (event) =>
+            {
+                event.stopPropagation();
+                runWarningFix(binding, row, warning.fix);
+            });
+            line.append(fixBtn);
+        }
+        wrap.append(line);
+    }
+    return wrap;
+}
+
+function previewFooter(row)
+{
+    if (!row.previewText)
+    {
+        return null;
+    }
+    const footer = El(tags.div, 'trigger-preview-line', row.previewText);
+    footer.title = 'Live auto-generated sentence for this trigger';
+    return footer;
+}
+
+function triggerBlock(binding, row, totalTriggers)
+{
+    const block = El(tags.div, 'trigger-block');
+    block.dataset[attributes.trigger] = String(row.index);
+    const key = triggerUiKey(binding, row.index);
+    const renderInside = () =>
+    {
+        const isCollapsed = collapsedTriggers.has(key);
+        const advOpen = openAdvancedTriggers.has(key);
+        block.classList.toggle('is-collapsed', isCollapsed);
+        const parts = [
+            whenSection(binding, row, totalTriggers, isCollapsed, () =>
+            {
+                if (collapsedTriggers.has(key))
+                {
+                    collapsedTriggers.delete(key);
+                }
+                else
+                {
+                    collapsedTriggers.add(key);
+                }
+                renderInside();
+            }),
+        ];
+        if (!isCollapsed)
+        {
+            parts.push(
+                ifSection(binding, row),
+                limitSection(binding, row, advOpen, () =>
+                {
+                    if (openAdvancedTriggers.has(key))
+                    {
+                        openAdvancedTriggers.delete(key);
+                    }
+                    else
+                    {
+                        openAdvancedTriggers.add(key);
+                    }
+                    renderInside();
+                }),
+                doSection(binding, row),
+            );
+            const warn = warningsBanner(binding, row);
+            if (warn)
+            {
+                parts.push(warn);
+            }
+            const preview = previewFooter(row);
+            if (preview)
+            {
+                parts.push(preview);
+            }
+        }
+        block.replaceChildren(...parts);
+    };
+    renderInside();
+    return block;
+}
+
+function footerAddButton(binding)
+{
+    const button = ValueButton(
+        triggerWords(wordIds.add),
+        triggerWords(wordIds.addTip),
+        (anchor) => openAddTriggerPicker(anchor, binding),
+    );
+    button.classList.add('trigger-ctl', 'trigger-add-footer');
+    return button;
+}
+
+/** The + Add trigger link of a Triggers section header for the binding. */
 export function TriggersAddLink(binding)
 {
     return AddLink(
         triggerWords(wordIds.add),
         triggerWords(wordIds.addTip),
-        (anchor) => addPicker(anchor, binding),
+        (anchor) => openAddTriggerPicker(anchor, binding),
     );
 }
 
-/** One line per trigger of the bound record (the extra effects and the tag filters included). */
+/** Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. */
 export function TriggerRowNodes(binding)
 {
     const list = TriggerRows(binding.record);
     if (!list.length)
     {
-        return [MutedLine(triggerWords(wordIds.none))];
+        return [
+            MutedLine(triggerWords(wordIds.none)),
+            footerAddButton(binding),
+        ];
     }
-    return list.flatMap((row) => rowNodes(binding, row));
+    return [
+        ...list.map((row) => triggerBlock(binding, row, list.length)),
+        footerAddButton(binding),
+    ];
 }

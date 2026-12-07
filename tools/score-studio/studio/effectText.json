@@ -4,6 +4,7 @@
   "areaTag": "targeting:area",
   "selfTarget": "self",
   "applyStatusOp": "applyStatus",
+  "changeAttributeOp": "changeAttribute",
   "defaultAmount": 1,
   "singleCount": 1,
   "numberType": "number",

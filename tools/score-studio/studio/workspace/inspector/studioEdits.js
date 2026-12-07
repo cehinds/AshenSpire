@@ -11,7 +11,12 @@ import {
     SetArtLayerShown,
     StepArtLayer,
 } from '../../cardArtRows.js';
-import { SetUpgradeCost, SetUpgradeEffectTarget } from '../../upgradeEdit.js';
+import {
+    SetUpgradeCost,
+    SetUpgradeEffectTarget,
+    SetUpgradeTriggerLimit,
+    SetUpgradeTriggerNumber,
+} from '../../upgradeEdit.js';
 import { SetUpgradeNumber } from '../../upgradeAutoText.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 import { RedrawInspector } from './inspectorRedraw.js';
@@ -69,6 +74,14 @@ export const StudioEdits = Object.freeze({
     upgradeTarget: (cardId, index, value) => MutateUpgrade(
         cardId,
         (def) => SetUpgradeEffectTarget(def, index, value),
+    ),
+    upgradeTriggerValue: (cardId, triggerIndex, doIndex, field, value) => MutateUpgrade(
+        cardId,
+        (def) => SetUpgradeTriggerNumber(def, triggerIndex, doIndex, field, Number(value)),
+    ),
+    upgradeTriggerLimit: (cardId, triggerIndex, limitKind, value) => MutateUpgrade(
+        cardId,
+        (def) => SetUpgradeTriggerLimit(def, triggerIndex, limitKind, value),
     ),
     upgradeCost: (cardId, pool, value) => MutateUpgrade(
         cardId,

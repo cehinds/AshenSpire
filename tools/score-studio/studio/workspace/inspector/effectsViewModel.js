@@ -11,6 +11,7 @@ import { Capitalise } from '../../studioCore.js';
 import { state } from '../../studioState.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { FaceAmountFor } from '../../cardText.js';
+import { AttributeLabel, CardLabel, StanceLabel } from '../../dynamicChoices.js';
 import { TARGET_OPTIONS } from '../../featureDefaults.js';
 import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
@@ -20,6 +21,12 @@ const { effects } = inspector;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
 const NO_PARTS = {};
 const UNIT_MULTIPLIER = 1;
+const CHANGE_ATTRIBUTE_OP = 'changeAttribute';
+const ENTER_STANCE_OP = 'enterStance';
+const STATUS_PARAM_OPS = new Set(['removeStatus', 'buildup']);
+const CARD_REF_OPS = new Set(['addCard', 'addBurden', 'castLinkedSpell']);
+const CARD_COUNT_OPS = new Set(['addCard', 'addBurden']);
+const MOVE_ENGAGEMENT_OP = 'moveEngagement';
 
 /** What the rows read from outside the card: the score, its rows and chips, the face amount. */
 export const DefaultEffectDeps = Object.freeze({
@@ -83,12 +90,25 @@ export function TargetChoices()
 function countOf(def, effect, index, deps)
 {
     const isStatus = effect.op === effects.statusOp;
+    const isChangeAttr = effect.op === CHANGE_ATTRIBUTE_OP;
+    const isCardCount = CARD_COUNT_OPS.has(effect.op);
+    const isBands = effect.op === MOVE_ENGAGEMENT_OP;
     const field = isStatus
         ? effects.stacksField
-        : effects.amountField;
+        : (isCardCount
+            ? 'count'
+            : (isBands
+                ? 'bands'
+                : effects.amountField));
+    const rangeKey = isChangeAttr
+        ? 'signedAmount'
+        : field;
+    const signed = isChangeAttr || isBands;
     const raw = isStatus
         ? effect.stacks
-        : (deps.faceAmountOf(def, index) ?? effect.amount);
+        : (isChangeAttr || isCardCount || isBands
+            ? effect[field]
+            : (deps.faceAmountOf(def, index) ?? effect.amount));
     if (raw === undefined)
     {
         return null;
@@ -96,11 +116,13 @@ function countOf(def, effect, index, deps)
     const isNumber = typeof raw === 'number' && Number.isFinite(raw);
     return {
         field,
+        rangeKey,
+        signed,
         value: isNumber
             ? raw
             : null,
         text: isNumber
-            ? String(raw)
+            ? (signed && raw > 0 ? `+${raw}` : String(raw))
             : effectsWords('formula'),
         editable: isNumber,
     };
@@ -138,6 +160,10 @@ function rowOf(def, listed, scores, deps)
         : effects.kinds.effect;
     return {
         index,
+        op: effect.op,
+        featureValue: isStatus
+            ? `${effects.statusAddPrefix}${id}`
+            : `effect:${effect.op}`,
         kind,
         id,
         tip: deps.tipOf(kind, id),
@@ -152,6 +178,36 @@ function rowOf(def, listed, scores, deps)
         targetText: hasTarget
             ? TargetName(effect.target)
             : '',
+        attribute: effect.op === CHANGE_ATTRIBUTE_OP
+            ? (effect.attribute || '')
+            : null,
+        attributeText: effect.op === CHANGE_ATTRIBUTE_OP
+            ? AttributeLabel(effect.attribute)
+            : '',
+        thisTurn: effect.op === CHANGE_ATTRIBUTE_OP
+            ? effect.thisTurn === true
+            : null,
+        statusParam: STATUS_PARAM_OPS.has(effect.op)
+            ? (effect.status || '')
+            : null,
+        statusParamText: STATUS_PARAM_OPS.has(effect.op) && effect.status
+            ? StatusName(effect.status)
+            : '',
+        stance: effect.op === ENTER_STANCE_OP
+            ? (effect.stance || '')
+            : null,
+        stanceText: effect.op === ENTER_STANCE_OP
+            ? StanceLabel(effect.stance)
+            : '',
+        card: CARD_REF_OPS.has(effect.op)
+            ? (effect.card || '')
+            : null,
+        cardText: CARD_REF_OPS.has(effect.op)
+            ? CardLabel(effect.card)
+            : '',
+        pile: CARD_COUNT_OPS.has(effect.op)
+            ? (effect.pile || 'discard')
+            : null,
         multiplier: scores.rows[position]?.sign ?? UNIT_MULTIPLIER,
         points: pointsOf(scores.chips[position], deps),
     };

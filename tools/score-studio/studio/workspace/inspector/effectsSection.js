@@ -6,11 +6,11 @@ import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { EffectRowNode } from './effectRow.js';
-import { EffectRows, StatusChoices, StatusName } from './effectsViewModel.js';
-import { FeatureChoices } from './featureChoices.js';
+import { EffectRows } from './effectsViewModel.js';
 import { FeatureEdits } from './featureEdits.js';
 import { AddLink, EmptyLine, MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
+import { CardEffectChoices } from './triggerEffectChoices.js';
 
 const { effects } = inspector;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
@@ -28,36 +28,16 @@ function addFeature(card, choices, value)
     ToastWithUndo(effectsWords('added', { name: picked?.label ?? value }));
 }
 
-// A status entry reads as the status's own name with its per-stack weight; Studio's raw label
-// stays as the tip, so searching for the id still finds it.
-function readableChoices(choices)
-{
-    const hints = new Map(StatusChoices().map((status) => [status.value, status.hint]));
-    return choices.map((choice) =>
-    {
-        if (!choice.value.startsWith(effects.statusAddPrefix))
-        {
-            return choice;
-        }
-        const status = choice.value.slice(effects.statusAddPrefix.length);
-        return {
-            ...choice,
-            label: StatusName(status),
-            tip: choice.label,
-            hint: choice.hint || hints.get(status) || '',
-        };
-    });
-}
-
 function addEffectPicker(anchor, card)
 {
-    const choices = readableChoices(FeatureChoices(effects.addPrefixes));
+    const choices = CardEffectChoices();
     ValuePicker(
         anchor,
         choices,
         null,
         (value) => addFeature(card, choices, value),
         {
+            grouped: true,
             placeholder: effectsWords('searchAdd'),
             rank: RankFeatureChoices,
         },

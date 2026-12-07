@@ -2,9 +2,13 @@ import opsCatalog from '../../../engine/runtime/ops.json' with { type: 'json' };
 import cardsTabText from '../studioText/cardsTab.json' with { type: 'json' };
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { GetCardTarget } from './cardModel.js';
+import { CardChoices, DefaultAttributeId, StanceEntries } from './dynamicChoices.js';
 
 const newFeature = editTable.newFeature;
 const NOTE_PREFIX = '$';
+const CHANGE_ATTRIBUTE_OP = 'changeAttribute';
+const ENTER_STANCE_OP = 'enterStance';
+const CARD_REF_OPS = new Set(['addCard', 'addBurden', 'castLinkedSpell']);
 
 export const TARGET_OPTIONS = Object.freeze(
     Object.keys(cardsTabText.targets).filter(key => !key.startsWith(NOTE_PREFIX)),
@@ -21,6 +25,32 @@ export function IsTargetlessOp(op)
     return Boolean(params && !Object.hasOwn(params, newFeature.targetParam));
 }
 
+function dynamicExtrasFor(op)
+{
+    if (op === CHANGE_ATTRIBUTE_OP)
+    {
+        const attribute = DefaultAttributeId();
+        return attribute
+            ? { attribute }
+            : {};
+    }
+    if (op === ENTER_STANCE_OP)
+    {
+        const stance = StanceEntries()[0]?.id;
+        return stance
+            ? { stance }
+            : {};
+    }
+    if (CARD_REF_OPS.has(op))
+    {
+        const card = CardChoices()[0]?.value;
+        return card
+            ? { card }
+            : {};
+    }
+    return {};
+}
+
 export function NewEffect(def, op)
 {
     const effect = { op };
@@ -35,6 +65,7 @@ export function NewEffect(def, op)
     return {
         ...effect,
         ...(newFeature.effectExtras[op] || {}),
+        ...dynamicExtrasFor(op),
     };
 }
 

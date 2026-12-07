@@ -2,9 +2,10 @@
   "$note": "What the Triggers section adds from the engine's trigger events (studio/triggerEvents.js). The ids are the engine's own list; the words are in studioText/cardTriggers.json.",
   "newTrigger": {
     "once": false,
-    "limitPerTurn": 1
+    "limitPerTurn": 1,
+    "limitPerCombat": 1
   },
-  "$note_newTrigger": "The values a trigger takes when its once or per-turn toggle is switched on.",
+  "$note_newTrigger": "The default values a trigger takes when its frequency limits are enabled.",
   "text": {
     "$note": "How triggerWords.js finds its words and reads event ids: the studioText paths, the sentence word ids, and the rule that splits an unlabelled camelCase id into words.",
     "pathSeparator": ".",
@@ -12,7 +13,11 @@
     "words": {
       "when": "when",
       "once": "once",
+      "limitPerCombat": "limitPerCombat",
+      "oncePerTurn": "oncePerTurn",
       "limitPerTurn": "limitPerTurn",
+      "oncePerTurnMaxCombat": "oncePerTurnMaxCombat",
+      "limitPerTurnMaxCombat": "limitPerTurnMaxCombat",
       "joiner": "joiner"
     },
     "camel": {
@@ -26,6 +31,8 @@
       "event": "event",
       "effects": "effects",
       "count": "count",
+      "turn": "turn",
+      "combat": "combat",
       "filters": "filters",
       "tag": "tag"
     },
@@ -35,9 +42,17 @@
     }
   },
   "flags": {
-    "$note": "The trigger fields the once and per-turn switches write.",
+    "$note": "The trigger fields the frequency controls write.",
     "once": "once",
-    "perTurn": "limitPerTurn"
+    "perTurn": "limitPerTurn",
+    "perCombat": "limitPerCombat"
+  },
+  "cadenceModes": {
+    "$note": "Frequency modes offered by the trigger Limit control.",
+    "unlimited": "unlimited",
+    "perTurn": "perTurn",
+    "perCombat": "perCombat",
+    "both": "both"
   },
   "featureSeparator": ":",
   "tagFilters": {

@@ -1,10 +1,14 @@
 {
-  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count} a number.",
+  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count}, {turn}, {combat} are numbers.",
   "sentence": {
-    "$note": "One sentence per trigger: the when-clause, then the once and per-turn words.",
+    "$note": "One sentence per trigger: the when-clause, then the non-contradictory frequency tail.",
     "when": "When {event}{filters}: {effects}",
     "once": "Once per combat.",
-    "limitPerTurn": "Up to {count} per turn.",
+    "limitPerCombat": "Up to {count} times per combat.",
+    "oncePerTurn": "Once per turn.",
+    "limitPerTurn": "Up to {count} times per turn.",
+    "oncePerTurnMaxCombat": "Once per turn, up to {combat} times per combat.",
+    "limitPerTurnMaxCombat": "Up to {turn} times per turn, up to {combat} times per combat.",
     "joiner": " ",
     "filterCard": ", if the card is tagged {tag}",
     "filterTarget": ", if the target is tagged {tag}"

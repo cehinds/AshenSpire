@@ -8,6 +8,8 @@ import { StudioText } from '../studioText.js';
 import { TextGroup } from './kit/text.js';
 import { Capitalise } from './studioCore.js';
 import { TokenLabel } from './cardText.js';
+import { AttributeLabel, CardLabel, StanceLabel } from './dynamicChoices.js';
+import { TargetLabel } from './featureDefaults.js';
 import { TriggerSentences } from './triggerWords.js';
 
 const SUBCLASS_PREFIX = effectConfig.subclassPrefix;
@@ -77,14 +79,52 @@ function fallbackClause(effect)
     });
 }
 
+function changeAttributeClause(effect)
+{
+    const rawAmount = typeof effect.amount === NUMBER_TYPE
+        ? effect.amount
+        : DEFAULT_AMOUNT;
+    const isNegative = rawAmount < 0;
+    const isSelf = !effect.target || effect.target === SELF_TARGET || effect.target === 'owner';
+    const templateKey = isSelf
+        ? (isNegative
+            ? 'changeAttributeLose'
+            : 'changeAttributeGain')
+        : (isNegative
+            ? 'changeAttributeTargetLose'
+            : 'changeAttributeTargetGain');
+    const durationKey = effect.thisTurn === true
+        ? 'changeAttributeThisTurn'
+        : 'changeAttributeThisCombat';
+    const duration = optionalText(OP_CLAUSES_PREFIX, durationKey) || '';
+    const attribute = AttributeLabel(effect.attribute) || effect.attribute || 'Attribute';
+    return optionalText(
+        OP_CLAUSES_PREFIX,
+        templateKey,
+        {
+            amount: Math.abs(rawAmount),
+            attribute,
+            duration,
+            target: TargetLabel(effect.target),
+        },
+    ) || fallbackClause(effect);
+}
+
 function effectClause(effect, area)
 {
     if (effect.op === APPLY_STATUS_OP)
     {
         return statusClause(effect, area);
     }
+    if (effect.op === effectConfig.changeAttributeOp)
+    {
+        return changeAttributeClause(effect);
+    }
     const amount = typeof effect.amount === NUMBER_TYPE
         ? effect.amount
+        : DEFAULT_AMOUNT;
+    const count = typeof effect.count === NUMBER_TYPE
+        ? effect.count
         : DEFAULT_AMOUNT;
     const times = effect.hits > SINGLE_COUNT
         ? clauseText.hitsTimes({ hits: effect.hits })
@@ -97,9 +137,16 @@ function effectClause(effect, area)
         effect.op,
         {
             amount,
+            count,
             area,
             times,
             plural,
+            label: effect.status
+                ? TokenLabel(effect.status)
+                : '',
+            stance: StanceLabel(effect.stance),
+            card: CardLabel(effect.card),
+            pile: effect.pile || 'discard',
         },
     );
     return rendered !== null
@@ -126,6 +173,21 @@ function numberRepeatedTokens(clauses)
                     match.at(-1),
                 ].join('');
         }));
+}
+
+/** The auto-generated sentence for one trigger on a record, for inline live preview. */
+export function TriggerPreviewSentence(def, trigger)
+{
+    if (!trigger)
+    {
+        return '';
+    }
+    const synthetic = {
+        ...(def || {}),
+        triggers: [trigger],
+    };
+    const [sentence] = TriggerSentences(synthetic, effectClause);
+    return sentence || '';
 }
 
 /** The trigger sentences of one custom tag, for the tag's tooltip; none for another tag. */

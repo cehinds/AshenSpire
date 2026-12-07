@@ -301,7 +301,14 @@
       "pullEnemy",
       "swapRows",
       "stagger",
-      "shuffleDiscardIntoDraw"
+      "shuffleDiscardIntoDraw",
+      "enterStance",
+      "dodgeRoll",
+      "addCard",
+      "addBurden",
+      "castLinkedSpell",
+      "grantCardCharge",
+      "grantRollMode"
     ],
     "effectAmounts": {
       "$note": "Starting amount per effect op.",
@@ -309,7 +316,16 @@
       "block": 5,
       "gainBarrier": 1,
       "gainCounterStacks": 1,
-      "restorePoise": 5
+      "restorePoise": 5,
+      "changeAttribute": 1,
+      "draw": 1,
+      "discard": 1,
+      "exhaust": 1,
+      "retain": 1,
+      "restoreMana": 1,
+      "restoreStamina": 1,
+      "gainEnergy": 1,
+      "revealIntent": 1
     },
     "defaultEffectAmount": 2,
     "effectExtras": {
@@ -323,6 +339,9 @@
       "gainWard": {
         "target": "self"
       },
+      "gainPoise": {
+        "target": "self"
+      },
       "gainBarrier": {
         "target": "self"
       },
@@ -332,11 +351,59 @@
       "gainCounterStacks": {
         "target": "self"
       },
+      "applyReflect": {
+        "target": "self"
+      },
+      "restoreMana": {
+        "target": "self"
+      },
+      "restoreStamina": {
+        "target": "self"
+      },
+      "gainEnergy": {
+        "target": "self"
+      },
+      "dodgeRoll": {
+        "target": "self"
+      },
+      "enterStance": {
+        "target": "self"
+      },
+      "changeAttribute": {
+        "target": "self"
+      },
+      "loseHp": {
+        "target": "self"
+      },
       "removeStatus": {
+        "target": "self",
         "status": "weak"
+      },
+      "buildup": {
+        "target": "enemy",
+        "status": "bleed"
       },
       "moveEngagement": {
         "bands": -1
+      },
+      "addCard": {
+        "target": "self",
+        "count": 1,
+        "pile": "discard"
+      },
+      "addBurden": {
+        "target": "enemy",
+        "count": 1,
+        "pile": "draw"
+      },
+      "grantCardCharge": {
+        "target": "self",
+        "damage": 3
+      },
+      "grantRollMode": {
+        "target": "self",
+        "roll": "evade",
+        "advantage": true
       }
     },
     "statusStacks": {

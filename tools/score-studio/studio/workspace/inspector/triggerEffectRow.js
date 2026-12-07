@@ -1,0 +1,494 @@
+// One triggered effect row inside a trigger's THEN (DO) sub-list: searchable effect picker
+// (swapping any op/status freely), dynamic op-specific parameter controls (attributes from
+// attributes.json, stances, targets, signed amounts, duration, cards), and reorder/duplicate/remove.
+import { StudioText } from '../../../studioText.js';
+import { RankFeatureChoices } from '../../addFeatureSearch.js';
+import {
+    AttributeChoices,
+    CardChoices,
+    StanceChoices,
+} from '../../dynamicChoices.js';
+import { DomEvent } from '../../kit/dom.js';
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { El } from '../kit/el.js';
+import { ValuePicker } from '../kit/valuePicker.js';
+import { StatusChoices, TargetChoices } from './effectsViewModel.js';
+import { InlineNumberStepper } from './inlineNumberStepper.js';
+import { ValueButton } from './inspectorUi.js';
+import { TriggerEffectChoices } from './triggerEffectChoices.js';
+import {
+    ClampTriggerCount,
+    DuplicateTriggerEffect,
+    MoveTriggerEffect,
+    RemoveTriggerEffect,
+    ReplaceTriggerEffect,
+    SetTriggerCount,
+    SetTriggerEffectField,
+    SetTriggerStatus,
+    SetTriggerTarget,
+} from './triggersEdits.js';
+
+const { tags, glyphs, triggersSection } = inspector;
+const { wordIds, tokens, pathSeparator } = triggersSection;
+const PILE_TEXT_PREFIX = `${triggersSection.textPath}.piles.`;
+const MOVE_UP_GLYPH = '↑';
+const MOVE_DOWN_GLYPH = '↓';
+const DUPLICATE_GLYPH = '⧉';
+
+function triggerWords(wordId, wordTokens)
+{
+    return StudioText([triggersSection.textPath, wordId].join(pathSeparator), wordTokens);
+}
+
+function labelOf(choices, value)
+{
+    return choices.find((choice) => choice.value === value)?.label ?? String(value);
+}
+
+function styledValueButton(text, title, onOpen, extraClass = '')
+{
+    const button = ValueButton(text, title, onOpen, true);
+    button.classList.add('trigger-ctl');
+    if (extraClass)
+    {
+        button.classList.add(extraClass);
+    }
+    return button;
+}
+
+function pickValue(anchor, choices, current, onPick, placeholderId, extraOptions = {})
+{
+    ValuePicker(
+        anchor,
+        choices,
+        current,
+        onPick,
+        {
+            placeholder: triggerWords(placeholderId),
+            ...extraOptions,
+        },
+    );
+}
+
+function changeValue(binding, name, current, picked, run)
+{
+    if (picked.value === current)
+    {
+        return;
+    }
+    run();
+    binding.announce(triggerWords(wordIds.changed, {
+        [tokens.name]: name,
+        [tokens.value]: picked.shown,
+    }));
+}
+
+function effectTypeButton(binding, row, part)
+{
+    return styledValueButton(
+        part.name,
+        triggerWords(wordIds.effectTip),
+        (anchor) =>
+        {
+            const choices = TriggerEffectChoices();
+            pickValue(
+                anchor,
+                choices,
+                part.featureValue,
+                (featureValue) =>
+                {
+                    if (featureValue === part.featureValue)
+                    {
+                        return;
+                    }
+                    binding.edit((def) => ReplaceTriggerEffect(def, row.index, part.doIndex, featureValue));
+                    binding.announce(triggerWords(wordIds.effectChanged, {
+                        [tokens.name]: labelOf(choices, featureValue),
+                    }));
+                },
+                wordIds.searchEffect,
+                {
+                    grouped: true,
+                    rank: RankFeatureChoices,
+                },
+            );
+        },
+        'trigger-effect-pick',
+    );
+}
+
+function countButton(binding, row, part)
+{
+    const { count } = part;
+    const rangeKey = count.rangeKey || count.field;
+    const range = triggersSection.ranges[rangeKey] || triggersSection.ranges.amount;
+    const tipId = count.field === 'stacks'
+        ? wordIds.stacksTip
+        : (count.field === 'bands'
+            ? wordIds.bandsTip
+            : (count.signed
+                ? wordIds.signedAmountTip
+                : wordIds.amountTip));
+    return InlineNumberStepper({
+        value: count.value,
+        range,
+        signed: Boolean(count.signed),
+        title: triggerWords(tipId),
+        ariaLabel: `${part.name} ${count.field}`,
+        editable: count.editable,
+        onChange: (typed) =>
+        {
+            const value = ClampTriggerCount(rangeKey, typed);
+            changeValue(
+                binding,
+                part.name,
+                count.value,
+                {
+                    value,
+                    shown: count.signed && value > 0
+                        ? `+${value}`
+                        : String(value),
+                },
+                () => binding.edit(
+                    (def) => SetTriggerCount(def, row.index, part.doIndex, count.field, value, rangeKey),
+                ),
+            );
+        },
+    });
+}
+
+function attributeButton(binding, row, part)
+{
+    const text = part.attributeText || triggerWords(wordIds.pickAttribute);
+    return styledValueButton(
+        text,
+        triggerWords(wordIds.attributeTip),
+        (anchor) =>
+        {
+            const choices = AttributeChoices();
+            pickValue(
+                anchor,
+                choices,
+                part.attribute,
+                (attribute) => changeValue(
+                    binding,
+                    part.name,
+                    part.attribute,
+                    {
+                        value: attribute,
+                        shown: labelOf(choices, attribute),
+                    },
+                    () => binding.edit(
+                        (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'attribute', attribute),
+                    ),
+                ),
+                wordIds.searchAttribute,
+            );
+        },
+        'trigger-attr-pick',
+    );
+}
+
+function durationButton(binding, row, part)
+{
+    const choices = [
+        { value: false, label: triggerWords(wordIds.durationCombat) },
+        { value: true, label: triggerWords(wordIds.durationTurn) },
+    ];
+    const current = Boolean(part.thisTurn);
+    return styledValueButton(
+        labelOf(choices, current),
+        triggerWords(wordIds.durationTip),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            current,
+            (thisTurn) => changeValue(
+                binding,
+                part.name,
+                current,
+                {
+                    value: thisTurn,
+                    shown: labelOf(choices, thisTurn),
+                },
+                () => binding.edit(
+                    (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'thisTurn', thisTurn),
+                ),
+            ),
+            wordIds.searchDuration,
+            { searchable: false },
+        ),
+        'trigger-duration-pick',
+    );
+}
+
+function statusParamButton(binding, row, part)
+{
+    const choices = StatusChoices();
+    return styledValueButton(
+        part.statusParamText || part.statusParam || triggerWords(wordIds.searchStatus),
+        triggerWords(wordIds.searchStatus),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            part.statusParam,
+            (status) => changeValue(
+                binding,
+                part.name,
+                part.statusParam,
+                {
+                    value: status,
+                    shown: labelOf(choices, status),
+                },
+                () => binding.edit((def) => SetTriggerStatus(def, row.index, part.doIndex, status)),
+            ),
+            wordIds.searchStatus,
+        ),
+    );
+}
+
+function stanceButton(binding, row, part)
+{
+    const text = part.stanceText || triggerWords(wordIds.pickStance);
+    return styledValueButton(
+        text,
+        triggerWords(wordIds.stanceTip),
+        (anchor) =>
+        {
+            const choices = StanceChoices();
+            pickValue(
+                anchor,
+                choices,
+                part.stance,
+                (stance) => changeValue(
+                    binding,
+                    part.name,
+                    part.stance,
+                    {
+                        value: stance,
+                        shown: labelOf(choices, stance),
+                    },
+                    () => binding.edit(
+                        (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'stance', stance),
+                    ),
+                ),
+                wordIds.searchStance,
+            );
+        },
+    );
+}
+
+function cardButton(binding, row, part)
+{
+    const text = part.cardText || triggerWords(wordIds.pickCard);
+    return styledValueButton(
+        text,
+        triggerWords(wordIds.cardTip),
+        (anchor) =>
+        {
+            const choices = CardChoices();
+            pickValue(
+                anchor,
+                choices,
+                part.card,
+                (cardId) => changeValue(
+                    binding,
+                    part.name,
+                    part.card,
+                    {
+                        value: cardId,
+                        shown: labelOf(choices, cardId),
+                    },
+                    () => binding.edit(
+                        (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'card', cardId),
+                    ),
+                ),
+                wordIds.searchCard,
+            );
+        },
+    );
+}
+
+function pileButton(binding, row, part)
+{
+    const choices = triggersSection.piles.map((pile) => (
+        {
+            value: pile,
+            label: StudioText(`${PILE_TEXT_PREFIX}${pile}`),
+        }
+    ));
+    return styledValueButton(
+        labelOf(choices, part.pile),
+        triggerWords(wordIds.pileTip),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            part.pile,
+            (pile) => changeValue(
+                binding,
+                part.name,
+                part.pile,
+                {
+                    value: pile,
+                    shown: labelOf(choices, pile),
+                },
+                () => binding.edit(
+                    (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'pile', pile),
+                ),
+            ),
+            wordIds.searchPile,
+            { searchable: false },
+        ),
+    );
+}
+
+function targetButton(binding, row, part)
+{
+    const choices = TargetChoices();
+    return styledValueButton(
+        part.targetText,
+        triggerWords(wordIds.targetTip),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            part.target,
+            (target) => changeValue(
+                binding,
+                part.name,
+                part.target,
+                {
+                    value: target,
+                    shown: labelOf(choices, target),
+                },
+                () => binding.edit((def) => SetTriggerTarget(def, row.index, part.doIndex, target)),
+            ),
+            wordIds.searchTarget,
+        ),
+        'trigger-target-pick',
+    );
+}
+
+function randomToggleButton(binding, row, part)
+{
+    const isRandom = Boolean(part.random);
+    const label = isRandom
+        ? triggerWords(wordIds.randomOn)
+        : triggerWords(wordIds.randomOff);
+    const button = ValueButton(
+        label,
+        triggerWords(wordIds.randomTip),
+        () => binding.edit(
+            (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'random', !isRandom),
+        ),
+    );
+    button.classList.add('trigger-ctl');
+    button.classList.toggle(triggersSection.onClass, isRandom);
+    return button;
+}
+
+function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
+{
+    const button = El(tags.button, `trigger-icon-btn ${extraClass}`.trim(), glyph);
+    button.type = 'button';
+    button.title = title;
+    button.disabled = disabled;
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onClick();
+    });
+    return button;
+}
+
+function paramControls(binding, row, part)
+{
+    const nodes = [];
+    if (part.attribute !== null)
+    {
+        nodes.push(attributeButton(binding, row, part));
+    }
+    if (part.statusParam !== null)
+    {
+        nodes.push(statusParamButton(binding, row, part));
+    }
+    if (part.stance !== null)
+    {
+        nodes.push(stanceButton(binding, row, part));
+    }
+    if (part.card !== null)
+    {
+        nodes.push(cardButton(binding, row, part));
+    }
+    if (part.count)
+    {
+        nodes.push(countButton(binding, row, part));
+    }
+    if (part.pile !== null)
+    {
+        nodes.push(pileButton(binding, row, part));
+    }
+    if (part.target !== null)
+    {
+        nodes.push(targetButton(binding, row, part));
+    }
+    if (part.thisTurn !== null)
+    {
+        nodes.push(durationButton(binding, row, part));
+    }
+    if (part.random !== null)
+    {
+        nodes.push(randomToggleButton(binding, row, part));
+    }
+    return nodes;
+}
+
+/** Renders one editable effect row inside a trigger's THEN (DO) sub-list. */
+export function TriggerEffectRowNode(binding, row, part, totalEffects)
+{
+    const line = El(tags.div, 'trigger-effect-row');
+    line.dataset.triggerEffect = String(part.doIndex);
+    const controls = El(tags.div, 'trigger-effect-params');
+    controls.append(
+        effectTypeButton(binding, row, part),
+        ...paramControls(binding, row, part),
+    );
+    const actions = El(tags.div, 'trigger-row-actions');
+    if (totalEffects > 1)
+    {
+        actions.append(
+            actionIconButton(
+                MOVE_UP_GLYPH,
+                triggerWords(wordIds.moveUpTip),
+                () => binding.edit((def) => MoveTriggerEffect(def, row.index, part.doIndex, -1)),
+                '',
+                part.doIndex === 0,
+            ),
+            actionIconButton(
+                MOVE_DOWN_GLYPH,
+                triggerWords(wordIds.moveDownTip),
+                () => binding.edit((def) => MoveTriggerEffect(def, row.index, part.doIndex, 1)),
+                '',
+                part.doIndex === totalEffects - 1,
+            ),
+        );
+    }
+    actions.append(
+        actionIconButton(
+            DUPLICATE_GLYPH,
+            triggerWords(wordIds.duplicateEffectTip),
+            () => binding.edit((def) => DuplicateTriggerEffect(def, row.index, part.doIndex)),
+        ),
+        actionIconButton(
+            glyphs.remove,
+            triggerWords(wordIds.removeEffectTip),
+            () =>
+            {
+                binding.edit((def) => RemoveTriggerEffect(def, row.index, part.doIndex));
+                binding.announce(triggerWords(wordIds.effectRemoved, { [tokens.name]: part.name }));
+            },
+            'is-danger',
+        ),
+    );
+    line.append(controls, actions);
+    return line;
+}
