@@ -120,6 +120,10 @@ export function RenderWell()
     const panels = GetPanels();
     const host = document.getElementById(ids.well);
     const grid = document.getElementById(ids.grid);
+    if (!host || !grid)
+    {
+        return;
+    }
     document.getElementById(ids.gridHolder).append(grid);
     host.className = classes.well;
     FillGalleryGrid(grid);
