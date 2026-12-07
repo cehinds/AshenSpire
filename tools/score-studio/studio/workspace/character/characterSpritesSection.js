@@ -442,21 +442,29 @@ function buildSpriteTile({
     BindImageDropzone(box, onAssign);
     const actions = El(tags.div, classes.spriteTileActions);
     actions.append(
-        ActionButton(TextOf(spKeys.openSprite), classes.ctlBtn, () => OpenSpriteViewerModal({
-            label,
-            src,
-            file: entry.file,
-            sourceLabel: entry.sourceKind,
-        })),
         ActionButton(
-            TextOf(spKeys.openCode),
-            classes.ctlBtn,
+            glyphs.art,
+            classes.iconBtn,
+            () => OpenSpriteViewerModal({
+                label,
+                src,
+                file: entry.file,
+                sourceLabel: entry.sourceKind,
+            }),
+            TextOf(spKeys.openSprite),
+        ),
+        ActionButton(
+            glyphs.code,
+            classes.iconBtn,
             () => OpenCodeLocation(entry.codeRef, characterId),
+            TextOf(spKeys.openCode),
         ),
     );
     if (entry.sourceKind === sourceKinds.override && onReset)
     {
-        actions.append(ActionButton(glyphs.reset, classes.ctlBtn, onReset, TextOf(spKeys.resetOverride)));
+        actions.append(
+            ActionButton(glyphs.reset, classes.iconBtn, onReset, TextOf(spKeys.resetOverride)),
+        );
     }
     tile.append(head, box, actions);
     return tile;

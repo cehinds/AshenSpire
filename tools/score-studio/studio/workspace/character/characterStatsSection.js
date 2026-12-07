@@ -5,7 +5,8 @@ import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
-import { PatchCharacter } from './characterModel.js';
+import { PatchCharacter, StockCharacterSnapshot } from './characterModel.js';
+import { RedrawInspector } from '../inspector/inspectorRedraw.js';
 import { ActionButton, SectionCard, TextOf } from './characterUiHelpers.js';
 
 const {
@@ -22,6 +23,7 @@ const {
     strings,
 } = config;
 const { stats: sKeys, sections: secKeys } = textKeys;
+const previewLevelByCharacter = new Map();
 let breakdownOpen = false;
 
 function clamp(value, min, max)
@@ -136,7 +138,7 @@ function buildAttributesBlock(character, pointTotal)
     return block;
 }
 
-function buildStatCard(statId, entry, prefixPlus)
+function buildStatCard(statId, entry, stockEntry, prefixPlus)
 {
     const card = El(tags.div, classes.statCard);
     card.dataset[attributes.statData] = statId;
@@ -144,24 +146,83 @@ function buildStatCard(statId, entry, prefixPlus)
     const shown = prefixPlus && entry.total >= 0
         ? [strings.plusSign, entry.total].join(strings.empty)
         : String(entry.total);
-    card.append(
-        El(tags.span, classes.statLabel, TextOf(sKeys[statId])),
-        El(tags.span, classes.statValue, shown),
-    );
+    const valRow = El(tags.div, classes.statValueRow);
+    valRow.append(El(tags.span, classes.statValue, shown));
+    const delta = stockEntry
+        ? entry.total - stockEntry.total
+        : 0;
+    if (delta !== 0)
+    {
+        const sign = delta > 0
+            ? strings.plusSign
+            : strings.empty;
+        const deltaEl = El(
+            tags.span,
+            [
+                classes.statDelta,
+                delta > 0
+                    ? classes.statDeltaPos
+                    : classes.statDeltaNeg,
+            ].join(separators.space),
+            [sign, delta].join(strings.empty),
+        );
+        deltaEl.dataset[attributes.deltaData] = String(delta);
+        valRow.append(deltaEl);
+    }
+    card.append(El(tags.span, classes.statLabel, TextOf(sKeys[statId])), valRow);
     return card;
 }
 
-function buildStatGroup(titleKey, statIds, byId, prefixPlus = false)
+function buildStatGroup(titleKey, statIds, byId, stockById, prefixPlus = false)
 {
     const wrap = El(tags.div, classes.statGroup);
     wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
     const cards = El(tags.div, classes.statCards);
     for (const id of statIds)
     {
-        cards.append(buildStatCard(id, byId[id], prefixPlus));
+        cards.append(buildStatCard(id, byId[id], stockById?.[id], prefixPlus));
     }
     wrap.append(cards);
     return wrap;
+}
+
+function buildLevelPreviewBar(character, activeLevel)
+{
+    const isPreviewing = previewLevelByCharacter.has(character.id)
+        && activeLevel !== character.level;
+    const bar = El(tags.div, classes.levelPreview);
+    bar.dataset[attributes.previewLevelData] = String(activeLevel);
+    const head = El(tags.div, classes.statGroupHead);
+    head.append(El(tags.span, classes.fieldLabel, TextOf(sKeys.previewLevel, { level: activeLevel })));
+    if (isPreviewing)
+    {
+        head.append(ActionButton(TextOf(sKeys.previewReset), classes.ctlBtn, () =>
+        {
+            previewLevelByCharacter.delete(character.id);
+            RedrawInspector();
+        }));
+    }
+    const slider = El(tags.input, classes.levelRange);
+    slider.type = inputTypes.range;
+    slider.min = String(defaults.minLevel);
+    slider.max = String(defaults.maxLevel);
+    slider.value = String(activeLevel);
+    slider.setAttribute(attributes.ariaLabel, TextOf(sKeys.previewLevel, { level: activeLevel }));
+    slider.addEventListener(DomEvent.Input, () =>
+    {
+        const nextLevel = clamp(slider.value, defaults.minLevel, defaults.maxLevel);
+        if (nextLevel === character.level)
+        {
+            previewLevelByCharacter.delete(character.id);
+        }
+        else
+        {
+            previewLevelByCharacter.set(character.id, nextLevel);
+        }
+        RedrawInspector();
+    });
+    bar.append(head, slider);
+    return bar;
 }
 
 function buildBreakdownDrawer(byId)
@@ -199,19 +260,36 @@ function buildBreakdownDrawer(byId)
 /** Builds Section 3 (Starting Level, Attributes & Live Derived Stats) for the Character Inspector. */
 export function BuildStatsSection(character)
 {
-    const derived = ComputeCharacterDerivedStats(character);
+    const previewLevel = previewLevelByCharacter.get(character.id) ?? character.level;
+    const previewTarget = previewLevel === character.level
+        ? character
+        : {
+            ...character,
+            level: previewLevel,
+        };
+    const derived = ComputeCharacterDerivedStats(previewTarget);
+    const stock = StockCharacterSnapshot(character.id);
+    const stockById = stock
+        ? ComputeCharacterDerivedStats(stock).byId
+        : null;
     const { byId, pointTotal } = derived;
-    const meta = [
+    const metaParts = [
         [TextOf(sKeys.hp), byId.hp.total].join(separators.space),
         [TextOf(sKeys.sp), byId.sp.total].join(separators.space),
         [TextOf(sKeys.mp), byId.mp.total].join(separators.space),
-    ].join(separators.comma);
+    ];
+    if (previewLevel !== character.level)
+    {
+        metaParts.unshift(TextOf(sKeys.previewBadge, { level: previewLevel }));
+    }
+    const meta = metaParts.join(separators.comma);
     return SectionCard(secKeys.stats, TextOf(secKeys.stats), meta, [
         buildLevelControls(character),
+        buildLevelPreviewBar(character, previewLevel),
         buildAttributesBlock(character, pointTotal),
-        buildStatGroup(sKeys.primaryPools, derivedStatGroups.primary, byId),
-        buildStatGroup(sKeys.secondaryStats, derivedStatGroups.secondary, byId),
-        buildStatGroup(sKeys.combatBonuses, derivedStatGroups.combat, byId, true),
+        buildStatGroup(sKeys.primaryPools, derivedStatGroups.primary, byId, stockById),
+        buildStatGroup(sKeys.secondaryStats, derivedStatGroups.secondary, byId, stockById),
+        buildStatGroup(sKeys.combatBonuses, derivedStatGroups.combat, byId, stockById, true),
         buildBreakdownDrawer(byId),
     ]);
 }

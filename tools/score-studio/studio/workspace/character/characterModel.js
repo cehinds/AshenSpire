@@ -398,6 +398,15 @@ function flatSummaryFrom(hydrated)
     };
 }
 
+/** Returns the unmodified built-in Character baseline (or null for custom characters). */
+export function StockCharacterSnapshot(id)
+{
+    const base = BuiltinRecordsOf(KIND_ID).find((row) => row.id === id);
+    return base
+        ? HydrateCharacter(base)
+        : null;
+}
+
 /** True when a built-in character has overrides in Studio state or is a custom character. */
 export function IsCharacterDirty(id)
 {
@@ -532,6 +541,44 @@ export function DuplicateCharacterRecord(id, copyName)
     SaveDraft({ autoName: false });
     SyncAllViews();
     return copy;
+}
+
+/**
+ * Creates a brand-new custom character (blank or cloned from a template character id) in one
+ * atomic undo step.
+ */
+export function CreateCharacterFromTemplate({
+    name,
+    enemy,
+    templateId,
+} = {})
+{
+    const template = templateId
+        ? HydrateCharacter(templateId)
+        : null;
+    const existingIds = new Set([
+        ...BuiltinRecordsOf(KIND_ID).map((row) => row.id),
+        ...(state.characterOverrides ?? []).map((row) => row.id),
+    ]);
+    const isEnemy = enemy !== undefined
+        ? Boolean(enemy)
+        : Boolean(template?.enemy);
+    const seed = template
+        ? {
+            ...template,
+            name: name || template.name,
+            enemy: isEnemy,
+        }
+        : {
+            name,
+            enemy: isEnemy,
+        };
+    const created = CreateCustomCharacterRecord(seed, existingIds);
+    PushHistory();
+    AddRecord(KIND_ID, created);
+    SaveDraft({ autoName: false });
+    SyncAllViews();
+    return created;
 }
 
 /** Checks if a weapon id uses a two-handed grip according to game equipment registries. */
