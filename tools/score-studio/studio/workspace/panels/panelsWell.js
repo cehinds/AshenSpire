@@ -13,6 +13,7 @@ import { GetPanels, GetWellPinned } from './panelsStore.js';
 import { FillGalleryGrid } from './panelsWellGrid.js';
 import { WellTabMenu } from './panelsTabMenus.js';
 import { BuildWellNewTabButton } from './panelsWellNewTab.js';
+import { InstallTabStripOverflow } from './tabStripOverflow.js';
 import {
     CloseWellTabs,
     SelectWellTab,
@@ -62,7 +63,12 @@ function wellStrip(panels, group)
         RunPanelsHook(PanelsHooks.tabDrawn, tab, id, group.id);
         strip.append(tab);
     });
-    strip.append(BuildWellNewTabButton(group.id));
+    const newTabButton = BuildWellNewTabButton(group.id);
+    strip.append(newTabButton);
+    InstallTabStripOverflow(strip, {
+        tabSelector: render.selectors.wellTab,
+        insertBefore: newTabButton,
+    });
     return strip;
 }
 

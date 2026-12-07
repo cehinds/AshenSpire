@@ -86,7 +86,7 @@ function dropOnWellStrip(session, stack, x)
         return null;
     }
     const tabBoxes = [...strip.children]
-        .filter((tab) => tab.classList?.contains(classes.wellTab))
+        .filter((tab) => tab.classList?.contains(classes.wellTab) && !tab.hidden)
         .map((tab) => tab.getBoundingClientRect());
     const drop = WellStripDrop(tabBoxes, strip.getBoundingClientRect(), x);
     showPreview(session, drop.line);

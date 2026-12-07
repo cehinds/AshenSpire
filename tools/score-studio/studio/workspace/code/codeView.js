@@ -1,6 +1,7 @@
 // K, Code: the mockup's tabs, gutter, editor and status line in the pane body. The editor is a
 // plain text area (no editor library is loaded), so it works without a network.
 import explorer from '../config/explorerConfig.js';
+import kit from '../config/kit.json' with { type: 'json' };
 import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import viewTools from './codeViewTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -10,6 +11,7 @@ import { El } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
 import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { MakeTab } from '../panels/panelsTabs.js';
+import { InstallTabStripOverflow } from '../panels/tabStripOverflow.js';
 import { ApplyEditAsync, RevertEdit } from './codeApply.js';
 import {
     BookmarksOf,
@@ -65,7 +67,7 @@ import {
     IsDirty,
     IsPreview,
     KeepBase,
-    MoveTab,
+    MoveTabByPath,
     OpenTabs,
     PinTab,
     ProblemOf,
@@ -191,7 +193,10 @@ function buildTab(file)
         label: tabLabel(file),
         title: file.path,
         active: file.path === ActiveTab()?.path,
-        data: { [explorer.attributes.path]: file.path },
+        data: {
+            [explorer.attributes.path]: file.path,
+            [kit.reorder.itemKeyDataKey]: file.path,
+        },
         onSelect: () => ActivateTab(file.path),
         onClose: () => RequestCloseTab(file),
         extra: (tab) => markPreview(tab, file),
@@ -284,15 +289,21 @@ function buildTabs()
     MakeReorderable(bar, {
         itemSelector: explorer.selectors.codeTab,
         axis: explorer.reorderAxis,
-        onMove: (from, to) => MoveTab(from, to),
+        onMove: (from, to, keys) => MoveTabByPath(keys[from], keys[to]),
     });
+    const spacer = El(tags.span, classes.grow);
+    bar.append(spacer);
     const toggle = buildDiffToggle();
     if (toggle)
     {
         const actions = El(tags.div, classes.codeTabActions);
         actions.append(toggle);
-        bar.append(El(tags.span, classes.grow), actions);
+        bar.append(actions);
     }
+    InstallTabStripOverflow(bar, {
+        tabSelector: explorer.selectors.codeTab,
+        insertBefore: spacer,
+    });
     return bar;
 }
 

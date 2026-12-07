@@ -164,6 +164,18 @@ export function MoveTab(from, to)
     return true;
 }
 
+/** Moves the tab with `fromPath` to the slot currently held by `toPath`. */
+export function MoveTabByPath(fromPath, toPath)
+{
+    const from = code.tabs.findIndex((tab) => tab.path === fromPath);
+    const to = code.tabs.findIndex((tab) => tab.path === toPath);
+    if (from === NOT_FOUND || to === NOT_FOUND)
+    {
+        return false;
+    }
+    return MoveTab(from, to);
+}
+
 /** Closes the tab with its edits and problem; the tab next to it shows when it was active. */
 export function CloseTab(path)
 {
