@@ -191,6 +191,10 @@ export class ContentSection
     Filter(text)
     {
         this.list.Filter(text, this.entries, this.selected);
+        if (this.selected)
+        {
+            this.list.AttachForm(this.selected, this.panes.formRow);
+        }
     }
 
     // Selects the entry with `key`; false when this section has none.
@@ -202,6 +206,7 @@ export class ContentSection
             return false;
         }
         this.Select(entry);
+        this.list.Reveal(entry);
         return true;
     }
 
@@ -567,6 +572,7 @@ export class ContentSection
         {
             this.Leave();
             this.panes.form.replaceChildren();
+            this.list.AttachForm(null, this.panes.formRow);
             return;
         }
         const scrollTop = this.panes.scroller.scrollTop;
@@ -585,6 +591,7 @@ export class ContentSection
             this.panels?.Render(),
         ];
         this.panes.form.replaceChildren(...parts.filter(Boolean));
+        this.list.AttachForm(entry, this.panes.formRow);
         this.panes.scroller.scrollTop = scrollTop;
         this.AfterChange();
     }

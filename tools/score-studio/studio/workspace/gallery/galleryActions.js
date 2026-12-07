@@ -89,6 +89,7 @@ export const NewActions = Object.freeze({
         ...base,
     }),
     newClass: (base = {}) => newRecordOf(kinds.class, base),
+    newCharacter: (base = {}) => newRecordOf(kinds.character, base),
 });
 
 /** Selects a row through its kind's action. */

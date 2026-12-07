@@ -121,6 +121,122 @@ test('limitPerTurn caps fires within a turn', () =>
     assert.equal(combat.player.block, MOVER_BLOCK * 3 + BLOCK_PER_TRIGGER * 2);
 });
 
+test('limitPerCombat caps fires numerically across turns', () =>
+{
+    const multiCard = {
+        ...fixture.cards.find(card => card.id === fixture.watchId),
+        id: 'fixture.trigger.combat3',
+        triggers: [
+            {
+                on: 'cardPlayed',
+                limitPerCombat: 3,
+                do: [{ op: 'block', target: 'self', amount: BLOCK_PER_TRIGGER }],
+            },
+        ],
+    };
+    const registries = withFixture({
+        cards: [...contentBundle.cards, ...fixture.cards, multiCard],
+    });
+    const combat = startFight(registries, ['fixture.trigger.combat3']);
+    playMover(combat);
+    playMover(combat);
+    combat.turn += 1;
+    playMover(combat);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 4 + BLOCK_PER_TRIGGER * 3);
+});
+
+test('limitPerTurn and limitPerCombat enforce both caps together', () =>
+{
+    const combinedCard = {
+        ...fixture.cards.find(card => card.id === fixture.watchId),
+        id: 'fixture.trigger.turn1combat2',
+        triggers: [
+            {
+                on: 'cardPlayed',
+                limitPerTurn: 1,
+                limitPerCombat: 2,
+                do: [{ op: 'block', target: 'self', amount: BLOCK_PER_TRIGGER }],
+            },
+        ],
+    };
+    const registries = withFixture({
+        cards: [...contentBundle.cards, ...fixture.cards, combinedCard],
+    });
+    const combat = startFight(registries, ['fixture.trigger.turn1combat2']);
+    playMover(combat);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 2 + BLOCK_PER_TRIGGER);
+    combat.turn += 1;
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 3 + BLOCK_PER_TRIGGER * 2);
+    combat.turn += 1;
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 4 + BLOCK_PER_TRIGGER * 2);
+});
+
+test('a multi-effect trigger runs changeAttribute and draw together', () =>
+{
+    const multiEffectCard = {
+        ...fixture.cards.find(card => card.id === fixture.watchId),
+        id: 'fixture.trigger.attrAndDraw',
+        triggers: [
+            {
+                on: 'cardPlayed',
+                limitPerCombat: 2,
+                do: [
+                    { op: 'changeAttribute', target: 'self', attribute: 'strength', amount: 2 },
+                    { op: 'draw', amount: 1 },
+                ],
+            },
+        ],
+    };
+    const registries = withFixture({
+        cards: [...contentBundle.cards, ...fixture.cards, multiEffectCard],
+    });
+    const combat = startFight(registries, ['fixture.trigger.attrAndDraw']);
+    combat.player.attributes = { strength: 10 };
+    const startStrength = combat.player.attributes.strength;
+    const startHand = combat.piles.hand.length;
+    playMover(combat);
+    assert.equal(combat.player.attributes.strength, startStrength + 2);
+    assert.equal(combat.piles.hand.length, startHand + 1);
+});
+
+test('WatchSnapshot and WatchGroups track live card trigger fire counters and remaining uses', async () =>
+{
+    const { WatchSnapshot } = await import('../src/dev/studioDebugWatch.js');
+    const { WatchGroups } = await import('../tools/score-studio/studio/playDebug/watchTree.js');
+    const trackedCard = {
+        ...fixture.cards.find(card => card.id === fixture.watchId),
+        id: 'fixture.trigger.watchCounter',
+        name: 'Counter Watch',
+        triggers: [
+            {
+                on: 'cardPlayed',
+                limitPerCombat: 2,
+                do: [{ op: 'block', target: 'self', amount: BLOCK_PER_TRIGGER }],
+            },
+        ],
+    };
+    const registries = withFixture({
+        cards: [...contentBundle.cards, ...fixture.cards, trackedCard],
+    });
+    const combat = startFight(registries, ['fixture.trigger.watchCounter']);
+    const before = WatchSnapshot(combat);
+    assert.equal(before.triggers.length, 1);
+    assert.equal(before.triggers[0].fires, 0);
+    assert.equal(before.triggers[0].remainingCombat, 2);
+    playMover(combat);
+    const afterOne = WatchSnapshot(combat);
+    assert.equal(afterOne.triggers[0].fires, 1);
+    assert.equal(afterOne.triggers[0].remainingCombat, 1);
+    const groups = WatchGroups(afterOne);
+    const triggerGroup = groups.find(group => group.id === 'triggers');
+    assert.ok(triggerGroup, 'WatchGroups includes Card Triggers group');
+    assert.match(triggerGroup.rows[0].text, /1\/2 combat \(1 left\)/);
+});
+
 test('a trigger with no limit fires on every event', () =>
 {
     const combat = startFight(withFixture(), [fixture.watchId]);
@@ -369,4 +485,32 @@ test('co-op: a seat B fixed enterStance trigger changes seat B stance, not seat 
     playMover(combat);
     assert.equal(combat.players.get(SEAT_B).entity.stanceId, stance);
     assert.equal(combat.players.get(SEAT_A).entity.stanceId, stanceBefore);
+});
+
+test('ReplaceRegistryRecord hot-patches card triggers through bindGameProfileRegistries', async () =>
+{
+    const { ReplaceRegistryRecord, resolveCard } = await import('../src/model/registries.js');
+    const {
+        applyGameProfileToContent,
+        bindGameProfileRegistries,
+        resolveGameProfile,
+    } = await import('../src/model/gameProfile.js');
+    const profile = resolveGameProfile('core');
+    const authored = applyGameProfileToContent(contentBundle, profile);
+    const bound = bindGameProfileRegistries(createRegistries(authored), profile);
+    const cardId = bound.cards.ids()[0];
+    const original = bound.cards.get(cardId);
+    const patched = {
+        ...structuredClone(original),
+        triggers: [
+            {
+                on: 'playerTurnEnd',
+                limitPerCombat: 2,
+                do: [{ op: 'block', target: 'self', amount: 4 }],
+            },
+        ],
+    };
+    ReplaceRegistryRecord(bound, 'cards', patched);
+    assert.equal(bound.cards.get(cardId).triggers[0].limitPerCombat, 2);
+    assert.equal(resolveCard(bound, { cardId }).triggers[0].limitPerCombat, 2);
 });

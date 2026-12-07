@@ -42,6 +42,8 @@ test('an added or removed list item is a changed path', () =>
 test('timing comes from the first matching rule and an unknown field is restart', () =>
 {
     assert.equal(TimingOf('card', 'effects.0.amount'), 'nextUse');
+    assert.equal(TimingOf('card', 'triggers'), 'nextUse');
+    assert.equal(TimingOf('card', 'triggers.0.limitPerCombat'), 'nextUse');
     assert.equal(TimingOf('card', 'staminaCost'), 'nextUse');
     assert.equal(TimingOf('card', 'someNewField'), 'restart');
     assert.equal(TimingOf('card', 'class'), 'restart');

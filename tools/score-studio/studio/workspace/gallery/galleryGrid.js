@@ -25,8 +25,21 @@ import {
 import { ListHead, ListTracks } from './galleryListRow.js';
 import { RenderTile } from './galleryTile.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
+import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
+import {
+    CharacterGalleryFilterBar,
+    MatchesCharacterGalleryFilter,
+} from '../character/characterGalleryFilter.js';
 
-const { classes, tags, selectors, modes, kinds, limits, layout } = gallery;
+const {
+    classes,
+    tags,
+    selectors,
+    modes,
+    kinds,
+    limits,
+    layout,
+} = gallery;
 const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
 const { cards: CARDS_VIEW, list: LIST_VIEW } = galleryViews.views;
 const LIST_WIDTHS = galleryViews.list.widthsProperty;
@@ -74,6 +87,10 @@ function currentIdOf(kind)
     if (kind === kinds.card)
     {
         return state.selectedCardId;
+    }
+    if (kind === kinds.character && ShowsRecord() && InspectedRecord()?.kind === kinds.character)
+    {
+        return InspectedRecord().id;
     }
     return kind === kinds.item
         ? state.selectedItemKey
@@ -126,13 +143,21 @@ function rowsOf(kindList)
 /** Fills a tile holder with the New tile and the rows of the kinds, and sets its head count. */
 export function FillTiles(tiles, kindList, head)
 {
-    const rows = rowsOf(kindList);
+    const isCharacters = kindList.length === 1 && kindList[0] === kinds.character;
+    const rawRows = rowsOf(kindList);
+    const rows = isCharacters
+        ? rawRows.filter(MatchesCharacterGalleryFilter)
+        : rawRows;
     const mode = settings.displayOf(kindList[0]);
     const columns = ListColumnsFor(kindList);
     const view = tileView(mode, columns);
     setMode(tiles, mode, kindList, columns);
     forgetWaiting(tiles);
     tiles.replaceChildren();
+    if (isCharacters)
+    {
+        tiles.append(CharacterGalleryFilterBar());
+    }
     if (ViewOf(mode) === LIST_VIEW)
     {
         tiles.append(ListHead(columns));
@@ -144,6 +169,8 @@ export function FillTiles(tiles, kindList, head)
     {
         count.textContent = String(rows.length);
     }
+    const searchEmpty = Boolean(String(view.query || '').trim()) && rows.length === 0;
+    tiles.classList.toggle(classes.searchEmpty, searchEmpty);
     return rows.length;
 }
 

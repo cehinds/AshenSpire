@@ -64,6 +64,10 @@ export function WatchTree(snapshot)
         tree[fighter.id] = fighterNode(fighter);
     });
     tree[watch.pilesKey] = pilesNode(snapshot);
+    if (Array.isArray(snapshot?.triggers) && snapshot.triggers.length > NONE)
+    {
+        tree.triggers = snapshot.triggers;
+    }
     return tree;
 }
 
@@ -245,16 +249,75 @@ function pilesGroup(snapshot)
     };
 }
 
-/** The groups of rows the pane lists: the fight, each fighter, then the piles. */
+function triggerCounterText(entry)
+{
+    const { triggerWords } = watch;
+    const parts = [];
+    if (entry.limitPerCombat !== null)
+    {
+        parts.push(words(triggerWords.combatCounter, {
+            fires: entry.fires,
+            limit: entry.limitPerCombat,
+            remaining: entry.remainingCombat,
+        }));
+    }
+    if (entry.limitPerTurn !== null)
+    {
+        parts.push(words(triggerWords.turnCounter, {
+            fires: entry.turnFires,
+            limit: entry.limitPerTurn,
+            remaining: entry.remainingTurn,
+        }));
+    }
+    return parts.length
+        ? parts.join(watch.triggerCounterSeparator)
+        : words(triggerWords.unlimitedCounter, { fires: entry.fires });
+}
+
+function triggersGroup(snapshot)
+{
+    const list = snapshot[watch.triggersKey] ?? NO_ITEMS;
+    if (list.length === NONE)
+    {
+        return null;
+    }
+    const { triggerWords, pathSeparator } = watch;
+    return {
+        id: watch.triggersKey,
+        title: words(watch.triggersKey),
+        rows: list.map((entry, index) => (
+            {
+                path: [
+                    watch.triggersKey,
+                    index,
+                    watch.triggerFiresKey,
+                ].join(pathSeparator),
+                label: words(triggerWords.rowLabel, {
+                    card: entry.cardName || entry.cardId,
+                    event: entry.event,
+                }),
+                text: triggerCounterText(entry),
+            }
+        )),
+    };
+}
+
+/** The groups of rows the pane lists: the fight, each fighter, the piles, and active card triggers. */
 export function WatchGroups(snapshot)
 {
     if (!snapshot)
     {
         return NO_ITEMS;
     }
-    return [
+    const groups = [
         fightGroup(snapshot),
         ...snapshot.sides.map(fighterGroup),
         pilesGroup(snapshot),
     ];
+    const triggers = triggersGroup(snapshot);
+    if (triggers)
+    {
+        groups.push(triggers);
+    }
+    return groups;
 }

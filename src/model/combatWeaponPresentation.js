@@ -5,6 +5,16 @@ import { classSmashProfileFor } from './classSmashAnimations.js';
 // but combat paints the class's default weapons regardless of active hands.
 // Equipment still owns card prices, damage, effects and loadout eligibility.
 export const DEFAULT_COMBAT_WEAPONS = true;
+let studioPaintedEquipmentOverride = false;
+
+export function SetStudioPaintedEquipmentOverride(enabled) {
+  studioPaintedEquipmentOverride = Boolean(enabled);
+}
+
+export function IsStudioPaintedEquipmentEnabled() {
+  return studioPaintedEquipmentOverride;
+}
+
 const starterHands = {
   reaver: {mode:'one',right:'greatsword',left:null},
   rogue: {mode:'one',right:'dagger',left:'buckler'},
@@ -13,7 +23,8 @@ const starterHands = {
 };
 
 export function combatWeaponProfilesFor({classId,armourId,grip} = {}) {
-  const presentation = {classId,armourId:DEFAULT_COMBAT_WEAPONS ? 'default' : armourId,
-    grip:DEFAULT_COMBAT_WEAPONS ? starterHands[classId] : grip};
+  const useDefault = DEFAULT_COMBAT_WEAPONS && !studioPaintedEquipmentOverride;
+  const presentation = {classId,armourId:useDefault ? 'default' : armourId,
+    grip:useDefault ? starterHands[classId] : grip};
   return {weaponProfile:selectedWeaponProfileFor(presentation),smashProfile:classSmashProfileFor(presentation)};
 }

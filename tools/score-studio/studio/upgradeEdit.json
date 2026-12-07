@@ -44,6 +44,23 @@
   ],
   "costMin": 0,
   "costMax": 10,
+  "valueFields": [
+    "amount",
+    "stacks",
+    "count"
+  ],
+  "$note_valueFields": "Numeric fields carried over when rebasing upgraded effects and triggers onto the base card.",
+  "targetField": "target",
+  "limitFields": {
+    "$note": "Trigger frequency limit keys edited by upgrade trigger limit controls.",
+    "perCombat": "limitPerCombat",
+    "perTurn": "limitPerTurn",
+    "once": "once"
+  },
+  "minLimit": 1,
+  "signatureSeparator": "|",
+  "triggerOpsSeparator": ",",
+  "triggerEventSeparator": ":",
   "chargedFields": {
     "sp": [
       "staminaCost"

@@ -1,35 +1,60 @@
 // The Triggers editor's edits. Each change is a plain function of the record's definition (a
-// card, a custom tag), so a test can drive it; the binding runs it through the record's own edit
-// path.
-import inspector from '../config/inspector.json' with { type: 'json' };
+// card, a custom tag), so tests and Undo/Apply drive it cleanly through one mutation path.
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
 import { AddFeatureTo } from '../../cardFeatureEdits.js';
-import { EventCardPreset, IfPredicates } from '../../triggerWords.js';
+import {
+    AttributeLabel,
+    DefaultAttributeId,
+} from '../../dynamicChoices.js';
+import {
+    EffectiveCombatLimit,
+    EffectiveTurnLimit,
+    EventCardPreset,
+    IfCombinator,
+    IfPredicates,
+    UnwrapPredicate,
+} from '../../triggerWords.js';
+import inspector from '../config/inspector.json' with { type: 'json' };
 
 const { triggersSection } = inspector;
-const { flags, featureSeparator, tagFilters, filterPredicates } = triggerConfig;
+const {
+    text,
+    cadenceModes,
+    flags,
+    featureSeparator,
+    tagFilters,
+    filterPredicates,
+    advanced,
+    effectFields,
+    templates,
+} = triggerConfig;
+const MIN_LIMIT = triggersSection.ranges[effectFields.limitRangeKey].min;
+const CLEAR_WHEN_FALSE = new Set(effectFields.clearWhenFalse);
+const OBJECT_TYPE = text.types.object;
+const PATH_SEP = text.pathSeparator;
 
-/** The count a typed one becomes: whole, and inside the field's range. */
+/** The count a typed value becomes: whole, and inside the field's range. */
 export function ClampTriggerCount(field, value)
 {
-    const { min, max } = triggersSection.ranges[field];
+    const range = triggersSection.ranges[field] || triggersSection.ranges.amount;
     const typed = Number(value);
     const whole = Math.round(Number.isFinite(typed)
         ? typed
-        : min);
-    return Math.min(max, Math.max(min, whole));
+        : range.min);
+    return Math.min(range.max, Math.max(range.min, whole));
 }
 
-// The effect Studio's Add feature list would add to this card, built on a copy.
+// The effect Studio's Add feature list would add to this record, built on a copy.
 function newEffectFor(def, featureValue)
 {
     const [kind, ...keyParts] = featureValue.split(featureSeparator);
-    const own = def.effects || [];
+    const own = def?.effects || [];
     const scratch = {
-        ...def,
+        ...(def || {}),
         effects: [...own],
-        keywords: [...(def.keywords || [])],
-        tags: [...(def.tags || [])],
+        keywords: [...(def?.keywords || [])],
+        tags: [...(def?.tags || [])],
     };
     AddFeatureTo(scratch, {
         kind,
@@ -47,7 +72,88 @@ function presetFor(eventId)
         : {};
 }
 
-/** Adds a trigger on the event whose effect is the Add feature list's pick. */
+function templateWords(id, field, tokens)
+{
+    const key = [
+        templates.textPath,
+        id,
+        field,
+    ].join(PATH_SEP);
+    return StudioText(key, tokens);
+}
+
+function resolveTemplatePlaceholders(node, attrId)
+{
+    if (Array.isArray(node))
+    {
+        return node.map((item) => resolveTemplatePlaceholders(item, attrId));
+    }
+    if (node && typeof node === OBJECT_TYPE)
+    {
+        return Object.fromEntries(
+            Object.entries(node).map(([key, value]) => [
+                key,
+                resolveTemplatePlaceholders(value, attrId),
+            ]),
+        );
+    }
+    return node === effectFields.attributePlaceholder
+        ? attrId
+        : node;
+}
+
+/** 1-click trigger preset templates loaded from config/cardTriggers.json with dynamic attributes. */
+export function TriggerTemplateChoices()
+{
+    const attrId = DefaultAttributeId();
+    const fallbackKey = [
+        templates.textPath,
+        templates.fallbackAttributeWordKey,
+    ].join(PATH_SEP);
+    const attrName = attrId
+        ? AttributeLabel(attrId)
+        : StudioText(fallbackKey);
+    const tokens = { [templates.attributeToken]: attrName };
+    return templates.list
+        .filter((entry) => !entry.requiresAttribute || Boolean(attrId))
+        .map((entry) => (
+            {
+                value: entry.id,
+                label: templateWords(entry.id, templates.labelField, tokens),
+                tip: templateWords(entry.id, templates.tipField, tokens),
+            }
+        ));
+}
+
+function buildTriggerTemplate(templateId)
+{
+    const entry = templates.list.find((candidate) => candidate.id === templateId);
+    if (!entry)
+    {
+        return null;
+    }
+    const attrId = DefaultAttributeId();
+    if (entry.requiresAttribute && !attrId)
+    {
+        return null;
+    }
+    return resolveTemplatePlaceholders(structuredClone(entry.trigger), attrId);
+}
+
+/** Appends a pre-configured trigger template to def.triggers; returns true if added. */
+export function AddTriggerTemplateTo(def, templateId)
+{
+    const entry = buildTriggerTemplate(templateId);
+    if (!entry)
+    {
+        return false;
+    }
+    def.triggers ||= [];
+    def.triggers.push(entry);
+    return true;
+}
+
+/** Adds a trigger on the event whose initial effect is the picked feature. */
 export function AddTriggerTo(def, eventId, featureValue)
 {
     def.triggers ||= [];
@@ -58,7 +164,7 @@ export function AddTriggerTo(def, eventId, featureValue)
     });
 }
 
-/** Removes a trigger; a card left with none drops the key. */
+/** Removes a trigger; a record left with none drops the key. */
 export function RemoveTriggerFrom(def, index)
 {
     def.triggers = def.triggers.filter((own, at) => at !== index);
@@ -66,6 +172,74 @@ export function RemoveTriggerFrom(def, index)
     {
         delete def.triggers;
     }
+}
+
+/** Duplicates a trigger right after itself. */
+export function DuplicateTriggerIn(def, index)
+{
+    if (!def.triggers?.[index])
+    {
+        return;
+    }
+    const copy = structuredClone(def.triggers[index]);
+    def.triggers.splice(index + 1, 0, copy);
+}
+
+/** Moves a trigger up or down by delta (-1 or +1) within the triggers list. */
+export function MoveTriggerIn(def, index, delta)
+{
+    const list = def.triggers;
+    const nextIndex = index + delta;
+    if (!list || nextIndex < 0 || nextIndex >= list.length)
+    {
+        return;
+    }
+    const [item] = list.splice(index, 1);
+    list.splice(nextIndex, 0, item);
+}
+
+/** Appends another effect to a trigger's DO list. */
+export function AddTriggerEffect(def, index, featureValue)
+{
+    const trigger = def.triggers[index];
+    trigger.do ||= [];
+    trigger.do.push(newEffectFor(def, featureValue));
+}
+
+/** Replaces an existing effect inside a trigger with a newly selected effect or status. */
+export function ReplaceTriggerEffect(def, index, doIndex, featureValue)
+{
+    const trigger = def.triggers[index];
+    const next = newEffectFor(def, featureValue);
+    if (!next)
+    {
+        return;
+    }
+    trigger.do[doIndex] = next;
+}
+
+/** Duplicates one effect inside a trigger right after itself. */
+export function DuplicateTriggerEffect(def, index, doIndex)
+{
+    const trigger = def.triggers[index];
+    if (!trigger?.do?.[doIndex])
+    {
+        return;
+    }
+    trigger.do.splice(doIndex + 1, 0, structuredClone(trigger.do[doIndex]));
+}
+
+/** Moves one effect up or down inside a trigger's DO list. */
+export function MoveTriggerEffect(def, index, doIndex, delta)
+{
+    const list = def.triggers?.[index]?.do;
+    const nextIndex = doIndex + delta;
+    if (!list || nextIndex < 0 || nextIndex >= list.length)
+    {
+        return;
+    }
+    const [item] = list.splice(doIndex, 1);
+    list.splice(nextIndex, 0, item);
 }
 
 /** Removes one effect of a trigger. */
@@ -86,10 +260,17 @@ export function SetTriggerEvent(def, index, eventId)
     });
 }
 
-/** Sets the count (amount or stacks) of one effect of the trigger. */
-export function SetTriggerCount(def, index, doIndex, field, value)
+/** Sets the numeric count field (amount, stacks, count, bands, hits) of one trigger effect. */
+export function SetTriggerCount(def, index, doIndex, field, value, rangeKey = field)
 {
-    def.triggers[index].do[doIndex][field] = ClampTriggerCount(field, value);
+    const clamped = ClampTriggerCount(rangeKey, value);
+    const effect = def.triggers[index].do[doIndex];
+    if (field === effectFields.hits && clamped <= effectFields.hitsDefault)
+    {
+        delete effect[effectFields.hits];
+        return;
+    }
+    effect[field] = clamped;
 }
 
 /** Sets the target of one effect of the trigger. */
@@ -104,40 +285,138 @@ export function SetTriggerStatus(def, index, doIndex, status)
     def.triggers[index].do[doIndex].status = status;
 }
 
-function toggleFlag(trigger, key, value)
+/** Sets an effect-specific parameter (attribute, thisTurn, stance, card, pile, random, etc.). */
+export function SetTriggerEffectField(def, index, doIndex, field, value)
 {
-    if (trigger[key] == null || trigger[key] === false)
+    const effect = def.triggers[index].do[doIndex];
+    if (
+        value === undefined
+        || value === null
+        || value === ''
+        || (CLEAR_WHEN_FALSE.has(field) && value === false)
+    )
     {
-        trigger[key] = value;
+        delete effect[field];
         return;
     }
-    delete trigger[key];
+    effect[field] = value;
 }
 
-/** Switches once-per-combat on or off. */
+function clearLimitFields(trigger)
+{
+    delete trigger[flags.once];
+    delete trigger[flags.perTurn];
+    delete trigger[flags.perCombat];
+}
+
+/**
+ * Sets a trigger's frequency cadence cleanly with zero contradictions:
+ * unlimited, perTurn, perCombat, or both (enforcing limitPerCombat > limitPerTurn).
+ */
+export function SetTriggerCadence(def, index, mode, counts = {})
+{
+    const trigger = def.triggers[index];
+    const limitKey = effectFields.limitRangeKey;
+    const currentTurn = EffectiveTurnLimit(trigger) ?? triggerConfig.newTrigger.limitPerTurn;
+    const currentCombat = EffectiveCombatLimit(trigger) ?? triggerConfig.newTrigger.limitPerCombat;
+    clearLimitFields(trigger);
+    if (mode === cadenceModes.perTurn)
+    {
+        trigger[flags.perTurn] = ClampTriggerCount(limitKey, counts.perTurn ?? currentTurn);
+        return;
+    }
+    if (mode === cadenceModes.perCombat)
+    {
+        trigger[flags.perCombat] = ClampTriggerCount(limitKey, counts.perCombat ?? currentCombat);
+        return;
+    }
+    if (mode === cadenceModes.both)
+    {
+        const perTurn = ClampTriggerCount(limitKey, counts.perTurn ?? currentTurn);
+        const defaultCombat = Math.max(currentCombat, perTurn + MIN_LIMIT);
+        const rawCombat = ClampTriggerCount(limitKey, counts.perCombat ?? defaultCombat);
+        const perCombat = rawCombat > perTurn
+            ? rawCombat
+            : ClampTriggerCount(limitKey, perTurn + MIN_LIMIT);
+        trigger[flags.perTurn] = perTurn;
+        trigger[flags.perCombat] = perCombat;
+    }
+}
+
+/** Updates a numeric limit count (limitPerTurn or limitPerCombat), maintaining Y > X when both exist. */
+export function SetTriggerLimitCount(def, index, field, value)
+{
+    const trigger = def.triggers[index];
+    const limitKey = effectFields.limitRangeKey;
+    const clamped = ClampTriggerCount(limitKey, value);
+    delete trigger[flags.once];
+    if (field === flags.perTurn)
+    {
+        trigger[flags.perTurn] = clamped;
+        if (trigger[flags.perCombat] != null && trigger[flags.perCombat] <= clamped)
+        {
+            trigger[flags.perCombat] = ClampTriggerCount(limitKey, clamped + MIN_LIMIT);
+        }
+        return;
+    }
+    if (field === flags.perCombat)
+    {
+        trigger[flags.perCombat] = clamped;
+        if (trigger[flags.perTurn] != null && trigger[flags.perTurn] >= clamped)
+        {
+            if (clamped <= MIN_LIMIT)
+            {
+                delete trigger[flags.perTurn];
+            }
+            else
+            {
+                trigger[flags.perTurn] = clamped - MIN_LIMIT;
+            }
+        }
+    }
+}
+
+/** Legacy helper: toggles once-per-combat cleanly without contradicting per-turn limits. */
 export function ToggleTriggerOnce(def, index)
 {
-    toggleFlag(def.triggers[index], flags.once, true);
+    const trigger = def.triggers[index];
+    const isOnce = EffectiveCombatLimit(trigger) === 1 && EffectiveTurnLimit(trigger) === null;
+    if (isOnce)
+    {
+        clearLimitFields(trigger);
+        return;
+    }
+    clearLimitFields(trigger);
+    trigger[flags.once] = true;
 }
 
-/** Switches the per-turn limit on (the configured number) or off. */
+/** Legacy helper: toggles per-turn limit cleanly without contradicting per-combat limits. */
 export function ToggleTriggerPerTurn(def, index)
 {
-    toggleFlag(def.triggers[index], flags.perTurn, triggerConfig.newTrigger.limitPerTurn);
+    const trigger = def.triggers[index];
+    if (EffectiveTurnLimit(trigger) !== null)
+    {
+        delete trigger[flags.perTurn];
+        return;
+    }
+    clearLimitFields(trigger);
+    trigger[flags.perTurn] = triggerConfig.newTrigger.limitPerTurn;
 }
 
-// A trigger's condition from its list of predicates: none, the one, or an all of them.
-function setIfPredicates(trigger, predicates)
+// A trigger's condition from its list of predicates: none, the one, or an all/any of them.
+function setIfPredicates(trigger, predicates, combinator = IfCombinator(trigger))
 {
     if (!predicates.length)
     {
         delete trigger.if;
         return;
     }
-    trigger.if = predicates.length === 1
+    trigger.if = predicates.length === MIN_LIMIT
         ? predicates[0]
         : {
-            p: filterPredicates.join,
+            p: combinator === filterPredicates.any
+                ? filterPredicates.any
+                : filterPredicates.join,
             [filterPredicates.list]: predicates,
         };
 }
@@ -153,6 +432,132 @@ export function AddTagFilter(def, index, kind, tag)
             tag,
         },
     ]);
+}
+
+/** Adds any structured predicate to a trigger's IF condition list. */
+export function AddConditionPredicate(def, index, predicate)
+{
+    const trigger = def.triggers[index];
+    setIfPredicates(trigger, [
+        ...IfPredicates(trigger),
+        structuredClone(predicate),
+    ]);
+}
+
+/** Switches a multi-condition trigger's top-level combinator between 'all' (AND) and 'any' (OR). */
+export function SetIfCombinator(def, index, combinator)
+{
+    const trigger = def.triggers[index];
+    const predicates = IfPredicates(trigger);
+    if (predicates.length < filterPredicates.minCombinatorCount)
+    {
+        return;
+    }
+    setIfPredicates(trigger, predicates, combinator);
+}
+
+/** Wraps or unwraps the predicate at `position` in a negation predicate. */
+export function ToggleIfPredicateNegation(def, index, position)
+{
+    const trigger = def.triggers[index];
+    const predicates = IfPredicates(trigger).map((predicate, at) =>
+    {
+        if (at !== position)
+        {
+            return predicate;
+        }
+        const { negated, inner } = UnwrapPredicate(predicate);
+        return negated
+            ? inner
+            : {
+                p: filterPredicates.not,
+                [filterPredicates.notInner]: inner,
+            };
+    });
+    setIfPredicates(trigger, predicates);
+}
+
+/** Sets or clears an optional advanced trigger field (chance, limitPerAction, priority). */
+export function SetTriggerAdvancedField(def, index, field, value)
+{
+    const trigger = def.triggers[index];
+    const {
+        fields,
+        chance,
+        limitPerAction,
+        priority,
+    } = advanced;
+    if (field === fields.chance)
+    {
+        const pct = Math.round(Number(value));
+        if (!Number.isFinite(pct) || pct >= chance.fullPct)
+        {
+            delete trigger[fields.chance];
+            return;
+        }
+        const bounded = Math.max(chance.minPct, Math.min(chance.maxPct, pct));
+        trigger[fields.chance] = bounded / chance.fullPct;
+        return;
+    }
+    if (field === fields.limitPerAction)
+    {
+        const num = Math.round(Number(value));
+        if (!Number.isFinite(num) || num < limitPerAction.min)
+        {
+            delete trigger[fields.limitPerAction];
+            return;
+        }
+        trigger[fields.limitPerAction] = Math.min(limitPerAction.max, num);
+        return;
+    }
+    if (field === fields.priority)
+    {
+        const num = Math.round(Number(value));
+        if (!Number.isFinite(num) || num === priority.default)
+        {
+            delete trigger[fields.priority];
+            return;
+        }
+        trigger[fields.priority] = Math.max(priority.min, Math.min(priority.max, num));
+    }
+}
+
+/** Updates fields inside the condition predicate at `position`, preserving any NOT wrapper. */
+export function UpdateIfPredicateField(def, index, position, patch)
+{
+    const trigger = def.triggers[index];
+    const predicates = IfPredicates(trigger).map((predicate, at) =>
+    {
+        if (at !== position)
+        {
+            return predicate;
+        }
+        const { negated, inner } = UnwrapPredicate(predicate);
+        const updated = { ...inner };
+        for (const [key, value] of Object.entries(patch))
+        {
+            if (
+                value === undefined
+                || value === null
+                || value === ''
+                || (key === filterPredicates.atLeastField && value <= filterPredicates.atLeastMin)
+            )
+            {
+                delete updated[key];
+            }
+            else
+            {
+                updated[key] = value;
+            }
+        }
+        return negated
+            ? {
+                p: filterPredicates.not,
+                [filterPredicates.notInner]: updated,
+            }
+            : updated;
+    });
+    setIfPredicates(trigger, predicates);
 }
 
 /** Removes the predicate at the position of the trigger's condition list. */

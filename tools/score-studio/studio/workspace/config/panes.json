@@ -86,6 +86,8 @@
     { "id": "X:weights", "feature": "weights", "home": { "well": true } },
     { "id": "X:design", "feature": "design", "home": { "well": true } },
     { "id": "X:rules", "feature": "rules", "home": { "well": true } },
+    { "id": "X:sprites", "feature": null, "home": { "well": true } },
+    { "id": "X:backdrops", "feature": null, "home": { "well": true } },
     { "id": "ART:canvas", "feature": "properties", "home": { "well": true } },
     { "id": "ART:layers", "feature": "properties", "home": { "zone": "left" } },
     { "id": "ART:controls", "feature": "properties", "home": { "zone": "right" } },

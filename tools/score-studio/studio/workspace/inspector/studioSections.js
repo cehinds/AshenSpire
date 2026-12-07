@@ -17,6 +17,7 @@ import {
     UpgradeExtraRows,
     UpgradeFaceNode,
     UpgradeRemoveButton,
+    UpgradeSyncLink,
 } from './upgradeExtras.js';
 import {
     AppearanceRows,
@@ -25,7 +26,12 @@ import {
     UpgradeRows,
 } from './studioViewModel.js';
 
-const { classes, tags, attributes, studioSections } = inspector;
+const {
+    classes,
+    tags,
+    attributes,
+    studioSections,
+} = inspector;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const ART_SECTION = 'art';
 const UPGRADES_SECTION = studioSections.upgradesId;
@@ -64,11 +70,22 @@ function labelNode(card, sectionId)
     const name = studioWords(`sections.${sectionId}`);
     label.dataset[sections.attributes.nameData] = name;
     label.append(El(tags.span, '', name));
-    const leading = sectionId === UPGRADES_SECTION
-        ? [UpgradeAddLink(card)]
-        : sectionId === ART_SECTION
-            ? ArtHeaderTools(card)
-            : [];
+    const sync = sectionId === UPGRADES_SECTION
+        ? UpgradeSyncLink(card)
+        : null;
+    const leading = [];
+    if (sectionId === UPGRADES_SECTION)
+    {
+        leading.push(UpgradeAddLink(card));
+        if (sync)
+        {
+            leading.push(sync);
+        }
+    }
+    else if (sectionId === ART_SECTION)
+    {
+        leading.push(...ArtHeaderTools(card));
+    }
     DecorateSectionLabel(label, sectionId, card, leading);
     return label;
 }

@@ -1,0 +1,130 @@
+{
+  "$note": "Mappings from Character Inspector trigger/stance/reaction keys to game animation sequences, stance frames, reaction frames, and codebase anchors.",
+  "pilotProfileId": "reaver-greatsword-pilot",
+  "pilotPrefix": "pilot-",
+  "pilotOriginPose": "origin",
+  "readyPose": "ready",
+  "idlePose": "idle",
+  "hitPose": "hit",
+  "guardBreakPose": "guard-break",
+  "defendPose": "defend",
+  "evadePose": "evade",
+  "counterPose": "counter",
+  "smashPose": "smash",
+  "sweepPose": "sweep",
+  "attackPose": "attack",
+  "hurtPose": "hurt",
+  "fullyDefendedPose": "fully-defended",
+  "counterGuardPose": "counter-guard",
+  "counterEvadePose": "counter-evade",
+  "offensiveKey": "offensive",
+  "defensiveKey": "defensive",
+  "castingKey": "casting",
+  "impactV": "impact-v",
+  "blockPose": "block-01",
+  "enemyTriggers": {
+    "attack": "attack",
+    "skill": "magicAttack",
+    "defend": "defend",
+    "counterGuard": "counterattack",
+    "counterEvade": "counterattack",
+    "sweep": "sweep",
+    "smash": "smash",
+    "evade": "defend",
+    "ranged": "magicAttack"
+  },
+  "playerAltTriggers": {
+    "attack": "attack",
+    "skill": "spell",
+    "defend": "defend",
+    "counterGuard": "counter",
+    "counterEvade": "counter",
+    "sweep": "sweep",
+    "smash": "smash",
+    "evade": "defend",
+    "ranged": "ranged"
+  },
+  "pilotTriggers": {
+    "attack": "attack",
+    "defend": "defend",
+    "counterGuard": "counter-guard",
+    "counterEvade": "counter-evade",
+    "sweep": "sweep",
+    "smash": "smash",
+    "evade": "evade"
+  },
+  "equipRoles": {
+    "attack": "attack",
+    "skill": "cast",
+    "defend": "defend",
+    "counterGuard": "attack",
+    "counterEvade": "dodge",
+    "sweep": "attack",
+    "smash": "attack",
+    "evade": "dodge",
+    "ranged": "cast"
+  },
+  "equipStanceRoles": {
+    "ready": "idle",
+    "aggressive": "aggressiveStance",
+    "defensive": "defensiveStance",
+    "defend": "defend",
+    "evade": "dodge",
+    "counter": "attack"
+  },
+  "enemyStanceKeys": {
+    "ready": "preparing",
+    "aggressive": "smash",
+    "defensive": "defend",
+    "defend": "defend",
+    "evade": "sweep",
+    "counter": "counter"
+  },
+  "equipReactionRoles": {
+    "hurt": "hurt",
+    "fullyDefended": "defend",
+    "guardBreak": "hurt",
+    "evade": "dodge"
+  },
+  "enemyStatePoses": {
+    "hurt": "hurt",
+    "fullyDefended": "defend",
+    "guardBreak": "staggered",
+    "evade": "evade"
+  },
+  "sourceKinds": {
+    "inherited": "inherited",
+    "override": "override",
+    "missing": "missing"
+  },
+  "anchors": {
+    "equipmentBindings": "\"bindings\"",
+    "actionActors": "\"actors\"",
+    "selectedWeapon": "selectedWeaponSequence",
+    "defeatedRoot": "{"
+  },
+  "stanceIds": {
+    "ready": "ready",
+    "aggressive": "aggressive",
+    "defensive": "defensive",
+    "defend": "defend",
+    "evade": "evade",
+    "counter": "counter"
+  },
+  "reactionIds": {
+    "hurt": "hurt",
+    "fullyDefended": "fullyDefended",
+    "guardBreak": "guardBreak",
+    "evade": "evade"
+  },
+  "spriteBuckets": {
+    "stances": "stances",
+    "reactions": "reactions"
+  },
+  "numbers": {
+    "contactOffset": 1,
+    "defaultWeight": 1,
+    "minFrames": 1,
+    "halfDivisor": 2
+  }
+}

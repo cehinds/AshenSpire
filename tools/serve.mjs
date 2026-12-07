@@ -58,6 +58,7 @@ import {
   saveStudioArtLayers,
   saveStudioDecks,
   saveStudioItemArtLayers,
+  saveStudioUploadedArt,
   SaveStudioSave,
   saveStudioScoring,
   saveStudioSubclassCatalog,
@@ -167,6 +168,7 @@ const httpBadRequest = 400;
 const largeStudioPayloadPaths = Object.freeze([
   '/__studio/custom-decks',
   '/__studio/subclass-catalog',
+  '/__studio/upload-art',
 ]);
 const largeStudioPayloadBytes = 4 * 1024 * 1024;
 const studioPayloadBytes = 1048576;
@@ -177,6 +179,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/item-art-layers',
   '/__studio/custom-decks',
   '/__studio/subclass-catalog',
+  '/__studio/upload-art',
   '/__studio/art-reload',
   '/__studio/art-upload',
   StudioSaveEndpoint,
@@ -800,6 +803,8 @@ export function serve({
             reply(200, { ok: true, ...saveStudioItemArtLayers(rootResolved, body) });
           } else if (urlPath === '/__studio/custom-decks') {
             reply(200, { ok: true, ...saveStudioDecks(rootResolved, body) });
+          } else if (urlPath === '/__studio/upload-art') {
+            reply(200, { ok: true, ...saveStudioUploadedArt(rootResolved, body) });
           } else {
             reply(200, { ok: true, ...saveStudioArtLayers(rootResolved, body) });
           }
@@ -819,7 +824,9 @@ export function serve({
       }
       const authoring = rel && artCheckout && isAuthoringFile(rel);
       if (authoring) filePath = compositeSourcePath(rel, { root: rootResolved, assetRoot: artCheckout });
-      const retainedDisplayMetadata = /^assets-display\/.*\.(?:json|md)$/i.test(rel) || /^music\/score\/.*\.m?js$/i.test(rel);
+      const retainedDisplayMetadata = /^assets-display\/.*\.(?:json|md)$/i.test(rel)
+        || /^assets\/studio-uploads\//i.test(rel)
+        || /^music\/score\/.*\.m?js$/i.test(rel);
       const tree = checkout && !retainedDisplayMetadata ? packTreeOf(rel) : null;
       if (tree && !authoring) {
         try {

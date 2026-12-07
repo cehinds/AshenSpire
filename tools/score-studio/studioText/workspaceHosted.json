@@ -430,6 +430,8 @@
     },
     "notApplied": "Live change not applied: {id} ({reason})",
     "notSent": "Live change not sent: {id} ({reason})",
+    "draftSyncedOne": "Applied 1 unsaved Studio draft card to Playtest.",
+    "draftSyncedMany": "Applied {count} unsaved Studio draft cards to Playtest.",
     "refused": {
       "$note": "Why Studio could not send a change to the game now.",
       "holding": "a replay is loading",

@@ -45,6 +45,25 @@ test('a card with a valid triggers list validates', () =>
     assert.deepEqual(triggerErrors(watch), []);
 });
 
+test('limitPerCombat validates positive integers and refuses invalid values', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const withCombatLimit = (limitPerCombat) => (
+        {
+            ...watch,
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    limitPerCombat,
+                },
+            ],
+        }
+    );
+    assert.deepEqual(triggerErrors(withCombatLimit(3)), []);
+    assert.ok(triggerErrors(withCombatLimit(0)).some(error => error.path.endsWith('triggers[0].limitPerCombat')));
+    assert.ok(triggerErrors(withCombatLimit(1.5)).some(error => error.path.endsWith('triggers[0].limitPerCombat')));
+});
+
 test('a card trigger with an unknown event is refused by the relic checker', () =>
 {
     const watch = fixture.cards.find(card => card.id === fixture.watchId);
@@ -287,4 +306,35 @@ test('a card trigger with a compare validates, and an opponent count warns witho
     const opponent = validateContent(bundleWith(withCondition({ f: 'count', zone: 'hand', of: 'opponent' })));
     assert.deepEqual(opponent.errors.filter(error => error.path.includes(watch.id)), []);
     assert.ok(opponent.warnings.some(warning => warning.path.includes(watch.id)));
+});
+
+test('card.upgrade.triggers validates valid triggers and refuses invalid ones', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const validUpgrade = {
+        ...watch,
+        upgrade: {
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    limitPerCombat: 3,
+                    do: [{ op: 'block', target: 'self', amount: 5 }],
+                },
+            ],
+        },
+    };
+    assert.deepEqual(triggerErrors(validUpgrade), []);
+
+    const invalidUpgrade = {
+        ...watch,
+        upgrade: {
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    on: BAD_EVENT,
+                },
+            ],
+        },
+    };
+    assert.ok(triggerErrors(invalidUpgrade).some(error => error.path.includes('upgrade.triggers[0].on')));
 });

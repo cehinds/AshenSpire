@@ -319,7 +319,7 @@ export function fireOwnerHooks(ctx, entity, hookName) {
   }
 }
 
-// Gate a trigger through once / limitPerTurn / if, then enqueue its effects.
+// Gate a trigger through once / limitPerCombat / limitPerTurn / if, then enqueue its effects.
 // Returns true if it fired.
 function maybeFire(
   ctx,
@@ -336,7 +336,10 @@ function maybeFire(
     st = { fires: 0, turn: -1, turnFires: 0 };
     ctx.triggerState.set(key, st);
   }
-  if (trigger.once && st.fires > 0) return false;
+  const combatLimit = trigger.once && trigger.limitPerCombat != null
+    ? Math.min(1, trigger.limitPerCombat)
+    : (trigger.limitPerCombat ?? (trigger.once ? 1 : null));
+  if (combatLimit != null && st.fires >= combatLimit) return false;
   if (st.turn !== ctx.turn) {
     st.turn = ctx.turn;
     st.turnFires = 0;

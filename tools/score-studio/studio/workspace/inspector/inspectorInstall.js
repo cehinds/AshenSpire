@@ -36,6 +36,7 @@ import { FillTriggersSection } from './triggersSection.js';
 import { InspectedKindOfLastVisit } from './inspectedKindMemory.js';
 import { FillItemSection } from './itemSections.js';
 import { FillRecordSection } from './recordSections.js';
+import { DrawCharacterInspector, IsCharacterInspected } from '../character/characterInspector.js';
 import { InspectedItemSectionTitle } from './itemTitles.js';
 import { SetTitleOverride } from '../panels/panelsContext.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
@@ -76,6 +77,11 @@ function markRecordHidden(node, hidden)
 
 function fillSection(node, sectionId, rows, label)
 {
+    if (IsCharacterInspected())
+    {
+        markRecordHidden(node, true);
+        return false;
+    }
     if (ShowsRecord())
     {
         const used = FillRecordSection(sectionId, rows, label, InspectedRecord());
@@ -158,6 +164,11 @@ function drawProperties(node, head)
     }
     if (IsPropertiesView())
     {
+        if (IsCharacterInspected())
+        {
+            DrawCharacterInspector(body);
+            return;
+        }
         if (!showsItem() && !ShowsRecord())
         {
             DrawStudioSections(body, InspectedCard());
