@@ -1,10 +1,13 @@
 // Compact inline numeric stepper: [ - ] [ input ] [ + ] for rapid amount/stack/limit tuning
 // without needing to open a dropdown. Shared by Effects and Triggers rows.
 import { DomEvent, KeyName } from '../../kit/dom.js';
+import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 
-const MINUS_GLYPH = '−';
-const PLUS_GLYPH = '+';
+const { tags, effects } = inspector;
+const { stepper } = effects;
+const MINUS_GLYPH = stepper.minusGlyph;
+const PLUS_GLYPH = stepper.plusGlyph;
 
 function formatDisplay(value, signed)
 {
@@ -26,8 +29,8 @@ function clampValue(raw, range)
 
 function stepButton(glyph, title, disabled, onClick)
 {
-    const button = El('button', 'inline-step-btn', glyph);
-    button.type = 'button';
+    const button = El(tags.button, stepper.btnClass, glyph);
+    button.type = tags.button;
     button.title = title;
     button.disabled = disabled;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -53,14 +56,14 @@ export function InlineNumberStepper(options)
         editable = true,
         onChange,
     } = options;
-    const wrap = El('span', 'inline-stepper');
+    const wrap = El(tags.span, stepper.wrapClass);
     if (title)
     {
         wrap.title = title;
     }
     if (!editable || !Number.isFinite(value))
     {
-        const locked = El('span', 'inline-step-readonly', String(value ?? ''));
+        const locked = El(tags.span, stepper.readonlyClass, String(value ?? ''));
         wrap.append(locked);
         return wrap;
     }
@@ -95,11 +98,11 @@ export function InlineNumberStepper(options)
         () => emit(value + 1),
     );
 
-    const input = El('input', 'inline-step-input');
-    input.type = 'text';
-    input.inputMode = 'numeric';
+    const input = El(tags.input, stepper.inputClass);
+    input.type = stepper.inputType;
+    input.inputMode = stepper.inputMode;
     input.value = formatDisplay(value, signed);
-    input.setAttribute('aria-label', ariaLabel || title || 'Amount');
+    input.setAttribute('aria-label', ariaLabel || title || stepper.defaultAriaLabel);
     input.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     input.addEventListener(DomEvent.Focus, () => input.select());
     input.addEventListener(DomEvent.Change, () => emit(input.value));

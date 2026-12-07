@@ -35,8 +35,7 @@ const KIND_LIVE = 'live';
 const TEXT_ROOT = 'workspaceHosted.live';
 const NONE = 0;
 const ONE = 1;
-const DRAFT_SYNC_REQUEST_ID = -1;
-const { refusals, logLevels, logSource, texts, entryStates } = timing;
+const { refusals, logLevels, logSource, texts, entryStates, draftSync } = timing;
 const ENTRY_KEPT = entryStates.kept;
 const ENTRY_SETTLED = entryStates.settled;
 const ENTRY_REVERTED = entryStates.reverted;
@@ -760,7 +759,7 @@ function onResult(payload)
 // can test edited cards & triggers immediately without saving or deploying first.
 function syncDraftCardsToFight()
 {
-    if (!PlayDebugState().ready)
+    if (!draftSync?.enabled || !PlayDebugState().ready)
     {
         return;
     }
@@ -777,13 +776,13 @@ function syncDraftCardsToFight()
         normalized(KIND_CARD, card),
     ));
     SendPlayDebug(patch.toGame.apply, {
-        requestId: DRAFT_SYNC_REQUEST_ID,
+        requestId: draftSync.requestId,
         changes,
     });
-    logLine(
-        logLevels.info,
-        `Applied ${drafts.length} unsaved Studio draft ${drafts.length === ONE ? 'card' : 'cards'} to Playtest.`,
-    );
+    const textKey = drafts.length === ONE
+        ? texts.draftSyncedOne
+        : texts.draftSyncedMany;
+    logLine(logLevels.info, say(textKey, { count: drafts.length }));
 }
 
 // A new fight starts from what the game loaded: a change still open is sent again, otherwise this

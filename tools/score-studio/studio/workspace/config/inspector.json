@@ -394,7 +394,27 @@
     },
     "keySeparator": "#",
     "addPrefixes": ["effect:", "status:"],
-    "statusAddPrefix": "status:"
+    "statusAddPrefix": "status:",
+    "alwaysShowAdd": true,
+    "$note_alwaysShowAdd": "When true, keeps the Effects header + Add button visible without hovering.",
+    "classes": {
+      "alwaysVisible": "always-visible",
+      "durationToggle": "effect-duration-toggle",
+      "attrPick": "effect-attr-pick",
+      "unifiedRow": "is-unified-effect"
+    },
+    "stepper": {
+      "$note": "Inline numeric stepper glyphs, classes, and input attributes shared by Effects and Triggers.",
+      "minusGlyph": "−",
+      "plusGlyph": "+",
+      "wrapClass": "inline-stepper",
+      "btnClass": "inline-step-btn",
+      "inputClass": "inline-step-input",
+      "readonlyClass": "inline-step-readonly",
+      "inputType": "text",
+      "inputMode": "numeric",
+      "defaultAriaLabel": "Amount"
+    }
   },
   "triggersSection": {
     "$note": "The Triggers section (E6): structured WHEN / IF / LIMIT / DO blocks per trigger. + Add trigger picks an event, then an effect from the full grouped engine catalog.",

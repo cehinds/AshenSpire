@@ -145,7 +145,7 @@ export function FillTiles(tiles, kindList, head)
         count.textContent = String(rows.length);
     }
     const searchEmpty = Boolean(String(view.query || '').trim()) && rows.length === 0;
-    tiles.classList.toggle('is-search-empty', searchEmpty);
+    tiles.classList.toggle(classes.searchEmpty, searchEmpty);
 }
 
 /** The pane id of a gallery section node or docked section pane, as its kind. */

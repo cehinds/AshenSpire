@@ -136,9 +136,16 @@ function durationToggleButton(card, row)
     const nextLabel = current
         ? triggerWords('durationCombat')
         : triggerWords('durationTurn');
-    const button = El(tags.button, `${classes.ctl} ${classes.val} effect-duration-toggle`, label);
+    const button = El(
+        tags.button,
+        `${classes.ctl} ${classes.val} ${effects.classes.durationToggle}`,
+        label,
+    );
     button.type = 'button';
-    button.title = `${triggerWords('durationTip')} Click to switch to ${nextLabel}.`;
+    button.title = triggerWords('durationSwitchTip', {
+        tip: triggerWords('durationTip'),
+        next: nextLabel,
+    });
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -293,7 +300,7 @@ function extraInlineButtons(card, row, picker)
             triggerWords('attributeTip'),
             picker.attribute,
         );
-        attrBtn.classList.add('effect-attr-pick');
+        attrBtn.classList.add(effects.classes.attrPick);
         nodes.push(attrBtn);
     }
     if (row.statusParam !== null)
@@ -356,7 +363,7 @@ function removeButton(card, row)
 
 function summaryLine(card, row, picker)
 {
-    const line = El(tags.div, `${classes.effectRow} is-unified-effect`);
+    const line = El(tags.div, `${classes.effectRow} ${effects.classes.unifiedRow}`);
     line.dataset[attributes.effect] = String(row.index);
     line.title = row.tip;
     line.append(nameButton(row, picker));

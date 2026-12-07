@@ -29,7 +29,14 @@
     "notSent": "notSent",
     "notApplied": "notApplied",
     "refused": "refused",
-    "reasons": "reasons"
+    "reasons": "reasons",
+    "draftSyncedOne": "draftSyncedOne",
+    "draftSyncedMany": "draftSyncedMany"
+  },
+  "draftSync": {
+    "$note": "Auto-sync unsaved Studio draft cards into fresh Playtest fights without dirtying the live-change bar.",
+    "enabled": true,
+    "requestId": -1
   },
   "ignoreKeyPrefix": "_",
   "$note_ignoreKeyPrefix": "Keys that start with this are Studio's own bookkeeping, not part of the record.",

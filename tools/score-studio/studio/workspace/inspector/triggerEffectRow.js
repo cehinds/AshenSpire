@@ -198,9 +198,16 @@ function durationButton(binding, row, part)
     const nextLabel = current
         ? triggerWords(wordIds.durationCombat)
         : triggerWords(wordIds.durationTurn);
-    const button = El(tags.button, 'ctl val trigger-ctl trigger-duration-pick', label);
+    const button = El(
+        tags.button,
+        `${inspector.classes.ctl} ${inspector.classes.val} ${triggersSection.classes.ctl} ${triggersSection.classes.durationPick}`,
+        label,
+    );
     button.type = 'button';
-    button.title = `${triggerWords(wordIds.durationTip)} Click to switch to ${nextLabel}.`;
+    button.title = triggerWords('durationSwitchTip', {
+        tip: triggerWords(wordIds.durationTip),
+        next: nextLabel,
+    });
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
