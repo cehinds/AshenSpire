@@ -66,6 +66,7 @@
     "folderDot": "x-folder-dot",
     "codeMain": "code-main",
     "codeTabs": "code-tabs",
+    "codeTabList": "code-tab-list",
     "codeTabActions": "code-tab-actions",
     "codeDiffBtn": "ctl code-diff-btn",
     "codeDiffBtnOn": "on",

@@ -16,6 +16,7 @@
     --red: #e5675f;
     --label: #f2c94c;
     --control-h: 28px;
+    --code-tab-min-w: 96px;
     --radius: 6px;
     --right-w: clamp(300px, 31vw, 420px);
     --font: "Inter", system-ui, sans-serif;

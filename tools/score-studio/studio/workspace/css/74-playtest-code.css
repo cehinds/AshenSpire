@@ -26,7 +26,11 @@
   .code-tabs { display: flex; gap: 2px; padding: 4px 6px 0; border-bottom: 1px solid var(--line); flex: none; overflow: hidden; }
   .code-tab { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; font-size: 12px; color: var(--muted); border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; cursor: pointer; white-space: nowrap; }
   .code-tab.active { color: var(--fg); background: var(--raised); border-color: var(--line); }
-  .code-tab .x { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 2px; }
+  .code-tab .x { flex: none; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 2px; }
+  /* Tabs shrink to an ellipsis, then their list scrolls; Diff keeps its place beside the list. */
+  .code-tab-list { display: flex; gap: 2px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .code-tab { flex: 0 1 auto; min-width: var(--code-tab-min-w); }
+  .code-tab .tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .code-editor { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
   .code-gutter { overflow: hidden; padding: 6px 0; background: var(--bg); border-right: 1px solid var(--line); user-select: none; }
   .code-gutter .gl { height: 18px; display: flex; align-items: center; gap: 4px; padding: 0 6px 0 4px; font: 11.5px/18px var(--mono); color: var(--muted); cursor: pointer; }

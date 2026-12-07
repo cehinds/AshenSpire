@@ -88,6 +88,10 @@ const EVENT_KEY_UP = 'keyup';
 const EVENT_SELECT = 'select';
 const EVENT_MOUSE_DOWN = 'mousedown';
 const NO_DRAFT = null;
+const REVEAL_NEAREST = {
+    block: 'nearest',
+    inline: 'nearest',
+};
 const view = {
     body: null,
     main: null,
@@ -274,17 +278,38 @@ function buildDiffToggle()
     return button;
 }
 
+function revealActiveTab(list)
+{
+    const active = list.querySelector(`.${classes.active}`);
+    active?.scrollIntoView(REVEAL_NEAREST);
+}
+
+// The tab list scrolls once its tabs reach their narrowest. A redraw starts it at the left and a
+// dock pinned or unpinned resizes it, so either way the active tab is brought back into view.
+function keepActiveTabInView(list)
+{
+    requestAnimationFrame(() => revealActiveTab(list));
+    if (typeof ResizeObserver === 'undefined')
+    {
+        return;
+    }
+    new ResizeObserver(() => revealActiveTab(list)).observe(list);
+}
+
 function buildTabs()
 {
     const bar = El(tags.div, classes.codeTabs);
-    OpenTabs().forEach((file) => bar.append(buildTab(file)));
+    const list = El(tags.div, classes.codeTabList);
+    OpenTabs().forEach((file) => list.append(buildTab(file)));
+    bar.append(list);
     const toggle = buildDiffToggle();
     if (toggle)
     {
         const actions = El(tags.div, classes.codeTabActions);
         actions.append(toggle);
-        bar.append(El(tags.span, classes.grow), actions);
+        bar.append(actions);
     }
+    keepActiveTabInView(list);
     return bar;
 }
 
