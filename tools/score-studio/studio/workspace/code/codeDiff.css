@@ -11,6 +11,7 @@
 .code-diff-btn.on { background: var(--accent); border-color: var(--accent); color: #0b1020; font-weight: 600; }
 .code-diff-btn:disabled { opacity: .45; cursor: default; }
 .code-editor { overflow: hidden; }
+.code-editor > .empty { grid-column: 1 / -1; align-self: start; padding: 16px 20px; color: var(--muted); font-family: var(--font); }
 .code-gutter { position: relative; z-index: 2; }
 .code-gutter .gl { box-sizing: border-box; border-left: 2px solid transparent; }
 .code-gutter .gl.is-added { border-left-color: #3fb27f; background: rgba(63, 178, 127, .14); color: #8be0b6; }
