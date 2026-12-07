@@ -16,6 +16,8 @@ Work through one location completely before starting the next. Present the indiv
 
 ## 2. Plan the editable stack
 
+Choose the primary props from the features that make the location recognizable. In a town, these might be a gatehouse and a length of repaired wall. At a mountain pass, they might be a ridge, a wind-bent tree and a switchback path. Paint substantial buildings, trees, mountains, paths and walls as independently placeable scenery wherever they define the location. Scale and position those features first. Use small items such as tools, barrels or lanterns as optional accents after the location reads clearly.
+
 List the objects a game artist might move, remove, recolor, reuse or replace. Give each such object or coherent assembly its own layer. Choose roles appropriate to the location. For the bridge example, use this back-to-front order.
 
 1. A complete panorama of painted sky.
@@ -41,6 +43,8 @@ Generate or restore the entire visible-and-occluded form. Use the reference as a
 **Bridge and architecture.** Retain chipped stone, strut thickness, window openings, arch profiles, towers and scale from the reference. Make every opening genuinely transparent. Preserve light on the appropriate face and the structure’s own self-shadow. Complete hidden supports to the depth required for removal of adjacent elements. Surrounding hills, fog, sky and floor belong to their own files. Each removable building should reveal plausible scenery when hidden.
 
 **Ground.** Give the floor or road one continuous painted surface. Extend it under props, their shadows and the edges of architecture. Preserve receding texture scale. Use transparent alpha above the natural back edge. Keep the center readable for combatants. For the AshenSpire combat crop, the top of the ground should sit approximately 20% down the viewport, giving the playing surface about 80% of its height. Preserve the original reference framing as an additional camera preset when the reference has a different ground line.
+
+**Movable landmarks.** Give each primary prop a descriptive name, its own editable position and an anchor that makes placement repeatable. Use the building footing, trunk base, ridge baseline or path entrance as appropriate. Paint a complete hill behind a movable building, a continuous surface underneath a movable path, and the scenery visible through gaps in a wall or branches of a tree. Check the default composition with small accents disabled. Then move or hide each landmark and inspect the newly exposed area.
 
 **Props and shadows.** Paint one complete object per transparent PNG. Show the entire silhouette, including feet, handles, branches, ropes and openings. Match camera height and illumination. Preserve soft antialiasing, transparent padding and the reference scale. Place its shadow in the same movable component, or supply an explicitly linked shadow PNG with the same transform. Switching off the prop must remove its shadow and reveal uninterrupted ground.
 
