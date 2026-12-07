@@ -727,7 +727,13 @@
       "max": 17
     },
     "tools/score-studio/studio/playDebug/playSandboxBar.js": {
-      "max": 15
+      "max": 14
+    },
+    "tools/score-studio/studio/playDebug/playSandboxScenario.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playSandboxScenarioModel.js": {
+      "max": 0
     },
     "tools/score-studio/studio/playDebug/playSaveSetup.js": {
       "max": 14

@@ -4,7 +4,6 @@ import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RenderArtTab } from '../../artTab.js';
 import { OpenGameRules } from '../../gameRulesHost.js';
-import { RenderSandbox } from '../../sandbox.js';
 import { RenderWeights } from '../../weightsPanel.js';
 import { El } from '../kit/el.js';
 import {
@@ -14,11 +13,10 @@ import {
     HostKeyOf,
 } from './hostElement.js';
 
-const { tags, classes, toolPanes, start: StartName } = hosted;
+const { tags, classes, toolPanes, play, start: StartName } = hosted;
 const MISSING_TEXT = 'workspaceHosted.tools.missing';
 const TOOL_BY_PANE = new Map(toolPanes.list.map((tool) => [tool.id, tool]));
 const StartActions = Object.freeze({
-    [StartName.renderSandbox]: () => RenderSandbox(),
     [StartName.renderWeights]: () => RenderWeights(),
     [StartName.renderArt]: () => RenderArtTab(),
     [StartName.openRules]: () => OpenGameRules(),
@@ -49,6 +47,10 @@ function startTool(tool)
 export function ToolPaneOfTabButton(button)
 {
     const tab = button?.dataset?.tab;
+    if (tab && tab === play.sandboxTab)
+    {
+        return play.pane;
+    }
     const tool = toolPanes.list.find((candidate) => candidate.tab && candidate.tab === tab);
     return tool?.id ?? null;
 }

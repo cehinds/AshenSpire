@@ -40,6 +40,7 @@ import { InstallLiveEdits } from '../../playDebug/liveEditState.js';
 import { InstallActions } from '../../playDebug/playActionsFlow.js';
 import { InstallDropOverlay } from '../../playDebug/playDropOverlay.js';
 import { InstallLiveMarks } from '../../playDebug/liveEditMarks.js';
+import { RequestOpenSandboxBar } from '../../playDebug/playSandboxScenarioModel.js';
 import { SetPlayReloadGuard } from '../../playView.js';
 import {
     DrawDebugPane,
@@ -125,6 +126,10 @@ function onTabButtonPress(event)
 {
     const button = event.target.closest?.(selectors.tabButton);
     const pane = ToolPaneOfTabButton(button);
+    if (button?.dataset?.tab === play.sandboxTab)
+    {
+        RequestOpenSandboxBar();
+    }
     // A tool an Inspector view already shows is not taken from it.
     if (pane && !IsToolShownElsewhere(pane))
     {

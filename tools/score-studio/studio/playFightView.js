@@ -7,6 +7,7 @@ import {
     ChosenSetup,
     SetupAddress,
 } from './playSetup.js';
+import { ActiveSandboxFightSetup } from './playDebug/playSandboxScenarioModel.js';
 import { BindControls } from './kit/controlBinder.js';
 import {
     DeployedFightClass,
@@ -50,10 +51,10 @@ export function StartsInFightOnReload()
     return readChoice();
 }
 
-/** The address that opens `baseUrl`'s game in the chosen fight setup, else the deployed deck. */
+/** The address that opens `baseUrl`'s game in the chosen fight setup, else sandbox, else deployed. */
 export function FightAddress(baseUrl)
 {
-    const setup = ChosenSetup();
+    const setup = ChosenSetup() ?? ActiveSandboxFightSetup();
     if (setup)
     {
         return SetupAddress(baseUrl, setup, state.customDecks || []);

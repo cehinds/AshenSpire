@@ -82,7 +82,6 @@
       { "action": "pane", "arg": "J" },
       { "action": "pane", "arg": "X:rules" },
       { "action": "pane", "arg": "X:effects" },
-      { "action": "pane", "arg": "X:sandbox" },
       { "action": "pane", "arg": "X:weights" },
       { "action": "pane", "arg": "X:design" },
       { "head": "workspaceTopbar.menus.heads.toolbars" },

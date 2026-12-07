@@ -266,15 +266,128 @@ input.dbg-input[type="number"]
 .sandbox-body
 {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px 6px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 6px 5px;
+    max-height: 152px;
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 .sandbox-body[hidden]
 {
     display: none;
+}
+
+.sandbox-scenario-row,
+.sandbox-actions-row
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 5px;
+}
+
+.sandbox-body button.ctl
+{
+    height: 22px;
+    padding: 0 6px;
+    font-size: 11px;
+}
+
+.sandbox-scenario-row
+{
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.sandbox-field
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.sandbox-select
+{
+    background: var(--raised);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font: 11px var(--font);
+    max-width: 150px;
+}
+
+.sandbox-slot-pill
+{
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 10.5px;
+    white-space: nowrap;
+}
+
+.sandbox-check
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--fg);
+    cursor: pointer;
+    user-select: none;
+}
+
+.sandbox-deck-chip
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--accent);
+    color: var(--fg);
+    font-size: 11px;
+}
+
+.sandbox-deck-chip[hidden]
+{
+    display: none;
+}
+
+.sandbox-deck-clear
+{
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.sandbox-deck-clear:hover
+{
+    color: var(--fg);
+}
+
+.sandbox-bar button.ctl.sandbox-apply-btn
+{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    padding: 0 8px;
+}
+
+.sandbox-bar button.ctl.sandbox-apply-btn:hover
+{
+    filter: brightness(1.08);
 }
 
 .sandbox-input

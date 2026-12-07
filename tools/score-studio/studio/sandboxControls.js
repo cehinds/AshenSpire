@@ -6,10 +6,11 @@ import { Clone } from './studioCore.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
-import {
-    RenderSandbox,
-    StartSandboxCombat,
-} from './sandbox.js';
+import { RenderSandbox } from './sandbox.js';
+import { PlayDebugState } from './playDebug/playDebugChannel.js';
+import { RunDebugAction } from './playDebug/playActionsFlow.js';
+import { PrepareSandboxLaunch } from './playDebug/playSandboxScenarioModel.js';
+import { StartPlayFight } from './playView.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import {
     Notify,
@@ -23,17 +24,40 @@ const FieldId = Object.freeze(controlTable.fieldIds);
 const sandboxText = TextGroup(controlTable.textGroup);
 const END_TURN_ACTION = controlTable.actions.endTurn;
 const CHOOSE_REACTION_ACTION = controlTable.actions.chooseReaction;
+function launchPlaytestSandbox()
+{
+    PrepareSandboxLaunch();
+    document.querySelector(controlTable.sandboxTabSelector)?.click();
+    StartPlayFight();
+}
+
 const SandboxActions = Object.freeze({
     saveSlot: (event, slot) => saveSlot(slot),
     loadSlot: (event, slot) => loadSlot(slot),
     apply: () =>
     {
-        StartSandboxCombat();
+        launchPlaytestSandbox();
         Notify(sandboxText.applied);
     },
-    refill: refillPlayer,
-    restart: StartSandboxCombat,
-    endTurn,
+    refill: () =>
+    {
+        if (PlayDebugState().ready)
+        {
+            RunDebugAction(controlTable.actions.debugRefill, {});
+            return;
+        }
+        refillPlayer();
+    },
+    restart: launchPlaytestSandbox,
+    endTurn: () =>
+    {
+        if (PlayDebugState().ready)
+        {
+            RunDebugAction(controlTable.actions.debugSkipTurn, {});
+            return;
+        }
+        endTurn();
+    },
 });
 
 function logLine(textEntry, tokens)
