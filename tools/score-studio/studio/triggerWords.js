@@ -15,6 +15,7 @@ import {
 import { StudioText } from '../studioText.js';
 import { StanceLabel } from './dynamicChoices.js';
 import { StatusLabel } from './statusLabels.js';
+import { Capitalise } from './studioCore.js';
 
 const {
     text,
@@ -39,6 +40,9 @@ const leadingIfPattern = new RegExp(
 );
 const FULL_CHANCE_PCT = advanced.chance.fullPct;
 const OBJECT_TYPE = types.object;
+const MIN_LIMIT = triggerConfig.newTrigger.limitPerTurn;
+const FULL_CHANCE_RATIO = MIN_LIMIT;
+const ZERO_CHANCE = 0;
 const COMBINATOR_JOINERS = new Set([filterPredicates.join, filterPredicates.any]);
 
 function path(...parts)
@@ -80,21 +84,21 @@ function ownerTargetKey(entry, isTarget, negated)
 
 function positiveLimit(value)
 {
-    return Number.isInteger(value) && value >= 1
+    return Number.isInteger(value) && value >= MIN_LIMIT
         ? value
         : null;
 }
 
 function combatLimitText(combatLimit)
 {
-    return combatLimit === 1
+    return combatLimit === MIN_LIMIT
         ? sentenceWord(words.once)
         : sentenceWord(words.limitPerCombat, { [tokens.count]: combatLimit });
 }
 
 function turnLimitText(turnLimit)
 {
-    return turnLimit === 1
+    return turnLimit === MIN_LIMIT
         ? sentenceWord(words.oncePerTurn)
         : sentenceWord(words.limitPerTurn, { [tokens.count]: turnLimit });
 }
@@ -151,7 +155,7 @@ function hpConditionPhrase(inner, negated)
 
 function cardTypeConditionPhrase(inner, negated)
 {
-    const type = inner.type[0].toUpperCase() + inner.type.slice(1);
+    const type = Capitalise(inner.type);
     return conditionWord(polarityKey(conditionWords.cardTypeIs, negated), {
         [tokens.article]: articleFor(type),
         [tokens.type]: type,
@@ -267,14 +271,14 @@ export function EffectiveCombatLimit(trigger)
     const numeric = positiveLimit(trigger?.[flags.perCombat]);
     if (trigger?.[flags.once] && numeric !== null)
     {
-        return Math.min(1, numeric);
+        return Math.min(MIN_LIMIT, numeric);
     }
     if (numeric !== null)
     {
         return numeric;
     }
     return trigger?.[flags.once]
-        ? 1
+        ? MIN_LIMIT
         : null;
 }
 
@@ -295,7 +299,7 @@ export function TriggerLimitWords(trigger)
         {
             return combatLimitText(combatLimit);
         }
-        return turnLimit === 1
+        return turnLimit === MIN_LIMIT
             ? sentenceWord(words.oncePerTurnMaxCombat, { [tokens.combat]: combatLimit })
             : sentenceWord(words.limitPerTurnMaxCombat, {
                 [tokens.turn]: turnLimit,
@@ -413,7 +417,9 @@ export function TriggerFilterWords(trigger)
 /** A trigger's sentence from its event words, conditions, chance, effects, and limit. */
 export function TriggerSentence(trigger, effectsText)
 {
-    const hasChance = Number.isFinite(trigger?.chance) && trigger.chance > 0 && trigger.chance < 1;
+    const hasChance = Number.isFinite(trigger?.chance)
+        && trigger.chance > ZERO_CHANCE
+        && trigger.chance < FULL_CHANCE_RATIO;
     const chanceEffects = hasChance
         ? sentenceWord(words.chancePrefix, {
             [tokens.pct]: Math.round(trigger.chance * FULL_CHANCE_PCT),

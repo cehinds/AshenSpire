@@ -91,6 +91,32 @@
     "triggerFiresKey": "fires",
     "triggerCounterSeparator": " · ",
     "pathSeparator": ".",
+    "textRoot": "workspaceWatch.watch",
+    "fightId": "fight",
+    "phasesKey": "phases",
+    "scrubKey": "scrub",
+    "pctKey": "pct",
+    "unlockMovesKey": "unlockMoves",
+    "sidePrefix": "side",
+    "fieldKinds": {
+      "number": "number",
+      "list": "list"
+    },
+    "wordKeys": {
+      "pair": "pair",
+      "noStatuses": "noStatuses",
+      "fight": "fight",
+      "pileValue": "pileValue",
+      "piles": "piles",
+      "bossPhaseState": "bossPhase.state",
+      "bossPhaseFiredUnknown": "bossPhase.firedUnknown",
+      "bossPhaseNotYet": "bossPhase.notYet",
+      "bossPhaseThreshold": "bossPhase.threshold",
+      "bossPhaseThresholdText": "bossPhase.thresholdText",
+      "bossPhaseCards": "bossPhase.cards",
+      "bossPhaseListJoin": "bossPhase.listJoin",
+      "bossPhaseNoCards": "bossPhase.noCards"
+    },
     "triggerWords": {
       "rowLabel": "triggerRowLabel",
       "combatCounter": "triggerCombatCounter",
