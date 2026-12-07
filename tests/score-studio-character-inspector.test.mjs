@@ -31,10 +31,17 @@ const {
     '../tools/score-studio/studio/workspace/character/characterGalleryFilter.js'
 );
 const {
+    CharacterBoxArt,
     ResolveCharacterPortrait,
     ResolveCharacterSprites,
 } = await import(
     '../tools/score-studio/studio/workspace/character/characterSprites.js'
+);
+const {
+    LoadNaturalSize,
+    PlaceBoxArt,
+} = await import(
+    '../tools/score-studio/studio/boxArt/boxArtView.js'
 );
 const {
     BuildCharacterDiffSummary,
@@ -454,4 +461,43 @@ test('SerializeDefeatedArtEntry and BuildCharacterDiffSummary track defeated art
     assert.ok(diff.entries.some((row) => row.key === 'header.diffDefeated'));
     assert.ok(diff.targetFiles.includes('games/ashenspire/packs/core/characters.json'));
     assert.ok(diff.targetFiles.includes('content/source/defeatedArt.json'));
+});
+
+test('LoadNaturalSize and PlaceBoxArt keep path-based CharacterBoxArt valid after image load', async () =>
+{
+    const boxArt = CharacterBoxArt({
+        id: 'fixtureFoe',
+        enemy: true,
+        presentation: { art: 'fixtureFoe' },
+    });
+    assert.equal(boxArt?.source, 'image');
+    assert.ok(boxArt?.asset?.includes('fixtureFoe'));
+
+    const prevImage = globalThis.Image;
+    globalThis.Image = class FakeImage
+    {
+        set src(value)
+        {
+            this._src = value;
+            this.naturalWidth = 512;
+            this.naturalHeight = 512;
+            queueMicrotask(() => this.onload?.());
+        }
+    };
+    try
+    {
+        const sized = await LoadNaturalSize(boxArt);
+        assert.deepEqual(sized, boxArt);
+
+        const content = { style: {} };
+        const zoomNode = { firstElementChild: content };
+        PlaceBoxArt(zoomNode, sized, 0.875);
+        assert.equal(content.style.backgroundSize, 'cover');
+        assert.equal(content.style.backgroundPosition, 'center');
+        assert.doesNotThrow(() => PlaceBoxArt(zoomNode, null, 0.875));
+    }
+    finally
+    {
+        globalThis.Image = prevImage;
+    }
 });
