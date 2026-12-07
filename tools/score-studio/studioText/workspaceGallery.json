@@ -73,6 +73,7 @@
     "loadoutName": "New loadout",
     "characterLabel": "Character",
     "characterTip": "A player character or an enemy.",
+    "characterName": "New character",
     "classLabel": "Class",
     "classTip": "A role that holds decks and loadouts.",
     "deckLabel": "Deck",

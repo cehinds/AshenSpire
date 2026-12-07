@@ -1,0 +1,492 @@
+// Section 7 of the Character Inspector: Action/Trigger animations with Play/Pause, scrub/step,
+// frame strip (timing weight & contact frame), Stance sprites, Reaction sprites, and Defeated art.
+import config from './characterConfig.json' with { type: 'json' };
+import spriteMap from './characterSpriteMap.json' with { type: 'json' };
+import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { DomEvent } from '../../kit/dom.js';
+import { El } from '../kit/el.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { PatchCharacter } from './characterModel.js';
+import { ResolveCharacterSprites } from './characterSprites.js';
+import { OpenCodeLocation } from './characterCodeNav.js';
+import {
+    ActionButton,
+    BindImageDropzone,
+    OpenSpriteViewerModal,
+    SectionCard,
+    TextOf,
+} from './characterUiHelpers.js';
+
+const {
+    tags,
+    inputTypes,
+    attributes,
+    events,
+    classes,
+    glyphs,
+    defaults,
+    separators,
+    strings,
+} = config;
+const { sourceKinds } = spriteMap;
+const { sprites: spKeys, sections: secKeys } = textKeys;
+const activeTriggerByCharacter = new Map();
+let activeTimer = null;
+
+function stopPlaybackTimer()
+{
+    if (activeTimer !== null)
+    {
+        clearInterval(activeTimer);
+        activeTimer = null;
+    }
+}
+
+function sourceBadgeNode(sourceKind)
+{
+    const key = sourceKind === sourceKinds.override
+        ? spKeys.overrideBadge
+        : (sourceKind === sourceKinds.inherited
+            ? spKeys.inheritedBadge
+            : spKeys.missingSprite);
+    const badge = El(tags.span, classes.sourceBadge, TextOf(key));
+    badge.classList.toggle(classes.sourceInherited, sourceKind === sourceKinds.inherited);
+    badge.classList.toggle(classes.sourceOverride, sourceKind === sourceKinds.override);
+    return badge;
+}
+
+function spriteSrcOf(frame)
+{
+    return frame?.dataUrl || frame?.file || strings.empty;
+}
+
+function buildTimingInputs(character, trigger)
+{
+    const row = El(tags.div, classes.fieldGrid);
+    const makeNum = (labelText, value, onChange) =>
+    {
+        const wrap = El(tags.div, classes.field);
+        const input = El(tags.input, classes.input);
+        input.type = inputTypes.number;
+        input.step = String(defaults.frameMs / defaults.frameMs);
+        input.value = String(value);
+        input.setAttribute(attributes.ariaLabel, labelText);
+        input.addEventListener(DomEvent.Change, () => onChange(Number(input.value) || defaults.tempo));
+        wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
+        return wrap;
+    };
+    row.append(
+        makeNum(TextOf(spKeys.tempo), trigger.tempo, (val) => PatchCharacter(character.id, (d) =>
+        {
+            d.sprites.animations ??= {};
+            d.sprites.animations[trigger.key] = {
+                ...(d.sprites.animations[trigger.key] ?? {}),
+                tempo: val,
+            };
+        })),
+        makeNum(TextOf(spKeys.reach), trigger.reach, (val) => PatchCharacter(character.id, (d) =>
+        {
+            d.sprites.animations ??= {};
+            d.sprites.animations[trigger.key] = {
+                ...(d.sprites.animations[trigger.key] ?? {}),
+                reach: val,
+            };
+        })),
+    );
+    return row;
+}
+
+function buildFrameStrip(character, trigger, activeIndex, onPickIndex)
+{
+    const strip = El(tags.div, classes.spriteStrip);
+    const frames = trigger.frames ?? [];
+    frames.forEach((frame, index) =>
+    {
+        const card = El(tags.div, classes.frameCard);
+        card.classList.toggle(classes.frameActive, index === activeIndex);
+        card.classList.toggle(classes.frameContact, Boolean(frame.isContact));
+        const img = El(tags.img, classes.frameImg);
+        img.src = spriteSrcOf(frame);
+        img.alt = String(index + 1);
+        const fallback = El(tags.span, classes.muted, String(index + 1));
+        fallback.hidden = true;
+        img.addEventListener(events.error, () =>
+        {
+            img.hidden = true;
+            fallback.hidden = false;
+        });
+        const meta = El(tags.div, classes.frameMeta);
+        meta.append(El(tags.span, strings.empty, TextOf(spKeys.weightBadge, { weight: frame.weight })));
+        if (frame.isContact)
+        {
+            meta.append(El(tags.span, classes.slotBadge, TextOf(spKeys.contactBadge)));
+        }
+        card.append(img, fallback, meta);
+        card.addEventListener(DomEvent.Click, () => onPickIndex(index));
+        BindImageDropzone(card, ({ dataUrl, name }) =>
+        {
+            PatchCharacter(character.id, (d) =>
+            {
+                d.sprites.animations ??= {};
+                const nextFrames = (trigger.frames ?? []).map((item) => ({ ...item }));
+                nextFrames[index] = {
+                    ...nextFrames[index],
+                    file: name || nextFrames[index].file,
+                    dataUrl,
+                };
+                d.sprites.animations[trigger.key] = {
+                    ...(d.sprites.animations[trigger.key] ?? {}),
+                    frames: nextFrames,
+                };
+            });
+            WorkspaceToast(TextOf(spKeys.spriteAssigned, { label: trigger.key }), null);
+        });
+        strip.append(card);
+    });
+    return strip;
+}
+
+function buildAnimationPlayer(character, trigger)
+{
+    const stage = El(tags.div, classes.spriteStage);
+    stage.dataset[attributes.triggerData] = trigger.key;
+    const frames = trigger.frames ?? [];
+    let frameIndex = 0;
+    let playing = false;
+    const previewWrap = El(tags.div, classes.spritePreviewWrap);
+    const previewImg = El(tags.img, classes.spritePreviewImg);
+    const missing = El(tags.span, classes.portraitMissing, TextOf(spKeys.missingSprite));
+    previewWrap.append(previewImg, missing);
+    const readout = El(tags.span, classes.muted, strings.empty);
+    const scrubber = El(tags.input, classes.input);
+    scrubber.type = inputTypes.range;
+    scrubber.min = strings.zeroText;
+    scrubber.max = String(Math.max(0, frames.length - 1));
+    const stripHost = El(tags.div, strings.empty);
+    const syncFrame = () =>
+    {
+        const frame = frames[frameIndex];
+        const src = spriteSrcOf(frame);
+        previewImg.hidden = !src;
+        missing.hidden = Boolean(src);
+        if (src)
+        {
+            previewImg.src = src;
+        }
+        scrubber.value = String(frameIndex);
+        readout.textContent = TextOf(spKeys.frameReadout, {
+            current: frames.length ? frameIndex + 1 : 0,
+            total: frames.length,
+        });
+        stripHost.replaceChildren(buildFrameStrip(character, trigger, frameIndex, (idx) =>
+        {
+            frameIndex = idx;
+            syncFrame();
+        }));
+    };
+    const playBtn = ActionButton(TextOf(spKeys.play), classes.ctlBtn, () =>
+    {
+        if (playing)
+        {
+            stopPlaybackTimer();
+            playing = false;
+            playBtn.textContent = TextOf(spKeys.play);
+            return;
+        }
+        if (frames.length <= 1)
+        {
+            return;
+        }
+        stopPlaybackTimer();
+        playing = true;
+        playBtn.textContent = TextOf(spKeys.pause);
+        activeTimer = setInterval(() =>
+        {
+            if (!stage.isConnected)
+            {
+                stopPlaybackTimer();
+                return;
+            }
+            frameIndex = (frameIndex + 1) % frames.length;
+            syncFrame();
+        }, Math.max(defaults.frameMs, Math.round(trigger.frameMs / Math.max(defaults.tempo, trigger.tempo))));
+    });
+    const prevBtn = ActionButton(glyphs.prev, classes.ctlBtn, () =>
+    {
+        if (!frames.length)
+        {
+            return;
+        }
+        frameIndex = (frameIndex - 1 + frames.length) % frames.length;
+        syncFrame();
+    }, TextOf(spKeys.prevFrame));
+    const nextBtn = ActionButton(glyphs.next, classes.ctlBtn, () =>
+    {
+        if (!frames.length)
+        {
+            return;
+        }
+        frameIndex = (frameIndex + 1) % frames.length;
+        syncFrame();
+    }, TextOf(spKeys.nextFrame));
+    scrubber.addEventListener(DomEvent.Input, () =>
+    {
+        frameIndex = Number(scrubber.value) || 0;
+        syncFrame();
+    });
+    const openSpriteBtn = ActionButton(TextOf(spKeys.openSprite), classes.ctlBtn, () =>
+    {
+        const frame = frames[frameIndex];
+        OpenSpriteViewerModal({
+            label: TextOf([spKeys.triggersPrefix, trigger.key].join(separators.dot)),
+            src: spriteSrcOf(frame),
+            file: frame?.file || strings.empty,
+            sourceLabel: trigger.sourceLabel,
+        });
+    });
+    const openCodeBtn = ActionButton(
+        TextOf(spKeys.openCode),
+        classes.ctlBtn,
+        () => OpenCodeLocation(trigger.codeRef, character.id),
+    );
+    const controls = El(tags.div, classes.spriteControls);
+    controls.append(
+        playBtn,
+        prevBtn,
+        nextBtn,
+        scrubber,
+        readout,
+        sourceBadgeNode(trigger.sourceKind),
+        openSpriteBtn,
+        openCodeBtn,
+    );
+    BindImageDropzone(previewWrap, ({ dataUrl, name }) =>
+    {
+        PatchCharacter(character.id, (d) =>
+        {
+            d.sprites.animations ??= {};
+            const base = frames.length ? frames.map((item) => ({ ...item })) : [];
+            if (base.length)
+            {
+                base[frameIndex] = {
+                    ...base[frameIndex],
+                    file: name || base[frameIndex].file,
+                    dataUrl,
+                };
+            }
+            else
+            {
+                base.push({
+                    file: name,
+                    dataUrl,
+                    weight: 1,
+                    isContact: true,
+                });
+            }
+            d.sprites.animations[trigger.key] = {
+                ...(d.sprites.animations[trigger.key] ?? {}),
+                frames: base,
+            };
+        });
+        WorkspaceToast(TextOf(spKeys.spriteAssigned, { label: trigger.key }), null);
+    });
+    syncFrame();
+    stage.append(previewWrap, controls, stripHost, buildTimingInputs(character, trigger));
+    return stage;
+}
+
+function buildTriggersBlock(character, resolvedTriggers)
+{
+    const wrap = El(tags.div, classes.statGroup);
+    wrap.append(El(tags.div, classes.fieldLabel, TextOf(spKeys.triggersTitle)));
+    const tabs = El(tags.div, classes.spriteTabs);
+    const playerHost = El(tags.div, strings.empty);
+    let currentKey = activeTriggerByCharacter.get(character.id) || resolvedTriggers[0]?.key;
+    const renderTrigger = () =>
+    {
+        stopPlaybackTimer();
+        const found = resolvedTriggers.find((item) => item.key === currentKey) ?? resolvedTriggers[0];
+        if (!found)
+        {
+            return;
+        }
+        [...tabs.children].forEach((btn) =>
+        {
+            btn.classList.toggle(classes.segActive, btn.dataset[attributes.triggerData] === found.key);
+        });
+        playerHost.replaceChildren(buildAnimationPlayer(character, found));
+    };
+    for (const trig of resolvedTriggers)
+    {
+        const label = TextOf([spKeys.triggersPrefix, trig.key].join(separators.dot));
+        const tab = ActionButton(label, classes.spriteTab, () =>
+        {
+            currentKey = trig.key;
+            activeTriggerByCharacter.set(character.id, trig.key);
+            renderTrigger();
+        });
+        tab.dataset[attributes.triggerData] = trig.key;
+        tabs.append(tab);
+    }
+    renderTrigger();
+    wrap.append(tabs, playerHost);
+    return wrap;
+}
+
+function buildSpriteTile({
+    label,
+    dataAttr,
+    dataVal,
+    entry,
+    characterId,
+    onAssign,
+})
+{
+    const tile = El(tags.div, classes.spriteTile);
+    tile.dataset[dataAttr] = dataVal;
+    const head = El(tags.div, classes.spriteTileHead);
+    head.append(El(tags.span, classes.slotName, label), sourceBadgeNode(entry.sourceKind));
+    const src = spriteSrcOf(entry);
+    const box = El(tags.div, classes.spriteTileImg);
+    const missing = El(tags.span, classes.portraitMissing, TextOf(spKeys.dropSprite));
+    if (src)
+    {
+        const img = El(tags.img, strings.empty);
+        img.src = src;
+        img.alt = label;
+        img.addEventListener(events.error, () =>
+        {
+            img.hidden = true;
+            missing.hidden = false;
+        });
+        missing.hidden = true;
+        box.append(img);
+    }
+    box.append(missing);
+    BindImageDropzone(box, onAssign);
+    const actions = El(tags.div, classes.spriteTileActions);
+    actions.append(
+        ActionButton(TextOf(spKeys.openSprite), classes.ctlBtn, () => OpenSpriteViewerModal({
+            label,
+            src,
+            file: entry.file,
+            sourceLabel: entry.sourceKind,
+        })),
+        ActionButton(
+            TextOf(spKeys.openCode),
+            classes.ctlBtn,
+            () => OpenCodeLocation(entry.codeRef, characterId),
+        ),
+    );
+    tile.append(head, box, actions);
+    return tile;
+}
+
+function buildSpriteGridBlock(character, titleKey, prefixKey, entries, dataAttr, bucketKey)
+{
+    const wrap = El(tags.div, classes.statGroup);
+    wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
+    const grid = El(tags.div, classes.spriteGrid);
+    for (const entry of entries)
+    {
+        const label = TextOf([prefixKey, entry.key].join(separators.dot));
+        grid.append(buildSpriteTile({
+            label,
+            dataAttr,
+            dataVal: entry.key,
+            entry,
+            characterId: character.id,
+            onAssign: ({ dataUrl, name }) =>
+            {
+                PatchCharacter(character.id, (d) =>
+                {
+                    d.sprites[bucketKey] ??= {};
+                    d.sprites[bucketKey][entry.key] = {
+                        file: name,
+                        dataUrl,
+                    };
+                });
+                WorkspaceToast(TextOf(spKeys.spriteAssigned, { label }), null);
+            },
+        }));
+    }
+    wrap.append(grid);
+    return wrap;
+}
+
+function buildDefeatedBlock(character, defeated)
+{
+    const wrap = El(tags.div, classes.statGroup);
+    wrap.append(El(tags.div, classes.fieldLabel, TextOf(spKeys.defeatedTitle)));
+    const tile = buildSpriteTile({
+        label: TextOf(spKeys.defeatedTitle),
+        dataAttr: attributes.reactionData,
+        dataVal: spKeys.defeatedTitle,
+        entry: defeated,
+        characterId: character.id,
+        onAssign: ({ dataUrl, name }) =>
+        {
+            PatchCharacter(character.id, (d) =>
+            {
+                d.sprites.defeated = {
+                    ...(d.sprites.defeated ?? {}),
+                    file: name,
+                    dataUrl,
+                };
+            });
+            WorkspaceToast(TextOf(spKeys.spriteAssigned, { label: TextOf(spKeys.defeatedTitle) }), null);
+        },
+    });
+    const nums = El(tags.div, classes.fieldGrid);
+    const makeNum = (labelKey, value, apply) =>
+    {
+        const field = El(tags.div, classes.field);
+        const input = El(tags.input, classes.input);
+        input.type = inputTypes.number;
+        input.value = String(value);
+        input.setAttribute(attributes.ariaLabel, TextOf(labelKey));
+        input.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (d) =>
+        {
+            d.sprites.defeated = {
+                ...(d.sprites.defeated ?? {}),
+                ...apply(Number(input.value) || 0),
+            };
+        }));
+        field.append(El(tags.label, classes.fieldLabel, TextOf(labelKey)), input);
+        return field;
+    };
+    nums.append(
+        makeNum(spKeys.defeatedScale, defeated.scale, (scale) => ({ scale })),
+        makeNum(spKeys.defeatedAnchorX, defeated.anchorX, (anchorX) => ({ anchorX })),
+        makeNum(spKeys.defeatedAnchorY, defeated.anchorY, (anchorY) => ({ anchorY })),
+    );
+    wrap.append(tile, nums);
+    return wrap;
+}
+
+/** Builds Section 7 (Animations, Stances, Reactions & Defeated Art) for the Character Inspector. */
+export function BuildSpritesSection(character)
+{
+    const resolved = ResolveCharacterSprites(character);
+    const meta = resolved.binding?.setId || character.classId || character.kind;
+    return SectionCard(secKeys.sprites, TextOf(secKeys.sprites), meta, [
+        buildTriggersBlock(character, resolved.triggers),
+        buildSpriteGridBlock(
+            character,
+            spKeys.stancesTitle,
+            spKeys.stancesPrefix,
+            resolved.stances,
+            attributes.stanceData,
+            spriteMap.spriteBuckets.stances,
+        ),
+        buildSpriteGridBlock(
+            character,
+            spKeys.reactionsTitle,
+            spKeys.reactionsPrefix,
+            resolved.reactions,
+            attributes.reactionData,
+            spriteMap.spriteBuckets.reactions,
+        ),
+        buildDefeatedBlock(character, resolved.defeated),
+    ]);
+}

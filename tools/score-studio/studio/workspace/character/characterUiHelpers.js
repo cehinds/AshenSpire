@@ -1,0 +1,279 @@
+// Shared UI primitives for the Character Inspector: collapsible sections, searchable dropdowns,
+// image file dropzones, sprite preview modal, and direct Code tab navigation.
+import config from './characterConfig.json' with { type: 'json' };
+import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
+import { CreateSearchableDropdown } from '../../kit/searchableDropdown.js';
+import { El } from '../kit/el.js';
+import { CustomModal } from '../kit/modal.js';
+
+const {
+    tags,
+    inputTypes,
+    attributes,
+    events,
+    dragMime,
+    classes,
+    glyphs,
+    separators,
+    strings,
+} = config;
+const collapsedSections = new Set();
+
+/** Looks up a localized Character Inspector string by sub-key. */
+export function TextOf(subKey, tokens)
+{
+    const full = [config.textPrefix, subKey].join(separators.dot);
+    return StudioText(full, tokens);
+}
+
+/** Creates a button element with type="button", class, label, and click handler. */
+export function ActionButton(label, className, onClick, title = strings.empty)
+{
+    const btn = El(tags.button, className, label);
+    btn.type = inputTypes.button;
+    if (title)
+    {
+        btn.title = title;
+    }
+    btn.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onClick(event);
+    });
+    return btn;
+}
+
+/** Builds a collapsible accordion section whose open/closed state persists across redraws. */
+export function SectionCard(sectionId, title, metaText, bodyNodes)
+{
+    const isOpen = !collapsedSections.has(sectionId);
+    const section = El(tags.section, classes.section);
+    section.dataset[attributes.sectionData] = sectionId;
+    section.classList.toggle(classes.sectionOpen, isOpen);
+    const chevron = El(
+        tags.span,
+        classes.sectionChevron,
+        isOpen
+            ? glyphs.open
+            : glyphs.closed,
+    );
+    const head = El(tags.button, classes.sectionHead);
+    head.type = inputTypes.button;
+    head.setAttribute(attributes.ariaExpanded, String(isOpen));
+    head.append(chevron, El(tags.span, classes.sectionTitle, title));
+    if (metaText)
+    {
+        head.append(El(tags.span, classes.sectionMeta, metaText));
+    }
+    const body = El(tags.div, classes.sectionBody);
+    body.hidden = !isOpen;
+    body.append(...bodyNodes);
+    head.addEventListener(DomEvent.Click, () =>
+    {
+        const nextOpen = collapsedSections.has(sectionId);
+        if (nextOpen)
+        {
+            collapsedSections.delete(sectionId);
+        }
+        else
+        {
+            collapsedSections.add(sectionId);
+        }
+        section.classList.toggle(classes.sectionOpen, nextOpen);
+        head.setAttribute(attributes.ariaExpanded, String(nextOpen));
+        chevron.textContent = nextOpen
+            ? glyphs.open
+            : glyphs.closed;
+        body.hidden = !nextOpen;
+    });
+    section.append(head, body);
+    return section;
+}
+
+/** Mounts Studio's reusable single-select CreateSearchableDropdown in a container element. */
+export function SearchablePicker({
+    placeholder,
+    items,
+    value,
+    onPick,
+    ariaLabel,
+})
+{
+    const host = El(tags.div, strings.empty);
+    const api = CreateSearchableDropdown({
+        doc: document,
+        items,
+        initialIds: value
+            ? [value]
+            : [],
+        config: {
+            behavior: {
+                multiSelect: false,
+                showSelectAll: false,
+                closeOnSelect: true,
+            },
+        },
+        texts: {
+            searchPlaceholder: placeholder,
+            placeholder,
+            ariaLabel: ariaLabel || placeholder,
+            emptyText: placeholder,
+        },
+        onSelectionChange: (ids) =>
+        {
+            const picked = ids[0] ?? strings.empty;
+            onPick(picked);
+        },
+    });
+    host.append(api.node);
+    return host;
+}
+
+/** Reads an uploaded or dropped File object into a base64 data URL. */
+export function ReadImageFileAsDataUrl(file)
+{
+    return new Promise((resolve, reject) =>
+    {
+        const reader = new FileReader();
+        reader.addEventListener(events.load, () => resolve(String(reader.result || strings.empty)));
+        reader.addEventListener(events.error, () => reject(reader.error));
+        reader.readAsDataURL(file);
+    });
+}
+
+function isImageFile(file)
+{
+    return Boolean(file && (!file.type || file.type.startsWith(strings.imagePrefix)));
+}
+
+function handlePickedFiles(files, onImage, onInvalid)
+{
+    const file = files?.[0];
+    if (!file)
+    {
+        return;
+    }
+    if (!isImageFile(file))
+    {
+        onInvalid?.();
+        return;
+    }
+    ReadImageFileAsDataUrl(file)
+        .then((dataUrl) => onImage({
+            dataUrl,
+            name: file.name,
+        }))
+        .catch(() => onInvalid?.());
+}
+
+/** Wires drag-and-drop AND click-to-pick image file handling onto a dropzone element. */
+export function BindImageDropzone(zone, onImage, onInvalid)
+{
+    const picker = El(tags.input, classes.hiddenInput);
+    picker.type = inputTypes.file;
+    picker.setAttribute(attributes.accept, attributes.imageAccept);
+    picker.addEventListener(DomEvent.Change, () =>
+    {
+        handlePickedFiles(picker.files, onImage, onInvalid);
+        picker.value = strings.empty;
+    });
+    zone.append(picker);
+    zone.addEventListener(DomEvent.Click, (event) =>
+    {
+        if (event.target.closest?.(tags.button))
+        {
+            return;
+        }
+        picker.click();
+    });
+    zone.addEventListener(events.dragOver, (event) =>
+    {
+        event.preventDefault();
+        if (event.dataTransfer)
+        {
+            event.dataTransfer.dropEffect = dragMime.copyEffect;
+        }
+        zone.classList.add(classes.dropHover);
+    });
+    zone.addEventListener(events.dragLeave, () => zone.classList.remove(classes.dropHover));
+    zone.addEventListener(events.drop, (event) =>
+    {
+        event.preventDefault();
+        zone.classList.remove(classes.dropHover);
+        handlePickedFiles(event.dataTransfer?.files, onImage, onInvalid);
+    });
+}
+
+/** Opens a crisp lightbox modal showing the sprite asset, path, source, and natural size. */
+export function OpenSpriteViewerModal({
+    label,
+    src,
+    file,
+    sourceLabel,
+})
+{
+    const wrap = El(tags.div, classes.viewerWrap);
+    const dims = El(tags.div, classes.muted, strings.empty);
+    if (src)
+    {
+        const img = El(tags.img, classes.viewerImg);
+        img.src = src;
+        img.alt = label;
+        img.addEventListener(events.load, () =>
+        {
+            dims.textContent = TextOf(textKeys.sprites.spriteDimensions, {
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+            });
+        });
+        wrap.append(img);
+    }
+    const meta = El(tags.div, classes.viewerMeta);
+    meta.append(
+        El(tags.div, strings.empty, [
+            TextOf(textKeys.sprites.spritePathLabel),
+            file || src || TextOf(textKeys.sprites.missingSprite),
+        ].join(separators.colon + separators.space)),
+        El(tags.div, strings.empty, [
+            TextOf(textKeys.sprites.spriteSourceLabel),
+            sourceLabel || strings.empty,
+        ].join(separators.colon + separators.space)),
+        dims,
+    );
+    wrap.append(meta);
+    CustomModal({
+        title: TextOf(textKeys.sprites.spriteViewerTitle, { label }),
+        confirm: TextOf(textKeys.sprites.spriteClose),
+        fill: (box) =>
+        {
+            box.append(wrap);
+            return {
+                read: () => true,
+                focus: (confirm) => confirm?.focus(),
+                enterConfirms: true,
+            };
+        },
+    });
+}
+
+/** Attaches HTML5 dragstart payload data to a gallery tile so Inspector dropzones accept it. */
+export function BindTileDragPayload(tile, entry)
+{
+    const mime = config.dragKindMimes[entry?.kind];
+    if (!mime)
+    {
+        return;
+    }
+    tile.draggable = true;
+    tile.addEventListener(events.dragStart, (event) =>
+    {
+        if (!event.dataTransfer)
+        {
+            return;
+        }
+        event.dataTransfer.setData(mime, entry.id);
+        event.dataTransfer.setData(dragMime.text, entry.id);
+    });
+}

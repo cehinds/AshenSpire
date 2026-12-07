@@ -123,12 +123,39 @@ function classDefaultDeckCardIds(classId)
     });
 }
 
+function characterOverrideDeckCardIds(classId)
+{
+    const override = (state.characterOverrides || []).find(
+        (row) => !row.enemy && (row.id === classId || row.classId === classId),
+    );
+    const entries = override?.deck?.entries;
+    if (!Array.isArray(entries) || entries.length === numbers.zero)
+    {
+        return [];
+    }
+    return entries.flatMap((row) =>
+    {
+        const id = row?.cardId;
+        if (!id || !registries.cards.has(id))
+        {
+            return [];
+        }
+        const count = Math.max(numbers.one, Number(row.copies) || numbers.one);
+        return Array.from({ length: count }, () => id);
+    });
+}
+
 function resolveDeckCards(classId, pinnedDeckId)
 {
     if (pinnedDeckId)
     {
         const pinned = resolveStudioDeck(state, pinnedDeckId);
         return liveCardsFromDeck(pinned);
+    }
+    const charCards = characterOverrideDeckCardIds(classId);
+    if (charCards.length > numbers.zero)
+    {
+        return charCards;
     }
     const decks = state.customDecks || [];
     const active = decks.find((deck) => deck.isActiveDeckList)
