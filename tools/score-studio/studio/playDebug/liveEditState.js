@@ -35,7 +35,14 @@ const KIND_LIVE = 'live';
 const TEXT_ROOT = 'workspaceHosted.live';
 const NONE = 0;
 const ONE = 1;
-const { refusals, logLevels, logSource, texts, entryStates, draftSync } = timing;
+const {
+    refusals,
+    logLevels,
+    logSource,
+    texts,
+    entryStates,
+    draftSync,
+} = timing;
 const ENTRY_KEPT = entryStates.kept;
 const ENTRY_SETTLED = entryStates.settled;
 const ENTRY_REVERTED = entryStates.reverted;

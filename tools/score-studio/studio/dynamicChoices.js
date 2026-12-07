@@ -73,7 +73,8 @@ export function StanceEntries()
     return entries
         .filter((entry) => entry && typeof entry.id === STRING_TYPE)
         .slice()
-        .sort((first, second) => String(first.name || first.id).localeCompare(String(second.name || second.id)));
+        .sort((first, second) => String(first.name || first.id)
+            .localeCompare(String(second.name || second.id)));
 }
 
 /** Picker choices for stances: { value, label, hint }. */

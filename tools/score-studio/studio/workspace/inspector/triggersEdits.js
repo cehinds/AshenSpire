@@ -333,7 +333,8 @@ export function SetTriggerCadence(def, index, mode, counts = {})
     if (mode === cadenceModes.both)
     {
         const perTurn = ClampTriggerCount(limitKey, counts.perTurn ?? currentTurn);
-        const rawCombat = ClampTriggerCount(limitKey, counts.perCombat ?? Math.max(currentCombat, perTurn + MIN_LIMIT));
+        const defaultCombat = Math.max(currentCombat, perTurn + MIN_LIMIT);
+        const rawCombat = ClampTriggerCount(limitKey, counts.perCombat ?? defaultCombat);
         const perCombat = rawCombat > perTurn
             ? rawCombat
             : ClampTriggerCount(limitKey, perTurn + MIN_LIMIT);

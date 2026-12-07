@@ -88,7 +88,9 @@ function changeAttributeClause(effect)
         ? effect.amount
         : DEFAULT_AMOUNT;
     const isNegative = rawAmount < 0;
-    const isSelf = !effect.target || effect.target === SELF_TARGET || effect.target === OWNER_TARGET;
+    const isSelf = !effect.target
+        || effect.target === SELF_TARGET
+        || effect.target === OWNER_TARGET;
     const templateKey = isSelf
         ? (isNegative
             ? CHANGE_ATTR_CLAUSES.selfLose
@@ -100,7 +102,9 @@ function changeAttributeClause(effect)
         ? CHANGE_ATTR_CLAUSES.thisTurn
         : CHANGE_ATTR_CLAUSES.thisCombat;
     const duration = optionalText(OP_CLAUSES_PREFIX, durationKey) || '';
-    const attribute = AttributeLabel(effect.attribute) || effect.attribute || clauseText.fallbackAttribute();
+    const attribute = AttributeLabel(effect.attribute)
+        || effect.attribute
+        || clauseText.fallbackAttribute();
     return optionalText(
         OP_CLAUSES_PREFIX,
         templateKey,

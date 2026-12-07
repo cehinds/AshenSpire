@@ -322,11 +322,16 @@ function upgradeTriggerRows(def)
             triggerIndex,
             LIMIT_PER_COMBAT,
         );
-        return [
-            ...effectRows,
-            ...(turnLimitRow ? [turnLimitRow] : []),
-            ...(combatLimitRow ? [combatLimitRow] : []),
-        ];
+        const rows = [...effectRows];
+        if (turnLimitRow)
+        {
+            rows.push(turnLimitRow);
+        }
+        if (combatLimitRow)
+        {
+            rows.push(combatLimitRow);
+        }
+        return rows;
     });
 }
 

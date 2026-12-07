@@ -115,7 +115,9 @@ function effectTypeButton(binding, row, part)
                     {
                         return;
                     }
-                    binding.edit((def) => ReplaceTriggerEffect(def, row.index, part.doIndex, featureValue));
+                    binding.edit(
+                        (def) => ReplaceTriggerEffect(def, row.index, part.doIndex, featureValue),
+                    );
                     binding.announce(triggerWords(wordIds.effectChanged, {
                         [tokens.name]: labelOf(choices, featureValue),
                     }));
@@ -163,9 +165,14 @@ function countButton(binding, row, part)
                         ? `${triggerGlyphs.plus}${value}`
                         : String(value),
                 },
-                () => binding.edit(
-                    (def) => SetTriggerCount(def, row.index, part.doIndex, count.field, value, rangeKey),
-                ),
+                () => binding.edit((def) => SetTriggerCount(
+                    def,
+                    row.index,
+                    part.doIndex,
+                    count.field,
+                    value,
+                    rangeKey,
+                )),
             );
         },
     });
@@ -234,9 +241,13 @@ function durationButton(binding, row, part)
     {
         event.stopPropagation();
         const next = !current;
-        binding.edit(
-            (def) => SetTriggerEffectField(def, row.index, part.doIndex, effectFields.thisTurn, next),
-        );
+        binding.edit((def) => SetTriggerEffectField(
+            def,
+            row.index,
+            part.doIndex,
+            effectFields.thisTurn,
+            next,
+        ));
         binding.announce(triggerWords(wordIds.changed, {
             [tokens.name]: part.name,
             [tokens.value]: nextLabel,

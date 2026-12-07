@@ -12,7 +12,11 @@ import { CommitTagWeight } from '../../tagWeightEdit.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 
 const { effects, triggersSection } = inspector;
-const { fields: effectFields, defaults: effectDefaults, opGroups } = effects;
+const {
+    fields: effectFields,
+    defaults: effectDefaults,
+    opGroups,
+} = effects;
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const KIND_SEPARATOR = effects.kindSeparator;
 const NO_COUNT = effectDefaults.noCount;

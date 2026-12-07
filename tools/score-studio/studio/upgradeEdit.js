@@ -57,14 +57,18 @@ export function UpgradedView(definition)
 {
     const upgrade = definition.upgrade || {};
     const triggers = upgrade.triggers ?? definition.triggers;
-    return {
+    const view = {
         ...definition,
         ...upgrade,
         effects: upgrade.effects ?? definition.effects,
-        ...(triggers != null ? { triggers } : {}),
         keywords: upgrade.keywords ?? definition.keywords ?? [],
         textTemplate: upgrade.textTemplate ?? definition.textTemplate,
     };
+    if (triggers != null)
+    {
+        view.triggers = triggers;
+    }
+    return view;
 }
 
 export function UpgradeCostOf(definition, pool)
@@ -166,7 +170,11 @@ export function SetUpgradeTriggerLimit(
     {
         return;
     }
-    const { perCombat, perTurn, once } = LIMIT_FIELDS;
+    const {
+        perCombat,
+        perTurn,
+        once,
+    } = LIMIT_FIELDS;
     if (value === null || value === '' || value === undefined)
     {
         if (limitKind === perCombat)
@@ -341,7 +349,11 @@ export function SyncUpgradeFromBase(definition)
                 const prev = oldTriggers[tIdx];
                 if (prev && prev.on === next.on)
                 {
-                    const { perCombat, perTurn, once } = LIMIT_FIELDS;
+                    const {
+        perCombat,
+        perTurn,
+        once,
+    } = LIMIT_FIELDS;
                     if (prev[perCombat] !== undefined)
                     {
                         next[perCombat] = prev[perCombat];

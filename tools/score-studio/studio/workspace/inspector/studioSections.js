@@ -26,7 +26,12 @@ import {
     UpgradeRows,
 } from './studioViewModel.js';
 
-const { classes, tags, attributes, studioSections } = inspector;
+const {
+    classes,
+    tags,
+    attributes,
+    studioSections,
+} = inspector;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const ART_SECTION = 'art';
 const UPGRADES_SECTION = studioSections.upgradesId;
@@ -68,9 +73,15 @@ function labelNode(card, sectionId)
     const sync = sectionId === UPGRADES_SECTION
         ? UpgradeSyncLink(card)
         : null;
-    const leading = sectionId === UPGRADES_SECTION
-        ? [UpgradeAddLink(card), ...(sync ? [sync] : [])]
-        : [];
+    const leading = [];
+    if (sectionId === UPGRADES_SECTION)
+    {
+        leading.push(UpgradeAddLink(card));
+        if (sync)
+        {
+            leading.push(sync);
+        }
+    }
     DecorateSectionLabel(label, sectionId, card, leading);
     return label;
 }

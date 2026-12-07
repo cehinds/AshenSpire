@@ -26,7 +26,15 @@ import { ListHead, ListTracks } from './galleryListRow.js';
 import { RenderTile } from './galleryTile.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
 
-const { classes, tags, selectors, modes, kinds, limits, layout } = gallery;
+const {
+    classes,
+    tags,
+    selectors,
+    modes,
+    kinds,
+    limits,
+    layout,
+} = gallery;
 const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
 const { cards: CARDS_VIEW, list: LIST_VIEW } = galleryViews.views;
 const LIST_WIDTHS = galleryViews.list.widthsProperty;

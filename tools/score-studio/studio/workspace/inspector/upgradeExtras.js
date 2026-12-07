@@ -18,7 +18,12 @@ import { EffectName } from './effectsViewModel.js';
 import { StudioEdits } from './studioEdits.js';
 import { EditWordsModal } from './textModal.js';
 
-const { tags, classes, glyphs, studioSections } = inspector;
+const {
+    tags,
+    classes,
+    glyphs,
+    studioSections,
+} = inspector;
 const { upgradeExtras } = studioSections;
 const UPGRADE_TEXT = 'workspaceInspector.studio.upgrade';
 

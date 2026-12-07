@@ -112,7 +112,11 @@ function countFieldFor(effect)
 
 function countOf(effect)
 {
-    const { field, signed, rangeKey } = countFieldFor(effect);
+    const {
+        field,
+        signed,
+        rangeKey,
+    } = countFieldFor(effect);
     const raw = effect[field];
     if (raw === undefined)
     {
@@ -146,9 +150,15 @@ function effectPart(effect, doIndex)
 {
     const isStatus = effect.op === effects.statusOp;
     const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
+    const fallbackTarget = hasTarget
+        ? effectDefaults.target
+        : null;
     const targetValue = effect.target !== undefined
         ? effect.target
-        : (hasTarget ? effectDefaults.target : null);
+        : fallbackTarget;
+    const hitsValue = Number.isFinite(effect.hits)
+        ? effect.hits
+        : effectDefaults.hits;
     return {
         doIndex,
         op: effect.op,
@@ -196,7 +206,7 @@ function effectPart(effect, doIndex)
             ? (effect.pile || effectDefaults.pile)
             : null,
         hits: effect.op === DAMAGE_OP
-            ? (Number.isFinite(effect.hits) ? effect.hits : effectDefaults.hits)
+            ? hitsValue
             : null,
         random: RANDOM_FLAG_OPS.has(effect.op)
             ? Boolean(effect.random)
@@ -433,16 +443,19 @@ function warningsOf(trigger)
                 },
             });
         }
-        if (effect.op === CHANGE_ATTRIBUTE_OP && (!effect.attribute || !attrIds.has(effect.attribute)))
+        const isMissingAttr = effect.op === CHANGE_ATTRIBUTE_OP
+            && (!effect.attribute || !attrIds.has(effect.attribute));
+        if (isMissingAttr)
         {
             const firstAttr = attributes[0];
+            const firstAttrName = firstAttr?.label || firstAttr?.id;
             warnings.push({
                 code: codes.missingAttribute,
                 message: effect.attribute
                     ? warningWords(warnWords.missingAttribute, { name: effect.attribute })
                     : warningWords(warnWords.missingAttributeEmpty),
                 fixLabel: firstAttr
-                    ? warningWords(warnWords.missingAttributeFix, { name: firstAttr.label || firstAttr.id })
+                    ? warningWords(warnWords.missingAttributeFix, { name: firstAttrName })
                     : null,
                 fix: firstAttr
                     ? {
@@ -454,16 +467,19 @@ function warningsOf(trigger)
                     : null,
             });
         }
-        if (effect.op === ENTER_STANCE_OP && (!effect.stance || !stanceIds.has(effect.stance)))
+        const isMissingStance = effect.op === ENTER_STANCE_OP
+            && (!effect.stance || !stanceIds.has(effect.stance));
+        if (isMissingStance)
         {
             const firstStance = stances[0];
+            const firstStanceName = firstStance?.name || firstStance?.id;
             warnings.push({
                 code: codes.missingStance,
                 message: effect.stance
                     ? warningWords(warnWords.missingStance, { name: effect.stance })
                     : warningWords(warnWords.missingStanceEmpty),
                 fixLabel: firstStance
-                    ? warningWords(warnWords.missingStanceFix, { name: firstStance.name || firstStance.id })
+                    ? warningWords(warnWords.missingStanceFix, { name: firstStanceName })
                     : null,
                 fix: firstStance
                     ? {

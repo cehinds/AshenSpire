@@ -18,7 +18,11 @@ import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
 import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
 
 const { effects, triggersSection } = inspector;
-const { fields: effectFields, defaults: effectDefaults, opGroups } = effects;
+const {
+    fields: effectFields,
+    defaults: effectDefaults,
+    opGroups,
+} = effects;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
 const NO_PARTS = {};
 const UNIT_MULTIPLIER = effectDefaults.multiplier;
@@ -116,6 +120,9 @@ function countOf(def, effect, index, deps)
         return null;
     }
     const isNumber = typeof raw === 'number' && Number.isFinite(raw);
+    const numberText = signed && raw > 0
+        ? `${PLUS_GLYPH}${raw}`
+        : String(raw);
     return {
         field,
         rangeKey,
@@ -124,7 +131,7 @@ function countOf(def, effect, index, deps)
             ? raw
             : null,
         text: isNumber
-            ? (signed && raw > 0 ? `${PLUS_GLYPH}${raw}` : String(raw))
+            ? numberText
             : effectsWords('formula'),
         editable: isNumber,
     };
@@ -151,7 +158,11 @@ function pointsOf(chip, deps)
 
 function rowOf(def, listed, scores, deps)
 {
-    const { effect, index, position } = listed;
+    const {
+        effect,
+        index,
+        position,
+    } = listed;
     const isStatus = effect.op === effects.statusOp;
     const id = isStatus
         ? effect.status

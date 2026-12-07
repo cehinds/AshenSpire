@@ -325,7 +325,10 @@ function triggerHeaderActions(binding, row, totalTriggers)
                 () =>
                 {
                     binding.edit((def) => MoveTriggerIn(def, row.index, -1));
-                    binding.announce(triggerWords(wordIds.reordered, { [tokens.name]: row.eventText }));
+                    binding.announce(triggerWords(
+                        wordIds.reordered,
+                        { [tokens.name]: row.eventText },
+                    ));
                 },
                 '',
                 row.index === 0,
@@ -336,7 +339,10 @@ function triggerHeaderActions(binding, row, totalTriggers)
                 () =>
                 {
                     binding.edit((def) => MoveTriggerIn(def, row.index, 1));
-                    binding.announce(triggerWords(wordIds.reordered, { [tokens.name]: row.eventText }));
+                    binding.announce(triggerWords(
+                        wordIds.reordered,
+                        { [tokens.name]: row.eventText },
+                    ));
                 },
                 '',
                 row.index === totalTriggers - 1,
@@ -350,7 +356,10 @@ function triggerHeaderActions(binding, row, totalTriggers)
             () =>
             {
                 binding.edit((def) => DuplicateTriggerIn(def, row.index));
-                binding.announce(triggerWords(wordIds.duplicated, { [tokens.name]: row.eventText }));
+                binding.announce(triggerWords(
+                    wordIds.duplicated,
+                    { [tokens.name]: row.eventText },
+                ));
             },
         ),
         actionIconButton(
@@ -700,7 +709,10 @@ function chipBodyNodes(binding, row, item)
         const range = conditionRanges.everyNth;
         return [
             El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.everyPrefix)),
-            chipParamButton(`${inner.n}`, chipWord(chipUiIds.changeIntervalTip), (anchor) => ValuePicker(
+            chipParamButton(
+                `${inner.n}`,
+                chipWord(chipUiIds.changeIntervalTip),
+                (anchor) => ValuePicker(
                 anchor,
                 EVERY_NTH_CHOICES,
                 inner.n,
@@ -1151,7 +1163,13 @@ function runWarningFix(binding, row, fix)
     }
     if (fix.action === actions.setField)
     {
-        binding.edit((def) => SetTriggerEffectField(def, row.index, fix.doIndex, fix.field, fix.value));
+        binding.edit((def) => SetTriggerEffectField(
+            def,
+            row.index,
+            fix.doIndex,
+            fix.field,
+            fix.value,
+        ));
     }
 }
 
@@ -1165,7 +1183,8 @@ function warningsBanner(binding, row)
     for (const warning of row.warnings)
     {
         const line = El(tags.div, triggerClasses.warningRow);
-        line.append(El(tags.span, triggerClasses.warningText, joinClasses(WARNING_GLYPH, warning.message)));
+        const warnText = joinClasses(WARNING_GLYPH, warning.message);
+        line.append(El(tags.span, triggerClasses.warningText, warnText));
         if (warning.fixLabel && warning.fix)
         {
             const fixBtn = El(tags.button, triggerClasses.warningFix, warning.fixLabel);
@@ -1339,9 +1358,11 @@ export function TriggerRowNodes(binding)
         ];
     }
     const notice = customTextSyncNotice(binding);
-    return [
-        ...list.map((row) => triggerBlock(binding, row, list.length)),
-        ...(notice ? [notice] : []),
-        footerAddBar(binding),
-    ];
+    const nodes = list.map((row) => triggerBlock(binding, row, list.length));
+    if (notice)
+    {
+        nodes.push(notice);
+    }
+    nodes.push(footerAddBar(binding));
+    return nodes;
 }

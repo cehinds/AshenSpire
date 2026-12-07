@@ -195,7 +195,10 @@ function statusParamPicker(card, row)
                 return;
             }
             FeatureEdits.setStatus(card.id, row.index, status);
-            ToastWithUndo(effectsWords('status', { name: row.name, value: labelOf(choices, status) }));
+            ToastWithUndo(effectsWords('status', {
+                name: row.name,
+                value: labelOf(choices, status),
+            }));
         },
         { placeholder: effectsWords('searchStatus') },
     );
@@ -302,13 +305,22 @@ function countControl(card, row)
         onChange: (typed) =>
         {
             const value = ClampCount(rangeKey, typed);
-            edit(row, row.count.field === effects.stacksField ? effects.stacksField : effects.amountField, {
+            const editField = row.count.field === effects.stacksField
+                ? effects.stacksField
+                : effects.amountField;
+            edit(row, editField, {
                 current: row.count.value,
                 value,
                 shown: row.count.signed && value > 0
                     ? `${PLUS_GLYPH}${value}`
                     : value,
-                run: () => FeatureEdits.setCount(card.id, row.index, row.count.field, value, rangeKey),
+                run: () => FeatureEdits.setCount(
+                    card.id,
+                    row.index,
+                    row.count.field,
+                    value,
+                    rangeKey,
+                ),
             });
         },
     });
