@@ -1,9 +1,10 @@
 // Full Character record hydration, editing, undo/redo persistence, create/duplicate/delete, and
 // flat-field sync with Studio's generic Character kind store and Code JSON documents.
 import rawCharacters from '../../../../../games/ashenspire/packs/core/characters.json' with { type: 'json' };
+import { ActiveAttributeIds } from '../../../../../src/model/attributeCatalog.js';
 import config from './characterConfig.json' with { type: 'json' };
 import { state } from '../../studioState.js';
-import { registries } from '../../studioCore.js';
+import { registries, studioRegistries } from '../../studioCore.js';
 import { PushHistory } from '../../history.js';
 import { SaveDraft, WriteDraftNow } from '../../draft.js';
 import { SyncAllViews } from '../../views.js';
@@ -64,8 +65,12 @@ function readAttributes(raw, override)
 {
     const base = raw?.attributes ?? {};
     const custom = override?.attributes ?? {};
+    const activeIds = ActiveAttributeIds(studioRegistries);
+    const keys = activeIds.length
+        ? activeIds
+        : attributeKeys;
     const result = {};
-    for (const key of attributeKeys)
+    for (const key of keys)
     {
         const candidate = custom[key] ?? base[key];
         result[key] = Number.isFinite(Number(candidate))

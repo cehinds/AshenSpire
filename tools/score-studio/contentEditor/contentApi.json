@@ -113,7 +113,14 @@
     "stepLabel": "Build content tables",
     "rules": [
       {
-        "pathPattern": "^content/source/(attributes|derivedStatRules|attributeRules)\\.json$",
+        "pathPattern": "^content/source/(attributes|attributeRules|derivedStatRules|creationModes|spellTraditions|fixCoreMechanics)\\.json$",
+        "stepLabels": [
+          "Build content tables",
+          "Build game packs"
+        ]
+      },
+      {
+        "pathPattern": "^content/source/(equipMods|equipmentRequirements|weapons|outfits)\\.csv$",
         "stepLabels": [
           "Build content tables"
         ]
@@ -134,12 +141,18 @@
         ]
       },
       {
-        "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|cards|resourceVariants)\\.json$",
+        "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|cards|resourceVariants|stats)\\.json$",
         "stepLabels": [
           "Build game packs",
           "Build combat power table",
           "Build level lists",
           "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^(engine/modules/characters/defaults\\.json|games/ashenspire/packs/core/(characters|enemies)/.*\\.json)$",
+        "stepLabels": [
+          "Build game packs"
         ]
       }
     ],

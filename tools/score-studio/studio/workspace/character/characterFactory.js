@@ -1,5 +1,6 @@
 // Pure factory for creating or duplicating custom Character records (kept free of UI/view
 // imports so kindStores.js can register it early without circular module graphs).
+import { ActiveAttributeIds } from '../../../../../src/model/attributeCatalog.js';
 import config from './characterConfig.json' with { type: 'json' };
 
 const {
@@ -93,7 +94,11 @@ export function CreateCustomCharacterRecord(base, takenIds)
 {
     const id = uniqueId(base?.name, takenIds);
     const isEnemy = Boolean(base?.enemy);
-    const baseAttrs = Object.fromEntries(attributeKeys.map((key) => [key, defaults.level]));
+    const activeIds = ActiveAttributeIds();
+    const keys = activeIds.length
+        ? activeIds
+        : attributeKeys;
+    const baseAttrs = Object.fromEntries(keys.map((key) => [key, defaults.level]));
     return {
         id,
         name: base?.name || id,

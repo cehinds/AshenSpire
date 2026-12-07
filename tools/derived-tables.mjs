@@ -14,7 +14,6 @@ import { resolveGameAuthor, enemyAttributeTotal, enemyPools, enemyItemBonuses, e
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'games/ashenspire/derived');
-const ATTRS = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
 
 // An enemy sheet's stats.hp replaces the attribute and level HP, so the table shows it instead.
 function hpSummary(row, hpTerms, derivedHp)
@@ -38,6 +37,7 @@ function hpSummary(row, hpTerms, derivedHp)
 export function buildDerivedTables() {
   const profile = resolveGameAuthor(JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/game.json'), 'utf8')), loadGameProfileCatalog());
   const s = characterSettings(profile.modules), g = profile.modules.gear, c = profile.content, r = s.statRules.hp;
+  const ATTRS = s.attributeFill?.defaultPriority || ['might', 'agility', 'constitution', 'mind'];
   const gear = new Map(c.gear.map(i => [i.id, i])), relics = new Map(c.enemyRelics.map(x => [x.id, x])), cards = new Map(c.cards.map(x => [x.id, x]));
   const players = c.characters.filter(x => x.tags.includes('character.player'));
   const enemyRows = new Map(c.enemies.map(e => [e.id, e]));
@@ -53,8 +53,11 @@ export function buildDerivedTables() {
     }
     const attributes = Object.fromEntries(ATTRS.map(k => [k, { own: own[k], bonuses: sources[k], total: enemyAttributeTotal(row, s, k, own[k], bonus) }]));
     const t = k => attributes[k].total;
-    const hpTerms = { base: rule.pools.hp, constitution: t('constitution') * r.constitution, strength: t('strength') * r.strength,
-      dexterity: t('dexterity') * r.dexterity, wisdom: t('wisdom') * r.wisdom, intelligence: t('intelligence') * r.intelligence, level: (level - 1) * r.perLevel };
+    const hpTerms = {
+      base: rule.pools.hp,
+      ...Object.fromEntries(ATTRS.map(k => [k, t(k) * (r[k] || 0)])),
+      level: (level - 1) * (r.perLevel || 0),
+    };
     const pools = enemyPools({ ...row, resolvedAttributes: own }, s, level, bonus);
     const hp = hpSummary(row, hpTerms, pools.hp);
     const deck = source.tags.includes('character.player') ? resolveCharacterDeck(source, c, g, s.cardPoolRules) : row.defaultDeck;

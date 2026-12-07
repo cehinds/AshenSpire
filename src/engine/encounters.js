@@ -20,6 +20,7 @@ import { eligibleWeaponArts } from '../model/armamentTrading.js';
 import { carriedIds } from '../model/loadout.js';
 import { skillSchools, rarityUnlockedAt } from '../model/skills.js';
 import { cardRewardPlan } from '../model/rewardplan.js';
+import { EvaluateRewardRules } from '../model/rewardRules.js';
 
 // ---------------------------------------------------------------------------
 // Encounters
@@ -59,6 +60,31 @@ export function rollRuneReward(registries, rng, pool, relicIds) {
   const range = registries.balance.rewards.cinders[pool];
   const base = rng.int('misc', range[0], range[1]);
   return Math.floor(base * passiveMult(registries, relicIds, 'runeGainMult'));
+}
+
+/**
+ * Evaluate composable reward rules (`balance.rewards.customRules`), named loot tables,
+ * and per-enemy drop overrides (`balance.rewards.enemyDrops`) for a combat victory or event.
+ */
+export function rollDynamicCombatRewards(registries, rng, run, context = {}) {
+  const rewardsConfig = registries?.balance?.rewards || {};
+  const state = run ? (run.rewardRuleState ||= {}) : {};
+  return EvaluateRewardRules({
+    rewardsConfig,
+    event: context.event || 'combatWon',
+    context: {
+      act: run?.actNumber ?? 1,
+      floor: run?.floor ?? 1,
+      classId: run?.class ?? 'reaver',
+      pool: context.pool || 'normal',
+      enemyIds: context.enemyIds || [],
+      resetFightCounters: true,
+      ...context,
+    },
+    rng,
+    state,
+    includeBaseRewards: Boolean(context.includeBaseRewards),
+  });
 }
 
 // The door's rarity odds live in the model (model/rewardOdds.js), so a reader

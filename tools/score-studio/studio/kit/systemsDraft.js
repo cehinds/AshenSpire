@@ -1,0 +1,159 @@
+// tools/score-studio/studio/kit/systemsDraft.js — config-driven crash-safe localStorage draft
+// persistence and Ctrl+Z / Ctrl+Y keyboard Undo/Redo binding for Dynamic Systems Studio tabs.
+import systemsConfig from './systemsStudio.json' with { type: 'json' };
+
+const STORAGE_PREFIX = systemsConfig.draftStoragePrefix;
+const UNDO_KEY = systemsConfig.shortcuts.undoKey;
+const REDO_KEY = systemsConfig.shortcuts.redoKey;
+const TEXT_INPUT_TAGS = new Set(systemsConfig.shortcuts.textEntryTags);
+const NON_TEXT_INPUT_TYPES = new Set(systemsConfig.shortcuts.nonTextInputTypes);
+
+function storageAvailable()
+{
+    try
+    {
+        return typeof globalThis.localStorage !== 'undefined' && globalThis.localStorage !== null;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+/** Persist a crash-safe JSON draft snapshot under `draftKey`. */
+export function SaveSystemsDraft(draftKey, payload)
+{
+    if (!storageAvailable() || !draftKey)
+    {
+        return false;
+    }
+    try
+    {
+        globalThis.localStorage.setItem(
+            `${STORAGE_PREFIX}${draftKey}`,
+            JSON.stringify({ savedAt: Date.now(), payload }),
+        );
+        return true;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+/** Load a previously autosaved draft (`{ savedAt, payload }`) or null. */
+export function LoadSystemsDraft(draftKey)
+{
+    if (!storageAvailable() || !draftKey)
+    {
+        return null;
+    }
+    try
+    {
+        const raw = globalThis.localStorage.getItem(`${STORAGE_PREFIX}${draftKey}`);
+        if (!raw)
+        {
+            return null;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || parsed.payload === undefined)
+        {
+            return null;
+        }
+        return parsed;
+    }
+    catch
+    {
+        return null;
+    }
+}
+
+/** Clear a saved draft once changes are saved to disk or reverted. */
+export function ClearSystemsDraft(draftKey)
+{
+    if (!storageAvailable() || !draftKey)
+    {
+        return;
+    }
+    try
+    {
+        globalThis.localStorage.removeItem(`${STORAGE_PREFIX}${draftKey}`);
+    }
+    catch
+    {
+        // Ignore quota/privacy-mode errors.
+    }
+}
+
+function isTextEntryElement(element)
+{
+    if (!element)
+    {
+        return false;
+    }
+    if (element.isContentEditable)
+    {
+        return true;
+    }
+    if (TEXT_INPUT_TAGS.has(element.tagName))
+    {
+        const type = String(element.type || '').toLowerCase();
+        return !NON_TEXT_INPUT_TYPES.has(type);
+    }
+    return false;
+}
+
+function isPanelVisible(panelId)
+{
+    const panel = document.getElementById(panelId);
+    if (!panel || !panel.isConnected)
+    {
+        return false;
+    }
+    const style = globalThis.getComputedStyle?.(panel);
+    if (style && (style.display === 'none' || style.visibility === 'hidden'))
+    {
+        return false;
+    }
+    const rect = panel.getBoundingClientRect?.();
+    return Boolean(rect && rect.width > 0 && rect.height > 0);
+}
+
+const boundPanels = new Set();
+
+/**
+ * Bind Ctrl+Z / Cmd+Z (Undo) and Ctrl+Y / Cmd+Shift+Z (Redo) for a Systems Studio panel.
+ * Fires only while the panel is visible and focus is not inside a text-entry control.
+ */
+export function BindSystemsUndoShortcuts(panelId, { onUndo, onRedo })
+{
+    if (typeof document === 'undefined' || !panelId || boundPanels.has(panelId))
+    {
+        return;
+    }
+    boundPanels.add(panelId);
+    document.addEventListener('keydown', event =>
+    {
+        const mod = event.ctrlKey || event.metaKey;
+        if (!mod || event.altKey)
+        {
+            return;
+        }
+        const key = String(event.key || '').toLowerCase();
+        if (key !== UNDO_KEY && key !== REDO_KEY)
+        {
+            return;
+        }
+        if (isTextEntryElement(document.activeElement) || !isPanelVisible(panelId))
+        {
+            return;
+        }
+        const isRedo = key === REDO_KEY || (key === UNDO_KEY && event.shiftKey);
+        const handled = isRedo ? onRedo?.() : onUndo?.();
+        if (handled)
+        {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    });
+}

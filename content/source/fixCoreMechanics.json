@@ -3,16 +3,27 @@
   "enabled": true,
   "spellTraditionsVersion": 1,
   "statusCaps": "none",
-  "ward": { "$feature": "ward", "part": "combat" },
+  "ward": {
+    "$feature": "ward",
+    "part": "combat"
+  },
   "ratings": {
-    "prAttributes": ["intelligence", "wisdom"]
+    "prAttributes": [
+      "mind"
+    ]
   },
   "defaultTags": [
     "defense:wardProtection",
     "defense:poiseProtection"
   ],
-  "poise": { "$feature": "poise", "part": "combat" },
-  "staggered": { "$feature": "staggered", "part": "combat" },
+  "poise": {
+    "$feature": "poise",
+    "part": "combat"
+  },
+  "staggered": {
+    "$feature": "staggered",
+    "part": "combat"
+  },
   "counter": {
     "returnFraction": 0.5,
     "poiseFraction": 0.2,
@@ -68,7 +79,9 @@
   },
   "pierce": {
     "blockIgnoredPerStack": 1,
-    "builtInElements": ["lightning"],
+    "builtInElements": [
+      "lightning"
+    ],
     "skinStatus": "stoneHide",
     "earthSource": "earth"
   },
@@ -127,7 +140,11 @@
         "enabled": false,
         "resource": "stamina",
         "change": 1,
-        "skip": ["cantrip", "manaOnly", "xCost"]
+        "skip": [
+          "cantrip",
+          "manaOnly",
+          "xCost"
+        ]
       },
       {
         "id": "preparedStamina",
@@ -137,7 +154,9 @@
         "when": "prepared",
         "minimum": 1,
         "keepAtOrBelowMinimum": true,
-        "skip": ["xCost"]
+        "skip": [
+          "xCost"
+        ]
       },
       {
         "id": "preparedMana",
@@ -211,7 +230,10 @@
         "$feature": "vulnerable",
         "part": "coreOverride"
       },
-      "staggered": { "$feature": "staggered", "part": "coreOverride" }
+      "staggered": {
+        "$feature": "staggered",
+        "part": "coreOverride"
+      }
     }
   },
   "enemyHealBlockCost": 3,
@@ -245,7 +267,10 @@
       "burnAttribute": "intelligence",
       "burnMin": 1
     },
-    "burn": { "$feature": "burn", "part": "coreElement" },
+    "burn": {
+      "$feature": "burn",
+      "part": "coreElement"
+    },
     "lightning": {
       "chainMultiplier": 0.5,
       "shockAttributes": [
@@ -253,7 +278,10 @@
         "wisdom"
       ]
     },
-    "shock": { "$feature": "shock", "part": "coreElement" },
+    "shock": {
+      "$feature": "shock",
+      "part": "coreElement"
+    },
     "divine": {
       "healAttribute": "wisdom",
       "cleanseAttribute": "wisdom",
@@ -269,11 +297,20 @@
     "frost": {
       "chillBase": 1,
       "chillIntPerExtra": 3,
-      "chillDamageDealtPerStack": { "$feature": "chill", "value": "values.damageDealtPerStack" },
-      "chillStacksPerStaminaLoss": { "$feature": "chill", "value": "values.stacksPerStaminaLoss" },
+      "chillDamageDealtPerStack": {
+        "$feature": "chill",
+        "value": "values.damageDealtPerStack"
+      },
+      "chillStacksPerStaminaLoss": {
+        "$feature": "chill",
+        "value": "values.stacksPerStaminaLoss"
+      },
       "chillDecayPerTurn": 1,
       "brittleMultiplier": 1.5,
-      "freezePlayerStaminaLoss": { "$feature": "freeze", "value": "values.playerStaminaLoss" }
+      "freezePlayerStaminaLoss": {
+        "$feature": "freeze",
+        "value": "values.playerStaminaLoss"
+      }
     },
     "force": {
       "magicShare": 0,

@@ -367,7 +367,7 @@
       "retreat"
     ],
     "points": {
-      "intelligence": 1
+      "mind": 1
     },
     "source": {
       "file": "content/source/weapons.csv",
@@ -386,7 +386,7 @@
       "regen"
     ],
     "points": {
-      "intelligence": 1
+      "mind": 1
     },
     "source": {
       "file": "content/source/weapons.csv",
@@ -444,7 +444,7 @@
       "insanity"
     ],
     "points": {
-      "intelligence": 1
+      "mind": 1
     },
     "source": {
       "file": "content/source/weapons.csv",
@@ -500,7 +500,7 @@
       "blight"
     ],
     "points": {
-      "wisdom": 1
+      "mind": 1
     },
     "source": {
       "file": "content/source/weapons.csv",

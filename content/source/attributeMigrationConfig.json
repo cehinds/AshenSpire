@@ -1,0 +1,32 @@
+{
+  "$note": "Data-driven defaults and sanitization rules for dynamic attribute migration plans (src/model/attributeMigration.js, tools/score-studio/studio/attributesStudio.js).",
+  "planName": "custom-n-to-m",
+  "defaultPolicy": "max",
+  "disclosure": "face",
+  "icon": "spark",
+  "startingValue": 1,
+  "initialOrder": 1,
+  "orderStep": 1,
+  "shortLabelLength": 3,
+  "firstSliceIndex": 0,
+  "capitalizeIndex": 0,
+  "capitalizeTailIndex": 1,
+  "minMappingRows": 1,
+  "spliceDeleteCount": 1,
+  "idSanitizePattern": "[^A-Za-z0-9_]",
+  "sourceSplitPattern": "[,+]",
+  "sourceJoinSeparator": ", ",
+  "senseTemplate": "Dynamic attribute {id}.",
+  "senseIdToken": "{id}",
+  "newRowIdPrefix": "stat",
+  "newRowLabelPrefix": "Stat ",
+  "newRowShortPrefix": "ST",
+  "palette": [
+    "#c0442a",
+    "#2e9e64",
+    "#b8860b",
+    "#4ea8de",
+    "#9b6dff",
+    "#e07a5f"
+  ]
+}

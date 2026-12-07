@@ -2,58 +2,119 @@
 // for both Player characters and Enemies, preserving scroll position across live edits.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { ComputeEnemyCR } from '../../../../../src/model/enemyCR.js';
+import { studioRegistries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
 import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
 import { HydrateCharacter } from './characterModel.js';
 import { CharacterActionToolbar } from './characterHeader.js';
-import { ActionButton, ExpandSection, TextOf } from './characterUiHelpers.js';
+import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
 import { BuildIdentitySection } from './characterIdentitySection.js';
 import { BuildStatsSection } from './characterStatsSection.js';
 import { BuildLoadoutSection } from './characterLoadoutSection.js';
 import { BuildDeckSection } from './characterDeckSection.js';
 import { BuildEnemySection } from './characterEnemySection.js';
 import { BuildSpritesSection } from './characterSpritesSection.js';
+import {
+    ActionButton,
+    OpenSection,
+    SetAllSectionsCollapsed,
+    TextOf,
+} from './characterUiHelpers.js';
 
-const {
-    tags,
-    attributes,
-    classes,
-    kindId,
-    characterKinds,
-    jumpOrder,
-    scrollOptions,
-    separators,
-    strings,
-} = config;
-const { jump: jKeys, sections: secKeys } = textKeys;
+const { tags, attributes, classes, kindId, tabs, scrollOptions, separators, strings } = config;
+const { sections: secKeys, nav: navKeys } = textKeys;
 const scrollByCharacter = new Map();
+const activeTabByCharacter = new Map();
+const focusModeByCharacter = new Map();
+const ALL_TAB = tabs.all;
 
-function findSectionNode(root, sectionId)
+function buildStickyNav(character, body, sectionDefs, activeTab, focusMode)
 {
-    return Array.from(root.children).find(
-        (child) => child.dataset?.[attributes.sectionData] === sectionId,
-    );
-}
-
-function buildJumpBar(character, root)
-{
-    const nav = El(tags.div, classes.jumpBar);
-    for (const key of jumpOrder)
+    const nav = El(tags.div, classes.stickyNav);
+    const summary = El(tags.div, classes.stickySummary);
+    const stats = El(tags.div, classes.stickyStats);
+    const derived = ComputeCharacterDerivedStats(character, studioRegistries);
+    const { hp, sp, mp } = derived.byId;
+    let displayHp = hp.total;
+    let enemyCr = null;
+    if (character.enemy)
     {
-        if (key === characterKinds.enemy && !character.enemy)
+        const enemyDef = studioRegistries.enemies?.has?.(character.id)
+            ? studioRegistries.enemies.get(character.id)
+            : { id: character.id, hp: [hp.total, hp.total], poiseMax: character.enemyProfile?.poiseMax ?? 0, attributes: character.attributes, moves: {} };
+        enemyCr = ComputeEnemyCR(enemyDef, studioRegistries.balance?.levels || {}, { level: character.level });
+        if (Number.isFinite(enemyCr.effectiveHp) && enemyCr.effectiveHp > 0)
         {
-            continue;
+            displayHp = enemyCr.effectiveHp;
         }
-        const sectionId = secKeys[key];
-        const pill = ActionButton(TextOf(jKeys[key]), classes.jumpPill, () =>
-        {
-            const target = findSectionNode(root, sectionId);
-            ExpandSection(sectionId, target);
-            target?.scrollIntoView?.(scrollOptions);
-        });
-        pill.dataset[attributes.jumpData] = key;
-        nav.append(pill);
     }
+    stats.append(
+        El(tags.span, classes.statPill, TextOf(navKeys.hpPill, { value: displayHp })),
+        El(tags.span, classes.statPill, TextOf(navKeys.spPill, { value: sp.total })),
+        El(tags.span, classes.statPill, TextOf(navKeys.mpPill, { value: mp.total })),
+    );
+    if (enemyCr)
+    {
+        stats.append(El(tags.span, classes.statPillCr, TextOf(navKeys.crPill, { value: enemyCr.cr })));
+    }
+    const allIds = sectionDefs.map((item) => item.id);
+    const foldBtns = El(tags.div, classes.stickyStats);
+    foldBtns.hidden = focusMode;
+    foldBtns.append(
+        ActionButton(TextOf(navKeys.expand), classes.ctlBtn, () =>
+        {
+            focusModeByCharacter.set(character.id, false);
+            activeTabByCharacter.set(character.id, ALL_TAB);
+            SetAllSectionsCollapsed(allIds, false);
+            DrawCharacterInspector(body);
+        }, TextOf(navKeys.expandTip)),
+        ActionButton(TextOf(navKeys.collapse), classes.ctlBtn, () =>
+        {
+            focusModeByCharacter.set(character.id, false);
+            activeTabByCharacter.set(character.id, ALL_TAB);
+            SetAllSectionsCollapsed(allIds, true);
+            DrawCharacterInspector(body);
+        }, TextOf(navKeys.collapseTip)),
+    );
+    summary.append(stats, foldBtns);
+
+    const jumpRow = El(tags.div, classes.jumpRow);
+    const allBtn = ActionButton(TextOf(navKeys.all), classes.jumpPill, () =>
+    {
+        focusModeByCharacter.set(character.id, false);
+        activeTabByCharacter.set(character.id, ALL_TAB);
+        DrawCharacterInspector(body);
+    });
+    allBtn.classList.toggle(classes.active, !focusMode && activeTab === ALL_TAB);
+    jumpRow.append(allBtn);
+    for (const item of sectionDefs)
+    {
+        const pill = ActionButton(item.short, classes.jumpPill, () =>
+        {
+            const alreadySelected = activeTabByCharacter.get(character.id) === item.id;
+            activeTabByCharacter.set(character.id, item.id);
+            if (alreadySelected)
+            {
+                focusModeByCharacter.set(character.id, !focusModeByCharacter.get(character.id));
+            }
+            OpenSection(item.id);
+            DrawCharacterInspector(body);
+            if (focusModeByCharacter.get(character.id))
+            {
+                body.scrollTop = 0;
+            }
+            else
+            {
+                const target = body.querySelector(`[data-ci-section="${item.id}"]`);
+                target?.scrollIntoView?.(scrollOptions);
+            }
+        });
+        pill.classList.toggle(classes.active, activeTab === item.id);
+        pill.dataset[attributes.jumpData] = item.key;
+        jumpRow.append(pill);
+    }
+    nav.append(summary, jumpRow);
     return nav;
 }
 
@@ -77,24 +138,40 @@ export function DrawCharacterInspector(body)
     {
         scrollByCharacter.set(character.id, body.scrollTop);
     }
-    const root = El(tags.div, classes.root);
-    const sections = [
-        CharacterActionToolbar(character),
-        buildJumpBar(character, root),
-        BuildIdentitySection(character),
-        BuildStatsSection(character),
-        BuildLoadoutSection(character),
-        BuildDeckSection(character),
+    const sectionDefs = [
+        { key: 'identity', id: secKeys.identity, short: TextOf(navKeys.identity), build: () => BuildIdentitySection(character) },
+        { key: 'stats', id: secKeys.stats, short: TextOf(navKeys.stats), build: () => BuildStatsSection(character) },
+        { key: 'loadout', id: secKeys.loadout, short: TextOf(navKeys.loadout), build: () => BuildLoadoutSection(character) },
+        { key: 'deck', id: secKeys.deck, short: TextOf(navKeys.deck), build: () => BuildDeckSection(character) },
+        ...(character.enemy
+            ? [{ key: 'enemy', id: secKeys.enemy, short: TextOf(navKeys.enemy), build: () => BuildEnemySection(character) }]
+            : []),
+        { key: 'sprites', id: secKeys.sprites, short: TextOf(navKeys.sprites), build: () => BuildSpritesSection(character) },
     ];
-    if (character.enemy)
+    let activeTab = activeTabByCharacter.get(character.id) || ALL_TAB;
+    if (activeTab !== ALL_TAB && !sectionDefs.some((item) => item.id === activeTab))
     {
-        sections.push(BuildEnemySection(character));
+        activeTab = ALL_TAB;
+        activeTabByCharacter.set(character.id, ALL_TAB);
+        focusModeByCharacter.set(character.id, false);
     }
-    sections.push(BuildSpritesSection(character));
-    root.append(...sections);
+    const focusMode = Boolean(focusModeByCharacter.get(character.id)) && activeTab !== ALL_TAB;
+    const root = El(tags.div, classes.root);
+    const stickyTop = El(tags.div, classes.stickyChrome);
+    stickyTop.append(
+        CharacterActionToolbar(character),
+        buildStickyNav(character, body, sectionDefs, activeTab, focusMode),
+    );
+    const sectionNodes = sectionDefs.map((item) =>
+    {
+        const node = item.build();
+        node.hidden = focusMode && activeTab !== item.id;
+        return node;
+    });
+    root.append(stickyTop, ...sectionNodes);
     body.replaceChildren(root);
     const savedScroll = scrollByCharacter.get(character.id);
-    if (savedScroll)
+    if (savedScroll && !focusMode)
     {
         body.scrollTop = savedScroll;
     }

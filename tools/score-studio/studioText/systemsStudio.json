@@ -1,0 +1,417 @@
+{
+  "$note": "Editable UI copy, toasts, tooltips, headings, column names, tab labels, field labels, empty states, and component display names for the Dynamic Systems Studio panels (Attributes, Rewards, Progression & CR, UI Layout).",
+  "common": {
+    "unsaved": "Unsaved",
+    "synced": "Synced",
+    "undoTip": "Undo",
+    "undoGlyph": "↶",
+    "redoTip": "Redo",
+    "redoGlyph": "↷",
+    "revert": "Revert",
+    "saveRebuild": "Save & Rebuild",
+    "focusLabel": "Focus",
+    "focusTip": "Fold Explorer and Output docks to expand this pane",
+    "restoreLabel": "Restore",
+    "restoreTip": "Restore Explorer and Output docks",
+    "none": "None",
+    "any": "Any",
+    "remove": "Remove",
+    "deleteGlyph": "×",
+    "up": "Up",
+    "down": "Down"
+  },
+  "panels": {
+    "attributes": {
+      "restoredToast": "Restored autosaved Attributes draft (click Revert to discard)."
+    },
+    "rewards": {
+      "restoredToast": "Restored autosaved Rewards draft (click Revert to discard)."
+    },
+    "progression": {
+      "restoredToast": "Restored autosaved Progression & CR draft (click Revert to discard)."
+    },
+    "uiLayout": {
+      "restoredToast": "Restored autosaved UI Layout draft (click Reset Default to discard)."
+    }
+  },
+  "attributes": {
+    "migrateButton": "Migrate…",
+    "migrateTip": "Attribute Migration Wizard (N -> M)",
+    "list": {
+      "heading": "Attributes ({count})",
+      "newButton": "+ New",
+      "ruleSingular": "{count} rule",
+      "rulePlural": "{count} rules"
+    },
+    "editor": {
+      "emptyState": "Select or create an attribute to edit.",
+      "attributeId": "Attribute ID",
+      "displayName": "Display Name",
+      "shortLabel": "Short Label",
+      "startingValue": "Starting Value",
+      "iconKey": "Icon Key",
+      "iconPlaceholder": "sword, shield, heart, spark",
+      "color": "Color",
+      "tooltipSense": "Tooltip / Sense",
+      "formulasHeading": "Passive Stat & Formula Bindings (derivedStatRules.json)",
+      "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)"
+    },
+    "formulas": {
+      "colDerivedStat": "Derived Stat",
+      "colBase": "Base",
+      "colPerLevel": "/Lvl",
+      "colRound": "Round",
+      "colMin": "Min",
+      "colMax": "Max"
+    },
+    "calculator": {
+      "heading": "Live Stat & Combat Calculator",
+      "classLabel": "Class",
+      "levelLabel": "Level:",
+      "activeRulesHeading": "Active Triggered Rules Preview",
+      "noTriggeredRules": "No triggered attribute rules attached yet."
+    },
+    "toasts": {
+      "saved": "Saved attributes & derived rules ({count} files rebuilt).",
+      "saveFailed": "Attribute save failed: {message}"
+    }
+  },
+  "migrationWizard": {
+    "title": "Retroactive Attribute Migration Wizard (N -> M)",
+    "intro": "Maps any combination of source attributes into target attributes with explicit merge policies and an automatic backup for one-click Undo.",
+    "emptyPreview": "Configure any N -> M mapping (rename, merge via comma-separated sources, or split into multiple rows), then click <strong>Preview Diff</strong> before applying.",
+    "presetFiveToFour": "Preset: 5 -> 4",
+    "presetFromCurrent": "From Current",
+    "addMapping": "+ Mapping",
+    "close": "Close",
+    "previewDiff": "Preview Diff",
+    "applyMigration": "Apply Migration & Rebuild",
+    "undoLastMigration": "Undo Last Migration",
+    "removeGlyph": "×",
+    "recommendedSuffix": " (rec)",
+    "columns": {
+      "sources": "Source(s) (comma-sep)",
+      "targetId": "Target ID",
+      "name": "Name",
+      "short": "Short",
+      "policy": "Merge Policy"
+    },
+    "placeholders": {
+      "sources": "e.g. wisdom, intelligence",
+      "targetId": "targetId",
+      "name": "Display Name",
+      "short": "SHORT"
+    },
+    "toasts": {
+      "previewFailed": "Preview failed: {message}",
+      "applied": "Migration applied ({files} files). Backup: {backupId}",
+      "applyFailed": "Migration apply failed: {message}",
+      "restored": "Restored {count} files from backup {backupId}.",
+      "restoreFailed": "Restore failed: {message}"
+    }
+  },
+  "rewards": {
+    "subTabs": {
+      "rules": "Reward Rules",
+      "tables": "Loot Tables",
+      "enemies": "Enemy Drops",
+      "pools": "Base Pools"
+    },
+    "rules": {
+      "heading": "Composable Reward Rules ({count})",
+      "addButton": "+ Add Reward Rule",
+      "emptyState": "No custom reward rules yet. Click <strong>+ Add Reward Rule</strong> to compose WHEN -> IF -> FREQUENCY / ODDS -> GIVE rules.",
+      "enabledLabel": "On",
+      "whenPill": "WHEN",
+      "ifPill": "IF",
+      "poolLabel": "Pool",
+      "actLabel": "Act",
+      "floorsLabel": "Floors",
+      "classLabel": "Class",
+      "oddsPill": "ODDS / PITY / CAPS",
+      "guaranteedLabel": "Guaranteed",
+      "chancePctLabel": "Chance %",
+      "pityLabel": "Pity",
+      "pityStepLabel": "+Step %",
+      "everyNLabel": "Every N",
+      "capPerRunLabel": "Cap/Run",
+      "givePill": "GIVE",
+      "selectTable": "Select Table...",
+      "minLabel": "Min",
+      "maxLabel": "Max",
+      "choicesLabel": "Choices"
+    },
+    "tables": {
+      "heading": "Named Loot Tables ({count})",
+      "newButton": "+ New Loot Table",
+      "emptyState": "Create a Named Loot Table to group weighted cards, relics, weapons, and armors.",
+      "nameLabel": "Table Name",
+      "addItemLabel": "Add Item / Card (Searchable Picker)",
+      "dropzoneHint": "Drag items onto rows to reorder, or pick any Card / Relic / Weapon / Armor above.",
+      "searchPlaceholder": "Search cards, relics, weapons, armors...",
+      "colItem": "Item",
+      "colKind": "Kind",
+      "colWeight": "Weight",
+      "colClassMult": "Class Mult"
+    },
+    "enemyDrops": {
+      "heading": "Per-Enemy Drop Overrides",
+      "selectEnemyLabel": "Select Enemy",
+      "searchPlaceholder": "Search enemy...",
+      "noneForEnemy": "No custom drop override for <strong>{enemyId}</strong>.",
+      "createButton": "+ Add Drop Override for {enemyId}",
+      "cindersMin": "Bonus Cinders Min",
+      "cindersMax": "Bonus Cinders Max",
+      "bonusXp": "Bonus XP",
+      "bonusDropChance": "Bonus Drop Chance %",
+      "addRelicButton": "+ Guaranteed Relic Drop",
+      "addFlaskButton": "+ Guaranteed Flask",
+      "addTableButton": "+ Bonus Loot Table",
+      "deleteOverrideButton": "Delete Override",
+      "guaranteedPrefix": "Guaranteed:",
+      "bonusPrefix": "Bonus ({pct}%):"
+    },
+    "basePools": {
+      "heading": "Base Reward Pools, Cinders & Pity",
+      "cardChoices": "Card Choices",
+      "bossRelicChoices": "Boss Relic Choices",
+      "flaskBasePct": "Flask Base Drop %",
+      "flaskStepPct": "Flask Pity Step %",
+      "normalCardPct": "Normal Card Offer %",
+      "eliteCardPct": "Elite Card Offer %"
+    },
+    "simulator": {
+      "heading": "Live Drop-Rate & 100-Fight Simulator",
+      "runButton": "Simulate {fights} Fights",
+      "poolLabel": "Encounter Pool",
+      "actLabel": "Act",
+      "actOption": "Act {act}",
+      "classLabel": "Class",
+      "enemyLabel": "Enemy (Optional Override)",
+      "genericEncounter": "(Generic encounter)",
+      "colPool": "Pool",
+      "colCardPct": "Card %",
+      "colFlaskBase": "Flask Base %",
+      "colAvgCinders": "Avg Cinders",
+      "colCustomRules": "Custom Rules",
+      "expectedHeading": "Expected Spoils ({fights}-Fight Dry Run)",
+      "cindersPerFight": "Cinders / Fight",
+      "cardsPerRun": "Cards / {fights}",
+      "relicsPerRun": "Relics / {fights}",
+      "flasksPerRun": "Flasks / {fights}",
+      "perActSuffix": "{value} / Act",
+      "cardsPerAct": "Cards / Act",
+      "relicsPerAct": "Relics / Act",
+      "flasksPerAct": "Flasks / Act",
+      "featsPerAct": "Feats / Act",
+      "cindersPerAct": "Cinders / Act"
+    },
+    "toasts": {
+      "saved": "Saved rewards config ({count} files rebuilt).",
+      "saveFailed": "Rewards save failed: {message}",
+      "simulated": "Simulated {fights} fights."
+    }
+  },
+  "progression": {
+    "modes": {
+      "floorStep": "Mode A: Floor / Step",
+      "crBudget": "Mode B: CR Budget",
+      "floorStepShort": "Mode A (Floor/Step)",
+      "crBudgetShort": "Mode B (CR Budget)"
+    },
+    "subTabs": {
+      "encounters": "Encounters & Rebalance",
+      "scaling": "Curves & Budgets",
+      "formula": "CR Weights"
+    },
+    "poolOptions": {
+      "all": "All Pools",
+      "normal": "Normal",
+      "elite": "Elite",
+      "boss": "Boss"
+    },
+    "encountersHeading": "Encounters ({count})",
+    "encountersSummary": "· {onTarget} ok · {locked} locked",
+    "columns": {
+      "encounter": "Encounter",
+      "pool": "Pool",
+      "enemies": "Enemies",
+      "crTarget": "CR / Target",
+      "status": "Status",
+      "lock": "Lock",
+      "action": "Action"
+    },
+    "status": {
+      "onTarget": "On Target",
+      "under": "Under",
+      "over": "Over"
+    },
+    "encounterMeta": "A{act} F{floor} · HP×{hpMult} Dmg×{damageMult}",
+    "targetMeta": "tgt {target} ({min}–{max})",
+    "lockTip": "Protect from Batch Auto-Adjust",
+    "adjustButton": "Adjust",
+    "tuneSquadLabel": "Tune Squad Size",
+    "tuneSquadTip": "When stat clamps aren't enough, add or trim minions within floor min/max enemy bounds",
+    "batchAutoAdjust": "Batch Auto-Adjust Unlocked",
+    "scaling": {
+      "modeAHeading": "Mode A: Floor / Act / Step Scaling (characters/defaults.json)",
+      "levelRangeMode": "Level Range Mode",
+      "floorsPerStep": "Floors Per Step",
+      "hpPerStep": "HP Per Step (fraction)",
+      "bossSteps": "Boss Steps",
+      "colAct": "Act",
+      "colMinionSteps": "Minion Steps",
+      "colEliteSteps": "Elite Steps",
+      "colBossLevel": "Boss Level",
+      "modeBHeading": "Mode B: Floor / Act Combined CR Budgets",
+      "colActPool": "Act / Pool",
+      "colMinCr": "Min CR",
+      "colTargetCr": "Target CR",
+      "colMaxCr": "Max CR",
+      "colMinMaxEnemies": "Min/Max Enemies",
+      "colPerFloor": "+/Floor"
+    },
+    "formula": {
+      "heading": "Tunable Enemy CR Formula Weights",
+      "hpWeight": "HP Weight",
+      "poiseWeight": "Poise Weight",
+      "attributeWeight": "Attributes Weight",
+      "damageWeight": "Avg Move Damage Weight",
+      "blockWeight": "Avg Move Block Weight",
+      "statusWeight": "Status Pressure Weight",
+      "deckCpWeight": "Deck / Gear CP Weight",
+      "traitWeight": "Special Traits / Phases Weight"
+    },
+    "inspector": {
+      "heading": "Enemy CR Breakdown & Manual Override",
+      "finalCr": "Final CR",
+      "bandFormula": "Band: {band}",
+      "autoCr": "Auto CR",
+      "autoFormula": "HP {hp} · Dmg {dmg}",
+      "manualOverride": "Manual Override",
+      "autoPlaceholder": "Auto",
+      "colFactor": "Factor",
+      "colRaw": "Raw",
+      "colWeight": "Weight",
+      "colShare": "CR Share",
+      "searchPlaceholder": "Inspect enemy CR breakdown..."
+    },
+    "curveHeading": "Floor-by-Floor Difficulty Curve (Acts 1–3)",
+    "calibrateButton": "Calibrate with Combat",
+    "calibrateTip": "Run headless real combat fights per floor to compare empirical Win %, Turns, and HP Lost against predicted CR",
+    "curveBarTooltip": "Actual CR {avgCr} vs Target {targetCr} · Avg HP {avgHp} · Avg Dmg {avgDmg}",
+    "empiricalBadge": "{winRatePct}% W · {avgTurns}t · -{avgHpLost}HP",
+    "toasts": {
+      "saved": "Saved progression & CR config ({count} files rebuilt).",
+      "saveFailed": "Progression save failed: {message}",
+      "batchAdjusted": "Batch Auto-Adjust tuned {adjusted} encounters ({locked} locked preserved).",
+      "autoAdjusted": "Auto-Adjusted {id} -> CR {cr} (HP×{hpMult}, Dmg×{damageMult})",
+      "calibrated": "Calibrated {count} {pool} curve points with real headless combats.",
+      "modeChanged": "Active Enemy Progression Mode: {mode}"
+    }
+  },
+  "uiLayout": {
+    "liveUnderlayLabel": "Live Underlay",
+    "liveUnderlayTitle": "Live screen underlay",
+    "toolbar": {
+      "snap": "Snap",
+      "safe": "Safe",
+      "overlays": "Overlays",
+      "overlaysTip": "Show conditional overlay panels (card inspector, combatant inspector)",
+      "valid": "Valid",
+      "errorsBadge": "{count} err",
+      "resetBp": "Reset BP",
+      "resetBpTip": "Reset current breakpoint",
+      "resetAll": "Reset",
+      "resetAllTip": "Reset all layout edits",
+      "saveValidate": "Save & Validate",
+      "zoomFit": "Fit",
+      "zoomStd": "Std",
+      "resizeTip": "Resize"
+    },
+    "inspector": {
+      "emptyState": "Click a component on the canvas to inspect and edit its layout.",
+      "overrideBadge": "{breakpoint} override",
+      "defaultBadge": "default",
+      "alignLeft": "Align L",
+      "centerX": "Center X",
+      "alignRight": "Align R",
+      "zUp": "Z +{step}",
+      "zDown": "Z -{step}",
+      "slotLabel": "Slot / Region",
+      "anchorLabel": "Anchor / Pin",
+      "xLabel": "X (px)",
+      "yLabel": "Y (px)",
+      "widthLabel": "Width (px)",
+      "heightLabel": "Height (px)",
+      "zIndexLabel": "Z-Index",
+      "paddingLabel": "Padding (px)",
+      "visibleOn": "Visible on {label}",
+      "whenLabel": "Conditional Binding (when)",
+      "whenPlaceholder": "e.g. $combat.focus",
+      "visibilityContract": "Visibility Contract:",
+      "commandEvents": "Command / Events:"
+    },
+    "json": {
+      "heading": "Live Synced JSON",
+      "applyButton": "Apply JSON to Canvas"
+    },
+    "api": {
+      "heading": "Programmatic API (window.uiLayout)",
+      "methodsHint": "Methods: <code>uiLayout.get</code>, <code>uiLayout.place</code>, <code>uiLayout.move</code>, <code>uiLayout.resize</code>, <code>uiLayout.setVisibility</code>, <code>uiLayout.applyPatch</code>",
+      "runButton": "Run API Call",
+      "samplePatchButton": "Sample JSON-Patch",
+      "emptyOutput": "// Result appears here"
+    },
+    "diff": {
+      "heading": "Contract Validation & Diff Preview",
+      "validBadge": "ui-validate OK",
+      "errorCountBadge": "{count} error(s)",
+      "zeroErrorsHint": "0 ASCII, ref, slot, or enemy_visibility contract errors.",
+      "noDiffs": "No unsaved layout diffs."
+    },
+    "rightTabs": {
+      "inspector": "Properties",
+      "hudTokens": "HUD Tokens",
+      "json": "Live JSON",
+      "api": "Programmatic API",
+      "diff": "Diff & Validate ({count})"
+    },
+    "hudTokens": {
+      "heading": "HUD Layout Tokens ({label})",
+      "overrideCount": "{count} override(s)",
+      "resetButton": "Reset {breakpoint}",
+      "description": "Edits <code>content/hud-layout/{breakpoint}.json</code> and compiles <code>styles/hud-layout.generated.css</code> on Save. Leave blank to inherit per-consumer default.",
+      "defaultOption": "(default: {value})",
+      "defaultPlaceholder": "default: {value}",
+      "clearTip": "Remove override",
+      "clearGlyph": "×",
+      "unavailable": "HUD token metadata unavailable in read-only fallback mode."
+    },
+    "jsonScopes": {
+      "screenLayouts": "screenLayouts.json (Breakpoints)",
+      "hudLayout": "hud-layout/{breakpoint}.json",
+      "screen": "screens/{screenId}.json",
+      "component": "components/{componentId}.json"
+    },
+    "toasts": {
+      "resetHud": "Reset HUD tokens for {label}.",
+      "saved": "Saved UI layout ({count} files) · ui-validate & config-build OK.",
+      "saveFailed": "UI layout save failed: {message}",
+      "jsonSynced": "JSON synced to Visual Canvas & Programmatic API.",
+      "apiExecuted": "Programmatic API call executed & synced.",
+      "resetBp": "Reset {breakpoint} overrides.",
+      "resetAll": "Reset all UI layout edits."
+    },
+    "componentNames": {
+      "hud": "Combat HUD",
+      "enemyPanel": "Enemy Panel",
+      "playerPanel": "Player Panel",
+      "combatTargetHud": "Target HUD",
+      "hand": "Card Hand",
+      "endTurnButton": "End Turn Button",
+      "cardInspect": "Card Inspect Overlay",
+      "inspector": "Combatant Inspector"
+    }
+  }
+}

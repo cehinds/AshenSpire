@@ -83,9 +83,29 @@ import {
   RunStudioPublish,
   StudioPublishEndpoints,
 } from './studio-publish.mjs';
+import {
+  ApplyAttributeMigration,
+  PreviewAttributeMigration,
+  ReadAttributeStudioConfig,
+  RestoreAttributeMigrationBackup,
+  SaveAttributeStudioConfig,
+} from './attribute-migrate.mjs';
+import {
+  ReadRewardsStudioConfig,
+  SaveRewardsStudioConfig,
+} from './rewards-studio-save.mjs';
+import {
+  ReadProgressionStudioConfig,
+  SaveProgressionStudioConfig,
+} from './progression-studio-save.mjs';
+import {
+  ReadUiLayoutBundle,
+  SaveUiLayoutBundle,
+  ValidateUiLayoutPayload,
+} from './ui-layout-studio-save.mjs';
 import { artPath, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
-import { existsSync, readdirSync, readFileSync, statSync, watch as fsWatch } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch as fsWatch, writeFileSync } from 'node:fs';
 import {
   DeployEndpointPaths,
   HandleDeployRequest,
@@ -168,6 +188,7 @@ const largeStudioPayloadPaths = Object.freeze([
   '/__studio/custom-decks',
   '/__studio/subclass-catalog',
   '/__studio/upload-art',
+  '/__studio/character-art/upload',
 ]);
 const largeStudioPayloadBytes = 4 * 1024 * 1024;
 const studioPayloadBytes = 1048576;
@@ -179,6 +200,16 @@ const studioApiPaths = Object.freeze([
   '/__studio/custom-decks',
   '/__studio/subclass-catalog',
   '/__studio/upload-art',
+  '/__studio/attributes/config',
+  '/__studio/attributes/migrate-preview',
+  '/__studio/attributes/migrate-apply',
+  '/__studio/attributes/migrate-restore',
+  '/__studio/rewards/config',
+  '/__studio/progression/config',
+  '/__studio/ui-layout/bundle',
+  '/__studio/ui-layout/validate',
+  '/__studio/ui-layout/save',
+  '/__studio/character-art/upload',
   StudioSaveEndpoint,
   ProjectEndpoint,
   ...StudioPublishEndpoints,
@@ -649,6 +680,70 @@ export function serve({
           }
           return;
         }
+        if (urlPath === '/__studio/ui-layout/bundle' && req.method === 'GET')
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadUiLayoutBundle(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/progression/config' && req.method === 'GET')
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadProgressionStudioConfig(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/rewards/config' && req.method === 'GET')
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadRewardsStudioConfig(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
+        if (urlPath === '/__studio/attributes/config' && req.method === 'GET')
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...ReadAttributeStudioConfig(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
         if (urlPath === ProjectEndpoint && req.method === 'GET')
         {
           try
@@ -722,6 +817,56 @@ export function serve({
           else if (urlPath === ProjectEndpoint)
           {
             reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/character-art/upload')
+          {
+            const rawId = String(body?.characterId || 'character').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const rawSlot = String(body?.slot || 'portrait').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const dataUrl = String(body?.dataUrl || '');
+            const match = /^data:image\/(png|webp|jpeg|jpg);base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
+            if (!match)
+            {
+              throw new Error('Expected a PNG, WebP, or JPEG base64 data URL.');
+            }
+            const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+            const relDir = 'assets-display/custom-characters';
+            const relPath = `${relDir}/${rawId}-${rawSlot}.${ext}`;
+            const absDir = resolve(rootResolved, relDir);
+            mkdirSync(absDir, { recursive: true });
+            writeFileSync(resolve(rootResolved, relPath), Buffer.from(match[2], 'base64'));
+            reply(httpOk, { ok: true, path: relPath });
+          }
+          else if (urlPath === '/__studio/ui-layout/validate')
+          {
+            reply(httpOk, { ok: true, validation: ValidateUiLayoutPayload(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/ui-layout/save')
+          {
+            reply(httpOk, { ok: true, ...SaveUiLayoutBundle(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/progression/config')
+          {
+            reply(httpOk, { ok: true, ...SaveProgressionStudioConfig(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/rewards/config')
+          {
+            reply(httpOk, { ok: true, ...SaveRewardsStudioConfig(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/attributes/config')
+          {
+            reply(httpOk, { ok: true, ...SaveAttributeStudioConfig(rootResolved, body) });
+          }
+          else if (urlPath === '/__studio/attributes/migrate-preview')
+          {
+            reply(httpOk, { ok: true, ...PreviewAttributeMigration(rootResolved, body.plan) });
+          }
+          else if (urlPath === '/__studio/attributes/migrate-apply')
+          {
+            reply(httpOk, { ok: true, ...ApplyAttributeMigration(rootResolved, body.plan) });
+          }
+          else if (urlPath === '/__studio/attributes/migrate-restore')
+          {
+            reply(httpOk, { ok: true, ...RestoreAttributeMigrationBackup(rootResolved, body.backupId) });
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });

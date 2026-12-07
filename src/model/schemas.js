@@ -567,6 +567,10 @@ export const SCHEMAS = Object.freeze({
     // refuse (model/disclosure.js). `sense` is the one player sentence.
     disclosure: en(...DISCLOSURE_TIERS),
     sense: str,
+    icon: opt(str),
+    color: opt(str),
+    startingValue: opt(num),
+    triggeredRules: opt(arr(any)),
   }),
   creationMode: obj({
     id: str,
@@ -599,6 +603,7 @@ export const SCHEMAS = Object.freeze({
     // retired name → live heir (content/retiredNames.js). Semantic rules —
     // dead may not be live, heir must be — live in attributeContentProblems.
     retired: opt(mapOf(str)),
+    migrations: opt(arr(any)),
   }),
   card: obj({
     ...mechanicAttachmentFields,

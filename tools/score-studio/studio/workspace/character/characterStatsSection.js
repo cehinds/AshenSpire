@@ -1,9 +1,13 @@
 // Section 3 of the Character Inspector: Starting Level (and Enemy Level Range), editable
-// STR/DEX/CON/WIS/INT attributes with budget readout, and live Derived Stats + formula breakdown.
+// schema-driven attributes with budget readout, and live Derived Stats + formula breakdown.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { ActiveAttributes } from '../../../../../src/model/attributeCatalog.js';
+import { resolvedRuleRow, ruleWeights } from '../../../../../src/model/derivedStats.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import { studioRegistries } from '../../studioCore.js';
+import { RevealPane } from '../hosted/revealPane.js';
 import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
 import { PatchCharacter, StockCharacterSnapshot } from './characterModel.js';
 import { RedrawInspector } from '../inspector/inspectorRedraw.js';
@@ -15,6 +19,8 @@ const {
     attributes,
     classes,
     glyphs,
+    panes,
+    combatScalingChannels,
     attributeKeys,
     attributeShortKeys,
     derivedStatGroups,
@@ -98,20 +104,28 @@ function buildLevelControls(character)
     return grid;
 }
 
-function buildAttributeCell(character, attrKey)
+function buildAttributeCell(character, attrMeta)
 {
-    const shortKey = attributeShortKeys[attrKey];
+    const attrKey = attrMeta.id;
+    const shortKey = attributeShortKeys?.[attrKey];
+    const displayLabel = attrMeta.label
+        || attrMeta.shortLabel
+        || (shortKey ? TextOf(sKeys[shortKey]) : attrKey);
     const current = Number(character.attributes?.[attrKey]) || 0;
     const cell = El(tags.div, classes.attrCell);
     cell.dataset[attributes.attrData] = attrKey;
-    const label = El(tags.span, classes.fieldLabel, TextOf(sKeys[shortKey]));
+    if (attrMeta.sense)
+    {
+        cell.title = `${attrMeta.label || displayLabel}: ${attrMeta.sense}`;
+    }
+    const label = El(tags.span, classes.fieldLabel, displayLabel);
     const stepper = El(tags.div, classes.attrStepper);
     const input = El(tags.input, classes.input);
     input.type = inputTypes.number;
     input.min = String(defaults.attrMin);
     input.max = String(defaults.attrMax);
     input.value = String(current);
-    input.setAttribute(attributes.ariaLabel, TextOf(sKeys[shortKey]));
+    input.setAttribute(attributes.ariaLabel, attrMeta.label || displayLabel);
     const commit = (val) => PatchCharacter(character.id, (draft) =>
     {
         draft.attributes[attrKey] = clamp(val, defaults.attrMin, defaults.attrMax);
@@ -133,9 +147,35 @@ function buildAttributesBlock(character, pointTotal)
         El(tags.span, classes.muted, TextOf(sKeys.budget, { total: pointTotal })),
     );
     const grid = El(tags.div, classes.attrGrid);
-    attributeKeys.forEach((key) => grid.append(buildAttributeCell(character, key)));
+    const activeAttrs = ActiveAttributes(studioRegistries);
+    const attrList = activeAttrs.length
+        ? activeAttrs
+        : attributeKeys.map((id) => ({ id }));
+    attrList.forEach((meta) => grid.append(buildAttributeCell(character, meta)));
     block.append(head, grid);
     return block;
+}
+
+function dynamicStatLabel(statId)
+{
+    const meta = combatScalingChannels[statId];
+    if (meta)
+    {
+        const row = resolvedRuleRow(studioRegistries.derivedStatRules, meta.ruleId);
+        const weights = row ? ruleWeights(row) : [];
+        const attrs = ActiveAttributes(studioRegistries);
+        const names = weights
+            .map(([id]) =>
+            {
+                const found = attrs.find((a) => a.id === id);
+                return found?.label || found?.shortLabel || id;
+            });
+        if (names.length)
+        {
+            return [names.join(separators.slash), TextOf(sKeys[meta.suffixKey])].join(separators.arrow);
+        }
+    }
+    return TextOf(sKeys[statId]);
 }
 
 function buildStatCard(statId, entry, stockEntry, prefixPlus)
@@ -169,7 +209,7 @@ function buildStatCard(statId, entry, stockEntry, prefixPlus)
         deltaEl.dataset[attributes.deltaData] = String(delta);
         valRow.append(deltaEl);
     }
-    card.append(El(tags.span, classes.statLabel, TextOf(sKeys[statId])), valRow);
+    card.append(El(tags.span, classes.statLabel, dynamicStatLabel(statId)), valRow);
     return card;
 }
 
@@ -234,7 +274,7 @@ function buildBreakdownDrawer(byId)
     {
         const row = El(tags.div, classes.breakdownRow);
         row.append(
-            El(tags.span, classes.statLabel, TextOf(sKeys[statId])),
+            El(tags.span, classes.statLabel, dynamicStatLabel(statId)),
             El(tags.span, classes.muted, formulaLine(entry)),
         );
         box.append(row);
@@ -257,6 +297,47 @@ function buildBreakdownDrawer(byId)
     return wrap;
 }
 
+function buildAttributeTriggersBlock()
+{
+    const activeAttrs = ActiveAttributes(studioRegistries);
+    const rules = [];
+    for (const attr of activeAttrs)
+    {
+        for (const rule of attr.triggeredRules ?? [])
+        {
+            if (rule && rule.enabled !== false)
+            {
+                rules.push({ attr, rule });
+            }
+        }
+    }
+    const card = El(tags.div, classes.liveCard);
+    const head = El(tags.div, classes.liveCardHead);
+    head.append(
+        El(tags.span, classes.fieldLabel, TextOf(sKeys.triggeredRulesTitle, { count: rules.length })),
+        ActionButton(TextOf(sKeys.editInAttributes), classes.ctlBtn, () => RevealPane(panes.attributes)),
+    );
+    card.append(head);
+    if (!rules.length)
+    {
+        card.append(El(tags.span, classes.muted, TextOf(sKeys.noTriggeredRules)));
+        return card;
+    }
+    for (const { attr, rule } of rules)
+    {
+        const row = El(tags.div, classes.ruleRow);
+        const label = attr.label || attr.shortLabel || attr.id;
+        const summary = TextOf(sKeys.ruleSummary, {
+            attr: label,
+            name: rule.name || rule.id || TextOf(sKeys.defaultRuleName),
+            when: rule.when || glyphs.missing,
+        });
+        row.append(El(tags.span, strings.empty, summary));
+        card.append(row);
+    }
+    return card;
+}
+
 /** Builds Section 3 (Starting Level, Attributes & Live Derived Stats) for the Character Inspector. */
 export function BuildStatsSection(character)
 {
@@ -267,10 +348,10 @@ export function BuildStatsSection(character)
             ...character,
             level: previewLevel,
         };
-    const derived = ComputeCharacterDerivedStats(previewTarget);
+    const derived = ComputeCharacterDerivedStats(previewTarget, studioRegistries);
     const stock = StockCharacterSnapshot(character.id);
     const stockById = stock
-        ? ComputeCharacterDerivedStats(stock).byId
+        ? ComputeCharacterDerivedStats(stock, studioRegistries).byId
         : null;
     const { byId, pointTotal } = derived;
     const metaParts = [
@@ -291,5 +372,6 @@ export function BuildStatsSection(character)
         buildStatGroup(sKeys.secondaryStats, derivedStatGroups.secondary, byId, stockById),
         buildStatGroup(sKeys.combatBonuses, derivedStatGroups.combat, byId, stockById, true),
         buildBreakdownDrawer(byId),
+        buildAttributeTriggersBlock(),
     ]);
 }

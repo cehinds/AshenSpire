@@ -19,7 +19,7 @@ oathsworn,reaver,Gilded Oathsworn,B39C5E,E0CB8C,5A4626,3A3020,self.statPoise=+1,
 warden,reaver,Warden Mail,3F4C5A,64798E,3A3226,24272A,self.gainCounter=+1,reachAshenCrown,"Issued, not chosen.",5,,,,,metal,
 default,starseer,Nightweave,17294F,26406E,4B3522,332A1E,arcaneSpell.cardInitiate=-1,,Dyed with the dark between stars.,0,,,,,,nightweave
 eclipse,starseer,Eclipse Habit,1C1A2E,2E2B47,2A2118,17151F,start.turnWard=+1,winAsStarseer,Worn only when the moon is eaten.,0,,,,,,
-starlit,starseer,Starlit Silks,4A5E96,93AEE2,3A3226,242A40,self.statInt=+1|start.turnWard=+1,beatFellWarden,It catches light that is not there.,0,,,,,,
+starlit,starseer,Starlit Silks,4A5E96,93AEE2,3A3226,242A40,start.turnWard=+1|self.statMnd=+1,beatFellWarden,It catches light that is not there.,0,,,,,,
 astral,starseer,Astral Vestment,4E1747,9327A0,3A2E4A,241E33,self.maxMana=+1,winTwice,Cut for someone taller than you.,0,,,,,,
 default,herald,Rite Vestments,2E1F1F,3A2A2A,4B3522,241413,divineSpell.cardInitiate=-1,,"Plain cloth, plainly kept.",0,,,,,,riteVestments
 ossuary,herald,Ossuary Weave,3A3630,555047,2A2622,1E1B18,self.resistBlight=+1|self.statPoise=+1,beatBlightedValkyrie,Threaded through with quiet bone.,1,,,,,,
@@ -51,5 +51,5 @@ gutterLeathers,rogue,Gutter Leathers,303A35,52665D,3C2E25,1D211F,,,Quiet leather
 cinderforgedPlate,reaver,Cinderforged Plate,3F4C5A,64798E,3A3226,24272A,self.resistFire=+1|self.thorns=+1,reachStitchedCourt,Hammered while the furnace was still lit.,6,warden,,,cinderforgedPlate,metal,
 wyrmscaleMail,reaver,Wyrmscale Mail,302B25,4A433A,241C16,1A1712,self.gainCounter=+1,beatStitchedKing,Every scale was a quarrel the wyrm lost.,5,vigil,,,wyrmscaleMail,metal,
 ringmailHauberk,herald,Ringmail Hauberk,44483A,747A5C,3A3226,2A2418,blockCard.cardBlock=+1,reachStitchedCourt,"Ten thousand rings, and each one remembers a blow.",4,pilgrim,,,ringmailHauberk,,
-huntersHide,rogue,Hunter's Hide,20272A,3B4B4A,211F25,151719,self.statDex=+1,rogueBeatWarden,"Cured on the road, worn for the next one.",2,nightveil,,,huntersHide,,
+huntersHide,rogue,Hunter's Hide,20272A,3B4B4A,211F25,151719,self.statAgi=+1,rogueBeatWarden,"Cured on the road, worn for the next one.",2,nightveil,,,huntersHide,,
 sagesRobe,starseer,Sage's Robe,4E1747,9327A0,3A2E4A,241E33,self.maxMana=+1,beatFellWarden,Every page it was woven beside is still listening.,0,astral,,,sagesRobe,,

@@ -1,0 +1,17 @@
+{
+  "$note": "Configuration for the Systems Studio one-click Focus View dock toggle (systemsFocus.js).",
+  "docks": {
+    "left": "left",
+    "bottom": "bottom"
+  },
+  "classes": {
+    "button": "s-btn s-btn-sm sys-focus-btn",
+    "activeSuffix": " is-active"
+  },
+  "labels": {
+    "focus": "Focus",
+    "restore": "Restore",
+    "focusTip": "Fold Explorer and Output docks to expand this pane",
+    "restoreTip": "Restore Explorer and Output docks"
+  }
+}

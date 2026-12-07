@@ -19,11 +19,35 @@ const {
     fallbackAvatar,
     classes,
     glyphs,
+    endpoints,
+    http,
     separators,
     strings,
 } = config;
 const collapsedSections = new Set();
 const classById = new Map((classesData ?? []).map((row) => [row.id, row]));
+
+/** Opens a section by id (so sticky jump-nav always reveals its body). */
+export function OpenSection(sectionId)
+{
+    collapsedSections.delete(sectionId);
+}
+
+/** Expands or collapses every given section id at once. */
+export function SetAllSectionsCollapsed(sectionIds, collapsed)
+{
+    for (const id of sectionIds)
+    {
+        if (collapsed)
+        {
+            collapsedSections.add(id);
+        }
+        else
+        {
+            collapsedSections.delete(id);
+        }
+    }
+}
 
 /** Looks up a localized Character Inspector string by sub-key. */
 export function TextOf(subKey, tokens)
@@ -170,6 +194,31 @@ export function ReadImageFileAsDataUrl(file)
         reader.addEventListener(events.error, () => reject(reader.error));
         reader.readAsDataURL(file);
     });
+}
+
+/** Uploads a dropped image data URL to assets-display/custom-characters when Studio is writable. */
+export async function UploadCharacterArtAsset(characterId, slot, dataUrl)
+{
+    if (typeof fetch !== 'function' || !dataUrl)
+    {
+        return null;
+    }
+    try
+    {
+        const res = await fetch(endpoints.artUpload, {
+            method: http.post,
+            headers: { [http.contentTypeHeader]: http.jsonMime },
+            body: JSON.stringify({ characterId, slot, dataUrl }),
+        });
+        const payload = await res.json();
+        return payload?.ok && payload.path
+            ? payload.path
+            : null;
+    }
+    catch
+    {
+        return null;
+    }
 }
 
 function isImageFile(file)

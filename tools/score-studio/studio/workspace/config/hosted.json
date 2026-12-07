@@ -120,6 +120,34 @@
         "selector": "#tab-content",
         "tab": null,
         "start": "openRules"
+      },
+      {
+        "id": "X:attributes",
+        "feature": "attributes",
+        "selector": "#tab-attributes",
+        "tab": null,
+        "start": "openAttributes"
+      },
+      {
+        "id": "X:rewards",
+        "feature": "rewards",
+        "selector": "#tab-rewards",
+        "tab": null,
+        "start": "openRewards"
+      },
+      {
+        "id": "X:progression",
+        "feature": "progression",
+        "selector": "#tab-progression",
+        "tab": null,
+        "start": "openProgression"
+      },
+      {
+        "id": "X:ui-layout",
+        "feature": "uiLayout",
+        "selector": "#tab-ui-layout",
+        "tab": null,
+        "start": "openUiLayout"
       }
     ]
   },
@@ -527,7 +555,11 @@
     "renderSandbox": "renderSandbox",
     "renderWeights": "renderWeights",
     "renderArt": "renderArt",
-    "openRules": "openRules"
+    "openRules": "openRules",
+    "openAttributes": "openAttributes",
+    "openRewards": "openRewards",
+    "openProgression": "openProgression",
+    "openUiLayout": "openUiLayout"
   },
   "dialogs": {
     "$note": "Studio's dialogs are moved out of the hidden legacy container to the body, still closed, so they can show.",

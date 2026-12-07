@@ -43,6 +43,7 @@ const {
 } = config;
 const { loadout: lKeys, sections: secKeys } = textKeys;
 const expandedSlots = new Set();
+const swapOpenSlots = new Set();
 
 function findArmament(id)
 {
@@ -243,6 +244,7 @@ function buildSlotActions({
     classId,
     onClear,
     detailNode,
+    pickerRow,
 })
 {
     const actions = El(tags.div, classes.slotActions);
@@ -269,6 +271,29 @@ function buildSlotActions({
         },
         TextOf(lKeys.expand),
     );
+    const swapBtn = ActionButton(
+        TextOf(lKeys.swap),
+        classes.ctlBtn,
+        () =>
+        {
+            const next = !swapOpenSlots.has(slotKey);
+            if (next)
+            {
+                swapOpenSlots.add(slotKey);
+            }
+            else
+            {
+                swapOpenSlots.delete(slotKey);
+            }
+            if (pickerRow)
+            {
+                pickerRow.hidden = !next;
+            }
+            swapBtn.classList.toggle(classes.segActive, next);
+        },
+        TextOf(lKeys.swapTip),
+    );
+    swapBtn.classList.toggle(classes.segActive, swapOpenSlots.has(slotKey));
     const inspectBtn = ActionButton(
         TextOf(lKeys.inspectItem),
         classes.ctlBtn,
@@ -280,7 +305,7 @@ function buildSlotActions({
         () => OpenCodeLocation(itemCodePlace(kind, piece)),
     );
     const clearBtn = ActionButton(glyphs.remove, classes.ctlBtn, onClear, TextOf(lKeys.clear));
-    actions.append(expandBtn, inspectBtn, codeBtn, clearBtn);
+    actions.append(expandBtn, swapBtn, inspectBtn, codeBtn, clearBtn);
     return actions;
 }
 
@@ -300,6 +325,7 @@ function buildEquipmentSlotCard({
     const card = El(tags.div, classes.slotCard);
     card.dataset[attributes.slotData] = slotKey;
     card.classList.toggle(classes.slotDisabled, Boolean(disabled));
+    card.classList.toggle(classes.slotEmpty, !piece);
     const head = El(tags.div, classes.slotHeader);
     const thumb = buildThumbNode(itemThumbnailFor(kind, piece, classId), piece?.name || slotLabel);
     const info = El(tags.div, classes.slotInfo);
@@ -311,6 +337,27 @@ function buildEquipmentSlotCard({
     const detail = piece
         ? buildSlotDetailNode(kind, piece, expandedSlots.has(slotKey))
         : null;
+    let pickerRow = null;
+    if (!(disabled && disabledNote))
+    {
+        pickerRow = El(tags.div, classes.slotPickerRow);
+        pickerRow.append(SearchablePicker({
+            placeholder: TextOf(lKeys.pickPlaceholder),
+            ariaLabel: slotLabel,
+            items: choices,
+            value: piece?.id || strings.empty,
+            onPick: (pickedId) =>
+            {
+                swapOpenSlots.delete(slotKey);
+                onAssign(pickedId);
+            },
+        }));
+        if (piece && !swapOpenSlots.has(slotKey))
+        {
+            pickerRow.hidden = true;
+        }
+        bindSlotDrop(card, slotLabel, onAssign);
+    }
     if (piece && detail)
     {
         head.append(buildSlotActions({
@@ -320,6 +367,7 @@ function buildEquipmentSlotCard({
             classId,
             onClear,
             detailNode: detail,
+            pickerRow,
         }));
     }
     card.append(head);
@@ -327,18 +375,9 @@ function buildEquipmentSlotCard({
     {
         card.append(El(tags.div, classes.noteBanner, disabledNote));
     }
-    else
+    else if (pickerRow)
     {
-        const pickerRow = El(tags.div, classes.slotPickerRow);
-        pickerRow.append(SearchablePicker({
-            placeholder: TextOf(lKeys.pickPlaceholder),
-            ariaLabel: slotLabel,
-            items: choices,
-            value: piece?.id || strings.empty,
-            onPick: onAssign,
-        }));
         card.append(pickerRow);
-        bindSlotDrop(card, slotLabel, onAssign);
     }
     if (detail)
     {

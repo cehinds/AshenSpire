@@ -1,0 +1,33 @@
+{
+  "$note": "Data-driven settlement and victory presentation configuration for dynamic reward spoils (src/model/rewardRules.js, src/ui/components/victorySpoils.js).",
+  "dynamicInstancePrefix": "dynamic",
+  "instanceDelimiter": ":",
+  "instanceKindSegment": "card",
+  "flaskChargeSuffix": "Current",
+  "chargeStep": 1,
+  "minCount": 0,
+  "defaultStampAct": 1,
+  "defaultStampFloor": 1,
+  "defaultFightsWon": 0,
+  "defaultFlaskAmount": 1,
+  "defaultXpAmount": 0,
+  "defaultFeatAmount": 1,
+  "summarySeparator": ", ",
+  "spoilsTag": "p",
+  "spoilsLineClass": "spoils-line spoils-dynamic",
+  "stringKeys": {
+    "flaskCharge": "reward.spoils.flaskCharge",
+    "bonusXp": "reward.spoils.bonusXp",
+    "featPoint": "reward.spoils.featPoint",
+    "bonus": "reward.spoils.bonus"
+  },
+  "spoilKinds": {
+    "relic": "relic",
+    "card": "card",
+    "weapon": "weapon",
+    "armor": "armor",
+    "flasks": "flasks",
+    "xp": "xp",
+    "feats": "feats"
+  }
+}

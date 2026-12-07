@@ -1,6 +1,6 @@
 import { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes } from './gameProfileGear.js';
 export { gameProfileEquipmentReceipt, gameProfileEffectiveAttributes };
-import { deriveStat } from './derivedStats.js';
+import { DYNAMIC_ATTRIBUTE_RULESET_VERSION, deriveStat } from './derivedStats.js';
 // Profile-selected run policies. Legacy profiles never enter these branches.
 import { gameModule, gameContent } from './gameProfile.js';
 import { PrAttributeView } from './fixCoreMechanics.js';
@@ -66,9 +66,45 @@ export function gameProfileStarterDeck(subject, classId) {
 }
 
 // Replace primary weights, retaining secondary terms and authored bounds/bases.
+// Under DYNAMIC_ATTRIBUTE_RULESET_VERSION, derivedStatRules.json is authoritative unless
+// packs/core/stats.json explicitly opts into overrideDerivedStatRules.
 export function gameProfileStatOptions(subject, options = {}, classId = subject?.class) {
   if (gameModule(subject, 'stats')?.mode !== 'configured') return options;
   const stats = gameContent(subject, 'stats');
+  const rulesetVersion = subject?.derivedStatRuleSnapshot?.rulesetVersion
+    ?? options?.derivedStatRuleSnapshot?.rulesetVersion
+    ?? 0;
+  const preferDerivedRules = rulesetVersion >= DYNAMIC_ATTRIBUTE_RULESET_VERSION
+    && stats?.overrideDerivedStatRules !== true;
+  if (preferDerivedRules) {
+    const rows = {};
+    for (const [id, base] of Object.entries(stats.poolBasesByClass?.[classId] || {})) {
+      rows[id] = { ...(rows[id] || {}), base };
+    }
+    if (stats.handAttribute === null && Number.isFinite(stats.handBase)) {
+      const handStep = Math.max(1, stats.handPointsPerIncrease || 1);
+      for (const id of ['openingHand', 'draw']) {
+        rows[id] = {
+          ...(rows[id] || {}),
+          base: stats.handBase,
+          attributeBaseline: 0,
+          pointsPerIncrease: handStep,
+          byClass: {},
+        };
+      }
+    }
+    if (!Object.keys(rows).length) return options;
+    return {
+      ...options,
+      explicitOverride: {
+        ...(options.explicitOverride || {}),
+        rules: {
+          ...(options.explicitOverride?.rules || {}),
+          ...rows,
+        },
+      },
+    };
+  }
   const rows = {};
   const aliases = { mp: 'mana', sp: 'stamina' };
   for (const [attribute, benefits] of Object.entries(stats.levelGains)) {

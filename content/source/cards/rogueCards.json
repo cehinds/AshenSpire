@@ -272,7 +272,12 @@
     "class": "rogue",
     "rarity": "common",
     "wither": 3,
-    "costGrowth": { "stamina": 1, "perUse": 1, "max": 3, "scope": "card" },
+    "costGrowth": {
+      "stamina": 1,
+      "perUse": 1,
+      "max": 3,
+      "scope": "card"
+    },
     "cost": 1,
     "type": "skill",
     "keywords": [
@@ -1119,7 +1124,10 @@
       }
     ],
     "textTemplate": "Become Prepared. Gain {gainEnergy} Stamina. Add a Shiv to your hand. Exhaust.",
-    "faceTemplate": ["Prepared, +{gainEnergy} Stamina.", "Add a Shiv to hand."],
+    "faceTemplate": [
+      "Prepared, +{gainEnergy} Stamina.",
+      "Add a Shiv to hand."
+    ],
     "upgrade": {
       "effects": [
         {
@@ -1156,7 +1164,12 @@
     "class": "rogue",
     "rarity": "uncommon",
     "wither": 3,
-    "costGrowth": { "stamina": 1, "perUse": 1, "max": 3, "scope": "card" },
+    "costGrowth": {
+      "stamina": 1,
+      "perUse": 1,
+      "max": 3,
+      "scope": "card"
+    },
     "cost": 1,
     "type": "skill",
     "keywords": [],
@@ -1176,7 +1189,7 @@
       {
         "op": "changeAttribute",
         "target": "self",
-        "attribute": "dexterity",
+        "attribute": "agility",
         "amount": 1,
         "thisTurn": true
       },
@@ -1190,7 +1203,7 @@
         "random": true
       }
     ],
-    "textTemplate": "Gain {evade} Evade. +1 DEX this turn. Draw {draw} cards. Discard 1 at random.",
+    "textTemplate": "Gain {evade} Evade. +1 AGI this turn. Draw {draw} cards. Discard 1 at random.",
     "upgrade": {
       "effects": [
         {
@@ -1207,7 +1220,7 @@
         {
           "op": "changeAttribute",
           "target": "self",
-          "attribute": "dexterity",
+          "attribute": "agility",
           "amount": 1,
           "thisTurn": true
         },
@@ -1374,7 +1387,12 @@
     "class": "rogue",
     "rarity": "uncommon",
     "wither": 3,
-    "costGrowth": { "stamina": 1, "perUse": 1, "max": 3, "scope": "card" },
+    "costGrowth": {
+      "stamina": 1,
+      "perUse": 1,
+      "max": 3,
+      "scope": "card"
+    },
     "cost": 2,
     "type": "skill",
     "keywords": [],
@@ -1468,7 +1486,9 @@
       }
     ],
     "textTemplate": "Every third card you play grants 3 Block.",
-    "faceTemplate": ["Every third card: 3 Block."],
+    "faceTemplate": [
+      "Every third card: 3 Block."
+    ],
     "upgrade": {
       "cost": 0
     }
@@ -1828,7 +1848,9 @@
       }
     ],
     "textTemplate": "At the start of your turn, become Prepared and draw a card.",
-    "faceTemplate": ["Turn start: Prepared, draw 1."],
+    "faceTemplate": [
+      "Turn start: Prepared, draw 1."
+    ],
     "upgrade": {
       "cost": 1
     }
@@ -1857,7 +1879,9 @@
       }
     ],
     "textTemplate": "Whenever an enemy is Broken, become Prepared and draw a card.",
-    "faceTemplate": ["On Break: Prepared, draw 1."],
+    "faceTemplate": [
+      "On Break: Prepared, draw 1."
+    ],
     "upgrade": {
       "cost": 0
     }
@@ -1916,7 +1940,10 @@
       }
     ],
     "textTemplate": "Apply {venom} Venom and {weak} Weak to ALL enemies.",
-    "faceTemplate": ["Apply {venom} Venom to all.", "Apply {weak} Weak to all."],
+    "faceTemplate": [
+      "Apply {venom} Venom to all.",
+      "Apply {weak} Weak to all."
+    ],
     "upgrade": {
       "effects": [
         {
@@ -2198,7 +2225,9 @@
       }
     ],
     "textTemplate": "Deal 6 damage plus 4 times the target's Venom, then remove its Venom. Exhaust.",
-    "faceTemplate": ["Scales with Venom, removes it."],
+    "faceTemplate": [
+      "Scales with Venom, removes it."
+    ],
     "upgrade": {
       "effects": [
         {
@@ -2337,7 +2366,9 @@
       }
     ],
     "textTemplate": "Deal {damage} damage to ALL enemies {hits} times.",
-    "faceTemplate": ["{damage} to all, {hits}×."],
+    "faceTemplate": [
+      "{damage} to all, {hits}×."
+    ],
     "upgrade": {
       "effects": [
         {

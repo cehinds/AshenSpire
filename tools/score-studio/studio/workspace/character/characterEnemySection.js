@@ -2,9 +2,11 @@
 // editable AI Moves list, Weaknesses list, and Arcane Exposure settings.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { ComputeEnemyCR } from '../../../../../src/model/enemyCR.js';
 import { SelectStudioCard } from '../../cardGallery.js';
 import { DomEvent } from '../../kit/dom.js';
-import { registries } from '../../studioCore.js';
+import { registries, studioRegistries } from '../../studioCore.js';
+import { RevealPane } from '../hosted/revealPane.js';
 import { El } from '../kit/el.js';
 import { PatchCharacter } from './characterModel.js';
 import {
@@ -20,8 +22,8 @@ const {
     attributes,
     classes,
     glyphs,
+    panes,
     tiers,
-    sizes,
     enemyIntents,
     enemyWeaknessTypes,
     enemyWeaknessEffects,
@@ -130,14 +132,6 @@ function buildProfileBlock(character)
             {
                 d.enemyProfile.tier = val;
                 d.tier = val;
-            });
-        }),
-        selectField(TextOf(eKeys.size), sizes, profile.size, (val) =>
-        {
-            PatchCharacter(character.id, (d) =>
-            {
-                d.enemyProfile.size = val;
-                d.presentation.size = val;
             });
         }),
         numberField(TextOf(eKeys.poiseMax), profile.poiseMax, (val) =>
@@ -408,13 +402,82 @@ function buildArcaneBlock(character)
     return wrap;
 }
 
-/** Builds Section 6 (Enemy Profile, AI Moves, Weaknesses & Arcane Exposure). */
+function buildEnemyCrCard(character)
+{
+    const levelsCfg = studioRegistries.balance?.levels || {};
+    const hpMin = character.level * defaults.fallbackEnemyHpPerLevel + defaults.fallbackEnemyHpBaseMin;
+    const hpMax = character.level * defaults.fallbackEnemyHpPerLevel + defaults.fallbackEnemyHpBaseMax;
+    const enemyDef = studioRegistries.enemies?.has?.(character.id)
+        ? studioRegistries.enemies.get(character.id)
+        : {
+            id: character.id,
+            hp: [hpMin, hpMax],
+            poiseMax: character.enemyProfile?.poiseMax ?? 0,
+            attributes: character.attributes || {},
+            moves: {},
+        };
+    const cr = ComputeEnemyCR(enemyDef, levelsCfg, { level: character.level });
+    const card = El(tags.div, classes.liveCard);
+    const head = El(tags.div, classes.liveCardHead);
+    head.append(
+        El(tags.span, classes.fieldLabel, TextOf(eKeys.crTitle, { cr: cr.cr, band: cr.band })),
+        ActionButton(TextOf(eKeys.editInCr), classes.ctlBtn, () => RevealPane(panes.progression)),
+    );
+    const summaryText = TextOf(eKeys.crSummary, {
+        rawCr: cr.rawCr,
+        hp: cr.effectiveHp,
+        dmg: cr.avgDamage,
+    }) + (cr.manualOverride !== null
+        ? TextOf(eKeys.crOverrideSuffix, { override: cr.manualOverride })
+        : strings.empty);
+    card.append(head, El(tags.span, classes.muted, summaryText));
+    return card;
+}
+
+function buildEnemyDropsCard(character)
+{
+    const rewardsCfg = studioRegistries.balance?.rewards || {};
+    const drops = rewardsCfg.enemyDrops?.[character.id] || null;
+    const card = El(tags.div, classes.liveCard);
+    const head = El(tags.div, classes.liveCardHead);
+    head.append(
+        El(tags.span, classes.fieldLabel, TextOf(eKeys.dropsTitle)),
+        ActionButton(TextOf(eKeys.editInRewards), classes.ctlBtn, () => RevealPane(panes.rewards)),
+    );
+    if (!drops)
+    {
+        card.append(head, El(tags.span, classes.muted, TextOf(eKeys.dropsDefault)));
+        return card;
+    }
+    const parts = [];
+    if (Array.isArray(drops.cinders) && drops.cinders.length === 2)
+    {
+        parts.push(TextOf(eKeys.dropsCinders, { min: drops.cinders[0], max: drops.cinders[1] }));
+    }
+    if (Array.isArray(drops.guaranteed) && drops.guaranteed.length)
+    {
+        parts.push(TextOf(eKeys.dropsGuaranteed, { count: drops.guaranteed.length }));
+    }
+    if (Array.isArray(drops.bonus) && drops.bonus.length)
+    {
+        parts.push(TextOf(eKeys.dropsBonus, { count: drops.bonus.length }));
+    }
+    card.append(
+        head,
+        El(tags.span, classes.muted, parts.join(separators.middleDot) || TextOf(eKeys.dropsCustom)),
+    );
+    return card;
+}
+
+/** Builds Section 6 (Enemy Profile, CR, Drops, AI Moves, Weaknesses & Arcane Exposure). */
 export function BuildEnemySection(character)
 {
     const meta = [character.enemyProfile.tier, character.enemyProfile.size]
         .filter(Boolean)
         .join(separators.comma);
     return SectionCard(secKeys.enemy, TextOf(secKeys.enemy), meta, [
+        buildEnemyCrCard(character),
+        buildEnemyDropsCard(character),
         buildProfileBlock(character),
         buildMovesBlock(character),
         buildWeaknessesBlock(character),

@@ -1,0 +1,79 @@
+{
+  "$note": "Data-driven configuration for enemy progression validation, CR auto-adjustment, difficulty curves, and headless combat calibration (src/model/levels.js, src/model/enemyCR.js, src/engine/crCalibration.js).",
+  "allowedLevelFields": [
+    "playerStartingLevel",
+    "enemyScaling",
+    "mode",
+    "crFormula",
+    "crBudgets",
+    "actSeats",
+    "autoAdjust",
+    "calibration",
+    "overrides",
+    "lockedEncounters",
+    "encounterAdjustments"
+  ],
+  "progressionModes": {
+    "floorStep": "floorStep",
+    "crBudget": "crBudget"
+  },
+  "defaultAct": 1,
+  "defaultActCount": 3,
+  "defaultFloor": 1,
+  "defaultLevel": 1,
+  "defaultPool": "normal",
+  "elitePool": "elite",
+  "bossPool": "boss",
+  "defaultSeed": 42,
+  "defaultHpMult": 1,
+  "defaultDamageMult": 1,
+  "minEnemyCountFallback": 1,
+  "maxEnemyCountFallback": 3,
+  "stepIncrement": 1,
+  "zero": 0,
+  "levelShiftUp": 1,
+  "levelShiftDown": -1,
+  "levelShiftNone": 0,
+  "percentScale": 100,
+  "roundTenths": 10,
+  "roundHundredths": 100,
+  "minFightsPerPoint": 1,
+  "maxFightsPerPoint": 12,
+  "reactionDeclineChoice": "none",
+  "fallbackStats": {
+    "hp": 30,
+    "avgDamage": 6,
+    "avgBlock": 2,
+    "avgStatus": 0,
+    "hpPairCount": 2
+  },
+  "statusIds": {
+    "onTarget": "on-target",
+    "underTuned": "under-tuned",
+    "overTuned": "over-tuned"
+  },
+  "compositionStrategies": {
+    "lightest": "lightest",
+    "heaviest": "heaviest",
+    "closestToGap": "closestToGap"
+  },
+  "curveFloors": {
+    "normal": [1, 4, 7],
+    "elite": [1, 4, 7],
+    "boss": [9]
+  },
+  "outcomes": {
+    "victory": "victory",
+    "defeat": "defeat",
+    "timeout": "timeout"
+  },
+  "intents": {
+    "setReactions": "setReactions",
+    "playCard": "playCard",
+    "endTurn": "endTurn",
+    "chooseReaction": "chooseReaction"
+  },
+  "reasons": {
+    "locked": "locked"
+  }
+}

@@ -32,9 +32,9 @@ import {
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
 const { classes: inspClasses, tags: inspTags, attributes: inspAttrs, record: layout } = inspector;
-const { classes, glyphs, kindId, separators, strings } = config;
+const { classes, glyphs, kindId, defaults, separators, strings } = config;
 const { header: hKeys } = textKeys;
-const REDO_STEP = 1;
+const REDO_STEP = defaults.redoStep;
 
 function commitName(character, nextName)
 {
@@ -233,7 +233,7 @@ function buildActionToolbar(character, isDirty)
     const bar = El(inspTags.div, classes.headerBar);
     const saveBtn = ActionButton(
         TextOf(hKeys.save),
-        classes.primaryBtn,
+        isDirty ? classes.primaryBtn : classes.cleanSaveBtn,
         () => handleSave(character),
         TextOf(hKeys.saveTip),
     );
@@ -264,7 +264,7 @@ function buildActionToolbar(character, isDirty)
     );
     const sandboxBtn = ActionButton(
         TextOf(hKeys.testSandbox),
-        classes.primaryBtn,
+        classes.accentBtn,
         () => handleTestSandbox(character),
         TextOf(hKeys.testSandboxTip),
     );

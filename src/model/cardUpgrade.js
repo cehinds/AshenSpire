@@ -3,6 +3,7 @@ import { SplitAfter } from './splitAfter.js';
 import { MULTI_HIT_SP_FLOOR } from '../content/actionCosts.js';
 import { SetStaminaCostWith, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
+import { KnownAttributeIds } from './attributeCatalog.js';
 
 // A card definition with its authored upgrade merged over the base. A leaf
 // module: gameProfile.js and registries.js both use it, and importing
@@ -162,11 +163,8 @@ export const UPGRADE_RARITIES = Object.freeze(words('common uncommon rare'));
 // card only, offered while its whole grant stays within the 1..3 a card may give: Wave 2 batch 5).
 // unethereal (drop Ethereal) and steady (stop a rising cost) ease a drawback (playtest 2026-11-17, theme C).
 export const FX_KINDS = Object.freeze(words('block draw cycle cull copy shuffle retain innate unexhaust holdOne boost target reaction counter unethereal steady recurring heal cleanse'));
-export const BOOST_STATS = Object.freeze(words('strength dexterity intelligence wisdom'));
-// A boost lasts `until: 'turn'` (the end of the owner's turn) or `until: 'fight'` (the rest of the fight; stacks per play, reverts at the
-// fight's end). A step with no `until` is the original STR / DEX "this turn" boost, still played as the Strength / Dexterity status it was.
-// The run-long attribute upgrade (`{ k: 'attr', stat, n }`) offers only these two, and only on a spell.
-export const RUN_ATTRIBUTE_STATS = Object.freeze(words('intelligence wisdom'));
+export const BOOST_STATS = Object.freeze(KnownAttributeIds());
+export const RUN_ATTRIBUTE_STATS = Object.freeze(KnownAttributeIds());
 export const BOOST_DURATIONS = Object.freeze(words('turn fight'));
 
 

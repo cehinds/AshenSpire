@@ -1,19 +1,25 @@
 [
   {
-    "id": "strength",
-    "label": "Strength",
-    "shortLabel": "STR",
+    "id": "might",
+    "label": "Might",
+    "shortLabel": "MGT",
     "order": 1,
     "disclosure": "face",
-    "sense": "Physical force and the strength to wield armaments."
+    "sense": "Physical and arcane force; grants +1 Damage bonus per point.",
+    "icon": "sword",
+    "color": "#d9534f",
+    "startingValue": 1
   },
   {
-    "id": "dexterity",
-    "label": "Dexterity",
-    "shortLabel": "DEX",
+    "id": "agility",
+    "label": "Agility",
+    "shortLabel": "AGI",
     "order": 2,
     "disclosure": "face",
-    "sense": "Agility, coordination and speed of hand."
+    "sense": "Reflexes, balance, and guard; grants +1 Block bonus per point.",
+    "icon": "shield",
+    "color": "#4ea8de",
+    "startingValue": 1
   },
   {
     "id": "constitution",
@@ -21,22 +27,20 @@
     "shortLabel": "CON",
     "order": 3,
     "disclosure": "face",
-    "sense": "Your body's endurance through the climb."
+    "sense": "Endurance through the climb; grants +10 Max HP per point.",
+    "icon": "heart",
+    "color": "#5cb85c",
+    "startingValue": 1
   },
   {
-    "id": "wisdom",
-    "label": "Wisdom",
-    "shortLabel": "WIS",
+    "id": "mind",
+    "label": "Mind",
+    "shortLabel": "MND",
     "order": 4,
     "disclosure": "face",
-    "sense": "Spiritual resolve and practiced awareness."
-  },
-  {
-    "id": "intelligence",
-    "label": "Intelligence",
-    "shortLabel": "INT",
-    "order": 5,
-    "disclosure": "face",
-    "sense": "Understanding, study and spellcraft."
+    "sense": "Focus, spirit, and spellcraft; grants +1 Max MP per point.",
+    "icon": "spark",
+    "color": "#9b72cf",
+    "startingValue": 1
   }
 ]

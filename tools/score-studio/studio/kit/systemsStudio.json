@@ -1,0 +1,147 @@
+{
+  "$note": "Shared configuration for the Dynamic Systems Studio tabs (Attributes, Rewards, Progression & CR, UI Layout): draft storage, undo history limit, keyboard shortcuts, panel registrations, attribute defaults, and shared chrome/UI config.",
+  "draftStoragePrefix": "ashenspire:systemsDraft:v1:",
+  "undoLimit": 40,
+  "emptyCount": 0,
+  "toastLevels": {
+    "error": "error"
+  },
+  "historyActions": {
+    "undo": "undo",
+    "redo": "redo",
+    "revert": "revert"
+  },
+  "chrome": {
+    "badgeOkClass": "is-ok",
+    "badgeWarnClass": "is-warn",
+    "badgeErrClass": "is-err",
+    "activeSubtabClass": " is-active",
+    "attrDisabled": " disabled",
+    "attrChecked": " checked",
+    "attrSelected": " selected"
+  },
+  "shortcuts": {
+    "undoKey": "z",
+    "redoKey": "y",
+    "textEntryTags": [
+      "INPUT",
+      "TEXTAREA",
+      "SELECT"
+    ],
+    "nonTextInputTypes": [
+      "checkbox",
+      "radio",
+      "button",
+      "range"
+    ]
+  },
+  "panels": {
+    "attributes": {
+      "draftKey": "attributes",
+      "panelId": "tab-attributes",
+      "quickButtonId": "quick-attributes",
+      "tabSelector": ".studio-tab[data-tab=\"attributes\"]",
+      "restoredToastKey": "panels.attributes.restoredToast"
+    },
+    "rewards": {
+      "draftKey": "rewards",
+      "panelId": "tab-rewards",
+      "quickButtonId": "quick-rewards",
+      "tabSelector": ".studio-tab[data-tab=\"rewards\"]",
+      "restoredToastKey": "panels.rewards.restoredToast"
+    },
+    "progression": {
+      "draftKey": "progression",
+      "panelId": "tab-progression",
+      "quickButtonId": "quick-progression",
+      "tabSelector": ".studio-tab[data-tab=\"progression\"]",
+      "restoredToastKey": "panels.progression.restoredToast"
+    },
+    "uiLayout": {
+      "draftKey": "uiLayout",
+      "panelId": "tab-ui-layout",
+      "quickButtonId": "quick-ui-layout",
+      "tabSelector": ".studio-tab[data-tab=\"ui-layout\"]",
+      "restoredToastKey": "panels.uiLayout.restoredToast"
+    }
+  },
+  "attributeDefaults": {
+    "planName": "custom-n-to-m",
+    "defaultPolicy": "max",
+    "disclosure": "face",
+    "icon": "spark",
+    "startingValue": 1,
+    "palette": [
+      "#c0442a",
+      "#2e9e64",
+      "#b8860b",
+      "#4ea8de",
+      "#9b6dff",
+      "#e07a5f"
+    ]
+  },
+  "rewardsUi": {
+    "subTabs": [
+      {
+        "id": "rew-sub-rules",
+        "tab": "rules",
+        "labelKey": "rewards.subTabs.rules"
+      },
+      {
+        "id": "rew-sub-tables",
+        "tab": "tables",
+        "labelKey": "rewards.subTabs.tables"
+      },
+      {
+        "id": "rew-sub-enemies",
+        "tab": "enemies",
+        "labelKey": "rewards.subTabs.enemies"
+      },
+      {
+        "id": "rew-sub-pools",
+        "tab": "pools",
+        "labelKey": "rewards.subTabs.pools"
+      }
+    ]
+  },
+  "progressionUi": {
+    "healthyWinRatePct": 60,
+    "defaultCalibrationFights": 2,
+    "defaultInspectLevel": 1,
+    "minCurveMaxCr": 100,
+    "percentScale": 100,
+    "allPoolId": "all",
+    "pools": [
+      "normal",
+      "elite",
+      "boss"
+    ],
+    "memberSeparator": ", ",
+    "subTabs": [
+      {
+        "id": "prog-sub-enc",
+        "tab": "encounters",
+        "labelKey": "progression.subTabs.encounters"
+      },
+      {
+        "id": "prog-sub-scale",
+        "tab": "scaling",
+        "labelKey": "progression.subTabs.scaling"
+      },
+      {
+        "id": "prog-sub-form",
+        "tab": "formula",
+        "labelKey": "progression.subTabs.formula"
+      }
+    ],
+    "encounterColumns": [
+      "progression.columns.encounter",
+      "progression.columns.pool",
+      "progression.columns.enemies",
+      "progression.columns.crTarget",
+      "progression.columns.status",
+      "progression.columns.lock",
+      "progression.columns.action"
+    ]
+  }
+}
