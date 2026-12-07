@@ -28,12 +28,20 @@ import {
     SetTriggerTarget,
 } from './triggersEdits.js';
 
-const { tags, glyphs, triggersSection } = inspector;
-const { wordIds, tokens, pathSeparator } = triggersSection;
+const { tags, glyphs, effects, triggersSection } = inspector;
+const {
+    wordIds,
+    tokens,
+    pathSeparator,
+    glyphs: triggerGlyphs,
+    classes: triggerClasses,
+    dataKeys,
+} = triggersSection;
+const { fields: effectFields } = effects;
 const PILE_TEXT_PREFIX = `${triggersSection.textPath}.piles.`;
-const MOVE_UP_GLYPH = '↑';
-const MOVE_DOWN_GLYPH = '↓';
-const DUPLICATE_GLYPH = '⧉';
+const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
+const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
+const DUPLICATE_GLYPH = triggerGlyphs.duplicate;
 
 function triggerWords(wordId, wordTokens)
 {
@@ -48,7 +56,7 @@ function labelOf(choices, value)
 function styledValueButton(text, title, onOpen, extraClass = '')
 {
     const button = ValueButton(text, title, onOpen, true);
-    button.classList.add('trigger-ctl');
+    button.classList.add(triggerClasses.ctl);
     if (extraClass)
     {
         button.classList.add(extraClass);
@@ -113,7 +121,7 @@ function effectTypeButton(binding, row, part)
                 },
             );
         },
-        'trigger-effect-pick',
+        triggerClasses.effectPick,
     );
 }
 
@@ -122,9 +130,9 @@ function countButton(binding, row, part)
     const { count } = part;
     const rangeKey = count.rangeKey || count.field;
     const range = triggersSection.ranges[rangeKey] || triggersSection.ranges.amount;
-    const tipId = count.field === 'stacks'
+    const tipId = count.field === effects.stacksField
         ? wordIds.stacksTip
-        : (count.field === 'bands'
+        : (count.field === effectFields.bands
             ? wordIds.bandsTip
             : (count.signed
                 ? wordIds.signedAmountTip
@@ -146,7 +154,7 @@ function countButton(binding, row, part)
                 {
                     value,
                     shown: count.signed && value > 0
-                        ? `+${value}`
+                        ? `${triggerGlyphs.plus}${value}`
                         : String(value),
                 },
                 () => binding.edit(
@@ -179,13 +187,19 @@ function attributeButton(binding, row, part)
                         shown: labelOf(choices, attribute),
                     },
                     () => binding.edit(
-                        (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'attribute', attribute),
+                        (def) => SetTriggerEffectField(
+                            def,
+                            row.index,
+                            part.doIndex,
+                            effectFields.attribute,
+                            attribute,
+                        ),
                     ),
                 ),
                 wordIds.searchAttribute,
             );
         },
-        'trigger-attr-pick',
+        triggerClasses.attrPick,
     );
 }
 
@@ -200,10 +214,10 @@ function durationButton(binding, row, part)
         : triggerWords(wordIds.durationTurn);
     const button = El(
         tags.button,
-        `${inspector.classes.ctl} ${inspector.classes.val} ${triggersSection.classes.ctl} ${triggersSection.classes.durationPick}`,
+        `${inspector.classes.ctl} ${inspector.classes.val} ${triggerClasses.ctl} ${triggerClasses.durationPick}`,
         label,
     );
-    button.type = 'button';
+    button.type = effects.buttonType;
     button.title = triggerWords('durationSwitchTip', {
         tip: triggerWords(wordIds.durationTip),
         next: nextLabel,
@@ -213,7 +227,7 @@ function durationButton(binding, row, part)
         event.stopPropagation();
         const next = !current;
         binding.edit(
-            (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'thisTurn', next),
+            (def) => SetTriggerEffectField(def, row.index, part.doIndex, effectFields.thisTurn, next),
         );
         binding.announce(triggerWords(wordIds.changed, {
             [tokens.name]: part.name,
@@ -270,7 +284,13 @@ function stanceButton(binding, row, part)
                         shown: labelOf(choices, stance),
                     },
                     () => binding.edit(
-                        (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'stance', stance),
+                        (def) => SetTriggerEffectField(
+                            def,
+                            row.index,
+                            part.doIndex,
+                            effectFields.stance,
+                            stance,
+                        ),
                     ),
                 ),
                 wordIds.searchStance,
@@ -301,7 +321,13 @@ function cardButton(binding, row, part)
                         shown: labelOf(choices, cardId),
                     },
                     () => binding.edit(
-                        (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'card', cardId),
+                        (def) => SetTriggerEffectField(
+                            def,
+                            row.index,
+                            part.doIndex,
+                            effectFields.card,
+                            cardId,
+                        ),
                     ),
                 ),
                 wordIds.searchCard,
@@ -334,7 +360,13 @@ function pileButton(binding, row, part)
                     shown: labelOf(choices, pile),
                 },
                 () => binding.edit(
-                    (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'pile', pile),
+                    (def) => SetTriggerEffectField(
+                        def,
+                        row.index,
+                        part.doIndex,
+                        effectFields.pile,
+                        pile,
+                    ),
                 ),
             ),
             wordIds.searchPile,
@@ -365,7 +397,7 @@ function targetButton(binding, row, part)
             ),
             wordIds.searchTarget,
         ),
-        'trigger-target-pick',
+        triggerClasses.targetPick,
     );
 }
 
@@ -379,18 +411,24 @@ function randomToggleButton(binding, row, part)
         label,
         triggerWords(wordIds.randomTip),
         () => binding.edit(
-            (def) => SetTriggerEffectField(def, row.index, part.doIndex, 'random', !isRandom),
+            (def) => SetTriggerEffectField(
+                def,
+                row.index,
+                part.doIndex,
+                effectFields.random,
+                !isRandom,
+            ),
         ),
     );
-    button.classList.add('trigger-ctl');
+    button.classList.add(triggerClasses.ctl);
     button.classList.toggle(triggersSection.onClass, isRandom);
     return button;
 }
 
 function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
 {
-    const button = El(tags.button, `trigger-icon-btn ${extraClass}`.trim(), glyph);
-    button.type = 'button';
+    const button = El(tags.button, `${triggerClasses.iconBtn} ${extraClass}`.trim(), glyph);
+    button.type = effects.buttonType;
     button.title = title;
     button.disabled = disabled;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -446,14 +484,14 @@ function paramControls(binding, row, part)
 /** Renders one editable effect row inside a trigger's THEN (DO) sub-list. */
 export function TriggerEffectRowNode(binding, row, part, totalEffects)
 {
-    const line = El(tags.div, 'trigger-effect-row');
-    line.dataset.triggerEffect = String(part.doIndex);
-    const controls = El(tags.div, 'trigger-effect-params');
+    const line = El(tags.div, triggerClasses.effectRow);
+    line.dataset[dataKeys.triggerEffect] = String(part.doIndex);
+    const controls = El(tags.div, triggerClasses.effectParams);
     controls.append(
         effectTypeButton(binding, row, part),
         ...paramControls(binding, row, part),
     );
-    const actions = El(tags.div, 'trigger-row-actions');
+    const actions = El(tags.div, triggerClasses.rowActions);
     if (totalEffects > 1)
     {
         actions.append(
@@ -487,7 +525,7 @@ export function TriggerEffectRowNode(binding, row, part, totalEffects)
                 binding.edit((def) => RemoveTriggerEffect(def, row.index, part.doIndex));
                 binding.announce(triggerWords(wordIds.effectRemoved, { [tokens.name]: part.name }));
             },
-            'is-danger',
+            triggerClasses.danger,
         ),
     );
     line.append(controls, actions);

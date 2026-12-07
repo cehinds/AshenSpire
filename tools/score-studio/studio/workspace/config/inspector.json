@@ -403,6 +403,53 @@
       "attrPick": "effect-attr-pick",
       "unifiedRow": "is-unified-effect"
     },
+    "effectAddPrefix": "effect:",
+    "kindSeparator": ":",
+    "buttonType": "button",
+    "interactiveSelector": "button, input",
+    "fields": {
+      "attribute": "attribute",
+      "stance": "stance",
+      "card": "card",
+      "pile": "pile",
+      "random": "random",
+      "thisTurn": "thisTurn",
+      "count": "count",
+      "bands": "bands",
+      "signedAmount": "signedAmount",
+      "hits": "hits"
+    },
+    "defaults": {
+      "target": "self",
+      "pile": "discard",
+      "hits": 1,
+      "multiplier": 1,
+      "noCount": 0
+    },
+    "opGroups": {
+      "$note": "Shared effect op classifications used by Effects and Triggers view-models and edits.",
+      "changeAttribute": "changeAttribute",
+      "enterStance": "enterStance",
+      "moveEngagement": "moveEngagement",
+      "damage": "damage",
+      "statusParam": ["removeStatus", "buildup"],
+      "cardRef": ["addCard", "addBurden", "castLinkedSpell"],
+      "cardCount": ["addCard", "addBurden"],
+      "randomFlag": ["discard", "exhaust"],
+      "unscaled": [
+        "changeAttribute",
+        "addCard",
+        "addBurden",
+        "moveEngagement",
+        "draw",
+        "discard",
+        "exhaust",
+        "retain",
+        "restoreMana",
+        "restoreStamina",
+        "gainEnergy"
+      ]
+    },
     "stepper": {
       "$note": "Inline numeric stepper glyphs, classes, and input attributes shared by Effects and Triggers.",
       "minusGlyph": "−",
@@ -580,11 +627,58 @@
       "duplicate": "⧉",
       "collapsed": "▸",
       "expanded": "▾",
-      "warning": "⚠"
+      "warning": "⚠",
+      "advanced": "⚙",
+      "plus": "+"
     },
     "presetChoices": {
       "hpPct": [25, 40, 50, 60, 75],
-      "everyNth": [2, 3, 4, 5, 6]
+      "everyNth": [2, 3, 4, 5, 6],
+      "stackMin": [1, 2, 3, 4, 5, 6, 8, 10]
+    },
+    "cardTypes": ["attack", "skill", "power"],
+    "conditionPrefixes": {
+      "preset": "preset:",
+      "builder": "builder:"
+    },
+    "conditionPredicates": {
+      "hasStatus": "hasStatus",
+      "inStance": "inStance",
+      "hpBelowPct": "hpBelowPct",
+      "everyNthCardThisCombat": "everyNthCardThisCombat",
+      "cardTypeIs": "cardTypeIs",
+      "owner": "owner",
+      "target": "target"
+    },
+    "conditionBuilders": [
+      { "id": "ownerStatus", "kind": "status", "predicate": "hasStatus", "of": "owner" },
+      { "id": "targetStatus", "kind": "status", "predicate": "hasStatus", "of": "target" },
+      { "id": "inStance", "kind": "stance", "predicate": "inStance", "of": "owner" },
+      { "id": "hpBelowOwner", "kind": "hpPct", "predicate": "hpBelowPct", "of": "owner" },
+      { "id": "hpBelowTarget", "kind": "hpPct", "predicate": "hpBelowPct", "of": "target" },
+      { "id": "everyNth", "kind": "everyNth", "predicate": "everyNthCardThisCombat" }
+    ],
+    "conditionRanges": {
+      "hpPct": { "min": 1, "max": 99, "whole": true, "default": 50 },
+      "everyNth": { "min": 2, "max": 20, "whole": true, "default": 3 },
+      "minStacks": { "min": 1, "max": 99, "whole": true, "default": 1 }
+    },
+    "combinatorMinConditions": 2,
+    "limitInput": {
+      "type": "number",
+      "step": "1",
+      "rangeKey": "limit",
+      "dataField": "limitField"
+    },
+    "advancedControls": {
+      "chance": { "field": "chance", "min": 5, "max": 100 },
+      "limitPerAction": { "field": "limitPerAction", "min": 0, "max": 20, "default": 0 },
+      "priority": { "field": "priority", "min": -10, "max": 10 }
+    },
+    "fallbackRecordId": "record",
+    "dataKeys": {
+      "triggerEffect": "triggerEffect",
+      "limitField": "limitField"
     },
     "untargetedEvents": [
       "playerTurnStart",
@@ -638,7 +732,50 @@
       "customTextBtn": "trigger-custom-text-btn",
       "cpBadge": "trigger-cp-badge",
       "collapsedMeta": "trigger-collapsed-meta",
-      "durationPick": "trigger-duration-pick"
+      "durationPick": "trigger-duration-pick",
+      "badge": "trigger-badge",
+      "iconBtn": "trigger-icon-btn",
+      "danger": "is-danger",
+      "eventPick": "trigger-event-pick",
+      "rowActions": "trigger-row-actions",
+      "sectionWhen": "trigger-section trigger-when",
+      "whenLead": "trigger-when-lead",
+      "whenMain": "trigger-when-main",
+      "collapseBtn": "trigger-collapse-btn",
+      "toneWhen": "is-when",
+      "chipParam": "trigger-chip-param",
+      "chipPrefix": "trigger-chip-prefix",
+      "chipLabel": "trigger-chip-label",
+      "chip": "trigger-chip",
+      "chipNegated": "is-negated",
+      "chipNot": "trigger-chip-not",
+      "chipRemove": "trigger-chip-x",
+      "addChip": "trigger-add-chip",
+      "combinatorBtn": "trigger-combinator-btn",
+      "sectionIf": "trigger-section trigger-if",
+      "chipList": "trigger-chip-list",
+      "toneIf": "is-if",
+      "limitField": "trigger-limit-field",
+      "limitInput": "ctl trigger-limit-input",
+      "limitText": "trigger-limit-text",
+      "advancedDrawer": "trigger-advanced-drawer",
+      "advField": "trigger-adv-field",
+      "sectionLimit": "trigger-section trigger-limit",
+      "cadencePick": "trigger-cadence-pick",
+      "limitControls": "trigger-limit-controls",
+      "advToggle": "trigger-adv-toggle",
+      "limitBody": "trigger-limit-body",
+      "toneLimit": "is-limit",
+      "addEffect": "trigger-add-effect",
+      "sectionDo": "trigger-section trigger-do",
+      "doHead": "trigger-do-head",
+      "effectsList": "trigger-effects-list",
+      "toneDo": "is-do",
+      "effectRow": "trigger-effect-row",
+      "effectParams": "trigger-effect-params",
+      "effectPick": "trigger-effect-pick",
+      "attrPick": "trigger-attr-pick",
+      "targetPick": "trigger-target-pick"
     }
   },
   "tagsSection": {

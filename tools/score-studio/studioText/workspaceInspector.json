@@ -798,6 +798,78 @@
       "hand": "Hand",
       "discard": "Discard pile",
       "exhaust": "Exhaust pile"
+    },
+    "conditionGroups": {
+      "quick": "Quick Conditions",
+      "parameterized": "Parameterized"
+    },
+    "conditionBuilders": {
+      "ownerStatus": "You have status…",
+      "targetStatus": "Target has status…",
+      "inStance": "In stance…",
+      "hpBelowOwner": "Your HP at or below %…",
+      "hpBelowTarget": "Target HP at or below %…",
+      "everyNth": "Every Nth card played…"
+    },
+    "cardTypes": {
+      "attack": "Attack",
+      "skill": "Skill",
+      "power": "Power"
+    },
+    "stackMinLabel": "≥ {n}",
+    "stackMinCompact": "≥{n}",
+    "conditionPlaceholders": {
+      "hpPct": "HP % threshold ({min}-{max})",
+      "hpPctShort": "HP % ({min}-{max})",
+      "everyNth": "Every N cards ({min}-{max})",
+      "everyNthShort": "Every N cards",
+      "minStacks": "Min stacks"
+    },
+    "chipUi": {
+      "changeTagTip": "Click to change tag",
+      "targetHas": "Target has",
+      "youHave": "You have",
+      "changeStatusTip": "Click to change status",
+      "changeMinStacksTip": "Click to set minimum stacks",
+      "inPrefix": "In",
+      "changeStanceTip": "Click to change stance",
+      "targetHpPrefix": "Target HP ≤",
+      "yourHpPrefix": "Your HP ≤",
+      "changeHpPctTip": "Click to change HP % threshold",
+      "everyPrefix": "Every",
+      "cardsSuffix": "cards",
+      "changeIntervalTip": "Click to change card interval",
+      "cardIsPrefix": "Card is",
+      "changeCardTypeTip": "Click to change card type",
+      "notLabel": "NOT",
+      "notOnTip": "Currently negated (NOT); click to require normally",
+      "notOffTip": "Click to negate this condition (NOT)",
+      "matchAny": "Match ANY",
+      "matchAll": "Match ALL",
+      "combinatorTip": "Toggle whether all conditions must match (AND) or any condition can match (OR)"
+    },
+    "chipLabels": {
+      "cardIs": "Card is {type}",
+      "targetHasStatus": "Target has {status}{min}",
+      "ownerHasStatus": "You have {status}{min}",
+      "statusMinSuffix": " ≥ {count}",
+      "inStance": "In {stance} stance",
+      "targetHpBelow": "Target HP ≤ {pct}%",
+      "ownerHpBelow": "Your HP ≤ {pct}%",
+      "everyNth": "Every {n} cards played"
+    },
+    "advancedUi": {
+      "chanceLabel": "Chance %",
+      "chanceTip": "Trigger fire chance percent (100% = always)",
+      "chanceAria": "Trigger chance percent",
+      "perActionLabel": "Max / action",
+      "perActionTip": "Max fires per triggering action (0 = unlimited)",
+      "perActionAria": "Max fires per action",
+      "priorityLabel": "Priority",
+      "priorityTip": "Trigger execution priority (-10 to +10; 0 = default)",
+      "priorityAria": "Trigger priority",
+      "toggleShort": "Adv",
+      "toggleTip": "Configure advanced trigger rules (chance %, max per action, priority)"
     }
   }
 }
