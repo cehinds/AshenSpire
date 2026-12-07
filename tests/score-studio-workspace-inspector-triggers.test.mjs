@@ -105,25 +105,93 @@ test('a trigger reads as a row: event, effect, amount, target, switches', () =>
     assert.deepEqual([row.once, row.perTurn, row.effects.length], [false, false, 1]);
 });
 
-test('the amount, target, event, once and per-turn edits change the card', () =>
+test('the amount, target, event, cadence and limit edits change the card cleanly', () =>
 {
     const card = cardWithTrigger();
     edits.SetTriggerCount(card, 0, 0, 'amount', 9);
     edits.SetTriggerTarget(card, 0, 0, 'enemy');
-    edits.ToggleTriggerOnce(card, 0);
-    edits.ToggleTriggerPerTurn(card, 0);
+    edits.SetTriggerCadence(card, 0, 'perCombat', { perCombat: 3 });
     const [trigger] = card.triggers;
     assert.equal(trigger.do[0].amount, 9);
     assert.equal(trigger.do[0].target, 'enemy');
-    assert.equal(trigger.once, true);
-    assert.equal(trigger.limitPerTurn, triggerConfig.newTrigger.limitPerTurn);
+    assert.equal(trigger.limitPerCombat, 3);
+    assert.equal(trigger.limitPerTurn, undefined);
+    assert.equal(trigger.once, undefined);
+    edits.SetTriggerCadence(card, 0, 'perTurn', { perTurn: 2 });
+    assert.equal(trigger.limitPerTurn, 2);
+    assert.equal(trigger.limitPerCombat, undefined);
+    edits.SetTriggerCadence(card, 0, 'both', { perTurn: 2, perCombat: 2 });
+    assert.equal(trigger.limitPerTurn, 2);
+    assert.equal(trigger.limitPerCombat, 3, 'perCombat stays strictly greater than perTurn');
+    edits.SetTriggerLimitCount(card, 0, 'limitPerTurn', 4);
+    assert.equal(trigger.limitPerTurn, 4);
+    assert.equal(trigger.limitPerCombat, 5);
+    edits.SetTriggerCadence(card, 0, 'unlimited');
+    assert.equal(trigger.once, undefined);
+    assert.equal(trigger.limitPerTurn, undefined);
+    assert.equal(trigger.limitPerCombat, undefined);
     edits.SetTriggerEvent(card, 0, OTHER_EVENT);
     assert.equal(card.triggers[0].on, OTHER_EVENT);
     assert.equal(card.triggers[0].if, undefined, 'the old event preset leaves with it');
-    edits.ToggleTriggerOnce(card, 0);
-    edits.ToggleTriggerPerTurn(card, 0);
-    assert.equal(card.triggers[0].once, undefined);
-    assert.equal(card.triggers[0].limitPerTurn, undefined);
+});
+
+test('triggered effects can be swapped, added, duplicated, reordered, and configured dynamically', async () =>
+{
+    const { state } = await import('../tools/score-studio/studio/studioState.js');
+    const { AttributeChoices } = await import('../tools/score-studio/studio/dynamicChoices.js');
+    const card = cardWithTrigger();
+    edits.ReplaceTriggerEffect(card, 0, 0, 'effect:changeAttribute');
+    assert.equal(card.triggers[0].do[0].op, 'changeAttribute');
+    assert.equal(card.triggers[0].do[0].target, 'self');
+    assert.ok(card.triggers[0].do[0].attribute, 'default attribute loaded from attributes.json');
+    edits.SetTriggerEffectField(card, 0, 0, 'thisTurn', true);
+    edits.SetTriggerCount(card, 0, 0, 'amount', -2, 'signedAmount');
+    assert.equal(card.triggers[0].do[0].amount, -2);
+    assert.equal(card.triggers[0].do[0].thisTurn, true);
+    edits.AddTriggerEffect(card, 0, 'effect:draw');
+    assert.deepEqual(card.triggers[0].do.map(effect => effect.op), ['changeAttribute', 'draw']);
+    edits.MoveTriggerEffect(card, 0, 1, -1);
+    assert.deepEqual(card.triggers[0].do.map(effect => effect.op), ['draw', 'changeAttribute']);
+    edits.DuplicateTriggerEffect(card, 0, 0);
+    assert.equal(card.triggers[0].do.length, 3);
+    edits.DuplicateTriggerIn(card, 0);
+    assert.equal(card.triggers.length, 2);
+    edits.MoveTriggerIn(card, 1, -1);
+    assert.equal(card.triggers.length, 2);
+
+    const prevGameContent = state.gameContent;
+    state.gameContent = {
+        ...(prevGameContent || {}),
+        'content/source/attributes.json': [
+            { id: 'might', label: 'Might', shortLabel: 'MGT', order: 1 },
+            { id: 'mind', label: 'Mind', shortLabel: 'MND', order: 2 },
+        ],
+    };
+    try
+    {
+        const attrs = AttributeChoices();
+        assert.deepEqual(attrs.map(choice => choice.value), ['might', 'mind']);
+        assert.deepEqual(attrs.map(choice => choice.label), ['Might', 'Mind']);
+    }
+    finally
+    {
+        state.gameContent = prevGameContent;
+    }
+});
+
+test('the default trigger effect catalog includes changeAttribute and groups ops by category', async () =>
+{
+    const { TriggerEffectChoices } = await import(
+        '../tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js'
+    );
+    const catalog = TriggerEffectChoices();
+    const attrChoice = catalog.find(choice => choice.value === 'effect:changeAttribute');
+    assert.ok(attrChoice, 'changeAttribute is present in the default trigger effect catalog');
+    assert.equal(attrChoice.groupId, 'attributes');
+    assert.ok(catalog.some(choice => choice.value === 'effect:block' && choice.groupId === 'defense'));
+    assert.ok(catalog.some(choice => choice.value === 'effect:draw' && choice.groupId === 'cards'));
+    assert.ok(!catalog.some(choice => choice.value === 'effect:moveCards'));
+    assert.ok(!catalog.some(choice => choice.value === 'effect:completeCombatAction'));
 });
 
 test('every effect of a trigger is a row part, and one can be removed alone', () =>
@@ -201,4 +269,103 @@ test('the trigger effect picker leaves out the card-zone moves and keeps discard
     const values = TriggerEffectChoices({ groupsOf: () => groups, recentOf: () => [] })
         .map(choice => choice.value);
     assert.deepEqual(values, ['effect:discard', 'effect:block']);
+});
+
+test('IF combinator (ALL/ANY), per-chip NOT negation, advanced fields, CP delta, and preview work', async () =>
+{
+    const { TriggerFilterWords } = await import('../tools/score-studio/studio/triggerWords.js');
+    const { CardEffectChoices } = await import(
+        '../tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js'
+    );
+    const card = cardWithTrigger();
+    edits.AddTagFilter(card, 0, 'card', 'school:fire');
+    edits.AddConditionPredicate(card, 0, { p: 'hasStatus', of: 'owner', status: 'strength' });
+    edits.SetIfCombinator(card, 0, 'any');
+    assert.equal(card.triggers[0].if.p, 'any');
+    edits.ToggleIfPredicateNegation(card, 0, 1);
+    assert.equal(card.triggers[0].if.preds[1].p, 'not');
+    assert.match(TriggerFilterWords(card.triggers[0]), /is not tagged school:fire/);
+
+    edits.SetTriggerAdvancedField(card, 0, 'chance', 50);
+    edits.SetTriggerAdvancedField(card, 0, 'limitPerAction', 2);
+    edits.SetTriggerAdvancedField(card, 0, 'priority', 3);
+    assert.equal(card.triggers[0].chance, 0.5);
+    assert.equal(card.triggers[0].limitPerAction, 2);
+    assert.equal(card.triggers[0].priority, 3);
+
+    const [row] = model.TriggerRows(card);
+    assert.equal(row.combinator, 'any');
+    assert.equal(row.conditions[1].negated, true);
+    assert.equal(row.advanced.chancePct, 50);
+    assert.equal(row.advanced.limitPerAction, 2);
+    assert.equal(row.advanced.priority, 3);
+    assert.equal(row.advanced.hasAny, true);
+    assert.ok(row.previewText.length > 0, 'live preview sentence is populated');
+
+    edits.SetTriggerAdvancedField(card, 0, 'chance', 100);
+    edits.SetTriggerAdvancedField(card, 0, 'limitPerAction', 0);
+    edits.SetTriggerAdvancedField(card, 0, 'priority', 0);
+    assert.equal(card.triggers[0].chance, undefined);
+    assert.equal(card.triggers[0].limitPerAction, undefined);
+    assert.equal(card.triggers[0].priority, undefined);
+
+    const cardCatalog = CardEffectChoices();
+    assert.ok(cardCatalog.some(choice => choice.value === 'effect:changeAttribute' && choice.groupId === 'attributes'));
+});
+
+test('UpdateIfPredicateField updates condition parameters in place and preserves NOT negation', () =>
+{
+    const card = cardWithTrigger();
+    edits.AddConditionPredicate(card, 0, { p: 'hasStatus', of: 'owner', status: 'frail', atLeast: 1 });
+    edits.ToggleIfPredicateNegation(card, 0, 1);
+    edits.UpdateIfPredicateField(card, 0, 1, { status: 'weak', atLeast: 3 });
+    assert.equal(card.triggers[0].if.preds[1].p, 'not', 'NOT wrapper preserved');
+    assert.equal(card.triggers[0].if.preds[1].pred.status, 'weak');
+    assert.equal(card.triggers[0].if.preds[1].pred.atLeast, 3);
+    edits.UpdateIfPredicateField(card, 0, 1, { atLeast: undefined });
+    assert.equal(card.triggers[0].if.preds[1].pred.atLeast, undefined);
+});
+
+test('TriggerRows emits contextual engine warnings with 1-click quick fixes', () =>
+{
+    const emptyCard = {
+        id: 'fixture.warn.empty',
+        triggers: [{ on: 'playerTurnEnd', do: [] }],
+    };
+    const [emptyRow] = model.TriggerRows(emptyCard);
+    assert.ok(emptyRow.warnings.some(w => w.code === 'emptyEffects' && w.fix?.action === 'addEffect'));
+
+    const untargetedCard = {
+        id: 'fixture.warn.target',
+        triggers: [{
+            on: 'playerTurnEnd',
+            do: [
+                { op: 'damage', target: 'enemy', amount: 4 },
+                { op: 'changeAttribute', target: 'self', attribute: 'nonexistentStat', amount: 1 },
+                { op: 'enterStance', target: 'self', stance: 'nonexistentStance' },
+            ],
+        }],
+    };
+    const [warnRow] = model.TriggerRows(untargetedCard);
+    const enemyWarn = warnRow.warnings.find(w => w.code === 'untargetedEnemy');
+    assert.ok(enemyWarn, 'warns on target: enemy during untargeted playerTurnEnd event');
+    assert.equal(enemyWarn.fix.action, 'setTarget');
+    assert.equal(enemyWarn.fix.target, 'randomEnemy');
+    assert.ok(warnRow.warnings.some(w => w.code === 'missingAttribute'));
+    assert.ok(warnRow.warnings.some(w => w.code === 'missingStance'));
+});
+
+test('TriggerTemplateChoices & AddTriggerTemplateTo stamp dynamic 1-click recipes', () =>
+{
+    const choices = edits.TriggerTemplateChoices();
+    assert.ok(choices.length >= 4);
+    const card = { id: 'fixture.tpl', effects: [] };
+    assert.equal(edits.AddTriggerTemplateTo(card, 'damageAttr'), true);
+    assert.equal(card.triggers.length, 1);
+    assert.equal(card.triggers[0].on, 'damageDealt');
+    assert.equal(card.triggers[0].limitPerCombat, 2);
+    assert.equal(card.triggers[0].do[0].op, 'changeAttribute');
+    assert.ok(card.triggers[0].do[0].attribute, 'uses dynamic first attribute');
+    assert.equal(edits.AddTriggerTemplateTo(card, 'blockCounter'), true);
+    assert.equal(card.triggers[1].do[0].target, 'randomEnemy');
 });

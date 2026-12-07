@@ -6,12 +6,25 @@ import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { ValueButton } from './inspectorUi.js';
 
-const { classes, tags, attributes, glyphs, basics, studioSections } = inspector;
+const {
+    classes,
+    tags,
+    attributes,
+    glyphs,
+    basics,
+    studioSections,
+} = inspector;
 const PIXELS = 'px';
 
 /** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
 export function PickRowValue(anchor, row, options)
 {
+    const isBoolChoices = Array.isArray(row.choices)
+        && row.choices.length <= studioSections.booleanChoiceLimit
+        && row.choices.every((choice) => choice.value === true || choice.value === false);
+    const searchable = row.searchable !== undefined
+        ? Boolean(row.searchable)
+        : (Boolean(row.allowNumber) || !isBoolChoices);
     ValuePicker(
         anchor,
         row.choices,
@@ -19,6 +32,7 @@ export function PickRowValue(anchor, row, options)
         (value) => options.apply(row, value),
         {
             allowNumber: Boolean(row.allowNumber),
+            searchable,
             placeholder: options.placeholder,
         },
     );

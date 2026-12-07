@@ -1,7 +1,7 @@
 // Run shows the game where the workspace has it: the Playtest pane when it is open (or opened in
 // its home place by config), else the Inspector's Play view. Then the game frame reloads there.
 import deployTopbar from '../../deployTopbar.json' with { type: 'json' };
-import { ReloadPlayView } from '../../playView.js';
+import { ReloadPlayView, WithoutInitialPlayLoad } from '../../playView.js';
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { RevealPane } from '../hosted/revealPane.js';
 import { SetCurrentView } from '../inspector/inspectorState.js';
@@ -32,6 +32,6 @@ function revealGameHost()
 /** Reveals where the game is shown and reloads it there so it reads the current build. */
 export function ShowGame()
 {
-    revealGameHost();
+    WithoutInitialPlayLoad(revealGameHost);
     ReloadPlayView();
 }

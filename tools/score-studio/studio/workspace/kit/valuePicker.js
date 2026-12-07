@@ -6,7 +6,7 @@ import { El } from './el.js';
 import { LabelTip } from './kitHost.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from './menu.js';
 
-const { picker, tags, textKeys } = kit;
+const { picker, menu, tags, textKeys } = kit;
 const { classes } = picker;
 const DEFAULT_OPTIONS = { searchable: true };
 const FIRST_ROW = 0;
@@ -19,7 +19,12 @@ function choiceMatches(choice, query)
     }
     const label = String(choice.label).toLowerCase();
     const tip = (choice.tip || '').toLowerCase();
-    return label.includes(query) || tip.includes(query);
+    const group = (choice.group || '').toLowerCase();
+    const value = String(choice.value ?? '').toLowerCase();
+    return label.includes(query)
+        || tip.includes(query)
+        || group.includes(query)
+        || value.includes(query);
 }
 
 function buildChoiceRow(choice, index, current, pick)
@@ -124,6 +129,29 @@ function addTypedNumber(view, typed, shown)
     return shown.length;
 }
 
+function appendChoiceRows(list, shown, choices, current, pick, grouped)
+{
+    if (!grouped)
+    {
+        for (const choice of shown)
+        {
+            list.append(buildChoiceRow(choice, choices.indexOf(choice), current, pick));
+        }
+        return;
+    }
+    let lastGroup = null;
+    for (const choice of shown)
+    {
+        const group = choice.group || '';
+        if (group && group !== lastGroup)
+        {
+            list.append(El(tags.div, menu.classes.head, group));
+            lastGroup = group;
+        }
+        list.append(buildChoiceRow(choice, choices.indexOf(choice), current, pick));
+    }
+}
+
 // Redraws the list for the current query and picks the active row.
 function drawList(view)
 {
@@ -132,13 +160,11 @@ function drawList(view)
         ? search.value.trim().toLowerCase()
         : '';
     list.replaceChildren();
-    const shown = options.rank
+    const shown = options.rank && query
         ? options.rank(choices, query)
         : choices.filter(choice => choiceMatches(choice, query));
-    for (const choice of shown)
-    {
-        list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view.pick));
-    }
+    const showGroups = Boolean(options.grouped) && !query;
+    appendChoiceRows(list, shown, choices, current, view.pick, showGroups);
     const typed = typedNumberOf(options, query);
     const currentAt = Math.max(FIRST_ROW, shown.findIndex(choice => choice.value === current));
     view.active = typed === null

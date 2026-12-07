@@ -35,7 +35,8 @@
     "applyStatus": "applyStatus",
     "gainBarrier": "gainBarrier",
     "removeStatus": "removeStatus",
-    "damage": "damage"
+    "damage": "damage",
+    "changeAttribute": "changeAttribute"
   },
   "barrierStatus": "barrier",
   "selfTarget": "self",

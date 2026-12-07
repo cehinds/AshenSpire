@@ -2,9 +2,10 @@
   "$note": "What the Triggers section adds from the engine's trigger events (studio/triggerEvents.js). The ids are the engine's own list; the words are in studioText/cardTriggers.json.",
   "newTrigger": {
     "once": false,
-    "limitPerTurn": 1
+    "limitPerTurn": 1,
+    "limitPerCombat": 1
   },
-  "$note_newTrigger": "The values a trigger takes when its once or per-turn toggle is switched on.",
+  "$note_newTrigger": "The default values a trigger takes when its frequency limits are enabled.",
   "text": {
     "$note": "How triggerWords.js finds its words and reads event ids: the studioText paths, the sentence word ids, and the rule that splits an unlabelled camelCase id into words.",
     "pathSeparator": ".",
@@ -12,13 +13,37 @@
     "words": {
       "when": "when",
       "once": "once",
+      "limitPerCombat": "limitPerCombat",
+      "oncePerTurn": "oncePerTurn",
       "limitPerTurn": "limitPerTurn",
-      "joiner": "joiner"
+      "oncePerTurnMaxCombat": "oncePerTurnMaxCombat",
+      "limitPerTurnMaxCombat": "limitPerTurnMaxCombat",
+      "joiner": "joiner",
+      "tagNegateFrom": "tagNegateFrom",
+      "tagNegateTo": "tagNegateTo",
+      "combinatorOr": "combinatorOr",
+      "combinatorAnd": "combinatorAnd",
+      "ifPrefix": "ifPrefix",
+      "chancePrefix": "chancePrefix"
     },
     "camel": {
       "pattern": "([a-z0-9])([A-Z])",
       "flags": "g",
       "replacement": "$1 $2"
+    },
+    "patterns": {
+      "vowelStart": {
+        "pattern": "^[aeiou]",
+        "flags": "i"
+      },
+      "leadingIfClause": {
+        "pattern": "^,\\s*if\\s+",
+        "flags": "i"
+      }
+    },
+    "types": {
+      "object": "object",
+      "string": "string"
     },
     "defaultAmount": 1,
     "noArea": "",
@@ -26,18 +51,109 @@
       "event": "event",
       "effects": "effects",
       "count": "count",
+      "turn": "turn",
+      "combat": "combat",
       "filters": "filters",
-      "tag": "tag"
+      "tag": "tag",
+      "pct": "pct",
+      "clauses": "clauses",
+      "min": "min",
+      "status": "status",
+      "stance": "stance",
+      "subject": "subject",
+      "interval": "n",
+      "article": "article",
+      "type": "type",
+      "vocab": "vocab"
     },
     "filterWords": {
       "card": "filterCard",
       "target": "filterTarget"
+    },
+    "conditionsPath": "cardTriggers.conditions",
+    "conditionWords": {
+      "articleVowel": "articleVowel",
+      "articleConsonant": "articleConsonant",
+      "atLeast": "atLeast",
+      "targetHpSubject": "targetHpSubject",
+      "ownerHpSubject": "ownerHpSubject",
+      "notGeneric": "notGeneric",
+      "status": {
+        "owner": {
+          "positive": "ownerHasStatus",
+          "negated": "ownerNotHasStatus"
+        },
+        "target": {
+          "positive": "targetHasStatus",
+          "negated": "targetNotHasStatus"
+        }
+      },
+      "block": {
+        "owner": {
+          "positive": "ownerHasBlock",
+          "negated": "ownerNotHasBlock"
+        },
+        "target": {
+          "positive": "targetHasBlock",
+          "negated": "targetNotHasBlock"
+        }
+      },
+      "stance": {
+        "positive": "inStance",
+        "negated": "notInStance"
+      },
+      "hpBelowPct": {
+        "positive": "hpBelowPct",
+        "negated": "notHpBelowPct"
+      },
+      "everyNth": {
+        "positive": "everyNth",
+        "negated": "notEveryNth"
+      },
+      "cardTypeIs": {
+        "positive": "cardTypeIs",
+        "negated": "notCardTypeIs"
+      },
+      "simple": {
+        "firstCardThisTurn": {
+          "positive": "firstCardThisTurn",
+          "negated": "notFirstCardThisTurn"
+        },
+        "firstAttackThisCombat": {
+          "positive": "firstAttackThisCombat",
+          "negated": "notFirstAttackThisCombat"
+        },
+        "cardTargetsAllEnemies": {
+          "positive": "cardTargetsAllEnemies",
+          "negated": "notCardTargetsAllEnemies"
+        }
+      }
+    },
+    "predicates": {
+      "hasStatus": "hasStatus",
+      "inStance": "inStance",
+      "hpBelowPct": "hpBelowPct",
+      "everyNthCardThisCombat": "everyNthCardThisCombat",
+      "firstCardThisTurn": "firstCardThisTurn",
+      "firstAttackThisCombat": "firstAttackThisCombat",
+      "hasBlock": "hasBlock",
+      "cardTypeIs": "cardTypeIs",
+      "cardTargetsAllEnemies": "cardTargetsAllEnemies",
+      "targetOwner": "target"
     }
   },
   "flags": {
-    "$note": "The trigger fields the once and per-turn switches write.",
+    "$note": "The trigger fields the frequency controls write.",
     "once": "once",
-    "perTurn": "limitPerTurn"
+    "perTurn": "limitPerTurn",
+    "perCombat": "limitPerCombat"
+  },
+  "cadenceModes": {
+    "$note": "Frequency modes offered by the trigger Limit control.",
+    "unlimited": "unlimited",
+    "perTurn": "perTurn",
+    "perCombat": "perCombat",
+    "both": "both"
   },
   "featureSeparator": ":",
   "tagFilters": {
@@ -51,8 +167,132 @@
     }
   },
   "filterPredicates": {
-    "$note": "The predicate that joins more than one condition on a trigger: the engine's own all, listing its parts under preds.",
+    "$note": "The predicates that join or negate conditions on a trigger.",
     "join": "all",
-    "list": "preds"
+    "any": "any",
+    "not": "not",
+    "notInner": "pred",
+    "list": "preds",
+    "atLeastField": "atLeast",
+    "atLeastMin": 1,
+    "minCombinatorCount": 2
+  },
+  "advanced": {
+    "$note": "Optional advanced trigger fields and their numeric bounds.",
+    "fields": {
+      "chance": "chance",
+      "limitPerAction": "limitPerAction",
+      "priority": "priority"
+    },
+    "chance": {
+      "minPct": 1,
+      "maxPct": 99,
+      "fullPct": 100
+    },
+    "limitPerAction": {
+      "min": 1,
+      "max": 20
+    },
+    "priority": {
+      "min": -10,
+      "max": 10,
+      "default": 0
+    }
+  },
+  "effectFields": {
+    "$note": "Effect field names and defaults managed by triggersEdits.",
+    "hits": "hits",
+    "hitsDefault": 1,
+    "clearWhenFalse": [
+      "thisTurn",
+      "random"
+    ],
+    "limitRangeKey": "limit",
+    "attributePlaceholder": "{defaultAttribute}"
+  },
+  "templates": {
+    "$note": "1-click trigger preset recipes; {defaultAttribute} resolves dynamically from attributes.json and text comes from studioText/cardTriggers.json.",
+    "textPath": "cardTriggers.templates",
+    "fallbackAttributeWordKey": "fallbackAttribute",
+    "attributeToken": "attribute",
+    "labelField": "label",
+    "tipField": "tip",
+    "list": [
+      {
+        "id": "turnEndBlock",
+        "trigger": {
+          "on": "playerTurnEnd",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "cardPlayDraw",
+        "trigger": {
+          "on": "cardPlayed",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "draw",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "damageAttr",
+        "requiresAttribute": true,
+        "trigger": {
+          "on": "damageDealt",
+          "if": {
+            "p": "actorIsOwner"
+          },
+          "limitPerCombat": 2,
+          "do": [
+            {
+              "op": "changeAttribute",
+              "target": "self",
+              "attribute": "{defaultAttribute}",
+              "amount": 1,
+              "thisTurn": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "blockCounter",
+        "trigger": {
+          "on": "blockGained",
+          "limitPerTurn": 2,
+          "do": [
+            {
+              "op": "damage",
+              "target": "randomEnemy",
+              "amount": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "turnStartMana",
+        "trigger": {
+          "on": "playerTurnStart",
+          "once": true,
+          "do": [
+            {
+              "op": "restoreMana",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    ]
   }
 }
