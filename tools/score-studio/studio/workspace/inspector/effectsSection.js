@@ -57,6 +57,7 @@ export function FillEffectsSection(rows, label, card)
         effectsWords('addTip'),
         (anchor) => addEffectPicker(anchor, card),
     );
+    add.classList.add('always-visible');
     DecorateSectionLabel(label, inspector.ids.effects, card, [add]);
     const list = EffectRows(card);
     list.forEach((row) => rows.append(EffectRowNode(card, row)));

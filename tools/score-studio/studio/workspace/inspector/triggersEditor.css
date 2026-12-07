@@ -616,3 +616,15 @@
   width: 100%;
   height: 100%;
 }
+
+/* Keep key Inspector action links always visible without needing hover */
+.rows .add-link.always-visible,
+.rows .add-link.upgrade-sync-link {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Collapse 0-match Gallery dropzones while a search query is active */
+.tiles.is-search-empty {
+  display: none;
+}
