@@ -9,9 +9,19 @@ import {
     GetActorSpriteRig,
     GetActorTriggerOverride,
     ResetLiveSpriteRigOverrides,
+    ResolveEffectivePoseScale,
     SetLiveSpriteRigOverrides,
     SpriteRigRevision,
+    ValidateSpriteRigTable,
 } from '../src/model/spriteRigOverrides.js';
+import {
+    bodyPlacement,
+    bodyScaleFactor,
+} from '../src/ui/models/CombatBodyModel.js';
+import {
+    AnalyzeFrameAnomalies,
+    BuildSpriteRigDiff,
+} from '../tools/score-studio/studio/workspace/sprites/spriteRigAnalysis.js';
 import {
     DEFAULT_COMBAT_WEAPONS,
     IsStudioPaintedEquipmentEnabled,
@@ -149,4 +159,101 @@ test('BuildSpriteCatalog and FilterSpriteCatalog expose sprites, sets, triggers,
     assert.equal(serialized.version, 1);
     assert.equal(serialized.actors.fixtureActor.anchorX, 5);
     assert.equal(serialized.actors.fixtureActor.anchorY, -3);
+});
+
+test('bodyScaleFactor and bodyPlacement keep squatting poses proportioned and lock overhead HUD height to standing idle', () =>
+{
+    const squatLandmarks = { headY: 200, feetY: 480, height: 512 };
+    const standingRef = 400;
+    const naiveFactor = bodyScaleFactor(standingRef, squatLandmarks);
+    const squatFactor = bodyScaleFactor(standingRef, squatLandmarks, 0.72, false);
+    const lockedFactor = bodyScaleFactor(standingRef, squatLandmarks, 0.72, true);
+    assert.ok(naiveFactor > 1.4, 'without poseScale a crouch landmark stretches above 1.4x');
+    assert.ok(Math.abs(squatFactor - (400 * 0.72) / 280) < 1e-6, 'squat poseScale prevents ballooning');
+    assert.equal(lockedFactor, 0.72, 'lockIdlePixelScale uses poseScale directly');
+
+    const placed = bodyPlacement(
+        { left: 100, top: 20, width: 512, height: 512, anchorX: 356 },
+        squatLandmarks,
+        standingRef,
+        480,
+        0.72,
+        false,
+    );
+    assert.equal(placed.body.headY, 480 - standingRef, 'overhead HUD headY must remain locked to canonical standing height');
+    assert.equal(placed.body.feetY, 480);
+});
+
+test('Class inheritance, ResolveEffectivePoseScale, validation, alpha anomaly detection, and diff builder work cleanly', () =>
+{
+    ResetLiveSpriteRigOverrides();
+    SetLiveSpriteRigOverrides({
+        version: 1,
+        classes: {
+            fixtureArchetype: {
+                combatScale: 1.15,
+                anchorX: 6,
+                anchorY: -4,
+                lockIdlePixelScale: true,
+                groups: {
+                    fixtureCrouch: {
+                        label: 'Fixture Crouch',
+                        poseType: 'squat',
+                        poseScale: 0.72,
+                        triggers: ['fixtureCrouchTrig'],
+                        frames: [{ file: 'assets/fixture/crouch.webp', durationMs: 140 }],
+                    },
+                },
+            },
+        },
+        actors: {},
+    });
+
+    const inherited = GetActorSpriteRig('fixtureVariant', 'fixtureArchetype');
+    assert.ok(inherited);
+    assert.equal(inherited.inheritedFromClass, true);
+    assert.equal(inherited.combatScale, 1.15);
+    assert.equal(inherited.lockIdlePixelScale, true);
+
+    const clip = GetActorTriggerOverride('fixtureVariant', 'fixtureCrouchTrig', 'fixtureArchetype');
+    assert.ok(clip);
+    assert.equal(clip.poseScale, 0.72);
+    assert.equal(clip.inherited, true);
+
+    const eff = ResolveEffectivePoseScale(inherited, clip, { scale: 1.0 });
+    assert.ok(Math.abs(eff.totalScale - 1.15 * 0.72) < 1e-6);
+
+    const issues = ValidateSpriteRigTable({
+        version: 1,
+        classes: {},
+        actors: {
+            fixtureBad: {
+                combatScale: 2.4,
+                anchorX: 180,
+                groups: {
+                    emptyGrp: { frames: [] },
+                },
+            },
+        },
+    });
+    assert.ok(issues.some((item) => item.kind === 'extremeScale'));
+    assert.ok(issues.some((item) => item.kind === 'extremeAnchor'));
+    assert.ok(issues.some((item) => item.kind === 'emptyGroup'));
+
+    const report = AnalyzeFrameAnomalies(
+        { width: 512, height: 512, bottomPaddingPx: 64, footCentroidX: 280, fillRatio: 0.92 },
+        { width: 512, height: 512, bottomPaddingPx: 8, footCentroidX: 256, fillRatio: 0.70 },
+        1.0,
+    );
+    assert.ok(report.autoGroundOffsetY > 12);
+    assert.ok(report.anomalies.some((a) => a.kind === 'floatingFeet'));
+    assert.ok(report.anomalies.some((a) => a.kind === 'zoomedCrop'));
+
+    const diff = BuildSpriteRigDiff(
+        { version: 1, classes: {}, actors: {} },
+        { version: 1, classes: { fixtureArchetype: { combatScale: 1.1 } }, actors: { fixtureVariant: { combatScale: 1.2 } } },
+    );
+    assert.equal(diff.length, 2);
+    assert.ok(diff.every((row) => row.kind === 'added'));
+    ResetLiveSpriteRigOverrides();
 });

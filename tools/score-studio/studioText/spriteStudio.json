@@ -1,11 +1,20 @@
 {
-  "$note": "Localized words for Score Studio Sprite & Animation Studio (tools/score-studio/studio/workspace/sprites/*.js).",
+  "$note": "Localized words for Score Studio Sprite & Animation Studio V2 (tools/score-studio/studio/workspace/sprites/*.js).",
   "toolbar": {
     "actorLabel": "Actor / Rig",
     "actorPlaceholder": "Search classes & enemies…",
     "paintedToggle": "Painted Weapon Sets (Playtest)",
     "paintedTip": "Enable equipmentAnimations.json weapon sets in Studio Playtest (stock game default remains unchanged)",
-    "undo": "Undo",
+    "stageView": "Stage",
+    "lineupView": "Lineup Audit",
+    "splitPlaytest": "Split Playtest",
+    "splitPlaytestTip": "Open Playtest side-by-side with Sprite Studio for instant live hot-reload",
+    "compareStock": "A/B Stock",
+    "compareStockTip": "Toggle unmodified stock rig vs. your live edits",
+    "unsavedBadge": "Unsaved ({count})",
+    "unsavedTip": "Review JSON diff and validation warnings before saving",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Y)",
     "resetActor": "Reset Rig",
     "viewCode": "View JSON",
     "save": "Save JSON",
@@ -13,7 +22,11 @@
     "savedToast": "Saved spriteRigOverrides.json ({actor}).",
     "savedDraftToast": "Saved {actor} rig edits to local Studio session.",
     "pushedLiveToast": "Applied {actor} sprite rig live in Playtest.",
-    "resetToast": "Reset {actor} sprite rig overrides back to stock."
+    "resetToast": "Reset {actor} sprite rig overrides back to stock.",
+    "splitToast": "Split Playtest beside Sprite Studio.",
+    "appliedClassToast": "Applied rig calibration to class default ({classId}).",
+    "autoGroundToast": "Auto-grounded feet by {dy}px.",
+    "autoGroundNoneToast": "Feet already grounded or sprite alpha uncached."
   },
   "gallery": {
     "title": "Sprite, Set, Trigger & Model Gallery",
@@ -41,9 +54,16 @@
   },
   "stage": {
     "title": "Combat Rig Stage",
+    "lineupTitle": "Shared-Baseline Pose Lineup & Height Ruler",
+    "lineupHint": "Every animation group aligned on one floor line — spot oversized crouches or floating feet at a glance",
     "anchorReadout": "Anchor ({x}, {y})",
     "scaleReadout": "Scale {scale}x",
-    "dragAnchorHint": "Drag crosshair on stage to adjust base anchor",
+    "poseReadout": "Pose {pose} ({ratio}x)",
+    "caliperMatch": "Head Match {ratio}x",
+    "caliperDrift": "Head Drift {ratio}x",
+    "dragAnchorHint": "Drag yellow pivot for foot anchor · drag green handle to scale pose · Space play/pause · [ ] step · Arrows nudge",
+    "autoGround": "Auto-Ground Feet",
+    "autoGroundTip": "Scan sprite alpha bounds and snap lowest opaque pixels onto the floor baseline",
     "frameReadout": "Frame {current}/{total}",
     "totalMsReadout": "Total {ms}ms",
     "play": "Play",
@@ -54,15 +74,25 @@
     "layers": {
       "body": "Body",
       "shadow": "Shadow",
-      "silhouette": "Idle Ref",
+      "silhouette": "Idle Ghost",
+      "caliper": "Head Caliper",
       "onion": "Onion",
+      "strike": "Strike Reach",
+      "backdrop": "Backdrop",
+      "opponent": "Opponent",
       "landmarks": "Bounds",
       "floor": "Floor"
     }
   },
+  "anomalies": {
+    "floatingFeet": "Floating feet ({px}px)",
+    "zoomedCrop": "Zoomed crop ({ratio}x)",
+    "undersized": "Small crop ({ratio}x)"
+  },
   "timeline": {
     "title": "Animation Timeline (Drag to Reorder / Drop Sprite to Replace)",
     "dropAdd": "+ Drop Sprite or Image",
+    "replaceBadge": "Replace",
     "contactTip": "Toggle contact / impact frame",
     "duplicateTip": "Duplicate frame",
     "removeTip": "Remove frame",
@@ -77,16 +107,41 @@
     "newGroupDefault": "Custom Group {index}",
     "groupNameLabel": "Group Name",
     "triggersTitle": "Assigned Triggers",
+    "poseTitle": "Pose Height Ratio (Prevents Squat Ballooning)",
+    "poseScale": "Group Pose Scale",
+    "lockIdlePixel": "Lock Idle Pixel Density (1:1)",
+    "lockIdlePixelTip": "Scale this animation at the exact same pixel density as Standing Idle instead of stretching to standing height",
+    "posePresets": {
+      "standing": "Standing 1.00×",
+      "guard": "Guard 0.88×",
+      "lunge": "Lunge 0.85×",
+      "squat": "Squat 0.72×",
+      "leap": "Leap 1.05×",
+      "defeated": "Defeated 0.38×"
+    },
     "rigTitle": "Combat Scale & Base Anchor",
     "combatScale": "Combat Scale",
     "anchorX": "Base Anchor X",
     "anchorY": "Base Anchor Y",
+    "inheritedBadge": "Inherits Class Default",
+    "overriddenBadge": "Actor Override",
+    "applyClassBtn": "Apply to Class Default",
+    "applyClassTip": "Save this actor's scale, anchor, and group calibration as the class-level default",
     "frameAdjustTitle": "Selected Frame Transform",
     "frameScale": "Frame Scale",
     "frameOffsetX": "Frame Offset X",
     "frameOffsetY": "Frame Offset Y",
+    "validationTitle": "Pre-Save Contract Check",
+    "validationClean": "All rig overrides valid.",
+    "validationIssues": {
+      "missingFile": "{scope}:{id} ({group}) has a frame with an empty asset path.",
+      "extremeScale": "{scope}:{id} combatScale ({value}x) is outside typical range.",
+      "extremeAnchor": "{scope}:{id} anchor offset ({value}px) is unusually large.",
+      "emptyGroup": "{scope}:{id} ({group}) has no frames."
+    },
     "sourceLinksTitle": "Open Source Configs",
     "openOverrides": "spriteRigOverrides.json",
+    "openRules": "spriteRigRules.json",
     "openEquipment": "equipmentAnimations.json",
     "openActionAnims": "actionAnimations.json",
     "openDefeated": "defeatedArt.json",
@@ -103,5 +158,11 @@
       "hurt": "Hurt",
       "defeated": "Defeated"
     }
+  },
+  "diffModal": {
+    "title": "Review Unsaved Sprite Rig Changes",
+    "empty": "No unsaved differences against spriteRigOverrides.json.",
+    "close": "Close",
+    "saveNow": "Save JSON"
   }
 }
