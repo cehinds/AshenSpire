@@ -6,6 +6,7 @@ import { formulaEngineConfig } from '../content/generated/formulaEngineConfig.js
 const {
     numbers: NUMS,
     flags: FLAGS,
+    emptyString: EMPTY_STR,
     ops: OPS,
     roundingModes: ROUNDING,
     comparisons: CMP,
@@ -332,7 +333,7 @@ export function EvaluateBoxRules({
     vars = {},
 })
 {
-    const slotText = String(slot || '');
+    const slotText = String(slot || EMPTY_STR);
     const matched = (rules || []).find(rule =>
     {
         if (rule.matchSlot && slotText === rule.matchSlot)

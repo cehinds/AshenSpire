@@ -39,6 +39,7 @@ const ATTR_PANEL = Object.freeze(systemsConfig.panels.attributes);
 const {
     numbers: SYS_NUMS,
     flags: SYS_FLAGS,
+    tokens: SYS_TOKENS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -47,10 +48,17 @@ const {
     classIds: CLASS_IDS,
     attributeDefaults: ATTR_DEFAULTS,
 } = systemsConfig;
+const {
+    inputBounds: ATTR_BOUNDS,
+    derivedFieldKeys: DERIVED_KEYS,
+} = ATTR_DEFAULTS;
 const JSON_HEADERS = Object.freeze({
     [SYS_HTTP.contentTypeHeader]: SYS_HTTP.jsonMime,
 });
-const MIG_ID_SANITIZE_REGEX = new RegExp(attributeMigrationConfig.idSanitizePattern, 'g');
+const MIG_ID_SANITIZE_REGEX = new RegExp(
+    attributeMigrationConfig.idSanitizePattern,
+    attributeMigrationConfig.patterns.globalFlag,
+);
 const SOURCE_SPLIT_REGEX = new RegExp(attributeMigrationConfig.sourceSplitPattern);
 
 const DERIVED_ROW_LABELS = Object.freeze(
@@ -458,14 +466,20 @@ function renderEditorPane(host)
             </div>
             <div class="sys-field">
                 <label>${startLabel}</label>
-                <input id="attr-edit-start" type="number" min="0" max="99" value="${startVal}" />
+                <input
+                    id="attr-edit-start"
+                    type="number"
+                    min="${ATTR_BOUNDS.startingMin}"
+                    max="${ATTR_BOUNDS.startingMax}"
+                    value="${startVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${iconLabel}</label>
                 <input
                     id="attr-edit-icon"
                     type="text"
-                    value="${EscapeHtml(selected.icon || '')}"
+                    value="${EscapeHtml(selected.icon || SYS_TOKENS.empty)}"
                     placeholder="${iconPh}"
                 />
             </div>
@@ -482,7 +496,7 @@ function renderEditorPane(host)
                 <input
                     id="attr-edit-sense"
                     type="text"
-                    value="${EscapeHtml(selected.sense || '')}"
+                    value="${EscapeHtml(selected.sense || SYS_TOKENS.empty)}"
                 />
             </div>
         </div>
@@ -774,43 +788,49 @@ function renderFormulaTable(host)
             {
                 const val = row[attr.id] ?? SYS_NUMS.zero;
                 return (
-                    '<td><input type="number" step="0.1" min="0"'
+                    `<td><input type="number" step="${ATTR_BOUNDS.formulaWeightStep}"`
+                    + ` min="${ATTR_BOUNDS.formulaWeightMin}"`
                     + ` data-stat="${meta.id}" data-key="${attr.id}" value="${val}" /></td>`
                 );
             })
-            .join('');
-        const rounding = row.rounding || 'floor';
+            .join(SYS_TOKENS.empty);
+        const rounding = row.rounding || ATTR_DEFAULTS.defaultRounding;
         const roundOpt = mode =>
         {
-            const selAttr = rounding === mode ? SYS_CHROME.attrSelected : '';
+            const selAttr = rounding === mode ? SYS_CHROME.attrSelected : SYS_TOKENS.empty;
             return `<option value="${mode}"${selAttr}>${mode}</option>`;
         };
         tr.innerHTML = `
             <td><strong>${EscapeHtml(meta.label)}</strong></td>
             <td>
-                <input type="number" step="1" min="0"
-                    data-stat="${meta.id}" data-key="base" value="${row.base ?? SYS_NUMS.zero}" />
+                <input type="number" step="${ATTR_BOUNDS.formulaIntStep}"
+                    min="${ATTR_BOUNDS.formulaIntMin}"
+                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.base}"
+                    value="${row.base ?? SYS_NUMS.zero}" />
             </td>
             ${attrCells}
             <td>
-                <input type="number" step="0.1" min="0"
-                    data-stat="${meta.id}" data-key="perLevel"
+                <input type="number" step="${ATTR_BOUNDS.formulaWeightStep}"
+                    min="${ATTR_BOUNDS.formulaWeightMin}"
+                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.perLevel}"
                     value="${row.perLevel ?? SYS_NUMS.zero}" />
             </td>
             <td>
-                <select data-stat="${meta.id}" data-key="rounding">
-                    ${roundOpt('floor')}
-                    ${roundOpt('round')}
-                    ${roundOpt('ceil')}
+                <select data-stat="${meta.id}" data-key="${DERIVED_KEYS.rounding}">
+                    ${ATTR_DEFAULTS.roundingModes.map(roundOpt).join(SYS_TOKENS.empty)}
                 </select>
             </td>
             <td>
-                <input type="number" step="1" min="0" placeholder="-"
-                    data-stat="${meta.id}" data-key="min" value="${row.min ?? ''}" />
+                <input type="number" step="${ATTR_BOUNDS.formulaIntStep}"
+                    min="${ATTR_BOUNDS.formulaIntMin}" placeholder="-"
+                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.min}"
+                    value="${row.min ?? SYS_TOKENS.empty}" />
             </td>
             <td>
-                <input type="number" step="1" min="0" placeholder="-"
-                    data-stat="${meta.id}" data-key="max" value="${row.max ?? ''}" />
+                <input type="number" step="${ATTR_BOUNDS.formulaIntStep}"
+                    min="${ATTR_BOUNDS.formulaIntMin}" placeholder="-"
+                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.max}"
+                    value="${row.max ?? SYS_TOKENS.empty}" />
             </td>
         `;
         tr.querySelectorAll('input, select').forEach(control =>
@@ -826,13 +846,13 @@ function renderFormulaTable(host)
                 };
                 const targetRow = attrState.derivedStatRules.rules[meta.id];
                 const key = control.dataset.key;
-                if (key === 'rounding')
+                if (key === DERIVED_KEYS.rounding)
                 {
                     targetRow.rounding = control.value;
                 }
-                else if (key === 'min' || key === 'max')
+                else if (key === DERIVED_KEYS.min || key === DERIVED_KEYS.max)
                 {
-                    if (control.value === '')
+                    if (control.value === SYS_TOKENS.empty)
                     {
                         delete targetRow[key];
                     }
@@ -844,7 +864,7 @@ function renderFormulaTable(host)
                 else
                 {
                     const val = Number(control.value) || SYS_NUMS.zero;
-                    if (key === 'base' || key === 'perLevel')
+                    if (key === DERIVED_KEYS.base || key === DERIVED_KEYS.perLevel)
                     {
                         targetRow[key] = val;
                     }
@@ -877,8 +897,14 @@ function renderCalculatorPane(host)
         return `
             <div class="sys-field">
                 <label>${safeLabel} (${safeShort}): <strong>${val}</strong></label>
-                <input type="range" min="0" max="20" step="1"
-                    data-calc-attr="${safeId}" value="${val}" />
+                <input
+                    type="range"
+                    min="${ATTR_BOUNDS.calcAttrMin}"
+                    max="${ATTR_BOUNDS.calcAttrMax}"
+                    step="${ATTR_BOUNDS.calcAttrStep}"
+                    data-calc-attr="${safeId}"
+                    value="${val}"
+                />
             </div>
         `;
     }).join('');
@@ -974,8 +1000,8 @@ function renderCalculatorPane(host)
                 <input
                     id="attr-calc-level"
                     type="range"
-                    min="1"
-                    max="20"
+                    min="${ATTR_BOUNDS.calcLevelMin}"
+                    max="${ATTR_BOUNDS.calcLevelMax}"
                     value="${attrState.calcLevel}"
                 />
             </div>
@@ -1061,12 +1087,12 @@ function migrationRowHtml(
     const targetMeta = attrById.get(row.to) || {};
     const label = row.label || targetMeta.label || row.to;
     const shortLen = attributeMigrationConfig.shortLabelLength;
-    const fallbackShort = String(row.to || '')
+    const fallbackShort = String(row.to || SYS_TOKENS.empty)
         .slice(SYS_NUMS.zero, shortLen)
         .toUpperCase();
     const shortLabel = row.shortLabel || targetMeta.shortLabel || fallbackShort;
-    const fromText = EscapeHtml((row.from || []).join(', '));
-    const toText = EscapeHtml(row.to || '');
+    const fromText = EscapeHtml((row.from || []).join(attributeMigrationConfig.sourceJoinSeparator));
+    const toText = EscapeHtml(row.to || SYS_TOKENS.empty);
     const srcPh = EscapeHtml(SystemsText('migrationWizard.placeholders.sources'));
     const toPh = EscapeHtml(SystemsText('migrationWizard.placeholders.targetId'));
     const namePh = EscapeHtml(SystemsText('migrationWizard.placeholders.name'));
@@ -1267,7 +1293,8 @@ function renderMigrationModal(modal)
     modal.querySelector('#mig-add-row').addEventListener('click', () =>
     {
     const nextIdx = draft.mappings.length + attributeMigrationConfig.orderStep;
-    const firstSource = attrState.attributes[attributeMigrationConfig.firstSliceIndex]?.id || '';
+    const firstSource = attrState.attributes[attributeMigrationConfig.firstSliceIndex]?.id
+        || SYS_TOKENS.empty;
     draft.mappings.push({
         from: firstSource
             ? [firstSource]

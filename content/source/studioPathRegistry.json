@@ -26,6 +26,27 @@
     "safeFileId": "[^A-Za-z0-9_.-]",
     "safeBackupId": "[^A-Za-z0-9_-]"
   },
+  "tokens": {
+    "empty": "",
+    "space": " ",
+    "semicolonSpaced": "; ",
+    "parentDir": "..",
+    "regexGlobalFlag": "g"
+  },
+  "messages": {
+    "unknownRepoPath": "Unknown repo path key '{key}' in studioPathRegistry.json",
+    "unknownRepoFolder": "Unknown repo folder key '{key}' in studioPathRegistry.json",
+    "unknownToolPath": "Unknown tool path key '{key}' in studioPathRegistry.json",
+    "unknownPathGroup": "Unknown path group '{key}' in studioPathRegistry.json",
+    "unknownFolderGroup": "Unknown folder group '{key}' in studioPathRegistry.json",
+    "unknownPathBundle": "Unknown path bundle '{key}' in studioPathRegistry.json",
+    "unknownRebuildDomain": "Unknown rebuild domain '{key}' in studioPathRegistry.json",
+    "missingBackupId": "Missing backupId",
+    "backupNotFound": "Backup '{key}' not found",
+    "uiContractValidationFailed": "UI contract validation failed: {detail}",
+    "keyPlaceholder": "{key}",
+    "detailPlaceholder": "{detail}"
+  },
   "cliFlags": {
     "apply": "--apply",
     "restore": "--restore",

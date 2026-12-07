@@ -45,12 +45,14 @@ import {
 
 const PROG_PANEL = Object.freeze(systemsConfig.panels.progression);
 const PROG_UI = Object.freeze(systemsConfig.progressionUi);
+const PROG_BOUNDS = Object.freeze(PROG_UI.inputBounds);
 const PROG_POOLS = Object.freeze(PROG_UI.pools);
 const PROG_ALL_POOLS = Object.freeze([PROG_UI.allPoolId, ...PROG_UI.pools]);
 const PROG_SUBTABS = Object.freeze(PROG_UI.subTabs);
 const {
     numbers: SYS_NUMS,
     flags: SYS_FLAGS,
+    tokens: SYS_TOKENS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -528,22 +530,34 @@ function renderScalingSubView(host)
             </div>
             <div class="sys-field">
                 <label>${fpsLabel}</label>
-                <input id="sc-fps" type="number" min="1" max="20" value="${fpsVal}" />
+                <input
+                    id="sc-fps"
+                    type="number"
+                    min="${PROG_BOUNDS.floorsPerStepMin}"
+                    max="${PROG_BOUNDS.floorsPerStepMax}"
+                    value="${fpsVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${hpStepLabel}</label>
                 <input
                     id="sc-hpstep"
                     type="number"
-                    step="0.01"
-                    min="0"
-                    max="2"
+                    step="${PROG_BOUNDS.hpPerStepStep}"
+                    min="${PROG_BOUNDS.hpPerStepMin}"
+                    max="${PROG_BOUNDS.hpPerStepMax}"
                     value="${hpStepVal}"
                 />
             </div>
             <div class="sys-field">
                 <label>${bossStepsLabel}</label>
-                <input id="sc-boss" type="number" min="0" max="10" value="${bossVal}" />
+                <input
+                    id="sc-boss"
+                    type="number"
+                    min="${PROG_BOUNDS.bossStepsMin}"
+                    max="${PROG_BOUNDS.bossStepsMax}"
+                    value="${bossVal}"
+                />
             </div>
         </div>
         <table class="sys-table" style="margin-top:8px">
@@ -578,8 +592,13 @@ function renderScalingSubView(host)
                                     data-lvl="${act}.elite" value="${eliteText}" />
                             </td>
                             <td>
-                                <input type="number" min="1" max="30"
-                                    data-lvl="${act}.boss" value="${bossVal}" />
+                                <input
+                                    type="number"
+                                    min="${PROG_BOUNDS.levelMin}"
+                                    max="${PROG_BOUNDS.levelMax}"
+                                    data-lvl="${act}.boss"
+                                    value="${bossVal}"
+                                />
                             </td>
                         </tr>
                     `;
@@ -705,7 +724,13 @@ function renderFormulaSubView(host)
             return `
                 <div class="sys-field">
                     <label>${label}</label>
-                    <input type="number" step="0.05" min="0" data-crw="${key}" value="${val}" />
+                    <input
+                        type="number"
+                        step="${PROG_BOUNDS.weightStep}"
+                        min="${PROG_BOUNDS.weightMin}"
+                        data-crw="${key}"
+                        value="${val}"
+                    />
                 </div>
             `;
         })
@@ -863,10 +888,10 @@ function renderRightInspectorAndCurve(host)
                     <input
                         id="prog-cr-override"
                         type="number"
-                        step="1"
-                        min="0"
+                        step="${PROG_BOUNDS.crOverrideStep}"
+                        min="${PROG_BOUNDS.crOverrideMin}"
                         placeholder="${autoPh}"
-                        value="${cr.manualOverride ?? ''}"
+                        value="${cr.manualOverride ?? SYS_TOKENS.empty}"
                         class="rb-inline-input"
                         style="width:78px;margin-top:4px"
                     />
@@ -922,7 +947,7 @@ function renderRightInspectorAndCurve(host)
     const enemyItems = enemies.map(enemy => ({
         id: enemy.id,
         label: enemy.name || enemy.id,
-        meta: enemy.size || '',
+        meta: enemy.size || SYS_TOKENS.empty,
     }));
     const initialIds = selected
         ? [selected.id]

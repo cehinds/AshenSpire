@@ -42,6 +42,15 @@
     "yes": true,
     "no": false
   },
+  "tokens": {
+    "empty": "",
+    "fallbackItemKind": "item",
+    "fallbackRuleId": "rule",
+    "bossRelicOfferId": "boss_relic_offer",
+    "sourceFlaskPity": "base:flaskPity",
+    "sourceCombatFeat": "base:combatFeat",
+    "sourceBossRelic": "base:bossRelic"
+  },
   "defaultPool": "normal",
   "bossPool": "boss",
   "pools": [

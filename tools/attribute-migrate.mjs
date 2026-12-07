@@ -18,13 +18,19 @@ import {
     GetPathGroup,
     GetRebuildCommands,
     GetRepoFolder,
+    PATH_BUNDLE_KEYS,
+    PATH_GROUP_KEYS,
+    PATH_MESSAGES,
+    PATH_TOKENS,
+    REBUILD_DOMAIN_KEYS,
+    REPO_FOLDER_KEYS,
 } from '../src/model/pathRegistry.js';
 import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
 } from '../src/model/attributeMigration.js';
 
-const ROOT_DEFAULT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT_DEFAULT = resolve(dirname(fileURLToPath(import.meta.url)), PATH_TOKENS.parentDir);
 const PATH_CFG = GetPathConfig();
 const {
     encoding: FILE_ENCODING,
@@ -41,12 +47,15 @@ const ERROR_PREVIEW_CHARS = PATH_NUMS.migrationErrorPreviewChars;
 const JSON_EXT = PATH_EXTS.json;
 const IGNORED_PREFIX = PATH_PREFIXES.ignoredFile;
 const BACKUP_ID_PREFIX = PATH_PREFIXES.backupIdPrefix;
-const BACKUP_DIR_REL = GetRepoFolder('migrationBackupsDir');
-const STATIC_MIGRATION_PATHS = GetPathGroup('migrationStaticFiles');
-const DYNAMIC_FOLDERS = GetFolderGroup('migrationDynamicFolders');
-const REBUILD_STEPS = GetRebuildCommands('attributeMigration');
-const BUNDLE_PATHS = GetPathBundleMap('attributeStudio');
-const SAFE_BACKUP_ID_RE = new RegExp(PATH_PATTERNS.safeBackupId, 'g');
+const BACKUP_DIR_REL = GetRepoFolder(REPO_FOLDER_KEYS.migrationBackupsDir);
+const STATIC_MIGRATION_PATHS = GetPathGroup(PATH_GROUP_KEYS.migrationStaticFiles);
+const DYNAMIC_FOLDERS = GetFolderGroup(PATH_GROUP_KEYS.migrationDynamicFolders);
+const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.attributeMigration);
+const BUNDLE_PATHS = GetPathBundleMap(PATH_BUNDLE_KEYS.attributeStudio);
+const SAFE_BACKUP_ID_RE = new RegExp(
+    PATH_PATTERNS.safeBackupId,
+    PATH_TOKENS.regexGlobalFlag,
+);
 
 /** Read all attribute-bearing files in the workspace into a repo-relative text map. */
 export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
@@ -101,7 +110,7 @@ export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
                 encoding: FILE_ENCODING,
             },
         );
-        const stepName = args.join(' ');
+        const stepName = args.join(PATH_TOKENS.space);
         if (run.status === PATH_NUMS.zero)
         {
             rebuilt.push(stepName);
@@ -189,15 +198,20 @@ export function RestoreAttributeMigrationBackup(
     { rebuild = PATH_FLAGS.yes } = {},
 )
 {
-    const cleanId = String(backupId || '').replace(SAFE_BACKUP_ID_RE, '');
+    const cleanId = String(backupId || PATH_TOKENS.empty).replace(
+        SAFE_BACKUP_ID_RE,
+        PATH_TOKENS.empty,
+    );
     if (!cleanId)
     {
-        throw new Error('Missing backupId');
+        throw new Error(PATH_MESSAGES.missingBackupId);
     }
     const backupPath = resolve(rootDir, BACKUP_DIR_REL, `${cleanId}${JSON_EXT}`);
     if (!existsSync(backupPath))
     {
-        throw new Error(`Backup '${cleanId}' not found`);
+        throw new Error(
+            PATH_MESSAGES.backupNotFound.replace(PATH_MESSAGES.keyPlaceholder, cleanId),
+        );
     }
     const payload = JSON.parse(readFileSync(backupPath, FILE_ENCODING));
     const restoredPaths = [];

@@ -11,9 +11,32 @@ const {
     rebuildSteps: REBUILD_STEPS,
     extensions: EXTENSIONS,
     prefixes: PREFIXES,
+    tokens: TOKENS,
+    messages: MESSAGES,
     numbers: NUMS,
     flags: FLAGS,
 } = studioPathRegistry;
+
+function buildKeyMap(record)
+{
+    return Object.freeze(
+        Object.fromEntries(Object.keys(record).map(key => [key, key])),
+    );
+}
+
+function formatKeyMessage(template, key)
+{
+    return template.replace(MESSAGES.keyPlaceholder, String(key));
+}
+
+export const REPO_PATH_KEYS = buildKeyMap(FILES);
+export const REPO_FOLDER_KEYS = buildKeyMap(FOLDERS);
+export const PATH_GROUP_KEYS = buildKeyMap(GROUPS);
+export const PATH_BUNDLE_KEYS = buildKeyMap(BUNDLES);
+export const REBUILD_DOMAIN_KEYS = buildKeyMap(REBUILD_STEPS);
+export const EXT_KEYS = buildKeyMap(EXTENSIONS);
+export const PATH_TOKENS = TOKENS;
+export const PATH_MESSAGES = MESSAGES;
 
 /** Returns the full frozen path registry metadata (encoding, numbers, flags, patterns, etc.). */
 export function GetPathConfig()
@@ -27,7 +50,7 @@ export function GetRepoPath(key)
     const found = FILES[key];
     if (!found)
     {
-        throw new Error(`Unknown repo path key '${key}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownRepoPath, key));
     }
     return found;
 }
@@ -38,7 +61,7 @@ export function GetRepoFolder(key)
     const found = FOLDERS[key];
     if (!found)
     {
-        throw new Error(`Unknown repo folder key '${key}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownRepoFolder, key));
     }
     return found;
 }
@@ -49,7 +72,7 @@ export function GetToolPath(key)
     const found = TOOLS[key];
     if (!found)
     {
-        throw new Error(`Unknown tool path key '${key}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownToolPath, key));
     }
     return found;
 }
@@ -58,7 +81,7 @@ export function GetToolPath(key)
 export function JoinRepoPath(folderKey, fileName, extKey = null)
 {
     const folder = GetRepoFolder(folderKey);
-    const ext = extKey ? (EXTENSIONS[extKey] || '') : '';
+    const ext = extKey ? (EXTENSIONS[extKey] || TOKENS.empty) : TOKENS.empty;
     return `${folder}${PREFIXES.pathSlash}${fileName}${ext}`;
 }
 
@@ -68,7 +91,7 @@ export function GetPathGroup(groupKey)
     const keys = GROUPS[groupKey];
     if (!Array.isArray(keys))
     {
-        throw new Error(`Unknown path group '${groupKey}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownPathGroup, groupKey));
     }
     return keys.map(GetRepoPath);
 }
@@ -79,7 +102,7 @@ export function GetFolderGroup(groupKey)
     const keys = GROUPS[groupKey];
     if (!Array.isArray(keys))
     {
-        throw new Error(`Unknown folder group '${groupKey}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownFolderGroup, groupKey));
     }
     return keys.map(GetRepoFolder);
 }
@@ -90,7 +113,7 @@ export function GetPathBundleMap(bundleKey)
     const bundle = BUNDLES[bundleKey];
     if (!bundle || typeof bundle !== 'object')
     {
-        throw new Error(`Unknown path bundle '${bundleKey}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownPathBundle, bundleKey));
     }
     return Object.fromEntries(
         Object.entries(bundle).map(([field, fileKey]) => [field, GetRepoPath(fileKey)]),
@@ -103,7 +126,7 @@ export function GetRebuildCommands(domainKey)
     const steps = REBUILD_STEPS[domainKey];
     if (!Array.isArray(steps))
     {
-        throw new Error(`Unknown rebuild domain '${domainKey}' in studioPathRegistry.json`);
+        throw new Error(formatKeyMessage(MESSAGES.unknownRebuildDomain, domainKey));
     }
     return steps.map(step => [
         GetToolPath(step[NUMS.zero]),

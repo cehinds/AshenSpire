@@ -15,6 +15,13 @@
     "yes": true,
     "no": false
   },
+  "tokens": {
+    "empty": "",
+    "inputTypeNumber": "number",
+    "displayNone": "none",
+    "visibilityHidden": "hidden",
+    "dot": "."
+  },
   "endpoints": {
     "attributesConfig": "/__studio/attributes/config",
     "attributesMigratePreview": "/__studio/attributes/migrate-preview",
@@ -116,6 +123,32 @@
     "startingValue": 1,
     "defaultCalcClass": "reaver",
     "defaultCalcLevel": 1,
+    "defaultRounding": "floor",
+    "roundingModes": [
+      "floor",
+      "round",
+      "ceil"
+    ],
+    "derivedFieldKeys": {
+      "rounding": "rounding",
+      "min": "min",
+      "max": "max",
+      "base": "base",
+      "perLevel": "perLevel"
+    },
+    "inputBounds": {
+      "startingMin": 0,
+      "startingMax": 99,
+      "formulaWeightMin": 0,
+      "formulaWeightStep": 0.1,
+      "formulaIntMin": 0,
+      "formulaIntStep": 1,
+      "calcAttrMin": 0,
+      "calcAttrMax": 20,
+      "calcAttrStep": 1,
+      "calcLevelMin": 1,
+      "calcLevelMax": 20
+    },
     "derivedRowIds": [
       "ar",
       "pr",
@@ -173,6 +206,36 @@
     "defaultSimPool": "normal",
     "defaultSimClass": "reaver",
     "defaultSimFights": 100,
+    "fallbackCardBadge": "card",
+    "giveKinds": {
+      "lootTable": "lootTable",
+      "cinders": "cinders",
+      "xp": "xp"
+    },
+    "inputBounds": {
+      "choicesMin": 1,
+      "choicesMax": 10,
+      "actMin": 1,
+      "actMax": 3,
+      "floorMin": 1,
+      "floorMax": 99,
+      "percentMin": 0,
+      "percentMax": 100,
+      "everyNMin": 1,
+      "everyNMax": 99,
+      "capMin": 0,
+      "capMax": 999,
+      "weightMin": 1,
+      "weightMax": 1000,
+      "affinityMin": 0.1,
+      "affinityMax": 10,
+      "affinityStep": 0.1,
+      "nonNegativeMin": 0,
+      "cardChoicesMin": 1,
+      "cardChoicesMax": 8,
+      "bossRelicChoicesMin": 1,
+      "bossRelicChoicesMax": 6
+    },
     "fallbackRelicId": "amberShard",
     "simSeed": 42,
     "cardCatalogLimit": 200,
@@ -262,6 +325,21 @@
     "allPoolId": "all",
     "listDelimiter": ",",
     "memberSeparator": ", ",
+    "inputBounds": {
+      "floorsPerStepMin": 1,
+      "floorsPerStepMax": 20,
+      "hpPerStepMin": 0,
+      "hpPerStepMax": 2,
+      "hpPerStepStep": 0.01,
+      "bossStepsMin": 0,
+      "bossStepsMax": 10,
+      "levelMin": 1,
+      "levelMax": 30,
+      "weightMin": 0,
+      "weightStep": 0.05,
+      "crOverrideMin": 0,
+      "crOverrideStep": 1
+    },
     "levelRangeModes": {
       "clamp": "clamp",
       "actTable": "actTable"

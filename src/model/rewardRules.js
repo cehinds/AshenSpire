@@ -11,6 +11,7 @@ export const REWARD_GIVE_KINDS = rewardSettlementConfig.giveKinds;
 const {
     numbers: REWARD_NUMS,
     flags: REWARD_FLAGS,
+    tokens: REWARD_TOKENS,
     formulas: REWARD_FORMULAS,
     defaultRngStream: DEFAULT_RNG_STREAM,
     percentScale: PERCENT_SCALE,
@@ -398,7 +399,7 @@ function applyGive(
                 });
             }
             spoils.grants.push({
-                kind: pick.kind || 'item',
+                kind: pick.kind || REWARD_TOKENS.fallbackItemKind,
                 id: pick.id,
                 name: pick.name || pick.id,
                 source: sourceLabel,
@@ -501,7 +502,7 @@ export function EvaluateRewardRules({
             spoils.grants.push({
                 kind: GIVE_KINDS.flasks,
                 amount: REWARD_NUMS.one,
-                source: 'base:flaskPity',
+                source: REWARD_TOKENS.sourceFlaskPity,
             });
             state.flaskChancePct = Math.max(REWARD_NUMS.zero, currentFlaskPct - stepFlask);
         }
@@ -519,7 +520,7 @@ export function EvaluateRewardRules({
             spoils.grants.push({
                 kind: GIVE_KINDS.feats,
                 amount: REWARD_NUMS.one,
-                source: 'base:combatFeat',
+                source: REWARD_TOKENS.sourceCombatFeat,
             });
         }
         if (pool === BOSS_POOL)
@@ -527,14 +528,14 @@ export function EvaluateRewardRules({
             const bossRelicChoices = rewardsConfig?.bossRelicChoices
                 ?? REWARD_DEFAULTS.bossRelicChoices;
             spoils.relics.push({
-                id: 'boss_relic_offer',
+                id: REWARD_TOKENS.bossRelicOfferId,
                 choices: bossRelicChoices,
-                source: 'base:bossRelic',
+                source: REWARD_TOKENS.sourceBossRelic,
             });
             spoils.grants.push({
                 kind: GIVE_KINDS.relics,
                 choices: bossRelicChoices,
-                source: 'base:bossRelic',
+                source: REWARD_TOKENS.sourceBossRelic,
             });
         }
     }
@@ -559,7 +560,7 @@ export function EvaluateRewardRules({
         {
             continue;
         }
-        const ruleId = rule.id || rule.name || 'rule';
+        const ruleId = rule.id || rule.name || REWARD_TOKENS.fallbackRuleId;
         const ruleState = ensureRuleState(state, ruleId);
         resetScopedCounters(ruleState, context);
         if (context.resetFightCounters)
@@ -863,7 +864,7 @@ function applyRelicSpoils({
             kind: spoilKinds.relic,
             id: drop.id,
             name: def?.name || drop.id,
-            source: drop.source || '',
+            source: drop.source || REWARD_TOKENS.empty,
         });
     }
 }
@@ -901,7 +902,7 @@ function applyCardSpoils({
             kind: spoilKinds.card,
             id: drop.id,
             name: def?.name || drop.id,
-            source: drop.source || '',
+            source: drop.source || REWARD_TOKENS.empty,
         });
     }
 }
@@ -933,7 +934,7 @@ function applyWeaponSpoils({
             kind: spoilKinds.weapon,
             id: piece.id,
             name: piece.name || piece.id,
-            source: drop.source || '',
+            source: drop.source || REWARD_TOKENS.empty,
         });
     }
 }
@@ -971,7 +972,7 @@ function applyArmorSpoils({
             kind: spoilKinds.armor,
             id: piece.id,
             name: piece.name || piece.id,
-            source: drop.source || '',
+            source: drop.source || REWARD_TOKENS.empty,
         });
     }
 }

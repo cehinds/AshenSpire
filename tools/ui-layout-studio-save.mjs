@@ -8,12 +8,18 @@ import {
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
+    EXT_KEYS,
     GetPathConfig,
     GetRebuildCommands,
     GetRepoFolder,
     GetRepoPath,
     JoinRepoPath,
+    PATH_MESSAGES,
+    PATH_TOKENS,
     PathHasExtension,
+    REBUILD_DOMAIN_KEYS,
+    REPO_FOLDER_KEYS,
+    REPO_PATH_KEYS,
 } from '../src/model/pathRegistry.js';
 import { uiConfig } from '../src/config/generated/ui.js';
 import { ValidateUiLayoutState } from '../src/model/uiLayoutApi.js';
@@ -31,12 +37,15 @@ const {
     extensions: PATH_EXTS,
     patterns: PATH_PATTERNS,
 } = GetPathConfig();
-const SAFE_FILE_ID_RE = new RegExp(PATH_PATTERNS.safeFileId, 'g');
-const SCREENS_DIR = GetRepoFolder('uiScreensDir');
-const COMPONENTS_DIR = GetRepoFolder('uiComponentsDir');
-const COMMANDS_PATH = GetRepoPath('uiCommands');
-const SCREEN_LAYOUTS_PATH = GetRepoPath('uiScreenLayouts');
-const REBUILD_STEPS = GetRebuildCommands('uiLayout');
+const SAFE_FILE_ID_RE = new RegExp(
+    PATH_PATTERNS.safeFileId,
+    PATH_TOKENS.regexGlobalFlag,
+);
+const SCREENS_DIR = GetRepoFolder(REPO_FOLDER_KEYS.uiScreensDir);
+const COMPONENTS_DIR = GetRepoFolder(REPO_FOLDER_KEYS.uiComponentsDir);
+const COMMANDS_PATH = GetRepoPath(REPO_PATH_KEYS.uiCommands);
+const SCREEN_LAYOUTS_PATH = GetRepoPath(REPO_PATH_KEYS.uiScreenLayouts);
+const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.uiLayout);
 const {
     hudLayoutDir: HUD_LAYOUT_DIR,
     hudLayoutSource: HUD_LAYOUT_SOURCE,
@@ -83,7 +92,7 @@ function readJsonFolder(rootDir, relFolder)
     }
     for (const file of readdirSync(abs).sort())
     {
-        if (!PathHasExtension(file, 'json'))
+        if (!PathHasExtension(file, EXT_KEYS.json))
         {
             continue;
         }
@@ -168,7 +177,13 @@ export function SaveUiLayoutBundle(
     const validation = ValidateUiLayoutPayload(rootDir, payload);
     if (!validation.ok)
     {
-        throw new Error(`UI contract validation failed: ${validation.errors.join('; ')}`);
+        const detail = validation.errors.join(PATH_TOKENS.semicolonSpaced);
+        throw new Error(
+            PATH_MESSAGES.uiContractValidationFailed.replace(
+                PATH_MESSAGES.detailPlaceholder,
+                detail,
+            ),
+        );
     }
     const written = [];
     if (payload.screenLayouts)
@@ -196,12 +211,12 @@ export function SaveUiLayoutBundle(
     }
     for (const [id, screenDoc] of Object.entries(payload.screens || {}))
     {
-        const cleanId = id.replace(SAFE_FILE_ID_RE, '');
+        const cleanId = id.replace(SAFE_FILE_ID_RE, PATH_TOKENS.empty);
         if (!cleanId)
         {
             continue;
         }
-        const rel = JoinRepoPath('uiScreensDir', cleanId, 'json');
+        const rel = JoinRepoPath(REPO_FOLDER_KEYS.uiScreensDir, cleanId, EXT_KEYS.json);
         writeFileSync(
             resolve(rootDir, rel),
             `${JSON.stringify(screenDoc, null, PATH_NUMS.jsonIndent)}\n`,
@@ -211,12 +226,12 @@ export function SaveUiLayoutBundle(
     }
     for (const [id, compDoc] of Object.entries(payload.components || {}))
     {
-        const cleanId = id.replace(SAFE_FILE_ID_RE, '');
+        const cleanId = id.replace(SAFE_FILE_ID_RE, PATH_TOKENS.empty);
         if (!cleanId)
         {
             continue;
         }
-        const rel = JoinRepoPath('uiComponentsDir', cleanId, 'json');
+        const rel = JoinRepoPath(REPO_FOLDER_KEYS.uiComponentsDir, cleanId, EXT_KEYS.json);
         writeFileSync(
             resolve(rootDir, rel),
             `${JSON.stringify(compDoc, null, PATH_NUMS.jsonIndent)}\n`,
@@ -236,7 +251,7 @@ export function SaveUiLayoutBundle(
                 cwd: rootDir,
                 encoding: FILE_ENCODING,
             });
-            const stepName = args.join(' ');
+            const stepName = args.join(PATH_TOKENS.space);
             if (run.status === PATH_NUMS.zero)
             {
                 rebuilt.push(stepName);

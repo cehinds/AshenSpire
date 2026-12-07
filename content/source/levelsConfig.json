@@ -72,6 +72,16 @@
     { "maxExclusive": 145, "label": "Hard" },
     { "maxExclusive": null, "label": "Deadly" }
   ],
+  "crBreakdownKeys": {
+    "hp": "hp",
+    "poise": "poise",
+    "attributes": "attributes",
+    "damage": "damage",
+    "block": "block",
+    "status": "status",
+    "deckCp": "deckCp",
+    "traits": "traits"
+  },
   "crBreakdownLabels": {
     "hp": "Effective HP",
     "poise": "Poise",

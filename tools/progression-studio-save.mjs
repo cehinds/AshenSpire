@@ -11,6 +11,10 @@ import {
     GetPathGroup,
     GetRebuildCommands,
     GetRepoPath,
+    PATH_GROUP_KEYS,
+    PATH_TOKENS,
+    REBUILD_DOMAIN_KEYS,
+    REPO_PATH_KEYS,
 } from '../src/model/pathRegistry.js';
 
 const {
@@ -20,11 +24,11 @@ const {
 } = GetPathConfig();
 
 const PROG_PATHS = Object.freeze({
-    balanceLevels: GetRepoPath('balanceLevels'),
-    charactersDefaults: GetRepoPath('moduleCharactersDefaults'),
-    encounterFiles: GetPathGroup('encounterFiles'),
+    balanceLevels: GetRepoPath(REPO_PATH_KEYS.balanceLevels),
+    charactersDefaults: GetRepoPath(REPO_PATH_KEYS.moduleCharactersDefaults),
+    encounterFiles: GetPathGroup(PATH_GROUP_KEYS.encounterFiles),
 });
-const REBUILD_STEPS = GetRebuildCommands('progression');
+const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.progression);
 
 function readJson(rootDir, relPath)
 {
@@ -89,7 +93,7 @@ export function SaveProgressionStudioConfig(
                 cwd: rootDir,
                 encoding: FILE_ENCODING,
             });
-            const stepName = args.join(' ');
+            const stepName = args.join(PATH_TOKENS.space);
             if (run.status === PATH_NUMS.zero)
             {
                 rebuilt.push(stepName);

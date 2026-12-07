@@ -37,6 +37,7 @@ const UIL_PANEL = Object.freeze(systemsConfig.panels.uiLayout);
 const {
     numbers: SYS_NUMS,
     flags: SYS_FLAGS,
+    tokens: SYS_TOKENS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -630,11 +631,21 @@ function renderInspectorRight(host)
             </div>
             <div class="sys-field">
                 <label>${widthLabel}</label>
-                <input id="uil-f-w" type="number" min="32" value="${item.width}" />
+                <input
+                    id="uil-f-w"
+                    type="number"
+                    min="${CANVAS_CFG.minWidthPx}"
+                    value="${item.width}"
+                />
             </div>
             <div class="sys-field">
                 <label>${heightLabel}</label>
-                <input id="uil-f-h" type="number" min="24" value="${item.height}" />
+                <input
+                    id="uil-f-h"
+                    type="number"
+                    min="${CANVAS_CFG.minHeightPx}"
+                    value="${item.height}"
+                />
             </div>
             <div class="sys-field">
                 <label>${zIndexLabel}</label>
@@ -642,7 +653,12 @@ function renderInspectorRight(host)
             </div>
             <div class="sys-field">
                 <label>${paddingLabel}</label>
-                <input id="uil-f-pad" type="number" min="0" value="${item.padding}" />
+                <input
+                    id="uil-f-pad"
+                    type="number"
+                    min="${CANVAS_CFG.minZIndex}"
+                    value="${item.padding}"
+                />
             </div>
             <div class="sys-field is-wide">
                 <label class="studio-check">
@@ -654,7 +670,7 @@ function renderInspectorRight(host)
                 <input
                     id="uil-f-when"
                     type="text"
-                    value="${EscapeHtml(item.when || '')}"
+                    value="${EscapeHtml(item.when || SYS_TOKENS.empty)}"
                     placeholder="${whenPh}"
                 />
             </div>
@@ -930,7 +946,7 @@ function renderJsonRight(host)
                 ${jsonScopeOptionsHtml()}
             </select>
         </div>
-        <textarea id="uil-json-text" rows="18"
+        <textarea id="uil-json-text" rows="${CANVAS_CFG.jsonEditorRows}"
             style="${codeBoxStyle}">${EscapeHtml(text)}</textarea>
         <div class="sys-toolbar-group" style="margin-top:6px">
             <button id="uil-json-apply" class="s-btn s-btn-sm s-btn-primary" type="button">
@@ -1025,7 +1041,7 @@ function renderApiRight(host)
     host.innerHTML = `
         <div class="sys-pane-head"><h3>${apiHeading}</h3></div>
         <p class="studio-muted" style="font-size:0.78rem;margin:0">${methodsHint}</p>
-        <textarea id="uil-api-script" rows="6"
+        <textarea id="uil-api-script" rows="${CANVAS_CFG.apiScriptRows}"
             style="${scriptStyle}">${EscapeHtml(uilState.apiScript)}</textarea>
         <div class="sys-toolbar-group">
             <button id="uil-api-run" class="s-btn s-btn-sm s-btn-primary" type="button">

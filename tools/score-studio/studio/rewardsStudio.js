@@ -31,10 +31,13 @@ import {
 
 const REWARD_PANEL = Object.freeze(systemsConfig.panels.rewards);
 const REWARD_UI = Object.freeze(systemsConfig.rewardsUi);
+const REWARD_BOUNDS = Object.freeze(REWARD_UI.inputBounds);
+const REWARD_KINDS = Object.freeze(REWARD_UI.giveKinds);
 const REWARD_SUBTABS = Object.freeze(REWARD_UI.subTabs);
 const {
     numbers: SYS_NUMS,
     flags: SYS_FLAGS,
+    tokens: SYS_TOKENS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -213,8 +216,8 @@ function catalogItems()
             rawId: card.id,
             kind: 'card',
             label: card.name || card.id,
-            badge: card.rarity || 'card',
-            meta: card.class || '',
+            badge: card.rarity || REWARD_UI.fallbackCardBadge,
+            meta: card.class || SYS_TOKENS.empty,
         });
     }
     for (const relic of registries.relics.all())
@@ -225,7 +228,7 @@ function catalogItems()
             kind: 'relic',
             label: relic.name || relic.id,
             badge: 'relic',
-            meta: relic.rarity || '',
+            meta: relic.rarity || SYS_TOKENS.empty,
         });
     }
     for (const weapon of registries.equipment?.armaments || [])
@@ -236,7 +239,7 @@ function catalogItems()
             kind: 'weapon',
             label: weapon.name || weapon.id,
             badge: 'weapon',
-            meta: weapon.rarity || '',
+            meta: weapon.rarity || SYS_TOKENS.empty,
         });
     }
     for (const armor of registries.equipment?.armour || [])
@@ -247,7 +250,7 @@ function catalogItems()
             kind: 'armor',
             label: armor.name || armor.id,
             badge: 'armor',
-            meta: armor.classId || '',
+            meta: armor.classId || SYS_TOKENS.empty,
         });
     }
     return items;
@@ -322,15 +325,15 @@ function rewardRuleCardHtml(rule, index, lootTables)
         .map(tbl => SystemsOptionHtml(tbl.id, tbl.name || tbl.id, give.lootTableId === tbl.id))
         .join('');
     const selectTableLbl = EscapeHtml(SystemsText('rewards.rules.selectTable'));
-    const lootTableHtml = give.kind === 'lootTable'
+    const lootTableHtml = give.kind === REWARD_KINDS.lootTable
         ? `
             <select class="rb-inline-input" data-g="lootTableId">
                 <option value="">${selectTableLbl}</option>
                 ${tableOpts}
             </select>
         `
-        : '';
-    const isScalarGive = give.kind === 'cinders' || give.kind === 'xp';
+        : SYS_TOKENS.empty;
+    const isScalarGive = give.kind === REWARD_KINDS.cinders || give.kind === REWARD_KINDS.xp;
     const giveParamsHtml = isScalarGive
         ? `
             <span class="studio-muted">${minLbl}</span>
@@ -356,8 +359,8 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 type="number"
                 class="rb-inline-input"
                 style="width:52px"
-                min="1"
-                max="10"
+                min="${REWARD_BOUNDS.choicesMin}"
+                max="${REWARD_BOUNDS.choicesMax}"
                 data-g="choices"
                 value="${give.choices ?? REWARD_UI.defaultOfferChoices}"
             />
@@ -392,33 +395,33 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 type="number"
                 class="rb-inline-input"
                 style="width:52px"
-                min="1"
-                max="3"
+                min="${REWARD_BOUNDS.actMin}"
+                max="${REWARD_BOUNDS.actMax}"
                 placeholder="${anyLbl}"
                 data-if="act"
-                value="${rule.if?.act ?? ''}"
+                value="${rule.if?.act ?? SYS_TOKENS.empty}"
             />
             <span class="studio-muted">${floorsLbl}</span>
             <input
                 type="number"
                 class="rb-inline-input"
                 style="width:52px"
-                min="1"
-                max="99"
+                min="${REWARD_BOUNDS.floorMin}"
+                max="${REWARD_BOUNDS.floorMax}"
                 placeholder="${minLbl}"
                 data-if="floorMin"
-                value="${rule.if?.floorMin ?? ''}"
+                value="${rule.if?.floorMin ?? SYS_TOKENS.empty}"
             />
             <span>-</span>
             <input
                 type="number"
                 class="rb-inline-input"
                 style="width:52px"
-                min="1"
-                max="99"
+                min="${REWARD_BOUNDS.floorMin}"
+                max="${REWARD_BOUNDS.floorMax}"
                 placeholder="${maxLbl}"
                 data-if="floorMax"
-                value="${rule.if?.floorMax ?? ''}"
+                value="${rule.if?.floorMax ?? SYS_TOKENS.empty}"
             />
             <span class="studio-muted">${classLbl}</span>
             <select class="rb-inline-input" data-if="classId">
@@ -436,8 +439,8 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 type="number"
                 class="rb-inline-input"
                 style="width:58px"
-                min="0"
-                max="100"
+                min="${REWARD_BOUNDS.percentMin}"
+                max="${REWARD_BOUNDS.percentMax}"
                 data-f="chancePct"
                 value="${freq.chancePct ?? SYS_NUMS.percentScale}"
             />
@@ -449,8 +452,8 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 type="number"
                 class="rb-inline-input"
                 style="width:54px"
-                min="0"
-                max="100"
+                min="${REWARD_BOUNDS.percentMin}"
+                max="${REWARD_BOUNDS.percentMax}"
                 data-f="pityStep"
                 value="${freq.pity?.stepPct ?? REWARD_UI.defaultCindersMin}"
             />
@@ -459,8 +462,8 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 type="number"
                 class="rb-inline-input"
                 style="width:48px"
-                min="1"
-                max="99"
+                min="${REWARD_BOUNDS.everyNMin}"
+                max="${REWARD_BOUNDS.everyNMax}"
                 data-f="everyN"
                 value="${freq.everyN ?? SYS_NUMS.one}"
             />
@@ -469,11 +472,11 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 type="number"
                 class="rb-inline-input"
                 style="width:52px"
-                min="0"
-                max="999"
+                min="${REWARD_BOUNDS.capMin}"
+                max="${REWARD_BOUNDS.capMax}"
                 placeholder="${infPh}"
                 data-cap="maxPerRun"
-                value="${caps.maxPerRun ?? ''}"
+                value="${caps.maxPerRun ?? SYS_TOKENS.empty}"
             />
         </div>
         <div class="rb-clause-row">
@@ -553,7 +556,9 @@ function renderRulesSubView(host)
                 }
                 else
                 {
-                    r.if[key] = el.type === 'number' ? Number(el.value) : el.value;
+                    r.if[key] = el.type === SYS_TOKENS.inputTypeNumber
+                        ? Number(el.value)
+                        : el.value;
                 }
             }));
         });
@@ -622,7 +627,9 @@ function renderRulesSubView(host)
                     ? (r.give[SYS_NUMS.zero] || {})
                     : (r.give || {});
                 const key = el.dataset.g;
-                nextGive[key] = el.type === 'number' ? Number(el.value) : el.value;
+                nextGive[key] = el.type === SYS_TOKENS.inputTypeNumber
+                    ? Number(el.value)
+                    : el.value;
                 r.give = [nextGive];
             }));
         });
@@ -820,9 +827,24 @@ function renderLootTablesSubView(host)
         tr.innerHTML = `
             <td><strong>${EscapeHtml(entry.name || entry.id)}</strong></td>
             <td><span class="sys-badge">${EscapeHtml(entry.kind)}</span></td>
-            <td><input type="number" min="1" max="1000" value="${weightVal}" data-w /></td>
             <td>
-                <input type="number" min="0.1" max="10" step="0.1" value="${multVal}" data-m />
+                <input
+                    type="number"
+                    min="${REWARD_BOUNDS.weightMin}"
+                    max="${REWARD_BOUNDS.weightMax}"
+                    value="${weightVal}"
+                    data-w
+                />
+            </td>
+            <td>
+                <input
+                    type="number"
+                    min="${REWARD_BOUNDS.affinityMin}"
+                    max="${REWARD_BOUNDS.affinityMax}"
+                    step="${REWARD_BOUNDS.affinityStep}"
+                    value="${multVal}"
+                    data-m
+                />
             </td>
             <td><button type="button" class="s-btn s-btn-sm" data-del>X</button></td>
         `;
@@ -958,7 +980,7 @@ function renderEnemyDropsSubView(host)
         delAttr,
     ) =>
     {
-        const targetRef = EscapeHtml(drop.itemId || drop.lootTableId || '');
+        const targetRef = EscapeHtml(drop.itemId || drop.lootTableId || SYS_TOKENS.empty);
         return (
             `<li>${label} <strong>${EscapeHtml(drop.kind)}</strong> ${targetRef} `
             + `<button type="button" class="s-btn s-btn-sm" ${delAttr}="${idx}">x</button></li>`
@@ -994,19 +1016,40 @@ function renderEnemyDropsSubView(host)
         <div class="sys-form-grid">
             <div class="sys-field">
                 <label>${cminLbl}</label>
-                <input id="ed-cmin" type="number" min="0" value="${cminVal}" />
+                <input
+                    id="ed-cmin"
+                    type="number"
+                    min="${REWARD_BOUNDS.nonNegativeMin}"
+                    value="${cminVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${cmaxLbl}</label>
-                <input id="ed-cmax" type="number" min="0" value="${cmaxVal}" />
+                <input
+                    id="ed-cmax"
+                    type="number"
+                    min="${REWARD_BOUNDS.nonNegativeMin}"
+                    value="${cmaxVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${xpLbl}</label>
-                <input id="ed-xp" type="number" min="0" value="${xpVal}" />
+                <input
+                    id="ed-xp"
+                    type="number"
+                    min="${REWARD_BOUNDS.nonNegativeMin}"
+                    value="${xpVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${pctLbl}</label>
-                <input id="ed-pct" type="number" min="0" max="100" value="${bonusChanceVal}" />
+                <input
+                    id="ed-pct"
+                    type="number"
+                    min="${REWARD_BOUNDS.percentMin}"
+                    max="${REWARD_BOUNDS.percentMax}"
+                    value="${bonusChanceVal}"
+                />
             </div>
         </div>
         <div class="sys-toolbar-group" style="margin-top:8px">
@@ -1132,30 +1175,60 @@ function renderBasePoolsSubView(host)
                 <input
                     id="bp-card-choices"
                     type="number"
-                    min="1"
-                    max="8"
+                    min="${REWARD_BOUNDS.cardChoicesMin}"
+                    max="${REWARD_BOUNDS.cardChoicesMax}"
                     value="${cardChoicesVal}"
                 />
             </div>
             <div class="sys-field">
                 <label>${bossRelicsLbl}</label>
-                <input id="bp-boss-relics" type="number" min="1" max="6" value="${bossRelicsVal}" />
+                <input
+                    id="bp-boss-relics"
+                    type="number"
+                    min="${REWARD_BOUNDS.bossRelicChoicesMin}"
+                    max="${REWARD_BOUNDS.bossRelicChoicesMax}"
+                    value="${bossRelicsVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${flaskBaseLbl}</label>
-                <input id="bp-flask-base" type="number" min="0" max="100" value="${flaskBaseVal}" />
+                <input
+                    id="bp-flask-base"
+                    type="number"
+                    min="${REWARD_BOUNDS.percentMin}"
+                    max="${REWARD_BOUNDS.percentMax}"
+                    value="${flaskBaseVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${flaskStepLbl}</label>
-                <input id="bp-flask-step" type="number" min="0" max="100" value="${flaskStepVal}" />
+                <input
+                    id="bp-flask-step"
+                    type="number"
+                    min="${REWARD_BOUNDS.percentMin}"
+                    max="${REWARD_BOUNDS.percentMax}"
+                    value="${flaskStepVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${normCardLbl}</label>
-                <input id="bp-card-norm" type="number" min="0" max="100" value="${normCardVal}" />
+                <input
+                    id="bp-card-norm"
+                    type="number"
+                    min="${REWARD_BOUNDS.percentMin}"
+                    max="${REWARD_BOUNDS.percentMax}"
+                    value="${normCardVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${eliteCardLbl}</label>
-                <input id="bp-card-elite" type="number" min="0" max="100" value="${eliteCardVal}" />
+                <input
+                    id="bp-card-elite"
+                    type="number"
+                    min="${REWARD_BOUNDS.percentMin}"
+                    max="${REWARD_BOUNDS.percentMax}"
+                    value="${eliteCardVal}"
+                />
             </div>
         </div>
     `;
