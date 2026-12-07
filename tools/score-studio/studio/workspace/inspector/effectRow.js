@@ -283,7 +283,7 @@ function countControl(card, row)
     });
 }
 
-function extraInlineButtons(row, picker)
+function extraInlineButtons(card, row, picker)
 {
     const nodes = [];
     if (row.attribute !== null)
@@ -360,7 +360,7 @@ function summaryLine(card, row, picker)
     line.dataset[attributes.effect] = String(row.index);
     line.title = row.tip;
     line.append(nameButton(row, picker));
-    for (const node of extraInlineButtons(row, picker))
+    for (const node of extraInlineButtons(card, row, picker))
     {
         line.append(node);
     }
