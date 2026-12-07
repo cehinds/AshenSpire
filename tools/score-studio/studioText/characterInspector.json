@@ -237,6 +237,7 @@
   },
   "sprites": {
     "triggersTitle": "Action / Trigger Animations",
+    "openSpriteStudio": "Open in Sprite Studio ↗",
     "stancesTitle": "Stance Sprites",
     "reactionsTitle": "Reaction Sprites",
     "defeatedTitle": "Defeated Art",
