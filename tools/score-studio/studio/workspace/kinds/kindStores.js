@@ -12,6 +12,7 @@ import {
 import { registries } from '../../studioCore.js';
 import { BoxArtFromCard } from '../../boxArt/boxArtModel.js';
 import { ImportJsonFromKindsFolder, KindOf, Kinds, KindsFolderUrl } from './kindRegistry.js';
+import { CreateCustomCharacterRecord } from '../character/characterFactory.js';
 import config from './kinds.json' with { type: 'json' };
 import { MapRows } from './kindRowMap.js';
 import {
@@ -92,5 +93,6 @@ export function RegisterKindStores()
     );
     RegisterBuiltinRecords(GAME_CLASSES, () => registries.classes.all().map(builtinClass));
     RegisterRecordFactory(CUSTOM_CLASS_FACTORY, createCustomClass);
+    RegisterRecordFactory(config.characterFactory, CreateCustomCharacterRecord);
     rowRecords.forEach((records, name) => RegisterBuiltinRecords(name, () => records));
 }

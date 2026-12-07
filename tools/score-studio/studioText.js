@@ -44,6 +44,7 @@ import workspaceExplorerText from './studioText/workspaceExplorer.json' with { t
 import workspaceNavText from './studioText/workspaceNav.json' with { type: 'json' };
 import cardTriggersText from './studioText/cardTriggers.json' with { type: 'json' };
 import fightSetupsText from './studioText/fightSetups.json' with { type: 'json' };
+import characterInspectorText from './studioText/characterInspector.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -89,6 +90,7 @@ const STUDIO_TEXT = Object.freeze(
         workspaceNav: workspaceNavText,
         cardTriggers: cardTriggersText,
         fightSetups: fightSetupsText,
+        characterInspector: characterInspectorText,
     },
 );
 

@@ -1,0 +1,570 @@
+// Full Character record hydration, editing, undo/redo persistence, create/duplicate/delete, and
+// flat-field sync with Studio's generic Character kind store and Code JSON documents.
+import rawCharacters from '../../../../../games/ashenspire/packs/core/characters.json' with { type: 'json' };
+import config from './characterConfig.json' with { type: 'json' };
+import { state } from '../../studioState.js';
+import { registries } from '../../studioCore.js';
+import { PushHistory } from '../../history.js';
+import { SaveDraft, WriteDraftNow } from '../../draft.js';
+import { SyncAllViews } from '../../views.js';
+import {
+    AddRecord,
+    BuiltinRecordsOf,
+    FindRecord,
+    RemoveRecord,
+    UpdateRecord,
+} from '../kinds/kindRecords.js';
+import { LoadSourceText, SaveSourceText } from '../nav/sourceFiles.js';
+import { CreateCustomCharacterRecord } from './characterFactory.js';
+
+export { CreateCustomCharacterRecord };
+
+const {
+    kindId: KIND_ID,
+    characterKinds,
+    modes,
+    tagPrefixes,
+    attributeKeys,
+    slots,
+    itemKinds,
+    defaults,
+    separators,
+    strings,
+    codeFiles,
+} = config;
+const rawById = new Map(rawCharacters.map((row) => [row.id, row]));
+
+function cloneJson(value)
+{
+    return value === undefined
+        ? undefined
+        : JSON.parse(JSON.stringify(value));
+}
+
+function rawRowFor(id)
+{
+    return rawById.get(id) ?? null;
+}
+
+function classDefFor(classId)
+{
+    return classId && registries.classes?.has?.(classId)
+        ? registries.classes.get(classId)
+        : null;
+}
+
+function normalizedName(raw)
+{
+    return String(raw ?? strings.empty).replaceAll(separators.underscore, separators.space);
+}
+
+function readAttributes(raw, override)
+{
+    const base = raw?.attributes ?? {};
+    const custom = override?.attributes ?? {};
+    const result = {};
+    for (const key of attributeKeys)
+    {
+        const candidate = custom[key] ?? base[key];
+        result[key] = Number.isFinite(Number(candidate))
+            ? Number(candidate)
+            : defaults.level;
+    }
+    return result;
+}
+
+function parseLevelRange(raw, override)
+{
+    if (override?.levelProfile)
+    {
+        return {
+            min: Number(override.levelProfile.min) || defaults.level,
+            max: Number(override.levelProfile.max) || defaults.level,
+        };
+    }
+    if (raw?.levelProfile)
+    {
+        return {
+            min: Number(raw.levelProfile.min) || defaults.level,
+            max: Number(raw.levelProfile.max) || defaults.level,
+        };
+    }
+    const baseLevel = Number(override?.level ?? raw?.level) || defaults.level;
+    return {
+        min: baseLevel,
+        max: baseLevel,
+    };
+}
+
+function gearValue(list, key)
+{
+    return (list ?? []).find((entry) => entry.key === key)?.id ?? strings.empty;
+}
+
+function readLoadout(raw, override, classDef)
+{
+    if (override?.loadout)
+    {
+        return cloneJson(override.loadout);
+    }
+    const gear = raw?.defaultGear ?? [];
+    const relics = (raw?.defaultRelics ?? []).map((entry) => entry.id).filter(Boolean);
+    const flasks = classDef?.startingFlaskAllocation ?? {};
+    const classFeats = (registries.classSkillFeats ?? [])
+        .filter((feat) => feat.classId === classDef?.id)
+        .map((feat) => feat.id);
+    return {
+        mainHand: gearValue(gear, slots.mainHand),
+        offHand: gearValue(gear, slots.offHand),
+        armor: gearValue(gear, slots.armor),
+        equipSlot: gearValue(gear, slots.equipSlot),
+        relics,
+        startingRelic: classDef?.startingRelic ?? strings.empty,
+        kitRelic: classDef?.kitRelic ?? strings.empty,
+        flasks: {
+            hp: Number(flasks.hp) || 0,
+            mana: Number(flasks.mana) || 0,
+        },
+        abilityCard: classDef?.abilityCard ?? strings.empty,
+        signatureCard: raw?.player?.specialCardId ?? classDef?.startingSignatureCard ?? strings.empty,
+        skillFeats: classFeats,
+    };
+}
+
+function resolvePoolCard(poolId, classId)
+{
+    const pools = registries.gameProfile?.content?.cardPools ?? {};
+    const entry = pools[poolId];
+    if (!entry)
+    {
+        return strings.empty;
+    }
+    if (typeof entry === typeof strings.empty)
+    {
+        return entry;
+    }
+    return entry.byClass?.[classId]
+        ?? entry.byTag?.default
+        ?? entry.default
+        ?? strings.empty;
+}
+
+function weaponGrantedCardIds(loadout)
+{
+    const handIds = [loadout.mainHand, loadout.offHand].filter(Boolean);
+    const armaments = registries.equipment?.armaments ?? [];
+    const ids = [];
+    for (const id of handIds)
+    {
+        const piece = armaments.find((item) => item.id === id);
+        for (const cardId of piece?.grantedCards ?? piece?.grants ?? [])
+        {
+            if (typeof cardId === typeof strings.empty)
+            {
+                ids.push(cardId);
+            }
+        }
+    }
+    return ids;
+}
+
+function appendDeckItem(entries, item, classId, specialIds)
+{
+    if (typeof item === typeof strings.empty)
+    {
+        const existing = entries.find((row) => row.cardId === item);
+        if (existing)
+        {
+            existing.copies += 1;
+            return;
+        }
+        entries.push({
+            cardId: item,
+            copies: 1,
+            source: config.deckGroupKeys.class,
+        });
+        return;
+    }
+    const cardId = item.card || resolvePoolCard(item.pool, classId);
+    if (!cardId)
+    {
+        return;
+    }
+    const isSig = specialIds.includes(cardId);
+    entries.push({
+        cardId,
+        copies: Number(item.copies) || 1,
+        source: isSig
+            ? config.deckGroupKeys.signature
+            : config.deckGroupKeys.class,
+    });
+}
+
+function hydrateDeckEntries(raw, override, classId, loadout)
+{
+    if (override?.deck?.entries)
+    {
+        return cloneJson(override.deck);
+    }
+    const entries = [];
+    const specialIds = [loadout.signatureCard, loadout.abilityCard].filter(Boolean);
+    for (const item of raw?.defaultDeck ?? [])
+    {
+        appendDeckItem(entries, item, classId, specialIds);
+    }
+    for (const granted of weaponGrantedCardIds(loadout))
+    {
+        if (!entries.some((row) => row.cardId === granted))
+        {
+            entries.push({
+                cardId: granted,
+                copies: 1,
+                source: config.deckGroupKeys.weapon,
+            });
+        }
+    }
+    return {
+        deckId: strings.empty,
+        entries,
+    };
+}
+
+function hydrateEnemyMoves(raw, override)
+{
+    if (override?.enemyProfile?.moves)
+    {
+        return cloneJson(override.enemyProfile.moves);
+    }
+    const hints = raw?.enemy?.cardHints ?? {};
+    return Object.entries(hints).map(([cardId, hint]) => ({
+        cardId,
+        intent: hint.intent ?? strings.defaultIntent,
+        damage: Number(hint.damage) || 0,
+        block: Number(hint.block) || 0,
+        effects: hint.effects ?? strings.empty,
+        weight: Number(hint.aiWeight ?? hint.weight) || defaults.moveWeight,
+        maxConsecutive: Number(hint.maxConsecutive) || defaults.moveMaxConsecutive,
+    }));
+}
+
+function hydrateEnemyProfile(raw, override, tier, size)
+{
+    const baseEnemy = raw?.enemy ?? {};
+    const custom = override?.enemyProfile ?? {};
+    const arcane = custom.arcaneExposure ?? baseEnemy.arcaneExposure ?? {};
+    return {
+        tier,
+        size,
+        poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || defaults.poiseMax,
+        equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || 0,
+        equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || 0,
+        moves: hydrateEnemyMoves(raw, override),
+        weaknesses: cloneJson(custom.weaknesses ?? baseEnemy.weaknesses ?? []),
+        arcaneExposure: {
+            threshold: Number(arcane.threshold) || defaults.arcaneThreshold,
+            mode: arcane.mode ?? strings.empty,
+            onBreak: arcane.onBreak ?? strings.empty,
+        },
+    };
+}
+
+function hydratePresentation(raw, override, classDef)
+{
+    const base = raw?.presentation ?? {};
+    const custom = override?.presentation ?? {};
+    return {
+        art: custom.art ?? override?.art ?? base.art ?? strings.empty,
+        portraitDataUrl: custom.portraitDataUrl ?? strings.empty,
+        size: custom.size ?? base.size ?? strings.defaultSize,
+        tint: custom.tint ?? base.tint ?? classDef?.cardTint ?? strings.empty,
+        glyph: custom.glyph ?? classDef?.glyph ?? strings.empty,
+        artFaces: custom.artFaces ?? base.artFaces ?? strings.defaultFacing,
+        spriteScale: Number(custom.spriteScale ?? defaults.spriteScale),
+        footAnchor: Number(custom.footAnchor ?? defaults.footAnchor),
+    };
+}
+
+function readTags(raw, override, isEnemy, classId, tier)
+{
+    if (Array.isArray(override?.tags))
+    {
+        return [...override.tags];
+    }
+    if (Array.isArray(raw?.tags))
+    {
+        return [...raw.tags];
+    }
+    const tags = [isEnemy
+        ? tagPrefixes.enemy
+        : tagPrefixes.player];
+    if (classId)
+    {
+        tags.push([tagPrefixes.classPrefix, classId].join(strings.empty));
+    }
+    if (tier)
+    {
+        tags.push([tagPrefixes.tierPrefix, tier].join(strings.empty));
+    }
+    return tags;
+}
+
+/** Returns the full hydrated Character model combining raw pack JSON, class defaults, and edits. */
+export function HydrateCharacter(recordOrId)
+{
+    const record = typeof recordOrId === typeof strings.empty
+        ? FindRecord(KIND_ID, recordOrId)
+        : recordOrId;
+    if (!record)
+    {
+        return null;
+    }
+    const raw = rawRowFor(record.id);
+    const isEnemy = Boolean(record.enemy);
+    const classId = record.classId ?? strings.empty;
+    const classDef = classDefFor(classId);
+    const tier = record.tier ?? strings.empty;
+    const levelProfile = parseLevelRange(raw, record);
+    const level = isEnemy
+        ? levelProfile.min
+        : (Number(record.level) || levelProfile.min);
+    const presentation = hydratePresentation(raw, record, classDef);
+    const loadout = readLoadout(raw, record, classDef);
+    const deck = hydrateDeckEntries(raw, record, classId, loadout);
+    return {
+        id: record.id,
+        name: record.name || normalizedName(raw?.name) || record.id,
+        builtin: Boolean(record.builtin),
+        kind: isEnemy
+            ? characterKinds.enemy
+            : characterKinds.player,
+        enemy: isEnemy,
+        mode: isEnemy
+            ? modes.scripted
+            : modes.built,
+        classId,
+        tier,
+        level,
+        levelProfile,
+        description: record.description ?? raw?.player?.description ?? classDef?.description ?? strings.empty,
+        tags: readTags(raw, record, isEnemy, classId, tier),
+        attributes: readAttributes(raw, record),
+        presentation,
+        loadout,
+        deck,
+        enemyProfile: hydrateEnemyProfile(raw, record, tier, presentation.size),
+        sprites: cloneJson(record.sprites ?? {}),
+    };
+}
+
+function flatSummaryFrom(hydrated)
+{
+    const gearIds = [
+        hydrated.loadout.mainHand,
+        hydrated.loadout.offHand,
+        hydrated.loadout.armor,
+        hydrated.loadout.equipSlot,
+    ].filter(Boolean);
+    const levelText = hydrated.enemy
+        ? [hydrated.levelProfile.min, hydrated.levelProfile.max].join(separators.dash)
+        : hydrated.level;
+    const totalCards = hydrated.deck.entries.reduce(
+        (sum, row) => sum + (Number(row.copies) || 1),
+        0,
+    );
+    return {
+        id: hydrated.id,
+        name: hydrated.name,
+        enemy: hydrated.enemy,
+        mode: hydrated.enemy
+            ? modes.scripted
+            : modes.built,
+        tier: hydrated.enemyProfile.tier ?? hydrated.tier ?? strings.empty,
+        classId: hydrated.classId ?? strings.empty,
+        art: hydrated.presentation.art ?? strings.empty,
+        level: levelText,
+        gear: gearIds.join(separators.comma),
+        deckEntries: totalCards,
+        description: hydrated.description,
+        tags: hydrated.tags,
+        attributes: hydrated.attributes,
+        levelProfile: hydrated.levelProfile,
+        presentation: hydrated.presentation,
+        loadout: hydrated.loadout,
+        deck: hydrated.deck,
+        enemyProfile: hydrated.enemyProfile,
+        sprites: hydrated.sprites,
+    };
+}
+
+/** True when a built-in character has overrides in Studio state or is a custom character. */
+export function IsCharacterDirty(id)
+{
+    const overrides = state.characterOverrides ?? [];
+    return overrides.some((entry) => entry.id === id);
+}
+
+/** Applies a structured mutation to a character with undo history, draft save, and view sync. */
+export function PatchCharacter(id, mutator)
+{
+    const current = HydrateCharacter(id);
+    if (!current)
+    {
+        return null;
+    }
+    const next = cloneJson(current);
+    mutator(next);
+    next.enemy = next.kind === characterKinds.enemy;
+    next.tier = next.enemyProfile?.tier ?? next.tier ?? strings.empty;
+    const summary = flatSummaryFrom(next);
+    PushHistory();
+    UpdateRecord(KIND_ID, id, (existing) => ({
+        ...existing,
+        ...summary,
+    }));
+    SaveDraft({ autoName: false });
+    SyncAllViews();
+    return HydrateCharacter(id);
+}
+
+/** Reverts a built-in character by clearing its override from Studio state. */
+export function RevertCharacter(id)
+{
+    const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
+    if (!isBuiltIn || !IsCharacterDirty(id))
+    {
+        return false;
+    }
+    PushHistory();
+    RemoveRecord(KIND_ID, id);
+    SaveDraft({ autoName: false });
+    SyncAllViews();
+    return true;
+}
+
+/** Deletes a custom character record (refuses built-in records). */
+export function DeleteCustomCharacter(id)
+{
+    const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
+    if (isBuiltIn)
+    {
+        return false;
+    }
+    PushHistory();
+    RemoveRecord(KIND_ID, id);
+    SaveDraft({ autoName: false });
+    SyncAllViews();
+    return true;
+}
+
+/** Duplicates an existing character (built-in or custom) into a new custom character record. */
+export function DuplicateCharacterRecord(id, copyName)
+{
+    const source = HydrateCharacter(id);
+    if (!source)
+    {
+        return null;
+    }
+    const existingIds = new Set([
+        ...BuiltinRecordsOf(KIND_ID).map((row) => row.id),
+        ...(state.characterOverrides ?? []).map((row) => row.id),
+    ]);
+    const copy = CreateCustomCharacterRecord(
+        {
+            ...source,
+            name: copyName,
+        },
+        existingIds,
+    );
+    PushHistory();
+    AddRecord(KIND_ID, copy);
+    SaveDraft({ autoName: false });
+    SyncAllViews();
+    return copy;
+}
+
+/** Checks if a weapon id uses a two-handed grip according to game equipment registries. */
+export function IsTwoHandedWeapon(weaponId)
+{
+    if (!weaponId)
+    {
+        return false;
+    }
+    const armaments = registries.equipment?.armaments ?? [];
+    const found = armaments.find((item) => item.id === weaponId);
+    if (!found)
+    {
+        return false;
+    }
+    return found.grip === itemKinds.twoHandGrip
+        || found.hands === config.defaults.moveMaxConsecutive
+        || Boolean(found.twoHanded);
+}
+
+function mergeIntoRow(existing, hydrated)
+{
+    return {
+        ...(existing ?? {
+            id: hydrated.id,
+        }),
+        name: hydrated.name,
+        tags: hydrated.tags,
+        attributes: hydrated.attributes,
+        level: hydrated.level,
+        presentation: {
+            ...(existing?.presentation ?? {}),
+            art: hydrated.presentation.art,
+            size: hydrated.presentation.size,
+            tint: hydrated.presentation.tint,
+            artFaces: hydrated.presentation.artFaces,
+        },
+    };
+}
+
+/** Saves the character draft immediately and writes to characters.json when server write is live. */
+export async function SaveCharacterNow(id)
+{
+    const hydrated = HydrateCharacter(id);
+    if (!hydrated)
+    {
+        return {
+            savedToFile: false,
+        };
+    }
+    WriteDraftNow({ autoName: false });
+    try
+    {
+        const text = await LoadSourceText(codeFiles.characters);
+        const rows = text
+            ? JSON.parse(text)
+            : null;
+        if (!Array.isArray(rows))
+        {
+            return {
+                savedToFile: false,
+            };
+        }
+        const index = rows.findIndex((row) => row.id === id);
+        const merged = mergeIntoRow(rows[index], hydrated);
+        if (index >= 0)
+        {
+            rows[index] = merged;
+        }
+        else
+        {
+            rows.push(merged);
+        }
+        const saved = await SaveSourceText(
+            codeFiles.characters,
+            JSON.stringify(rows, null, config.defaults.moveMaxConsecutive),
+        );
+        return {
+            savedToFile: !saved?.problem,
+        };
+    }
+    catch
+    {
+        return {
+            savedToFile: false,
+        };
+    }
+}

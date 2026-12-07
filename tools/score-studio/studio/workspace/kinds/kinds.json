@@ -1,6 +1,7 @@
 {
   "$note": "Where the kind registry reads the game's record kinds from (kindRegistry.js). folder is relative to kindRegistry.js; index lists the kind files; a kind file is <id>.json beside it.",
   "folder": "../../../../../games/ashenspire/studio/kinds/",
+  "characterFactory": "customCharacter",
   "index": "index.json",
   "hierarchyFile": "../hierarchy.json",
   "emptyLink": "",

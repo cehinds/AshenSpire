@@ -1044,6 +1044,51 @@
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/character/characterCodeNav.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterDeckSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterDerivedStats.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterEnemySection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterFactory.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterGalleryFilter.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterHeader.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterIdentitySection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterInspector.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterLoadoutSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterSprites.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterSpritesSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterStatsSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterUiHelpers.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 1
     },
