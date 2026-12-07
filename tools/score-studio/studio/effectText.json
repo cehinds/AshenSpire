@@ -3,8 +3,18 @@
   "subclassPrefix": "subclass.",
   "areaTag": "targeting:area",
   "selfTarget": "self",
+  "ownerTarget": "owner",
+  "defaultPile": "discard",
   "applyStatusOp": "applyStatus",
   "changeAttributeOp": "changeAttribute",
+  "changeAttributeClauses": {
+    "selfGain": "changeAttributeGain",
+    "selfLose": "changeAttributeLose",
+    "targetGain": "changeAttributeTargetGain",
+    "targetLose": "changeAttributeTargetLose",
+    "thisTurn": "changeAttributeThisTurn",
+    "thisCombat": "changeAttributeThisCombat"
+  },
   "defaultAmount": 1,
   "singleCount": 1,
   "numberType": "number",

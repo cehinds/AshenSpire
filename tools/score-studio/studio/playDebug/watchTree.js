@@ -254,31 +254,42 @@ function triggerCounterText(entry)
     const parts = [];
     if (entry.limitPerCombat !== null)
     {
-        parts.push(`${entry.fires}/${entry.limitPerCombat} combat (${entry.remainingCombat} left)`);
+        parts.push(words('triggerCombatCounter', {
+            fires: entry.fires,
+            limit: entry.limitPerCombat,
+            remaining: entry.remainingCombat,
+        }));
     }
     if (entry.limitPerTurn !== null)
     {
-        parts.push(`${entry.turnFires}/${entry.limitPerTurn} turn (${entry.remainingTurn} left)`);
+        parts.push(words('triggerTurnCounter', {
+            fires: entry.turnFires,
+            limit: entry.limitPerTurn,
+            remaining: entry.remainingTurn,
+        }));
     }
     return parts.length
-        ? parts.join(' · ')
-        : `${entry.fires} fired (unlimited)`;
+        ? parts.join(watch.triggerCounterSeparator)
+        : words('triggerUnlimitedCounter', { fires: entry.fires });
 }
 
 function triggersGroup(snapshot)
 {
-    const list = snapshot.triggers ?? NO_ITEMS;
+    const list = snapshot[watch.triggersKey] ?? NO_ITEMS;
     if (list.length === NONE)
     {
         return null;
     }
     return {
-        id: 'triggers',
-        title: 'Card Triggers',
+        id: watch.triggersKey,
+        title: words(watch.triggersKey),
         rows: list.map((entry, index) => (
             {
-                path: `triggers.${index}.fires`,
-                label: `${entry.cardName || entry.cardId} (${entry.event})`,
+                path: `${watch.triggersKey}.${index}.${watch.triggerFiresKey}`,
+                label: words('triggerRowLabel', {
+                    card: entry.cardName || entry.cardId,
+                    event: entry.event,
+                }),
                 text: triggerCounterText(entry),
             }
         )),

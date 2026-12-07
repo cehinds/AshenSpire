@@ -15,6 +15,9 @@ import { TriggerSentences } from './triggerWords.js';
 const SUBCLASS_PREFIX = effectConfig.subclassPrefix;
 const AREA_TAG = effectConfig.areaTag;
 const SELF_TARGET = effectConfig.selfTarget;
+const OWNER_TARGET = effectConfig.ownerTarget;
+const DEFAULT_PILE = effectConfig.defaultPile;
+const CHANGE_ATTR_CLAUSES = effectConfig.changeAttributeClauses;
 const DEFAULT_AMOUNT = effectConfig.defaultAmount;
 const SINGLE_COUNT = effectConfig.singleCount;
 const APPLY_STATUS_OP = effectConfig.applyStatusOp;
@@ -85,19 +88,19 @@ function changeAttributeClause(effect)
         ? effect.amount
         : DEFAULT_AMOUNT;
     const isNegative = rawAmount < 0;
-    const isSelf = !effect.target || effect.target === SELF_TARGET || effect.target === 'owner';
+    const isSelf = !effect.target || effect.target === SELF_TARGET || effect.target === OWNER_TARGET;
     const templateKey = isSelf
         ? (isNegative
-            ? 'changeAttributeLose'
-            : 'changeAttributeGain')
+            ? CHANGE_ATTR_CLAUSES.selfLose
+            : CHANGE_ATTR_CLAUSES.selfGain)
         : (isNegative
-            ? 'changeAttributeTargetLose'
-            : 'changeAttributeTargetGain');
+            ? CHANGE_ATTR_CLAUSES.targetLose
+            : CHANGE_ATTR_CLAUSES.targetGain);
     const durationKey = effect.thisTurn === true
-        ? 'changeAttributeThisTurn'
-        : 'changeAttributeThisCombat';
+        ? CHANGE_ATTR_CLAUSES.thisTurn
+        : CHANGE_ATTR_CLAUSES.thisCombat;
     const duration = optionalText(OP_CLAUSES_PREFIX, durationKey) || '';
-    const attribute = AttributeLabel(effect.attribute) || effect.attribute || 'Attribute';
+    const attribute = AttributeLabel(effect.attribute) || effect.attribute || clauseText.fallbackAttribute();
     return optionalText(
         OP_CLAUSES_PREFIX,
         templateKey,
@@ -146,7 +149,7 @@ function effectClause(effect, area)
                 : '',
             stance: StanceLabel(effect.stance),
             card: CardLabel(effect.card),
-            pile: effect.pile || 'discard',
+            pile: effect.pile || DEFAULT_PILE,
         },
     );
     return rendered !== null

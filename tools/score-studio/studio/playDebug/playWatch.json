@@ -87,6 +87,9 @@
     "namesKey": "names",
     "statusesKey": "statuses",
     "intentKey": "intent",
+    "triggersKey": "triggers",
+    "triggerFiresKey": "fires",
+    "triggerCounterSeparator": " · ",
     "phases": { "registry": "enemies" }
   },
   "replay": {

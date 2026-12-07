@@ -378,6 +378,7 @@
     "statusTemplate": "{verb} {statusToken} {label}{area}.",
     "fallbackAmount": " {amount}",
     "fallbackTemplate": "{op}{amount}.",
+    "fallbackAttribute": "Attribute",
     "keywordTemplate": "{keyword}.",
     "statuses": {
       "$note": "Statuses whose auto-written clause uses fixed text rather than Gain/Apply {status} Label.",

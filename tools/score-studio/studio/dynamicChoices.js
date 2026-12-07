@@ -1,10 +1,11 @@
 // Dynamic choices read from live Studio content and registries (attributes, stances, cards)
 // so effects and auto-text never hardcode attribute or stance ids.
+import dynamicConfig from './dynamicChoices.json' with { type: 'json' };
 import { Capitalise, studioRegistries } from './studioCore.js';
 import { state } from './studioState.js';
 
-const ATTRIBUTES_FILE = 'content/source/attributes.json';
-const FALLBACK_ORDER = 999;
+const ATTRIBUTES_FILE = dynamicConfig.attributesFile;
+const FALLBACK_ORDER = dynamicConfig.fallbackOrder;
 
 function sortByOrder(entries)
 {
