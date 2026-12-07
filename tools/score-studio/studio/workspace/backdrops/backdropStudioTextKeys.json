@@ -1,0 +1,100 @@
+{
+  "$note": "StudioText sub-keys for Combat Backdrop & Map Layer Studio (prefixed with backdropStudio.).",
+  "toolbar": {
+    "sceneLabel": "toolbar.sceneLabel",
+    "scenePlaceholder": "toolbar.scenePlaceholder",
+    "playScroll": "toolbar.playScroll",
+    "pauseScroll": "toolbar.pauseScroll",
+    "undo": "toolbar.undo",
+    "resetScene": "toolbar.resetScene",
+    "viewCode": "toolbar.viewCode",
+    "save": "toolbar.save",
+    "testLive": "toolbar.testLive",
+    "savedToast": "toolbar.savedToast",
+    "savedDraftToast": "toolbar.savedDraftToast",
+    "pushedLiveToast": "toolbar.pushedLiveToast",
+    "resetToast": "toolbar.resetToast",
+    "presets": {
+      "desktop": "toolbar.presets.desktop",
+      "widescreen": "toolbar.presets.widescreen",
+      "tablet": "toolbar.presets.tablet",
+      "mobile": "toolbar.presets.mobile"
+    }
+  },
+  "layers": {
+    "title": "layers.title",
+    "addLayer": "layers.addLayer",
+    "newLayerName": "layers.newLayerName",
+    "dragHint": "layers.dragHint",
+    "empty": "layers.empty",
+    "assetsTitle": "layers.assetsTitle",
+    "assetsSearch": "layers.assetsSearch",
+    "reorderedToast": "layers.reorderedToast",
+    "addedToast": "layers.addedToast",
+    "stacks": {
+      "rear": "layers.stacks.rear",
+      "foreground": "layers.stacks.foreground"
+    },
+    "motions": {
+      "fixed": "layers.motions.fixed",
+      "parallax": "layers.motions.parallax",
+      "loop": "layers.motions.loop"
+    }
+  },
+  "stage": {
+    "title": "stage.title",
+    "viewportSummary": "stage.viewportSummary",
+    "dragHint": "stage.dragHint",
+    "cameraTitle": "stage.cameraTitle",
+    "cropX": "stage.cropX",
+    "cropY": "stage.cropY",
+    "cropW": "stage.cropW",
+    "cropH": "stage.cropH",
+    "floorPercent": "stage.floorPercent",
+    "zoom": "stage.zoom"
+  },
+  "rules": {
+    "title": "rules.title",
+    "addRule": "rules.addRule",
+    "simTitle": "rules.simTitle",
+    "simResolved": "rules.simResolved",
+    "simFallback": "rules.simFallback",
+    "loadResolved": "rules.loadResolved",
+    "seat": "rules.seat",
+    "region": "rules.region",
+    "nodeType": "rules.nodeType",
+    "nodeTag": "rules.nodeTag",
+    "time": "rules.time",
+    "weather": "rules.weather",
+    "scene": "rules.scene",
+    "weight": "rules.weight",
+    "anyOption": "rules.anyOption",
+    "empty": "rules.empty"
+  },
+  "inspector": {
+    "layerTitle": "inspector.layerTitle",
+    "noLayer": "inspector.noLayer",
+    "name": "inspector.name",
+    "asset": "inspector.asset",
+    "role": "inspector.role",
+    "stack": "inspector.stack",
+    "motionMode": "inspector.motionMode",
+    "opacity": "inspector.opacity",
+    "scale": "inspector.scale",
+    "offsetX": "inspector.offsetX",
+    "offsetY": "inspector.offsetY",
+    "parallaxDepth": "inspector.parallaxDepth",
+    "speedX": "inspector.speedX",
+    "speedY": "inspector.speedY",
+    "durationMs": "inspector.durationMs",
+    "repeatX": "inspector.repeatX",
+    "repeatY": "inspector.repeatY",
+    "clipToViewport": "inspector.clipToViewport",
+    "sourceLinksTitle": "inspector.sourceLinksTitle",
+    "openOverrides": "inspector.openOverrides",
+    "openLocations": "inspector.openLocations",
+    "openEnvironments": "inspector.openEnvironments",
+    "openSeats": "inspector.openSeats",
+    "liveJsonTitle": "inspector.liveJsonTitle"
+  }
+}

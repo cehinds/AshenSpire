@@ -8,6 +8,7 @@ import { SettleQueue } from '../engine/combat.js';
 import { getCap } from '../engine/statuses.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
 import { SetLiveSpriteRigOverrides } from '../model/spriteRigOverrides.js';
+import { SetLiveBackdropOverrides } from '../model/combatBackdropOverrides.js';
 import { SetStudioPaintedEquipmentOverride } from '../model/combatWeaponPresentation.js';
 import { ValueAt } from './studioDebugPath.js';
 
@@ -331,6 +332,13 @@ function applyAll(combat, builders, changes, notes = [], befores = new Map())
         if (change.usePaintedEquipment !== undefined)
         {
             SetStudioPaintedEquipmentOverride(Boolean(change.usePaintedEquipment));
+        }
+    });
+    changes.filter((change) => change.kind === patch.kinds.backdrop).forEach((change) =>
+    {
+        if (change.value && typeof change.value === 'object')
+        {
+            SetLiveBackdropOverrides(change.value);
         }
     });
     const deferred = !SettleQueue(combat, queuedBefore) && combat.queue.length > queuedBefore;

@@ -1044,6 +1044,21 @@
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/backdrops/backdropCatalogModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioRules.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioStage.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioStore.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/character/characterArtUpload.js": {
       "max": 0
     },

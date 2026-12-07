@@ -32,13 +32,28 @@ export function layeredEnvironmentGeometry(scene, { width, height, groundY = hei
   const groundOrigin = { x: (width - LAYERED_CANVAS.width * groundScale) / 2, y: groundY - line * groundScale };
   return scene.layers.map(layer => {
     const source = sources[layer.asset];
-    // The filter is a near-uniform tint: the viewport is enough (it used to be a 2x square, a huge layer to composite).
+    const isLoop = layer.role === 'particles' || layer.motionMode === 'loop';
     if (layer.role === 'filter') return { layer, x: 0, y: 0, width, height };
-    if (layer.role === 'particles') {
-      // The tile scrolls by translating the layer, so it only needs the viewport plus the travel distance, anchored so
-      // the viewport stays covered from the start to the end of each loop.
-      const dx = layer.motion?.deltaSourcePixels?.x ?? 0, dy = layer.motion?.deltaSourcePixels?.y ?? 0;
-      return { layer, x: -Math.max(0, dx), y: -Math.max(0, dy), width: width + Math.abs(dx), height: height + Math.abs(dy) };
+    if (isLoop) {
+      const dx = layer.loop?.speedX ?? layer.motion?.deltaSourcePixels?.x ?? 0;
+      const dy = layer.loop?.speedY ?? layer.motion?.deltaSourcePixels?.y ?? 0;
+      return {
+        layer,
+        x: -Math.max(0, dx) + (Number(layer.offsetX) || 0),
+        y: -Math.max(0, dy) + (Number(layer.offsetY) || 0),
+        width: width + Math.abs(dx),
+        height: height + Math.abs(dy),
+      };
+    }
+    if (layer.motionMode === 'fixed' && !source && layer.asset) {
+      const s = Number(layer.scale) || 1;
+      return {
+        layer,
+        x: (width * (1 - s)) / 2 + (Number(layer.offsetX) || 0),
+        y: (height * (1 - s)) / 2 + (Number(layer.offsetY) || 0),
+        width: width * s,
+        height: height * s,
+      };
     }
     if (layer.role === 'backdrop') return { layer, x: skyOrigin.x, y: skyOrigin.y, width: LAYERED_CANVAS.width * skyScale, height: LAYERED_CANVAS.height * skyScale };
     if (layer.role === 'ground') {
@@ -75,12 +90,20 @@ export function layeredEnvironmentHtml(scene) {
   recipes.set(key, scene);
   // Bound cached recipes across repeated combat mounts; live nodes retain their recipe below.
   if (recipes.size > 64) recipes.delete(recipes.keys().next().value);
-  const image = (layer, index) => `<${layer.role === 'particles' ? 'div' : 'img'} class="layered-environment-layer${layer.role === 'particles' ? ' layered-particles' : ''}" data-layer-index="${index}" data-role="${escape(layer.role)}" data-placement="${escape(layer.placement?.mode || '')}" ${layer.role === 'particles' ? `data-layer-asset="${escape(layer.asset)}" style="background-image:url('${escape(layeredArtUrl(layer.asset))}')"` : `src="${escape(layeredArtUrl(layer.asset))}" alt="" draggable="false" onerror="this.hidden=true"`}>${layer.role === 'particles' ? '</div>' : ''}`;
-  // The ground is followed by its mirrored continuation (see layeredEnvironmentGeometry).
+  const isLoopLayer = (layer) => layer.role === 'particles' || layer.motionMode === 'loop';
+  const isForegroundLayer = (layer) => layer.stack === 'foreground'
+    || (layer.stack !== 'rear' && ['filter', 'particles'].includes(layer.role));
+  const resolveAsset = (asset) => (String(asset || '').startsWith('data:') ? asset : layeredArtUrl(asset));
+  const image = (layer, index) => {
+    const loop = isLoopLayer(layer);
+    const cls = `layered-environment-layer${loop ? ' layered-particles layered-loop' : ''}${layer.motionMode === 'parallax' ? ' layered-parallax' : ''}`;
+    const url = resolveAsset(layer.asset);
+    return `<${loop ? 'div' : 'img'} class="${cls}" data-layer-index="${index}" data-role="${escape(layer.role)}" data-motion="${escape(layer.motionMode || '')}" data-placement="${escape(layer.placement?.mode || '')}" ${loop ? `data-layer-asset="${escape(layer.asset)}" style="background-image:url('${escape(url)}')"` : `src="${escape(url)}" alt="" draggable="false" onerror="this.hidden=true"`}>${loop ? '</div>' : ''}`;
+  };
   const mirror = (layer, i) => image(layer, i).replace('class="layered-environment-layer', 'data-mirror="true" class="layered-environment-layer');
-  const rear = scene.layers.map((layer, i) => !['filter', 'particles'].includes(layer.role)
-    ? image(layer, i) + (layer.role === 'ground' ? mirror(layer, i) : '') : '').join('');
-  const effects = scene.layers.map((layer, i) => ['filter', 'particles'].includes(layer.role) ? image(layer, i) : '').join('');
+  const rear = scene.layers.map((layer, i) => !isForegroundLayer(layer)
+    ? image(layer, i) + (layer.role === 'ground' && !isLoopLayer(layer) ? mirror(layer, i) : '') : '').join('');
+  const effects = scene.layers.map((layer, i) => isForegroundLayer(layer) ? image(layer, i) : '').join('');
   return `<div class="backdrop environment-backdrop layered-environment" data-layered-key="${key}" data-scene="${escape(scene.id)}" aria-hidden="true">${rear}</div><div class="layered-environment-effects" data-layered-effects="${key}" aria-hidden="true">${effects}</div>`;
 }
 
@@ -93,21 +116,52 @@ export function fitLayeredEnvironment(backdrop, options) {
   if (!scene) return null;
   backdrop.layeredRecipe = scene;
   const effects = backdrop.parentElement?.querySelector(`[data-layered-effects="${backdrop.dataset.layeredKey}"]`);
-  const geometry = layeredEnvironmentGeometry(scene, options);
+  const vp = scene.viewport;
+  const effectiveOptions = vp
+    ? { ...options, groundY: options.height * (1 - (Number(vp.floorPercent) || 75) / 100) }
+    : options;
+  const geometry = layeredEnvironmentGeometry(scene, effectiveOptions);
+  if (vp) {
+    const topPct = (vp.y * 100).toFixed(2);
+    const leftPct = (vp.x * 100).toFixed(2);
+    const rightPct = (Math.max(0, 1 - vp.x - vp.width) * 100).toFixed(2);
+    const bottomPct = (Math.max(0, 1 - vp.y - vp.height) * 100).toFixed(2);
+    const clip = `inset(${topPct}% ${rightPct}% ${bottomPct}% ${leftPct}%)`;
+    backdrop.style.clipPath = clip;
+    if (effects) effects.style.clipPath = clip;
+  }
   for (const root of [backdrop, effects].filter(Boolean)) {
     for (const node of root.querySelectorAll('[data-layer-index]')) {
       const box = geometry[Number(node.dataset.layerIndex)];
+      if (!box) continue;
       const grade = box.layer.previewAmbientGrade;
-      if (box.layer.role === 'particles') {
+      const isLoop = box.layer.role === 'particles' || box.layer.motionMode === 'loop';
+      if (isLoop) {
         const motion = box.layer.motion;
-        node.style.setProperty('--layered-weather-duration', `${motion?.durationMs ?? 24000}ms`);
-        node.style.setProperty('--layered-weather-dx', `${motion?.deltaSourcePixels?.x ?? 0}px`);
-        node.style.setProperty('--layered-weather-dy', `${motion?.deltaSourcePixels?.y ?? 0}px`);
-        node.style.setProperty('--layered-weather-tile', `${box.layer.tileSizeSourcePixels ?? 1024}px`);
+        const loop = box.layer.loop;
+        node.style.setProperty('--layered-weather-duration', `${loop?.durationMs ?? motion?.durationMs ?? 24000}ms`);
+        node.style.setProperty('--layered-weather-dx', `${loop?.speedX ?? motion?.deltaSourcePixels?.x ?? 0}px`);
+        node.style.setProperty('--layered-weather-dy', `${loop?.speedY ?? motion?.deltaSourcePixels?.y ?? 0}px`);
+        node.style.setProperty('--layered-weather-tile', `${loop?.tileSize ?? box.layer.tileSizeSourcePixels ?? 1024}px`);
+        const repeatMode = loop
+          ? (loop.repeatX && loop.repeatY ? 'repeat' : loop.repeatX ? 'repeat-x' : loop.repeatY ? 'repeat-y' : 'no-repeat')
+          : 'repeat';
+        node.style.backgroundRepeat = repeatMode;
       }
       const place = node.dataset.mirror === 'true' && box.mirror ? box.mirror : box;
-      Object.assign(node.style, { left: `${place.x}px`, top: `${place.y}px`, width: `${place.width}px`, height: `${place.height}px`, opacity: String(box.layer.opacity ?? 1), filter: grade ? `brightness(${grade.brightness}) saturate(${grade.saturation})` : '',
-        transform: place === box ? '' : 'scaleY(-1)' });
+      const extraX = Number(box.layer.offsetX) || 0;
+      const extraY = Number(box.layer.offsetY) || 0;
+      const layerScale = Number(box.layer.scale) || 1;
+      const zoomScale = (vp?.zoom || 1) * layerScale;
+      Object.assign(node.style, {
+        left: `${place.x + (isLoop ? 0 : extraX)}px`,
+        top: `${place.y + (isLoop ? 0 : extraY)}px`,
+        width: `${place.width * (isLoop ? 1 : zoomScale)}px`,
+        height: `${place.height * (isLoop ? 1 : zoomScale)}px`,
+        opacity: String(box.layer.opacity ?? 1),
+        filter: grade ? `brightness(${grade.brightness}) saturate(${grade.saturation})` : '',
+        transform: place === box ? '' : 'scaleY(-1)',
+      });
     }
   }
   backdrop.dataset.sceneFit = 'layered';

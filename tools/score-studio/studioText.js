@@ -46,6 +46,7 @@ import cardTriggersText from './studioText/cardTriggers.json' with { type: 'json
 import fightSetupsText from './studioText/fightSetups.json' with { type: 'json' };
 import characterInspectorText from './studioText/characterInspector.json' with { type: 'json' };
 import spriteStudioText from './studioText/spriteStudio.json' with { type: 'json' };
+import backdropStudioText from './studioText/backdropStudio.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -93,6 +94,7 @@ const STUDIO_TEXT = Object.freeze(
         fightSetups: fightSetupsText,
         characterInspector: characterInspectorText,
         spriteStudio: spriteStudioText,
+        backdropStudio: backdropStudioText,
     },
 );
 
