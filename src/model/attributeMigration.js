@@ -68,16 +68,18 @@ export function MergeNumericValues(
     }
     else if (policy === POLICY_IDS.weighted && isPlainObject(weights))
     {
-        let weightedSum = 0;
-        let totalWeight = 0;
+        let weightedSum = zero;
+        let totalWeight = zero;
         for (const item of entries)
         {
             const weight = Number(weights[item.id]);
-            const safeWeight = Number.isFinite(weight) && weight >= 0 ? weight : 1;
+            const safeWeight = Number.isFinite(weight) && weight >= zero
+                ? weight
+                : attributeMigrationConfig.defaultWeight;
             weightedSum += item.value * safeWeight;
             totalWeight += safeWeight;
         }
-        result = totalWeight > 0
+        result = totalWeight > zero
             ? weightedSum / totalWeight
             : Math.max(...entries.map(item => item.value));
     }
@@ -85,32 +87,57 @@ export function MergeNumericValues(
     {
         result = Math.max(...entries.map(item => item.value));
     }
+    const precision = attributeMigrationConfig.precisionScale;
     return integer
         ? Math.round(result)
-        : Math.round(result * 10000) / 10000;
+        : Math.round(result * precision) / precision;
 }
+
+const CLEAN_SHORT_REGEX = new RegExp(attributeMigrationConfig.cleanShortPattern, 'g');
 
 function statModFieldForAttr(attrDef)
 {
-    const raw = (attrDef.shortLabel || attrDef.id.slice(0, 3)).toLowerCase();
-    const clean = raw.replace(/[^a-z0-9]/g, '');
-    return `stat${clean[0].toUpperCase()}${clean.slice(1)}`;
+    const {
+        firstSliceIndex,
+        shortLabelLength,
+        capitalizeIndex,
+        capitalizeTailIndex,
+        statModPrefix,
+    } = attributeMigrationConfig;
+    const raw = (
+        attrDef.shortLabel || attrDef.id.slice(firstSliceIndex, shortLabelLength)
+    ).toLowerCase();
+    const clean = raw.replace(CLEAN_SHORT_REGEX, '');
+    const head = clean[capitalizeIndex].toUpperCase();
+    return `${statModPrefix}${head}${clean.slice(capitalizeTailIndex)}`;
 }
 
 function buildLookupTables(sourceAttributes, plan)
 {
+    const {
+        defaultPolicy,
+        disclosure: defaultDisclosure,
+        firstSliceIndex,
+        orderStep,
+        shortLabelLength,
+        startingValue: defaultStarting,
+    } = attributeMigrationConfig;
     const targetAttributes = (plan.targetAttributes || [])
         .map((attr, index) => ({
             id: String(attr.id).trim(),
             label: String(attr.label || attr.id).trim(),
-            shortLabel: String(attr.shortLabel || attr.id.slice(0, 3).toUpperCase()).trim(),
-            order: Number.isInteger(attr.order) ? attr.order : index + 1,
-            disclosure: attr.disclosure || 'face',
+            shortLabel: String(
+                attr.shortLabel || attr.id.slice(firstSliceIndex, shortLabelLength).toUpperCase(),
+            ).trim(),
+            order: Number.isInteger(attr.order)
+                ? attr.order
+                : index + orderStep,
+            disclosure: attr.disclosure || defaultDisclosure,
             sense: String(attr.sense || '').trim() || `${attr.label || attr.id} attribute.`,
             ...(attr.icon ? { icon: attr.icon } : {}),
             ...(attr.color ? { color: attr.color } : {}),
             ...(Number.isFinite(attr.startingValue) ? { startingValue: attr.startingValue } : {}),
-            ...(Array.isArray(attr.triggeredRules) && attr.triggeredRules.length > 0
+            ...(Array.isArray(attr.triggeredRules) && attr.triggeredRules.length > firstSliceIndex
                 ? { triggeredRules: structuredClone(attr.triggeredRules) }
                 : {}),
         }))
@@ -133,7 +160,9 @@ function buildLookupTables(sourceAttributes, plan)
         const fromList = (Array.isArray(mapping.from) ? mapping.from : [mapping.from])
             .map(id => String(id || '').trim())
             .filter(Boolean);
-        const policy = MERGE_POLICIES.includes(mapping.policy) ? mapping.policy : 'max';
+        const policy = MERGE_POLICIES.includes(mapping.policy)
+            ? mapping.policy
+            : defaultPolicy;
         const group = {
             from: fromList,
             to,
@@ -141,7 +170,7 @@ function buildLookupTables(sourceAttributes, plan)
             weights: isPlainObject(mapping.weights) ? { ...mapping.weights } : null,
             defaultValue: Number.isFinite(mapping.defaultValue)
                 ? mapping.defaultValue
-                : (targetById.get(to)?.startingValue ?? 1),
+                : (targetById.get(to)?.startingValue ?? defaultStarting),
         };
         newToGroup.set(to, group);
         for (const oldId of fromList)
@@ -304,18 +333,24 @@ function reconcileAllocationToTotal(
         const raw = Number.isInteger(values[id]) ? values[id] : floor;
         out[id] = Math.max(floor, Math.min(ceiling, raw));
     }
-    let current = targetIds.reduce((sum, id) => sum + out[id], 0);
+    const {
+        budgetGuardDecreaseMax,
+        budgetGuardIncreaseMax,
+        firstSliceIndex: zero,
+        orderStep: step,
+    } = attributeMigrationConfig;
+    let current = targetIds.reduce((sum, id) => sum + out[id], zero);
     const ranked = targetIds.slice().sort((left, right) => out[right] - out[left]);
-    let guard = 0;
-    while (current < expectedTotal && guard++ < 200)
+    let guard = zero;
+    while (current < expectedTotal && guard++ < budgetGuardIncreaseMax)
     {
         let moved = false;
         for (const id of ranked)
         {
             if (out[id] < ceiling)
             {
-                out[id] += 1;
-                current += 1;
+                out[id] += step;
+                current += step;
                 moved = true;
                 break;
             }
@@ -325,15 +360,15 @@ function reconcileAllocationToTotal(
             break;
         }
     }
-    while (current > expectedTotal && guard++ < 400)
+    while (current > expectedTotal && guard++ < budgetGuardDecreaseMax)
     {
         let moved = false;
         for (const id of ranked.slice().reverse())
         {
             if (out[id] > floor)
             {
-                out[id] -= 1;
-                current -= 1;
+                out[id] -= step;
+                current -= step;
                 moved = true;
                 break;
             }
@@ -633,37 +668,16 @@ function stableJson(data)
 
 function categoryForPath(path)
 {
-    const isAttrFile = path.includes('attributes.json')
-        || path.includes('derivedStatRules.json')
-        || path.includes('attributeRules.json');
-    if (isAttrFile)
+    for (const rule of attributeMigrationConfig.pathCategoryRules)
     {
-        return 'attributes';
+        const hasInclude = (rule.includes || []).some(token => path.includes(token));
+        const hasSuffix = (rule.endsWith || []).some(suffix => path.endsWith(suffix));
+        if (hasInclude || hasSuffix)
+        {
+            return rule.category;
+        }
     }
-    if (path.includes('Cards') || path.endsWith('/cards.json') || path.includes('enemyCards'))
-    {
-        return 'cards';
-    }
-    const isEnemyOrCharFile = path.includes('Enemies')
-        || path.includes('/enemies/')
-        || path.includes('/characters/')
-        || path.includes('characters.json');
-    if (isEnemyOrCharFile)
-    {
-        return 'enemies';
-    }
-    const isEquipFile = path.includes('weapons.csv')
-        || path.includes('outfits.csv')
-        || path.includes('equip')
-        || path.includes('item')
-        || path.includes('gear')
-        || path.includes('Relics')
-        || path.includes('relics');
-    if (isEquipFile)
-    {
-        return 'equipment';
-    }
-    return 'rules';
+    return attributeMigrationConfig.defaultCategory;
 }
 
 function scanDanglingLegacyKeys(nextFiles, lookup)

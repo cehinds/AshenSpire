@@ -366,8 +366,8 @@ export function FloorCRBudget(
         min: Math.round(base.min + shift),
         target: Math.round(base.target + shift),
         max: Math.round(base.max + shift),
-        minEnemies: base.minEnemies ?? 1,
-        maxEnemies: base.maxEnemies ?? 3,
+        minEnemies: base.minEnemies ?? levelsConfig.minEnemyCountFallback,
+        maxEnemies: base.maxEnemies ?? levelsConfig.maxEnemyCountFallback,
     };
 }
 
@@ -383,7 +383,7 @@ export function IsEncounterLocked(encounter, crConfig = {})
     {
         return encounter.locked;
     }
-    return encounter?.pool === 'boss';
+    return encounter?.pool === levelsConfig.bossPool;
 }
 
 /** Evaluate an encounter's Combined CR against its floor's target CR budget. */
@@ -391,41 +391,66 @@ export function EvaluateEncounterCR(
     encounter,
     enemiesById,
     {
-        act = 1,
-        floor = 1,
+        act = levelsConfig.defaultAct,
+        floor = levelsConfig.defaultFloor,
         crConfig = {},
         adjustment = null,
     } = {},
 )
 {
-    const pool = encounter?.pool || 'normal';
+    const {
+        defaultAct,
+        defaultDamageMult,
+        defaultHpMult,
+        defaultLevel,
+        defaultPool,
+        floorsPerLevelStep,
+        levelsPerActStep,
+        statusIds,
+        unknownEnemyId,
+        zero,
+    } = levelsConfig;
+    const pool = encounter?.pool || defaultPool;
     const budget = FloorCRBudget(crConfig, { act, floor, pool });
     const adj = adjustment || crConfig.encounterAdjustments?.[encounter?.id] || {};
-    const hpMult = Number.isFinite(adj.hpMult) ? adj.hpMult : 1;
-    const damageMult = Number.isFinite(adj.damageMult) ? adj.damageMult : 1;
+    const hpMult = Number.isFinite(adj.hpMult)
+        ? adj.hpMult
+        : defaultHpMult;
+    const damageMult = Number.isFinite(adj.damageMult)
+        ? adj.damageMult
+        : defaultDamageMult;
+    const computedLevel = (act - defaultAct) * levelsPerActStep
+        + Math.ceil(floor / floorsPerLevelStep);
     const level = Number.isFinite(adj.level)
         ? adj.level
-        : Math.max(1, (act - 1) * 3 + Math.ceil(floor / 3));
+        : Math.max(defaultLevel, computedLevel);
 
-    const enemyIds = Array.isArray(adj.enemies) && adj.enemies.length > 0
+    const enemyIds = Array.isArray(adj.enemies) && adj.enemies.length > zero
         ? adj.enemies
         : (encounter?.enemies || []);
 
     const members = enemyIds.map(id =>
     {
-        const def = enemiesById instanceof Map ? enemiesById.get(id) : enemiesById?.[id];
-        return ComputeEnemyCR(def || { id }, { level, hpMult, damageMult, crConfig });
+        const def = enemiesById instanceof Map
+            ? enemiesById.get(id)
+            : enemiesById?.[id];
+        return ComputeEnemyCR(def || { id }, {
+            level,
+            hpMult,
+            damageMult,
+            crConfig,
+        });
     });
 
-    const combinedCr = Math.round(members.reduce((sum, item) => sum + item.cr, 0) * 10) / 10;
+    const combinedCr = roundTenth(members.reduce((sum, item) => sum + item.cr, zero));
     const status = combinedCr < budget.min
-        ? 'under-tuned'
+        ? statusIds.underTuned
         : combinedCr > budget.max
-            ? 'over-tuned'
-            : 'on-target';
+            ? statusIds.overTuned
+            : statusIds.onTarget;
 
     return {
-        encounterId: encounter?.id || 'unknown',
+        encounterId: encounter?.id || unknownEnemyId,
         pool,
         act,
         floor,
@@ -435,7 +460,7 @@ export function EvaluateEncounterCR(
         combinedCr,
         budget,
         status,
-        deltaFromTarget: Math.round((combinedCr - budget.target) * 10) / 10,
+        deltaFromTarget: roundTenth(combinedCr - budget.target),
         hpMult,
         damageMult,
         level,
@@ -805,58 +830,73 @@ export function BatchRebalanceEncounters(
  * Actively enforces BOTH Mode A (`floorStep`) and Mode B (`crBudget`).
  */
 export function ResolveRuntimeProgressionScale(
-    levelsConfig,
+    balanceLevelsCfg,
     encounter,
     enemiesById,
-    { act = 1, floor = 1, pool = 'normal' } = {},
+    {
+        act = levelsConfig.defaultAct,
+        floor = levelsConfig.defaultFloor,
+        pool = levelsConfig.defaultPool,
+    } = {},
 )
 {
-    if (!levelsConfig || levelsConfig.mode !== 'crBudget')
+    const {
+        defaultDamageMult,
+        defaultHpMult,
+        progressionModes,
+        zero,
+    } = levelsConfig;
+    if (!balanceLevelsCfg || balanceLevelsCfg.mode !== progressionModes.crBudget)
     {
-        return { mode: 'floorStep', hpMult: 1, damageMult: 1, levelOverride: null };
+        return {
+            mode: progressionModes.floorStep,
+            hpMult: defaultHpMult,
+            damageMult: defaultDamageMult,
+            levelOverride: null,
+        };
     }
     const existing = encounter?.id
-        ? levelsConfig.encounterAdjustments?.[encounter.id]
+        ? balanceLevelsCfg.encounterAdjustments?.[encounter.id]
         : null;
     if (existing)
     {
         const hasEnemies = Array.isArray(existing.enemies)
-            && existing.enemies.length > levelsConfig.zero;
+            && existing.enemies.length > zero;
         const enemies = hasEnemies
             ? [...existing.enemies]
             : null;
         return {
-            mode: 'crBudget',
+            mode: progressionModes.crBudget,
             hpMult: Number.isFinite(existing.hpMult)
                 ? existing.hpMult
-                : levelsConfig.defaultHpMult,
+                : defaultHpMult,
             damageMult: Number.isFinite(existing.damageMult)
                 ? existing.damageMult
-                : levelsConfig.defaultDamageMult,
+                : defaultDamageMult,
             levelOverride: Number.isFinite(existing.level)
                 ? existing.level
                 : null,
             enemies,
         };
     }
-    if (!encounter || IsEncounterLocked(encounter, levelsConfig))
+    if (!encounter || IsEncounterLocked(encounter, balanceLevelsCfg))
     {
         return {
-            mode: 'crBudget',
-            hpMult: 1,
-            damageMult: 1,
+            mode: progressionModes.crBudget,
+            hpMult: defaultHpMult,
+            damageMult: defaultDamageMult,
             levelOverride: null,
         };
     }
     const tuned = AutoAdjustEncounter(encounter, enemiesById, {
         act,
         floor,
-        crConfig: levelsConfig,
+        crConfig: balanceLevelsCfg,
     });
     return {
-        mode: 'crBudget',
-        hpMult: tuned.adjustment?.hpMult ?? 1,
-        damageMult: tuned.adjustment?.damageMult ?? 1,
+        mode: progressionModes.crBudget,
+        hpMult: tuned.adjustment?.hpMult ?? defaultHpMult,
+        damageMult: tuned.adjustment?.damageMult ?? defaultDamageMult,
         levelOverride: tuned.adjustment?.level ?? null,
     };
 }

@@ -27,6 +27,8 @@
   "defaultSeed": 42,
   "defaultHpMult": 1,
   "defaultDamageMult": 1,
+  "levelsPerActStep": 3,
+  "floorsPerLevelStep": 3,
   "minEnemyCountFallback": 1,
   "maxEnemyCountFallback": 3,
   "stepIncrement": 1,
@@ -108,5 +110,9 @@
   },
   "reasons": {
     "locked": "locked"
+  },
+  "flags": {
+    "yes": true,
+    "no": false
   }
 }

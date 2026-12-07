@@ -69,6 +69,33 @@
   "defaultPlayerPointBudget": 6,
   "defaultHpPerLevel": 5,
   "defaultMpPerLevel": 0.2,
+  "precisionScale": 10000,
+  "defaultWeight": 1,
+  "budgetGuardIncreaseMax": 200,
+  "budgetGuardDecreaseMax": 400,
+  "cleanShortPattern": "[^a-z0-9]",
+  "statModPrefix": "stat",
+  "defaultCardLabel": "card",
+  "defaultCategory": "rules",
+  "pathCategoryRules": [
+    {
+      "category": "attributes",
+      "includes": ["attributes.json", "derivedStatRules.json", "attributeRules.json"]
+    },
+    {
+      "category": "cards",
+      "includes": ["Cards", "enemyCards"],
+      "endsWith": ["/cards.json"]
+    },
+    {
+      "category": "enemies",
+      "includes": ["Enemies", "/enemies/", "/characters/", "characters.json"]
+    },
+    {
+      "category": "equipment",
+      "includes": ["weapons.csv", "outfits.csv", "equip", "item", "gear", "Relics", "relics"]
+    }
+  ],
   "disclosure": "face",
   "icon": "spark",
   "startingValue": 1,
