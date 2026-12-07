@@ -18,12 +18,31 @@
       "limitPerTurn": "limitPerTurn",
       "oncePerTurnMaxCombat": "oncePerTurnMaxCombat",
       "limitPerTurnMaxCombat": "limitPerTurnMaxCombat",
-      "joiner": "joiner"
+      "joiner": "joiner",
+      "tagNegateFrom": "tagNegateFrom",
+      "tagNegateTo": "tagNegateTo",
+      "combinatorOr": "combinatorOr",
+      "combinatorAnd": "combinatorAnd",
+      "ifPrefix": "ifPrefix",
+      "chancePrefix": "chancePrefix"
     },
     "camel": {
       "pattern": "([a-z0-9])([A-Z])",
       "flags": "g",
       "replacement": "$1 $2"
+    },
+    "patterns": {
+      "vowelStart": {
+        "pattern": "^[aeiou]",
+        "flags": "i"
+      },
+      "leadingIfClause": {
+        "pattern": "^,\\s*if\\s+",
+        "flags": "i"
+      }
+    },
+    "types": {
+      "object": "object"
     },
     "defaultAmount": 1,
     "noArea": "",
@@ -34,13 +53,81 @@
       "turn": "turn",
       "combat": "combat",
       "filters": "filters",
-      "tag": "tag"
+      "tag": "tag",
+      "pct": "pct",
+      "clauses": "clauses",
+      "min": "min",
+      "status": "status",
+      "stance": "stance",
+      "subject": "subject",
+      "interval": "n",
+      "article": "article",
+      "type": "type",
+      "vocab": "vocab"
     },
     "filterWords": {
       "card": "filterCard",
       "target": "filterTarget"
     },
     "conditionsPath": "cardTriggers.conditions",
+    "conditionWords": {
+      "articleVowel": "articleVowel",
+      "articleConsonant": "articleConsonant",
+      "atLeast": "atLeast",
+      "targetHpSubject": "targetHpSubject",
+      "ownerHpSubject": "ownerHpSubject",
+      "notGeneric": "notGeneric",
+      "status": {
+        "owner": {
+          "positive": "ownerHasStatus",
+          "negated": "ownerNotHasStatus"
+        },
+        "target": {
+          "positive": "targetHasStatus",
+          "negated": "targetNotHasStatus"
+        }
+      },
+      "block": {
+        "owner": {
+          "positive": "ownerHasBlock",
+          "negated": "ownerNotHasBlock"
+        },
+        "target": {
+          "positive": "targetHasBlock",
+          "negated": "targetNotHasBlock"
+        }
+      },
+      "stance": {
+        "positive": "inStance",
+        "negated": "notInStance"
+      },
+      "hpBelowPct": {
+        "positive": "hpBelowPct",
+        "negated": "notHpBelowPct"
+      },
+      "everyNth": {
+        "positive": "everyNth",
+        "negated": "notEveryNth"
+      },
+      "cardTypeIs": {
+        "positive": "cardTypeIs",
+        "negated": "notCardTypeIs"
+      },
+      "simple": {
+        "firstCardThisTurn": {
+          "positive": "firstCardThisTurn",
+          "negated": "notFirstCardThisTurn"
+        },
+        "firstAttackThisCombat": {
+          "positive": "firstAttackThisCombat",
+          "negated": "notFirstAttackThisCombat"
+        },
+        "cardTargetsAllEnemies": {
+          "positive": "cardTargetsAllEnemies",
+          "negated": "notCardTargetsAllEnemies"
+        }
+      }
+    },
     "predicates": {
       "hasStatus": "hasStatus",
       "inStance": "inStance",

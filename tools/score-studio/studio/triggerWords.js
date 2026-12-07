@@ -5,9 +5,6 @@ import inspector from './workspace/config/inspector.json' with { type: 'json' };
 import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { ProjectEffectsLikeCard } from '../../../src/model/cardMechanicalProjection.js';
 import { tokenRe } from '../../../src/model/tokens.js';
-import { StudioText } from '../studioText.js';
-import { StanceLabel } from './dynamicChoices.js';
-import { StatusLabel } from './statusLabels.js';
 import {
     VOCAB_KINDS,
     VocabEntries,
@@ -15,20 +12,43 @@ import {
     VocabIdsWhere,
     VocabWords,
 } from '../../../src/model/ruleVocab.js';
+import { StudioText } from '../studioText.js';
+import { StanceLabel } from './dynamicChoices.js';
+import { StatusLabel } from './statusLabels.js';
 
-const { text, flags, tagFilters, filterPredicates, advanced } = triggerConfig;
-const { words, tokens, predicates } = text;
+const {
+    text,
+    flags,
+    tagFilters,
+    filterPredicates,
+    advanced,
+} = triggerConfig;
+const {
+    words,
+    tokens,
+    predicates,
+    conditionWords,
+    patterns,
+    types,
+} = text;
 const camelBoundary = new RegExp(text.camel.pattern, text.camel.flags);
+const vowelStartPattern = new RegExp(patterns.vowelStart.pattern, patterns.vowelStart.flags);
+const leadingIfPattern = new RegExp(
+    patterns.leadingIfClause.pattern,
+    patterns.leadingIfClause.flags,
+);
 const FULL_CHANCE_PCT = advanced.chance.fullPct;
-
-function conditionWord(wordId, wordTokens)
-{
-    return StudioText(path(text.conditionsPath, wordId), wordTokens);
-}
+const OBJECT_TYPE = types.object;
+const COMBINATOR_JOINERS = new Set([filterPredicates.join, filterPredicates.any]);
 
 function path(...parts)
 {
     return parts.join(text.pathSeparator);
+}
+
+function conditionWord(wordId, wordTokens)
+{
+    return StudioText(path(text.conditionsPath, wordId), wordTokens);
 }
 
 function sentenceWord(wordId, wordTokens)
@@ -41,6 +61,174 @@ function splitIdWords(eventId)
     return String(eventId)
         .replace(camelBoundary, text.camel.replacement)
         .toLowerCase();
+}
+
+function polarityKey(pair, negated)
+{
+    return negated
+        ? pair.negated
+        : pair.positive;
+}
+
+function ownerTargetKey(entry, isTarget, negated)
+{
+    const pair = isTarget
+        ? entry.target
+        : entry.owner;
+    return polarityKey(pair, negated);
+}
+
+function positiveLimit(value)
+{
+    return Number.isInteger(value) && value >= 1
+        ? value
+        : null;
+}
+
+function combatLimitText(combatLimit)
+{
+    return combatLimit === 1
+        ? sentenceWord(words.once)
+        : sentenceWord(words.limitPerCombat, { [tokens.count]: combatLimit });
+}
+
+function turnLimitText(turnLimit)
+{
+    return turnLimit === 1
+        ? sentenceWord(words.oncePerTurn)
+        : sentenceWord(words.limitPerTurn, { [tokens.count]: turnLimit });
+}
+
+function presetPredicatesOf(eventId)
+{
+    const preset = EventCardPreset(eventId);
+    if (!preset)
+    {
+        return [];
+    }
+    return COMBINATOR_JOINERS.has(preset.p) && Array.isArray(preset[filterPredicates.list])
+        ? preset[filterPredicates.list]
+        : [preset];
+}
+
+function isEventPresetPredicate(trigger, predicate)
+{
+    const serialized = JSON.stringify(predicate);
+    return presetPredicatesOf(trigger?.on).some((preset) => JSON.stringify(preset) === serialized);
+}
+
+function articleFor(word)
+{
+    return vowelStartPattern.test(String(word || text.noArea))
+        ? conditionWord(conditionWords.articleVowel)
+        : conditionWord(conditionWords.articleConsonant);
+}
+
+function statusConditionPhrase(inner, negated)
+{
+    const isTarget = inner.of === predicates.targetOwner;
+    const status = StatusLabel(inner.status);
+    const min = Number.isInteger(inner.atLeast) && inner.atLeast > filterPredicates.atLeastMin
+        ? conditionWord(conditionWords.atLeast, { [tokens.count]: inner.atLeast })
+        : text.noArea;
+    const key = ownerTargetKey(conditionWords.status, isTarget, negated);
+    return conditionWord(key, {
+        [tokens.min]: min,
+        [tokens.status]: status,
+    });
+}
+
+function hpConditionPhrase(inner, negated)
+{
+    const subjectKey = inner.of === predicates.targetOwner
+        ? conditionWords.targetHpSubject
+        : conditionWords.ownerHpSubject;
+    return conditionWord(polarityKey(conditionWords.hpBelowPct, negated), {
+        [tokens.subject]: conditionWord(subjectKey),
+        [tokens.pct]: inner.pct,
+    });
+}
+
+function cardTypeConditionPhrase(inner, negated)
+{
+    const type = inner.type[0].toUpperCase() + inner.type.slice(1);
+    return conditionWord(polarityKey(conditionWords.cardTypeIs, negated), {
+        [tokens.article]: articleFor(type),
+        [tokens.type]: type,
+    });
+}
+
+function nonTagConditionPhrase(inner, negated)
+{
+    if (!inner || typeof inner !== OBJECT_TYPE)
+    {
+        return text.noArea;
+    }
+    if (inner.p === predicates.hasStatus && inner.status)
+    {
+        return statusConditionPhrase(inner, negated);
+    }
+    if (inner.p === predicates.inStance && inner.stance)
+    {
+        return conditionWord(polarityKey(conditionWords.stance, negated), {
+            [tokens.stance]: StanceLabel(inner.stance),
+        });
+    }
+    if (inner.p === predicates.hpBelowPct && Number.isFinite(inner.pct))
+    {
+        return hpConditionPhrase(inner, negated);
+    }
+    if (inner.p === predicates.everyNthCardThisCombat && Number.isFinite(inner.n))
+    {
+        return conditionWord(polarityKey(conditionWords.everyNth, negated), {
+            [tokens.interval]: inner.n,
+        });
+    }
+    if (inner.p === predicates.hasBlock)
+    {
+        const isTarget = inner.of === predicates.targetOwner;
+        return conditionWord(ownerTargetKey(conditionWords.block, isTarget, negated));
+    }
+    if (inner.p === predicates.cardTypeIs && inner.type)
+    {
+        return cardTypeConditionPhrase(inner, negated);
+    }
+    const simpleEntry = conditionWords.simple[inner.p];
+    if (simpleEntry)
+    {
+        return conditionWord(polarityKey(simpleEntry, negated));
+    }
+    const vocab = VocabWords(VOCAB_KINDS.conditions, inner.p);
+    if (!vocab)
+    {
+        return text.noArea;
+    }
+    return negated
+        ? conditionWord(conditionWords.notGeneric, { [tokens.vocab]: vocab })
+        : vocab;
+}
+
+function tagFilterClause(kind, inner, negated)
+{
+    const phrase = sentenceWord(
+        text.filterWords[kind],
+        { [tokens.tag]: inner.tag },
+    );
+    return negated
+        ? phrase.replace(sentenceWord(words.tagNegateFrom), sentenceWord(words.tagNegateTo))
+        : phrase;
+}
+
+// A trigger's effects read with their own numbers, since the card's tokens bind to its effects.
+function literalClause(effect, clauseOf)
+{
+    const value = effect.op === inspector.effects.statusOp
+        ? effect.stacks
+        : effect.amount;
+    const shown = Number.isFinite(value)
+        ? value
+        : text.defaultAmount;
+    return clauseOf(effect, text.noArea).replace(tokenRe(), shown);
 }
 
 /** The events vocabulary's entries, so Studio files read them through this one door. */
@@ -61,17 +249,16 @@ export function ActionIdsWithFlag(flagPath, value)
     return VocabIdsWhere(VOCAB_KINDS.actions, flagPath, value);
 }
 
+/** The condition vocabulary's readable phrase for a predicate id, or undefined. */
+export function ConditionVocabWords(predicateId)
+{
+    return VocabWords(VOCAB_KINDS.conditions, predicateId);
+}
+
 /** The phrase that follows "When" for an engine event id; an id with no entry reads as words. */
 export function TriggerEventPhrase(eventId)
 {
     return VocabWords(VOCAB_KINDS.events, eventId) ?? splitIdWords(eventId);
-}
-
-function positiveLimit(value)
-{
-    return Number.isInteger(value) && value >= 1
-        ? value
-        : null;
 }
 
 /** Effective per-combat limit of a trigger (number >= 1), or null when unlimited. */
@@ -95,20 +282,6 @@ export function EffectiveCombatLimit(trigger)
 export function EffectiveTurnLimit(trigger)
 {
     return positiveLimit(trigger?.[flags.perTurn]);
-}
-
-function combatLimitText(combatLimit)
-{
-    return combatLimit === 1
-        ? sentenceWord(words.once)
-        : sentenceWord(words.limitPerCombat, { [tokens.count]: combatLimit });
-}
-
-function turnLimitText(turnLimit)
-{
-    return turnLimit === 1
-        ? sentenceWord(words.oncePerTurn)
-        : sentenceWord(words.limitPerTurn, { [tokens.count]: turnLimit });
 }
 
 /** The words that close a trigger's sentence, never emitting contradictory limits. */
@@ -140,8 +313,6 @@ export function TriggerLimitWords(trigger)
     return text.noArea;
 }
 
-const COMBINATOR_JOINERS = new Set([filterPredicates.join, filterPredicates.any]);
-
 /** Top-level predicate combinator of a trigger's `if`: 'any' or 'all'. */
 export function IfCombinator(trigger)
 {
@@ -167,7 +338,7 @@ export function IfPredicates(trigger)
 export function UnwrapPredicate(predicate)
 {
     const inner = predicate?.[filterPredicates.notInner];
-    if (predicate?.p === filterPredicates.not && inner && typeof inner === 'object')
+    if (predicate?.p === filterPredicates.not && inner && typeof inner === OBJECT_TYPE)
     {
         return {
             negated: true,
@@ -184,7 +355,7 @@ export function UnwrapPredicate(predicate)
 export function TagFilterKind(predicate)
 {
     const { inner } = UnwrapPredicate(predicate);
-    if (!inner || typeof inner !== 'object')
+    if (!inner || typeof inner !== OBJECT_TYPE)
     {
         return undefined;
     }
@@ -194,124 +365,11 @@ export function TagFilterKind(predicate)
     ));
 }
 
-function presetPredicatesOf(eventId)
-{
-    const preset = EventCardPreset(eventId);
-    if (!preset)
-    {
-        return [];
-    }
-    return COMBINATOR_JOINERS.has(preset.p) && Array.isArray(preset[filterPredicates.list])
-        ? preset[filterPredicates.list]
-        : [preset];
-}
-
-function isEventPresetPredicate(trigger, predicate)
-{
-    const serialized = JSON.stringify(predicate);
-    return presetPredicatesOf(trigger?.on).some((preset) => JSON.stringify(preset) === serialized);
-}
-
-function articleFor(word)
-{
-    return /^[aeiou]/i.test(String(word || ''))
-        ? conditionWord('articleVowel')
-        : conditionWord('articleConsonant');
-}
-
-function nonTagConditionPhrase(inner, negated)
-{
-    if (!inner || typeof inner !== 'object')
-    {
-        return '';
-    }
-    if (inner.p === predicates.hasStatus && inner.status)
-    {
-        const isTarget = inner.of === predicates.targetOwner;
-        const status = StatusLabel(inner.status);
-        const min = Number.isInteger(inner.atLeast) && inner.atLeast > filterPredicates.atLeastMin
-            ? conditionWord('atLeast', { count: inner.atLeast })
-            : '';
-        const key = isTarget
-            ? (negated ? 'targetNotHasStatus' : 'targetHasStatus')
-            : (negated ? 'ownerNotHasStatus' : 'ownerHasStatus');
-        return conditionWord(key, {
-            min,
-            status,
-        });
-    }
-    if (inner.p === predicates.inStance && inner.stance)
-    {
-        const stance = StanceLabel(inner.stance);
-        return conditionWord(negated ? 'notInStance' : 'inStance', { stance });
-    }
-    if (inner.p === predicates.hpBelowPct && Number.isFinite(inner.pct))
-    {
-        const subject = inner.of === predicates.targetOwner
-            ? conditionWord('targetHpSubject')
-            : conditionWord('ownerHpSubject');
-        return conditionWord(negated ? 'notHpBelowPct' : 'hpBelowPct', {
-            subject,
-            pct: inner.pct,
-        });
-    }
-    if (inner.p === predicates.everyNthCardThisCombat && Number.isFinite(inner.n))
-    {
-        return conditionWord(negated ? 'notEveryNth' : 'everyNth', { n: inner.n });
-    }
-    if (inner.p === predicates.firstCardThisTurn)
-    {
-        return conditionWord(negated ? 'notFirstCardThisTurn' : 'firstCardThisTurn');
-    }
-    if (inner.p === predicates.firstAttackThisCombat)
-    {
-        return conditionWord(negated ? 'notFirstAttackThisCombat' : 'firstAttackThisCombat');
-    }
-    if (inner.p === predicates.hasBlock)
-    {
-        const isTarget = inner.of === predicates.targetOwner;
-        const key = isTarget
-            ? (negated ? 'targetNotHasBlock' : 'targetHasBlock')
-            : (negated ? 'ownerNotHasBlock' : 'ownerHasBlock');
-        return conditionWord(key);
-    }
-    if (inner.p === predicates.cardTypeIs && inner.type)
-    {
-        const type = inner.type[0].toUpperCase() + inner.type.slice(1);
-        return conditionWord(negated ? 'notCardTypeIs' : 'cardTypeIs', {
-            article: articleFor(type),
-            type,
-        });
-    }
-    if (inner.p === predicates.cardTargetsAllEnemies)
-    {
-        return conditionWord(negated ? 'notCardTargetsAllEnemies' : 'cardTargetsAllEnemies');
-    }
-    const vocab = VocabWords(VOCAB_KINDS.conditions, inner.p);
-    if (!vocab)
-    {
-        return '';
-    }
-    return negated
-        ? conditionWord('notGeneric', { vocab })
-        : vocab;
-}
-
-function tagFilterClause(kind, inner, negated)
-{
-    const phrase = sentenceWord(
-        text.filterWords[kind],
-        { [tokens.tag]: inner.tag },
-    );
-    return negated
-        ? phrase.replace(sentenceWord('tagNegateFrom'), sentenceWord('tagNegateTo'))
-        : phrase;
-}
-
-/** The words for a trigger's conditions and tag filters; empty for none (skipping event presets). */
+/** The words for a trigger's conditions and tag filters; empty for none (skipping presets). */
 export function TriggerFilterWords(trigger)
 {
-    const visible = IfPredicates(trigger).filter((predicate) => !isEventPresetPredicate(trigger, predicate));
+    const visible = IfPredicates(trigger)
+        .filter((predicate) => !isEventPresetPredicate(trigger, predicate));
     if (!visible.length)
     {
         return text.noArea;
@@ -337,7 +395,7 @@ export function TriggerFilterWords(trigger)
             if (tagKind !== undefined)
             {
                 const full = tagFilterClause(tagKind, inner, negated);
-                return full.replace(/^,\s*if\s+/i, '');
+                return full.replace(leadingIfPattern, text.noArea);
             }
             return nonTagConditionPhrase(inner, negated);
         })
@@ -347,9 +405,9 @@ export function TriggerFilterWords(trigger)
         return text.noArea;
     }
     const glue = combinator === filterPredicates.any
-        ? sentenceWord('combinatorOr')
-        : sentenceWord('combinatorAnd');
-    return sentenceWord('ifPrefix', { clauses: parts.join(glue) });
+        ? sentenceWord(words.combinatorOr)
+        : sentenceWord(words.combinatorAnd);
+    return sentenceWord(words.ifPrefix, { [tokens.clauses]: parts.join(glue) });
 }
 
 /** A trigger's sentence from its event words, conditions, chance, effects, and limit. */
@@ -357,9 +415,9 @@ export function TriggerSentence(trigger, effectsText)
 {
     const hasChance = Number.isFinite(trigger?.chance) && trigger.chance > 0 && trigger.chance < 1;
     const chanceEffects = hasChance
-        ? sentenceWord('chancePrefix', {
-            pct: Math.round(trigger.chance * FULL_CHANCE_PCT),
-            effects: effectsText,
+        ? sentenceWord(words.chancePrefix, {
+            [tokens.pct]: Math.round(trigger.chance * FULL_CHANCE_PCT),
+            [tokens.effects]: effectsText,
         })
         : effectsText;
     const sentence = sentenceWord(
@@ -376,19 +434,7 @@ export function TriggerSentence(trigger, effectsText)
     ].filter(Boolean).join(sentenceWord(words.joiner));
 }
 
-// A trigger's effects read with their own numbers, since the card's tokens bind to its effects.
-function literalClause(effect, clauseOf)
-{
-    const value = effect.op === inspector.effects.statusOp
-        ? effect.stacks
-        : effect.amount;
-    const shown = Number.isFinite(value)
-        ? value
-        : text.defaultAmount;
-    return clauseOf(effect, text.noArea).replace(tokenRe(), shown);
-}
-
-/** One sentence per trigger a card carries, its own and its custom tags'; clauseOf(effect, area) is the effect text builder's clause. */
+/** One sentence per trigger a card carries, its own and its custom tags'. */
 export function TriggerSentences(def, clauseOf)
 {
     const joiner = sentenceWord(words.joiner);
