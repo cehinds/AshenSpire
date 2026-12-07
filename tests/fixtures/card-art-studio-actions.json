@@ -1,0 +1,100 @@
+{
+  "$note": "Fixture data for tests/card-art-studio-actions.test.mjs (zero hardcoded test values in JS).",
+  "testCard": {
+    "id": "test.artStudioCard",
+    "name": "Art Studio Test Card",
+    "class": "Starseer",
+    "school": "Magic",
+    "type": "Spell",
+    "rarity": "Common",
+    "target": "all_enemies",
+    "cost": {
+      "sp": 0,
+      "mp": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 3,
+        "element": "force",
+        "target": "all_enemies"
+      }
+    ],
+    "tags": [
+      "spell",
+      "aoe"
+    ]
+  },
+  "addedAssetId": "O.object.0",
+  "addedTransform": {
+    "x": 12,
+    "y": -8,
+    "opacity": 0.8
+  },
+  "renamedLabel": "Blue Aura",
+  "emptyLabel": "   ",
+  "targetCard": {
+    "id": "test.artStudioTarget",
+    "name": "Art Studio Target Card",
+    "class": "Starseer",
+    "school": "Magic",
+    "type": "Spell",
+    "rarity": "Common",
+    "cost": {
+      "sp": 1,
+      "mp": 0
+    },
+    "effects": [],
+    "tags": []
+  },
+  "restoreSnapshot": {
+    "layers": {
+      "backgroundColor": "#427ec7",
+      "transforms": {
+        "object": {
+          "opacity": 0.65,
+          "rotation": 30
+        }
+      }
+    }
+  },
+  "minPresetsPerLimit": 3,
+  "requiredLimitKeys": [
+    "opacity",
+    "rotation",
+    "scale",
+    "offset",
+    "hue",
+    "saturate",
+    "brightness",
+    "contrast",
+    "glowRadius"
+  ],
+  "svgOpenTag": "<svg",
+  "componentCase": {
+    "id": "tags",
+    "transform": {
+      "x": 5,
+      "y": -8,
+      "scale": 1.2,
+      "rotation": 10,
+      "opacity": 0.75
+    },
+    "expectedTransformSnippet": "rotate(10deg) scale(1.2, 1.2)",
+    "expectedOpacitySnippet": "opacity:0.75;",
+    "renderModel": {
+      "id": "__componentOverrideProbe",
+      "name": "Arcane Probe",
+      "costs": { "stamina": 0, "mana": 1 },
+      "type": { "label": "Arcane" },
+      "sigils": {
+        "action": "spell",
+        "school": "arcane",
+        "label": "Arcane"
+      },
+      "sideTags": [],
+      "range": null
+    },
+    "renderRules": "3 Force damage to all."
+  }
+}

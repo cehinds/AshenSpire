@@ -3,8 +3,14 @@
 import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
-import { CardArtAssetKind, CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
+import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
+import {
+    AllCardArtAssets,
+    CardArtAssetKind,
+    CardArtAssetsOfKind,
+} from '../../../src/content/cardArtAssets.js';
 import { proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
+import { PROCEDURAL_BACKGROUND_COLORS } from '../../../src/ui/proceduralCardArt.js';
 import {
     CanHideCardArtLayer,
     LayerStackOrder,
@@ -12,6 +18,9 @@ import {
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
 import { Capitalise, studioRegistries } from './studioCore.js';
 import {
+    ApplyLiveCardEdit,
+    CommitLiveCardEdit,
+    CreateEditBurst,
     MutateSelectedCard,
     SelectedCardDef,
 } from './cardEdit.js';
@@ -29,38 +38,147 @@ const Cls = rowConfig.classes;
 const Sel = rowConfig.selectors;
 const LAYER_KEY = rowConfig.dataKeys.layer;
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
-const DragEvent = Object.freeze({
-    start: 'dragstart',
-    over: 'dragover',
-    drop: 'drop',
-    end: 'dragend',
-});
+const DragEvent = rowConfig.dragEvents;
 const Tag = rowConfig.tags;
 const Text = rowConfig.strings;
-const GRIP_GLYPH = '⠿';
-const STEP_UP = -1;
-const STEP_DOWN = 1;
-const EDIT_OPTIONS = Object.freeze({
-    autoName: false,
-    autoText: false,
-});
+const Types = rowConfig.types;
+const TransformCfg = rowConfig.transforms;
+const CustomCfg = rowConfig.customLayer;
+const SourceKind = rowConfig.sources;
+const TintCfg = rowConfig.tint;
+const EDIT_OPTIONS = rowConfig.editOptions;
 const MOVE_STEP = Object.freeze({
-    [KeyName.ArrowUp]: STEP_UP,
-    [KeyName.ArrowDown]: STEP_DOWN,
+    [KeyName.ArrowUp]: rowConfig.steps.up,
+    [KeyName.ArrowDown]: rowConfig.steps.down,
 });
 
 let draggedLayer = null;
+let transformBurst = null;
+const clipboard = {
+    layer: null,
+    style: null,
+};
 
-function defaultSprites(def)
+function liveTransformBurst()
 {
-    const art = proceduralDefinitionArt(
+    transformBurst ||= CreateEditBurst();
+    return transformBurst;
+}
+
+function defaultArt(def)
+{
+    return proceduralDefinitionArt(
         {
             ...def,
             art: undefined,
         },
         { registries: studioRegistries },
     );
-    return art?.componentArt?.sprites || null;
+}
+
+function effectiveArt(def)
+{
+    return proceduralDefinitionArt(def, { registries: studioRegistries });
+}
+
+function defaultSprites(def)
+{
+    return defaultArt(def)?.componentArt?.sprites || null;
+}
+
+function customSpriteStub(entry)
+{
+    const asset = lookupAsset(entry.assetId);
+    const box = TransformCfg.fallbackBox;
+    return {
+        id: entry.id,
+        assetId: entry.assetId,
+        path: asset?.path ?? null,
+        label: entry.label || asset?.name || entry.id,
+        custom: true,
+        css: {
+            left: box.leftPct + Text.percent,
+            top: box.topPct + Text.percent,
+            width: box.widthPct + Text.percent,
+            height: box.heightPct + Text.percent,
+            opacity: String(TransformCfg.fullOpacity),
+            zIndex: String(Number.MAX_SAFE_INTEGER),
+        },
+    };
+}
+
+function allSprites(def)
+{
+    const base = defaultSprites(def);
+    if (!base)
+    {
+        return null;
+    }
+    const added = (ownLayers(def).added || [])
+        .filter((entry) => entry?.id && lookupAsset(entry.assetId))
+        .map(customSpriteStub);
+    return added.length
+        ? [...base, ...added]
+        : base;
+}
+
+const CustomSrc = rowConfig.customSource;
+
+function isCustomSource(value)
+{
+    if (typeof value !== Types.string)
+    {
+        return false;
+    }
+    const trimmed = value.trim();
+    if (!trimmed)
+    {
+        return false;
+    }
+    const lower = trimmed.toLowerCase();
+    if (CustomSrc.prefixes.some((prefix) => lower.startsWith(prefix)))
+    {
+        return true;
+    }
+    const stripped = lower.split(CustomSrc.queryChars[TransformCfg.zero])[TransformCfg.zero];
+    return stripped.includes(CustomSrc.slash)
+        && CustomSrc.extensions.some((ext) => stripped.endsWith(ext));
+}
+
+function lookupAsset(assetId)
+{
+    const catalogHit = layeredCardArtCatalog.assets?.[assetId]
+        ?? reviewedCardArtCatalog.assets?.[assetId]
+        ?? null;
+    if (catalogHit)
+    {
+        return catalogHit;
+    }
+    if (isCustomSource(assetId))
+    {
+        const clean = assetId.trim();
+        const name = clean.toLowerCase().startsWith(CustomSrc.dataPrefix)
+            ? StudioText(CustomSrc.pastedLabelKey)
+            : clean.split(CustomSrc.queryChars[TransformCfg.zero])[TransformCfg.zero]
+                .split(CustomSrc.slash)
+                .filter(Boolean)
+                .pop() || clean;
+        return { path: clean, name };
+    }
+    return null;
+}
+
+function defaultOpacityOf(sprite)
+{
+    const parsed = Number.parseFloat(sprite?.css?.opacity);
+    return Number.isFinite(parsed)
+        ? parsed
+        : TransformCfg.fullOpacity;
+}
+
+function roundTwo(value)
+{
+    return Math.round(value * TransformCfg.roundPrecision) / TransformCfg.roundPrecision;
 }
 
 function ownLayers(def)
@@ -83,15 +201,39 @@ function rowLayerIds(def, sprites)
 
 function isEmptyValue(value)
 {
-    return Array.isArray(value)
-        ? value.length === 0
-        : Object.keys(value).length === 0;
+    if (value === undefined || value === null || value === rowConfig.noText)
+    {
+        return true;
+    }
+    if (typeof value === Types.string)
+    {
+        return false;
+    }
+    if (Array.isArray(value))
+    {
+        return value.length === 0;
+    }
+    if (typeof value === Types.object)
+    {
+        return Object.keys(value).length === 0;
+    }
+    return false;
 }
 
 // Empty choices are removed so a card with the defaults stores no art at all.
 function tidyArt(def)
 {
     const layers = def.art?.layers;
+    if (layers?.transforms && typeof layers.transforms === Types.object)
+    {
+        for (const layerId of Object.keys(layers.transforms))
+        {
+            if (isEmptyValue(layers.transforms[layerId]))
+            {
+                delete layers.transforms[layerId];
+            }
+        }
+    }
     for (const key of Object.keys(layers || {}))
     {
         if (isEmptyValue(layers[key]))
@@ -115,7 +257,7 @@ function editLayers(edit)
     {
         def.art ||= {};
         def.art.layers ||= {};
-        edit(def.art.layers);
+        edit(def.art.layers, def);
         tidyArt(def);
     }, EDIT_OPTIONS);
 }
@@ -128,10 +270,264 @@ function setAsset(layerId, assetId)
         if (assetId)
         {
             layers.assets[layerId] = assetId;
+            // Picking a custom background image drops the procedural element color wash
+            // unless the card already chose an explicit tint.
+            if (layerId === BACKGROUND_LAYER && layers.backgroundColor === undefined)
+            {
+                layers.backgroundColor = TintCfg.noneValue;
+            }
         }
         else
         {
             delete layers.assets[layerId];
+            if (layerId === BACKGROUND_LAYER && layers.backgroundColor === TintCfg.noneValue)
+            {
+                delete layers.backgroundColor;
+            }
+        }
+    });
+}
+
+function cleanNumber(value, neutral, precision)
+{
+    if (typeof value !== Types.number || !Number.isFinite(value))
+    {
+        return undefined;
+    }
+    const rounded = Math.round(value * precision) / precision;
+    return rounded === neutral
+        ? undefined
+        : rounded;
+}
+
+function cleanTransformEntry(entry, defaultOpacity)
+{
+    const cleaned = {};
+    if (typeof entry.opacity === Types.number && Number.isFinite(entry.opacity))
+    {
+        const rounded = roundTwo(entry.opacity);
+        if (Math.abs(rounded - defaultOpacity) >= TransformCfg.opacityEpsilon)
+        {
+            cleaned.opacity = rounded;
+        }
+    }
+    for (const field of rowConfig.transformFields)
+    {
+        const next = cleanNumber(entry[field.key], field.neutral, field.precision);
+        if (next !== undefined)
+        {
+            cleaned[field.key] = next;
+        }
+    }
+    if (entry.flipX === true)
+    {
+        cleaned.flipX = true;
+    }
+    if (entry.flipY === true)
+    {
+        cleaned.flipY = true;
+    }
+    if (
+        typeof entry.blendMode === Types.string
+        && entry.blendMode
+        && entry.blendMode !== TransformCfg.defaultBlendMode
+    )
+    {
+        cleaned.blendMode = entry.blendMode;
+    }
+    if (
+        cleaned.glowRadius !== undefined
+        && typeof entry.glowColor === Types.string
+        && entry.glowColor
+    )
+    {
+        cleaned.glowColor = entry.glowColor;
+    }
+    return cleaned;
+}
+
+function applyTransformToLayers(layers, def, layerId, patch)
+{
+    const sprite = allSprites(def)?.find((candidate) => candidate.id === layerId);
+    const baseOpacity = defaultOpacityOf(sprite);
+    layers.transforms ||= {};
+    const merged = {
+        ...(layers.transforms[layerId] || {}),
+        ...patch,
+    };
+    const cleaned = cleanTransformEntry(merged, baseOpacity);
+    if (isEmptyValue(cleaned))
+    {
+        delete layers.transforms[layerId];
+    }
+    else
+    {
+        layers.transforms[layerId] = cleaned;
+    }
+}
+
+function setTransform(layerId, patch, { live = false } = {})
+{
+    if (live)
+    {
+        ApplyLiveCardEdit(liveTransformBurst(), (def) =>
+        {
+            def.art ||= {};
+            def.art.layers ||= {};
+            applyTransformToLayers(def.art.layers, def, layerId, patch);
+            tidyArt(def);
+        });
+        return;
+    }
+    editLayers((layers, def) => applyTransformToLayers(layers, def, layerId, patch));
+}
+
+function nextCustomLayerId(def)
+{
+    const existing = new Set((allSprites(def) || []).map((sprite) => sprite.id));
+    let index = 1;
+    while (existing.has(`${CustomCfg.idPrefix}${index}`))
+    {
+        index += 1;
+    }
+    return `${CustomCfg.idPrefix}${index}`;
+}
+
+function addCustomLayer(assetId, initialTransform = null)
+{
+    const chosenId = lookupAsset(assetId)
+        ? assetId
+        : CustomCfg.defaultAssetFallback;
+    const asset = lookupAsset(chosenId);
+    let createdId = null;
+    editLayers((layers, def) =>
+    {
+        createdId = nextCustomLayerId(def);
+        layers.added ||= [];
+        layers.added.push({
+            id: createdId,
+            assetId: chosenId,
+            label: asset?.name || chosenId,
+        });
+        const stack = LayerStackOrder(allSprites(def) || [], layers.order);
+        layers.order = [
+            ...stack.filter((id) => id !== createdId),
+            createdId,
+        ];
+        if (initialTransform && typeof initialTransform === Types.object)
+        {
+            applyTransformToLayers(layers, def, createdId, initialTransform);
+        }
+    });
+    return createdId;
+}
+
+function duplicateLayer(layerId)
+{
+    const def = SelectedCardDef();
+    if (!def)
+    {
+        return null;
+    }
+    const sprites = allSprites(def) || [];
+    const source = sprites.find((candidate) => candidate.id === layerId);
+    if (!source)
+    {
+        return null;
+    }
+    const own = ownLayers(def);
+    const assetId = own.assets?.[layerId] || source.assetId;
+    const ownTransform = own.transforms?.[layerId] || {};
+    const nextTransform = {
+        ...ownTransform,
+        x: (ownTransform.x ?? TransformCfg.zero) + CustomCfg.duplicateOffsetStep,
+        y: (ownTransform.y ?? TransformCfg.zero) + CustomCfg.duplicateOffsetStep,
+    };
+    return addCustomLayer(assetId, nextTransform);
+}
+
+function removeCustomLayer(layerId)
+{
+    editLayers((layers) =>
+    {
+        if (Array.isArray(layers.added))
+        {
+            layers.added = layers.added.filter((entry) => entry?.id !== layerId);
+        }
+        if (layers.assets)
+        {
+            delete layers.assets[layerId];
+        }
+        if (layers.transforms)
+        {
+            delete layers.transforms[layerId];
+        }
+        if (Array.isArray(layers.hidden))
+        {
+            layers.hidden = layers.hidden.filter((id) => id !== layerId);
+        }
+        if (Array.isArray(layers.locked))
+        {
+            layers.locked = layers.locked.filter((id) => id !== layerId);
+        }
+        if (Array.isArray(layers.order))
+        {
+            layers.order = layers.order.filter((id) => id !== layerId);
+        }
+    });
+}
+
+function setLocked(layerId, locked)
+{
+    editLayers((layers) =>
+    {
+        const set = new Set(layers.locked || []);
+        if (locked)
+        {
+            set.add(layerId);
+        }
+        else
+        {
+            set.delete(layerId);
+        }
+        layers.locked = [...set];
+    });
+}
+
+function setBackgroundColor(color)
+{
+    editLayers((layers) =>
+    {
+        if (color === undefined || color === null || color === rowConfig.noText)
+        {
+            delete layers.backgroundColor;
+        }
+        else
+        {
+            layers.backgroundColor = color;
+        }
+    });
+}
+
+function resetSingleLayer(layerId)
+{
+    editLayers((layers) =>
+    {
+        if (layers.assets)
+        {
+            delete layers.assets[layerId];
+        }
+        if (layers.transforms)
+        {
+            delete layers.transforms[layerId];
+        }
+        if (Array.isArray(layers.hidden))
+        {
+            layers.hidden = layers.hidden.filter((id) => id !== layerId);
+        }
+        if (layerId === BACKGROUND_LAYER)
+        {
+            delete layers.backgroundColor;
         }
     });
 }
@@ -168,6 +564,8 @@ function resetLayers()
         if (def.art)
         {
             delete def.art.layers;
+            delete def.art.components;
+            delete def.art.groups;
         }
         tidyArt(def);
     }, EDIT_OPTIONS);
@@ -176,7 +574,7 @@ function resetLayers()
 function currentOrder()
 {
     const def = SelectedCardDef();
-    const sprites = def && defaultSprites(def);
+    const sprites = def && allSprites(def);
     return sprites
         ? LayerStackOrder(
             sprites,
@@ -244,14 +642,25 @@ function layerLabel(layerId, sprite = null)
         : Capitalise(sprite?.label || layerId);
 }
 
+function assetDisplayName(assetId)
+{
+    if (!assetId)
+    {
+        return rowConfig.noText;
+    }
+    return lookupAsset(assetId)?.name ?? assetId;
+}
+
 function assetName(assetId)
 {
     if (!assetId)
     {
         return rowConfig.noText;
     }
-    const name = layeredCardArtCatalog.assets?.[assetId]?.name ?? assetId;
-    return [assetId, name].join(Text.optionJoin);
+    const name = assetDisplayName(assetId);
+    return name === assetId
+        ? assetId
+        : [assetId, name].join(Text.optionJoin);
 }
 
 // The assets a layer may show: its kind's list, and the one it shows now.
@@ -294,7 +703,7 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
 // A catalog asset's path, else the procedural sprite's own path when it is the shown asset.
 function thumbnailPath(assetId, sprite)
 {
-    const asset = layeredCardArtCatalog.assets?.[assetId];
+    const asset = lookupAsset(assetId);
     if (asset)
     {
         return asset.path;
@@ -346,7 +755,7 @@ function gripButton(layerId)
     const grip = document.createElement(Tag.button);
     grip.type = Tag.button;
     grip.className = Cls.grip;
-    grip.textContent = GRIP_GLYPH;
+    grip.textContent = Text.gripGlyph;
     const fixed = layerId === BACKGROUND_LAYER;
     grip.disabled = fixed;
     grip.title = StudioText(fixed
@@ -417,57 +826,356 @@ function emptyNote()
     return note;
 }
 
-function assetChoicesOf(layerId, effectiveAsset)
+function assetChoicesOf(layerId, effectiveAsset, sprite)
 {
     const choices = [...assetIdsOf(layerId, effectiveAsset)].map((assetId) => (
         {
             value: assetId,
-            label: assetName(assetId),
+            label: assetDisplayName(assetId),
+            hint: assetId,
+            thumbUrl: thumbnailUrl(assetId, sprite),
         }
     ));
     return [
         {
             value: null,
             label: StudioText(rowConfig.text.defaultOption),
+            hint: sprite?.assetId ?? rowConfig.noText,
+            thumbUrl: thumbnailUrl(sprite?.assetId, sprite),
         },
         ...choices,
     ];
 }
 
-function layerFacts(def, sprites, layerId)
+function layerTransformFacts(own, sprite, layerId)
 {
+    const ownTransform = own.transforms?.[layerId] || {};
+    const defaultOpacity = defaultOpacityOf(sprite);
+    const uniformScale = ownTransform.scale ?? TransformCfg.fullScale;
+    return {
+        defaultOpacity,
+        hasTransform: Object.keys(ownTransform).length > 0,
+        transform: {
+            opacity: ownTransform.opacity ?? defaultOpacity,
+            rotation: ownTransform.rotation ?? TransformCfg.zero,
+            scale: uniformScale,
+            scaleX: ownTransform.scaleX ?? uniformScale,
+            scaleY: ownTransform.scaleY ?? uniformScale,
+            flipX: ownTransform.flipX === true,
+            flipY: ownTransform.flipY === true,
+            x: ownTransform.x ?? TransformCfg.zero,
+            y: ownTransform.y ?? TransformCfg.zero,
+            blendMode: ownTransform.blendMode ?? TransformCfg.defaultBlendMode,
+            hue: ownTransform.hue ?? TransformCfg.zero,
+            saturate: ownTransform.saturate ?? TransformCfg.defaultPercent,
+            brightness: ownTransform.brightness ?? TransformCfg.defaultPercent,
+            contrast: ownTransform.contrast ?? TransformCfg.defaultPercent,
+            glowColor: ownTransform.glowColor ?? TransformCfg.defaultGlowColor,
+            glowRadius: ownTransform.glowRadius ?? TransformCfg.defaultGlowRadius,
+        },
+    };
+}
+
+function parseBox(liveSprite, baseSprite = null)
+{
+    const fallback = TransformCfg.fallbackBox;
+    const read = (value, backup) =>
+    {
+        const parsed = Number.parseFloat(value);
+        return Number.isFinite(parsed)
+            ? parsed
+            : backup;
+    };
+    const base = baseSprite || liveSprite;
+    const baseRot = base?.transform?.rotationDeg;
+    return {
+        leftPct: read(liveSprite?.css?.left, fallback.leftPct),
+        topPct: read(liveSprite?.css?.top, fallback.topPct),
+        widthPct: read(liveSprite?.css?.width, fallback.widthPct),
+        heightPct: read(liveSprite?.css?.height, fallback.heightPct),
+        baseLeftPct: read(base?.css?.left, fallback.leftPct),
+        baseTopPct: read(base?.css?.top, fallback.topPct),
+        baseRotationDeg: Number.isFinite(baseRot)
+            ? baseRot
+            : TransformCfg.zero,
+    };
+}
+
+function layerSourceOf(layerId, sprite, own, tagArtAsset)
+{
+    if (sprite?.custom)
+    {
+        return SourceKind.custom;
+    }
+    const hasOwnOverride = Boolean(own.assets?.[layerId])
+        || Boolean(own.transforms?.[layerId])
+        || (own.hidden || []).includes(layerId)
+        || (layerId === BACKGROUND_LAYER && own.backgroundColor !== undefined);
+    if (hasOwnOverride)
+    {
+        return SourceKind.override;
+    }
+    if (tagArtAsset)
+    {
+        return SourceKind.tag;
+    }
+    if ((rowConfig.statusPrefixes || []).some((prefix) => layerId.startsWith(prefix)))
+    {
+        return SourceKind.status;
+    }
+    return SourceKind.default;
+}
+
+function layerFacts(def, sprites, effectiveSprites, layerId, defaultBgColor)
+{
+    const own = ownLayers(def);
     const sprite = sprites.find((candidate) => candidate.id === layerId);
-    const ownAsset = ownLayers(def).assets?.[layerId] || null;
+    const liveSprite = effectiveSprites?.find((candidate) => candidate.id === layerId) || sprite;
+    const isCustom = Boolean(sprite?.custom);
+    const ownAsset = own.assets?.[layerId] || null;
     const assetId = ownAsset || sprite?.assetId;
+    const isBackground = layerId === BACKGROUND_LAYER;
+    const transformFacts = layerTransformFacts(own, sprite, layerId);
+    const bgOverride = own.backgroundColor;
+    const effectiveBgColor = bgOverride === TintCfg.noneValue
+        ? null
+        : (bgOverride ?? defaultBgColor ?? null);
+    const tagArtAsset = !ownAsset && liveSprite && sprite && liveSprite.assetId !== sprite.assetId;
     return {
         id: layerId,
-        label: layerLabel(layerId, sprite),
-        shown: !(ownLayers(def).hidden || []).includes(layerId),
-        canHide: CanHideCardArtLayer(layerId, studioRegistries),
-        fixed: layerId === BACKGROUND_LAYER,
+        label: isCustom
+            ? (sprite.label || assetDisplayName(assetId))
+            : layerLabel(layerId, sprite),
+        shown: !(own.hidden || []).includes(layerId),
+        canHide: isCustom || CanHideCardArtLayer(layerId, studioRegistries),
+        fixed: isBackground,
+        isBackground,
+        isCustom,
+        isLocked: (own.locked || []).includes(layerId),
+        source: layerSourceOf(layerId, sprite, own, tagArtAsset),
+        box: parseBox(liveSprite || sprite, sprite),
         assetId,
         assetName: assetName(assetId),
         ownAsset,
-        assetChoices: assetChoicesOf(layerId, assetId),
+        assetChoices: assetChoicesOf(layerId, assetId, sprite),
         thumbUrl: thumbnailUrl(assetId, sprite),
+        defaultOpacity: transformFacts.defaultOpacity,
+        transform: transformFacts.transform,
+        hasTransform: transformFacts.hasTransform,
+        ...(isBackground && {
+            backgroundColor: {
+                value: bgOverride,
+                defaultColor: defaultBgColor ?? null,
+                effectiveColor: effectiveBgColor,
+            },
+        }),
     };
+}
+
+/** Palette presets for card background color tinting, derived from procedural element colors. */
+export function ArtBackgroundTintPresets()
+{
+    const campPresets = TintCfg.campPresets.map((id) => (
+        {
+            id,
+            color: PROCEDURAL_BACKGROUND_COLORS[id],
+        }
+    ));
+    const presets = [
+        ...campPresets,
+        ...Object.entries(PROCEDURAL_BACKGROUND_COLORS.element).map(([id, color]) => (
+            {
+                id,
+                color,
+            }
+        )),
+    ];
+    const seen = new Set();
+    return presets.filter((entry) =>
+    {
+        const key = entry.color.toLowerCase();
+        if (seen.has(key))
+        {
+            return false;
+        }
+        seen.add(key);
+        return true;
+    });
+}
+
+/** Full cross-category visual asset catalog with cutout URLs for the Art Studio picker. */
+export function ArtAssetCatalog()
+{
+    return AllCardArtAssets().map((entry) => (
+        {
+            ...entry,
+            thumbUrl: entry.path
+                ? cardCutoutUrl(entry.path)
+                : null,
+        }
+    ));
 }
 
 /** The card's art layers, top of the stack first, each with its asset, choices and thumbnail. */
 export function ArtLayerList(def)
 {
-    const sprites = defaultSprites(def);
+    const art = defaultArt(def);
+    const sprites = allSprites(def);
     if (!sprites)
     {
         return [];
     }
-    return rowLayerIds(def, sprites).map((layerId) => layerFacts(def, sprites, layerId));
+    const effectiveSprites = effectiveArt(def)?.componentArt?.sprites || sprites;
+    const defaultBgColor = art?.componentArt?.backgroundColor?.color ?? null;
+    return rowLayerIds(def, sprites).map((layerId) =>
+        layerFacts(def, sprites, effectiveSprites, layerId, defaultBgColor));
 }
 
-/** True when the card holds its own art layer choices (so Reset has something to drop). */
+/** True when the card holds its own art layer or component choices (so Reset has something to drop). */
 export function ArtLayersCustomised(def)
 {
-    return Boolean(def.art?.layers);
+    return Boolean(def.art?.layers || def.art?.components || def.art?.groups?.length);
+}
+
+/** Updates one art layer's transform/appearance on the selected card; live:true coalesces undo. */
+export function SetArtLayerTransform(layerId, patch, options = {})
+{
+    setTransform(layerId, patch, options);
+}
+
+/** Commits any live art layer transform edit to the gallery tile and score state. */
+export function CommitArtLayerTransform()
+{
+    transformBurst?.end();
+    CommitLiveCardEdit();
+}
+
+/** Adds a new custom art layer on the selected card and returns its generated layerId. */
+export function AddArtLayer(assetId, initialTransform = null)
+{
+    return addCustomLayer(assetId, initialTransform);
+}
+
+/** Duplicates an existing art layer on the selected card and returns the new layerId. */
+export function DuplicateArtLayer(layerId)
+{
+    return duplicateLayer(layerId);
+}
+
+/** Deletes a user-added custom art layer from the selected card. */
+export function RemoveArtLayer(layerId)
+{
+    removeCustomLayer(layerId);
+}
+
+/** Renames a user-added custom art layer on the selected card; returns true if renamed. */
+export function RenameArtLayer(layerId, label)
+{
+    const nextName = typeof label === Types.string
+        ? label.trim()
+        : rowConfig.noText;
+    if (!nextName)
+    {
+        return false;
+    }
+    let renamed = false;
+    editLayers((layers) =>
+    {
+        const entry = (layers.added || []).find((candidate) => candidate?.id === layerId);
+        if (!entry || entry.label === nextName)
+        {
+            return;
+        }
+        entry.label = nextName;
+        renamed = true;
+    });
+    return renamed;
+}
+
+/** Locks or unlocks a layer against accidental canvas dragging. */
+export function SetArtLayerLocked(layerId, locked)
+{
+    setLocked(layerId, locked);
+}
+
+/** Copies a single layer's asset and transform into the Studio art clipboard. */
+export function CopyArtLayer(def, layerId)
+{
+    const layers = ArtLayerList(def);
+    const found = layers.find((entry) => entry.id === layerId);
+    if (!found)
+    {
+        return false;
+    }
+    clipboard.layer = {
+        assetId: found.assetId,
+        transform: structuredClone(ownLayers(def).transforms?.[layerId] || {}),
+    };
+    return true;
+}
+
+/** Pastes the copied layer onto the selected card as a new custom layer. */
+export function PasteArtLayer()
+{
+    if (!clipboard.layer)
+    {
+        return null;
+    }
+    return addCustomLayer(clipboard.layer.assetId, clipboard.layer.transform);
+}
+
+/** True when a copied layer is available to paste. */
+export function HasCopiedArtLayer()
+{
+    return Boolean(clipboard.layer);
+}
+
+/** Copies the card's entire art.layers customization into the Studio art clipboard. */
+export function CopyArtStyle(def)
+{
+    const layers = ownLayers(def);
+    if (isEmptyValue(layers))
+    {
+        return false;
+    }
+    clipboard.style = structuredClone(layers);
+    return true;
+}
+
+/** Applies the copied art.layers style onto the selected card. */
+export function PasteArtStyle()
+{
+    if (!clipboard.style)
+    {
+        return false;
+    }
+    editLayers((layers) =>
+    {
+        for (const key of Object.keys(layers))
+        {
+            delete layers[key];
+        }
+        Object.assign(layers, structuredClone(clipboard.style));
+    });
+    return true;
+}
+
+/** True when a copied full card art style is available to paste. */
+export function HasCopiedArtStyle()
+{
+    return Boolean(clipboard.style);
+}
+
+/** Sets or clears the background tint color ('none', '#rrggbb', or undefined for default). */
+export function SetArtBackgroundColor(color)
+{
+    setBackgroundColor(color);
+}
+
+/** Resets one art layer's asset, visibility, transform and (if background) tint back to default. */
+export function ResetArtLayer(layerId)
+{
+    resetSingleLayer(layerId);
 }
 
 /** Shows or hides one art layer of the selected card, as one undoable edit. */
@@ -498,6 +1206,23 @@ export function StepArtLayer(layerId, step)
 export function ResetArtLayers()
 {
     resetLayers();
+}
+
+/** Restores the selected card's art block to a captured snapshot (undefined clears it). */
+export function RestoreArtLayers(snapshot)
+{
+    MutateSelectedCard((def) =>
+    {
+        if (snapshot === undefined)
+        {
+            delete def.art;
+        }
+        else
+        {
+            def.art = structuredClone(snapshot);
+        }
+        tidyArt(def);
+    }, EDIT_OPTIONS);
 }
 
 /** Redraws the Art layers rows for the open card; called by the inspector. */

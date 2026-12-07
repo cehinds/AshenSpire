@@ -1,0 +1,42 @@
+{
+  "$note": "Fixture layer and tint preset rows for tests/score-studio-workspace-inspector-studio.test.mjs.",
+  "backgroundLayer": {
+    "id": "background",
+    "label": "Background",
+    "shown": true,
+    "canHide": false,
+    "fixed": true,
+    "isBackground": true,
+    "assetId": "O.background.0",
+    "assetName": "Existing attack",
+    "ownAsset": null,
+    "assetChoices": [
+      {
+        "value": null,
+        "label": "Default",
+        "thumbUrl": "/art/bg.png"
+      }
+    ],
+    "thumbUrl": "/art/bg.png",
+    "defaultOpacity": 1,
+    "transform": {
+      "opacity": 0.8,
+      "rotation": 30,
+      "scale": 1.25,
+      "x": 0,
+      "y": 0
+    },
+    "hasTransform": true,
+    "backgroundColor": {
+      "value": "none",
+      "defaultColor": "#b3271b",
+      "effectiveColor": null
+    }
+  },
+  "tintPresets": [
+    {
+      "id": "magic",
+      "color": "#427ec7"
+    }
+  ]
+}

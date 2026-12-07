@@ -10,7 +10,7 @@ import { MenuPosition } from './menuPlace.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
-const { menu, tags, textKeys } = kit;
+const { events, menu, tags, textKeys } = kit;
 const { classes } = menu;
 const state = {
     openMenu: null,
@@ -82,6 +82,73 @@ export function AnchorMenu(anchor)
     anchor.classList.add(classes.open);
 }
 
+function isClippedOut(anchorBox, scrollerBox)
+{
+    return anchorBox.bottom <= scrollerBox.top
+        || anchorBox.top >= scrollerBox.bottom
+        || anchorBox.right <= scrollerBox.left
+        || anchorBox.left >= scrollerBox.right;
+}
+
+function positionMenu(menuNode, anchor, frame)
+{
+    menuNode.style.maxHeight = menu.naturalHeight;
+    const position = MenuPosition({
+        anchorBox: anchor.getBoundingClientRect(),
+        hostBox: visibleBox(frame),
+        zoom: KitZoom(),
+        menuSize: {
+            width: menuNode.offsetWidth,
+            height: menuNode.offsetHeight,
+        },
+    });
+    applyScroll(menuNode);
+    menuNode.style.maxHeight = Pixels(position.maxHeight);
+    menuNode.style.top = Pixels(position.top);
+    menuNode.style.left = Pixels(position.left);
+}
+
+function onAncestorScroll(event)
+{
+    if (!state.openMenu || !state.openAnchor)
+    {
+        return;
+    }
+    if (state.openMenu.contains(event.target))
+    {
+        return;
+    }
+    if (!state.openAnchor.isConnected)
+    {
+        CloseMenu();
+        return;
+    }
+    const scroller = event.target;
+    if (scroller?.contains?.(state.openAnchor) && scroller.getBoundingClientRect)
+    {
+        if (isClippedOut(state.openAnchor.getBoundingClientRect(), scroller.getBoundingClientRect()))
+        {
+            CloseMenu();
+            return;
+        }
+    }
+    positionMenu(state.openMenu, state.openAnchor, MenuHost(state.openAnchor));
+}
+
+function onWindowResize()
+{
+    if (!state.openMenu || !state.openAnchor)
+    {
+        return;
+    }
+    if (!state.openAnchor.isConnected)
+    {
+        CloseMenu();
+        return;
+    }
+    positionMenu(state.openMenu, state.openAnchor, MenuHost(state.openAnchor));
+}
+
 function installDismiss()
 {
     if (state.dismissInstalled)
@@ -108,6 +175,8 @@ function installDismiss()
             CloseMenu();
         }
     });
+    document.addEventListener(events.scroll, onAncestorScroll, true);
+    globalThis.addEventListener?.(events.resize, onWindowResize);
 }
 
 // The part of the frame on screen: a frame taller than the window is cut at the window's edge.
@@ -142,21 +211,8 @@ export function PlaceMenu(menuNode, anchor)
 {
     const frame = MenuHost(anchor);
     installDismiss();
-    menuNode.style.maxHeight = menu.naturalHeight;
     frame.append(menuNode);
-    const position = MenuPosition({
-        anchorBox: anchor.getBoundingClientRect(),
-        hostBox: visibleBox(frame),
-        zoom: KitZoom(),
-        menuSize: {
-            width: menuNode.offsetWidth,
-            height: menuNode.offsetHeight,
-        },
-    });
-    applyScroll(menuNode);
-    menuNode.style.maxHeight = Pixels(position.maxHeight);
-    menuNode.style.top = Pixels(position.top);
-    menuNode.style.left = Pixels(position.left);
+    positionMenu(menuNode, anchor, frame);
     state.openMenu = menuNode;
 }
 

@@ -96,7 +96,117 @@
     "changeArtText": "cardArt.changeArt",
     "optionJoin": " — ",
     "pixel": "px",
-    "ariaLabel": "aria-label"
+    "percent": "%",
+    "ariaLabel": "aria-label",
+    "gripGlyph": "⠿"
+  },
+  "types": {
+    "string": "string",
+    "number": "number",
+    "object": "object"
+  },
+  "transformFields": [
+    { "key": "rotation", "neutral": 0, "precision": 1 },
+    { "key": "scale", "neutral": 1, "precision": 100 },
+    { "key": "scaleX", "neutral": 1, "precision": 100 },
+    { "key": "scaleY", "neutral": 1, "precision": 100 },
+    { "key": "x", "neutral": 0, "precision": 1 },
+    { "key": "y", "neutral": 0, "precision": 1 },
+    { "key": "hue", "neutral": 0, "precision": 1 },
+    { "key": "saturate", "neutral": 100, "precision": 1 },
+    { "key": "brightness", "neutral": 100, "precision": 1 },
+    { "key": "contrast", "neutral": 100, "precision": 1 },
+    { "key": "glowRadius", "neutral": 0, "precision": 1 }
+  ],
+  "dragEvents": {
+    "start": "dragstart",
+    "over": "dragover",
+    "drop": "drop",
+    "end": "dragend"
+  },
+  "steps": {
+    "up": -1,
+    "down": 1
+  },
+  "editOptions": {
+    "autoName": false,
+    "autoText": false
+  },
+  "transforms": {
+    "fullOpacity": 1,
+    "fullScale": 1,
+    "defaultPercent": 100,
+    "zero": 0,
+    "roundPrecision": 100,
+    "opacityEpsilon": 0.005,
+    "defaultBlendMode": "normal",
+    "defaultGlowColor": "#88daff",
+    "defaultGlowRadius": 0,
+    "fallbackBox": {
+      "leftPct": 50,
+      "topPct": 50,
+      "widthPct": 80,
+      "heightPct": 80
+    }
+  },
+  "customLayer": {
+    "idPrefix": "custom-",
+    "defaultAssetFallback": "O.object.0",
+    "duplicateOffsetStep": 4,
+    "liveEditBurstKey": "artLayerTransform"
+  },
+  "sources": {
+    "custom": "custom",
+    "override": "override",
+    "tag": "tag",
+    "status": "status",
+    "default": "default"
+  },
+  "statusPrefixes": [
+    "status-",
+    "modifier-"
+  ],
+  "tint": {
+    "noneValue": "none",
+    "campPresets": [
+      "magic",
+      "physical"
+    ]
+  },
+  "frameComponents": {
+    "idPrefix": "component:",
+    "liveEditBurstKey": "cardComponentTransform",
+    "labelTextPrefix": "workspaceInspector.studio.art.studio.frameComponents.",
+    "subLabelKey": "workspaceInspector.studio.art.studio.frameComponentKind",
+    "subItemLabelKey": "workspaceInspector.studio.art.studio.subComponentKind",
+    "sourceTextPrefix": "workspaceInspector.studio.art.sources.",
+    "sourceTipPrefix": "workspaceInspector.studio.art.sourceTips.",
+    "alignValues": ["flex-start", "center", "flex-end", "space-between"],
+    "groupIdPrefix": "group-",
+    "minGroupSize": 2,
+    "defaultGroupNameKey": "workspaceInspector.studio.art.studio.defaultGroupName",
+    "entries": [
+      { "id": "title", "labelKey": "title" },
+      { "id": "rules", "labelKey": "rules" },
+      { "id": "panel", "labelKey": "panel", "supportsArt": true },
+      { "id": "tags", "labelKey": "tags", "hasChildren": true },
+      { "id": "tags.action", "labelKey": "tagsAction", "parent": "tags", "isSubComponent": true },
+      { "id": "tags.tradition", "labelKey": "tagsTradition", "parent": "tags", "isSubComponent": true },
+      { "id": "tags.label", "labelKey": "tagsLabel", "parent": "tags", "isSubComponent": true },
+      { "id": "flag", "labelKey": "flag", "supportsArt": true, "hasChildren": true },
+      { "id": "stamina-icon", "labelKey": "staminaGem", "parent": "flag", "supportsArt": true },
+      { "id": "stamina-value", "labelKey": "staminaCost", "parent": "flag" },
+      { "id": "mana-icon", "labelKey": "manaGem", "parent": "flag", "requiresMana": true, "supportsArt": true },
+      { "id": "mana-value", "labelKey": "manaCost", "parent": "flag", "requiresMana": true }
+    ]
+  },
+  "customSource": {
+    "prefixes": ["https://", "http://", "data:image/", "/"],
+    "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"],
+    "slash": "/",
+    "dataPrefix": "data:image/",
+    "pastedLabelKey": "workspaceInspector.studio.art.studio.pastedImage",
+    "queryChars": ["?", "#"]
   },
   "noText": "",
   "bindings": [

@@ -1,0 +1,55 @@
+{
+  "$note": "Fixture inputs and expected values for tests/card-art-layer-transforms.test.mjs.",
+  "objectLayer": "object",
+  "backgroundLayer": "background",
+  "objectTransform": {
+    "opacity": 0.45,
+    "rotation": 45,
+    "scale": 1.5,
+    "x": 10,
+    "y": -5
+  },
+  "appearanceTransform": {
+    "scaleX": 1.4,
+    "scaleY": 0.9,
+    "flipX": true,
+    "blendMode": "screen",
+    "hue": 60,
+    "saturate": 150,
+    "brightness": 120,
+    "contrast": 115,
+    "glowColor": "#88daff",
+    "glowRadius": 8
+  },
+  "addedLayer": {
+    "id": "custom-1",
+    "assetId": "L.object.4",
+    "label": "Added Scythe"
+  },
+  "backgroundTransform": {
+    "opacity": 0.7,
+    "rotation": 15,
+    "scale": 1.2,
+    "hue": 90
+  },
+  "backgroundNone": "none",
+  "customTintId": "custom",
+  "customTintHex": "#427ec7",
+  "expectedCategories": [
+    "background",
+    "object",
+    "effect",
+    "symbol",
+    "cue"
+  ],
+  "rotateTemplate": "rotate({value}deg)",
+  "scaleTemplate": "scale({value})",
+  "scalePairTemplate": "scale({x}, {y})",
+  "hueTemplate": "hue-rotate({value}deg)",
+  "saturateTemplate": "saturate({value}%)",
+  "brightnessTemplate": "brightness({value}%)",
+  "contrastTemplate": "contrast({value}%)",
+  "glowTemplate": "drop-shadow(0 0 {radius}px {color})",
+  "blendCssPrefix": "mix-blend-mode:",
+  "layerAttrPrefix": "data-art-layer=\""
+}

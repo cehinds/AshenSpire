@@ -6,7 +6,7 @@ import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { BindSections } from '../panels/panelsSections.js';
 import sections from '../config/sections.json' with { type: 'json' };
-import { ArtContent, BindArtReorder } from './artSection.js';
+import { ArtContent, ArtHeaderTools, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
 import { MutedLine } from './inspectorUi.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
@@ -81,6 +81,10 @@ function labelNode(card, sectionId)
         {
             leading.push(sync);
         }
+    }
+    else if (sectionId === ART_SECTION)
+    {
+        leading.push(...ArtHeaderTools(card));
     }
     DecorateSectionLabel(label, sectionId, card, leading);
     return label;

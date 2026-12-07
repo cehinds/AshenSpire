@@ -1,21 +1,26 @@
 // The Art layers rows of a card: for each layer a grip to reorder it, a thumbnail that opens the
-// asset list, its label and the Shown or Hidden toggle; then Reset to default layers. Plain
-// element builders: the caller says what each action does (artSection.js).
+// visual asset picker, Shown/Hidden toggle, background tint swatch (on background), and a tune
+// button for inline opacity/rotation/size controls; then Reset to default layers.
+import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
-import { El } from '../kit/el.js';
+import { El, Pixels } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { BuildArtNumericSlider } from './artNumericSlider.js';
 import { PickRowValue, RowFrame } from './choiceRows.js';
 import { ExplainWhenDisabled } from './disabledFeedback.js';
 import { ValueButton } from './inspectorUi.js';
 
 const { tags, studioSections } = inspector;
 const { art } = studioSections;
-const SEARCH_TEXT = 'workspaceInspector.studio.art.assetSearch';
-const state = { focusLayer: null };
+const Keys = art.textKeys;
+const state = {
+    focusLayer: null,
+    openTuneLayer: null,
+};
 
 function stepOf(event)
 {
@@ -57,12 +62,20 @@ function thumbImage(row)
 {
     const image = El(tags.image, art.thumbClass);
     image.alt = art.thumbAlt;
-    image.style.width = `${art.thumbWidthPx}px`;
-    image.style.height = `${art.thumbHeightPx}px`;
+    image.style.width = Pixels(art.thumbWidthPx);
+    image.style.height = Pixels(art.thumbHeightPx);
     image.style.objectFit = art.thumbFit;
+    image.addEventListener(kit.events.error, () =>
+    {
+        image.style.visibility = artStudio.canvas.visibilityHidden;
+    });
     if (row.asset.thumbUrl)
     {
         image.src = row.asset.thumbUrl;
+    }
+    else
+    {
+        image.style.visibility = artStudio.canvas.visibilityHidden;
     }
     return image;
 }
@@ -74,7 +87,10 @@ function assetButton(row, handlers)
         row.asset.choices,
         row.asset.value,
         (value) => handlers.asset(row, value),
-        { placeholder: StudioText(SEARCH_TEXT) },
+        {
+            placeholder: StudioText(Keys.assetSearch),
+            showThumbs: true,
+        },
     );
     const button = ValueButton('', row.asset.tip, open);
     button.classList.add(art.assetClass);
@@ -88,11 +104,139 @@ function shownButton(row, handlers, cell)
 {
     const open = (anchor) => PickRowValue(anchor, row, { apply: handlers.shown });
     const button = ValueButton(row.text, row.tip, open);
+    button.classList.add(art.shownClass);
     if (row.locked)
     {
         ExplainWhenDisabled(button, cell, row.tip);
     }
     return button;
+}
+
+function tintSwatchNode(tint)
+{
+    const isNone = tint.value === art.tintNoneValue;
+    const dot = El(
+        tags.span,
+        isNone
+            ? [art.tintDotClass, art.tintNoneClass].join(kit.classSeparator)
+            : art.tintDotClass,
+    );
+    if (!isNone)
+    {
+        dot.style.background = tint.effectiveColor
+            || tint.defaultColor
+            || art.tintAutoFallbackColor;
+    }
+    return dot;
+}
+
+function tintButton(row, handlers)
+{
+    const tint = row.backgroundTint;
+    const open = (anchor) => ValuePicker(
+        anchor,
+        tint.choices,
+        tint.value,
+        (value) => handlers.tint(row, value),
+        { placeholder: StudioText(Keys.tintSearch) },
+    );
+    const button = ValueButton('', tint.tip, open);
+    button.classList.add(art.tintClass);
+    button.append(tintSwatchNode(tint), El(tags.span, '', tint.label));
+    return button;
+}
+
+function tunePanelNode(row, handlers)
+{
+    const { limits } = art;
+    const transform = row.transform;
+    const panel = El(tags.div, art.tunePanelClass);
+    const opacityPct = Math.round(transform.opacity * art.percentScale);
+    const scalePct = Math.round(transform.scale * art.percentScale);
+    panel.append(
+        BuildArtNumericSlider({
+            label: StudioText(Keys.opacity),
+            min: limits.opacityMin,
+            max: limits.opacityMax,
+            step: limits.opacityStep,
+            presets: artStudio.limits.opacity.presets,
+            value: opacityPct,
+            resetValue: Math.round(
+                (row.defaultOpacity ?? art.defaultTransform.opacity) * art.percentScale,
+            ),
+            unit: art.percentUnit,
+            onCommit: (val) => handlers.transform(row, { opacity: val / art.percentScale }),
+        }).rowEl,
+        BuildArtNumericSlider({
+            label: StudioText(Keys.rotation),
+            min: limits.rotationMin,
+            max: limits.rotationMax,
+            step: limits.rotationStep,
+            presets: artStudio.limits.rotation.presets,
+            value: Math.round(transform.rotation),
+            resetValue: art.defaultTransform.rotation,
+            unit: art.degreeUnit,
+            onCommit: (val) => handlers.transform(row, { rotation: val }),
+        }).rowEl,
+        BuildArtNumericSlider({
+            label: StudioText(Keys.scale),
+            min: limits.scaleMin,
+            max: limits.scaleMax,
+            step: limits.scaleStep,
+            presets: artStudio.limits.scale.presets,
+            value: scalePct,
+            resetValue: art.percentScale,
+            unit: art.percentUnit,
+            onCommit: (val) => handlers.transform(row, { scale: val / art.percentScale }),
+        }).rowEl,
+    );
+    const actions = El(tags.div, art.tuneActionsClass);
+    const resetBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.resetLayer));
+    resetBtn.type = art.inputTypes.button;
+    resetBtn.title = StudioText(Keys.resetLayerTip, { name: row.label });
+    resetBtn.addEventListener(DomEvent.Click, () => handlers.resetLayer(row));
+    const expandBtn = El(
+        tags.button,
+        inspector.classes.toolButton,
+        [art.expandGlyph, StudioText(Keys.customizeButton)].join(art.space),
+    );
+    expandBtn.type = art.inputTypes.button;
+    expandBtn.title = StudioText(Keys.customizeTip);
+    expandBtn.addEventListener(DomEvent.Click, () => handlers.customize(row.layerId));
+    actions.append(resetBtn, expandBtn);
+    panel.append(actions);
+    return panel;
+}
+
+function tuneButton(row, onToggle)
+{
+    const button = El(tags.button, art.tuneClass);
+    button.type = art.inputTypes.button;
+    button.innerHTML = art.tuneSvg;
+    button.title = StudioText(Keys.tuneTip, { name: row.label });
+    button.classList.toggle(art.tuneCustomClass, Boolean(row.hasTransform));
+    button.classList.toggle(art.tuneActiveClass, state.openTuneLayer === row.layerId);
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onToggle();
+    });
+    return button;
+}
+
+function sourceBadgeNode(row)
+{
+    if (!row.sourceLabel || row.source === artStudio.defaults.defaultSource)
+    {
+        return null;
+    }
+    const badgeClass = [
+        artStudio.classes.sourceBadge,
+        artStudio.canvas.statePrefix + row.source,
+    ].join(kit.classSeparator);
+    const badge = El(tags.span, badgeClass, row.sourceLabel);
+    badge.title = row.sourceTip || '';
+    return badge;
 }
 
 function layerNode(row, layout, handlers)
@@ -105,12 +249,47 @@ function layerNode(row, layout, handlers)
     line.dataset[kit.reorder.itemKeyDataKey] = row.layerId;
     const grip = gripNode(row, handlers);
     cell.append(grip, assetButton(row, handlers), shownButton(row, handlers, cell));
+    if (row.backgroundTint)
+    {
+        cell.append(tintButton(row, handlers));
+    }
+    const badge = sourceBadgeNode(row);
+    if (badge)
+    {
+        cell.append(badge);
+    }
+    let panel = state.openTuneLayer === row.layerId
+        ? tunePanelNode(row, handlers)
+        : null;
+    const panelSelector = art.selectorDot + art.tunePanelClass;
+    const activeSelector = art.selectorDot + art.tuneActiveClass;
+    const toggleBtn = tuneButton(row, () =>
+    {
+        if (state.openTuneLayer === row.layerId)
+        {
+            state.openTuneLayer = null;
+            panel?.remove();
+            panel = null;
+            toggleBtn.classList.remove(art.tuneActiveClass);
+            return;
+        }
+        line.parentElement?.querySelectorAll(panelSelector).forEach((node) => node.remove());
+        line.parentElement?.querySelectorAll(activeSelector)
+            .forEach((node) => node.classList.remove(art.tuneActiveClass));
+        state.openTuneLayer = row.layerId;
+        panel = tunePanelNode(row, handlers);
+        line.after(panel);
+        toggleBtn.classList.add(art.tuneActiveClass);
+    });
+    cell.append(toggleBtn);
     if (state.focusLayer === row.layerId)
     {
         state.focusLayer = null;
         requestAnimationFrame(() => grip.focus());
     }
-    return line;
+    return panel
+        ? [line, panel]
+        : [line];
 }
 
 function resetNode(row, layout, handlers)
@@ -126,13 +305,30 @@ function resetNode(row, layout, handlers)
     return line;
 }
 
+/** Header button that opens the expanded Art Customization modal for the current card. */
+export function ArtCustomizeHeaderButton(onOpen)
+{
+    const button = El(
+        tags.button,
+        art.customizeButtonClass,
+        [art.expandGlyph, StudioText(Keys.customizeButton)].join(art.space),
+    );
+    button.type = art.inputTypes.button;
+    button.title = StudioText(Keys.customizeTip);
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onOpen();
+    });
+    return button;
+}
+
 /**
- * The rows of the section: one per layer, then the Reset row. layout is { columns, labelWidth };
- * handlers are { shown(row, value), asset(row, value), step(row, step), reset(row) }.
+ * The rows of the section: one per layer (with optional inline tune panel), then the Reset row.
  */
 export function ArtLayerNodes(rows, resetRow, layout, handlers)
 {
-    const layers = rows.map((row) => layerNode(row, layout, handlers));
+    const layers = rows.flatMap((row) => layerNode(row, layout, handlers));
     return [...layers, resetNode(resetRow, layout, handlers)];
 }
 

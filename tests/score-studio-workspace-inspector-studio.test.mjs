@@ -199,6 +199,39 @@ test('an art layer row carries its asset, choices and grip, and Reset follows th
   assert.equal(model.ArtResetRow(card, deps({ layersCustomised: () => true })).disabled, false);
 });
 
+test('art layer rows carry transform values and background tint presets with swatches', () =>
+{
+    const artFixture = JSON.parse(
+        readFileSync(
+            fileURLToPath(
+                new URL('./fixtures/score-studio-inspector-art.json', import.meta.url),
+            ),
+            'utf8',
+        ),
+    );
+    const { backgroundLayer, tintPresets } = artFixture;
+    const [row] = model.ArtRows(
+        card,
+        deps({
+            layersOf: () => [backgroundLayer],
+            tintPresetsOf: () => tintPresets,
+        }),
+    );
+    const [preset] = tintPresets;
+    assert.equal(row.transform.opacity, backgroundLayer.transform.opacity);
+    assert.equal(row.transform.rotation, backgroundLayer.transform.rotation);
+    assert.equal(row.transform.scale, backgroundLayer.transform.scale);
+    assert.equal(row.hasTransform, backgroundLayer.hasTransform);
+    assert.equal(row.backgroundTint.value, backgroundLayer.backgroundColor.value);
+    assert.equal(row.backgroundTint.label, words.studio.art.tintNone);
+    assert.ok(row.backgroundTint.choices.some((choice) => choice.swatch === preset.color));
+    assert.ok(
+        row.backgroundTint.choices.some(
+            (choice) => choice.swatch === backgroundLayer.backgroundColor.value,
+        ),
+    );
+});
+
 test('the override shows rank and CP only while it is on', () =>
 {
   assert.deepEqual(model.OverrideRows(card, deps()).map(row => row.id), ['enabled']);

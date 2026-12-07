@@ -11,7 +11,11 @@ import { IsTargetlessOp, TARGET_OPTIONS, TargetLabel } from '../../featureDefaul
 import { AttributeLabel } from '../../dynamicChoices.js';
 import { UpgradeCostOf, UpgradeCostPools } from '../../upgradeEdit.js';
 import { AppearancesOf } from '../../cardAppearances.js';
-import { ArtLayerList, ArtLayersCustomised } from '../../cardArtRows.js';
+import {
+    ArtBackgroundTintPresets,
+    ArtLayerList,
+    ArtLayersCustomised,
+} from '../../cardArtRows.js';
 import { EffectName, StatusName } from './effectsViewModel.js';
 import { ReadableName } from './readableName.js';
 
@@ -40,6 +44,7 @@ export const DefaultStudioDeps = Object.freeze({
     appearancesOf: AppearancesOf,
     layersOf: ArtLayerList,
     layersCustomised: ArtLayersCustomised,
+    tintPresetsOf: ArtBackgroundTintPresets,
     overrideOf: (def) => def.scoringOverride || state.scoring.overrides?.[def.id] || null,
     maxRank: () => state.scoring.rank?.maxRank ?? FIRST_NUMBER,
     rankNameOf: RankName,
@@ -436,8 +441,94 @@ export function AppearanceRows(def, deps = DefaultStudioDeps)
     ];
 }
 
-function artLayerRow(layer, shownChoices)
+function tintChoicesOf(layer, deps)
 {
+    const artCfg = studioSections.art;
+    const keys = artCfg.textKeys;
+    const presets = deps.tintPresetsOf?.() ?? [];
+    const bg = layer.backgroundColor || {};
+    const autoSwatch = bg.defaultColor || artCfg.tintAutoFallbackColor;
+    const presetChoices = presets.map((preset) => (
+        {
+            value: preset.color,
+            label: studioWords(artCfg.tintPresetPrefix + preset.id),
+            hint: preset.color,
+            swatch: preset.color,
+        }
+    ));
+    return [
+        {
+            value: undefined,
+            label: StudioText(keys.tintAutoFull),
+            swatch: autoSwatch,
+        },
+        {
+            value: artCfg.tintNoneValue,
+            label: StudioText(keys.tintNoneFull),
+            swatch: artCfg.tintNoneValue,
+        },
+        ...presetChoices,
+    ];
+}
+
+function tintLabelFor(bg, choices)
+{
+    const artCfg = studioSections.art;
+    const keys = artCfg.textKeys;
+    if (bg.value === undefined)
+    {
+        return StudioText(keys.tintAuto);
+    }
+    if (bg.value === artCfg.tintNoneValue)
+    {
+        return StudioText(keys.tintNone);
+    }
+    const matched = choices.find((choice) =>
+        typeof choice.value === artCfg.stringType
+        && choice.value.toLowerCase() === bg.value.toLowerCase());
+    return matched
+        ? matched.label.split(artCfg.tintLabelSeparator)[FIRST_NUMBER]
+        : bg.value;
+}
+
+function backgroundTintOf(layer, deps)
+{
+    if (!layer.isBackground && !layer.backgroundColor)
+    {
+        return null;
+    }
+    const bg = layer.backgroundColor || {};
+    const choices = tintChoicesOf(layer, deps);
+    return {
+        value: bg.value,
+        defaultColor: bg.defaultColor ?? null,
+        effectiveColor: bg.effectiveColor ?? null,
+        label: tintLabelFor(bg, choices),
+        tip: StudioText(studioSections.art.textKeys.tintTip),
+        choices,
+    };
+}
+
+function defaultLayerTransform(layer)
+{
+    const base = studioSections.art.defaultTransform;
+    return {
+        ...base,
+        opacity: layer.defaultOpacity ?? base.opacity,
+    };
+}
+
+function artLayerRow(layer, shownChoices, deps)
+{
+    const artCfg = studioSections.art;
+    const baseTransform = defaultLayerTransform(layer);
+    const transform = layer.transform
+        ? {
+            ...baseTransform,
+            ...layer.transform,
+        }
+        : baseTransform;
+    const source = layer.source || artCfg.defaultSource;
     return {
         id: `layer:${layer.id}`,
         layerId: layer.id,
@@ -455,11 +546,23 @@ function artLayerRow(layer, shownChoices)
         args: [layer.id],
         changed: 'art.changed',
         fixed: Boolean(layer.fixed),
+        isBackground: Boolean(layer.isBackground),
+        isCustom: Boolean(layer.isCustom),
+        isLocked: Boolean(layer.isLocked),
+        source,
+        sourceLabel: studioWords(artCfg.sourcePrefix + source),
+        sourceTip: studioWords(artCfg.sourceTipPrefix + source),
+        box: layer.box || null,
         gripTip: layer.fixed
             ? studioWords('art.gripFixedTip')
             : studioWords('art.gripTip'),
+        defaultOpacity: baseTransform.opacity,
+        transform,
+        hasTransform: Boolean(layer.hasTransform),
+        backgroundTint: backgroundTintOf(layer, deps),
         asset: {
             value: layer.ownAsset ?? null,
+            effectiveId: layer.assetId ?? null,
             name: layer.assetName ?? '',
             thumbUrl: layer.thumbUrl ?? null,
             choices: layer.assetChoices ?? [],
@@ -476,7 +579,7 @@ export function ArtRows(def, deps = DefaultStudioDeps)
         { value: true, label: studioWords('art.shown') },
         { value: false, label: studioWords('art.hidden') },
     ];
-    return deps.layersOf(def).map((layer) => artLayerRow(layer, shownChoices));
+    return deps.layersOf(def).map((layer) => artLayerRow(layer, shownChoices, deps));
 }
 
 /** The Reset to default layers row; it has something to drop only once the card holds choices. */

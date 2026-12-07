@@ -11,11 +11,102 @@ export function sigilHtml(id, kind = 'action', { tooltip = true } = {}) {
 
 // Under spell traditions only an Arcane or Divine Spell wears its category mark; Shared and schoolless Spells wear the Spell mark alone.
 const categoryMark = identity => ['arcane', 'divine'].includes(identity.category) ? identity.category : null;
-const iconHtml = (inner, className = '', attributes = '') =>
-  `<span class="card-action-icon${className}"${attributes} data-card-layer="7">${inner}</span>`;
+function subOverrideStyle(override)
+{
+  if (!override || typeof override !== 'object')
+  {
+    return '';
+  }
+  const parts = [];
+  if (override.visible === false)
+  {
+    parts.push('display:none;');
+  }
+  const transforms = [];
+  const x = Number.isFinite(override.x) ? override.x : 0;
+  const y = Number.isFinite(override.y) ? override.y : 0;
+  if (x !== 0 || y !== 0)
+  {
+    transforms.push(`translate(${x}%, ${y}%)`);
+  }
+  if (Number.isFinite(override.rotation) && override.rotation !== 0)
+  {
+    transforms.push(`rotate(${override.rotation}deg)`);
+  }
+  const baseScale = Number.isFinite(override.scale) ? override.scale : 1;
+  const sx = (Number.isFinite(override.scaleX) ? override.scaleX : baseScale)
+    * (override.flipX ? -1 : 1);
+  const sy = (Number.isFinite(override.scaleY) ? override.scaleY : baseScale)
+    * (override.flipY ? -1 : 1);
+  if (sx !== 1 || sy !== 1)
+  {
+    transforms.push(`scale(${sx}, ${sy})`);
+  }
+  if (transforms.length)
+  {
+    parts.push(`transform:${transforms.join(' ')};`);
+  }
+  if (Number.isFinite(override.opacity))
+  {
+    parts.push(`opacity:${override.opacity};`);
+  }
+  const filters = [];
+  if (Number.isFinite(override.hue) && override.hue !== 0)
+  {
+    filters.push(`hue-rotate(${override.hue}deg)`);
+  }
+  if (Number.isFinite(override.saturate) && override.saturate !== 100)
+  {
+    filters.push(`saturate(${override.saturate}%)`);
+  }
+  if (Number.isFinite(override.brightness) && override.brightness !== 100)
+  {
+    filters.push(`brightness(${override.brightness}%)`);
+  }
+  if (Number.isFinite(override.contrast) && override.contrast !== 100)
+  {
+    filters.push(`contrast(${override.contrast}%)`);
+  }
+  if (Number.isFinite(override.glowRadius) && override.glowRadius > 0)
+  {
+    filters.push(`drop-shadow(0 0 ${override.glowRadius}px ${override.glowColor || '#fff'})`);
+  }
+  if (filters.length)
+  {
+    parts.push(`filter:${filters.join(' ')};`);
+  }
+  if (override.blendMode && override.blendMode !== 'normal')
+  {
+    parts.push(`mix-blend-mode:${esc(override.blendMode)};`);
+  }
+  return parts.length ? ` style="${parts.join('')}"` : '';
+}
+
+function bandOverrideStyle(tagsOverride)
+{
+  if (!tagsOverride || typeof tagsOverride !== 'object')
+  {
+    return '';
+  }
+  const parts = [];
+  if (tagsOverride.alignItems)
+  {
+    parts.push(`align-items:${esc(tagsOverride.alignItems)};`);
+  }
+  if (tagsOverride.justifyContent)
+  {
+    parts.push(`justify-content:${esc(tagsOverride.justifyContent)};`);
+  }
+  return parts.length ? ` style="${parts.join('')}"` : '';
+}
+
+const iconHtml = (inner, className = '', attributes = '', subId = '', subStyle = '') =>
+  `<span class="card-action-icon${className}"${attributes}`
+  + `${subId ? ` data-sub-component="${esc(subId)}"` : ''}`
+  + `${subStyle} data-card-layer="7">${inner}</span>`;
 
 // Under the stance triangle a tag with a look (Counter, Sweep) wears its own mark.
-function stanceTagIconHtml(identity)
+function stanceTagIconHtml(identity, subOverrides)
 {
   if (!identity.tagIcon)
   {
@@ -24,7 +115,13 @@ function stanceTagIconHtml(identity)
   const mark = sigilHtml(identity.tagIcon, 'action', { tooltip: false });
   const attributes = ` data-stance-tag="${esc(identity.stanceTag)}"`
     + ` title="${esc(identity.tagLabel)}"`;
-  return iconHtml(mark, ' card-tag-icon', attributes);
+  return iconHtml(
+    mark,
+    ' card-tag-icon',
+    attributes,
+    'tags.tag',
+    subOverrideStyle(subOverrides?.['tags.tag']),
+  );
 }
 
 // The word under the marks: a Spell's type label, the triangle stance's word, else the mark's.
@@ -44,7 +141,7 @@ export function CardFooterWords(identity)
   return [bandLabel(identity, mark).toLowerCase()];
 }
 
-export function cardSigilsHtml(identity) {
+export function cardSigilsHtml(identity, subOverrides = null) {
   if (!identity) return '';
   const mark = identity.mirror ? mirrorSigil(identity.mirror).mark : ACTION_SIGILS[identity.action];
   // The existing bottom layer owns the footer. School and other tags use the rail.
@@ -52,18 +149,42 @@ export function cardSigilsHtml(identity) {
   // mirrored Spell's basic mark. Tradition-aware cards use the type label;
   // generic callers retain the historical basic's word.
   const category = identity.traditions ? categoryMark(identity) : null;
-  const action = iconHtml(sigilHtml(identity.action, 'action', {tooltip:false}));
-  const categoryIcon = category ? iconHtml(sigilHtml(category, 'tradition', {tooltip:false}), ' card-tradition-icon', ` data-tradition="${esc(category)}"`) : '';
-  const mirror = identity.mirror ? iconHtml(sigilHtml(mirrorSigil(identity.mirror).id, 'action', {tooltip:false}), ' card-mirror-icon') : '';
+  const action = iconHtml(
+    sigilHtml(identity.action, 'action', { tooltip: false }),
+    '',
+    '',
+    'tags.action',
+    subOverrideStyle(subOverrides?.['tags.action']),
+  );
+  const categoryIcon = category
+    ? iconHtml(
+      sigilHtml(category, 'tradition', { tooltip: false }),
+      ' card-tradition-icon',
+      ` data-tradition="${esc(category)}"`,
+      'tags.tradition',
+      subOverrideStyle(subOverrides?.['tags.tradition']),
+    )
+    : '';
+  const mirror = identity.mirror
+    ? iconHtml(
+      sigilHtml(mirrorSigil(identity.mirror).id, 'action', { tooltip: false }),
+      ' card-mirror-icon',
+      '',
+      'tags.mirror',
+      subOverrideStyle(subOverrides?.['tags.mirror']),
+    )
+    : '';
   const attributes = (identity.traditions ? ` data-traditions="${esc(identity.traditions.join(' '))}" data-spell-category="${esc(identity.category || 'spell')}"` : '')
     + (identity.mirror ? ` data-mirror="${esc(identity.mirror)}"` : '')
     + (identity.stanceTag ? ` data-stance-tag="${esc(identity.stanceTag)}"` : '');
-  const tagIcon = stanceTagIconHtml(identity);
+  const tagIcon = stanceTagIconHtml(identity, subOverrides);
   const label = esc(bandLabel(identity, mark));
+  const labelStyle = subOverrideStyle(subOverrides?.['tags.label']);
+  const bandStyle = bandOverrideStyle(subOverrides?.tags);
   return `<div class="card-sigil-band" data-card-binding="tags"`
-    + ` data-primary-sigil="${esc(identity.action)}"${attributes}>`
+    + ` data-primary-sigil="${esc(identity.action)}"${attributes}${bandStyle}>`
     + `${action}${categoryIcon}${mirror}${tagIcon}`
-    + `<span class="card-type-name" data-card-layer="8">${label}</span></div>`;
+    + `<span class="card-type-name" data-sub-component="tags.label"${labelStyle} data-card-layer="8">${label}</span></div>`;
 }
 
 // The word an inspection row names its mark by: the triangle's own word for the stance and its tag.

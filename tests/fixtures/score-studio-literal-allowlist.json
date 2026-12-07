@@ -127,7 +127,10 @@
       "max": 0
     },
     "tools/score-studio/studio/cardArtRows.js": {
-      "max": 5
+      "max": 0
+    },
+    "tools/score-studio/studio/cardComponentRows.js": {
+      "max": 0
     },
     "tools/score-studio/studio/cardCommands.js": {
       "max": 0
@@ -1569,11 +1572,35 @@
     "tools/score-studio/studio/workspace/hosted/toolPanes.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/inspector/artAssetPicker.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artCanvas.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artCustomizeModal.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/artLayerRows.js": {
-      "max": 3
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artModalLayers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artModalPanels.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artNumericSlider.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/artSection.js": {
-      "max": 7
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artSourceBar.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/artWorkspacePanes.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/basicsChanges.js": {
       "max": 0

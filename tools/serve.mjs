@@ -44,7 +44,8 @@
 
 import { createServer } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve, join, extname, normalize, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn, execFile } from 'node:child_process';
@@ -103,7 +104,7 @@ import {
   SaveUiLayoutBundle,
   ValidateUiLayoutPayload,
 } from './ui-layout-studio-save.mjs';
-import { artPath, packTreeOf, HIGH_TREE } from './art-source.mjs';
+import { artPath, packSource, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch as fsWatch, writeFileSync } from 'node:fs';
 import {
@@ -210,6 +211,8 @@ const studioApiPaths = Object.freeze([
   '/__studio/ui-layout/validate',
   '/__studio/ui-layout/save',
   '/__studio/character-art/upload',
+  '/__studio/art-reload',
+  '/__studio/art-upload',
   StudioSaveEndpoint,
   ProjectEndpoint,
   ...StudioPublishEndpoints,
@@ -217,6 +220,10 @@ const studioApiPaths = Object.freeze([
 
 function studioPayloadLimit(urlPath)
 {
+  if (urlPath === '/__studio/art-upload')
+  {
+    return 8 * 1024 * 1024;
+  }
   if (urlPath === StudioSaveEndpoint)
   {
     return StudioSaveMaxBytes;
@@ -508,6 +515,40 @@ export function serve({
   const checkout = existsSync(join(rootResolved, 'art-release.json'));
   const artCheckout = authoringRoot({ root: rootResolved, assetRoot, required: false });
   const notedMissing = new Set(); // one note per missing pack, not one per request
+  let artFetchPending = null;
+  const checkArtPacks = () => {
+    const packs = {};
+    for (const pack of ['common', 'light', 'high']) {
+      try {
+        packSource(pack, { root: rootResolved });
+        packs[pack] = true;
+      } catch {
+        packs[pack] = false;
+      }
+    }
+    return { available: Boolean(packs.common || packs.light || packs.high), packs };
+  };
+  const runArtFetch = () => {
+    if (!artFetchPending) {
+      artFetchPending = new Promise((resolveFetch, rejectFetch) => {
+        execFile(
+          process.execPath,
+          [resolve(rootResolved, 'tools/fetch-art.mjs'), '--pack', 'light,common'],
+          { cwd: rootResolved, timeout: 180000, maxBuffer: 4 * 1024 * 1024 },
+          (error, stdout, stderr) => {
+            artFetchPending = null;
+            if (error) {
+              const detail = (stderr || stdout || error.message || '').trim().split('\n').slice(-2).join(' ');
+              rejectFetch(new Error(detail || error.message));
+              return;
+            }
+            resolveFetch();
+          },
+        );
+      });
+    }
+    return artFetchPending;
+  };
   const devClients = new Set(); // --watch: open /__dev/events responses
   const server = createServer(async (req, res) => {
     try {
@@ -818,7 +859,38 @@ export function serve({
           {
             reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
           }
-          else if (urlPath === '/__studio/character-art/upload')
+          else if (urlPath === '/__studio/art-reload') {
+            if (body?.fetch === true) {
+              await runArtFetch();
+            }
+            notedMissing.clear();
+            reply(200, { ok: true, fetched: body?.fetch === true, ...checkArtPacks() });
+          } else if (urlPath === '/__studio/art-upload') {
+            const rawDataUrl = typeof body?.dataUrl === 'string' ? body.dataUrl.trim() : '';
+            const match = rawDataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml|avif);base64,([A-Za-z0-9+/=\s]+)$/i);
+            if (!match) {
+              reply(400, { ok: false, error: 'Unsupported image format.' });
+              return;
+            }
+            const extMap = { jpeg: 'jpg', 'svg+xml': 'svg' };
+            const mimeExt = match[1].toLowerCase();
+            const ext = extMap[mimeExt] || mimeExt;
+            const bytes = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+            if (!bytes.length || bytes.length > 6 * 1024 * 1024) {
+              reply(400, { ok: false, error: 'Image size must be under 6 MB.' });
+              return;
+            }
+            const rawName = typeof body?.name === 'string' ? body.name : 'custom';
+            const stem = rawName.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'custom';
+            const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+            const fileName = `${stem}-${digest}.${ext}`;
+            const relDir = 'content/source/studio/custom-art';
+            const outDir = resolve(rootResolved, relDir);
+            await mkdir(outDir, { recursive: true });
+            const outFile = join(outDir, fileName);
+            await writeFile(outFile, bytes);
+            reply(200, { ok: true, path: `${relDir}/${fileName}`, name: fileName });
+          } else if (urlPath === '/__studio/character-art/upload')
           {
             const rawId = String(body?.characterId || 'character').replace(/[^a-zA-Z0-9_-]/g, '_');
             const rawSlot = String(body?.slot || 'portrait').replace(/[^a-zA-Z0-9_-]/g, '_');
