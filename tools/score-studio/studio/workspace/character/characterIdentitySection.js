@@ -13,6 +13,7 @@ import { OpenCodeLocation } from './characterCodeNav.js';
 import {
     ActionButton,
     BindImageDropzone,
+    BuildCharacterEmblemNode,
     OpenSpriteViewerModal,
     SearchablePicker,
     SectionCard,
@@ -52,21 +53,32 @@ function buildPortraitColumn(character)
     const portrait = ResolveCharacterPortrait(character);
     const box = El(tags.div, classes.portraitBox);
     box.title = TextOf(idKeys.portraitDrop);
+    const emblem = BuildCharacterEmblemNode(character);
     const missingBadge = El(tags.span, classes.portraitMissing, TextOf(idKeys.missingArt));
+    box.append(emblem);
     if (!portrait.missing && portrait.src)
     {
         const img = El(tags.img, classes.portraitImg);
         img.src = portrait.src;
         img.alt = character.name;
+        img.addEventListener(events.load, () =>
+        {
+            emblem.hidden = true;
+            missingBadge.hidden = true;
+        });
         img.addEventListener(events.error, () =>
         {
             img.hidden = true;
+            emblem.hidden = false;
             missingBadge.hidden = false;
         });
         missingBadge.hidden = true;
         box.append(img);
     }
-    box.append(missingBadge);
+    box.append(
+        missingBadge,
+        El(tags.span, classes.portraitHint, TextOf(idKeys.portraitHoverHint)),
+    );
     BindImageDropzone(
         box,
         async ({ dataUrl, name }) =>

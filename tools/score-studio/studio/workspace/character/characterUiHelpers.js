@@ -321,7 +321,8 @@ export function BindTileDragPayload(tile, entry)
 
 function monogramOf(entry)
 {
-    const rawGlyph = entry.def?.presentation?.glyph || strings.empty;
+    const pres = entry.def?.presentation ?? entry.presentation ?? {};
+    const rawGlyph = pres.glyph || strings.empty;
     if (rawGlyph && rawGlyph.length <= fallbackAvatar.maxShortGlyph)
     {
         return rawGlyph;
@@ -339,12 +340,29 @@ function monogramOf(entry)
 
 function tintOf(entry)
 {
-    const def = entry.def ?? {};
+    const def = entry.def ?? entry ?? {};
     const cls = classById.get(entry.classId || def.classId);
     const defaultTint = def.enemy
         ? fallbackAvatar.enemyTint
         : fallbackAvatar.playerTint;
     return def.presentation?.tint || cls?.cardTint || defaultTint;
+}
+
+/** Builds a tinted glyph/monogram fallback emblem node for a Character tile or portrait box. */
+export function BuildCharacterEmblemNode(entry)
+{
+    const emblem = El(tags.div, classes.glyphFallback);
+    emblem.style.setProperty(fallbackAvatar.tintVar, tintOf(entry));
+    const subLabel = entry.cls
+        || classById.get(entry.classId)?.name
+        || entry.typeText
+        || entry.kind
+        || strings.empty;
+    emblem.append(
+        El(tags.span, classes.glyphFallbackMark, monogramOf(entry)),
+        El(tags.span, classes.glyphFallbackSub, subLabel),
+    );
+    return emblem;
 }
 
 /**
@@ -357,12 +375,7 @@ export function AttachCharacterTileFallback(container, entry)
     {
         return;
     }
-    const emblem = El(tags.div, classes.glyphFallback);
-    emblem.style.setProperty(fallbackAvatar.tintVar, tintOf(entry));
-    emblem.append(
-        El(tags.span, classes.glyphFallbackMark, monogramOf(entry)),
-        El(tags.span, classes.glyphFallbackSub, entry.cls || entry.typeText || strings.empty),
-    );
+    const emblem = BuildCharacterEmblemNode(entry);
     container.prepend(emblem);
     const asset = entry.boxArt?.asset;
     if (!asset || !globalThis.Image)

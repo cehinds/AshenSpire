@@ -1,16 +1,22 @@
 // Full disk serialization for Character saves: player rows write full gear/relics/deck/player
 // metadata to characters.json; enemy rows write to games/ashenspire/packs/core/enemies/<id>.json.
 import config from './characterConfig.json' with { type: 'json' };
+import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { LoadSourceText, SaveSourceText, SourceTextOf } from '../nav/sourceFiles.js';
 
 const {
     codeFiles,
     enemySheetRefs,
+    characterKinds,
+    attributeKeys,
+    attributeShortKeys,
     slots,
     deckGroupKeys,
+    defaults,
     separators,
     strings,
 } = config;
+const { header: hKeys } = textKeys;
 
 function buildDefaultGear(loadout)
 {
@@ -220,6 +226,155 @@ async function saveToCharactersFile(hydrated)
     };
 }
 
+function hasDefeatedOverride(hydrated)
+{
+    const def = hydrated?.sprites?.defeated;
+    return Boolean(
+        def && (
+            def.file
+            || def.dataUrl
+            || def.scale !== undefined
+            || def.anchorX !== undefined
+            || def.anchorY !== undefined
+        ),
+    );
+}
+
+/** Merges a character's defeated art overrides into a defeatedArt.json record. */
+export function SerializeDefeatedArtEntry(existing, hydrated)
+{
+    const def = hydrated?.sprites?.defeated ?? {};
+    const next = {
+        ...(existing ?? {}),
+        file: def.file || existing?.file || strings.empty,
+        scale: Number(def.scale ?? existing?.scale ?? defaults.defeatedScale),
+        kind: hydrated?.enemy
+            ? characterKinds.enemy
+            : characterKinds.player,
+    };
+    if (Number.isFinite(Number(def.anchorX)))
+    {
+        next.anchorX = Number(def.anchorX);
+    }
+    if (Number.isFinite(Number(def.anchorY)))
+    {
+        next.anchorY = Number(def.anchorY);
+    }
+    return next;
+}
+
+function summarizeLoadout(loadout)
+{
+    return [
+        loadout?.mainHand,
+        loadout?.offHand,
+        loadout?.armor,
+        loadout?.equipSlot,
+        ...(loadout?.relics ?? []),
+    ].filter(Boolean).join(separators.comma) || strings.zeroText;
+}
+
+function summarizeDeck(deck)
+{
+    return (deck?.entries ?? [])
+        .map((row) => [row.cardId, row.copies].join(separators.colon))
+        .join(separators.comma) || strings.zeroText;
+}
+
+function summarizeAttrs(attrs)
+{
+    return attributeKeys
+        .map((key) => [attributeShortKeys[key], attrs?.[key] ?? 0].join(separators.colon))
+        .join(separators.space);
+}
+
+function summarizeLevel(ch)
+{
+    return ch?.enemy
+        ? [ch.levelProfile?.min ?? defaults.level, ch.levelProfile?.max ?? defaults.level].join(separators.dash)
+        : String(ch?.level ?? defaults.level);
+}
+
+/** Computes a structured diff summary between a stock baseline character and the edited draft. */
+export function BuildCharacterDiffSummary(stock, hydrated)
+{
+    const primaryFile = hydrated?.enemy
+        ? enemySheetPath(hydrated.id)
+        : codeFiles.characters;
+    const entries = [];
+    const targetFiles = new Set([primaryFile]);
+    const pushIf = (key, before, after, file = primaryFile) =>
+    {
+        if (String(before ?? strings.empty) !== String(after ?? strings.empty))
+        {
+            entries.push({
+                key,
+                before: String(before ?? strings.empty),
+                after: String(after ?? strings.empty),
+                file,
+            });
+            targetFiles.add(file);
+        }
+    };
+    pushIf(hKeys.diffName, stock?.name, hydrated?.name);
+    pushIf(hKeys.diffClass, stock?.classId, hydrated?.classId);
+    pushIf(hKeys.diffLevel, summarizeLevel(stock), summarizeLevel(hydrated));
+    pushIf(hKeys.diffAttributes, summarizeAttrs(stock?.attributes), summarizeAttrs(hydrated?.attributes));
+    pushIf(hKeys.diffLoadout, summarizeLoadout(stock?.loadout), summarizeLoadout(hydrated?.loadout));
+    pushIf(hKeys.diffDeck, summarizeDeck(stock?.deck), summarizeDeck(hydrated?.deck));
+    if (hydrated?.enemy)
+    {
+        pushIf(
+            hKeys.diffEnemy,
+            JSON.stringify(stock?.enemyProfile ?? {}),
+            JSON.stringify(hydrated?.enemyProfile ?? {}),
+        );
+    }
+    pushIf(
+        hKeys.diffPortrait,
+        stock?.presentation?.art,
+        hydrated?.presentation?.portraitDataUrl || hydrated?.presentation?.art,
+    );
+    if (hasDefeatedOverride(hydrated))
+    {
+        pushIf(
+            hKeys.diffDefeated,
+            JSON.stringify(stock?.sprites?.defeated ?? {}),
+            JSON.stringify(hydrated?.sprites?.defeated ?? {}),
+            codeFiles.defeatedArt,
+        );
+    }
+    return {
+        entries,
+        targetFiles: [...targetFiles],
+    };
+}
+
+async function saveDefeatedArtIfEdited(hydrated)
+{
+    if (!hasDefeatedOverride(hydrated))
+    {
+        return false;
+    }
+    const loaded = await LoadSourceText(codeFiles.defeatedArt);
+    const text = loaded
+        ? SourceTextOf(codeFiles.defeatedArt)
+        : null;
+    const table = text
+        ? JSON.parse(text)
+        : null;
+    if (!table || typeof table !== typeof config)
+    {
+        return false;
+    }
+    table[hydrated.id] = SerializeDefeatedArtEntry(table[hydrated.id], hydrated);
+    const saved = await SaveSourceText(
+        codeFiles.defeatedArt,
+        JSON.stringify(table, null, enemySheetRefs.jsonIndent),
+    );
+    return !saved?.problem;
+}
+
 /** Saves an Enemy to enemies/<id>.json (when it exists) or falls back to characters.json. */
 export async function SaveCharacterToDisk(hydrated)
 {
@@ -231,6 +386,7 @@ export async function SaveCharacterToDisk(hydrated)
     }
     try
     {
+        let result;
         if (hydrated.enemy)
         {
             const path = enemySheetPath(hydrated.id);
@@ -246,13 +402,22 @@ export async function SaveCharacterToDisk(hydrated)
                     path,
                     JSON.stringify(merged, null, enemySheetRefs.jsonIndent),
                 );
-                return {
+                result = {
                     savedToFile: !saved?.problem,
                     path,
                 };
             }
         }
-        return await saveToCharactersFile(hydrated);
+        if (!result)
+        {
+            result = await saveToCharactersFile(hydrated);
+        }
+        const defeatedSaved = await saveDefeatedArtIfEdited(hydrated);
+        return {
+            ...result,
+            savedToFile: Boolean(result.savedToFile || defeatedSaved),
+            defeatedSaved,
+        };
     }
     catch
     {
