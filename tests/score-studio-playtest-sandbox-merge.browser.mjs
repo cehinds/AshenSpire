@@ -86,12 +86,14 @@ try
     const slotLabel = await page.locator('.sandbox-slot-pill').innerText();
     assert.ok(slotLabel.includes('Slot A'), `expected Slot A pill, got: ${slotLabel}`);
 
-    // 5. Pick Rogue + Wandering Soldier + Edited card first -> Start custom fight.
+    // 5. Pick the second class + first enemy + Edited card first -> Start custom fight.
     const classSelect = page.locator('.sandbox-scenario-row select[aria-label="Class"]');
     const enemySelect = page.locator('.sandbox-scenario-row select[aria-label="Enemy"]');
-    await classSelect.selectOption('rogue');
+    const pickedClass = await classSelect.locator('option').nth(1).getAttribute('value');
+    const pickedEnemy = await enemySelect.locator('option').first().getAttribute('value');
+    await classSelect.selectOption(pickedClass);
     await Pause(300);
-    await enemySelect.selectOption('wanderingSoldier');
+    await enemySelect.selectOption(pickedEnemy);
     await Pause(300);
     const editedCheck = page.locator('.sandbox-check input[type="checkbox"]');
     if (!(await editedCheck.isChecked()))
@@ -112,8 +114,8 @@ try
     const frameSrc = await page.locator(`#${FRAME_ID}`).getAttribute('src');
     assert.ok(frameSrc.includes('fightSetup='), `expected fightSetup in frame src: ${frameSrc}`);
     const parsedSetup = JSON.parse(new URL(frameSrc, server.origin).searchParams.get('fightSetup'));
-    assert.equal(parsedSetup.player.class, 'rogue');
-    assert.equal(parsedSetup.enemies[0].enemy, 'wanderingSoldier');
+    assert.equal(parsedSetup.player.class, pickedClass);
+    assert.equal(parsedSetup.enemies[0].enemy, pickedEnemy);
     assert.ok(
         Array.isArray(parsedSetup.player.startingHand) && parsedSetup.player.startingHand.length > 0,
         'edited card placed in startingHand',

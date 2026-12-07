@@ -12,6 +12,7 @@ globalThis.localStorage ??= {
 globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' };
 
 await import('../tools/score-studio/studio/cardEdit.js');
+const { registries } = await import('../tools/score-studio/studio/studioCore.js');
 const { ValidateFightSetup } = await import('../src/dev/fightSetup.js');
 const {
     ActiveSandboxFightSetup,
@@ -32,27 +33,27 @@ const { ToolPaneOfTabButton } = await import(
 test('BuildPlaySandboxSetup produces a valid fightSetup with class, enemy, deck, and edited card first', () =>
 {
     const setup = BuildPlaySandboxSetup({
-        classId: 'reaver',
-        enemyId: 'wanderingSoldier',
+        classId: 'fixture.class',
+        enemyId: 'fixture.enemy',
         includeEditedCard: true,
-        editedCardId: 'core.acidSplash',
+        editedCardId: 'fixture.edited',
         deckCardIds: [
-            'core.strike',
-            'core.acidSplash',
-            'core.defend',
-            'core.smash',
-            'core.sweep',
-            'core.evade',
+            'fixture.one',
+            'fixture.edited',
+            'fixture.two',
+            'fixture.three',
+            'fixture.four',
+            'fixture.five',
         ],
         handSize: 5,
     });
     assert.deepEqual(ValidateFightSetup(setup), []);
-    assert.equal(setup.player.class, 'reaver');
-    assert.deepEqual(setup.enemies, [{ enemy: 'wanderingSoldier', count: 1 }]);
+    assert.equal(setup.player.class, 'fixture.class');
+    assert.deepEqual(setup.enemies, [{ enemy: 'fixture.enemy', count: 1 }]);
     assert.equal(setup.player.startingHand.length, 5);
-    assert.equal(setup.player.startingHand[0], 'core.acidSplash');
+    assert.equal(setup.player.startingHand[0], 'fixture.edited');
     assert.equal(
-        setup.player.startingHand.filter((id) => id === 'core.acidSplash').length,
+        setup.player.startingHand.filter((id) => id === 'fixture.edited').length,
         1,
         'edited card is moved to the front rather than duplicated',
     );
@@ -64,17 +65,19 @@ test('ActiveSandboxFightSetup stays null until customized, then returns a valid 
     ResetSandboxScenarioCache();
     assert.equal(ActiveSandboxFightSetup(), null);
 
+    const sampleClass = registries.classes.ids()[1] || registries.classes.ids()[0];
+    const sampleEnemy = registries.enemies.ids()[0];
     UpdateSandboxScenario({
-        classId: 'rogue',
-        enemyId: 'wanderingSoldier',
+        classId: sampleClass,
+        enemyId: sampleEnemy,
         includeEditedCard: false,
         customActive: true,
     });
     const setup = ActiveSandboxFightSetup();
     assert.ok(setup);
     assert.deepEqual(ValidateFightSetup(setup), []);
-    assert.equal(setup.player.class, 'rogue');
-    assert.equal(setup.enemies[0].enemy, 'wanderingSoldier');
+    assert.equal(setup.player.class, sampleClass);
+    assert.equal(setup.enemies[0].enemy, sampleEnemy);
 });
 
 test('MigrateRetiredPanes upgrades saved X:sandbox well tabs to J without duplicating J', () =>
