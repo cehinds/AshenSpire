@@ -54,24 +54,29 @@
     "$note": "Labels and tooltips for the 1-click trigger recipes in config/cardTriggers.json.",
     "fallbackAttribute": "Attribute",
     "turnEndBlock": {
+      "$note": "End-of-turn Block trigger recipe.",
       "label": "End of turn → Gain 4 Block (1/turn)",
       "tip": "When your turn ends: Gain 4 Block. Once per turn."
     },
     "cardPlayDraw": {
+      "$note": "On-card-played Draw trigger recipe.",
       "label": "On card played → Draw 1 (1/turn)",
       "tip": "When you play a card: Draw 1. Once per turn."
     },
     "damageAttr": {
+      "$note": "On-damage-dealt dynamic attribute trigger recipe; {attribute} is the first attribute from attributes.json.",
       "label": "On damage dealt → Gain +1 {attribute} (2/combat)",
       "tip": "When you deal damage: Gain +1 {attribute} for the fight. Up to 2 times per combat."
     },
     "blockCounter": {
-      "label": "On block gained → Deal 4 Random Enemy (2/turn)",
+      "$note": "On-Block-gained counter damage trigger recipe.",
+      "label": "On Block gained → Deal 4 to random enemy (2/turn)",
       "tip": "When you gain Block: Deal 4 damage to a random enemy. Up to 2 times per turn."
     },
     "turnStartMana": {
-      "label": "Start of turn → Restore 1 Mana (Once/combat)",
-      "tip": "When your turn starts: Restore 1 Mana. Once per combat."
+      "$note": "Start-of-turn MP gain trigger recipe.",
+      "label": "Start of turn → Gain 1 MP (Once/combat)",
+      "tip": "When your turn starts: Gain 1 MP. Once per combat."
     }
   }
 }

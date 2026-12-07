@@ -726,9 +726,9 @@
     "templatesLabel": "Templates",
     "templatesTip": "Insert a ready-made trigger recipe in 1 click",
     "searchTemplates": "Search trigger templates…",
-    "customTextNotice": "Card text is Custom — triggers will not auto-write to CARD TEXT.",
+    "customTextNotice": "Card text is Custom: triggers will not auto-write to Card text.",
     "switchToAuto": "Switch to Auto",
-    "switchToAutoTip": "Switch CARD TEXT to Auto so trigger sentences appear automatically",
+    "switchToAutoTip": "Switch Card text to Auto so trigger sentences appear automatically",
     "switchedToAuto": "Switched Card text to Auto.",
     "expandTrigger": "Expand trigger",
     "collapseTrigger": "Collapse trigger",
@@ -749,9 +749,10 @@
     "everyNthLabel": "Every {n} cards",
     "pctLabel": "{pct}%",
     "warnings": {
-      "emptyEffects": "No effects configured — this trigger does nothing when it fires.",
+      "$note": "Inline validation warnings and 1-click quick-fix button labels on trigger blocks.",
+      "emptyEffects": "No effects configured: this trigger does nothing when it fires.",
       "emptyEffectsFix": "+ Add Block",
-      "untargetedEnemy": "This event has no target enemy — \"Enemy\" target will miss.",
+      "untargetedEnemy": "This event has no target enemy: \"Enemy\" target will miss.",
       "untargetedEnemyFix": "Use Random Enemy",
       "missingAttribute": "Unknown attribute \"{name}\" (not in attributes.json).",
       "missingAttributeEmpty": "Missing attribute on Gain / Change Attribute.",
@@ -775,6 +776,7 @@
     "filterKindCard": "Card tagged",
     "filterKindTarget": "Target tagged",
     "effectGroups": {
+      "$note": "Category headings in the grouped Effects and Triggers effect pickers.",
       "recent": "Recent",
       "damage": "Damage",
       "defense": "Defense",
@@ -786,6 +788,7 @@
       "utility": "Utility"
     },
     "conditions": {
+      "$note": "Quick-condition preset labels in the trigger IF condition picker.",
       "firstCardThisTurn": "First card this turn",
       "firstAttackThisCombat": "First attack this combat",
       "hasBlockSelf": "You have Block",
@@ -795,16 +798,19 @@
       "cardTargetsAllEnemies": "Card targets all enemies"
     },
     "piles": {
+      "$note": "Destination pile names for card-creation effects inside triggers.",
       "draw": "Draw pile",
       "hand": "Hand",
       "discard": "Discard pile",
       "exhaust": "Exhaust pile"
     },
     "conditionGroups": {
+      "$note": "Section headings inside the trigger IF condition picker.",
       "quick": "Quick Conditions",
       "parameterized": "Parameterized"
     },
     "conditionBuilders": {
+      "$note": "Parameterized condition builder entries in the trigger IF condition picker.",
       "ownerStatus": "You have status…",
       "targetStatus": "Target has status…",
       "inStance": "In stance…",
@@ -813,6 +819,7 @@
       "everyNth": "Every Nth card played…"
     },
     "cardTypes": {
+      "$note": "Card type labels shown in cardTypeIs condition chips.",
       "attack": "Attack",
       "skill": "Skill",
       "power": "Power"
@@ -820,6 +827,7 @@
     "stackMinLabel": "≥ {n}",
     "stackMinCompact": "≥{n}",
     "conditionPlaceholders": {
+      "$note": "Input placeholders for numeric condition pickers; {min} and {max} are range bounds.",
       "hpPct": "HP % threshold ({min}-{max})",
       "hpPctShort": "HP % ({min}-{max})",
       "everyNth": "Every N cards ({min}-{max})",
@@ -827,6 +835,7 @@
       "minStacks": "Min stacks"
     },
     "chipUi": {
+      "$note": "Inline editable condition chip prefixes, tooltips, NOT toggle, and ALL/ANY combinator copy.",
       "changeTagTip": "Click to change tag",
       "targetHas": "Target has",
       "youHave": "You have",
@@ -850,6 +859,7 @@
       "combinatorTip": "Toggle whether all conditions must match (AND) or any condition can match (OR)"
     },
     "chipLabels": {
+      "$note": "Readable summary strings for non-tag IF condition chips in triggersModel.",
       "cardIs": "Card is {type}",
       "targetHasStatus": "Target has {status}{min}",
       "ownerHasStatus": "You have {status}{min}",
@@ -860,6 +870,7 @@
       "everyNth": "Every {n} cards played"
     },
     "advancedUi": {
+      "$note": "Labels, tooltips, and aria labels inside the trigger Advanced settings drawer.",
       "chanceLabel": "Chance %",
       "chanceTip": "Trigger fire chance percent (100% = always)",
       "chanceAria": "Trigger chance percent",
