@@ -3,6 +3,7 @@
 // the conflict check catches the change. A silent overwrite fails here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const STORE = new Map();
 globalThis.localStorage ??= {
@@ -67,4 +68,13 @@ test('with a draft the view keeps it and does not refresh over it', () =>
     RecordEdit(FILE, shown, `${shown.text} `);
     assert.equal(NeedsRefresh(FILE, shown), false);
     assert.equal(LoadShown(FILE).text, `${shown.text} `);
+});
+
+test('Code empty-state message spans across both gutter and editor grid columns', () =>
+{
+    const css = readFileSync(
+        new URL('../tools/score-studio/studio/workspace/code/codeDiff.css', import.meta.url),
+        'utf8',
+    );
+    assert.match(css, /\.code-editor\s*>\s*\.empty\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
 });
