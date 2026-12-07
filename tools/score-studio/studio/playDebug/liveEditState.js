@@ -35,7 +35,14 @@ const KIND_LIVE = 'live';
 const TEXT_ROOT = 'workspaceHosted.live';
 const NONE = 0;
 const ONE = 1;
-const { refusals, logLevels, logSource, texts, entryStates } = timing;
+const {
+    refusals,
+    logLevels,
+    logSource,
+    texts,
+    entryStates,
+    draftSync,
+} = timing;
 const ENTRY_KEPT = entryStates.kept;
 const ENTRY_SETTLED = entryStates.settled;
 const ENTRY_REVERTED = entryStates.reverted;
@@ -755,6 +762,36 @@ function onResult(payload)
     );
 }
 
+// Pushes unsaved Studio draft cards (_edited / _custom) into a fresh Playtest fight so designers
+// can test edited cards & triggers immediately without saving or deploying first.
+function syncDraftCardsToFight()
+{
+    if (!draftSync?.enabled || !PlayDebugState().ready)
+    {
+        return;
+    }
+    const drafts = (state.cards ?? []).filter((card) => card && (card._edited || card._custom));
+    if (drafts.length === NONE)
+    {
+        return;
+    }
+    const changes = drafts.map((card) => patchChange(
+        {
+            kind: KIND_CARD,
+            id: card.id,
+        },
+        normalized(KIND_CARD, card),
+    ));
+    SendPlayDebug(patch.toGame.apply, {
+        requestId: draftSync.requestId,
+        changes,
+    });
+    const textKey = drafts.length === ONE
+        ? texts.draftSyncedOne
+        : texts.draftSyncedMany;
+    logLine(logLevels.info, say(textKey, { count: drafts.length }));
+}
+
 // A new fight starts from what the game loaded: a change still open is sent again, otherwise this
 // is the baseline the next edits are measured from.
 function onFight()
@@ -775,6 +812,10 @@ function onFight()
     {
         store.keptAt = NONE;
         CaptureLiveBaseline();
+        if (!loading)
+        {
+            syncDraftCardsToFight();
+        }
         return;
     }
     // A fight value belongs to the fight it was set in; a definition edit stays open.

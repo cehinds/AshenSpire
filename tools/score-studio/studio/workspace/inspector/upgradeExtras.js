@@ -9,6 +9,7 @@ import { TokenLabel } from '../../cardText.js';
 import { BuildCardFace, FaceTextFor } from '../../cardFaceBuild.js';
 import { LiveCardIdFor } from '../../cardModel.js';
 import { IsUpgradeAutoText } from '../../upgradeAutoText.js';
+import { UpgradeDivergesFromBase } from '../../upgradeEdit.js';
 import { UpgradePreview } from '../../upgradePreview.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -17,7 +18,12 @@ import { EffectName } from './effectsViewModel.js';
 import { StudioEdits } from './studioEdits.js';
 import { EditWordsModal } from './textModal.js';
 
-const { tags, classes, glyphs, studioSections } = inspector;
+const {
+    tags,
+    classes,
+    glyphs,
+    studioSections,
+} = inspector;
 const { upgradeExtras } = studioSections;
 const UPGRADE_TEXT = 'workspaceInspector.studio.upgrade';
 
@@ -82,9 +88,10 @@ function autoRow(auto)
                 label: words('custom'),
             },
         ],
-        action: 'upgradeAuto',
+        action: upgradeExtras.actions.auto,
         args: [],
-        changed: 'upgrade.changed',
+        searchable: upgradeExtras.searchable.auto,
+        changed: upgradeExtras.changedKey,
     };
 }
 
@@ -100,8 +107,9 @@ function previewRow(deps)
             : words('off'),
         value: on,
         choices: onOffChoices(),
-        action: 'upgradePreview',
+        action: upgradeExtras.actions.preview,
         args: [],
+        searchable: upgradeExtras.searchable.preview,
         quiet: true,
     };
 }
@@ -140,6 +148,26 @@ function addPicked(card, choices, value)
     StudioEdits.upgradeAdd(card.id, value);
     const picked = choices.find((choice) => choice.value === value);
     ToastWithUndo(words('added', { name: picked?.label ?? value }));
+}
+
+/** 1-click Sync from base link when upgrade.effects or upgrade.triggers diverged from base. */
+export function UpgradeSyncLink(card)
+{
+    if (!UpgradeDivergesFromBase(card))
+    {
+        return null;
+    }
+    const link = AddLink(
+        words('syncLabel'),
+        words('syncTip'),
+        () =>
+        {
+            StudioEdits.upgradeSyncBase(card.id);
+            ToastWithUndo(words('synced'));
+        },
+    );
+    link.classList.add(upgradeExtras.classes.syncLink);
+    return link;
 }
 
 /** The + Add link of the Upgrades label: it adds an effect or status to the upgraded card. */
@@ -209,9 +237,11 @@ export function UpgradeFaceNode(card, deps = DefaultUpgradeDeps)
     {
         return null;
     }
-    const host = El(tags.div, '');
+    const host = El(tags.div, upgradeExtras.classes.faceHost);
     Object.assign(host.style, upgradeExtras.faceStyle);
-    host.append(face);
+    const frame = El(tags.div, upgradeExtras.classes.faceFrame);
+    frame.append(face);
+    host.append(frame);
     return host;
 }
 

@@ -28,7 +28,8 @@
     "newTile": "tile new-tile",
     "newStack": "new-stack",
     "newButton": "ctl new-btn",
-    "modePrefix": "as-"
+    "modePrefix": "as-",
+    "searchEmpty": "is-search-empty"
   },
   "attributes": {
     "key": "key",

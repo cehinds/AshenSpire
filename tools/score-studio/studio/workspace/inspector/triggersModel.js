@@ -1,21 +1,74 @@
-// The adapter for the Triggers section: the card's own triggers as the rows the section draws
-// (event, its first effect, amount, target, the once and per-turn switches). It reads the card
-// and changes nothing.
-import inspector from '../config/inspector.json' with { type: 'json' };
+// The view-model adapter for the Triggers section: turns each trigger into structured
+// WHEN (event), IF (conditions & tag filters), LIMIT (cadence + counts), and DO (effects with
+// full op-specific parameter metadata). Reads the record and changes nothing.
+import { StudioText } from '../../../studioText.js';
+import { ScoreCardEntry } from '../../cardModel.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
+import {
+    AttributeEntries,
+    AttributeLabel,
+    CardLabel,
+    StanceEntries,
+    StanceLabel,
+} from '../../dynamicChoices.js';
+import { TriggerPreviewSentence } from '../../effectText.js';
+import { IsTargetlessOp } from '../../featureDefaults.js';
 import { Capitalise } from '../../studioCore.js';
 import {
+    ConditionVocabWords,
+    EffectiveCombatLimit,
+    EffectiveTurnLimit,
     EventVocabEntries,
+    IfCombinator,
     IfPredicates,
     TagFilterKind,
     TriggerEventPhrase,
+    UnwrapPredicate,
 } from '../../triggerWords.js';
-import { EffectName, StatusName, TargetName } from './effectsViewModel.js';
+import inspector from '../config/inspector.json' with { type: 'json' };
+import {
+    EffectName,
+    StatusName,
+    TargetName,
+} from './effectsViewModel.js';
 
-const { effects } = inspector;
-const { flags, text } = triggerConfig;
+const { effects, triggersSection } = inspector;
+const {
+    fields: effectFields,
+    defaults: effectDefaults,
+    opGroups,
+} = effects;
+const {
+    conditionPredicates,
+    glyphs: triggerGlyphs,
+    conditionRanges,
+    warningConfig,
+    chipLabelIds,
+    subPaths,
+    pathSeparator,
+} = triggersSection;
+const {
+    cadenceModes,
+    text,
+    advanced,
+} = triggerConfig;
+const EFFECT_PREFIX = triggersSection.addPrefixes[0];
+const STATUS_PREFIX = triggersSection.addPrefixes[1];
+const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
+const ENTER_STANCE_OP = opGroups.enterStance;
+const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
+const CARD_REF_OPS = new Set(opGroups.cardRef);
+const CARD_COUNT_OPS = new Set(opGroups.cardCount);
+const RANDOM_FLAG_OPS = new Set(opGroups.randomFlag);
+const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
+const DAMAGE_OP = opGroups.damage;
+const FULL_CHANCE_PCT = advanced.chance.fullPct;
+const CHANCE_FULL_RATIO = 1;
+const MIN_STACKS_DEFAULT = conditionRanges.minStacks.default;
+const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
+const OBJECT_TYPE = text.types.object;
 
-/** The events + Add offers, as { value, label }, in the events vocabulary's picker order. */
+/** The events the trigger picker offers, as { value, label }, in vocabulary picker order. */
 export function TriggerEventChoices()
 {
     return EventVocabEntries()
@@ -29,12 +82,41 @@ export function TriggerEventChoices()
         ));
 }
 
+function signedText(value)
+{
+    return value > 0
+        ? `${triggerGlyphs.plus}${value}`
+        : String(value);
+}
+
+function countFieldFor(effect)
+{
+    if (effect.op === effects.statusOp)
+    {
+        return { field: effects.stacksField, signed: false, rangeKey: effects.stacksField };
+    }
+    if (effect.op === CHANGE_ATTRIBUTE_OP)
+    {
+        return { field: effects.amountField, signed: true, rangeKey: effectFields.signedAmount };
+    }
+    if (CARD_COUNT_OPS.has(effect.op))
+    {
+        return { field: effectFields.count, signed: false, rangeKey: effectFields.count };
+    }
+    if (effect.op === MOVE_ENGAGEMENT_OP)
+    {
+        return { field: effectFields.bands, signed: true, rangeKey: effectFields.bands };
+    }
+    return { field: effects.amountField, signed: false, rangeKey: effects.amountField };
+}
+
 function countOf(effect)
 {
-    const isStatus = effect.op === effects.statusOp;
-    const field = isStatus
-        ? effects.stacksField
-        : effects.amountField;
+    const {
+        field,
+        signed,
+        rangeKey,
+    } = countFieldFor(effect);
     const raw = effect[field];
     if (raw === undefined)
     {
@@ -43,20 +125,44 @@ function countOf(effect)
     const isNumber = Number.isFinite(raw);
     return {
         field,
+        rangeKey,
+        signed,
         value: isNumber
             ? raw
             : null,
-        text: String(raw),
+        text: isNumber && signed
+            ? signedText(raw)
+            : String(raw),
         editable: isNumber,
     };
+}
+
+function featureValueOf(effect)
+{
+    if (effect.op === effects.statusOp && effect.status)
+    {
+        return `${STATUS_PREFIX}${effect.status}`;
+    }
+    return `${EFFECT_PREFIX}${effect.op}`;
 }
 
 function effectPart(effect, doIndex)
 {
     const isStatus = effect.op === effects.statusOp;
-    const hasTarget = effect.target !== undefined;
+    const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
+    const fallbackTarget = hasTarget
+        ? effectDefaults.target
+        : null;
+    const targetValue = effect.target !== undefined
+        ? effect.target
+        : fallbackTarget;
+    const hitsValue = Number.isFinite(effect.hits)
+        ? effect.hits
+        : effectDefaults.hits;
     return {
         doIndex,
+        op: effect.op,
+        featureValue: featureValueOf(effect),
         id: isStatus
             ? effect.status
             : effect.op,
@@ -65,12 +171,46 @@ function effectPart(effect, doIndex)
             ? StatusName(effect.status)
             : EffectName(effect.op),
         count: countOf(effect),
-        target: hasTarget
-            ? effect.target
-            : null,
-        targetText: hasTarget
-            ? TargetName(effect.target)
+        target: targetValue,
+        targetText: targetValue !== null
+            ? TargetName(targetValue)
             : text.noArea,
+        attribute: effect.op === CHANGE_ATTRIBUTE_OP
+            ? (effect.attribute || '')
+            : null,
+        attributeText: effect.op === CHANGE_ATTRIBUTE_OP
+            ? AttributeLabel(effect.attribute)
+            : '',
+        thisTurn: effect.op === CHANGE_ATTRIBUTE_OP
+            ? effect.thisTurn === true
+            : null,
+        statusParam: STATUS_PARAM_OPS.has(effect.op)
+            ? (effect.status || '')
+            : null,
+        statusParamText: STATUS_PARAM_OPS.has(effect.op) && effect.status
+            ? StatusName(effect.status)
+            : '',
+        stance: effect.op === ENTER_STANCE_OP
+            ? (effect.stance || '')
+            : null,
+        stanceText: effect.op === ENTER_STANCE_OP
+            ? StanceLabel(effect.stance)
+            : '',
+        card: CARD_REF_OPS.has(effect.op)
+            ? (effect.card || '')
+            : null,
+        cardText: CARD_REF_OPS.has(effect.op)
+            ? CardLabel(effect.card)
+            : '',
+        pile: CARD_COUNT_OPS.has(effect.op)
+            ? (effect.pile || effectDefaults.pile)
+            : null,
+        hits: effect.op === DAMAGE_OP
+            ? hitsValue
+            : null,
+        random: RANDOM_FLAG_OPS.has(effect.op)
+            ? Boolean(effect.random)
+            : null,
     };
 }
 
@@ -78,31 +218,306 @@ function effectPart(effect, doIndex)
 function filtersOf(trigger)
 {
     return IfPredicates(trigger)
-        .map((predicate, position) => (
-            {
+        .map((predicate, position) =>
+        {
+            const { negated, inner } = UnwrapPredicate(predicate);
+            return {
                 position,
-                kind: TagFilterKind(predicate),
-                tag: predicate.tag,
-            }
-        ))
+                negated,
+                kind: TagFilterKind(inner),
+                tag: inner?.tag,
+            };
+        })
         .filter((filter) => filter.kind !== undefined);
 }
 
-function rowOf(trigger, index)
+function chipLabelWord(key, tokens)
 {
+    const fullKey = [
+        triggersSection.textPath,
+        subPaths.chipLabels,
+        key,
+    ].join(pathSeparator);
+    return StudioText(fullKey, tokens);
+}
+
+function conditionLabel(predicate)
+{
+    if (!predicate || typeof predicate !== OBJECT_TYPE)
+    {
+        return text.noArea;
+    }
+    if (predicate.p === conditionPredicates.cardTypeIs && predicate.type)
+    {
+        return chipLabelWord(chipLabelIds.cardIs, { type: Capitalise(predicate.type) });
+    }
+    if (predicate.p === conditionPredicates.hasStatus && predicate.status)
+    {
+        const min = Number.isInteger(predicate.atLeast) && predicate.atLeast > MIN_STACKS_DEFAULT
+            ? chipLabelWord(chipLabelIds.statusMinSuffix, { count: predicate.atLeast })
+            : text.noArea;
+        const key = predicate.of === conditionPredicates.target
+            ? chipLabelIds.targetHasStatus
+            : chipLabelIds.ownerHasStatus;
+        return chipLabelWord(key, {
+            status: StatusName(predicate.status),
+            min,
+        });
+    }
+    if (predicate.p === conditionPredicates.inStance && predicate.stance)
+    {
+        return chipLabelWord(chipLabelIds.inStance, { stance: StanceLabel(predicate.stance) });
+    }
+    if (predicate.p === conditionPredicates.hpBelowPct && Number.isFinite(predicate.pct))
+    {
+        const key = predicate.of === conditionPredicates.target
+            ? chipLabelIds.targetHpBelow
+            : chipLabelIds.ownerHpBelow;
+        return chipLabelWord(key, { pct: predicate.pct });
+    }
+    if (predicate.p === conditionPredicates.everyNthCardThisCombat && Number.isFinite(predicate.n))
+    {
+        return chipLabelWord(chipLabelIds.everyNth, { n: predicate.n });
+    }
+    const vocab = ConditionVocabWords(predicate.p);
+    return Capitalise(vocab || predicate.p);
+}
+
+function conditionsOf(trigger)
+{
+    return IfPredicates(trigger).map((predicate, position) =>
+    {
+        const { negated, inner } = UnwrapPredicate(predicate);
+        const kind = TagFilterKind(inner);
+        return {
+            position,
+            predicate,
+            negated,
+            isTagFilter: kind !== undefined,
+            kind: kind ?? null,
+            tag: inner?.tag ?? null,
+            label: kind !== undefined
+                ? inner.tag
+                : conditionLabel(inner),
+        };
+    });
+}
+
+function limitOf(trigger)
+{
+    const combatLimit = EffectiveCombatLimit(trigger);
+    const turnLimit = EffectiveTurnLimit(trigger);
+    if (combatLimit !== null && turnLimit !== null)
+    {
+        if (combatLimit <= turnLimit)
+        {
+            return {
+                mode: cadenceModes.perCombat,
+                perTurn: null,
+                perCombat: combatLimit,
+            };
+        }
+        return {
+            mode: cadenceModes.both,
+            perTurn: turnLimit,
+            perCombat: combatLimit,
+        };
+    }
+    if (combatLimit !== null)
+    {
+        return {
+            mode: cadenceModes.perCombat,
+            perTurn: null,
+            perCombat: combatLimit,
+        };
+    }
+    if (turnLimit !== null)
+    {
+        return {
+            mode: cadenceModes.perTurn,
+            perTurn: turnLimit,
+            perCombat: null,
+        };
+    }
+    return {
+        mode: cadenceModes.unlimited,
+        perTurn: null,
+        perCombat: null,
+    };
+}
+
+function advancedOf(trigger)
+{
+    const hasChance = Number.isFinite(trigger.chance)
+        && trigger.chance >= 0
+        && trigger.chance < CHANCE_FULL_RATIO;
+    const chancePct = hasChance
+        ? Math.round(trigger.chance * FULL_CHANCE_PCT)
+        : FULL_CHANCE_PCT;
+    const limitPerAction = Number.isInteger(trigger.limitPerAction) && trigger.limitPerAction >= 1
+        ? trigger.limitPerAction
+        : null;
+    const priority = Number.isInteger(trigger.priority) && trigger.priority !== 0
+        ? trigger.priority
+        : 0;
+    return {
+        chancePct,
+        limitPerAction,
+        priority,
+        hasAny: hasChance || limitPerAction !== null || priority !== 0,
+    };
+}
+
+function triggerCpDelta(def, index)
+{
+    if (!def?.id || !Array.isArray(def.triggers))
+    {
+        return null;
+    }
+    try
+    {
+        const withAll = ScoreCardEntry(def)?.cp;
+        const withoutOne = ScoreCardEntry({
+            ...def,
+            triggers: def.triggers.filter((own, at) => at !== index),
+        })?.cp;
+        if (!Number.isFinite(withAll) || !Number.isFinite(withoutOne))
+        {
+            return null;
+        }
+        return Math.round(withAll - withoutOne);
+    }
+    catch
+    {
+        return null;
+    }
+}
+
+function warningWords(key, tokens)
+{
+    const fullKey = [
+        triggersSection.textPath,
+        subPaths.warnings,
+        key,
+    ].join(pathSeparator);
+    return StudioText(fullKey, tokens);
+}
+
+function warningsOf(trigger)
+{
+    const warnings = [];
+    const effectsList = trigger.do || [];
+    const {
+        codes,
+        actions,
+        wordIds: warnWords,
+    } = warningConfig;
+    if (!effectsList.length)
+    {
+        warnings.push({
+            code: codes.emptyEffects,
+            message: warningWords(warnWords.emptyEffects),
+            fixLabel: warningWords(warnWords.emptyEffectsFix),
+            fix: {
+                action: actions.addEffect,
+                featureValue: warningConfig.defaultEffect,
+            },
+        });
+    }
+    const attributes = AttributeEntries();
+    const attrIds = new Set(attributes.map((entry) => entry.id));
+    const stances = StanceEntries();
+    const stanceIds = new Set(stances.map((entry) => entry.id));
+    effectsList.forEach((effect, doIndex) =>
+    {
+        if (UNTARGETED_EVENTS.has(trigger.on) && effect.target === warningConfig.enemyTarget)
+        {
+            warnings.push({
+                code: codes.untargetedEnemy,
+                message: warningWords(warnWords.untargetedEnemy),
+                fixLabel: warningWords(warnWords.untargetedEnemyFix),
+                fix: {
+                    action: actions.setTarget,
+                    doIndex,
+                    target: warningConfig.fallbackEnemyTarget,
+                },
+            });
+        }
+        const isMissingAttr = effect.op === CHANGE_ATTRIBUTE_OP
+            && (!effect.attribute || !attrIds.has(effect.attribute));
+        if (isMissingAttr)
+        {
+            const firstAttr = attributes[0];
+            const firstAttrName = firstAttr?.label || firstAttr?.id;
+            warnings.push({
+                code: codes.missingAttribute,
+                message: effect.attribute
+                    ? warningWords(warnWords.missingAttribute, { name: effect.attribute })
+                    : warningWords(warnWords.missingAttributeEmpty),
+                fixLabel: firstAttr
+                    ? warningWords(warnWords.missingAttributeFix, { name: firstAttrName })
+                    : null,
+                fix: firstAttr
+                    ? {
+                        action: actions.setField,
+                        doIndex,
+                        field: warningConfig.attributeField,
+                        value: firstAttr.id,
+                    }
+                    : null,
+            });
+        }
+        const isMissingStance = effect.op === ENTER_STANCE_OP
+            && (!effect.stance || !stanceIds.has(effect.stance));
+        if (isMissingStance)
+        {
+            const firstStance = stances[0];
+            const firstStanceName = firstStance?.name || firstStance?.id;
+            warnings.push({
+                code: codes.missingStance,
+                message: effect.stance
+                    ? warningWords(warnWords.missingStance, { name: effect.stance })
+                    : warningWords(warnWords.missingStanceEmpty),
+                fixLabel: firstStance
+                    ? warningWords(warnWords.missingStanceFix, { name: firstStanceName })
+                    : null,
+                fix: firstStance
+                    ? {
+                        action: actions.setField,
+                        doIndex,
+                        field: warningConfig.stanceField,
+                        value: firstStance.id,
+                    }
+                    : null,
+            });
+        }
+    });
+    return warnings;
+}
+
+function rowOf(def, trigger, index)
+{
+    const limit = limitOf(trigger);
     return {
         index,
         eventId: trigger.on,
         eventText: Capitalise(TriggerEventPhrase(trigger.on)),
         effects: (trigger.do || []).map(effectPart),
         filters: filtersOf(trigger),
-        once: Boolean(trigger[flags.once]),
-        perTurn: trigger[flags.perTurn] != null,
+        conditions: conditionsOf(trigger),
+        combinator: IfCombinator(trigger),
+        limit,
+        advanced: advancedOf(trigger),
+        warnings: warningsOf(trigger),
+        cpDelta: triggerCpDelta(def, index),
+        previewText: TriggerPreviewSentence(def, trigger),
+        once: limit.mode === cadenceModes.perCombat && limit.perCombat === 1,
+        perTurn: limit.perTurn !== null,
     };
 }
 
-/** One row per trigger the card carries; none for no card. */
+/** One structured view-model row per trigger the record carries; none for no record. */
 export function TriggerRows(def)
 {
-    return (def?.triggers || []).map(rowOf);
+    return (def?.triggers || []).map((trigger, index) => rowOf(def, trigger, index));
 }

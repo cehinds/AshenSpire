@@ -1,0 +1,630 @@
+/* Structured Card Trigger Editor: WHEN / IF / LIMIT / THEN anatomy with visibly interactive controls. */
+.trigger-block {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.trigger-section {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  min-width: 0;
+}
+
+.trigger-when {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.trigger-when-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trigger-when-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trigger-collapse-btn {
+  width: 18px;
+  height: 20px;
+  font-size: 11px;
+}
+
+.trigger-collapsed-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.trigger-cp-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #9db9ff;
+  background: var(--accent-soft);
+  padding: 1px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+  margin-right: 2px;
+}
+
+.trigger-block.is-collapsed {
+  padding: 6px 8px;
+}
+
+.trigger-chip.is-negated {
+  border-color: rgba(229, 103, 95, 0.5);
+  background: rgba(229, 103, 95, 0.08);
+}
+
+.trigger-chip-not {
+  border: 1px solid #353c4f;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 4px;
+  height: 16px;
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.trigger-chip-not:hover {
+  color: var(--fg);
+  border-color: var(--amber);
+}
+
+.trigger-chip-not.on {
+  color: #fff;
+  background: rgba(229, 103, 95, 0.75);
+  border-color: var(--red);
+}
+
+.trigger-limit-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trigger-advanced-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: rgba(18, 20, 26, 0.55);
+  border: 1px solid rgba(53, 60, 79, 0.75);
+}
+
+.trigger-adv-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.trigger-preview-line {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 4px 6px 0;
+  border-top: 1px dashed rgba(53, 60, 79, 0.7);
+  line-height: 1.35;
+}
+
+/* Shared inline numeric stepper (- | input | +) used by Effects and Triggers */
+.inline-stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid #353c4f;
+  background: var(--panel);
+  overflow: hidden;
+  flex: none;
+}
+
+.inline-stepper:hover,
+.inline-stepper:focus-within {
+  border-color: var(--accent);
+}
+
+.inline-step-btn {
+  width: 20px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.inline-step-btn:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--accent-soft);
+}
+
+.inline-step-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.inline-step-input {
+  width: 34px;
+  height: 100%;
+  border: 0;
+  border-left: 1px solid rgba(53, 60, 79, 0.7);
+  border-right: 1px solid rgba(53, 60, 79, 0.7);
+  background: transparent;
+  color: #8be0b6;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 2px;
+  outline: none;
+}
+
+.inline-step-readonly {
+  padding: 0 7px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.effect-row.is-unified-effect {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--control-h);
+  padding-top: 3px;
+  padding-bottom: 3px;
+  gap: 4px;
+}
+
+.effect-row .effect-attr-pick {
+  color: #f2c94c;
+}
+
+/* Click-to-edit condition chip params */
+.trigger-chip-prefix {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.trigger-chip-param {
+  border: 0;
+  background: rgba(91, 140, 255, 0.14);
+  color: #d7e4ff;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trigger-chip-param:hover {
+  background: rgba(91, 140, 255, 0.28);
+  color: #fff;
+}
+
+/* Contextual engine warnings + 1-click quick fixes */
+.trigger-warnings {
+  display: grid;
+  gap: 4px;
+}
+
+.trigger-warning-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(224, 168, 74, 0.45);
+  color: #f3ca7a;
+  font-size: 11.5px;
+}
+
+.trigger-warning-text {
+  flex: 1 1 180px;
+}
+
+.trigger-warning-fix {
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(224, 168, 74, 0.6);
+  background: rgba(224, 168, 74, 0.18);
+  color: #fff3d1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trigger-warning-fix:hover {
+  background: rgba(224, 168, 74, 0.35);
+}
+
+.trigger-do {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+
+.trigger-do-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.trigger-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex: none;
+  margin-top: 2px;
+}
+
+.trigger-when .trigger-badge,
+.trigger-do-head .trigger-badge {
+  margin-top: 0;
+}
+
+.trigger-badge.is-when {
+  background: var(--accent-soft);
+  color: #9db9ff;
+}
+
+.trigger-badge.is-if {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.trigger-badge.is-limit {
+  background: var(--violet-soft);
+  color: #c5a8ff;
+}
+
+.trigger-badge.is-do {
+  background: var(--green-soft);
+  color: #8be0b6;
+}
+
+/* Visibly interactive trigger controls (never muted or static-looking). */
+.trigger-block .ctl.trigger-ctl,
+.trigger-add-footer.ctl.trigger-ctl {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 12px;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid #353c4f;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.trigger-block .ctl.trigger-ctl:hover,
+.trigger-add-footer.ctl.trigger-ctl:hover {
+  border-color: var(--accent);
+  background: #252b3b;
+}
+
+.trigger-block .ctl.trigger-ctl:focus-visible,
+.trigger-add-footer.ctl.trigger-ctl:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.trigger-block .ctl.trigger-event-pick {
+  font-weight: 600;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.trigger-block .ctl.trigger-effect-pick {
+  font-weight: 600;
+  color: #d7e4ff;
+  border-color: #3d4b6b;
+}
+
+.trigger-block .ctl.trigger-num-pick {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: #8be0b6;
+}
+
+.trigger-block .ctl.trigger-attr-pick {
+  color: #f2c94c;
+  border-color: rgba(224, 168, 74, 0.35);
+}
+
+.trigger-block .ctl.trigger-add-effect,
+.trigger-block .ctl.trigger-add-chip,
+.trigger-add-footer.ctl.trigger-ctl {
+  color: #9db9ff;
+  border-style: dashed;
+  border-color: #3b4662;
+  background: transparent;
+}
+
+.trigger-block .ctl.trigger-add-effect:hover,
+.trigger-block .ctl.trigger-add-chip:hover,
+.trigger-add-footer.ctl.trigger-ctl:hover {
+  background: var(--accent-soft);
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.trigger-add-footer.ctl.trigger-ctl {
+  justify-content: center;
+  width: fit-content;
+  margin-top: 2px;
+}
+
+/* Conditions & tag filter chips */
+.trigger-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trigger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid #353c4f;
+  font-size: 11.5px;
+  color: var(--fg);
+  max-width: 100%;
+}
+
+.trigger-chip-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trigger-chip-x {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 3px;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.trigger-chip-x:hover {
+  color: var(--red);
+  background: rgba(229, 103, 95, 0.14);
+}
+
+/* Limit cadence + numeric inputs */
+.trigger-limit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trigger-limit-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.trigger-limit-text {
+  white-space: nowrap;
+}
+
+.trigger-block input.ctl.trigger-limit-input {
+  width: 52px;
+  height: 24px;
+  padding: 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid #353c4f;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.trigger-block input.ctl.trigger-limit-input:hover,
+.trigger-block input.ctl.trigger-limit-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Triggered effects sub-list */
+.trigger-effects-list {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.trigger-effect-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: rgba(18, 20, 26, 0.55);
+  border: 1px solid rgba(53, 60, 79, 0.7);
+  min-width: 0;
+}
+
+.trigger-effect-params {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.trigger-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.trigger-icon-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.trigger-icon-btn:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--panel);
+  border-color: #353c4f;
+}
+
+.trigger-icon-btn.is-danger:hover:not(:disabled) {
+  color: var(--red);
+  background: rgba(229, 103, 95, 0.14);
+  border-color: rgba(229, 103, 95, 0.4);
+}
+
+.trigger-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.trigger-block .ctl.trigger-ctl.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: #d7e4ff;
+}
+
+.trigger-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.trigger-custom-text-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(91, 140, 255, 0.12);
+  border: 1px solid rgba(91, 140, 255, 0.38);
+  color: #c9dbff;
+  font-size: 11.5px;
+}
+
+.trigger-custom-text-msg {
+  flex: 1 1 180px;
+}
+
+.trigger-custom-text-btn {
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(91, 140, 255, 0.6);
+  background: rgba(91, 140, 255, 0.22);
+  color: #eef4ff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trigger-custom-text-btn:hover {
+  background: rgba(91, 140, 255, 0.36);
+  border-color: var(--accent);
+}
+
+/* Upgrades card face preview: keeps game card CSS via .face and sizes cleanly inside Inspector */
+.upgrade-face-frame {
+  position: relative;
+  width: 210px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.upgrade-face-frame > .card {
+  width: 100%;
+  height: 100%;
+}
+
+/* Keep key Inspector action links always visible without needing hover */
+.rows .add-link.always-visible,
+.rows .add-link.upgrade-sync-link {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Collapse 0-match Gallery dropzones while a search query is active */
+.tiles.is-search-empty {
+  display: none;
+}

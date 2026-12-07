@@ -31,7 +31,15 @@ import {
     MatchesCharacterGalleryFilter,
 } from '../character/characterGalleryFilter.js';
 
-const { classes, tags, selectors, modes, kinds, limits, layout } = gallery;
+const {
+    classes,
+    tags,
+    selectors,
+    modes,
+    kinds,
+    limits,
+    layout,
+} = gallery;
 const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
 const { cards: CARDS_VIEW, list: LIST_VIEW } = galleryViews.views;
 const LIST_WIDTHS = galleryViews.list.widthsProperty;
@@ -161,6 +169,8 @@ export function FillTiles(tiles, kindList, head)
     {
         count.textContent = String(rows.length);
     }
+    const searchEmpty = Boolean(String(view.query || '').trim()) && rows.length === 0;
+    tiles.classList.toggle(classes.searchEmpty, searchEmpty);
 }
 
 /** The pane id of a gallery section node or docked section pane, as its kind. */

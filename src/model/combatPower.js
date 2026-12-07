@@ -439,7 +439,8 @@ export function PropertyValue(rule, scoring = GetActiveScoring()) {
   let v = 0;
   for (const t of rule.triggers || []) {
     let f = freq[t.on] ?? PT.defaultFrequency;
-    if (t.once) f = Math.min(f, PT.onceCap);
+    if (t.perCombat) f = Math.min(f, t.perCombat);
+    else if (t.once) f = Math.min(f, PT.onceCap);
     if (t.perTurn) f = Math.min(f, t.perTurn * S.model.R);
     if (Number.isFinite(t.everyNth) && t.everyNth > 1) f /= t.everyNth;
     else if (t.cond) f *= PT.conditionalFactor;

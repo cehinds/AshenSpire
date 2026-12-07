@@ -1,5 +1,12 @@
 // Unity-style 3-column Combat Backdrop, Viewport Mask, Looping Layer & Map Seat/Node-Tag Studio
-// pane (X:backdrops) for Score Studio.
+// V2 pane (X:backdrops):
+// - Toolbar: Scene picker, Viewport presets, Split Playtest, A/B Stock Compare, Undo/Redo,
+//   clickable Unsaved Diff modal, Play/Pause Loop, Reset Scene, View JSON, Save JSON, Test Live.
+// - Left: Unity Layer Stack with art thumbnails, Eye/Solo(S)/Lock, drag-reorder & asset/image drop.
+// - Center: Stage Tool bar (Camera Crop / Move Layer, Fighter/HUD Safe Zones, Multi-Aspect,
+//   50% Seam Check, Parallax Pan Scrub), 4-corner resize & Move Layer <canvas>, Camera limits,
+//   and Multi-Tag + Extra-Layer Rules Editor with live weighted % Node Simulator.
+// - Right: Selected Layer Inspector, Pre-Save Contract Check, Code links, and Live Backdrop JSON.
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -17,16 +24,23 @@ import {
 } from './backdropCatalogModel.js';
 import {
     ActiveBackdropScene,
+    BackdropStudioDiff,
     BackdropStudioState,
+    BackdropStudioValidationIssues,
+    CanRedoBackdropStudio,
+    CanUndoBackdropStudio,
     CurrentBackdropOverrideTable,
     MutateBackdropScene,
     PatchBackdropUi,
     PushBackdropLive,
+    RedoBackdropStudio,
     ResetBackdropScene,
     SaveBackdropOverridesToDisk,
     SelectBackdropScene,
+    SplitBackdropStudioBesidePlaytest,
     SubscribeBackdropStudio,
     TestBackdropInCombat,
+    ToggleSoloBackdropLayer,
     UndoBackdropStudio,
 } from './backdropStudioStore.js';
 import { CreateBackdropStageCanvas } from './backdropStudioStage.js';
@@ -36,12 +50,17 @@ import textKeys from './backdropStudioTextKeys.json' with { type: 'json' };
 
 const {
     codeFiles,
+    tools: toolIds,
+    defaults,
     stacks,
+    stackIds,
     motionModes,
     motionIds,
     layerRoles,
     viewportPresets,
     limits,
+    shortcuts,
+    diff: diffCfg,
     dragMime,
     events,
     tags,
@@ -57,7 +76,11 @@ const {
     layers: lKeys,
     stage: stKeys,
     inspector: iKeys,
+    diffModal: dKeys,
 } = textKeys;
+
+const ZERO = defaults.zero;
+const ONE = defaults.one;
 
 let hostBody = null;
 let subscribed = false;
@@ -130,6 +153,63 @@ function buildRangeControl(labelText, value, min, max, step, onChange)
     return wrap;
 }
 
+function openDiffDialog(sceneId)
+{
+    const rows = BackdropStudioDiff();
+    const dlg = El(tags.dialog, classes.diffDialog);
+    const head = El(tags.div, classes.panelHead);
+    head.append(
+        El(tags.span, classes.panelTitle, textOf(dKeys.title)),
+        btn(textOf(dKeys.close), classes.btn, () =>
+        {
+            dlg.close();
+            dlg.remove();
+        }),
+    );
+    const list = El(tags.div, classes.diffList);
+    if (!rows.length)
+    {
+        list.append(El(tags.div, classes.muted, textOf(dKeys.empty)));
+    }
+    else
+    {
+        for (const row of rows)
+        {
+            const line = El(tags.div, classes.diffRow);
+            line.classList.toggle(classes.diffAdded, row.kind === diffCfg.added);
+            line.classList.toggle(classes.diffRemoved, row.kind === diffCfg.removed);
+            line.classList.toggle(classes.diffChanged, row.kind === diffCfg.changed);
+            line.append(
+                El(tags.span, classes.badgeAccent, row.kind),
+                El(tags.span, classes.assetName, row.path),
+            );
+            list.append(line);
+        }
+    }
+    const foot = El(tags.div, classes.toolbarGroup);
+    foot.append(
+        btn(textOf(dKeys.saveNow), classes.primaryBtn, async () =>
+        {
+            const res = await SaveBackdropOverridesToDisk();
+            PushBackdropLive();
+            dlg.close();
+            dlg.remove();
+            const key = res.savedToFile
+                ? tbKeys.savedToast
+                : tbKeys.savedDraftToast;
+            WorkspaceToast(textOf(key, { scene: sceneId }), null);
+        }),
+        btn(textOf(dKeys.close), classes.btn, () =>
+        {
+            dlg.close();
+            dlg.remove();
+        }),
+    );
+    dlg.append(head, list, foot);
+    document.body.append(dlg);
+    dlg.showModal();
+}
+
 function buildToolbar(state)
 {
     const bar = El(tags.div, classes.toolbar);
@@ -163,14 +243,38 @@ function buildToolbar(state)
                 draft.viewport.width = preset.width;
                 draft.viewport.height = preset.height;
             });
-            PushBackdropLive();
         });
         pBtn.dataset[attributes.presetId] = preset.id;
         pBtn.classList.toggle(classes.active, state.presetId === preset.id);
         presetPills.append(pBtn);
     }
-    const tools = El(tags.div, classes.toolbarGroup);
-    tools.append(
+
+    const toolsGroup = El(tags.div, classes.toolbarGroup);
+    const diffCount = BackdropStudioDiff().length;
+    if (diffCount > ZERO)
+    {
+        toolsGroup.append(
+            btn(
+                textOf(tbKeys.unsavedBadge, { count: diffCount }),
+                classes.warnBtn,
+                () => openDiffDialog(state.sceneId),
+                textOf(tbKeys.unsavedTip),
+            ),
+        );
+    }
+    const compareBtn = btn(
+        [glyphs.compare, textOf(tbKeys.compareStock)].join(separators.space),
+        classes.pillBtn,
+        () => PatchBackdropUi({ compareStock: !state.compareStock }),
+        textOf(tbKeys.compareStockTip),
+    );
+    compareBtn.classList.toggle(classes.active, Boolean(state.compareStock));
+    const undoBtn = btn(glyphs.undo, classes.btn, () => UndoBackdropStudio(), textOf(tbKeys.undo));
+    undoBtn.disabled = !CanUndoBackdropStudio();
+    const redoBtn = btn(glyphs.redo, classes.btn, () => RedoBackdropStudio(), textOf(tbKeys.redo));
+    redoBtn.disabled = !CanRedoBackdropStudio();
+
+    toolsGroup.append(
         btn(
             state.playingLoop
                 ? textOf(tbKeys.pauseScroll)
@@ -178,12 +282,23 @@ function buildToolbar(state)
             classes.btn,
             () => PatchBackdropUi({ playingLoop: !state.playingLoop }),
         ),
-        btn(glyphs.undo, classes.btn, () => UndoBackdropStudio(), textOf(tbKeys.undo)),
+        compareBtn,
+        btn(
+            [glyphs.split, textOf(tbKeys.splitPlaytest)].join(separators.space),
+            classes.btn,
+            () =>
+            {
+                SplitBackdropStudioBesidePlaytest();
+                WorkspaceToast(textOf(tbKeys.splitToast), null);
+            },
+            textOf(tbKeys.splitPlaytestTip),
+        ),
+        undoBtn,
+        redoBtn,
         btn(textOf(tbKeys.resetScene), classes.btn, () =>
         {
             if (ResetBackdropScene(state.sceneId))
             {
-                PushBackdropLive();
                 WorkspaceToast(textOf(tbKeys.resetToast, { scene: state.sceneId }), null);
             }
         }),
@@ -206,7 +321,7 @@ function buildToolbar(state)
             WorkspaceToast(textOf(tbKeys.pushedLiveToast, { scene: state.sceneId }), null);
         }),
     );
-    bar.append(picker, presetPills, tools);
+    bar.append(picker, presetPills, toolsGroup);
     return bar;
 }
 
@@ -222,35 +337,34 @@ async function addDroppedAssetLayer(dataTransfer)
             {
                 MutateBackdropScene((draft) =>
                 {
-                    const idx = draft.layers.length + 1;
+                    const idx = draft.layers.length + ONE;
                     const id = [strings.defaultLayerPrefix, idx].join(strings.empty);
                     draft.layers.push({
                         id,
                         label: parsed.label || id,
                         asset: parsed.asset,
-                        role: parsed.role || layerRoles[0],
-                        stack: config.stackIds.rear,
+                        role: parsed.role || layerRoles[ZERO],
+                        stack: stackIds.rear,
                         motionMode: motionIds.fixed,
-                        visible: true,
-                        locked: false,
-                        opacity: 1,
-                        scale: 1,
-                        offsetX: 0,
-                        offsetY: 0,
-                        parallaxDepth: 0,
-                        clipToViewport: true,
+                        visible: defaults.visible,
+                        locked: defaults.locked,
+                        opacity: defaults.opacity,
+                        scale: defaults.scale,
+                        offsetX: defaults.offsetX,
+                        offsetY: defaults.offsetY,
+                        parallaxDepth: defaults.parallaxDepth,
+                        clipToViewport: defaults.clipToViewport,
                         loop: {
                             durationMs: limits.defaultDuration,
                             speedX: limits.defaultLoopSpeedX,
-                            speedY: 0,
-                            repeatX: true,
-                            repeatY: false,
+                            speedY: ZERO,
+                            repeatX: defaults.repeatX,
+                            repeatY: defaults.repeatY,
                             tileSize: limits.defaultTileSize,
                         },
                     });
                     PatchBackdropUi({ selectedLayerId: id });
                 });
-                PushBackdropLive();
                 WorkspaceToast(textOf(lKeys.addedToast, { name: parsed.label || parsed.asset }), null);
                 return;
             }
@@ -260,7 +374,7 @@ async function addDroppedAssetLayer(dataTransfer)
             return;
         }
     }
-    const file = dataTransfer?.files?.[0];
+    const file = dataTransfer?.files?.[ZERO];
     if (!file)
     {
         return;
@@ -277,39 +391,38 @@ async function addDroppedAssetLayer(dataTransfer)
         : (uploaded.dataUrl || uploaded.file);
     MutateBackdropScene((draft) =>
     {
-        const idx = draft.layers.length + 1;
+        const idx = draft.layers.length + ONE;
         const id = [strings.defaultLayerPrefix, idx].join(strings.empty);
         draft.layers.push({
             id,
             label: file.name,
             asset,
-            role: layerRoles[0],
-            stack: config.stackIds.rear,
+            role: layerRoles[ZERO],
+            stack: stackIds.rear,
             motionMode: motionIds.loop,
-            visible: true,
-            locked: false,
-            opacity: 1,
-            scale: 1,
-            offsetX: 0,
-            offsetY: 0,
-            parallaxDepth: 0,
-            clipToViewport: true,
+            visible: defaults.visible,
+            locked: defaults.locked,
+            opacity: defaults.opacity,
+            scale: defaults.scale,
+            offsetX: defaults.offsetX,
+            offsetY: defaults.offsetY,
+            parallaxDepth: defaults.parallaxDepth,
+            clipToViewport: defaults.clipToViewport,
             loop: {
                 durationMs: limits.defaultDuration,
                 speedX: limits.defaultLoopSpeedX,
-                speedY: 0,
-                repeatX: true,
-                repeatY: false,
+                speedY: ZERO,
+                repeatX: defaults.repeatX,
+                repeatY: defaults.repeatY,
                 tileSize: limits.defaultTileSize,
             },
         });
         PatchBackdropUi({ selectedLayerId: id });
     });
-    PushBackdropLive();
     WorkspaceToast(textOf(lKeys.addedToast, { name: file.name }), null);
 }
 
-function buildLayerRow(layer, index, selectedId)
+function buildLayerRow(layer, index, selectedId, soloLayerId)
 {
     const row = El(tags.div, classes.layerRow);
     row.dataset[attributes.layerId] = layer.id;
@@ -340,19 +453,30 @@ function buildLayerRow(layer, index, selectedId)
             {
                 MutateBackdropScene((draft) =>
                 {
-                    const [moved] = draft.layers.splice(fromIdx, 1);
+                    const [moved] = draft.layers.splice(fromIdx, ONE);
                     if (moved)
                     {
-                        draft.layers.splice(index, 0, moved);
+                        draft.layers.splice(index, ZERO, moved);
                     }
                 });
-                PushBackdropLive();
                 WorkspaceToast(textOf(lKeys.reorderedToast), null);
             }
             return;
         }
         await addDroppedAssetLayer(event.dataTransfer);
     });
+    const thumb = El(tags.div, classes.layerThumb);
+    if (layer.asset)
+    {
+        const img = El(tags.img, strings.empty);
+        img.src = layer.asset;
+        img.alt = layer.label || layer.id;
+        img.addEventListener(events.error, () =>
+        {
+            img.hidden = true;
+        });
+        thumb.append(img);
+    }
     const visBtn = btn(
         layer.visible === false ? glyphs.eyeOff : glyphs.eye,
         classes.iconBtn,
@@ -365,9 +489,15 @@ function buildLayerRow(layer, index, selectedId)
                     draft.layers[index].visible = draft.layers[index].visible === false;
                 }
             });
-            PushBackdropLive();
         },
     );
+    const soloBtn = btn(
+        glyphs.solo,
+        classes.iconBtn,
+        () => ToggleSoloBackdropLayer(layer.id),
+        textOf(lKeys.soloTip),
+    );
+    soloBtn.classList.toggle(classes.active, soloLayerId === layer.id);
     const lockBtn = btn(
         layer.locked ? glyphs.lock : glyphs.unlock,
         classes.iconBtn,
@@ -393,14 +523,13 @@ function buildLayerRow(layer, index, selectedId)
     {
         MutateBackdropScene((draft) =>
         {
-            if (draft.layers.length > 1)
+            if (draft.layers.length > ONE)
             {
-                draft.layers.splice(index, 1);
+                draft.layers.splice(index, ONE);
             }
         });
-        PushBackdropLive();
     });
-    row.append(visBtn, lockBtn, main, rmBtn);
+    row.append(thumb, visBtn, soloBtn, lockBtn, main, rmBtn);
     return row;
 }
 
@@ -415,35 +544,34 @@ function buildLeftColumn(state, scene, selectedLayer)
         {
             MutateBackdropScene((draft) =>
             {
-                const idx = draft.layers.length + 1;
+                const idx = draft.layers.length + ONE;
                 const id = [strings.defaultLayerPrefix, idx].join(strings.empty);
                 draft.layers.push({
                     id,
                     label: textOf(lKeys.newLayerName, { index: idx }),
-                    asset: draft.layers[0]?.asset || strings.empty,
-                    role: layerRoles[0],
-                    stack: config.stackIds.rear,
+                    asset: draft.layers[ZERO]?.asset || strings.empty,
+                    role: layerRoles[ZERO],
+                    stack: stackIds.rear,
                     motionMode: motionIds.loop,
-                    visible: true,
-                    locked: false,
-                    opacity: 1,
-                    scale: 1,
-                    offsetX: 0,
-                    offsetY: 0,
-                    parallaxDepth: 0,
-                    clipToViewport: true,
+                    visible: defaults.visible,
+                    locked: defaults.locked,
+                    opacity: defaults.opacity,
+                    scale: defaults.scale,
+                    offsetX: defaults.offsetX,
+                    offsetY: defaults.offsetY,
+                    parallaxDepth: defaults.parallaxDepth,
+                    clipToViewport: defaults.clipToViewport,
                     loop: {
                         durationMs: limits.defaultDuration,
                         speedX: limits.defaultLoopSpeedX,
-                        speedY: 0,
-                        repeatX: true,
-                        repeatY: false,
+                        speedY: ZERO,
+                        repeatX: defaults.repeatX,
+                        repeatY: defaults.repeatY,
                         tileSize: limits.defaultTileSize,
                     },
                 });
                 PatchBackdropUi({ selectedLayerId: id });
             });
-            PushBackdropLive();
         }),
     );
     const list = El(tags.div, classes.layerList);
@@ -470,7 +598,10 @@ function buildLeftColumn(state, scene, selectedLayer)
     }
     else
     {
-        layers.forEach((layer, idx) => list.append(buildLayerRow(layer, idx, selectedLayer?.id)));
+        layers.forEach((layer, idx) =>
+        {
+            list.append(buildLayerRow(layer, idx, selectedLayer?.id, state.soloLayerId));
+        });
     }
     stackBlock.append(head, El(tags.div, classes.panelMeta, textOf(lKeys.dragHint)), list);
 
@@ -516,10 +647,41 @@ function buildCenterColumn(state, scene, selectedLayer)
         w: Math.round(vp.width * limits.percentScale),
         h: Math.round(vp.height * limits.percentScale),
         floor: Math.round(vp.floorPercent),
-        zoom: Number(vp.zoom || 1).toFixed(limits.decimals),
+        zoom: Number(vp.zoom || ONE).toFixed(limits.decimals),
     }));
     const head = El(tags.div, classes.panelHead);
     head.append(El(tags.span, classes.panelTitle, textOf(stKeys.title)), summaryEl);
+
+    const stageBar = El(tags.div, classes.stageBar);
+    const camToolBtn = btn(textOf(stKeys.toolCamera), classes.pillBtn, () =>
+    {
+        PatchBackdropUi({ stageTool: toolIds.camera });
+    });
+    camToolBtn.dataset[attributes.toolId] = toolIds.camera;
+    camToolBtn.classList.toggle(classes.active, state.stageTool === toolIds.camera);
+    const moveToolBtn = btn(textOf(stKeys.toolMoveLayer), classes.pillBtn, () =>
+    {
+        PatchBackdropUi({ stageTool: toolIds.moveLayer });
+    });
+    moveToolBtn.dataset[attributes.toolId] = toolIds.moveLayer;
+    moveToolBtn.classList.toggle(classes.active, state.stageTool === toolIds.moveLayer);
+    const safeBtn = btn(textOf(stKeys.safeZones), classes.pillBtn, () =>
+    {
+        PatchBackdropUi({ showSafeZones: !state.showSafeZones });
+    });
+    safeBtn.classList.toggle(classes.active, Boolean(state.showSafeZones));
+    const aspectBtn = btn(textOf(stKeys.multiAspect), classes.pillBtn, () =>
+    {
+        PatchBackdropUi({ showMultiAspect: !state.showMultiAspect });
+    });
+    aspectBtn.classList.toggle(classes.active, Boolean(state.showMultiAspect));
+    const seamBtn = btn(textOf(stKeys.seamCheck), classes.pillBtn, () =>
+    {
+        PatchBackdropUi({ seamCheck: !state.seamCheck });
+    });
+    seamBtn.classList.toggle(classes.active, Boolean(state.seamCheck));
+    stageBar.append(camToolBtn, moveToolBtn, safeBtn, aspectBtn, seamBtn);
+
     const stageWrap = El(tags.div, classes.stageWrap);
     activeStage?.dispose?.();
     activeStage = CreateBackdropStageCanvas({
@@ -529,23 +691,43 @@ function buildCenterColumn(state, scene, selectedLayer)
                 w: Math.round(nextVp.width * limits.percentScale),
                 h: Math.round(nextVp.height * limits.percentScale),
                 floor: Math.round(nextVp.floorPercent),
-                zoom: Number(nextVp.zoom || 1).toFixed(limits.decimals),
+                zoom: Number(nextVp.zoom || ONE).toFixed(limits.decimals),
             });
         },
-        onViewportCommit: (nextX, nextY) =>
+        onViewportCommit: (finalVp) =>
         {
             MutateBackdropScene((draft) =>
             {
-                draft.viewport.x = nextX;
-                draft.viewport.y = nextY;
+                draft.viewport.x = finalVp.x;
+                draft.viewport.y = finalVp.y;
+                draft.viewport.width = finalVp.width;
+                draft.viewport.height = finalVp.height;
             });
-            PushBackdropLive();
+        },
+        onLayerOffsetCommit: (layerId, ox, oy) =>
+        {
+            MutateBackdropScene((draft) =>
+            {
+                const target = draft.layers.find((item) => item.id === layerId);
+                if (target)
+                {
+                    target.offsetX = ox;
+                    target.offsetY = oy;
+                }
+            });
         },
     });
     activeStage.render({
         scene,
         selectedLayerId: selectedLayer?.id,
+        soloLayerId: state.soloLayerId,
         playingLoop: state.playingLoop,
+        showSafeZones: state.showSafeZones,
+        showMultiAspect: state.showMultiAspect,
+        seamCheck: state.seamCheck,
+        compareStock: state.compareStock,
+        stageTool: state.stageTool,
+        parallaxScrub: state.parallaxScrub,
     });
     stageWrap.addEventListener(events.dragOver, (event) =>
     {
@@ -569,18 +751,25 @@ function buildCenterColumn(state, scene, selectedLayer)
         {
             Object.assign(draft.viewport, patch);
         });
-        PushBackdropLive();
     };
     camGrid.append(
         buildRangeControl(textOf(stKeys.cropW), vp.width, limits.minCrop, limits.maxCrop, limits.cropStep, (width) => setVp({ width })),
         buildRangeControl(textOf(stKeys.cropH), vp.height, limits.minCrop, limits.maxCrop, limits.cropStep, (height) => setVp({ height })),
-        buildRangeControl(textOf(stKeys.cropX), vp.x, 0, Math.max(0, 1 - vp.width), limits.cropStep, (x) => setVp({ x })),
-        buildRangeControl(textOf(stKeys.cropY), vp.y, 0, Math.max(0, 1 - vp.height), limits.cropStep, (y) => setVp({ y })),
-        buildRangeControl(textOf(stKeys.floorPercent), vp.floorPercent, limits.minFloor, limits.maxFloor, 1, (floorPercent) => setVp({ floorPercent })),
+        buildRangeControl(textOf(stKeys.cropX), vp.x, ZERO, Math.max(ZERO, ONE - vp.width), limits.cropStep, (x) => setVp({ x })),
+        buildRangeControl(textOf(stKeys.cropY), vp.y, ZERO, Math.max(ZERO, ONE - vp.height), limits.cropStep, (y) => setVp({ y })),
+        buildRangeControl(textOf(stKeys.floorPercent), vp.floorPercent, limits.minFloor, limits.maxFloor, ONE, (floorPercent) => setVp({ floorPercent })),
         buildRangeControl(textOf(stKeys.zoom), vp.zoom, limits.minZoom, limits.maxZoom, limits.zoomStep, (zoom) => setVp({ zoom })),
+        buildRangeControl(
+            textOf(stKeys.parallaxScrub),
+            state.parallaxScrub,
+            limits.minParallax,
+            limits.maxParallax,
+            limits.parallaxStep,
+            (parallaxScrub) => PatchBackdropUi({ parallaxScrub }),
+        ),
     );
     camBlock.append(El(tags.div, classes.panelTitle, textOf(stKeys.cameraTitle)), camGrid);
-    col.append(head, stageWrap, camBlock, BuildBackdropRulesBlock(state));
+    col.append(head, stageBar, stageWrap, camBlock, BuildBackdropRulesBlock(state));
     return col;
 }
 
@@ -603,7 +792,6 @@ function buildLayerInspector(layer)
                 mutator(target);
             }
         });
-        PushBackdropLive();
     };
     const nameField = El(tags.div, classes.field);
     const nameInput = El(tags.input, classes.input);
@@ -651,11 +839,11 @@ function buildLayerInspector(layer)
         {
             l.scale = scale;
         })),
-        buildRangeControl(textOf(iKeys.offsetX), layer.offsetX, limits.minOffset, limits.maxOffset, 1, (offsetX) => patchLayer((l) =>
+        buildRangeControl(textOf(iKeys.offsetX), layer.offsetX, limits.minOffset, limits.maxOffset, ONE, (offsetX) => patchLayer((l) =>
         {
             l.offsetX = Math.round(offsetX);
         })),
-        buildRangeControl(textOf(iKeys.offsetY), layer.offsetY, limits.minOffset, limits.maxOffset, 1, (offsetY) => patchLayer((l) =>
+        buildRangeControl(textOf(iKeys.offsetY), layer.offsetY, limits.minOffset, limits.maxOffset, ONE, (offsetY) => patchLayer((l) =>
         {
             l.offsetY = Math.round(offsetY);
         })),
@@ -677,11 +865,11 @@ function buildLayerInspector(layer)
     if (layer.motionMode === motionIds.loop)
     {
         block.append(
-            buildRangeControl(textOf(iKeys.speedX), layer.loop.speedX, limits.minSpeed, limits.maxSpeed, 1, (speedX) => patchLayer((l) =>
+            buildRangeControl(textOf(iKeys.speedX), layer.loop.speedX, limits.minSpeed, limits.maxSpeed, ONE, (speedX) => patchLayer((l) =>
             {
                 l.loop.speedX = Math.round(speedX);
             })),
-            buildRangeControl(textOf(iKeys.speedY), layer.loop.speedY, limits.minSpeed, limits.maxSpeed, 1, (speedY) => patchLayer((l) =>
+            buildRangeControl(textOf(iKeys.speedY), layer.loop.speedY, limits.minSpeed, limits.maxSpeed, ONE, (speedY) => patchLayer((l) =>
             {
                 l.loop.speedY = Math.round(speedY);
             })),
@@ -716,10 +904,33 @@ function buildLayerInspector(layer)
 function buildRightColumn(layer)
 {
     const col = El(tags.div, classes.colRight);
+    const valBlock = El(tags.div, classes.block);
+    valBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.validationTitle)));
+    const issues = BackdropStudioValidationIssues();
+    const valList = El(tags.div, classes.validationList);
+    if (!issues.length)
+    {
+        valList.append(El(tags.span, classes.badgeGood, textOf(iKeys.validationClean)));
+    }
+    else
+    {
+        for (const issue of issues)
+        {
+            const msg = textOf([iKeys.validationIssuesPrefix, issue.kind].join(separators.dot), {
+                id: issue.id || strings.empty,
+                layer: issue.layerId || strings.empty,
+                count: issue.count ?? ZERO,
+            });
+            valList.append(El(tags.span, classes.badgeWarn, msg));
+        }
+    }
+    valBlock.append(valList);
+
     const linksBlock = El(tags.div, classes.block);
     const linkRow = El(tags.div, classes.pills);
     linkRow.append(
         btn(textOf(iKeys.openOverrides), classes.btn, () => OpenCodeLocation({ file: codeFiles.overrides })),
+        btn(textOf(iKeys.openRules), classes.btn, () => OpenCodeLocation({ file: codeFiles.rules })),
         btn(textOf(iKeys.openLocations), classes.btn, () => OpenCodeLocation({ file: codeFiles.locationPresentation })),
         btn(textOf(iKeys.openEnvironments), classes.btn, () => OpenCodeLocation({ file: codeFiles.environments })),
         btn(textOf(iKeys.openSeats), classes.btn, () => OpenCodeLocation({ file: codeFiles.seats })),
@@ -734,8 +945,82 @@ function buildRightColumn(layer)
             JSON.stringify(CurrentBackdropOverrideTable(), null, limits.jsonIndent),
         ),
     );
-    col.append(buildLayerInspector(layer), linksBlock, jsonBlock);
+    col.append(buildLayerInspector(layer), valBlock, linksBlock, jsonBlock);
     return col;
+}
+
+function wireKeyboardShortcuts(root, state, selectedLayer)
+{
+    root.setAttribute(attributes.tabIndex, strings.zeroTabIndex);
+    root.addEventListener(events.keyDown, (event) =>
+    {
+        if (shortcuts.ignoreTags.includes(event.target?.tagName))
+        {
+            return;
+        }
+        const key = event.key;
+        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === shortcuts.undo)
+        {
+            event.preventDefault();
+            UndoBackdropStudio();
+            return;
+        }
+        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === shortcuts.redo)
+        {
+            event.preventDefault();
+            RedoBackdropStudio();
+            return;
+        }
+        if (key === shortcuts.playPause)
+        {
+            event.preventDefault();
+            PatchBackdropUi({ playingLoop: !state.playingLoop });
+            return;
+        }
+        if (key.toLowerCase() === shortcuts.toggleVis && selectedLayer)
+        {
+            event.preventDefault();
+            MutateBackdropScene((draft) =>
+            {
+                const target = draft.layers.find((item) => item.id === selectedLayer.id);
+                if (target)
+                {
+                    target.visible = target.visible === false;
+                }
+            });
+            return;
+        }
+        if (key === shortcuts.nudgeLeft || key === shortcuts.nudgeRight
+            || key === shortcuts.nudgeUp || key === shortcuts.nudgeDown)
+        {
+            event.preventDefault();
+            if (state.stageTool === toolIds.moveLayer && selectedLayer)
+            {
+                const step = event.shiftKey ? shortcuts.layerFastStepPx : shortcuts.layerStepPx;
+                const dx = key === shortcuts.nudgeLeft ? -step : (key === shortcuts.nudgeRight ? step : ZERO);
+                const dy = key === shortcuts.nudgeUp ? -step : (key === shortcuts.nudgeDown ? step : ZERO);
+                MutateBackdropScene((draft) =>
+                {
+                    const target = draft.layers.find((item) => item.id === selectedLayer.id);
+                    if (target)
+                    {
+                        target.offsetX = Math.max(limits.minOffset, Math.min(limits.maxOffset, (target.offsetX || ZERO) + dx));
+                        target.offsetY = Math.max(limits.minOffset, Math.min(limits.maxOffset, (target.offsetY || ZERO) + dy));
+                    }
+                });
+                return;
+            }
+            const step = event.shiftKey ? shortcuts.cropFastStep : shortcuts.cropStep;
+            const dx = key === shortcuts.nudgeLeft ? -step : (key === shortcuts.nudgeRight ? step : ZERO);
+            const dy = key === shortcuts.nudgeUp ? -step : (key === shortcuts.nudgeDown ? step : ZERO);
+            MutateBackdropScene((draft) =>
+            {
+                const vp = draft.viewport;
+                vp.x = Math.round(Math.max(ZERO, Math.min(ONE - vp.width, vp.x + dx)) * limits.percentScale) / limits.percentScale;
+                vp.y = Math.round(Math.max(ZERO, Math.min(ONE - vp.height, vp.y + dy)) * limits.percentScale) / limits.percentScale;
+            });
+        }
+    });
 }
 
 function redraw()
@@ -759,10 +1044,11 @@ function redraw()
         buildRightColumn(layer),
     );
     root.append(buildToolbar(state), workspace);
+    wireKeyboardShortcuts(root, state, layer);
     hostBody.replaceChildren(root);
 }
 
-/** Draws the Unity-style Combat Backdrop & Map Layer Studio inside pane X:backdrops. */
+/** Draws the Unity-style Combat Backdrop & Map Layer Studio V2 inside pane X:backdrops. */
 export function DrawBackdropStudioPane(body)
 {
     hostBody = body;

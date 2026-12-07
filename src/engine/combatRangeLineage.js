@@ -44,9 +44,14 @@ function rawEventsFor(ctx,effect,target) {
   return [];
 }
 const eventsFor=(ctx,effect,target)=>rawEventsFor(ctx,effect,target).filter(event=>TRIGGER_EVENTS.includes(event.type));
+function triggerCombatLimit(trigger) {
+  if (trigger.once && trigger.limitPerCombat != null) return Math.min(1, trigger.limitPerCombat);
+  return trigger.limitPerCombat ?? (trigger.once ? 1 : null);
+}
 function gateSpent(ctx,row) {
   const state=ctx.triggerState.get(row.key),trigger=row.trigger;
-  return trigger.once && state?.fires>0 || trigger.limitPerTurn!=null && state?.turn===ctx.turn && state.turnFires>=trigger.limitPerTurn;
+  const combatLimit=triggerCombatLimit(trigger);
+  return combatLimit!=null && (state?.fires ?? 0)>=combatLimit || trigger.limitPerTurn!=null && state?.turn===ctx.turn && state.turnFires>=trigger.limitPerTurn;
 }
 function sourceStatuses(ctx,source,actions) {
   const ids=new Set(Object.keys(source.statuses || []));
@@ -101,7 +106,9 @@ export function extendRangeEnvelope(ctx,source,actions,contacts,{preview=false,c
       if(hook.trigger.on!==event.type || gateSpent(ctx,hook) || !possible(hook.trigger.if,event,sourceKey,site.targetKey,card))continue;
       const childDied=event.type==='enemyDied'?[...died,site.targetKey]:died;
       const prior=path.filter(key=>key===hook.key).length;
-      const limit=hook.trigger.once ? 1 : hook.trigger.limitPerTurn;
+      const combatLimit=triggerCombatLimit(hook.trigger);
+      const turnLimit=hook.trigger.limitPerTurn ?? null;
+      const limit=combatLimit!=null && turnLimit!=null ? Math.min(combatLimit, turnLimit) : (combatLimit ?? turnLimit);
       if(limit!=null && prior>=limit)continue;
       for(const [effectIndex,effect]of(hook.trigger.do || []).entries()) {
         const id=`e${edges.length}`;

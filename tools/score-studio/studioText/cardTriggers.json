@@ -1,12 +1,82 @@
 {
-  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count} a number.",
+  "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count}, {turn}, {combat} are numbers.",
   "sentence": {
-    "$note": "One sentence per trigger: the when-clause, then the once and per-turn words.",
+    "$note": "One sentence per trigger: the when-clause, then the non-contradictory frequency tail.",
     "when": "When {event}{filters}: {effects}",
     "once": "Once per combat.",
-    "limitPerTurn": "Up to {count} per turn.",
+    "limitPerCombat": "Up to {count} times per combat.",
+    "oncePerTurn": "Once per turn.",
+    "limitPerTurn": "Up to {count} times per turn.",
+    "oncePerTurnMaxCombat": "Once per turn, up to {combat} times per combat.",
+    "limitPerTurnMaxCombat": "Up to {turn} times per turn, up to {combat} times per combat.",
     "joiner": " ",
     "filterCard": ", if the card is tagged {tag}",
-    "filterTarget": ", if the target is tagged {tag}"
+    "filterTarget": ", if the target is tagged {tag}",
+    "tagNegateFrom": " is tagged ",
+    "tagNegateTo": " is not tagged ",
+    "ifPrefix": ", if {clauses}",
+    "combinatorAnd": " and ",
+    "combinatorOr": " or ",
+    "chancePrefix": "{pct}% chance: {effects}"
+  },
+  "conditions": {
+    "$note": "Auto-text phrases for non-tag IF predicates on card triggers.",
+    "atLeast": "at least {count} ",
+    "ownerHasStatus": "you have {min}{status}",
+    "ownerNotHasStatus": "you do not have {min}{status}",
+    "targetHasStatus": "the target has {min}{status}",
+    "targetNotHasStatus": "the target does not have {min}{status}",
+    "inStance": "you are in {stance} stance",
+    "notInStance": "you are not in {stance} stance",
+    "ownerHpSubject": "your HP",
+    "targetHpSubject": "target HP",
+    "hpBelowPct": "{subject} is {pct}% or below",
+    "notHpBelowPct": "{subject} is above {pct}%",
+    "everyNth": "every {n} cards played",
+    "notEveryNth": "not every {n} cards played",
+    "firstCardThisTurn": "it is your first card this turn",
+    "notFirstCardThisTurn": "it is not your first card this turn",
+    "firstAttackThisCombat": "it is your first attack this combat",
+    "notFirstAttackThisCombat": "it is not your first attack this combat",
+    "ownerHasBlock": "you have Block",
+    "ownerNotHasBlock": "you have no Block",
+    "targetHasBlock": "the target has Block",
+    "targetNotHasBlock": "the target has no Block",
+    "articleVowel": "an",
+    "articleConsonant": "a",
+    "cardTypeIs": "the card is {article} {type}",
+    "notCardTypeIs": "the card is not {article} {type}",
+    "cardTargetsAllEnemies": "the card targets all enemies",
+    "notCardTargetsAllEnemies": "the card does not target all enemies",
+    "notGeneric": "not ({vocab})"
+  },
+  "templates": {
+    "$note": "Labels and tooltips for the 1-click trigger recipes in config/cardTriggers.json.",
+    "fallbackAttribute": "Attribute",
+    "turnEndBlock": {
+      "$note": "End-of-turn Block trigger recipe.",
+      "label": "End of turn → Gain 4 Block (1/turn)",
+      "tip": "When your turn ends: Gain 4 Block. Once per turn."
+    },
+    "cardPlayDraw": {
+      "$note": "On-card-played Draw trigger recipe.",
+      "label": "On card played → Draw 1 (1/turn)",
+      "tip": "When you play a card: Draw 1. Once per turn."
+    },
+    "damageAttr": {
+      "$note": "On-damage-dealt dynamic attribute trigger recipe; {attribute} is the first attribute from attributes.json.",
+      "label": "On damage dealt → Gain +1 {attribute} (2/combat)",
+      "tip": "When you deal damage: Gain +1 {attribute} for the fight. Up to 2 times per combat."
+    },
+    "blockCounter": {
+      "$note": "On-Block-gained counter damage trigger recipe.",
+      "label": "On Block gained → Deal 4 to random enemy (2/turn)",
+      "tip": "When you gain Block: Deal 4 damage to a random enemy. Up to 2 times per turn."
+    },
+    "turnStartMana": {
+      "$note": "Start-of-turn MP gain trigger recipe.",
+      "label": "Start of turn → Gain 1 MP (Once/combat)",
+      "tip": "When your turn starts: Gain 1 MP. Once per combat."
+    }
   }
 }

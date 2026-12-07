@@ -537,6 +537,12 @@ const mechanicAttachmentFields = {
   mechanicBindings: opt(arr(obj({tag: str, enabled: opt(bool), parameters: opt(mapOf(any)), upgradeParameters: opt(mapOf(any))}))),
 };
 
+const cardTriggersField = opt({
+    k: 'triggers',
+    excludeEvents: CARD_TRIGGER_EXCLUDED_EVENTS,
+    refuseChoices: true,
+});
+
 export const SCHEMAS = Object.freeze({
   basicCardProfile: obj({
     ...mechanicAttachmentFields,
@@ -684,7 +690,7 @@ export const SCHEMAS = Object.freeze({
     // (before the hand is discarded) — e.g. Guilt's HP loss (SPEC §5.2).
     onTurnEndInHand: opt(effects),
     // Triggers live while the card sits in a zone of balance.combatRules.cardTriggers.zones (SPEC §3.6).
-    triggers: opt({ k: 'triggers', excludeEvents: CARD_TRIGGER_EXCLUDED_EVENTS, refuseChoices: true }),
+    triggers: cardTriggersField,
     textTemplate: str,
     // The glance face's authored summary: at most two short lines (five words each), same {tokens} as textTemplate. The face shows it in place of the Inspect cue when the computed face cannot be said in five-word clauses (SPEC card face rules).
     faceTemplate: opt(arr(str)),
@@ -698,6 +704,7 @@ export const SCHEMAS = Object.freeze({
         staminaCost: opt(int),
         cardRatingValues: opt(cardRatingValuesSchema),
         effects: opt(effects),
+        triggers: cardTriggersField,
         keywords: opt(arr(ref('keywords'))),
         textTemplate: opt(str),
         faceTemplate: opt(arr(str)),

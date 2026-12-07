@@ -10,12 +10,14 @@ import { KnownAttributeIds } from './attributeCatalog.js';
 // registries.js from gameProfile.js would reorder the bundle's load cycle.
 export function upgradedDefinition(base) {
   const up = base.upgrade || {};
+  const resolvedTriggers = up.triggers != null ? up.triggers : base.triggers;
   return {
     ...base,
     ...up,
     name: up.name != null ? up.name : `${base.name}+`,
     keywords: up.keywords != null ? up.keywords : base.keywords || [],
     effects: up.effects != null ? up.effects : base.effects,
+    ...(resolvedTriggers != null ? { triggers: resolvedTriggers } : {}),
     textTemplate: up.textTemplate != null ? up.textTemplate : base.textTemplate,
     upgraded: true,
   };
