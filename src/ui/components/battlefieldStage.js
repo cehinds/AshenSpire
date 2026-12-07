@@ -31,7 +31,7 @@ import { effectsOff, coarsePointer } from '../performance.js';
 import { shouldRelayout, viewportKey, isPhoneViewport, formationKey as formationKeyOf } from '../../model/relayoutGate.js';
 import { layoutMetrics, rootStyle } from '../layoutMetrics.js';
 import { setData, setStyle, setVar } from '../domWrite.js';
-import { GetActorSpriteRig } from '../../model/spriteRigOverrides.js';
+import { GetActorSpriteRig, SPRITE_VISUAL_REFRESH_EVENT } from '../../model/spriteRigOverrides.js';
 // The overhead group's height above a head: config only, never a DOM measurement. A measured height changes with
 // selection (a selected frame hides its meters) and would refit the settled artwork on every click.
 const miniHudGroupHeight = grid => overheadGroupHeightPx(grid, {
@@ -1769,6 +1769,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
     reducedSettingObserver.disconnect();
     window.removeEventListener('resize', schedule);
     window.removeEventListener('resize', scheduleBackdrop);
+    globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
     document.fonts?.removeEventListener?.('loadingdone', fontsLoaded);
     detachObserver.disconnect();
     if (releaseActiveStage === release) releaseActiveStage = null;
@@ -1782,6 +1783,8 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
   // used whatever fonts were loaded; only a load still to finish needs a refit.
   // (The field's ResizeObserver still delivers its first observation and refits
   // once after mount, as before.)
+  const onVisualRefresh = () => { if (field.isConnected) { scheduleForced(); scheduleBackdrop(); } };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   const fontsLoaded = () => { if (field.isConnected) scheduleForced(); };
   document.fonts?.addEventListener?.('loadingdone', fontsLoaded);
   releaseActiveStage = release;

@@ -14,6 +14,8 @@ import {
   ComputeWeightedFrameDurations,
   GetActorSpriteRig,
   GetActorTriggerOverride,
+  ResolveEffectivePoseScale,
+  SPRITE_VISUAL_REFRESH_EVENT,
 } from '../model/spriteRigOverrides.js';
 
 const aliases = { guard: 'block', guardHit: 'block', projectile: 'rangedWeaponAttack', ranged: 'rangedWeaponAttack', buff: 'magicAttack', casting: 'magicAttack', magic: 'magicAttack', hurt: 'hit', afflicted: 'wounded', counter: 'counterattack', prone: 'defeated', sleep: 'defeated' };
@@ -78,16 +80,19 @@ export function enemyExpansionSprite(definition, entity = {}) {
   // Every frame (idle, held stance, action, defeated) is drawn with the factor
   // that brings its measured body to the idle body's height, so the figure
   // keeps one on-screen size in every pose.
-  function draw(pose, overrideFrame = null) {
+  function draw(pose, overrideFrame = null, overrideGroup = null) {
     if (disposed) return;
     const frame = overrideFrame ? (overrideFrame.file || pose) : (art.actions[pose]?.[0]?.pose || pose);
     root.dataset.pose = frame;
     const assetPath = overrideFrame?.file || path(frame);
     const landmarks = COMBAT_BODY_LANDMARKS[assetPath];
     const rig = GetActorSpriteRig(definition.id);
-    const factor = bodyScaleFactor(referenceBodyHeight, landmarks);
-    const frameScale = overrideFrame?.scale || 1;
-    const drawScale = scale * factor * frameScale;
+    const poseMetrics = ResolveEffectivePoseScale(rig, overrideGroup, overrideFrame);
+    const baseFactor = bodyScaleFactor(referenceBodyHeight, landmarks);
+    const factor = poseMetrics.lockIdlePixelScale
+      ? poseMetrics.poseScale
+      : baseFactor * poseMetrics.poseScale;
+    const drawScale = scale * factor;
     const floor = landmarks?.feetY ?? 480;
     const anchorDx = ((rig?.anchorX || 0) + (overrideFrame?.offsetX || 0)) * scale;
     const anchorDy = ((rig?.anchorY || 0) + (overrideFrame?.offsetY || 0)) * scale;
@@ -124,7 +129,7 @@ export function enemyExpansionSprite(definition, entity = {}) {
       return { top:headY, bottom:feetY, headY, feetY, bodyHeight:feetY-headY,
         left:rect.left, right:rect.right, source:'authored' };
     },
-    dispose() { stop(); disposed = true; },
+    dispose() { stop(); disposed = true; globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh); },
     hold(ms) {
       if (!active() || !(ms > 0)) return false;
       stop(); due += ms;
@@ -139,6 +144,14 @@ export function enemyExpansionSprite(definition, entity = {}) {
       const overrideClip = GetActorTriggerOverride(definition.id, pose) || GetActorTriggerOverride(definition.id, selected);
       const sequence = overrideClip?.frames || art.actions[selected];
       if (!sequence?.length) return null;
+      if (!overrideClip) {
+        const lungeMs = Number(speed?.lungeMs) || 0;
+        const minHold = Number(speed?.minFrameMs) || 0;
+        if (lungeMs <= 0 && minHold <= 0) return { totalMs: 0, impactMs: 0 };
+        const hold = Math.max(minHold, Math.round(lungeMs / sequence.length));
+        const totalMs = hold * sequence.length;
+        return { totalMs, impactMs: Math.round(totalMs * COMBAT_TIMING.windupFraction) };
+      }
       const durations = ComputeWeightedFrameDurations(
         sequence,
         Number(speed?.lungeMs) || 0,
@@ -161,14 +174,17 @@ export function enemyExpansionSprite(definition, entity = {}) {
       stop();
       if (reducedMotionRequested() || ms <= 0) { settle(); return true; }
       if (!sequence) { due = Date.now() + ms; draw(selected); timer = setTimeout(settle, ms); return true; }
-      const durations = ComputeWeightedFrameDurations(sequence, ms, frameHoldMs({ enemy: true }));
+      const hold = Math.max(frameHoldMs({ enemy: true }), Math.round(ms / sequence.length));
+      const durations = overrideClip
+        ? ComputeWeightedFrameDurations(sequence, ms, frameHoldMs({ enemy: true }))
+        : sequence.map(() => hold);
       const cumulative = [];
       let total = 0;
       for (const d of durations) { total += d; cumulative.push(total); }
       const token = generation;
       let startAt = performance.now(), shown = 0;
       due = Date.now() + total;
-      draw(sequence[0].pose || selected, overrideClip ? sequence[0] : null);
+      draw(sequence[0].pose || selected, overrideClip ? sequence[0] : null, overrideClip);
       const tick = now => {
         raf = 0;
         if (disposed || token !== generation) return;
@@ -180,13 +196,15 @@ export function enemyExpansionSprite(definition, entity = {}) {
           startAt = now - (index > 0 ? cumulative[index - 1] : 0);
         }
         if (index >= sequence.length) { settle(); return; }
-        if (index !== shown) { shown = index; draw(sequence[index].pose || selected, overrideClip ? sequence[index] : null); }
+        if (index !== shown) { shown = index; draw(sequence[index].pose || selected, overrideClip ? sequence[index] : null, overrideClip); }
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
       return true;
     },
   };
+  const onVisualRefresh = () => { if (!disposed && !active()) settle(); };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   setState(entity);
   registerStage(root, stage);
   return root;

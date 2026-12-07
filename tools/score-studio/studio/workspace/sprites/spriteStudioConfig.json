@@ -1,16 +1,84 @@
 {
-  "$note": "Configuration for Score Studio's visual Sprite & Animation Studio (tools/score-studio/studio/workspace/sprites/*.js): pane id, triggers, gallery modes, canvas gizmo geometry, drag MIME types, file paths, and CSS classes.",
+  "$note": "Configuration for Score Studio's visual Sprite & Animation Studio V2 (tools/score-studio/studio/workspace/sprites/*.js): pane id, pose presets, anomaly scanner thresholds, canvas 2-handle gizmo geometry, keyboard shortcuts, drag MIME types, file paths, and CSS classes. Zero magic values in JS.",
   "paneId": "X:sprites",
+  "playPaneId": "J",
+  "splitSide": "right",
   "textPrefix": "spriteStudio",
   "storageKey": "studioLiveSpriteRigs",
   "rigVersion": 1,
+  "viewModes": {
+    "stage": "stage",
+    "lineup": "lineup"
+  },
+  "defaults": {
+    "combatScale": 1,
+    "poseScale": 1,
+    "frameScale": 1,
+    "anchorX": 0,
+    "anchorY": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "frameIndex": 0,
+    "speed": 1,
+    "playing": false,
+    "usePaintedEquipment": false,
+    "lockIdlePixelScale": false,
+    "compareStock": false,
+    "isContact": false,
+    "poseType": "standing",
+    "defaultLayerState": {
+      "body": true,
+      "shadow": true,
+      "silhouette": true,
+      "caliper": true,
+      "onion": true,
+      "strike": true,
+      "backdrop": false,
+      "opponent": false,
+      "landmarks": true,
+      "floor": true
+    }
+  },
   "codeFiles": {
     "overrides": "content/source/spriteRigOverrides.json",
+    "rules": "content/source/spriteRigRules.json",
     "equipmentAnimations": "content/config/ui/presentation/equipmentAnimations.json",
     "actionAnimations": "content/config/ui/presentation/actionAnimations.json",
     "defeatedArt": "content/source/defeatedArt.json",
     "enemyLandmarks": "content/source/enemyBodyLandmarks.json"
   },
+  "posePresets": [
+    {
+      "id": "standing",
+      "poseScale": 1,
+      "lockIdlePixelScale": false
+    },
+    {
+      "id": "guard",
+      "poseScale": 0.88,
+      "lockIdlePixelScale": false
+    },
+    {
+      "id": "lunge",
+      "poseScale": 0.85,
+      "lockIdlePixelScale": false
+    },
+    {
+      "id": "squat",
+      "poseScale": 0.72,
+      "lockIdlePixelScale": false
+    },
+    {
+      "id": "leap",
+      "poseScale": 1.05,
+      "lockIdlePixelScale": true
+    },
+    {
+      "id": "defeated",
+      "poseScale": 0.38,
+      "lockIdlePixelScale": false
+    }
+  ],
   "triggers": [
     "attack",
     "smash",
@@ -48,13 +116,19 @@
     "body",
     "shadow",
     "silhouette",
+    "caliper",
     "onion",
+    "strike",
+    "backdrop",
+    "opponent",
     "landmarks",
     "floor"
   ],
   "limits": {
     "minScale": 0.4,
     "maxScale": 2.5,
+    "minPoseScale": 0.25,
+    "maxPoseScale": 2,
     "scaleStep": 0.05,
     "minAnchor": -200,
     "maxAnchor": 200,
@@ -65,17 +139,38 @@
     "maxGalleryItems": 120,
     "jsonIndent": 2,
     "scaleDecimals": 2,
-    "maxHistory": 40
+    "maxHistory": 40,
+    "percentScale": 100
+  },
+  "analysis": {
+    "alphaThreshold": 16,
+    "rgbaStride": 4,
+    "alphaChannelOffset": 3,
+    "footBandFraction": 0.1,
+    "floatingFeetPx": 12,
+    "zoomAnomalyRatio": 1.18,
+    "shrinkAnomalyRatio": 0.75,
+    "caliperMatchTolerance": 0.12,
+    "headBandTopFrac": 0.06,
+    "headBandRadiusFrac": 0.095,
+    "halfDivisor": 2,
+    "anomalyKinds": {
+      "floatingFeet": "floatingFeet",
+      "zoomedCrop": "zoomedCrop",
+      "undersized": "undersized"
+    }
   },
   "stage": {
-    "width": 440,
-    "height": 300,
-    "floorY": 248,
+    "width": 480,
+    "height": 310,
+    "floorY": 258,
     "padding": 24,
     "baseHeight": 190,
     "shadowRx": 46,
     "shadowRy": 9,
     "crosshairSize": 10,
+    "scaleHandleSize": 10,
+    "handleHitRadius": 16,
     "gridSpacing": 32,
     "lineWidth": 1,
     "gizmoLineWidth": 2,
@@ -84,6 +179,17 @@
     "twoPi": 2,
     "onionAlpha": 0.28,
     "silhouetteAlpha": 0.34,
+    "opponentAlpha": 0.26,
+    "backdropAlpha": 0.48,
+    "strikeLineXRatio": 0.76,
+    "opponentXRatio": 0.79,
+    "rulerTicks": [
+      0,
+      38,
+      72,
+      85,
+      100
+    ],
     "bgTop": "#10141d",
     "bgBottom": "#171d2b",
     "gridColor": "rgba(154, 164, 178, 0.08)",
@@ -91,13 +197,56 @@
     "shadowColor": "rgba(0, 0, 0, 0.42)",
     "crosshairColor": "#e3a73b",
     "crosshairActive": "#5b8cff",
+    "scaleHandleColor": "#5cd68d",
+    "caliperMatchColor": "#5cd68d",
+    "caliperDriftColor": "#e3a73b",
+    "strikeLineColor": "rgba(235, 87, 87, 0.82)",
     "landmarkColor": "rgba(92, 214, 141, 0.72)",
     "contactColor": "rgba(227, 167, 59, 0.85)",
+    "stockBadgeBg": "rgba(235, 87, 87, 0.88)",
+    "stockBadgeColor": "#ffffff",
+    "stockBadgeX": 10,
+    "stockBadgeY": 10,
+    "stockBadgeW": 84,
+    "stockBadgeH": 22,
     "placeholderColor": "rgba(154, 164, 178, 0.75)",
     "font": "600 11px Inter, sans-serif",
     "alignCenter": "center",
+    "alignLeft": "left",
     "baselineMiddle": "middle",
-    "dash": [4, 4]
+    "baselineTop": "top",
+    "dash": [
+      4,
+      4
+    ],
+    "dragModes": {
+      "anchor": "anchor",
+      "scale": "scale"
+    }
+  },
+  "shortcuts": {
+    "playPause": " ",
+    "prevFrame": "[",
+    "nextFrame": "]",
+    "nudgeLeft": "ArrowLeft",
+    "nudgeRight": "ArrowRight",
+    "nudgeUp": "ArrowUp",
+    "nudgeDown": "ArrowDown",
+    "undo": "z",
+    "redo": "y",
+    "stepPx": 1,
+    "fastStepPx": 10,
+    "ignoreTags": [
+      "INPUT",
+      "TEXTAREA",
+      "SELECT"
+    ]
+  },
+  "diff": {
+    "added": "added",
+    "removed": "removed",
+    "changed": "changed",
+    "maxLines": 140
   },
   "dragMime": {
     "sprite": "application/x-studio-sprite",
@@ -110,6 +259,7 @@
     "pointerDown": "pointerdown",
     "pointerMove": "pointermove",
     "pointerUp": "pointerup",
+    "keyDown": "keydown",
     "dragStart": "dragstart",
     "dragEnd": "dragend",
     "dragOver": "dragover",
@@ -128,7 +278,8 @@
     "label": "label",
     "img": "img",
     "canvas": "canvas",
-    "pre": "pre"
+    "pre": "pre",
+    "dialog": "dialog"
   },
   "inputTypes": {
     "text": "text",
@@ -140,13 +291,16 @@
   "attributes": {
     "ariaLabel": "aria-label",
     "ariaPressed": "aria-pressed",
+    "tabIndex": "tabindex",
     "galleryMode": "ssMode",
     "frameIndex": "ssFrame",
     "groupId": "ssGroup",
     "triggerKey": "ssTrigger",
     "layerKey": "ssLayer",
     "speedVal": "ssSpeed",
-    "spriteFile": "ssFile"
+    "spriteFile": "ssFile",
+    "posePreset": "ssPosePreset",
+    "viewMode": "ssView"
   },
   "classes": {
     "root": "ss-root",
@@ -173,11 +327,18 @@
     "badge": "ss-badge",
     "badgeAccent": "ss-badge is-accent",
     "badgeWarn": "ss-badge is-warn",
+    "badgeGood": "ss-badge is-good",
     "stageWrap": "ss-stage-wrap",
     "stageCanvas": "ss-stage-canvas",
     "stageHud": "ss-stage-hud",
     "stageControls": "ss-stage-controls",
     "layerBar": "ss-layer-bar",
+    "lineupWrap": "ss-lineup-wrap",
+    "lineupRuler": "ss-lineup-ruler",
+    "lineupStrip": "ss-lineup-strip",
+    "lineupCard": "ss-lineup-card",
+    "lineupStage": "ss-lineup-stage",
+    "lineupImg": "ss-lineup-img",
     "timelineWrap": "ss-timeline-wrap",
     "timelineBar": "ss-timeline-bar",
     "timelineSeg": "ss-timeline-seg",
@@ -192,14 +353,23 @@
     "groupList": "ss-group-list",
     "groupRow": "ss-group-row",
     "triggerGrid": "ss-trigger-grid",
+    "presetGrid": "ss-preset-grid",
     "fieldGrid": "ss-field-grid",
     "field": "ss-field",
     "fieldLabel": "ss-field-label",
     "rangeRow": "ss-range-row",
     "toggleLabel": "ss-toggle-label",
     "jsonPre": "ss-json-pre",
+    "validationList": "ss-validation-list",
+    "diffDialog": "ss-diff-dialog",
+    "diffList": "ss-diff-list",
+    "diffRow": "ss-diff-row",
+    "diffAdded": "is-added",
+    "diffRemoved": "is-removed",
+    "diffChanged": "is-changed",
     "btn": "ctl ghost mini ss-btn",
     "primaryBtn": "ctl mini ss-btn ss-btn-primary",
+    "warnBtn": "ctl ghost mini ss-btn ss-btn-warn",
     "iconBtn": "ctl ghost mini ss-btn ss-icon-btn",
     "muted": "mt"
   },
@@ -214,8 +384,13 @@
     "contact": "⚡",
     "code": "</>",
     "undo": "↶",
+    "redo": "↷",
     "reset": "↺",
-    "live": "●"
+    "live": "●",
+    "split": "◫",
+    "compare": "⇄",
+    "ground": "⤓",
+    "diff": "Δ"
   },
   "separators": {
     "dot": ".",
@@ -224,7 +399,9 @@
     "slash": "/",
     "underscore": "_",
     "dash": "-",
-    "colon": ":"
+    "colon": ":",
+    "newline": "\n",
+    "arrow": " → "
   },
   "strings": {
     "empty": "",
@@ -238,8 +415,14 @@
     "msSuffix": "ms",
     "xSuffix": "x",
     "pxSuffix": "px",
+    "pctSuffix": "%",
     "idReplace": "[^a-z0-9_]+",
     "idFlags": "g",
-    "defaultActorId": "reaver"
+    "defaultActorId": "reaver",
+    "defaultOpponentId": "ash_warden",
+    "stockTag": "STOCK",
+    "zeroTabIndex": "0",
+    "classScope": "classes",
+    "actorScope": "actors"
   }
 }
