@@ -112,7 +112,7 @@ test('the character kind names fields its sections, tile facts and flag use', ()
     ];
     named.forEach(id => assert.ok(fieldIds.has(id), id));
     kind.fields.forEach(field => assert.ok(field.id in kind.source.map, field.id));
-    assert.equal(kind.actions.new, null);
+    assert.equal(kind.actions.new, 'newCharacter');
 });
 
 test('the containment rules read as the model: character, class, loadout, then what a loadout holds', () =>

@@ -1047,6 +1047,78 @@
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/backdrops/backdropCatalogModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioAnalysis.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioRules.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioStage.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterArtUpload.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterCanvasStage.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterCodeNav.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterDeckSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterDerivedStats.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterEnemySection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterFactory.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterGalleryFilter.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterHeader.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterIdentitySection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterInspector.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterLoadoutSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterPersistence.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterSprites.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterSpritesSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterStatsSection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterUiHelpers.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 1
     },
@@ -2030,6 +2102,24 @@
     },
     "tools/score-studio/studio/workspace/settings/envBanner.js": {
       "max": 10
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteRigAnalysis.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioStage.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioTimeline.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/status/statusBar.js": {
       "max": 16

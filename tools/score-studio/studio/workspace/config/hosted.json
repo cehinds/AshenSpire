@@ -514,6 +514,14 @@
     "$note": "The Labels pane (LB): a normal floating or docked pane opened from Debug.",
     "pane": "LB"
   },
+  "sprites": {
+    "$note": "The visual Sprite & Animation Studio pane (X:sprites).",
+    "pane": "X:sprites"
+  },
+  "backdrops": {
+    "$note": "The visual Unity-style Combat Backdrop & Layer Studio pane (X:backdrops).",
+    "pane": "X:backdrops"
+  },
   "start": {
     "$note": "Names of the calls a pane's start action can be.",
     "renderSandbox": "renderSandbox",

@@ -7,6 +7,9 @@ import { applyHeal, applyLoseHp } from '../engine/actions.js';
 import { SettleQueue } from '../engine/combat.js';
 import { getCap } from '../engine/statuses.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
+import { SetLiveSpriteRigOverrides } from '../model/spriteRigOverrides.js';
+import { SetLiveBackdropOverrides } from '../model/combatBackdropOverrides.js';
+import { SetStudioPaintedEquipmentOverride } from '../model/combatWeaponPresentation.js';
 import { ValueAt } from './studioDebugPath.js';
 
 const { patch, watch } = protocol;
@@ -303,6 +306,28 @@ export function InstallBaselines({ registries, gameProfile }, builders, changes)
     );
 }
 
+function applyVisualOverrides(changes)
+{
+    changes.filter((change) => change.kind === patch.kinds.spriteRig).forEach((change) =>
+    {
+        if (change.value && typeof change.value === 'object')
+        {
+            SetLiveSpriteRigOverrides(change.value);
+        }
+        if (change.usePaintedEquipment !== undefined)
+        {
+            SetStudioPaintedEquipmentOverride(Boolean(change.usePaintedEquipment));
+        }
+    });
+    changes.filter((change) => change.kind === patch.kinds.backdrop).forEach((change) =>
+    {
+        if (change.value && typeof change.value === 'object')
+        {
+            SetLiveBackdropOverrides(change.value);
+        }
+    });
+}
+
 function applyAll(combat, builders, changes, notes = [], befores = new Map())
 {
     const queuedBefore = combat.queue.length;
@@ -320,6 +345,7 @@ function applyAll(combat, builders, changes, notes = [], befores = new Map())
             });
         }
     });
+    applyVisualOverrides(changes);
     const deferred = !SettleQueue(combat, queuedBefore) && combat.queue.length > queuedBefore;
     if (deferred)
     {
@@ -405,6 +431,14 @@ export function CreatePatcher({
         }
         if (!fight)
         {
+            const visualOnly = request.changes.length > NO_ITEMS && request.changes.every((change) =>
+                change.kind === patch.kinds.spriteRig || change.kind === patch.kinds.backdrop);
+            if (visualOnly)
+            {
+                applyVisualOverrides(request.changes);
+                finish(request, []);
+                return;
+            }
             finish(
                 request,
                 request.changes.map((change) => (

@@ -22,6 +22,7 @@
     "zero": 0,
     "one": 1,
     "defaultHandSize": 5,
+    "maxHandSize": 10,
     "notFound": -1
   },
   "tags": {

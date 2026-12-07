@@ -71,6 +71,18 @@ function buildCloseButton(item)
     return close;
 }
 
+function removeDuplicateToast(stack, message)
+{
+    const text = String(message);
+    for (const child of Array.from(stack.children))
+    {
+        if (child.firstElementChild?.textContent === text)
+        {
+            child.remove();
+        }
+    }
+}
+
 function trimStack(stack)
 {
     while (stack.children.length > toast.maxVisible)
@@ -124,6 +136,7 @@ export function WorkspaceToast(message, action, settings = {})
         item.append(buildActionButton(item, action));
     }
     item.append(buildCloseButton(item));
+    removeDuplicateToast(stack, message);
     stack.prepend(item);
     trimStack(stack);
     scheduleHide(item, settings.durationMs ?? toast.durationMs);

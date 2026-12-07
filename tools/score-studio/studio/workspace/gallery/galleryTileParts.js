@@ -12,6 +12,10 @@ import { SelectEntry } from './galleryActions.js';
 import { FaceFor } from './galleryFaces.js';
 import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
 import { BoxArtFrame } from '../../boxArt/boxArtView.js';
+import {
+    AttachCharacterTileFallback,
+    BindTileDragPayload,
+} from '../character/characterUiHelpers.js';
 
 const CARDS_PLACE = 'cards';
 
@@ -78,6 +82,7 @@ export function TileShell(entry, view, extraClasses = [])
     );
     RememberTileEntry(tile, entry);
     bindSelect(tile, entry);
+    BindTileDragPayload(tile, entry);
     return tile;
 }
 
@@ -158,9 +163,11 @@ export function HasFace(entry)
 
 function listArtNode(entry)
 {
-    return entry.boxArt
+    const node = entry.boxArt
         ? BoxArtFrame(entry.boxArt, CARDS_PLACE)
         : previewNode(entry);
+    AttachCharacterTileFallback(node, entry);
+    return node;
 }
 
 /** The art of a card or gear row (its face), or a loadout's or deck's box art or preview lines. */

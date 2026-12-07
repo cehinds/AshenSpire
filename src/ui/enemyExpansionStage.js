@@ -10,6 +10,13 @@ import { markArtPlaceholder, ART_PLACEHOLDER_ATTR } from './artFallback.js';
 import { builtInFor } from './highResArt.js';
 import { warmImageBoundsWhenIdle } from './artBounds.js';
 import { bodyScaleFactor } from './models/CombatBodyModel.js';
+import {
+  ComputeWeightedFrameDurations,
+  GetActorSpriteRig,
+  GetActorTriggerOverride,
+  ResolveEffectivePoseScale,
+  SPRITE_VISUAL_REFRESH_EVENT,
+} from '../model/spriteRigOverrides.js';
 
 const aliases = { guard: 'block', guardHit: 'block', projectile: 'rangedWeaponAttack', ranged: 'rangedWeaponAttack', buff: 'magicAttack', casting: 'magicAttack', magic: 'magicAttack', hurt: 'hit', afflicted: 'wounded', counter: 'counterattack', prone: 'defeated', sleep: 'defeated' };
 
@@ -73,20 +80,28 @@ export function enemyExpansionSprite(definition, entity = {}) {
   // Every frame (idle, held stance, action, defeated) is drawn with the factor
   // that brings its measured body to the idle body's height, so the figure
   // keeps one on-screen size in every pose.
-  function draw(pose) {
+  function draw(pose, overrideFrame = null, overrideGroup = null) {
     if (disposed) return;
-    const frame = art.actions[pose]?.[0]?.pose || pose;
+    const frame = overrideFrame ? (overrideFrame.file || pose) : (art.actions[pose]?.[0]?.pose || pose);
     root.dataset.pose = frame;
-    const landmarks = COMBAT_BODY_LANDMARKS[path(frame)];
-    const factor = bodyScaleFactor(referenceBodyHeight, landmarks);
+    const assetPath = overrideFrame?.file || path(frame);
+    const landmarks = COMBAT_BODY_LANDMARKS[assetPath];
+    const rig = GetActorSpriteRig(definition.id);
+    const poseMetrics = ResolveEffectivePoseScale(rig, overrideGroup, overrideFrame);
+    const baseFactor = bodyScaleFactor(referenceBodyHeight, landmarks);
+    const factor = poseMetrics.lockIdlePixelScale
+      ? poseMetrics.poseScale
+      : baseFactor * poseMetrics.poseScale;
     const drawScale = scale * factor;
     const floor = landmarks?.feetY ?? 480;
+    const anchorDx = ((rig?.anchorX || 0) + (overrideFrame?.offsetX || 0)) * scale;
+    const anchorDy = ((rig?.anchorY || 0) + (overrideFrame?.offsetY || 0)) * scale;
     image.style.width = `${512 * drawScale}px`;
     image.style.height = `${512 * drawScale}px`;
-    image.style.left = `calc(50% - ${256 * drawScale}px)`;
-    image.style.bottom = `${-(512 - floor) * drawScale}px`;
+    image.style.left = `calc(50% - ${256 * drawScale - anchorDx}px)`;
+    image.style.bottom = `${-(512 - floor) * drawScale - anchorDy}px`;
     currentBody = landmarks;
-    image.src = assetUrl(path(frame));
+    image.src = assetPath.startsWith('data:') ? assetPath : assetUrl(assetPath);
   }
   const active = () => timer !== null || raf !== 0;
   function stop() { clearTimeout(timer); timer = null; if (raf) cancelAnimationFrame(raf); raf = 0; generation++; }
@@ -114,7 +129,7 @@ export function enemyExpansionSprite(definition, entity = {}) {
       return { top:headY, bottom:feetY, headY, feetY, bodyHeight:feetY-headY,
         left:rect.left, right:rect.right, source:'authored' };
     },
-    dispose() { stop(); disposed = true; },
+    dispose() { stop(); disposed = true; globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh); },
     hold(ms) {
       if (!active() || !(ms > 0)) return false;
       stop(); due += ms;
@@ -125,42 +140,71 @@ export function enemyExpansionSprite(definition, entity = {}) {
     // share of the lunge when that is longer. The total is the beat's reservation (combat.js reads totalMs), and the
     // contact stays at the same share of it that the lunge used (COMBAT_TIMING.windupFraction).
     actionTiming(pose, speed) {
-      const sequence = art.actions[resolve(pose)];
-      if (!sequence) return null;
-      const frameMs = Math.max(Number(speed?.minFrameMs) || 0, (Number(speed?.lungeMs) || 0) / sequence.length);
-      const totalMs = Math.round(frameMs * sequence.length);
-      return { totalMs, impactMs: Math.round(totalMs * COMBAT_TIMING.windupFraction) };
+      const selected = resolve(pose);
+      const overrideClip = GetActorTriggerOverride(definition.id, pose) || GetActorTriggerOverride(definition.id, selected);
+      const sequence = overrideClip?.frames || art.actions[selected];
+      if (!sequence?.length) return null;
+      if (!overrideClip) {
+        const lungeMs = Number(speed?.lungeMs) || 0;
+        const minHold = Number(speed?.minFrameMs) || 0;
+        if (lungeMs <= 0 && minHold <= 0) return { totalMs: 0, impactMs: 0 };
+        const hold = Math.max(minHold, Math.round(lungeMs / sequence.length));
+        const totalMs = hold * sequence.length;
+        return { totalMs, impactMs: Math.round(totalMs * COMBAT_TIMING.windupFraction) };
+      }
+      const durations = ComputeWeightedFrameDurations(
+        sequence,
+        Number(speed?.lungeMs) || 0,
+        Number(speed?.minFrameMs) || 0,
+      );
+      const totalMs = durations.reduce((acc, d) => acc + d, 0);
+      const contactIdx = sequence.findIndex((f) => f?.isContact);
+      const impactMs = contactIdx >= 0
+        ? durations.slice(0, contactIdx).reduce((acc, d) => acc + d, 0)
+        : Math.round(totalMs * COMBAT_TIMING.windupFraction);
+      return { totalMs, impactMs };
     },
     play(pose, ms = 260) {
       if (disposed || (presentation.rest === 'defeated' && pose !== 'defeated')) return false;
       const selected = resolve(pose);
       if (selected === 'defeated') { presentation = { rest: 'defeated', auraThemes: [] }; root.style.filter = 'none'; settle(); return true; }
-      const sequence = art.actions[selected];
+      const overrideClip = GetActorTriggerOverride(definition.id, pose) || GetActorTriggerOverride(definition.id, selected);
+      const sequence = overrideClip?.frames || art.actions[selected];
       if (!sequence && !art.poses.includes(selected)) return false;
       stop();
       if (reducedMotionRequested() || ms <= 0) { settle(); return true; }
       if (!sequence) { due = Date.now() + ms; draw(selected); timer = setTimeout(settle, ms); return true; }
-      // One clock (requestAnimationFrame), one hold for every frame, and never a skipped frame: a late tick shows
-      // the next frame, and the later frames keep their full hold.
-      const frameMs = Math.max(frameHoldMs({ enemy: true }), ms / sequence.length), total = frameMs * sequence.length, token = generation;
+      const hold = Math.max(frameHoldMs({ enemy: true }), Math.round(ms / sequence.length));
+      const durations = overrideClip
+        ? ComputeWeightedFrameDurations(sequence, ms, frameHoldMs({ enemy: true }))
+        : sequence.map(() => hold);
+      const cumulative = [];
+      let total = 0;
+      for (const d of durations) { total += d; cumulative.push(total); }
+      const token = generation;
       let startAt = performance.now(), shown = 0;
       due = Date.now() + total;
-      draw(sequence[0].pose);
+      draw(sequence[0].pose || selected, overrideClip ? sequence[0] : null, overrideClip);
       const tick = now => {
         raf = 0;
         if (disposed || token !== generation) return;
-        let index = Math.floor(Math.max(0, now - startAt) / frameMs);
+        const elapsed = Math.max(0, now - startAt);
+        let index = cumulative.findIndex((endMs) => elapsed < endMs);
+        if (index === -1) index = sequence.length;
         if (index > shown + 1 || (index >= sequence.length && shown < sequence.length - 1)) {
-          index = shown + 1; startAt = now - index * frameMs;
+          index = shown + 1;
+          startAt = now - (index > 0 ? cumulative[index - 1] : 0);
         }
         if (index >= sequence.length) { settle(); return; }
-        if (index !== shown) { shown = index; draw(sequence[index].pose); }
+        if (index !== shown) { shown = index; draw(sequence[index].pose || selected, overrideClip ? sequence[index] : null, overrideClip); }
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
       return true;
     },
   };
+  const onVisualRefresh = () => { if (!disposed && !active()) settle(); };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   setState(entity);
   registerStage(root, stage);
   return root;

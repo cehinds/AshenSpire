@@ -104,6 +104,54 @@ function resolveRepoPath(rootDir, relPath, fallback)
     return { target, rel: rel.split(sep).join('/') };
 }
 
+const UPLOAD_DIR = 'assets/studio-uploads';
+const UPLOAD_MIME_EXT = Object.freeze({
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/jpeg': 'jpg',
+    'image/gif': 'gif',
+});
+const DATA_URL_RE = /^data:(image\/(?:png|webp|jpeg|gif));base64,([A-Za-z0-9+/=\s]+)$/;
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+function safeSlug(raw, fallback)
+{
+    const cleaned = String(raw || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    return cleaned.slice(0, 48) || fallback;
+}
+
+export function saveStudioUploadedArt(rootDir, { characterId, slot, fileName, dataUrl } = {})
+{
+    const match = DATA_URL_RE.exec(String(dataUrl || ''));
+    if (!match)
+    {
+        throw new Error('Uploaded art must be a base64 PNG, WebP, JPEG, or GIF data URL.');
+    }
+    const ext = UPLOAD_MIME_EXT[match[1]];
+    const bytes = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+    if (!bytes.length || bytes.length > MAX_UPLOAD_BYTES)
+    {
+        throw new Error('Uploaded art image is empty or exceeds the 4 MB limit.');
+    }
+    const charSlug = safeSlug(characterId, 'character');
+    const slotSlug = safeSlug(slot, 'art');
+    const baseSlug = safeSlug(String(fileName || '').replace(/\.[^.]+$/, ''), 'sprite');
+    const rel = `${UPLOAD_DIR}/${charSlug}/${slotSlug}_${baseSlug}.${ext}`;
+    const rootResolved = resolve(rootDir);
+    const target = resolve(rootResolved, rel);
+    const check = relative(rootResolved, target);
+    if (isAbsolute(check) || check.startsWith(`..${sep}`) || check === '..')
+    {
+        throw new Error('Uploaded art path escapes the repository root.');
+    }
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, bytes);
+    return {
+        path: rel,
+        bytes: bytes.length,
+    };
+}
+
 export function readStudioConfig(
     rootDir,
     { scoringPath, artLayersPath, itemArtLayersPath, customDecksPath } = {},

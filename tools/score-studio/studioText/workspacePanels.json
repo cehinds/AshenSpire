@@ -35,6 +35,8 @@
     "X:weights": "Weights",
     "X:design": "Design",
     "X:rules": "Game rules",
+    "X:sprites": "Sprite Studio",
+    "X:backdrops": "Backdrop Studio",
     "C:loadout": "Loadouts",
     "C:class": "Classes",
     "C:character": "Characters",

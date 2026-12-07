@@ -8,6 +8,13 @@ import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
+import {
+  GetActorSpriteRig,
+  GetActorTriggerOverride,
+  ResolveEffectivePoseScale,
+  SPRITE_VISUAL_REFRESH_EVENT,
+  SpriteRigRevision,
+} from '../model/spriteRigOverrides.js';
 import { playerHurtFrames } from '../content/playerHurtFrames.js';
 import { assetUrl } from './assetmap.js';
 import { ANIM_SPEEDS, getAnimSpeed } from './animationPace.js';
@@ -139,13 +146,25 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // a blank frame on a phone GPU. Animations change this signature every frame, so they still paint.
     const lite=liteRendering(),off=FxOff('glow'),noFlash=FxOff('flash')||document.body.classList.contains('reduce-flashes');
     const flashing=flashAt!==null?flashElapsed:-1;
+    const rig = GetActorSpriteRig(classId);
+    const rigRev = SpriteRigRevision();
     const sig=paintSignature({pose,x,effect,rest,stance,lite,off,reduced:reducedMotionRequested(),noFlash,flashing,
-      action:playing?.sequence.action||playing?.action||'',resources:resources.join(','),loaded:images.size,hurt:!!hurt,down:!!down,clip:!bodyReaction&&flashAt!==null&&!!hurt});const fresh=paintGate.changed(sig);
+      action:playing?.sequence.action||playing?.action||'',resources:resources.join(','),loaded:images.size,hurt:!!hurt,down:!!down,clip:!bodyReaction&&flashAt!==null&&!!hurt,rigRev});const fresh=paintGate.changed(sig);
     if(!fresh&&!materialize)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     currentArt=null;
     if(el.dataset.effect!=='')el.dataset.effect='';
-    if (pose==='defeated' && down) { currentArt={canvas,image:down,left:128+leftPadding,top:16+topPadding,width:512,height:512};ctx.drawImage(down,128+leftPadding,16+topPadding,512,512); return; }
+    if (pose==='defeated' && down) {
+      // Honor DEFEATED_ART[classId].scale and anchor the defeated figure cleanly onto the stage floor (480 + topPadding).
+      const defeatScale = (Number(DEFEATED_ART[classId]?.scale) || 1) * (rig?.combatScale || 1);
+      const defeatW = 512 * defeatScale;
+      const defeatH = 512 * defeatScale;
+      const defeatLeft = leftPadding + 384 - defeatW / 2 + (rig?.anchorX || 0);
+      const defeatTop = 480 + topPadding - defeatH * (464 / 512) + (rig?.anchorY || 0);
+      currentArt={canvas,image:down,left:defeatLeft,top:defeatTop,width:defeatW,height:defeatH};
+      ctx.drawImage(down,defeatLeft,defeatTop,defeatW,defeatH);
+      return;
+    }
     const image=images.get(pose) || images.get('ready');
     // The canvas owns the hit reaction: the body (and its red mask) knocks back
     // left while the reaction runs; the effects overlay stays on its own registration.
@@ -160,8 +179,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     const bodyX=x+(reacting?hitRecoilX(flashElapsed/flashMs):0);
     const offset=!clipping&&frame?.drawOffset ? frame.drawOffset : [128,0];
     const dimensions=!clipping&&frame?.drawOffset ? frame.size : [512,512];
-    const authored = { left:leftPadding+offset[0]+bodyX+place.dx, top:16+topPadding+offset[1]+place.dy,
-      width:dimensions[0]*place.scale, height:dimensions[1]*place.scale, anchorX:leftPadding+384+bodyX };
+    const authored = { left:leftPadding+offset[0]+bodyX+place.dx+(rig?.anchorX||0), top:16+topPadding+offset[1]+place.dy+(rig?.anchorY||0),
+      width:dimensions[0]*place.scale, height:dimensions[1]*place.scale, anchorX:leftPadding+384+bodyX+(rig?.anchorX||0) };
     const landmarks = !clipping && COMBAT_BODY_LANDMARKS[frame?.path];
     // Held stance bodies match the ready body's head-to-sole distance. Action
     // frames retain their authored progression, including jumps and crouches.
@@ -172,9 +191,12 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // Every measured frame is drawn at the ready body's height (owner, 2026-11-02:
     // one size in every pose). Held bodies also register on the floor; action
     // and reaction frames are resized about their own feet so a jump keeps its lift.
+    const activeTrigger = playing?.action || playing?.sequence?.action || (rest === 'defeated' ? 'defeated' : '');
+    const triggerGroup = activeTrigger ? GetActorTriggerOverride(classId, activeTrigger, classId) : null;
+    const poseMetrics = ResolveEffectivePoseScale(rig, triggerGroup, null);
     const normalized = !landmarks ? authored
-      : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding)
-        : readyBody ? bodyResize(authored, landmarks, bodyHeight) : authored;
+      : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
+        : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
     const {left,top,width,height} = normalized;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
@@ -354,6 +376,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       holdUntil=Math.max(performance.now(),holdUntil)+ms;return true;
     },
     react(resource){clearTimeout(reactionTimer);el.dataset.poseReaction=resource;reactionTimer=setTimeout(()=>{el.dataset.poseReaction='';},180);},settle:settleStage,endReaction,
-    dispose(){disposed=true;clearTimeout(reactionTimer);if(request!==null)cancelAnimationFrame(request);request=null;playing=null;bodyReaction=null;images.clear();down=null;hurt=null;auraRenderer.dispose();}
+    dispose(){disposed=true;globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT,onVisualRefresh);clearTimeout(reactionTimer);if(request!==null)cancelAnimationFrame(request);request=null;playing=null;bodyReaction=null;images.clear();down=null;hurt=null;auraRenderer.dispose();}
   });
+  const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
 }

@@ -23,6 +23,8 @@ import { ViewLabel, ViewMenuItems } from './dViews.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { ItemHeaderParts } from './itemHeader.js';
 import { RecordHeaderParts } from './recordHeader.js';
+import { CharacterHeaderParts } from '../character/characterHeader.js';
+import { IsCharacterInspected } from '../character/characterInspector.js';
 import { GalleryKind } from '../../../workingContext.js';
 
 const { classes, tags, attributes, glyphs, menu, fit } = inspector;
@@ -186,6 +188,10 @@ function cardParts(head)
 
 function headerParts(head)
 {
+    if (IsCharacterInspected())
+    {
+        return CharacterHeaderParts();
+    }
     if (ShowsRecord())
     {
         return RecordHeaderParts();
