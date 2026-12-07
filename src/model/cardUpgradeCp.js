@@ -190,11 +190,11 @@ function AddEffectsToFace(face, statuses, effects, def, scoring)
 
 function everyNthOf(predicate)
 {
-    if (!predicate || typeof predicate !== 'object')
+    if (!predicate)
     {
         return 0;
     }
-    if (predicate.p === 'everyNthCardThisCombat' && Number.isFinite(predicate.n))
+    if (Number.isInteger(predicate.n) && predicate.n > 1)
     {
         return predicate.n;
     }
@@ -212,6 +212,24 @@ function everyNthOf(predicate)
     return 0;
 }
 
+function effectiveCombatCap(trigger, propRules)
+{
+    const hasNumeric = Number.isInteger(trigger?.limitPerCombat) && trigger.limitPerCombat >= 1;
+    if (trigger?.once && hasNumeric)
+    {
+        return Math.min(1, trigger.limitPerCombat);
+    }
+    if (hasNumeric)
+    {
+        return trigger.limitPerCombat;
+    }
+    if (trigger?.once)
+    {
+        return Number(propRules.onceCap) || 1;
+    }
+    return null;
+}
+
 /**
  * Expected frequency multiplier of one card trigger relative to a baseline fight length,
  * respecting event frequency, limitPerCombat/once, limitPerTurn, conditions, and chance.
@@ -225,16 +243,12 @@ export function CardTriggerFactor(trigger, scoring = GetActiveScoring())
     }
     const propRules = scoring?.items?.propertyTriggers || {};
     const freqMap = propRules.frequencyIn3Rounds || {};
-    const rounds = Math.max(1, Number(scoring?.model?.R) || 3);
+    const rounds = Math.max(1, Number(scoring?.model?.R) || 1);
     const defaultFreq = Number(propRules.defaultFrequency) || rounds;
     let expectedFires = Number.isFinite(freqMap[trigger?.on])
         ? freqMap[trigger.on]
         : defaultFreq;
-    const combatLimit = trigger?.once && Number.isInteger(trigger?.limitPerCombat)
-        ? Math.min(1, trigger.limitPerCombat)
-        : (Number.isInteger(trigger?.limitPerCombat) && trigger.limitPerCombat >= 1
-            ? trigger.limitPerCombat
-            : (trigger?.once ? (Number(propRules.onceCap) || 1) : null));
+    const combatLimit = effectiveCombatCap(trigger, propRules);
     if (combatLimit !== null)
     {
         expectedFires = Math.min(expectedFires, combatLimit);
@@ -250,7 +264,7 @@ export function CardTriggerFactor(trigger, scoring = GetActiveScoring())
     }
     else if (trigger?.if)
     {
-        expectedFires *= Number(propRules.conditionalFactor) || 0.7;
+        expectedFires *= Number(propRules.conditionalFactor) || 1;
     }
     if (Number.isFinite(trigger?.chance) && trigger.chance >= 0 && trigger.chance <= 1)
     {
