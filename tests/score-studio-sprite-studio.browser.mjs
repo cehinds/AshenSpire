@@ -124,7 +124,48 @@ async function run()
         await page.waitForTimeout(150);
         assert.ok((await page.locator('.ss-json-pre').textContent()).includes('1.35'), 'live JSON should reflect Combat Scale');
 
-        // 6. Toggle Painted Weapon Sets (Playtest) & capture visual screenshot
+        // 6. Verify V2 Pose Presets (Squat 0.72x prevents crouch ballooning), Lineup Audit view,
+        //    A/B Stock Compare, Apply to Class Default, Undo/Redo, and clickable Unsaved Diff modal
+        await page.locator('.ss-col-right button[data-ss-pose-preset="squat"]').click();
+        await page.waitForTimeout(150);
+        const jsonAfterSquat = await page.locator('.ss-json-pre').textContent();
+        assert.ok(
+            jsonAfterSquat.includes('"poseType": "squat"') && jsonAfterSquat.includes('0.72'),
+            'clicking Squat pose preset should write poseType=squat and poseScale=0.72 into live JSON',
+        );
+
+        await page.locator('.ss-col-right button', { hasText: 'Apply to Class Default' }).click();
+        await page.waitForTimeout(150);
+        assert.ok(
+            (await page.locator('.ss-json-pre').textContent()).includes('"classes": {'),
+            'Apply to Class Default should populate class-level defaults',
+        );
+
+        await page.locator('.ss-toolbar button[data-ss-view="lineup"]').click();
+        await page.waitForSelector('.ss-lineup-card', { timeout: 5000 });
+        assert.ok((await page.locator('.ss-lineup-card').count()) > 0, 'Lineup Audit view should list actor animation groups');
+        await page.locator('.ss-toolbar button[data-ss-view="stage"]').click();
+        await page.waitForSelector('canvas.ss-stage-canvas', { timeout: 5000 });
+
+        await page.locator('.ss-toolbar button', { hasText: 'A/B Stock' }).click();
+        await page.waitForTimeout(100);
+        await page.locator('.ss-toolbar button', { hasText: 'A/B Stock' }).click();
+        await page.waitForTimeout(100);
+
+        await page.locator('.ss-toolbar button[title*="Undo"]').click();
+        await page.waitForTimeout(100);
+        await page.locator('.ss-toolbar button[title*="Redo"]').click();
+        await page.waitForTimeout(100);
+
+        const unsavedBtn = page.locator('.ss-toolbar button', { hasText: 'Unsaved' });
+        assert.ok(await unsavedBtn.isVisible(), 'Unsaved diff badge should be visible after edits');
+        await unsavedBtn.click();
+        await page.waitForSelector('dialog.ss-diff-dialog[open]', { timeout: 5000 });
+        assert.ok((await page.locator('.ss-diff-row').count()) > 0, 'Unsaved diff dialog should list changed entries');
+        await page.locator('dialog.ss-diff-dialog button', { hasText: 'Close' }).first().click();
+        await page.waitForTimeout(100);
+
+        // Toggle Painted Weapon Sets (Playtest) & capture visual screenshot
         await page.locator('.ss-toolbar input[type="checkbox"]').click();
         await page.waitForTimeout(120);
         if (process.env.SS_SHOT)

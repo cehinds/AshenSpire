@@ -306,23 +306,8 @@ export function InstallBaselines({ registries, gameProfile }, builders, changes)
     );
 }
 
-function applyAll(combat, builders, changes, notes = [], befores = new Map())
+function applyVisualOverrides(changes)
 {
-    const queuedBefore = combat.queue.length;
-    const remember = (change) => befores.set(change, valueBefore(combat, change));
-    const failures = installDefinitions(combat, builders, changes, remember);
-    changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
-    {
-        remember(change);
-        const failure = applyLive(combat, change);
-        if (failure)
-        {
-            failures.push({
-                change,
-                ...failure,
-            });
-        }
-    });
     changes.filter((change) => change.kind === patch.kinds.spriteRig).forEach((change) =>
     {
         if (change.value && typeof change.value === 'object')
@@ -341,6 +326,26 @@ function applyAll(combat, builders, changes, notes = [], befores = new Map())
             SetLiveBackdropOverrides(change.value);
         }
     });
+}
+
+function applyAll(combat, builders, changes, notes = [], befores = new Map())
+{
+    const queuedBefore = combat.queue.length;
+    const remember = (change) => befores.set(change, valueBefore(combat, change));
+    const failures = installDefinitions(combat, builders, changes, remember);
+    changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
+    {
+        remember(change);
+        const failure = applyLive(combat, change);
+        if (failure)
+        {
+            failures.push({
+                change,
+                ...failure,
+            });
+        }
+    });
+    applyVisualOverrides(changes);
     const deferred = !SettleQueue(combat, queuedBefore) && combat.queue.length > queuedBefore;
     if (deferred)
     {
@@ -426,6 +431,14 @@ export function CreatePatcher({
         }
         if (!fight)
         {
+            const visualOnly = request.changes.length > NO_ITEMS && request.changes.every((change) =>
+                change.kind === patch.kinds.spriteRig || change.kind === patch.kinds.backdrop);
+            if (visualOnly)
+            {
+                applyVisualOverrides(request.changes);
+                finish(request, []);
+                return;
+            }
             finish(
                 request,
                 request.changes.map((change) => (

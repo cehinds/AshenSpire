@@ -93,6 +93,9 @@ export function DefaultActorGroups(actorId)
                 groups[seqKey] = {
                     label: seq.label || seqKey,
                     classId: actorId,
+                    poseType: config.defaults.poseType,
+                    poseScale: config.defaults.poseScale,
+                    lockIdlePixelScale: config.defaults.lockIdlePixelScale,
                     referenceModel: [strings.playerModelPrefix, actorId].join(strings.empty),
                     triggers: triggers.includes(seqKey)
                         ? [seqKey]
@@ -123,6 +126,9 @@ export function DefaultActorGroups(actorId)
                 groups[actionKey] = {
                     label: actionKey,
                     classId: classFilterEnemy,
+                    poseType: config.defaults.poseType,
+                    poseScale: config.defaults.poseScale,
+                    lockIdlePixelScale: config.defaults.lockIdlePixelScale,
                     referenceModel: [strings.enemyModelPrefix, actorId].join(strings.empty),
                     triggers: triggers.includes(actionKey)
                         ? [actionKey]
@@ -359,26 +365,54 @@ export function FilterSpriteCatalog(catalog, {
     }).slice(0, limits.maxGalleryItems);
 }
 
-/** Serializes the active override map cleanly for content/source/spriteRigOverrides.json. */
-export function SerializeSpriteRigTable(actorsMap)
+function sanitizeRigEntry(rig)
 {
-    const cleanActors = {};
-    for (const [actorId, rig] of Object.entries(actorsMap ?? {}))
+    const cleanGroups = {};
+    for (const [groupId, group] of Object.entries(rig.groups ?? {}))
     {
-        if (!rig || typeof rig !== typeof config)
+        if (!group || typeof group !== typeof config)
         {
             continue;
         }
-        cleanActors[actorId] = {
-            combatScale: Number(rig.combatScale) || 1,
-            anchorX: Math.round(Number(rig.anchorX) || 0),
-            anchorY: Math.round(Number(rig.anchorY) || 0),
-            usePaintedEquipment: Boolean(rig.usePaintedEquipment),
-            groups: rig.groups ?? {},
+        cleanGroups[groupId] = {
+            ...group,
+            poseType: group.poseType || config.defaults.poseType,
+            poseScale: Number(group.poseScale) || config.defaults.poseScale,
+            lockIdlePixelScale: Boolean(group.lockIdlePixelScale ?? config.defaults.lockIdlePixelScale),
         };
     }
     return {
+        combatScale: Number(rig.combatScale) || config.defaults.combatScale,
+        anchorX: Math.round(Number(rig.anchorX) || config.defaults.anchorX),
+        anchorY: Math.round(Number(rig.anchorY) || config.defaults.anchorY),
+        lockIdlePixelScale: Boolean(rig.lockIdlePixelScale ?? config.defaults.lockIdlePixelScale),
+        usePaintedEquipment: Boolean(rig.usePaintedEquipment ?? config.defaults.usePaintedEquipment),
+        groups: cleanGroups,
+    };
+}
+
+/** Serializes the active override map cleanly for content/source/spriteRigOverrides.json. */
+export function SerializeSpriteRigTable(actorsMap, classesMap = {})
+{
+    const cleanClasses = {};
+    for (const [classId, rig] of Object.entries(classesMap ?? {}))
+    {
+        if (rig && typeof rig === typeof config)
+        {
+            cleanClasses[classId] = sanitizeRigEntry(rig);
+        }
+    }
+    const cleanActors = {};
+    for (const [actorId, rig] of Object.entries(actorsMap ?? {}))
+    {
+        if (rig && typeof rig === typeof config)
+        {
+            cleanActors[actorId] = sanitizeRigEntry(rig);
+        }
+    }
+    return {
         version: config.rigVersion,
+        classes: cleanClasses,
         actors: cleanActors,
     };
 }

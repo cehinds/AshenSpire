@@ -1,7 +1,11 @@
-// Unity-style 3-column Sprite & Animation Studio pane (X:sprites):
-// Left: Sprite / Animation Set / Trigger / Reference Model Gallery (draggable cards).
-// Center: Interactive <canvas> Combat Rig Stage (draggable foot anchor, layers, playback) + Timeline.
-// Right: Animation Groups, Trigger pills, Combat Scale & Anchor controls, Code links, and Live JSON.
+// Unity-style 3-column Sprite & Animation Studio V2 pane (X:sprites):
+// - Toolbar: Actor picker, Stage vs. Lineup Audit view toggle, Split Beside Playtest, A/B Stock
+//   Compare, Undo/Redo, clickable Unsaved Diff modal, Save JSON, View JSON, Test Live in Combat.
+// - Center Stage: 2-handle anchor + pose-scale gizmo, Idle Ghost + Head Caliper, Backdrop & Opponent
+//   context, Strike Reach guide, Auto-Ground Feet, keyboard shortcuts, and Drag-and-Drop Timeline.
+// - Right Inspector: Pose Presets (Standing/Guard/Lunge/Squat/Leap/Defeated), Lock Idle Pixel
+//   Density, Group Pose Scale, Class Inheritance + Apply to Class Default, Frame Transform,
+//   Pre-Save Contract Check, Code links, and Live JSON.
 import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
@@ -17,26 +21,42 @@ import {
 } from './spriteCatalogModel.js';
 import {
     ActiveSpriteGroup,
+    ActorInheritanceInfo,
+    ApplyCalibrationToClassDefault,
+    CanRedoSpriteStudio,
+    CanUndoSpriteStudio,
     CurrentSpriteRigTable,
     MutateActorRig,
     PatchSpriteUi,
     PushSpriteRigLive,
+    RedoSpriteStudio,
     ResetActorRig,
     SaveSpriteRigToDisk,
     SelectSpriteActor,
+    SplitSpriteStudioBesidePlaytest,
+    SpriteStudioDiff,
     SpriteStudioState,
+    SpriteStudioValidationIssues,
     SubscribeSpriteStudio,
     TestSpriteRigInCombat,
     UndoSpriteStudio,
 } from './spriteStudioStore.js';
-import { CreateSpriteStudioCanvas } from './spriteStudioStage.js';
+import {
+    BuildSpriteLineupView,
+    CachedSpriteBounds,
+    CreateSpriteStudioCanvas,
+} from './spriteStudioStage.js';
+import { AnalyzeFrameAnomalies } from './spriteRigAnalysis.js';
 import { BuildSpriteTimeline } from './spriteStudioTimeline.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
 
 const {
     paneId,
+    viewModes,
+    defaults,
     codeFiles,
+    posePresets,
     triggers,
     galleryModes,
     galleryKinds,
@@ -44,6 +64,9 @@ const {
     playbackSpeeds,
     layerKeys,
     limits,
+    analysis,
+    shortcuts,
+    diff: diffCfg,
     dragMime,
     events,
     tags,
@@ -59,7 +82,11 @@ const {
     gallery: gKeys,
     stage: stKeys,
     inspector: iKeys,
+    diffModal: dKeys,
 } = textKeys;
+
+const ZERO = defaults.anchorX;
+const ONE = defaults.combatScale;
 
 let cachedCatalog = null;
 let cachedActors = null;
@@ -112,13 +139,13 @@ function stopPlayback()
 function schedulePlayback(state, frames)
 {
     stopPlayback();
-    if (!state.playing || frames.length <= 1)
+    if (!state.playing || frames.length <= ONE)
     {
         return;
     }
-    const frame = frames[state.frameIndex] ?? frames[0];
+    const frame = frames[state.frameIndex] ?? frames[ZERO];
     const baseMs = Number(frame?.durationMs) || limits.defaultFrameMs;
-    const waitMs = Math.max(limits.minFrameMs, Math.round(baseMs / (state.speed || 1)));
+    const waitMs = Math.max(limits.minFrameMs, Math.round(baseMs / (state.speed || ONE)));
     playTimer = setTimeout(() =>
     {
         playTimer = null;
@@ -126,9 +153,66 @@ function schedulePlayback(state, frames)
         {
             return;
         }
-        const nextIdx = (SpriteStudioState().frameIndex + 1) % frames.length;
+        const nextIdx = (SpriteStudioState().frameIndex + ONE) % frames.length;
         PatchSpriteUi({ frameIndex: nextIdx });
     }, waitMs);
+}
+
+function openDiffDialog(actorId)
+{
+    const rows = SpriteStudioDiff();
+    const dlg = El(tags.dialog, classes.diffDialog);
+    const head = El(tags.div, classes.panelHead);
+    head.append(
+        El(tags.span, classes.panelTitle, textOf(dKeys.title)),
+        btn(textOf(dKeys.close), classes.btn, () =>
+        {
+            dlg.close();
+            dlg.remove();
+        }),
+    );
+    const list = El(tags.div, classes.diffList);
+    if (!rows.length)
+    {
+        list.append(El(tags.div, classes.muted, textOf(dKeys.empty)));
+    }
+    else
+    {
+        for (const row of rows)
+        {
+            const line = El(tags.div, classes.diffRow);
+            line.classList.toggle(classes.diffAdded, row.kind === diffCfg.added);
+            line.classList.toggle(classes.diffRemoved, row.kind === diffCfg.removed);
+            line.classList.toggle(classes.diffChanged, row.kind === diffCfg.changed);
+            line.append(
+                El(tags.span, classes.badgeAccent, row.kind),
+                El(tags.span, classes.galleryName, row.path),
+            );
+            list.append(line);
+        }
+    }
+    const foot = El(tags.div, classes.toolbarGroup);
+    foot.append(
+        btn(textOf(dKeys.saveNow), classes.primaryBtn, async () =>
+        {
+            const res = await SaveSpriteRigToDisk();
+            PushSpriteRigLive();
+            dlg.close();
+            dlg.remove();
+            const key = res.savedToFile
+                ? tbKeys.savedToast
+                : tbKeys.savedDraftToast;
+            WorkspaceToast(textOf(key, { actor: actorId }), null);
+        }),
+        btn(textOf(dKeys.close), classes.btn, () =>
+        {
+            dlg.close();
+            dlg.remove();
+        }),
+    );
+    dlg.append(head, list, foot);
+    document.body.append(dlg);
+    dlg.showModal();
 }
 
 function buildToolbar(state, actorInfo)
@@ -151,6 +235,21 @@ function buildToolbar(state, actorInfo)
             }
         },
     });
+    const viewPills = El(tags.div, classes.pills);
+    const stageBtn = btn(textOf(tbKeys.stageView), classes.pillBtn, () =>
+    {
+        PatchSpriteUi({ viewMode: viewModes.stage });
+    });
+    stageBtn.dataset[attributes.viewMode] = viewModes.stage;
+    stageBtn.classList.toggle(classes.active, state.viewMode === viewModes.stage);
+    const lineupBtn = btn(textOf(tbKeys.lineupView), classes.pillBtn, () =>
+    {
+        PatchSpriteUi({ viewMode: viewModes.lineup });
+    });
+    lineupBtn.dataset[attributes.viewMode] = viewModes.lineup;
+    lineupBtn.classList.toggle(classes.active, state.viewMode === viewModes.lineup);
+    viewPills.append(stageBtn, lineupBtn);
+
     const toggleWrap = El(tags.label, classes.toggleLabel);
     toggleWrap.title = textOf(tbKeys.paintedTip);
     const check = El(tags.input, strings.empty);
@@ -162,14 +261,50 @@ function buildToolbar(state, actorInfo)
         PushSpriteRigLive();
     });
     toggleWrap.append(check, El(tags.span, strings.empty, textOf(tbKeys.paintedToggle)));
+
     const tools = El(tags.div, classes.toolbarGroup);
+    const diffCount = SpriteStudioDiff().length;
+    if (diffCount > ZERO)
+    {
+        tools.append(
+            btn(
+                textOf(tbKeys.unsavedBadge, { count: diffCount }),
+                classes.warnBtn,
+                () => openDiffDialog(state.actorId),
+                textOf(tbKeys.unsavedTip),
+            ),
+        );
+    }
+    const compareBtn = btn(
+        [glyphs.compare, textOf(tbKeys.compareStock)].join(separators.space),
+        classes.pillBtn,
+        () => PatchSpriteUi({ compareStock: !state.compareStock }),
+        textOf(tbKeys.compareStockTip),
+    );
+    compareBtn.classList.toggle(classes.active, Boolean(state.compareStock));
+    const undoBtn = btn(glyphs.undo, classes.btn, () => UndoSpriteStudio(), textOf(tbKeys.undo));
+    undoBtn.disabled = !CanUndoSpriteStudio();
+    const redoBtn = btn(glyphs.redo, classes.btn, () => RedoSpriteStudio(), textOf(tbKeys.redo));
+    redoBtn.disabled = !CanRedoSpriteStudio();
+
     tools.append(
-        btn(glyphs.undo, classes.btn, () => UndoSpriteStudio(), textOf(tbKeys.undo)),
+        compareBtn,
+        btn(
+            [glyphs.split, textOf(tbKeys.splitPlaytest)].join(separators.space),
+            classes.btn,
+            () =>
+            {
+                SplitSpriteStudioBesidePlaytest();
+                WorkspaceToast(textOf(tbKeys.splitToast), null);
+            },
+            textOf(tbKeys.splitPlaytestTip),
+        ),
+        undoBtn,
+        redoBtn,
         btn(textOf(tbKeys.resetActor), classes.btn, () =>
         {
             if (ResetActorRig(state.actorId))
             {
-                PushSpriteRigLive();
                 WorkspaceToast(textOf(tbKeys.resetToast, { actor: state.actorId }), null);
             }
         }),
@@ -195,7 +330,7 @@ function buildToolbar(state, actorInfo)
             WorkspaceToast(textOf(tbKeys.pushedLiveToast, { actor: state.actorId }), null);
         }),
     );
-    bar.append(picker, toggleWrap, tools);
+    bar.append(picker, viewPills, toggleWrap, tools);
     return bar;
 }
 
@@ -314,32 +449,71 @@ function buildGalleryColumn(state)
 function buildStageColumn(state, actorInfo, rig, groupId, group)
 {
     const col = El(tags.div, classes.colCenter);
+    if (state.viewMode === viewModes.lineup)
+    {
+        stopPlayback();
+        col.append(
+            BuildSpriteLineupView({
+                rig,
+                activeGroupId: groupId,
+                idleFile: actorInfo?.idleFile || strings.empty,
+                onSelectGroup: (pickedGroupId) => PatchSpriteUi({
+                    groupId: pickedGroupId,
+                    frameIndex: ZERO,
+                    viewMode: viewModes.stage,
+                }),
+                onApplyPreset: (targetGroupId, preset) =>
+                {
+                    MutateActorRig((draft) =>
+                    {
+                        const target = draft.groups[targetGroupId];
+                        if (target)
+                        {
+                            target.poseType = preset.id;
+                            target.poseScale = preset.poseScale;
+                            target.lockIdlePixelScale = Boolean(preset.lockIdlePixelScale);
+                        }
+                    });
+                },
+            }),
+        );
+        return col;
+    }
     const frames = group?.frames ?? [];
-    const activeFrame = frames[state.frameIndex] ?? frames[0] ?? null;
-    const prevFrame = state.frameIndex > 0
-        ? frames[state.frameIndex - 1]
+    const activeFrame = frames[state.frameIndex] ?? frames[ZERO] ?? null;
+    const prevFrame = state.frameIndex > ZERO
+        ? frames[state.frameIndex - ONE]
         : null;
-    const totalMs = frames.reduce((acc, f) => acc + (Number(f.durationMs) || limits.defaultFrameMs), 0);
-    const metaEl = El(tags.span, classes.panelMeta, [
-        textOf(stKeys.anchorReadout, { x: rig.anchorX, y: rig.anchorY }),
-        textOf(stKeys.scaleReadout, { scale: Number(rig.combatScale || 1).toFixed(limits.scaleDecimals) }),
+    const totalMs = frames.reduce((acc, f) => acc + (Number(f.durationMs) || limits.defaultFrameMs), ZERO);
+    const poseRatio = Number(group?.poseScale) || defaults.poseScale;
+    const formatMeta = (ax, ay, pRatio) => [
+        textOf(stKeys.anchorReadout, { x: ax, y: ay }),
+        textOf(stKeys.scaleReadout, { scale: Number(rig.combatScale || ONE).toFixed(limits.scaleDecimals) }),
+        textOf(stKeys.poseReadout, {
+            pose: group?.poseType || defaults.poseType,
+            ratio: Number(pRatio).toFixed(limits.scaleDecimals),
+        }),
         textOf(stKeys.totalMsReadout, { ms: totalMs }),
-    ].join(separators.comma));
+    ].join(separators.comma);
+
+    const metaEl = El(tags.span, classes.panelMeta, formatMeta(rig.anchorX, rig.anchorY, poseRatio));
+    const caliperBadge = El(tags.span, classes.badgeGood, textOf(stKeys.caliperMatch, {
+        ratio: ONE.toFixed(limits.scaleDecimals),
+    }));
     const head = El(tags.div, classes.panelHead);
     head.append(
         El(tags.span, classes.panelTitle, textOf(stKeys.title)),
+        caliperBadge,
         metaEl,
     );
+    const opponentActor = actorsOf().find((item) => item.id === strings.defaultOpponentId)
+        ?? actorsOf().find((item) => item.isEnemy && item.id !== state.actorId);
     const stageWrap = El(tags.div, classes.stageWrap);
     const canvasStage = CreateSpriteStudioCanvas({
         missingLabel: textOf(stKeys.missingFrame),
         onAnchorPreview: (nextX, nextY) =>
         {
-            metaEl.textContent = [
-                textOf(stKeys.anchorReadout, { x: nextX, y: nextY }),
-                textOf(stKeys.scaleReadout, { scale: Number(rig.combatScale || 1).toFixed(limits.scaleDecimals) }),
-                textOf(stKeys.totalMsReadout, { ms: totalMs }),
-            ].join(separators.comma);
+            metaEl.textContent = formatMeta(nextX, nextY, poseRatio);
         },
         onAnchorDrag: (nextX, nextY) =>
         {
@@ -348,15 +522,46 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
                 draft.anchorX = nextX;
                 draft.anchorY = nextY;
             });
-            PushSpriteRigLive();
+        },
+        onScalePreview: (nextPoseScale) =>
+        {
+            metaEl.textContent = formatMeta(rig.anchorX, rig.anchorY, nextPoseScale);
+        },
+        onScaleDrag: (nextPoseScale) =>
+        {
+            if (!groupId)
+            {
+                return;
+            }
+            MutateActorRig((draft) =>
+            {
+                if (draft.groups[groupId])
+                {
+                    draft.groups[groupId].poseScale = nextPoseScale;
+                }
+            });
+        },
+        onAnalysis: (report) =>
+        {
+            const matched = Math.abs(report.headRatio - ONE) <= analysis.caliperMatchTolerance;
+            caliperBadge.className = matched
+                ? classes.badgeGood
+                : classes.badgeWarn;
+            caliperBadge.textContent = textOf(
+                matched ? stKeys.caliperMatch : stKeys.caliperDrift,
+                { ratio: report.headRatio.toFixed(limits.scaleDecimals) },
+            );
         },
     });
     canvasStage.render({
         rig,
+        group,
         frame: activeFrame,
         prevFrame,
         idleFile: actorInfo?.idleFile || strings.empty,
+        opponentFile: opponentActor?.idleFile || strings.empty,
         layers: state.layers,
+        compareStock: state.compareStock,
     });
     stageWrap.append(
         canvasStage.node,
@@ -389,22 +594,50 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     );
     const prevBtn = btn(glyphs.prev, classes.btn, () =>
     {
-        const len = Math.max(1, frames.length);
+        const len = Math.max(ONE, frames.length);
         PatchSpriteUi({
             playing: false,
-            frameIndex: (state.frameIndex - 1 + len) % len,
+            frameIndex: (state.frameIndex - ONE + len) % len,
         });
     }, textOf(stKeys.prev));
     const nextBtn = btn(glyphs.next, classes.btn, () =>
     {
-        const len = Math.max(1, frames.length);
+        const len = Math.max(ONE, frames.length);
         PatchSpriteUi({
             playing: false,
-            frameIndex: (state.frameIndex + 1) % len,
+            frameIndex: (state.frameIndex + ONE) % len,
         });
     }, textOf(stKeys.next));
+    const autoGroundBtn = btn(
+        [glyphs.ground, textOf(stKeys.autoGround)].join(separators.space),
+        classes.btn,
+        () =>
+        {
+            const report = AnalyzeFrameAnomalies(
+                CachedSpriteBounds(activeFrame?.file),
+                CachedSpriteBounds(actorInfo?.idleFile),
+                poseRatio,
+            );
+            if (!report.autoGroundOffsetY && !report.autoCenterOffsetX)
+            {
+                WorkspaceToast(textOf(tbKeys.autoGroundNoneToast), null);
+                return;
+            }
+            MutateActorRig((draft) =>
+            {
+                const target = draft.groups[groupId]?.frames?.[state.frameIndex];
+                if (target)
+                {
+                    target.offsetY = report.autoGroundOffsetY;
+                    target.offsetX = report.autoCenterOffsetX;
+                }
+            });
+            WorkspaceToast(textOf(tbKeys.autoGroundToast, { dy: report.autoGroundOffsetY }), null);
+        },
+        textOf(stKeys.autoGroundTip),
+    );
     const readout = El(tags.span, classes.panelMeta, textOf(stKeys.frameReadout, {
-        current: frames.length ? state.frameIndex + 1 : 0,
+        current: frames.length ? state.frameIndex + ONE : ZERO,
         total: frames.length,
     }));
     const speedPills = El(tags.div, classes.pills);
@@ -418,7 +651,7 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         sBtn.classList.toggle(classes.active, state.speed === spd);
         speedPills.append(sBtn);
     }
-    controls.append(playBtn, prevBtn, nextBtn, readout, speedPills);
+    controls.append(playBtn, prevBtn, nextBtn, autoGroundBtn, readout, speedPills);
     schedulePlayback(state, frames);
     col.append(
         head,
@@ -470,31 +703,34 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         El(tags.span, classes.panelTitle, textOf(iKeys.groupsTitle)),
         btn(textOf(iKeys.newGroup), classes.btn, () =>
         {
-            const count = Object.keys(rig.groups ?? {}).length + 1;
+            const count = Object.keys(rig.groups ?? {}).length + ONE;
             const nextId = [strings.customGroupPrefix, count].join(strings.empty);
             MutateActorRig((draft) =>
             {
                 draft.groups[nextId] = {
                     label: textOf(iKeys.newGroupDefault, { index: count }),
                     classId: actorInfo?.classId || state.actorId,
+                    poseType: defaults.poseType,
+                    poseScale: defaults.poseScale,
+                    lockIdlePixelScale: defaults.lockIdlePixelScale,
                     referenceModel: actorInfo?.id || state.actorId,
                     triggers: [],
                     frames: [
                         {
                             file: actorInfo?.idleFile || strings.empty,
                             durationMs: limits.defaultFrameMs,
-                            weight: 1,
-                            scale: 1,
-                            offsetX: 0,
-                            offsetY: 0,
-                            isContact: false,
+                            weight: ONE,
+                            scale: defaults.frameScale,
+                            offsetX: defaults.offsetX,
+                            offsetY: defaults.offsetY,
+                            isContact: defaults.isContact,
                         },
                     ],
                 };
             });
             PatchSpriteUi({
                 groupId: nextId,
-                frameIndex: 0,
+                frameIndex: ZERO,
             });
         }),
     );
@@ -505,7 +741,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         {
             PatchSpriteUi({
                 groupId: id,
-                frameIndex: 0,
+                frameIndex: ZERO,
                 playing: false,
             });
         });
@@ -531,6 +767,49 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
             });
         });
         nameField.append(El(tags.label, classes.fieldLabel, textOf(iKeys.groupNameLabel)), nameInput);
+
+        const poseGrid = El(tags.div, classes.presetGrid);
+        for (const preset of posePresets)
+        {
+            const pBtn = btn(
+                textOf([iKeys.posePresetsPrefix, preset.id].join(separators.dot)),
+                classes.pillBtn,
+                () =>
+                {
+                    MutateActorRig((draft) =>
+                    {
+                        const target = draft.groups[groupId];
+                        if (target)
+                        {
+                            target.poseType = preset.id;
+                            target.poseScale = preset.poseScale;
+                            target.lockIdlePixelScale = Boolean(preset.lockIdlePixelScale);
+                        }
+                    });
+                },
+            );
+            pBtn.dataset[attributes.posePreset] = preset.id;
+            pBtn.classList.toggle(classes.active, (group.poseType || defaults.poseType) === preset.id);
+            poseGrid.append(pBtn);
+        }
+
+        const lockWrap = El(tags.label, classes.toggleLabel);
+        lockWrap.title = textOf(iKeys.lockIdlePixelTip);
+        const lockCheck = El(tags.input, strings.empty);
+        lockCheck.type = inputTypes.checkbox;
+        lockCheck.checked = Boolean(group.lockIdlePixelScale);
+        lockCheck.addEventListener(DomEvent.Change, () =>
+        {
+            MutateActorRig((draft) =>
+            {
+                if (draft.groups[groupId])
+                {
+                    draft.groups[groupId].lockIdlePixelScale = lockCheck.checked;
+                }
+            });
+        });
+        lockWrap.append(lockCheck, El(tags.span, strings.empty, textOf(iKeys.lockIdlePixel)));
+
         const trigWrap = El(tags.div, classes.triggerGrid);
         for (const trig of triggers)
         {
@@ -558,7 +837,6 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                         }
                         target.triggers = [...set];
                     });
-                    PushSpriteRigLive();
                 },
             );
             tBtn.dataset[attributes.triggerKey] = trig;
@@ -567,6 +845,26 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         }
         block.append(
             nameField,
+            El(tags.div, classes.fieldLabel, textOf(iKeys.poseTitle)),
+            poseGrid,
+            buildRangeControl(
+                textOf(iKeys.poseScale),
+                Number(group.poseScale) || defaults.poseScale,
+                limits.minPoseScale,
+                limits.maxPoseScale,
+                limits.scaleStep,
+                (val) =>
+                {
+                    MutateActorRig((draft) =>
+                    {
+                        if (draft.groups[groupId])
+                        {
+                            draft.groups[groupId].poseScale = val;
+                        }
+                    });
+                },
+            ),
+            lockWrap,
             El(tags.div, classes.fieldLabel, textOf(iKeys.triggersTitle)),
             trigWrap,
         );
@@ -577,9 +875,23 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
 function buildInspectorColumn(state, actorInfo, rig, groupId, group)
 {
     const col = El(tags.div, classes.colRight);
+    const inheritInfo = ActorInheritanceInfo(state.actorId, actorInfo?.classId);
     const rigBlock = El(tags.div, classes.inspectorBlock);
+    const rigHead = El(tags.div, classes.panelHead);
+    rigHead.append(
+        El(tags.span, classes.panelTitle, textOf(iKeys.rigTitle)),
+        El(
+            tags.span,
+            inheritInfo.hasClassDefault && !inheritInfo.hasActorOverride
+                ? classes.badgeAccent
+                : classes.badge,
+            textOf(inheritInfo.hasClassDefault && !inheritInfo.hasActorOverride
+                ? iKeys.inheritedBadge
+                : iKeys.overriddenBadge),
+        ),
+    );
     rigBlock.append(
-        El(tags.div, classes.panelTitle, textOf(iKeys.rigTitle)),
+        rigHead,
         buildRangeControl(
             textOf(iKeys.combatScale),
             rig.combatScale,
@@ -592,7 +904,6 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
                 {
                     draft.combatScale = val;
                 });
-                PushSpriteRigLive();
             },
         ),
         buildRangeControl(
@@ -600,14 +911,13 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             rig.anchorX,
             limits.minAnchor,
             limits.maxAnchor,
-            1,
+            ONE,
             (val) =>
             {
                 MutateActorRig((draft) =>
                 {
                     draft.anchorX = Math.round(val);
                 });
-                PushSpriteRigLive();
             },
         ),
         buildRangeControl(
@@ -615,22 +925,127 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             rig.anchorY,
             limits.minAnchor,
             limits.maxAnchor,
-            1,
+            ONE,
             (val) =>
             {
                 MutateActorRig((draft) =>
                 {
                     draft.anchorY = Math.round(val);
                 });
-                PushSpriteRigLive();
             },
         ),
+        btn(
+            textOf(iKeys.applyClassBtn),
+            classes.btn,
+            () =>
+            {
+                const clsId = actorInfo?.classId || state.actorId;
+                if (ApplyCalibrationToClassDefault(clsId, state.actorId))
+                {
+                    WorkspaceToast(textOf(tbKeys.appliedClassToast, { classId: clsId }), null);
+                }
+            },
+            textOf(iKeys.applyClassTip),
+        ),
     );
+
+    const activeFrame = group?.frames?.[state.frameIndex] ?? null;
+    if (activeFrame)
+    {
+        const frameBlock = El(tags.div, classes.inspectorBlock);
+        frameBlock.append(
+            El(tags.div, classes.panelTitle, textOf(iKeys.frameAdjustTitle)),
+            buildRangeControl(
+                textOf(iKeys.frameScale),
+                Number(activeFrame.scale) || defaults.frameScale,
+                limits.minPoseScale,
+                limits.maxPoseScale,
+                limits.scaleStep,
+                (val) =>
+                {
+                    MutateActorRig((draft) =>
+                    {
+                        const target = draft.groups[groupId]?.frames?.[state.frameIndex];
+                        if (target)
+                        {
+                            target.scale = val;
+                        }
+                    });
+                },
+            ),
+            buildRangeControl(
+                textOf(iKeys.frameOffsetX),
+                Number(activeFrame.offsetX) || defaults.offsetX,
+                limits.minAnchor,
+                limits.maxAnchor,
+                ONE,
+                (val) =>
+                {
+                    MutateActorRig((draft) =>
+                    {
+                        const target = draft.groups[groupId]?.frames?.[state.frameIndex];
+                        if (target)
+                        {
+                            target.offsetX = Math.round(val);
+                        }
+                    });
+                },
+            ),
+            buildRangeControl(
+                textOf(iKeys.frameOffsetY),
+                Number(activeFrame.offsetY) || defaults.offsetY,
+                limits.minAnchor,
+                limits.maxAnchor,
+                ONE,
+                (val) =>
+                {
+                    MutateActorRig((draft) =>
+                    {
+                        const target = draft.groups[groupId]?.frames?.[state.frameIndex];
+                        if (target)
+                        {
+                            target.offsetY = Math.round(val);
+                        }
+                    });
+                },
+            ),
+        );
+        col.append(buildGroupsBlock(state, actorInfo, rig, groupId, group), rigBlock, frameBlock);
+    }
+    else
+    {
+        col.append(buildGroupsBlock(state, actorInfo, rig, groupId, group), rigBlock);
+    }
+
+    const valBlock = El(tags.div, classes.inspectorBlock);
+    valBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.validationTitle)));
+    const issues = SpriteStudioValidationIssues();
+    const valList = El(tags.div, classes.validationList);
+    if (!issues.length)
+    {
+        valList.append(El(tags.span, classes.badgeGood, textOf(iKeys.validationClean)));
+    }
+    else
+    {
+        for (const issue of issues)
+        {
+            const msg = textOf([iKeys.validationIssuesPrefix, issue.kind].join(separators.dot), {
+                scope: issue.scope,
+                id: issue.id,
+                group: issue.groupId || strings.empty,
+                value: issue.value ?? ZERO,
+            });
+            valList.append(El(tags.span, classes.badgeWarn, msg));
+        }
+    }
+    valBlock.append(valList);
+
     const linksBlock = El(tags.div, classes.inspectorBlock);
     linksBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.sourceLinksTitle)));
     const linkRow = El(tags.div, classes.pills);
     linkRow.append(
         btn(textOf(iKeys.openOverrides), classes.btn, () => OpenCodeLocation({ file: codeFiles.overrides })),
+        btn(textOf(iKeys.openRules), classes.btn, () => OpenCodeLocation({ file: codeFiles.rules })),
         btn(textOf(iKeys.openEquipment), classes.btn, () => OpenCodeLocation({ file: codeFiles.equipmentAnimations })),
         btn(textOf(iKeys.openActionAnims), classes.btn, () => OpenCodeLocation({ file: codeFiles.actionAnimations })),
         btn(textOf(iKeys.openDefeated), classes.btn, () => OpenCodeLocation({ file: codeFiles.defeatedArt })),
@@ -645,13 +1060,71 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
             JSON.stringify(CurrentSpriteRigTable(), null, limits.jsonIndent),
         ),
     );
-    col.append(
-        buildGroupsBlock(state, actorInfo, rig, groupId, group),
-        rigBlock,
-        linksBlock,
-        jsonBlock,
-    );
+    col.append(valBlock, linksBlock, jsonBlock);
     return col;
+}
+
+function wireKeyboardShortcuts(root, state, frames)
+{
+    root.setAttribute(attributes.tabIndex, strings.zeroTabIndex);
+    root.addEventListener(events.keyDown, (event) =>
+    {
+        if (shortcuts.ignoreTags.includes(event.target?.tagName))
+        {
+            return;
+        }
+        const key = event.key;
+        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === shortcuts.undo)
+        {
+            event.preventDefault();
+            UndoSpriteStudio();
+            return;
+        }
+        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === shortcuts.redo)
+        {
+            event.preventDefault();
+            RedoSpriteStudio();
+            return;
+        }
+        if (key === shortcuts.playPause)
+        {
+            event.preventDefault();
+            PatchSpriteUi({ playing: !state.playing });
+            return;
+        }
+        const len = Math.max(ONE, frames.length);
+        if (key === shortcuts.prevFrame)
+        {
+            event.preventDefault();
+            PatchSpriteUi({
+                playing: false,
+                frameIndex: (state.frameIndex - ONE + len) % len,
+            });
+            return;
+        }
+        if (key === shortcuts.nextFrame)
+        {
+            event.preventDefault();
+            PatchSpriteUi({
+                playing: false,
+                frameIndex: (state.frameIndex + ONE) % len,
+            });
+            return;
+        }
+        const delta = event.shiftKey ? shortcuts.fastStepPx : shortcuts.stepPx;
+        if (key === shortcuts.nudgeLeft || key === shortcuts.nudgeRight
+            || key === shortcuts.nudgeUp || key === shortcuts.nudgeDown)
+        {
+            event.preventDefault();
+            const dx = key === shortcuts.nudgeLeft ? -delta : (key === shortcuts.nudgeRight ? delta : ZERO);
+            const dy = key === shortcuts.nudgeUp ? -delta : (key === shortcuts.nudgeDown ? delta : ZERO);
+            MutateActorRig((draft) =>
+            {
+                draft.anchorX = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, (draft.anchorX || ZERO) + dx));
+                draft.anchorY = Math.max(limits.minAnchor, Math.min(limits.maxAnchor, (draft.anchorY || ZERO) + dy));
+            });
+        }
+    });
 }
 
 function redraw()
@@ -662,8 +1135,8 @@ function redraw()
         return;
     }
     const state = SpriteStudioState();
-    const actorInfo = actorsOf().find((item) => item.id === state.actorId) ?? actorsOf()[0];
-    const { rig, groupId, group } = ActiveSpriteGroup();
+    const actorInfo = actorsOf().find((item) => item.id === state.actorId) ?? actorsOf()[ZERO];
+    const { rig, groupId, group } = ActiveSpriteGroup(actorInfo?.classId);
     const root = El(tags.div, classes.root);
     const workspace = El(tags.div, classes.workspace);
     workspace.append(
@@ -672,10 +1145,11 @@ function redraw()
         buildInspectorColumn(state, actorInfo, rig, groupId, group),
     );
     root.append(buildToolbar(state, actorInfo), workspace);
+    wireKeyboardShortcuts(root, state, group?.frames ?? []);
     hostBody.replaceChildren(root);
 }
 
-/** Draws the Sprite & Animation Studio workspace inside pane X:sprites. */
+/** Draws the Sprite & Animation Studio V2 workspace inside pane X:sprites. */
 export function DrawSpriteStudioPane(body)
 {
     hostBody = body;
