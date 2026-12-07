@@ -146,3 +146,65 @@ test('every relative import reachable from Score Studio is covered by SCORE_STUD
     `Score Studio imports files not covered by SCORE_STUDIO_TREES: ${uncovered.sort().join(', ')}`,
   );
 });
+
+test('every dynamic JSON and data path referenced by Score Studio configs is covered by SCORE_STUDIO_TREES', () =>
+{
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const readJson = (rel) => JSON.parse(readFileSync(join(root, rel), 'utf8'));
+  const required = new Set();
+
+  // Kind registry dynamic imports: hierarchy.json, kinds/index.json, each <id>.json, and kind source files.
+  const kindsCfg = readJson('tools/score-studio/studio/workspace/kinds/kinds.json');
+  const kindsDir = posix.normalize(posix.join('tools/score-studio/studio/workspace/kinds', kindsCfg.folder));
+  required.add(posix.normalize(posix.join(kindsDir, kindsCfg.index)));
+  required.add(posix.normalize(posix.join(kindsDir, kindsCfg.hierarchyFile)));
+  const kindsIndex = readJson(posix.normalize(posix.join(kindsDir, kindsCfg.index)));
+  for (const id of kindsIndex.kinds || [])
+  {
+    const kindRel = posix.normalize(posix.join(kindsDir, `${id}${kindsCfg.fileExtension}`));
+    required.add(kindRel);
+    const kind = readJson(kindRel);
+    if (kind.source?.rowsFile) required.add(posix.normalize(posix.join(kindsDir, kind.source.rowsFile)));
+    if (kind.source?.starter?.file) required.add(posix.normalize(posix.join(kindsDir, kind.source.starter.file)));
+    if (kind.source?.starter?.kits?.module) required.add(posix.normalize(posix.join(kindsDir, kind.source.starter.kits.module)));
+  }
+
+  // Playtest setups, card appearances, project changes, studio save files, and content editor sections.
+  const playSetup = readJson('tools/score-studio/studio/playSetup.json');
+  if (playSetup.setupsFile) required.add(playSetup.setupsFile);
+  const appearances = readJson('tools/score-studio/studio/cardAppearances.json');
+  if (appearances.starterDeck) required.add(appearances.starterDeck);
+  if (appearances.cardPools) required.add(appearances.cardPools);
+  const projectChanges = readJson('tools/score-studio/projects/projectChanges.json');
+  if (projectChanges.cards) required.add(projectChanges.cards);
+  const saveFiles = readJson('tools/score-studio/studioSaveFiles.json');
+  if (saveFiles.path) required.add(saveFiles.path);
+  const statusSymbols = readJson('tools/score-studio/contentEditor/fieldSets/statusSymbols.json');
+  for (const entry of Object.values(statusSymbols))
+  {
+    if (entry && typeof entry === 'object' && typeof entry.file === 'string') required.add(entry.file);
+  }
+  for (const sectionRel of [
+    'tools/score-studio/contentEditor/sections/fightSetups.json',
+    'tools/score-studio/contentEditor/sections/stances.json',
+    'tools/score-studio/contentEditor/sections/testSuites.json',
+  ])
+  {
+    const text = readFileSync(join(root, sectionRel), 'utf8');
+    for (const m of text.matchAll(/"file"\s*:\s*"([^"]+)"/g)) required.add(m[1]);
+  }
+
+  const uncovered = [];
+  for (const rel of required)
+  {
+    assert.ok(existsSync(join(root, rel)), `Score Studio config references missing file "${rel}"`);
+    const covered = SCORE_STUDIO_TREES.some((tree) => rel === tree || rel.startsWith(`${tree}/`));
+    if (!covered) uncovered.push(rel);
+  }
+  assert.ok(required.size >= 10, `expected >= 10 dynamic Score Studio paths, got ${required.size}`);
+  assert.deepEqual(
+    uncovered.sort(),
+    [],
+    `Score Studio dynamic paths not covered by SCORE_STUDIO_TREES: ${uncovered.sort().join(', ')}`,
+  );
+});

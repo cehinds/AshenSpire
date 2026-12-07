@@ -27,6 +27,8 @@
     "typeAttr": "type",
     "buttonType": "button",
     "clickEvent": "click",
+    "lineBreak": "\n",
+    "copiedResetMs": 1500,
     "tags": {
       "wrap": "div",
       "card": "div",
@@ -43,6 +45,7 @@
       "message": "studio-boot-message",
       "hint": "studio-boot-detail",
       "actions": "studio-boot-actions",
+      "copyButton": "ctl studio-boot-copy",
       "button": "ctl studio-boot-reload"
     }
   },

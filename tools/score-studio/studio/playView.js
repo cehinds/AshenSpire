@@ -1,4 +1,6 @@
 import playConfig from './playView.json' with { type: 'json' };
+import draftConfig from './draft.json' with { type: 'json' };
+import { DraftScope } from './draftScope.js';
 import { BindControls } from './kit/controlBinder.js';
 import fitConfig from './playFit.json' with { type: 'json' };
 import { FightAddress, StartsInFightOnReload, WirePlayFight } from './playFightView.js';
@@ -47,6 +49,16 @@ function cacheBustedUrl(baseUrl)
     ].join('');
 }
 
+function playFrameBaseSrc(frame)
+{
+    const pagePath = globalThis.location?.pathname;
+    if (playConfig.publishedSrc && pagePath && DraftScope(pagePath, draftConfig.entryPath))
+    {
+        return playConfig.publishedSrc;
+    }
+    return frame.dataset[playConfig.dataSrcField] || frame.src;
+}
+
 export function EnsurePlayViewLoaded()
 {
     const frame = frameElement();
@@ -54,7 +66,7 @@ export function EnsurePlayViewLoaded()
     {
         return;
     }
-    const targetSrc = frame.dataset[playConfig.dataSrcField];
+    const targetSrc = playFrameBaseSrc(frame);
     if (targetSrc)
     {
         frame.src = WithDebugFlag(targetSrc);
@@ -88,7 +100,7 @@ function reloadFrame(opensInFight)
     {
         return;
     }
-    const baseSrc = frame.dataset[playConfig.dataSrcField] || frame.src;
+    const baseSrc = playFrameBaseSrc(frame);
     if (!baseSrc)
     {
         return;

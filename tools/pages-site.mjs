@@ -1454,9 +1454,9 @@ export const SCORE_STUDIO_TREES = [
   'tests/checkers/templateRules.mjs',
   'tests/checkers/probes/probeIds.mjs',
   'tests/checkers/templates/templates.json',
-  'games/ashenspire/packs/core/cardPools.json',
-  'games/ashenspire/packs/core/starterDeck.json',
-  'games/ashenspire/studio/kinds',
+  'tests/registry.json',
+  'content/source/statuses.json',
+  'games/ashenspire',
   'tools/deploy-lists.json',
 ];
 const SCORE_STUDIO_TIMING_FILES = [
@@ -1478,6 +1478,7 @@ const SCORE_STUDIO_TIMING_ASSETS = new Set([
 ]);
 const SCORE_STUDIO_ASSET_PREFIXES = [
   'assets-display/card-cutouts/',
+  'assets/bg/',
   'assets/cards/',
   'assets/card-components/',
   'assets/player-polish/',
@@ -1536,6 +1537,10 @@ function publishScoreStudio(outDir, channel)
   // An older channel's tree can lack a path dev's Studio needs; git archive fails on any missing one.
   const studioFiles = wantedFiles.filter((path) => inTree(ref, path));
   extractTree(ref, studioFiles, studioDir);
+  if (inTree(ref, 'index.html'))
+  {
+    writeFileSync(join(studioDir, 'index-game.html'), gitBuf(['show', `${ref}:index.html`]));
+  }
   const hydrated = hydrateStudioArt(outDir, ref, studioDir, hasTiming);
   console.log(`  /${StudioFolder(channel)}/: ${hydrated} assets hydrated`);
   const entryPage = StudioRedirectPage(channel, StudioPages.entry, esc);

@@ -423,7 +423,12 @@ button.modal-close { position: relative; padding: 0; background: transparent; bo
 .as-delta[data-dir="up"] .d-to { color: var(--green); }
 .as-delta[data-dir="down"] .d-to { color: var(--danger); }
 .as-delta[data-dir="flat"] .d-to { color: var(--parchment); }
-.as-blocker { padding: 1.05rem 1.35rem; border: 1px solid var(--danger); border-radius: var(--r-2); background: rgba(212, 98, 46, 0.08); color: var(--danger); font: 600 1.42rem/1.3 var(--font-body); }
+.as-blocker { padding: 1.05rem 1.35rem; border: 1px solid var(--danger); border-radius: var(--r-2); background: rgba(212, 98, 46, 0.08); color: var(--danger); font: 600 1.42rem/1.3 var(--font-body); user-select: text; -webkit-user-select: text; }
+.validation-banner, .validation-banner p, .validation-banner .as-title-s { user-select: text; -webkit-user-select: text; }
+.vb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.65rem; }
+.debug-log-fallback { position: fixed; inset: auto 1rem 1rem 1rem; z-index: var(--layer-modal); display: flex; flex-direction: column; gap: 0.6rem; max-height: 48vh; background: var(--bg); color: var(--parchment); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65); user-select: text; -webkit-user-select: text; }
+.debug-log-fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.debug-log-fallback-head .vb-actions { margin-top: 0; }
 .as-blocker.pinned { margin-top: auto; }
 .as-blocker.in-foot { flex: 0 1 auto; min-width: 0; padding: 0.6rem 1.05rem; font-size: 1.32rem; }
 .as-blocker.in-foot::before { content: '⚠ '; }
@@ -2746,6 +2751,7 @@ details.disc-fold-row > .disc-reveal { border-radius: 0 0 var(--r-3) var(--r-3);
   padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-2);
   color: var(--ink-dim); font: 400 1.15rem/1.45 monospace; white-space: pre-wrap; word-break: break-word;
   scrollbar-width: thin; scrollbar-color: var(--line-soft) transparent;
+  user-select: text; -webkit-user-select: text;
 }
 
 /* ═══ PAGE DOORS — a door standing on the page, and a pane on the page ═════ */

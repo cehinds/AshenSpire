@@ -10,6 +10,7 @@
   "persistentAttribute": "data-persistent-host",
   "srcAttribute": "src",
   "dataSrcField": "src",
+  "publishedSrc": "index-game.html",
   "activeClass": "is-active",
   "mobileClass": "is-mobile",
   "reloadParam": "studioReload",

@@ -5,6 +5,8 @@
   "hiddenClass": "hidden",
   "maxVisible": 4,
   "defaultTone": "info",
+  "errorTone": "error",
+  "copiedResetMs": 1500,
   "tones": {
     "$note": "Each tone's CSS class; a tone with a role makes that item announce at once (errors use alert).",
     "info": {
@@ -61,11 +63,14 @@
     "item": "studio-toast-item",
     "message": "studio-toast-message",
     "action": "s-btn s-btn-sm studio-toast-action",
+    "copy": "s-btn s-btn-sm studio-toast-copy",
     "close": "studio-toast-close"
   },
   "buttonType": "button",
   "closeGlyph": "×",
   "closeLabelKey": "dialogs.toast.dismiss",
+  "copyLabelKey": "dialogs.toast.copy",
+  "copiedLabelKey": "dialogs.toast.copied",
   "events": {
     "pointerEnter": "pointerenter",
     "pointerLeave": "pointerleave",

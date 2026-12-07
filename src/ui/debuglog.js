@@ -85,11 +85,55 @@ let chrome = null;
 /** registerDebugChrome({ banner, door }) — the kit's pieces, handed in by ui/components/debugChrome.js. */
 export function registerDebugChrome(impl) { chrome = impl; }
 
+/** Copies text to the clipboard with a textarea fallback, flashing the button label briefly. */
+async function copyTextWithFeedback(text, btn, fallbackNode = null) {
+  let ok = false;
+  try {
+    if (globalThis.navigator?.clipboard?.writeText) {
+      await globalThis.navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch { /* fall through to execCommand fallback */ }
+  if (!ok && typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    if (area.style) {
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      area.style.pointerEvents = 'none';
+    }
+    document.body.appendChild(area);
+    area.select?.();
+    try { ok = Boolean(document.execCommand('copy')); } catch { ok = false; }
+    area.remove?.();
+  }
+  if (!ok && fallbackNode && typeof document !== 'undefined' && typeof document.createRange === 'function' && typeof globalThis.getSelection === 'function') {
+    const range = document.createRange();
+    range.selectNodeContents(fallbackNode);
+    const sel = globalThis.getSelection();
+    sel?.removeAllRanges?.();
+    sel?.addRange?.(range);
+  }
+  if (btn) {
+    const restoreLabel = btn.dataset?.copyLabel || t('common.copy');
+    btn.textContent = ok ? t('common.copied') : restoreLabel;
+    if (ok && typeof setTimeout === 'function') {
+      setTimeout(() => { btn.textContent = restoreLabel; }, 1500);
+    }
+  }
+  return ok;
+}
+
 /** The banner without chrome: the same classes, plain DOM, for a failure before the chrome has loaded. */
 function bareBanner({ title, body, onOpen }) {
   const node = document.createElement('div');
   node.className = 'as-blocker validation-banner';
   node.setAttribute('role', 'alert');
+  if (node.style) {
+    node.style.userSelect = 'text';
+    node.style.webkitUserSelect = 'text';
+  }
   const head = document.createElement('div');
   head.className = 'as-title-s';
   head.textContent = title;
@@ -100,14 +144,24 @@ function bareBanner({ title, body, onOpen }) {
     p.textContent = line;
     node.appendChild(p);
   }
+  const actions = document.createElement('div');
+  actions.className = 'vb-actions';
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'as-btn vb-copy';
+  copy.textContent = t('common.copy');
+  if (copy.dataset) copy.dataset.copyLabel = t('common.copy');
+  copy.addEventListener('click', () => copyTextWithFeedback(`${title}\n${body}`, copy, node));
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'as-btn vb-log';
   open.textContent = t('settings.row.commandLog');
   open.addEventListener('click', onOpen);
-  node.appendChild(open);
-  const more = () => { const m = document.createElement('span'); m.className = 'as-flavor'; node.insertBefore(m, open); return m; };
-  return { el: node, head, open, more };
+  actions.appendChild(copy);
+  actions.appendChild(open);
+  node.appendChild(actions);
+  const more = () => { const m = document.createElement('span'); m.className = 'as-flavor'; node.insertBefore(m, actions); return m; };
+  return { el: node, head, open, copy, more };
 }
 
 // AND THE SCREEN IS FINITE — the half the dedupe does not cover. Deduping on
@@ -253,12 +307,51 @@ export function logText() {
 /** Open the log viewer modal (usable over the in-run overlay). */
 export function openDebugLog() {
   if (chrome) return chrome.door();
-  // No chrome registered: the log is still reachable, as text on the page.
+  // No chrome registered: render a self-contained selectable panel with Copy and Close.
+  const existing = document.getElementById?.('debug-log-fallback');
+  existing?.remove?.();
+  const panel = document.createElement('div');
+  panel.id = 'debug-log-fallback';
+  panel.className = 'as-blocker debug-log-fallback';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', t('settings.row.commandLog'));
+  if (panel.style) {
+    panel.style.userSelect = 'text';
+    panel.style.webkitUserSelect = 'text';
+  }
+  const header = document.createElement('div');
+  header.className = 'debug-log-fallback-head';
+  const heading = document.createElement('span');
+  heading.className = 'as-title-s';
+  heading.textContent = t('settings.row.commandLog');
+  const actions = document.createElement('div');
+  actions.className = 'vb-actions';
   const pre = document.createElement('pre');
   pre.className = 'as-log debug-log-body';
+  if (pre.style) {
+    pre.style.userSelect = 'text';
+    pre.style.webkitUserSelect = 'text';
+  }
   pre.textContent = logText();
-  document.body.appendChild(pre);
-  return null;
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'as-btn vb-copy';
+  copy.textContent = t('common.copy');
+  if (copy.dataset) copy.dataset.copyLabel = t('common.copy');
+  copy.addEventListener('click', () => copyTextWithFeedback(pre.textContent || logText(), copy, pre));
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'as-btn vb-close';
+  close.textContent = t('common.close');
+  close.addEventListener('click', () => panel.remove?.());
+  actions.appendChild(copy);
+  actions.appendChild(close);
+  header.appendChild(heading);
+  header.appendChild(actions);
+  panel.appendChild(header);
+  panel.appendChild(pre);
+  document.body.appendChild(panel);
+  return panel;
 }
 
 /** The console door shares the registered chrome without closing the leaf import graph. */
