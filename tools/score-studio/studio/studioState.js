@@ -62,6 +62,7 @@ export const state = {
     selectedItemKey: null,
     customClasses: [],
     customDecks: [],
+    characterOverrides: [],
     // Each gallery's dragged tile order (cards, items), used by the Custom sort.
     galleryOrder: {
         cards: [],

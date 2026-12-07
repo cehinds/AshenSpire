@@ -7,10 +7,11 @@
   },
   "source": {
     "builtin": "characters",
+    "list": "characterOverrides",
+    "editableBuiltin": true,
     "rowsFile": "../../packs/core/characters.json",
     "idField": "id",
     "nameField": "name",
-    "readOnlyKey": "workspaceInspector.record.characterReadOnly",
     "map": {
       "id": {
         "from": "id"

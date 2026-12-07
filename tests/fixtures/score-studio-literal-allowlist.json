@@ -1554,8 +1554,11 @@
     "tools/score-studio/studio/workspace/inspector/recordHeader.js": {
       "max": 7
     },
+    "tools/score-studio/studio/workspace/inspector/recordSectionTools.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/recordSections.js": {
-      "max": 15
+      "max": 16
     },
     "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
       "max": 18
@@ -1681,7 +1684,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kinds/kindRecords.js": {
-      "max": 1
+      "max": 3
     },
     "tools/score-studio/studio/workspace/kinds/kindRegistry.js": {
       "max": 7

@@ -13,6 +13,8 @@ const NO_RECORDS = [];
 const COLOR_PATTERN = /^#[0-9a-f]{3,8}$/i;
 const EMPTY_VALUE = '';
 const OVERRIDE_FIELD = '_override';
+const TRUE_TEXT = 'true';
+const FALSE_TEXT = 'false';
 
 /** Registers a store of records outside Studio's state: { list(), upsert(record), remove(id) }. */
 export function RegisterRecordStore(name, store)
@@ -111,6 +113,12 @@ export function IsBuiltinRecord(kindId, id)
     return Boolean(FindRecord(kindId, id)?.builtin);
 }
 
+/** True when the record's fields can be edited (either custom, or an editable built-in kind). */
+export function IsRecordEditable(kindId, record)
+{
+    return Boolean(record && (!record.builtin || sourceOf(kindId).editableBuiltin));
+}
+
 /** The records of rule.kind whose rule.field names the record: what a count rule holds. */
 export function HeldBy(rule, record, kindId)
 {
@@ -149,14 +157,43 @@ function numberFrom(field, raw)
     return Math.min(field.max, Math.max(field.min, Math.round(number)));
 }
 
+function flagFrom(raw)
+{
+    if (typeof raw === typeof true)
+    {
+        return raw;
+    }
+    const text = String(raw ?? EMPTY_VALUE).trim().toLowerCase();
+    if (text === TRUE_TEXT)
+    {
+        return true;
+    }
+    if (text === FALSE_TEXT)
+    {
+        return false;
+    }
+    return null;
+}
+
 /** The value a field takes from what was entered, or null when it cannot take it. */
 export function FieldValueFrom(field, raw)
 {
+    if (field.type === FieldTypes.flag)
+    {
+        return flagFrom(raw);
+    }
     if (field.type === FieldTypes.number)
     {
         return numberFrom(field, raw);
     }
     const text = String(raw ?? EMPTY_VALUE).trim();
+    if (field.type === FieldTypes.choice && Array.isArray(field.choices))
+    {
+        const allowed = field.choices.some(choice => choice.value === text);
+        return allowed
+            ? text
+            : null;
+    }
     if (field.type === FieldTypes.color)
     {
         return COLOR_PATTERN.test(text)
@@ -213,13 +250,23 @@ export function UpdateRecord(kindId, id, change)
     writeRecord(kindId, id, change);
 }
 
-/** Sets one field of a record; true when the record is its own and took the value. */
+/** Sets one field of a record; true when the record is editable and took the value. */
 export function SetRecordField(kindId, id, field, value)
 {
     const record = FindRecord(kindId, id);
-    if (!record || record.builtin)
+    if (!IsRecordEditable(kindId, record))
     {
         return false;
+    }
+    if (record.builtin)
+    {
+        UpdateRecord(kindId, id, current => (
+            {
+                ...current,
+                [field]: value,
+            }
+        ));
+        return true;
     }
     writeRecord(kindId, id, current => (
         {

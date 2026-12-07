@@ -134,5 +134,21 @@
     "down": "▼",
     "moveClass": "ctl icon ghost",
     "rowTag": "div"
+  },
+  "recordTools": {
+    "$note": "Dynamic Undo and Apply buttons on editable record sections (recordSectionTools.js).",
+    "keySeparator": "|",
+    "noExtraClass": "",
+    "textPrefix": "workspaceInspector.section.",
+    "textKeys": {
+      "undo": "undo",
+      "undone": "undone",
+      "undoTip": "undoTip",
+      "undoneToast": "undoneToast",
+      "apply": "apply",
+      "applied": "applied",
+      "applyTip": "applyTip",
+      "appliedToast": "appliedToast"
+    }
   }
 }
