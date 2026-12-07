@@ -101,13 +101,6 @@
         "start": null
       },
       {
-        "id": "X:sandbox",
-        "feature": "sandbox",
-        "selector": "#tab-sandbox",
-        "tab": "sandbox",
-        "start": "renderSandbox"
-      },
-      {
         "id": "X:weights",
         "feature": "weights",
         "selector": "#tab-weights",
@@ -134,6 +127,7 @@
     "$note": "The Playtest pane (J): the Studio element it hosts, the picker for where it sits, and the glyphs on its tool row.",
     "pane": "J",
     "feature": "play",
+    "sandboxTab": "sandbox",
     "ariaLabelAttribute": "aria-label",
     "parts": {
       "$note": "The parts of a Run in choice's words (studioText workspaceTopbar.run.places): its full name, its short name on the button and its tip.",

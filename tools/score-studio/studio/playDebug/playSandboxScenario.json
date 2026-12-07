@@ -1,0 +1,78 @@
+{
+  "$note": "Configuration for the merged Playtest Sandbox scenario controls (playSandboxScenario.js).",
+  "storageKey": "ashenspire:scoreStudioPlaySandboxScenario:v1",
+  "abStorageKey": "ashenspire:scoreStudioAB:v1",
+  "eventName": "ashenspire:play-sandbox-scenario-change",
+  "openEventName": "ashenspire:play-sandbox-open",
+  "textRoot": "workspaceHosted.act.sandbox.scenario",
+  "textDot": ".",
+  "controlTextGroup": "sandboxTab.controls",
+  "playPaneId": "J",
+  "emptyText": "",
+  "separator": "-",
+  "checkboxType": "checkbox",
+  "buttonType": "button",
+  "slotButtonIds": {
+    "saveA": "btn-slot-a-save",
+    "loadA": "btn-slot-a-load",
+    "saveB": "btn-slot-b-save",
+    "loadB": "btn-slot-b-load"
+  },
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "defaultHandSize": 5,
+    "notFound": -1
+  },
+  "tags": {
+    "box": "div",
+    "label": "label",
+    "span": "span",
+    "select": "select",
+    "option": "option",
+    "button": "button",
+    "input": "input"
+  },
+  "classes": {
+    "row": "sandbox-scenario-row",
+    "group": "sandbox-scenario-group",
+    "field": "sandbox-field",
+    "select": "sandbox-select",
+    "pill": "sandbox-slot-pill",
+    "check": "sandbox-check",
+    "button": "ctl",
+    "apply": "ctl sandbox-apply-btn",
+    "deckChip": "sandbox-deck-chip",
+    "deckClear": "sandbox-deck-clear"
+  },
+  "events": {
+    "click": "click",
+    "change": "change"
+  },
+  "textKeys": {
+    "slots": "slots",
+    "slotsTip": "slotsTip",
+    "saveA": "saveA",
+    "loadA": "loadA",
+    "saveB": "saveB",
+    "loadB": "loadB",
+    "draft": "draft",
+    "classLabel": "classLabel",
+    "classTip": "classTip",
+    "enemyLabel": "enemyLabel",
+    "enemyTip": "enemyTip",
+    "editedCard": "editedCard",
+    "editedCardTip": "editedCardTip",
+    "editedCardNoneTip": "editedCardNoneTip",
+    "apply": "apply",
+    "applyTip": "applyTip",
+    "pinnedDeck": "pinnedDeck",
+    "clearDeckTip": "clearDeckTip",
+    "clearGlyph": "clearGlyph",
+    "unsavedCardNote": "unsavedCardNote",
+    "emptyDeck": "emptyDeck"
+  },
+  "aria": {
+    "label": "aria-label"
+  }
+}

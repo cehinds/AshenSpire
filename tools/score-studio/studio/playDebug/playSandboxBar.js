@@ -1,13 +1,16 @@
 // The sandbox toolbar over the Playtest game: Draw N, Refill, Heal player, Skip turn, Win and Lose.
 // It folds to its head, and it is live only while a game is connected.
 import config from './playActions.json' with { type: 'json' };
+import scenarioConfig from './playSandboxScenario.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { ReadStoredJson, WriteStoredJson } from '../studioEnv.js';
 import { DomEvent } from '../kit/dom.js';
+import { StartPlayFight } from '../playView.js';
 import { El } from '../workspace/kit/el.js';
 import { PlayDebugState, SubscribePlayDebug } from './playDebugChannel.js';
 import { RunSandboxControl } from './playActionsFlow.js';
 import { RestartFromHere } from './playRewind.js';
+import { CreateSandboxScenarioRow } from './playSandboxScenario.js';
 import { SaveFightAsSetup } from './playSaveSetup.js';
 import { ScopedKey } from './playWatchScope.js';
 
@@ -95,22 +98,25 @@ function controlNodes(control)
         : [])];
 }
 
-function paintReady(body)
+function paintReady(actionsRow)
 {
     const ready = PlayDebugState().ready;
-    body.querySelectorAll(`.${classes.body} button, .${classes.input}`).forEach((node) =>
+    actionsRow.querySelectorAll(`button, .${classes.input}`).forEach((node) =>
     {
         node.disabled = !ready;
     });
 }
 
-/** The toolbar for one Playtest pane. */
+/** The toolbar for one Playtest pane: merged Sandbox customizations and live fight controls. */
 export function CreateSandboxBar()
 {
     const bar = El(tags.box, classes.bar);
     const head = El(tags.button, classes.head);
     const body = El(tags.box, classes.body);
-    body.append(...sandbox.controls.flatMap(controlNodes));
+    const scenarioRow = CreateSandboxScenarioRow({ onApply: () => StartPlayFight() });
+    const actionsRow = El(tags.box, classes.actionsRow);
+    actionsRow.append(...sandbox.controls.flatMap(controlNodes));
+    body.append(scenarioRow, actionsRow);
     const paint = () =>
     {
         const open = isOpen();
@@ -120,7 +126,7 @@ export function CreateSandboxBar()
         head.textContent = `${glyph} ${words('title')}`;
         head.setAttribute(ARIA_EXPANDED, String(open));
         body.hidden = !open;
-        paintReady(bar);
+        paintReady(actionsRow);
     };
     head.title = words('tip');
     head.addEventListener(DomEvent.Click, () =>
@@ -130,6 +136,17 @@ export function CreateSandboxBar()
             : sandbox.storedOpen);
         paint();
     });
+    const onOpenRequested = () =>
+    {
+        if (!bar.isConnected)
+        {
+            document.removeEventListener(scenarioConfig.openEventName, onOpenRequested);
+            return;
+        }
+        WriteStoredJson(STORAGE_KEY, sandbox.storedOpen);
+        paint();
+    };
+    document.addEventListener(scenarioConfig.openEventName, onOpenRequested);
     bar.append(head, body);
     const forget = SubscribePlayDebug(() =>
     {
@@ -138,7 +155,7 @@ export function CreateSandboxBar()
             forget();
             return;
         }
-        paintReady(bar);
+        paintReady(actionsRow);
     });
     paint();
     return bar;

@@ -28,10 +28,10 @@ import {
     WireInfoButtons,
 } from './featureText.js';
 import { RenderAddFeatureOptions } from './addFeatureList.js';
-import {
-    ClearSandboxDeck,
-    StartSandboxCombat,
-} from './sandbox.js';
+import { PrepareSandboxLaunch } from './playDebug/playSandboxScenarioModel.js';
+import { Notify } from './kit/text.js';
+import scenarioConfig from './playDebug/playSandboxScenario.json' with { type: 'json' };
+import { StartPlayFight } from './playView.js';
 import { ById, KeyName } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 import {
@@ -329,18 +329,27 @@ function applyOverride()
     cardEditor.ApplyOverride(override);
 }
 
-/** Opens the Sandbox and plays the Studio deck, unsaved edits included. */
+/** Opens Playtest with Sandbox customizations and plays the Studio deck. */
 export function TestDeckInSandbox(deckId)
 {
-    document.querySelector(SANDBOX_TAB_SELECTOR).click();
-    StartSandboxCombat({ deckId });
+    const launched = PrepareSandboxLaunch({ deckId });
+    if (!launched.ok)
+    {
+        Notify(
+            `${scenarioConfig.textRoot}${scenarioConfig.textDot}${scenarioConfig.textKeys.emptyDeck}`,
+            { deck: launched.emptyDeckName },
+        );
+        return;
+    }
+    document.querySelector(SANDBOX_TAB_SELECTOR)?.click();
+    StartPlayFight();
 }
 
 function sendToSandbox()
 {
-    document.querySelector(SANDBOX_TAB_SELECTOR).click();
-    ClearSandboxDeck();
-    StartSandboxCombat();
+    PrepareSandboxLaunch({ clearDeck: true, includeEditedCard: true });
+    document.querySelector(SANDBOX_TAB_SELECTOR)?.click();
+    StartPlayFight();
 }
 
 // The feature rows' edit burst is made once per Wire.
