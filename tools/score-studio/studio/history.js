@@ -84,6 +84,10 @@ function restoreOptionalFields(snapshot)
     {
         state.customDecks = snapshot.customDecks;
     }
+    if (Array.isArray(snapshot.characterOverrides))
+    {
+        state.characterOverrides = snapshot.characterOverrides;
+    }
     if (snapshot.galleryOrder)
     {
         state.galleryOrder = snapshot.galleryOrder;
@@ -131,6 +135,7 @@ export function SnapshotState()
         itemArtLayers: state.itemArtLayers,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        characterOverrides: state.characterOverrides,
         loadouts: ListLoadouts(),
         galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
@@ -241,6 +246,7 @@ export function HasUnshippedEdits()
         || EditedCards().length > 0
         || EditedItems().length > 0
         || hasCustomEntries(state.customClasses)
+        || hasCustomEntries(state.characterOverrides)
         || ArtLayersChanged()
         || WeightSettingsChanged()
         || GameContentCount() > 0

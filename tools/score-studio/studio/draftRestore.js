@@ -102,6 +102,10 @@ function restoreLists(draft, draftArtLayers)
     {
         state.customDecks = MigrateDecksIntoStore(draft.customDecks);
     }
+    if (Array.isArray(draft.characterOverrides))
+    {
+        state.characterOverrides = draft.characterOverrides;
+    }
     const catalog = draft.subclassCatalog;
     if (catalog?.kind === SUBCLASS_CATALOG_KIND && Array.isArray(catalog.lists))
     {
