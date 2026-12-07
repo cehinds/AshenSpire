@@ -41,11 +41,22 @@ import {
 import { TriggerEventChoices, TriggerRows } from './triggersModel.js';
 import { UnwrapPredicate } from '../../triggerWords.js';
 
-const { tags, glyphs, attributes, effects, triggersSection } = inspector;
+const {
+    tags,
+    glyphs,
+    attributes,
+    effects,
+    triggersSection,
+} = inspector;
 const {
     wordIds,
     tokens,
     pathSeparator,
+    subPaths,
+    chipUiIds,
+    advancedUiIds,
+    conditionGroupIds,
+    conditionPlaceholderIds,
     filterKindWordIds,
     filterLabelJoin,
     glyphs: triggerGlyphs,
@@ -63,8 +74,15 @@ const {
     warningConfig,
     classes: triggerClasses,
 } = triggersSection;
-const { cadenceModes, flags, advanced, filterPredicates } = triggerConfig;
-const CONDITION_TEXT_PREFIX = `${triggersSection.textPath}.conditions.`;
+const {
+    text,
+    cadenceModes,
+    flags,
+    advanced,
+    filterPredicates,
+} = triggerConfig;
+const SPACE = effects.stepper.space;
+const STRING_TYPE = text.types.string;
 const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
 const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
 const DUPLICATE_GLYPH = triggerGlyphs.duplicate;
@@ -80,7 +98,7 @@ const HP_PCT_CHOICES = Object.freeze(
     presetChoices.hpPct.map((pct) => (
         {
             value: pct,
-            label: triggerWords('pctLabel', { pct }),
+            label: triggerWords(wordIds.pctLabel, { pct }),
         }
     )),
 );
@@ -88,7 +106,7 @@ const EVERY_NTH_CHOICES = Object.freeze(
     presetChoices.everyNth.map((n) => (
         {
             value: n,
-            label: triggerWords('everyNthLabel', { n }),
+            label: triggerWords(wordIds.everyNthLabel, { n }),
         }
     )),
 );
@@ -96,7 +114,7 @@ const CARD_TYPE_CHOICES = Object.freeze(
     cardTypes.map((type) => (
         {
             value: type,
-            label: triggerWords(`cardTypes.${type}`),
+            label: triggerSubWord(subPaths.cardTypes, type),
         }
     )),
 );
@@ -104,14 +122,29 @@ const STACK_MIN_CHOICES = Object.freeze(
     presetChoices.stackMin.map((n) => (
         {
             value: n,
-            label: triggerWords('stackMinLabel', { n }),
+            label: triggerWords(wordIds.stackMinLabel, { n }),
         }
     )),
 );
 
+function joinClasses(...parts)
+{
+    return parts.filter(Boolean).join(SPACE);
+}
+
 function triggerWords(wordId, wordTokens)
 {
     return StudioText([triggersSection.textPath, wordId].join(pathSeparator), wordTokens);
+}
+
+function triggerSubWord(subPath, wordId, wordTokens)
+{
+    const fullKey = [
+        triggersSection.textPath,
+        subPath,
+        wordId,
+    ].join(pathSeparator);
+    return StudioText(fullKey, wordTokens);
 }
 
 function labelOf(choices, value)
@@ -187,12 +220,12 @@ function openAddTriggerPicker(anchor, binding)
 
 function badge(labelId, toneClass)
 {
-    return El(tags.span, `${triggerClasses.badge} ${toneClass}`, triggerWords(labelId));
+    return El(tags.span, joinClasses(triggerClasses.badge, toneClass), triggerWords(labelId));
 }
 
 function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
 {
-    const button = El(tags.button, `${triggerClasses.iconBtn} ${extraClass}`.trim(), glyph);
+    const button = El(tags.button, joinClasses(triggerClasses.iconBtn, extraClass), glyph);
     button.type = effects.buttonType;
     button.title = title;
     button.disabled = disabled;
@@ -206,23 +239,27 @@ function actionIconButton(glyph, title, onClick, extraClass = '', disabled = fal
 
 function limitSummaryText(row)
 {
-    const { mode, perTurn, perCombat } = row.limit;
+    const {
+        mode,
+        perTurn,
+        perCombat,
+    } = row.limit;
     if (mode === cadenceModes.perTurn)
     {
-        return triggerWords('summaryPerTurn', { count: perTurn });
+        return triggerWords(wordIds.summaryPerTurn, { count: perTurn });
     }
     if (mode === cadenceModes.perCombat)
     {
-        return triggerWords('summaryPerCombat', { count: perCombat });
+        return triggerWords(wordIds.summaryPerCombat, { count: perCombat });
     }
     if (mode === cadenceModes.both)
     {
-        return triggerWords('summaryBoth', {
+        return triggerWords(wordIds.summaryBoth, {
             turn: perTurn,
             combat: perCombat,
         });
     }
-    return triggerWords('summaryUnlimited');
+    return triggerWords(wordIds.summaryUnlimited);
 }
 
 function cpBadge(row)
@@ -234,12 +271,12 @@ function cpBadge(row)
     const sign = row.cpDelta > 0
         ? triggerGlyphs.plus
         : '';
-    const text = triggerWords('cpBadgeText', {
+    const text = triggerWords(wordIds.cpBadgeText, {
         sign,
         cp: row.cpDelta,
     });
     const node = El(tags.span, triggerClasses.cpBadge, text);
-    node.title = triggerWords('cpBadgeTip');
+    node.title = triggerWords(wordIds.cpBadgeTip);
     return node;
 }
 
@@ -335,8 +372,12 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
     const section = El(tags.div, triggerClasses.sectionWhen);
     const leftGroup = El(tags.div, triggerClasses.whenLead);
     const collapseBtn = actionIconButton(
-        isCollapsed ? COLLAPSED_GLYPH : EXPANDED_GLYPH,
-        isCollapsed ? triggerWords('expandTrigger') : triggerWords('collapseTrigger'),
+        isCollapsed
+            ? COLLAPSED_GLYPH
+            : EXPANDED_GLYPH,
+        isCollapsed
+            ? triggerWords(wordIds.expandTrigger)
+            : triggerWords(wordIds.collapseTrigger),
         toggleCollapse,
         triggerClasses.collapseBtn,
     );
@@ -346,27 +387,28 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
     if (isCollapsed)
     {
         const countWord = row.effects.length === 1
-            ? triggerWords('effectCountOne')
-            : triggerWords('effectCountMany', { count: row.effects.length });
+            ? triggerWords(wordIds.effectCountOne)
+            : triggerWords(wordIds.effectCountMany, { count: row.effects.length });
         const metaParts = [countWord];
         if (row.conditions?.length)
         {
             const combo = row.conditions.length > 1
                 ? (row.combinator === filterPredicates.any
-                    ? triggerWords('summaryAny')
-                    : triggerWords('summaryAll'))
+                    ? triggerWords(wordIds.summaryAny)
+                    : triggerWords(wordIds.summaryAll))
                 : '';
-            metaParts.push(triggerWords('summaryIf', {
+            metaParts.push(triggerWords(wordIds.summaryIf, {
                 count: row.conditions.length,
                 combo,
             }));
         }
         if (row.advanced?.chancePct < FULL_CHANCE_PCT)
         {
-            metaParts.push(triggerWords('summaryChance', { pct: row.advanced.chancePct }));
+            metaParts.push(triggerWords(wordIds.summaryChance, { pct: row.advanced.chancePct }));
         }
         metaParts.push(limitSummaryText(row));
-        center.append(El(tags.span, triggerClasses.collapsedMeta, metaParts.join(triggerWords('summarySeparator'))));
+        const sep = triggerWords(wordIds.summarySeparator);
+        center.append(El(tags.span, triggerClasses.collapsedMeta, metaParts.join(sep)));
     }
     section.append(
         leftGroup,
@@ -407,12 +449,12 @@ function clampConditionValue(range, raw)
 
 function conditionPickerChoices()
 {
-    const quickGroup = triggerWords('conditionGroups.quick');
-    const paramGroup = triggerWords('conditionGroups.parameterized');
+    const quickGroup = triggerSubWord(subPaths.conditionGroups, conditionGroupIds.quick);
+    const paramGroup = triggerSubWord(subPaths.conditionGroups, conditionGroupIds.parameterized);
     const presets = (triggersSection.conditionPresets || []).map((preset) => (
         {
             value: `${conditionPrefixes.preset}${preset.id}`,
-            label: StudioText(`${CONDITION_TEXT_PREFIX}${preset.id}`),
+            label: triggerSubWord(subPaths.conditions, preset.id),
             group: quickGroup,
             predicate: preset.predicate,
         }
@@ -420,7 +462,7 @@ function conditionPickerChoices()
     const builders = conditionBuilders.map((entry) => (
         {
             value: `${conditionPrefixes.builder}${entry.id}`,
-            label: triggerWords(`conditionBuilders.${entry.id}`),
+            label: triggerSubWord(subPaths.conditionBuilders, entry.id),
             group: paramGroup,
         }
     ));
@@ -479,7 +521,11 @@ function handleConditionBuilder(anchor, binding, row, builderId)
             {
                 allowNumber: true,
                 range,
-                placeholder: triggerWords('conditionPlaceholders.hpPct', range),
+                placeholder: triggerSubWord(
+                    subPaths.conditionPlaceholders,
+                    conditionPlaceholderIds.hpPct,
+                    range,
+                ),
             },
         );
         return;
@@ -498,7 +544,11 @@ function handleConditionBuilder(anchor, binding, row, builderId)
             {
                 allowNumber: true,
                 range,
-                placeholder: triggerWords('conditionPlaceholders.everyNth', range),
+                placeholder: triggerSubWord(
+                    subPaths.conditionPlaceholders,
+                    conditionPlaceholderIds.everyNth,
+                    range,
+                ),
             },
         );
     }
@@ -517,6 +567,11 @@ function chipParamButton(text, title, onOpen)
     return btn;
 }
 
+function chipWord(id)
+{
+    return triggerSubWord(subPaths.chipUi, id);
+}
+
 function chipBodyNodes(binding, row, item)
 {
     const { inner } = UnwrapPredicate(item.predicate);
@@ -528,11 +583,13 @@ function chipBodyNodes(binding, row, item)
                 triggerClasses.chipPrefix,
                 `${triggerWords(filterKindWordIds[item.kind])}${filterLabelJoin}`,
             ),
-            chipParamButton(item.tag, triggerWords('chipUi.changeTagTip'), (anchor) => pick(
+            chipParamButton(item.tag, chipWord(chipUiIds.changeTagTip), (anchor) => pick(
                 anchor,
                 binding.tagChoices(),
                 item.tag,
-                (tag) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { tag })),
+                (tag) => binding.edit(
+                    (def) => UpdateIfPredicateField(def, row.index, item.position, { tag }),
+                ),
                 wordIds.searchTag,
             )),
         ];
@@ -540,8 +597,8 @@ function chipBodyNodes(binding, row, item)
     if (inner?.p === conditionPredicates.hasStatus && inner.status)
     {
         const subject = inner.of === conditionPredicates.target
-            ? triggerWords('chipUi.targetHas')
-            : triggerWords('chipUi.youHave');
+            ? chipWord(chipUiIds.targetHas)
+            : chipWord(chipUiIds.youHave);
         const statusChoices = StatusChoices();
         const statusText = labelOf(statusChoices, inner.status);
         const minRange = conditionRanges.minStacks;
@@ -550,16 +607,18 @@ function chipBodyNodes(binding, row, item)
             : minRange.default;
         return [
             El(tags.span, triggerClasses.chipPrefix, subject),
-            chipParamButton(statusText, triggerWords('chipUi.changeStatusTip'), (anchor) => pick(
+            chipParamButton(statusText, chipWord(chipUiIds.changeStatusTip), (anchor) => pick(
                 anchor,
                 statusChoices,
                 inner.status,
-                (status) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { status })),
+                (status) => binding.edit(
+                    (def) => UpdateIfPredicateField(def, row.index, item.position, { status }),
+                ),
                 wordIds.searchStatus,
             )),
             chipParamButton(
-                triggerWords('stackMinCompact', { n: minVal }),
-                triggerWords('chipUi.changeMinStacksTip'),
+                triggerWords(wordIds.stackMinCompact, { n: minVal }),
+                chipWord(chipUiIds.changeMinStacksTip),
                 (anchor) => ValuePicker(
                     anchor,
                     STACK_MIN_CHOICES,
@@ -573,7 +632,10 @@ function chipBodyNodes(binding, row, item)
                     {
                         allowNumber: true,
                         range: minRange,
-                        placeholder: triggerWords('conditionPlaceholders.minStacks'),
+                        placeholder: triggerSubWord(
+                            subPaths.conditionPlaceholders,
+                            conditionPlaceholderIds.minStacks,
+                        ),
                     },
                 ),
             ),
@@ -583,27 +645,33 @@ function chipBodyNodes(binding, row, item)
     {
         const stances = StanceChoices();
         return [
-            El(tags.span, triggerClasses.chipPrefix, triggerWords('chipUi.inPrefix')),
-            chipParamButton(labelOf(stances, inner.stance), triggerWords('chipUi.changeStanceTip'), (anchor) => pick(
-                anchor,
-                stances,
-                inner.stance,
-                (stance) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { stance })),
-                wordIds.searchStance,
-            )),
+            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.inPrefix)),
+            chipParamButton(
+                labelOf(stances, inner.stance),
+                chipWord(chipUiIds.changeStanceTip),
+                (anchor) => pick(
+                    anchor,
+                    stances,
+                    inner.stance,
+                    (stance) => binding.edit(
+                        (def) => UpdateIfPredicateField(def, row.index, item.position, { stance }),
+                    ),
+                    wordIds.searchStance,
+                ),
+            ),
         ];
     }
     if (inner?.p === conditionPredicates.hpBelowPct && Number.isFinite(inner.pct))
     {
         const range = conditionRanges.hpPct;
         const subject = inner.of === conditionPredicates.target
-            ? triggerWords('chipUi.targetHpPrefix')
-            : triggerWords('chipUi.yourHpPrefix');
+            ? chipWord(chipUiIds.targetHpPrefix)
+            : chipWord(chipUiIds.yourHpPrefix);
         return [
             El(tags.span, triggerClasses.chipPrefix, subject),
             chipParamButton(
-                triggerWords('pctLabel', { pct: inner.pct }),
-                triggerWords('chipUi.changeHpPctTip'),
+                triggerWords(wordIds.pctLabel, { pct: inner.pct }),
+                chipWord(chipUiIds.changeHpPctTip),
                 (anchor) => ValuePicker(
                     anchor,
                     HP_PCT_CHOICES,
@@ -617,7 +685,11 @@ function chipBodyNodes(binding, row, item)
                     {
                         allowNumber: true,
                         range,
-                        placeholder: triggerWords('conditionPlaceholders.hpPctShort', range),
+                        placeholder: triggerSubWord(
+                            subPaths.conditionPlaceholders,
+                            conditionPlaceholderIds.hpPctShort,
+                            range,
+                        ),
                     },
                 ),
             ),
@@ -627,8 +699,8 @@ function chipBodyNodes(binding, row, item)
     {
         const range = conditionRanges.everyNth;
         return [
-            El(tags.span, triggerClasses.chipPrefix, triggerWords('chipUi.everyPrefix')),
-            chipParamButton(`${inner.n}`, triggerWords('chipUi.changeIntervalTip'), (anchor) => ValuePicker(
+            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.everyPrefix)),
+            chipParamButton(`${inner.n}`, chipWord(chipUiIds.changeIntervalTip), (anchor) => ValuePicker(
                 anchor,
                 EVERY_NTH_CHOICES,
                 inner.n,
@@ -641,24 +713,29 @@ function chipBodyNodes(binding, row, item)
                 {
                     allowNumber: true,
                     range,
-                    placeholder: triggerWords('conditionPlaceholders.everyNthShort'),
+                    placeholder: triggerSubWord(
+                        subPaths.conditionPlaceholders,
+                        conditionPlaceholderIds.everyNthShort,
+                    ),
                 },
             )),
-            El(tags.span, triggerClasses.chipPrefix, triggerWords('chipUi.cardsSuffix')),
+            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.cardsSuffix)),
         ];
     }
     if (inner?.p === conditionPredicates.cardTypeIs && inner.type)
     {
         return [
-            El(tags.span, triggerClasses.chipPrefix, triggerWords('chipUi.cardIsPrefix')),
+            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.cardIsPrefix)),
             chipParamButton(
                 labelOf(CARD_TYPE_CHOICES, inner.type),
-                triggerWords('chipUi.changeCardTypeTip'),
+                chipWord(chipUiIds.changeCardTypeTip),
                 (anchor) => pick(
                     anchor,
                     CARD_TYPE_CHOICES,
                     inner.type,
-                    (type) => binding.edit((def) => UpdateIfPredicateField(def, row.index, item.position, { type })),
+                    (type) => binding.edit(
+                        (def) => UpdateIfPredicateField(def, row.index, item.position, { type }),
+                    ),
                     wordIds.searchCondition,
                     { searchable: false },
                 ),
@@ -671,17 +748,17 @@ function chipBodyNodes(binding, row, item)
 function conditionChip(binding, row, item)
 {
     const chipClass = item.negated
-        ? `${triggerClasses.chip} ${triggerClasses.chipNegated}`
+        ? joinClasses(triggerClasses.chip, triggerClasses.chipNegated)
         : triggerClasses.chip;
     const chip = El(tags.span, chipClass);
     const notClass = item.negated
-        ? `${triggerClasses.chipNot} ${onClass}`
+        ? joinClasses(triggerClasses.chipNot, onClass)
         : triggerClasses.chipNot;
-    const notBtn = El(tags.button, notClass, triggerWords('chipUi.notLabel'));
+    const notBtn = El(tags.button, notClass, chipWord(chipUiIds.notLabel));
     notBtn.type = effects.buttonType;
     notBtn.title = item.negated
-        ? triggerWords('chipUi.notOnTip')
-        : triggerWords('chipUi.notOffTip');
+        ? chipWord(chipUiIds.notOnTip)
+        : chipWord(chipUiIds.notOffTip);
     notBtn.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -763,9 +840,9 @@ function combinatorToggleButton(binding, row)
         : filterPredicates.any;
     const button = ValueButton(
         isAny
-            ? triggerWords('chipUi.matchAny')
-            : triggerWords('chipUi.matchAll'),
-        triggerWords('chipUi.combinatorTip'),
+            ? chipWord(chipUiIds.matchAny)
+            : chipWord(chipUiIds.matchAll),
+        chipWord(chipUiIds.combinatorTip),
         () => binding.edit((def) => SetIfCombinator(def, row.index, nextCombinator)),
     );
     button.classList.add(triggerClasses.ctl, triggerClasses.combinatorBtn);
@@ -856,18 +933,27 @@ function limitNumberControl(binding, row, field, currentValue, prefixId, suffixI
     return wrap;
 }
 
+function advWord(id)
+{
+    return triggerSubWord(subPaths.advancedUi, id);
+}
+
 function advancedDrawer(binding, row)
 {
     const drawer = El(tags.div, triggerClasses.advancedDrawer);
-    const { chance, limitPerAction, priority } = advancedControls;
+    const {
+        chance,
+        limitPerAction,
+        priority,
+    } = advancedControls;
     const chanceField = El(tags.span, triggerClasses.advField);
     chanceField.append(
-        El(tags.span, triggerClasses.limitText, triggerWords('advancedUi.chanceLabel')),
+        El(tags.span, triggerClasses.limitText, advWord(advancedUiIds.chanceLabel)),
         InlineNumberStepper({
             value: row.advanced.chancePct,
             range: { min: chance.min, max: chance.max },
-            title: triggerWords('advancedUi.chanceTip'),
-            ariaLabel: triggerWords('advancedUi.chanceAria'),
+            title: advWord(advancedUiIds.chanceTip),
+            ariaLabel: advWord(advancedUiIds.chanceAria),
             onChange: (pct) => binding.edit(
                 (def) => SetTriggerAdvancedField(def, row.index, chance.field, pct),
             ),
@@ -875,12 +961,12 @@ function advancedDrawer(binding, row)
     );
     const perActionField = El(tags.span, triggerClasses.advField);
     perActionField.append(
-        El(tags.span, triggerClasses.limitText, triggerWords('advancedUi.perActionLabel')),
+        El(tags.span, triggerClasses.limitText, advWord(advancedUiIds.perActionLabel)),
         InlineNumberStepper({
             value: row.advanced.limitPerAction ?? limitPerAction.default,
             range: { min: limitPerAction.min, max: limitPerAction.max },
-            title: triggerWords('advancedUi.perActionTip'),
-            ariaLabel: triggerWords('advancedUi.perActionAria'),
+            title: advWord(advancedUiIds.perActionTip),
+            ariaLabel: advWord(advancedUiIds.perActionAria),
             onChange: (val) => binding.edit(
                 (def) => SetTriggerAdvancedField(def, row.index, limitPerAction.field, val),
             ),
@@ -888,13 +974,13 @@ function advancedDrawer(binding, row)
     );
     const priorityField = El(tags.span, triggerClasses.advField);
     priorityField.append(
-        El(tags.span, triggerClasses.limitText, triggerWords('advancedUi.priorityLabel')),
+        El(tags.span, triggerClasses.limitText, advWord(advancedUiIds.priorityLabel)),
         InlineNumberStepper({
             value: row.advanced.priority,
             range: { min: priority.min, max: priority.max },
             signed: true,
-            title: triggerWords('advancedUi.priorityTip'),
-            ariaLabel: triggerWords('advancedUi.priorityAria'),
+            title: advWord(advancedUiIds.priorityTip),
+            ariaLabel: advWord(advancedUiIds.priorityAria),
             onChange: (val) => binding.edit(
                 (def) => SetTriggerAdvancedField(def, row.index, priority.field, val),
             ),
@@ -908,7 +994,11 @@ function limitSection(binding, row, advOpen, toggleAdv)
 {
     const section = El(tags.div, triggerClasses.sectionLimit);
     const choices = cadenceChoices();
-    const { mode, perTurn, perCombat } = row.limit;
+    const {
+        mode,
+        perTurn,
+        perCombat,
+    } = row.limit;
     const cadenceBtn = ValueButton(
         labelOf(choices, mode),
         triggerWords(wordIds.cadenceTip),
@@ -959,14 +1049,14 @@ function limitSection(binding, row, advOpen, toggleAdv)
         ));
     }
     const advDetail = row.advanced.chancePct < FULL_CHANCE_PCT
-        ? triggerWords('pctLabel', { pct: row.advanced.chancePct })
-        : triggerWords('advancedUi.toggleShort');
+        ? triggerWords(wordIds.pctLabel, { pct: row.advanced.chancePct })
+        : advWord(advancedUiIds.toggleShort);
     const advLabel = row.advanced.hasAny
-        ? `${ADVANCED_GLYPH} ${advDetail}`
+        ? joinClasses(ADVANCED_GLYPH, advDetail)
         : ADVANCED_GLYPH;
     const advBtn = ValueButton(
         advLabel,
-        triggerWords('advancedUi.toggleTip'),
+        advWord(advancedUiIds.toggleTip),
         toggleAdv,
     );
     advBtn.classList.add(triggerClasses.ctl, triggerClasses.advToggle);
@@ -1075,7 +1165,7 @@ function warningsBanner(binding, row)
     for (const warning of row.warnings)
     {
         const line = El(tags.div, triggerClasses.warningRow);
-        line.append(El(tags.span, triggerClasses.warningText, `${WARNING_GLYPH} ${warning.message}`));
+        line.append(El(tags.span, triggerClasses.warningText, joinClasses(WARNING_GLYPH, warning.message)));
         if (warning.fixLabel && warning.fix)
         {
             const fixBtn = El(tags.button, triggerClasses.warningFix, warning.fixLabel);
@@ -1099,7 +1189,7 @@ function previewFooter(row)
         return null;
     }
     const footer = El(tags.div, triggerClasses.previewLine, row.previewText);
-    footer.title = triggerWords('previewFooterTip');
+    footer.title = triggerWords(wordIds.previewFooterTip);
     return footer;
 }
 
@@ -1177,14 +1267,14 @@ function openTemplatesPicker(anchor, binding)
                 [tokens.name]: picked?.label || templateId,
             }));
         },
-        { placeholder: triggerWords('searchTemplates') },
+        { placeholder: triggerWords(wordIds.searchTemplates) },
     );
 }
 
 function customTextSyncNotice(binding)
 {
     const record = binding.record;
-    if (!record || typeof record.textTemplate !== 'string' || !record.id)
+    if (!record || typeof record.textTemplate !== STRING_TYPE || !record.id)
     {
         return null;
     }
@@ -1193,15 +1283,15 @@ function customTextSyncNotice(binding)
         return null;
     }
     const bar = El(tags.div, triggerClasses.customTextNotice);
-    bar.append(El(tags.span, triggerClasses.customTextMsg, triggerWords('customTextNotice')));
-    const btn = El(tags.button, triggerClasses.customTextBtn, triggerWords('switchToAuto'));
+    bar.append(El(tags.span, triggerClasses.customTextMsg, triggerWords(wordIds.customTextNotice)));
+    const btn = El(tags.button, triggerClasses.customTextBtn, triggerWords(wordIds.switchToAuto));
     btn.type = effects.buttonType;
-    btn.title = triggerWords('switchToAutoTip');
+    btn.title = triggerWords(wordIds.switchToAutoTip);
     btn.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         SetAutoText(record.id, true);
-        binding.announce(triggerWords('switchedToAuto'));
+        binding.announce(triggerWords(wordIds.switchedToAuto));
     });
     bar.append(btn);
     return bar;
@@ -1217,8 +1307,8 @@ function footerAddBar(binding)
     );
     addBtn.classList.add(triggerClasses.ctl, triggerClasses.addFooter);
     const tplBtn = ValueButton(
-        triggerWords('templatesLabel'),
-        triggerWords('templatesTip'),
+        triggerWords(wordIds.templatesLabel),
+        triggerWords(wordIds.templatesTip),
         (anchor) => openTemplatesPicker(anchor, binding),
         true,
     );

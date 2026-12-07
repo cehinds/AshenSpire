@@ -42,7 +42,8 @@
       }
     },
     "types": {
-      "object": "object"
+      "object": "object",
+      "string": "string"
     },
     "defaultAmount": 1,
     "noArea": "",
