@@ -103,7 +103,11 @@ function studioItemKeyFor(kind, piece, classId)
         const found = state.items.find((item) => item.kind === itemKinds.armour
             && item.pieceId === piece.id
             && (!cls || item.classId === cls));
-        return found?.key ?? [itemKinds.armour, [cls, piece.id].join(separators.dot)].join(separators.colon);
+        const fallbackKey = [
+            itemKinds.armour,
+            [cls, piece.id].join(separators.dot),
+        ].join(separators.colon);
+        return found?.key ?? fallbackKey;
     }
     return [kind, piece.id].join(separators.colon);
 }
@@ -304,8 +308,19 @@ function buildSlotActions({
         classes.ctlBtn,
         () => OpenCodeLocation(itemCodePlace(kind, piece)),
     );
-    const clearBtn = ActionButton(glyphs.remove, classes.ctlBtn, onClear, TextOf(lKeys.clear));
-    actions.append(expandBtn, swapBtn, inspectBtn, codeBtn, clearBtn);
+    const clearBtn = ActionButton(
+        glyphs.remove,
+        classes.ctlBtn,
+        onClear,
+        TextOf(lKeys.clear),
+    );
+    actions.append(
+        expandBtn,
+        swapBtn,
+        inspectBtn,
+        codeBtn,
+        clearBtn,
+    );
     return actions;
 }
 
@@ -517,7 +532,12 @@ function buildRelicsBlock(character, choices)
     return wrap;
 }
 
-function buildFlaskInput(character, labelText, fieldKey, current)
+function buildFlaskInput(
+    character,
+    labelText,
+    fieldKey,
+    current,
+)
 {
     const wrap = El(tags.div, classes.field);
     const input = El(tags.input, classes.input);
@@ -533,7 +553,12 @@ function buildFlaskInput(character, labelText, fieldKey, current)
     return wrap;
 }
 
-function buildCardSlotRow(labelText, cardId, cardItems, onPick)
+function buildCardSlotRow(
+    labelText,
+    cardId,
+    cardItems,
+    onPick,
+)
 {
     const wrap = El(tags.div, classes.fieldFull);
     wrap.append(El(tags.label, classes.fieldLabel, labelText));
@@ -549,7 +574,11 @@ function buildCardSlotRow(labelText, cardId, cardItems, onPick)
     {
         row.append(
             ActionButton(glyphs.inspect, classes.ctlBtn, () => SelectStudioCard(cardId)),
-            ActionButton(glyphs.code, classes.ctlBtn, () => OpenRecordJson(config.cardKindId, cardId)),
+            ActionButton(
+                glyphs.code,
+                classes.ctlBtn,
+                () => OpenRecordJson(config.cardKindId, cardId),
+            ),
         );
     }
     wrap.append(row);
@@ -567,22 +596,42 @@ function buildPlayerExtrasBlock(character)
         badge: card.type || strings.empty,
     }));
     grid.append(
-        buildFlaskInput(character, TextOf(lKeys.hpFlasks), config.statIds.hp, character.loadout.flasks?.hp),
-        buildFlaskInput(character, TextOf(lKeys.manaFlasks), config.derivedRuleIds.mp, character.loadout.flasks?.mana),
-        buildCardSlotRow(TextOf(lKeys.abilityCard), character.loadout.abilityCard, cardItems, (val) =>
-        {
-            PatchCharacter(character.id, (draft) =>
+        buildFlaskInput(
+            character,
+            TextOf(lKeys.hpFlasks),
+            config.statIds.hp,
+            character.loadout.flasks?.hp,
+        ),
+        buildFlaskInput(
+            character,
+            TextOf(lKeys.manaFlasks),
+            config.derivedRuleIds.mp,
+            character.loadout.flasks?.mana,
+        ),
+        buildCardSlotRow(
+            TextOf(lKeys.abilityCard),
+            character.loadout.abilityCard,
+            cardItems,
+            (val) =>
             {
-                draft.loadout.abilityCard = val;
-            });
-        }),
-        buildCardSlotRow(TextOf(lKeys.signatureCard), character.loadout.signatureCard, cardItems, (val) =>
-        {
-            PatchCharacter(character.id, (draft) =>
+                PatchCharacter(character.id, (draft) =>
+                {
+                    draft.loadout.abilityCard = val;
+                });
+            },
+        ),
+        buildCardSlotRow(
+            TextOf(lKeys.signatureCard),
+            character.loadout.signatureCard,
+            cardItems,
+            (val) =>
             {
-                draft.loadout.signatureCard = val;
-            });
-        }),
+                PatchCharacter(character.id, (draft) =>
+                {
+                    draft.loadout.signatureCard = val;
+                });
+            },
+        ),
     );
     const featWrap = El(tags.div, classes.fieldFull);
     featWrap.append(El(tags.label, classes.fieldLabel, TextOf(lKeys.skillFeats)));
@@ -590,10 +639,15 @@ function buildPlayerExtrasBlock(character)
     for (const featId of character.loadout.skillFeats ?? [])
     {
         const chip = El(tags.span, classes.chip, featId);
-        chip.append(ActionButton(glyphs.remove, classes.chipRemove, () => PatchCharacter(character.id, (d) =>
-        {
-            d.loadout.skillFeats = (d.loadout.skillFeats ?? []).filter((id) => id !== featId);
-        })));
+        const rmFeat = ActionButton(
+            glyphs.remove,
+            classes.chipRemove,
+            () => PatchCharacter(character.id, (d) =>
+            {
+                d.loadout.skillFeats = (d.loadout.skillFeats ?? []).filter((id) => id !== featId);
+            }),
+        );
+        chip.append(rmFeat);
         chips.append(chip);
     }
     const featItems = (registries.classSkillFeats ?? []).map((feat) => ({
@@ -718,6 +772,16 @@ export function BuildLoadoutSection(character)
             cards: syncInfo.cards,
         })));
     }
-    const meta = [character.loadout.mainHand, character.loadout.armor].filter(Boolean).join(separators.comma);
-    return SectionCard(secKeys.loadout, TextOf(secKeys.loadout), meta, nodes);
+    const meta = [
+        character.loadout.mainHand,
+        character.loadout.armor,
+    ]
+        .filter(Boolean)
+        .join(separators.comma);
+    return SectionCard(
+        secKeys.loadout,
+        TextOf(secKeys.loadout),
+        meta,
+        nodes,
+    );
 }

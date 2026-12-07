@@ -57,7 +57,12 @@ export function TextOf(subKey, tokens)
 }
 
 /** Creates a button element with type="button", class, label, and click handler. */
-export function ActionButton(label, className, onClick, title = strings.empty)
+export function ActionButton(
+    label,
+    className,
+    onClick,
+    title = strings.empty,
+)
 {
     const btn = El(tags.button, className, label);
     btn.type = inputTypes.button;
@@ -74,7 +79,12 @@ export function ActionButton(label, className, onClick, title = strings.empty)
 }
 
 /** Builds a collapsible accordion section whose open/closed state persists across redraws. */
-export function SectionCard(sectionId, title, metaText, bodyNodes)
+export function SectionCard(
+    sectionId,
+    title,
+    metaText,
+    bodyNodes,
+)
 {
     const isOpen = !collapsedSections.has(sectionId);
     const section = El(tags.section, classes.section);

@@ -1,6 +1,7 @@
 // src/engine/attributeTriggers.js — runtime evaluator for attribute-attached triggered rules
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
+import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 function liveAttrValue(entity, id)
 {
@@ -8,44 +9,30 @@ function liveAttrValue(entity, id)
     return Number.isFinite(value) ? value : 0;
 }
 
-const PERCENT_SCALE = 100;
-const TRIGGER_RNG_STREAM = 'misc';
+const {
+    percentScale: PERCENT_SCALE,
+    rngStream: TRIGGER_RNG_STREAM,
+    eventAliases: EVENT_ALIASES,
+    opAliases: OP_ALIASES,
+    spellDetection: SPELL_DETECTION,
+    amountOps: AMOUNT_OPS,
+    skipRatingBonusOps: SKIP_RATING_BONUS_OPS,
+    opNames: OP_NAMES,
+    defaultTarget: DEFAULT_TARGET,
+    defaultRounding: DEFAULT_ROUNDING,
+    roundingModes: ROUNDING_MODES,
+    sourceKinds: SOURCE_KINDS,
+    specialEvents: SPECIAL_EVENTS,
+    triggerKind: TRIGGER_KIND,
+} = attributeTriggersConfig;
 
 export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze([
-    'cardPlayed',
-    'playerTurnStart',
-    'playerTurnEnd',
-    'damageDealt',
-    'hpLost',
-    'blockGained',
-    'enemyDied',
-    'combatStart',
-    'statusApplied',
+    ...attributeTriggersConfig.events,
 ]);
 
 export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
-    'block',
-    'damage',
-    'heal',
-    'restoreMana',
-    'restoreStamina',
-    'draw',
-    'applyStatus',
-    'changeAttribute',
+    ...attributeTriggersConfig.ops,
 ]);
-
-const EVENT_ALIASES = Object.freeze({
-    turnStart: ['playerTurnStart', 'ownerTurnStart'],
-    turnEnd: ['playerTurnEnd', 'ownerTurnEnd'],
-    damageTaken: ['hpLost'],
-});
-
-const OP_ALIASES = Object.freeze({
-    gainBlock: 'block',
-    dealDamage: 'damage',
-    gainMana: 'restoreMana',
-    gainStamina: 'restoreStamina',
-});
 
 function eventMatchesWhen(when, eventType)
 {
@@ -73,11 +60,18 @@ function normalizeCardType(card, event)
 function cardIsSpell(card, event)
 {
     const cardType = normalizeCardType(card, event);
-    if (cardType === 'spell' || event?.abilityKind === 'spell' || card?.abilityKind === 'spell')
+    const spellType = SPELL_DETECTION.typeId;
+    const isSpellType = cardType === spellType
+        || event?.abilityKind === spellType
+        || card?.abilityKind === spellType;
+    if (isSpellType)
     {
         return true;
     }
-    if (card?.damageSchool === 'magic' || card?.combatProfile?.camp === 'spell' || Number(card?.manaCost) > 0)
+    const isMagicCard = card?.damageSchool === SPELL_DETECTION.magicSchool
+        || card?.combatProfile?.camp === spellType
+        || Number(card?.manaCost) > 0;
+    if (isMagicCard)
     {
         return true;
     }
@@ -91,11 +85,20 @@ function cardIsSpell(card, event)
         const id = typeof tag === 'string'
             ? tag
             : tag?.id;
-        return id === 'spell' || id === 'magic' || String(id || '').startsWith('school:');
+        return id === spellType
+            || id === SPELL_DETECTION.magicSchool
+            || String(id || '').startsWith(SPELL_DETECTION.tagSchoolPrefix);
     });
 }
 
-function matchesCondition(condition, ctx, owner, attrValue, event, card)
+function matchesCondition(
+    condition,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
 {
     if (!condition || typeof condition !== 'object')
     {
@@ -113,7 +116,7 @@ function matchesCondition(condition, ctx, owner, attrValue, event, card)
     {
         const wanted = String(condition.cardType).toLowerCase();
         const actual = normalizeCardType(card, event);
-        if (wanted === 'spell')
+        if (wanted === SPELL_DETECTION.typeId)
         {
             if (!cardIsSpell(card, event))
             {
@@ -241,12 +244,12 @@ function resolveAmount(action, attrValue)
         ? action.flat
         : 0;
     const raw = (scaleByAttribute ? attrValue * scale : 0) + flat;
-    const rounding = action.rounding || 'floor';
-    if (rounding === 'ceil')
+    const rounding = action.rounding || DEFAULT_ROUNDING;
+    if (rounding === ROUNDING_MODES.ceil)
     {
         return Math.ceil(raw);
     }
-    if (rounding === 'round')
+    if (rounding === ROUNDING_MODES.round)
     {
         return Math.round(raw);
     }
@@ -256,41 +259,48 @@ function resolveAmount(action, attrValue)
 function buildEffect(action, amount)
 {
     const op = OP_ALIASES[action.op] || action.op;
-    const target = action.target || 'self';
-    if (op === 'block' || op === 'damage' || op === 'heal' || op === 'restoreMana' || op === 'restoreStamina')
+    const target = action.target || DEFAULT_TARGET;
+    if (AMOUNT_OPS.includes(op))
     {
         if (amount <= 0)
         {
             return null;
         }
+        const skipBonus = SKIP_RATING_BONUS_OPS.includes(op)
+            ? { skipRatingBonus: true }
+            : {};
         return {
             op,
             target,
             amount,
-            ...(op === 'block' || op === 'damage' ? { skipRatingBonus: true } : {}),
+            ...skipBonus,
         };
     }
-    if (op === 'draw')
+    if (op === OP_NAMES.draw)
     {
         if (amount <= 0)
         {
             return null;
         }
-        return { op: 'draw', target: 'self', amount };
+        return {
+            op: OP_NAMES.draw,
+            target: DEFAULT_TARGET,
+            amount,
+        };
     }
-    if (op === 'applyStatus' && action.status && amount > 0)
+    if (op === OP_NAMES.applyStatus && action.status && amount > 0)
     {
         return {
-            op: 'applyStatus',
+            op: OP_NAMES.applyStatus,
             target,
             status: action.status,
             stacks: amount,
         };
     }
-    if (op === 'changeAttribute' && action.attribute && amount !== 0)
+    if (op === OP_NAMES.changeAttribute && action.attribute && amount !== 0)
     {
         return {
-            op: 'changeAttribute',
+            op: OP_NAMES.changeAttribute,
             target,
             attribute: action.attribute,
             amount,
@@ -311,9 +321,19 @@ export function HasAttributeTriggersForEvent(ctx, eventType)
 }
 
 /** Evaluates and enqueues all matching attribute triggered rules for `event`. */
-export function ScanAttributeTriggers(ctx, event, owners, card = null)
+export function ScanAttributeTriggers(
+    ctx,
+    event,
+    owners,
+    card = null,
+)
 {
-    if (!ctx || !event || !Array.isArray(owners) || owners.length === 0 || typeof ctx.enqueue !== 'function')
+    const canEnqueue = ctx
+        && event
+        && Array.isArray(owners)
+        && owners.length > 0
+        && typeof ctx.enqueue === 'function';
+    if (!canEnqueue)
     {
         return;
     }
@@ -342,15 +362,29 @@ export function ScanAttributeTriggers(ctx, event, owners, card = null)
                 {
                     return;
                 }
-                if (event.sourceKind === 'enemy' && owner.kind === 'player' && event.type === 'cardPlayed')
+                const isEnemyCardOnPlayer = event.sourceKind === SOURCE_KINDS.enemy
+                    && owner.kind === SOURCE_KINDS.player
+                    && event.type === SPECIAL_EVENTS.cardPlayed;
+                if (isEnemyCardOnPlayer)
                 {
                     return;
                 }
-                if (event.type === 'hpLost' && event.targetId && event.targetId !== owner.id)
+                const isOtherHpLoss = event.type === SPECIAL_EVENTS.hpLost
+                    && event.targetId
+                    && event.targetId !== owner.id;
+                if (isOtherHpLoss)
                 {
                     return;
                 }
-                if (!matchesCondition(rule.if, ctx, owner, attrValue, event, resolvedCard))
+                const matched = matchesCondition(
+                    rule.if,
+                    ctx,
+                    owner,
+                    attrValue,
+                    event,
+                    resolvedCard,
+                );
+                if (!matched)
                 {
                     return;
                 }
@@ -358,7 +392,8 @@ export function ScanAttributeTriggers(ctx, event, owners, card = null)
                 {
                     return;
                 }
-                const gateKey = `attr:${owner.id || 'player'}:${attrDef.id}:${rule.id || index}`;
+                const ownerKey = owner.id || SOURCE_KINDS.player;
+                const gateKey = `attr:${ownerKey}:${attrDef.id}:${rule.id || index}`;
                 if (!checkAndConsumeGate(ctx, gateKey, rule.limit))
                 {
                     return;
@@ -390,7 +425,7 @@ export function ScanAttributeTriggers(ctx, event, owners, card = null)
                             event,
                             skipRatingBonus: true,
                             triggeredBy: {
-                                kind: 'attribute',
+                                kind: TRIGGER_KIND,
                                 id: attrDef.id,
                                 ruleId: rule.id || String(index),
                                 label: rule.name || attrDef.label || attrDef.id,

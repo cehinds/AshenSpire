@@ -4,31 +4,34 @@ import { createRng } from '../engine/rng.js';
 import { CHARGE_FLASK_KINDS } from './gracerefill.js';
 import { rewardSettlementConfig } from '../content/generated/rewardSettlementConfig.js';
 
-export const REWARD_TRIGGERS = Object.freeze([
-    { id: 'combatWon', label: 'Combat Won (Normal / Elite / Boss)' },
-    { id: 'enemyKilled', label: 'Individual Enemy Killed' },
-    { id: 'levelUp', label: 'Level Up' },
-    { id: 'floorCleared', label: 'Floor Cleared' },
-    { id: 'actCleared', label: 'Act Cleared' },
-    { id: 'nodeCleared', label: 'Event / Shrine / Treasure Node' },
-    { id: 'everyNCombats', label: 'Every N Combats' },
-    { id: 'firstClear', label: 'First Clear' },
-]);
+export const REWARD_TRIGGERS = rewardSettlementConfig.triggers;
+export const REWARD_GIVE_KINDS = rewardSettlementConfig.giveKinds;
 
-export const REWARD_GIVE_KINDS = Object.freeze([
-    { id: 'cards', label: 'Card Reward' },
-    { id: 'relics', label: 'Relic' },
-    { id: 'weapons', label: 'Weapon' },
-    { id: 'armors', label: 'Armor' },
-    { id: 'cinders', label: 'Cinders (min-max)' },
-    { id: 'flasks', label: 'Flask Charge' },
-    { id: 'xp', label: 'Bonus XP' },
-    { id: 'feats', label: 'Feat' },
-    { id: 'lootTable', label: 'Named Loot Table' },
-]);
-
-const DEFAULT_RNG_STREAM = 'rewardRolls';
-const PERCENT_SCALE = 100;
+const {
+    defaultRngStream: DEFAULT_RNG_STREAM,
+    percentScale: PERCENT_SCALE,
+    defaultPool: DEFAULT_POOL,
+    bossPool: BOSS_POOL,
+    pools: REWARD_POOLS,
+    defaultClassId: DEFAULT_CLASS_ID,
+    defaultRarity: DEFAULT_RARITY,
+    anyRarity: ANY_RARITY,
+    defaults: REWARD_DEFAULTS,
+    eventIds: EVENT_IDS,
+    giveKindIds: GIVE_KINDS,
+    offerGiveKinds: OFFER_GIVE_KINDS,
+    pickKindToBucket: PICK_KIND_TO_BUCKET,
+    dynamicInstancePrefix,
+    instanceDelimiter,
+    instanceKindSegment,
+    flaskChargeSuffix,
+    chargeStep,
+    minCount,
+    defaultStampAct,
+    defaultStampFloor,
+    defaultFightsWon,
+    spoilKinds,
+} = rewardSettlementConfig;
 
 function safeFloat(rng, stream = DEFAULT_RNG_STREAM)
 {
@@ -43,7 +46,12 @@ function safeFloat(rng, stream = DEFAULT_RNG_STREAM)
     return Math.random();
 }
 
-function safeIntRange(rng, min, max, stream = DEFAULT_RNG_STREAM)
+function safeIntRange(
+    rng,
+    min,
+    max,
+    stream = DEFAULT_RNG_STREAM,
+)
 {
     const lo = Math.floor(Number.isFinite(min) ? min : 0);
     const hi = Math.floor(Number.isFinite(max) ? max : lo);
@@ -64,11 +72,12 @@ function matchesCondition(cond, context)
     {
         return false;
     }
-    if (Number.isInteger(cond.floorMin) && cond.floorMin > 0 && (context.floor ?? 1) < cond.floorMin)
+    const currentFloor = context.floor ?? defaultStampFloor;
+    if (Number.isInteger(cond.floorMin) && cond.floorMin > 0 && currentFloor < cond.floorMin)
     {
         return false;
     }
-    if (Number.isInteger(cond.floorMax) && cond.floorMax > 0 && (context.floor ?? 1) > cond.floorMax)
+    if (Number.isInteger(cond.floorMax) && cond.floorMax > 0 && currentFloor > cond.floorMax)
     {
         return false;
     }
@@ -102,7 +111,8 @@ function matchesCondition(cond, context)
     {
         return false;
     }
-    if (Number.isInteger(cond.difficulty) && cond.difficulty > 0 && (context.difficulty ?? 0) < cond.difficulty)
+    const currentDiff = context.difficulty ?? 0;
+    if (Number.isInteger(cond.difficulty) && cond.difficulty > 0 && currentDiff < cond.difficulty)
     {
         return false;
     }
@@ -127,14 +137,16 @@ function ensureRuleState(state, ruleId)
 
 function resetScopedCounters(ruleState, context)
 {
-    if (ruleState.lastFloor !== (context.floor ?? 1))
+    const floor = context.floor ?? defaultStampFloor;
+    if (ruleState.lastFloor !== floor)
     {
-        ruleState.lastFloor = context.floor ?? 1;
+        ruleState.lastFloor = floor;
         ruleState.floorCount = 0;
     }
-    if (ruleState.lastAct !== (context.act ?? 1))
+    const act = context.act ?? defaultStampAct;
+    if (ruleState.lastAct !== act)
     {
-        ruleState.lastAct = context.act ?? 1;
+        ruleState.lastAct = act;
         ruleState.actCount = 0;
     }
 }
@@ -145,19 +157,21 @@ function withinCaps(ruleState, caps)
     {
         return true;
     }
-    if (Number.isInteger(caps.maxPerFight) && caps.maxPerFight > 0 && ruleState.fightCount >= caps.maxPerFight)
+    const checkCap = (limit, current) =>
+        Number.isInteger(limit) && limit > 0 && current >= limit;
+    if (checkCap(caps.maxPerFight, ruleState.fightCount))
     {
         return false;
     }
-    if (Number.isInteger(caps.maxPerFloor) && caps.maxPerFloor > 0 && ruleState.floorCount >= caps.maxPerFloor)
+    if (checkCap(caps.maxPerFloor, ruleState.floorCount))
     {
         return false;
     }
-    if (Number.isInteger(caps.maxPerAct) && caps.maxPerAct > 0 && ruleState.actCount >= caps.maxPerAct)
+    if (checkCap(caps.maxPerAct, ruleState.actCount))
     {
         return false;
     }
-    if (Number.isInteger(caps.maxPerRun) && caps.maxPerRun > 0 && ruleState.runCount >= caps.maxPerRun)
+    if (checkCap(caps.maxPerRun, ruleState.runCount))
     {
         return false;
     }
@@ -172,15 +186,23 @@ function resolveEffectiveChance(freq, ruleState)
     }
     if (freq?.pity?.enabled)
     {
-        const base = Number.isFinite(freq.pity.basePct) ? freq.pity.basePct : (Number(freq.chancePct) || 0);
+        const base = Number.isFinite(freq.pity.basePct)
+            ? freq.pity.basePct
+            : (Number(freq.chancePct) || 0);
         const step = Number.isFinite(freq.pity.stepPct) ? freq.pity.stepPct : 0;
-        return Math.max(0, Math.min(PERCENT_SCALE, base + step * (ruleState?.pityMisses || 0)));
+        const scaled = base + step * (ruleState?.pityMisses || 0);
+        return Math.max(0, Math.min(PERCENT_SCALE, scaled));
     }
     const raw = Number.isFinite(freq?.chancePct) ? freq.chancePct : PERCENT_SCALE;
     return Math.max(0, Math.min(PERCENT_SCALE, raw));
 }
 
-function weightedPick(entries, rng, context, rewardsConfig)
+function weightedPick(
+    entries,
+    rng,
+    context,
+    rewardsConfig,
+)
 {
     if (!Array.isArray(entries) || entries.length === 0)
     {
@@ -195,7 +217,7 @@ function weightedPick(entries, rng, context, rewardsConfig)
         let weight = Number.isFinite(entry.weight) && entry.weight > 0 ? entry.weight : 1;
         if (entry.classId && context?.classId && entry.classId === context.classId)
         {
-            weight *= Number(entry.classAffinityMult) || 1.5;
+            weight *= Number(entry.classAffinityMult) || REWARD_DEFAULTS.classAffinityMult;
         }
         if (entry.element && affinityElements.includes(entry.element))
         {
@@ -221,18 +243,32 @@ function weightedPick(entries, rng, context, rewardsConfig)
 }
 
 /** Resolve one named loot table into `choices` distinct reward items. */
-export function RollLootTable(table, { rng, context, rewardsConfig, choices = 1 })
+export function RollLootTable(
+    table,
+    {
+        rng,
+        context,
+        rewardsConfig,
+        choices = 1,
+    },
+)
 {
     if (!table || !Array.isArray(table.entries) || table.entries.length === 0)
     {
         return [];
     }
-    const count = Math.max(1, Math.min(table.entries.length, Number.isInteger(choices) ? choices : 1));
+    const wanted = Number.isInteger(choices) ? choices : 1;
+    const count = Math.max(1, Math.min(table.entries.length, wanted));
     const pool = table.entries.slice();
     const picks = [];
     for (let idx = 0; idx < count && pool.length > 0; idx += 1)
     {
-        const picked = weightedPick(pool, rng, context, rewardsConfig);
+        const picked = weightedPick(
+            pool,
+            rng,
+            context,
+            rewardsConfig,
+        );
         if (!picked)
         {
             break;
@@ -247,68 +283,119 @@ export function RollLootTable(table, { rng, context, rewardsConfig, choices = 1 
     return picks;
 }
 
-function applyGive(spoils, give, { rng, context, rewardsConfig, sourceLabel })
+function applyGive(
+    spoils,
+    give,
+    {
+        rng,
+        context,
+        rewardsConfig,
+        sourceLabel,
+    },
+)
 {
     if (!give || typeof give !== 'object')
     {
         return;
     }
-    const kind = give.kind || 'cinders';
+    const kind = give.kind || GIVE_KINDS.cinders;
     const choices = Number.isInteger(give.choices) && give.choices > 0 ? give.choices : 1;
 
-    if (kind === 'cinders')
+    if (kind === GIVE_KINDS.cinders)
     {
-        const amount = safeIntRange(rng, give.min ?? 10, give.max ?? give.min ?? 10);
+        const lo = give.min ?? REWARD_DEFAULTS.cindersMin;
+        const hi = give.max ?? give.min ?? REWARD_DEFAULTS.cindersMin;
+        const amount = safeIntRange(rng, lo, hi);
         spoils.cinders += amount;
-        spoils.grants.push({ kind: 'cinders', amount, source: sourceLabel });
+        spoils.grants.push({
+            kind: GIVE_KINDS.cinders,
+            amount,
+            source: sourceLabel,
+        });
         return;
     }
-    if (kind === 'xp')
+    if (kind === GIVE_KINDS.xp)
     {
-        const amount = safeIntRange(rng, give.min ?? 15, give.max ?? give.min ?? 15);
+        const lo = give.min ?? REWARD_DEFAULTS.xpMin;
+        const hi = give.max ?? give.min ?? REWARD_DEFAULTS.xpMin;
+        const amount = safeIntRange(rng, lo, hi);
         spoils.xp += amount;
-        spoils.grants.push({ kind: 'xp', amount, source: sourceLabel });
+        spoils.grants.push({
+            kind: GIVE_KINDS.xp,
+            amount,
+            source: sourceLabel,
+        });
         return;
     }
-    if (kind === 'flasks')
+    if (kind === GIVE_KINDS.flasks)
     {
         const amount = Math.max(1, Math.floor(give.amount ?? 1));
         spoils.flasks += amount;
-        spoils.grants.push({ kind: 'flasks', amount, source: sourceLabel });
+        spoils.grants.push({
+            kind: GIVE_KINDS.flasks,
+            amount,
+            source: sourceLabel,
+        });
         return;
     }
-    if (kind === 'feats')
+    if (kind === GIVE_KINDS.feats)
     {
         const amount = Math.max(1, Math.floor(give.amount ?? 1));
         spoils.feats += amount;
-        spoils.grants.push({ kind: 'feats', amount, choices, source: sourceLabel });
+        spoils.grants.push({
+            kind: GIVE_KINDS.feats,
+            amount,
+            choices,
+            source: sourceLabel,
+        });
         return;
     }
-    if (kind === 'lootTable')
+    if (kind === GIVE_KINDS.lootTable)
     {
         const tables = Array.isArray(rewardsConfig?.lootTables) ? rewardsConfig.lootTables : [];
         const table = tables.find(entry => entry.id === give.lootTableId);
-        const picks = RollLootTable(table, { rng, context, rewardsConfig, choices });
+        const picks = RollLootTable(table, {
+            rng,
+            context,
+            rewardsConfig,
+            choices,
+        });
         for (const pick of picks)
         {
-            const bucket = pick.kind === 'card' ? 'cards'
-                : pick.kind === 'relic' ? 'relics'
-                    : pick.kind === 'weapon' ? 'weapons'
-                        : pick.kind === 'armor' ? 'armors'
-                            : null;
+            const bucket = PICK_KIND_TO_BUCKET[pick.kind] || null;
             if (bucket)
             {
-                spoils[bucket].push({ id: pick.id, name: pick.name || pick.id, rarity: pick.rarity || 'common', source: sourceLabel });
+                spoils[bucket].push({
+                    id: pick.id,
+                    name: pick.name || pick.id,
+                    rarity: pick.rarity || DEFAULT_RARITY,
+                    source: sourceLabel,
+                });
             }
-            spoils.grants.push({ kind: pick.kind || 'item', id: pick.id, name: pick.name || pick.id, source: sourceLabel });
+            spoils.grants.push({
+                kind: pick.kind || 'item',
+                id: pick.id,
+                name: pick.name || pick.id,
+                source: sourceLabel,
+            });
         }
         return;
     }
-    if (['cards', 'relics', 'weapons', 'armors'].includes(kind))
+    if (OFFER_GIVE_KINDS.includes(kind))
     {
         const itemId = give.itemId || `${kind}_offer`;
-        spoils[kind].push({ id: itemId, choices, rarity: give.rarity || 'any', source: sourceLabel });
-        spoils.grants.push({ kind, id: itemId, choices, source: sourceLabel });
+        spoils[kind].push({
+            id: itemId,
+            choices,
+            rarity: give.rarity || ANY_RARITY,
+            source: sourceLabel,
+        });
+        spoils.grants.push({
+            kind,
+            id: itemId,
+            choices,
+            source: sourceLabel,
+        });
     }
 }
 
@@ -318,9 +405,9 @@ function applyGive(spoils, give, { rng, context, rewardsConfig, sourceLabel })
  */
 export function EvaluateRewardRules({
     rewardsConfig,
-    event = 'combatWon',
+    event = EVENT_IDS.combatWon,
     context = {},
-    rng = createRng(42),
+    rng = createRng(REWARD_DEFAULTS.seed),
     state = {},
     includeBaseRewards = false,
 })
@@ -337,34 +424,56 @@ export function EvaluateRewardRules({
         grants: [],
         firedRules: [],
     };
-    const pool = context.pool || 'normal';
+    const pool = context.pool || DEFAULT_POOL;
 
     // Optional base balanceRewards.json rolls (used by the simulator & Sandbox spoils preview)
-    if (includeBaseRewards && event === 'combatWon')
+    if (includeBaseRewards && event === EVENT_IDS.combatWon)
     {
         const cinderBand = rewardsConfig?.cinders?.[pool];
         if (Array.isArray(cinderBand) && cinderBand.length >= 2)
         {
             const baseCinders = safeIntRange(rng, cinderBand[0], cinderBand[1]);
             spoils.cinders += baseCinders;
-            spoils.grants.push({ kind: 'cinders', amount: baseCinders, source: `base:${pool}` });
+            spoils.grants.push({
+                kind: GIVE_KINDS.cinders,
+                amount: baseCinders,
+                source: `base:${pool}`,
+            });
         }
         const cardEnabled = rewardsConfig?.cardRewards?.afterCombat?.[pool] !== false;
-        const cardChance = Number(rewardsConfig?.cardRewards?.chancePct?.[pool] ?? 100);
+        const cardChance = Number(rewardsConfig?.cardRewards?.chancePct?.[pool] ?? PERCENT_SCALE);
         if (cardEnabled && safeFloat(rng) * PERCENT_SCALE < cardChance)
         {
-            const choices = rewardsConfig?.cardChoices ?? 3;
-            spoils.cards.push({ id: `pool:${pool}`, choices, source: `base:${pool}` });
-            spoils.grants.push({ kind: 'cards', choices, source: `base:${pool}` });
+            const choices = rewardsConfig?.cardChoices ?? REWARD_DEFAULTS.cardChoices;
+            spoils.cards.push({
+                id: `pool:${pool}`,
+                choices,
+                source: `base:${pool}`,
+            });
+            spoils.grants.push({
+                kind: GIVE_KINDS.cards,
+                choices,
+                source: `base:${pool}`,
+            });
         }
         // Flask pity roll
-        const baseFlask = Number(rewardsConfig?.flaskDropBasePct ?? 35);
-        const stepFlask = Number(rewardsConfig?.flaskDropStepPct ?? 10);
-        const currentFlaskPct = Number.isFinite(state.flaskChancePct) ? state.flaskChancePct : baseFlask;
+        const baseFlask = Number(
+            rewardsConfig?.flaskDropBasePct ?? REWARD_DEFAULTS.flaskDropBasePct,
+        );
+        const stepFlask = Number(
+            rewardsConfig?.flaskDropStepPct ?? REWARD_DEFAULTS.flaskDropStepPct,
+        );
+        const currentFlaskPct = Number.isFinite(state.flaskChancePct)
+            ? state.flaskChancePct
+            : baseFlask;
         if (safeFloat(rng) * PERCENT_SCALE < currentFlaskPct)
         {
             spoils.flasks += 1;
-            spoils.grants.push({ kind: 'flasks', amount: 1, source: 'base:flaskPity' });
+            spoils.grants.push({
+                kind: GIVE_KINDS.flasks,
+                amount: 1,
+                source: 'base:flaskPity',
+            });
             state.flaskChancePct = Math.max(0, currentFlaskPct - stepFlask);
         }
         else
@@ -376,18 +485,33 @@ export function EvaluateRewardRules({
         if (featPct > 0 && safeFloat(rng) * PERCENT_SCALE < featPct)
         {
             spoils.feats += 1;
-            spoils.grants.push({ kind: 'feats', amount: 1, source: 'base:combatFeat' });
+            spoils.grants.push({
+                kind: GIVE_KINDS.feats,
+                amount: 1,
+                source: 'base:combatFeat',
+            });
         }
-        if (pool === 'boss')
+        if (pool === BOSS_POOL)
         {
-            const bossRelicChoices = rewardsConfig?.bossRelicChoices ?? 3;
-            spoils.relics.push({ id: 'boss_relic_offer', choices: bossRelicChoices, source: 'base:bossRelic' });
-            spoils.grants.push({ kind: 'relics', choices: bossRelicChoices, source: 'base:bossRelic' });
+            const bossRelicChoices = rewardsConfig?.bossRelicChoices
+                ?? REWARD_DEFAULTS.bossRelicChoices;
+            spoils.relics.push({
+                id: 'boss_relic_offer',
+                choices: bossRelicChoices,
+                source: 'base:bossRelic',
+            });
+            spoils.grants.push({
+                kind: GIVE_KINDS.relics,
+                choices: bossRelicChoices,
+                source: 'base:bossRelic',
+            });
         }
     }
 
     // 1. Composable custom reward rules (`balanceRewards.customRules`)
-    const customRules = Array.isArray(rewardsConfig?.customRules) ? rewardsConfig.customRules : [];
+    const customRules = Array.isArray(rewardsConfig?.customRules)
+        ? rewardsConfig.customRules
+        : [];
     for (const rule of customRules)
     {
         if (!rule || rule.enabled === false)
@@ -395,7 +519,7 @@ export function EvaluateRewardRules({
             continue;
         }
         const whenMatches = rule.when === event
-            || (rule.when === 'everyNCombats' && event === 'combatWon');
+            || (rule.when === EVENT_IDS.everyNCombats && event === EVENT_IDS.combatWon);
         if (!whenMatches)
         {
             continue;
@@ -404,7 +528,8 @@ export function EvaluateRewardRules({
         {
             continue;
         }
-        const ruleState = ensureRuleState(state, rule.id || rule.name || 'rule');
+        const ruleId = rule.id || rule.name || 'rule';
+        const ruleState = ensureRuleState(state, ruleId);
         resetScopedCounters(ruleState, context);
         if (context.resetFightCounters)
         {
@@ -421,7 +546,8 @@ export function EvaluateRewardRules({
             continue;
         }
         const chance = resolveEffectiveChance(rule.frequency || rule.odds || {}, ruleState);
-        const passed = chance >= PERCENT_SCALE || (chance > 0 && safeFloat(rng) * PERCENT_SCALE < chance);
+        const passed = chance >= PERCENT_SCALE
+            || (chance > 0 && safeFloat(rng) * PERCENT_SCALE < chance);
         if (!passed)
         {
             ruleState.pityMisses += 1;
@@ -435,11 +561,16 @@ export function EvaluateRewardRules({
         ruleState.floorCount += 1;
         ruleState.actCount += 1;
         ruleState.runCount += 1;
-        spoils.firedRules.push(rule.id || rule.name || 'rule');
+        spoils.firedRules.push(ruleId);
         const gives = Array.isArray(rule.give) ? rule.give : (rule.give ? [rule.give] : []);
         for (const give of gives)
         {
-            applyGive(spoils, give, { rng, context, rewardsConfig, sourceLabel: `rule:${rule.id || rule.name}` });
+            applyGive(spoils, give, {
+                rng,
+                context,
+                rewardsConfig,
+                sourceLabel: `rule:${rule.id || rule.name}`,
+            });
         }
     }
 
@@ -448,7 +579,8 @@ export function EvaluateRewardRules({
     const killedIds = Array.isArray(context.enemyIds)
         ? context.enemyIds
         : (context.enemyId ? [context.enemyId] : []);
-    if ((event === 'combatWon' || event === 'enemyKilled') && killedIds.length > 0)
+    const isKillEvent = event === EVENT_IDS.combatWon || event === EVENT_IDS.enemyKilled;
+    if (isKillEvent && killedIds.length > 0)
     {
         for (const enemyId of killedIds)
         {
@@ -461,25 +593,48 @@ export function EvaluateRewardRules({
             {
                 const bonusCinders = safeIntRange(rng, override.cinders[0], override.cinders[1]);
                 spoils.cinders += bonusCinders;
-                spoils.grants.push({ kind: 'cinders', amount: bonusCinders, source: `enemy:${enemyId}` });
+                spoils.grants.push({
+                    kind: GIVE_KINDS.cinders,
+                    amount: bonusCinders,
+                    source: `enemy:${enemyId}`,
+                });
             }
             if (Number.isFinite(override.xpBonus) && override.xpBonus > 0)
             {
                 spoils.xp += override.xpBonus;
-                spoils.grants.push({ kind: 'xp', amount: override.xpBonus, source: `enemy:${enemyId}` });
+                spoils.grants.push({
+                    kind: GIVE_KINDS.xp,
+                    amount: override.xpBonus,
+                    source: `enemy:${enemyId}`,
+                });
             }
             for (const guaranteed of override.guaranteedDrops || [])
             {
-                applyGive(spoils, guaranteed, { rng, context, rewardsConfig, sourceLabel: `enemy:${enemyId}:guaranteed` });
+                applyGive(spoils, guaranteed, {
+                    rng,
+                    context,
+                    rewardsConfig,
+                    sourceLabel: `enemy:${enemyId}:guaranteed`,
+                });
             }
             const bonusPct = Number(override.bonusDropChancePct ?? 0);
-            if (bonusPct > 0 && Array.isArray(override.bonusDrops) && override.bonusDrops.length > 0)
+            const hasBonusDrops = bonusPct > 0
+                && Array.isArray(override.bonusDrops)
+                && override.bonusDrops.length > 0;
+            if (hasBonusDrops)
             {
-                if (bonusPct >= PERCENT_SCALE || safeFloat(rng) * PERCENT_SCALE < bonusPct)
+                const bonusPassed = bonusPct >= PERCENT_SCALE
+                    || safeFloat(rng) * PERCENT_SCALE < bonusPct;
+                if (bonusPassed)
                 {
                     for (const drop of override.bonusDrops)
                     {
-                        applyGive(spoils, drop, { rng, context, rewardsConfig, sourceLabel: `enemy:${enemyId}:bonus` });
+                        applyGive(spoils, drop, {
+                            rng,
+                            context,
+                            rewardsConfig,
+                            sourceLabel: `enemy:${enemyId}:bonus`,
+                        });
                     }
                 }
             }
@@ -490,11 +645,18 @@ export function EvaluateRewardRules({
 }
 
 /** Calculate real-time effective drop odds per encounter type for Studio preview. */
-export function EffectiveDropOdds(rewardsConfig, { act = 1, floor = 1, classId = 'reaver', enemyId = null } = {})
+export function EffectiveDropOdds(
+    rewardsConfig,
+    {
+        act = defaultStampAct,
+        floor = defaultStampFloor,
+        classId = DEFAULT_CLASS_ID,
+        enemyId = null,
+    } = {},
+)
 {
-    const pools = ['normal', 'elite', 'boss'];
     const result = {};
-    for (const pool of pools)
+    for (const pool of REWARD_POOLS)
     {
         const context = {
             act,
@@ -510,14 +672,19 @@ export function EffectiveDropOdds(rewardsConfig, { act = 1, floor = 1, classId =
                 name: rule.name || rule.id,
                 when: rule.when,
                 chancePct: resolveEffectiveChance(rule.frequency || rule.odds || {}, null),
-                pityStepPct: rule.frequency?.pity?.enabled ? (rule.frequency.pity.stepPct || 0) : 0,
+                pityStepPct: rule.frequency?.pity?.enabled
+                    ? (rule.frequency.pity.stepPct || 0)
+                    : 0,
             }));
         const cinderBand = rewardsConfig?.cinders?.[pool] || [0, 0];
+        const cardDisabled = rewardsConfig?.cardRewards?.afterCombat?.[pool] === false;
         result[pool] = {
-            cardOfferPct: rewardsConfig?.cardRewards?.afterCombat?.[pool] === false
+            cardOfferPct: cardDisabled
                 ? 0
-                : Number(rewardsConfig?.cardRewards?.chancePct?.[pool] ?? 100),
-            flaskBasePct: Number(rewardsConfig?.flaskDropBasePct ?? 35),
+                : Number(rewardsConfig?.cardRewards?.chancePct?.[pool] ?? PERCENT_SCALE),
+            flaskBasePct: Number(
+                rewardsConfig?.flaskDropBasePct ?? REWARD_DEFAULTS.flaskDropBasePct,
+            ),
             featPct: Number(rewardsConfig?.sourceBonuses?.combatFeatChancePct ?? 0),
             cindersAvg: Math.round(((cinderBand[0] || 0) + (cinderBand[1] || 0)) / 2),
             matchingRules,
@@ -531,13 +698,13 @@ export function EffectiveDropOdds(rewardsConfig, { act = 1, floor = 1, classId =
  */
 export function SimulateRewardFights({
     rewardsConfig,
-    fights = 100,
-    act = 1,
-    floorStart = 1,
-    pool = 'normal',
+    fights = REWARD_DEFAULTS.fights,
+    act = defaultStampAct,
+    floorStart = defaultStampFloor,
+    pool = DEFAULT_POOL,
     enemyIds = [],
-    classId = 'reaver',
-    seed = 42,
+    classId = DEFAULT_CLASS_ID,
+    seed = REWARD_DEFAULTS.seed,
 })
 {
     const rng = createRng(seed);
@@ -554,13 +721,13 @@ export function SimulateRewardFights({
         armors: 0,
         ruleFires: {},
     };
-    const count = Math.max(1, Math.min(2000, Math.floor(fights)));
+    const count = Math.max(1, Math.min(REWARD_DEFAULTS.maxFights, Math.floor(fights)));
     for (let idx = 0; idx < count; idx += 1)
     {
-        const floor = floorStart + (idx % 12);
+        const floor = floorStart + (idx % REWARD_DEFAULTS.floorsPerAct);
         const spoils = EvaluateRewardRules({
             rewardsConfig,
-            event: 'combatWon',
+            event: EVENT_IDS.combatWon,
             context: {
                 act,
                 floor,
@@ -586,47 +753,40 @@ export function SimulateRewardFights({
             totals.ruleFires[ruleId] = (totals.ruleFires[ruleId] || 0) + 1;
         }
     }
-    const perFight = key => Math.round((totals[key] / count) * 100) / 100;
-    // Standard Act estimate: 12 normal-equivalent fights
-    const perAct = key => Math.round((totals[key] / count) * 12 * 10) / 10;
+    const perFight = key =>
+        Math.round((totals[key] / count) * REWARD_DEFAULTS.roundScale) / REWARD_DEFAULTS.roundScale;
+    const perAct = key =>
+    {
+        const scaled = (totals[key] / count)
+            * REWARD_DEFAULTS.floorsPerAct
+            * REWARD_DEFAULTS.actRoundScale;
+        return Math.round(scaled) / REWARD_DEFAULTS.actRoundScale;
+    };
     return {
         fights: count,
         totals,
         averagesPerFight: {
-            cinders: perFight('cinders'),
-            flasks: perFight('flasks'),
-            xp: perFight('xp'),
-            feats: perFight('feats'),
-            cards: perFight('cards'),
-            relics: perFight('relics'),
-            weapons: perFight('weapons'),
-            armors: perFight('armors'),
+            cinders: perFight(GIVE_KINDS.cinders),
+            flasks: perFight(GIVE_KINDS.flasks),
+            xp: perFight(GIVE_KINDS.xp),
+            feats: perFight(GIVE_KINDS.feats),
+            cards: perFight(GIVE_KINDS.cards),
+            relics: perFight(GIVE_KINDS.relics),
+            weapons: perFight(GIVE_KINDS.weapons),
+            armors: perFight(GIVE_KINDS.armors),
         },
         expectedPerAct: {
-            cinders: perAct('cinders'),
-            flasks: perAct('flasks'),
-            xp: perAct('xp'),
-            feats: perAct('feats'),
-            cards: perAct('cards'),
-            relics: perAct('relics'),
-            weapons: perAct('weapons'),
-            armors: perAct('armors'),
+            cinders: perAct(GIVE_KINDS.cinders),
+            flasks: perAct(GIVE_KINDS.flasks),
+            xp: perAct(GIVE_KINDS.xp),
+            feats: perAct(GIVE_KINDS.feats),
+            cards: perAct(GIVE_KINDS.cards),
+            relics: perAct(GIVE_KINDS.relics),
+            weapons: perAct(GIVE_KINDS.weapons),
+            armors: perAct(GIVE_KINDS.armors),
         },
     };
 }
-
-const {
-    dynamicInstancePrefix,
-    instanceDelimiter,
-    instanceKindSegment,
-    flaskChargeSuffix,
-    chargeStep,
-    minCount,
-    defaultStampAct,
-    defaultStampFloor,
-    defaultFightsWon,
-    spoilKinds,
-} = rewardSettlementConfig;
 
 function applyRelicSpoils({
     registries,

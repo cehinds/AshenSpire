@@ -3,6 +3,37 @@
   "draftStoragePrefix": "ashenspire:systemsDraft:v1:",
   "undoLimit": 40,
   "emptyCount": 0,
+  "endpoints": {
+    "attributesConfig": "/__studio/attributes/config",
+    "attributesMigratePreview": "/__studio/attributes/migrate-preview",
+    "attributesMigrateApply": "/__studio/attributes/migrate-apply",
+    "attributesMigrateRestore": "/__studio/attributes/migrate-restore",
+    "rewardsConfig": "/__studio/rewards/config",
+    "progressionConfig": "/__studio/progression/config",
+    "uiLayoutBundle": "/__studio/ui-layout/bundle",
+    "uiLayoutSave": "/__studio/ui-layout/save"
+  },
+  "http": {
+    "methodPost": "POST",
+    "contentTypeHeader": "Content-Type",
+    "jsonMime": "application/json"
+  },
+  "classIds": [
+    "reaver",
+    "rogue",
+    "starseer",
+    "herald"
+  ],
+  "pools": [
+    "normal",
+    "elite",
+    "boss"
+  ],
+  "acts": [
+    "act1",
+    "act2",
+    "act3"
+  ],
   "toastLevels": {
     "error": "error"
   },
@@ -71,6 +102,46 @@
     "disclosure": "face",
     "icon": "spark",
     "startingValue": 1,
+    "defaultCalcClass": "reaver",
+    "defaultCalcLevel": 1,
+    "derivedRowIds": [
+      "ar",
+      "pr",
+      "dr",
+      "hp",
+      "mana",
+      "stamina",
+      "poise",
+      "ward",
+      "draw",
+      "openingHand",
+      "handSize"
+    ],
+    "defaultSwatchColor": "#d9b25f",
+    "derivedRulesetVersion": 9,
+    "defaultRuleMode": "lean",
+    "diffEntryPreviewLimit": 6,
+    "poolRulePairs": [
+      [
+        "hp",
+        "hp"
+      ],
+      [
+        "mp",
+        "mana"
+      ],
+      [
+        "sp",
+        "stamina"
+      ]
+    ],
+    "defaultTriggerAction": {
+      "op": "block",
+      "target": "self",
+      "scaleByAttribute": true,
+      "scale": 1,
+      "flat": 0
+    },
     "palette": [
       "#c0442a",
       "#2e9e64",
@@ -81,6 +152,38 @@
     ]
   },
   "rewardsUi": {
+    "defaultSubTab": "rules",
+    "defaultSimAct": 1,
+    "defaultSimPool": "normal",
+    "defaultSimClass": "reaver",
+    "defaultSimFights": 100,
+    "fallbackRelicId": "amberShard",
+    "subTabIds": {
+      "rules": "rules",
+      "tables": "tables",
+      "enemies": "enemies",
+      "pools": "pools"
+    },
+    "defaultClassAffinityMult": 1.5,
+    "defaultBonusDropChancePct": 50,
+    "defaultPity": {
+      "enabled": false,
+      "basePct": 25,
+      "stepPct": 15,
+      "resetOnDrop": true
+    },
+    "newRulePity": {
+      "enabled": true,
+      "basePct": 40,
+      "stepPct": 20,
+      "resetOnDrop": true
+    },
+    "newRuleGive": {
+      "kind": "cinders",
+      "min": 25,
+      "max": 50,
+      "choices": 1
+    },
     "subTabs": [
       {
         "id": "rew-sub-rules",
@@ -108,15 +211,53 @@
     "healthyWinRatePct": 60,
     "defaultCalibrationFights": 2,
     "defaultInspectLevel": 1,
+    "defaultFloorsPerStep": 3,
+    "defaultHpPerStep": 0.08,
+    "defaultBossSteps": 2,
     "minCurveMaxCr": 100,
     "percentScale": 100,
+    "defaultSubTab": "encounters",
+    "defaultCurvePool": "normal",
     "allPoolId": "all",
+    "listDelimiter": ",",
+    "memberSeparator": ", ",
+    "levelRangeModes": {
+      "clamp": "clamp",
+      "actTable": "actTable"
+    },
+    "subTabIds": {
+      "encounters": "encounters",
+      "scaling": "scaling",
+      "formula": "formula"
+    },
+    "formulaKeys": [
+      "hpWeight",
+      "poiseWeight",
+      "attributeWeight",
+      "damageWeight",
+      "blockWeight",
+      "statusWeight",
+      "deckCpWeight",
+      "traitWeight"
+    ],
+    "defaultActLevels": {
+      "minion": [
+        1,
+        2,
+        3
+      ],
+      "elite": [
+        2,
+        3,
+        4
+      ],
+      "boss": 5
+    },
     "pools": [
       "normal",
       "elite",
       "boss"
     ],
-    "memberSeparator": ", ",
     "subTabs": [
       {
         "id": "prog-sub-enc",

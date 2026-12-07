@@ -117,7 +117,11 @@ function buildPortraitColumn(character)
             character.id,
         )),
     );
-    if (character.presentation.portraitDataUrl || character.presentation.art?.includes(config.separators.slash))
+    const hasCustomPortrait = Boolean(
+        character.presentation.portraitDataUrl
+        || character.presentation.art?.includes(separators.slash),
+    );
+    if (hasCustomPortrait)
     {
         actions.append(ActionButton(TextOf(idKeys.resetPortrait), classes.ctlBtn, () =>
         {
@@ -204,7 +208,12 @@ function buildSelect(values, current, onChange)
     return select;
 }
 
-function buildTextField(value, placeholder, onCommit, disabled = false)
+function buildTextField(
+    value,
+    placeholder,
+    onCommit,
+    disabled = false,
+)
 {
     const input = El(tags.input, classes.input);
     input.type = inputTypes.text;
@@ -433,8 +442,13 @@ export function BuildIdentitySection(character)
     const hero = El(tags.div, classes.identityHero);
     hero.append(buildPortraitColumn(character), buildHeroFields(character));
     const meta = character.classId || character.tier || character.kind;
-    return SectionCard(secKeys.identity, TextOf(secKeys.identity), meta, [
-        hero,
-        buildMetadataFields(character),
-    ]);
+    return SectionCard(
+        secKeys.identity,
+        TextOf(secKeys.identity),
+        meta,
+        [
+            hero,
+            buildMetadataFields(character),
+        ],
+    );
 }

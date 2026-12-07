@@ -95,32 +95,48 @@ function buildTimingInputs(character, trigger)
         input.max = String(defaults.timingMax);
         input.value = String(value);
         input.setAttribute(attributes.ariaLabel, labelText);
-        input.addEventListener(DomEvent.Change, () => onChange(Number(input.value) || defaults.tempo));
+        input.addEventListener(DomEvent.Change, () =>
+        {
+            onChange(Number(input.value) || defaults.tempo);
+        });
         wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
         return wrap;
     };
     row.append(
-        makeNum(TextOf(spKeys.tempo), trigger.tempo, (val) => PatchCharacter(character.id, (d) =>
-        {
-            d.sprites.animations ??= {};
-            d.sprites.animations[trigger.key] = {
-                ...(d.sprites.animations[trigger.key] ?? {}),
-                tempo: val,
-            };
-        })),
-        makeNum(TextOf(spKeys.reach), trigger.reach, (val) => PatchCharacter(character.id, (d) =>
-        {
-            d.sprites.animations ??= {};
-            d.sprites.animations[trigger.key] = {
-                ...(d.sprites.animations[trigger.key] ?? {}),
-                reach: val,
-            };
-        })),
+        makeNum(
+            TextOf(spKeys.tempo),
+            trigger.tempo,
+            (val) => PatchCharacter(character.id, (d) =>
+            {
+                d.sprites.animations ??= {};
+                d.sprites.animations[trigger.key] = {
+                    ...(d.sprites.animations[trigger.key] ?? {}),
+                    tempo: val,
+                };
+            }),
+        ),
+        makeNum(
+            TextOf(spKeys.reach),
+            trigger.reach,
+            (val) => PatchCharacter(character.id, (d) =>
+            {
+                d.sprites.animations ??= {};
+                d.sprites.animations[trigger.key] = {
+                    ...(d.sprites.animations[trigger.key] ?? {}),
+                    reach: val,
+                };
+            }),
+        ),
     );
     return row;
 }
 
-function buildFrameStrip(character, trigger, activeIndex, onPickIndex)
+function buildFrameStrip(
+    character,
+    trigger,
+    activeIndex,
+    onPickIndex,
+)
 {
     const strip = El(tags.div, classes.spriteStrip);
     const frames = trigger.frames ?? [];
@@ -217,7 +233,12 @@ function buildFrameStrip(character, trigger, activeIndex, onPickIndex)
                 });
             }, TextOf(spKeys.removeFrameTip)),
         );
-        card.append(img, fallback, meta, tools);
+        card.append(
+            img,
+            fallback,
+            meta,
+            tools,
+        );
         card.addEventListener(DomEvent.Click, () => onPickIndex(index));
         BindImageDropzone(card, async ({ dataUrl, name }) =>
         {
@@ -292,7 +313,12 @@ function buildAnimationPlayer(character, trigger)
         classes.anchorBadge,
         TextOf(spKeys.anchorBadge, { scale: scaleVal, foot: footPx }),
     );
-    overlay.append(hLine, vLine, footLine, anchorBadge);
+    overlay.append(
+        hLine,
+        vLine,
+        footLine,
+        anchorBadge,
+    );
     overlay.hidden = !showAnchorOverlay;
     previewWrap.append(canvasStage.canvas, overlay);
     const readout = El(tags.span, classes.muted, strings.empty);
@@ -324,18 +350,24 @@ function buildAnimationPlayer(character, trigger)
         });
         scrubber.value = String(frameIndex);
         readout.textContent = label;
-        stripHost.replaceChildren(buildFrameStrip(character, trigger, frameIndex, (idx) =>
-        {
-            frameIndex = idx;
-            syncFrame();
-        }));
+        stripHost.replaceChildren(buildFrameStrip(
+            character,
+            trigger,
+            frameIndex,
+            (idx) =>
+            {
+                frameIndex = idx;
+                syncFrame();
+            },
+        ));
     };
     const startLoop = () =>
     {
         stopPlaybackTimer();
+        const effectiveTempo = Math.max(defaults.tempo, trigger.tempo);
         const interval = Math.max(
             defaults.frameMs / config.playbackSpeeds[config.playbackSpeeds.length - 1],
-            Math.round(trigger.frameMs / Math.max(defaults.tempo, trigger.tempo) / activePlaybackSpeed),
+            Math.round(trigger.frameMs / effectiveTempo / activePlaybackSpeed),
         );
         activeTimer = setInterval(() =>
         {
@@ -518,7 +550,12 @@ function buildAnimationPlayer(character, trigger)
         WorkspaceToast(TextOf(spKeys.spriteAssigned, { label: trigger.key }), null);
     });
     syncFrame();
-    stage.append(previewWrap, controls, stripHost, buildTimingInputs(character, trigger));
+    stage.append(
+        previewWrap,
+        controls,
+        stripHost,
+        buildTimingInputs(character, trigger),
+    );
     return stage;
 }
 
@@ -532,14 +569,16 @@ function buildTriggersBlock(character, resolvedTriggers)
     const renderTrigger = () =>
     {
         stopPlaybackTimer();
-        const found = resolvedTriggers.find((item) => item.key === currentKey) ?? resolvedTriggers[0];
+        const found = resolvedTriggers.find((item) => item.key === currentKey)
+            ?? resolvedTriggers[0];
         if (!found)
         {
             return;
         }
         [...tabs.children].forEach((btn) =>
         {
-            btn.classList.toggle(classes.segActive, btn.dataset[attributes.triggerData] === found.key);
+            const isSelected = btn.dataset[attributes.triggerData] === found.key;
+            btn.classList.toggle(classes.segActive, isSelected);
         });
         playerHost.replaceChildren(buildAnimationPlayer(character, found));
     };
@@ -615,14 +654,26 @@ function buildSpriteTile({
     if (entry.sourceKind === sourceKinds.override && onReset)
     {
         actions.append(
-            ActionButton(glyphs.reset, classes.iconBtn, onReset, TextOf(spKeys.resetOverride)),
+            ActionButton(
+                glyphs.reset,
+                classes.iconBtn,
+                onReset,
+                TextOf(spKeys.resetOverride),
+            ),
         );
     }
     tile.append(head, box, actions);
     return tile;
 }
 
-function buildSpriteGridBlock(character, titleKey, prefixKey, entries, dataAttr, bucketKey)
+function buildSpriteGridBlock(
+    character,
+    titleKey,
+    prefixKey,
+    entries,
+    dataAttr,
+    bucketKey,
+)
 {
     const wrap = El(tags.div, classes.statGroup);
     wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
@@ -747,7 +798,11 @@ export function BuildSpritesSection(character)
     const actorKey = character.enemy
         ? character.id
         : (character.classId || character.id);
-    return SectionCard(secKeys.sprites, TextOf(secKeys.sprites), meta, [
+    return SectionCard(
+        secKeys.sprites,
+        TextOf(secKeys.sprites),
+        meta,
+        [
         ActionButton(
             TextOf(spKeys.openSpriteStudio),
             classes.primaryBtn,

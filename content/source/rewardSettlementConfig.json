@@ -29,5 +29,132 @@
     "flasks": "flasks",
     "xp": "xp",
     "feats": "feats"
-  }
+  },
+  "defaultRngStream": "rewardRolls",
+  "percentScale": 100,
+  "defaultPool": "normal",
+  "bossPool": "boss",
+  "pools": [
+    "normal",
+    "elite",
+    "boss"
+  ],
+  "defaultClassId": "reaver",
+  "defaultRarity": "common",
+  "anyRarity": "any",
+  "defaults": {
+    "seed": 42,
+    "fights": 100,
+    "maxFights": 2000,
+    "floorsPerAct": 12,
+    "cindersMin": 10,
+    "xpMin": 15,
+    "cardChoices": 3,
+    "bossRelicChoices": 3,
+    "flaskDropBasePct": 35,
+    "flaskDropStepPct": 10,
+    "classAffinityMult": 1.5,
+    "roundScale": 100,
+    "actRoundScale": 10
+  },
+  "eventIds": {
+    "combatWon": "combatWon",
+    "enemyKilled": "enemyKilled",
+    "everyNCombats": "everyNCombats"
+  },
+  "giveKindIds": {
+    "cinders": "cinders",
+    "xp": "xp",
+    "flasks": "flasks",
+    "feats": "feats",
+    "lootTable": "lootTable",
+    "cards": "cards",
+    "relics": "relics",
+    "weapons": "weapons",
+    "armors": "armors"
+  },
+  "offerGiveKinds": [
+    "cards",
+    "relics",
+    "weapons",
+    "armors"
+  ],
+  "pickKindToBucket": {
+    "card": "cards",
+    "relic": "relics",
+    "weapon": "weapons",
+    "armor": "armors"
+  },
+  "triggers": [
+    {
+      "id": "combatWon",
+      "label": "Combat Won (Normal / Elite / Boss)"
+    },
+    {
+      "id": "enemyKilled",
+      "label": "Individual Enemy Killed"
+    },
+    {
+      "id": "levelUp",
+      "label": "Level Up"
+    },
+    {
+      "id": "floorCleared",
+      "label": "Floor Cleared"
+    },
+    {
+      "id": "actCleared",
+      "label": "Act Cleared"
+    },
+    {
+      "id": "nodeCleared",
+      "label": "Event / Shrine / Treasure Node"
+    },
+    {
+      "id": "everyNCombats",
+      "label": "Every N Combats"
+    },
+    {
+      "id": "firstClear",
+      "label": "First Clear"
+    }
+  ],
+  "giveKinds": [
+    {
+      "id": "cards",
+      "label": "Card Reward"
+    },
+    {
+      "id": "relics",
+      "label": "Relic"
+    },
+    {
+      "id": "weapons",
+      "label": "Weapon"
+    },
+    {
+      "id": "armors",
+      "label": "Armor"
+    },
+    {
+      "id": "cinders",
+      "label": "Cinders (min-max)"
+    },
+    {
+      "id": "flasks",
+      "label": "Flask Charge"
+    },
+    {
+      "id": "xp",
+      "label": "Bonus XP"
+    },
+    {
+      "id": "feats",
+      "label": "Feat"
+    },
+    {
+      "id": "lootTable",
+      "label": "Named Loot Table"
+    }
+  ]
 }

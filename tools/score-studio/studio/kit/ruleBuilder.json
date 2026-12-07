@@ -1,0 +1,81 @@
+{
+  "$note": "Configuration for the shared composable WHEN -> IF -> LIMIT/ODDS -> DO rule builder (ruleBuilder.js).",
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "label": "label",
+    "input": "input",
+    "select": "select",
+    "option": "option",
+    "button": "button"
+  },
+  "inputTypes": {
+    "text": "text",
+    "number": "number",
+    "checkbox": "checkbox",
+    "button": "button"
+  },
+  "fieldTypes": {
+    "select": "select",
+    "number": "number",
+    "boolean": "boolean"
+  },
+  "events": {
+    "change": "change",
+    "click": "click"
+  },
+  "attributes": {
+    "ariaLabel": "aria-label"
+  },
+  "classes": {
+    "list": "rb-list",
+    "card": "rb-card",
+    "cardHead": "rb-card-head",
+    "clauseRow": "rb-clause-row",
+    "inlineInput": "rb-inline-input",
+    "checkLabel": "studio-check",
+    "muted": "studio-muted",
+    "pillWhen": "rb-pill is-when",
+    "pillIf": "rb-pill is-if",
+    "pillLimit": "rb-pill is-limit",
+    "pillDo": "rb-pill is-do",
+    "btn": "s-btn s-btn-sm",
+    "btnPrimary": "s-btn s-btn-sm s-btn-primary",
+    "footer": "sys-toolbar-group"
+  },
+  "sizes": {
+    "numberWidth": "68px",
+    "textWidth": "110px",
+    "pickerMinWidth": "155px",
+    "titleFlex": "1"
+  },
+  "defaults": {
+    "step": 1,
+    "chanceMin": 0,
+    "chanceMax": 100,
+    "chanceDefault": 100,
+    "limitMin": 0,
+    "limitMax": 999,
+    "actionFallback": 0
+  },
+  "labels": {
+    "rulePrefix": "Rule ",
+    "ruleFallbackId": "rule",
+    "ruleFallbackName": "Rule",
+    "copySuffix": " Copy",
+    "enabled": "On",
+    "copy": "Copy",
+    "remove": "Remove",
+    "when": "WHEN",
+    "if": "IF",
+    "limit": "LIMIT / ODDS",
+    "do": "DO",
+    "any": "Any",
+    "inf": "Inf",
+    "chance": "Chance %",
+    "chanceAria": "Chance percent",
+    "triggerPlaceholder": "Trigger event...",
+    "actionPlaceholder": "Action...",
+    "addRule": "+ Add Rule"
+  }
+}

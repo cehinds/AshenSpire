@@ -172,13 +172,20 @@ function dynamicStatLabel(statId)
             });
         if (names.length)
         {
-            return [names.join(separators.slash), TextOf(sKeys[meta.suffixKey])].join(separators.arrow);
+            const joined = names.join(separators.slash);
+            const suffix = TextOf(sKeys[meta.suffixKey]);
+            return [joined, suffix].join(separators.arrow);
         }
     }
     return TextOf(sKeys[statId]);
 }
 
-function buildStatCard(statId, entry, stockEntry, prefixPlus)
+function buildStatCard(
+    statId,
+    entry,
+    stockEntry,
+    prefixPlus,
+)
 {
     const card = El(tags.div, classes.statCard);
     card.dataset[attributes.statData] = statId;
@@ -213,14 +220,25 @@ function buildStatCard(statId, entry, stockEntry, prefixPlus)
     return card;
 }
 
-function buildStatGroup(titleKey, statIds, byId, stockById, prefixPlus = false)
+function buildStatGroup({
+    titleKey,
+    statIds,
+    byId,
+    stockById,
+    prefixPlus = false,
+})
 {
     const wrap = El(tags.div, classes.statGroup);
     wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
     const cards = El(tags.div, classes.statCards);
     for (const id of statIds)
     {
-        cards.append(buildStatCard(id, byId[id], stockById?.[id], prefixPlus));
+        cards.append(buildStatCard(
+            id,
+            byId[id],
+            stockById?.[id],
+            prefixPlus,
+        ));
     }
     wrap.append(cards);
     return wrap;
@@ -233,7 +251,8 @@ function buildLevelPreviewBar(character, activeLevel)
     const bar = El(tags.div, classes.levelPreview);
     bar.dataset[attributes.previewLevelData] = String(activeLevel);
     const head = El(tags.div, classes.statGroupHead);
-    head.append(El(tags.span, classes.fieldLabel, TextOf(sKeys.previewLevel, { level: activeLevel })));
+    const levelLabel = TextOf(sKeys.previewLevel, { level: activeLevel });
+    head.append(El(tags.span, classes.fieldLabel, levelLabel));
     if (isPreviewing)
     {
         head.append(ActionButton(TextOf(sKeys.previewReset), classes.ctlBtn, () =>
@@ -313,9 +332,15 @@ function buildAttributeTriggersBlock()
     }
     const card = El(tags.div, classes.liveCard);
     const head = El(tags.div, classes.liveCardHead);
+    const triggersTitle = TextOf(sKeys.triggeredRulesTitle, { count: rules.length });
+    const editBtn = ActionButton(
+        TextOf(sKeys.editInAttributes),
+        classes.ctlBtn,
+        () => RevealPane(panes.attributes),
+    );
     head.append(
-        El(tags.span, classes.fieldLabel, TextOf(sKeys.triggeredRulesTitle, { count: rules.length })),
-        ActionButton(TextOf(sKeys.editInAttributes), classes.ctlBtn, () => RevealPane(panes.attributes)),
+        El(tags.span, classes.fieldLabel, triggersTitle),
+        editBtn,
     );
     card.append(head);
     if (!rules.length)
@@ -364,14 +389,35 @@ export function BuildStatsSection(character)
         metaParts.unshift(TextOf(sKeys.previewBadge, { level: previewLevel }));
     }
     const meta = metaParts.join(separators.comma);
-    return SectionCard(secKeys.stats, TextOf(secKeys.stats), meta, [
-        buildLevelControls(character),
-        buildLevelPreviewBar(character, previewLevel),
-        buildAttributesBlock(character, pointTotal),
-        buildStatGroup(sKeys.primaryPools, derivedStatGroups.primary, byId, stockById),
-        buildStatGroup(sKeys.secondaryStats, derivedStatGroups.secondary, byId, stockById),
-        buildStatGroup(sKeys.combatBonuses, derivedStatGroups.combat, byId, stockById, true),
-        buildBreakdownDrawer(byId),
-        buildAttributeTriggersBlock(),
-    ]);
+    return SectionCard(
+        secKeys.stats,
+        TextOf(secKeys.stats),
+        meta,
+        [
+            buildLevelControls(character),
+            buildLevelPreviewBar(character, previewLevel),
+            buildAttributesBlock(character, pointTotal),
+            buildStatGroup({
+                titleKey: sKeys.primaryPools,
+                statIds: derivedStatGroups.primary,
+                byId,
+                stockById,
+            }),
+            buildStatGroup({
+                titleKey: sKeys.secondaryStats,
+                statIds: derivedStatGroups.secondary,
+                byId,
+                stockById,
+            }),
+            buildStatGroup({
+                titleKey: sKeys.combatBonuses,
+                statIds: derivedStatGroups.combat,
+                byId,
+                stockById,
+                prefixPlus: true,
+            }),
+            buildBreakdownDrawer(byId),
+            buildAttributeTriggersBlock(),
+        ],
+    );
 }

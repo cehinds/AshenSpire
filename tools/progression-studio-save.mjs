@@ -1,32 +1,50 @@
-// tools/progression-studio-save.mjs — local repo read/write helpers for unified Enemy Progression & CR Editor.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// tools/progression-studio-save.mjs — local repo read/write helpers for Enemy Progression & CR.
+import {
+    existsSync,
+    readFileSync,
+    writeFileSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
 
-const BALANCE_LEVELS_PATH = 'content/source/balanceLevels.json';
-const CHARS_DEFAULTS_PATH = 'engine/modules/characters/defaults.json';
-const ENCOUNTER_PATHS = Object.freeze([
-    'content/source/wealdEncounters.json',
-    'content/source/marchesEncounters.json',
-    'content/source/reachEncounters.json',
-]);
+const {
+    encoding,
+    jsonIndent,
+    errorPreviewChars,
+    progression: progPaths,
+} = pathsConfig;
 
 function readJson(rootDir, relPath)
 {
     const full = resolve(rootDir, relPath);
-    return existsSync(full) ? JSON.parse(readFileSync(full, 'utf8')) : null;
+    return existsSync(full)
+        ? JSON.parse(readFileSync(full, encoding))
+        : null;
+}
+
+function writeJson(rootDir, relPath, doc)
+{
+    writeFileSync(
+        resolve(rootDir, relPath),
+        `${JSON.stringify(doc, null, jsonIndent)}\n`,
+        encoding,
+    );
 }
 
 export function ReadProgressionStudioConfig(rootDir)
 {
-    const encounters = ENCOUNTER_PATHS.flatMap(relPath =>
+    const encounters = progPaths.encounterFiles.flatMap(relPath =>
     {
         const rows = readJson(rootDir, relPath) || [];
-        return rows.map(row => ({ ...row, _file: relPath }));
+        return rows.map(row => ({
+            ...row,
+            _file: relPath,
+        }));
     });
     return {
-        balanceLevels: readJson(rootDir, BALANCE_LEVELS_PATH) || {},
-        charactersDefaults: readJson(rootDir, CHARS_DEFAULTS_PATH) || {},
+        balanceLevels: readJson(rootDir, progPaths.balanceLevels) || {},
+        charactersDefaults: readJson(rootDir, progPaths.charactersDefaults) || {},
         encounters,
     };
 }
@@ -34,47 +52,48 @@ export function ReadProgressionStudioConfig(rootDir)
 export function SaveProgressionStudioConfig(rootDir, payload = {}, { rebuild = true } = {})
 {
     const written = [];
-    if (payload.balanceLevels && typeof payload.balanceLevels === 'object')
+    const targets = [
+        [payload.balanceLevels, progPaths.balanceLevels],
+        [payload.charactersDefaults, progPaths.charactersDefaults],
+    ];
+    for (const [doc, relPath] of targets)
     {
-        writeFileSync(
-            resolve(rootDir, BALANCE_LEVELS_PATH),
-            `${JSON.stringify(payload.balanceLevels, null, 2)}\n`,
-            'utf8',
-        );
-        written.push(BALANCE_LEVELS_PATH);
-    }
-    if (payload.charactersDefaults && typeof payload.charactersDefaults === 'object')
-    {
-        writeFileSync(
-            resolve(rootDir, CHARS_DEFAULTS_PATH),
-            `${JSON.stringify(payload.charactersDefaults, null, 2)}\n`,
-            'utf8',
-        );
-        written.push(CHARS_DEFAULTS_PATH);
+        if (doc && typeof doc === 'object')
+        {
+            writeJson(rootDir, relPath, doc);
+            written.push(relPath);
+        }
     }
 
     const rebuilt = [];
     const errors = [];
     if (rebuild)
     {
-        for (const args of [['tools/content-build.mjs'], ['tools/game-config.mjs', 'build'], ['tools/derived-tables.mjs']])
+        for (const args of progPaths.rebuildSteps)
         {
-            const run = spawnSync(process.execPath, [resolve(rootDir, args[0]), ...args.slice(1)], {
+            const cmdArgs = [resolve(rootDir, args[0]), ...args.slice(1)];
+            const run = spawnSync(process.execPath, cmdArgs, {
                 cwd: rootDir,
-                encoding: 'utf8',
+                encoding,
             });
+            const stepName = args.join(' ');
             if (run.status === 0)
             {
-                rebuilt.push(args.join(' '));
+                rebuilt.push(stepName);
             }
             else
             {
+                const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
-                    step: args.join(' '),
-                    message: (run.stderr || run.stdout || `Exit ${run.status}`).trim().slice(0, 500),
+                    step: stepName,
+                    message: rawMsg.trim().slice(0, errorPreviewChars),
                 });
             }
         }
     }
-    return { written, rebuilt, errors };
+    return {
+        written,
+        rebuilt,
+        errors,
+    };
 }

@@ -19,6 +19,7 @@ import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import { SystemsText } from './kit/systemsText.js';
 import {
     SystemsHistoryButtonsHtml,
+    SystemsOptionHtml,
     SystemsSubtabsHtml,
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
@@ -29,14 +30,26 @@ import {
 } from './kit/systemsFocus.js';
 
 const REWARD_PANEL = Object.freeze(systemsConfig.panels.rewards);
-const REWARD_SUBTABS = Object.freeze(systemsConfig.rewardsUi.subTabs);
-const { chrome: SYS_CHROME, toastLevels: TOAST_LEVELS, emptyCount: ZERO_COUNT } = systemsConfig;
+const REWARD_UI = Object.freeze(systemsConfig.rewardsUi);
+const REWARD_SUBTABS = Object.freeze(REWARD_UI.subTabs);
+const {
+    chrome: SYS_CHROME,
+    toastLevels: TOAST_LEVELS,
+    emptyCount: ZERO_COUNT,
+    endpoints: SYS_ENDPOINTS,
+    http: SYS_HTTP,
+    classIds: CLASS_IDS,
+    pools: SYS_POOLS,
+} = systemsConfig;
+const JSON_HEADERS = Object.freeze({
+    [SYS_HTTP.contentTypeHeader]: SYS_HTTP.jsonMime,
+});
 
 const rewardState = {
     loaded: false,
     writable: true,
     dirty: false,
-    subTab: 'rules', // 'rules' | 'tables' | 'enemies' | 'pools'
+    subTab: REWARD_UI.defaultSubTab,
     balanceRewards: null,
     coreRewards: null,
     moduleRewards: null,
@@ -45,11 +58,11 @@ const rewardState = {
     redoStack: [],
     selectedTableId: null,
     selectedEnemyId: null,
-    simAct: 1,
-    simPool: 'normal',
-    simClass: 'reaver',
+    simAct: REWARD_UI.defaultSimAct,
+    simPool: REWARD_UI.defaultSimPool,
+    simClass: REWARD_UI.defaultSimClass,
     simEnemyId: '',
-    simFights: 100,
+    simFights: REWARD_UI.defaultSimFights,
     simResult: null,
 };
 
@@ -94,7 +107,7 @@ async function loadRewardsConfig()
 {
     try
     {
-        const response = await fetch('/__studio/rewards/config');
+        const response = await fetch(SYS_ENDPOINTS.rewardsConfig);
         if (!response.ok)
         {
             throw new Error(`HTTP ${response.status}`);
@@ -134,13 +147,19 @@ async function saveRewardsConfig()
 {
     try
     {
-        const response = await fetch('/__studio/rewards/config', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        const coreRewardsPayload = Object.keys(rewardState.coreRewards || {}).length
+            ? rewardState.coreRewards
+            : undefined;
+        const moduleRewardsPayload = Object.keys(rewardState.moduleRewards || {}).length
+            ? rewardState.moduleRewards
+            : undefined;
+        const response = await fetch(SYS_ENDPOINTS.rewardsConfig, {
+            method: SYS_HTTP.methodPost,
+            headers: JSON_HEADERS,
             body: JSON.stringify({
                 balanceRewards: rewardState.balanceRewards,
-                coreRewards: Object.keys(rewardState.coreRewards || {}).length ? rewardState.coreRewards : undefined,
-                moduleRewards: Object.keys(rewardState.moduleRewards || {}).length ? rewardState.moduleRewards : undefined,
+                coreRewards: coreRewardsPayload,
+                moduleRewards: moduleRewardsPayload,
             }),
         });
         const data = await response.json();
@@ -186,21 +205,277 @@ function catalogItems()
     const items = [];
     for (const card of registries.cards.all().slice(0, 200))
     {
-        items.push({ id: `card:${card.id}`, rawId: card.id, kind: 'card', label: card.name || card.id, badge: card.rarity || 'card', meta: card.class || '' });
+        items.push({
+            id: `card:${card.id}`,
+            rawId: card.id,
+            kind: 'card',
+            label: card.name || card.id,
+            badge: card.rarity || 'card',
+            meta: card.class || '',
+        });
     }
     for (const relic of registries.relics.all())
     {
-        items.push({ id: `relic:${relic.id}`, rawId: relic.id, kind: 'relic', label: relic.name || relic.id, badge: 'relic', meta: relic.rarity || '' });
+        items.push({
+            id: `relic:${relic.id}`,
+            rawId: relic.id,
+            kind: 'relic',
+            label: relic.name || relic.id,
+            badge: 'relic',
+            meta: relic.rarity || '',
+        });
     }
     for (const weapon of registries.equipment?.armaments || [])
     {
-        items.push({ id: `weapon:${weapon.id}`, rawId: weapon.id, kind: 'weapon', label: weapon.name || weapon.id, badge: 'weapon', meta: weapon.rarity || '' });
+        items.push({
+            id: `weapon:${weapon.id}`,
+            rawId: weapon.id,
+            kind: 'weapon',
+            label: weapon.name || weapon.id,
+            badge: 'weapon',
+            meta: weapon.rarity || '',
+        });
     }
     for (const armor of registries.equipment?.armour || [])
     {
-        items.push({ id: `armor:${armor.id}`, rawId: armor.id, kind: 'armor', label: armor.name || armor.id, badge: 'armor', meta: armor.classId || '' });
+        items.push({
+            id: `armor:${armor.id}`,
+            rawId: armor.id,
+            kind: 'armor',
+            label: armor.name || armor.id,
+            badge: 'armor',
+            meta: armor.classId || '',
+        });
     }
     return items;
+}
+
+function rewardRuleCardHtml(rule, index, lootTables)
+{
+    const give = Array.isArray(rule.give)
+        ? (rule.give[0] || {})
+        : (rule.give || { kind: 'cinders', min: 15, max: 30 });
+    const freq = rule.frequency || {
+        chancePct: 100,
+        guaranteed: false,
+        pity: { ...REWARD_UI.defaultPity },
+        everyN: 1,
+    };
+    const caps = rule.caps || {};
+    const ruleName = EscapeHtml(
+        rule.name || SystemsText('rewards.rules.defaultRuleName', { index: index + 1 }),
+    );
+    const enabledChecked = rule.enabled !== false
+        ? SYS_CHROME.attrChecked
+        : '';
+    const guarChecked = freq.guaranteed
+        ? SYS_CHROME.attrChecked
+        : '';
+    const pityChecked = freq.pity?.enabled
+        ? SYS_CHROME.attrChecked
+        : '';
+    const onLbl = EscapeHtml(SystemsText('rewards.rules.enabledLabel'));
+    const removeLbl = EscapeHtml(SystemsText('common.remove'));
+    const whenPill = EscapeHtml(SystemsText('rewards.rules.whenPill'));
+    const ifPill = EscapeHtml(SystemsText('rewards.rules.ifPill'));
+    const poolLbl = EscapeHtml(SystemsText('rewards.rules.poolLabel'));
+    const anyLbl = EscapeHtml(SystemsText('common.any'));
+    const actLbl = EscapeHtml(SystemsText('rewards.rules.actLabel'));
+    const floorsLbl = EscapeHtml(SystemsText('rewards.rules.floorsLabel'));
+    const minLbl = EscapeHtml(SystemsText('rewards.rules.minLabel'));
+    const maxLbl = EscapeHtml(SystemsText('rewards.rules.maxLabel'));
+    const classLbl = EscapeHtml(SystemsText('rewards.rules.classLabel'));
+    const oddsPill = EscapeHtml(SystemsText('rewards.rules.oddsPill'));
+    const guarLbl = EscapeHtml(SystemsText('rewards.rules.guaranteedLabel'));
+    const chanceLbl = EscapeHtml(SystemsText('rewards.rules.chancePctLabel'));
+    const pityLbl = EscapeHtml(SystemsText('rewards.rules.pityLabel'));
+    const stepLbl = EscapeHtml(SystemsText('rewards.rules.pityStepLabel'));
+    const everyNLbl = EscapeHtml(SystemsText('rewards.rules.everyNLabel'));
+    const capLbl = EscapeHtml(SystemsText('rewards.rules.capPerRunLabel'));
+    const infPh = EscapeHtml(SystemsText('rewards.rules.infPlaceholder'));
+    const givePill = EscapeHtml(SystemsText('rewards.rules.givePill'));
+    const choicesLbl = EscapeHtml(SystemsText('rewards.rules.choicesLabel'));
+    const whenOpts = REWARD_TRIGGERS
+        .map(trig => SystemsOptionHtml(trig.id, trig.label, rule.when === trig.id))
+        .join('');
+    const poolOpts = SYS_POOLS
+        .map(poolId =>
+        {
+            const label = SystemsText(`progression.poolOptions.${poolId}`);
+            return SystemsOptionHtml(poolId, label, rule.if?.pool === poolId);
+        })
+        .join('');
+    const classOpts = CLASS_IDS
+        .map(cls => SystemsOptionHtml(cls, cls, rule.if?.classId === cls))
+        .join('');
+    const giveOpts = REWARD_GIVE_KINDS
+        .map(kind => SystemsOptionHtml(kind.id, kind.label, give.kind === kind.id))
+        .join('');
+    const tableOpts = lootTables
+        .map(tbl => SystemsOptionHtml(tbl.id, tbl.name || tbl.id, give.lootTableId === tbl.id))
+        .join('');
+    const selectTableLbl = EscapeHtml(SystemsText('rewards.rules.selectTable'));
+    const lootTableHtml = give.kind === 'lootTable'
+        ? `
+            <select class="rb-inline-input" data-g="lootTableId">
+                <option value="">${selectTableLbl}</option>
+                ${tableOpts}
+            </select>
+        `
+        : '';
+    const isScalarGive = give.kind === 'cinders' || give.kind === 'xp';
+    const giveParamsHtml = isScalarGive
+        ? `
+            <span class="studio-muted">${minLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:60px"
+                data-g="min"
+                value="${give.min ?? 15}"
+            />
+            <span class="studio-muted">${maxLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:60px"
+                data-g="max"
+                value="${give.max ?? 30}"
+            />
+        `
+        : `
+            <span class="studio-muted">${choicesLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:52px"
+                min="1"
+                max="10"
+                data-g="choices"
+                value="${give.choices ?? 3}"
+            />
+        `;
+    return `
+        <div class="rb-card-head">
+            <input
+                type="text"
+                class="rb-inline-input"
+                data-r="name"
+                value="${ruleName}"
+                style="flex:1"
+            />
+            <label class="studio-check">
+                <input type="checkbox" data-r="enabled"${enabledChecked} /> ${onLbl}
+            </label>
+            <button type="button" class="s-btn s-btn-sm" data-r="del">${removeLbl}</button>
+        </div>
+        <div class="rb-clause-row">
+            <span class="rb-pill is-when">${whenPill}</span>
+            <select class="rb-inline-input" data-r="when">${whenOpts}</select>
+        </div>
+        <div class="rb-clause-row">
+            <span class="rb-pill is-if">${ifPill}</span>
+            <span class="studio-muted">${poolLbl}</span>
+            <select class="rb-inline-input" data-if="pool">
+                <option value="">${anyLbl}</option>
+                ${poolOpts}
+            </select>
+            <span class="studio-muted">${actLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:52px"
+                min="1"
+                max="3"
+                placeholder="${anyLbl}"
+                data-if="act"
+                value="${rule.if?.act ?? ''}"
+            />
+            <span class="studio-muted">${floorsLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:52px"
+                min="1"
+                max="99"
+                placeholder="${minLbl}"
+                data-if="floorMin"
+                value="${rule.if?.floorMin ?? ''}"
+            />
+            <span>-</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:52px"
+                min="1"
+                max="99"
+                placeholder="${maxLbl}"
+                data-if="floorMax"
+                value="${rule.if?.floorMax ?? ''}"
+            />
+            <span class="studio-muted">${classLbl}</span>
+            <select class="rb-inline-input" data-if="classId">
+                <option value="">${anyLbl}</option>
+                ${classOpts}
+            </select>
+        </div>
+        <div class="rb-clause-row">
+            <span class="rb-pill is-limit">${oddsPill}</span>
+            <label class="studio-check">
+                <input type="checkbox" data-f="guaranteed"${guarChecked} /> ${guarLbl}
+            </label>
+            <span class="studio-muted">${chanceLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:58px"
+                min="0"
+                max="100"
+                data-f="chancePct"
+                value="${freq.chancePct ?? 100}"
+            />
+            <label class="studio-check">
+                <input type="checkbox" data-f="pityOn"${pityChecked} /> ${pityLbl}
+            </label>
+            <span class="studio-muted">${stepLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:54px"
+                min="0"
+                max="100"
+                data-f="pityStep"
+                value="${freq.pity?.stepPct ?? 15}"
+            />
+            <span class="studio-muted">${everyNLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:48px"
+                min="1"
+                max="99"
+                data-f="everyN"
+                value="${freq.everyN ?? 1}"
+            />
+            <span class="studio-muted">${capLbl}</span>
+            <input
+                type="number"
+                class="rb-inline-input"
+                style="width:52px"
+                min="0"
+                max="999"
+                placeholder="${infPh}"
+                data-cap="maxPerRun"
+                value="${caps.maxPerRun ?? ''}"
+            />
+        </div>
+        <div class="rb-clause-row">
+            <span class="rb-pill is-do">${givePill}</span>
+            <select class="rb-inline-input" data-g="kind">${giveOpts}</select>
+            ${lootTableHtml}
+            ${giveParamsHtml}
+        </div>
+    `;
 }
 
 function renderRulesSubView(host)
@@ -230,78 +505,7 @@ function renderRulesSubView(host)
     {
         const card = document.createElement('div');
         card.className = 'rb-card';
-        const give = Array.isArray(rule.give) ? (rule.give[0] || {}) : (rule.give || { kind: 'cinders', min: 15, max: 30 });
-        const freq = rule.frequency || { chancePct: 100, guaranteed: false, pity: { enabled: false, basePct: 25, stepPct: 15, resetOnDrop: true }, everyN: 1 };
-        const caps = rule.caps || {};
-
-        card.innerHTML = `
-            <div class="rb-card-head">
-                <input type="text" class="rb-inline-input" data-r="name" value="${EscapeHtml(rule.name || `Reward Rule ${index + 1}`)}" style="flex:1" />
-                <label class="studio-check"><input type="checkbox" data-r="enabled" ${rule.enabled !== false ? 'checked' : ''} /> On</label>
-                <button type="button" class="s-btn s-btn-sm" data-r="del">Remove</button>
-            </div>
-            <div class="rb-clause-row">
-                <span class="rb-pill is-when">WHEN</span>
-                <select class="rb-inline-input" data-r="when">
-                    ${REWARD_TRIGGERS.map(t => `<option value="${t.id}" ${rule.when === t.id ? 'selected' : ''}>${EscapeHtml(t.label)}</option>`).join('')}
-                </select>
-            </div>
-            <div class="rb-clause-row">
-                <span class="rb-pill is-if">IF</span>
-                <span class="studio-muted">Pool</span>
-                <select class="rb-inline-input" data-if="pool">
-                    <option value="">Any</option>
-                    <option value="normal" ${rule.if?.pool === 'normal' ? 'selected' : ''}>Normal</option>
-                    <option value="elite" ${rule.if?.pool === 'elite' ? 'selected' : ''}>Elite</option>
-                    <option value="boss" ${rule.if?.pool === 'boss' ? 'selected' : ''}>Boss</option>
-                </select>
-                <span class="studio-muted">Act</span>
-                <input type="number" class="rb-inline-input" style="width:52px" min="1" max="3" placeholder="Any" data-if="act" value="${rule.if?.act ?? ''}" />
-                <span class="studio-muted">Floors</span>
-                <input type="number" class="rb-inline-input" style="width:52px" min="1" max="99" placeholder="Min" data-if="floorMin" value="${rule.if?.floorMin ?? ''}" />
-                <span>-</span>
-                <input type="number" class="rb-inline-input" style="width:52px" min="1" max="99" placeholder="Max" data-if="floorMax" value="${rule.if?.floorMax ?? ''}" />
-                <span class="studio-muted">Class</span>
-                <select class="rb-inline-input" data-if="classId">
-                    <option value="">Any</option>
-                    ${['reaver', 'rogue', 'starseer', 'herald'].map(c => `<option value="${c}" ${rule.if?.classId === c ? 'selected' : ''}>${c}</option>`).join('')}
-                </select>
-            </div>
-            <div class="rb-clause-row">
-                <span class="rb-pill is-limit">ODDS / PITY / CAPS</span>
-                <label class="studio-check"><input type="checkbox" data-f="guaranteed" ${freq.guaranteed ? 'checked' : ''} /> Guaranteed</label>
-                <span class="studio-muted">Chance %</span>
-                <input type="number" class="rb-inline-input" style="width:58px" min="0" max="100" data-f="chancePct" value="${freq.chancePct ?? 100}" />
-                <label class="studio-check"><input type="checkbox" data-f="pityOn" ${freq.pity?.enabled ? 'checked' : ''} /> Pity</label>
-                <span class="studio-muted">+Step %</span>
-                <input type="number" class="rb-inline-input" style="width:54px" min="0" max="100" data-f="pityStep" value="${freq.pity?.stepPct ?? 15}" />
-                <span class="studio-muted">Every N</span>
-                <input type="number" class="rb-inline-input" style="width:48px" min="1" max="99" data-f="everyN" value="${freq.everyN ?? 1}" />
-                <span class="studio-muted">Cap/Run</span>
-                <input type="number" class="rb-inline-input" style="width:52px" min="0" max="999" placeholder="Inf" data-cap="maxPerRun" value="${caps.maxPerRun ?? ''}" />
-            </div>
-            <div class="rb-clause-row">
-                <span class="rb-pill is-do">GIVE</span>
-                <select class="rb-inline-input" data-g="kind">
-                    ${REWARD_GIVE_KINDS.map(k => `<option value="${k.id}" ${give.kind === k.id ? 'selected' : ''}>${EscapeHtml(k.label)}</option>`).join('')}
-                </select>
-                ${give.kind === 'lootTable' ? `
-                    <select class="rb-inline-input" data-g="lootTableId">
-                        <option value="">Select Table...</option>
-                        ${lootTables.map(t => `<option value="${EscapeHtml(t.id)}" ${give.lootTableId === t.id ? 'selected' : ''}>${EscapeHtml(t.name || t.id)}</option>`).join('')}
-                    </select>
-                ` : ''}
-                ${(give.kind === 'cinders' || give.kind === 'xp') ? `
-                    <span class="studio-muted">Min</span>
-                    <input type="number" class="rb-inline-input" style="width:60px" data-g="min" value="${give.min ?? 15}" />
-                    <span class="studio-muted">Max</span>
-                    <input type="number" class="rb-inline-input" style="width:60px" data-g="max" value="${give.max ?? 30}" />
-                ` : `
-                    <span class="studio-muted">Choices</span>
-                    <input type="number" class="rb-inline-input" style="width:52px" min="1" max="10" data-g="choices" value="${give.choices ?? 3}" />
-                `}
-            </div>
-        `;
+        card.innerHTML = rewardRuleCardHtml(rule, index, lootTables);
 
         const mutateRule = fn =>
         {
@@ -311,9 +515,18 @@ function renderRulesSubView(host)
             RenderRewardsStudio();
         };
 
-        card.querySelector('[data-r="name"]').addEventListener('change', e => mutateRule(r => { r.name = e.target.value.trim(); }));
-        card.querySelector('[data-r="enabled"]').addEventListener('change', e => mutateRule(r => { r.enabled = e.target.checked; }));
-        card.querySelector('[data-r="when"]').addEventListener('change', e => mutateRule(r => { r.when = e.target.value; }));
+        card.querySelector('[data-r="name"]').addEventListener('change', e =>
+        {
+            mutateRule(r => { r.name = e.target.value.trim(); });
+        });
+        card.querySelector('[data-r="enabled"]').addEventListener('change', e =>
+        {
+            mutateRule(r => { r.enabled = e.target.checked; });
+        });
+        card.querySelector('[data-r="when"]').addEventListener('change', e =>
+        {
+            mutateRule(r => { r.when = e.target.value; });
+        });
         card.querySelector('[data-r="del"]').addEventListener('click', () =>
         {
             pushUndo();
@@ -337,7 +550,14 @@ function renderRulesSubView(host)
                 }
             }));
         });
-        card.querySelector('[data-f="guaranteed"]').addEventListener('change', e => mutateRule(r => { (r.frequency ||= {}).guaranteed = e.target.checked; }));
+        card.querySelector('[data-f="guaranteed"]').addEventListener('change', e =>
+        {
+            mutateRule(r =>
+            {
+                r.frequency ||= {};
+                r.frequency.guaranteed = e.target.checked;
+            });
+        });
         card.querySelector('[data-f="chancePct"]').addEventListener('change', e => mutateRule(r =>
         {
             r.frequency ||= {};
@@ -367,7 +587,14 @@ function renderRulesSubView(host)
                 resetOnDrop: true,
             };
         }));
-        card.querySelector('[data-f="everyN"]').addEventListener('change', e => mutateRule(r => { (r.frequency ||= {}).everyN = Math.max(1, Number(e.target.value) || 1); }));
+        card.querySelector('[data-f="everyN"]').addEventListener('change', e =>
+        {
+            mutateRule(r =>
+            {
+                r.frequency ||= {};
+                r.frequency.everyN = Math.max(1, Number(e.target.value) || 1);
+            });
+        });
         card.querySelector('[data-cap="maxPerRun"]').addEventListener('change', e => mutateRule(r =>
         {
             r.caps ||= {};
@@ -399,18 +626,18 @@ function renderRulesSubView(host)
         pushUndo();
         rewardState.balanceRewards.customRules.push({
             id: `reward_rule_${Date.now()}`,
-            name: 'Elite Bonus Drop',
+            name: SystemsText('rewards.rules.newRuleDefaultName'),
             enabled: true,
             when: 'combatWon',
             if: { pool: 'elite' },
             frequency: {
                 guaranteed: false,
-                chancePct: 40,
-                pity: { enabled: true, basePct: 40, stepPct: 20, resetOnDrop: true },
+                chancePct: REWARD_UI.newRulePity.basePct,
+                pity: { ...REWARD_UI.newRulePity },
                 everyN: 1,
             },
             caps: {},
-            give: [{ kind: 'cinders', min: 25, max: 50, choices: 1 }],
+            give: [{ ...REWARD_UI.newRuleGive }],
         });
         runSimulation();
         RenderRewardsStudio();
@@ -444,7 +671,10 @@ function renderLootTablesSubView(host)
     {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `s-btn s-btn-sm${table.id === rewardState.selectedTableId ? ' s-btn-primary' : ''}`;
+        const primaryCls = table.id === rewardState.selectedTableId
+            ? ' s-btn-primary'
+            : '';
+        btn.className = `s-btn s-btn-sm${primaryCls}`;
         btn.textContent = `${table.name || table.id} (${table.entries?.length || 0})`;
         btn.addEventListener('click', () =>
         {
@@ -476,6 +706,13 @@ function renderLootTablesSubView(host)
     const colKind = EscapeHtml(SystemsText('rewards.tables.colKind'));
     const colWeight = EscapeHtml(SystemsText('rewards.tables.colWeight'));
     const colMult = EscapeHtml(SystemsText('rewards.tables.colClassMult'));
+    const dropzoneStyle = [
+        'padding:8px',
+        'border:1px dashed var(--s-border,#4a4134)',
+        'border-radius:6px',
+        'margin-bottom:8px',
+        'font-size:0.78rem',
+    ].join(';');
     body.innerHTML = `
         <div class="sys-form-grid" style="margin-bottom:8px">
             <div class="sys-field">
@@ -487,7 +724,7 @@ function renderLootTablesSubView(host)
                 <div id="lt-picker"></div>
             </div>
         </div>
-        <div id="lt-dropzone" style="padding:8px;border:1px dashed var(--s-border,#4a4134);border-radius:6px;margin-bottom:8px;font-size:0.78rem" class="studio-muted">
+        <div id="lt-dropzone" class="studio-muted" style="${dropzoneStyle}">
             ${dropHint}
         </div>
         <table class="sys-table">
@@ -517,7 +754,13 @@ function renderLootTablesSubView(host)
         items: allItems,
         initialIds: [],
         texts: { searchPlaceholder: SystemsText('rewards.tables.searchPlaceholder') },
-        config: { behavior: { multiSelect: false, showChips: false, showSelectAll: false } },
+        config: {
+            behavior: {
+                multiSelect: false,
+                showChips: false,
+                showSelectAll: false,
+            },
+        },
         onSelectionChange: ids =>
         {
             const picked = allItems.find(item => item.id === ids[0]);
@@ -559,11 +802,14 @@ function renderLootTablesSubView(host)
                 RenderRewardsStudio();
             }
         });
+        const multVal = entry.classAffinityMult ?? REWARD_UI.defaultClassAffinityMult;
         tr.innerHTML = `
             <td><strong>${EscapeHtml(entry.name || entry.id)}</strong></td>
             <td><span class="sys-badge">${EscapeHtml(entry.kind)}</span></td>
             <td><input type="number" min="1" max="1000" value="${entry.weight ?? 10}" data-w /></td>
-            <td><input type="number" min="0.1" max="10" step="0.1" value="${entry.classAffinityMult ?? 1.5}" data-m /></td>
+            <td>
+                <input type="number" min="0.1" max="10" step="0.1" value="${multVal}" data-m />
+            </td>
             <td><button type="button" class="s-btn s-btn-sm" data-del>X</button></td>
         `;
         tr.querySelector('[data-w]').addEventListener('change', e =>
@@ -594,7 +840,9 @@ function renderEnemyDropsSubView(host)
     const enemyItems = enemies.map(e => ({
         id: e.id,
         label: e.name || e.id,
-        badge: rewardState.balanceRewards.enemyDrops[e.id] ? 'custom' : '',
+        badge: rewardState.balanceRewards.enemyDrops[e.id]
+            ? SystemsText('rewards.enemyDrops.customBadge')
+            : '',
     }));
     const selectedId = rewardState.selectedEnemyId || enemies[0]?.id;
     const override = rewardState.balanceRewards.enemyDrops[selectedId] || null;
@@ -617,7 +865,13 @@ function renderEnemyDropsSubView(host)
         items: enemyItems,
         initialIds: selectedId ? [selectedId] : [],
         texts: { searchPlaceholder: SystemsText('rewards.enemyDrops.searchPlaceholder') },
-        config: { behavior: { multiSelect: false, showChips: false, showSelectAll: false } },
+        config: {
+            behavior: {
+                multiSelect: false,
+                showChips: false,
+                showSelectAll: false,
+            },
+        },
         onSelectionChange: ids =>
         {
             if (ids[0])
@@ -676,6 +930,43 @@ function renderEnemyDropsSubView(host)
     const addTableBtn = tables.length
         ? `<button id="ed-add-table" class="s-btn s-btn-sm" type="button">${addTableLbl}</button>`
         : '';
+    const bonusChanceVal = override.bonusDropChancePct ?? REWARD_UI.defaultBonusDropChancePct;
+    const renderDropRow = (
+        drop,
+        idx,
+        label,
+        delAttr,
+    ) =>
+    {
+        const targetRef = EscapeHtml(drop.itemId || drop.lootTableId || '');
+        return (
+            `<li>${label} <strong>${EscapeHtml(drop.kind)}</strong> ${targetRef} `
+            + `<button type="button" class="s-btn s-btn-sm" ${delAttr}="${idx}">x</button></li>`
+        );
+    };
+    const guarPrefix = EscapeHtml(SystemsText('rewards.enemyDrops.guaranteedPrefix'));
+    const bonusPrefix = EscapeHtml(
+        SystemsText(
+            'rewards.enemyDrops.bonusPrefix',
+            { pct: override.bonusDropChancePct },
+        ),
+    );
+    const guarRowsHtml = (override.guaranteedDrops || [])
+        .map((drop, idx) => renderDropRow(
+            drop,
+            idx,
+            guarPrefix,
+            'data-del-g',
+        ))
+        .join('');
+    const bonusRowsHtml = (override.bonusDrops || [])
+        .map((drop, idx) => renderDropRow(
+            drop,
+            idx,
+            bonusPrefix,
+            'data-del-b',
+        ))
+        .join('');
     ed.innerHTML = `
         <div class="sys-form-grid">
             <div class="sys-field">
@@ -692,7 +983,7 @@ function renderEnemyDropsSubView(host)
             </div>
             <div class="sys-field">
                 <label>${pctLbl}</label>
-                <input id="ed-pct" type="number" min="0" max="100" value="${override.bonusDropChancePct ?? 50}" />
+                <input id="ed-pct" type="number" min="0" max="100" value="${bonusChanceVal}" />
             </div>
         </div>
         <div class="sys-toolbar-group" style="margin-top:8px">
@@ -702,8 +993,8 @@ function renderEnemyDropsSubView(host)
             <button id="ed-remove" class="s-btn s-btn-sm" type="button">${delOverrideLbl}</button>
         </div>
         <ul style="font-size:0.8rem;margin-top:8px">
-            ${(override.guaranteedDrops || []).map((d, i) => `<li>Guaranteed: <strong>${EscapeHtml(d.kind)}</strong> ${EscapeHtml(d.itemId || d.lootTableId || '')} <button type="button" class="s-btn s-btn-sm" data-del-g="${i}">x</button></li>`).join('')}
-            ${(override.bonusDrops || []).map((d, i) => `<li>Bonus (${override.bonusDropChancePct}%): <strong>${EscapeHtml(d.kind)}</strong> ${EscapeHtml(d.itemId || d.lootTableId || '')} <button type="button" class="s-btn s-btn-sm" data-del-b="${i}">x</button></li>`).join('')}
+            ${guarRowsHtml}
+            ${bonusRowsHtml}
         </ul>
     `;
     const update = fn =>
@@ -713,22 +1004,51 @@ function renderEnemyDropsSubView(host)
         runSimulation();
         RenderRewardsStudio();
     };
-    ed.querySelector('#ed-cmin').addEventListener('change', e => update(o => { o.cinders = [Number(e.target.value) || 0, o.cinders?.[1] ?? 0]; }));
-    ed.querySelector('#ed-cmax').addEventListener('change', e => update(o => { o.cinders = [o.cinders?.[0] ?? 0, Number(e.target.value) || 0]; }));
-    ed.querySelector('#ed-xp').addEventListener('change', e => update(o => { o.xpBonus = Number(e.target.value) || 0; }));
-    ed.querySelector('#ed-pct').addEventListener('change', e => update(o => { o.bonusDropChancePct = Number(e.target.value) || 0; }));
+    ed.querySelector('#ed-cmin').addEventListener('change', e =>
+    {
+        update(o => { o.cinders = [Number(e.target.value) || 0, o.cinders?.[1] ?? 0]; });
+    });
+    ed.querySelector('#ed-cmax').addEventListener('change', e =>
+    {
+        update(o => { o.cinders = [o.cinders?.[0] ?? 0, Number(e.target.value) || 0]; });
+    });
+    ed.querySelector('#ed-xp').addEventListener('change', e =>
+    {
+        update(o => { o.xpBonus = Number(e.target.value) || 0; });
+    });
+    ed.querySelector('#ed-pct').addEventListener('change', e =>
+    {
+        update(o => { o.bonusDropChancePct = Number(e.target.value) || 0; });
+    });
     ed.querySelector('#ed-add-guar').addEventListener('click', () => update(o =>
     {
-        const firstRelic = registries.relics.all()[0]?.id || 'amberShard';
-        o.guaranteedDrops = [...(o.guaranteedDrops || []), { kind: 'relics', itemId: firstRelic, choices: 1 }];
+        const firstRelic = registries.relics.all()[ZERO_COUNT]?.id || REWARD_UI.fallbackRelicId;
+        o.guaranteedDrops = [
+            ...(o.guaranteedDrops || []),
+            {
+                kind: 'relics',
+                itemId: firstRelic,
+                choices: 1,
+            },
+        ];
     }));
     ed.querySelector('#ed-add-flask').addEventListener('click', () => update(o =>
     {
-        o.guaranteedDrops = [...(o.guaranteedDrops || []), { kind: 'flasks', amount: 1 }];
+        o.guaranteedDrops = [
+            ...(o.guaranteedDrops || []),
+            { kind: 'flasks', amount: 1 },
+        ];
     }));
     ed.querySelector('#ed-add-table')?.addEventListener('click', () => update(o =>
     {
-        o.bonusDrops = [...(o.bonusDrops || []), { kind: 'lootTable', lootTableId: tables[0].id, choices: 1 }];
+        o.bonusDrops = [
+            ...(o.bonusDrops || []),
+            {
+                kind: 'lootTable',
+                lootTableId: tables[0].id,
+                choices: 1,
+            },
+        ];
     }));
     ed.querySelector('#ed-remove').addEventListener('click', () =>
     {
@@ -739,11 +1059,17 @@ function renderEnemyDropsSubView(host)
     });
     ed.querySelectorAll('[data-del-g]').forEach(btn =>
     {
-        btn.addEventListener('click', () => update(o => { o.guaranteedDrops.splice(Number(btn.dataset.delG), 1); }));
+        btn.addEventListener('click', () =>
+        {
+            update(o => { o.guaranteedDrops.splice(Number(btn.dataset.delG), 1); });
+        });
     });
     ed.querySelectorAll('[data-del-b]').forEach(btn =>
     {
-        btn.addEventListener('click', () => update(o => { o.bonusDrops.splice(Number(btn.dataset.delB), 1); }));
+        btn.addEventListener('click', () =>
+        {
+            update(o => { o.bonusDrops.splice(Number(btn.dataset.delB), 1); });
+        });
     });
 }
 
@@ -757,32 +1083,44 @@ function renderBasePoolsSubView(host)
     const flaskStepLbl = EscapeHtml(SystemsText('rewards.basePools.flaskStepPct'));
     const normCardLbl = EscapeHtml(SystemsText('rewards.basePools.normalCardPct'));
     const eliteCardLbl = EscapeHtml(SystemsText('rewards.basePools.eliteCardPct'));
+    const cardChoicesVal = br.cardChoices ?? 3;
+    const bossRelicsVal = br.bossRelicChoices ?? 3;
+    const flaskBaseVal = br.flaskDropBasePct ?? 35;
+    const flaskStepVal = br.flaskDropStepPct ?? 10;
+    const normCardVal = br.cardRewards?.chancePct?.normal ?? 10;
+    const eliteCardVal = br.cardRewards?.chancePct?.elite ?? 10;
     host.innerHTML = `
         <div class="sys-pane-head"><h3>${bpHead}</h3></div>
         <div class="sys-form-grid">
             <div class="sys-field">
                 <label>${cardChoicesLbl}</label>
-                <input id="bp-card-choices" type="number" min="1" max="8" value="${br.cardChoices ?? 3}" />
+                <input
+                    id="bp-card-choices"
+                    type="number"
+                    min="1"
+                    max="8"
+                    value="${cardChoicesVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${bossRelicsLbl}</label>
-                <input id="bp-boss-relics" type="number" min="1" max="6" value="${br.bossRelicChoices ?? 3}" />
+                <input id="bp-boss-relics" type="number" min="1" max="6" value="${bossRelicsVal}" />
             </div>
             <div class="sys-field">
                 <label>${flaskBaseLbl}</label>
-                <input id="bp-flask-base" type="number" min="0" max="100" value="${br.flaskDropBasePct ?? 35}" />
+                <input id="bp-flask-base" type="number" min="0" max="100" value="${flaskBaseVal}" />
             </div>
             <div class="sys-field">
                 <label>${flaskStepLbl}</label>
-                <input id="bp-flask-step" type="number" min="0" max="100" value="${br.flaskDropStepPct ?? 10}" />
+                <input id="bp-flask-step" type="number" min="0" max="100" value="${flaskStepVal}" />
             </div>
             <div class="sys-field">
                 <label>${normCardLbl}</label>
-                <input id="bp-card-norm" type="number" min="0" max="100" value="${br.cardRewards?.chancePct?.normal ?? 10}" />
+                <input id="bp-card-norm" type="number" min="0" max="100" value="${normCardVal}" />
             </div>
             <div class="sys-field">
                 <label>${eliteCardLbl}</label>
-                <input id="bp-card-elite" type="number" min="0" max="100" value="${br.cardRewards?.chancePct?.elite ?? 10}" />
+                <input id="bp-card-elite" type="number" min="0" max="100" value="${eliteCardVal}" />
             </div>
         </div>
     `;
@@ -817,13 +1155,33 @@ function renderSimulatorPane(host)
         enemyIds: rewardState.simEnemyId ? [rewardState.simEnemyId] : [],
     });
 
+    const perAct = sim.expectedPerAct;
     const actMetrics = [
-        { label: SystemsText('rewards.simulator.cardsPerAct'), val: sim.expectedPerAct.cards, max: 20 },
-        { label: SystemsText('rewards.simulator.relicsPerAct'), val: sim.expectedPerAct.relics, max: 15 },
-        { label: SystemsText('rewards.simulator.flasksPerAct'), val: sim.expectedPerAct.flasks, max: 15 },
-        { label: SystemsText('rewards.simulator.featsPerAct'), val: sim.expectedPerAct.feats, max: 10 },
-        { label: SystemsText('rewards.simulator.cindersPerAct'), val: sim.expectedPerAct.cinders, max: 3000 },
+        { label: SystemsText('rewards.simulator.cardsPerAct'), val: perAct.cards, max: 20 },
+        { label: SystemsText('rewards.simulator.relicsPerAct'), val: perAct.relics, max: 15 },
+        { label: SystemsText('rewards.simulator.flasksPerAct'), val: perAct.flasks, max: 15 },
+        { label: SystemsText('rewards.simulator.featsPerAct'), val: perAct.feats, max: 10 },
+        { label: SystemsText('rewards.simulator.cindersPerAct'), val: perAct.cinders, max: 3000 },
     ];
+    const actOptionsHtml = [1, 2, 3]
+        .map(actNum =>
+        {
+            const label = SystemsText('rewards.simulator.actOption', { act: actNum });
+            return SystemsOptionHtml(String(actNum), label, actNum === rewardState.simAct);
+        })
+        .join('');
+    const perActCinders = EscapeHtml(
+        SystemsText('rewards.simulator.perActSuffix', { value: perAct.cinders }),
+    );
+    const perActCards = EscapeHtml(
+        SystemsText('rewards.simulator.perActSuffix', { value: perAct.cards }),
+    );
+    const perActRelics = EscapeHtml(
+        SystemsText('rewards.simulator.perActSuffix', { value: perAct.relics }),
+    );
+    const perActFlasks = EscapeHtml(
+        SystemsText('rewards.simulator.perActSuffix', { value: perAct.flasks }),
+    );
     const simHead = EscapeHtml(SystemsText('rewards.simulator.heading'));
     const runBtnLbl = EscapeHtml(
         SystemsText('rewards.simulator.runButton', { fights: rewardState.simFights }),
@@ -852,6 +1210,45 @@ function renderSimulatorPane(host)
         SystemsText('rewards.simulator.flasksPerRun', { fights: sim.fights }),
     );
 
+    const simPoolOpts = SYS_POOLS
+        .map(poolId => SystemsOptionHtml(poolId, poolId, poolId === rewardState.simPool))
+        .join('');
+    const simClassOpts = CLASS_IDS
+        .map(cls => SystemsOptionHtml(cls, cls, cls === rewardState.simClass))
+        .join('');
+    const simEnemyOpts = registries.enemies.all()
+        .map(enemy => SystemsOptionHtml(
+            enemy.id,
+            enemy.name || enemy.id,
+            enemy.id === rewardState.simEnemyId,
+        ))
+        .join('');
+    const oddsRowsHtml = SYS_POOLS
+        .map(poolId => `
+            <tr>
+                <td><strong>${poolId}</strong></td>
+                <td>${odds[poolId].cardOfferPct}%</td>
+                <td>${odds[poolId].flaskBasePct}%</td>
+                <td>${odds[poolId].cindersAvg}</td>
+                <td>${odds[poolId].matchingRules.length}</td>
+            </tr>
+        `)
+        .join('');
+    const metricBarsHtml = actMetrics
+        .map(metric =>
+        {
+            const pct = Math.min(100, Math.round((metric.val / metric.max) * 100));
+            return `
+                <div class="sys-bar-row">
+                    <span>${EscapeHtml(metric.label)}</span>
+                    <div class="sys-bar-track">
+                        <div class="sys-bar-fill" style="width:${pct}%"></div>
+                    </div>
+                    <strong>${metric.val}</strong>
+                </div>
+            `;
+        })
+        .join('');
     host.innerHTML = `
         <div class="sys-pane-head">
             <h3>${simHead}</h3>
@@ -863,26 +1260,26 @@ function renderSimulatorPane(host)
             <div class="sys-field">
                 <label>${poolLbl}</label>
                 <select id="rew-sim-pool">
-                    ${['normal', 'elite', 'boss'].map(p => `<option value="${p}" ${p === rewardState.simPool ? 'selected' : ''}>${p}</option>`).join('')}
+                    ${simPoolOpts}
                 </select>
             </div>
             <div class="sys-field">
                 <label>${actLbl}</label>
                 <select id="rew-sim-act">
-                    ${[1, 2, 3].map(a => `<option value="${a}" ${a === rewardState.simAct ? 'selected' : ''}>${EscapeHtml(SystemsText('rewards.simulator.actOption', { act: a }))}</option>`).join('')}
+                    ${actOptionsHtml}
                 </select>
             </div>
             <div class="sys-field">
                 <label>${classLbl}</label>
                 <select id="rew-sim-class">
-                    ${['reaver', 'rogue', 'starseer', 'herald'].map(c => `<option value="${c}" ${c === rewardState.simClass ? 'selected' : ''}>${c}</option>`).join('')}
+                    ${simClassOpts}
                 </select>
             </div>
             <div class="sys-field">
                 <label>${enemyLbl}</label>
                 <select id="rew-sim-enemy">
                     <option value="">${genericOpt}</option>
-                    ${registries.enemies.all().map(e => `<option value="${EscapeHtml(e.id)}" ${e.id === rewardState.simEnemyId ? 'selected' : ''}>${EscapeHtml(e.name || e.id)}</option>`).join('')}
+                    ${simEnemyOpts}
                 </select>
             </div>
         </div>
@@ -897,15 +1294,7 @@ function renderSimulatorPane(host)
                 </tr>
             </thead>
             <tbody>
-                ${['normal', 'elite', 'boss'].map(p => `
-                    <tr>
-                        <td><strong>${p}</strong></td>
-                        <td>${odds[p].cardOfferPct}%</td>
-                        <td>${odds[p].flaskBasePct}%</td>
-                        <td>${odds[p].cindersAvg}</td>
-                        <td>${odds[p].matchingRules.length}</td>
-                    </tr>
-                `).join('')}
+                ${oddsRowsHtml}
             </tbody>
         </table>
         <div class="sys-pane-head" style="margin-top:6px"><h3>${expHead}</h3></div>
@@ -913,39 +1302,53 @@ function renderSimulatorPane(host)
             <div class="sys-stat-card">
                 <span class="stat-label">${cindersFightLbl}</span>
                 <span class="stat-value">${sim.averagesPerFight.cinders}</span>
-                <span class="stat-formula">${EscapeHtml(SystemsText('rewards.simulator.perActSuffix', { value: sim.expectedPerAct.cinders }))}</span>
+                <span class="stat-formula">${perActCinders}</span>
             </div>
             <div class="sys-stat-card">
                 <span class="stat-label">${cardsRunLbl}</span>
                 <span class="stat-value">${sim.totals.cards}</span>
-                <span class="stat-formula">${EscapeHtml(SystemsText('rewards.simulator.perActSuffix', { value: sim.expectedPerAct.cards }))}</span>
+                <span class="stat-formula">${perActCards}</span>
             </div>
             <div class="sys-stat-card">
                 <span class="stat-label">${relicsRunLbl}</span>
                 <span class="stat-value">${sim.totals.relics}</span>
-                <span class="stat-formula">${EscapeHtml(SystemsText('rewards.simulator.perActSuffix', { value: sim.expectedPerAct.relics }))}</span>
+                <span class="stat-formula">${perActRelics}</span>
             </div>
             <div class="sys-stat-card">
                 <span class="stat-label">${flasksRunLbl}</span>
                 <span class="stat-value">${sim.totals.flasks}</span>
-                <span class="stat-formula">${EscapeHtml(SystemsText('rewards.simulator.perActSuffix', { value: sim.expectedPerAct.flasks }))}</span>
+                <span class="stat-formula">${perActFlasks}</span>
             </div>
         </div>
         <div class="sys-chart" style="margin-top:6px">
-            ${actMetrics.map(m => `
-                <div class="sys-bar-row">
-                    <span>${EscapeHtml(m.label)}</span>
-                    <div class="sys-bar-track"><div class="sys-bar-fill" style="width:${Math.min(100, Math.round((m.val / m.max) * 100))}%"></div></div>
-                    <strong>${m.val}</strong>
-                </div>
-            `).join('')}
+            ${metricBarsHtml}
         </div>
     `;
 
-    host.querySelector('#rew-sim-pool').addEventListener('change', e => { rewardState.simPool = e.target.value; runSimulation(); RenderRewardsStudio(); });
-    host.querySelector('#rew-sim-act').addEventListener('change', e => { rewardState.simAct = Number(e.target.value); runSimulation(); RenderRewardsStudio(); });
-    host.querySelector('#rew-sim-class').addEventListener('change', e => { rewardState.simClass = e.target.value; runSimulation(); RenderRewardsStudio(); });
-    host.querySelector('#rew-sim-enemy').addEventListener('change', e => { rewardState.simEnemyId = e.target.value; runSimulation(); RenderRewardsStudio(); });
+    host.querySelector('#rew-sim-pool').addEventListener('change', e =>
+    {
+        rewardState.simPool = e.target.value;
+        runSimulation();
+        RenderRewardsStudio();
+    });
+    host.querySelector('#rew-sim-act').addEventListener('change', e =>
+    {
+        rewardState.simAct = Number(e.target.value);
+        runSimulation();
+        RenderRewardsStudio();
+    });
+    host.querySelector('#rew-sim-class').addEventListener('change', e =>
+    {
+        rewardState.simClass = e.target.value;
+        runSimulation();
+        RenderRewardsStudio();
+    });
+    host.querySelector('#rew-sim-enemy').addEventListener('change', e =>
+    {
+        rewardState.simEnemyId = e.target.value;
+        runSimulation();
+        RenderRewardsStudio();
+    });
     host.querySelector('#rew-sim-run').addEventListener('click', () =>
     {
         runSimulation();
@@ -958,7 +1361,7 @@ function renderSimulatorPane(host)
 
 export async function RenderRewardsStudio()
 {
-    const root = document.getElementById('tab-rewards');
+    const root = document.getElementById(REWARD_PANEL.panelId);
     if (!root)
     {
         return;
@@ -1036,15 +1439,15 @@ export async function RenderRewardsStudio()
     });
 
     const mainPane = root.querySelector('#rew-pane-main');
-    if (rewardState.subTab === 'rules')
+    if (rewardState.subTab === REWARD_UI.subTabIds.rules)
     {
         renderRulesSubView(mainPane);
     }
-    else if (rewardState.subTab === 'tables')
+    else if (rewardState.subTab === REWARD_UI.subTabIds.tables)
     {
         renderLootTablesSubView(mainPane);
     }
-    else if (rewardState.subTab === 'enemies')
+    else if (rewardState.subTab === REWARD_UI.subTabIds.enemies)
     {
         renderEnemyDropsSubView(mainPane);
     }

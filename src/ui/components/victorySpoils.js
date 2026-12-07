@@ -50,7 +50,6 @@ export function VictorySpoils(registries, run, receipt, { settings = {}, onAlloc
   {
     const {
       spoilKinds,
-      stringKeys,
       defaultFlaskAmount,
       defaultXpAmount,
       defaultFeatAmount,
@@ -62,15 +61,15 @@ export function VictorySpoils(registries, run, receipt, { settings = {}, onAlloc
     {
       if (item.kind === spoilKinds.flasks)
       {
-        return t(stringKeys.flaskCharge, { amount: item.amount ?? defaultFlaskAmount });
+        return t('reward.spoils.flaskCharge', { amount: item.amount ?? defaultFlaskAmount });
       }
       if (item.kind === spoilKinds.xp)
       {
-        return t(stringKeys.bonusXp, { amount: item.amount ?? defaultXpAmount });
+        return t('reward.spoils.bonusXp', { amount: item.amount ?? defaultXpAmount });
       }
       if (item.kind === spoilKinds.feats)
       {
-        return t(stringKeys.featPoint, { amount: item.amount ?? defaultFeatAmount });
+        return t('reward.spoils.featPoint', { amount: item.amount ?? defaultFeatAmount });
       }
       return item.name || item.id || '';
     };
@@ -85,7 +84,7 @@ export function VictorySpoils(registries, run, receipt, { settings = {}, onAlloc
           spoilsTag,
           {
             class: spoilsLineClass,
-            text: t(stringKeys.bonus, { summary }),
+            text: t('reward.spoils.bonus', { summary }),
           },
         ),
       );

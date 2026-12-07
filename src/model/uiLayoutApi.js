@@ -3,30 +3,50 @@
 // three-way synchronized with isolated per-breakpoint overrides and contract validation.
 
 import { uiConfig } from '../config/generated/ui.js';
+import { uiLayoutApiConfig } from '../content/generated/uiLayoutApiConfig.js';
 
-export const UI_BREAKPOINTS = Object.freeze({
-    desktop: Object.freeze({ id: 'desktop', label: 'Desktop 16:9', width: 1280, height: 720, formFactor: 'desktop' }),
-    widescreen: Object.freeze({ id: 'widescreen', label: 'Ultrawide', width: 1920, height: 800, formFactor: 'widescreen' }),
-    mobile: Object.freeze({ id: 'mobile', label: 'Mobile Portrait', width: 390, height: 844, formFactor: 'mobile' }),
-    tablet: Object.freeze({ id: 'tablet', label: 'Mobile Landscape', width: 844, height: 390, formFactor: 'tablet' }),
-});
+export const UI_BREAKPOINTS = uiLayoutApiConfig.breakpoints;
+export const UI_ANCHORS = uiLayoutApiConfig.anchors;
 
-export const UI_ANCHORS = Object.freeze([
-    'top-left',
-    'top-center',
-    'top-right',
-    'center-left',
-    'center',
-    'center-right',
-    'bottom-left',
-    'bottom-center',
-    'bottom-right',
-    'stretch',
+const {
+    gridSnapPx: DEFAULT_GRID_SNAP,
+    defaultBreakpoint: DEFAULT_BREAKPOINT,
+    defaultPaddingPx: DEFAULT_PADDING_PX,
+    minResizePx: MIN_RESIZE_PX,
+    maxUndoHistory: MAX_UNDO_HISTORY,
+    jsonIndent: JSON_INDENT,
+    layoutRefPrefix: LAYOUT_REF_PREFIX,
+    playerAppliesTo: PLAYER_APPLIES_TO,
+    enemyVisibilityQuery: ENEMY_VISIBILITY_QUERY,
+    asciiPrintablePattern: ASCII_PRINTABLE_PATTERN,
+    gatedEnemyFields: GATED_ENEMY_FIELDS,
+    gatedFieldPatterns: GATED_FIELD_PATTERNS,
+    numericPlacementKeys: NUMERIC_PLACEMENT_KEYS,
+    placeableKeys: PLACEABLE_KEYS,
+    patchOps: PATCH_OPS,
+    patchTargets: PATCH_TARGETS,
+    historyEvents: HISTORY_EVENTS,
+    diffPaths: DIFF_PATHS,
+    defaultRegionGeometry: REGION_GEO,
+} = uiLayoutApiConfig;
+
+const ASCII_PRINTABLE = new RegExp(ASCII_PRINTABLE_PATTERN);
+const GATED_FIELD_REGEXPS = Object.entries(GATED_FIELD_PATTERNS).map(
+    ([field, pattern]) => [field, new RegExp(pattern)],
+);
+const PLACEMENT_MUTATION_OPS = Object.freeze([
+    PATCH_OPS.place,
+    PATCH_OPS.move,
+    PATCH_OPS.resize,
+    PATCH_OPS.setVisibility,
 ]);
 
-const ASCII_PRINTABLE = /^[\x20-\x7E]*$/;
-const GATED_ENEMY_FIELDS = ['sp', 'mp', 'cardCosts'];
-const DEFAULT_GRID_SNAP = 8;
+function createEmptyBreakpointsMap()
+{
+    return Object.fromEntries(
+        Object.keys(UI_BREAKPOINTS).map(bp => [bp, {}]),
+    );
+}
 
 function checkAsciiRecursive(value, path, errors)
 {
@@ -40,7 +60,14 @@ function checkAsciiRecursive(value, path, errors)
     }
     if (Array.isArray(value))
     {
-        value.forEach((item, index) => checkAsciiRecursive(item, `${path}[${index}]`, errors));
+        value.forEach((item, index) =>
+        {
+            checkAsciiRecursive(
+                item,
+                `${path}[${index}]`,
+                errors,
+            );
+        });
         return;
     }
     if (value && typeof value === 'object')
@@ -61,49 +88,115 @@ function defaultBoxForRegion(region, index, viewport)
     const slot = String(region?.slot || '');
     const vw = viewport.width;
     const vh = viewport.height;
-    const margin = 16;
-    if (slot === 'header' || slot.startsWith('top'))
+    const margin = REGION_GEO.marginPx;
+    const {
+        header,
+        footer,
+        hand,
+        playerFormation,
+        enemyFormation,
+        targetLayer,
+        overlay,
+        fallbackGrid,
+    } = REGION_GEO;
+
+    if (slot === header.slot || slot.startsWith(header.prefix))
     {
-        return { x: margin, y: margin, width: vw - margin * 2, height: 64, anchor: 'top-left', zIndex: 80 };
+        return {
+            x: margin,
+            y: margin,
+            width: vw - margin * 2,
+            height: header.heightPx,
+            anchor: header.anchor,
+            zIndex: header.zIndex,
+        };
     }
-    if (slot === 'footer' || slot.startsWith('bottom'))
+    if (slot === footer.slot || slot.startsWith(footer.prefix))
     {
-        return { x: vw - 200 - margin, y: vh - 68 - margin, width: 200, height: 60, anchor: 'bottom-right', zIndex: 90 };
+        return {
+            x: vw - footer.widthPx - margin,
+            y: vh - footer.offsetYPx - margin,
+            width: footer.widthPx,
+            height: footer.heightPx,
+            anchor: footer.anchor,
+            zIndex: footer.zIndex,
+        };
     }
-    if (slot === 'hand')
+    if (slot === hand.slot)
     {
-        return { x: Math.round(vw * 0.15), y: vh - 180, width: Math.round(vw * 0.7), height: 156, anchor: 'bottom-center', zIndex: 85 };
+        return {
+            x: Math.round(vw * hand.xRatio),
+            y: vh - hand.yOffsetPx,
+            width: Math.round(vw * hand.widthRatio),
+            height: hand.heightPx,
+            anchor: hand.anchor,
+            zIndex: hand.zIndex,
+        };
     }
-    if (slot === 'formation.player')
+    if (slot === playerFormation.slot)
     {
-        return { x: Math.round(vw * 0.1), y: Math.round(vh * 0.25), width: Math.round(vw * 0.26), height: Math.round(vh * 0.38), anchor: 'center-left', zIndex: 40 };
+        return {
+            x: Math.round(vw * playerFormation.xRatio),
+            y: Math.round(vh * playerFormation.yRatio),
+            width: Math.round(vw * playerFormation.widthRatio),
+            height: Math.round(vh * playerFormation.heightRatio),
+            anchor: playerFormation.anchor,
+            zIndex: playerFormation.zIndex,
+        };
     }
-    if (slot === 'formation.enemies')
+    if (slot === enemyFormation.slot)
     {
-        return { x: Math.round(vw * 0.56), y: Math.round(vh * 0.22), width: Math.round(vw * 0.34), height: Math.round(vh * 0.42), anchor: 'center-right', zIndex: 40 };
+        return {
+            x: Math.round(vw * enemyFormation.xRatio),
+            y: Math.round(vh * enemyFormation.yRatio),
+            width: Math.round(vw * enemyFormation.widthRatio),
+            height: Math.round(vh * enemyFormation.heightRatio),
+            anchor: enemyFormation.anchor,
+            zIndex: enemyFormation.zIndex,
+        };
     }
-    if (slot === 'targetLayer')
+    if (slot === targetLayer.slot)
     {
-        return { x: Math.round(vw * 0.36), y: 96, width: Math.round(vw * 0.28), height: 84, anchor: 'top-center', zIndex: 100 };
+        return {
+            x: Math.round(vw * targetLayer.xRatio),
+            y: targetLayer.yPx,
+            width: Math.round(vw * targetLayer.widthRatio),
+            height: targetLayer.heightPx,
+            anchor: targetLayer.anchor,
+            zIndex: targetLayer.zIndex,
+        };
     }
-    if (slot.startsWith('overlay'))
+    if (slot.startsWith(overlay.prefix))
     {
-        return { x: Math.round(vw * 0.65), y: 96 + (index % 3) * 44, width: Math.round(vw * 0.3), height: 180, anchor: 'top-right', zIndex: 500 };
+        return {
+            x: Math.round(vw * overlay.xRatio),
+            y: overlay.baseYPx + (index % overlay.stackCount) * overlay.stackStepPx,
+            width: Math.round(vw * overlay.widthRatio),
+            height: overlay.heightPx,
+            anchor: overlay.anchor,
+            zIndex: overlay.zIndex,
+        };
     }
-    const col = index % 2;
-    const row = Math.floor(index / 2);
+    const col = index % fallbackGrid.columns;
+    const row = Math.floor(index / fallbackGrid.columns);
+    const cellW = Math.round((vw - margin * fallbackGrid.marginSlots) / fallbackGrid.columns);
     return {
-        x: margin + col * Math.round((vw - margin * 3) / 2),
-        y: 96 + row * 120,
-        width: Math.round((vw - margin * 3) / 2),
-        height: 104,
-        anchor: 'top-left',
-        zIndex: 50 + index,
+        x: margin + col * cellW,
+        y: fallbackGrid.baseYPx + row * fallbackGrid.rowStepPx,
+        width: cellW,
+        height: fallbackGrid.heightPx,
+        anchor: fallbackGrid.anchor,
+        zIndex: fallbackGrid.baseZIndex + index,
     };
 }
 
 /** Validate screens, components, and breakpoint overrides against AshenSpire UI contracts. */
-export function ValidateUiLayoutState({ screens = {}, components = {}, screenLayouts = {}, commands = {} })
+export function ValidateUiLayoutState({
+    screens = {},
+    components = {},
+    screenLayouts = {},
+    commands = {},
+})
 {
     const errors = [];
     const warnings = [];
@@ -136,13 +229,14 @@ export function ValidateUiLayoutState({ screens = {}, components = {}, screenLay
             const seenSlots = new Set();
             for (const [idx, region] of screen.regions.entries())
             {
+                const regionPath = `screens.${screenId}.regions[${idx}]`;
                 if (!region?.slot || typeof region.slot !== 'string')
                 {
-                    errors.push(`screens.${screenId}.regions[${idx}].slot: required non-empty slot`);
+                    errors.push(`${regionPath}.slot: required non-empty slot`);
                 }
                 else if (seenSlots.has(region.slot))
                 {
-                    warnings.push(`screens.${screenId}.regions[${idx}]: duplicate slot '${region.slot}'`);
+                    warnings.push(`${regionPath}: duplicate slot '${region.slot}'`);
                 }
                 else
                 {
@@ -150,7 +244,9 @@ export function ValidateUiLayoutState({ screens = {}, components = {}, screenLay
                 }
                 if (compIds.size > 0 && !compIds.has(region?.component))
                 {
-                    errors.push(`screens.${screenId}.regions[${idx}].component: unknown component '${region?.component}'`);
+                    errors.push(
+                        `${regionPath}.component: unknown component '${region?.component}'`,
+                    );
                 }
                 else if (region?.component)
                 {
@@ -177,15 +273,17 @@ export function ValidateUiLayoutState({ screens = {}, components = {}, screenLay
             errors.push(`components.${compId}: must be an object`);
             continue;
         }
-        if (comp.layout?.ref && !String(comp.layout.ref).startsWith('content/config/ui/'))
+        if (comp.layout?.ref && !String(comp.layout.ref).startsWith(LAYOUT_REF_PREFIX))
         {
-            errors.push(`components.${compId}.layout.ref: must reside under content/config/ui/`);
+            errors.push(`components.${compId}.layout.ref: must reside under ${LAYOUT_REF_PREFIX}`);
         }
         for (const child of comp.children || [])
         {
             if (child?.component && !compIds.has(child.component))
             {
-                errors.push(`components.${compId}.children: unknown component '${child.component}'`);
+                errors.push(
+                    `components.${compId}.children: unknown component '${child.component}'`,
+                );
             }
             else if (child?.component)
             {
@@ -202,24 +300,23 @@ export function ValidateUiLayoutState({ screens = {}, components = {}, screenLay
                 neededGated.add(key);
             }
             const text = typeof val === 'string' ? val : JSON.stringify(val || '');
-            if (/pools\.sp\b/.test(text))
+            for (const [field, pattern] of GATED_FIELD_REGEXPS)
             {
-                neededGated.add('sp');
-            }
-            if (/pools\.mp\b/.test(text))
-            {
-                neededGated.add('mp');
-            }
-            if (/deck\.costs\b/.test(text))
-            {
-                neededGated.add('cardCosts');
+                if (pattern.test(text))
+                {
+                    neededGated.add(field);
+                }
             }
         }
-        if (neededGated.size > 0 && comp.viewModel?.visibility?.appliesTo !== 'player')
+        if (neededGated.size > 0 && comp.viewModel?.visibility?.appliesTo !== PLAYER_APPLIES_TO)
         {
-            if (comp.viewModel?.visibility?.query !== 'enemy_visibility.visibleFields')
+            if (comp.viewModel?.visibility?.query !== ENEMY_VISIBILITY_QUERY)
             {
-                errors.push(`components.${compId}: binds gated field(s) [${[...neededGated].join(', ')}] without viewModel.visibility.query === 'enemy_visibility.visibleFields'`);
+                const gatedList = [...neededGated].join(', ');
+                errors.push(
+                    `components.${compId}: binds gated field(s) [${gatedList}]`
+                    + ` without viewModel.visibility.query === '${ENEMY_VISIBILITY_QUERY}'`,
+                );
             }
             else
             {
@@ -228,7 +325,9 @@ export function ValidateUiLayoutState({ screens = {}, components = {}, screenLay
                 {
                     if (!Object.hasOwn(fields, field))
                     {
-                        errors.push(`components.${compId}: enemy_visibility.fields missing '${field}'`);
+                        errors.push(
+                            `components.${compId}: enemy_visibility.fields missing '${field}'`,
+                        );
                     }
                 }
             }
@@ -252,22 +351,27 @@ export function ValidateUiLayoutState({ screens = {}, components = {}, screenLay
                 {
                     continue;
                 }
-                for (const numKey of ['x', 'y', 'width', 'height', 'zIndex', 'padding'])
+                const placePath = `screenLayouts.${bp}.${screenId}.${compId}`;
+                for (const numKey of NUMERIC_PLACEMENT_KEYS)
                 {
                     if (placement[numKey] !== undefined && !Number.isFinite(placement[numKey]))
                     {
-                        errors.push(`screenLayouts.${bp}.${screenId}.${compId}.${numKey}: must be finite number`);
+                        errors.push(`${placePath}.${numKey}: must be finite number`);
                     }
                 }
                 if (placement.anchor !== undefined && !UI_ANCHORS.includes(placement.anchor))
                 {
-                    errors.push(`screenLayouts.${bp}.${screenId}.${compId}.anchor: unknown anchor '${placement.anchor}'`);
+                    errors.push(`${placePath}.anchor: unknown anchor '${placement.anchor}'`);
                 }
             }
         }
     }
 
-    return { ok: errors.length === 0, errors, warnings };
+    return {
+        ok: errors.length === 0,
+        errors,
+        warnings,
+    };
 }
 
 /**
@@ -285,7 +389,7 @@ export function CreateUiLayoutApi(initialState = {})
         components: initialState.components || {},
         screenLayouts: initialState.screenLayouts || {
             positioning: {
-                breakpoints: { desktop: {}, widescreen: {}, mobile: {}, tablet: {} },
+                breakpoints: createEmptyBreakpointsMap(),
             },
         },
         hudLayout: initialState.hudLayout || {},
@@ -305,7 +409,12 @@ export function CreateUiLayoutApi(initialState = {})
         }
     };
 
-    const ensureBreakpointEntry = (stateObj, breakpoint, screenId, componentId) =>
+    const ensureBreakpointEntry = (
+        stateObj,
+        breakpoint,
+        screenId,
+        componentId,
+    ) =>
     {
         stateObj.screenLayouts ||= { positioning: { breakpoints: {} } };
         stateObj.screenLayouts.positioning ||= { breakpoints: {} };
@@ -316,14 +425,29 @@ export function CreateUiLayoutApi(initialState = {})
         return stateObj.screenLayouts.positioning.breakpoints[breakpoint][screenId][componentId];
     };
 
-    const resolvePlacement = (stateObj, screenId, componentId, breakpoint = 'desktop') =>
+    const resolvePlacement = (
+        stateObj,
+        screenId,
+        componentId,
+        breakpoint = DEFAULT_BREAKPOINT,
+    ) =>
     {
-        const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : 'desktop';
+        const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : DEFAULT_BREAKPOINT;
         const screen = stateObj.screens?.[screenId];
-        const regionIndex = (screen?.regions || []).findIndex(r => r.component === componentId || r.slot === componentId);
-        const region = regionIndex >= 0 ? screen.regions[regionIndex] : { slot: componentId, component: componentId };
-        const baseBox = defaultBoxForRegion(region, Math.max(0, regionIndex), UI_BREAKPOINTS[bp]);
-        const override = stateObj.screenLayouts?.positioning?.breakpoints?.[bp]?.[screenId]?.[region.component] || {};
+        const regions = screen?.regions || [];
+        const regionIndex = regions.findIndex(
+            row => row.component === componentId || row.slot === componentId,
+        );
+        const region = regionIndex >= 0
+            ? screen.regions[regionIndex]
+            : { slot: componentId, component: componentId };
+        const baseBox = defaultBoxForRegion(
+            region,
+            Math.max(0, regionIndex),
+            UI_BREAKPOINTS[bp],
+        );
+        const bpMap = stateObj.screenLayouts?.positioning?.breakpoints?.[bp];
+        const override = bpMap?.[screenId]?.[region.component] || {};
         return {
             screenId,
             componentId: region.component,
@@ -335,7 +459,7 @@ export function CreateUiLayoutApi(initialState = {})
             height: override.height ?? baseBox.height,
             anchor: override.anchor ?? baseBox.anchor,
             zIndex: override.zIndex ?? baseBox.zIndex,
-            padding: override.padding ?? 8,
+            padding: override.padding ?? DEFAULT_PADDING_PX,
             visible: override.visible !== false,
             when: override.when ?? region.when ?? '',
             flex: override.flex ?? '',
@@ -353,7 +477,7 @@ export function CreateUiLayoutApi(initialState = {})
             throw new Error(`UI layout validation failed: ${check.errors.join('; ')}`);
         }
         undoStack.push(structuredClone(current));
-        if (undoStack.length > 50)
+        if (undoStack.length > MAX_UNDO_HISTORY)
         {
             undoStack.shift();
         }
@@ -364,32 +488,50 @@ export function CreateUiLayoutApi(initialState = {})
     };
 
     const api = {
-        get(screenId, componentId = null, { breakpoint = 'desktop' } = {})
+        get(screenId, componentId = null, { breakpoint = DEFAULT_BREAKPOINT } = {})
         {
-            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : 'desktop';
+            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : DEFAULT_BREAKPOINT;
             if (componentId)
             {
-                return resolvePlacement(current, screenId, componentId, bp);
+                return resolvePlacement(
+                    current,
+                    screenId,
+                    componentId,
+                    bp,
+                );
             }
             const screen = current.screens?.[screenId];
             if (!screen)
             {
                 return null;
             }
+            const placements = (screen.regions || []).map(
+                region => resolvePlacement(
+                    current,
+                    screenId,
+                    region.component,
+                    bp,
+                ),
+            );
             return {
                 screen: structuredClone(screen),
                 breakpoint: bp,
-                placements: (screen.regions || []).map(region => resolvePlacement(current, screenId, region.component, bp)),
+                placements,
             };
         },
 
         place(screenId, componentId, props = {})
         {
-            const bp = UI_BREAKPOINTS[props.breakpoint] ? props.breakpoint : 'desktop';
-            commitMutation('place', next =>
+            const bp = UI_BREAKPOINTS[props.breakpoint] ? props.breakpoint : DEFAULT_BREAKPOINT;
+            commitMutation(PATCH_OPS.place, next =>
             {
-                const entry = ensureBreakpointEntry(next, bp, screenId, componentId);
-                for (const key of ['slot', 'x', 'y', 'width', 'height', 'anchor', 'zIndex', 'padding', 'flex', 'visible', 'when'])
+                const entry = ensureBreakpointEntry(
+                    next,
+                    bp,
+                    screenId,
+                    componentId,
+                );
+                for (const key of PLACEABLE_KEYS)
                 {
                     if (props[key] !== undefined)
                     {
@@ -398,7 +540,9 @@ export function CreateUiLayoutApi(initialState = {})
                 }
                 if (props.slot && next.screens?.[screenId]?.regions)
                 {
-                    const region = next.screens[screenId].regions.find(r => r.component === componentId);
+                    const region = next.screens[screenId].regions.find(
+                        row => row.component === componentId,
+                    );
                     if (region)
                     {
                         region.slot = props.slot;
@@ -408,10 +552,26 @@ export function CreateUiLayoutApi(initialState = {})
             return api.get(screenId, componentId, { breakpoint: bp });
         },
 
-        move(screenId, componentId, { x, y, dx = 0, dy = 0, snap = false, breakpoint = 'desktop' } = {})
+        move(
+            screenId,
+            componentId,
+            {
+                x,
+                y,
+                dx = 0,
+                dy = 0,
+                snap = false,
+                breakpoint = DEFAULT_BREAKPOINT,
+            } = {},
+        )
         {
-            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : 'desktop';
-            const before = resolvePlacement(current, screenId, componentId, bp);
+            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : DEFAULT_BREAKPOINT;
+            const before = resolvePlacement(
+                current,
+                screenId,
+                componentId,
+                bp,
+            );
             let nextX = Number.isFinite(x) ? x : before.x + (Number(dx) || 0);
             let nextY = Number.isFinite(y) ? y : before.y + (Number(dy) || 0);
             if (snap)
@@ -426,12 +586,28 @@ export function CreateUiLayoutApi(initialState = {})
             });
         },
 
-        resize(screenId, componentId, { width, height, minSize = 32, breakpoint = 'desktop' } = {})
+        resize(
+            screenId,
+            componentId,
+            {
+                width,
+                height,
+                minSize = MIN_RESIZE_PX,
+                breakpoint = DEFAULT_BREAKPOINT,
+            } = {},
+        )
         {
-            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : 'desktop';
-            const before = resolvePlacement(current, screenId, componentId, bp);
-            const nextW = Math.max(minSize, Math.round(Number.isFinite(width) ? width : before.width));
-            const nextH = Math.max(minSize, Math.round(Number.isFinite(height) ? height : before.height));
+            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : DEFAULT_BREAKPOINT;
+            const before = resolvePlacement(
+                current,
+                screenId,
+                componentId,
+                bp,
+            );
+            const rawWidth = Number.isFinite(width) ? width : before.width;
+            const rawHeight = Number.isFinite(height) ? height : before.height;
+            const nextW = Math.max(minSize, Math.round(rawWidth));
+            const nextH = Math.max(minSize, Math.round(rawHeight));
             return api.place(screenId, componentId, {
                 breakpoint: bp,
                 width: nextW,
@@ -439,12 +615,26 @@ export function CreateUiLayoutApi(initialState = {})
             });
         },
 
-        setVisibility(screenId, componentId, { visible, when, enemyVisibility, breakpoint = 'desktop' } = {})
-        {
-            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : 'desktop';
-            commitMutation('setVisibility', next =>
+        setVisibility(
+            screenId,
+            componentId,
             {
-                const entry = ensureBreakpointEntry(next, bp, screenId, componentId);
+                visible,
+                when,
+                enemyVisibility,
+                breakpoint = DEFAULT_BREAKPOINT,
+            } = {},
+        )
+        {
+            const bp = UI_BREAKPOINTS[breakpoint] ? breakpoint : DEFAULT_BREAKPOINT;
+            commitMutation(PATCH_OPS.setVisibility, next =>
+            {
+                const entry = ensureBreakpointEntry(
+                    next,
+                    bp,
+                    screenId,
+                    componentId,
+                );
                 if (typeof visible === 'boolean')
                 {
                     entry.visible = visible;
@@ -452,7 +642,8 @@ export function CreateUiLayoutApi(initialState = {})
                 if (when !== undefined)
                 {
                     entry.when = when;
-                    const region = next.screens?.[screenId]?.regions?.find(r => r.component === componentId);
+                    const regions = next.screens?.[screenId]?.regions;
+                    const region = regions?.find(row => row.component === componentId);
                     if (region)
                     {
                         if (when)
@@ -468,7 +659,9 @@ export function CreateUiLayoutApi(initialState = {})
                 if (enemyVisibility && next.components?.[componentId])
                 {
                     next.components[componentId].viewModel ||= {};
-                    next.components[componentId].viewModel.visibility = structuredClone(enemyVisibility);
+                    next.components[componentId].viewModel.visibility = structuredClone(
+                        enemyVisibility,
+                    );
                 }
             });
             return api.get(screenId, componentId, { breakpoint: bp });
@@ -477,7 +670,7 @@ export function CreateUiLayoutApi(initialState = {})
         applyPatch(patch)
         {
             const ops = Array.isArray(patch) ? patch : (patch ? [patch] : []);
-            commitMutation('applyPatch', next =>
+            commitMutation(PATCH_OPS.applyPatch, next =>
             {
                 for (const op of ops)
                 {
@@ -485,22 +678,40 @@ export function CreateUiLayoutApi(initialState = {})
                     {
                         continue;
                     }
-                    const bp = UI_BREAKPOINTS[op.breakpoint] ? op.breakpoint : 'desktop';
-                    if (op.op === 'place' || op.op === 'move' || op.op === 'resize' || op.op === 'setVisibility')
+                    const bp = UI_BREAKPOINTS[op.breakpoint] ? op.breakpoint : DEFAULT_BREAKPOINT;
+                    if (PLACEMENT_MUTATION_OPS.includes(op.op))
                     {
-                        const before = resolvePlacement(next, op.screenId, op.componentId, bp);
-                        const entry = ensureBreakpointEntry(next, bp, op.screenId, op.componentId);
-                        if (op.op === 'move')
+                        const before = resolvePlacement(
+                            next,
+                            op.screenId,
+                            op.componentId,
+                            bp,
+                        );
+                        const entry = ensureBreakpointEntry(
+                            next,
+                            bp,
+                            op.screenId,
+                            op.componentId,
+                        );
+                        if (op.op === PATCH_OPS.move)
                         {
-                            entry.x = Math.round(Number.isFinite(op.x) ? op.x : before.x + (Number(op.dx) || 0));
-                            entry.y = Math.round(Number.isFinite(op.y) ? op.y : before.y + (Number(op.dy) || 0));
+                            const rawX = Number.isFinite(op.x)
+                                ? op.x
+                                : before.x + (Number(op.dx) || 0);
+                            const rawY = Number.isFinite(op.y)
+                                ? op.y
+                                : before.y + (Number(op.dy) || 0);
+                            entry.x = Math.round(rawX);
+                            entry.y = Math.round(rawY);
                         }
-                        else if (op.op === 'resize')
+                        else if (op.op === PATCH_OPS.resize)
                         {
-                            entry.width = Math.max(32, Math.round(Number.isFinite(op.width) ? op.width : before.width));
-                            entry.height = Math.max(32, Math.round(Number.isFinite(op.height) ? op.height : before.height));
+                            const rawW = Number.isFinite(op.width) ? op.width : before.width;
+                            const rawH = Number.isFinite(op.height) ? op.height : before.height;
+                            entry.width = Math.max(MIN_RESIZE_PX, Math.round(rawW));
+                            entry.height = Math.max(MIN_RESIZE_PX, Math.round(rawH));
                         }
-                        else if (op.op === 'setVisibility')
+                        else if (op.op === PATCH_OPS.setVisibility)
                         {
                             if (typeof op.visible === 'boolean')
                             {
@@ -513,7 +724,7 @@ export function CreateUiLayoutApi(initialState = {})
                         }
                         else
                         {
-                            for (const key of ['slot', 'x', 'y', 'width', 'height', 'anchor', 'zIndex', 'padding', 'flex', 'visible', 'when'])
+                            for (const key of PLACEABLE_KEYS)
                             {
                                 if (op[key] !== undefined)
                                 {
@@ -522,15 +733,26 @@ export function CreateUiLayoutApi(initialState = {})
                             }
                         }
                     }
-                    else if (op.op === 'replaceJson' && op.target === 'screen' && op.screenId)
+                    else if (
+                        op.op === PATCH_OPS.replaceJson
+                        && op.target === PATCH_TARGETS.screen
+                        && op.screenId
+                    )
                     {
                         next.screens[op.screenId] = structuredClone(op.value);
                     }
-                    else if (op.op === 'replaceJson' && op.target === 'component' && op.componentId)
+                    else if (
+                        op.op === PATCH_OPS.replaceJson
+                        && op.target === PATCH_TARGETS.component
+                        && op.componentId
+                    )
                     {
                         next.components[op.componentId] = structuredClone(op.value);
                     }
-                    else if (op.op === 'replaceJson' && op.target === 'screenLayouts')
+                    else if (
+                        op.op === PATCH_OPS.replaceJson
+                        && op.target === PATCH_TARGETS.screenLayouts
+                    )
                     {
                         next.screenLayouts = structuredClone(op.value);
                     }
@@ -542,7 +764,7 @@ export function CreateUiLayoutApi(initialState = {})
                         next.hudLayout ||= {};
                         next.hudLayout[bp] = structuredClone(op.value);
                     }
-                    else if (op.op === 'resetBreakpoint')
+                    else if (op.op === PATCH_OPS.resetBreakpoint)
                     {
                         if (next.screenLayouts?.positioning?.breakpoints?.[bp])
                         {
@@ -637,7 +859,7 @@ export function CreateUiLayoutApi(initialState = {})
             }
             redoStack.push(structuredClone(current));
             current = undoStack.pop();
-            notify('undo');
+            notify(HISTORY_EVENTS.undo);
             return true;
         },
 
@@ -649,18 +871,21 @@ export function CreateUiLayoutApi(initialState = {})
             }
             undoStack.push(structuredClone(current));
             current = redoStack.pop();
-            notify('redo');
+            notify(HISTORY_EVENTS.redo);
             return true;
         },
 
-        resetBreakpoint(breakpoint = 'desktop')
+        resetBreakpoint(breakpoint = DEFAULT_BREAKPOINT)
         {
-            return api.applyPatch({ op: 'resetBreakpoint', breakpoint });
+            return api.applyPatch({
+                op: PATCH_OPS.resetBreakpoint,
+                breakpoint,
+            });
         },
 
         resetToDefault()
         {
-            commitMutation('resetToDefault', next =>
+            commitMutation(HISTORY_EVENTS.resetToDefault, next =>
             {
                 next.screens = structuredClone(baseline.screens);
                 next.components = structuredClone(baseline.components);
@@ -675,29 +900,45 @@ export function CreateUiLayoutApi(initialState = {})
             const changed = [];
             const compareJson = (label, a, b) =>
             {
-                const beforeText = JSON.stringify(a, null, 2);
-                const afterText = JSON.stringify(b, null, 2);
+                const beforeText = JSON.stringify(a, null, JSON_INDENT);
+                const afterText = JSON.stringify(b, null, JSON_INDENT);
                 if (beforeText !== afterText)
                 {
-                    changed.push({ label, before: beforeText, after: afterText });
+                    changed.push({
+                        label,
+                        before: beforeText,
+                        after: afterText,
+                    });
                 }
             };
-            compareJson('content/config/ui/presentation/screenLayouts.json', baseline.screenLayouts, current.screenLayouts);
+            compareJson(
+                DIFF_PATHS.screenLayouts,
+                baseline.screenLayouts,
+                current.screenLayouts,
+            );
             for (const bp of Object.keys(current.hudLayout || {}))
             {
                 compareJson(
-                    `content/hud-layout/${bp}.json`,
+                    `${DIFF_PATHS.hudLayoutDir}/${bp}.json`,
                     baseline.hudLayout?.[bp],
                     current.hudLayout?.[bp],
                 );
             }
             for (const id of Object.keys(current.screens))
             {
-                compareJson(`games/ashenspire/ui/screens/${id}.json`, baseline.screens[id], current.screens[id]);
+                compareJson(
+                    `${DIFF_PATHS.screensDir}/${id}.json`,
+                    baseline.screens[id],
+                    current.screens[id],
+                );
             }
             for (const id of Object.keys(current.components))
             {
-                compareJson(`engine/ui/components/${id}.json`, baseline.components[id], current.components[id]);
+                compareJson(
+                    `${DIFF_PATHS.componentsDir}/${id}.json`,
+                    baseline.components[id],
+                    current.components[id],
+                );
             }
             return changed;
         },
@@ -710,7 +951,7 @@ export function CreateUiLayoutApi(initialState = {})
         markSaved()
         {
             baseline = structuredClone(current);
-            notify('saved');
+            notify(HISTORY_EVENTS.saved);
         },
 
         canUndo: () => undoStack.length > 0,

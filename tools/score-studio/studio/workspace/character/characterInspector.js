@@ -22,33 +22,66 @@ import {
     TextOf,
 } from './characterUiHelpers.js';
 
-const { tags, attributes, classes, kindId, tabs, scrollOptions, separators, strings } = config;
-const { sections: secKeys, nav: navKeys } = textKeys;
+const {
+    tags,
+    attributes,
+    classes,
+    kindId,
+    tabs,
+    sectionKeys,
+    selectors,
+    scrollOptions,
+    separators,
+    strings,
+} = config;
+const {
+    sections: secKeys,
+    nav: navKeys,
+} = textKeys;
 const scrollByCharacter = new Map();
 const activeTabByCharacter = new Map();
 const focusModeByCharacter = new Map();
 const ALL_TAB = tabs.all;
 
-function buildStickyNav(character, body, sectionDefs, activeTab, focusMode)
+function buildEnemyCrSummary(character, fallbackHp)
+{
+    if (!character.enemy)
+    {
+        return null;
+    }
+    const enemyDef = studioRegistries.enemies?.has?.(character.id)
+        ? studioRegistries.enemies.get(character.id)
+        : {
+            id: character.id,
+            hp: [fallbackHp, fallbackHp],
+            poiseMax: character.enemyProfile?.poiseMax ?? 0,
+            attributes: character.attributes,
+            moves: {},
+        };
+    return ComputeEnemyCR(
+        enemyDef,
+        studioRegistries.balance?.levels || {},
+        { level: character.level },
+    );
+}
+
+function buildStickyNav({
+    character,
+    body,
+    sectionDefs,
+    activeTab,
+    focusMode,
+})
 {
     const nav = El(tags.div, classes.stickyNav);
     const summary = El(tags.div, classes.stickySummary);
     const stats = El(tags.div, classes.stickyStats);
     const derived = ComputeCharacterDerivedStats(character, studioRegistries);
     const { hp, sp, mp } = derived.byId;
-    let displayHp = hp.total;
-    let enemyCr = null;
-    if (character.enemy)
-    {
-        const enemyDef = studioRegistries.enemies?.has?.(character.id)
-            ? studioRegistries.enemies.get(character.id)
-            : { id: character.id, hp: [hp.total, hp.total], poiseMax: character.enemyProfile?.poiseMax ?? 0, attributes: character.attributes, moves: {} };
-        enemyCr = ComputeEnemyCR(enemyDef, studioRegistries.balance?.levels || {}, { level: character.level });
-        if (Number.isFinite(enemyCr.effectiveHp) && enemyCr.effectiveHp > 0)
-        {
-            displayHp = enemyCr.effectiveHp;
-        }
-    }
+    const enemyCr = buildEnemyCrSummary(character, hp.total);
+    const displayHp = enemyCr && Number.isFinite(enemyCr.effectiveHp) && enemyCr.effectiveHp > 0
+        ? enemyCr.effectiveHp
+        : hp.total;
     stats.append(
         El(tags.span, classes.statPill, TextOf(navKeys.hpPill, { value: displayHp })),
         El(tags.span, classes.statPill, TextOf(navKeys.spPill, { value: sp.total })),
@@ -56,26 +89,37 @@ function buildStickyNav(character, body, sectionDefs, activeTab, focusMode)
     );
     if (enemyCr)
     {
-        stats.append(El(tags.span, classes.statPillCr, TextOf(navKeys.crPill, { value: enemyCr.cr })));
+        const crPillText = TextOf(navKeys.crPill, { value: enemyCr.cr });
+        stats.append(El(tags.span, classes.statPillCr, crPillText));
     }
     const allIds = sectionDefs.map((item) => item.id);
     const foldBtns = El(tags.div, classes.stickyStats);
     foldBtns.hidden = focusMode;
     foldBtns.append(
-        ActionButton(TextOf(navKeys.expand), classes.ctlBtn, () =>
-        {
-            focusModeByCharacter.set(character.id, false);
-            activeTabByCharacter.set(character.id, ALL_TAB);
-            SetAllSectionsCollapsed(allIds, false);
-            DrawCharacterInspector(body);
-        }, TextOf(navKeys.expandTip)),
-        ActionButton(TextOf(navKeys.collapse), classes.ctlBtn, () =>
-        {
-            focusModeByCharacter.set(character.id, false);
-            activeTabByCharacter.set(character.id, ALL_TAB);
-            SetAllSectionsCollapsed(allIds, true);
-            DrawCharacterInspector(body);
-        }, TextOf(navKeys.collapseTip)),
+        ActionButton(
+            TextOf(navKeys.expand),
+            classes.ctlBtn,
+            () =>
+            {
+                focusModeByCharacter.set(character.id, false);
+                activeTabByCharacter.set(character.id, ALL_TAB);
+                SetAllSectionsCollapsed(allIds, false);
+                DrawCharacterInspector(body);
+            },
+            TextOf(navKeys.expandTip),
+        ),
+        ActionButton(
+            TextOf(navKeys.collapse),
+            classes.ctlBtn,
+            () =>
+            {
+                focusModeByCharacter.set(character.id, false);
+                activeTabByCharacter.set(character.id, ALL_TAB);
+                SetAllSectionsCollapsed(allIds, true);
+                DrawCharacterInspector(body);
+            },
+            TextOf(navKeys.collapseTip),
+        ),
     );
     summary.append(stats, foldBtns);
 
@@ -106,7 +150,8 @@ function buildStickyNav(character, body, sectionDefs, activeTab, focusMode)
             }
             else
             {
-                const target = body.querySelector(`[data-ci-section="${item.id}"]`);
+                const sectionSelector = `[${selectors.sectionDataAttr}="${item.id}"]`;
+                const target = body.querySelector(sectionSelector);
                 target?.scrollIntoView?.(scrollOptions);
             }
         });
@@ -124,6 +169,52 @@ export function IsCharacterInspected()
     return ShowsRecord() && InspectedRecord()?.kind === kindId;
 }
 
+function buildSectionDefs(character)
+{
+    const defs = [
+        {
+            key: sectionKeys.identity,
+            id: secKeys.identity,
+            short: TextOf(navKeys.identity),
+            build: () => BuildIdentitySection(character),
+        },
+        {
+            key: sectionKeys.stats,
+            id: secKeys.stats,
+            short: TextOf(navKeys.stats),
+            build: () => BuildStatsSection(character),
+        },
+        {
+            key: sectionKeys.loadout,
+            id: secKeys.loadout,
+            short: TextOf(navKeys.loadout),
+            build: () => BuildLoadoutSection(character),
+        },
+        {
+            key: sectionKeys.deck,
+            id: secKeys.deck,
+            short: TextOf(navKeys.deck),
+            build: () => BuildDeckSection(character),
+        },
+    ];
+    if (character.enemy)
+    {
+        defs.push({
+            key: sectionKeys.enemy,
+            id: secKeys.enemy,
+            short: TextOf(navKeys.enemy),
+            build: () => BuildEnemySection(character),
+        });
+    }
+    defs.push({
+        key: sectionKeys.sprites,
+        id: secKeys.sprites,
+        short: TextOf(navKeys.sprites),
+        build: () => BuildSpritesSection(character),
+    });
+    return defs;
+}
+
 /** Renders the full unified Character Inspector into pane D's body node. */
 export function DrawCharacterInspector(body)
 {
@@ -138,16 +229,7 @@ export function DrawCharacterInspector(body)
     {
         scrollByCharacter.set(character.id, body.scrollTop);
     }
-    const sectionDefs = [
-        { key: 'identity', id: secKeys.identity, short: TextOf(navKeys.identity), build: () => BuildIdentitySection(character) },
-        { key: 'stats', id: secKeys.stats, short: TextOf(navKeys.stats), build: () => BuildStatsSection(character) },
-        { key: 'loadout', id: secKeys.loadout, short: TextOf(navKeys.loadout), build: () => BuildLoadoutSection(character) },
-        { key: 'deck', id: secKeys.deck, short: TextOf(navKeys.deck), build: () => BuildDeckSection(character) },
-        ...(character.enemy
-            ? [{ key: 'enemy', id: secKeys.enemy, short: TextOf(navKeys.enemy), build: () => BuildEnemySection(character) }]
-            : []),
-        { key: 'sprites', id: secKeys.sprites, short: TextOf(navKeys.sprites), build: () => BuildSpritesSection(character) },
-    ];
+    const sectionDefs = buildSectionDefs(character);
     let activeTab = activeTabByCharacter.get(character.id) || ALL_TAB;
     if (activeTab !== ALL_TAB && !sectionDefs.some((item) => item.id === activeTab))
     {
@@ -160,7 +242,13 @@ export function DrawCharacterInspector(body)
     const stickyTop = El(tags.div, classes.stickyChrome);
     stickyTop.append(
         CharacterActionToolbar(character),
-        buildStickyNav(character, body, sectionDefs, activeTab, focusMode),
+        buildStickyNav({
+            character,
+            body,
+            sectionDefs,
+            activeTab,
+            focusMode,
+        }),
     );
     const sectionNodes = sectionDefs.map((item) =>
     {

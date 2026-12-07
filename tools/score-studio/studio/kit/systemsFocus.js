@@ -60,5 +60,8 @@ export function SystemsFocusButtonHtml(id)
     const label = active ? labels.restore : labels.focus;
     const title = active ? labels.restoreTip : labels.focusTip;
     const btnClass = active ? `${classes.button}${classes.activeSuffix}` : classes.button;
-    return `<button id="${id}" class="${btnClass}" type="button" title="${title}">${label}</button>`;
+    return [
+        `<button id="${id}" class="${btnClass}" type="button" title="${title}">`,
+        `${label}</button>`,
+    ].join('');
 }

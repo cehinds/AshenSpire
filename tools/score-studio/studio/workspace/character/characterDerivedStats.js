@@ -153,7 +153,12 @@ function buildEntry(statId, receipt, gearBonus)
     };
 }
 
-function safeDerive(resolved, ruleId, context, fallbackBase)
+function safeDerive(
+    resolved,
+    ruleId,
+    context,
+    fallbackBase,
+)
 {
     const fallback = {
         base: fallbackBase,
@@ -177,7 +182,13 @@ function safeDerive(resolved, ruleId, context, fallbackBase)
     }
 }
 
-function channelValue(resolved, registries, channelId, attributes, level)
+function channelValue({
+    resolved,
+    registries,
+    channelId,
+    attributes,
+    level,
+})
 {
     const row = resolvedRuleRow(resolved || registries?.derivedStatRules, channelId);
     if (row)
@@ -194,30 +205,50 @@ function channelValue(resolved, registries, channelId, attributes, level)
             return val;
         }
     }
-    if (channelId === 'ar')
+    const fallbacks = config.combatChannelFallbacks?.[channelId] || [];
+    if (channelId === derivedRuleIds.magic)
     {
-        return numeric(attributes.might ?? attributes.strength);
+        return Math.max(0, ...fallbacks.map((key) => numeric(attributes[key])));
     }
-    if (channelId === 'dr')
+    for (const key of fallbacks)
     {
-        return numeric(attributes.agility ?? attributes.dexterity);
-    }
-    if (channelId === 'pr')
-    {
-        return Math.max(
-            numeric(attributes.mind),
-            numeric(attributes.intelligence),
-            numeric(attributes.wisdom),
-        );
+        if (attributes[key] !== undefined)
+        {
+            return numeric(attributes[key]);
+        }
     }
     return 0;
 }
 
-function combatScalingStats(resolved, registries, attributes, level, bonuses)
+function combatScalingStats({
+    resolved,
+    registries,
+    attributes,
+    level,
+    bonuses,
+})
 {
-    const phys = channelValue(resolved, registries, 'ar', attributes, level);
-    const blk = channelValue(resolved, registries, 'dr', attributes, level);
-    const mag = channelValue(resolved, registries, 'pr', attributes, level);
+    const phys = channelValue({
+        resolved,
+        registries,
+        channelId: derivedRuleIds.physical,
+        attributes,
+        level,
+    });
+    const blk = channelValue({
+        resolved,
+        registries,
+        channelId: derivedRuleIds.block,
+        attributes,
+        level,
+    });
+    const mag = channelValue({
+        resolved,
+        registries,
+        channelId: derivedRuleIds.magic,
+        attributes,
+        level,
+    });
     return {
         physical: {
             id: statIds.physical,
@@ -246,7 +277,12 @@ function combatScalingStats(resolved, registries, attributes, level, bonuses)
     };
 }
 
-function poiseEntryFor(hydrated, resolved, context, gearPoise)
+function poiseEntryFor(
+    hydrated,
+    resolved,
+    context,
+    gearPoise,
+)
 {
     const enemyPoise = hydrated?.enemy
         ? numeric(hydrated.enemyProfile?.poiseMax)
@@ -262,23 +298,58 @@ function poiseEntryFor(hydrated, resolved, context, gearPoise)
             total: enemyPoise + gearPoise,
         };
     }
-    const receipt = safeDerive(resolved, derivedRuleIds.poise, context, defaults.fallbackPoiseBase);
+    const receipt = safeDerive(
+        resolved,
+        derivedRuleIds.poise,
+        context,
+        defaults.fallbackPoiseBase,
+    );
     return buildEntry(statIds.poise, receipt, gearPoise);
 }
 
-function buildPoolsAndSecondary(hydrated, resolved, context, bonuses)
+function buildPoolsAndSecondary({
+    hydrated,
+    resolved,
+    context,
+    bonuses,
+})
 {
-    const hp = safeDerive(resolved, derivedRuleIds.hp, context, defaults.fallbackHpBase);
-    const sp = safeDerive(resolved, derivedRuleIds.sp, context, defaults.fallbackSpBase);
-    const mp = safeDerive(resolved, derivedRuleIds.mp, context, defaults.fallbackMpBase);
-    const ward = safeDerive(resolved, derivedRuleIds.ward, context, 0);
+    const hp = safeDerive(
+        resolved,
+        derivedRuleIds.hp,
+        context,
+        defaults.fallbackHpBase,
+    );
+    const sp = safeDerive(
+        resolved,
+        derivedRuleIds.sp,
+        context,
+        defaults.fallbackSpBase,
+    );
+    const mp = safeDerive(
+        resolved,
+        derivedRuleIds.mp,
+        context,
+        defaults.fallbackMpBase,
+    );
+    const ward = safeDerive(
+        resolved,
+        derivedRuleIds.ward,
+        context,
+        0,
+    );
     const opening = safeDerive(
         resolved,
         derivedRuleIds.openingHand,
         context,
         defaults.fallbackHandBase,
     );
-    const draw = safeDerive(resolved, derivedRuleIds.draw, context, defaults.fallbackHandBase);
+    const draw = safeDerive(
+        resolved,
+        derivedRuleIds.draw,
+        context,
+        defaults.fallbackHandBase,
+    );
     const handSize = safeDerive(
         resolved,
         derivedRuleIds.handSize,
@@ -289,7 +360,12 @@ function buildPoolsAndSecondary(hydrated, resolved, context, bonuses)
         hp: buildEntry(statIds.hp, hp, bonuses.hp),
         sp: buildEntry(statIds.sp, sp, bonuses.sp),
         mp: buildEntry(statIds.mp, mp, bonuses.mp),
-        poise: poiseEntryFor(hydrated, resolved, context, bonuses.poise),
+        poise: poiseEntryFor(
+            hydrated,
+            resolved,
+            context,
+            bonuses.poise,
+        ),
         ward: buildEntry(statIds.ward, ward, bonuses.ward),
         openingHand: buildEntry(statIds.openingHand, opening, bonuses.openingHand),
         draw: buildEntry(statIds.draw, draw, bonuses.draw),
@@ -323,8 +399,19 @@ export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegis
     return {
         pointTotal,
         byId: {
-            ...buildPoolsAndSecondary(hydrated, resolved, context, bonuses),
-            ...combatScalingStats(resolved, registries, attributes, level, bonuses),
+            ...buildPoolsAndSecondary({
+                hydrated,
+                resolved,
+                context,
+                bonuses,
+            }),
+            ...combatScalingStats({
+                resolved,
+                registries,
+                attributes,
+                level,
+                bonuses,
+            }),
         },
     };
 }

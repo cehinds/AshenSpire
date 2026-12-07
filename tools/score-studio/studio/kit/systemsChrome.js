@@ -42,7 +42,12 @@ export function SystemsHistoryButtonsHtml({ prefix, canUndo, canRedo })
 }
 
 /** Renders a labeled checkbox toggle control from `systemsStudio.json`. */
-export function SystemsCheckboxHtml({ id, checked, labelKey, titleKey = null })
+export function SystemsCheckboxHtml({
+    id,
+    checked,
+    labelKey,
+    titleKey = null,
+})
 {
     const checkedAttr = checked
         ? chrome.attrChecked

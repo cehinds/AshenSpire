@@ -11,62 +11,32 @@ import {
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
 import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
 } from '../src/model/attributeMigration.js';
 
 const ROOT_DEFAULT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const BACKUP_DIR_REL = '.studio-projects/backups';
-
-const STATIC_MIGRATION_PATHS = Object.freeze([
-    'content/source/attributes.json',
-    'content/source/attributeRules.json',
-    'content/source/creationModes.json',
-    'content/source/derivedStatRules.json',
-    'content/source/balanceClassLevelBonus.json',
-    'content/source/balanceSkill.json',
-    'content/source/balanceLevelUp.json',
-    'content/source/balanceProgression.json',
-    'content/source/spellTraditions.json',
-    'content/source/fixCoreMechanics.json',
-    'content/source/act1Enemies.json',
-    'content/source/act2Enemies.json',
-    'content/source/act3Enemies.json',
-    'content/source/equipmentRequirements.csv',
-    'content/source/equipMods.csv',
-    'content/source/weapons.csv',
-    'content/source/outfits.csv',
-    'content/source/equipmentTypes.json',
-    'content/source/itemProperties.json',
-    'content/source/itemUpgradeChanges.csv',
-    'content/source/scoring.json',
-    'games/ashenspire/packs/core/stats.json',
-    'games/ashenspire/packs/core/characters.json',
-    'games/ashenspire/packs/core/gear.json',
-    'games/ashenspire/packs/core/cards.json',
-    'games/ashenspire/packs/core/enemyCards.json',
-    'games/ashenspire/packs/core/enemyRelics.json',
-    'games/ashenspire/templates.json',
-    'engine/modules/cards/defaults.json',
-    'engine/modules/characters/defaults.json',
-    'engine/modules/gear/defaults.json',
-]);
-
-const DYNAMIC_FOLDERS = Object.freeze([
-    'content/source/cards',
-    'games/ashenspire/packs/core/characters',
-    'games/ashenspire/packs/core/enemies',
-]);
-
-const REBUILD_STEPS = Object.freeze([
-    ['tools/content-build.mjs'],
-    ['tools/character-sheets.mjs', '--write'],
-    ['tools/game-config.mjs', 'build'],
-    ['tools/derived-tables.mjs'],
-    ['tools/combat-power-report.mjs'],
-    ['tools/level-lists.mjs'],
-]);
+const {
+    encoding: FILE_ENCODING,
+    jsonIndent: JSON_INDENT,
+    attributeMigration: MIGRATION_CFG,
+} = pathsConfig;
+const {
+    backupDir: BACKUP_DIR_REL,
+    backupIdPrefix: BACKUP_ID_PREFIX,
+    safeBackupIdPattern: SAFE_BACKUP_ID_PATTERN,
+    errorPreviewChars: ERROR_PREVIEW_CHARS,
+    jsonExtension: JSON_EXT,
+    ignoredPrefix: IGNORED_PREFIX,
+    cliFlags: CLI_FLAGS,
+    studioBundle: BUNDLE_PATHS,
+    staticPaths: STATIC_MIGRATION_PATHS,
+    dynamicFolders: DYNAMIC_FOLDERS,
+    rebuildSteps: REBUILD_STEPS,
+} = MIGRATION_CFG;
+const SAFE_BACKUP_ID_RE = new RegExp(SAFE_BACKUP_ID_PATTERN, 'g');
 
 /** Read all attribute-bearing files in the workspace into a repo-relative text map. */
 export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
@@ -77,7 +47,7 @@ export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
         const fullPath = resolve(rootDir, relPath);
         if (existsSync(fullPath))
         {
-            filesMap[relPath] = readFileSync(fullPath, 'utf8');
+            filesMap[relPath] = readFileSync(fullPath, FILE_ENCODING);
         }
     }
     for (const folderRel of DYNAMIC_FOLDERS)
@@ -89,12 +59,12 @@ export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
         }
         for (const name of readdirSync(folderAbs).sort())
         {
-            if (!name.endsWith('.json') || name.startsWith('_'))
+            if (!name.endsWith(JSON_EXT) || name.startsWith(IGNORED_PREFIX))
             {
                 continue;
             }
             const relPath = `${folderRel}/${name}`;
-            filesMap[relPath] = readFileSync(resolve(folderAbs, name), 'utf8');
+            filesMap[relPath] = readFileSync(resolve(folderAbs, name), FILE_ENCODING);
         }
     }
     return filesMap;
@@ -112,19 +82,26 @@ export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
         {
             continue;
         }
-        const run = spawnSync(process.execPath, [scriptAbs, ...args.slice(1)], {
-            cwd: rootDir,
-            encoding: 'utf8',
-        });
+        const cmdArgs = [scriptAbs, ...args.slice(1)];
+        const run = spawnSync(
+            process.execPath,
+            cmdArgs,
+            {
+                cwd: rootDir,
+                encoding: FILE_ENCODING,
+            },
+        );
+        const stepName = args.join(' ');
         if (run.status === 0)
         {
-            rebuilt.push(args.join(' '));
+            rebuilt.push(stepName);
         }
         else
         {
+            const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
             errors.push({
-                step: args.join(' '),
-                message: (run.stderr || run.stdout || `Exit ${run.status}`).trim().slice(0, 600),
+                step: stepName,
+                message: rawMsg.trim().slice(0, ERROR_PREVIEW_CHARS),
             });
         }
     }
@@ -132,7 +109,10 @@ export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
 }
 
 /** Compute an itemized preview diff without mutating any files on disk. */
-export function PreviewAttributeMigration(rootDir = ROOT_DEFAULT, plan = DEFAULT_5_TO_4_MIGRATION)
+export function PreviewAttributeMigration(
+    rootDir = ROOT_DEFAULT,
+    plan = DEFAULT_5_TO_4_MIGRATION,
+)
 {
     const filesMap = ReadMigrationFileSet(rootDir);
     const result = PlanAttributeMigration(filesMap, plan);
@@ -154,22 +134,29 @@ export function ApplyAttributeMigration(
 {
     const filesMap = ReadMigrationFileSet(rootDir);
     const result = PlanAttributeMigration(filesMap, plan);
-    const backupId = `attr-migration-${Date.now()}`;
+    const backupId = `${BACKUP_ID_PREFIX}${Date.now()}`;
     const backupDir = resolve(rootDir, BACKUP_DIR_REL);
     mkdirSync(backupDir, { recursive: true });
+    const backupEntries = result.changes.map(
+        change => [change.path, filesMap[change.path]],
+    );
     const backupPayload = {
         id: backupId,
         createdAt: new Date().toISOString(),
-        files: Object.fromEntries(result.changes.map(change => [change.path, filesMap[change.path]])),
+        files: Object.fromEntries(backupEntries),
     };
-    const backupPath = resolve(backupDir, `${backupId}.json`);
-    writeFileSync(backupPath, `${JSON.stringify(backupPayload, null, 2)}\n`, 'utf8');
+    const backupPath = resolve(backupDir, `${backupId}${JSON_EXT}`);
+    writeFileSync(
+        backupPath,
+        `${JSON.stringify(backupPayload, null, JSON_INDENT)}\n`,
+        FILE_ENCODING,
+    );
 
     for (const change of result.changes)
     {
         const target = resolve(rootDir, change.path);
         mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, change.nextText, 'utf8');
+        writeFileSync(target, change.nextText, FILE_ENCODING);
     }
 
     const rebuildReport = rebuild
@@ -186,23 +173,31 @@ export function ApplyAttributeMigration(
 }
 
 /** Restore a previous attribute migration backup by id. */
-export function RestoreAttributeMigrationBackup(rootDir = ROOT_DEFAULT, backupId, { rebuild = true } = {})
+export function RestoreAttributeMigrationBackup(
+    rootDir = ROOT_DEFAULT,
+    backupId,
+    { rebuild = true } = {},
+)
 {
-    const cleanId = String(backupId || '').replace(/[^A-Za-z0-9_-]/g, '');
+    const cleanId = String(backupId || '').replace(SAFE_BACKUP_ID_RE, '');
     if (!cleanId)
     {
         throw new Error('Missing backupId');
     }
-    const backupPath = resolve(rootDir, BACKUP_DIR_REL, `${cleanId}.json`);
+    const backupPath = resolve(rootDir, BACKUP_DIR_REL, `${cleanId}${JSON_EXT}`);
     if (!existsSync(backupPath))
     {
         throw new Error(`Backup '${cleanId}' not found`);
     }
-    const payload = JSON.parse(readFileSync(backupPath, 'utf8'));
+    const payload = JSON.parse(readFileSync(backupPath, FILE_ENCODING));
     const restoredPaths = [];
     for (const [relPath, text] of Object.entries(payload.files || {}))
     {
-        writeFileSync(resolve(rootDir, relPath), text, 'utf8');
+        writeFileSync(
+            resolve(rootDir, relPath),
+            text,
+            FILE_ENCODING,
+        );
         restoredPaths.push(relPath);
     }
     const rebuildReport = rebuild
@@ -219,19 +214,25 @@ export function RestoreAttributeMigrationBackup(rootDir = ROOT_DEFAULT, backupId
 /** Read the full Attribute Studio configuration bundle from disk. */
 export function ReadAttributeStudioConfig(rootDir = ROOT_DEFAULT)
 {
-    const readJson = relPath => JSON.parse(readFileSync(resolve(rootDir, relPath), 'utf8'));
+    const readJson = relPath => JSON.parse(
+        readFileSync(resolve(rootDir, relPath), FILE_ENCODING),
+    );
     return {
-        attributes: readJson('content/source/attributes.json'),
-        derivedStatRules: readJson('content/source/derivedStatRules.json'),
-        attributeRules: readJson('content/source/attributeRules.json'),
-        creationModes: readJson('content/source/creationModes.json'),
-        coreStats: readJson('games/ashenspire/packs/core/stats.json'),
-        charactersDefaults: readJson('engine/modules/characters/defaults.json'),
+        attributes: readJson(BUNDLE_PATHS.attributes),
+        derivedStatRules: readJson(BUNDLE_PATHS.derivedStatRules),
+        attributeRules: readJson(BUNDLE_PATHS.attributeRules),
+        creationModes: readJson(BUNDLE_PATHS.creationModes),
+        coreStats: readJson(BUNDLE_PATHS.coreStats),
+        charactersDefaults: readJson(BUNDLE_PATHS.charactersDefaults),
     };
 }
 
 /** Save live Attribute Designer edits atomically and rebuild derived tables. */
-export function SaveAttributeStudioConfig(rootDir = ROOT_DEFAULT, payload = {}, { rebuild = true } = {})
+export function SaveAttributeStudioConfig(
+    rootDir = ROOT_DEFAULT,
+    payload = {},
+    { rebuild = true } = {},
+)
 {
     const written = [];
     const writeJson = (relPath, data) =>
@@ -240,19 +241,24 @@ export function SaveAttributeStudioConfig(rootDir = ROOT_DEFAULT, payload = {}, 
         {
             return;
         }
-        writeFileSync(resolve(rootDir, relPath), `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+        const serialized = `${JSON.stringify(data, null, JSON_INDENT)}\n`;
+        writeFileSync(
+            resolve(rootDir, relPath),
+            serialized,
+            FILE_ENCODING,
+        );
         written.push(relPath);
     };
-    writeJson('content/source/attributes.json', payload.attributes);
-    writeJson('content/source/derivedStatRules.json', payload.derivedStatRules);
-    writeJson('content/source/attributeRules.json', payload.attributeRules);
+    writeJson(BUNDLE_PATHS.attributes, payload.attributes);
+    writeJson(BUNDLE_PATHS.derivedStatRules, payload.derivedStatRules);
+    writeJson(BUNDLE_PATHS.attributeRules, payload.attributeRules);
     if (payload.coreStats)
     {
-        writeJson('games/ashenspire/packs/core/stats.json', payload.coreStats);
+        writeJson(BUNDLE_PATHS.coreStats, payload.coreStats);
     }
     if (payload.charactersDefaults)
     {
-        writeJson('engine/modules/characters/defaults.json', payload.charactersDefaults);
+        writeJson(BUNDLE_PATHS.charactersDefaults, payload.charactersDefaults);
     }
     const rebuildReport = rebuild
         ? RebuildAfterAttributeChange(rootDir)
@@ -262,17 +268,20 @@ export function SaveAttributeStudioConfig(rootDir = ROOT_DEFAULT, payload = {}, 
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
 {
-    const apply = process.argv.includes('--apply');
-    const restoreIndex = process.argv.indexOf('--restore');
+    const apply = process.argv.includes(CLI_FLAGS.apply);
+    const restoreIndex = process.argv.indexOf(CLI_FLAGS.restore);
     if (restoreIndex >= 0 && process.argv[restoreIndex + 1])
     {
-        const out = RestoreAttributeMigrationBackup(ROOT_DEFAULT, process.argv[restoreIndex + 1]);
-        console.log(JSON.stringify(out, null, 2));
+        const out = RestoreAttributeMigrationBackup(
+            ROOT_DEFAULT,
+            process.argv[restoreIndex + 1],
+        );
+        console.log(JSON.stringify(out, null, JSON_INDENT));
     }
     else if (apply)
     {
         const out = ApplyAttributeMigration(ROOT_DEFAULT, DEFAULT_5_TO_4_MIGRATION);
-        console.log(JSON.stringify(out, null, 2));
+        console.log(JSON.stringify(out, null, JSON_INDENT));
         if (out.errors.length > 0)
         {
             process.exitCode = 1;
@@ -281,6 +290,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     else
     {
         const preview = PreviewAttributeMigration(ROOT_DEFAULT, DEFAULT_5_TO_4_MIGRATION);
-        console.log(JSON.stringify(preview, null, 2));
+        console.log(JSON.stringify(preview, null, JSON_INDENT));
     }
 }

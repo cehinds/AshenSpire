@@ -34,7 +34,17 @@ import {
 } from './kit/systemsFocus.js';
 
 const UIL_PANEL = Object.freeze(systemsConfig.panels.uiLayout);
-const { chrome: SYS_CHROME, toastLevels: TOAST_LEVELS, emptyCount: ZERO_COUNT } = systemsConfig;
+const {
+    chrome: SYS_CHROME,
+    toastLevels: TOAST_LEVELS,
+    emptyCount: ZERO_COUNT,
+    endpoints: SYS_ENDPOINTS,
+    http: SYS_HTTP,
+} = systemsConfig;
+const JSON_HEADERS = Object.freeze({
+    [SYS_HTTP.contentTypeHeader]: SYS_HTTP.jsonMime,
+});
+const RIGHT_TAB_IDS = Object.freeze(uiLayoutConfig.rightTabIds);
 const RIGHT_TABS = Object.freeze(uiLayoutConfig.rightTabs);
 const JSON_SCOPES = Object.freeze(uiLayoutConfig.jsonScopes);
 const PATCH_OPS = Object.freeze(uiLayoutConfig.patchOps);
@@ -77,7 +87,7 @@ async function loadBundle()
     let bundle;
     try
     {
-        const response = await fetch('/__studio/ui-layout/bundle');
+        const response = await fetch(SYS_ENDPOINTS.uiLayoutBundle);
         if (!response.ok)
         {
             throw new Error(`HTTP ${response.status}`);
@@ -88,24 +98,7 @@ async function loadBundle()
     catch
     {
         uilState.writable = false;
-        bundle = {
-            screens: {
-                combat: {
-                    id: 'combat',
-                    regions: [
-                        { slot: 'header', component: 'hud' },
-                        { slot: 'formation.player', component: 'playerPanel' },
-                        { slot: 'formation.enemies', component: 'enemyPanel' },
-                        { slot: 'targetLayer', component: 'combatTargetHud' },
-                        { slot: 'hand', component: 'hand' },
-                        { slot: 'footer', component: 'endTurnButton' },
-                    ],
-                },
-            },
-            components: {},
-            commands: {},
-            screenLayouts: { positioning: { breakpoints: { desktop: {}, widescreen: {}, mobile: {}, tablet: {} } } },
-        };
+        bundle = structuredClone(uiLayoutConfig.fallbackBundle);
     }
 
     uilState.api = CreateUiLayoutApi(bundle);
@@ -163,9 +156,9 @@ async function saveBundle()
     const exported = uilState.api.exportState();
     try
     {
-        const response = await fetch('/__studio/ui-layout/save', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        const response = await fetch(SYS_ENDPOINTS.uiLayoutSave, {
+            method: SYS_HTTP.methodPost,
+            headers: JSON_HEADERS,
             body: JSON.stringify({
                 screens: exported.screens,
                 components: exported.components,
@@ -281,7 +274,11 @@ function syncUnderlayTokens(frame)
 function renderCanvas(host)
 {
     const bp = UI_BREAKPOINTS[uilState.breakpoint];
-    const screenData = uilState.api.get(uilState.screenId, null, { breakpoint: uilState.breakpoint });
+    const screenData = uilState.api.get(
+        uilState.screenId,
+        null,
+        { breakpoint: uilState.breakpoint },
+    );
     const placements = screenData?.placements || [];
 
     const measuredW = host.clientWidth > CANVAS_CFG.stageMinMeasurePx
@@ -393,7 +390,11 @@ function renderCanvas(host)
         const box = document.createElement('div');
         const boxW = Math.max(CANVAS_CFG.minRenderedBoxWidthPx, Math.round(item.width * scale));
         const boxH = Math.max(CANVAS_CFG.minRenderedBoxHeightPx, Math.round(item.height * scale));
-        box.className = `uil-box${item.componentId === uilState.selectedComponentId ? ' is-selected' : ''}${item.visible ? '' : ' is-hidden-comp'}`;
+        const selectedCls = item.componentId === uilState.selectedComponentId
+            ? ' is-selected'
+            : '';
+        const hiddenCls = item.visible ? '' : ' is-hidden-comp';
+        box.className = `uil-box${selectedCls}${hiddenCls}`;
         box.style.left = `${Math.round(item.x * scale)}px`;
         box.style.top = `${Math.round(item.y * scale)}px`;
         box.style.width = `${boxW}px`;
@@ -446,7 +447,7 @@ function renderCanvas(host)
                 }
                 const step = uilState.snapGrid
                     ? CANVAS_CFG.snapStepPx
-                    : 1;
+                    : CANVAS_CFG.snapStepOff;
                 if (isResize)
                 {
                     const nextW = snapAxis(origW + dx, step, CANVAS_CFG.minWidthPx);
@@ -458,23 +459,24 @@ function renderCanvas(host)
                 {
                     let nextX = Math.round((origX + dx) / step) * step;
                     let nextY = Math.round((origY + dy) / step) * step;
-                    const centerX = Math.round((bp.width - origW) / 2);
+                    const half = CANVAS_CFG.centerDivisor;
+                    const centerX = Math.round((bp.width - origW) / half);
                     if (Math.abs(nextX - centerX) <= CANVAS_CFG.centerSnapTolerancePx)
                     {
                         nextX = centerX;
                         guideV.style.display = 'block';
-                        guideV.style.left = `${Math.round((bp.width / 2) * scale)}px`;
+                        guideV.style.left = `${Math.round((bp.width / half) * scale)}px`;
                     }
                     else
                     {
                         guideV.style.display = 'none';
                     }
-                    const centerY = Math.round((bp.height - origH) / 2);
+                    const centerY = Math.round((bp.height - origH) / half);
                     if (Math.abs(nextY - centerY) <= CANVAS_CFG.centerSnapTolerancePx)
                     {
                         nextY = centerY;
                         guideH.style.display = 'block';
-                        guideH.style.top = `${Math.round((bp.height / 2) * scale)}px`;
+                        guideH.style.top = `${Math.round((bp.height / half) * scale)}px`;
                     }
                     else
                     {
@@ -500,7 +502,7 @@ function renderCanvas(host)
                 const dy = (upEvent.clientY - startY) / scale;
                 const step = uilState.snapGrid
                     ? CANVAS_CFG.snapStepPx
-                    : 1;
+                    : CANVAS_CFG.snapStepOff;
                 if (isResize)
                 {
                     uilState.api.resize(
@@ -536,7 +538,11 @@ function renderInspectorRight(host)
 {
     const bp = UI_BREAKPOINTS[uilState.breakpoint];
     const item = uilState.selectedComponentId
-        ? uilState.api.get(uilState.screenId, uilState.selectedComponentId, { breakpoint: uilState.breakpoint })
+        ? uilState.api.get(
+            uilState.screenId,
+            uilState.selectedComponentId,
+            { breakpoint: uilState.breakpoint },
+        )
         : null;
     if (!item)
     {
@@ -666,7 +672,10 @@ function renderInspectorRight(host)
     );
     const margin = CANVAS_CFG.alignMarginPx;
     const rightX = Math.max(margin, bp.width - item.width - margin);
-    const centerX = Math.round((bp.width - item.width) / 2);
+    const centerX = Math.round((bp.width - item.width) / CANVAS_CFG.centerDivisor);
+    const minW = CANVAS_CFG.minWidthPx;
+    const minH = CANVAS_CFG.minHeightPx;
+    const minZ = CANVAS_CFG.minZIndex;
     host.querySelector('#uil-al-left').addEventListener('click', () => placeUpdate({ x: margin }));
     host.querySelector('#uil-al-cx').addEventListener('click', () => placeUpdate({ x: centerX }));
     host.querySelector('#uil-al-right').addEventListener('click', () => placeUpdate({ x: rightX }));
@@ -676,17 +685,43 @@ function renderInspectorRight(host)
     );
     host.querySelector('#uil-z-down').addEventListener(
         'click',
-        () => placeUpdate({ zIndex: Math.max(0, item.zIndex - CANVAS_CFG.zStep) }),
+        () => placeUpdate({ zIndex: Math.max(minZ, item.zIndex - CANVAS_CFG.zStep) }),
     );
 
-    host.querySelector('#uil-f-slot').addEventListener('change', e => placeUpdate({ slot: e.target.value.trim() }));
-    host.querySelector('#uil-f-anchor').addEventListener('change', e => placeUpdate({ anchor: e.target.value }));
-    host.querySelector('#uil-f-x').addEventListener('change', e => placeUpdate({ x: Number(e.target.value) || 0 }));
-    host.querySelector('#uil-f-y').addEventListener('change', e => placeUpdate({ y: Number(e.target.value) || 0 }));
-    host.querySelector('#uil-f-w').addEventListener('change', e => placeUpdate({ width: Math.max(32, Number(e.target.value) || 32) }));
-    host.querySelector('#uil-f-h').addEventListener('change', e => placeUpdate({ height: Math.max(24, Number(e.target.value) || 24) }));
-    host.querySelector('#uil-f-z').addEventListener('change', e => placeUpdate({ zIndex: Number(e.target.value) || 0 }));
-    host.querySelector('#uil-f-pad').addEventListener('change', e => placeUpdate({ padding: Math.max(0, Number(e.target.value) || 0) }));
+    host.querySelector('#uil-f-slot').addEventListener(
+        'change',
+        event => placeUpdate({ slot: event.target.value.trim() }),
+    );
+    host.querySelector('#uil-f-anchor').addEventListener(
+        'change',
+        event => placeUpdate({ anchor: event.target.value }),
+    );
+    host.querySelector('#uil-f-x').addEventListener(
+        'change',
+        event => placeUpdate({ x: Number(event.target.value) || ZERO_COUNT }),
+    );
+    host.querySelector('#uil-f-y').addEventListener(
+        'change',
+        event => placeUpdate({ y: Number(event.target.value) || ZERO_COUNT }),
+    );
+    host.querySelector('#uil-f-w').addEventListener(
+        'change',
+        event => placeUpdate({ width: Math.max(minW, Number(event.target.value) || minW) }),
+    );
+    host.querySelector('#uil-f-h').addEventListener(
+        'change',
+        event => placeUpdate({ height: Math.max(minH, Number(event.target.value) || minH) }),
+    );
+    host.querySelector('#uil-f-z').addEventListener(
+        'change',
+        event => placeUpdate({ zIndex: Number(event.target.value) || ZERO_COUNT }),
+    );
+    host.querySelector('#uil-f-pad').addEventListener(
+        'change',
+        event => placeUpdate({
+            padding: Math.max(ZERO_COUNT, Number(event.target.value) || ZERO_COUNT),
+        }),
+    );
     host.querySelector('#uil-f-vis').addEventListener('change', e =>
     {
         uilState.api.setVisibility(uilState.screenId, item.componentId, {
@@ -874,6 +909,17 @@ function renderJsonRight(host)
 
     const jsonHeading = EscapeHtml(SystemsText('uiLayout.json.heading'));
     const applyLabel = EscapeHtml(SystemsText('uiLayout.json.applyButton'));
+    const codeBoxStyle = [
+        'width:100%',
+        'font-family:monospace',
+        'font-size:0.76rem',
+        'background:#12100d',
+        'color:#e6dec8',
+        'border:1px solid #3e372d',
+        'border-radius:6px',
+        'padding:8px',
+        'box-sizing:border-box',
+    ].join(';');
     host.innerHTML = `
         <div class="sys-pane-head">
             <h3>${jsonHeading}</h3>
@@ -881,7 +927,8 @@ function renderJsonRight(host)
                 ${jsonScopeOptionsHtml()}
             </select>
         </div>
-        <textarea id="uil-json-text" rows="18" style="width:100%;font-family:monospace;font-size:0.76rem;background:#12100d;color:#e6dec8;border:1px solid #3e372d;border-radius:6px;padding:8px;box-sizing:border-box">${EscapeHtml(text)}</textarea>
+        <textarea id="uil-json-text" rows="18"
+            style="${codeBoxStyle}">${EscapeHtml(text)}</textarea>
         <div class="sys-toolbar-group" style="margin-top:6px">
             <button id="uil-json-apply" class="s-btn s-btn-sm s-btn-primary" type="button">
                 ${applyLabel}
@@ -952,10 +999,31 @@ function renderApiRight(host)
     const outputText = EscapeHtml(
         uilState.apiOutput || SystemsText('uiLayout.api.emptyOutput'),
     );
+    const scriptStyle = [
+        'width:100%',
+        'font-family:monospace',
+        'font-size:0.78rem',
+        'background:#12100d',
+        'color:#e6dec8',
+        'border:1px solid #3e372d',
+        'border-radius:6px',
+        'padding:8px',
+        'box-sizing:border-box',
+    ].join(';');
+    const preStyle = [
+        'font-size:0.74rem',
+        'background:#12100d',
+        'padding:8px',
+        'border-radius:6px',
+        'overflow:auto',
+        'max-height:180px',
+        'margin:0',
+    ].join(';');
     host.innerHTML = `
         <div class="sys-pane-head"><h3>${apiHeading}</h3></div>
         <p class="studio-muted" style="font-size:0.78rem;margin:0">${methodsHint}</p>
-        <textarea id="uil-api-script" rows="6" style="width:100%;font-family:monospace;font-size:0.78rem;background:#12100d;color:#e6dec8;border:1px solid #3e372d;border-radius:6px;padding:8px;box-sizing:border-box">${EscapeHtml(uilState.apiScript)}</textarea>
+        <textarea id="uil-api-script" rows="6"
+            style="${scriptStyle}">${EscapeHtml(uilState.apiScript)}</textarea>
         <div class="sys-toolbar-group">
             <button id="uil-api-run" class="s-btn s-btn-sm s-btn-primary" type="button">
                 ${runLabel}
@@ -964,11 +1032,23 @@ function renderApiRight(host)
                 ${sampleLabel}
             </button>
         </div>
-        <pre style="font-size:0.74rem;background:#12100d;padding:8px;border-radius:6px;overflow:auto;max-height:180px;margin:0">${outputText}</pre>
+        <pre style="${preStyle}">${outputText}</pre>
     `;
     host.querySelector('#uil-api-patch').addEventListener('click', () =>
     {
-        uilState.apiScript = `uiLayout.applyPatch([{ op: "move", screenId: "${uilState.screenId}", componentId: "${uilState.selectedComponentId || 'hud'}", dx: 24, dy: 0, breakpoint: "${uilState.breakpoint}" }])`;
+        const sampleCompId = uilState.selectedComponentId
+            || uiLayoutConfig.defaults.defaultComponentId;
+        const samplePatch = [
+            {
+                op: 'move',
+                screenId: uilState.screenId,
+                componentId: sampleCompId,
+                dx: 24,
+                dy: 0,
+                breakpoint: uilState.breakpoint,
+            },
+        ];
+        uilState.apiScript = `uiLayout.applyPatch(${JSON.stringify(samplePatch)})`;
         RenderUiLayoutStudio();
     });
     host.querySelector('#uil-api-run').addEventListener('click', () =>
@@ -1003,8 +1083,11 @@ function renderDiffRight(host)
         : SystemsText('uiLayout.diff.errorCountBadge', { count: validation.errors.length });
     const zeroErrors = EscapeHtml(SystemsText('uiLayout.diff.zeroErrorsHint'));
     const noDiffs = EscapeHtml(SystemsText('uiLayout.diff.noDiffs'));
+    const errorItemsHtml = validation.errors
+        .map(err => `<li>${EscapeHtml(err)}</li>`)
+        .join('');
     const errorsHtml = validation.errors.length
-        ? `<ul style="color:#f5a3a3;font-size:0.78rem">${validation.errors.map(err => `<li>${EscapeHtml(err)}</li>`).join('')}</ul>`
+        ? `<ul style="color:#f5a3a3;font-size:0.78rem">${errorItemsHtml}</ul>`
         : `<p class="studio-muted" style="font-size:0.78rem;margin:0">${zeroErrors}</p>`;
     const diffListHtml = diffs.length
         ? diffs
@@ -1226,19 +1309,19 @@ export async function RenderUiLayoutStudio()
 
     renderCanvas(root.querySelector('#uil-canvas-host'));
     const rightBody = root.querySelector('#uil-right-body');
-    if (uilState.rightTab === 'inspector')
+    if (uilState.rightTab === RIGHT_TAB_IDS.inspector)
     {
         renderInspectorRight(rightBody);
     }
-    else if (uilState.rightTab === 'hudTokens')
+    else if (uilState.rightTab === RIGHT_TAB_IDS.hudTokens)
     {
         renderHudTokensRight(rightBody);
     }
-    else if (uilState.rightTab === 'json')
+    else if (uilState.rightTab === RIGHT_TAB_IDS.json)
     {
         renderJsonRight(rightBody);
     }
-    else if (uilState.rightTab === 'api')
+    else if (uilState.rightTab === RIGHT_TAB_IDS.api)
     {
         renderApiRight(rightBody);
     }

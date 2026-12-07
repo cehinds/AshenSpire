@@ -415,6 +415,9 @@ function checkLevelsConfig(data, file)
     for (const section of [
         'progressionModes',
         'fallbackStats',
+        'fallbackPerLevel',
+        'moveOps',
+        'crBreakdownLabels',
         'statusIds',
         'compositionStrategies',
         'curveFloors',
@@ -424,6 +427,14 @@ function checkLevelsConfig(data, file)
     ])
     {
         assertPlainObject(data[section], file, section);
+    }
+    if (!Array.isArray(data.crBands) || !data.crBands.length)
+    {
+        bthrow(`${file}: 'crBands' must be a non-empty array`);
+    }
+    if (!Array.isArray(data.largeSizes) || !data.largeSizes.length)
+    {
+        bthrow(`${file}: 'largeSizes' must be a non-empty array`);
     }
 }
 
@@ -473,6 +484,24 @@ function checkAttributeMigrationConfig(data, file)
         {
             bthrow(`${file}: invalid regex in '${patternKey}': ${err.message}`);
         }
+    }
+    if (
+        !Array.isArray(data.mergePolicies)
+        || !data.mergePolicies.length
+        || data.mergePolicies.some(policy => typeof policy !== 'string' || !policy.length)
+    )
+    {
+        bthrow(`${file}: 'mergePolicies' must be a non-empty array of strings`);
+    }
+    assertPlainObject(data.policyIds, file, 'policyIds');
+    assertPlainObject(data.defaultFiveToFourMigration, file, 'defaultFiveToFourMigration');
+    if (
+        !Array.isArray(data.derivedNonAttrKeys)
+        || !data.derivedNonAttrKeys.length
+        || data.derivedNonAttrKeys.some(key => typeof key !== 'string' || !key.length)
+    )
+    {
+        bthrow(`${file}: 'derivedNonAttrKeys' must be a non-empty array of strings`);
     }
     if (
         !Array.isArray(data.palette)

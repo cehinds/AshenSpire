@@ -13,6 +13,13 @@
     "zoomMode": "fit",
     "apiScript": "uiLayout.move(\"combat\", \"hud\", { dx: 16, dy: 8, breakpoint: \"desktop\" })"
   },
+  "rightTabIds": {
+    "inspector": "inspector",
+    "hudTokens": "hudTokens",
+    "json": "json",
+    "api": "api",
+    "diff": "diff"
+  },
   "rightTabs": [
     {
       "selector": "#uil-rt-insp",
@@ -118,5 +125,32 @@
     "endTurnButton": "END TURN",
     "cardInspect": "Card Inspect Overlay",
     "inspector": "Combatant Inspector (enemy_visibility)"
+  },
+  "fallbackBundle": {
+    "screens": {
+      "combat": {
+        "id": "combat",
+        "regions": [
+          { "slot": "header", "component": "hud" },
+          { "slot": "formation.player", "component": "playerPanel" },
+          { "slot": "formation.enemies", "component": "enemyPanel" },
+          { "slot": "targetLayer", "component": "combatTargetHud" },
+          { "slot": "hand", "component": "hand" },
+          { "slot": "footer", "component": "endTurnButton" }
+        ]
+      }
+    },
+    "components": {},
+    "commands": {},
+    "screenLayouts": {
+      "positioning": {
+        "breakpoints": {
+          "desktop": {},
+          "widescreen": {},
+          "mobile": {},
+          "tablet": {}
+        }
+      }
+    }
   }
 }

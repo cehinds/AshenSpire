@@ -1,5 +1,5 @@
 {
-  "$note": "Data-driven configuration for enemy progression validation, CR auto-adjustment, difficulty curves, and headless combat calibration (src/model/levels.js, src/model/enemyCR.js, src/engine/crCalibration.js).",
+  "$note": "Data-driven configuration for enemy progression validation, CR scoring/bands, auto-adjustment, difficulty curves, and headless combat calibration (src/model/levels.js, src/model/enemyCR.js, src/engine/crCalibration.js).",
   "allowedLevelFields": [
     "playerStartingLevel",
     "enemyScaling",
@@ -40,12 +40,45 @@
   "minFightsPerPoint": 1,
   "maxFightsPerPoint": 12,
   "reactionDeclineChoice": "none",
+  "unknownEnemyId": "unknown",
   "fallbackStats": {
     "hp": 30,
     "avgDamage": 6,
     "avgBlock": 2,
     "avgStatus": 0,
     "hpPairCount": 2
+  },
+  "fallbackPerLevel": {
+    "hp": 2,
+    "poise": 1,
+    "damage": 0.5,
+    "block": 0.5
+  },
+  "moveOps": {
+    "damage": "damage",
+    "block": "block",
+    "applyStatus": "applyStatus",
+    "buildup": "buildup"
+  },
+  "largeSizes": [
+    "large",
+    "boss"
+  ],
+  "crBands": [
+    { "maxExclusive": 40, "label": "Easy" },
+    { "maxExclusive": 85, "label": "Fair" },
+    { "maxExclusive": 145, "label": "Hard" },
+    { "maxExclusive": null, "label": "Deadly" }
+  ],
+  "crBreakdownLabels": {
+    "hp": "Effective HP",
+    "poise": "Poise",
+    "attributes": "Attributes",
+    "damage": "Avg Move Damage",
+    "block": "Avg Move Block",
+    "status": "Status Pressure",
+    "deckCp": "Deck / Gear CP",
+    "traits": "Special Traits / Phases"
   },
   "statusIds": {
     "onTarget": "on-target",

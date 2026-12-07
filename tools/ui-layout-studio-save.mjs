@@ -1,7 +1,13 @@
 // tools/ui-layout-studio-save.mjs — local repo read/validate/write helpers for Three-Way Synced UI Layout Studio.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    readdirSync,
+    readFileSync,
+    writeFileSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
 import { uiConfig } from '../src/config/generated/ui.js';
 import { ValidateUiLayoutState } from '../src/model/uiLayoutApi.js';
 import {
@@ -11,10 +17,18 @@ import {
     validateHudLayoutFile,
 } from './hud-layout-tokens.mjs';
 
-const SCREENS_DIR = 'games/ashenspire/ui/screens';
-const COMPONENTS_DIR = 'engine/ui/components';
-const COMMANDS_PATH = 'engine/ui/commands.json';
-const SCREEN_LAYOUTS_PATH = 'content/config/ui/presentation/screenLayouts.json';
+const {
+    encoding: FILE_ENCODING,
+    jsonIndent: JSON_INDENT,
+    errorPreviewChars: ERROR_PREVIEW_CHARS,
+    safeFileIdPattern: SAFE_FILE_ID_PATTERN,
+    uiLayout: uiPaths,
+} = pathsConfig;
+const SAFE_FILE_ID_RE = new RegExp(SAFE_FILE_ID_PATTERN, 'g');
+const SCREENS_DIR = uiPaths.screensDir;
+const COMPONENTS_DIR = uiPaths.componentsDir;
+const COMMANDS_PATH = uiPaths.commandsPath;
+const SCREEN_LAYOUTS_PATH = uiPaths.screenLayoutsPath;
 const {
     hudLayoutDir: HUD_LAYOUT_DIR,
     hudLayoutSource: HUD_LAYOUT_SOURCE,
@@ -27,7 +41,7 @@ function readHudLayoutBundle(rootDir)
     {
         const abs = resolve(rootDir, HUD_LAYOUT_DIR, `${bp}.json`);
         out[bp] = existsSync(abs)
-            ? JSON.parse(readFileSync(abs, 'utf8'))
+            ? JSON.parse(readFileSync(abs, FILE_ENCODING))
             : {
                 format: HUD_LAYOUT_FORMAT,
                 formFactor: bp,
@@ -66,7 +80,7 @@ function readJsonFolder(rootDir, relFolder)
             continue;
         }
         const id = file.slice(0, -5);
-        out[id] = JSON.parse(readFileSync(resolve(abs, file), 'utf8'));
+        out[id] = JSON.parse(readFileSync(resolve(abs, file), FILE_ENCODING));
     }
     return out;
 }
@@ -76,11 +90,17 @@ export function ReadUiLayoutBundle(rootDir)
     const screens = readJsonFolder(rootDir, SCREENS_DIR);
     const components = readJsonFolder(rootDir, COMPONENTS_DIR);
     const commandsDoc = existsSync(resolve(rootDir, COMMANDS_PATH))
-        ? JSON.parse(readFileSync(resolve(rootDir, COMMANDS_PATH), 'utf8'))
+        ? JSON.parse(readFileSync(resolve(rootDir, COMMANDS_PATH), FILE_ENCODING))
         : { commands: {} };
     const screenLayouts = existsSync(resolve(rootDir, SCREEN_LAYOUTS_PATH))
-        ? JSON.parse(readFileSync(resolve(rootDir, SCREEN_LAYOUTS_PATH), 'utf8'))
-        : { positioning: { breakpoints: { desktop: {}, widescreen: {}, mobile: {}, tablet: {} } } };
+        ? JSON.parse(readFileSync(resolve(rootDir, SCREEN_LAYOUTS_PATH), FILE_ENCODING))
+        : {
+            positioning: {
+                breakpoints: Object.fromEntries(
+                    FORM_FACTORS.map(bp => [bp, {}]),
+                ),
+            },
+        };
     const hudLayout = readHudLayoutBundle(rootDir);
     const validation = ValidateUiLayoutPayload(rootDir, {
         screens,
@@ -103,7 +123,7 @@ export function ReadUiLayoutBundle(rootDir)
 export function ValidateUiLayoutPayload(rootDir, payload = {})
 {
     const commandsDoc = existsSync(resolve(rootDir, COMMANDS_PATH))
-        ? JSON.parse(readFileSync(resolve(rootDir, COMMANDS_PATH), 'utf8'))
+        ? JSON.parse(readFileSync(resolve(rootDir, COMMANDS_PATH), FILE_ENCODING))
         : { commands: {} };
     const base = ValidateUiLayoutState({
         screens: payload.screens || {},
@@ -143,8 +163,8 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = true } = {
     {
         writeFileSync(
             resolve(rootDir, SCREEN_LAYOUTS_PATH),
-            `${JSON.stringify(payload.screenLayouts, null, 2)}\n`,
-            'utf8',
+            `${JSON.stringify(payload.screenLayouts, null, JSON_INDENT)}\n`,
+            FILE_ENCODING,
         );
         written.push(SCREEN_LAYOUTS_PATH);
     }
@@ -155,29 +175,41 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = true } = {
             continue;
         }
         const rel = `${HUD_LAYOUT_DIR}/${bp}.json`;
-        writeFileSync(resolve(rootDir, rel), `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+        writeFileSync(
+            resolve(rootDir, rel),
+            `${JSON.stringify(doc, null, JSON_INDENT)}\n`,
+            FILE_ENCODING,
+        );
         written.push(rel);
     }
     for (const [id, screenDoc] of Object.entries(payload.screens || {}))
     {
-        const cleanId = id.replace(/[^A-Za-z0-9_.-]/g, '');
+        const cleanId = id.replace(SAFE_FILE_ID_RE, '');
         if (!cleanId)
         {
             continue;
         }
         const rel = `${SCREENS_DIR}/${cleanId}.json`;
-        writeFileSync(resolve(rootDir, rel), `${JSON.stringify(screenDoc, null, 2)}\n`, 'utf8');
+        writeFileSync(
+            resolve(rootDir, rel),
+            `${JSON.stringify(screenDoc, null, JSON_INDENT)}\n`,
+            FILE_ENCODING,
+        );
         written.push(rel);
     }
     for (const [id, compDoc] of Object.entries(payload.components || {}))
     {
-        const cleanId = id.replace(/[^A-Za-z0-9_.-]/g, '');
+        const cleanId = id.replace(SAFE_FILE_ID_RE, '');
         if (!cleanId)
         {
             continue;
         }
         const rel = `${COMPONENTS_DIR}/${cleanId}.json`;
-        writeFileSync(resolve(rootDir, rel), `${JSON.stringify(compDoc, null, 2)}\n`, 'utf8');
+        writeFileSync(
+            resolve(rootDir, rel),
+            `${JSON.stringify(compDoc, null, JSON_INDENT)}\n`,
+            FILE_ENCODING,
+        );
         written.push(rel);
     }
 
@@ -185,24 +217,32 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = true } = {
     const errors = [];
     if (rebuild)
     {
-        for (const args of [['tools/ui-validate.mjs'], ['tools/config-build.mjs'], ['tools/hud-layout-css.mjs']])
+        for (const args of uiPaths.rebuildSteps)
         {
-            const run = spawnSync(process.execPath, [resolve(rootDir, args[0]), ...args.slice(1)], {
+            const cmdArgs = [resolve(rootDir, args[0]), ...args.slice(1)];
+            const run = spawnSync(process.execPath, cmdArgs, {
                 cwd: rootDir,
-                encoding: 'utf8',
+                encoding: FILE_ENCODING,
             });
+            const stepName = args.join(' ');
             if (run.status === 0)
             {
-                rebuilt.push(args.join(' '));
+                rebuilt.push(stepName);
             }
             else
             {
+                const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
-                    step: args.join(' '),
-                    message: (run.stderr || run.stdout || `Exit ${run.status}`).trim().slice(0, 500),
+                    step: stepName,
+                    message: rawMsg.trim().slice(0, ERROR_PREVIEW_CHARS),
                 });
             }
         }
     }
-    return { written, rebuilt, errors, validation };
+    return {
+        written,
+        rebuilt,
+        errors,
+        validation,
+    };
 }

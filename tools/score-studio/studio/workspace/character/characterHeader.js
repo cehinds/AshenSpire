@@ -31,8 +31,20 @@ import {
 } from './characterModel.js';
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
-const { classes: inspClasses, tags: inspTags, attributes: inspAttrs, record: layout } = inspector;
-const { classes, glyphs, kindId, defaults, separators, strings } = config;
+const {
+    classes: inspClasses,
+    tags: inspTags,
+    attributes: inspAttrs,
+    record: layout,
+} = inspector;
+const {
+    classes,
+    glyphs,
+    kindId,
+    defaults,
+    separators,
+    strings,
+} = config;
 const { header: hKeys } = textKeys;
 const REDO_STEP = defaults.redoStep;
 

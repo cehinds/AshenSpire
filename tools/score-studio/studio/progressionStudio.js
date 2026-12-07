@@ -48,14 +48,24 @@ const PROG_UI = Object.freeze(systemsConfig.progressionUi);
 const PROG_POOLS = Object.freeze(PROG_UI.pools);
 const PROG_ALL_POOLS = Object.freeze([PROG_UI.allPoolId, ...PROG_UI.pools]);
 const PROG_SUBTABS = Object.freeze(PROG_UI.subTabs);
-const { chrome: SYS_CHROME, toastLevels: TOAST_LEVELS, emptyCount: ZERO_COUNT } = systemsConfig;
+const {
+    chrome: SYS_CHROME,
+    toastLevels: TOAST_LEVELS,
+    emptyCount: ZERO_COUNT,
+    endpoints: SYS_ENDPOINTS,
+    http: SYS_HTTP,
+    acts: SYS_ACTS,
+} = systemsConfig;
+const JSON_HEADERS = Object.freeze({
+    [SYS_HTTP.contentTypeHeader]: SYS_HTTP.jsonMime,
+});
 const { progressionModes: PROG_MODES, statusIds: STATUS_IDS } = levelsConfig;
 
 const progState = {
     loaded: false,
     writable: true,
     dirty: false,
-    subTab: 'encounters', // 'encounters' | 'scaling' | 'formula' | 'curve'
+    subTab: PROG_UI.defaultSubTab,
     balanceLevels: null,
     charactersDefaults: null,
     encounters: [],
@@ -63,8 +73,8 @@ const progState = {
     undoStack: [],
     redoStack: [],
     selectedEnemyId: null,
-    poolFilter: 'all',
-    curvePool: 'normal',
+    poolFilter: PROG_UI.allPoolId,
+    curvePool: PROG_UI.defaultCurvePool,
     allowCompositionChange: false,
     calibrationCurve: null,
     lastBatchReport: null,
@@ -109,7 +119,7 @@ async function loadProgConfig()
 {
     try
     {
-        const response = await fetch('/__studio/progression/config');
+        const response = await fetch(SYS_ENDPOINTS.progressionConfig);
         if (!response.ok)
         {
             throw new Error(`HTTP ${response.status}`);
@@ -127,9 +137,14 @@ async function loadProgConfig()
         progState.charactersDefaults = {};
         progState.encounters = Clone(registries.encounters.all());
     }
-    progState.balanceLevels.mode ||= 'floorStep';
-    progState.balanceLevels.crFormula = { ...DEFAULT_CR_FORMULA, ...(progState.balanceLevels.crFormula || {}) };
-    progState.balanceLevels.crBudgets = Clone(progState.balanceLevels.crBudgets || DEFAULT_CR_BUDGETS);
+    progState.balanceLevels.mode ||= PROG_MODES.floorStep;
+    progState.balanceLevels.crFormula = {
+        ...DEFAULT_CR_FORMULA,
+        ...(progState.balanceLevels.crFormula || {}),
+    };
+    progState.balanceLevels.crBudgets = Clone(
+        progState.balanceLevels.crBudgets || DEFAULT_CR_BUDGETS,
+    );
     progState.balanceLevels.overrides ||= {};
     progState.balanceLevels.lockedEncounters ||= {};
     progState.balanceLevels.encounterAdjustments ||= {};
@@ -147,12 +162,15 @@ async function saveProgConfig()
 {
     try
     {
-        const response = await fetch('/__studio/progression/config', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        const charDefaultsPayload = Object.keys(progState.charactersDefaults || {}).length
+            ? progState.charactersDefaults
+            : undefined;
+        const response = await fetch(SYS_ENDPOINTS.progressionConfig, {
+            method: SYS_HTTP.methodPost,
+            headers: JSON_HEADERS,
             body: JSON.stringify({
                 balanceLevels: progState.balanceLevels,
-                charactersDefaults: Object.keys(progState.charactersDefaults || {}).length ? progState.charactersDefaults : undefined,
+                charactersDefaults: charDefaultsPayload,
             }),
         });
         const data = await response.json();
@@ -325,6 +343,30 @@ function renderEncountersSubView(host)
         .map(key => `<th>${EscapeHtml(SystemsText(key))}</th>`)
         .join('');
 
+    const batchReport = progState.lastBatchReport;
+    const batchReportHtml = batchReport
+        ? `
+            <div class="sys-toolbar-group" style="margin-bottom:6px">
+                <span class="sys-badge ${SYS_CHROME.badgeOkClass}">
+                    ${EscapeHtml(
+                        SystemsText(
+                            'progression.batchAdjustedBadge',
+                            { count: batchReport.adjustedCount },
+                        ),
+                    )}
+                </span>
+                <span class="sys-badge ${SYS_CHROME.badgeWarnClass}">
+                    ${EscapeHtml(
+                        SystemsText(
+                            'progression.batchLockedBadge',
+                            { count: batchReport.lockedCount },
+                        ),
+                    )}
+                </span>
+            </div>
+        `
+        : '';
+
     host.innerHTML = `
         <div class="sys-pane-head">
             <h3>
@@ -345,12 +387,7 @@ function renderEncountersSubView(host)
                 >${batchLabel}</button>
             </div>
         </div>
-        ${progState.lastBatchReport ? `
-            <div class="sys-toolbar-group" style="margin-bottom:6px">
-                <span class="sys-badge is-ok">Adjusted ${progState.lastBatchReport.adjustedCount} encounters</span>
-                <span class="sys-badge is-warn">Protected ${progState.lastBatchReport.lockedCount} locked encounters (Bosses untouched)</span>
-            </div>
-        ` : ''}
+        ${batchReportHtml}
         <div class="sys-table-wrap">
             <table class="sys-table">
                 <thead>
@@ -460,27 +497,51 @@ function renderScalingSubView(host)
     const colEnemies = EscapeHtml(SystemsText('progression.scaling.colMinMaxEnemies'));
     const colPerFloor = EscapeHtml(SystemsText('progression.scaling.colPerFloor'));
 
+    const fpsVal = scaling.floorsPerStep ?? PROG_UI.defaultFloorsPerStep;
+    const hpStepVal = scaling.hpPerStep ?? PROG_UI.defaultHpPerStep;
+    const bossVal = scaling.bossSteps ?? PROG_UI.defaultBossSteps;
+    const rangeModes = PROG_UI.levelRangeModes;
+
+    const rangeOptionsHtml = [
+        SystemsOptionHtml(
+            rangeModes.clamp,
+            SystemsText('progression.scaling.rangeClampOption'),
+            scaling.levelRange === rangeModes.clamp,
+        ),
+        SystemsOptionHtml(
+            rangeModes.actTable,
+            SystemsText('progression.scaling.rangeActTableOption'),
+            scaling.levelRange === rangeModes.actTable,
+        ),
+    ].join('');
+
     host.innerHTML = `
         <div class="sys-pane-head"><h3>${modeAHead}</h3></div>
         <div class="sys-form-grid">
             <div class="sys-field">
                 <label>${rangeLabel}</label>
                 <select id="sc-range">
-                    <option value="clamp" ${scaling.levelRange === 'clamp' ? 'selected' : ''}>clamp (respect enemy levelProfile)</option>
-                    <option value="actTable" ${scaling.levelRange === 'actTable' ? 'selected' : ''}>actTable (table level alone)</option>
+                    ${rangeOptionsHtml}
                 </select>
             </div>
             <div class="sys-field">
                 <label>${fpsLabel}</label>
-                <input id="sc-fps" type="number" min="1" max="20" value="${scaling.floorsPerStep ?? 3}" />
+                <input id="sc-fps" type="number" min="1" max="20" value="${fpsVal}" />
             </div>
             <div class="sys-field">
                 <label>${hpStepLabel}</label>
-                <input id="sc-hpstep" type="number" step="0.01" min="0" max="2" value="${scaling.hpPerStep ?? 0.08}" />
+                <input
+                    id="sc-hpstep"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="2"
+                    value="${hpStepVal}"
+                />
             </div>
             <div class="sys-field">
                 <label>${bossStepsLabel}</label>
-                <input id="sc-boss" type="number" min="0" max="10" value="${scaling.bossSteps ?? 2}" />
+                <input id="sc-boss" type="number" min="0" max="10" value="${bossVal}" />
             </div>
         </div>
         <table class="sys-table" style="margin-top:8px">
@@ -493,14 +554,34 @@ function renderScalingSubView(host)
                 </tr>
             </thead>
             <tbody>
-                ${['act1', 'act2', 'act3'].map(act => `
-                    <tr>
-                        <td><strong>${act.toUpperCase()}</strong></td>
-                        <td><input type="text" class="rb-inline-input" style="width:100px" data-lvl="${act}.minion" value="${(levels[act]?.minion || [1, 2, 3]).join(', ')}" /></td>
-                        <td><input type="text" class="rb-inline-input" style="width:100px" data-lvl="${act}.elite" value="${(levels[act]?.elite || [2, 3, 4]).join(', ')}" /></td>
-                        <td><input type="number" min="1" max="30" data-lvl="${act}.boss" value="${levels[act]?.boss ?? 5}" /></td>
-                    </tr>
-                `).join('')}
+                ${SYS_ACTS.map(act =>
+                {
+                    const actLvls = levels[act] || {};
+                    const minionText = (
+                        actLvls.minion || PROG_UI.defaultActLevels.minion
+                    ).join(PROG_UI.memberSeparator);
+                    const eliteText = (
+                        actLvls.elite || PROG_UI.defaultActLevels.elite
+                    ).join(PROG_UI.memberSeparator);
+                    const bossVal = actLvls.boss ?? PROG_UI.defaultActLevels.boss;
+                    return `
+                        <tr>
+                            <td><strong>${act.toUpperCase()}</strong></td>
+                            <td>
+                                <input type="text" class="rb-inline-input" style="width:100px"
+                                    data-lvl="${act}.minion" value="${minionText}" />
+                            </td>
+                            <td>
+                                <input type="text" class="rb-inline-input" style="width:100px"
+                                    data-lvl="${act}.elite" value="${eliteText}" />
+                            </td>
+                            <td>
+                                <input type="number" min="1" max="30"
+                                    data-lvl="${act}.boss" value="${bossVal}" />
+                            </td>
+                        </tr>
+                    `;
+                }).join('')}
             </tbody>
         </table>
 
@@ -517,17 +598,28 @@ function renderScalingSubView(host)
                 </tr>
             </thead>
             <tbody>
-                ${['act1', 'act2', 'act3'].flatMap(act => ['normal', 'elite', 'boss'].map(pool =>
+                ${SYS_ACTS.flatMap(act => PROG_POOLS.map(pool =>
                 {
                     const row = budgets[act]?.[pool] || DEFAULT_CR_BUDGETS[act][pool];
+                    const prefix = `${act}.${pool}`;
                     return `
                         <tr>
                             <td><strong>${act.toUpperCase()} ${pool}</strong></td>
-                            <td><input type="number" data-bud="${act}.${pool}.min" value="${row.min}" /></td>
-                            <td><input type="number" data-bud="${act}.${pool}.target" value="${row.target}" /></td>
-                            <td><input type="number" data-bud="${act}.${pool}.max" value="${row.max}" /></td>
+                            <td>
+                                <input type="number" data-bud="${prefix}.min" value="${row.min}" />
+                            </td>
+                            <td>
+                                <input type="number" data-bud="${prefix}.target"
+                                    value="${row.target}" />
+                            </td>
+                            <td>
+                                <input type="number" data-bud="${prefix}.max" value="${row.max}" />
+                            </td>
                             <td>${row.minEnemies}–${row.maxEnemies}</td>
-                            <td><input type="number" data-bud="${act}.${pool}.perFloorSlope" value="${row.perFloorSlope ?? 0}" /></td>
+                            <td>
+                                <input type="number" data-bud="${prefix}.perFloorSlope"
+                                    value="${row.perFloorSlope ?? ZERO_COUNT}" />
+                            </td>
                         </tr>
                     `;
                 })).join('')}
@@ -535,41 +627,65 @@ function renderScalingSubView(host)
         </table>
     `;
 
-    host.querySelector('#sc-range')?.addEventListener('change', e => { pushUndo(); scaling.levelRange = e.target.value; });
-    host.querySelector('#sc-fps')?.addEventListener('change', e => { pushUndo(); scaling.floorsPerStep = Math.max(1, Number(e.target.value) || 3); });
-    host.querySelector('#sc-hpstep')?.addEventListener('change', e => { pushUndo(); scaling.hpPerStep = Math.max(0, Number(e.target.value) || 0); });
-    host.querySelector('#sc-boss')?.addEventListener('change', e => { pushUndo(); scaling.bossSteps = Math.max(0, Number(e.target.value) || 0); });
-
-    host.querySelectorAll('[data-lvl]').forEach(el =>
+    host.querySelector('#sc-range')?.addEventListener('change', event =>
     {
-        el.addEventListener('change', () =>
+        pushUndo();
+        scaling.levelRange = event.target.value;
+    });
+    host.querySelector('#sc-fps')?.addEventListener('change', event =>
+    {
+        pushUndo();
+        scaling.floorsPerStep = Math.max(
+            levelsConfig.stepIncrement,
+            Number(event.target.value) || PROG_UI.defaultFloorsPerStep,
+        );
+    });
+    host.querySelector('#sc-hpstep')?.addEventListener('change', event =>
+    {
+        pushUndo();
+        scaling.hpPerStep = Math.max(ZERO_COUNT, Number(event.target.value) || ZERO_COUNT);
+    });
+    host.querySelector('#sc-boss')?.addEventListener('change', event =>
+    {
+        pushUndo();
+        scaling.bossSteps = Math.max(ZERO_COUNT, Number(event.target.value) || ZERO_COUNT);
+    });
+
+    host.querySelectorAll('[data-lvl]').forEach(input =>
+    {
+        input.addEventListener('change', () =>
         {
             pushUndo();
-            const [act, tier] = el.dataset.lvl.split('.');
+            const [act, tier] = input.dataset.lvl.split('.');
             scaling.levels ||= {};
-            scaling.levels[act] ||= { minion: [1, 2, 3], elite: [2, 3, 4], boss: 5 };
-            if (tier === 'boss')
+            scaling.levels[act] ||= Clone(PROG_UI.defaultActLevels);
+            const minLevel = levelsConfig.stepIncrement;
+            if (tier === levelsConfig.bossPool)
             {
-                scaling.levels[act].boss = Math.max(1, Number(el.value) || 1);
+                scaling.levels[act].boss = Math.max(minLevel, Number(input.value) || minLevel);
             }
             else
             {
-                const arr = el.value.split(',').map(v => Math.max(1, Math.round(Number(v.trim()) || 1))).filter(Boolean);
-                if (arr.length)
+                const parsedSteps = input.value
+                    .split(PROG_UI.listDelimiter)
+                    .map(part => Math.max(minLevel, Math.round(Number(part.trim()) || minLevel)))
+                    .filter(Boolean);
+                if (parsedSteps.length)
                 {
-                    scaling.levels[act][tier] = arr;
+                    scaling.levels[act][tier] = parsedSteps;
                 }
             }
         });
     });
 
-    host.querySelectorAll('[data-bud]').forEach(el =>
+    host.querySelectorAll('[data-bud]').forEach(input =>
     {
-        el.addEventListener('change', () =>
+        input.addEventListener('change', () =>
         {
             pushUndo();
-            const [act, pool, field] = el.dataset.bud.split('.');
-            progState.balanceLevels.crBudgets[act][pool][field] = Number(el.value) || 0;
+            const [act, pool, field] = input.dataset.bud.split('.');
+            progState.balanceLevels.crBudgets[act][pool][field] = Number(input.value)
+                || ZERO_COUNT;
             RenderProgressionStudio();
         });
     });
@@ -578,18 +694,8 @@ function renderScalingSubView(host)
 function renderFormulaSubView(host)
 {
     const formula = progState.balanceLevels.crFormula;
-    const formulaKeys = [
-        'hpWeight',
-        'poiseWeight',
-        'attributeWeight',
-        'damageWeight',
-        'blockWeight',
-        'statusWeight',
-        'deckCpWeight',
-        'traitWeight',
-    ];
     const heading = EscapeHtml(SystemsText('progression.formula.heading'));
-    const fieldsHtml = formulaKeys
+    const fieldsHtml = PROG_UI.formulaKeys
         .map(key =>
         {
             const label = EscapeHtml(SystemsText(`progression.formula.${key}`));
@@ -608,12 +714,13 @@ function renderFormulaSubView(host)
             ${fieldsHtml}
         </div>
     `;
-    host.querySelectorAll('[data-crw]').forEach(el =>
+    host.querySelectorAll('[data-crw]').forEach(input =>
     {
-        el.addEventListener('change', () =>
+        input.addEventListener('change', () =>
         {
             pushUndo();
-            progState.balanceLevels.crFormula[el.dataset.crw] = Number(el.value) || 0;
+            progState.balanceLevels.crFormula[input.dataset.crw] = Number(input.value)
+                || ZERO_COUNT;
             RenderProgressionStudio();
         });
     });
@@ -722,22 +829,32 @@ function renderRightInspectorAndCurve(host)
     const colRaw = EscapeHtml(SystemsText('progression.inspector.colRaw'));
     const colWeight = EscapeHtml(SystemsText('progression.inspector.colWeight'));
     const colShare = EscapeHtml(SystemsText('progression.inspector.colShare'));
+    const bandText = cr
+        ? EscapeHtml(SystemsText('progression.inspector.bandFormula', { band: cr.band }))
+        : '';
+    const autoText = cr
+        ? EscapeHtml(
+            SystemsText(
+                'progression.inspector.autoFormula',
+                {
+                    hp: cr.effectiveHp,
+                    dmg: cr.avgDamage,
+                },
+            ),
+        )
+        : '';
     const crCardHtml = cr
         ? `
             <div class="sys-stat-cards" style="margin-bottom:8px">
                 <div class="sys-stat-card">
                     <span class="stat-label">${finalCrLbl}</span>
                     <span class="stat-value">${cr.cr}</span>
-                    <span class="stat-formula">
-                        ${EscapeHtml(SystemsText('progression.inspector.bandFormula', { band: cr.band }))}
-                    </span>
+                    <span class="stat-formula">${bandText}</span>
                 </div>
                 <div class="sys-stat-card">
                     <span class="stat-label">${autoCrLbl}</span>
                     <span class="stat-value">${cr.rawCr}</span>
-                    <span class="stat-formula">
-                        ${EscapeHtml(SystemsText('progression.inspector.autoFormula', { hp: cr.effectiveHp, dmg: cr.avgDamage }))}
-                    </span>
+                    <span class="stat-formula">${autoText}</span>
                 </div>
                 <div class="sys-stat-card">
                     <span class="stat-label">${overrideLbl}</span>
@@ -800,44 +917,60 @@ function renderRightInspectorAndCurve(host)
         </div>
     `;
 
-    const enemyItems = enemies.map(e => ({ id: e.id, label: e.name || e.id, meta: e.size || '' }));
+    const enemyItems = enemies.map(enemy => ({
+        id: enemy.id,
+        label: enemy.name || enemy.id,
+        meta: enemy.size || '',
+    }));
+    const initialIds = selected
+        ? [selected.id]
+        : [];
     const picker = CreateSearchableDropdown({
         doc: document,
         items: enemyItems,
-        initialIds: selected ? [selected.id] : [],
-        texts: { searchPlaceholder: SystemsText('progression.inspector.searchPlaceholder') },
-        config: { behavior: { multiSelect: false, showChips: false, showSelectAll: false } },
+        initialIds,
+        texts: {
+            searchPlaceholder: SystemsText('progression.inspector.searchPlaceholder'),
+        },
+        config: {
+            behavior: {
+                multiSelect: false,
+                showChips: false,
+                showSelectAll: false,
+            },
+        },
         onSelectionChange: ids =>
         {
-            if (ids[0])
+            if (ids[ZERO_COUNT])
             {
-                progState.selectedEnemyId = ids[0];
+                progState.selectedEnemyId = ids[ZERO_COUNT];
                 RenderProgressionStudio();
             }
         },
     });
     host.querySelector('#prog-enemy-picker').append(picker.node);
 
-    host.querySelector('#prog-cr-override')?.addEventListener('change', e =>
+    host.querySelector('#prog-cr-override')?.addEventListener('change', event =>
     {
         if (!selected)
         {
             return;
         }
         pushUndo();
-        if (e.target.value === '')
+        if (event.target.value === '')
         {
             delete progState.balanceLevels.overrides[selected.id];
         }
         else
         {
-            progState.balanceLevels.overrides[selected.id] = Number(e.target.value) || 0;
+            progState.balanceLevels.overrides[selected.id] = Number(event.target.value)
+                || ZERO_COUNT;
         }
         RenderProgressionStudio();
     });
-    host.querySelector('#prog-curve-pool')?.addEventListener('change', e =>
+    host.querySelector('#prog-curve-pool')?.addEventListener('change', event =>
     {
-        progState.curvePool = e.target.value;
+        progState.curvePool = event.target.value;
         RenderProgressionStudio();
     });
     host.querySelector('#prog-calibrate-combat')?.addEventListener('click', () =>
@@ -875,7 +1008,7 @@ function renderRightInspectorAndCurve(host)
 
 export async function RenderProgressionStudio()
 {
-    const root = document.getElementById('tab-progression');
+    const root = document.getElementById(PROG_PANEL.panelId);
     if (!root)
     {
         return;
@@ -975,11 +1108,11 @@ export async function RenderProgressionStudio()
     });
 
     const mainPane = root.querySelector('#prog-pane-main');
-    if (progState.subTab === 'encounters')
+    if (progState.subTab === PROG_UI.subTabIds.encounters)
     {
         renderEncountersSubView(mainPane);
     }
-    else if (progState.subTab === 'scaling')
+    else if (progState.subTab === PROG_UI.subTabIds.scaling)
     {
         renderScalingSubView(mainPane);
     }

@@ -1,0 +1,139 @@
+{
+  "$note": "Shared repo file paths, build steps, and serialization settings for Systems Studio save tools.",
+  "encoding": "utf8",
+  "jsonIndent": 2,
+  "errorPreviewChars": 500,
+  "safeFileIdPattern": "[^A-Za-z0-9_.-]",
+  "rewards": {
+    "balanceRewards": "content/source/balanceRewards.json",
+    "coreRewards": "games/ashenspire/packs/core/rewards.json",
+    "moduleRewards": "engine/modules/rewards/defaults.json",
+    "rebuildSteps": [
+      [
+        "tools/content-build.mjs"
+      ],
+      [
+        "tools/game-config.mjs",
+        "build"
+      ]
+    ]
+  },
+  "progression": {
+    "balanceLevels": "content/source/balanceLevels.json",
+    "charactersDefaults": "engine/modules/characters/defaults.json",
+    "encounterFiles": [
+      "content/source/wealdEncounters.json",
+      "content/source/marchesEncounters.json",
+      "content/source/reachEncounters.json"
+    ],
+    "rebuildSteps": [
+      [
+        "tools/content-build.mjs"
+      ],
+      [
+        "tools/game-config.mjs",
+        "build"
+      ],
+      [
+        "tools/derived-tables.mjs"
+      ]
+    ]
+  },
+  "uiLayout": {
+    "screensDir": "games/ashenspire/ui/screens",
+    "componentsDir": "engine/ui/components",
+    "commandsPath": "engine/ui/commands.json",
+    "screenLayoutsPath": "content/config/ui/presentation/screenLayouts.json",
+    "rebuildSteps": [
+      [
+        "tools/ui-validate.mjs"
+      ],
+      [
+        "tools/config-build.mjs"
+      ],
+      [
+        "tools/hud-layout-css.mjs"
+      ]
+    ]
+  },
+  "attributeMigration": {
+    "backupDir": ".studio-projects/backups",
+    "backupIdPrefix": "attr-migration-",
+    "safeBackupIdPattern": "[^A-Za-z0-9_-]",
+    "errorPreviewChars": 600,
+    "jsonExtension": ".json",
+    "ignoredPrefix": "_",
+    "cliFlags": {
+      "apply": "--apply",
+      "restore": "--restore"
+    },
+    "studioBundle": {
+      "attributes": "content/source/attributes.json",
+      "derivedStatRules": "content/source/derivedStatRules.json",
+      "attributeRules": "content/source/attributeRules.json",
+      "creationModes": "content/source/creationModes.json",
+      "coreStats": "games/ashenspire/packs/core/stats.json",
+      "charactersDefaults": "engine/modules/characters/defaults.json"
+    },
+    "staticPaths": [
+      "content/source/attributes.json",
+      "content/source/attributeRules.json",
+      "content/source/creationModes.json",
+      "content/source/derivedStatRules.json",
+      "content/source/balanceClassLevelBonus.json",
+      "content/source/balanceSkill.json",
+      "content/source/balanceLevelUp.json",
+      "content/source/balanceProgression.json",
+      "content/source/spellTraditions.json",
+      "content/source/fixCoreMechanics.json",
+      "content/source/act1Enemies.json",
+      "content/source/act2Enemies.json",
+      "content/source/act3Enemies.json",
+      "content/source/equipmentRequirements.csv",
+      "content/source/equipMods.csv",
+      "content/source/weapons.csv",
+      "content/source/outfits.csv",
+      "content/source/equipmentTypes.json",
+      "content/source/itemProperties.json",
+      "content/source/itemUpgradeChanges.csv",
+      "content/source/scoring.json",
+      "games/ashenspire/packs/core/stats.json",
+      "games/ashenspire/packs/core/characters.json",
+      "games/ashenspire/packs/core/gear.json",
+      "games/ashenspire/packs/core/cards.json",
+      "games/ashenspire/packs/core/enemyCards.json",
+      "games/ashenspire/packs/core/enemyRelics.json",
+      "games/ashenspire/templates.json",
+      "engine/modules/cards/defaults.json",
+      "engine/modules/characters/defaults.json",
+      "engine/modules/gear/defaults.json"
+    ],
+    "dynamicFolders": [
+      "content/source/cards",
+      "games/ashenspire/packs/core/characters",
+      "games/ashenspire/packs/core/enemies"
+    ],
+    "rebuildSteps": [
+      [
+        "tools/content-build.mjs"
+      ],
+      [
+        "tools/character-sheets.mjs",
+        "--write"
+      ],
+      [
+        "tools/game-config.mjs",
+        "build"
+      ],
+      [
+        "tools/derived-tables.mjs"
+      ],
+      [
+        "tools/combat-power-report.mjs"
+      ],
+      [
+        "tools/level-lists.mjs"
+      ]
+    ]
+  }
+}

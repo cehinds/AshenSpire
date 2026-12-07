@@ -325,6 +325,17 @@
   "tabs": {
     "all": "all"
   },
+  "sectionKeys": {
+    "identity": "identity",
+    "stats": "stats",
+    "loadout": "loadout",
+    "deck": "deck",
+    "enemy": "enemy",
+    "sprites": "sprites"
+  },
+  "selectors": {
+    "sectionDataAttr": "data-ci-section"
+  },
   "combatScalingChannels": {
     "physical": {
       "ruleId": "ar",
@@ -449,7 +460,25 @@
     "ward": "ward",
     "openingHand": "openingHand",
     "draw": "draw",
-    "handSize": "handSize"
+    "handSize": "handSize",
+    "physical": "ar",
+    "block": "dr",
+    "magic": "pr"
+  },
+  "combatChannelFallbacks": {
+    "ar": [
+      "might",
+      "strength"
+    ],
+    "dr": [
+      "agility",
+      "dexterity"
+    ],
+    "pr": [
+      "mind",
+      "intelligence",
+      "wisdom"
+    ]
   },
   "slots": {
     "mainHand": "mainHand",
@@ -601,6 +630,7 @@
     "fallbackEnemyHpPerLevel": 12,
     "fallbackEnemyHpBaseMin": 20,
     "fallbackEnemyHpBaseMax": 25,
+    "rangePairLength": 2,
     "fallbackSpBase": 3,
     "fallbackMpBase": 1,
     "fallbackHandBase": 3,

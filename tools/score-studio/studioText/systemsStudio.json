@@ -45,6 +45,7 @@
     },
     "editor": {
       "emptyState": "Select or create an attribute to edit.",
+      "defaultCustomSense": "Custom dynamic attribute.",
       "attributeId": "Attribute ID",
       "displayName": "Display Name",
       "shortLabel": "Short Label",
@@ -56,13 +57,72 @@
       "formulasHeading": "Passive Stat & Formula Bindings (derivedStatRules.json)",
       "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)"
     },
+    "ruleBuilder": {
+      "doLabel": "DO",
+      "addLabel": "+ Add Triggered Rule",
+      "cardType": "Card Type",
+      "cardTypeSpell": "Spell",
+      "cardTypeAttack": "Attack",
+      "cardTypeSkill": "Skill",
+      "cardTypePower": "Power",
+      "minStat": "Min {short}",
+      "cardTag": "Card Tag",
+      "cardTagPlaceholder": "e.g. fire",
+      "perTurn": "/Turn",
+      "perCombat": "/Fight",
+      "target": "Target",
+      "targetSelf": "Self",
+      "targetEnemy": "Enemy",
+      "targetAllEnemies": "All Enemies",
+      "targetRandomEnemy": "Random Enemy",
+      "scaleByStat": "Scale × {short}",
+      "scale": "Scale",
+      "flat": "+Flat",
+      "defaultRuleName": "{label} Trigger",
+      "presetSpellBlockLabel": "+ Spell -> Block = Stat",
+      "presetSpellBlockName": "Spell -> Block equal to {label}"
+    },
     "formulas": {
       "colDerivedStat": "Derived Stat",
       "colBase": "Base",
       "colPerLevel": "/Lvl",
       "colRound": "Round",
       "colMin": "Min",
-      "colMax": "Max"
+      "colMax": "Max",
+      "rowLabels": {
+        "ar": "Damage Bonus (Physical / Attack)",
+        "pr": "Damage Bonus (Spell / Magic)",
+        "dr": "Block Bonus (Defense)",
+        "hp": "Max HP",
+        "mana": "Max MP",
+        "stamina": "Max SP / Turn",
+        "poise": "Poise",
+        "ward": "Ward",
+        "draw": "Draw / Turn",
+        "openingHand": "Opening Hand",
+        "handSize": "Max Hand Size"
+      }
+    },
+    "triggerEvents": {
+      "cardPlayed": "Card Played",
+      "playerTurnStart": "Turn Start",
+      "playerTurnEnd": "Turn End",
+      "damageDealt": "Damage Dealt",
+      "hpLost": "Damage Taken (HP Lost)",
+      "blockGained": "Block Gained",
+      "enemyDied": "Enemy Killed",
+      "combatStart": "Combat Start",
+      "statusApplied": "Status Applied"
+    },
+    "triggerOps": {
+      "block": "Gain Block",
+      "damage": "Deal Damage",
+      "heal": "Heal HP",
+      "restoreMana": "Gain Mana",
+      "restoreStamina": "Gain Stamina",
+      "draw": "Draw Cards",
+      "applyStatus": "Apply Status",
+      "changeAttribute": "Change Attribute"
     },
     "calculator": {
       "heading": "Live Stat & Combat Calculator",
@@ -139,7 +199,10 @@
       "selectTable": "Select Table...",
       "minLabel": "Min",
       "maxLabel": "Max",
-      "choicesLabel": "Choices"
+      "choicesLabel": "Choices",
+      "infPlaceholder": "Inf",
+      "defaultRuleName": "Reward Rule {index}",
+      "newRuleDefaultName": "Elite Bonus Drop"
     },
     "tables": {
       "heading": "Named Loot Tables ({count})",
@@ -169,7 +232,8 @@
       "addTableButton": "+ Bonus Loot Table",
       "deleteOverrideButton": "Delete Override",
       "guaranteedPrefix": "Guaranteed:",
-      "bonusPrefix": "Bonus ({pct}%):"
+      "bonusPrefix": "Bonus ({pct}%):",
+      "customBadge": "custom"
     },
     "basePools": {
       "heading": "Base Reward Pools, Cinders & Pity",
@@ -253,9 +317,13 @@
     "tuneSquadLabel": "Tune Squad Size",
     "tuneSquadTip": "When stat clamps aren't enough, add or trim minions within floor min/max enemy bounds",
     "batchAutoAdjust": "Batch Auto-Adjust Unlocked",
+    "batchAdjustedBadge": "Adjusted {count} encounters",
+    "batchLockedBadge": "Protected {count} locked encounters (Bosses untouched)",
     "scaling": {
       "modeAHeading": "Mode A: Floor / Act / Step Scaling (characters/defaults.json)",
       "levelRangeMode": "Level Range Mode",
+      "rangeClampOption": "clamp (respect enemy levelProfile)",
+      "rangeActTableOption": "actTable (table level alone)",
       "floorsPerStep": "Floors Per Step",
       "hpPerStep": "HP Per Step (fraction)",
       "bossSteps": "Boss Steps",

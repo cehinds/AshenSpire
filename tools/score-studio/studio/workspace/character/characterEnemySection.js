@@ -94,7 +94,12 @@ function numberField(labelText, value, onChange)
     return wrap;
 }
 
-function selectField(labelText, values, current, onChange)
+function selectField(
+    labelText,
+    values,
+    current,
+    onChange,
+)
 {
     const wrap = El(tags.div, classes.field);
     const select = El(tags.select, classes.select);
@@ -126,14 +131,19 @@ function buildProfileBlock(character)
     const profile = character.enemyProfile;
     const grid = El(tags.div, classes.fieldGrid);
     grid.append(
-        selectField(TextOf(eKeys.tier), tiers, profile.tier, (val) =>
-        {
-            PatchCharacter(character.id, (d) =>
+        selectField(
+            TextOf(eKeys.tier),
+            tiers,
+            profile.tier,
+            (val) =>
             {
-                d.enemyProfile.tier = val;
-                d.tier = val;
-            });
-        }),
+                PatchCharacter(character.id, (d) =>
+                {
+                    d.enemyProfile.tier = val;
+                    d.tier = val;
+                });
+            },
+        ),
         numberField(TextOf(eKeys.poiseMax), profile.poiseMax, (val) =>
         {
             PatchCharacter(character.id, (d) =>
@@ -159,7 +169,12 @@ function buildProfileBlock(character)
     return grid;
 }
 
-function buildMoveRow(characterId, move, index, choices)
+function buildMoveRow(
+    characterId,
+    move,
+    index,
+    choices,
+)
 {
     const card = El(tags.div, [classes.enemyMoveCard, classes.enemyRow].join(separators.space));
     const updateMove = (mutator) => PatchCharacter(characterId, (draft) =>
@@ -240,7 +255,12 @@ function buildMoveRow(characterId, move, index, choices)
     {
         m.maxConsecutive = Math.max(1, Number(streakInput.value) || 1);
     }));
-    nums.append(intentSelect, dmgInput, weightInput, streakInput);
+    nums.append(
+        intentSelect,
+        dmgInput,
+        weightInput,
+        streakInput,
+    );
     card.append(top, nums);
     if (cardDef)
     {
@@ -259,18 +279,22 @@ function buildMovesBlock(character)
     const head = El(tags.div, classes.statGroupHead);
     head.append(
         El(tags.span, classes.fieldLabel, TextOf(eKeys.movesTitle)),
-        ActionButton(TextOf(eKeys.addMove), classes.ctlBtn, () => PatchCharacter(character.id, (d) =>
-        {
-            d.enemyProfile.moves.push({
-                cardId: strings.empty,
-                intent: strings.defaultIntent,
-                damage: 0,
-                block: 0,
-                effects: strings.empty,
-                weight: defaults.moveWeight,
-                maxConsecutive: defaults.moveMaxConsecutive,
-            });
-        })),
+        ActionButton(
+            TextOf(eKeys.addMove),
+            classes.ctlBtn,
+            () => PatchCharacter(character.id, (d) =>
+            {
+                d.enemyProfile.moves.push({
+                    cardId: strings.empty,
+                    intent: strings.defaultIntent,
+                    damage: 0,
+                    block: 0,
+                    effects: strings.empty,
+                    weight: defaults.moveWeight,
+                    maxConsecutive: defaults.moveMaxConsecutive,
+                });
+            }),
+        ),
     );
     const table = El(tags.div, classes.enemyTable);
     const moves = character.enemyProfile.moves ?? [];
@@ -289,13 +313,26 @@ function buildMovesBlock(character)
             El(tags.span, classes.fieldLabel, TextOf(eKeys.moveMaxConsecutive)),
         );
         table.append(colHead);
-        moves.forEach((move, idx) => table.append(buildMoveRow(character.id, move, idx, choices)));
+        moves.forEach((move, idx) =>
+        {
+            table.append(buildMoveRow(
+                character.id,
+                move,
+                idx,
+                choices,
+            ));
+        });
     }
     wrap.append(head, table);
     return wrap;
 }
 
-function inlineSelect(values, current, labelText, onChange)
+function inlineSelect(
+    values,
+    current,
+    labelText,
+    onChange,
+)
 {
     const select = El(tags.select, classes.select);
     select.setAttribute(attributes.ariaLabel, labelText);
@@ -316,13 +353,17 @@ function buildWeaknessesBlock(character)
     const head = El(tags.div, classes.statGroupHead);
     head.append(
         El(tags.span, classes.fieldLabel, TextOf(eKeys.weaknessesTitle)),
-        ActionButton(TextOf(eKeys.addWeakness), classes.ctlBtn, () => PatchCharacter(character.id, (d) =>
-        {
-            d.enemyProfile.weaknesses.push({
-                to: strings.empty,
-                effect: strings.empty,
-            });
-        })),
+        ActionButton(
+            TextOf(eKeys.addWeakness),
+            classes.ctlBtn,
+            () => PatchCharacter(character.id, (d) =>
+            {
+                d.enemyProfile.weaknesses.push({
+                    to: strings.empty,
+                    effect: strings.empty,
+                });
+            }),
+        ),
     );
     const list = El(tags.div, classes.enemyTable);
     const items = character.enemyProfile.weaknesses ?? [];
@@ -362,10 +403,15 @@ function buildWeaknessesBlock(character)
                     d.enemyProfile.weaknesses[index].effect = val;
                 }),
             ),
-            ActionButton(glyphs.remove, classes.iconBtn, () => PatchCharacter(character.id, (d) =>
-            {
-                d.enemyProfile.weaknesses.splice(index, 1);
-            }), TextOf(eKeys.remove)),
+            ActionButton(
+                glyphs.remove,
+                classes.iconBtn,
+                () => PatchCharacter(character.id, (d) =>
+                {
+                    d.enemyProfile.weaknesses.splice(index, 1);
+                }),
+                TextOf(eKeys.remove),
+            ),
         );
         list.append(row);
     });
@@ -382,20 +428,33 @@ function buildArcaneBlock(character)
     const onBreakField = El(tags.div, classes.fieldFull);
     onBreakField.append(
         El(tags.label, classes.fieldLabel, TextOf(eKeys.arcaneOnBreak)),
-        textInput(arcane.onBreak, TextOf(eKeys.arcaneOnBreak), (val) => PatchCharacter(character.id, (d) =>
-        {
-            d.enemyProfile.arcaneExposure.onBreak = val;
-        })),
+        textInput(
+            arcane.onBreak,
+            TextOf(eKeys.arcaneOnBreak),
+            (val) => PatchCharacter(character.id, (d) =>
+            {
+                d.enemyProfile.arcaneExposure.onBreak = val;
+            }),
+        ),
     );
     grid.append(
-        numberField(TextOf(eKeys.arcaneThreshold), arcane.threshold, (val) => PatchCharacter(character.id, (d) =>
-        {
-            d.enemyProfile.arcaneExposure.threshold = Math.max(0, val);
-        })),
-        selectField(TextOf(eKeys.arcaneMode), arcaneModes, arcane.mode, (val) => PatchCharacter(character.id, (d) =>
-        {
-            d.enemyProfile.arcaneExposure.mode = val;
-        })),
+        numberField(
+            TextOf(eKeys.arcaneThreshold),
+            arcane.threshold,
+            (val) => PatchCharacter(character.id, (d) =>
+            {
+                d.enemyProfile.arcaneExposure.threshold = Math.max(0, val);
+            }),
+        ),
+        selectField(
+            TextOf(eKeys.arcaneMode),
+            arcaneModes,
+            arcane.mode,
+            (val) => PatchCharacter(character.id, (d) =>
+            {
+                d.enemyProfile.arcaneExposure.mode = val;
+            }),
+        ),
         onBreakField,
     );
     wrap.append(grid);
@@ -405,8 +464,9 @@ function buildArcaneBlock(character)
 function buildEnemyCrCard(character)
 {
     const levelsCfg = studioRegistries.balance?.levels || {};
-    const hpMin = character.level * defaults.fallbackEnemyHpPerLevel + defaults.fallbackEnemyHpBaseMin;
-    const hpMax = character.level * defaults.fallbackEnemyHpPerLevel + defaults.fallbackEnemyHpBaseMax;
+    const hpPerLevel = defaults.fallbackEnemyHpPerLevel;
+    const hpMin = character.level * hpPerLevel + defaults.fallbackEnemyHpBaseMin;
+    const hpMax = character.level * hpPerLevel + defaults.fallbackEnemyHpBaseMax;
     const enemyDef = studioRegistries.enemies?.has?.(character.id)
         ? studioRegistries.enemies.get(character.id)
         : {
@@ -419,9 +479,17 @@ function buildEnemyCrCard(character)
     const cr = ComputeEnemyCR(enemyDef, levelsCfg, { level: character.level });
     const card = El(tags.div, classes.liveCard);
     const head = El(tags.div, classes.liveCardHead);
+    const crTitle = TextOf(eKeys.crTitle, {
+        cr: cr.cr,
+        band: cr.band,
+    });
     head.append(
-        El(tags.span, classes.fieldLabel, TextOf(eKeys.crTitle, { cr: cr.cr, band: cr.band })),
-        ActionButton(TextOf(eKeys.editInCr), classes.ctlBtn, () => RevealPane(panes.progression)),
+        El(tags.span, classes.fieldLabel, crTitle),
+        ActionButton(
+            TextOf(eKeys.editInCr),
+            classes.ctlBtn,
+            () => RevealPane(panes.progression),
+        ),
     );
     const summaryText = TextOf(eKeys.crSummary, {
         rawCr: cr.rawCr,
@@ -450,9 +518,12 @@ function buildEnemyDropsCard(character)
         return card;
     }
     const parts = [];
-    if (Array.isArray(drops.cinders) && drops.cinders.length === 2)
+    if (Array.isArray(drops.cinders) && drops.cinders.length === defaults.rangePairLength)
     {
-        parts.push(TextOf(eKeys.dropsCinders, { min: drops.cinders[0], max: drops.cinders[1] }));
+        parts.push(TextOf(eKeys.dropsCinders, {
+            min: drops.cinders[0],
+            max: drops.cinders[1],
+        }));
     }
     if (Array.isArray(drops.guaranteed) && drops.guaranteed.length)
     {
@@ -462,9 +533,10 @@ function buildEnemyDropsCard(character)
     {
         parts.push(TextOf(eKeys.dropsBonus, { count: drops.bonus.length }));
     }
+    const summaryText = parts.join(separators.middleDot) || TextOf(eKeys.dropsCustom);
     card.append(
         head,
-        El(tags.span, classes.muted, parts.join(separators.middleDot) || TextOf(eKeys.dropsCustom)),
+        El(tags.span, classes.muted, summaryText),
     );
     return card;
 }
@@ -475,12 +547,17 @@ export function BuildEnemySection(character)
     const meta = [character.enemyProfile.tier, character.enemyProfile.size]
         .filter(Boolean)
         .join(separators.comma);
-    return SectionCard(secKeys.enemy, TextOf(secKeys.enemy), meta, [
-        buildEnemyCrCard(character),
-        buildEnemyDropsCard(character),
-        buildProfileBlock(character),
-        buildMovesBlock(character),
-        buildWeaknessesBlock(character),
-        buildArcaneBlock(character),
-    ]);
+    return SectionCard(
+        secKeys.enemy,
+        TextOf(secKeys.enemy),
+        meta,
+        [
+            buildEnemyCrCard(character),
+            buildEnemyDropsCard(character),
+            buildProfileBlock(character),
+            buildMovesBlock(character),
+            buildWeaknessesBlock(character),
+            buildArcaneBlock(character),
+        ],
+    );
 }

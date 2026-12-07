@@ -36,51 +36,36 @@ import {
 } from './kit/systemsFocus.js';
 
 const ATTR_PANEL = Object.freeze(systemsConfig.panels.attributes);
-const { chrome: SYS_CHROME, toastLevels: TOAST_LEVELS, emptyCount: ZERO_COUNT } = systemsConfig;
+const {
+    chrome: SYS_CHROME,
+    toastLevels: TOAST_LEVELS,
+    emptyCount: ZERO_COUNT,
+    endpoints: SYS_ENDPOINTS,
+    http: SYS_HTTP,
+    classIds: CLASS_IDS,
+    attributeDefaults: ATTR_DEFAULTS,
+} = systemsConfig;
+const JSON_HEADERS = Object.freeze({
+    [SYS_HTTP.contentTypeHeader]: SYS_HTTP.jsonMime,
+});
 const MIG_ID_SANITIZE_REGEX = new RegExp(attributeMigrationConfig.idSanitizePattern, 'g');
 const SOURCE_SPLIT_REGEX = new RegExp(attributeMigrationConfig.sourceSplitPattern);
 
-const DERIVED_ROW_LABELS = Object.freeze([
-    { id: 'ar', label: 'Damage Bonus (Physical / Attack)' },
-    { id: 'pr', label: 'Damage Bonus (Spell / Magic)' },
-    { id: 'dr', label: 'Block Bonus (Defense)' },
-    { id: 'hp', label: 'Max HP' },
-    { id: 'mana', label: 'Max MP' },
-    { id: 'stamina', label: 'Max SP / Turn' },
-    { id: 'poise', label: 'Poise' },
-    { id: 'ward', label: 'Ward' },
-    { id: 'draw', label: 'Draw / Turn' },
-    { id: 'openingHand', label: 'Opening Hand' },
-    { id: 'handSize', label: 'Max Hand Size' },
-]);
+const DERIVED_ROW_LABELS = Object.freeze(
+    ATTR_DEFAULTS.derivedRowIds.map(id => ({
+        id,
+        label: SystemsText(`attributes.formulas.rowLabels.${id}`),
+    })),
+);
 
 const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
     id,
-    label: {
-        cardPlayed: 'Card Played',
-        playerTurnStart: 'Turn Start',
-        playerTurnEnd: 'Turn End',
-        damageDealt: 'Damage Dealt',
-        hpLost: 'Damage Taken (HP Lost)',
-        blockGained: 'Block Gained',
-        enemyDied: 'Enemy Killed',
-        combatStart: 'Combat Start',
-        statusApplied: 'Status Applied',
-    }[id] || id,
+    label: SystemsText(`attributes.triggerEvents.${id}`),
 }));
 
 const TRIGGER_OP_OPTIONS = ATTRIBUTE_TRIGGER_OPS.map(id => ({
     id,
-    label: {
-        block: 'Gain Block',
-        damage: 'Deal Damage',
-        heal: 'Heal HP',
-        restoreMana: 'Gain Mana',
-        restoreStamina: 'Gain Stamina',
-        draw: 'Draw Cards',
-        applyStatus: 'Apply Status',
-        changeAttribute: 'Change Attribute',
-    }[id] || id,
+    label: SystemsText(`attributes.triggerOps.${id}`),
 }));
 
 const attrState = {
@@ -98,8 +83,8 @@ const attrState = {
     undoStack: [],
     redoStack: [],
     lastBackupId: null,
-    calcClass: 'reaver',
-    calcLevel: 1,
+    calcClass: ATTR_DEFAULTS.defaultCalcClass,
+    calcLevel: ATTR_DEFAULTS.defaultCalcLevel,
     calcAttrs: {},
     migrationDraft: null,
     migrationPreview: null,
@@ -165,7 +150,7 @@ async function loadFromServer()
 {
     try
     {
-        const response = await fetch('/__studio/attributes/config');
+        const response = await fetch(SYS_ENDPOINTS.attributesConfig);
         if (!response.ok)
         {
             throw new Error(`HTTP ${response.status}`);
@@ -173,8 +158,19 @@ async function loadFromServer()
         const data = await response.json();
         attrState.writable = data.writable !== false;
         attrState.attributes = Clone(data.attributes || []);
-        attrState.derivedStatRules = Clone(data.derivedStatRules || { rulesetVersion: 9, defaults: { perLevel: 0 }, rules: {} });
-        attrState.attributeRules = Clone(data.attributeRules || { defaultMode: 'lean', presets: {} });
+        attrState.derivedStatRules = Clone(
+            data.derivedStatRules || {
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+                defaults: { perLevel: 0 },
+                rules: {},
+            },
+        );
+        attrState.attributeRules = Clone(
+            data.attributeRules || {
+                defaultMode: ATTR_DEFAULTS.defaultRuleMode,
+                presets: {},
+            },
+        );
         attrState.creationModes = Clone(data.creationModes || []);
         attrState.coreStats = Clone(data.coreStats || null);
         attrState.charactersDefaults = Clone(data.charactersDefaults || null);
@@ -228,20 +224,29 @@ function syncCoreStatsAndDefaults()
         attrState.coreStats.levelGains = gains;
         if (Number.isFinite(rules.hp?.base))
         {
-            attrState.coreStats.poolBases = { ...(attrState.coreStats.poolBases || {}), hp: rules.hp.base };
+            attrState.coreStats.poolBases = {
+                ...(attrState.coreStats.poolBases || {}),
+                hp: rules.hp.base,
+            };
         }
         if (Number.isFinite(rules.mana?.base))
         {
-            attrState.coreStats.poolBases = { ...(attrState.coreStats.poolBases || {}), mana: rules.mana.base };
+            attrState.coreStats.poolBases = {
+                ...(attrState.coreStats.poolBases || {}),
+                mana: rules.mana.base,
+            };
         }
         if (Number.isFinite(rules.stamina?.base))
         {
-            attrState.coreStats.poolBases = { ...(attrState.coreStats.poolBases || {}), stamina: rules.stamina.base };
+            attrState.coreStats.poolBases = {
+                ...(attrState.coreStats.poolBases || {}),
+                stamina: rules.stamina.base,
+            };
         }
     }
     if (attrState.charactersDefaults?.statRules)
     {
-        for (const [poolKey, ruleKey] of [['hp', 'hp'], ['mp', 'mana'], ['sp', 'stamina']])
+        for (const [poolKey, ruleKey] of ATTR_DEFAULTS.poolRulePairs)
         {
             const row = rules[ruleKey];
             if (!row)
@@ -256,7 +261,8 @@ function syncCoreStatsAndDefaults()
                     nextRow[id] = row[id];
                 }
             }
-            nextRow.perLevel = row.perLevel ?? attrState.charactersDefaults.statRules[poolKey]?.perLevel ?? 0;
+            const existingPerLevel = attrState.charactersDefaults.statRules[poolKey]?.perLevel;
+            nextRow.perLevel = row.perLevel ?? existingPerLevel ?? 0;
             attrState.charactersDefaults.statRules[poolKey] = nextRow;
         }
     }
@@ -267,12 +273,15 @@ async function saveToRepo()
     syncCoreStatsAndDefaults();
     try
     {
-        const response = await fetch('/__studio/attributes/config', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        const response = await fetch(SYS_ENDPOINTS.attributesConfig, {
+            method: SYS_HTTP.methodPost,
+            headers: JSON_HEADERS,
             body: JSON.stringify({
                 attributes: attrState.attributes,
-                derivedStatRules: { ...attrState.derivedStatRules, rulesetVersion: 9 },
+                derivedStatRules: {
+                    ...attrState.derivedStatRules,
+                    rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+                },
                 attributeRules: attrState.attributeRules,
                 coreStats: attrState.coreStats,
                 charactersDefaults: attrState.charactersDefaults,
@@ -324,17 +333,27 @@ function renderListPane(host)
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `sys-list-item${attr.id === attrState.selectedId ? ' is-selected' : ''}`;
-        const triggerCount = Array.isArray(attr.triggeredRules) ? attr.triggeredRules.length : 0;
+        const triggerCount = Array.isArray(attr.triggeredRules)
+            ? attr.triggeredRules.length
+            : ZERO_COUNT;
+        const swatchColor = EscapeHtml(attr.color || ATTR_DEFAULTS.defaultSwatchColor);
+        const ruleKey = triggerCount > attributeMigrationConfig.orderStep
+            ? 'attributes.list.rulePlural'
+            : 'attributes.list.ruleSingular';
+        const ruleBadgeText = EscapeHtml(SystemsText(ruleKey, { count: triggerCount }));
+        const triggerBadge = triggerCount
+            ? `<span class="sys-badge ${SYS_CHROME.badgeOkClass}">${ruleBadgeText}</span>`
+            : '';
         btn.innerHTML = `
             <span style="display:flex;align-items:center;gap:8px;min-width:0">
-                <span class="sys-swatch" style="background:${EscapeHtml(attr.color || '#d9b25f')}"></span>
+                <span class="sys-swatch" style="background:${swatchColor}"></span>
                 <span>
                     <strong>${EscapeHtml(attr.label)}</strong>
                     <span class="studio-muted">(${EscapeHtml(attr.shortLabel)})</span>
                 </span>
             </span>
             <span style="display:flex;align-items:center;gap:4px">
-                ${triggerCount ? `<span class="sys-badge is-ok">${triggerCount} rule${triggerCount > 1 ? 's' : ''}</span>` : ''}
+                ${triggerBadge}
                 <span class="studio-muted">#${attr.order}</span>
             </span>
         `;
@@ -349,18 +368,18 @@ function renderListPane(host)
     host.querySelector('#attr-btn-add').addEventListener('click', () =>
     {
         pushUndo();
-        const nextNum = attrState.attributes.length + 1;
-        const id = `stat${nextNum}`;
+        const nextNum = attrState.attributes.length + attributeMigrationConfig.orderStep;
+        const id = `${attributeMigrationConfig.newRowIdPrefix}${nextNum}`;
         attrState.attributes.push({
             id,
-            label: `Stat ${nextNum}`,
-            shortLabel: `ST${nextNum}`,
+            label: `${attributeMigrationConfig.newRowLabelPrefix}${nextNum}`,
+            shortLabel: `${attributeMigrationConfig.newRowShortPrefix}${nextNum}`,
             order: nextNum,
-            disclosure: 'face',
-            sense: 'Custom dynamic attribute.',
-            icon: 'spark',
-            color: '#c9a227',
-            startingValue: 1,
+            disclosure: attributeMigrationConfig.disclosure,
+            sense: SystemsText('attributes.editor.defaultCustomSense'),
+            icon: attributeMigrationConfig.icon,
+            color: ATTR_DEFAULTS.defaultSwatchColor,
+            startingValue: attributeMigrationConfig.startingValue,
             triggeredRules: [],
         });
         attrState.selectedId = id;
@@ -545,7 +564,11 @@ function renderEditorPane(host)
         delete attrState.calcAttrs[oldId];
     });
     bindField('#attr-edit-label', val => { selected.label = val.trim() || selected.id; });
-    bindField('#attr-edit-short', val => { selected.shortLabel = val.trim().toUpperCase() || selected.id.slice(0, 3).toUpperCase(); });
+    bindField('#attr-edit-short', val =>
+    {
+        const fallback = selected.id.slice(0, attributeMigrationConfig.shortLabelLength);
+        selected.shortLabel = (val.trim() || fallback).toUpperCase();
+    });
     bindField('#attr-edit-start', val => { selected.startingValue = Number(val) || 0; });
     bindField('#attr-edit-icon', val => { selected.icon = val.trim(); });
     bindField('#attr-edit-color', val => { selected.color = val; });
@@ -559,66 +582,137 @@ function renderEditorPane(host)
         schema: {
             whenOptions: TRIGGER_EVENT_OPTIONS,
             doOptions: TRIGGER_OP_OPTIONS,
-            doLabel: 'DO',
-            addLabel: '+ Add Triggered Rule',
+            doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
+            addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
             ifFields: [
                 {
                     key: 'cardType',
-                    label: 'Card Type',
+                    label: SystemsText('attributes.ruleBuilder.cardType'),
                     type: 'select',
                     options: [
-                        { id: 'spell', label: 'Spell' },
-                        { id: 'attack', label: 'Attack' },
-                        { id: 'skill', label: 'Skill' },
-                        { id: 'power', label: 'Power' },
+                        { id: 'spell', label: SystemsText('attributes.ruleBuilder.cardTypeSpell') },
+                        {
+                            id: 'attack',
+                            label: SystemsText('attributes.ruleBuilder.cardTypeAttack'),
+                        },
+                        { id: 'skill', label: SystemsText('attributes.ruleBuilder.cardTypeSkill') },
+                        { id: 'power', label: SystemsText('attributes.ruleBuilder.cardTypePower') },
                     ],
                 },
-                { key: 'minAttribute', label: `Min ${selected.shortLabel}`, type: 'number', min: 0, max: 99 },
-                { key: 'cardTag', label: 'Card Tag', type: 'text', placeholder: 'e.g. fire' },
+                {
+                    key: 'minAttribute',
+                    label: SystemsText(
+                        'attributes.ruleBuilder.minStat',
+                        { short: selected.shortLabel },
+                    ),
+                    type: 'number',
+                    min: 0,
+                    max: 99,
+                },
+                {
+                    key: 'cardTag',
+                    label: SystemsText('attributes.ruleBuilder.cardTag'),
+                    type: 'text',
+                    placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
+                },
             ],
             limitFields: [
-                { key: 'perTurn', label: '/Turn', min: 1, max: 99 },
-                { key: 'perCombat', label: '/Fight', min: 1, max: 99 },
+                {
+                    key: 'perTurn',
+                    label: SystemsText('attributes.ruleBuilder.perTurn'),
+                    min: 1,
+                    max: 99,
+                },
+                {
+                    key: 'perCombat',
+                    label: SystemsText('attributes.ruleBuilder.perCombat'),
+                    min: 1,
+                    max: 99,
+                },
             ],
             doFields: [
                 {
                     key: 'target',
-                    label: 'Target',
+                    label: SystemsText('attributes.ruleBuilder.target'),
                     type: 'select',
                     defaultValue: 'self',
                     options: [
-                        { id: 'self', label: 'Self' },
-                        { id: 'enemy', label: 'Enemy' },
-                        { id: 'allEnemies', label: 'All Enemies' },
-                        { id: 'randomEnemy', label: 'Random Enemy' },
+                        { id: 'self', label: SystemsText('attributes.ruleBuilder.targetSelf') },
+                        { id: 'enemy', label: SystemsText('attributes.ruleBuilder.targetEnemy') },
+                        {
+                            id: 'allEnemies',
+                            label: SystemsText('attributes.ruleBuilder.targetAllEnemies'),
+                        },
+                        {
+                            id: 'randomEnemy',
+                            label: SystemsText('attributes.ruleBuilder.targetRandomEnemy'),
+                        },
                     ],
                 },
-                { key: 'scaleByAttribute', label: `Scale × ${selected.shortLabel}`, type: 'boolean', defaultValue: true },
-                { key: 'scale', label: 'Scale', type: 'number', min: 0, max: 20, step: 0.5, defaultValue: 1 },
-                { key: 'flat', label: '+Flat', type: 'number', min: -99, max: 99, step: 1, defaultValue: 0 },
+                {
+                    key: 'scaleByAttribute',
+                    label: SystemsText(
+                        'attributes.ruleBuilder.scaleByStat',
+                        { short: selected.shortLabel },
+                    ),
+                    type: 'boolean',
+                    defaultValue: true,
+                },
+                {
+                    key: 'scale',
+                    label: SystemsText('attributes.ruleBuilder.scale'),
+                    type: 'number',
+                    min: 0,
+                    max: 20,
+                    step: 0.5,
+                    defaultValue: 1,
+                },
+                {
+                    key: 'flat',
+                    label: SystemsText('attributes.ruleBuilder.flat'),
+                    type: 'number',
+                    min: -99,
+                    max: 99,
+                    step: 1,
+                    defaultValue: 0,
+                },
             ],
             defaultRule: () => ({
                 id: `${selected.id}_rule_${Date.now()}`,
-                name: `${selected.label} Trigger`,
+                name: SystemsText(
+                    'attributes.ruleBuilder.defaultRuleName',
+                    { label: selected.label },
+                ),
                 enabled: true,
                 when: 'cardPlayed',
                 if: { cardType: 'spell' },
                 limit: {},
                 odds: { chancePct: 100 },
-                do: [{ op: 'block', target: 'self', scaleByAttribute: true, scale: 1, flat: 0 }],
+                do: [{ ...ATTR_DEFAULTS.defaultTriggerAction }],
             }),
             presets: [
                 {
-                    label: '+ Spell -> Block = Stat',
+                    label: SystemsText('attributes.ruleBuilder.presetSpellBlockLabel'),
                     rule: () => ({
                         id: `${selected.id}_spell_block`,
-                        name: `Spell -> Block equal to ${selected.label}`,
+                        name: SystemsText(
+                            'attributes.ruleBuilder.presetSpellBlockName',
+                            { label: selected.label },
+                        ),
                         enabled: true,
                         when: 'cardPlayed',
                         if: { cardType: 'spell' },
                         limit: {},
                         odds: { chancePct: 100 },
-                        do: [{ op: 'block', target: 'self', scaleByAttribute: true, scale: 1, flat: 0 }],
+                        do: [
+                            {
+                                op: 'block',
+                                target: 'self',
+                                scaleByAttribute: true,
+                                scale: 1,
+                                flat: 0,
+                            },
+                        ],
                     }),
                 },
             ],
@@ -666,31 +760,60 @@ function renderFormulaTable(host)
         const row = rules[meta.id] || { base: 0, perLevel: 0 };
         const tr = document.createElement('tr');
         const attrCells = attrState.attributes
-            .map(attr => `<td><input type="number" step="0.1" min="0" data-stat="${meta.id}" data-key="${attr.id}" value="${row[attr.id] ?? 0}" /></td>`)
+            .map(attr =>
+            {
+                const val = row[attr.id] ?? 0;
+                return (
+                    '<td><input type="number" step="0.1" min="0"'
+                    + ` data-stat="${meta.id}" data-key="${attr.id}" value="${val}" /></td>`
+                );
+            })
             .join('');
+        const rounding = row.rounding || 'floor';
+        const roundOpt = mode =>
+        {
+            const selAttr = rounding === mode ? SYS_CHROME.attrSelected : '';
+            return `<option value="${mode}"${selAttr}>${mode}</option>`;
+        };
         tr.innerHTML = `
             <td><strong>${EscapeHtml(meta.label)}</strong></td>
-            <td><input type="number" step="1" min="0" data-stat="${meta.id}" data-key="base" value="${row.base ?? 0}" /></td>
+            <td>
+                <input type="number" step="1" min="0"
+                    data-stat="${meta.id}" data-key="base" value="${row.base ?? 0}" />
+            </td>
             ${attrCells}
-            <td><input type="number" step="0.1" min="0" data-stat="${meta.id}" data-key="perLevel" value="${row.perLevel ?? 0}" /></td>
+            <td>
+                <input type="number" step="0.1" min="0"
+                    data-stat="${meta.id}" data-key="perLevel" value="${row.perLevel ?? 0}" />
+            </td>
             <td>
                 <select data-stat="${meta.id}" data-key="rounding">
-                    <option value="floor" ${(row.rounding || 'floor') === 'floor' ? 'selected' : ''}>floor</option>
-                    <option value="round" ${row.rounding === 'round' ? 'selected' : ''}>round</option>
-                    <option value="ceil" ${row.rounding === 'ceil' ? 'selected' : ''}>ceil</option>
+                    ${roundOpt('floor')}
+                    ${roundOpt('round')}
+                    ${roundOpt('ceil')}
                 </select>
             </td>
-            <td><input type="number" step="1" min="0" data-stat="${meta.id}" data-key="min" value="${row.min ?? ''}" placeholder="-" /></td>
-            <td><input type="number" step="1" min="0" data-stat="${meta.id}" data-key="max" value="${row.max ?? ''}" placeholder="-" /></td>
+            <td>
+                <input type="number" step="1" min="0" placeholder="-"
+                    data-stat="${meta.id}" data-key="min" value="${row.min ?? ''}" />
+            </td>
+            <td>
+                <input type="number" step="1" min="0" placeholder="-"
+                    data-stat="${meta.id}" data-key="max" value="${row.max ?? ''}" />
+            </td>
         `;
         tr.querySelectorAll('input, select').forEach(control =>
         {
             control.addEventListener('change', () =>
             {
                 pushUndo();
-                attrState.derivedStatRules.rulesetVersion = 9;
+                attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
                 attrState.derivedStatRules.rules ||= {};
-                const targetRow = attrState.derivedStatRules.rules[meta.id] ||= { base: 0, perLevel: 0 };
+                attrState.derivedStatRules.rules[meta.id] ||= {
+                    base: 0,
+                    perLevel: 0,
+                };
+                const targetRow = attrState.derivedStatRules.rules[meta.id];
                 const key = control.dataset.key;
                 if (key === 'rounding')
                 {
@@ -737,10 +860,14 @@ function renderCalculatorPane(host)
     const attrSliders = attrState.attributes.map(attr =>
     {
         const val = attrState.calcAttrs[attr.id] ?? 1;
+        const safeLabel = EscapeHtml(attr.label);
+        const safeShort = EscapeHtml(attr.shortLabel);
+        const safeId = EscapeHtml(attr.id);
         return `
             <div class="sys-field">
-                <label>${EscapeHtml(attr.label)} (${EscapeHtml(attr.shortLabel)}): <strong>${val}</strong></label>
-                <input type="range" min="0" max="20" step="1" data-calc-attr="${EscapeHtml(attr.id)}" value="${val}" />
+                <label>${safeLabel} (${safeShort}): <strong>${val}</strong></label>
+                <input type="range" min="0" max="20" step="1"
+                    data-calc-attr="${safeId}" value="${val}" />
             </div>
         `;
     }).join('');
@@ -755,7 +882,12 @@ function renderCalculatorPane(host)
                 statId: meta.id,
                 lenientAttributes: true,
             })
-            : { value: 0, base: 0, terms: {}, levelBonus: 0 };
+            : {
+                value: 0,
+                base: 0,
+                terms: {},
+                levelBonus: 0,
+            };
         const termParts = Object.entries(receipt.terms || {})
             .filter(([, value]) => value !== 0)
             .map(([id, value]) => `+${value} ${id}`);
@@ -780,8 +912,18 @@ function renderCalculatorPane(host)
             {
                 const action = Array.isArray(rule.do) ? (rule.do[0] || {}) : (rule.do || {});
                 const statVal = attrState.calcAttrs[attr.id] ?? 0;
-                const scaled = Math.floor((action.scaleByAttribute !== false ? statVal * (action.scale ?? 1) : 0) + (action.flat ?? 0));
-                return `<li><strong>${EscapeHtml(attr.label)}</strong>: When <code>${EscapeHtml(rule.when)}</code>${rule.if?.cardType ? ` (${EscapeHtml(rule.if.cardType)})` : ''} -> <code>${EscapeHtml(action.op)}</code> <strong>${scaled}</strong></li>`;
+                const statTerm = action.scaleByAttribute !== false
+                    ? statVal * (action.scale ?? 1)
+                    : 0;
+                const scaled = Math.floor(statTerm + (action.flat ?? 0));
+                const cardTypeHint = rule.if?.cardType
+                    ? ` (${EscapeHtml(rule.if.cardType)})`
+                    : '';
+                return (
+                    `<li><strong>${EscapeHtml(attr.label)}</strong>: `
+                    + `When <code>${EscapeHtml(rule.when)}</code>${cardTypeHint} `
+                    + `-> <code>${EscapeHtml(action.op)}</code> <strong>${scaled}</strong></li>`
+                );
             }),
     );
 
@@ -790,7 +932,7 @@ function renderCalculatorPane(host)
     const levelLabel = EscapeHtml(SystemsText('attributes.calculator.levelLabel'));
     const activeRulesHead = EscapeHtml(SystemsText('attributes.calculator.activeRulesHeading'));
     const noRulesMsg = EscapeHtml(SystemsText('attributes.calculator.noTriggeredRules'));
-    const classOptionsHtml = ['reaver', 'rogue', 'starseer', 'herald']
+    const classOptionsHtml = CLASS_IDS
         .map(cls =>
         {
             const selAttr = cls === attrState.calcClass
@@ -896,7 +1038,12 @@ function migrationPolicyOptionsHtml(selectedPolicy)
         .join('');
 }
 
-function migrationRowHtml(row, index, attrById, disableDelete)
+function migrationRowHtml(
+    row,
+    index,
+    attrById,
+    disableDelete,
+)
 {
     const targetMeta = attrById.get(row.to) || {};
     const label = row.label || targetMeta.label || row.to;
@@ -977,26 +1124,48 @@ function renderMigrationModal(modal)
     const attrById = new Map((draft.newAttributes || []).map(attr => [attr.id, attr]));
     const disableDelete = draft.mappings.length <= 1;
     const mappingRows = draft.mappings
-        .map((row, index) => migrationRowHtml(row, index, attrById, disableDelete))
+        .map((row, index) => migrationRowHtml(
+            row,
+            index,
+            attrById,
+            disableDelete,
+        ))
         .join('');
     const emptyPreviewText = SystemsText('migrationWizard.emptyPreview');
     const emptyPreviewHtml = `<p class="studio-muted">${emptyPreviewText}</p>`;
+    const renderChangeHtml = change =>
+    {
+        const plural = change.changeCount > 1 ? 's' : '';
+        const diffEntries = change.entries
+            .slice(0, ATTR_DEFAULTS.diffEntryPreviewLimit)
+            .map(entry =>
+                `<div class="sys-diff-entry">${EscapeHtml(entry.label)}: `
+                + `${EscapeHtml(entry.before)} -> ${EscapeHtml(entry.after)}</div>`,
+            )
+            .join('');
+        return `
+            <div class="sys-diff-file">
+                <strong>${EscapeHtml(change.path)}</strong>
+                <span class="studio-muted">(${change.changeCount} change${plural})</span>
+                ${diffEntries}
+            </div>
+        `;
+    };
     const previewHtml = preview
         ? `
             <div class="sys-toolbar-group" style="margin:8px 0">
-                <span class="sys-badge is-ok">${preview.summary.totalFilesChanged} files changed</span>
-                <span class="sys-badge is-ok">${preview.summary.totalEntriesChanged} entries updated</span>
+                <span class="sys-badge is-ok">
+                    ${preview.summary.totalFilesChanged} files changed
+                </span>
+                <span class="sys-badge is-ok">
+                    ${preview.summary.totalEntriesChanged} entries updated
+                </span>
                 <span class="sys-badge ${preview.summary.danglingCount === 0 ? 'is-ok' : 'is-err'}">
                     ${preview.summary.danglingCount} dangling legacy keys
                 </span>
             </div>
             <div class="sys-diff-list">
-                ${preview.changes.map(change => `
-                    <div class="sys-diff-file">
-                        <strong>${EscapeHtml(change.path)}</strong> <span class="studio-muted">(${change.changeCount} change${change.changeCount > 1 ? 's' : ''})</span>
-                        ${change.entries.slice(0, 6).map(entry => `<div class="sys-diff-entry">${EscapeHtml(entry.label)}: ${EscapeHtml(entry.before)} -> ${EscapeHtml(entry.after)}</div>`).join('')}
-                    </div>
-                `).join('')}
+                ${preview.changes.map(renderChangeHtml).join('')}
             </div>
         `
         : emptyPreviewHtml;
@@ -1175,9 +1344,9 @@ function renderMigrationModal(modal)
         syncDraftNewAttributes(draft);
         try
         {
-            const response = await fetch('/__studio/attributes/migrate-preview', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const response = await fetch(SYS_ENDPOINTS.attributesMigratePreview, {
+                method: SYS_HTTP.methodPost,
+                headers: JSON_HEADERS,
                 body: JSON.stringify({ plan: draft }),
             });
             const data = await response.json();
@@ -1201,9 +1370,9 @@ function renderMigrationModal(modal)
         syncDraftNewAttributes(draft);
         try
         {
-            const response = await fetch('/__studio/attributes/migrate-apply', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const response = await fetch(SYS_ENDPOINTS.attributesMigrateApply, {
+                method: SYS_HTTP.methodPost,
+                headers: JSON_HEADERS,
                 body: JSON.stringify({ plan: draft }),
             });
             const data = await response.json();
@@ -1238,9 +1407,9 @@ function renderMigrationModal(modal)
     {
         try
         {
-            const response = await fetch('/__studio/attributes/migrate-restore', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const response = await fetch(SYS_ENDPOINTS.attributesMigrateRestore, {
+                method: SYS_HTTP.methodPost,
+                headers: JSON_HEADERS,
                 body: JSON.stringify({ backupId: attrState.lastBackupId }),
             });
             const data = await response.json();

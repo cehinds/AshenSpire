@@ -85,7 +85,12 @@ function averageHp(enemyDef)
 
 function summarizeMoves(enemyDef)
 {
-    const { fallbackStats, zero } = levelsConfig;
+    const {
+        fallbackStats,
+        moveOps,
+        stepIncrement,
+        zero,
+    } = levelsConfig;
     const moves = Object.values(enemyDef?.moves || {});
     if (moves.length === zero)
     {
@@ -96,39 +101,44 @@ function summarizeMoves(enemyDef)
         };
     }
     let totalWeight = zero;
-    let damageSum = 0;
-    let blockSum = 0;
-    let statusSum = 0;
+    let damageSum = zero;
+    let blockSum = zero;
+    let statusSum = zero;
     for (const move of moves)
     {
-        const weight = Number.isFinite(move?.weight) && move.weight > 0 ? move.weight : 1;
+        const weight = Number.isFinite(move?.weight) && move.weight > zero
+            ? move.weight
+            : stepIncrement;
         totalWeight += weight;
-        const hits = Number.isFinite(move?.hits) && move.hits > 0 ? move.hits : 1;
-        const dmg = (Number(move?.damage) || 0) * hits;
-        const blk = Number(move?.block) || 0;
-        let effDmg = 0;
-        let effBlk = 0;
-        let effStatus = 0;
+        const hits = Number.isFinite(move?.hits) && move.hits > zero
+            ? move.hits
+            : stepIncrement;
+        const dmg = (Number(move?.damage) || zero) * hits;
+        const blk = Number(move?.block) || zero;
+        let effDmg = zero;
+        let effBlk = zero;
+        let effStatus = zero;
         for (const eff of move?.effects || [])
         {
-            if (eff?.op === 'damage')
+            if (eff?.op === moveOps.damage)
             {
-                effDmg += (Number(eff.amount) || 0) * (Number(eff.hits) || 1);
+                const effHits = Number(eff.hits) || stepIncrement;
+                effDmg += (Number(eff.amount) || zero) * effHits;
             }
-            else if (eff?.op === 'block')
+            else if (eff?.op === moveOps.block)
             {
-                effBlk += Number(eff.amount) || 0;
+                effBlk += Number(eff.amount) || zero;
             }
-            else if (eff?.op === 'applyStatus' || eff?.op === 'buildup')
+            else if (eff?.op === moveOps.applyStatus || eff?.op === moveOps.buildup)
             {
-                effStatus += Number(eff.stacks ?? eff.amount) || 1;
+                effStatus += Number(eff.stacks ?? eff.amount) || stepIncrement;
             }
         }
         damageSum += (dmg + effDmg) * weight;
         blockSum += (blk + effBlk) * weight;
         statusSum += effStatus * weight;
     }
-    const denom = Math.max(1, totalWeight);
+    const denom = Math.max(stepIncrement, totalWeight);
     return {
         avgDamage: damageSum / denom,
         avgBlock: blockSum / denom,
@@ -138,13 +148,15 @@ function summarizeMoves(enemyDef)
 
 function sumAttributes(enemyDef)
 {
+    const { zero } = levelsConfig;
     const attrs = enemyDef?.attributes || enemyDef?.stats?.attributes || {};
-    return Object.values(attrs).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    return Object.values(attrs).reduce((sum, val) => sum + (Number(val) || zero), zero);
 }
 
 function countTraits(enemyDef)
 {
-    let count = 0;
+    const { largeSizes, stepIncrement, zero } = levelsConfig;
+    let count = zero;
     if (Array.isArray(enemyDef?.phases))
     {
         count += enemyDef.phases.length;
@@ -161,28 +173,30 @@ function countTraits(enemyDef)
     {
         count += enemyDef.defaultRelics.length;
     }
-    if (enemyDef?.size === 'large' || enemyDef?.size === 'boss')
+    if (largeSizes.includes(enemyDef?.size))
     {
-        count += 1;
+        count += stepIncrement;
     }
     return count;
 }
 
 function crBand(cr)
 {
-    if (cr < 40)
+    const bands = levelsConfig.crBands;
+    for (const band of bands)
     {
-        return 'Easy';
+        if (band.maxExclusive === null || cr < band.maxExclusive)
+        {
+            return band.label;
+        }
     }
-    if (cr < 85)
-    {
-        return 'Fair';
-    }
-    if (cr < 145)
-    {
-        return 'Hard';
-    }
-    return 'Deadly';
+    return bands[bands.length - levelsConfig.stepIncrement].label;
+}
+
+function roundTenth(value)
+{
+    const tenths = levelsConfig.roundTenths;
+    return Math.round(value * tenths) / tenths;
 }
 
 /**
@@ -191,68 +205,162 @@ function crBand(cr)
 export function ComputeEnemyCR(
     enemyDef,
     {
-        level = 1,
-        hpMult = 1,
-        damageMult = 1,
+        level = levelsConfig.defaultLevel,
+        hpMult = levelsConfig.defaultHpMult,
+        damageMult = levelsConfig.defaultDamageMult,
         crConfig = {},
-        deckCp = 0,
+        deckCp = levelsConfig.zero,
     } = {},
 )
 {
-    const weights = { ...DEFAULT_CR_FORMULA, ...(crConfig.crFormula || crConfig) };
+    const {
+        crBreakdownLabels: labels,
+        defaultDamageMult,
+        defaultHpMult,
+        defaultLevel,
+        fallbackPerLevel,
+        stepIncrement,
+        unknownEnemyId,
+        zero,
+    } = levelsConfig;
+    const weights = {
+        ...DEFAULT_CR_FORMULA,
+        ...(crConfig.crFormula || crConfig),
+    };
     const scaling = crConfig.enemyScaling || {};
-    const extraLevels = Math.max(0, (Number(level) || 1) - 1);
+    const extraLevels = Math.max(zero, (Number(level) || defaultLevel) - defaultLevel);
 
-    const baseHp = averageHp(enemyDef) + extraLevels * (Number(scaling.hp?.perLevel) || 2);
-    const effectiveHp = Math.max(1, Math.round(baseHp * (Number(hpMult) || 1)));
-    const poise = Math.max(0, Math.round((Number(enemyDef?.poiseMax ?? enemyDef?.stats?.poiseMax) || 0) + extraLevels * (Number(scaling.poise?.perLevel) || 1)));
+    const hpStep = Number(scaling.hp?.perLevel) || fallbackPerLevel.hp;
+    const poiseStep = Number(scaling.poise?.perLevel) || fallbackPerLevel.poise;
+    const dmgStep = Number(scaling.damage?.perLevel) || fallbackPerLevel.damage;
+    const blkStep = Number(scaling.block?.perLevel) || fallbackPerLevel.block;
+
+    const baseHp = averageHp(enemyDef) + extraLevels * hpStep;
+    const effectiveHp = Math.max(
+        stepIncrement,
+        Math.round(baseHp * (Number(hpMult) || defaultHpMult)),
+    );
+    const rawPoise = Number(enemyDef?.poiseMax ?? enemyDef?.stats?.poiseMax) || zero;
+    const poise = Math.max(zero, Math.round(rawPoise + extraLevels * poiseStep));
     const attrTotal = sumAttributes(enemyDef) + extraLevels;
     const moves = summarizeMoves(enemyDef);
-    const effectiveDmg = (moves.avgDamage + extraLevels * (Number(scaling.damage?.perLevel) || 0.5)) * (Number(damageMult) || 1);
-    const effectiveBlk = moves.avgBlock + extraLevels * (Number(scaling.block?.perLevel) || 0.5);
+    const activeDmgMult = Number(damageMult) || defaultDamageMult;
+    const effectiveDmg = (moves.avgDamage + extraLevels * dmgStep) * activeDmgMult;
+    const effectiveBlk = moves.avgBlock + extraLevels * blkStep;
     const traitCount = countTraits(enemyDef);
 
     const breakdown = [
-        { key: 'hp', label: 'Effective HP', raw: effectiveHp, weight: weights.hpWeight, contribution: effectiveHp * weights.hpWeight },
-        { key: 'poise', label: 'Poise', raw: poise, weight: weights.poiseWeight, contribution: poise * weights.poiseWeight },
-        { key: 'attributes', label: 'Attributes', raw: attrTotal, weight: weights.attributeWeight, contribution: attrTotal * weights.attributeWeight },
-        { key: 'damage', label: 'Avg Move Damage', raw: Math.round(effectiveDmg * 10) / 10, weight: weights.damageWeight, contribution: effectiveDmg * weights.damageWeight },
-        { key: 'block', label: 'Avg Move Block', raw: Math.round(effectiveBlk * 10) / 10, weight: weights.blockWeight, contribution: effectiveBlk * weights.blockWeight },
-        { key: 'status', label: 'Status Pressure', raw: Math.round(moves.avgStatus * 10) / 10, weight: weights.statusWeight, contribution: moves.avgStatus * weights.statusWeight },
-        { key: 'deckCp', label: 'Deck / Gear CP', raw: Math.round(deckCp * 10) / 10, weight: weights.deckCpWeight, contribution: deckCp * weights.deckCpWeight },
-        { key: 'traits', label: 'Special Traits / Phases', raw: traitCount, weight: weights.traitWeight, contribution: traitCount * weights.traitWeight },
+        {
+            key: 'hp',
+            label: labels.hp,
+            raw: effectiveHp,
+            weight: weights.hpWeight,
+            contribution: effectiveHp * weights.hpWeight,
+        },
+        {
+            key: 'poise',
+            label: labels.poise,
+            raw: poise,
+            weight: weights.poiseWeight,
+            contribution: poise * weights.poiseWeight,
+        },
+        {
+            key: 'attributes',
+            label: labels.attributes,
+            raw: attrTotal,
+            weight: weights.attributeWeight,
+            contribution: attrTotal * weights.attributeWeight,
+        },
+        {
+            key: 'damage',
+            label: labels.damage,
+            raw: roundTenth(effectiveDmg),
+            weight: weights.damageWeight,
+            contribution: effectiveDmg * weights.damageWeight,
+        },
+        {
+            key: 'block',
+            label: labels.block,
+            raw: roundTenth(effectiveBlk),
+            weight: weights.blockWeight,
+            contribution: effectiveBlk * weights.blockWeight,
+        },
+        {
+            key: 'status',
+            label: labels.status,
+            raw: roundTenth(moves.avgStatus),
+            weight: weights.statusWeight,
+            contribution: moves.avgStatus * weights.statusWeight,
+        },
+        {
+            key: 'deckCp',
+            label: labels.deckCp,
+            raw: roundTenth(deckCp),
+            weight: weights.deckCpWeight,
+            contribution: deckCp * weights.deckCpWeight,
+        },
+        {
+            key: 'traits',
+            label: labels.traits,
+            raw: traitCount,
+            weight: weights.traitWeight,
+            contribution: traitCount * weights.traitWeight,
+        },
     ].map(part => ({
         ...part,
-        contribution: Math.round(part.contribution * 10) / 10,
+        contribution: roundTenth(part.contribution),
     }));
 
-    const rawCr = Math.round(breakdown.reduce((sum, part) => sum + part.contribution, 0) * 10) / 10;
+    const rawCr = roundTenth(
+        breakdown.reduce((sum, part) => sum + part.contribution, zero),
+    );
     const overrideMap = crConfig.overrides || {};
+    const overrideVal = Number.isFinite(overrideMap[enemyDef?.id])
+        ? Number(overrideMap[enemyDef.id])
+        : null;
     const manual = Number.isFinite(enemyDef?.crOverride)
         ? Number(enemyDef.crOverride)
-        : (Number.isFinite(overrideMap[enemyDef?.id]) ? Number(overrideMap[enemyDef.id]) : null);
-    const cr = manual !== null ? manual : rawCr;
+        : overrideVal;
+    const cr = manual !== null
+        ? manual
+        : rawCr;
 
     return {
-        enemyId: enemyDef?.id || 'unknown',
+        enemyId: enemyDef?.id || unknownEnemyId,
         cr,
         rawCr,
         manualOverride: manual,
         band: crBand(cr),
         effectiveHp,
-        avgDamage: Math.round(effectiveDmg * 10) / 10,
+        avgDamage: roundTenth(effectiveDmg),
         breakdown,
     };
 }
 
 /** Resolve the Target Combined CR budget for `(act, floor, pool)`. */
-export function FloorCRBudget(crConfig = {}, { act = 1, floor = 1, pool = 'normal' } = {})
+export function FloorCRBudget(
+    crConfig = {},
+    {
+        act = levelsConfig.defaultAct,
+        floor = levelsConfig.defaultFloor,
+        pool = levelsConfig.defaultPool,
+    } = {},
+)
 {
-    const actKey = `act${Math.max(1, Math.min(3, Number(act) || 1))}`;
+    const {
+        defaultAct,
+        defaultActCount,
+        defaultFloor,
+        zero,
+    } = levelsConfig;
+    const clampedAct = Math.max(defaultAct, Math.min(defaultActCount, Number(act) || defaultAct));
+    const actKey = `act${clampedAct}`;
     const budgets = crConfig.crBudgets || DEFAULT_CR_BUDGETS;
-    const base = budgets[actKey]?.[pool] || DEFAULT_CR_BUDGETS[actKey]?.[pool] || DEFAULT_CR_BUDGETS.act1.normal;
-    const floorStep = Math.max(0, (Number(floor) || 1) - 1);
-    const slope = Number(base.perFloorSlope) || 0;
+    const base = budgets[actKey]?.[pool]
+        || DEFAULT_CR_BUDGETS[actKey]?.[pool]
+        || DEFAULT_CR_BUDGETS.act1.normal;
+    const floorStep = Math.max(zero, (Number(floor) || defaultFloor) - defaultFloor);
+    const slope = Number(base.perFloorSlope) || zero;
     const shift = floorStep * slope;
     return {
         min: Math.round(base.min + shift),
@@ -295,7 +403,9 @@ export function EvaluateEncounterCR(
     const adj = adjustment || crConfig.encounterAdjustments?.[encounter?.id] || {};
     const hpMult = Number.isFinite(adj.hpMult) ? adj.hpMult : 1;
     const damageMult = Number.isFinite(adj.damageMult) ? adj.damageMult : 1;
-    const level = Number.isFinite(adj.level) ? adj.level : Math.max(1, (act - 1) * 3 + Math.ceil(floor / 3));
+    const level = Number.isFinite(adj.level)
+        ? adj.level
+        : Math.max(1, (act - 1) * 3 + Math.ceil(floor / 3));
 
     const enemyIds = Array.isArray(adj.enemies) && adj.enemies.length > 0
         ? adj.enemies
@@ -731,9 +841,18 @@ export function ResolveRuntimeProgressionScale(
     }
     if (!encounter || IsEncounterLocked(encounter, levelsConfig))
     {
-        return { mode: 'crBudget', hpMult: 1, damageMult: 1, levelOverride: null };
+        return {
+            mode: 'crBudget',
+            hpMult: 1,
+            damageMult: 1,
+            levelOverride: null,
+        };
     }
-    const tuned = AutoAdjustEncounter(encounter, enemiesById, { act, floor, crConfig: levelsConfig });
+    const tuned = AutoAdjustEncounter(encounter, enemiesById, {
+        act,
+        floor,
+        crConfig: levelsConfig,
+    });
     return {
         mode: 'crBudget',
         hpMult: tuned.adjustment?.hpMult ?? 1,

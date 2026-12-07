@@ -133,7 +133,9 @@ function readLoadout(raw, override, classDef)
             mana: Number(flasks.mana) || 0,
         },
         abilityCard: classDef?.abilityCard ?? strings.empty,
-        signatureCard: raw?.player?.specialCardId ?? classDef?.startingSignatureCard ?? strings.empty,
+        signatureCard: raw?.player?.specialCardId
+            ?? classDef?.startingSignatureCard
+            ?? strings.empty,
         skillFeats: classFeats,
     };
 }
@@ -175,7 +177,12 @@ function weaponGrantedCardIds(loadout)
     return ids;
 }
 
-function appendDeckItem(entries, item, classId, specialIds)
+function appendDeckItem(
+    entries,
+    item,
+    classId,
+    specialIds,
+)
 {
     if (typeof item === typeof strings.empty)
     {
@@ -207,7 +214,12 @@ function appendDeckItem(entries, item, classId, specialIds)
     });
 }
 
-function hydrateDeckEntries(raw, override, classId, loadout)
+function hydrateDeckEntries(
+    raw,
+    override,
+    classId,
+    loadout,
+)
 {
     if (override?.deck?.entries)
     {
@@ -217,7 +229,12 @@ function hydrateDeckEntries(raw, override, classId, loadout)
     const specialIds = [loadout.signatureCard, loadout.abilityCard].filter(Boolean);
     for (const item of raw?.defaultDeck ?? [])
     {
-        appendDeckItem(entries, item, classId, specialIds);
+        appendDeckItem(
+            entries,
+            item,
+            classId,
+            specialIds,
+        );
     }
     for (const granted of weaponGrantedCardIds(loadout))
     {
@@ -254,7 +271,12 @@ function hydrateEnemyMoves(raw, override)
     }));
 }
 
-function hydrateEnemyProfile(raw, override, tier, size)
+function hydrateEnemyProfile(
+    raw,
+    override,
+    tier,
+    size,
+)
 {
     const baseEnemy = raw?.enemy ?? {};
     const custom = override?.enemyProfile ?? {};
@@ -291,7 +313,13 @@ function hydratePresentation(raw, override, classDef)
     };
 }
 
-function readTags(raw, override, isEnemy, classId, tier)
+function readTags(
+    raw,
+    override,
+    isEnemy,
+    classId,
+    tier,
+)
 {
     if (Array.isArray(override?.tags))
     {
@@ -336,7 +364,16 @@ export function HydrateCharacter(recordOrId)
         : (Number(record.level) || levelProfile.min);
     const presentation = hydratePresentation(raw, record, classDef);
     const loadout = readLoadout(raw, record, classDef);
-    const deck = hydrateDeckEntries(raw, record, classId, loadout);
+    const deck = hydrateDeckEntries(
+        raw,
+        record,
+        classId,
+        loadout,
+    );
+    const description = record.description
+        ?? raw?.player?.description
+        ?? classDef?.description
+        ?? strings.empty;
     return {
         id: record.id,
         name: record.name || normalizedName(raw?.name) || record.id,
@@ -352,13 +389,24 @@ export function HydrateCharacter(recordOrId)
         tier,
         level,
         levelProfile,
-        description: record.description ?? raw?.player?.description ?? classDef?.description ?? strings.empty,
-        tags: readTags(raw, record, isEnemy, classId, tier),
+        description,
+        tags: readTags(
+            raw,
+            record,
+            isEnemy,
+            classId,
+            tier,
+        ),
         attributes: readAttributes(raw, record),
         presentation,
         loadout,
         deck,
-        enemyProfile: hydrateEnemyProfile(raw, record, tier, presentation.size),
+        enemyProfile: hydrateEnemyProfile(
+            raw,
+            record,
+            tier,
+            presentation.size,
+        ),
         sprites: cloneJson(record.sprites ?? {}),
     };
 }
