@@ -1,0 +1,58 @@
+// Unified Character Inspector orchestrator: mounts Sections 2–7 inside pane D's scrollable body
+// for both Player characters and Enemies, preserving scroll position across live edits.
+import config from './characterConfig.json' with { type: 'json' };
+import { El } from '../kit/el.js';
+import { InspectedRecord, ShowsRecord } from '../inspector/inspectorState.js';
+import { HydrateCharacter } from './characterModel.js';
+import { CharacterActionToolbar } from './characterHeader.js';
+import { BuildIdentitySection } from './characterIdentitySection.js';
+import { BuildStatsSection } from './characterStatsSection.js';
+import { BuildLoadoutSection } from './characterLoadoutSection.js';
+import { BuildDeckSection } from './characterDeckSection.js';
+import { BuildEnemySection } from './characterEnemySection.js';
+import { BuildSpritesSection } from './characterSpritesSection.js';
+
+const { tags, classes, kindId, separators, strings } = config;
+const scrollByCharacter = new Map();
+
+/** True when pane D is currently inspecting a Character record. */
+export function IsCharacterInspected()
+{
+    return ShowsRecord() && InspectedRecord()?.kind === kindId;
+}
+
+/** Renders the full unified Character Inspector into pane D's body node. */
+export function DrawCharacterInspector(body)
+{
+    const target = InspectedRecord();
+    const character = target && HydrateCharacter(target.id);
+    if (!character || !body)
+    {
+        return;
+    }
+    const existingRoot = body.querySelector([separators.dot, classes.root].join(strings.empty));
+    if (existingRoot)
+    {
+        scrollByCharacter.set(character.id, body.scrollTop);
+    }
+    const root = El(tags.div, classes.root);
+    const sections = [
+        CharacterActionToolbar(character),
+        BuildIdentitySection(character),
+        BuildStatsSection(character),
+        BuildLoadoutSection(character),
+        BuildDeckSection(character),
+    ];
+    if (character.enemy)
+    {
+        sections.push(BuildEnemySection(character));
+    }
+    sections.push(BuildSpritesSection(character));
+    root.append(...sections);
+    body.replaceChildren(root);
+    const savedScroll = scrollByCharacter.get(character.id);
+    if (savedScroll)
+    {
+        body.scrollTop = savedScroll;
+    }
+}

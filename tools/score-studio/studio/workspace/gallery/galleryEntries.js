@@ -8,6 +8,7 @@ import { PluralStudioText } from '../../kit/plural.js';
 import { ResolveBoxArt } from '../../boxArt/boxArtModel.js';
 import { KindOf } from '../kinds/kindRegistry.js';
 import { FieldText } from '../kinds/fieldText.js';
+import { CharacterBoxArt } from '../character/characterSprites.js';
 
 const { kinds, classlessId, orderKeys, textKeys } = gallery;
 const NO_ITEMS = [];
@@ -150,7 +151,7 @@ function characterEntry(source, record)
         cls: classLabel(source, record.classId),
         meta,
         metaOnly: true,
-        builtin: true,
+        builtin: record.builtin !== false,
         badgeText: StudioText(flagKey),
         badgeClass: flagged
             ? tile.flag.badgeClass
@@ -158,7 +159,7 @@ function characterEntry(source, record)
         typeText: StudioText(flagKey),
         cp: 0,
         items: lines,
-        boxArt: null,
+        boxArt: CharacterBoxArt(record),
         def: record,
     };
 }

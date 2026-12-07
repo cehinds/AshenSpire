@@ -223,7 +223,7 @@ function removeRecord(kind, id)
     {
         return RemoveLoadout(id);
     }
-    if (kind === kinds.class)
+    if (kind === kinds.class || kind === kinds.character)
     {
         return DeleteRecord(kind, id, { announce: false });
     }
