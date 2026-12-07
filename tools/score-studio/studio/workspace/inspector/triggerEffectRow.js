@@ -28,17 +28,23 @@ import {
     SetTriggerTarget,
 } from './triggersEdits.js';
 
-const { tags, glyphs, effects, triggersSection } = inspector;
+const {
+    tags,
+    glyphs,
+    effects,
+    triggersSection,
+} = inspector;
 const {
     wordIds,
     tokens,
     pathSeparator,
+    subPaths,
     glyphs: triggerGlyphs,
     classes: triggerClasses,
     dataKeys,
 } = triggersSection;
 const { fields: effectFields } = effects;
-const PILE_TEXT_PREFIX = `${triggersSection.textPath}.piles.`;
+const SPACE = effects.stepper.space;
 const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
 const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
 const DUPLICATE_GLYPH = triggerGlyphs.duplicate;
@@ -142,7 +148,7 @@ function countButton(binding, row, part)
         range,
         signed: Boolean(count.signed),
         title: triggerWords(tipId),
-        ariaLabel: `${part.name} ${count.field}`,
+        ariaLabel: [part.name, count.field].join(SPACE),
         editable: count.editable,
         onChange: (typed) =>
         {
@@ -212,13 +218,15 @@ function durationButton(binding, row, part)
     const nextLabel = current
         ? triggerWords(wordIds.durationCombat)
         : triggerWords(wordIds.durationTurn);
-    const button = El(
-        tags.button,
-        `${inspector.classes.ctl} ${inspector.classes.val} ${triggerClasses.ctl} ${triggerClasses.durationPick}`,
-        label,
-    );
+    const buttonClass = [
+        inspector.classes.ctl,
+        inspector.classes.val,
+        triggerClasses.ctl,
+        triggerClasses.durationPick,
+    ].join(SPACE);
+    const button = El(tags.button, buttonClass, label);
     button.type = effects.buttonType;
-    button.title = triggerWords('durationSwitchTip', {
+    button.title = triggerWords(wordIds.durationSwitchTip, {
         tip: triggerWords(wordIds.durationTip),
         next: nextLabel,
     });
@@ -341,7 +349,11 @@ function pileButton(binding, row, part)
     const choices = triggersSection.piles.map((pile) => (
         {
             value: pile,
-            label: StudioText(`${PILE_TEXT_PREFIX}${pile}`),
+            label: StudioText([
+                triggersSection.textPath,
+                subPaths.piles,
+                pile,
+            ].join(pathSeparator)),
         }
     ));
     return styledValueButton(
@@ -427,7 +439,8 @@ function randomToggleButton(binding, row, part)
 
 function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
 {
-    const button = El(tags.button, `${triggerClasses.iconBtn} ${extraClass}`.trim(), glyph);
+    const btnClass = [triggerClasses.iconBtn, extraClass].filter(Boolean).join(SPACE);
+    const button = El(tags.button, btnClass, glyph);
     button.type = effects.buttonType;
     button.title = title;
     button.disabled = disabled;

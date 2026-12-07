@@ -1,15 +1,21 @@
 // The view-model adapter for the Triggers section: turns each trigger into structured
 // WHEN (event), IF (conditions & tag filters), LIMIT (cadence + counts), and DO (effects with
 // full op-specific parameter metadata). Reads the record and changes nothing.
-import { VOCAB_KINDS, VocabWords } from '../../../../../src/model/ruleVocab.js';
 import { StudioText } from '../../../studioText.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
-import { AttributeEntries, AttributeLabel, CardLabel, StanceEntries, StanceLabel } from '../../dynamicChoices.js';
+import {
+    AttributeEntries,
+    AttributeLabel,
+    CardLabel,
+    StanceEntries,
+    StanceLabel,
+} from '../../dynamicChoices.js';
 import { TriggerPreviewSentence } from '../../effectText.js';
 import { IsTargetlessOp } from '../../featureDefaults.js';
 import { Capitalise } from '../../studioCore.js';
 import {
+    ConditionVocabWords,
     EffectiveCombatLimit,
     EffectiveTurnLimit,
     EventVocabEntries,
@@ -20,17 +26,32 @@ import {
     UnwrapPredicate,
 } from '../../triggerWords.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
-import { EffectName, StatusName, TargetName } from './effectsViewModel.js';
+import {
+    EffectName,
+    StatusName,
+    TargetName,
+} from './effectsViewModel.js';
 
 const { effects, triggersSection } = inspector;
-const { fields: effectFields, defaults: effectDefaults, opGroups } = effects;
+const {
+    fields: effectFields,
+    defaults: effectDefaults,
+    opGroups,
+} = effects;
 const {
     conditionPredicates,
     glyphs: triggerGlyphs,
     conditionRanges,
     warningConfig,
+    chipLabelIds,
+    subPaths,
+    pathSeparator,
 } = triggersSection;
-const { cadenceModes, text, advanced } = triggerConfig;
+const {
+    cadenceModes,
+    text,
+    advanced,
+} = triggerConfig;
 const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 const STATUS_PREFIX = triggersSection.addPrefixes[1];
 const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
@@ -45,6 +66,7 @@ const FULL_CHANCE_PCT = advanced.chance.fullPct;
 const CHANCE_FULL_RATIO = 1;
 const MIN_STACKS_DEFAULT = conditionRanges.minStacks.default;
 const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
+const OBJECT_TYPE = text.types.object;
 
 /** The events the trigger picker offers, as { value, label }, in vocabulary picker order. */
 export function TriggerEventChoices()
@@ -201,27 +223,32 @@ function filtersOf(trigger)
 
 function chipLabelWord(key, tokens)
 {
-    return StudioText(`${triggersSection.textPath}.chipLabels.${key}`, tokens);
+    const fullKey = [
+        triggersSection.textPath,
+        subPaths.chipLabels,
+        key,
+    ].join(pathSeparator);
+    return StudioText(fullKey, tokens);
 }
 
 function conditionLabel(predicate)
 {
-    if (!predicate || typeof predicate !== 'object')
+    if (!predicate || typeof predicate !== OBJECT_TYPE)
     {
-        return '';
+        return text.noArea;
     }
     if (predicate.p === conditionPredicates.cardTypeIs && predicate.type)
     {
-        return chipLabelWord('cardIs', { type: Capitalise(predicate.type) });
+        return chipLabelWord(chipLabelIds.cardIs, { type: Capitalise(predicate.type) });
     }
     if (predicate.p === conditionPredicates.hasStatus && predicate.status)
     {
         const min = Number.isInteger(predicate.atLeast) && predicate.atLeast > MIN_STACKS_DEFAULT
-            ? chipLabelWord('statusMinSuffix', { count: predicate.atLeast })
-            : '';
+            ? chipLabelWord(chipLabelIds.statusMinSuffix, { count: predicate.atLeast })
+            : text.noArea;
         const key = predicate.of === conditionPredicates.target
-            ? 'targetHasStatus'
-            : 'ownerHasStatus';
+            ? chipLabelIds.targetHasStatus
+            : chipLabelIds.ownerHasStatus;
         return chipLabelWord(key, {
             status: StatusName(predicate.status),
             min,
@@ -229,20 +256,20 @@ function conditionLabel(predicate)
     }
     if (predicate.p === conditionPredicates.inStance && predicate.stance)
     {
-        return chipLabelWord('inStance', { stance: StanceLabel(predicate.stance) });
+        return chipLabelWord(chipLabelIds.inStance, { stance: StanceLabel(predicate.stance) });
     }
     if (predicate.p === conditionPredicates.hpBelowPct && Number.isFinite(predicate.pct))
     {
         const key = predicate.of === conditionPredicates.target
-            ? 'targetHpBelow'
-            : 'ownerHpBelow';
+            ? chipLabelIds.targetHpBelow
+            : chipLabelIds.ownerHpBelow;
         return chipLabelWord(key, { pct: predicate.pct });
     }
     if (predicate.p === conditionPredicates.everyNthCardThisCombat && Number.isFinite(predicate.n))
     {
-        return chipLabelWord('everyNth', { n: predicate.n });
+        return chipLabelWord(chipLabelIds.everyNth, { n: predicate.n });
     }
-    const vocab = VocabWords(VOCAB_KINDS.conditions, predicate.p);
+    const vocab = ConditionVocabWords(predicate.p);
     return Capitalise(vocab || predicate.p);
 }
 
@@ -358,20 +385,29 @@ function triggerCpDelta(def, index)
 
 function warningWords(key, tokens)
 {
-    return StudioText(`${triggersSection.textPath}.warnings.${key}`, tokens);
+    const fullKey = [
+        triggersSection.textPath,
+        subPaths.warnings,
+        key,
+    ].join(pathSeparator);
+    return StudioText(fullKey, tokens);
 }
 
 function warningsOf(trigger)
 {
     const warnings = [];
     const effectsList = trigger.do || [];
-    const { codes, actions } = warningConfig;
+    const {
+        codes,
+        actions,
+        wordIds: warnWords,
+    } = warningConfig;
     if (!effectsList.length)
     {
         warnings.push({
             code: codes.emptyEffects,
-            message: warningWords('emptyEffects'),
-            fixLabel: warningWords('emptyEffectsFix'),
+            message: warningWords(warnWords.emptyEffects),
+            fixLabel: warningWords(warnWords.emptyEffectsFix),
             fix: {
                 action: actions.addEffect,
                 featureValue: warningConfig.defaultEffect,
@@ -388,8 +424,8 @@ function warningsOf(trigger)
         {
             warnings.push({
                 code: codes.untargetedEnemy,
-                message: warningWords('untargetedEnemy'),
-                fixLabel: warningWords('untargetedEnemyFix'),
+                message: warningWords(warnWords.untargetedEnemy),
+                fixLabel: warningWords(warnWords.untargetedEnemyFix),
                 fix: {
                     action: actions.setTarget,
                     doIndex,
@@ -403,10 +439,10 @@ function warningsOf(trigger)
             warnings.push({
                 code: codes.missingAttribute,
                 message: effect.attribute
-                    ? warningWords('missingAttribute', { name: effect.attribute })
-                    : warningWords('missingAttributeEmpty'),
+                    ? warningWords(warnWords.missingAttribute, { name: effect.attribute })
+                    : warningWords(warnWords.missingAttributeEmpty),
                 fixLabel: firstAttr
-                    ? warningWords('missingAttributeFix', { name: firstAttr.label || firstAttr.id })
+                    ? warningWords(warnWords.missingAttributeFix, { name: firstAttr.label || firstAttr.id })
                     : null,
                 fix: firstAttr
                     ? {
@@ -424,10 +460,10 @@ function warningsOf(trigger)
             warnings.push({
                 code: codes.missingStance,
                 message: effect.stance
-                    ? warningWords('missingStance', { name: effect.stance })
-                    : warningWords('missingStanceEmpty'),
+                    ? warningWords(warnWords.missingStance, { name: effect.stance })
+                    : warningWords(warnWords.missingStanceEmpty),
                 fixLabel: firstStance
-                    ? warningWords('missingStanceFix', { name: firstStance.name || firstStance.id })
+                    ? warningWords(warnWords.missingStanceFix, { name: firstStance.name || firstStance.id })
                     : null,
                 fix: firstStance
                     ? {
