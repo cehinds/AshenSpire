@@ -602,3 +602,17 @@
   background: rgba(91, 140, 255, 0.36);
   border-color: var(--accent);
 }
+
+/* Upgrades card face preview: keeps game card CSS via .face and sizes cleanly inside Inspector */
+.upgrade-face-frame {
+  position: relative;
+  width: 210px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.upgrade-face-frame > .card {
+  width: 100%;
+  height: 100%;
+}

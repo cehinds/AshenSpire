@@ -85,6 +85,7 @@ function autoRow(auto)
         ],
         action: 'upgradeAuto',
         args: [],
+        searchable: false,
         changed: 'upgrade.changed',
     };
 }
@@ -103,6 +104,7 @@ function previewRow(deps)
         choices: onOffChoices(),
         action: 'upgradePreview',
         args: [],
+        searchable: false,
         quiet: true,
     };
 }
@@ -230,9 +232,11 @@ export function UpgradeFaceNode(card, deps = DefaultUpgradeDeps)
     {
         return null;
     }
-    const host = El(tags.div, '');
+    const host = El(tags.div, 'upgrade-face-host');
     Object.assign(host.style, upgradeExtras.faceStyle);
-    host.append(face);
+    const frame = El(tags.div, 'face upgrade-face-frame');
+    frame.append(face);
+    host.append(frame);
     return host;
 }
 

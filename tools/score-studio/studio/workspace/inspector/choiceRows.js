@@ -12,6 +12,12 @@ const PIXELS = 'px';
 /** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
 export function PickRowValue(anchor, row, options)
 {
+    const isBoolChoices = Array.isArray(row.choices)
+        && row.choices.length <= 2
+        && row.choices.every((choice) => typeof choice.value === 'boolean');
+    const searchable = row.searchable !== undefined
+        ? Boolean(row.searchable)
+        : (Boolean(row.allowNumber) || !isBoolChoices);
     ValuePicker(
         anchor,
         row.choices,
@@ -19,6 +25,7 @@ export function PickRowValue(anchor, row, options)
         (value) => options.apply(row, value),
         {
             allowNumber: Boolean(row.allowNumber),
+            searchable,
             placeholder: options.placeholder,
         },
     );
