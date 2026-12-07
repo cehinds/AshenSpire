@@ -35,6 +35,7 @@ const KIND_LIVE = 'live';
 const TEXT_ROOT = 'workspaceHosted.live';
 const NONE = 0;
 const ONE = 1;
+const DRAFT_SYNC_REQUEST_ID = -1;
 const { refusals, logLevels, logSource, texts, entryStates } = timing;
 const ENTRY_KEPT = entryStates.kept;
 const ENTRY_SETTLED = entryStates.settled;
@@ -755,6 +756,36 @@ function onResult(payload)
     );
 }
 
+// Pushes unsaved Studio draft cards (_edited / _custom) into a fresh Playtest fight so designers
+// can test edited cards & triggers immediately without saving or deploying first.
+function syncDraftCardsToFight()
+{
+    if (!PlayDebugState().ready)
+    {
+        return;
+    }
+    const drafts = (state.cards ?? []).filter((card) => card && (card._edited || card._custom));
+    if (drafts.length === NONE)
+    {
+        return;
+    }
+    const changes = drafts.map((card) => patchChange(
+        {
+            kind: KIND_CARD,
+            id: card.id,
+        },
+        normalized(KIND_CARD, card),
+    ));
+    SendPlayDebug(patch.toGame.apply, {
+        requestId: DRAFT_SYNC_REQUEST_ID,
+        changes,
+    });
+    logLine(
+        logLevels.info,
+        `Applied ${drafts.length} unsaved Studio draft ${drafts.length === ONE ? 'card' : 'cards'} to Playtest.`,
+    );
+}
+
 // A new fight starts from what the game loaded: a change still open is sent again, otherwise this
 // is the baseline the next edits are measured from.
 function onFight()
@@ -775,6 +806,10 @@ function onFight()
     {
         store.keptAt = NONE;
         CaptureLiveBaseline();
+        if (!loading)
+        {
+            syncDraftCardsToFight();
+        }
         return;
     }
     // A fight value belongs to the fight it was set in; a definition edit stays open.
