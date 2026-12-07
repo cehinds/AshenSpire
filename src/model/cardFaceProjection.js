@@ -145,7 +145,7 @@ function authoredClauses(html) {
   const sentences = SplitAfter(html, /[.!?]\s+(?=[A-Z(])/), out = [];
   for (const sentence of sentences) {
     const previous = out.length ? plain(out[out.length - 1]).trim() : '';
-    if (out.length && (/^(?:\(|It |This |That |In expanded combat,|Once per turn\b|Once per combat\b)/.test(sentence) || SELECTION_PROMPT.test(previous))) out[out.length - 1] += ' ' + sentence;
+    if (out.length && (/^(?:\(|It |This |That |In expanded combat,|Once per turn\b|Once per combat\b|Up to \d+ times? per (?:turn|combat)\b)/.test(sentence) || SELECTION_PROMPT.test(previous))) out[out.length - 1] += ' ' + sentence;
     else out.push(sentence);
   }
   return out.map(html => ({ kind: 'effect', html: shorten(html) }));
@@ -277,6 +277,21 @@ function computedFaceProjection(def, { lines, authoredHtml, registries, effects,
   }
   candidates = [...payments, ...candidates.filter(line => !payments.some(payment => payment.html === line.html))];
   const fitted = candidates.map(line => ({ line, parts: clausesOf(line, { words: WORDS, split: !!lines || /^(?:One play|Exhaust|Ethereal)/.test(plain(line.html)) }) }));
+  if (!lines && def.triggers?.length) {
+    const triggerClauses = fitted
+      .filter(entry => plain(entry.line.html).length > 0)
+      .map(entry => ({
+        kind: payments.includes(entry.line) || COST_RE.test(plain(entry.line.html)) ? 'cost' : 'effect',
+        html: entry.line.html,
+        ...(payments.includes(entry.line) || COST_RE.test(plain(entry.line.html)) ? { downside: true } : {}),
+      }));
+    return {
+      clauses: triggerClauses,
+      hiddenDownsides: [],
+      maxLines: FACE_EFFECT_LINES,
+      omitted: false,
+    };
+  }
   // Every downside (a payment, "take N damage", Exhaust, Ethereal, "cannot", ...) is reserved a place first and is never
   // dropped for another line. If the downsides alone cannot be said in three short clauses the face is the Inspect cue,
   // never a free-looking payoff.

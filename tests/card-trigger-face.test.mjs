@@ -35,3 +35,30 @@ test('the older comma forms keep their shortening', () =>
 {
     assert.deepEqual(faceOf('When you lose HP, gain 2 Block.'), ['On HP loss: +2 Block']);
 });
+
+test('cards with structured triggers keep every trigger effect and limit clause in order', () =>
+{
+    const triggerDef = {
+        ...def,
+        triggers: [
+            {
+                on: 'cardPlayed',
+                limitPerCombat: 2,
+                do: [
+                    { op: 'changeAttribute', target: 'self', attribute: 'strength', amount: 2, thisTurn: true },
+                    { op: 'draw', amount: 1 },
+                ],
+            },
+        ],
+    };
+    const onceText = 'Deal 6 damage. When you play a card: Gain 5 Block. Once per combat.';
+    assert.deepEqual(
+        cardFaceProjection(triggerDef, { authoredHtml: onceText }).clauses.map(clause => clause.html),
+        ['Deal 6 damage', 'On card: Gain 5 Block. Once per combat'],
+    );
+    const multiText = 'Deal 6 damage. When you play a card: Gain +2 Strength this turn. Draw 1. Up to 2 times per combat.';
+    assert.deepEqual(
+        cardFaceProjection(triggerDef, { authoredHtml: multiText }).clauses.map(clause => clause.html),
+        ['Deal 6 damage', 'On card: Gain +2 Strength this turn', 'Draw 1. Up to 2 times per combat'],
+    );
+});

@@ -396,6 +396,7 @@ const TRIGGER_FIELDS = new Set([
     'do',
     'once',
     'limitPerTurn',
+    'limitPerCombat',
     'chance',
     'rollScope',
     'limitPerAction',
@@ -486,6 +487,13 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
         if (trig.limitPerTurn !== undefined && !Number.isInteger(trig.limitPerTurn))
         {
             err(`${p}.limitPerTurn`, 'limitPerTurn must be an integer');
+        }
+        if (
+            trig.limitPerCombat !== undefined
+            && (!Number.isInteger(trig.limitPerCombat) || trig.limitPerCombat < 1)
+        )
+        {
+            err(`${p}.limitPerCombat`, 'limitPerCombat must be a positive integer');
         }
         validateEffects(trig.do, `${p}.do`, vctx);
         if (refuseChoices)

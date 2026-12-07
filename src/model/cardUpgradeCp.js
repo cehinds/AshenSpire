@@ -188,12 +188,87 @@ function AddEffectsToFace(face, statuses, effects, def, scoring)
     }
 }
 
-// A card trigger's effects price like effects, times scoring.cardModel.triggerScale.
+function everyNthOf(predicate)
+{
+    if (!predicate || typeof predicate !== 'object')
+    {
+        return 0;
+    }
+    if (predicate.p === 'everyNthCardThisCombat' && Number.isFinite(predicate.n))
+    {
+        return predicate.n;
+    }
+    if (Array.isArray(predicate.preds))
+    {
+        for (const child of predicate.preds)
+        {
+            const nested = everyNthOf(child);
+            if (nested > 1)
+            {
+                return nested;
+            }
+        }
+    }
+    return 0;
+}
+
+/**
+ * Expected frequency multiplier of one card trigger relative to a baseline fight length,
+ * respecting event frequency, limitPerCombat/once, limitPerTurn, conditions, and chance.
+ */
+export function CardTriggerFactor(trigger, scoring = GetActiveScoring())
+{
+    const baseScale = scoring?.cardModel?.triggerScale ?? NO_TRIGGER_SCALE;
+    if (baseScale <= 0)
+    {
+        return 0;
+    }
+    const propRules = scoring?.items?.propertyTriggers || {};
+    const freqMap = propRules.frequencyIn3Rounds || {};
+    const rounds = Math.max(1, Number(scoring?.model?.R) || 3);
+    const defaultFreq = Number(propRules.defaultFrequency) || rounds;
+    let expectedFires = Number.isFinite(freqMap[trigger?.on])
+        ? freqMap[trigger.on]
+        : defaultFreq;
+    const combatLimit = trigger?.once && Number.isInteger(trigger?.limitPerCombat)
+        ? Math.min(1, trigger.limitPerCombat)
+        : (Number.isInteger(trigger?.limitPerCombat) && trigger.limitPerCombat >= 1
+            ? trigger.limitPerCombat
+            : (trigger?.once ? (Number(propRules.onceCap) || 1) : null));
+    if (combatLimit !== null)
+    {
+        expectedFires = Math.min(expectedFires, combatLimit);
+    }
+    if (Number.isInteger(trigger?.limitPerTurn) && trigger.limitPerTurn >= 1)
+    {
+        expectedFires = Math.min(expectedFires, trigger.limitPerTurn * rounds);
+    }
+    const everyNth = everyNthOf(trigger?.if);
+    if (everyNth > 1)
+    {
+        expectedFires /= everyNth;
+    }
+    else if (trigger?.if)
+    {
+        expectedFires *= Number(propRules.conditionalFactor) || 0.7;
+    }
+    if (Number.isFinite(trigger?.chance) && trigger.chance >= 0 && trigger.chance <= 1)
+    {
+        expectedFires *= trigger.chance;
+    }
+    return baseScale * (expectedFires / rounds);
+}
+
+// A card trigger's effects price like effects, scaled by expected frequency and triggerScale.
 function AddTriggerEffects(face, statuses, def, scoring, project)
 {
-    const scale = scoring.cardModel?.triggerScale ?? NO_TRIGGER_SCALE;
     for (const trigger of def.triggers || [])
     {
+        const scale = CardTriggerFactor(trigger, scoring);
+        if (scale <= 0)
+        {
+            continue;
+        }
         const scratch = BaseFace();
         const scratchStatuses = [];
         AddEffectsToFace(scratch, scratchStatuses, project(trigger.do), def, scoring);

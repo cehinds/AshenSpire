@@ -193,8 +193,17 @@ function passiveSummary(registries, passives, omit) {
 
 function triggerGate(trigger) {
   const gates = [];
-  if (trigger.once) gates.push(copy('possession.limit.once'));
-  if (Number.isInteger(trigger.limitPerTurn)) gates.push(copy('possession.limit.perTurn', { count: trigger.limitPerTurn }));
+  const combatLimit = Number.isInteger(trigger.limitPerCombat) && trigger.limitPerCombat >= 1
+    ? (trigger.once ? Math.min(1, trigger.limitPerCombat) : trigger.limitPerCombat)
+    : (trigger.once ? 1 : null);
+  const turnLimit = Number.isInteger(trigger.limitPerTurn) && trigger.limitPerTurn >= 1
+    ? trigger.limitPerTurn
+    : null;
+  if (combatLimit === 1) gates.push(copy('possession.limit.once'));
+  else if (combatLimit !== null) gates.push(`${combatLimit} per combat`);
+  if (turnLimit !== null && (combatLimit === null || combatLimit > turnLimit)) {
+    gates.push(copy('possession.limit.perTurn', { count: turnLimit }));
+  }
   return gates.length ? gates.join(' · ') : copy('possession.limit.none');
 }
 

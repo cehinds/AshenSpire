@@ -693,6 +693,7 @@ export const SCHEMAS = Object.freeze({
         staminaCost: opt(int),
         cardRatingValues: opt(cardRatingValuesSchema),
         effects: opt(effects),
+        triggers: opt({ k: 'triggers', excludeEvents: CARD_TRIGGER_EXCLUDED_EVENTS, refuseChoices: true }),
         keywords: opt(arr(ref('keywords'))),
         textTemplate: opt(str),
         faceTemplate: opt(arr(str)),
