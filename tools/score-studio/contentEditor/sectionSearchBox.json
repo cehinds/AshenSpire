@@ -1,0 +1,76 @@
+{
+  "$note": "Classes, attributes, limits, and labels for the unified Game Rules searchable dropdown combobox (sectionSearchBox.js).",
+  "maxEntries": 12,
+  "scores": {
+    "prefix": 0,
+    "wordStart": 1,
+    "labelContains": 2,
+    "metaContains": 3,
+    "none": -1
+  },
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "none": -1
+  },
+  "keys": {
+    "arrowDown": "ArrowDown",
+    "arrowUp": "ArrowUp",
+    "enter": "Enter",
+    "escape": "Escape"
+  },
+  "itemKinds": {
+    "section": "section",
+    "entry": "entry"
+  },
+  "classes": {
+    "root": "ce-search-combo",
+    "open": "is-open",
+    "icon": "ce-combo-icon",
+    "input": "ce-control ce-search ce-section-select",
+    "clear": "ce-combo-clear",
+    "caret": "ce-combo-caret",
+    "menu": "ce-combo-menu",
+    "groupHead": "ce-combo-group-head",
+    "item": "ce-combo-item",
+    "itemActive": "is-active",
+    "itemCurrent": "is-current",
+    "itemLabel": "ce-combo-item-label",
+    "itemMeta": "ce-combo-item-meta",
+    "mark": "ce-combo-mark",
+    "empty": "ce-combo-empty"
+  },
+  "text": {
+    "placeholder": "Search sections or entries…",
+    "clearTitle": "Clear search",
+    "caretTitle": "Browse all Game rules sections",
+    "allSectionsHead": "Game rules sections",
+    "sectionsHead": "Sections",
+    "entriesHead": "In {section}",
+    "currentBadge": "Current",
+    "empty": "No matching sections or entries.",
+    "searchGlyph": "⌕",
+    "clearGlyph": "×",
+    "caretGlyph": "▾"
+  },
+  "attributes": {
+    "type": "type",
+    "textType": "text",
+    "buttonType": "button",
+    "role": "role",
+    "combobox": "combobox",
+    "listbox": "listbox",
+    "option": "option",
+    "autocomplete": "autocomplete",
+    "off": "off",
+    "spellcheck": "spellcheck",
+    "false": "false",
+    "true": "true",
+    "ariaAutocomplete": "aria-autocomplete",
+    "list": "list",
+    "ariaExpanded": "aria-expanded",
+    "ariaSelected": "aria-selected",
+    "ariaHidden": "aria-hidden",
+    "ariaLabel": "aria-label"
+  }
+}

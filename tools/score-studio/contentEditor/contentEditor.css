@@ -509,9 +509,145 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
 body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list { max-height: none; overflow: visible; }
 body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list > .ce-entry { display: none; }
 
-/* The search shares the toolbar row with the section select. */
-body.studio-body .ce-toolbar .ce-search { margin: 0; flex: 1 1 55%; min-width: 0; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar .ce-search { width: auto; }
+/* Unified searchable dropdown combobox for Game Rules sections and entries. */
+body.studio-body .ce-search-combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+  min-width: 180px;
+  max-width: 460px;
+  height: var(--studio-control-h, 30px);
+  background: var(--st-surface-2, var(--raised));
+  border: 1px solid var(--st-border, var(--line));
+  border-radius: var(--studio-radius, 6px);
+  transition: border-color 120ms ease;
+}
+body.studio-body .ce-search-combo:focus-within,
+body.studio-body .ce-search-combo.is-open {
+  border-color: var(--accent, #5b8cff);
+}
+body.studio-body .ce-combo-icon {
+  flex: none;
+  padding-left: 9px;
+  color: var(--st-muted, var(--muted));
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+body.studio-body .ce-search-combo .ce-search,
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-search-combo .ce-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--st-text, var(--fg));
+  font: 12.5px var(--font, inherit);
+}
+body.studio-body .ce-combo-clear,
+body.studio-body .ce-combo-caret {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--st-muted, var(--muted));
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+body.studio-body .ce-combo-clear:hover,
+body.studio-body .ce-combo-caret:hover {
+  color: var(--st-text, var(--fg));
+}
+body.studio-body .ce-combo-clear[hidden] {
+  display: none;
+}
+body.studio-body .ce-combo-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 240px;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 80;
+  padding: 4px;
+  background: var(--st-surface, var(--panel, #181c24));
+  border: 1px solid var(--st-border, var(--line));
+  border-radius: var(--studio-radius, 6px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+}
+body.studio-body .ce-combo-menu[hidden] {
+  display: none;
+}
+body.studio-body .ce-combo-group-head {
+  padding: 5px 8px 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--st-muted, var(--muted));
+  user-select: none;
+}
+body.studio-body .ce-combo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--st-text, var(--fg));
+  font: 12.5px var(--font, inherit);
+  text-align: left;
+  cursor: pointer;
+}
+body.studio-body .ce-combo-item.is-active,
+body.studio-body .ce-combo-item:hover {
+  background: var(--st-surface-2, var(--raised, #242a38));
+}
+body.studio-body .ce-combo-item.is-current .ce-combo-item-meta {
+  color: var(--accent, #9db9ff);
+  font-weight: 600;
+}
+body.studio-body .ce-combo-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.studio-body .ce-combo-item-meta {
+  flex: none;
+  font-size: 11px;
+  color: var(--st-muted, var(--muted));
+}
+body.studio-body .ce-combo-mark {
+  background: transparent;
+  color: var(--accent, #9db9ff);
+  font-weight: 700;
+}
+body.studio-body .ce-combo-empty {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--st-muted, var(--muted));
+}
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-search-combo {
+  flex: 1 1 220px;
+  max-width: none;
+}
 body.studio-body .ce-splitter { display: none; }
 
 /* Wide: the list sits left of the editor with a drag handle; narrow: the compact select. */

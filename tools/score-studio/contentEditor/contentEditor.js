@@ -8,7 +8,7 @@ import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
 import { ContentStore } from './contentStore.js';
-import { El, TextInput } from './dom.js';
+import { El } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
 import { ExpandFileSections } from './fileSections.js';
@@ -97,8 +97,12 @@ class ContentEditor
             ui: this.ui,
             sections: config.sections,
             onSection: (sectionId) => this.ShowSection(sectionId),
+            onFilter: (text) => this.current?.Filter(text),
+            getEntries: () => this.CurrentEntries(),
+            onSelectEntry: (key) => this.SelectCurrentEntry(key),
             onAction: (action) => this[action](),
         });
+        this.search = this.toolbar.sectionSearch.input;
         this.checkOutput = new CheckOutput(this.ui);
         this.shipPanel = this.CreateShipPanel(config, api);
         this.toolbar.element.append(this.shipPanel.toggle);
@@ -147,13 +151,6 @@ class ContentEditor
     BuildPanes()
     {
         const classes = this.classes;
-        const filter = (text) => this.current?.Filter(text);
-        this.search = TextInput(
-            '',
-            filter,
-            { className: classes.search },
-        );
-        this.search.placeholder = this.text.search;
         const form = El('div', { className: classes.form });
         const whereUsed = new WhereUsedPanel({
             api: this.store.api,
@@ -223,7 +220,6 @@ class ContentEditor
                 this.panes.scroller,
             ],
         );
-        this.toolbar.sectionSelect.after(this.search);
         return El(
             'div',
             { className: this.classes.root },
@@ -357,14 +353,47 @@ class ContentEditor
         this.SectionFor(section.id).SelectKey(use.key);
     }
 
+    CurrentEntries()
+    {
+        if (Array.isArray(this.current?.entries))
+        {
+            return this.current.entries.map((entry) => ({
+                key: entry.key,
+                label: typeof entry.Label === 'function'
+                    ? entry.Label()
+                    : (entry.label || entry.key),
+            }));
+        }
+        if (typeof this.current?.table?.Ids === 'function')
+        {
+            return this.current.table.Ids().map((id) => ({
+                key: id,
+                label: id,
+            }));
+        }
+        return [];
+    }
+
+    SelectCurrentEntry(key)
+    {
+        if (typeof this.current?.SelectKey === 'function')
+        {
+            this.current.SelectKey(key);
+            return;
+        }
+        if (typeof this.current?.Select === 'function')
+        {
+            this.current.Select(key);
+        }
+    }
+
     ShowSection(sectionId)
     {
         this.current?.Leave();
         this.current = this.SectionFor(sectionId);
         // The last section's New row would add to that section, so it goes until this one loads.
         this.panes.newBar.replaceChildren();
-        this.toolbar.ShowSection(sectionId);
-        this.search.value = this.current.filterText;
+        this.toolbar.ShowSection(sectionId, this.current.filterText);
         return this.Run(async () =>
         {
             this.SetStatus(this.text.loading);

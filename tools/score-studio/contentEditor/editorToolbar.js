@@ -1,40 +1,42 @@
-// The Game content toolbar: section picker, "Not saved" pill, status line, configured buttons.
+// The Game content toolbar: unified searchable section/entry dropdown, "Not saved" pill, status
+// line, and configured action buttons.
 import { Button, El } from './dom.js';
+import { SectionSearchBox } from './sectionSearchBox.js';
 
 export class EditorToolbar
 {
     /** `onSection(id)` runs on a section pick; `onAction(action)` on a button press. */
-    constructor({ ui, sections, onSection, onAction })
+    constructor({
+        ui,
+        sections,
+        onSection,
+        onFilter,
+        getEntries,
+        onSelectEntry,
+        onAction,
+    })
     {
         this.classes = ui.classes;
         this.status = El('span', { className: this.classes.status });
         this.dirtyPill = El('span', { className: this.classes.dirtyPill, text: ui.text.notSaved });
         this.dirtyPill.hidden = true;
-        this.sectionSelect = this.SectionSelect(sections, onSection);
+        this.sectionSearch = new SectionSearchBox({
+            sections,
+            onSection,
+            onFilter,
+            getEntries,
+            onSelectEntry,
+        });
+        this.sectionSelect = this.sectionSearch.input;
         const pairs = ui.buttons.map((spec) => [spec.action, this.ActionButton(spec, onAction)]);
         this.ui = ui;
         this.buttons = new Map(pairs);
         this.element = El('div', { className: this.classes.toolbar }, [
-            this.sectionSelect,
+            this.sectionSearch.element,
             this.dirtyPill,
             this.status,
             ...this.buttons.values(),
         ]);
-    }
-
-    SectionSelect(sections, onSection)
-    {
-        const options = sections.map((section) =>
-        {
-            return El('option', { text: section.label, attributes: { value: section.id } });
-        });
-        const select = El('select', {
-            className: this.classes.sectionSelect,
-            on: {
-                change: () => onSection(select.value),
-            },
-        }, options);
-        return select;
     }
 
     ActionButton(spec, onAction)
@@ -62,9 +64,9 @@ export class EditorToolbar
         this.element.append(more);
     }
 
-    ShowSection(sectionId)
+    ShowSection(sectionId, filterText = '')
     {
-        this.sectionSelect.value = sectionId;
+        this.sectionSearch.ShowSection(sectionId, filterText);
     }
 
     SetStatus(text, isError = false)
