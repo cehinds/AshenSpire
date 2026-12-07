@@ -407,6 +407,35 @@
     "kindSeparator": ":",
     "buttonType": "button",
     "interactiveSelector": "button, input",
+    "textPath": "workspaceInspector.effects",
+    "parts": {
+      "target": "target",
+      "multiplier": "multiplier",
+      "points": "points"
+    },
+    "subPaths": {
+      "details": "details",
+      "fixed": "fixed"
+    },
+    "fixedKindSuffixes": {
+      "status": "Status",
+      "effect": "Effect"
+    },
+    "fixedTipSuffix": "Tip",
+    "wordIds": {
+      "target": "target",
+      "searchTarget": "searchTarget",
+      "status": "status",
+      "searchStatus": "searchStatus",
+      "formulaTip": "formulaTip",
+      "stacksTip": "stacksTip",
+      "amountTip": "amountTip",
+      "multiplierTip": "multiplierTip",
+      "pointsTip": "pointsTip",
+      "removeTip": "removeTip",
+      "removed": "removed",
+      "targetTip": "targetTip"
+    },
     "fields": {
       "attribute": "attribute",
       "stance": "stance",

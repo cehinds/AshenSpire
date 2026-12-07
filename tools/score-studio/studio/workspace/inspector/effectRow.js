@@ -25,21 +25,23 @@ const {
     effects,
     triggersSection,
 } = inspector;
-const { fields: effectFields } = effects;
+const {
+    fields: effectFields,
+    parts: PART,
+    subPaths: effectSubPaths,
+    wordIds: effectWordIds,
+    fixedKindSuffixes,
+    fixedTipSuffix,
+    textPath: effectsTextPath,
+} = effects;
 const {
     wordIds: triggerWordIds,
-    pathSeparator: triggerPathSep,
+    pathSeparator: PATH_SEP,
     textPath: triggerTextPath,
 } = triggersSection;
-const EFFECTS_TEXT = 'workspaceInspector.effects';
 const INTERACTIVE_SELECTOR = effects.interactiveSelector;
 const PLUS_GLYPH = triggersSection.glyphs.plus;
 const SPACE = effects.stepper.space;
-const PART = Object.freeze({
-    target: 'target',
-    multiplier: 'multiplier',
-    points: 'points',
-});
 
 function joinClasses(...parts)
 {
@@ -53,12 +55,22 @@ function valueButton(text, title, open)
 
 function effectsWords(key, tokens)
 {
-    return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
+    return StudioText([effectsTextPath, key].join(PATH_SEP), tokens);
+}
+
+function effectsSubWord(subPath, key, tokens)
+{
+    const fullKey = [
+        effectsTextPath,
+        subPath,
+        key,
+    ].join(PATH_SEP);
+    return StudioText(fullKey, tokens);
 }
 
 function triggerWords(key, tokens)
 {
-    return StudioText([triggerTextPath, key].join(triggerPathSep), tokens);
+    return StudioText([triggerTextPath, key].join(PATH_SEP), tokens);
 }
 
 function labelOf(choices, value)
@@ -113,13 +125,13 @@ function targetPicker(card, row)
         anchor,
         choices,
         row.target,
-        (target) => edit(row, 'target', {
+        (target) => edit(row, effectWordIds.target, {
             current: row.target,
             value: target,
             shown: labelOf(choices, target),
             run: () => FeatureEdits.setTarget(card.id, row.index, target),
         }),
-        { placeholder: effectsWords('searchTarget') },
+        { placeholder: effectsWords(effectWordIds.searchTarget) },
     );
 }
 
@@ -195,12 +207,12 @@ function statusParamPicker(card, row)
                 return;
             }
             FeatureEdits.setStatus(card.id, row.index, status);
-            ToastWithUndo(effectsWords('status', {
+            ToastWithUndo(effectsWords(effectWordIds.status, {
                 name: row.name,
                 value: labelOf(choices, status),
             }));
         },
-        { placeholder: effectsWords('searchStatus') },
+        { placeholder: effectsWords(effectWordIds.searchStatus) },
     );
 }
 
@@ -271,7 +283,7 @@ function pickerOf(card, row)
 function whyLocked(nameKey, reason)
 {
     return {
-        name: effectsWords(`details.${nameKey}`),
+        name: effectsSubWord(effectSubPaths.details, nameKey),
         reason,
     };
 }
@@ -285,7 +297,7 @@ function countControl(card, row)
 {
     if (!row.count.editable)
     {
-        const tip = effectsWords('formulaTip');
+        const tip = effectsWords(effectWordIds.formulaTip);
         return lockedButton(row.count.text, tip, whyLocked(row.count.field, tip));
     }
     const rangeKey = row.count.rangeKey || row.count.field;
@@ -293,8 +305,8 @@ function countControl(card, row)
         || triggersSection.ranges[rangeKey]
         || effects.ranges.amount;
     const tipKey = row.count.field === effects.stacksField
-        ? 'stacksTip'
-        : 'amountTip';
+        ? effectWordIds.stacksTip
+        : effectWordIds.amountTip;
     return InlineNumberStepper({
         value: row.count.value,
         range,
@@ -373,13 +385,13 @@ function extraInlineButtons(card, row, picker)
 
 function multiplierButton(row)
 {
-    const tip = effectsWords('multiplierTip');
+    const tip = effectsWords(effectWordIds.multiplierTip);
     return lockedButton(MultiplierText(row.multiplier), tip, whyLocked(PART.multiplier, tip));
 }
 
 function pointsButton(row)
 {
-    const tip = effectsWords('pointsTip', { why: row.points.tip });
+    const tip = effectsWords(effectWordIds.pointsTip, { why: row.points.tip });
     const button = lockedButton(row.points.text, tip, whyLocked(PART.points, tip));
     button.classList.add(classes.pts);
     return button;
@@ -388,12 +400,12 @@ function pointsButton(row)
 function removeButton(card, row)
 {
     const remove = El(tags.button, classes.remove, glyphs.remove);
-    remove.title = effectsWords('removeTip');
+    remove.title = effectsWords(effectWordIds.removeTip);
     remove.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         FeatureEdits.removeEffect(card.id, row.index);
-        ToastWithUndo(effectsWords('removed', { name: row.name }));
+        ToastWithUndo(effectsWords(effectWordIds.removed, { name: row.name }));
     });
     return remove;
 }
@@ -417,7 +429,7 @@ function summaryLine(card, row, picker)
     {
         line.append(
             El(tags.span, classes.caret, effects.separator),
-            valueButton(row.targetText, effectsWords('targetTip'), picker.target),
+            valueButton(row.targetText, effectsWords(effectWordIds.targetTip), picker.target),
         );
     }
     if (row.warning)
@@ -447,14 +459,14 @@ function detailField(label, button)
 function fixedFields(row)
 {
     const kindKey = row.kind === effects.kinds.status
-        ? 'Status'
-        : 'Effect';
+        ? fixedKindSuffixes.status
+        : fixedKindSuffixes.effect;
     return effects.fixedDetails.map((id) =>
     {
-        const tip = effectsWords(`fixed.${id}Tip`);
-        const value = effectsWords(`fixed.${id}${kindKey}`);
+        const tip = effectsSubWord(effectSubPaths.fixed, `${id}${fixedTipSuffix}`);
+        const value = effectsSubWord(effectSubPaths.fixed, `${id}${kindKey}`);
         return detailField(
-            effectsWords(`details.${id}`),
+            effectsSubWord(effectSubPaths.details, id),
             lockedButton(value, tip, whyLocked(id, tip)),
         );
     });
@@ -463,10 +475,10 @@ function fixedFields(row)
 function detailsOf(card, row, picker)
 {
     const box = El(tags.div, classes.effectDetails);
-    const label = (key) => effectsWords(`details.${key}`);
+    const label = (key) => effectsSubWord(effectSubPaths.details, key);
     const kindKey = row.kind === effects.kinds.status
-        ? 'status'
-        : 'effect';
+        ? effects.kinds.status
+        : effects.kinds.effect;
     box.append(detailField(label(kindKey), nameButton(row, picker)));
     if (row.attribute !== null)
     {
@@ -493,13 +505,13 @@ function detailsOf(card, row, picker)
     if (row.target !== null)
     {
         box.append(detailField(
-            label('target'),
-            valueButton(row.targetText, effectsWords('targetTip'), picker.target),
+            label(PART.target),
+            valueButton(row.targetText, effectsWords(effectWordIds.targetTip), picker.target),
         ));
     }
     box.append(
-        detailField(label('multiplier'), multiplierButton(row)),
-        detailField(label('points'), pointsButton(row)),
+        detailField(label(PART.multiplier), multiplierButton(row)),
+        detailField(label(PART.points), pointsButton(row)),
         ...fixedFields(row),
         El(tags.div, classes.effectMath, row.points.tip),
     );
