@@ -28,6 +28,7 @@ export class ImpactPanel
         this.sources = new ImpactSources(store, config.subjects);
         this.requestId = 0;
         this.worker = null;
+        this.hasChanges = false;
         this.Build();
     }
 
@@ -151,6 +152,7 @@ export class ImpactPanel
     ShowResult(compare)
     {
         this.SetWorking(false);
+        this.hasChanges = Boolean(compare?.changedCount > 0);
         this.element.classList.remove(this.classes.error);
         this.summary.textContent = this.Title(ImpactSummary(compare, this.config));
         this.body.replaceChildren(...ImpactBody(compare, this.config));
