@@ -13,7 +13,7 @@ const PIXELS = 'px';
 export function PickRowValue(anchor, row, options)
 {
     const isBoolChoices = Array.isArray(row.choices)
-        && row.choices.length <= 2
+        && row.choices.length <= studioSections.booleanChoiceLimit
         && row.choices.every((choice) => typeof choice.value === 'boolean');
     const searchable = row.searchable !== undefined
         ? Boolean(row.searchable)

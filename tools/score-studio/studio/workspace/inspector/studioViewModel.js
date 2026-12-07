@@ -16,9 +16,14 @@ import { EffectName, StatusName } from './effectsViewModel.js';
 import { ReadableName } from './readableName.js';
 
 const { studioSections, effects } = inspector;
-const { targetRow } = studioSections;
+const { targetRow, triggerUpgrade } = studioSections;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const FIRST_NUMBER = 0;
+const CHANGE_ATTRIBUTE_OP = studioSections.changeAttributeOp;
+const SIGNED_CHOICE_MIN = studioSections.signedChoiceMin;
+const LIMIT_MIN = studioSections.limitMin;
+const LIMIT_PER_COMBAT = triggerUpgrade.limitFields.perCombat;
+const LIMIT_PER_TURN = triggerUpgrade.limitFields.perTurn;
 
 /** What the rows read from outside the card: the files, the art, the override and the score. */
 export const DefaultStudioDeps = Object.freeze({
@@ -72,7 +77,7 @@ function upgradeEffectName(effect)
     {
         return StatusName(effect.status);
     }
-    if (effect.op === 'changeAttribute' && effect.attribute)
+    if (effect.op === CHANGE_ATTRIBUTE_OP && effect.attribute)
     {
         return AttributeLabel(effect.attribute);
     }
@@ -177,15 +182,15 @@ function positiveNumberChoices(max)
 function signedNumberChoices(max)
 {
     const choices = [];
-    for (let value = -5; value <= max; value += 1)
+    for (let value = SIGNED_CHOICE_MIN; value <= max; value += 1)
     {
-        if (value === 0)
+        if (value === FIRST_NUMBER)
         {
             continue;
         }
         choices.push({
             value,
-            label: value > 0
+            label: value > FIRST_NUMBER
                 ? `+${value}`
                 : String(value),
         });
@@ -201,21 +206,21 @@ function upgradeTriggerEffectRow(effect, triggerIndex, doIndex)
         return null;
     }
     const name = upgradeEffectName(effect);
-    const displayIndex = triggerIndex + 1;
-    const isSigned = effect.op === 'changeAttribute';
+    const displayIndex = triggerIndex + LIMIT_MIN;
+    const isSigned = effect.op === CHANGE_ATTRIBUTE_OP;
     const rawValue = effect[field];
     const label = studioWords('upgrade.triggerEffectLabel', {
         index: displayIndex,
         name,
     });
     return {
-        id: `trigger:${triggerIndex}:do:${doIndex}`,
+        id: `${triggerUpgrade.prefix}${triggerIndex}${triggerUpgrade.doSegment}${doIndex}`,
         label,
         tip: studioWords('upgrade.triggerEffectTip', {
             index: displayIndex,
             name,
         }),
-        text: isSigned && rawValue > 0
+        text: isSigned && rawValue > FIRST_NUMBER
             ? `+${rawValue}`
             : String(rawValue),
         value: rawValue,
@@ -229,29 +234,29 @@ function upgradeTriggerEffectRow(effect, triggerIndex, doIndex)
                 max: studioSections.countMax,
             }
             : rangeTo(studioSections.countMax),
-        action: 'upgradeTriggerValue',
+        action: triggerUpgrade.valueAction,
         args: [triggerIndex, doIndex, field],
-        changed: 'upgrade.changed',
+        changed: triggerUpgrade.changedKey,
     };
 }
 
 function upgradeTriggerLimitRow(trigger, baseTrigger, triggerIndex, limitKind)
 {
-    const isCombat = limitKind === 'limitPerCombat';
+    const isCombat = limitKind === LIMIT_PER_COMBAT;
     const hasCurrent = isCombat
-        ? Boolean(trigger.once || trigger.limitPerCombat)
-        : Boolean(trigger.limitPerTurn);
+        ? Boolean(trigger.once || trigger[LIMIT_PER_COMBAT])
+        : Boolean(trigger[LIMIT_PER_TURN]);
     const hasBase = isCombat
-        ? Boolean(baseTrigger?.once || baseTrigger?.limitPerCombat)
-        : Boolean(baseTrigger?.limitPerTurn);
+        ? Boolean(baseTrigger?.once || baseTrigger?.[LIMIT_PER_COMBAT])
+        : Boolean(baseTrigger?.[LIMIT_PER_TURN]);
     if (!hasCurrent && !hasBase)
     {
         return null;
     }
     const current = isCombat
-        ? (trigger.limitPerCombat ?? (trigger.once ? 1 : null))
-        : (trigger.limitPerTurn ?? null);
-    const displayIndex = triggerIndex + 1;
+        ? (trigger[LIMIT_PER_COMBAT] ?? (trigger.once ? LIMIT_MIN : null))
+        : (trigger[LIMIT_PER_TURN] ?? null);
+    const displayIndex = triggerIndex + LIMIT_MIN;
     const labelKey = isCombat
         ? 'upgrade.triggerLimitCombatLabel'
         : 'upgrade.triggerLimitTurnLabel';
@@ -259,7 +264,7 @@ function upgradeTriggerLimitRow(trigger, baseTrigger, triggerIndex, limitKind)
         ? 'upgrade.triggerLimitCombatTip'
         : 'upgrade.triggerLimitTurnTip';
     return {
-        id: `trigger:${triggerIndex}:${limitKind}`,
+        id: `${triggerUpgrade.prefix}${triggerIndex}${triggerUpgrade.limitSeparator}${limitKind}`,
         label: studioWords(labelKey, { index: displayIndex }),
         tip: studioWords(tipKey, { index: displayIndex }),
         text: current === null
@@ -275,12 +280,12 @@ function upgradeTriggerLimitRow(trigger, baseTrigger, triggerIndex, limitKind)
         ],
         allowNumber: true,
         range: {
-            min: 1,
+            min: LIMIT_MIN,
             max: studioSections.countMax,
         },
-        action: 'upgradeTriggerLimit',
+        action: triggerUpgrade.limitAction,
         args: [triggerIndex, limitKind],
-        changed: 'upgrade.changed',
+        changed: triggerUpgrade.changedKey,
     };
 }
 
@@ -302,13 +307,13 @@ function upgradeTriggerRows(def)
             trigger,
             baseTrigger,
             triggerIndex,
-            'limitPerTurn',
+            LIMIT_PER_TURN,
         );
         const combatLimitRow = upgradeTriggerLimitRow(
             trigger,
             baseTrigger,
             triggerIndex,
-            'limitPerCombat',
+            LIMIT_PER_COMBAT,
         );
         return [
             ...effectRows,

@@ -83,10 +83,10 @@ function autoRow(auto)
                 label: words('custom'),
             },
         ],
-        action: 'upgradeAuto',
+        action: upgradeExtras.actions.auto,
         args: [],
-        searchable: false,
-        changed: 'upgrade.changed',
+        searchable: upgradeExtras.searchable.auto,
+        changed: upgradeExtras.changedKey,
     };
 }
 
@@ -102,9 +102,9 @@ function previewRow(deps)
             : words('off'),
         value: on,
         choices: onOffChoices(),
-        action: 'upgradePreview',
+        action: upgradeExtras.actions.preview,
         args: [],
-        searchable: false,
+        searchable: upgradeExtras.searchable.preview,
         quiet: true,
     };
 }
@@ -153,15 +153,15 @@ export function UpgradeSyncLink(card)
         return null;
     }
     const link = AddLink(
-        '↺ Sync',
-        'Rebase upgraded effects & triggers from the base card while keeping matching numeric bumps',
+        words('syncLabel'),
+        words('syncTip'),
         () =>
         {
             StudioEdits.upgradeSyncBase(card.id);
-            ToastWithUndo('Synced upgrades from base card.');
+            ToastWithUndo(words('synced'));
         },
     );
-    link.classList.add('upgrade-sync-link');
+    link.classList.add(upgradeExtras.classes.syncLink);
     return link;
 }
 
@@ -232,9 +232,9 @@ export function UpgradeFaceNode(card, deps = DefaultUpgradeDeps)
     {
         return null;
     }
-    const host = El(tags.div, 'upgrade-face-host');
+    const host = El(tags.div, upgradeExtras.classes.faceHost);
     Object.assign(host.style, upgradeExtras.faceStyle);
-    const frame = El(tags.div, 'face upgrade-face-frame');
+    const frame = El(tags.div, upgradeExtras.classes.faceFrame);
     frame.append(face);
     host.append(frame);
     return host;

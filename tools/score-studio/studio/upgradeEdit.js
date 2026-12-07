@@ -7,6 +7,13 @@ import {
 import { UpgradeOf } from './upgradeBlock.js';
 
 const TEXT_FIELD = editConfig.textField;
+const VALUE_FIELDS = editConfig.valueFields;
+const TARGET_FIELD = editConfig.targetField;
+const LIMIT_FIELDS = editConfig.limitFields;
+const MIN_LIMIT = editConfig.minLimit;
+const SIGNATURE_SEPARATOR = editConfig.signatureSeparator;
+const TRIGGER_OPS_SEPARATOR = editConfig.triggerOpsSeparator;
+const TRIGGER_EVENT_SEPARATOR = editConfig.triggerEventSeparator;
 const CostPool = Object.freeze({
     sp: 'sp',
     mp: 'mp',
@@ -159,48 +166,49 @@ export function SetUpgradeTriggerLimit(
     {
         return;
     }
+    const { perCombat, perTurn, once } = LIMIT_FIELDS;
     if (value === null || value === '' || value === undefined)
     {
-        if (limitKind === 'limitPerCombat')
+        if (limitKind === perCombat)
         {
-            delete trigger.once;
-            delete trigger.limitPerCombat;
+            delete trigger[once];
+            delete trigger[perCombat];
         }
-        else if (limitKind === 'limitPerTurn')
+        else if (limitKind === perTurn)
         {
-            delete trigger.limitPerTurn;
+            delete trigger[perTurn];
         }
         return;
     }
-    const count = Math.max(1, Math.round(Number(value) || 1));
-    if (limitKind === 'limitPerCombat')
+    const count = Math.max(MIN_LIMIT, Math.round(Number(value) || MIN_LIMIT));
+    if (limitKind === perCombat)
     {
-        if (count === 1)
+        if (count === MIN_LIMIT)
         {
-            trigger.once = true;
-            delete trigger.limitPerCombat;
+            trigger[once] = true;
+            delete trigger[perCombat];
         }
         else
         {
-            trigger.limitPerCombat = count;
-            delete trigger.once;
+            trigger[perCombat] = count;
+            delete trigger[once];
         }
-        if (trigger.limitPerTurn && trigger.limitPerTurn >= count)
+        if (trigger[perTurn] && trigger[perTurn] >= count)
         {
-            delete trigger.limitPerTurn;
+            delete trigger[perTurn];
         }
         return;
     }
-    if (limitKind === 'limitPerTurn')
+    if (limitKind === perTurn)
     {
-        trigger.limitPerTurn = count;
-        if (trigger.once)
+        trigger[perTurn] = count;
+        if (trigger[once])
         {
-            delete trigger.once;
+            delete trigger[once];
         }
-        if (trigger.limitPerCombat && trigger.limitPerCombat <= count)
+        if (trigger[perCombat] && trigger[perCombat] <= count)
         {
-            delete trigger.limitPerCombat;
+            delete trigger[perCombat];
         }
     }
 }
@@ -237,13 +245,17 @@ export function PruneEmptyUpgrade(definition)
 
 function effectSignature(effect)
 {
-    return `${effect?.op || ''}|${effect?.status || ''}|${effect?.attribute || ''}`;
+    return [
+        effect?.op || '',
+        effect?.status || '',
+        effect?.attribute || '',
+    ].join(SIGNATURE_SEPARATOR);
 }
 
 function triggerSignature(trigger)
 {
-    const ops = (trigger?.do || []).map(effectSignature).join(',');
-    return `${trigger?.on || ''}:${ops}`;
+    const ops = (trigger?.do || []).map(effectSignature).join(TRIGGER_OPS_SEPARATOR);
+    return `${trigger?.on || ''}${TRIGGER_EVENT_SEPARATOR}${ops}`;
 }
 
 /** True when upgrade.effects or upgrade.triggers no longer matches the base card's op/trigger shape. */
@@ -277,16 +289,16 @@ export function UpgradeDivergesFromBase(definition)
 
 function copyNumericOverrides(target, previous)
 {
-    for (const field of ['amount', 'stacks', 'count'])
+    for (const field of VALUE_FIELDS)
     {
         if (typeof previous?.[field] === 'number' && Number.isFinite(previous[field]) && field in target)
         {
             target[field] = previous[field];
         }
     }
-    if (previous?.target && !IsTargetlessOp(target.op))
+    if (previous?.[TARGET_FIELD] && !IsTargetlessOp(target.op))
     {
-        target.target = previous.target;
+        target[TARGET_FIELD] = previous[TARGET_FIELD];
     }
 }
 
@@ -329,19 +341,20 @@ export function SyncUpgradeFromBase(definition)
                 const prev = oldTriggers[tIdx];
                 if (prev && prev.on === next.on)
                 {
-                    if (prev.limitPerCombat !== undefined)
+                    const { perCombat, perTurn, once } = LIMIT_FIELDS;
+                    if (prev[perCombat] !== undefined)
                     {
-                        next.limitPerCombat = prev.limitPerCombat;
-                        delete next.once;
+                        next[perCombat] = prev[perCombat];
+                        delete next[once];
                     }
-                    else if (prev.once !== undefined)
+                    else if (prev[once] !== undefined)
                     {
-                        next.once = prev.once;
-                        delete next.limitPerCombat;
+                        next[once] = prev[once];
+                        delete next[perCombat];
                     }
-                    if (prev.limitPerTurn !== undefined)
+                    if (prev[perTurn] !== undefined)
                     {
-                        next.limitPerTurn = prev.limitPerTurn;
+                        next[perTurn] = prev[perTurn];
                     }
                     (next.do || []).forEach((eff, dIdx) =>
                     {

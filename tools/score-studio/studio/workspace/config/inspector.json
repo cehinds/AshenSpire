@@ -577,8 +577,25 @@
     "labelWidth": 96,
     "columns": 1,
     "countMax": 20,
+    "signedChoiceMin": -5,
+    "limitMin": 1,
     "costMax": 10,
     "copiesMax": 10,
+    "booleanChoiceLimit": 2,
+    "changeAttributeOp": "changeAttribute",
+    "triggerUpgrade": {
+      "$note": "Row id templates, actions, and limit field names for trigger upgrade rows.",
+      "prefix": "trigger:",
+      "doSegment": ":do:",
+      "limitSeparator": ":",
+      "valueAction": "upgradeTriggerValue",
+      "limitAction": "upgradeTriggerLimit",
+      "changedKey": "upgrade.changed",
+      "limitFields": {
+        "perCombat": "limitPerCombat",
+        "perTurn": "limitPerTurn"
+      }
+    },
     "starter": {
       "$note": "A starter copies row's studio words (under workspaceInspector.studio): its toast for one copy, and the title, text and button of the modal asked before it writes the starter deck file.",
       "changedOne": "appearances.changedOne",
@@ -616,6 +633,20 @@
       },
       "effectPrefix": "effect:",
       "statusPrefix": "status:",
+      "searchable": {
+        "auto": false,
+        "preview": false
+      },
+      "actions": {
+        "auto": "upgradeAuto",
+        "preview": "upgradePreview"
+      },
+      "changedKey": "upgrade.changed",
+      "classes": {
+        "syncLink": "upgrade-sync-link",
+        "faceHost": "upgrade-face-host",
+        "faceFrame": "face upgrade-face-frame"
+      },
       "faceStyle": {
         "display": "flex",
         "justifyContent": "center",
