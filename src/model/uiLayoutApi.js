@@ -9,6 +9,8 @@ export const UI_BREAKPOINTS = uiLayoutApiConfig.breakpoints;
 export const UI_ANCHORS = uiLayoutApiConfig.anchors;
 
 const {
+    numbers: UIL_NUMS,
+    flags: UIL_FLAGS,
     gridSnapPx: DEFAULT_GRID_SNAP,
     defaultBreakpoint: DEFAULT_BREAKPOINT,
     defaultPaddingPx: DEFAULT_PADDING_PX,
@@ -105,7 +107,7 @@ function defaultBoxForRegion(region, index, viewport)
         return {
             x: margin,
             y: margin,
-            width: vw - margin * 2,
+            width: vw - margin * UIL_NUMS.double,
             height: header.heightPx,
             anchor: header.anchor,
             zIndex: header.zIndex,
@@ -242,7 +244,7 @@ export function ValidateUiLayoutState({
                 {
                     seenSlots.add(region.slot);
                 }
-                if (compIds.size > 0 && !compIds.has(region?.component))
+                if (compIds.size > UIL_NUMS.zero && !compIds.has(region?.component))
                 {
                     errors.push(
                         `${regionPath}.component: unknown component '${region?.component}'`,
@@ -254,7 +256,7 @@ export function ValidateUiLayoutState({
                 }
             }
         }
-        if (commandIds.size > 0 && screen.events)
+        if (commandIds.size > UIL_NUMS.zero && screen.events)
         {
             for (const [ev, cmd] of Object.entries(screen.events))
             {
@@ -308,7 +310,7 @@ export function ValidateUiLayoutState({
                 }
             }
         }
-        if (neededGated.size > 0 && comp.viewModel?.visibility?.appliesTo !== PLAYER_APPLIES_TO)
+        if (neededGated.size > UIL_NUMS.zero && comp.viewModel?.visibility?.appliesTo !== PLAYER_APPLIES_TO)
         {
             if (comp.viewModel?.visibility?.query !== ENEMY_VISIBILITY_QUERY)
             {
@@ -368,7 +370,7 @@ export function ValidateUiLayoutState({
     }
 
     return {
-        ok: errors.length === 0,
+        ok: errors.length === UIL_NUMS.zero,
         errors,
         warnings,
     };
@@ -438,12 +440,12 @@ export function CreateUiLayoutApi(initialState = {})
         const regionIndex = regions.findIndex(
             row => row.component === componentId || row.slot === componentId,
         );
-        const region = regionIndex >= 0
+        const region = regionIndex >= UIL_NUMS.zero
             ? screen.regions[regionIndex]
             : { slot: componentId, component: componentId };
         const baseBox = defaultBoxForRegion(
             region,
-            Math.max(0, regionIndex),
+            Math.max(UIL_NUMS.zero, regionIndex),
             UI_BREAKPOINTS[bp],
         );
         const bpMap = stateObj.screenLayouts?.positioning?.breakpoints?.[bp];
@@ -460,10 +462,10 @@ export function CreateUiLayoutApi(initialState = {})
             anchor: override.anchor ?? baseBox.anchor,
             zIndex: override.zIndex ?? baseBox.zIndex,
             padding: override.padding ?? DEFAULT_PADDING_PX,
-            visible: override.visible !== false,
+            visible: override.visible !== UIL_FLAGS.no,
             when: override.when ?? region.when ?? '',
             flex: override.flex ?? '',
-            hasOverride: Object.keys(override).length > 0,
+            hasOverride: Object.keys(override).length > UIL_NUMS.zero,
         };
     };
 
@@ -481,7 +483,7 @@ export function CreateUiLayoutApi(initialState = {})
         {
             undoStack.shift();
         }
-        redoStack.length = 0;
+        redoStack.length = UIL_NUMS.zero;
         current = next;
         notify(reason);
         return check;
@@ -558,9 +560,9 @@ export function CreateUiLayoutApi(initialState = {})
             {
                 x,
                 y,
-                dx = 0,
-                dy = 0,
-                snap = false,
+                dx = UIL_NUMS.zero,
+                dy = UIL_NUMS.zero,
+                snap = UIL_FLAGS.no,
                 breakpoint = DEFAULT_BREAKPOINT,
             } = {},
         )
@@ -572,8 +574,8 @@ export function CreateUiLayoutApi(initialState = {})
                 componentId,
                 bp,
             );
-            let nextX = Number.isFinite(x) ? x : before.x + (Number(dx) || 0);
-            let nextY = Number.isFinite(y) ? y : before.y + (Number(dy) || 0);
+            let nextX = Number.isFinite(x) ? x : before.x + (Number(dx) || UIL_NUMS.zero);
+            let nextY = Number.isFinite(y) ? y : before.y + (Number(dy) || UIL_NUMS.zero);
             if (snap)
             {
                 nextX = Math.round(nextX / DEFAULT_GRID_SNAP) * DEFAULT_GRID_SNAP;
@@ -697,10 +699,10 @@ export function CreateUiLayoutApi(initialState = {})
                         {
                             const rawX = Number.isFinite(op.x)
                                 ? op.x
-                                : before.x + (Number(op.dx) || 0);
+                                : before.x + (Number(op.dx) || UIL_NUMS.zero);
                             const rawY = Number.isFinite(op.y)
                                 ? op.y
-                                : before.y + (Number(op.dy) || 0);
+                                : before.y + (Number(op.dy) || UIL_NUMS.zero);
                             entry.x = Math.round(rawX);
                             entry.y = Math.round(rawY);
                         }
@@ -843,7 +845,7 @@ export function CreateUiLayoutApi(initialState = {})
                     }
                 },
             );
-            return true;
+            return UIL_FLAGS.yes;
         },
 
         validate()
@@ -853,26 +855,26 @@ export function CreateUiLayoutApi(initialState = {})
 
         undo()
         {
-            if (undoStack.length === 0)
+            if (undoStack.length === UIL_NUMS.zero)
             {
-                return false;
+                return UIL_FLAGS.no;
             }
             redoStack.push(structuredClone(current));
             current = undoStack.pop();
             notify(HISTORY_EVENTS.undo);
-            return true;
+            return UIL_FLAGS.yes;
         },
 
         redo()
         {
-            if (redoStack.length === 0)
+            if (redoStack.length === UIL_NUMS.zero)
             {
-                return false;
+                return UIL_FLAGS.no;
             }
             undoStack.push(structuredClone(current));
             current = redoStack.pop();
             notify(HISTORY_EVENTS.redo);
-            return true;
+            return UIL_FLAGS.yes;
         },
 
         resetBreakpoint(breakpoint = DEFAULT_BREAKPOINT)
@@ -892,7 +894,7 @@ export function CreateUiLayoutApi(initialState = {})
                 next.screenLayouts = structuredClone(baseline.screenLayouts);
                 next.hudLayout = structuredClone(baseline.hudLayout);
             });
-            return true;
+            return UIL_FLAGS.yes;
         },
 
         diff()
@@ -954,8 +956,8 @@ export function CreateUiLayoutApi(initialState = {})
             notify(HISTORY_EVENTS.saved);
         },
 
-        canUndo: () => undoStack.length > 0,
-        canRedo: () => redoStack.length > 0,
+        canUndo: () => undoStack.length > UIL_NUMS.zero,
+        canRedo: () => redoStack.length > UIL_NUMS.zero,
 
         subscribe(listener)
         {

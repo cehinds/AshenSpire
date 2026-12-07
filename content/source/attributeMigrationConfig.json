@@ -2,6 +2,20 @@
   "$note": "Data-driven defaults, merge policies, 5->4 preset plan, and sanitization rules for dynamic attribute migration (src/model/attributeMigration.js, tools/score-studio/studio/attributesStudio.js).",
   "planName": "custom-n-to-m",
   "defaultPolicy": "max",
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "jsonIndent": 2,
+    "decimalScale": 10000,
+    "reconcileUpGuard": 200,
+    "reconcileDownGuard": 400,
+    "previewEntryLimit": 25
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "mergePolicies": [
     "max",
     "sum",

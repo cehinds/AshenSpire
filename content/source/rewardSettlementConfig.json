@@ -32,6 +32,16 @@
   },
   "defaultRngStream": "rewardRolls",
   "percentScale": 100,
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "unsetScope": -1
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "defaultPool": "normal",
   "bossPool": "boss",
   "pools": [

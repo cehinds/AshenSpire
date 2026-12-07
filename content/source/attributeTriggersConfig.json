@@ -1,6 +1,15 @@
 {
   "$note": "Data-driven configuration for attribute-attached triggered combat rules (src/engine/attributeTriggers.js).",
   "percentScale": 100,
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "unsetTurn": -1
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "rngStream": "misc",
   "events": [
     "cardPlayed",

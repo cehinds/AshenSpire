@@ -4,6 +4,10 @@
 import { balanceLevels } from '../content/generated/balanceLevels.js';
 import { levelsConfig } from '../content/generated/levelsConfig.js';
 
+const {
+    flags: LEVEL_FLAGS,
+} = levelsConfig;
+
 export const PROGRESSION_MODES = Object.freeze([
     levelsConfig.progressionModes.floorStep,
     levelsConfig.progressionModes.crBudget,
@@ -539,7 +543,7 @@ export function TuneSquadComposition(
     {
         return {
             enemies: baseSquad,
-            changed: false,
+            changed: LEVEL_FLAGS.no,
         };
     }
     const pool = encounter?.pool || levelsConfig.defaultPool;
@@ -594,11 +598,11 @@ export function TuneSquadComposition(
     {
         return {
             enemies: squad,
-            changed: false,
+            changed: LEVEL_FLAGS.no,
         };
     }
 
-    let changed = false;
+    let changed = LEVEL_FLAGS.no;
     const canStep = () => (
         (direction > levelsConfig.zero && squad.length < maxEnemies)
         || (direction < levelsConfig.zero && squad.length > minEnemies)
@@ -627,7 +631,7 @@ export function TuneSquadComposition(
         {
             squad = probe;
             currentEval = probeEval;
-            changed = true;
+            changed = LEVEL_FLAGS.yes;
         }
         else
         {
@@ -672,7 +676,7 @@ export function AutoAdjustEncounter(
     {
         return {
             encounterId: encounter.id,
-            skipped: true,
+            skipped: LEVEL_FLAGS.yes,
             reason: levelsConfig.reasons.locked,
             before,
             after: before,
@@ -702,7 +706,7 @@ export function AutoAdjustEncounter(
         )
         : {
             enemies: [...(encounter?.enemies || [])],
-            changed: false,
+            changed: LEVEL_FLAGS.no,
         };
 
     const baseAdjustment = {
@@ -762,7 +766,7 @@ export function AutoAdjustEncounter(
     );
     return {
         encounterId: encounter.id,
-        skipped: false,
+        skipped: LEVEL_FLAGS.no,
         reason: null,
         compositionChanged: tunedSquad.changed,
         before,

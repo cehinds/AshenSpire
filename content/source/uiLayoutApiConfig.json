@@ -1,6 +1,14 @@
 {
   "$note": "Data-driven breakpoints, anchor names, validation rules, and default screen region layout geometry (src/model/uiLayoutApi.js).",
   "gridSnapPx": 8,
+  "numbers": {
+    "zero": 0,
+    "double": 2
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "defaultBreakpoint": "desktop",
   "defaultPaddingPx": 8,
   "minResizePx": 32,

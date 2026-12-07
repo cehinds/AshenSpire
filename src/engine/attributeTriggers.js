@@ -3,13 +3,9 @@
 import { ActiveAttributes } from '../model/attributeCatalog.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
-function liveAttrValue(entity, id)
-{
-    const value = Number(entity?.attributes?.[id]);
-    return Number.isFinite(value) ? value : 0;
-}
-
 const {
+    numbers: TRIG_NUMS,
+    flags: TRIG_FLAGS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
     eventAliases: EVENT_ALIASES,
@@ -26,6 +22,15 @@ const {
     triggerKind: TRIGGER_KIND,
 } = attributeTriggersConfig;
 
+const { zero: ZERO, one: ONE, unsetTurn: UNSET_TURN } = TRIG_NUMS;
+const { yes: YES, no: NO } = TRIG_FLAGS;
+
+function liveAttrValue(entity, id)
+{
+    const value = Number(entity?.attributes?.[id]);
+    return Number.isFinite(value) ? value : ZERO;
+}
+
 export const ATTRIBUTE_TRIGGER_EVENTS = Object.freeze([
     ...attributeTriggersConfig.events,
 ]);
@@ -38,11 +43,11 @@ function eventMatchesWhen(when, eventType)
 {
     if (!when || !eventType)
     {
-        return false;
+        return NO;
     }
     if (when === eventType)
     {
-        return true;
+        return YES;
     }
     const aliases = EVENT_ALIASES[when];
     return Array.isArray(aliases) && aliases.includes(eventType);
@@ -66,14 +71,14 @@ function cardIsSpell(card, event)
         || card?.abilityKind === spellType;
     if (isSpellType)
     {
-        return true;
+        return YES;
     }
     const isMagicCard = card?.damageSchool === SPELL_DETECTION.magicSchool
         || card?.combatProfile?.camp === spellType
-        || Number(card?.manaCost) > 0;
+        || Number(card?.manaCost) > ZERO;
     if (isMagicCard)
     {
-        return true;
+        return YES;
     }
     const tags = [
         ...(Array.isArray(event?.cardTags) ? event.cardTags : []),
@@ -102,15 +107,15 @@ function matchesCondition(
 {
     if (!condition || typeof condition !== 'object')
     {
-        return true;
+        return YES;
     }
     if (Number.isFinite(condition.minAttribute) && attrValue < condition.minAttribute)
     {
-        return false;
+        return NO;
     }
     if (Number.isFinite(condition.maxAttribute) && attrValue > condition.maxAttribute)
     {
-        return false;
+        return NO;
     }
     if (condition.cardType)
     {
@@ -120,12 +125,12 @@ function matchesCondition(
         {
             if (!cardIsSpell(card, event))
             {
-                return false;
+                return NO;
             }
         }
         else if (actual !== wanted)
         {
-            return false;
+            return NO;
         }
     }
     if (condition.cardTag)
@@ -137,7 +142,7 @@ function matchesCondition(
         ].map(tag => (typeof tag === 'string' ? tag : tag?.id));
         if (!tags.includes(condition.cardTag))
         {
-            return false;
+            return NO;
         }
     }
     if (condition.school)
@@ -150,22 +155,22 @@ function matchesCondition(
         ).toLowerCase();
         if (school !== String(condition.school).toLowerCase())
         {
-            return false;
+            return NO;
         }
     }
-    if (Number.isFinite(condition.maxHpPct) && owner?.maxHp > 0)
+    if (Number.isFinite(condition.maxHpPct) && owner?.maxHp > ZERO)
     {
         const hpPct = (owner.hp / owner.maxHp) * PERCENT_SCALE;
         if (hpPct > condition.maxHpPct)
         {
-            return false;
+            return NO;
         }
     }
-    if (condition.hasStatus && !(owner?.statuses?.[condition.hasStatus]?.stacks > 0))
+    if (condition.hasStatus && !(owner?.statuses?.[condition.hasStatus]?.stacks > ZERO))
     {
-        return false;
+        return NO;
     }
-    return true;
+    return YES;
 }
 
 function readTriggerGate(ctx, gateKey)
@@ -175,13 +180,21 @@ function readTriggerGate(ctx, gateKey)
         let st = ctx.triggerState.get(gateKey);
         if (!st)
         {
-            st = { fires: 0, turn: -1, turnFires: 0 };
+            st = {
+                fires: ZERO,
+                turn: UNSET_TURN,
+                turnFires: ZERO,
+            };
             ctx.triggerState.set(gateKey, st);
         }
         return st;
     }
     ctx.triggerState ||= {};
-    ctx.triggerState[gateKey] ||= { fires: 0, turn: -1, turnFires: 0 };
+    ctx.triggerState[gateKey] ||= {
+        fires: ZERO,
+        turn: UNSET_TURN,
+        turnFires: ZERO,
+    };
     return ctx.triggerState[gateKey];
 }
 
@@ -189,32 +202,38 @@ function checkAndConsumeGate(ctx, gateKey, limit)
 {
     if (!limit || typeof limit !== 'object')
     {
-        return true;
+        return YES;
     }
     const state = readTriggerGate(ctx, gateKey);
     const currentTurn = Number.isInteger(ctx.turn)
         ? ctx.turn
-        : 0;
+        : ZERO;
     if (state.turn !== currentTurn)
     {
         state.turn = currentTurn;
-        state.turnFires = 0;
+        state.turnFires = ZERO;
     }
-    if (limit.once && state.fires >= 1)
+    if (limit.once && state.fires >= ONE)
     {
-        return false;
+        return NO;
     }
-    if (Number.isInteger(limit.perCombat) && limit.perCombat > 0 && state.fires >= limit.perCombat)
+    const perCombatReached = Number.isInteger(limit.perCombat)
+        && limit.perCombat > ZERO
+        && state.fires >= limit.perCombat;
+    if (perCombatReached)
     {
-        return false;
+        return NO;
     }
-    if (Number.isInteger(limit.perTurn) && limit.perTurn > 0 && state.turnFires >= limit.perTurn)
+    const perTurnReached = Number.isInteger(limit.perTurn)
+        && limit.perTurn > ZERO
+        && state.turnFires >= limit.perTurn;
+    if (perTurnReached)
     {
-        return false;
+        return NO;
     }
-    state.fires += 1;
-    state.turnFires += 1;
-    return true;
+    state.fires += ONE;
+    state.turnFires += ONE;
+    return YES;
 }
 
 function passesOdds(ctx, odds)
@@ -222,11 +241,11 @@ function passesOdds(ctx, odds)
     const chance = odds?.chancePct;
     if (!Number.isFinite(chance) || chance >= PERCENT_SCALE)
     {
-        return true;
+        return YES;
     }
-    if (chance <= 0)
+    if (chance <= ZERO)
     {
-        return false;
+        return NO;
     }
     const sample = typeof ctx?.rng?.float === 'function'
         ? ctx.rng.float(TRIGGER_RNG_STREAM)
@@ -236,14 +255,14 @@ function passesOdds(ctx, odds)
 
 function resolveAmount(action, attrValue)
 {
-    const scaleByAttribute = action.scaleByAttribute !== false;
+    const scaleByAttribute = action.scaleByAttribute !== NO;
     const scale = Number.isFinite(action.scale)
         ? action.scale
-        : (scaleByAttribute ? 1 : 0);
+        : (scaleByAttribute ? ONE : ZERO);
     const flat = Number.isFinite(action.flat)
         ? action.flat
-        : 0;
-    const raw = (scaleByAttribute ? attrValue * scale : 0) + flat;
+        : ZERO;
+    const raw = (scaleByAttribute ? attrValue * scale : ZERO) + flat;
     const rounding = action.rounding || DEFAULT_ROUNDING;
     if (rounding === ROUNDING_MODES.ceil)
     {
@@ -262,12 +281,12 @@ function buildEffect(action, amount)
     const target = action.target || DEFAULT_TARGET;
     if (AMOUNT_OPS.includes(op))
     {
-        if (amount <= 0)
+        if (amount <= ZERO)
         {
             return null;
         }
         const skipBonus = SKIP_RATING_BONUS_OPS.includes(op)
-            ? { skipRatingBonus: true }
+            ? { skipRatingBonus: YES }
             : {};
         return {
             op,
@@ -278,7 +297,7 @@ function buildEffect(action, amount)
     }
     if (op === OP_NAMES.draw)
     {
-        if (amount <= 0)
+        if (amount <= ZERO)
         {
             return null;
         }
@@ -288,7 +307,7 @@ function buildEffect(action, amount)
             amount,
         };
     }
-    if (op === OP_NAMES.applyStatus && action.status && amount > 0)
+    if (op === OP_NAMES.applyStatus && action.status && amount > ZERO)
     {
         return {
             op: OP_NAMES.applyStatus,
@@ -297,7 +316,7 @@ function buildEffect(action, amount)
             stacks: amount,
         };
     }
-    if (op === OP_NAMES.changeAttribute && action.attribute && amount !== 0)
+    if (op === OP_NAMES.changeAttribute && action.attribute && amount !== ZERO)
     {
         return {
             op: OP_NAMES.changeAttribute,
@@ -317,7 +336,7 @@ export function HasAttributeTriggersForEvent(ctx, eventType)
     return defs.some(attrDef =>
         Array.isArray(attrDef.triggeredRules)
         && attrDef.triggeredRules.some(rule =>
-            rule && rule.enabled !== false && eventMatchesWhen(rule.when, eventType)));
+            rule && rule.enabled !== NO && eventMatchesWhen(rule.when, eventType)));
 }
 
 /** Evaluates and enqueues all matching attribute triggered rules for `event`. */
@@ -331,7 +350,7 @@ export function ScanAttributeTriggers(
     const canEnqueue = ctx
         && event
         && Array.isArray(owners)
-        && owners.length > 0
+        && owners.length > ZERO
         && typeof ctx.enqueue === 'function';
     if (!canEnqueue)
     {
@@ -339,8 +358,8 @@ export function ScanAttributeTriggers(
     }
     const defs = ActiveAttributes(ctx.registries);
     const activeRules = defs.filter(attrDef =>
-        Array.isArray(attrDef.triggeredRules) && attrDef.triggeredRules.length > 0);
-    if (activeRules.length === 0)
+        Array.isArray(attrDef.triggeredRules) && attrDef.triggeredRules.length > ZERO);
+    if (activeRules.length === ZERO)
     {
         return;
     }
@@ -349,7 +368,7 @@ export function ScanAttributeTriggers(
         : null);
     for (const owner of owners)
     {
-        if (!owner || owner.alive === false)
+        if (!owner || owner.alive === NO)
         {
             continue;
         }
@@ -358,7 +377,7 @@ export function ScanAttributeTriggers(
             const attrValue = liveAttrValue(owner, attrDef.id);
             attrDef.triggeredRules.forEach((rule, index) =>
             {
-                if (!rule || rule.enabled === false || !eventMatchesWhen(rule.when, event.type))
+                if (!rule || rule.enabled === NO || !eventMatchesWhen(rule.when, event.type))
                 {
                     return;
                 }
@@ -423,7 +442,7 @@ export function ScanAttributeTriggers(
                         target: eventTarget,
                         meta: {
                             event,
-                            skipRatingBonus: true,
+                            skipRatingBonus: YES,
                             triggeredBy: {
                                 kind: TRIGGER_KIND,
                                 id: attrDef.id,
