@@ -6,6 +6,7 @@ import {
     ActivePath,
     CloseTab,
     IsPreview,
+    MoveTab,
     OpenTab,
     OpenTabs,
     PinTab,
@@ -76,4 +77,21 @@ test('closing the preview clears it', () =>
     OpenTab(file('one'), { preview: true });
     CloseTab('sample/one.json');
     assert.equal(PreviewPath(), null);
+});
+
+test('MoveTab reorders open tabs forward and backward without dropping active or draft state', () =>
+{
+    ResetCodeState();
+    OpenTab(file('one'));
+    OpenTab(file('two'));
+    OpenTab(file('three'));
+    SetDraft('sample/two.json', '{"edited":true}');
+    assert.equal(MoveTab(0, 2), true);
+    assert.deepEqual(OpenTabs().map((tab) => tab.name), ['two.json', 'three.json', 'one.json']);
+    assert.equal(ActivePath(), 'sample/three.json');
+    assert.equal(MoveTab(2, 0), true);
+    assert.deepEqual(OpenTabs().map((tab) => tab.name), ['one.json', 'two.json', 'three.json']);
+    assert.equal(MoveTab(1, 1), false);
+    assert.equal(MoveTab(-1, 1), false);
+    assert.equal(MoveTab(0, 9), false);
 });
