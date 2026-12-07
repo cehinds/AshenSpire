@@ -9,18 +9,16 @@
   ],
   "stats": {
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 1,
-      "intelligence": 2
+      "mind": 3
     },
     "attributePriority": [
-      "intelligence",
-      "strength",
-      "dexterity",
-      "constitution",
-      "wisdom"
+      "mind",
+      "might",
+      "agility",
+      "constitution"
     ],
     "level": 1
   },

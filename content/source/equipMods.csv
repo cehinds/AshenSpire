@@ -58,11 +58,10 @@ swapCost,run,swapCost,,,,Swap cost,,"Changed cost to switch armament sets mid-fi
 #   hitStatus  matching hits apply the status         hitRemove  matching hits remove stacks of the status
 #   turnGrant  at the start or end of your turn grant (op: block counter retreat heal draw, or the status)    playGrant  playing a matching card grants (op/status)
 statPoise,run,statPoint,poise,,,Poise,,"Poise the piece adds."
-statDex,run,statPoint,dexterity,,,DEX,,"Dexterity points the piece adds."
-statStr,run,statPoint,strength,,,STR,,"Strength points the piece adds."
-statCon,run,statPoint,constitution,,,CON,,"Constitution points the piece adds."
-statInt,run,statPoint,intelligence,,,INT,,"Intelligence points the piece adds."
-statWis,run,statPoint,wisdom,,,WIS,,"Wisdom points the piece adds."
+statAgi,run,statPoint,agility,,,AGI,,Agility points the piece adds.
+statMgt,run,statPoint,might,,,MGT,,Might points the piece adds.
+statCon,run,statPoint,constitution,,,CON,,Constitution points the piece adds.
+statMnd,run,statPoint,mind,,,MND,,Mind points the piece adds.
 thorns,run,startStatus,,,thorns,Thorns,,"An attacker that lands a hit takes this much damage."
 thornsFire,run,startStatus,,,thornsFire,Fire Thorns,,"A blocked attack deals this much Fire damage to the attacker."
 twoHanded,run,flag,twoHanded,,,Two-handed,,"Needs both hands."

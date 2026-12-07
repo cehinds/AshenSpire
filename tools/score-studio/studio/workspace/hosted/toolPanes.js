@@ -3,7 +3,11 @@
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RenderArtTab } from '../../artTab.js';
+import { RenderAttributesStudio } from '../../attributesStudio.js';
 import { OpenGameRules } from '../../gameRulesHost.js';
+import { RenderProgressionStudio } from '../../progressionStudio.js';
+import { RenderRewardsStudio } from '../../rewardsStudio.js';
+import { RenderUiLayoutStudio } from '../../uiLayoutStudio.js';
 import { RenderWeights } from '../../weightsPanel.js';
 import { El } from '../kit/el.js';
 import {
@@ -20,6 +24,10 @@ const StartActions = Object.freeze({
     [StartName.renderWeights]: () => RenderWeights(),
     [StartName.renderArt]: () => RenderArtTab(),
     [StartName.openRules]: () => OpenGameRules(),
+    [StartName.openAttributes]: () => RenderAttributesStudio(),
+    [StartName.openRewards]: () => RenderRewardsStudio(),
+    [StartName.openProgression]: () => RenderProgressionStudio(),
+    [StartName.openUiLayout]: () => RenderUiLayoutStudio(),
 });
 
 /** The pane ids of every tool pane, in order. */

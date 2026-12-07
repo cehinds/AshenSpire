@@ -1,9 +1,10 @@
 // Full Character record hydration, editing, undo/redo persistence, create/duplicate/delete, and
 // flat-field sync with Studio's generic Character kind store and Code JSON documents.
 import rawCharacters from '../../../../../games/ashenspire/packs/core/characters.json' with { type: 'json' };
+import { ActiveAttributeIds } from '../../../../../src/model/attributeCatalog.js';
 import config from './characterConfig.json' with { type: 'json' };
 import { state } from '../../studioState.js';
-import { registries } from '../../studioCore.js';
+import { registries, studioRegistries } from '../../studioCore.js';
 import { PushHistory } from '../../history.js';
 import { SaveDraft, WriteDraftNow } from '../../draft.js';
 import { SyncAllViews } from '../../views.js';
@@ -22,6 +23,8 @@ export { CreateCustomCharacterRecord };
 const lastSyncByCharacter = new Map();
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     kindId: KIND_ID,
     characterKinds,
     modes,
@@ -64,8 +67,12 @@ function readAttributes(raw, override)
 {
     const base = raw?.attributes ?? {};
     const custom = override?.attributes ?? {};
+    const activeIds = ActiveAttributeIds(studioRegistries);
+    const keys = activeIds.length
+        ? activeIds
+        : attributeKeys;
     const result = {};
-    for (const key of attributeKeys)
+    for (const key of keys)
     {
         const candidate = custom[key] ?? base[key];
         result[key] = Number.isFinite(Number(candidate))
@@ -124,11 +131,13 @@ function readLoadout(raw, override, classDef)
         startingRelic: classDef?.startingRelic ?? strings.empty,
         kitRelic: classDef?.kitRelic ?? strings.empty,
         flasks: {
-            hp: Number(flasks.hp) || 0,
-            mana: Number(flasks.mana) || 0,
+            hp: Number(flasks.hp) || ciNums.zero,
+            mana: Number(flasks.mana) || ciNums.zero,
         },
         abilityCard: classDef?.abilityCard ?? strings.empty,
-        signatureCard: raw?.player?.specialCardId ?? classDef?.startingSignatureCard ?? strings.empty,
+        signatureCard: raw?.player?.specialCardId
+            ?? classDef?.startingSignatureCard
+            ?? strings.empty,
         skillFeats: classFeats,
     };
 }
@@ -170,19 +179,24 @@ function weaponGrantedCardIds(loadout)
     return ids;
 }
 
-function appendDeckItem(entries, item, classId, specialIds)
+function appendDeckItem(
+    entries,
+    item,
+    classId,
+    specialIds,
+)
 {
     if (typeof item === typeof strings.empty)
     {
         const existing = entries.find((row) => row.cardId === item);
         if (existing)
         {
-            existing.copies += 1;
+            existing.copies += ciNums.one;
             return;
         }
         entries.push({
             cardId: item,
-            copies: 1,
+            copies: ciNums.one,
             source: config.deckGroupKeys.class,
         });
         return;
@@ -195,14 +209,19 @@ function appendDeckItem(entries, item, classId, specialIds)
     const isSig = specialIds.includes(cardId);
     entries.push({
         cardId,
-        copies: Number(item.copies) || 1,
+        copies: Number(item.copies) || ciNums.one,
         source: isSig
             ? config.deckGroupKeys.signature
             : config.deckGroupKeys.class,
     });
 }
 
-function hydrateDeckEntries(raw, override, classId, loadout)
+function hydrateDeckEntries(
+    raw,
+    override,
+    classId,
+    loadout,
+)
 {
     if (override?.deck?.entries)
     {
@@ -212,7 +231,12 @@ function hydrateDeckEntries(raw, override, classId, loadout)
     const specialIds = [loadout.signatureCard, loadout.abilityCard].filter(Boolean);
     for (const item of raw?.defaultDeck ?? [])
     {
-        appendDeckItem(entries, item, classId, specialIds);
+        appendDeckItem(
+            entries,
+            item,
+            classId,
+            specialIds,
+        );
     }
     for (const granted of weaponGrantedCardIds(loadout))
     {
@@ -220,7 +244,7 @@ function hydrateDeckEntries(raw, override, classId, loadout)
         {
             entries.push({
                 cardId: granted,
-                copies: 1,
+                copies: ciNums.one,
                 source: config.deckGroupKeys.weapon,
             });
         }
@@ -241,15 +265,20 @@ function hydrateEnemyMoves(raw, override)
     return Object.entries(hints).map(([cardId, hint]) => ({
         cardId,
         intent: hint.intent ?? strings.defaultIntent,
-        damage: Number(hint.damage) || 0,
-        block: Number(hint.block) || 0,
+        damage: Number(hint.damage) || ciNums.zero,
+        block: Number(hint.block) || ciNums.zero,
         effects: hint.effects ?? strings.empty,
         weight: Number(hint.aiWeight ?? hint.weight) || defaults.moveWeight,
         maxConsecutive: Number(hint.maxConsecutive) || defaults.moveMaxConsecutive,
     }));
 }
 
-function hydrateEnemyProfile(raw, override, tier, size)
+function hydrateEnemyProfile(
+    raw,
+    override,
+    tier,
+    size,
+)
 {
     const baseEnemy = raw?.enemy ?? {};
     const custom = override?.enemyProfile ?? {};
@@ -258,8 +287,8 @@ function hydrateEnemyProfile(raw, override, tier, size)
         tier,
         size,
         poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || defaults.poiseMax,
-        equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || 0,
-        equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || 0,
+        equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || ciNums.zero,
+        equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || ciNums.zero,
         moves: hydrateEnemyMoves(raw, override),
         weaknesses: cloneJson(custom.weaknesses ?? baseEnemy.weaknesses ?? []),
         arcaneExposure: {
@@ -286,7 +315,13 @@ function hydratePresentation(raw, override, classDef)
     };
 }
 
-function readTags(raw, override, isEnemy, classId, tier)
+function readTags(
+    raw,
+    override,
+    isEnemy,
+    classId,
+    tier,
+)
 {
     if (Array.isArray(override?.tags))
     {
@@ -331,7 +366,16 @@ export function HydrateCharacter(recordOrId)
         : (Number(record.level) || levelProfile.min);
     const presentation = hydratePresentation(raw, record, classDef);
     const loadout = readLoadout(raw, record, classDef);
-    const deck = hydrateDeckEntries(raw, record, classId, loadout);
+    const deck = hydrateDeckEntries(
+        raw,
+        record,
+        classId,
+        loadout,
+    );
+    const description = record.description
+        ?? raw?.player?.description
+        ?? classDef?.description
+        ?? strings.empty;
     return {
         id: record.id,
         name: record.name || normalizedName(raw?.name) || record.id,
@@ -347,13 +391,24 @@ export function HydrateCharacter(recordOrId)
         tier,
         level,
         levelProfile,
-        description: record.description ?? raw?.player?.description ?? classDef?.description ?? strings.empty,
-        tags: readTags(raw, record, isEnemy, classId, tier),
+        description,
+        tags: readTags(
+            raw,
+            record,
+            isEnemy,
+            classId,
+            tier,
+        ),
         attributes: readAttributes(raw, record),
         presentation,
         loadout,
         deck,
-        enemyProfile: hydrateEnemyProfile(raw, record, tier, presentation.size),
+        enemyProfile: hydrateEnemyProfile(
+            raw,
+            record,
+            tier,
+            presentation.size,
+        ),
         sprites: cloneJson(record.sprites ?? {}),
     };
 }
@@ -370,8 +425,8 @@ function flatSummaryFrom(hydrated)
         ? [hydrated.levelProfile.min, hydrated.levelProfile.max].join(separators.dash)
         : hydrated.level;
     const totalCards = hydrated.deck.entries.reduce(
-        (sum, row) => sum + (Number(row.copies) || 1),
-        0,
+        (sum, row) => sum + (Number(row.copies) || ciNums.one),
+        ciNums.zero,
     );
     return {
         id: hydrated.id,
@@ -428,7 +483,7 @@ function syncWeaponGrantedCards(draft)
             keptIds.add(cardId);
             added.push({
                 cardId,
-                copies: 1,
+                copies: ciNums.one,
                 source: config.deckGroupKeys.weapon,
             });
         }
@@ -482,7 +537,7 @@ export function PatchCharacter(id, mutator)
         ...existing,
         ...summary,
     }));
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
     return HydrateCharacter(id);
 }
@@ -493,13 +548,13 @@ export function RevertCharacter(id)
     const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
     if (!isBuiltIn || !IsCharacterDirty(id))
     {
-        return false;
+        return ciFlags.no;
     }
     PushHistory();
     RemoveRecord(KIND_ID, id);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
-    return true;
+    return ciFlags.yes;
 }
 
 /** Deletes a custom character record (refuses built-in records). */
@@ -508,13 +563,13 @@ export function DeleteCustomCharacter(id)
     const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
     if (isBuiltIn)
     {
-        return false;
+        return ciFlags.no;
     }
     PushHistory();
     RemoveRecord(KIND_ID, id);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
-    return true;
+    return ciFlags.yes;
 }
 
 /** Duplicates an existing character (built-in or custom) into a new custom character record. */
@@ -538,7 +593,7 @@ export function DuplicateCharacterRecord(id, copyName)
     );
     PushHistory();
     AddRecord(KIND_ID, copy);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
     return copy;
 }
@@ -576,7 +631,7 @@ export function CreateCharacterFromTemplate({
     const created = CreateCustomCharacterRecord(seed, existingIds);
     PushHistory();
     AddRecord(KIND_ID, created);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
     return created;
 }
@@ -586,13 +641,13 @@ export function IsTwoHandedWeapon(weaponId)
 {
     if (!weaponId)
     {
-        return false;
+        return ciFlags.no;
     }
     const armaments = registries.equipment?.armaments ?? [];
     const found = armaments.find((item) => item.id === weaponId);
     if (!found)
     {
-        return false;
+        return ciFlags.no;
     }
     return found.grip === itemKinds.twoHandGrip
         || found.hands === config.defaults.moveMaxConsecutive
@@ -606,9 +661,9 @@ export async function SaveCharacterNow(id)
     if (!hydrated)
     {
         return {
-            savedToFile: false,
+            savedToFile: ciFlags.no,
         };
     }
-    WriteDraftNow({ autoName: false });
+    WriteDraftNow({ autoName: ciFlags.no });
     return SaveCharacterToDisk(hydrated);
 }

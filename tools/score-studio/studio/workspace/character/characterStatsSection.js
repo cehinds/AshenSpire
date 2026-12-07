@@ -1,20 +1,28 @@
 // Section 3 of the Character Inspector: Starting Level (and Enemy Level Range), editable
-// STR/DEX/CON/WIS/INT attributes with budget readout, and live Derived Stats + formula breakdown.
+// schema-driven attributes with budget readout, and live Derived Stats + formula breakdown.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { ActiveAttributes } from '../../../../../src/model/attributeCatalog.js';
+import { resolvedRuleRow, ruleWeights } from '../../../../../src/model/derivedStats.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import { studioRegistries } from '../../studioCore.js';
+import { RevealPane } from '../hosted/revealPane.js';
 import { ComputeCharacterDerivedStats } from './characterDerivedStats.js';
 import { PatchCharacter, StockCharacterSnapshot } from './characterModel.js';
 import { RedrawInspector } from '../inspector/inspectorRedraw.js';
 import { ActionButton, SectionCard, TextOf } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
     classes,
     glyphs,
+    panes,
+    combatScalingChannels,
     attributeKeys,
     attributeShortKeys,
     derivedStatGroups,
@@ -24,11 +32,11 @@ const {
 } = config;
 const { stats: sKeys, sections: secKeys } = textKeys;
 const previewLevelByCharacter = new Map();
-let breakdownOpen = false;
+let breakdownOpen = ciFlags.no;
 
 function clamp(value, min, max)
 {
-    return Math.min(max, Math.max(min, Math.round(Number(value) || 0)));
+    return Math.min(max, Math.max(min, Math.round(Number(value) || ciNums.zero)));
 }
 
 function formulaLine(entry)
@@ -98,27 +106,35 @@ function buildLevelControls(character)
     return grid;
 }
 
-function buildAttributeCell(character, attrKey)
+function buildAttributeCell(character, attrMeta)
 {
-    const shortKey = attributeShortKeys[attrKey];
-    const current = Number(character.attributes?.[attrKey]) || 0;
+    const attrKey = attrMeta.id;
+    const shortKey = attributeShortKeys?.[attrKey];
+    const displayLabel = attrMeta.label
+        || attrMeta.shortLabel
+        || (shortKey ? TextOf(sKeys[shortKey]) : attrKey);
+    const current = Number(character.attributes?.[attrKey]) || ciNums.zero;
     const cell = El(tags.div, classes.attrCell);
     cell.dataset[attributes.attrData] = attrKey;
-    const label = El(tags.span, classes.fieldLabel, TextOf(sKeys[shortKey]));
+    if (attrMeta.sense)
+    {
+        cell.title = `${attrMeta.label || displayLabel}: ${attrMeta.sense}`;
+    }
+    const label = El(tags.span, classes.fieldLabel, displayLabel);
     const stepper = El(tags.div, classes.attrStepper);
     const input = El(tags.input, classes.input);
     input.type = inputTypes.number;
     input.min = String(defaults.attrMin);
     input.max = String(defaults.attrMax);
     input.value = String(current);
-    input.setAttribute(attributes.ariaLabel, TextOf(sKeys[shortKey]));
+    input.setAttribute(attributes.ariaLabel, attrMeta.label || displayLabel);
     const commit = (val) => PatchCharacter(character.id, (draft) =>
     {
         draft.attributes[attrKey] = clamp(val, defaults.attrMin, defaults.attrMax);
     });
     input.addEventListener(DomEvent.Change, () => commit(input.value));
-    const dec = ActionButton(glyphs.minus, classes.ctlBtn, () => commit(current - 1));
-    const inc = ActionButton(glyphs.plus, classes.ctlBtn, () => commit(current + 1));
+    const dec = ActionButton(glyphs.minus, classes.ctlBtn, () => commit(current - ciNums.one));
+    const inc = ActionButton(glyphs.plus, classes.ctlBtn, () => commit(current + ciNums.one));
     stepper.append(dec, input, inc);
     cell.append(label, stepper);
     return cell;
@@ -133,34 +149,67 @@ function buildAttributesBlock(character, pointTotal)
         El(tags.span, classes.muted, TextOf(sKeys.budget, { total: pointTotal })),
     );
     const grid = El(tags.div, classes.attrGrid);
-    attributeKeys.forEach((key) => grid.append(buildAttributeCell(character, key)));
+    const activeAttrs = ActiveAttributes(studioRegistries);
+    const attrList = activeAttrs.length
+        ? activeAttrs
+        : attributeKeys.map((id) => ({ id }));
+    attrList.forEach((meta) => grid.append(buildAttributeCell(character, meta)));
     block.append(head, grid);
     return block;
 }
 
-function buildStatCard(statId, entry, stockEntry, prefixPlus)
+function dynamicStatLabel(statId)
+{
+    const meta = combatScalingChannels[statId];
+    if (meta)
+    {
+        const row = resolvedRuleRow(studioRegistries.derivedStatRules, meta.ruleId);
+        const weights = row ? ruleWeights(row) : [];
+        const attrs = ActiveAttributes(studioRegistries);
+        const names = weights
+            .map(([id]) =>
+            {
+                const found = attrs.find((a) => a.id === id);
+                return found?.label || found?.shortLabel || id;
+            });
+        if (names.length)
+        {
+            const joined = names.join(separators.slash);
+            const suffix = TextOf(sKeys[meta.suffixKey]);
+            return [joined, suffix].join(separators.arrow);
+        }
+    }
+    return TextOf(sKeys[statId]);
+}
+
+function buildStatCard(
+    statId,
+    entry,
+    stockEntry,
+    prefixPlus,
+)
 {
     const card = El(tags.div, classes.statCard);
     card.dataset[attributes.statData] = statId;
     card.title = formulaLine(entry);
-    const shown = prefixPlus && entry.total >= 0
+    const shown = prefixPlus && entry.total >= ciNums.zero
         ? [strings.plusSign, entry.total].join(strings.empty)
         : String(entry.total);
     const valRow = El(tags.div, classes.statValueRow);
     valRow.append(El(tags.span, classes.statValue, shown));
     const delta = stockEntry
         ? entry.total - stockEntry.total
-        : 0;
-    if (delta !== 0)
+        : ciNums.zero;
+    if (delta !== ciNums.zero)
     {
-        const sign = delta > 0
+        const sign = delta > ciNums.zero
             ? strings.plusSign
             : strings.empty;
         const deltaEl = El(
             tags.span,
             [
                 classes.statDelta,
-                delta > 0
+                delta > ciNums.zero
                     ? classes.statDeltaPos
                     : classes.statDeltaNeg,
             ].join(separators.space),
@@ -169,18 +218,29 @@ function buildStatCard(statId, entry, stockEntry, prefixPlus)
         deltaEl.dataset[attributes.deltaData] = String(delta);
         valRow.append(deltaEl);
     }
-    card.append(El(tags.span, classes.statLabel, TextOf(sKeys[statId])), valRow);
+    card.append(El(tags.span, classes.statLabel, dynamicStatLabel(statId)), valRow);
     return card;
 }
 
-function buildStatGroup(titleKey, statIds, byId, stockById, prefixPlus = false)
+function buildStatGroup({
+    titleKey,
+    statIds,
+    byId,
+    stockById,
+    prefixPlus = ciFlags.no,
+})
 {
     const wrap = El(tags.div, classes.statGroup);
     wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
     const cards = El(tags.div, classes.statCards);
     for (const id of statIds)
     {
-        cards.append(buildStatCard(id, byId[id], stockById?.[id], prefixPlus));
+        cards.append(buildStatCard(
+            id,
+            byId[id],
+            stockById?.[id],
+            prefixPlus,
+        ));
     }
     wrap.append(cards);
     return wrap;
@@ -193,7 +253,8 @@ function buildLevelPreviewBar(character, activeLevel)
     const bar = El(tags.div, classes.levelPreview);
     bar.dataset[attributes.previewLevelData] = String(activeLevel);
     const head = El(tags.div, classes.statGroupHead);
-    head.append(El(tags.span, classes.fieldLabel, TextOf(sKeys.previewLevel, { level: activeLevel })));
+    const levelLabel = TextOf(sKeys.previewLevel, { level: activeLevel });
+    head.append(El(tags.span, classes.fieldLabel, levelLabel));
     if (isPreviewing)
     {
         head.append(ActionButton(TextOf(sKeys.previewReset), classes.ctlBtn, () =>
@@ -234,7 +295,7 @@ function buildBreakdownDrawer(byId)
     {
         const row = El(tags.div, classes.breakdownRow);
         row.append(
-            El(tags.span, classes.statLabel, TextOf(sKeys[statId])),
+            El(tags.span, classes.statLabel, dynamicStatLabel(statId)),
             El(tags.span, classes.muted, formulaLine(entry)),
         );
         box.append(row);
@@ -257,6 +318,53 @@ function buildBreakdownDrawer(byId)
     return wrap;
 }
 
+function buildAttributeTriggersBlock()
+{
+    const activeAttrs = ActiveAttributes(studioRegistries);
+    const rules = [];
+    for (const attr of activeAttrs)
+    {
+        for (const rule of attr.triggeredRules ?? [])
+        {
+            if (rule && rule.enabled !== ciFlags.no)
+            {
+                rules.push({ attr, rule });
+            }
+        }
+    }
+    const card = El(tags.div, classes.liveCard);
+    const head = El(tags.div, classes.liveCardHead);
+    const triggersTitle = TextOf(sKeys.triggeredRulesTitle, { count: rules.length });
+    const editBtn = ActionButton(
+        TextOf(sKeys.editInAttributes),
+        classes.ctlBtn,
+        () => RevealPane(panes.attributes),
+    );
+    head.append(
+        El(tags.span, classes.fieldLabel, triggersTitle),
+        editBtn,
+    );
+    card.append(head);
+    if (!rules.length)
+    {
+        card.append(El(tags.span, classes.muted, TextOf(sKeys.noTriggeredRules)));
+        return card;
+    }
+    for (const { attr, rule } of rules)
+    {
+        const row = El(tags.div, classes.ruleRow);
+        const label = attr.label || attr.shortLabel || attr.id;
+        const summary = TextOf(sKeys.ruleSummary, {
+            attr: label,
+            name: rule.name || rule.id || TextOf(sKeys.defaultRuleName),
+            when: rule.when || glyphs.missing,
+        });
+        row.append(El(tags.span, strings.empty, summary));
+        card.append(row);
+    }
+    return card;
+}
+
 /** Builds Section 3 (Starting Level, Attributes & Live Derived Stats) for the Character Inspector. */
 export function BuildStatsSection(character)
 {
@@ -267,10 +375,10 @@ export function BuildStatsSection(character)
             ...character,
             level: previewLevel,
         };
-    const derived = ComputeCharacterDerivedStats(previewTarget);
+    const derived = ComputeCharacterDerivedStats(previewTarget, studioRegistries);
     const stock = StockCharacterSnapshot(character.id);
     const stockById = stock
-        ? ComputeCharacterDerivedStats(stock).byId
+        ? ComputeCharacterDerivedStats(stock, studioRegistries).byId
         : null;
     const { byId, pointTotal } = derived;
     const metaParts = [
@@ -283,13 +391,35 @@ export function BuildStatsSection(character)
         metaParts.unshift(TextOf(sKeys.previewBadge, { level: previewLevel }));
     }
     const meta = metaParts.join(separators.comma);
-    return SectionCard(secKeys.stats, TextOf(secKeys.stats), meta, [
-        buildLevelControls(character),
-        buildLevelPreviewBar(character, previewLevel),
-        buildAttributesBlock(character, pointTotal),
-        buildStatGroup(sKeys.primaryPools, derivedStatGroups.primary, byId, stockById),
-        buildStatGroup(sKeys.secondaryStats, derivedStatGroups.secondary, byId, stockById),
-        buildStatGroup(sKeys.combatBonuses, derivedStatGroups.combat, byId, stockById, true),
-        buildBreakdownDrawer(byId),
-    ]);
+    return SectionCard(
+        secKeys.stats,
+        TextOf(secKeys.stats),
+        meta,
+        [
+            buildLevelControls(character),
+            buildLevelPreviewBar(character, previewLevel),
+            buildAttributesBlock(character, pointTotal),
+            buildStatGroup({
+                titleKey: sKeys.primaryPools,
+                statIds: derivedStatGroups.primary,
+                byId,
+                stockById,
+            }),
+            buildStatGroup({
+                titleKey: sKeys.secondaryStats,
+                statIds: derivedStatGroups.secondary,
+                byId,
+                stockById,
+            }),
+            buildStatGroup({
+                titleKey: sKeys.combatBonuses,
+                statIds: derivedStatGroups.combat,
+                byId,
+                stockById,
+                prefixPlus: ciFlags.yes,
+            }),
+            buildBreakdownDrawer(byId),
+            buildAttributeTriggersBlock(),
+        ],
+    );
 }

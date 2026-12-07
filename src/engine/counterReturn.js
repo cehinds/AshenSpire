@@ -8,15 +8,12 @@ import { balance } from '../content/balance.js';
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import { enemyAttributesOf } from '../model/actionCosts.js';
 import { equippedIn } from '../model/loadout.js';
+import { ActiveAttributes } from '../model/attributeCatalog.js';
 
 const ARMOR_DEFAULTS = parseEvasionArmor(EVASION_ARMOR_CSV);
-const ATTRIBUTE_KEYS = {
-    strength: 'STR',
-    dexterity: 'DEX',
-    constitution: 'CON',
-    wisdom: 'WIS',
-    intelligence: 'INT',
-};
+const ATTRIBUTE_KEYS = Object.fromEntries(
+    ActiveAttributes().map(attr => [attr.id, attr.shortLabel]),
+);
 const ARMOR_KIND = 'armor';
 const COUNTER_EXPANSION_VERSION = 2;
 const NO_LEVEL = 0;

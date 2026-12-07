@@ -15,6 +15,7 @@ globalThis.localStorage ??= {
 };
 globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' };
 
+const { ActiveAttributeIds } = await import('../src/model/attributeCatalog.js');
 const { CreateCustomCharacterRecord } = await import(
     '../tools/score-studio/studio/workspace/character/characterFactory.js'
 );
@@ -127,7 +128,10 @@ test('CreateCustomCharacterRecord produces unique slugs and full player/enemy de
     assert.equal(hero.builtin, false);
     assert.equal(hero.enemy, false);
     assert.equal(hero.mode, 'built');
-    assert.equal(hero.attributes.strength, 1);
+    for (const attrId of ActiveAttributeIds())
+    {
+        assert.equal(hero.attributes[attrId], 1);
+    }
 
     const foe = CreateCustomCharacterRecord({ name: 'Test Foe', enemy: true, tier: 'elite' }, taken);
     assert.equal(foe.enemy, true);

@@ -1584,6 +1584,36 @@
       "$note": "The Studio records the Game rules option sources may list."
     },
     {
+      "id": "kitRuleBuilder",
+      "path": "./kit/ruleBuilder.js",
+      "enabled": true,
+      "$note": "Composable WHEN -> IF -> LIMIT / ODDS -> DO rule builder shared by Attributes and Rewards editors."
+    },
+    {
+      "id": "attributesStudio",
+      "path": "./attributesStudio.js",
+      "enabled": true,
+      "$note": "Dynamic Attribute, Stat Formula & Retroactive Migration Studio panel (Milestone 1)."
+    },
+    {
+      "id": "rewardsStudio",
+      "path": "./rewardsStudio.js",
+      "enabled": true,
+      "$note": "Visual Rewards, Composable Rules, Loot Tables & 100-Fight Simulator Studio panel (Milestone 2)."
+    },
+    {
+      "id": "progressionStudio",
+      "path": "./progressionStudio.js",
+      "enabled": true,
+      "$note": "Enemy Progression, Challenge Rating (CR) Auto-Balancer & Boss Protection Studio panel (Milestone 3)."
+    },
+    {
+      "id": "uiLayoutStudio",
+      "path": "./uiLayoutStudio.js",
+      "enabled": true,
+      "$note": "Three-way synced Visual + Programmatic + JSON UI Layout Studio panel (Milestone 4)."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

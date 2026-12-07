@@ -136,14 +136,14 @@
     "martial": [
       {
         "id": "ar",
-        "stat": "strength",
+        "stat": "might",
         "n": 1,
         "weight": 30,
         "text": "+1 STR"
       },
       {
         "id": "dr",
-        "stat": "dexterity",
+        "stat": "agility",
         "n": 1,
         "weight": 20,
         "text": "+1 DEX"
@@ -204,7 +204,7 @@
       },
       {
         "id": "magicDamage",
-        "stat": "intelligence",
+        "stat": "mind",
         "n": 1,
         "weight": 30,
         "text": "+1 INT"
@@ -223,7 +223,7 @@
     "armor": [
       {
         "id": "dr",
-        "stat": "dexterity",
+        "stat": "agility",
         "n": 1,
         "weight": 40,
         "text": "+1 DEX"
@@ -374,7 +374,7 @@
       "fx": {
         "stanceAttribute": {
           "stance": "attack",
-          "attribute": "strength",
+          "attribute": "might",
           "n": 2
         }
       }
@@ -392,7 +392,7 @@
       "fx": {
         "stanceAttribute": {
           "stance": "smash",
-          "attribute": "strength",
+          "attribute": "might",
           "n": 2
         }
       }
@@ -410,7 +410,7 @@
       "fx": {
         "stanceAttribute": {
           "stance": "casting",
-          "attribute": "intelligence",
+          "attribute": "mind",
           "n": 2
         }
       }
@@ -428,7 +428,7 @@
       "fx": {
         "stanceAttribute": {
           "stance": "defend",
-          "attribute": "dexterity",
+          "attribute": "agility",
           "n": 2
         }
       }
@@ -689,7 +689,7 @@
         "relic": 3
       },
       "stats": {
-        "strength": 1
+        "might": 1
       }
     },
     {
@@ -703,7 +703,7 @@
         "relic": 3
       },
       "stats": {
-        "dexterity": 1
+        "agility": 1
       }
     },
     {
@@ -731,7 +731,7 @@
         "relic": 3
       },
       "stats": {
-        "wisdom": 1
+        "mind": 1
       }
     },
     {
@@ -745,7 +745,7 @@
         "relic": 3
       },
       "stats": {
-        "intelligence": 1
+        "mind": 1
       }
     },
     {

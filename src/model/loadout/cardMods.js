@@ -12,6 +12,7 @@ import { WeaponCardPackageModel } from './weaponPackages.js';
 import { equippedPieces } from './equipped.js';
 import { GearPieceMods, GearTypeRow, GearTypeEffectsEnabled, GearVocabularyEnabled } from '../gearEffects.js';
 import { GEAR_TYPES } from '../../content/gearTypes.js';
+import { ChannelAttributeWeights } from '../attributeCatalog.js';
 
 /**
  * cardMods(registries, loadout, classId) → Map(cardId → ['damage=+4', ...]).
@@ -96,8 +97,10 @@ export function runMods(registries, loadout, classId, run = null) {
       // Only the item's BASE resolved points decide it: a Blacksmith pick or item property is the player's spend and must not remove the item's own line.
       const baseValues = resolvedSource?.resolved?.values || {};
       const poolStat = { maxHp: 'hp', maxMana: 'mp', maxStamina: 'sp' }[spec.apply];
-      const feeder = { hp: 'constitution', mp: 'wisdom', sp: 'dexterity' }[poolStat];
-      if (resolvedPiece && poolStat && (!GearTypeEffectsEnabled(subject) || (!fromType && ((baseValues[poolStat] || 0) > 0 || (baseValues[feeder] || 0) > 0)))) continue;
+      const ruleId = { hp: 'hp', mp: 'mana', sp: 'stamina' }[poolStat];
+      const feeders = ruleId ? ChannelAttributeWeights(ruleId, registries).map(([attrId]) => attrId) : [];
+      const hasFeederPoints = feeders.some(attrId => (baseValues[attrId] || 0) > 0);
+      if (resolvedPiece && poolStat && (!GearTypeEffectsEnabled(subject) || (!fromType && ((baseValues[poolStat] || 0) > 0 || hasFeederPoints)))) continue;
       if (EQUIPMENT_POOL_FIELDS.includes(spec.apply)) {
         pools[spec.apply] = mod.mode === 'add' ? pools[spec.apply] + mod.value : mod.value;
       } else if (spec.apply === 'swapCost') {

@@ -6,10 +6,11 @@ import { primaryEffectIndex } from '../model/cardRank.js';
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { statusPresentationContext } from '../model/statusPresentation.js';
+import { ActiveAttributeIds } from '../model/attributeCatalog.js';
 
-const attributes = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom'];
+const attributes = () => ActiveAttributeIds();
 export const CARD_STAT_MODIFIER_IDS = Object.freeze([
-  ...attributes, 'hp', 'mp', 'poise', 'damage', 'sp', 'handsize', 'gold', 'xp',
+  ...ActiveAttributeIds(), 'hp', 'mp', 'poise', 'damage', 'sp', 'handsize', 'gold', 'xp',
 ]);
 
 const shippedStatuses = new Map(statuses.map(status => [status.id, status]));
@@ -71,7 +72,7 @@ export function CardEffectArtFacts(definition, registries, tags = []) {
       if (effect?.op === 'removeStatus' && effect.target === 'self' && (effect.amount === undefined || effectCanGrant(effect.amount))) tags.add('effect:cleanse');
       switch (effect?.op) {
         case 'changeAttribute':
-          if (attributes.includes(effect.attribute)) add(tags, effect.attribute, constantFormulaValue(effect.amount));
+          if (attributes().includes(effect.attribute) || typeof effect.attribute === 'string') add(tags, effect.attribute, constantFormulaValue(effect.amount));
           break;
         case 'applyStatus':
           if (effectCanGrant(effect.stacks, 1)

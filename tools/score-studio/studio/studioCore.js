@@ -66,6 +66,40 @@ export const registries = Profile.bindGameProfileRegistries(
     profile,
 );
 export const studioCardOverrides = new Map();
+export const studioSystemOverrides = {
+    attributes: null,
+    derivedStatRules: null,
+    attributeRules: null,
+    rewards: null,
+    progression: null,
+};
+
+export function ApplyStudioAttributeOverrides({ attributes, derivedStatRules, attributeRules } = {})
+{
+    if (Array.isArray(attributes))
+    {
+        studioSystemOverrides.attributes = structuredClone(attributes);
+    }
+    if (derivedStatRules && typeof derivedStatRules === 'object')
+    {
+        studioSystemOverrides.derivedStatRules = structuredClone(derivedStatRules);
+    }
+    if (attributeRules && typeof attributeRules === 'object')
+    {
+        studioSystemOverrides.attributeRules = structuredClone(attributeRules);
+    }
+}
+
+export function ApplyStudioRewardOverrides(rewardsConfig)
+{
+    studioSystemOverrides.rewards = rewardsConfig ? structuredClone(rewardsConfig) : null;
+}
+
+export function ApplyStudioProgressionOverrides(progressionConfig)
+{
+    studioSystemOverrides.progression = progressionConfig ? structuredClone(progressionConfig) : null;
+}
+
 export const studioRegistries = {
     ...registries,
     cards: {
@@ -79,6 +113,45 @@ export const studioRegistries = {
             ]),
         ],
         all: overriddenOrGameCards,
+    },
+    attributes: {
+        ...registries.attributes,
+        get: id => (studioSystemOverrides.attributes
+            ? studioSystemOverrides.attributes.find(entry => entry.id === id)
+            : registries.attributes.get(id)),
+        has: id => (studioSystemOverrides.attributes
+            ? studioSystemOverrides.attributes.some(entry => entry.id === id)
+            : registries.attributes.has(id)),
+        ids: () => (studioSystemOverrides.attributes
+            ? studioSystemOverrides.attributes.map(entry => entry.id)
+            : registries.attributes.ids()),
+        all: () => (studioSystemOverrides.attributes
+            ? studioSystemOverrides.attributes
+            : registries.attributes.all()),
+    },
+    get derivedStatRules()
+    {
+        return studioSystemOverrides.derivedStatRules || registries.derivedStatRules;
+    },
+    get attributeRules()
+    {
+        return studioSystemOverrides.attributeRules || registries.attributeRules;
+    },
+    get balance()
+    {
+        if (!studioSystemOverrides.rewards && !studioSystemOverrides.progression)
+        {
+            return registries.balance;
+        }
+        return {
+            ...registries.balance,
+            ...(studioSystemOverrides.rewards
+                ? { rewards: studioSystemOverrides.rewards }
+                : {}),
+            ...(studioSystemOverrides.progression
+                ? { levels: studioSystemOverrides.progression }
+                : {}),
+        };
     },
 };
 export const UNLOCK_META = {
