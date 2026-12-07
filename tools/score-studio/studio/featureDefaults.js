@@ -5,10 +5,11 @@ import { GetCardTarget } from './cardModel.js';
 import { CardChoices, DefaultAttributeId, StanceEntries } from './dynamicChoices.js';
 
 const newFeature = editTable.newFeature;
-const NOTE_PREFIX = '$';
-const CHANGE_ATTRIBUTE_OP = 'changeAttribute';
-const ENTER_STANCE_OP = 'enterStance';
-const CARD_REF_OPS = new Set(['addCard', 'addBurden', 'castLinkedSpell']);
+const NOTE_PREFIX = newFeature.notePrefix;
+const { dynamicOps } = newFeature;
+const CHANGE_ATTRIBUTE_OP = dynamicOps.changeAttribute;
+const ENTER_STANCE_OP = dynamicOps.enterStance;
+const CARD_REF_OPS = new Set(dynamicOps.cardRef);
 
 export const TARGET_OPTIONS = Object.freeze(
     Object.keys(cardsTabText.targets).filter(key => !key.startsWith(NOTE_PREFIX)),

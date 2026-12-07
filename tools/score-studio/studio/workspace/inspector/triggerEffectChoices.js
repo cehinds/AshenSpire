@@ -31,20 +31,22 @@ function groupLabelOf(groupId)
 
 function groupIdForValue(value)
 {
+    const groups = triggersSection.effectGroups;
     if (value.startsWith(STATUS_PREFIX))
     {
-        return triggersSection.effectGroups.find((group) => group.includeStatuses)?.id
-            || 'statuses';
+        return groups.find((group) => group.includeStatuses)?.id
+            || groups[0]?.id;
     }
     const op = value.startsWith(EFFECT_PREFIX)
         ? value.slice(EFFECT_PREFIX.length)
         : value;
-    const direct = triggersSection.effectGroups.find((group) => (group.ops || []).includes(op));
+    const direct = groups.find((group) => (group.ops || []).includes(op));
     if (direct)
     {
         return direct.id;
     }
-    return triggersSection.effectGroups.find((group) => group.fallback)?.id || 'utility';
+    return groups.find((group) => group.fallback)?.id
+        || groups[groups.length - 1]?.id;
 }
 
 function opTip(op)

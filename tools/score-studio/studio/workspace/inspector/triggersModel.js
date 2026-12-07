@@ -23,17 +23,28 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { EffectName, StatusName, TargetName } from './effectsViewModel.js';
 
 const { effects, triggersSection } = inspector;
-const { cadenceModes, featureSeparator, text } = triggerConfig;
+const { fields: effectFields, defaults: effectDefaults, opGroups } = effects;
+const {
+    conditionPredicates,
+    glyphs: triggerGlyphs,
+    conditionRanges,
+    warningConfig,
+} = triggersSection;
+const { cadenceModes, text, advanced } = triggerConfig;
 const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 const STATUS_PREFIX = triggersSection.addPrefixes[1];
-const CHANGE_ATTRIBUTE_OP = 'changeAttribute';
-const ENTER_STANCE_OP = 'enterStance';
-const STATUS_PARAM_OPS = new Set(['removeStatus', 'buildup']);
-const CARD_REF_OPS = new Set(['addCard', 'addBurden', 'castLinkedSpell']);
-const CARD_COUNT_OPS = new Set(['addCard', 'addBurden']);
-const RANDOM_FLAG_OPS = new Set(['discard', 'exhaust']);
-const MOVE_ENGAGEMENT_OP = 'moveEngagement';
-const DAMAGE_OP = 'damage';
+const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
+const ENTER_STANCE_OP = opGroups.enterStance;
+const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
+const CARD_REF_OPS = new Set(opGroups.cardRef);
+const CARD_COUNT_OPS = new Set(opGroups.cardCount);
+const RANDOM_FLAG_OPS = new Set(opGroups.randomFlag);
+const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
+const DAMAGE_OP = opGroups.damage;
+const FULL_CHANCE_PCT = advanced.chance.fullPct;
+const CHANCE_FULL_RATIO = 1;
+const MIN_STACKS_DEFAULT = conditionRanges.minStacks.default;
+const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
 
 /** The events the trigger picker offers, as { value, label }, in vocabulary picker order. */
 export function TriggerEventChoices()
@@ -52,7 +63,7 @@ export function TriggerEventChoices()
 function signedText(value)
 {
     return value > 0
-        ? `+${value}`
+        ? `${triggerGlyphs.plus}${value}`
         : String(value);
 }
 
@@ -60,21 +71,21 @@ function countFieldFor(effect)
 {
     if (effect.op === effects.statusOp)
     {
-        return { field: effects.stacksField, signed: false, rangeKey: 'stacks' };
+        return { field: effects.stacksField, signed: false, rangeKey: effects.stacksField };
     }
     if (effect.op === CHANGE_ATTRIBUTE_OP)
     {
-        return { field: effects.amountField, signed: true, rangeKey: 'signedAmount' };
+        return { field: effects.amountField, signed: true, rangeKey: effectFields.signedAmount };
     }
     if (CARD_COUNT_OPS.has(effect.op))
     {
-        return { field: 'count', signed: false, rangeKey: 'count' };
+        return { field: effectFields.count, signed: false, rangeKey: effectFields.count };
     }
     if (effect.op === MOVE_ENGAGEMENT_OP)
     {
-        return { field: 'bands', signed: true, rangeKey: 'bands' };
+        return { field: effectFields.bands, signed: true, rangeKey: effectFields.bands };
     }
-    return { field: effects.amountField, signed: false, rangeKey: 'amount' };
+    return { field: effects.amountField, signed: false, rangeKey: effects.amountField };
 }
 
 function countOf(effect)
@@ -115,7 +126,7 @@ function effectPart(effect, doIndex)
     const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
     const targetValue = effect.target !== undefined
         ? effect.target
-        : (hasTarget ? 'self' : null);
+        : (hasTarget ? effectDefaults.target : null);
     return {
         doIndex,
         op: effect.op,
@@ -160,10 +171,10 @@ function effectPart(effect, doIndex)
             ? CardLabel(effect.card)
             : '',
         pile: CARD_COUNT_OPS.has(effect.op)
-            ? (effect.pile || 'discard')
+            ? (effect.pile || effectDefaults.pile)
             : null,
         hits: effect.op === DAMAGE_OP
-            ? (Number.isFinite(effect.hits) ? effect.hits : 1)
+            ? (Number.isFinite(effect.hits) ? effect.hits : effectDefaults.hits)
             : null,
         random: RANDOM_FLAG_OPS.has(effect.op)
             ? Boolean(effect.random)
@@ -188,40 +199,48 @@ function filtersOf(trigger)
         .filter((filter) => filter.kind !== undefined);
 }
 
+function chipLabelWord(key, tokens)
+{
+    return StudioText(`${triggersSection.textPath}.chipLabels.${key}`, tokens);
+}
+
 function conditionLabel(predicate)
 {
     if (!predicate || typeof predicate !== 'object')
     {
         return '';
     }
-    if (predicate.p === 'cardTypeIs' && predicate.type)
+    if (predicate.p === conditionPredicates.cardTypeIs && predicate.type)
     {
-        return `Card is ${Capitalise(predicate.type)}`;
+        return chipLabelWord('cardIs', { type: Capitalise(predicate.type) });
     }
-    if (predicate.p === 'hasStatus' && predicate.status)
+    if (predicate.p === conditionPredicates.hasStatus && predicate.status)
     {
-        const subject = predicate.of === 'target'
-            ? 'Target'
-            : 'You';
-        const minText = Number.isInteger(predicate.atLeast) && predicate.atLeast > 1
-            ? ` ≥ ${predicate.atLeast}`
+        const min = Number.isInteger(predicate.atLeast) && predicate.atLeast > MIN_STACKS_DEFAULT
+            ? chipLabelWord('statusMinSuffix', { count: predicate.atLeast })
             : '';
-        return `${subject} have ${StatusName(predicate.status)}${minText}`;
+        const key = predicate.of === conditionPredicates.target
+            ? 'targetHasStatus'
+            : 'ownerHasStatus';
+        return chipLabelWord(key, {
+            status: StatusName(predicate.status),
+            min,
+        });
     }
-    if (predicate.p === 'inStance' && predicate.stance)
+    if (predicate.p === conditionPredicates.inStance && predicate.stance)
     {
-        return `In ${StanceLabel(predicate.stance)} stance`;
+        return chipLabelWord('inStance', { stance: StanceLabel(predicate.stance) });
     }
-    if (predicate.p === 'hpBelowPct' && Number.isFinite(predicate.pct))
+    if (predicate.p === conditionPredicates.hpBelowPct && Number.isFinite(predicate.pct))
     {
-        const subject = predicate.of === 'target'
-            ? 'Target'
-            : 'Your';
-        return `${subject} HP ≤ ${predicate.pct}%`;
+        const key = predicate.of === conditionPredicates.target
+            ? 'targetHpBelow'
+            : 'ownerHpBelow';
+        return chipLabelWord(key, { pct: predicate.pct });
     }
-    if (predicate.p === 'everyNthCardThisCombat' && Number.isFinite(predicate.n))
+    if (predicate.p === conditionPredicates.everyNthCardThisCombat && Number.isFinite(predicate.n))
     {
-        return `Every ${predicate.n} cards played`;
+        return chipLabelWord('everyNth', { n: predicate.n });
     }
     const vocab = VocabWords(VOCAB_KINDS.conditions, predicate.p);
     return Capitalise(vocab || predicate.p);
@@ -292,10 +311,12 @@ function limitOf(trigger)
 
 function advancedOf(trigger)
 {
-    const hasChance = Number.isFinite(trigger.chance) && trigger.chance >= 0 && trigger.chance < 1;
+    const hasChance = Number.isFinite(trigger.chance)
+        && trigger.chance >= 0
+        && trigger.chance < CHANCE_FULL_RATIO;
     const chancePct = hasChance
-        ? Math.round(trigger.chance * 100)
-        : 100;
+        ? Math.round(trigger.chance * FULL_CHANCE_PCT)
+        : FULL_CHANCE_PCT;
     const limitPerAction = Number.isInteger(trigger.limitPerAction) && trigger.limitPerAction >= 1
         ? trigger.limitPerAction
         : null;
@@ -334,9 +355,6 @@ function triggerCpDelta(def, index)
         return null;
     }
 }
-
-const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
-const { warningConfig } = triggersSection;
 
 function warningWords(key, tokens)
 {

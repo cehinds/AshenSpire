@@ -12,10 +12,11 @@ import { CommitTagWeight } from '../../tagWeightEdit.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 
 const { effects, triggersSection } = inspector;
+const { fields: effectFields, defaults: effectDefaults, opGroups } = effects;
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
-const KIND_SEPARATOR = ':';
-const NO_COUNT = 0;
-const UNSCALED_OPS = new Set(['changeAttribute', 'addCard', 'addBurden', 'moveEngagement', 'draw', 'discard', 'exhaust', 'retain', 'restoreMana', 'restoreStamina', 'gainEnergy']);
+const KIND_SEPARATOR = effects.kindSeparator;
+const NO_COUNT = effectDefaults.noCount;
+const UNSCALED_OPS = new Set(opGroups.unscaled);
 
 /** The count the card will hold for a typed one: whole, and inside the field's range. */
 export function ClampCount(field, value)
@@ -85,8 +86,8 @@ function setField(cardId, index, field, value)
             value === undefined
             || value === null
             || value === ''
-            || (field === 'thisTurn' && value === false)
-            || (field === 'random' && value === false)
+            || (field === effectFields.thisTurn && value === false)
+            || (field === effectFields.random && value === false)
         )
         {
             delete effect[field];

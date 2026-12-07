@@ -18,9 +18,11 @@ import { OpenEffectKey, ShownParts, ToggleOpenEffect } from './inspectorState.js
 import { CardEffectChoices } from './triggerEffectChoices.js';
 
 const { classes, tags, glyphs, attributes, effects, triggersSection } = inspector;
+const { fields: effectFields } = effects;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
 const TRIGGERS_TEXT = triggersSection.textPath;
-const INTERACTIVE_SELECTOR = 'button, input';
+const INTERACTIVE_SELECTOR = effects.interactiveSelector;
+const PLUS_GLYPH = triggersSection.glyphs.plus;
 const PART = Object.freeze({
     target: 'target',
     multiplier: 'multiplier',
@@ -116,7 +118,7 @@ function attributePicker(card, row)
                 {
                     return;
                 }
-                FeatureEdits.setField(card.id, row.index, 'attribute', attribute);
+                FeatureEdits.setField(card.id, row.index, effectFields.attribute, attribute);
                 ToastWithUndo(triggerWords('changed', {
                     name: row.name,
                     value: labelOf(choices, attribute),
@@ -141,7 +143,7 @@ function durationToggleButton(card, row)
         `${classes.ctl} ${classes.val} ${effects.classes.durationToggle}`,
         label,
     );
-    button.type = 'button';
+    button.type = effects.buttonType;
     button.title = triggerWords('durationSwitchTip', {
         tip: triggerWords('durationTip'),
         next: nextLabel,
@@ -150,7 +152,7 @@ function durationToggleButton(card, row)
     {
         event.stopPropagation();
         const next = !current;
-        FeatureEdits.setField(card.id, row.index, 'thisTurn', next);
+        FeatureEdits.setField(card.id, row.index, effectFields.thisTurn, next);
         ToastWithUndo(triggerWords('changed', {
             name: row.name,
             value: nextLabel,
@@ -194,7 +196,7 @@ function stancePicker(card, row)
                 {
                     return;
                 }
-                FeatureEdits.setField(card.id, row.index, 'stance', stance);
+                FeatureEdits.setField(card.id, row.index, effectFields.stance, stance);
                 ToastWithUndo(triggerWords('changed', {
                     name: row.name,
                     value: labelOf(choices, stance),
@@ -220,7 +222,7 @@ function cardParamPicker(card, row)
                 {
                     return;
                 }
-                FeatureEdits.setField(card.id, row.index, 'card', cardId);
+                FeatureEdits.setField(card.id, row.index, effectFields.card, cardId);
                 ToastWithUndo(triggerWords('changed', {
                     name: row.name,
                     value: labelOf(choices, cardId),
@@ -280,10 +282,12 @@ function countControl(card, row)
         onChange: (typed) =>
         {
             const value = ClampCount(rangeKey, typed);
-            edit(row, row.count.field === effects.stacksField ? 'stacks' : 'amount', {
+            edit(row, row.count.field === effects.stacksField ? effects.stacksField : effects.amountField, {
                 current: row.count.value,
                 value,
-                shown: row.count.signed && value > 0 ? `+${value}` : value,
+                shown: row.count.signed && value > 0
+                    ? `${PLUS_GLYPH}${value}`
+                    : value,
                 run: () => FeatureEdits.setCount(card.id, row.index, row.count.field, value, rangeKey),
             });
         },

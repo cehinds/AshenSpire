@@ -17,16 +17,18 @@ import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
 import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
 
-const { effects } = inspector;
+const { effects, triggersSection } = inspector;
+const { fields: effectFields, defaults: effectDefaults, opGroups } = effects;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
 const NO_PARTS = {};
-const UNIT_MULTIPLIER = 1;
-const CHANGE_ATTRIBUTE_OP = 'changeAttribute';
-const ENTER_STANCE_OP = 'enterStance';
-const STATUS_PARAM_OPS = new Set(['removeStatus', 'buildup']);
-const CARD_REF_OPS = new Set(['addCard', 'addBurden', 'castLinkedSpell']);
-const CARD_COUNT_OPS = new Set(['addCard', 'addBurden']);
-const MOVE_ENGAGEMENT_OP = 'moveEngagement';
+const UNIT_MULTIPLIER = effectDefaults.multiplier;
+const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
+const ENTER_STANCE_OP = opGroups.enterStance;
+const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
+const CARD_REF_OPS = new Set(opGroups.cardRef);
+const CARD_COUNT_OPS = new Set(opGroups.cardCount);
+const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
+const PLUS_GLYPH = triggersSection.glyphs.plus;
 
 /** What the rows read from outside the card: the score, its rows and chips, the face amount. */
 export const DefaultEffectDeps = Object.freeze({
@@ -96,12 +98,12 @@ function countOf(def, effect, index, deps)
     const field = isStatus
         ? effects.stacksField
         : (isCardCount
-            ? 'count'
+            ? effectFields.count
             : (isBands
-                ? 'bands'
+                ? effectFields.bands
                 : effects.amountField));
     const rangeKey = isChangeAttr
-        ? 'signedAmount'
+        ? effectFields.signedAmount
         : field;
     const signed = isChangeAttr || isBands;
     const raw = isStatus
@@ -122,7 +124,7 @@ function countOf(def, effect, index, deps)
             ? raw
             : null,
         text: isNumber
-            ? (signed && raw > 0 ? `+${raw}` : String(raw))
+            ? (signed && raw > 0 ? `${PLUS_GLYPH}${raw}` : String(raw))
             : effectsWords('formula'),
         editable: isNumber,
     };
@@ -163,7 +165,7 @@ function rowOf(def, listed, scores, deps)
         op: effect.op,
         featureValue: isStatus
             ? `${effects.statusAddPrefix}${id}`
-            : `effect:${effect.op}`,
+            : `${effects.effectAddPrefix}${effect.op}`,
         kind,
         id,
         tip: deps.tipOf(kind, id),
@@ -206,7 +208,7 @@ function rowOf(def, listed, scores, deps)
             ? CardLabel(effect.card)
             : '',
         pile: CARD_COUNT_OPS.has(effect.op)
-            ? (effect.pile || 'discard')
+            ? (effect.pile || effectDefaults.pile)
             : null,
         multiplier: scores.rows[position]?.sign ?? UNIT_MULTIPLIER,
         points: pointsOf(scores.chips[position], deps),

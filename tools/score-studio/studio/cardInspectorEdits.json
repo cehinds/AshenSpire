@@ -295,6 +295,16 @@
   "newFeature": {
     "$note": "Starting fields for added effects and statuses.",
     "targetParam": "target",
+    "notePrefix": "$",
+    "dynamicOps": {
+      "changeAttribute": "changeAttribute",
+      "enterStance": "enterStance",
+      "cardRef": [
+        "addCard",
+        "addBurden",
+        "castLinkedSpell"
+      ]
+    },
     "noAmountOps": [
       "removeStatus",
       "moveEngagement",
