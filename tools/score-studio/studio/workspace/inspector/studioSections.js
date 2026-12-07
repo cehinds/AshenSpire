@@ -17,6 +17,7 @@ import {
     UpgradeExtraRows,
     UpgradeFaceNode,
     UpgradeRemoveButton,
+    UpgradeSyncLink,
 } from './upgradeExtras.js';
 import {
     AppearanceRows,
@@ -64,8 +65,11 @@ function labelNode(card, sectionId)
     const name = studioWords(`sections.${sectionId}`);
     label.dataset[sections.attributes.nameData] = name;
     label.append(El(tags.span, '', name));
+    const sync = sectionId === UPGRADES_SECTION
+        ? UpgradeSyncLink(card)
+        : null;
     const leading = sectionId === UPGRADES_SECTION
-        ? [UpgradeAddLink(card)]
+        ? [UpgradeAddLink(card), ...(sync ? [sync] : [])]
         : [];
     DecorateSectionLabel(label, sectionId, card, leading);
     return label;

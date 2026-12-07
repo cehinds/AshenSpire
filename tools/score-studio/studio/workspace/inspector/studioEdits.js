@@ -16,6 +16,7 @@ import {
     SetUpgradeEffectTarget,
     SetUpgradeTriggerLimit,
     SetUpgradeTriggerNumber,
+    SyncUpgradeFromBase,
 } from '../../upgradeEdit.js';
 import { SetUpgradeNumber } from '../../upgradeAutoText.js';
 import { WithCardSelected } from './cardFieldEdits.js';
@@ -82,6 +83,10 @@ export const StudioEdits = Object.freeze({
     upgradeTriggerLimit: (cardId, triggerIndex, limitKind, value) => MutateUpgrade(
         cardId,
         (def) => SetUpgradeTriggerLimit(def, triggerIndex, limitKind, value),
+    ),
+    upgradeSyncBase: (cardId) => MutateUpgrade(
+        cardId,
+        (def) => SyncUpgradeFromBase(def),
     ),
     upgradeCost: (cardId, pool, value) => MutateUpgrade(
         cardId,

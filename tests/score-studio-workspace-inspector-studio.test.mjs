@@ -317,3 +317,36 @@ test('trigger cards expose trigger effect and limit upgrade rows and sync upgrad
   const afterUnlimited = model.UpgradeRows(triggeredCard, deps()).find(r => r.id === 'trigger:0:limitPerCombat');
   assert.ok(afterUnlimited && afterUnlimited.value === null && afterUnlimited.text === words.studio.upgrade.unlimited);
 });
+
+test('UpgradeDivergesFromBase & SyncUpgradeFromBase rebase stale upgrade effects and triggers while keeping numeric bumps', async () =>
+{
+  const edit = await import('../tools/score-studio/studio/upgradeEdit.js');
+  const stale = {
+    id: 'fixture.sync',
+    effects: [
+      { op: 'applyStatus', status: 'frail', stacks: 2, target: 'enemy' },
+      { op: 'block', amount: 5, target: 'self' },
+    ],
+    triggers: [
+      { on: 'playerTurnEnd', limitPerCombat: 1, do: [{ op: 'block', target: 'self', amount: 4 }] },
+      { on: 'cardPlayed', do: [{ op: 'draw', amount: 1 }] },
+    ],
+    upgrade: {
+      effects: [
+        { op: 'applyStatus', status: 'frail', stacks: 4, target: 'enemy' },
+        { op: 'applyStatus', status: 'vulnerable', stacks: 2, target: 'enemy' },
+      ],
+      triggers: [
+        { on: 'playerTurnEnd', limitPerCombat: 3, do: [{ op: 'block', target: 'self', amount: 7 }] },
+      ],
+    },
+  };
+  assert.equal(edit.UpgradeDivergesFromBase(stale), true);
+  edit.SyncUpgradeFromBase(stale);
+  assert.equal(edit.UpgradeDivergesFromBase(stale), false);
+  assert.equal(stale.upgrade.effects[0].stacks, 4, 'preserved matching Frail upgrade bump');
+  assert.equal(stale.upgrade.effects[1].op, 'block', 'replaced stale Vulnerable with base Block');
+  assert.equal(stale.upgrade.triggers.length, 2, 'added missing base trigger 2');
+  assert.equal(stale.upgrade.triggers[0].limitPerCombat, 3, 'preserved trigger 1 limit bump');
+  assert.equal(stale.upgrade.triggers[0].do[0].amount, 7, 'preserved trigger 1 block bump');
+});

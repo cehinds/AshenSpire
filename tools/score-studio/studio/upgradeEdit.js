@@ -234,3 +234,126 @@ export function PruneEmptyUpgrade(definition)
         delete definition.upgrade;
     }
 }
+
+function effectSignature(effect)
+{
+    return `${effect?.op || ''}|${effect?.status || ''}|${effect?.attribute || ''}`;
+}
+
+function triggerSignature(trigger)
+{
+    const ops = (trigger?.do || []).map(effectSignature).join(',');
+    return `${trigger?.on || ''}:${ops}`;
+}
+
+/** True when upgrade.effects or upgrade.triggers no longer matches the base card's op/trigger shape. */
+export function UpgradeDivergesFromBase(definition)
+{
+    const upgrade = definition?.upgrade;
+    if (!upgrade)
+    {
+        return false;
+    }
+    if (Array.isArray(upgrade.effects))
+    {
+        const baseSigs = (definition.effects || []).map(effectSignature);
+        const upSigs = upgrade.effects.map(effectSignature);
+        if (baseSigs.length !== upSigs.length || baseSigs.some((sig, idx) => sig !== upSigs[idx]))
+        {
+            return true;
+        }
+    }
+    if (Array.isArray(upgrade.triggers))
+    {
+        const baseSigs = (definition.triggers || []).map(triggerSignature);
+        const upSigs = upgrade.triggers.map(triggerSignature);
+        if (baseSigs.length !== upSigs.length || baseSigs.some((sig, idx) => sig !== upSigs[idx]))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+function copyNumericOverrides(target, previous)
+{
+    for (const field of ['amount', 'stacks', 'count'])
+    {
+        if (typeof previous?.[field] === 'number' && Number.isFinite(previous[field]) && field in target)
+        {
+            target[field] = previous[field];
+        }
+    }
+    if (previous?.target && !IsTargetlessOp(target.op))
+    {
+        target.target = previous.target;
+    }
+}
+
+/** Rebases upgrade.effects and upgrade.triggers onto the base card while keeping matching numeric bumps. */
+export function SyncUpgradeFromBase(definition)
+{
+    const upgrade = definition?.upgrade;
+    if (!upgrade)
+    {
+        return;
+    }
+    if (Array.isArray(upgrade.effects))
+    {
+        const oldEffects = upgrade.effects;
+        const baseEffects = definition.effects || [];
+        upgrade.effects = baseEffects.map((effect, idx) =>
+        {
+            const next = structuredClone(effect);
+            const prev = oldEffects[idx];
+            if (prev && effectSignature(prev) === effectSignature(next))
+            {
+                copyNumericOverrides(next, prev);
+            }
+            return next;
+        });
+    }
+    if (Array.isArray(upgrade.triggers))
+    {
+        const oldTriggers = upgrade.triggers;
+        const baseTriggers = definition.triggers || [];
+        if (!baseTriggers.length)
+        {
+            delete upgrade.triggers;
+        }
+        else
+        {
+            upgrade.triggers = baseTriggers.map((trigger, tIdx) =>
+            {
+                const next = structuredClone(trigger);
+                const prev = oldTriggers[tIdx];
+                if (prev && prev.on === next.on)
+                {
+                    if (prev.limitPerCombat !== undefined)
+                    {
+                        next.limitPerCombat = prev.limitPerCombat;
+                        delete next.once;
+                    }
+                    else if (prev.once !== undefined)
+                    {
+                        next.once = prev.once;
+                        delete next.limitPerCombat;
+                    }
+                    if (prev.limitPerTurn !== undefined)
+                    {
+                        next.limitPerTurn = prev.limitPerTurn;
+                    }
+                    (next.do || []).forEach((eff, dIdx) =>
+                    {
+                        const prevEff = prev.do?.[dIdx];
+                        if (prevEff && effectSignature(prevEff) === effectSignature(eff))
+                        {
+                            copyNumericOverrides(eff, prevEff);
+                        }
+                    });
+                }
+                return next;
+            });
+        }
+    }
+}

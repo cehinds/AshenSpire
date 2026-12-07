@@ -9,6 +9,7 @@ import { TokenLabel } from '../../cardText.js';
 import { BuildCardFace, FaceTextFor } from '../../cardFaceBuild.js';
 import { LiveCardIdFor } from '../../cardModel.js';
 import { IsUpgradeAutoText } from '../../upgradeAutoText.js';
+import { UpgradeDivergesFromBase } from '../../upgradeEdit.js';
 import { UpgradePreview } from '../../upgradePreview.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -140,6 +141,26 @@ function addPicked(card, choices, value)
     StudioEdits.upgradeAdd(card.id, value);
     const picked = choices.find((choice) => choice.value === value);
     ToastWithUndo(words('added', { name: picked?.label ?? value }));
+}
+
+/** 1-click Sync from base link when upgrade.effects or upgrade.triggers diverged from base. */
+export function UpgradeSyncLink(card)
+{
+    if (!UpgradeDivergesFromBase(card))
+    {
+        return null;
+    }
+    const link = AddLink(
+        '↺ Sync',
+        'Rebase upgraded effects & triggers from the base card while keeping matching numeric bumps',
+        () =>
+        {
+            StudioEdits.upgradeSyncBase(card.id);
+            ToastWithUndo('Synced upgrades from base card.');
+        },
+    );
+    link.classList.add('upgrade-sync-link');
+    return link;
 }
 
 /** The + Add link of the Upgrades label: it adds an effect or status to the upgraded card. */
