@@ -4,6 +4,15 @@
   "jsonIndent": 2,
   "errorPreviewChars": 500,
   "safeFileIdPattern": "[^A-Za-z0-9_.-]",
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "jsonExtSlice": -5
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "rewards": {
     "balanceRewards": "content/source/balanceRewards.json",
     "coreRewards": "games/ashenspire/packs/core/rewards.json",

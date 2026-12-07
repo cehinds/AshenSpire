@@ -310,7 +310,9 @@ export function ValidateUiLayoutState({
                 }
             }
         }
-        if (neededGated.size > UIL_NUMS.zero && comp.viewModel?.visibility?.appliesTo !== PLAYER_APPLIES_TO)
+        const needsEnemyGate = neededGated.size > UIL_NUMS.zero
+            && comp.viewModel?.visibility?.appliesTo !== PLAYER_APPLIES_TO;
+        if (needsEnemyGate)
         {
             if (comp.viewModel?.visibility?.query !== ENEMY_VISIBILITY_QUERY)
             {

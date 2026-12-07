@@ -6,6 +6,8 @@
     "rightTab": "inspector",
     "jsonScope": "screenLayouts",
     "defaultComponentId": "hud",
+    "samplePatchDx": 24,
+    "diffSnippetChars": 320,
     "snapGrid": true,
     "showSafeArea": true,
     "showLiveUnderlay": true,

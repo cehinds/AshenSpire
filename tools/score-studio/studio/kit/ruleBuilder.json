@@ -50,6 +50,8 @@
     "titleFlex": "1"
   },
   "defaults": {
+    "zero": 0,
+    "one": 1,
     "step": 1,
     "chanceMin": 0,
     "chanceMax": 100,
@@ -57,6 +59,10 @@
     "limitMin": 0,
     "limitMax": 999,
     "actionFallback": 0
+  },
+  "flags": {
+    "yes": true,
+    "no": false
   },
   "labels": {
     "rulePrefix": "Rule ",

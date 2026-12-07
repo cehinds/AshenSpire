@@ -21,6 +21,8 @@ const ROOT_DEFAULT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const {
     encoding: FILE_ENCODING,
     jsonIndent: JSON_INDENT,
+    numbers: PATH_NUMS,
+    flags: PATH_FLAGS,
     attributeMigration: MIGRATION_CFG,
 } = pathsConfig;
 const {
@@ -77,12 +79,12 @@ export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
     const errors = [];
     for (const args of REBUILD_STEPS)
     {
-        const scriptAbs = resolve(rootDir, args[0]);
+        const scriptAbs = resolve(rootDir, args[PATH_NUMS.zero]);
         if (!existsSync(scriptAbs))
         {
             continue;
         }
-        const cmdArgs = [scriptAbs, ...args.slice(1)];
+        const cmdArgs = [scriptAbs, ...args.slice(PATH_NUMS.one)];
         const run = spawnSync(
             process.execPath,
             cmdArgs,
@@ -92,7 +94,7 @@ export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
             },
         );
         const stepName = args.join(' ');
-        if (run.status === 0)
+        if (run.status === PATH_NUMS.zero)
         {
             rebuilt.push(stepName);
         }
@@ -101,7 +103,7 @@ export function RebuildAfterAttributeChange(rootDir = ROOT_DEFAULT)
             const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
             errors.push({
                 step: stepName,
-                message: rawMsg.trim().slice(0, ERROR_PREVIEW_CHARS),
+                message: rawMsg.trim().slice(PATH_NUMS.zero, ERROR_PREVIEW_CHARS),
             });
         }
     }
@@ -129,14 +131,14 @@ export function PreviewAttributeMigration(
 export function ApplyAttributeMigration(
     rootDir = ROOT_DEFAULT,
     plan = DEFAULT_5_TO_4_MIGRATION,
-    { rebuild = true } = {},
+    { rebuild = PATH_FLAGS.yes } = {},
 )
 {
     const filesMap = ReadMigrationFileSet(rootDir);
     const result = PlanAttributeMigration(filesMap, plan);
     const backupId = `${BACKUP_ID_PREFIX}${Date.now()}`;
     const backupDir = resolve(rootDir, BACKUP_DIR_REL);
-    mkdirSync(backupDir, { recursive: true });
+    mkdirSync(backupDir, { recursive: PATH_FLAGS.yes });
     const backupEntries = result.changes.map(
         change => [change.path, filesMap[change.path]],
     );
@@ -155,7 +157,7 @@ export function ApplyAttributeMigration(
     for (const change of result.changes)
     {
         const target = resolve(rootDir, change.path);
-        mkdirSync(dirname(target), { recursive: true });
+        mkdirSync(dirname(target), { recursive: PATH_FLAGS.yes });
         writeFileSync(target, change.nextText, FILE_ENCODING);
     }
 
@@ -176,7 +178,7 @@ export function ApplyAttributeMigration(
 export function RestoreAttributeMigrationBackup(
     rootDir = ROOT_DEFAULT,
     backupId,
-    { rebuild = true } = {},
+    { rebuild = PATH_FLAGS.yes } = {},
 )
 {
     const cleanId = String(backupId || '').replace(SAFE_BACKUP_ID_RE, '');
@@ -231,7 +233,7 @@ export function ReadAttributeStudioConfig(rootDir = ROOT_DEFAULT)
 export function SaveAttributeStudioConfig(
     rootDir = ROOT_DEFAULT,
     payload = {},
-    { rebuild = true } = {},
+    { rebuild = PATH_FLAGS.yes } = {},
 )
 {
     const written = [];
@@ -266,15 +268,16 @@ export function SaveAttributeStudioConfig(
     return { written, ...rebuildReport };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+const entryArg = process.argv[PATH_NUMS.one];
+if (entryArg && resolve(entryArg) === fileURLToPath(import.meta.url))
 {
     const apply = process.argv.includes(CLI_FLAGS.apply);
     const restoreIndex = process.argv.indexOf(CLI_FLAGS.restore);
-    if (restoreIndex >= 0 && process.argv[restoreIndex + 1])
+    if (restoreIndex >= PATH_NUMS.zero && process.argv[restoreIndex + PATH_NUMS.one])
     {
         const out = RestoreAttributeMigrationBackup(
             ROOT_DEFAULT,
-            process.argv[restoreIndex + 1],
+            process.argv[restoreIndex + PATH_NUMS.one],
         );
         console.log(JSON.stringify(out, null, JSON_INDENT));
     }
@@ -282,9 +285,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     {
         const out = ApplyAttributeMigration(ROOT_DEFAULT, DEFAULT_5_TO_4_MIGRATION);
         console.log(JSON.stringify(out, null, JSON_INDENT));
-        if (out.errors.length > 0)
+        if (out.errors.length > PATH_NUMS.zero)
         {
-            process.exitCode = 1;
+            process.exitCode = PATH_NUMS.one;
         }
     }
     else

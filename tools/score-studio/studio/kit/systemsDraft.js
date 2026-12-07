@@ -2,6 +2,10 @@
 // persistence and Ctrl+Z / Ctrl+Y keyboard Undo/Redo binding for Dynamic Systems Studio tabs.
 import systemsConfig from './systemsStudio.json' with { type: 'json' };
 
+const {
+    numbers: SYS_NUMS,
+    flags: SYS_FLAGS,
+} = systemsConfig;
 const STORAGE_PREFIX = systemsConfig.draftStoragePrefix;
 const UNDO_KEY = systemsConfig.shortcuts.undoKey;
 const REDO_KEY = systemsConfig.shortcuts.redoKey;
@@ -16,7 +20,7 @@ function storageAvailable()
     }
     catch
     {
-        return false;
+        return SYS_FLAGS.no;
     }
 }
 
@@ -25,7 +29,7 @@ export function SaveSystemsDraft(draftKey, payload)
 {
     if (!storageAvailable() || !draftKey)
     {
-        return false;
+        return SYS_FLAGS.no;
     }
     try
     {
@@ -33,11 +37,11 @@ export function SaveSystemsDraft(draftKey, payload)
             `${STORAGE_PREFIX}${draftKey}`,
             JSON.stringify({ savedAt: Date.now(), payload }),
         );
-        return true;
+        return SYS_FLAGS.yes;
     }
     catch
     {
-        return false;
+        return SYS_FLAGS.no;
     }
 }
 
@@ -89,18 +93,18 @@ function isTextEntryElement(element)
 {
     if (!element)
     {
-        return false;
+        return SYS_FLAGS.no;
     }
     if (element.isContentEditable)
     {
-        return true;
+        return SYS_FLAGS.yes;
     }
     if (TEXT_INPUT_TAGS.has(element.tagName))
     {
         const type = String(element.type || '').toLowerCase();
         return !NON_TEXT_INPUT_TYPES.has(type);
     }
-    return false;
+    return SYS_FLAGS.no;
 }
 
 function isPanelVisible(panelId)
@@ -108,15 +112,15 @@ function isPanelVisible(panelId)
     const panel = document.getElementById(panelId);
     if (!panel || !panel.isConnected)
     {
-        return false;
+        return SYS_FLAGS.no;
     }
     const style = globalThis.getComputedStyle?.(panel);
     if (style && (style.display === 'none' || style.visibility === 'hidden'))
     {
-        return false;
+        return SYS_FLAGS.no;
     }
     const rect = panel.getBoundingClientRect?.();
-    return Boolean(rect && rect.width > 0 && rect.height > 0);
+    return Boolean(rect && rect.width > SYS_NUMS.zero && rect.height > SYS_NUMS.zero);
 }
 
 const boundPanels = new Set();

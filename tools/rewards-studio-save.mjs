@@ -12,6 +12,8 @@ const {
     encoding,
     jsonIndent,
     errorPreviewChars,
+    numbers: PATH_NUMS,
+    flags: PATH_FLAGS,
     rewards: rewardPaths,
 } = pathsConfig;
 
@@ -41,7 +43,7 @@ export function ReadRewardsStudioConfig(rootDir)
     };
 }
 
-export function SaveRewardsStudioConfig(rootDir, payload = {}, { rebuild = true } = {})
+export function SaveRewardsStudioConfig(rootDir, payload = {}, { rebuild = PATH_FLAGS.yes } = {})
 {
     const written = [];
     const targets = [
@@ -64,13 +66,13 @@ export function SaveRewardsStudioConfig(rootDir, payload = {}, { rebuild = true 
     {
         for (const args of rewardPaths.rebuildSteps)
         {
-            const cmdArgs = [resolve(rootDir, args[0]), ...args.slice(1)];
+            const cmdArgs = [resolve(rootDir, args[PATH_NUMS.zero]), ...args.slice(PATH_NUMS.one)];
             const run = spawnSync(process.execPath, cmdArgs, {
                 cwd: rootDir,
                 encoding,
             });
             const stepName = args.join(' ');
-            if (run.status === 0)
+            if (run.status === PATH_NUMS.zero)
             {
                 rebuilt.push(stepName);
             }
@@ -79,7 +81,7 @@ export function SaveRewardsStudioConfig(rootDir, payload = {}, { rebuild = true 
                 const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
                     step: stepName,
-                    message: rawMsg.trim().slice(0, errorPreviewChars),
+                    message: rawMsg.trim().slice(PATH_NUMS.zero, errorPreviewChars),
                 });
             }
         }

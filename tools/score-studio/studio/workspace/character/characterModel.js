@@ -23,6 +23,8 @@ export { CreateCustomCharacterRecord };
 const lastSyncByCharacter = new Map();
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     kindId: KIND_ID,
     characterKinds,
     modes,
@@ -129,8 +131,8 @@ function readLoadout(raw, override, classDef)
         startingRelic: classDef?.startingRelic ?? strings.empty,
         kitRelic: classDef?.kitRelic ?? strings.empty,
         flasks: {
-            hp: Number(flasks.hp) || 0,
-            mana: Number(flasks.mana) || 0,
+            hp: Number(flasks.hp) || ciNums.zero,
+            mana: Number(flasks.mana) || ciNums.zero,
         },
         abilityCard: classDef?.abilityCard ?? strings.empty,
         signatureCard: raw?.player?.specialCardId
@@ -189,12 +191,12 @@ function appendDeckItem(
         const existing = entries.find((row) => row.cardId === item);
         if (existing)
         {
-            existing.copies += 1;
+            existing.copies += ciNums.one;
             return;
         }
         entries.push({
             cardId: item,
-            copies: 1,
+            copies: ciNums.one,
             source: config.deckGroupKeys.class,
         });
         return;
@@ -207,7 +209,7 @@ function appendDeckItem(
     const isSig = specialIds.includes(cardId);
     entries.push({
         cardId,
-        copies: Number(item.copies) || 1,
+        copies: Number(item.copies) || ciNums.one,
         source: isSig
             ? config.deckGroupKeys.signature
             : config.deckGroupKeys.class,
@@ -242,7 +244,7 @@ function hydrateDeckEntries(
         {
             entries.push({
                 cardId: granted,
-                copies: 1,
+                copies: ciNums.one,
                 source: config.deckGroupKeys.weapon,
             });
         }
@@ -263,8 +265,8 @@ function hydrateEnemyMoves(raw, override)
     return Object.entries(hints).map(([cardId, hint]) => ({
         cardId,
         intent: hint.intent ?? strings.defaultIntent,
-        damage: Number(hint.damage) || 0,
-        block: Number(hint.block) || 0,
+        damage: Number(hint.damage) || ciNums.zero,
+        block: Number(hint.block) || ciNums.zero,
         effects: hint.effects ?? strings.empty,
         weight: Number(hint.aiWeight ?? hint.weight) || defaults.moveWeight,
         maxConsecutive: Number(hint.maxConsecutive) || defaults.moveMaxConsecutive,
@@ -285,8 +287,8 @@ function hydrateEnemyProfile(
         tier,
         size,
         poiseMax: Number(custom.poiseMax ?? baseEnemy.poiseMax) || defaults.poiseMax,
-        equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || 0,
-        equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || 0,
+        equipmentSp: Number(custom.equipmentSp ?? baseEnemy.equipmentSp) || ciNums.zero,
+        equipmentPower: Number(custom.equipmentPower ?? baseEnemy.equipmentPower) || ciNums.zero,
         moves: hydrateEnemyMoves(raw, override),
         weaknesses: cloneJson(custom.weaknesses ?? baseEnemy.weaknesses ?? []),
         arcaneExposure: {
@@ -423,8 +425,8 @@ function flatSummaryFrom(hydrated)
         ? [hydrated.levelProfile.min, hydrated.levelProfile.max].join(separators.dash)
         : hydrated.level;
     const totalCards = hydrated.deck.entries.reduce(
-        (sum, row) => sum + (Number(row.copies) || 1),
-        0,
+        (sum, row) => sum + (Number(row.copies) || ciNums.one),
+        ciNums.zero,
     );
     return {
         id: hydrated.id,
@@ -481,7 +483,7 @@ function syncWeaponGrantedCards(draft)
             keptIds.add(cardId);
             added.push({
                 cardId,
-                copies: 1,
+                copies: ciNums.one,
                 source: config.deckGroupKeys.weapon,
             });
         }
@@ -535,7 +537,7 @@ export function PatchCharacter(id, mutator)
         ...existing,
         ...summary,
     }));
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
     return HydrateCharacter(id);
 }
@@ -546,13 +548,13 @@ export function RevertCharacter(id)
     const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
     if (!isBuiltIn || !IsCharacterDirty(id))
     {
-        return false;
+        return ciFlags.no;
     }
     PushHistory();
     RemoveRecord(KIND_ID, id);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
-    return true;
+    return ciFlags.yes;
 }
 
 /** Deletes a custom character record (refuses built-in records). */
@@ -561,13 +563,13 @@ export function DeleteCustomCharacter(id)
     const isBuiltIn = BuiltinRecordsOf(KIND_ID).some((row) => row.id === id);
     if (isBuiltIn)
     {
-        return false;
+        return ciFlags.no;
     }
     PushHistory();
     RemoveRecord(KIND_ID, id);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
-    return true;
+    return ciFlags.yes;
 }
 
 /** Duplicates an existing character (built-in or custom) into a new custom character record. */
@@ -591,7 +593,7 @@ export function DuplicateCharacterRecord(id, copyName)
     );
     PushHistory();
     AddRecord(KIND_ID, copy);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
     return copy;
 }
@@ -629,7 +631,7 @@ export function CreateCharacterFromTemplate({
     const created = CreateCustomCharacterRecord(seed, existingIds);
     PushHistory();
     AddRecord(KIND_ID, created);
-    SaveDraft({ autoName: false });
+    SaveDraft({ autoName: ciFlags.no });
     SyncAllViews();
     return created;
 }
@@ -639,13 +641,13 @@ export function IsTwoHandedWeapon(weaponId)
 {
     if (!weaponId)
     {
-        return false;
+        return ciFlags.no;
     }
     const armaments = registries.equipment?.armaments ?? [];
     const found = armaments.find((item) => item.id === weaponId);
     if (!found)
     {
-        return false;
+        return ciFlags.no;
     }
     return found.grip === itemKinds.twoHandGrip
         || found.hands === config.defaults.moveMaxConsecutive
@@ -659,9 +661,9 @@ export async function SaveCharacterNow(id)
     if (!hydrated)
     {
         return {
-            savedToFile: false,
+            savedToFile: ciFlags.no,
         };
     }
-    WriteDraftNow({ autoName: false });
+    WriteDraftNow({ autoName: ciFlags.no });
     return SaveCharacterToDisk(hydrated);
 }

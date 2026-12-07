@@ -8,6 +8,10 @@ import {
     SaveSystemsDraft,
 } from './systemsDraft.js';
 
+const {
+    flags: SYS_FLAGS,
+} = systemsConfig;
+
 /**
  * Creates a uniform history & draft store backed by an existing Studio tab `state` object.
  * Eliminates duplicated pushUndo / undo / redo / revert / draft-restore / Ctrl+Z boilerplate.
@@ -18,7 +22,7 @@ export function CreateSystemsStore({
     state,
     snapshot,
     restore = (targetState, data) => Object.assign(targetState, data),
-    isValidDraft = () => true,
+    isValidDraft = () => SYS_FLAGS.yes,
     onSync = null,
     onAfterHistory = null,
     onDraftRestored = null,
@@ -33,7 +37,7 @@ export function CreateSystemsStore({
             state.baseline = cloneValue(snapshot());
             state.undoStack = [];
             state.redoStack = [];
-            state.dirty = false;
+            state.dirty = SYS_FLAGS.no;
         },
 
         restoreSavedDraft()
@@ -42,11 +46,11 @@ export function CreateSystemsStore({
             if (saved?.payload && isValidDraft(saved.payload))
             {
                 restore(state, cloneValue(saved.payload));
-                state.dirty = true;
+                state.dirty = SYS_FLAGS.yes;
                 onDraftRestored?.(saved);
-                return true;
+                return SYS_FLAGS.yes;
             }
-            return false;
+            return SYS_FLAGS.no;
         },
 
         pushUndo()
@@ -57,7 +61,7 @@ export function CreateSystemsStore({
                 state.undoStack.shift();
             }
             state.redoStack = [];
-            state.dirty = true;
+            state.dirty = SYS_FLAGS.yes;
             SaveSystemsDraft(draftKey, snapshot());
             onSync?.();
         },
@@ -66,52 +70,52 @@ export function CreateSystemsStore({
         {
             if (!state.undoStack.length)
             {
-                return false;
+                return SYS_FLAGS.no;
             }
             state.redoStack.push(cloneValue(snapshot()));
             restore(state, state.undoStack.pop());
-            state.dirty = true;
+            state.dirty = SYS_FLAGS.yes;
             SaveSystemsDraft(draftKey, snapshot());
             onSync?.();
             onAfterHistory?.(systemsConfig.historyActions.undo);
-            return true;
+            return SYS_FLAGS.yes;
         },
 
         redo()
         {
             if (!state.redoStack.length)
             {
-                return false;
+                return SYS_FLAGS.no;
             }
             state.undoStack.push(cloneValue(snapshot()));
             restore(state, state.redoStack.pop());
-            state.dirty = true;
+            state.dirty = SYS_FLAGS.yes;
             SaveSystemsDraft(draftKey, snapshot());
             onSync?.();
             onAfterHistory?.(systemsConfig.historyActions.redo);
-            return true;
+            return SYS_FLAGS.yes;
         },
 
         revert()
         {
             if (!state.baseline)
             {
-                return false;
+                return SYS_FLAGS.no;
             }
             restore(state, cloneValue(state.baseline));
             state.undoStack = [];
             state.redoStack = [];
-            state.dirty = false;
+            state.dirty = SYS_FLAGS.no;
             ClearSystemsDraft(draftKey);
             onSync?.();
             onAfterHistory?.(systemsConfig.historyActions.revert);
-            return true;
+            return SYS_FLAGS.yes;
         },
 
         markSaved()
         {
             state.baseline = cloneValue(snapshot());
-            state.dirty = false;
+            state.dirty = SYS_FLAGS.no;
             ClearSystemsDraft(draftKey);
             onSync?.();
         },

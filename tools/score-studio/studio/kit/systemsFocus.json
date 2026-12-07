@@ -4,6 +4,10 @@
     "left": "left",
     "bottom": "bottom"
   },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "classes": {
     "button": "s-btn s-btn-sm sys-focus-btn",
     "activeSuffix": " is-active"

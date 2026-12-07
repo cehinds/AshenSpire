@@ -22,6 +22,8 @@ import {
 } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -39,7 +41,7 @@ const {
 const { identity: idKeys, sections: secKeys } = textKeys;
 const HEX_COLOR_RE = new RegExp(strings.hexColorPattern);
 
-function fieldBlock(labelText, control, fullWidth = false)
+function fieldBlock(labelText, control, fullWidth = ciFlags.no)
 {
     const wrap = El(
         tags.div,
@@ -66,16 +68,16 @@ function buildPortraitColumn(character)
         img.alt = character.name;
         img.addEventListener(events.load, () =>
         {
-            emblem.hidden = true;
-            missingBadge.hidden = true;
+            emblem.hidden = ciFlags.yes;
+            missingBadge.hidden = ciFlags.yes;
         });
         img.addEventListener(events.error, () =>
         {
-            img.hidden = true;
-            emblem.hidden = false;
-            missingBadge.hidden = false;
+            img.hidden = ciFlags.yes;
+            emblem.hidden = ciFlags.no;
+            missingBadge.hidden = ciFlags.no;
         });
-        missingBadge.hidden = true;
+        missingBadge.hidden = ciFlags.yes;
         box.append(img);
     }
     box.append(
@@ -212,7 +214,7 @@ function buildTextField(
     value,
     placeholder,
     onCommit,
-    disabled = false,
+    disabled = ciFlags.no,
 )
 {
     const input = El(tags.input, classes.input);
@@ -308,8 +310,8 @@ function buildNumberField(value, step, onCommit)
     const input = El(tags.input, classes.input);
     input.type = inputTypes.number;
     input.step = String(step);
-    input.value = String(value ?? 0);
-    input.addEventListener(DomEvent.Change, () => onCommit(Number(input.value) || 0));
+    input.value = String(value ?? ciNums.zero);
+    input.addEventListener(DomEvent.Change, () => onCommit(Number(input.value) || ciNums.zero));
     return input;
 }
 
@@ -369,7 +371,7 @@ function buildHeroFields(character)
         character.id,
         strings.empty,
         () => undefined,
-        true,
+        ciFlags.yes,
     );
     stack.append(
         fieldBlock(
@@ -428,10 +430,10 @@ function buildMetadataFields(character)
                 draft.presentation.footAnchor = val;
             }),
         )),
-        fieldBlock(TextOf(idKeys.glyph), buildGlyphPicker(character), true),
-        fieldBlock(TextOf(idKeys.tint), buildTintPicker(character), true),
-        fieldBlock(TextOf(idKeys.description), desc, true),
-        fieldBlock(TextOf(idKeys.tags), buildTagsEditor(character), true),
+        fieldBlock(TextOf(idKeys.glyph), buildGlyphPicker(character), ciFlags.yes),
+        fieldBlock(TextOf(idKeys.tint), buildTintPicker(character), ciFlags.yes),
+        fieldBlock(TextOf(idKeys.description), desc, ciFlags.yes),
+        fieldBlock(TextOf(idKeys.tags), buildTagsEditor(character), ciFlags.yes),
     );
     return grid;
 }

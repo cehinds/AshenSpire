@@ -12,6 +12,7 @@ const {
     classes,
     sizes,
     defaults,
+    flags,
     labels,
 } = rbConfig;
 
@@ -122,14 +123,14 @@ function makeSearchPicker(
         texts: { searchPlaceholder: placeholder },
         config: {
             behavior: {
-                multiSelect: false,
-                showChips: false,
-                showSelectAll: false,
+                multiSelect: flags.no,
+                showChips: flags.no,
+                showSelectAll: flags.no,
             },
         },
         onSelectionChange: ids =>
         {
-            const picked = ids[0] || '';
+            const picked = ids[defaults.zero] || '';
             onPick(picked);
         },
     });
@@ -140,7 +141,7 @@ function makeSearchPicker(
 function primaryActionOf(ruleEntry)
 {
     return Array.isArray(ruleEntry.do)
-        ? (ruleEntry.do[0] || {})
+        ? (ruleEntry.do[defaults.zero] || {})
         : (ruleEntry.do || {});
 }
 
@@ -152,7 +153,7 @@ function buildRuleHead({
 })
 {
     const head = makeElement(doc, tags.div, classes.cardHead);
-    const defaultTitle = `${labels.rulePrefix}${index + 1}`;
+    const defaultTitle = `${labels.rulePrefix}${index + defaults.one}`;
     const titleInput = makeElement(doc, tags.input, classes.inlineInput);
     titleInput.type = inputTypes.text;
     titleInput.value = rule.name || defaultTitle;
@@ -168,7 +169,7 @@ function buildRuleHead({
     const enabledWrap = makeElement(doc, tags.label, classes.checkLabel);
     const enabledBox = doc.createElement(tags.input);
     enabledBox.type = inputTypes.checkbox;
-    enabledBox.checked = rule.enabled !== false;
+    enabledBox.checked = rule.enabled !== flags.no;
     enabledBox.addEventListener(events.change, () =>
     {
         mutate(draft =>
@@ -198,7 +199,7 @@ function buildRuleHead({
             const copy = structuredClone(draft[index]);
             copy.id = `${copy.id || labels.ruleFallbackId}_${Date.now()}`;
             copy.name = `${copy.name || labels.ruleFallbackName}${labels.copySuffix}`;
-            draft.splice(index + 1, 0, copy);
+            draft.splice(index + defaults.one, defaults.zero, copy);
         });
     });
 
@@ -213,7 +214,7 @@ function buildRuleHead({
     {
         mutate(draft =>
         {
-            draft.splice(index, 1);
+            draft.splice(index, defaults.one);
         });
     });
 
@@ -421,7 +422,7 @@ function buildDoClause({
     doRow.append(makeSearchPicker(
         doc,
         schema.doOptions,
-        action.op || schema.doOptions[0]?.id || '',
+        action.op || schema.doOptions[defaults.zero]?.id || '',
         labels.actionPlaceholder,
         picked => updateActionField('op', picked),
     ));
@@ -437,7 +438,7 @@ function buildDoClause({
         {
             const box = doc.createElement(tags.input);
             box.type = inputTypes.checkbox;
-            box.checked = action[actField.key] ?? actField.defaultValue ?? false;
+            box.checked = action[actField.key] ?? actField.defaultValue ?? flags.no;
             box.addEventListener(
                 events.change,
                 () => updateActionField(actField.key, box.checked),
@@ -523,7 +524,7 @@ export function RenderRuleBuilder({
         whenRow.append(makeSearchPicker(
             doc,
             schema.whenOptions,
-            rule.when || schema.whenOptions[0]?.id || '',
+            rule.when || schema.whenOptions[defaults.zero]?.id || '',
             labels.triggerPlaceholder,
             picked => mutate(draft =>
             {

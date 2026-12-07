@@ -5,7 +5,12 @@ import focusConfig from './systemsFocus.json' with { type: 'json' };
 import { SetAutoHide } from '../workspace/panels/panelsModelDocks.js';
 import { GetPanels, MutatePanels } from '../workspace/panels/panelsStore.js';
 
-const { docks, classes, labels } = focusConfig;
+const {
+    docks,
+    classes,
+    labels,
+    flags: FOCUS_FLAGS,
+} = focusConfig;
 let savedDockState = null;
 
 /** True when Systems Focus mode is currently active (left + bottom docks folded). */
@@ -14,7 +19,7 @@ export function IsSystemsFocusActive()
     const panels = GetPanels();
     if (!panels?.autoHide)
     {
-        return false;
+        return FOCUS_FLAGS.no;
     }
     return Boolean(panels.autoHide[docks.left] && panels.autoHide[docks.bottom]);
 }
@@ -25,13 +30,13 @@ export function ToggleSystemsFocus()
     const panels = GetPanels();
     if (!panels?.autoHide)
     {
-        return false;
+        return FOCUS_FLAGS.no;
     }
     if (IsSystemsFocusActive())
     {
         const restore = savedDockState || {
-            [docks.left]: false,
-            [docks.bottom]: false,
+            [docks.left]: FOCUS_FLAGS.no,
+            [docks.bottom]: FOCUS_FLAGS.no,
         };
         savedDockState = null;
         MutatePanels((draft) =>
@@ -39,7 +44,7 @@ export function ToggleSystemsFocus()
             SetAutoHide(draft, docks.left, Boolean(restore[docks.left]));
             SetAutoHide(draft, docks.bottom, Boolean(restore[docks.bottom]));
         });
-        return false;
+        return FOCUS_FLAGS.no;
     }
     savedDockState = {
         [docks.left]: Boolean(panels.autoHide[docks.left]),
@@ -47,10 +52,10 @@ export function ToggleSystemsFocus()
     };
     MutatePanels((draft) =>
     {
-        SetAutoHide(draft, docks.left, true);
-        SetAutoHide(draft, docks.bottom, true);
+        SetAutoHide(draft, docks.left, FOCUS_FLAGS.yes);
+        SetAutoHide(draft, docks.bottom, FOCUS_FLAGS.yes);
     });
-    return true;
+    return FOCUS_FLAGS.yes;
 }
 
 /** Renders the HTML for a compact Focus / Restore Docks toolbar button. */

@@ -22,6 +22,8 @@ const {
     jsonIndent: JSON_INDENT,
     errorPreviewChars: ERROR_PREVIEW_CHARS,
     safeFileIdPattern: SAFE_FILE_ID_PATTERN,
+    numbers: PATH_NUMS,
+    flags: PATH_FLAGS,
     uiLayout: uiPaths,
 } = pathsConfig;
 const SAFE_FILE_ID_RE = new RegExp(SAFE_FILE_ID_PATTERN, 'g');
@@ -79,7 +81,7 @@ function readJsonFolder(rootDir, relFolder)
         {
             continue;
         }
-        const id = file.slice(0, -5);
+        const id = file.slice(PATH_NUMS.zero, PATH_NUMS.jsonExtSlice);
         out[id] = JSON.parse(readFileSync(resolve(abs, file), FILE_ENCODING));
     }
     return out;
@@ -145,13 +147,13 @@ export function ValidateUiLayoutPayload(rootDir, payload = {})
         }
     }
     return {
-        ok: errors.length === 0,
+        ok: errors.length === PATH_NUMS.zero,
         errors,
         warnings: base.warnings,
     };
 }
 
-export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = true } = {})
+export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS.yes } = {})
 {
     const validation = ValidateUiLayoutPayload(rootDir, payload);
     if (!validation.ok)
@@ -219,13 +221,13 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = true } = {
     {
         for (const args of uiPaths.rebuildSteps)
         {
-            const cmdArgs = [resolve(rootDir, args[0]), ...args.slice(1)];
+            const cmdArgs = [resolve(rootDir, args[PATH_NUMS.zero]), ...args.slice(PATH_NUMS.one)];
             const run = spawnSync(process.execPath, cmdArgs, {
                 cwd: rootDir,
                 encoding: FILE_ENCODING,
             });
             const stepName = args.join(' ');
-            if (run.status === 0)
+            if (run.status === PATH_NUMS.zero)
             {
                 rebuilt.push(stepName);
             }
@@ -234,7 +236,7 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = true } = {
                 const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
                     step: stepName,
-                    message: rawMsg.trim().slice(0, ERROR_PREVIEW_CHARS),
+                    message: rawMsg.trim().slice(PATH_NUMS.zero, ERROR_PREVIEW_CHARS),
                 });
             }
         }

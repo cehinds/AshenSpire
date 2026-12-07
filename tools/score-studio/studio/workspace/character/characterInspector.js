@@ -23,6 +23,8 @@ import {
 } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     attributes,
     classes,
@@ -54,7 +56,7 @@ function buildEnemyCrSummary(character, fallbackHp)
         : {
             id: character.id,
             hp: [fallbackHp, fallbackHp],
-            poiseMax: character.enemyProfile?.poiseMax ?? 0,
+            poiseMax: character.enemyProfile?.poiseMax ?? ciNums.zero,
             attributes: character.attributes,
             moves: {},
         };
@@ -79,7 +81,10 @@ function buildStickyNav({
     const derived = ComputeCharacterDerivedStats(character, studioRegistries);
     const { hp, sp, mp } = derived.byId;
     const enemyCr = buildEnemyCrSummary(character, hp.total);
-    const displayHp = enemyCr && Number.isFinite(enemyCr.effectiveHp) && enemyCr.effectiveHp > 0
+    const hasEffectiveHp = enemyCr
+        && Number.isFinite(enemyCr.effectiveHp)
+        && enemyCr.effectiveHp > ciNums.zero;
+    const displayHp = hasEffectiveHp
         ? enemyCr.effectiveHp
         : hp.total;
     stats.append(
@@ -101,9 +106,9 @@ function buildStickyNav({
             classes.ctlBtn,
             () =>
             {
-                focusModeByCharacter.set(character.id, false);
+                focusModeByCharacter.set(character.id, ciFlags.no);
                 activeTabByCharacter.set(character.id, ALL_TAB);
-                SetAllSectionsCollapsed(allIds, false);
+                SetAllSectionsCollapsed(allIds, ciFlags.no);
                 DrawCharacterInspector(body);
             },
             TextOf(navKeys.expandTip),
@@ -113,9 +118,9 @@ function buildStickyNav({
             classes.ctlBtn,
             () =>
             {
-                focusModeByCharacter.set(character.id, false);
+                focusModeByCharacter.set(character.id, ciFlags.no);
                 activeTabByCharacter.set(character.id, ALL_TAB);
-                SetAllSectionsCollapsed(allIds, true);
+                SetAllSectionsCollapsed(allIds, ciFlags.yes);
                 DrawCharacterInspector(body);
             },
             TextOf(navKeys.collapseTip),
@@ -126,7 +131,7 @@ function buildStickyNav({
     const jumpRow = El(tags.div, classes.jumpRow);
     const allBtn = ActionButton(TextOf(navKeys.all), classes.jumpPill, () =>
     {
-        focusModeByCharacter.set(character.id, false);
+        focusModeByCharacter.set(character.id, ciFlags.no);
         activeTabByCharacter.set(character.id, ALL_TAB);
         DrawCharacterInspector(body);
     });
@@ -146,7 +151,7 @@ function buildStickyNav({
             DrawCharacterInspector(body);
             if (focusModeByCharacter.get(character.id))
             {
-                body.scrollTop = 0;
+                body.scrollTop = ciNums.zero;
             }
             else
             {
@@ -235,7 +240,7 @@ export function DrawCharacterInspector(body)
     {
         activeTab = ALL_TAB;
         activeTabByCharacter.set(character.id, ALL_TAB);
-        focusModeByCharacter.set(character.id, false);
+        focusModeByCharacter.set(character.id, ciFlags.no);
     }
     const focusMode = Boolean(focusModeByCharacter.get(character.id)) && activeTab !== ALL_TAB;
     const root = El(tags.div, classes.root);

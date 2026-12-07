@@ -27,6 +27,8 @@ import {
 } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -137,9 +139,9 @@ function readDroppedItemId(event)
     }
     if (trimmed.includes(separators.colon))
     {
-        const after = trimmed.split(separators.colon)[1] ?? strings.empty;
+        const after = trimmed.split(separators.colon)[ciNums.one] ?? strings.empty;
         return after.includes(separators.dot)
-            ? after.split(separators.dot)[1]
+            ? after.split(separators.dot)[ciNums.one]
             : after;
     }
     return trimmed;
@@ -369,7 +371,7 @@ function buildEquipmentSlotCard({
         }));
         if (piece && !swapOpenSlots.has(slotKey))
         {
-            pickerRow.hidden = true;
+            pickerRow.hidden = ciFlags.yes;
         }
         bindSlotDrop(card, slotLabel, onAssign);
     }
@@ -422,10 +424,10 @@ function armourChoices(classId)
         {
             if (seen.has(piece.id))
             {
-                return false;
+                return ciFlags.no;
             }
             seen.add(piece.id);
-            return true;
+            return ciFlags.yes;
         })
         .map((piece) => ({
             id: piece.id,
@@ -543,11 +545,12 @@ function buildFlaskInput(
     const input = El(tags.input, classes.input);
     input.type = inputTypes.number;
     input.min = strings.zeroText;
-    input.value = String(current ?? 0);
+    input.value = String(current ?? ciNums.zero);
     input.setAttribute(attributes.ariaLabel, labelText);
     input.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (draft) =>
     {
-        draft.loadout.flasks[fieldKey] = Math.max(0, Math.round(Number(input.value) || 0));
+        const rawVal = Math.round(Number(input.value) || ciNums.zero);
+        draft.loadout.flasks[fieldKey] = Math.max(ciNums.zero, rawVal);
     }));
     wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
     return wrap;

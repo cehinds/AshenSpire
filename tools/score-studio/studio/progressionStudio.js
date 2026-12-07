@@ -49,6 +49,8 @@ const PROG_POOLS = Object.freeze(PROG_UI.pools);
 const PROG_ALL_POOLS = Object.freeze([PROG_UI.allPoolId, ...PROG_UI.pools]);
 const PROG_SUBTABS = Object.freeze(PROG_UI.subTabs);
 const {
+    numbers: SYS_NUMS,
+    flags: SYS_FLAGS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -62,9 +64,9 @@ const JSON_HEADERS = Object.freeze({
 const { progressionModes: PROG_MODES, statusIds: STATUS_IDS } = levelsConfig;
 
 const progState = {
-    loaded: false,
-    writable: true,
-    dirty: false,
+    loaded: SYS_FLAGS.no,
+    writable: SYS_FLAGS.yes,
+    dirty: SYS_FLAGS.no,
     subTab: PROG_UI.defaultSubTab,
     balanceLevels: null,
     charactersDefaults: null,
@@ -75,7 +77,7 @@ const progState = {
     selectedEnemyId: null,
     poolFilter: PROG_UI.allPoolId,
     curvePool: PROG_UI.defaultCurvePool,
-    allowCompositionChange: false,
+    allowCompositionChange: SYS_FLAGS.no,
     calibrationCurve: null,
     lastBatchReport: null,
 };
@@ -125,14 +127,14 @@ async function loadProgConfig()
             throw new Error(`HTTP ${response.status}`);
         }
         const data = await response.json();
-        progState.writable = data.writable !== false;
+        progState.writable = data.writable !== SYS_FLAGS.no;
         progState.balanceLevels = Clone(data.balanceLevels || {});
         progState.charactersDefaults = Clone(data.charactersDefaults || {});
         progState.encounters = Clone(data.encounters || registries.encounters.all());
     }
     catch
     {
-        progState.writable = false;
+        progState.writable = SYS_FLAGS.no;
         progState.balanceLevels = Clone(registries.balance.levels || {});
         progState.charactersDefaults = {};
         progState.encounters = Clone(registries.encounters.all());
@@ -150,10 +152,10 @@ async function loadProgConfig()
     progState.balanceLevels.encounterAdjustments ||= {};
     progStore.markBaseline();
     progStore.restoreSavedDraft();
-    progState.loaded = true;
+    progState.loaded = SYS_FLAGS.yes;
     if (!progState.selectedEnemyId)
     {
-        progState.selectedEnemyId = registries.enemies.all()[0]?.id || null;
+        progState.selectedEnemyId = registries.enemies.all()[SYS_NUMS.zero]?.id || null;
     }
     syncLive();
 }
@@ -179,7 +181,7 @@ async function saveProgConfig()
             throw new Error(data.error || `Save failed (${response.status})`);
         }
         progState.baseline = snapshotProgData();
-        progState.dirty = false;
+        progState.dirty = SYS_FLAGS.no;
         syncLive();
         Toast(
             SystemsText(
@@ -784,7 +786,7 @@ function renderRightInspectorAndCurve(host)
 {
     const map = enemiesMap();
     const enemies = registries.enemies.all();
-    const selected = map.get(progState.selectedEnemyId) || enemies[0];
+    const selected = map.get(progState.selectedEnemyId) || enemies[SYS_NUMS.zero];
     let cr = null;
     if (selected)
     {
@@ -934,9 +936,9 @@ function renderRightInspectorAndCurve(host)
         },
         config: {
             behavior: {
-                multiSelect: false,
-                showChips: false,
-                showSelectAll: false,
+                multiSelect: SYS_FLAGS.no,
+                showChips: SYS_FLAGS.no,
+                showSelectAll: SYS_FLAGS.no,
             },
         },
         onSelectionChange: ids =>

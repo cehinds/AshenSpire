@@ -4,6 +4,8 @@ import { ActiveAttributeIds } from '../../../../../src/model/attributeCatalog.js
 import config from './characterConfig.json' with { type: 'json' };
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     modes,
     tagPrefixes,
     attributeKeys,
@@ -28,10 +30,10 @@ function uniqueId(baseName, takenIds)
         .replace(badChars, separators.underscore)
         .replace(edgeChars, strings.empty) || strings.customIdPrefix;
     let candidate = slug;
-    let suffix = 1;
+    let suffix = ciNums.one;
     while (takenIds.has(candidate))
     {
-        suffix += 1;
+        suffix += ciNums.one;
         candidate = [slug, suffix].join(separators.underscore);
     }
     return candidate;
@@ -48,8 +50,8 @@ function defaultLoadoutFor(base)
         startingRelic: strings.empty,
         kitRelic: strings.empty,
         flasks: {
-            hp: 0,
-            mana: 0,
+            hp: ciNums.zero,
+            mana: ciNums.zero,
         },
         abilityCard: strings.empty,
         signatureCard: strings.empty,
@@ -63,8 +65,8 @@ function defaultEnemyProfileFor(base)
         tier: base?.tier ?? strings.empty,
         size: strings.defaultSize,
         poiseMax: defaults.poiseMax,
-        equipmentSp: 0,
-        equipmentPower: 0,
+        equipmentSp: ciNums.zero,
+        equipmentPower: ciNums.zero,
         moves: [],
         weaknesses: [],
         arcaneExposure: {
@@ -102,7 +104,7 @@ export function CreateCustomCharacterRecord(base, takenIds)
     return {
         id,
         name: base?.name || id,
-        builtin: false,
+        builtin: ciFlags.no,
         enemy: isEnemy,
         mode: isEnemy
             ? modes.scripted
@@ -112,7 +114,7 @@ export function CreateCustomCharacterRecord(base, takenIds)
         art: base?.art ?? strings.empty,
         level: base?.level ?? defaults.level,
         gear: base?.gear ?? strings.empty,
-        deckEntries: base?.deckEntries ?? 0,
+        deckEntries: base?.deckEntries ?? ciNums.zero,
         description: base?.description ?? strings.empty,
         tags: cloneJson(base?.tags ?? [isEnemy
             ? tagPrefixes.enemy

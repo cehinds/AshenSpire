@@ -10,6 +10,8 @@ import { El } from '../kit/el.js';
 import { CustomModal } from '../kit/modal.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -143,7 +145,7 @@ export function ExpandSection(sectionId, sectionEl)
     const body = sectionEl.lastElementChild;
     if (head)
     {
-        head.setAttribute(attributes.ariaExpanded, String(true));
+        head.setAttribute(attributes.ariaExpanded, String(ciFlags.yes));
         if (head.firstElementChild)
         {
             head.firstElementChild.textContent = glyphs.open;
@@ -151,7 +153,7 @@ export function ExpandSection(sectionId, sectionEl)
     }
     if (body)
     {
-        body.hidden = false;
+        body.hidden = ciFlags.no;
     }
 }
 
@@ -173,9 +175,9 @@ export function SearchablePicker({
             : [],
         config: {
             behavior: {
-                multiSelect: false,
-                showSelectAll: false,
-                closeOnSelect: true,
+                multiSelect: ciFlags.no,
+                showSelectAll: ciFlags.no,
+                closeOnSelect: ciFlags.yes,
             },
         },
         texts: {
@@ -186,7 +188,7 @@ export function SearchablePicker({
         },
         onSelectionChange: (ids) =>
         {
-            const picked = ids[0] ?? strings.empty;
+            const picked = ids[ciNums.zero] ?? strings.empty;
             onPick(picked);
         },
     });
@@ -238,7 +240,7 @@ function isImageFile(file)
 
 function handlePickedFiles(files, onImage, onInvalid)
 {
-    const file = files?.[0];
+    const file = files?.[ciNums.zero];
     if (!file)
     {
         return;
@@ -338,9 +340,9 @@ export function OpenSpriteViewerModal({
         {
             box.append(wrap);
             return {
-                read: () => true,
+                read: () => ciFlags.yes,
                 focus: (confirm) => confirm?.focus(),
-                enterConfirms: true,
+                enterConfirms: ciFlags.yes,
             };
         },
     });
@@ -355,7 +357,7 @@ export function BindTileDragPayload(tile, entry)
         return;
     }
     const bodyClass = dragActiveBodyClasses[entry.kind];
-    tile.draggable = true;
+    tile.draggable = ciFlags.yes;
     tile.addEventListener(events.dragStart, (event) =>
     {
         if (bodyClass)
@@ -391,8 +393,8 @@ function monogramOf(entry)
         .split(separators.space)
         .filter(Boolean);
     const initials = words
-        .slice(0, fallbackAvatar.maxInitials)
-        .map((word) => word[0]?.toUpperCase() || strings.empty)
+        .slice(ciNums.zero, fallbackAvatar.maxInitials)
+        .map((word) => word[ciNums.zero]?.toUpperCase() || strings.empty)
         .join(strings.empty);
     return initials || glyphs.missing;
 }
@@ -444,7 +446,7 @@ export function AttachCharacterTileFallback(container, entry)
     const probe = new globalThis.Image();
     probe.addEventListener(events.load, () =>
     {
-        emblem.hidden = true;
+        emblem.hidden = ciFlags.yes;
     });
     probe.src = asset;
 }

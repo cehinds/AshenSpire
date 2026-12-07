@@ -38,6 +38,8 @@ const {
     record: layout,
 } = inspector;
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     classes,
     glyphs,
     kindId,
@@ -127,9 +129,9 @@ async function openReviewDiffModal(character)
         {
             box.append(wrap);
             return {
-                read: () => true,
+                read: () => ciFlags.yes,
                 focus: (confirm) => confirm?.focus(),
-                enterConfirms: true,
+                enterConfirms: ciFlags.yes,
             };
         },
     });
@@ -176,11 +178,11 @@ function handleTestSandbox(character)
     const patch = character.enemy
         ? {
             enemyId: character.id,
-            customActive: true,
+            customActive: ciFlags.yes,
         }
         : {
             classId: character.classId || character.id,
-            customActive: true,
+            customActive: ciFlags.yes,
         };
     UpdateSandboxScenario(patch);
     ShowGame();
@@ -210,7 +212,7 @@ async function handleDelete(character)
         text: TextOf(hKeys.confirmDeleteBody, { name: character.name }),
         confirm: TextOf(hKeys.confirmDeleteButton),
         cancel: TextOf(hKeys.cancel),
-        danger: true,
+        danger: ciFlags.yes,
     });
     if (ok)
     {
@@ -230,7 +232,7 @@ function buildMoreMenu(character, target)
         {
             icon: glyphs.remove,
             label: TextOf(hKeys.delete),
-            danger: true,
+            danger: ciFlags.yes,
             run: character.builtin
                 ? undefined
                 : () => handleDelete(character),

@@ -17,6 +17,8 @@ import {
 } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -56,10 +58,10 @@ function cardEffectTotal(card, effectType)
 {
     if (!card)
     {
-        return 0;
+        return ciNums.zero;
     }
     const direct = Number(card[effectType]);
-    if (Number.isFinite(direct) && direct > 0)
+    if (Number.isFinite(direct) && direct > ciNums.zero)
     {
         return direct;
     }
@@ -67,10 +69,10 @@ function cardEffectTotal(card, effectType)
     {
         if (effect?.op === effectType || effect?.type === effectType)
         {
-            return sum + (Number(effect.amount ?? effect.value) || 0);
+            return sum + (Number(effect.amount ?? effect.value) || ciNums.zero);
         }
         return sum;
-    }, 0);
+    }, ciNums.zero);
 }
 
 function optionsWithCurrent(baseList, current)
@@ -87,9 +89,9 @@ function numberField(labelText, value, onChange)
     const wrap = El(tags.div, classes.field);
     const input = El(tags.input, classes.input);
     input.type = inputTypes.number;
-    input.value = String(value ?? 0);
+    input.value = String(value ?? ciNums.zero);
     input.setAttribute(attributes.ariaLabel, labelText);
-    input.addEventListener(DomEvent.Change, () => onChange(Number(input.value) || 0));
+    input.addEventListener(DomEvent.Change, () => onChange(Number(input.value) || ciNums.zero));
     wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
     return wrap;
 }
@@ -148,21 +150,21 @@ function buildProfileBlock(character)
         {
             PatchCharacter(character.id, (d) =>
             {
-                d.enemyProfile.poiseMax = Math.max(0, val);
+                d.enemyProfile.poiseMax = Math.max(ciNums.zero, val);
             });
         }),
         numberField(TextOf(eKeys.equipmentSp), profile.equipmentSp, (val) =>
         {
             PatchCharacter(character.id, (d) =>
             {
-                d.enemyProfile.equipmentSp = Math.max(0, val);
+                d.enemyProfile.equipmentSp = Math.max(ciNums.zero, val);
             });
         }),
         numberField(TextOf(eKeys.equipmentPower), profile.equipmentPower, (val) =>
         {
             PatchCharacter(character.id, (d) =>
             {
-                d.enemyProfile.equipmentPower = Math.max(0, val);
+                d.enemyProfile.equipmentPower = Math.max(ciNums.zero, val);
             });
         }),
     );
@@ -216,7 +218,7 @@ function buildMoveRow(
     }
     top.append(ActionButton(glyphs.remove, classes.iconBtn, () => PatchCharacter(characterId, (d) =>
     {
-        d.enemyProfile.moves.splice(index, 1);
+        d.enemyProfile.moves.splice(index, ciNums.one);
     }), TextOf(eKeys.remove)));
     const nums = El(tags.div, classes.enemyMoveNums);
     const intentSelect = El(tags.select, classes.select);
@@ -233,11 +235,11 @@ function buildMoveRow(
     }));
     const dmgInput = El(tags.input, classes.input);
     dmgInput.type = inputTypes.number;
-    dmgInput.value = String(move.damage || cardDmg || 0);
+    dmgInput.value = String(move.damage || cardDmg || ciNums.zero);
     dmgInput.title = TextOf(eKeys.moveDamage);
     dmgInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
     {
-        m.damage = Number(dmgInput.value) || 0;
+        m.damage = Number(dmgInput.value) || ciNums.zero;
     }));
     const weightInput = El(tags.input, classes.input);
     weightInput.type = inputTypes.number;
@@ -245,7 +247,7 @@ function buildMoveRow(
     weightInput.title = TextOf(eKeys.moveWeight);
     weightInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
     {
-        m.weight = Math.max(1, Number(weightInput.value) || 1);
+        m.weight = Math.max(ciNums.one, Number(weightInput.value) || ciNums.one);
     }));
     const streakInput = El(tags.input, classes.input);
     streakInput.type = inputTypes.number;
@@ -253,7 +255,7 @@ function buildMoveRow(
     streakInput.title = TextOf(eKeys.moveMaxConsecutive);
     streakInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
     {
-        m.maxConsecutive = Math.max(1, Number(streakInput.value) || 1);
+        m.maxConsecutive = Math.max(ciNums.one, Number(streakInput.value) || ciNums.one);
     }));
     nums.append(
         intentSelect,
@@ -287,8 +289,8 @@ function buildMovesBlock(character)
                 d.enemyProfile.moves.push({
                     cardId: strings.empty,
                     intent: strings.defaultIntent,
-                    damage: 0,
-                    block: 0,
+                    damage: ciNums.zero,
+                    block: ciNums.zero,
                     effects: strings.empty,
                     weight: defaults.moveWeight,
                     maxConsecutive: defaults.moveMaxConsecutive,
@@ -408,7 +410,7 @@ function buildWeaknessesBlock(character)
                 classes.iconBtn,
                 () => PatchCharacter(character.id, (d) =>
                 {
-                    d.enemyProfile.weaknesses.splice(index, 1);
+                    d.enemyProfile.weaknesses.splice(index, ciNums.one);
                 }),
                 TextOf(eKeys.remove),
             ),
@@ -443,7 +445,7 @@ function buildArcaneBlock(character)
             arcane.threshold,
             (val) => PatchCharacter(character.id, (d) =>
             {
-                d.enemyProfile.arcaneExposure.threshold = Math.max(0, val);
+                d.enemyProfile.arcaneExposure.threshold = Math.max(ciNums.zero, val);
             }),
         ),
         selectField(
@@ -472,7 +474,7 @@ function buildEnemyCrCard(character)
         : {
             id: character.id,
             hp: [hpMin, hpMax],
-            poiseMax: character.enemyProfile?.poiseMax ?? 0,
+            poiseMax: character.enemyProfile?.poiseMax ?? ciNums.zero,
             attributes: character.attributes || {},
             moves: {},
         };
@@ -521,8 +523,8 @@ function buildEnemyDropsCard(character)
     if (Array.isArray(drops.cinders) && drops.cinders.length === defaults.rangePairLength)
     {
         parts.push(TextOf(eKeys.dropsCinders, {
-            min: drops.cinders[0],
-            max: drops.cinders[1],
+            min: drops.cinders[ciNums.zero],
+            max: drops.cinders[ciNums.one],
         }));
     }
     if (Array.isArray(drops.guaranteed) && drops.guaranteed.length)

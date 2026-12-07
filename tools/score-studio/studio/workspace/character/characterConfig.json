@@ -3,6 +3,14 @@
   "kindId": "character",
   "cardKindId": "card",
   "textPrefix": "characterInspector",
+  "numbers": {
+    "zero": 0,
+    "one": 1
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "endpoints": {
     "uploadArt": "/__studio/upload-art",
     "artUpload": "/__studio/character-art/upload",

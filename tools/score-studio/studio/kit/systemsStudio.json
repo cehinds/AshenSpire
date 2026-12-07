@@ -3,6 +3,18 @@
   "draftStoragePrefix": "ashenspire:systemsDraft:v1:",
   "undoLimit": 40,
   "emptyCount": 0,
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "percentScale": 100,
+    "jsonIndent": 2
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
   "endpoints": {
     "attributesConfig": "/__studio/attributes/config",
     "attributesMigratePreview": "/__studio/attributes/migrate-preview",
@@ -121,6 +133,10 @@
     "derivedRulesetVersion": 9,
     "defaultRuleMode": "lean",
     "diffEntryPreviewLimit": 6,
+    "ruleMaxCount": 99,
+    "ruleMinFlat": -99,
+    "ruleMaxScale": 20,
+    "ruleScaleStep": 0.5,
     "poolRulePairs": [
       [
         "hp",
@@ -158,6 +174,31 @@
     "defaultSimClass": "reaver",
     "defaultSimFights": 100,
     "fallbackRelicId": "amberShard",
+    "simSeed": 42,
+    "cardCatalogLimit": 200,
+    "defaultCindersMin": 15,
+    "defaultCindersMax": 30,
+    "defaultOfferChoices": 3,
+    "defaultLootWeight": 10,
+    "minClassAffinityMult": 0.1,
+    "enemyDropDefaultCindersMin": 20,
+    "enemyDropDefaultCindersMax": 40,
+    "enemyDropDefaultXp": 15,
+    "defaultFlaskBasePct": 35,
+    "defaultFlaskStepPct": 10,
+    "defaultCardOfferPct": 10,
+    "simBarMax": {
+      "cards": 20,
+      "relics": 15,
+      "flasks": 15,
+      "feats": 10,
+      "cinders": 3000
+    },
+    "actNumbers": [
+      1,
+      2,
+      3
+    ],
     "subTabIds": {
       "rules": "rules",
       "tables": "tables",

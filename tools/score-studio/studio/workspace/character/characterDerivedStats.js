@@ -12,13 +12,15 @@ import { gameProfileStatOptions } from '../../../../../src/model/gameProfileRun.
 import { studioRegistries as defaultRegistries } from '../../studioCore.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     attributeKeys,
     derivedRuleIds,
     statIds,
     defaults,
 } = config;
 
-function numeric(value, fallback = 0)
+function numeric(value, fallback = ciNums.zero)
 {
     const parsed = Number(value);
     return Number.isFinite(parsed)
@@ -51,17 +53,17 @@ function resolveRules(registries, classId, activeAttrIds)
 function emptyBonuses()
 {
     return {
-        hp: 0,
-        sp: 0,
-        mp: 0,
-        poise: 0,
-        ward: 0,
-        openingHand: 0,
-        draw: 0,
-        handSize: 0,
-        physical: 0,
-        block: 0,
-        magic: 0,
+        hp: ciNums.zero,
+        sp: ciNums.zero,
+        mp: ciNums.zero,
+        poise: ciNums.zero,
+        ward: ciNums.zero,
+        openingHand: ciNums.zero,
+        draw: ciNums.zero,
+        handSize: ciNums.zero,
+        physical: ciNums.zero,
+        block: ciNums.zero,
+        magic: ciNums.zero,
     };
 }
 
@@ -141,7 +143,7 @@ function buildEntry(statId, receipt, gearBonus)
     const base = numeric(receipt.base);
     const levelBonus = numeric(receipt.levelBonus);
     const attrBonus = receipt.tier !== undefined
-        ? numeric(receipt.tier) * numeric(receipt.gain, 1)
+        ? numeric(receipt.tier) * numeric(receipt.gain, ciNums.one)
         : numeric(receipt.attrBonus);
     return {
         id: statId,
@@ -163,9 +165,9 @@ function safeDerive(
     const fallback = {
         base: fallbackBase,
         increase: {
-            value: 0,
+            value: ciNums.zero,
         },
-        levelBonus: 0,
+        levelBonus: ciNums.zero,
         value: fallbackBase,
     };
     if (!resolved)
@@ -197,10 +199,10 @@ function channelValue({
             attributes,
             level,
             statId: channelId,
-            lenientAttributes: true,
+            lenientAttributes: ciFlags.yes,
         });
         const val = numeric(receipt?.value);
-        if (val > 0 || Object.keys(row).some((key) => Object.hasOwn(attributes, key)))
+        if (val > ciNums.zero || Object.keys(row).some((key) => Object.hasOwn(attributes, key)))
         {
             return val;
         }
@@ -208,7 +210,7 @@ function channelValue({
     const fallbacks = config.combatChannelFallbacks?.[channelId] || [];
     if (channelId === derivedRuleIds.magic)
     {
-        return Math.max(0, ...fallbacks.map((key) => numeric(attributes[key])));
+        return Math.max(ciNums.zero, ...fallbacks.map((key) => numeric(attributes[key])));
     }
     for (const key of fallbacks)
     {
@@ -217,7 +219,7 @@ function channelValue({
             return numeric(attributes[key]);
         }
     }
-    return 0;
+    return ciNums.zero;
 }
 
 function combatScalingStats({
@@ -252,25 +254,25 @@ function combatScalingStats({
     return {
         physical: {
             id: statIds.physical,
-            base: 0,
+            base: ciNums.zero,
             attrBonus: phys,
-            levelBonus: 0,
+            levelBonus: ciNums.zero,
             gearBonus: bonuses.physical,
             total: phys + bonuses.physical,
         },
         block: {
             id: statIds.block,
-            base: 0,
+            base: ciNums.zero,
             attrBonus: blk,
-            levelBonus: 0,
+            levelBonus: ciNums.zero,
             gearBonus: bonuses.block,
             total: blk + bonuses.block,
         },
         magic: {
             id: statIds.magic,
-            base: 0,
+            base: ciNums.zero,
             attrBonus: mag,
-            levelBonus: 0,
+            levelBonus: ciNums.zero,
             gearBonus: bonuses.magic,
             total: mag + bonuses.magic,
         },
@@ -286,14 +288,14 @@ function poiseEntryFor(
 {
     const enemyPoise = hydrated?.enemy
         ? numeric(hydrated.enemyProfile?.poiseMax)
-        : 0;
-    if (enemyPoise > 0)
+        : ciNums.zero;
+    if (enemyPoise > ciNums.zero)
     {
         return {
             id: statIds.poise,
             base: enemyPoise,
-            attrBonus: 0,
-            levelBonus: 0,
+            attrBonus: ciNums.zero,
+            levelBonus: ciNums.zero,
             gearBonus: gearPoise,
             total: enemyPoise + gearPoise,
         };
@@ -336,7 +338,7 @@ function buildPoolsAndSecondary({
         resolved,
         derivedRuleIds.ward,
         context,
-        0,
+        ciNums.zero,
     );
     const opening = safeDerive(
         resolved,
@@ -395,7 +397,10 @@ export function ComputeCharacterDerivedStats(hydrated, registries = defaultRegis
         classDef,
         level,
     };
-    const pointTotal = activeAttrIds.reduce((sum, key) => sum + numeric(attributes[key]), 0);
+    const pointTotal = activeAttrIds.reduce(
+        (sum, key) => sum + numeric(attributes[key]),
+        ciNums.zero,
+    );
     return {
         pointTotal,
         byId: {

@@ -22,6 +22,8 @@ import {
 } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -36,10 +38,10 @@ const {
 const { sourceKinds } = spriteMap;
 const { sprites: spKeys, sections: secKeys } = textKeys;
 const activeTriggerByCharacter = new Map();
-let activePlaybackSpeed = 1;
+let activePlaybackSpeed = ciNums.one;
 let activeTimer = null;
 let playbackPace = defaults.playbackPace;
-let showAnchorOverlay = false;
+let showAnchorOverlay = ciFlags.no;
 
 function updateTriggerFrames(character, trigger, mutator)
 {
@@ -147,13 +149,13 @@ function buildFrameStrip(
         card.classList.toggle(classes.frameContact, Boolean(frame.isContact));
         const img = El(tags.img, classes.frameImg);
         img.src = spriteSrcOf(frame);
-        img.alt = String(index + 1);
-        const fallback = El(tags.span, classes.muted, String(index + 1));
-        fallback.hidden = true;
+        img.alt = String(index + ciNums.one);
+        const fallback = El(tags.span, classes.muted, String(index + ciNums.one));
+        fallback.hidden = ciFlags.yes;
         img.addEventListener(events.error, () =>
         {
-            img.hidden = true;
-            fallback.hidden = false;
+            img.hidden = ciFlags.yes;
+            fallback.hidden = ciFlags.no;
         });
         const meta = El(tags.div, classes.frameMeta);
         const weightInput = El(tags.input, classes.frameWeight);
@@ -203,33 +205,33 @@ function buildFrameStrip(
             ),
             ActionButton(glyphs.arrowLeft, classes.ctlBtn, () =>
             {
-                if (index <= 0)
+                if (index <= ciNums.zero)
                 {
                     return;
                 }
                 updateTriggerFrames(character, trigger, (list) =>
                 {
-                    const [moved] = list.splice(index, 1);
-                    list.splice(index - 1, 0, moved);
+                    const [moved] = list.splice(index, ciNums.one);
+                    list.splice(index - ciNums.one, ciNums.zero, moved);
                 });
             }, TextOf(spKeys.moveFrameLeftTip)),
             ActionButton(glyphs.arrowRight, classes.ctlBtn, () =>
             {
-                if (index >= frames.length - 1)
+                if (index >= frames.length - ciNums.one)
                 {
                     return;
                 }
                 updateTriggerFrames(character, trigger, (list) =>
                 {
-                    const [moved] = list.splice(index, 1);
-                    list.splice(index + 1, 0, moved);
+                    const [moved] = list.splice(index, ciNums.one);
+                    list.splice(index + ciNums.one, ciNums.zero, moved);
                 });
             }, TextOf(spKeys.moveFrameRightTip)),
             ActionButton(glyphs.remove, classes.ctlBtn, () =>
             {
                 updateTriggerFrames(character, trigger, (list) =>
                 {
-                    list.splice(index, 1);
+                    list.splice(index, ciNums.one);
                 });
             }, TextOf(spKeys.removeFrameTip)),
         );
@@ -292,8 +294,8 @@ function buildAnimationPlayer(character, trigger)
     const stage = El(tags.div, classes.spriteStage);
     stage.dataset[attributes.triggerData] = trigger.key;
     const frames = trigger.frames ?? [];
-    let frameIndex = 0;
-    let playing = false;
+    let frameIndex = ciNums.zero;
+    let playing = ciFlags.no;
     const previewWrap = El(tags.div, classes.spritePreviewWrap);
     const canvasStage = CreateAnimationCanvasStage();
     const overlay = El(tags.div, classes.anchorOverlay);
@@ -325,25 +327,25 @@ function buildAnimationPlayer(character, trigger)
     const scrubber = El(tags.input, classes.input);
     scrubber.type = inputTypes.range;
     scrubber.min = strings.zeroText;
-    scrubber.max = String(Math.max(0, frames.length - 1));
+    scrubber.max = String(Math.max(ciNums.zero, frames.length - ciNums.one));
     const stripHost = El(tags.div, strings.empty);
     const syncFrame = () =>
     {
         const frame = frames[frameIndex];
         const src = spriteSrcOf(frame);
         const label = TextOf(spKeys.frameReadout, {
-            current: frames.length ? frameIndex + 1 : 0,
+            current: frames.length ? frameIndex + ciNums.one : ciNums.zero,
             total: frames.length,
         });
         canvasStage.render({
             src,
             frameIndex,
             totalFrames: frames.length,
-            travel: frame?.travel || 0,
+            travel: frame?.travel || ciNums.zero,
             isContact: Boolean(frame?.isContact),
             scale: character.presentation?.spriteScale || defaults.spriteScale,
             footAnchor: character.presentation?.footAnchor || defaults.footAnchor,
-            facingLeft: character.presentation?.artFaces === config.facings[0],
+            facingLeft: character.presentation?.artFaces === config.facings[ciNums.zero],
             fallbackLabel: frame?.isContact
                 ? [label, TextOf(spKeys.contactBadge)].join(separators.space)
                 : label,
@@ -366,7 +368,7 @@ function buildAnimationPlayer(character, trigger)
         stopPlaybackTimer();
         const effectiveTempo = Math.max(defaults.tempo, trigger.tempo);
         const interval = Math.max(
-            defaults.frameMs / config.playbackSpeeds[config.playbackSpeeds.length - 1],
+            defaults.frameMs / config.playbackSpeeds[config.playbackSpeeds.length - ciNums.one],
             Math.round(trigger.frameMs / effectiveTempo / activePlaybackSpeed),
         );
         activeTimer = setInterval(() =>
@@ -376,7 +378,7 @@ function buildAnimationPlayer(character, trigger)
                 stopPlaybackTimer();
                 return;
             }
-            frameIndex = (frameIndex + 1) % frames.length;
+            frameIndex = (frameIndex + ciNums.one) % frames.length;
             syncFrame();
         }, interval);
     };
@@ -385,15 +387,15 @@ function buildAnimationPlayer(character, trigger)
         if (playing)
         {
             stopPlaybackTimer();
-            playing = false;
+            playing = ciFlags.no;
             playBtn.textContent = TextOf(spKeys.play);
             return;
         }
-        if (frames.length <= 1)
+        if (frames.length <= ciNums.one)
         {
             return;
         }
-        playing = true;
+        playing = ciFlags.yes;
         playBtn.textContent = TextOf(spKeys.pause);
         startLoop();
     });
@@ -403,7 +405,7 @@ function buildAnimationPlayer(character, trigger)
         {
             return;
         }
-        frameIndex = (frameIndex - 1 + frames.length) % frames.length;
+        frameIndex = (frameIndex - ciNums.one + frames.length) % frames.length;
         syncFrame();
     }, TextOf(spKeys.prevFrame));
     const nextBtn = ActionButton(glyphs.next, classes.ctlBtn, () =>
@@ -412,12 +414,12 @@ function buildAnimationPlayer(character, trigger)
         {
             return;
         }
-        frameIndex = (frameIndex + 1) % frames.length;
+        frameIndex = (frameIndex + ciNums.one) % frames.length;
         syncFrame();
     }, TextOf(spKeys.nextFrame));
     scrubber.addEventListener(DomEvent.Input, () =>
     {
-        frameIndex = Number(scrubber.value) || 0;
+        frameIndex = Number(scrubber.value) || ciNums.zero;
         syncFrame();
     });
     const openSpriteBtn = ActionButton(TextOf(spKeys.openSprite), classes.ctlBtn, () =>
@@ -465,12 +467,12 @@ function buildAnimationPlayer(character, trigger)
     {
         updateTriggerFrames(character, trigger, (list) =>
         {
-            const last = list[list.length - 1];
+            const last = list[list.length - ciNums.one];
             list.push({
                 file: last?.file || strings.empty,
                 dataUrl: last?.dataUrl || strings.empty,
                 weight: defaults.frameWeightMin,
-                isContact: list.length === 0,
+                isContact: list.length === ciNums.zero,
             });
         });
     }, TextOf(spKeys.addFrameTip));
@@ -538,8 +540,8 @@ function buildAnimationPlayer(character, trigger)
                 base.push({
                     file: uploaded.file,
                     dataUrl: uploaded.dataUrl,
-                    weight: 1,
-                    isContact: true,
+                    weight: ciNums.one,
+                    isContact: ciFlags.yes,
                 });
             }
             d.sprites.animations[trigger.key] = {
@@ -565,12 +567,13 @@ function buildTriggersBlock(character, resolvedTriggers)
     wrap.append(El(tags.div, classes.fieldLabel, TextOf(spKeys.triggersTitle)));
     const tabs = El(tags.div, classes.spriteTabs);
     const playerHost = El(tags.div, strings.empty);
-    let currentKey = activeTriggerByCharacter.get(character.id) || resolvedTriggers[0]?.key;
+    let currentKey = activeTriggerByCharacter.get(character.id)
+        || resolvedTriggers[ciNums.zero]?.key;
     const renderTrigger = () =>
     {
         stopPlaybackTimer();
         const found = resolvedTriggers.find((item) => item.key === currentKey)
-            ?? resolvedTriggers[0];
+            ?? resolvedTriggers[ciNums.zero];
         if (!found)
         {
             return;
@@ -623,10 +626,10 @@ function buildSpriteTile({
         img.alt = label;
         img.addEventListener(events.error, () =>
         {
-            img.hidden = true;
-            missing.hidden = false;
+            img.hidden = ciFlags.yes;
+            missing.hidden = ciFlags.no;
         });
-        missing.hidden = true;
+        missing.hidden = ciFlags.yes;
         box.append(img);
     }
     box.append(missing);
@@ -775,7 +778,7 @@ function buildDefeatedBlock(character, defeated)
         {
             d.sprites.defeated = {
                 ...(d.sprites.defeated ?? {}),
-                ...apply(Number(input.value) || 0),
+                ...apply(Number(input.value) || ciNums.zero),
             };
         }));
         field.append(El(tags.label, classes.fieldLabel, TextOf(labelKey)), input);

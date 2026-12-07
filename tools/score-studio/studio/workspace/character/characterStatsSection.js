@@ -14,6 +14,8 @@ import { RedrawInspector } from '../inspector/inspectorRedraw.js';
 import { ActionButton, SectionCard, TextOf } from './characterUiHelpers.js';
 
 const {
+    numbers: ciNums,
+    flags: ciFlags,
     tags,
     inputTypes,
     attributes,
@@ -30,11 +32,11 @@ const {
 } = config;
 const { stats: sKeys, sections: secKeys } = textKeys;
 const previewLevelByCharacter = new Map();
-let breakdownOpen = false;
+let breakdownOpen = ciFlags.no;
 
 function clamp(value, min, max)
 {
-    return Math.min(max, Math.max(min, Math.round(Number(value) || 0)));
+    return Math.min(max, Math.max(min, Math.round(Number(value) || ciNums.zero)));
 }
 
 function formulaLine(entry)
@@ -111,7 +113,7 @@ function buildAttributeCell(character, attrMeta)
     const displayLabel = attrMeta.label
         || attrMeta.shortLabel
         || (shortKey ? TextOf(sKeys[shortKey]) : attrKey);
-    const current = Number(character.attributes?.[attrKey]) || 0;
+    const current = Number(character.attributes?.[attrKey]) || ciNums.zero;
     const cell = El(tags.div, classes.attrCell);
     cell.dataset[attributes.attrData] = attrKey;
     if (attrMeta.sense)
@@ -131,8 +133,8 @@ function buildAttributeCell(character, attrMeta)
         draft.attributes[attrKey] = clamp(val, defaults.attrMin, defaults.attrMax);
     });
     input.addEventListener(DomEvent.Change, () => commit(input.value));
-    const dec = ActionButton(glyphs.minus, classes.ctlBtn, () => commit(current - 1));
-    const inc = ActionButton(glyphs.plus, classes.ctlBtn, () => commit(current + 1));
+    const dec = ActionButton(glyphs.minus, classes.ctlBtn, () => commit(current - ciNums.one));
+    const inc = ActionButton(glyphs.plus, classes.ctlBtn, () => commit(current + ciNums.one));
     stepper.append(dec, input, inc);
     cell.append(label, stepper);
     return cell;
@@ -190,24 +192,24 @@ function buildStatCard(
     const card = El(tags.div, classes.statCard);
     card.dataset[attributes.statData] = statId;
     card.title = formulaLine(entry);
-    const shown = prefixPlus && entry.total >= 0
+    const shown = prefixPlus && entry.total >= ciNums.zero
         ? [strings.plusSign, entry.total].join(strings.empty)
         : String(entry.total);
     const valRow = El(tags.div, classes.statValueRow);
     valRow.append(El(tags.span, classes.statValue, shown));
     const delta = stockEntry
         ? entry.total - stockEntry.total
-        : 0;
-    if (delta !== 0)
+        : ciNums.zero;
+    if (delta !== ciNums.zero)
     {
-        const sign = delta > 0
+        const sign = delta > ciNums.zero
             ? strings.plusSign
             : strings.empty;
         const deltaEl = El(
             tags.span,
             [
                 classes.statDelta,
-                delta > 0
+                delta > ciNums.zero
                     ? classes.statDeltaPos
                     : classes.statDeltaNeg,
             ].join(separators.space),
@@ -225,7 +227,7 @@ function buildStatGroup({
     statIds,
     byId,
     stockById,
-    prefixPlus = false,
+    prefixPlus = ciFlags.no,
 })
 {
     const wrap = El(tags.div, classes.statGroup);
@@ -324,7 +326,7 @@ function buildAttributeTriggersBlock()
     {
         for (const rule of attr.triggeredRules ?? [])
         {
-            if (rule && rule.enabled !== false)
+            if (rule && rule.enabled !== ciFlags.no)
             {
                 rules.push({ attr, rule });
             }
@@ -414,7 +416,7 @@ export function BuildStatsSection(character)
                 statIds: derivedStatGroups.combat,
                 byId,
                 stockById,
-                prefixPlus: true,
+                prefixPlus: ciFlags.yes,
             }),
             buildBreakdownDrawer(byId),
             buildAttributeTriggersBlock(),

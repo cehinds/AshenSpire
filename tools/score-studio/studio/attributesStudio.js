@@ -37,6 +37,8 @@ import {
 
 const ATTR_PANEL = Object.freeze(systemsConfig.panels.attributes);
 const {
+    numbers: SYS_NUMS,
+    flags: SYS_FLAGS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -69,9 +71,9 @@ const TRIGGER_OP_OPTIONS = ATTRIBUTE_TRIGGER_OPS.map(id => ({
 }));
 
 const attrState = {
-    loaded: false,
-    writable: true,
-    dirty: false,
+    loaded: SYS_FLAGS.no,
+    writable: SYS_FLAGS.yes,
+    dirty: SYS_FLAGS.no,
     attributes: [],
     derivedStatRules: null,
     attributeRules: null,
@@ -108,7 +110,7 @@ const attrStore = CreateSystemsStore({
     snapshot: snapshotAttrData,
     isValidDraft: payload => (
         Array.isArray(payload?.attributes)
-        && payload.attributes.length > 0
+        && payload.attributes.length > SYS_NUMS.zero
     ),
     onSync: syncLiveOverrides,
     onAfterHistory: () =>
@@ -141,7 +143,7 @@ function ensureCalcAttrs()
     {
         if (!Number.isFinite(attrState.calcAttrs[attr.id]))
         {
-            attrState.calcAttrs[attr.id] = attr.startingValue ?? 1;
+            attrState.calcAttrs[attr.id] = attr.startingValue ?? SYS_NUMS.one;
         }
     }
 }
@@ -156,12 +158,12 @@ async function loadFromServer()
             throw new Error(`HTTP ${response.status}`);
         }
         const data = await response.json();
-        attrState.writable = data.writable !== false;
+        attrState.writable = data.writable !== SYS_FLAGS.no;
         attrState.attributes = Clone(data.attributes || []);
         attrState.derivedStatRules = Clone(
             data.derivedStatRules || {
                 rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
-                defaults: { perLevel: 0 },
+                defaults: { perLevel: SYS_NUMS.zero },
                 rules: {},
             },
         );
@@ -177,7 +179,7 @@ async function loadFromServer()
     }
     catch
     {
-        attrState.writable = false;
+        attrState.writable = SYS_FLAGS.no;
         attrState.attributes = Clone(registries.attributes.all());
         attrState.derivedStatRules = Clone(registries.derivedStatRules);
         attrState.attributeRules = Clone(registries.attributeRules);
@@ -185,10 +187,10 @@ async function loadFromServer()
     }
     attrStore.markBaseline();
     attrStore.restoreSavedDraft();
-    attrState.loaded = true;
+    attrState.loaded = SYS_FLAGS.yes;
     if (!attrState.selectedId || !attrState.attributes.some(a => a.id === attrState.selectedId))
     {
-        attrState.selectedId = attrState.attributes[0]?.id || null;
+        attrState.selectedId = attrState.attributes[SYS_NUMS.zero]?.id || null;
     }
     ensureCalcAttrs();
     syncLiveOverrides();
@@ -204,19 +206,19 @@ function syncCoreStatsAndDefaults()
         for (const id of ids)
         {
             gains[id] = {};
-            if (rules.hp?.[id] > 0)
+            if (rules.hp?.[id] > SYS_NUMS.zero)
             {
                 gains[id].hp = rules.hp[id];
             }
-            if (rules.mana?.[id] > 0)
+            if (rules.mana?.[id] > SYS_NUMS.zero)
             {
                 gains[id].mp = rules.mana[id];
             }
-            if (rules.stamina?.[id] > 0)
+            if (rules.stamina?.[id] > SYS_NUMS.zero)
             {
                 gains[id].sp = rules.stamina[id];
             }
-            if (rules.poise?.[id] > 0)
+            if (rules.poise?.[id] > SYS_NUMS.zero)
             {
                 gains[id].poise = rules.poise[id];
             }
@@ -256,13 +258,13 @@ function syncCoreStatsAndDefaults()
             const nextRow = {};
             for (const id of ids)
             {
-                if (Number.isFinite(row[id]) && row[id] > 0)
+                if (Number.isFinite(row[id]) && row[id] > SYS_NUMS.zero)
                 {
                     nextRow[id] = row[id];
                 }
             }
             const existingPerLevel = attrState.charactersDefaults.statRules[poolKey]?.perLevel;
-            nextRow.perLevel = row.perLevel ?? existingPerLevel ?? 0;
+            nextRow.perLevel = row.perLevel ?? existingPerLevel ?? SYS_NUMS.zero;
             attrState.charactersDefaults.statRules[poolKey] = nextRow;
         }
     }
@@ -293,7 +295,7 @@ async function saveToRepo()
             throw new Error(data.error || `Save failed (${response.status})`);
         }
         attrState.baseline = snapshotAttrData();
-        attrState.dirty = false;
+        attrState.dirty = SYS_FLAGS.no;
         syncLiveOverrides();
         Toast(
             SystemsText(
@@ -498,38 +500,38 @@ function renderEditorPane(host)
 
     host.querySelector('#attr-move-up')?.addEventListener('click', () =>
     {
-        if (idx <= 0)
+        if (idx <= SYS_NUMS.zero)
         {
             return;
         }
         pushUndo();
-        const [item] = attrState.attributes.splice(idx, 1);
-        attrState.attributes.splice(idx - 1, 0, item);
-        attrState.attributes.forEach((a, i) => { a.order = i + 1; });
+        const [item] = attrState.attributes.splice(idx, SYS_NUMS.one);
+        attrState.attributes.splice(idx - SYS_NUMS.one, SYS_NUMS.zero, item);
+        attrState.attributes.forEach((a, i) => { a.order = i + SYS_NUMS.one; });
         RenderAttributesStudio();
     });
     host.querySelector('#attr-move-down')?.addEventListener('click', () =>
     {
-        if (idx >= attrState.attributes.length - 1)
+        if (idx >= attrState.attributes.length - SYS_NUMS.one)
         {
             return;
         }
         pushUndo();
-        const [item] = attrState.attributes.splice(idx, 1);
-        attrState.attributes.splice(idx + 1, 0, item);
-        attrState.attributes.forEach((a, i) => { a.order = i + 1; });
+        const [item] = attrState.attributes.splice(idx, SYS_NUMS.one);
+        attrState.attributes.splice(idx + SYS_NUMS.one, SYS_NUMS.zero, item);
+        attrState.attributes.forEach((a, i) => { a.order = i + SYS_NUMS.one; });
         RenderAttributesStudio();
     });
     host.querySelector('#attr-delete')?.addEventListener('click', () =>
     {
-        if (attrState.attributes.length <= 1)
+        if (attrState.attributes.length <= SYS_NUMS.one)
         {
             return;
         }
         pushUndo();
-        attrState.attributes.splice(idx, 1);
-        attrState.attributes.forEach((a, i) => { a.order = i + 1; });
-        attrState.selectedId = attrState.attributes[0]?.id || null;
+        attrState.attributes.splice(idx, SYS_NUMS.one);
+        attrState.attributes.forEach((a, i) => { a.order = i + SYS_NUMS.one; });
+        attrState.selectedId = attrState.attributes[SYS_NUMS.zero]?.id || null;
         RenderAttributesStudio();
     });
 
@@ -560,16 +562,24 @@ function renderEditorPane(host)
                 delete row[oldId];
             }
         }
-        attrState.calcAttrs[clean] = attrState.calcAttrs[oldId] ?? selected.startingValue ?? 1;
+        attrState.calcAttrs[clean] = attrState.calcAttrs[oldId]
+            ?? selected.startingValue
+            ?? SYS_NUMS.one;
         delete attrState.calcAttrs[oldId];
     });
     bindField('#attr-edit-label', val => { selected.label = val.trim() || selected.id; });
     bindField('#attr-edit-short', val =>
     {
-        const fallback = selected.id.slice(0, attributeMigrationConfig.shortLabelLength);
+        const fallback = selected.id.slice(
+            SYS_NUMS.zero,
+            attributeMigrationConfig.shortLabelLength,
+        );
         selected.shortLabel = (val.trim() || fallback).toUpperCase();
     });
-    bindField('#attr-edit-start', val => { selected.startingValue = Number(val) || 0; });
+    bindField('#attr-edit-start', val =>
+    {
+        selected.startingValue = Number(val) || SYS_NUMS.zero;
+    });
     bindField('#attr-edit-icon', val => { selected.icon = val.trim(); });
     bindField('#attr-edit-color', val => { selected.color = val; });
     bindField('#attr-edit-sense', val => { selected.sense = val.trim(); });
@@ -606,8 +616,8 @@ function renderEditorPane(host)
                         { short: selected.shortLabel },
                     ),
                     type: 'number',
-                    min: 0,
-                    max: 99,
+                    min: SYS_NUMS.zero,
+                    max: ATTR_DEFAULTS.ruleMaxCount,
                 },
                 {
                     key: 'cardTag',
@@ -620,14 +630,14 @@ function renderEditorPane(host)
                 {
                     key: 'perTurn',
                     label: SystemsText('attributes.ruleBuilder.perTurn'),
-                    min: 1,
-                    max: 99,
+                    min: SYS_NUMS.one,
+                    max: ATTR_DEFAULTS.ruleMaxCount,
                 },
                 {
                     key: 'perCombat',
                     label: SystemsText('attributes.ruleBuilder.perCombat'),
-                    min: 1,
-                    max: 99,
+                    min: SYS_NUMS.one,
+                    max: ATTR_DEFAULTS.ruleMaxCount,
                 },
             ],
             doFields: [
@@ -656,25 +666,25 @@ function renderEditorPane(host)
                         { short: selected.shortLabel },
                     ),
                     type: 'boolean',
-                    defaultValue: true,
+                    defaultValue: SYS_FLAGS.yes,
                 },
                 {
                     key: 'scale',
                     label: SystemsText('attributes.ruleBuilder.scale'),
                     type: 'number',
-                    min: 0,
-                    max: 20,
-                    step: 0.5,
-                    defaultValue: 1,
+                    min: SYS_NUMS.zero,
+                    max: ATTR_DEFAULTS.ruleMaxScale,
+                    step: ATTR_DEFAULTS.ruleScaleStep,
+                    defaultValue: SYS_NUMS.one,
                 },
                 {
                     key: 'flat',
                     label: SystemsText('attributes.ruleBuilder.flat'),
                     type: 'number',
-                    min: -99,
-                    max: 99,
-                    step: 1,
-                    defaultValue: 0,
+                    min: ATTR_DEFAULTS.ruleMinFlat,
+                    max: ATTR_DEFAULTS.ruleMaxCount,
+                    step: SYS_NUMS.one,
+                    defaultValue: SYS_NUMS.zero,
                 },
             ],
             defaultRule: () => ({
@@ -683,11 +693,11 @@ function renderEditorPane(host)
                     'attributes.ruleBuilder.defaultRuleName',
                     { label: selected.label },
                 ),
-                enabled: true,
+                enabled: SYS_FLAGS.yes,
                 when: 'cardPlayed',
                 if: { cardType: 'spell' },
                 limit: {},
-                odds: { chancePct: 100 },
+                odds: { chancePct: SYS_NUMS.percentScale },
                 do: [{ ...ATTR_DEFAULTS.defaultTriggerAction }],
             }),
             presets: [
@@ -699,18 +709,18 @@ function renderEditorPane(host)
                             'attributes.ruleBuilder.presetSpellBlockName',
                             { label: selected.label },
                         ),
-                        enabled: true,
+                        enabled: SYS_FLAGS.yes,
                         when: 'cardPlayed',
                         if: { cardType: 'spell' },
                         limit: {},
-                        odds: { chancePct: 100 },
+                        odds: { chancePct: SYS_NUMS.percentScale },
                         do: [
                             {
                                 op: 'block',
                                 target: 'self',
-                                scaleByAttribute: true,
-                                scale: 1,
-                                flat: 0,
+                                scaleByAttribute: SYS_FLAGS.yes,
+                                scale: SYS_NUMS.one,
+                                flat: SYS_NUMS.zero,
                             },
                         ],
                     }),
@@ -757,12 +767,12 @@ function renderFormulaTable(host)
     const tbody = table.querySelector('tbody');
     for (const meta of DERIVED_ROW_LABELS)
     {
-        const row = rules[meta.id] || { base: 0, perLevel: 0 };
+        const row = rules[meta.id] || { base: SYS_NUMS.zero, perLevel: SYS_NUMS.zero };
         const tr = document.createElement('tr');
         const attrCells = attrState.attributes
             .map(attr =>
             {
-                const val = row[attr.id] ?? 0;
+                const val = row[attr.id] ?? SYS_NUMS.zero;
                 return (
                     '<td><input type="number" step="0.1" min="0"'
                     + ` data-stat="${meta.id}" data-key="${attr.id}" value="${val}" /></td>`
@@ -779,12 +789,13 @@ function renderFormulaTable(host)
             <td><strong>${EscapeHtml(meta.label)}</strong></td>
             <td>
                 <input type="number" step="1" min="0"
-                    data-stat="${meta.id}" data-key="base" value="${row.base ?? 0}" />
+                    data-stat="${meta.id}" data-key="base" value="${row.base ?? SYS_NUMS.zero}" />
             </td>
             ${attrCells}
             <td>
                 <input type="number" step="0.1" min="0"
-                    data-stat="${meta.id}" data-key="perLevel" value="${row.perLevel ?? 0}" />
+                    data-stat="${meta.id}" data-key="perLevel"
+                    value="${row.perLevel ?? SYS_NUMS.zero}" />
             </td>
             <td>
                 <select data-stat="${meta.id}" data-key="rounding">
@@ -810,8 +821,8 @@ function renderFormulaTable(host)
                 attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
                 attrState.derivedStatRules.rules ||= {};
                 attrState.derivedStatRules.rules[meta.id] ||= {
-                    base: 0,
-                    perLevel: 0,
+                    base: SYS_NUMS.zero,
+                    perLevel: SYS_NUMS.zero,
                 };
                 const targetRow = attrState.derivedStatRules.rules[meta.id];
                 const key = control.dataset.key;
@@ -832,12 +843,12 @@ function renderFormulaTable(host)
                 }
                 else
                 {
-                    const val = Number(control.value) || 0;
+                    const val = Number(control.value) || SYS_NUMS.zero;
                     if (key === 'base' || key === 'perLevel')
                     {
                         targetRow[key] = val;
                     }
-                    else if (val === 0)
+                    else if (val === SYS_NUMS.zero)
                     {
                         delete targetRow[key];
                     }
@@ -859,7 +870,7 @@ function renderCalculatorPane(host)
     ensureCalcAttrs();
     const attrSliders = attrState.attributes.map(attr =>
     {
-        const val = attrState.calcAttrs[attr.id] ?? 1;
+        const val = attrState.calcAttrs[attr.id] ?? SYS_NUMS.one;
         const safeLabel = EscapeHtml(attr.label);
         const safeShort = EscapeHtml(attr.shortLabel);
         const safeId = EscapeHtml(attr.id);
@@ -880,16 +891,16 @@ function renderCalculatorPane(host)
                 attributes: attrState.calcAttrs,
                 level: attrState.calcLevel,
                 statId: meta.id,
-                lenientAttributes: true,
+                lenientAttributes: SYS_FLAGS.yes,
             })
             : {
-                value: 0,
-                base: 0,
+                value: SYS_NUMS.zero,
+                base: SYS_NUMS.zero,
                 terms: {},
-                levelBonus: 0,
+                levelBonus: SYS_NUMS.zero,
             };
         const termParts = Object.entries(receipt.terms || {})
-            .filter(([, value]) => value !== 0)
+            .filter(([, value]) => value !== SYS_NUMS.zero)
             .map(([id, value]) => `+${value} ${id}`);
         if (receipt.levelBonus)
         {
@@ -907,15 +918,17 @@ function renderCalculatorPane(host)
 
     const triggerLines = attrState.attributes.flatMap(attr =>
         (attr.triggeredRules || [])
-            .filter(rule => rule && rule.enabled !== false)
+            .filter(rule => rule && rule.enabled !== SYS_FLAGS.no)
             .map(rule =>
             {
-                const action = Array.isArray(rule.do) ? (rule.do[0] || {}) : (rule.do || {});
-                const statVal = attrState.calcAttrs[attr.id] ?? 0;
-                const statTerm = action.scaleByAttribute !== false
-                    ? statVal * (action.scale ?? 1)
-                    : 0;
-                const scaled = Math.floor(statTerm + (action.flat ?? 0));
+                const action = Array.isArray(rule.do)
+                    ? (rule.do[SYS_NUMS.zero] || {})
+                    : (rule.do || {});
+                const statVal = attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero;
+                const statTerm = action.scaleByAttribute !== SYS_FLAGS.no
+                    ? statVal * (action.scale ?? SYS_NUMS.one)
+                    : SYS_NUMS.zero;
+                const scaled = Math.floor(statTerm + (action.flat ?? SYS_NUMS.zero));
                 const cardTypeHint = rule.if?.cardType
                     ? ` (${EscapeHtml(rule.if.cardType)})`
                     : '';
@@ -982,14 +995,14 @@ function renderCalculatorPane(host)
     });
     host.querySelector('#attr-calc-level')?.addEventListener('input', event =>
     {
-        attrState.calcLevel = Number(event.target.value) || 1;
+        attrState.calcLevel = Number(event.target.value) || SYS_NUMS.one;
         RenderAttributesStudio();
     });
     host.querySelectorAll('[data-calc-attr]').forEach(slider =>
     {
         slider.addEventListener('input', () =>
         {
-            attrState.calcAttrs[slider.dataset.calcAttr] = Number(slider.value) || 0;
+            attrState.calcAttrs[slider.dataset.calcAttr] = Number(slider.value) || SYS_NUMS.zero;
             RenderAttributesStudio();
         });
     });
@@ -1049,7 +1062,7 @@ function migrationRowHtml(
     const label = row.label || targetMeta.label || row.to;
     const shortLen = attributeMigrationConfig.shortLabelLength;
     const fallbackShort = String(row.to || '')
-        .slice(0, shortLen)
+        .slice(SYS_NUMS.zero, shortLen)
         .toUpperCase();
     const shortLabel = row.shortLabel || targetMeta.shortLabel || fallbackShort;
     const fromText = EscapeHtml((row.from || []).join(', '));
@@ -1122,7 +1135,7 @@ function renderMigrationModal(modal)
     const draft = attrState.migrationDraft;
     const preview = attrState.migrationPreview;
     const attrById = new Map((draft.newAttributes || []).map(attr => [attr.id, attr]));
-    const disableDelete = draft.mappings.length <= 1;
+    const disableDelete = draft.mappings.length <= SYS_NUMS.one;
     const mappingRows = draft.mappings
         .map((row, index) => migrationRowHtml(
             row,
@@ -1135,9 +1148,9 @@ function renderMigrationModal(modal)
     const emptyPreviewHtml = `<p class="studio-muted">${emptyPreviewText}</p>`;
     const renderChangeHtml = change =>
     {
-        const plural = change.changeCount > 1 ? 's' : '';
+        const plural = change.changeCount > SYS_NUMS.one ? 's' : '';
         const diffEntries = change.entries
-            .slice(0, ATTR_DEFAULTS.diffEntryPreviewLimit)
+            .slice(SYS_NUMS.zero, ATTR_DEFAULTS.diffEntryPreviewLimit)
             .map(entry =>
                 `<div class="sys-diff-entry">${EscapeHtml(entry.label)}: `
                 + `${EscapeHtml(entry.before)} -> ${EscapeHtml(entry.after)}</div>`,
@@ -1151,6 +1164,9 @@ function renderMigrationModal(modal)
             </div>
         `;
     };
+    const danglingCls = preview?.summary?.danglingCount === SYS_NUMS.zero
+        ? SYS_CHROME.badgeOkClass
+        : SYS_CHROME.badgeErrClass;
     const previewHtml = preview
         ? `
             <div class="sys-toolbar-group" style="margin:8px 0">
@@ -1160,7 +1176,7 @@ function renderMigrationModal(modal)
                 <span class="sys-badge is-ok">
                     ${preview.summary.totalEntriesChanged} entries updated
                 </span>
-                <span class="sys-badge ${preview.summary.danglingCount === 0 ? 'is-ok' : 'is-err'}">
+                <span class="sys-badge ${danglingCls}">
                     ${preview.summary.danglingCount} dangling legacy keys
                 </span>
             </div>

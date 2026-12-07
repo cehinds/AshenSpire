@@ -35,6 +35,8 @@ import {
 
 const UIL_PANEL = Object.freeze(systemsConfig.panels.uiLayout);
 const {
+    numbers: SYS_NUMS,
+    flags: SYS_FLAGS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -58,8 +60,8 @@ const OVERLAY_CFG = Object.freeze(uiLayoutConfig.overlays);
 const OVERLAY_COMPONENT_IDS = new Set(OVERLAY_CFG.componentIds);
 
 const uilState = {
-    loaded: false,
-    writable: true,
+    loaded: SYS_FLAGS.no,
+    writable: SYS_FLAGS.yes,
     api: null,
     screenId: uiLayoutConfig.defaults.screenId,
     breakpoint: uiLayoutConfig.defaults.breakpoint,
@@ -93,11 +95,11 @@ async function loadBundle()
             throw new Error(`HTTP ${response.status}`);
         }
         bundle = await response.json();
-        uilState.writable = bundle.writable !== false;
+        uilState.writable = bundle.writable !== SYS_FLAGS.no;
     }
     catch
     {
-        uilState.writable = false;
+        uilState.writable = SYS_FLAGS.no;
         bundle = structuredClone(uiLayoutConfig.fallbackBundle);
     }
 
@@ -144,11 +146,12 @@ async function loadBundle()
     const screenIds = Object.keys(bundle.screens || {});
     if (!bundle.screens?.[uilState.screenId] && screenIds.length)
     {
-        uilState.screenId = screenIds[0];
+        uilState.screenId = screenIds[SYS_NUMS.zero];
     }
-    const firstComp = bundle.screens?.[uilState.screenId]?.regions?.[0]?.component || null;
+    const firstRegion = bundle.screens?.[uilState.screenId]?.regions?.[SYS_NUMS.zero];
+    const firstComp = firstRegion?.component || null;
     uilState.selectedComponentId = firstComp;
-    uilState.loaded = true;
+    uilState.loaded = SYS_FLAGS.yes;
 }
 
 async function saveBundle()
@@ -433,7 +436,7 @@ function renderCanvas(host)
             const origY = item.y;
             const origW = item.width;
             const origH = item.height;
-            let moved = false;
+            let moved = SYS_FLAGS.no;
 
             const onMove = moveEvent =>
             {
@@ -443,7 +446,7 @@ function renderCanvas(host)
                     || Math.abs(dy) > CANVAS_CFG.dragThresholdPx;
                 if (pastDrag)
                 {
-                    moved = true;
+                    moved = SYS_FLAGS.yes;
                 }
                 const step = uilState.snapGrid
                     ? CANVAS_CFG.snapStepPx
@@ -905,7 +908,7 @@ function renderJsonRight(host)
             : uilState.jsonScope === JSON_SCOPES.hudLayout
                 ? fullState.hudLayout?.[uilState.breakpoint]
                 : fullState.screenLayouts;
-    const text = JSON.stringify(targetObj || {}, null, 2);
+    const text = JSON.stringify(targetObj || {}, null, SYS_NUMS.jsonIndent);
 
     const jsonHeading = EscapeHtml(SystemsText('uiLayout.json.heading'));
     const applyLabel = EscapeHtml(SystemsText('uiLayout.json.applyButton'));
@@ -1043,8 +1046,8 @@ function renderApiRight(host)
                 op: 'move',
                 screenId: uilState.screenId,
                 componentId: sampleCompId,
-                dx: 24,
-                dy: 0,
+                dx: uiLayoutConfig.defaults.samplePatchDx,
+                dy: SYS_NUMS.zero,
                 breakpoint: uilState.breakpoint,
             },
         ];
@@ -1059,7 +1062,7 @@ function renderApiRight(host)
         {
             const fn = new Function('uiLayout', `return (${code});`);
             const result = fn(uilState.api);
-            uilState.apiOutput = JSON.stringify(result, null, 2);
+            uilState.apiOutput = JSON.stringify(result, null, SYS_NUMS.jsonIndent);
             Toast(SystemsText('uiLayout.toasts.apiExecuted'));
         }
         catch (error)
@@ -1094,7 +1097,9 @@ function renderDiffRight(host)
             .map(item =>
             {
                 const label = EscapeHtml(item.label);
-                const snippet = EscapeHtml(item.after.slice(0, 320));
+                const snippet = EscapeHtml(
+                    item.after.slice(SYS_NUMS.zero, uiLayoutConfig.defaults.diffSnippetChars),
+                );
                 return [
                     '<div class="sys-diff-file">',
                     `<strong>${label}</strong>`,
@@ -1254,7 +1259,7 @@ export async function RenderUiLayoutStudio()
     root.querySelector('#uil-screen').addEventListener('change', event =>
     {
         uilState.screenId = event.target.value;
-        const firstRegion = exported.screens?.[uilState.screenId]?.regions?.[0];
+        const firstRegion = exported.screens?.[uilState.screenId]?.regions?.[SYS_NUMS.zero];
         uilState.selectedComponentId = firstRegion?.component || null;
         RenderUiLayoutStudio();
     });
@@ -1336,8 +1341,8 @@ export function Wire()
     BindSystemsUndoShortcuts(
         UIL_PANEL.panelId,
         {
-            onUndo: () => uilState.api?.undo?.() || false,
-            onRedo: () => uilState.api?.redo?.() || false,
+            onUndo: () => uilState.api?.undo?.() || SYS_FLAGS.no,
+            onRedo: () => uilState.api?.redo?.() || SYS_FLAGS.no,
         },
     );
     document.getElementById(UIL_PANEL.quickButtonId)?.addEventListener(

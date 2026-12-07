@@ -33,6 +33,8 @@ const REWARD_PANEL = Object.freeze(systemsConfig.panels.rewards);
 const REWARD_UI = Object.freeze(systemsConfig.rewardsUi);
 const REWARD_SUBTABS = Object.freeze(REWARD_UI.subTabs);
 const {
+    numbers: SYS_NUMS,
+    flags: SYS_FLAGS,
     chrome: SYS_CHROME,
     toastLevels: TOAST_LEVELS,
     emptyCount: ZERO_COUNT,
@@ -46,9 +48,9 @@ const JSON_HEADERS = Object.freeze({
 });
 
 const rewardState = {
-    loaded: false,
-    writable: true,
-    dirty: false,
+    loaded: SYS_FLAGS.no,
+    writable: SYS_FLAGS.yes,
+    dirty: SYS_FLAGS.no,
     subTab: REWARD_UI.defaultSubTab,
     balanceRewards: null,
     coreRewards: null,
@@ -113,14 +115,14 @@ async function loadRewardsConfig()
             throw new Error(`HTTP ${response.status}`);
         }
         const data = await response.json();
-        rewardState.writable = data.writable !== false;
+        rewardState.writable = data.writable !== SYS_FLAGS.no;
         rewardState.balanceRewards = Clone(data.balanceRewards || {});
         rewardState.coreRewards = Clone(data.coreRewards || {});
         rewardState.moduleRewards = Clone(data.moduleRewards || {});
     }
     catch
     {
-        rewardState.writable = false;
+        rewardState.writable = SYS_FLAGS.no;
         rewardState.balanceRewards = Clone(registries.balance.rewards || {});
         rewardState.coreRewards = {};
         rewardState.moduleRewards = {};
@@ -130,14 +132,15 @@ async function loadRewardsConfig()
     rewardState.balanceRewards.enemyDrops ||= {};
     rewardStore.markBaseline();
     rewardStore.restoreSavedDraft();
-    rewardState.loaded = true;
-    if (!rewardState.selectedTableId && rewardState.balanceRewards.lootTables.length > 0)
+    rewardState.loaded = SYS_FLAGS.yes;
+    const hasTables = rewardState.balanceRewards.lootTables.length > SYS_NUMS.zero;
+    if (!rewardState.selectedTableId && hasTables)
     {
-        rewardState.selectedTableId = rewardState.balanceRewards.lootTables[0].id;
+        rewardState.selectedTableId = rewardState.balanceRewards.lootTables[SYS_NUMS.zero].id;
     }
     if (!rewardState.selectedEnemyId)
     {
-        rewardState.selectedEnemyId = registries.enemies.all()[0]?.id || null;
+        rewardState.selectedEnemyId = registries.enemies.all()[SYS_NUMS.zero]?.id || null;
     }
     syncLive();
     runSimulation();
@@ -168,7 +171,7 @@ async function saveRewardsConfig()
             throw new Error(data.error || `Save failed (${response.status})`);
         }
         rewardState.baseline = snapshotRewardData();
-        rewardState.dirty = false;
+        rewardState.dirty = SYS_FLAGS.no;
         syncLive();
         Toast(
             SystemsText(
@@ -196,14 +199,14 @@ function runSimulation()
         pool: rewardState.simPool,
         classId: rewardState.simClass,
         enemyIds: rewardState.simEnemyId ? [rewardState.simEnemyId] : [],
-        seed: 42,
+        seed: REWARD_UI.simSeed,
     });
 }
 
 function catalogItems()
 {
     const items = [];
-    for (const card of registries.cards.all().slice(0, 200))
+    for (const card of registries.cards.all().slice(SYS_NUMS.zero, REWARD_UI.cardCatalogLimit))
     {
         items.push({
             id: `card:${card.id}`,
@@ -253,19 +256,23 @@ function catalogItems()
 function rewardRuleCardHtml(rule, index, lootTables)
 {
     const give = Array.isArray(rule.give)
-        ? (rule.give[0] || {})
-        : (rule.give || { kind: 'cinders', min: 15, max: 30 });
+        ? (rule.give[SYS_NUMS.zero] || {})
+        : (rule.give || {
+            kind: 'cinders',
+            min: REWARD_UI.defaultCindersMin,
+            max: REWARD_UI.defaultCindersMax,
+        });
     const freq = rule.frequency || {
-        chancePct: 100,
-        guaranteed: false,
+        chancePct: SYS_NUMS.percentScale,
+        guaranteed: SYS_FLAGS.no,
         pity: { ...REWARD_UI.defaultPity },
-        everyN: 1,
+        everyN: SYS_NUMS.one,
     };
     const caps = rule.caps || {};
     const ruleName = EscapeHtml(
-        rule.name || SystemsText('rewards.rules.defaultRuleName', { index: index + 1 }),
+        rule.name || SystemsText('rewards.rules.defaultRuleName', { index: index + SYS_NUMS.one }),
     );
-    const enabledChecked = rule.enabled !== false
+    const enabledChecked = rule.enabled !== SYS_FLAGS.no
         ? SYS_CHROME.attrChecked
         : '';
     const guarChecked = freq.guaranteed
@@ -332,7 +339,7 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 class="rb-inline-input"
                 style="width:60px"
                 data-g="min"
-                value="${give.min ?? 15}"
+                value="${give.min ?? REWARD_UI.defaultCindersMin}"
             />
             <span class="studio-muted">${maxLbl}</span>
             <input
@@ -340,7 +347,7 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 class="rb-inline-input"
                 style="width:60px"
                 data-g="max"
-                value="${give.max ?? 30}"
+                value="${give.max ?? REWARD_UI.defaultCindersMax}"
             />
         `
         : `
@@ -352,7 +359,7 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 min="1"
                 max="10"
                 data-g="choices"
-                value="${give.choices ?? 3}"
+                value="${give.choices ?? REWARD_UI.defaultOfferChoices}"
             />
         `;
     return `
@@ -432,7 +439,7 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 min="0"
                 max="100"
                 data-f="chancePct"
-                value="${freq.chancePct ?? 100}"
+                value="${freq.chancePct ?? SYS_NUMS.percentScale}"
             />
             <label class="studio-check">
                 <input type="checkbox" data-f="pityOn"${pityChecked} /> ${pityLbl}
@@ -445,7 +452,7 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 min="0"
                 max="100"
                 data-f="pityStep"
-                value="${freq.pity?.stepPct ?? 15}"
+                value="${freq.pity?.stepPct ?? REWARD_UI.defaultCindersMin}"
             />
             <span class="studio-muted">${everyNLbl}</span>
             <input
@@ -455,7 +462,7 @@ function rewardRuleCardHtml(rule, index, lootTables)
                 min="1"
                 max="99"
                 data-f="everyN"
-                value="${freq.everyN ?? 1}"
+                value="${freq.everyN ?? SYS_NUMS.one}"
             />
             <span class="studio-muted">${capLbl}</span>
             <input
@@ -530,7 +537,7 @@ function renderRulesSubView(host)
         card.querySelector('[data-r="del"]').addEventListener('click', () =>
         {
             pushUndo();
-            rewardState.balanceRewards.customRules.splice(index, 1);
+            rewardState.balanceRewards.customRules.splice(index, SYS_NUMS.one);
             runSimulation();
             RenderRewardsStudio();
         });
@@ -561,7 +568,7 @@ function renderRulesSubView(host)
         card.querySelector('[data-f="chancePct"]').addEventListener('change', e => mutateRule(r =>
         {
             r.frequency ||= {};
-            r.frequency.chancePct = Number(e.target.value) || 0;
+            r.frequency.chancePct = Number(e.target.value) || SYS_NUMS.zero;
             if (r.frequency.pity)
             {
                 r.frequency.pity.basePct = r.frequency.chancePct;
@@ -572,9 +579,9 @@ function renderRulesSubView(host)
             r.frequency ||= {};
             r.frequency.pity = {
                 enabled: e.target.checked,
-                basePct: r.frequency.chancePct ?? 25,
-                stepPct: r.frequency.pity?.stepPct ?? 15,
-                resetOnDrop: true,
+                basePct: r.frequency.chancePct ?? REWARD_UI.defaultPity.basePct,
+                stepPct: r.frequency.pity?.stepPct ?? REWARD_UI.defaultCindersMin,
+                resetOnDrop: SYS_FLAGS.yes,
             };
         }));
         card.querySelector('[data-f="pityStep"]').addEventListener('change', e => mutateRule(r =>
@@ -582,9 +589,9 @@ function renderRulesSubView(host)
             r.frequency ||= {};
             r.frequency.pity = {
                 enabled: Boolean(r.frequency.pity?.enabled),
-                basePct: r.frequency.chancePct ?? 25,
-                stepPct: Number(e.target.value) || 0,
-                resetOnDrop: true,
+                basePct: r.frequency.chancePct ?? REWARD_UI.defaultPity.basePct,
+                stepPct: Number(e.target.value) || SYS_NUMS.zero,
+                resetOnDrop: SYS_FLAGS.yes,
             };
         }));
         card.querySelector('[data-f="everyN"]').addEventListener('change', e =>
@@ -592,7 +599,7 @@ function renderRulesSubView(host)
             mutateRule(r =>
             {
                 r.frequency ||= {};
-                r.frequency.everyN = Math.max(1, Number(e.target.value) || 1);
+                r.frequency.everyN = Math.max(SYS_NUMS.one, Number(e.target.value) || SYS_NUMS.one);
             });
         });
         card.querySelector('[data-cap="maxPerRun"]').addEventListener('change', e => mutateRule(r =>
@@ -611,7 +618,9 @@ function renderRulesSubView(host)
         {
             el.addEventListener('change', () => mutateRule(r =>
             {
-                const nextGive = Array.isArray(r.give) ? (r.give[0] || {}) : (r.give || {});
+                const nextGive = Array.isArray(r.give)
+                    ? (r.give[SYS_NUMS.zero] || {})
+                    : (r.give || {});
                 const key = el.dataset.g;
                 nextGive[key] = el.type === 'number' ? Number(el.value) : el.value;
                 r.give = [nextGive];
@@ -627,14 +636,14 @@ function renderRulesSubView(host)
         rewardState.balanceRewards.customRules.push({
             id: `reward_rule_${Date.now()}`,
             name: SystemsText('rewards.rules.newRuleDefaultName'),
-            enabled: true,
+            enabled: SYS_FLAGS.yes,
             when: 'combatWon',
             if: { pool: 'elite' },
             frequency: {
-                guaranteed: false,
+                guaranteed: SYS_FLAGS.no,
                 chancePct: REWARD_UI.newRulePity.basePct,
                 pity: { ...REWARD_UI.newRulePity },
-                everyN: 1,
+                everyN: SYS_NUMS.one,
             },
             caps: {},
             give: [{ ...REWARD_UI.newRuleGive }],
@@ -647,9 +656,9 @@ function renderRulesSubView(host)
 function renderLootTablesSubView(host)
 {
     const tables = rewardState.balanceRewards.lootTables;
-    if (!rewardState.selectedTableId && tables.length > 0)
+    if (!rewardState.selectedTableId && tables.length > SYS_NUMS.zero)
     {
-        rewardState.selectedTableId = tables[0].id;
+        rewardState.selectedTableId = tables[SYS_NUMS.zero].id;
     }
     const active = tables.find(t => t.id === rewardState.selectedTableId) || null;
     const tablesHead = EscapeHtml(
@@ -675,7 +684,7 @@ function renderLootTablesSubView(host)
             ? ' s-btn-primary'
             : '';
         btn.className = `s-btn s-btn-sm${primaryCls}`;
-        btn.textContent = `${table.name || table.id} (${table.entries?.length || 0})`;
+        btn.textContent = `${table.name || table.id} (${table.entries?.length || SYS_NUMS.zero})`;
         btn.addEventListener('click', () =>
         {
             rewardState.selectedTableId = table.id;
@@ -686,8 +695,8 @@ function renderLootTablesSubView(host)
     host.querySelector('#lt-new').addEventListener('click', () =>
     {
         pushUndo();
-        const id = `table_${tables.length + 1}`;
-        tables.push({ id, name: `Loot Table ${tables.length + 1}`, entries: [] });
+        const id = `table_${tables.length + SYS_NUMS.one}`;
+        tables.push({ id, name: `Loot Table ${tables.length + SYS_NUMS.one}`, entries: [] });
         rewardState.selectedTableId = id;
         RenderRewardsStudio();
     });
@@ -756,14 +765,14 @@ function renderLootTablesSubView(host)
         texts: { searchPlaceholder: SystemsText('rewards.tables.searchPlaceholder') },
         config: {
             behavior: {
-                multiSelect: false,
-                showChips: false,
-                showSelectAll: false,
+                multiSelect: SYS_FLAGS.no,
+                showChips: SYS_FLAGS.no,
+                showSelectAll: SYS_FLAGS.no,
             },
         },
         onSelectionChange: ids =>
         {
-            const picked = allItems.find(item => item.id === ids[0]);
+            const picked = allItems.find(item => item.id === ids[SYS_NUMS.zero]);
             if (!picked)
             {
                 return;
@@ -774,8 +783,8 @@ function renderLootTablesSubView(host)
                 kind: picked.kind,
                 name: picked.label,
                 rarity: picked.badge,
-                weight: 10,
-                classAffinityMult: 1.5,
+                weight: REWARD_UI.defaultLootWeight,
+                classAffinityMult: REWARD_UI.defaultClassAffinityMult,
             });
             runSimulation();
             RenderRewardsStudio();
@@ -787,26 +796,31 @@ function renderLootTablesSubView(host)
     active.entries.forEach((entry, idx) =>
     {
         const tr = document.createElement('tr');
-        tr.draggable = true;
+        tr.draggable = SYS_FLAGS.yes;
         tr.addEventListener('dragstart', e => e.dataTransfer?.setData('text/plain', String(idx)));
         tr.addEventListener('dragover', e => e.preventDefault());
         tr.addEventListener('drop', e =>
         {
             e.preventDefault();
             const from = Number(e.dataTransfer?.getData('text/plain'));
-            if (Number.isInteger(from) && from !== idx && from >= 0 && from < active.entries.length)
+            const canSwap = Number.isInteger(from)
+                && from !== idx
+                && from >= SYS_NUMS.zero
+                && from < active.entries.length;
+            if (canSwap)
             {
                 pushUndo();
-                const [moved] = active.entries.splice(from, 1);
-                active.entries.splice(idx, 0, moved);
+                const [moved] = active.entries.splice(from, SYS_NUMS.one);
+                active.entries.splice(idx, SYS_NUMS.zero, moved);
                 RenderRewardsStudio();
             }
         });
+        const weightVal = entry.weight ?? REWARD_UI.defaultLootWeight;
         const multVal = entry.classAffinityMult ?? REWARD_UI.defaultClassAffinityMult;
         tr.innerHTML = `
             <td><strong>${EscapeHtml(entry.name || entry.id)}</strong></td>
             <td><span class="sys-badge">${EscapeHtml(entry.kind)}</span></td>
-            <td><input type="number" min="1" max="1000" value="${entry.weight ?? 10}" data-w /></td>
+            <td><input type="number" min="1" max="1000" value="${weightVal}" data-w /></td>
             <td>
                 <input type="number" min="0.1" max="10" step="0.1" value="${multVal}" data-m />
             </td>
@@ -815,18 +829,21 @@ function renderLootTablesSubView(host)
         tr.querySelector('[data-w]').addEventListener('change', e =>
         {
             pushUndo();
-            entry.weight = Math.max(1, Number(e.target.value) || 1);
+            entry.weight = Math.max(SYS_NUMS.one, Number(e.target.value) || SYS_NUMS.one);
             runSimulation();
         });
         tr.querySelector('[data-m]').addEventListener('change', e =>
         {
             pushUndo();
-            entry.classAffinityMult = Math.max(0.1, Number(e.target.value) || 1);
+            entry.classAffinityMult = Math.max(
+                REWARD_UI.minClassAffinityMult,
+                Number(e.target.value) || SYS_NUMS.one,
+            );
         });
         tr.querySelector('[data-del]').addEventListener('click', () =>
         {
             pushUndo();
-            active.entries.splice(idx, 1);
+            active.entries.splice(idx, SYS_NUMS.one);
             runSimulation();
             RenderRewardsStudio();
         });
@@ -844,7 +861,7 @@ function renderEnemyDropsSubView(host)
             ? SystemsText('rewards.enemyDrops.customBadge')
             : '',
     }));
-    const selectedId = rewardState.selectedEnemyId || enemies[0]?.id;
+    const selectedId = rewardState.selectedEnemyId || enemies[SYS_NUMS.zero]?.id;
     const override = rewardState.balanceRewards.enemyDrops[selectedId] || null;
     const tables = rewardState.balanceRewards.lootTables;
 
@@ -867,17 +884,17 @@ function renderEnemyDropsSubView(host)
         texts: { searchPlaceholder: SystemsText('rewards.enemyDrops.searchPlaceholder') },
         config: {
             behavior: {
-                multiSelect: false,
-                showChips: false,
-                showSelectAll: false,
+                multiSelect: SYS_FLAGS.no,
+                showChips: SYS_FLAGS.no,
+                showSelectAll: SYS_FLAGS.no,
             },
         },
         onSelectionChange: ids =>
         {
-            if (ids[0])
+            if (ids[SYS_NUMS.zero])
             {
-                rewardState.selectedEnemyId = ids[0];
-                rewardState.simEnemyId = ids[0];
+                rewardState.selectedEnemyId = ids[SYS_NUMS.zero];
+                rewardState.simEnemyId = ids[SYS_NUMS.zero];
                 runSimulation();
                 RenderRewardsStudio();
             }
@@ -905,10 +922,13 @@ function renderEnemyDropsSubView(host)
         {
             pushUndo();
             rewardState.balanceRewards.enemyDrops[selectedId] = {
-                enabled: true,
-                cinders: [20, 40],
-                xpBonus: 15,
-                bonusDropChancePct: 50,
+                enabled: SYS_FLAGS.yes,
+                cinders: [
+                    REWARD_UI.enemyDropDefaultCindersMin,
+                    REWARD_UI.enemyDropDefaultCindersMax,
+                ],
+                xpBonus: REWARD_UI.defaultCindersMin,
+                bonusDropChancePct: REWARD_UI.defaultBonusDropChancePct,
                 guaranteedDrops: [],
                 bonusDrops: [],
             };
@@ -967,19 +987,22 @@ function renderEnemyDropsSubView(host)
             'data-del-b',
         ))
         .join('');
+    const cminVal = override.cinders?.[SYS_NUMS.zero] ?? SYS_NUMS.zero;
+    const cmaxVal = override.cinders?.[SYS_NUMS.one] ?? SYS_NUMS.zero;
+    const xpVal = override.xpBonus ?? SYS_NUMS.zero;
     ed.innerHTML = `
         <div class="sys-form-grid">
             <div class="sys-field">
                 <label>${cminLbl}</label>
-                <input id="ed-cmin" type="number" min="0" value="${override.cinders?.[0] ?? 0}" />
+                <input id="ed-cmin" type="number" min="0" value="${cminVal}" />
             </div>
             <div class="sys-field">
                 <label>${cmaxLbl}</label>
-                <input id="ed-cmax" type="number" min="0" value="${override.cinders?.[1] ?? 0}" />
+                <input id="ed-cmax" type="number" min="0" value="${cmaxVal}" />
             </div>
             <div class="sys-field">
                 <label>${xpLbl}</label>
-                <input id="ed-xp" type="number" min="0" value="${override.xpBonus ?? 0}" />
+                <input id="ed-xp" type="number" min="0" value="${xpVal}" />
             </div>
             <div class="sys-field">
                 <label>${pctLbl}</label>
@@ -1006,19 +1029,31 @@ function renderEnemyDropsSubView(host)
     };
     ed.querySelector('#ed-cmin').addEventListener('change', e =>
     {
-        update(o => { o.cinders = [Number(e.target.value) || 0, o.cinders?.[1] ?? 0]; });
+        update(o =>
+        {
+            o.cinders = [
+                Number(e.target.value) || SYS_NUMS.zero,
+                o.cinders?.[SYS_NUMS.one] ?? SYS_NUMS.zero,
+            ];
+        });
     });
     ed.querySelector('#ed-cmax').addEventListener('change', e =>
     {
-        update(o => { o.cinders = [o.cinders?.[0] ?? 0, Number(e.target.value) || 0]; });
+        update(o =>
+        {
+            o.cinders = [
+                o.cinders?.[SYS_NUMS.zero] ?? SYS_NUMS.zero,
+                Number(e.target.value) || SYS_NUMS.zero,
+            ];
+        });
     });
     ed.querySelector('#ed-xp').addEventListener('change', e =>
     {
-        update(o => { o.xpBonus = Number(e.target.value) || 0; });
+        update(o => { o.xpBonus = Number(e.target.value) || SYS_NUMS.zero; });
     });
     ed.querySelector('#ed-pct').addEventListener('change', e =>
     {
-        update(o => { o.bonusDropChancePct = Number(e.target.value) || 0; });
+        update(o => { o.bonusDropChancePct = Number(e.target.value) || SYS_NUMS.zero; });
     });
     ed.querySelector('#ed-add-guar').addEventListener('click', () => update(o =>
     {
@@ -1028,7 +1063,7 @@ function renderEnemyDropsSubView(host)
             {
                 kind: 'relics',
                 itemId: firstRelic,
-                choices: 1,
+                choices: SYS_NUMS.one,
             },
         ];
     }));
@@ -1036,7 +1071,7 @@ function renderEnemyDropsSubView(host)
     {
         o.guaranteedDrops = [
             ...(o.guaranteedDrops || []),
-            { kind: 'flasks', amount: 1 },
+            { kind: 'flasks', amount: SYS_NUMS.one },
         ];
     }));
     ed.querySelector('#ed-add-table')?.addEventListener('click', () => update(o =>
@@ -1045,8 +1080,8 @@ function renderEnemyDropsSubView(host)
             ...(o.bonusDrops || []),
             {
                 kind: 'lootTable',
-                lootTableId: tables[0].id,
-                choices: 1,
+                lootTableId: tables[SYS_NUMS.zero].id,
+                choices: SYS_NUMS.one,
             },
         ];
     }));
@@ -1061,14 +1096,14 @@ function renderEnemyDropsSubView(host)
     {
         btn.addEventListener('click', () =>
         {
-            update(o => { o.guaranteedDrops.splice(Number(btn.dataset.delG), 1); });
+            update(o => { o.guaranteedDrops.splice(Number(btn.dataset.delG), SYS_NUMS.one); });
         });
     });
     ed.querySelectorAll('[data-del-b]').forEach(btn =>
     {
         btn.addEventListener('click', () =>
         {
-            update(o => { o.bonusDrops.splice(Number(btn.dataset.delB), 1); });
+            update(o => { o.bonusDrops.splice(Number(btn.dataset.delB), SYS_NUMS.one); });
         });
     });
 }
@@ -1083,12 +1118,12 @@ function renderBasePoolsSubView(host)
     const flaskStepLbl = EscapeHtml(SystemsText('rewards.basePools.flaskStepPct'));
     const normCardLbl = EscapeHtml(SystemsText('rewards.basePools.normalCardPct'));
     const eliteCardLbl = EscapeHtml(SystemsText('rewards.basePools.eliteCardPct'));
-    const cardChoicesVal = br.cardChoices ?? 3;
-    const bossRelicsVal = br.bossRelicChoices ?? 3;
-    const flaskBaseVal = br.flaskDropBasePct ?? 35;
-    const flaskStepVal = br.flaskDropStepPct ?? 10;
-    const normCardVal = br.cardRewards?.chancePct?.normal ?? 10;
-    const eliteCardVal = br.cardRewards?.chancePct?.elite ?? 10;
+    const cardChoicesVal = br.cardChoices ?? REWARD_UI.defaultOfferChoices;
+    const bossRelicsVal = br.bossRelicChoices ?? REWARD_UI.defaultOfferChoices;
+    const flaskBaseVal = br.flaskDropBasePct ?? REWARD_UI.defaultFlaskBasePct;
+    const flaskStepVal = br.flaskDropStepPct ?? REWARD_UI.defaultLootWeight;
+    const normCardVal = br.cardRewards?.chancePct?.normal ?? REWARD_UI.defaultLootWeight;
+    const eliteCardVal = br.cardRewards?.chancePct?.elite ?? REWARD_UI.defaultLootWeight;
     host.innerHTML = `
         <div class="sys-pane-head"><h3>${bpHead}</h3></div>
         <div class="sys-form-grid">
@@ -1127,7 +1162,7 @@ function renderBasePoolsSubView(host)
     const bind = (sel, fn) => host.querySelector(sel)?.addEventListener('change', e =>
     {
         pushUndo();
-        fn(Number(e.target.value) || 0);
+        fn(Number(e.target.value) || SYS_NUMS.zero);
         runSimulation();
         RenderRewardsStudio();
     });
@@ -1157,13 +1192,33 @@ function renderSimulatorPane(host)
 
     const perAct = sim.expectedPerAct;
     const actMetrics = [
-        { label: SystemsText('rewards.simulator.cardsPerAct'), val: perAct.cards, max: 20 },
-        { label: SystemsText('rewards.simulator.relicsPerAct'), val: perAct.relics, max: 15 },
-        { label: SystemsText('rewards.simulator.flasksPerAct'), val: perAct.flasks, max: 15 },
-        { label: SystemsText('rewards.simulator.featsPerAct'), val: perAct.feats, max: 10 },
-        { label: SystemsText('rewards.simulator.cindersPerAct'), val: perAct.cinders, max: 3000 },
+        {
+            label: SystemsText('rewards.simulator.cardsPerAct'),
+            val: perAct.cards,
+            max: REWARD_UI.simBarMax.cards,
+        },
+        {
+            label: SystemsText('rewards.simulator.relicsPerAct'),
+            val: perAct.relics,
+            max: REWARD_UI.simBarMax.relics,
+        },
+        {
+            label: SystemsText('rewards.simulator.flasksPerAct'),
+            val: perAct.flasks,
+            max: REWARD_UI.simBarMax.flasks,
+        },
+        {
+            label: SystemsText('rewards.simulator.featsPerAct'),
+            val: perAct.feats,
+            max: REWARD_UI.simBarMax.feats,
+        },
+        {
+            label: SystemsText('rewards.simulator.cindersPerAct'),
+            val: perAct.cinders,
+            max: REWARD_UI.simBarMax.cinders,
+        },
     ];
-    const actOptionsHtml = [1, 2, 3]
+    const actOptionsHtml = REWARD_UI.actNumbers
         .map(actNum =>
         {
             const label = SystemsText('rewards.simulator.actOption', { act: actNum });
@@ -1237,7 +1292,8 @@ function renderSimulatorPane(host)
     const metricBarsHtml = actMetrics
         .map(metric =>
         {
-            const pct = Math.min(100, Math.round((metric.val / metric.max) * 100));
+            const rawPct = Math.round((metric.val / metric.max) * SYS_NUMS.percentScale);
+            const pct = Math.min(SYS_NUMS.percentScale, rawPct);
             return `
                 <div class="sys-bar-row">
                     <span>${EscapeHtml(metric.label)}</span>
