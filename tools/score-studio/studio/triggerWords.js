@@ -16,9 +16,15 @@ import {
     VocabWords,
 } from '../../../src/model/ruleVocab.js';
 
-const { text, flags, tagFilters, filterPredicates } = triggerConfig;
-const { words, tokens } = text;
+const { text, flags, tagFilters, filterPredicates, advanced } = triggerConfig;
+const { words, tokens, predicates } = text;
 const camelBoundary = new RegExp(text.camel.pattern, text.camel.flags);
+const FULL_CHANCE_PCT = advanced.chance.fullPct;
+
+function conditionWord(wordId, wordTokens)
+{
+    return StudioText(path(text.conditionsPath, wordId), wordTokens);
+}
 
 function path(...parts)
 {
@@ -134,13 +140,13 @@ export function TriggerLimitWords(trigger)
     return text.noArea;
 }
 
-const COMBINATOR_JOINERS = new Set([filterPredicates.join, 'any']);
+const COMBINATOR_JOINERS = new Set([filterPredicates.join, filterPredicates.any]);
 
 /** Top-level predicate combinator of a trigger's `if`: 'any' or 'all'. */
 export function IfCombinator(trigger)
 {
-    return trigger?.if?.p === 'any'
-        ? 'any'
+    return trigger?.if?.p === filterPredicates.any
+        ? filterPredicates.any
         : filterPredicates.join;
 }
 
@@ -160,11 +166,12 @@ export function IfPredicates(trigger)
 /** Unwraps a `{ p: 'not', pred }` predicate into `{ negated, inner }`. */
 export function UnwrapPredicate(predicate)
 {
-    if (predicate?.p === 'not' && predicate.pred && typeof predicate.pred === 'object')
+    const inner = predicate?.[filterPredicates.notInner];
+    if (predicate?.p === filterPredicates.not && inner && typeof inner === 'object')
     {
         return {
             negated: true,
-            inner: predicate.pred,
+            inner,
         };
     }
     return {
@@ -208,8 +215,8 @@ function isEventPresetPredicate(trigger, predicate)
 function articleFor(word)
 {
     return /^[aeiou]/i.test(String(word || ''))
-        ? 'an'
-        : 'a';
+        ? conditionWord('articleVowel')
+        : conditionWord('articleConsonant');
 }
 
 function nonTagConditionPhrase(inner, negated)
@@ -218,76 +225,67 @@ function nonTagConditionPhrase(inner, negated)
     {
         return '';
     }
-    if (inner.p === 'hasStatus' && inner.status)
+    if (inner.p === predicates.hasStatus && inner.status)
     {
-        const isTarget = inner.of === 'target';
-        const statusName = StatusLabel(inner.status);
-        const minText = Number.isInteger(inner.atLeast) && inner.atLeast > 1
-            ? `at least ${inner.atLeast} `
+        const isTarget = inner.of === predicates.targetOwner;
+        const status = StatusLabel(inner.status);
+        const min = Number.isInteger(inner.atLeast) && inner.atLeast > filterPredicates.atLeastMin
+            ? conditionWord('atLeast', { count: inner.atLeast })
             : '';
-        if (isTarget)
-        {
-            return negated
-                ? `the target does not have ${minText}${statusName}`
-                : `the target has ${minText}${statusName}`;
-        }
-        return negated
-            ? `you do not have ${minText}${statusName}`
-            : `you have ${minText}${statusName}`;
+        const key = isTarget
+            ? (negated ? 'targetNotHasStatus' : 'targetHasStatus')
+            : (negated ? 'ownerNotHasStatus' : 'ownerHasStatus');
+        return conditionWord(key, {
+            min,
+            status,
+        });
     }
-    if (inner.p === 'inStance' && inner.stance)
+    if (inner.p === predicates.inStance && inner.stance)
     {
         const stance = StanceLabel(inner.stance);
-        return negated
-            ? `you are not in ${stance} stance`
-            : `you are in ${stance} stance`;
+        return conditionWord(negated ? 'notInStance' : 'inStance', { stance });
     }
-    if (inner.p === 'hpBelowPct' && Number.isFinite(inner.pct))
+    if (inner.p === predicates.hpBelowPct && Number.isFinite(inner.pct))
     {
-        const subject = inner.of === 'target' ? 'target HP' : 'your HP';
-        return negated
-            ? `${subject} is above ${inner.pct}%`
-            : `${subject} is ${inner.pct}% or below`;
+        const subject = inner.of === predicates.targetOwner
+            ? conditionWord('targetHpSubject')
+            : conditionWord('ownerHpSubject');
+        return conditionWord(negated ? 'notHpBelowPct' : 'hpBelowPct', {
+            subject,
+            pct: inner.pct,
+        });
     }
-    if (inner.p === 'everyNthCardThisCombat' && Number.isFinite(inner.n))
+    if (inner.p === predicates.everyNthCardThisCombat && Number.isFinite(inner.n))
     {
-        return negated
-            ? `not every ${inner.n} cards played`
-            : `every ${inner.n} cards played`;
+        return conditionWord(negated ? 'notEveryNth' : 'everyNth', { n: inner.n });
     }
-    if (inner.p === 'firstCardThisTurn')
+    if (inner.p === predicates.firstCardThisTurn)
     {
-        return negated
-            ? 'it is not your first card this turn'
-            : 'it is your first card this turn';
+        return conditionWord(negated ? 'notFirstCardThisTurn' : 'firstCardThisTurn');
     }
-    if (inner.p === 'firstAttackThisCombat')
+    if (inner.p === predicates.firstAttackThisCombat)
     {
-        return negated
-            ? 'it is not your first attack this combat'
-            : 'it is your first attack this combat';
+        return conditionWord(negated ? 'notFirstAttackThisCombat' : 'firstAttackThisCombat');
     }
-    if (inner.p === 'hasBlock')
+    if (inner.p === predicates.hasBlock)
     {
-        const isTarget = inner.of === 'target';
-        if (isTarget)
-        {
-            return negated ? 'the target has no Block' : 'the target has Block';
-        }
-        return negated ? 'you have no Block' : 'you have Block';
+        const isTarget = inner.of === predicates.targetOwner;
+        const key = isTarget
+            ? (negated ? 'targetNotHasBlock' : 'targetHasBlock')
+            : (negated ? 'ownerNotHasBlock' : 'ownerHasBlock');
+        return conditionWord(key);
     }
-    if (inner.p === 'cardTypeIs' && inner.type)
+    if (inner.p === predicates.cardTypeIs && inner.type)
     {
-        const typeWord = inner.type[0].toUpperCase() + inner.type.slice(1);
-        return negated
-            ? `the card is not ${articleFor(typeWord)} ${typeWord}`
-            : `the card is ${articleFor(typeWord)} ${typeWord}`;
+        const type = inner.type[0].toUpperCase() + inner.type.slice(1);
+        return conditionWord(negated ? 'notCardTypeIs' : 'cardTypeIs', {
+            article: articleFor(type),
+            type,
+        });
     }
-    if (inner.p === 'cardTargetsAllEnemies')
+    if (inner.p === predicates.cardTargetsAllEnemies)
     {
-        return negated
-            ? 'the card does not target all enemies'
-            : 'the card targets all enemies';
+        return conditionWord(negated ? 'notCardTargetsAllEnemies' : 'cardTargetsAllEnemies');
     }
     const vocab = VocabWords(VOCAB_KINDS.conditions, inner.p);
     if (!vocab)
@@ -295,7 +293,7 @@ function nonTagConditionPhrase(inner, negated)
         return '';
     }
     return negated
-        ? `not (${vocab})`
+        ? conditionWord('notGeneric', { vocab })
         : vocab;
 }
 
@@ -306,7 +304,7 @@ function tagFilterClause(kind, inner, negated)
         { [tokens.tag]: inner.tag },
     );
     return negated
-        ? phrase.replace(' is tagged ', ' is not tagged ')
+        ? phrase.replace(sentenceWord('tagNegateFrom'), sentenceWord('tagNegateTo'))
         : phrase;
 }
 
@@ -348,10 +346,10 @@ export function TriggerFilterWords(trigger)
     {
         return text.noArea;
     }
-    const glue = combinator === 'any'
-        ? ' or '
-        : ' and ';
-    return `, if ${parts.join(glue)}`;
+    const glue = combinator === filterPredicates.any
+        ? sentenceWord('combinatorOr')
+        : sentenceWord('combinatorAnd');
+    return sentenceWord('ifPrefix', { clauses: parts.join(glue) });
 }
 
 /** A trigger's sentence from its event words, conditions, chance, effects, and limit. */
@@ -359,7 +357,10 @@ export function TriggerSentence(trigger, effectsText)
 {
     const hasChance = Number.isFinite(trigger?.chance) && trigger.chance > 0 && trigger.chance < 1;
     const chanceEffects = hasChance
-        ? `${Math.round(trigger.chance * 100)}% chance: ${effectsText}`
+        ? sentenceWord('chancePrefix', {
+            pct: Math.round(trigger.chance * FULL_CHANCE_PCT),
+            effects: effectsText,
+        })
         : effectsText;
     const sentence = sentenceWord(
         words.when,

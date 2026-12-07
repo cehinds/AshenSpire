@@ -39,6 +39,19 @@
     "filterWords": {
       "card": "filterCard",
       "target": "filterTarget"
+    },
+    "conditionsPath": "cardTriggers.conditions",
+    "predicates": {
+      "hasStatus": "hasStatus",
+      "inStance": "inStance",
+      "hpBelowPct": "hpBelowPct",
+      "everyNthCardThisCombat": "everyNthCardThisCombat",
+      "firstCardThisTurn": "firstCardThisTurn",
+      "firstAttackThisCombat": "firstAttackThisCombat",
+      "hasBlock": "hasBlock",
+      "cardTypeIs": "cardTypeIs",
+      "cardTargetsAllEnemies": "cardTargetsAllEnemies",
+      "targetOwner": "target"
     }
   },
   "flags": {

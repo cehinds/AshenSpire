@@ -553,7 +553,73 @@
     "filterKindWordIds": { "card": "filterKindCard", "target": "filterKindTarget" },
     "$note_filterKindWordIds": "The Triggers word each tag filter kind (cardTagIs, entityTagIs) is listed by.",
     "filterLabelJoin": ": ",
-    "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" }
+    "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" },
+    "glyphs": {
+      "moveUp": "↑",
+      "moveDown": "↓",
+      "duplicate": "⧉",
+      "collapsed": "▸",
+      "expanded": "▾",
+      "warning": "⚠"
+    },
+    "presetChoices": {
+      "hpPct": [25, 40, 50, 60, 75],
+      "everyNth": [2, 3, 4, 5, 6]
+    },
+    "untargetedEvents": [
+      "playerTurnStart",
+      "playerTurnEnd",
+      "ownerTurnStart",
+      "ownerTurnEnd",
+      "enemyTurnStart",
+      "enemyTurnEnd",
+      "blockGained",
+      "healed",
+      "manaRestored",
+      "staminaRestored",
+      "stanceEntered",
+      "stanceExited",
+      "cardDiscarded",
+      "cardExhausted",
+      "cardDrawn"
+    ],
+    "warningConfig": {
+      "codes": {
+        "emptyEffects": "emptyEffects",
+        "untargetedEnemy": "untargetedEnemy",
+        "missingAttribute": "missingAttribute",
+        "missingStance": "missingStance"
+      },
+      "actions": {
+        "addEffect": "addEffect",
+        "setTarget": "setTarget",
+        "setField": "setField"
+      },
+      "defaultEffect": "effect:block",
+      "enemyTarget": "enemy",
+      "fallbackEnemyTarget": "randomEnemy",
+      "attributeField": "attribute",
+      "stanceField": "stance"
+    },
+    "classes": {
+      "block": "trigger-block",
+      "collapsed": "is-collapsed",
+      "warnings": "trigger-warnings",
+      "warningRow": "trigger-warning-row",
+      "warningText": "trigger-warning-text",
+      "warningFix": "trigger-warning-fix",
+      "previewLine": "trigger-preview-line",
+      "footerBar": "trigger-footer-bar",
+      "addFooter": "trigger-add-footer",
+      "templatesBtn": "trigger-templates-btn",
+      "ctl": "trigger-ctl",
+      "customTextNotice": "trigger-custom-text-notice",
+      "customTextMsg": "trigger-custom-text-msg",
+      "customTextBtn": "trigger-custom-text-btn",
+      "cpBadge": "trigger-cp-badge",
+      "collapsedMeta": "trigger-collapsed-meta",
+      "durationPick": "trigger-duration-pick"
+    }
   },
   "tagsSection": {
     "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .). The first time the picker opens, every family heading but openHeads (and Recent) starts folded; a typed search always shows its matches.",

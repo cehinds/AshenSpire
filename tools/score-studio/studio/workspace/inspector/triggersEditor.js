@@ -42,19 +42,45 @@ import { TriggerEventChoices, TriggerRows } from './triggersModel.js';
 import { UnwrapPredicate } from '../../triggerWords.js';
 
 const { tags, glyphs, attributes, triggersSection } = inspector;
-const { wordIds, tokens, pathSeparator, filterKindWordIds, filterLabelJoin } = triggersSection;
-const { cadenceModes, flags } = triggerConfig;
+const {
+    wordIds,
+    tokens,
+    pathSeparator,
+    filterKindWordIds,
+    filterLabelJoin,
+    glyphs: triggerGlyphs,
+    presetChoices,
+    warningConfig,
+    classes: triggerClasses,
+} = triggersSection;
+const { cadenceModes, flags, advanced, filterPredicates } = triggerConfig;
 const CONDITION_TEXT_PREFIX = `${triggersSection.textPath}.conditions.`;
-const MOVE_UP_GLYPH = '↑';
-const MOVE_DOWN_GLYPH = '↓';
-const DUPLICATE_GLYPH = '⧉';
-const COLLAPSED_GLYPH = '▸';
-const EXPANDED_GLYPH = '▾';
+const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
+const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
+const DUPLICATE_GLYPH = triggerGlyphs.duplicate;
+const COLLAPSED_GLYPH = triggerGlyphs.collapsed;
+const EXPANDED_GLYPH = triggerGlyphs.expanded;
+const WARNING_GLYPH = triggerGlyphs.warning;
+const FULL_CHANCE_PCT = advanced.chance.fullPct;
 const collapsedTriggers = new Set();
 const openAdvancedTriggers = new Set();
 
-const HP_PCT_CHOICES = Object.freeze([25, 40, 50, 60, 75].map((pct) => ({ value: pct, label: `${pct}%` })));
-const EVERY_NTH_CHOICES = Object.freeze([2, 3, 4, 5, 6].map((n) => ({ value: n, label: `Every ${n} cards` })));
+const HP_PCT_CHOICES = Object.freeze(
+    presetChoices.hpPct.map((pct) => (
+        {
+            value: pct,
+            label: triggerWords('pctLabel', { pct }),
+        }
+    )),
+);
+const EVERY_NTH_CHOICES = Object.freeze(
+    presetChoices.everyNth.map((n) => (
+        {
+            value: n,
+            label: triggerWords('everyNthLabel', { n }),
+        }
+    )),
+);
 
 function triggerWords(wordId, wordTokens)
 {
@@ -156,17 +182,20 @@ function limitSummaryText(row)
     const { mode, perTurn, perCombat } = row.limit;
     if (mode === cadenceModes.perTurn)
     {
-        return `${perTurn}/turn`;
+        return triggerWords('summaryPerTurn', { count: perTurn });
     }
     if (mode === cadenceModes.perCombat)
     {
-        return `${perCombat}/combat`;
+        return triggerWords('summaryPerCombat', { count: perCombat });
     }
     if (mode === cadenceModes.both)
     {
-        return `${perTurn}/turn · ${perCombat}/combat`;
+        return triggerWords('summaryBoth', {
+            turn: perTurn,
+            combat: perCombat,
+        });
     }
-    return 'Unlimited';
+    return triggerWords('summaryUnlimited');
 }
 
 function cpBadge(row)
@@ -175,10 +204,15 @@ function cpBadge(row)
     {
         return null;
     }
-    const sign = row.cpDelta > 0 ? '+' : '';
-    const text = `${sign}${row.cpDelta} CP`;
-    const node = El(tags.span, 'trigger-cp-badge', text);
-    node.title = 'Estimated CP contribution of this trigger (scaled by event frequency, limit, conditions, and chance)';
+    const sign = row.cpDelta > 0
+        ? '+'
+        : '';
+    const text = triggerWords('cpBadgeText', {
+        sign,
+        cp: row.cpDelta,
+    });
+    const node = El(tags.span, triggerClasses.cpBadge, text);
+    node.title = triggerWords('cpBadgeTip');
     return node;
 }
 
@@ -275,7 +309,7 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
     const leftGroup = El(tags.div, 'trigger-when-lead');
     const collapseBtn = actionIconButton(
         isCollapsed ? COLLAPSED_GLYPH : EXPANDED_GLYPH,
-        isCollapsed ? 'Expand trigger' : 'Collapse trigger',
+        isCollapsed ? triggerWords('expandTrigger') : triggerWords('collapseTrigger'),
         toggleCollapse,
         'trigger-collapse-btn',
     );
@@ -284,19 +318,28 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
     center.append(eventButton(binding, row));
     if (isCollapsed)
     {
-        const countWord = row.effects.length === 1 ? '1 effect' : `${row.effects.length} effects`;
+        const countWord = row.effects.length === 1
+            ? triggerWords('effectCountOne')
+            : triggerWords('effectCountMany', { count: row.effects.length });
         const metaParts = [countWord];
         if (row.conditions?.length)
         {
-            const combo = row.conditions.length > 1 ? ` (${row.combinator === 'any' ? 'ANY' : 'ALL'})` : '';
-            metaParts.push(`${row.conditions.length} IF${combo}`);
+            const combo = row.conditions.length > 1
+                ? (row.combinator === filterPredicates.any
+                    ? triggerWords('summaryAny')
+                    : triggerWords('summaryAll'))
+                : '';
+            metaParts.push(triggerWords('summaryIf', {
+                count: row.conditions.length,
+                combo,
+            }));
         }
-        if (row.advanced?.chancePct < 100)
+        if (row.advanced?.chancePct < FULL_CHANCE_PCT)
         {
-            metaParts.push(`${row.advanced.chancePct}%`);
+            metaParts.push(triggerWords('summaryChance', { pct: row.advanced.chancePct }));
         }
         metaParts.push(limitSummaryText(row));
-        center.append(El(tags.span, 'trigger-collapsed-meta', metaParts.join(' · ')));
+        center.append(El(tags.span, triggerClasses.collapsedMeta, metaParts.join(triggerWords('summarySeparator'))));
     }
     section.append(
         leftGroup,
@@ -913,17 +956,18 @@ function runWarningFix(binding, row, fix)
     {
         return;
     }
-    if (fix.action === 'addEffect')
+    const { actions } = warningConfig;
+    if (fix.action === actions.addEffect)
     {
         binding.edit((def) => AddTriggerEffect(def, row.index, fix.featureValue));
         return;
     }
-    if (fix.action === 'setTarget')
+    if (fix.action === actions.setTarget)
     {
         binding.edit((def) => SetTriggerTarget(def, row.index, fix.doIndex, fix.target));
         return;
     }
-    if (fix.action === 'setField')
+    if (fix.action === actions.setField)
     {
         binding.edit((def) => SetTriggerEffectField(def, row.index, fix.doIndex, fix.field, fix.value));
     }
@@ -935,14 +979,14 @@ function warningsBanner(binding, row)
     {
         return null;
     }
-    const wrap = El(tags.div, 'trigger-warnings');
+    const wrap = El(tags.div, triggerClasses.warnings);
     for (const warning of row.warnings)
     {
-        const line = El(tags.div, 'trigger-warning-row');
-        line.append(El(tags.span, 'trigger-warning-text', `⚠ ${warning.message}`));
+        const line = El(tags.div, triggerClasses.warningRow);
+        line.append(El(tags.span, triggerClasses.warningText, `${WARNING_GLYPH} ${warning.message}`));
         if (warning.fixLabel && warning.fix)
         {
-            const fixBtn = El(tags.button, 'trigger-warning-fix', warning.fixLabel);
+            const fixBtn = El(tags.button, triggerClasses.warningFix, warning.fixLabel);
             fixBtn.type = 'button';
             fixBtn.addEventListener(DomEvent.Click, (event) =>
             {
@@ -962,21 +1006,21 @@ function previewFooter(row)
     {
         return null;
     }
-    const footer = El(tags.div, 'trigger-preview-line', row.previewText);
-    footer.title = 'Live auto-generated sentence for this trigger';
+    const footer = El(tags.div, triggerClasses.previewLine, row.previewText);
+    footer.title = triggerWords('previewFooterTip');
     return footer;
 }
 
 function triggerBlock(binding, row, totalTriggers)
 {
-    const block = El(tags.div, 'trigger-block');
+    const block = El(tags.div, triggerClasses.block);
     block.dataset[attributes.trigger] = String(row.index);
     const key = triggerUiKey(binding, row.index);
     const renderInside = () =>
     {
         const isCollapsed = collapsedTriggers.has(key);
         const advOpen = openAdvancedTriggers.has(key);
-        block.classList.toggle('is-collapsed', isCollapsed);
+        block.classList.toggle(triggerClasses.collapsed, isCollapsed);
         const parts = [
             whenSection(binding, row, totalTriggers, isCollapsed, () =>
             {
@@ -1041,7 +1085,7 @@ function openTemplatesPicker(anchor, binding)
                 [tokens.name]: picked?.label || templateId,
             }));
         },
-        { placeholder: 'Search trigger templates…' },
+        { placeholder: triggerWords('searchTemplates') },
     );
 }
 
@@ -1056,16 +1100,16 @@ function customTextSyncNotice(binding)
     {
         return null;
     }
-    const bar = El(tags.div, 'trigger-custom-text-notice');
-    bar.append(El(tags.span, 'trigger-custom-text-msg', 'Card text is Custom — triggers will not auto-write to CARD TEXT.'));
-    const btn = El(tags.button, 'trigger-custom-text-btn', 'Switch to Auto');
+    const bar = El(tags.div, triggerClasses.customTextNotice);
+    bar.append(El(tags.span, triggerClasses.customTextMsg, triggerWords('customTextNotice')));
+    const btn = El(tags.button, triggerClasses.customTextBtn, triggerWords('switchToAuto'));
     btn.type = 'button';
-    btn.title = 'Switch CARD TEXT to Auto so trigger sentences appear automatically';
+    btn.title = triggerWords('switchToAutoTip');
     btn.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         SetAutoText(record.id, true);
-        binding.announce('Switched Card text to Auto.');
+        binding.announce(triggerWords('switchedToAuto'));
     });
     bar.append(btn);
     return bar;
@@ -1073,20 +1117,20 @@ function customTextSyncNotice(binding)
 
 function footerAddBar(binding)
 {
-    const bar = El(tags.div, 'trigger-footer-bar');
+    const bar = El(tags.div, triggerClasses.footerBar);
     const addBtn = ValueButton(
         triggerWords(wordIds.add),
         triggerWords(wordIds.addTip),
         (anchor) => openAddTriggerPicker(anchor, binding),
     );
-    addBtn.classList.add('trigger-ctl', 'trigger-add-footer');
+    addBtn.classList.add(triggerClasses.ctl, triggerClasses.addFooter);
     const tplBtn = ValueButton(
-        'Templates',
-        'Insert a ready-made trigger recipe in 1 click',
+        triggerWords('templatesLabel'),
+        triggerWords('templatesTip'),
         (anchor) => openTemplatesPicker(anchor, binding),
         true,
     );
-    tplBtn.classList.add('trigger-ctl', 'trigger-templates-btn');
+    tplBtn.classList.add(triggerClasses.ctl, triggerClasses.templatesBtn);
     bar.append(addBtn, tplBtn);
     return bar;
 }

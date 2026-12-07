@@ -2,6 +2,7 @@
 // WHEN (event), IF (conditions & tag filters), LIMIT (cadence + counts), and DO (effects with
 // full op-specific parameter metadata). Reads the record and changes nothing.
 import { VOCAB_KINDS, VocabWords } from '../../../../../src/model/ruleVocab.js';
+import { StudioText } from '../../../studioText.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
 import { AttributeEntries, AttributeLabel, CardLabel, StanceEntries, StanceLabel } from '../../dynamicChoices.js';
@@ -334,35 +335,29 @@ function triggerCpDelta(def, index)
     }
 }
 
-const UNTARGETED_EVENTS = new Set([
-    'playerTurnStart',
-    'playerTurnEnd',
-    'ownerTurnStart',
-    'ownerTurnEnd',
-    'enemyTurnStart',
-    'enemyTurnEnd',
-    'blockGained',
-    'healed',
-    'manaRestored',
-    'staminaRestored',
-    'stanceEntered',
-    'stanceExited',
-    'cardDiscarded',
-    'cardExhausted',
-    'cardDrawn',
-]);
+const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents);
+const { warningConfig } = triggersSection;
+
+function warningWords(key, tokens)
+{
+    return StudioText(`${triggersSection.textPath}.warnings.${key}`, tokens);
+}
 
 function warningsOf(trigger)
 {
     const warnings = [];
     const effectsList = trigger.do || [];
+    const { codes, actions } = warningConfig;
     if (!effectsList.length)
     {
         warnings.push({
-            code: 'emptyEffects',
-            message: 'No effects configured — this trigger does nothing when it fires.',
-            fixLabel: '+ Add Block 5',
-            fix: { action: 'addEffect', featureValue: 'effect:block' },
+            code: codes.emptyEffects,
+            message: warningWords('emptyEffects'),
+            fixLabel: warningWords('emptyEffectsFix'),
+            fix: {
+                action: actions.addEffect,
+                featureValue: warningConfig.defaultEffect,
+            },
         });
     }
     const attributes = AttributeEntries();
@@ -371,26 +366,37 @@ function warningsOf(trigger)
     const stanceIds = new Set(stances.map((entry) => entry.id));
     effectsList.forEach((effect, doIndex) =>
     {
-        if (UNTARGETED_EVENTS.has(trigger.on) && effect.target === 'enemy')
+        if (UNTARGETED_EVENTS.has(trigger.on) && effect.target === warningConfig.enemyTarget)
         {
             warnings.push({
-                code: 'untargetedEnemy',
-                message: 'This event has no target enemy — "Enemy" target will miss.',
-                fixLabel: 'Use Random Enemy',
-                fix: { action: 'setTarget', doIndex, target: 'randomEnemy' },
+                code: codes.untargetedEnemy,
+                message: warningWords('untargetedEnemy'),
+                fixLabel: warningWords('untargetedEnemyFix'),
+                fix: {
+                    action: actions.setTarget,
+                    doIndex,
+                    target: warningConfig.fallbackEnemyTarget,
+                },
             });
         }
         if (effect.op === CHANGE_ATTRIBUTE_OP && (!effect.attribute || !attrIds.has(effect.attribute)))
         {
             const firstAttr = attributes[0];
             warnings.push({
-                code: 'missingAttribute',
+                code: codes.missingAttribute,
                 message: effect.attribute
-                    ? `Unknown attribute "${effect.attribute}" (not in attributes.json).`
-                    : 'Missing attribute on Gain / Change Attribute.',
-                fixLabel: firstAttr ? `Use ${firstAttr.label || firstAttr.id}` : null,
+                    ? warningWords('missingAttribute', { name: effect.attribute })
+                    : warningWords('missingAttributeEmpty'),
+                fixLabel: firstAttr
+                    ? warningWords('missingAttributeFix', { name: firstAttr.label || firstAttr.id })
+                    : null,
                 fix: firstAttr
-                    ? { action: 'setField', doIndex, field: 'attribute', value: firstAttr.id }
+                    ? {
+                        action: actions.setField,
+                        doIndex,
+                        field: warningConfig.attributeField,
+                        value: firstAttr.id,
+                    }
                     : null,
             });
         }
@@ -398,13 +404,20 @@ function warningsOf(trigger)
         {
             const firstStance = stances[0];
             warnings.push({
-                code: 'missingStance',
+                code: codes.missingStance,
                 message: effect.stance
-                    ? `Unknown stance "${effect.stance}".`
-                    : 'Missing stance on Enter Stance.',
-                fixLabel: firstStance ? `Use ${firstStance.name || firstStance.id}` : null,
+                    ? warningWords('missingStance', { name: effect.stance })
+                    : warningWords('missingStanceEmpty'),
+                fixLabel: firstStance
+                    ? warningWords('missingStanceFix', { name: firstStance.name || firstStance.id })
+                    : null,
                 fix: firstStance
-                    ? { action: 'setField', doIndex, field: 'stance', value: firstStance.id }
+                    ? {
+                        action: actions.setField,
+                        doIndex,
+                        field: warningConfig.stanceField,
+                        value: firstStance.id,
+                    }
                     : null,
             });
         }
