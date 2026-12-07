@@ -7,6 +7,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
+import { MakeReorderable } from '../kit/reorder.js';
 import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEditAsync, RevertEdit } from './codeApply.js';
@@ -64,6 +65,7 @@ import {
     IsDirty,
     IsPreview,
     KeepBase,
+    MoveTab,
     OpenTabs,
     PinTab,
     ProblemOf,
@@ -189,6 +191,7 @@ function buildTab(file)
         label: tabLabel(file),
         title: file.path,
         active: file.path === ActiveTab()?.path,
+        data: { [explorer.attributes.path]: file.path },
         onSelect: () => ActivateTab(file.path),
         onClose: () => RequestCloseTab(file),
         extra: (tab) => markPreview(tab, file),
@@ -278,6 +281,11 @@ function buildTabs()
 {
     const bar = El(tags.div, classes.codeTabs);
     OpenTabs().forEach((file) => bar.append(buildTab(file)));
+    MakeReorderable(bar, {
+        itemSelector: explorer.selectors.codeTab,
+        axis: explorer.reorderAxis,
+        onMove: (from, to) => MoveTab(from, to),
+    });
     const toggle = buildDiffToggle();
     if (toggle)
     {

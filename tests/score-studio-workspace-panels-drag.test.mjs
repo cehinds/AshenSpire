@@ -1195,6 +1195,20 @@ test('a drop on a well strip takes the slot under the pointer', () =>
     });
 });
 
+test('reordering a well tab right or left within the same group lands at the exact slot', () =>
+{
+    const panels = DefaultPanels();
+    MoveTo(panels, 'K', { type: 'well', group: 'g1', slot: 1 });
+    MoveTo(panels, 'J', { type: 'well', group: 'g1', slot: 2 });
+    assert.deepEqual(panels.well.root.tabs, ['gallery', 'K', 'J']);
+    // Drag K (index 1) past J (slot 3 -> lands after J at index 2).
+    MoveTo(panels, 'K', { type: 'well', group: 'g1', slot: 3 });
+    assert.deepEqual(panels.well.root.tabs, ['gallery', 'J', 'K']);
+    // Drag K (index 2) before J (slot 1 -> lands before J at index 1).
+    MoveTo(panels, 'K', { type: 'well', group: 'g1', slot: 1 });
+    assert.deepEqual(panels.well.root.tabs, ['gallery', 'K', 'J']);
+});
+
 test('a drop on a well guide splits the group on that side', () =>
 {
     withKitDom((dom) =>

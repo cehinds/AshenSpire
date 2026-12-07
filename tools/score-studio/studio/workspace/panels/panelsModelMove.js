@@ -7,7 +7,7 @@ import {
     PackDock,
     RememberDockedPlace,
 } from './panelsModelDocks.js';
-import { AddToWell, GalleryGroupId, SplitWell } from './panelsModelWell.js';
+import { AddToWell, GalleryGroupId, GroupById, SplitWell } from './panelsModelWell.js';
 import { SplitBeside } from './panelsModelSplits.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import {
@@ -22,6 +22,7 @@ import {
     DropTypes,
     HasPrefix,
     Ids,
+    ONE,
     PaneConfig,
     ZERO,
 } from './panelsShared.js';
@@ -52,11 +53,21 @@ function moveWholeDock(panels, id, target)
 
 function moveToWell(panels, id, target)
 {
+    const sameGroup = target.type === DropTypes.well && target.group
+        ? GroupById(panels, target.group)
+        : null;
+    const inSameGroup = Boolean(sameGroup && sameGroup.tabs.includes(id));
+    const previousSlot = inSameGroup
+        ? sameGroup.tabs.indexOf(id)
+        : ZERO;
+    const adjustedSlot = inSameGroup && target.slot !== undefined && target.slot > previousSlot
+        ? target.slot - ONE
+        : target.slot;
     Detach(panels, id);
     NormalizeTabGroups(panels);
     if (target.type === DropTypes.well)
     {
-        AddToWell(panels, id, target.group, target.slot);
+        AddToWell(panels, id, target.group, adjustedSlot);
         return;
     }
     SplitWell(panels, id, target.side, target.group);
