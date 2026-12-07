@@ -34,6 +34,8 @@
   border: 1px solid var(--red);
   border-radius: var(--radius);
   box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+  user-select: text;
+  -webkit-user-select: text;
 }
 .studio-boot-state.is-error .studio-boot-title { color: var(--red); }
 .studio-boot-message {
@@ -50,6 +52,67 @@
   word-break: break-word;
   max-height: 180px;
   overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
 }
-.studio-boot-actions { display: flex; gap: 8px; margin-top: 4px; }
-.studio-boot-reload { padding: 0 14px; font-weight: 600; }
+.studio-boot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.studio-boot-reload,
+.studio-boot-copy { padding: 0 14px; font-weight: 600; }
+
+/* Every error surface and command log must stay highlightable and copyable. */
+.validation-banner,
+.validation-banner *,
+.debug-log-fallback,
+.debug-log-fallback pre,
+.studio-toast-item,
+.toast,
+.result-row,
+[role="alert"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.validation-banner .vb-actions,
+.debug-log-fallback .vb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.debug-log-fallback {
+  position: fixed;
+  inset: auto 16px 16px 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  padding: 12px 14px;
+  background: var(--panel, #14171f);
+  border: 1px solid var(--red, #d4622e);
+  border-radius: var(--radius, 6px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .65);
+}
+.debug-log-fallback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.debug-log-fallback-head .vb-actions { margin-top: 0; }
+.debug-log-fallback .debug-log-body {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--bg, #0d0f14);
+  border: 1px solid var(--line, #2a2f3d);
+  border-radius: var(--radius, 6px);
+  color: var(--fg, #e6e8ef);
+  font: 12px/1.45 var(--mono, monospace);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+  max-height: 36vh;
+}
+.toast.is-error { border-color: var(--red); }
+.toast-copy { margin-left: 4px; }
+.result-row .error-copy-btn { margin-left: auto; flex: none; }

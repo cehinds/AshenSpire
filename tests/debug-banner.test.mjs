@@ -42,7 +42,7 @@ globalThis.window = {
 };
 
 const { consoleRecorder, consoleLogText } = await import('../src/ui/consoleLog.js');
-const { isBenignPageNotice, getEntries } = await import('../src/ui/debuglog.js');
+const { isBenignPageNotice, getEntries, openDebugLog } = await import('../src/ui/debuglog.js');
 
 const fire = (message, extra = {}) => {
   for (const fn of listeners.get('error') || []) fn({ message, ...extra });
@@ -120,4 +120,23 @@ test('unhandled promise trace reaches both logs and export without a second stac
   assert.match(consoleRecorder.getEntries().at(-1).text, /Unhandled promise rejection: promise stack marker/);
   assert.match(consoleLogText(), /at asyncAction \(combat.js:321:4\)/);
   assert.match(getEntries().at(-1).detail, /at asyncAction \(combat.js:321:4\)/);
+});
+
+test('failure banner and bare command log both expose Copy buttons and selectable text', () => {
+  const raised = banners();
+  assert.ok(raised.length >= 1);
+  const findByClass = (node, cls) => {
+    const hits = [];
+    if (String(node.className || '').split(/\s+/).includes(cls)) hits.push(node);
+    for (const child of node.children || []) hits.push(...findByClass(child, cls));
+    return hits;
+  };
+  assert.equal(findByClass(raised[0], 'vb-copy').length, 1, 'failure banner has a Copy button');
+  assert.equal(findByClass(raised[0], 'vb-log').length, 1, 'failure banner has a Command log button');
+
+  const panel = openDebugLog();
+  assert.ok(panel, 'bare command log returns its panel');
+  assert.equal(findByClass(panel, 'vb-copy').length, 1, 'bare command log has a Copy button');
+  assert.equal(findByClass(panel, 'vb-close').length, 1, 'bare command log has a Close button');
+  assert.equal(findByClass(panel, 'debug-log-body').length, 1, 'bare command log renders the selectable pre body');
 });

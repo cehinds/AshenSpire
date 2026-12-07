@@ -1217,11 +1217,51 @@
         hint.textContent = 'Check the browser console for details, then reload.';
         var actions = document.createElement('div');
         actions.className = 'studio-boot-actions';
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'ctl studio-boot-copy';
+        copyBtn.textContent = 'Copy error';
+        copyBtn.addEventListener('click', function () {
+          var fullText = title + '\n' + detail;
+          var done = function (ok) {
+            if (!ok) return;
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy error'; }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullText).then(function () { done(true); }, function () {
+              var area = document.createElement('textarea');
+              area.value = fullText;
+              area.setAttribute('readonly', '');
+              area.style.position = 'fixed';
+              area.style.opacity = '0';
+              document.body.appendChild(area);
+              area.select();
+              var copied = false;
+              try { copied = document.execCommand('copy'); } catch (e) {}
+              area.remove();
+              done(copied);
+            });
+          } else {
+            var area = document.createElement('textarea');
+            area.value = fullText;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (e) {}
+            area.remove();
+            done(copied);
+          }
+        });
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ctl studio-boot-reload';
         btn.textContent = 'Reload';
         btn.addEventListener('click', function () { location.reload(); });
+        actions.appendChild(copyBtn);
         actions.appendChild(btn);
         card.appendChild(head);
         card.appendChild(msg);

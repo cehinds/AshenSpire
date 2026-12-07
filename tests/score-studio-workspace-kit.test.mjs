@@ -535,6 +535,13 @@ test('the Studio toast draws in the workspace stack while the workspace frame is
         StudioToast('again');
         ClearToasts();
         assert.equal(frame.querySelector('.toast-stack').children.length, 0);
+
+        StudioToast('something broke', { tone: 'error', durationMs: 0 });
+        const errToast = frame.querySelector('.toast-stack').children[0];
+        assert.equal(errToast.getAttribute('role'), 'alert');
+        assert.ok(errToast.classList.contains('is-error'));
+        assert.ok(errToast.querySelector('.toast-copy'), 'error toast includes a Copy button');
+        ClearToasts();
     }
     finally
     {

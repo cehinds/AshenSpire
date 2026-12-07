@@ -45,6 +45,11 @@
     "moreTip": "More output actions.",
     "clear": "Clear",
     "clearTip": "Clear the console.",
+    "copy": "Copy",
+    "copyTip": "Copy this error to the clipboard.",
+    "copyAll": "Copy all",
+    "copyAllTip": "Copy all shown lines to the clipboard.",
+    "copied": "Copied",
     "noErrors": "No errors or warnings."
   },
   "output": {
