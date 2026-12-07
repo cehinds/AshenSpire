@@ -1,47 +1,53 @@
-// tools/score-studio/studio/kit/systemsChrome.js — shared HTML partials for Dynamic Systems
-// Studio toolbars, badges, subtabs, and checkbox controls using `studioText/systemsStudio.json`
-// and `kit/systemsStudio.json`.
-import { EscapeHtml } from '../studioCore.js';
+// tools/score-studio/studio/kit/systemsChrome.js — shared HTML chrome helpers composed from
+// standalone MVC partial view components (`kit/components/*`) and `studioText/systemsStudio.json`.
 import systemsConfig from './systemsStudio.json' with { type: 'json' };
 import { SystemsText } from './systemsText.js';
+import {
+    BadgeHtml,
+    ButtonHtml,
+    CheckboxHtml,
+    JoinHtml,
+    OptionHtml,
+    SubtabStripHtml,
+} from './components/index.js';
 
 const { chrome } = systemsConfig;
 
-/** Renders an Unsaved / Synced status badge from `systemsStudio.json`. */
+/** Renders an Unsaved / Synced status badge via the standalone `_Badge.html` partial. */
 export function SystemsSyncBadgeHtml(dirty)
 {
-    const badgeClass = dirty
+    const tone = dirty
         ? chrome.badgeWarnClass
         : chrome.badgeOkClass;
     const labelKey = dirty
         ? 'common.unsaved'
         : 'common.synced';
-    const label = EscapeHtml(SystemsText(labelKey));
-    return `<span class="sys-badge ${badgeClass}">${label}</span>`;
+    return BadgeHtml({
+        label: SystemsText(labelKey),
+        tone,
+    });
 }
 
-/** Renders Undo and Redo toolbar icon buttons from `systemsStudio.json`. */
+/** Renders Undo and Redo toolbar icon buttons via the standalone `_Button.html` partial. */
 export function SystemsHistoryButtonsHtml({ prefix, canUndo, canRedo })
 {
-    const undoDisabled = canUndo
-        ? ''
-        : chrome.attrDisabled;
-    const redoDisabled = canRedo
-        ? ''
-        : chrome.attrDisabled;
-    const undoTip = EscapeHtml(SystemsText('common.undoTip'));
-    const undoGlyph = EscapeHtml(SystemsText('common.undoGlyph'));
-    const redoTip = EscapeHtml(SystemsText('common.redoTip'));
-    const redoGlyph = EscapeHtml(SystemsText('common.redoGlyph'));
-    return [
-        `<button id="${prefix}-undo" class="s-btn s-btn-sm" type="button"`,
-        ` title="${undoTip}"${undoDisabled}>${undoGlyph}</button>`,
-        `<button id="${prefix}-redo" class="s-btn s-btn-sm" type="button"`,
-        ` title="${redoTip}"${redoDisabled}>${redoGlyph}</button>`,
-    ].join('');
+    return JoinHtml([
+        ButtonHtml({
+            id: `${prefix}-undo`,
+            label: SystemsText('common.undoGlyph'),
+            title: SystemsText('common.undoTip'),
+            disabled: !canUndo,
+        }),
+        ButtonHtml({
+            id: `${prefix}-redo`,
+            label: SystemsText('common.redoGlyph'),
+            title: SystemsText('common.redoTip'),
+            disabled: !canRedo,
+        }),
+    ]);
 }
 
-/** Renders a labeled checkbox toggle control from `systemsStudio.json`. */
+/** Renders a labeled checkbox toggle control via the standalone `_Checkbox.html` partial. */
 export function SystemsCheckboxHtml({
     id,
     checked,
@@ -49,45 +55,30 @@ export function SystemsCheckboxHtml({
     titleKey = null,
 })
 {
-    const checkedAttr = checked
-        ? chrome.attrChecked
-        : '';
-    const titleAttr = titleKey
-        ? ` title="${EscapeHtml(SystemsText(titleKey))}"`
-        : '';
-    const label = EscapeHtml(SystemsText(labelKey));
-    return [
-        `<label class="studio-check"${titleAttr}>`,
-        `<input id="${id}" type="checkbox"${checkedAttr} /> ${label}`,
-        '</label>',
-    ].join('');
+    return CheckboxHtml({
+        id,
+        checked,
+        label: SystemsText(labelKey),
+        title: titleKey ? SystemsText(titleKey) : null,
+    });
 }
 
-/** Renders a row of Studio subtab buttons from `systemsStudio.json`. */
+/** Renders a row of Studio subtab buttons via the standalone `SubtabStripHtml` component. */
 export function SystemsSubtabsHtml(items, activeTab)
 {
-    return items
-        .map(item =>
-        {
-            const activeClass = activeTab === item.tab
-                ? chrome.activeSubtabClass
-                : '';
-            const label = EscapeHtml(SystemsText(item.labelKey, item.tokens));
-            return [
-                `<button id="${item.id}" class="sys-subtab${activeClass}"`,
-                ` type="button">${label}</button>`,
-            ].join('');
-        })
-        .join('');
+    return SubtabStripHtml({
+        items,
+        activeTab,
+        resolveLabel: item => SystemsText(item.labelKey, item.tokens),
+    });
 }
 
-/** Renders a single `<option>` element with safe escaping and selected state. */
+/** Renders a single `<option>` element via the standalone `_Option.html` partial. */
 export function SystemsOptionHtml(value, label, isSelected)
 {
-    const selectedAttr = isSelected
-        ? chrome.attrSelected
-        : '';
-    const safeVal = EscapeHtml(value);
-    const safeLabel = EscapeHtml(label);
-    return `<option value="${safeVal}"${selectedAttr}>${safeLabel}</option>`;
+    return OptionHtml({
+        value,
+        label,
+        selected: isSelected,
+    });
 }

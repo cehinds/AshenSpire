@@ -105,6 +105,8 @@
     "alignMarginPx": 16,
     "zStep": 10,
     "dragThresholdPx": 2,
+    "jsonEditorRows": 18,
+    "apiScriptRows": 6,
     "underlayBasePath": "../../index.html"
   },
   "screenShotMap": {

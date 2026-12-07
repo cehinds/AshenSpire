@@ -8,6 +8,7 @@ import { EvaluateFormula } from './formulaEngine.js';
 const {
     flags: LEVEL_FLAGS,
     formulas: LEVEL_FORMULAS,
+    crBreakdownKeys: BREAKDOWN_KEYS,
 } = levelsConfig;
 
 export const PROGRESSION_MODES = Object.freeze([
@@ -257,56 +258,56 @@ export function ComputeEnemyCR(
 
     const breakdown = [
         {
-            key: 'hp',
+            key: BREAKDOWN_KEYS.hp,
             label: labels.hp,
             raw: effectiveHp,
             weight: weights.hpWeight,
             contribution: effectiveHp * weights.hpWeight,
         },
         {
-            key: 'poise',
+            key: BREAKDOWN_KEYS.poise,
             label: labels.poise,
             raw: poise,
             weight: weights.poiseWeight,
             contribution: poise * weights.poiseWeight,
         },
         {
-            key: 'attributes',
+            key: BREAKDOWN_KEYS.attributes,
             label: labels.attributes,
             raw: attrTotal,
             weight: weights.attributeWeight,
             contribution: attrTotal * weights.attributeWeight,
         },
         {
-            key: 'damage',
+            key: BREAKDOWN_KEYS.damage,
             label: labels.damage,
             raw: roundTenth(effectiveDmg),
             weight: weights.damageWeight,
             contribution: effectiveDmg * weights.damageWeight,
         },
         {
-            key: 'block',
+            key: BREAKDOWN_KEYS.block,
             label: labels.block,
             raw: roundTenth(effectiveBlk),
             weight: weights.blockWeight,
             contribution: effectiveBlk * weights.blockWeight,
         },
         {
-            key: 'status',
+            key: BREAKDOWN_KEYS.status,
             label: labels.status,
             raw: roundTenth(moves.avgStatus),
             weight: weights.statusWeight,
             contribution: moves.avgStatus * weights.statusWeight,
         },
         {
-            key: 'deckCp',
+            key: BREAKDOWN_KEYS.deckCp,
             label: labels.deckCp,
             raw: roundTenth(deckCp),
             weight: weights.deckCpWeight,
             contribution: deckCp * weights.deckCpWeight,
         },
         {
-            key: 'traits',
+            key: BREAKDOWN_KEYS.traits,
             label: labels.traits,
             raw: traitCount,
             weight: weights.traitWeight,

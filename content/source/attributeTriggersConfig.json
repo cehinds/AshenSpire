@@ -10,6 +10,7 @@
     "yes": true,
     "no": false
   },
+  "emptyString": "",
   "rngStream": "misc",
   "events": [
     "cardPlayed",

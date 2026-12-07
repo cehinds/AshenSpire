@@ -9,6 +9,14 @@
     "yes": true,
     "no": false
   },
+  "tokens": {
+    "empty": "",
+    "commaSpaced": ", ",
+    "semicolonSpaced": "; ",
+    "screensRoot": "screens",
+    "componentsRoot": "components",
+    "screenLayoutsRoot": "screenLayouts"
+  },
   "defaultBreakpoint": "desktop",
   "defaultPaddingPx": 8,
   "minResizePx": 32,

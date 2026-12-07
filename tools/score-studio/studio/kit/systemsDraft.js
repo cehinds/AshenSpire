@@ -5,6 +5,7 @@ import systemsConfig from './systemsStudio.json' with { type: 'json' };
 const {
     numbers: SYS_NUMS,
     flags: SYS_FLAGS,
+    tokens: SYS_TOKENS,
 } = systemsConfig;
 const STORAGE_PREFIX = systemsConfig.draftStoragePrefix;
 const UNDO_KEY = systemsConfig.shortcuts.undoKey;
@@ -101,7 +102,7 @@ function isTextEntryElement(element)
     }
     if (TEXT_INPUT_TAGS.has(element.tagName))
     {
-        const type = String(element.type || '').toLowerCase();
+        const type = String(element.type || SYS_TOKENS.empty).toLowerCase();
         return !NON_TEXT_INPUT_TYPES.has(type);
     }
     return SYS_FLAGS.no;
@@ -115,7 +116,10 @@ function isPanelVisible(panelId)
         return SYS_FLAGS.no;
     }
     const style = globalThis.getComputedStyle?.(panel);
-    if (style && (style.display === 'none' || style.visibility === 'hidden'))
+    const isHiddenStyle = style
+        && (style.display === SYS_TOKENS.displayNone
+            || style.visibility === SYS_TOKENS.visibilityHidden);
+    if (isHiddenStyle)
     {
         return SYS_FLAGS.no;
     }
@@ -143,7 +147,7 @@ export function BindSystemsUndoShortcuts(panelId, { onUndo, onRedo })
         {
             return;
         }
-        const key = String(event.key || '').toLowerCase();
+        const key = String(event.key || SYS_TOKENS.empty).toLowerCase();
         if (key !== UNDO_KEY && key !== REDO_KEY)
         {
             return;

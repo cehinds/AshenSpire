@@ -10,6 +10,9 @@ import {
     GetPathConfig,
     GetRebuildCommands,
     GetRepoPath,
+    PATH_TOKENS,
+    REBUILD_DOMAIN_KEYS,
+    REPO_PATH_KEYS,
 } from '../src/model/pathRegistry.js';
 
 const {
@@ -19,11 +22,11 @@ const {
 } = GetPathConfig();
 
 const REWARD_PATHS = Object.freeze({
-    balanceRewards: GetRepoPath('balanceRewards'),
-    coreRewards: GetRepoPath('coreRewards'),
-    moduleRewards: GetRepoPath('moduleRewardsDefaults'),
+    balanceRewards: GetRepoPath(REPO_PATH_KEYS.balanceRewards),
+    coreRewards: GetRepoPath(REPO_PATH_KEYS.coreRewards),
+    moduleRewards: GetRepoPath(REPO_PATH_KEYS.moduleRewardsDefaults),
 });
-const REBUILD_STEPS = GetRebuildCommands('rewards');
+const REBUILD_STEPS = GetRebuildCommands(REBUILD_DOMAIN_KEYS.rewards);
 
 function readJson(rootDir, relPath)
 {
@@ -84,7 +87,7 @@ export function SaveRewardsStudioConfig(
                 cwd: rootDir,
                 encoding: FILE_ENCODING,
             });
-            const stepName = args.join(' ');
+            const stepName = args.join(PATH_TOKENS.space);
             if (run.status === PATH_NUMS.zero)
             {
                 rebuilt.push(stepName);

@@ -136,7 +136,10 @@ export function MergeNumericValues(
     });
 }
 
-const CLEAN_SHORT_REGEX = new RegExp(attributeMigrationConfig.cleanShortPattern, 'g');
+const CLEAN_SHORT_REGEX = new RegExp(
+    attributeMigrationConfig.cleanShortPattern,
+    PATTERNS.globalFlag,
+);
 
 function statModFieldForAttr(attrDef)
 {
@@ -150,7 +153,7 @@ function statModFieldForAttr(attrDef)
     const raw = (
         attrDef.shortLabel || attrDef.id.slice(firstSliceIndex, shortLabelLength)
     ).toLowerCase();
-    const clean = raw.replace(CLEAN_SHORT_REGEX, '');
+    const clean = raw.replace(CLEAN_SHORT_REGEX, DELIMS.empty);
     const head = clean[capitalizeIndex].toUpperCase();
     return `${statModPrefix}${head}${clean.slice(capitalizeTailIndex)}`;
 }
@@ -176,7 +179,8 @@ function buildLookupTables(sourceAttributes, plan)
                 ? attr.order
                 : index + orderStep,
             disclosure: attr.disclosure || defaultDisclosure,
-            sense: String(attr.sense || '').trim() || `${attr.label || attr.id} attribute.`,
+            sense: String(attr.sense || DELIMS.empty).trim()
+                || `${attr.label || attr.id} attribute.`,
             ...(attr.icon ? { icon: attr.icon } : {}),
             ...(attr.color ? { color: attr.color } : {}),
             ...(Number.isFinite(attr.startingValue) ? { startingValue: attr.startingValue } : {}),
@@ -195,13 +199,13 @@ function buildLookupTables(sourceAttributes, plan)
     const newToGroup = new Map();
     for (const mapping of plan.mappings || [])
     {
-        const to = String(mapping.to || '').trim();
+        const to = String(mapping.to || DELIMS.empty).trim();
         if (!to || !targetById.has(to))
         {
             continue;
         }
         const fromList = (Array.isArray(mapping.from) ? mapping.from : [mapping.from])
-            .map(id => String(id || '').trim())
+            .map(id => String(id || DELIMS.empty).trim())
             .filter(Boolean);
         const policy = MERGE_POLICIES.includes(mapping.policy)
             ? mapping.policy
@@ -318,7 +322,7 @@ function migrateAttributeRecord(record, lookup, options = {})
             out[targetId] = defaultMissing;
             continue;
         }
-        if (entries.length === MIG_NUMS.one && group?.policy !== 'reset')
+        if (entries.length === MIG_NUMS.one && group?.policy !== POLICY_IDS.reset)
         {
             const firstVal = entries[MIG_NUMS.zero].value;
             out[targetId] = integer ? Math.round(firstVal) : firstVal;
@@ -326,7 +330,7 @@ function migrateAttributeRecord(record, lookup, options = {})
         }
         out[targetId] = MergeNumericValues(
             entries,
-            group?.policy || 'max',
+            group?.policy || attributeMigrationConfig.defaultPolicy,
             group?.weights,
             group?.defaultValue ?? defaultMissing,
             integer,
@@ -598,7 +602,7 @@ function migrateCardList(cards, lookup, entries)
                     if (oldDef && newDef && oldDef.label !== newDef.label)
                     {
                         next.textTemplate = next.textTemplate.replace(
-                            new RegExp(`\\b${oldDef.label}\\b`, 'g'),
+                            new RegExp(`\\b${oldDef.label}\\b`, PATTERNS.globalFlag),
                             newDef.label,
                         );
                     }
@@ -609,7 +613,7 @@ function migrateCardList(cards, lookup, entries)
                     if (shouldRenameShort)
                     {
                         next.textTemplate = next.textTemplate.replace(
-                            new RegExp(`\\b${oldDef.shortLabel}\\b`, 'g'),
+                            new RegExp(`\\b${oldDef.shortLabel}\\b`, PATTERNS.globalFlag),
                             newDef.shortLabel,
                         );
                     }
@@ -719,13 +723,17 @@ function stableJson(data)
     return `${JSON.stringify(data, null, MIG_NUMS.jsonIndent)}${DELIMS.lf}`;
 }
 
+const RESOLVED_CATEGORY_RULES = CATEGORY_RULES.map(rule => ({
+    category: rule.category,
+    files: new Set((rule.fileKeys || []).map(GetRepoPath)),
+    folderKeys: rule.folderKeys || [],
+}));
+
 function categoryForPath(path)
 {
-    for (const rule of CATEGORY_RULES)
+    for (const rule of RESOLVED_CATEGORY_RULES)
     {
-        const hasInclude = (rule.includes || []).some(token => path.includes(token));
-        const hasSuffix = (rule.endsWith || []).some(suffix => path.endsWith(suffix));
-        if (hasInclude || hasSuffix)
+        if (rule.files.has(path) || rule.folderKeys.some(key => PathInFolder(path, key)))
         {
             return rule.category;
         }
@@ -2199,9 +2207,9 @@ export function NormalizeMigrationPlan(
     let order = meta.initialOrder;
     for (const row of draft?.mappings || [])
     {
-        const targetId = String(row?.to || '')
+        const targetId = String(row?.to || DELIMS.empty)
             .trim()
-            .replace(ID_SANITIZE_REGEX, '');
+            .replace(ID_SANITIZE_REGEX, DELIMS.empty);
         if (!targetId || seen.has(targetId))
         {
             continue;
@@ -2213,7 +2221,7 @@ export function NormalizeMigrationPlan(
         const fallbackShort = targetId
             .slice(meta.firstSliceIndex, meta.shortLabelLength)
             .toUpperCase();
-        const fallbackSense = String(meta.senseTemplate || '')
+        const fallbackSense = String(meta.senseTemplate || DELIMS.empty)
             .replace(meta.senseIdToken, targetId);
         const paletteIdx = (order - meta.initialOrder) % palette.length;
         nextAttrs.push({

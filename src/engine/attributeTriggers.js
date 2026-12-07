@@ -7,6 +7,7 @@ import { attributeTriggersConfig } from '../content/generated/attributeTriggersC
 const {
     numbers: TRIG_NUMS,
     flags: TRIG_FLAGS,
+    emptyString: EMPTY_STR,
     formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
@@ -60,7 +61,7 @@ function normalizeCardType(card, event)
     return String(
         event?.cardType
         || card?.type
-        || '',
+        || EMPTY_STR,
     ).toLowerCase();
 }
 
@@ -94,7 +95,7 @@ function cardIsSpell(card, event)
             : tag?.id;
         return id === spellType
             || id === SPELL_DETECTION.magicSchool
-            || String(id || '').startsWith(SPELL_DETECTION.tagSchoolPrefix);
+            || String(id || EMPTY_STR).startsWith(SPELL_DETECTION.tagSchoolPrefix);
     });
 }
 
@@ -153,7 +154,7 @@ function matchesCondition(
             card?.combatProfile?.school
             || card?.school
             || card?.damageSchool
-            || '',
+            || EMPTY_STR,
         ).toLowerCase();
         if (school !== String(condition.school).toLowerCase())
         {

@@ -15,7 +15,8 @@
   },
   "extensions": {
     "json": ".json",
-    "csv": ".csv"
+    "csv": ".csv",
+    "html": ".html"
   },
   "prefixes": {
     "ignoredFile": "_",
@@ -25,6 +26,27 @@
   "patterns": {
     "safeFileId": "[^A-Za-z0-9_.-]",
     "safeBackupId": "[^A-Za-z0-9_-]"
+  },
+  "tokens": {
+    "empty": "",
+    "space": " ",
+    "semicolonSpaced": "; ",
+    "parentDir": "..",
+    "regexGlobalFlag": "g"
+  },
+  "messages": {
+    "unknownRepoPath": "Unknown repo path key '{key}' in studioPathRegistry.json",
+    "unknownRepoFolder": "Unknown repo folder key '{key}' in studioPathRegistry.json",
+    "unknownToolPath": "Unknown tool path key '{key}' in studioPathRegistry.json",
+    "unknownPathGroup": "Unknown path group '{key}' in studioPathRegistry.json",
+    "unknownFolderGroup": "Unknown folder group '{key}' in studioPathRegistry.json",
+    "unknownPathBundle": "Unknown path bundle '{key}' in studioPathRegistry.json",
+    "unknownRebuildDomain": "Unknown rebuild domain '{key}' in studioPathRegistry.json",
+    "missingBackupId": "Missing backupId",
+    "backupNotFound": "Backup '{key}' not found",
+    "uiContractValidationFailed": "UI contract validation failed: {detail}",
+    "keyPlaceholder": "{key}",
+    "detailPlaceholder": "{detail}"
   },
   "cliFlags": {
     "apply": "--apply",
@@ -73,7 +95,8 @@
     "moduleGearDefaults": "engine/modules/gear/defaults.json",
     "moduleRewardsDefaults": "engine/modules/rewards/defaults.json",
     "uiCommands": "engine/ui/commands.json",
-    "uiScreenLayouts": "content/config/ui/presentation/screenLayouts.json"
+    "uiScreenLayouts": "content/config/ui/presentation/screenLayouts.json",
+    "studioPartialsRegistry": "tools/score-studio/studio/kit/partials/partials.generated.json"
   },
   "folders": {
     "sourceCards": "content/source/cards",
@@ -84,7 +107,8 @@
     "uiHudLayoutDir": "content/hud-layout",
     "uiConfigRoot": "content/config/ui",
     "migrationBackupsDir": ".studio-projects/backups",
-    "featuresDir": "/features/"
+    "featuresDir": "/features/",
+    "studioPartialsDir": "tools/score-studio/studio/kit/partials"
   },
   "groups": {
     "actEnemyFiles": [

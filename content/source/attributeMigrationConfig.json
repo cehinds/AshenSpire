@@ -132,7 +132,8 @@
     "selfAttrMod": "^self\\.([a-z][A-Za-z0-9_]*)=([+-]?\\d+)$",
     "keyScanStrip": "[\"\\s:]",
     "requirementCsv": ",requirement:([a-zA-Z0-9_]+),",
-    "lineBreak": "\\r?\\n"
+    "lineBreak": "\\r?\\n",
+    "globalFlag": "g"
   },
   "skipLegacyScan": {
     "fileKeys": [
@@ -228,20 +229,53 @@
   "pathCategoryRules": [
     {
       "category": "attributes",
-      "includes": ["attributes.json", "derivedStatRules.json", "attributeRules.json"]
+      "fileKeys": [
+        "attributes",
+        "derivedStatRules",
+        "attributeRules",
+        "creationModes",
+        "coreStats"
+      ]
     },
     {
       "category": "cards",
-      "includes": ["Cards", "enemyCards"],
-      "endsWith": ["/cards.json"]
+      "fileKeys": [
+        "coreCards",
+        "coreEnemyCards",
+        "moduleCardsDefaults"
+      ],
+      "folderKeys": [
+        "sourceCards"
+      ]
     },
     {
       "category": "enemies",
-      "includes": ["Enemies", "/enemies/", "/characters/", "characters.json"]
+      "fileKeys": [
+        "act1Enemies",
+        "act2Enemies",
+        "act3Enemies",
+        "coreCharacters",
+        "moduleCharactersDefaults"
+      ],
+      "folderKeys": [
+        "coreCharactersDir",
+        "coreEnemiesDir"
+      ]
     },
     {
       "category": "equipment",
-      "includes": ["weapons.csv", "outfits.csv", "equip", "item", "gear", "Relics", "relics"]
+      "fileKeys": [
+        "weapons",
+        "outfits",
+        "equipmentRequirements",
+        "equipMods",
+        "equipmentTypes",
+        "itemProperties",
+        "itemUpgradeChanges",
+        "coreGear",
+        "coreEnemyRelics",
+        "moduleGearDefaults"
+      ]
     }
   ],
   "disclosure": "face",

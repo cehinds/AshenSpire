@@ -8,6 +8,7 @@
     "yes": true,
     "no": false
   },
+  "emptyString": "",
   "ops": {
     "const": "const",
     "var": "var",

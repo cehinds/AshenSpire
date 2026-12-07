@@ -18,6 +18,7 @@ export const UI_ANCHORS = uiLayoutApiConfig.anchors;
 const {
     numbers: UIL_NUMS,
     flags: UIL_FLAGS,
+    tokens: UIL_TOKENS,
     gridSnapPx: DEFAULT_GRID_SNAP,
     defaultBreakpoint: DEFAULT_BREAKPOINT,
     defaultPaddingPx: DEFAULT_PADDING_PX,
@@ -122,9 +123,9 @@ export function ValidateUiLayoutState({
     const errors = [];
     const warnings = [];
 
-    checkAsciiRecursive(screens, 'screens', errors);
-    checkAsciiRecursive(components, 'components', errors);
-    checkAsciiRecursive(screenLayouts, 'screenLayouts', errors);
+    checkAsciiRecursive(screens, UIL_TOKENS.screensRoot, errors);
+    checkAsciiRecursive(components, UIL_TOKENS.componentsRoot, errors);
+    checkAsciiRecursive(screenLayouts, UIL_TOKENS.screenLayoutsRoot, errors);
 
     const compIds = new Set(Object.keys(components));
     const commandIds = new Set(Object.keys(commands));
@@ -222,7 +223,9 @@ export function ValidateUiLayoutState({
             {
                 neededGated.add(key);
             }
-            const text = typeof val === 'string' ? val : JSON.stringify(val || '');
+            const text = typeof val === 'string'
+                ? val
+                : JSON.stringify(val || UIL_TOKENS.empty);
             for (const [field, pattern] of GATED_FIELD_REGEXPS)
             {
                 if (pattern.test(text))
@@ -237,7 +240,7 @@ export function ValidateUiLayoutState({
         {
             if (comp.viewModel?.visibility?.query !== ENEMY_VISIBILITY_QUERY)
             {
-                const gatedList = [...neededGated].join(', ');
+                const gatedList = [...neededGated].join(UIL_TOKENS.commaSpaced);
                 errors.push(
                     `components.${compId}: binds gated field(s) [${gatedList}]`
                     + ` without viewModel.visibility.query === '${ENEMY_VISIBILITY_QUERY}'`,
@@ -386,8 +389,8 @@ export function CreateUiLayoutApi(initialState = {})
             zIndex: override.zIndex ?? baseBox.zIndex,
             padding: override.padding ?? DEFAULT_PADDING_PX,
             visible: override.visible !== UIL_FLAGS.no,
-            when: override.when ?? region.when ?? '',
-            flex: override.flex ?? '',
+            when: override.when ?? region.when ?? UIL_TOKENS.empty,
+            flex: override.flex ?? UIL_TOKENS.empty,
             hasOverride: Object.keys(override).length > UIL_NUMS.zero,
         };
     };
@@ -399,7 +402,8 @@ export function CreateUiLayoutApi(initialState = {})
         const check = ValidateUiLayoutState(next);
         if (!check.ok)
         {
-            throw new Error(`UI layout validation failed: ${check.errors.join('; ')}`);
+            const detail = check.errors.join(UIL_TOKENS.semicolonSpaced);
+            throw new Error(`UI layout validation failed: ${detail}`);
         }
         undoStack.push(structuredClone(current));
         if (undoStack.length > MAX_UNDO_HISTORY)
@@ -708,7 +712,7 @@ export function CreateUiLayoutApi(initialState = {})
                         next.hudLayout[bp].tokens ||= {};
                         const emptyValue = op.value === null
                             || op.value === undefined
-                            || String(op.value).trim() === '';
+                            || String(op.value).trim() === UIL_TOKENS.empty;
                         if (emptyValue)
                         {
                             delete next.hudLayout[bp].tokens[op.token];
@@ -733,7 +737,7 @@ export function CreateUiLayoutApi(initialState = {})
 
         setHudToken(
             breakpoint = runtimeConfig.defaultBreakpoint,
-            token = '',
+            token = UIL_TOKENS.empty,
             value = null,
         )
         {
