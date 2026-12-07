@@ -5,6 +5,7 @@
     "maxRows": "The most changed rows listed per group; the rest are counted on a +N more line.",
     "maxCrossings": "The most tier crossings listed; the rest are counted on a +N more line.",
     "decimals": "How many decimal places a number in the panel shows at most.",
+    "hiddenSections": "Game rules section ids where the Balance impact banner stays hidden until unsaved edits cause a balance change.",
     "enemies.difficulty.weights.deckCp": "Difficulty points per point of Combat Power summed over the enemy's deck.",
     "enemies.difficulty.weights.level": "Difficulty points per enemy level, taken at the middle of its level range.",
     "enemies.difficulty.weights.poise": "Difficulty points per point of the enemy's Poise max.",
@@ -15,6 +16,13 @@
   "maxRows": 8,
   "maxCrossings": 10,
   "decimals": 1,
+  "hiddenSections": [
+    "studioSettings",
+    "wording",
+    "customTags",
+    "testSuites",
+    "fightSetups"
+  ],
   "subjects": [
     {
       "id": "cards",

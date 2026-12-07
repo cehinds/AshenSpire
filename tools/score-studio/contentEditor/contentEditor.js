@@ -22,7 +22,6 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
-import { Splitter } from './splitter.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
 import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
@@ -168,9 +167,6 @@ class ContentEditor
             formRowChildren,
         );
         const scrollerChildren = [
-            this.shipPanel.element,
-            this.impact.element,
-            this.checkOutput.element,
             formRow,
         ];
         this.panes = {
@@ -182,6 +178,7 @@ class ContentEditor
             }),
             newBar: El('div', { className: classes.newBar }),
             form,
+            formRow,
             scroller: El(
                 'div',
                 { className: classes.formPane },
@@ -211,12 +208,10 @@ class ContentEditor
             'div',
             { className: this.classes.body },
             [
+                this.shipPanel.element,
+                this.impact.element,
+                this.checkOutput.element,
                 listPane,
-                new Splitter(
-                    listPane,
-                    this.ui,
-                    this.config.layout,
-                ).element,
                 this.panes.scroller,
             ],
         );
@@ -264,10 +259,21 @@ class ContentEditor
             : emptyText;
     }
 
+    SyncImpactVisibility(sectionId)
+    {
+        const hiddenSections = this.config.impact.hiddenSections || [];
+        const hidden = hiddenSections.includes(sectionId) && !this.impact.hasChanges;
+        this.impact.element.hidden = hidden;
+    }
+
     ShowDirty()
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
         this.impact.Schedule();
+        if (this.current?.config?.id)
+        {
+            this.SyncImpactVisibility(this.current.config.id);
+        }
         this.EmitContentSync();
     }
 
@@ -391,8 +397,15 @@ class ContentEditor
     {
         this.current?.Leave();
         this.current = this.SectionFor(sectionId);
+        // Return the shared formRow to the fallback scroller before switching sections.
+        this.panes.formRow.hidden = false;
+        if (this.panes.formRow.parentNode !== this.panes.scroller)
+        {
+            this.panes.scroller.append(this.panes.formRow);
+        }
         // The last section's New row would add to that section, so it goes until this one loads.
         this.panes.newBar.replaceChildren();
+        this.SyncImpactVisibility(sectionId);
         this.toolbar.ShowSection(sectionId, this.current.filterText);
         return this.Run(async () =>
         {

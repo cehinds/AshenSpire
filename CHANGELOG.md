@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-07
+
+- **Score Studio Game Rules single-column collapsible accordion layout** ([#3357](https://github.com/cehinds/AshenSpire/pull/3357), `0.7.5.592`). Replaces the cramped 2-column list/form split inside Game Rules with one full-width scrollable column of collapsible VS Code Settings-style section cards that expand their form inline on click, and hides the Balance impact banner on non-balance sections like Studio settings when no balance changes exist.
+
 ## 2026-12-06
 
 - **Score Studio Game Rules unified live searchable dropdown** ([#3355](https://github.com/cehinds/AshenSpire/pull/3355), `0.7.5.592`). Replaces the separate Game Rules section picker and Search input with one unified Google/YouTube-style searchable dropdown that auto-updates on every keystroke with bold-highlighted matching sections and current-section entries, full keyboard navigation, clear button, and browse-all caret.
