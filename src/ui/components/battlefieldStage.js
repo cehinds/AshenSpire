@@ -31,6 +31,7 @@ import { effectsOff, coarsePointer } from '../performance.js';
 import { shouldRelayout, viewportKey, isPhoneViewport, formationKey as formationKeyOf } from '../../model/relayoutGate.js';
 import { layoutMetrics, rootStyle } from '../layoutMetrics.js';
 import { setData, setStyle, setVar } from '../domWrite.js';
+import { GetActorSpriteRig } from '../../model/spriteRigOverrides.js';
 // The overhead group's height above a head: config only, never a DOM measurement. A measured height changes with
 // selection (a selected frame hides its meters) and would refit the settled artwork on every click.
 const miniHudGroupHeight = grid => overheadGroupHeightPx(grid, {
@@ -846,6 +847,8 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       // Reserve the tallest authored pose once. Following the current ink must
       // not push the overhead into the ribbon or resize art during an attack.
       const enemyId = sprite.firstElementChild.dataset.enemyId;
+      const actorRigKey = enemyId || sprite.firstElementChild.dataset.classId || frame.dataset.classId || slot.id;
+      const combatScale = GetActorSpriteRig(actorRigKey)?.combatScale ?? 1;
       const ratio = combatSpriteRatio(frame.dataset.stature, enemyId);
       const leadingHost = frame.querySelector('.combatant-leading');
       let leadingHeight = !frame.classList.contains('player') ? (visibleCombatPanelRect(leadingHost, field)?.height || 0) / zoom : 0;
@@ -878,7 +881,7 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
       // must not briefly refit the settled artwork and backdrop between beats.
       const racked = hudWide && targetHud && !frame.classList.contains('player')
         ? Math.max(0, miniHudGroupHeight(hudGrid) + hudGrid.miniHudSpriteGapPx + 6 - hudGrid.desktopMiniHudBandOverlapPx) * fit : 0;
-      return { slot, side: frame.classList.contains('player') ? 'player' : 'enemy', frame, stack, sprite, ratio, enemyId, multiplier, ...geometry, leadingHost,
+      return { slot, side: frame.classList.contains('player') ? 'player' : 'enemy', frame, stack, sprite, ratio, enemyId, combatScale, multiplier, ...geometry, leadingHost,
         art,
         // An enemy in the engine's back row is drawn smaller by the layout (BackRowEnemySizes), not by CSS.
         backRow: frame.classList.contains('enemy') && frame.dataset.bandRow === 'back',

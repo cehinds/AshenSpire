@@ -7,6 +7,7 @@ import { SetStatusActions } from '../status/statusBar.js';
 import { DrawGitBody, DrawGitTools } from './gitPane.js';
 import { DrawHistoryBody } from './historyPane.js';
 import { DrawLabelsBody } from '../debug/labels/labelsPane.js';
+import { DrawSpriteStudioPane } from '../sprites/spriteStudioPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
 import {
     ParkHosted,
@@ -58,6 +59,7 @@ const {
     output,
     causes,
     labels,
+    sprites,
 } = hosted;
 let installed = false;
 
@@ -69,6 +71,7 @@ const BodyDrawers = new Map([
     [history.pane, DrawHistoryBody],
     [causes.pane, DrawCausesBody],
     [labels.pane, DrawLabelsBody],
+    [sprites.pane, DrawSpriteStudioPane],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],

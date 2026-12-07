@@ -11,6 +11,7 @@ import { UploadCharacterArt } from './characterArtUpload.js';
 import { CreateAnimationCanvasStage } from './characterCanvasStage.js';
 import { ResolveCharacterSprites } from './characterSprites.js';
 import { OpenCodeLocation } from './characterCodeNav.js';
+import { OpenSpriteStudioForActor } from '../sprites/spriteStudioPane.js';
 import {
     ActionButton,
     BindImageDropzone,
@@ -592,7 +593,15 @@ export function BuildSpritesSection(character)
 {
     const resolved = ResolveCharacterSprites(character);
     const meta = resolved.binding?.setId || character.classId || character.kind;
+    const actorKey = character.enemy
+        ? character.id
+        : (character.classId || character.id);
     return SectionCard(secKeys.sprites, TextOf(secKeys.sprites), meta, [
+        ActionButton(
+            TextOf(spKeys.openSpriteStudio),
+            classes.primaryBtn,
+            () => OpenSpriteStudioForActor(actorKey),
+        ),
         buildTriggersBlock(character, resolved.triggers),
         buildSpriteGridBlock(
             character,

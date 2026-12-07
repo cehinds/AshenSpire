@@ -1,0 +1,5 @@
+{
+  "$note": "Declarative combat sprite rig overrides authored in Score Studio Sprite Studio: per-actor combatScale, foot anchor offsets (anchorX/anchorY), painted equipment Playtest toggle, and custom animation groups/triggers/frame timings.",
+  "version": 1,
+  "actors": {}
+}

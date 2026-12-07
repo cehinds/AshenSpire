@@ -1,0 +1,96 @@
+{
+  "$note": "StudioText sub-keys for Sprite & Animation Studio (prefixed with spriteStudio.).",
+  "toolbar": {
+    "actorLabel": "toolbar.actorLabel",
+    "actorPlaceholder": "toolbar.actorPlaceholder",
+    "paintedToggle": "toolbar.paintedToggle",
+    "paintedTip": "toolbar.paintedTip",
+    "undo": "toolbar.undo",
+    "resetActor": "toolbar.resetActor",
+    "viewCode": "toolbar.viewCode",
+    "save": "toolbar.save",
+    "testLive": "toolbar.testLive",
+    "savedToast": "toolbar.savedToast",
+    "savedDraftToast": "toolbar.savedDraftToast",
+    "pushedLiveToast": "toolbar.pushedLiveToast",
+    "resetToast": "toolbar.resetToast"
+  },
+  "gallery": {
+    "title": "gallery.title",
+    "count": "gallery.count",
+    "searchPlaceholder": "gallery.searchPlaceholder",
+    "allClasses": "gallery.allClasses",
+    "enemyClass": "gallery.enemyClass",
+    "empty": "gallery.empty",
+    "dragHint": "gallery.dragHint",
+    "modes": {
+      "all": "gallery.modes.all",
+      "sprites": "gallery.modes.sprites",
+      "sets": "gallery.modes.sets",
+      "triggers": "gallery.modes.triggers",
+      "models": "gallery.modes.models"
+    },
+    "badges": {
+      "sprites": "gallery.badges.sprites",
+      "sets": "gallery.badges.sets",
+      "triggers": "gallery.badges.triggers",
+      "models": "gallery.badges.models",
+      "framesCount": "gallery.badges.framesCount",
+      "actorsCount": "gallery.badges.actorsCount"
+    }
+  },
+  "stage": {
+    "title": "stage.title",
+    "anchorReadout": "stage.anchorReadout",
+    "scaleReadout": "stage.scaleReadout",
+    "dragAnchorHint": "stage.dragAnchorHint",
+    "frameReadout": "stage.frameReadout",
+    "totalMsReadout": "stage.totalMsReadout",
+    "play": "stage.play",
+    "pause": "stage.pause",
+    "prev": "stage.prev",
+    "next": "stage.next",
+    "missingFrame": "stage.missingFrame",
+    "layers": {
+      "body": "stage.layers.body",
+      "shadow": "stage.layers.shadow",
+      "silhouette": "stage.layers.silhouette",
+      "onion": "stage.layers.onion",
+      "landmarks": "stage.layers.landmarks",
+      "floor": "stage.layers.floor"
+    }
+  },
+  "timeline": {
+    "title": "timeline.title",
+    "dropAdd": "timeline.dropAdd",
+    "contactTip": "timeline.contactTip",
+    "duplicateTip": "timeline.duplicateTip",
+    "removeTip": "timeline.removeTip",
+    "durationLabel": "timeline.durationLabel",
+    "replacedToast": "timeline.replacedToast",
+    "addedToast": "timeline.addedToast",
+    "reorderedToast": "timeline.reorderedToast"
+  },
+  "inspector": {
+    "groupsTitle": "inspector.groupsTitle",
+    "newGroup": "inspector.newGroup",
+    "newGroupDefault": "inspector.newGroupDefault",
+    "groupNameLabel": "inspector.groupNameLabel",
+    "triggersTitle": "inspector.triggersTitle",
+    "rigTitle": "inspector.rigTitle",
+    "combatScale": "inspector.combatScale",
+    "anchorX": "inspector.anchorX",
+    "anchorY": "inspector.anchorY",
+    "frameAdjustTitle": "inspector.frameAdjustTitle",
+    "frameScale": "inspector.frameScale",
+    "frameOffsetX": "inspector.frameOffsetX",
+    "frameOffsetY": "inspector.frameOffsetY",
+    "sourceLinksTitle": "inspector.sourceLinksTitle",
+    "openOverrides": "inspector.openOverrides",
+    "openEquipment": "inspector.openEquipment",
+    "openActionAnims": "inspector.openActionAnims",
+    "openDefeated": "inspector.openDefeated",
+    "liveJsonTitle": "inspector.liveJsonTitle",
+    "triggersPrefix": "inspector.triggers"
+  }
+}

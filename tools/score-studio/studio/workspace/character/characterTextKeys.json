@@ -237,6 +237,7 @@
   },
   "sprites": {
     "triggersTitle": "sprites.triggersTitle",
+    "openSpriteStudio": "sprites.openSpriteStudio",
     "stancesTitle": "sprites.stancesTitle",
     "reactionsTitle": "sprites.reactionsTitle",
     "defeatedTitle": "sprites.defeatedTitle",
