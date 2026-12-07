@@ -24,8 +24,10 @@
     "cancel": "Cancel"
   },
   "toast": {
-    "$note": "The toast's close button.",
-    "dismiss": "Dismiss"
+    "$note": "The toast's close and error copy buttons.",
+    "dismiss": "Dismiss",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "filter": {
     "$note": "The filter popover: headings, tips and sort words; {class} is a class name.",

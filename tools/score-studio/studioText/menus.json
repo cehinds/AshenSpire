@@ -197,6 +197,8 @@
     "unexpectedError": "Unexpected error while starting Score Studio.",
     "bootFailedTitle": "Score Studio failed to start",
     "bootFailedHint": "Check the browser console for details, then reload.",
+    "copyErrorAction": "Copy error",
+    "copiedAction": "Copied",
     "reloadAction": "Reload",
     "cardsFailed": "Failed to load cards",
     "itemsFailed": "Failed to load items",

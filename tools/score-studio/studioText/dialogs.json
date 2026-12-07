@@ -1,8 +1,10 @@
 {
   "$note": "Words of Score Studio's dialogs: export, filters, names, generators, ranks, revert, rebalance and custom decks.",
   "toast": {
-    "$note": "The toast stack's close button.",
-    "dismiss": "Dismiss"
+    "$note": "The toast stack's close and error copy buttons.",
+    "dismiss": "Dismiss",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "export": {
     "$note": "The Export to Repository confirmation.",

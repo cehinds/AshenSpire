@@ -239,6 +239,16 @@
     "stampLength": 8,
     "stampStart": 0,
     "lineBreak": "\n",
+    "copySeparator": " ",
+    "copiedResetMs": 1500,
+    "copyRowClass": "ctl ghost error-copy-btn",
+    "textKeys": {
+      "copy": "copy",
+      "copyTip": "copyTip",
+      "copyAll": "copyAll",
+      "copyAllTip": "copyAllTip",
+      "copied": "copied"
+    },
     "glyphs": {
       "error": "✖",
       "warning": "⚠"

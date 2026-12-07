@@ -16,14 +16,32 @@ import { consoleRecorder, consoleLogText } from '../consoleLog.js';
 import { BUILD_STAMP_TEXT } from '../../buildversion.js';
 import { saveTextFile } from '../services/saveTextFile.js';
 
-/** The failure banner: the kit's Blocker with a Title·S, Prose and the one Button. */
+/** The failure banner: the kit's Blocker with a Title·S, Prose, Copy and Command log buttons. */
 function banner({ title, body, onOpen }) {
   const head = titleS(title, { tag: 'div' });
+  const copy = button({ label: t('common.copy'), className: 'vb-copy' });
   const open = button({ label: t('settings.row.commandLog'), className: 'vb-log' });
   open.addEventListener('click', onOpen);
+  const actions = el('div', { class: 'vb-actions' }, [copy, open]);
   const node = blocker('', { attrs: { class: 'validation-banner', role: 'alert' } });
-  node.append(head, ...String(body).split('\n').map((line) => prose(line)), open);
-  return { el: node, head, open, more: () => { const m = flavour(''); node.insertBefore(m, open); return m; } };
+  node.append(head, ...String(body).split('\n').map((line) => prose(line)), actions);
+  copy.addEventListener('click', async () => {
+    const text = `${title}\n${body}`;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const sel = getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    copy.textContent = ok ? t('common.copied') : t('common.copy');
+    if (ok) setTimeout(() => { copy.textContent = t('common.copy'); }, 1500);
+  });
+  return { el: node, head, open, copy, more: () => { const m = flavour(''); node.insertBefore(m, actions); return m; } };
 }
 
 /** The log viewer: a lg door through openModal, the log as the kit's LogBox. */

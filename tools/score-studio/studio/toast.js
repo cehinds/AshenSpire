@@ -7,6 +7,7 @@ import { DomEvent } from './kit/dom.js';
 import { StudioSettings } from './kit/studioConfig.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { ClearWorkspaceToasts, WorkspaceToast } from './workspace/kit/toast.js';
+import { CopyToClipboard } from './workspace/hosted/outputClipboard.js';
 
 const {
     tags,
@@ -179,6 +180,24 @@ function buildItem(message, options, record)
     text.className = classes.message;
     text.textContent = message;
     item.append(text);
+    if (options.tone === toastConfig.errorTone)
+    {
+        const copyLabel = StudioText(toastConfig.copyLabelKey);
+        const copiedLabel = StudioText(toastConfig.copiedLabelKey);
+        const copy = buildButton(classes.copy, copyLabel);
+        copy.addEventListener(DomEvent.Click, async () =>
+        {
+            if (await CopyToClipboard(String(message)))
+            {
+                copy.textContent = copiedLabel;
+                setTimeout(() =>
+                {
+                    copy.textContent = copyLabel;
+                }, toastConfig.copiedResetMs);
+            }
+        });
+        item.append(copy);
+    }
     if (options.actionLabel)
     {
         const action = buildButton(classes.action, options.actionLabel);
@@ -221,7 +240,14 @@ export function Toast(message, options = {})
 {
     if (IsWorkspaceOn())
     {
-        WorkspaceToast(message, workspaceAction(options), { durationMs: options.durationMs });
+        WorkspaceToast(
+            message,
+            workspaceAction(options),
+            {
+                durationMs: options.durationMs,
+                tone: options.tone,
+            },
+        );
         return;
     }
     const container = ensureContainer();

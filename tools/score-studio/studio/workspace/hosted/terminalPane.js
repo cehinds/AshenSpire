@@ -10,6 +10,7 @@ import { MakeTab } from '../panels/panelsTabs.js';
 import { ClearConsole, ConsoleLines, OnConsoleLine } from './toastLog.js';
 import { ProblemItems } from './problemItems.js';
 import { MakeProblemRowOpen } from './problemOpen.js';
+import { CopyToClipboard } from './outputClipboard.js';
 
 const { tags, classes, ids, terminal } = hosted;
 const TEXT_ROOT = 'workspaceHosted.terminal';
@@ -60,13 +61,48 @@ function buildClear()
     return clear;
 }
 
-/** Fills L's head: the Console and Errors tabs, and Clear while the console shows. */
+function problemLineText(item)
+{
+    const glyph = terminal.glyphs[item.level];
+    return [item.path, glyph, item.text].filter(Boolean).join(terminal.copySeparator);
+}
+
+function buildCopyAll()
+{
+    const { textKeys } = terminal;
+    const label = words(textKeys.copyAll);
+    const copiedLabel = words(textKeys.copied);
+    const button = El(tags.button, classes.ctlGhost, label);
+    button.title = words(textKeys.copyAllTip);
+    button.addEventListener(DomEvent.Click, async (event) =>
+    {
+        event.stopPropagation();
+        const text = view.active === ERRORS_TAB
+            ? ProblemItems().map(problemLineText).join(terminal.lineBreak)
+            : ConsoleLines().join(terminal.lineBreak);
+        if (!text)
+        {
+            return;
+        }
+        if (await CopyToClipboard(text))
+        {
+            button.textContent = copiedLabel;
+            setTimeout(() =>
+            {
+                button.textContent = label;
+            }, terminal.copiedResetMs);
+        }
+    });
+    return button;
+}
+
+/** Fills L's head: the Console and Errors tabs, Copy all, and Clear while the console shows. */
 export function DrawTerminalTools(custom)
 {
     view.custom = custom;
     const tabs = El(tags.div, classes.termTabs);
     terminal.tabs.forEach((tabId) => tabs.append(buildTab(tabId)));
-    custom.append(tabs, El(tags.span, classes.grow));
+    custom.append(tabs, El(tags.span, classes.grow), buildCopyAll());
     if (view.active === CONSOLE_TAB)
     {
         custom.append(buildClear());
@@ -98,12 +134,30 @@ function consoleView()
 
 function problemRow(item)
 {
+    const { textKeys } = terminal;
     const glyph = terminal.glyphs[item.level];
     const row = El(tags.div, `${classes.resultRow} ${classes.levelPrefix}${item.level}`);
     row.title = item.path;
+    const copyLabel = words(textKeys.copy);
+    const copiedLabel = words(textKeys.copied);
+    const copy = El(tags.button, terminal.copyRowClass, copyLabel);
+    copy.title = words(textKeys.copyTip);
+    copy.addEventListener(DomEvent.Click, async (event) =>
+    {
+        event.stopPropagation();
+        if (await CopyToClipboard(problemLineText(item)))
+        {
+            copy.textContent = copiedLabel;
+            setTimeout(() =>
+            {
+                copy.textContent = copyLabel;
+            }, terminal.copiedResetMs);
+        }
+    });
     row.append(
         El(tags.span, classes.resultFile, item.path),
         El(tags.span, classes.resultText, `${glyph} ${item.text}`),
+        copy,
     );
     MakeProblemRowOpen(row, item);
     return row;

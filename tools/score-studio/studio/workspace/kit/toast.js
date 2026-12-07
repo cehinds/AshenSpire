@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { KitFrame, ToastsEnabled } from './kitHost.js';
+import { CopyToClipboard } from '../hosted/outputClipboard.js';
 
 const { toast, tags, events, textKeys } = kit;
 const { classes } = toast;
@@ -39,6 +40,25 @@ function buildActionButton(item, action)
     {
         item.remove();
         action.run();
+    });
+    return button;
+}
+
+function buildCopyButton(message)
+{
+    const label = StudioText(textKeys.toastCopy);
+    const copiedLabel = StudioText(textKeys.toastCopied);
+    const button = El(tags.button, classes.copy, label);
+    button.addEventListener(DomEvent.Click, async () =>
+    {
+        if (await CopyToClipboard(String(message)))
+        {
+            button.textContent = copiedLabel;
+            setTimeout(() =>
+            {
+                button.textContent = label;
+            }, toast.copiedResetMs);
+        }
     });
     return button;
 }
@@ -88,7 +108,17 @@ export function WorkspaceToast(message, action, settings = {})
     const stack = ensureStack(frame);
     placeStack(stack, frame);
     const item = El(tags.div, classes.item);
+    const isError = settings.tone === toast.errorTone;
+    if (isError)
+    {
+        item.classList.add(classes.error);
+        item.setAttribute(toast.roleAttribute, toast.alertRole);
+    }
     item.append(El(tags.span, '', message));
+    if (isError)
+    {
+        item.append(buildCopyButton(message));
+    }
     if (action)
     {
         item.append(buildActionButton(item, action));

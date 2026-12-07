@@ -55,6 +55,7 @@ import {
     RestoreWorkspaceView,
 } from './workspace/workspaceBoot.js';
 import { LoadAppSettings } from './workspace/settings/appSettings.js';
+import { CopyToClipboard } from './workspace/hosted/outputClipboard.js';
 import {
     ReadWorkingContext,
     ResolveWorkingContext,
@@ -275,6 +276,24 @@ function renderVisibleBootFailure(message)
     const detail = createFailurePart(ui.tags.message, ui.classes.message, message);
     const hint = createFailurePart(ui.tags.hint, ui.classes.hint, bootText.bootFailedHint());
     const actions = createFailurePart(ui.tags.actions, ui.classes.actions);
+    const copyButton = createFailurePart(
+        ui.tags.button,
+        ui.classes.copyButton,
+        bootText.copyErrorAction(),
+    );
+    copyButton.setAttribute(ui.typeAttr, ui.buttonType);
+    copyButton.addEventListener(ui.clickEvent, async () =>
+    {
+        const text = `${bootText.bootFailedTitle()}${ui.lineBreak}${message}`;
+        if (await CopyToClipboard(text))
+        {
+            copyButton.textContent = bootText.copiedAction();
+            setTimeout(() =>
+            {
+                copyButton.textContent = bootText.copyErrorAction();
+            }, ui.copiedResetMs);
+        }
+    });
     const reloadButton = createFailurePart(ui.tags.button, ui.classes.button, bootText.reloadAction());
     reloadButton.setAttribute(ui.typeAttr, ui.buttonType);
     reloadButton.addEventListener(ui.clickEvent, () =>
@@ -282,7 +301,7 @@ function renderVisibleBootFailure(message)
         ClearBootReloads();
         location.reload();
     });
-    actions.append(reloadButton);
+    actions.append(copyButton, reloadButton);
     card.append(title, detail, hint, actions);
     wrap.append(card);
     host.replaceChildren(wrap);
