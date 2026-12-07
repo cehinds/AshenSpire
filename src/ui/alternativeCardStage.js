@@ -8,7 +8,13 @@ import { createAlternativeAuraRenderer } from './alternativeAuraRenderer.js';
 import { reducedMotionRequested } from './motion.js';
 import { liteRendering, FxOff, motionOff } from './performance.js';
 import { DEFEATED_ART } from '../content/defeatedArt.js';
-import { GetActorSpriteRig, SpriteRigRevision } from '../model/spriteRigOverrides.js';
+import {
+  GetActorSpriteRig,
+  GetActorTriggerOverride,
+  ResolveEffectivePoseScale,
+  SPRITE_VISUAL_REFRESH_EVENT,
+  SpriteRigRevision,
+} from '../model/spriteRigOverrides.js';
 import { playerHurtFrames } from '../content/playerHurtFrames.js';
 import { assetUrl } from './assetmap.js';
 import { ANIM_SPEEDS, getAnimSpeed } from './animationPace.js';
@@ -185,9 +191,12 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     // Every measured frame is drawn at the ready body's height (owner, 2026-11-02:
     // one size in every pose). Held bodies also register on the floor; action
     // and reaction frames are resized about their own feet so a jump keeps its lift.
+    const activeTrigger = playing?.action || playing?.sequence?.action || (rest === 'defeated' ? 'defeated' : '');
+    const triggerGroup = activeTrigger ? GetActorTriggerOverride(classId, activeTrigger, classId) : null;
+    const poseMetrics = ResolveEffectivePoseScale(rig, triggerGroup, null);
     const normalized = !landmarks ? authored
-      : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding)
-        : readyBody ? bodyResize(authored, landmarks, bodyHeight) : authored;
+      : heldRegistration && !bodyReaction ? bodyPlacement(authored, landmarks, bodyHeight, 480+topPadding, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale)
+        : readyBody ? bodyResize(authored, landmarks, bodyHeight, poseMetrics.poseScale, poseMetrics.lockIdlePixelScale) : authored;
     const {left,top,width,height} = normalized;
     const body = normalized.body || (landmarks ? {
       headY: top + landmarks.headY * height / landmarks.height,
@@ -367,6 +376,8 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
       holdUntil=Math.max(performance.now(),holdUntil)+ms;return true;
     },
     react(resource){clearTimeout(reactionTimer);el.dataset.poseReaction=resource;reactionTimer=setTimeout(()=>{el.dataset.poseReaction='';},180);},settle:settleStage,endReaction,
-    dispose(){disposed=true;clearTimeout(reactionTimer);if(request!==null)cancelAnimationFrame(request);request=null;playing=null;bodyReaction=null;images.clear();down=null;hurt=null;auraRenderer.dispose();}
+    dispose(){disposed=true;globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT,onVisualRefresh);clearTimeout(reactionTimer);if(request!==null)cancelAnimationFrame(request);request=null;playing=null;bodyReaction=null;images.clear();down=null;hurt=null;auraRenderer.dispose();}
   });
+  const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
 }

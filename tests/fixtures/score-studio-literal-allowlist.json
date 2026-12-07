@@ -2094,6 +2094,9 @@
     "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/sprites/spriteRigAnalysis.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/sprites/spriteStudioPane.js": {
       "max": 0
     },
