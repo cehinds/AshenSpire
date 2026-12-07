@@ -82,7 +82,9 @@ body.studio-body .ce-entry {
   white-space: nowrap;
   user-select: none;
 }
-body.studio-body .ce-entry:hover { background: var(--st-surface-2, var(--raised)); }
+body.studio-body .ce-entry:hover {
+  background: var(--st-surface-2, var(--raised));
+}
 body.studio-body .ce-entry.is-selected {
   background: var(--st-surface-2, var(--raised));
   color: var(--st-text, var(--fg));
@@ -110,8 +112,12 @@ body.studio-body .ce-accordion-body {
   padding: 10px 12px 12px;
   background: var(--st-bg, var(--bg));
 }
-body.studio-body .ce-accordion-body[hidden] { display: none; }
-body.studio-body .ce-accordion-body .ce-form-title { display: none; }
+body.studio-body .ce-accordion-body[hidden] {
+  display: none;
+}
+body.studio-body .ce-accordion-body .ce-form-title {
+  display: none;
+}
 body.studio-body .ce-accordion-body .ce-form-head {
   align-items: center;
   gap: 8px;
@@ -518,11 +524,29 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
   border-radius: var(--studio-radius, 4px);
   padding: 0 8px;
 }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list { flex: none; max-height: none; overflow: visible; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-form-pane { display: flex; flex-direction: column; overflow: visible; padding: 0; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-impact { width: auto; margin: 0; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-form-row { flex-direction: column; align-items: stretch; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-used { position: static; width: auto; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-form-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  padding: 0;
+}
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-impact {
+  width: auto;
+  margin: 0;
+}
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-form-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-used {
+  position: static;
+  width: auto;
+}
 
 /* The overflow button shows only when the toolbar is narrow; wide, Check and Changes sit inline. */
 body.studio-body .ce-more { display: none; }
@@ -543,8 +567,9 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
 }
 
 /* Single-column collapsible accordion cards across all pane widths (no 2-column split). */
-body.studio-body .ce-entry-select { display: none; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list { max-height: none; overflow: visible; }
+body.studio-body .ce-entry-select {
+  display: none;
+}
 body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list > .ce-wording-list {
   max-height: 240px;
   overflow-y: auto;
@@ -692,9 +717,9 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
   max-width: none;
 }
 body.studio-body .ce-splitter { display: none; }
-body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .content-editor { container-type: inline-size; }
-.ce-conflict-dialog { max-width: min(520px, 94vw); border: 1px solid var(--st-border); border-radius: var(--studio-radius, 6px); background: var(--st-surface); color: var(--st-text); padding: 12px; }
-
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .content-editor {
+  container-type: inline-size;
+}
 .ce-conflict-dialog {
   inset: 0;
   margin: auto;

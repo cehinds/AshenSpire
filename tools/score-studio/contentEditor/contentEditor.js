@@ -37,13 +37,6 @@ const STYLESHEET_REL = 'stylesheet';
 const OPEN_ERROR_CLASS = 'ce-open-error';
 const SHOWN_PANEL_CLASS = 'is-active';
 const FOLDER_SEPARATOR = '/';
-const NON_BALANCE_SECTIONS = new Set([
-    'studioSettings',
-    'wording',
-    'customTags',
-    'testSuites',
-    'fightSetups',
-]);
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
     stanceRules: StanceRulesSection,
@@ -268,7 +261,8 @@ class ContentEditor
 
     SyncImpactVisibility(sectionId)
     {
-        const hidden = NON_BALANCE_SECTIONS.has(sectionId) && !this.impact.hasChanges;
+        const hiddenSections = this.config.impact.hiddenSections || [];
+        const hidden = hiddenSections.includes(sectionId) && !this.impact.hasChanges;
         this.impact.element.hidden = hidden;
     }
 

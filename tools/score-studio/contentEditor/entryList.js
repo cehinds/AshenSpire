@@ -153,12 +153,19 @@ export class EntryList
     {
         const isOpen = entry === selected;
         const headerParts = this.Header(entry, isOpen);
-        const body = El('div', { className: BODY_CLASS });
+        const body = El('div', {
+            className: BODY_CLASS,
+        });
         body.hidden = !isOpen;
         const card = El(
             'div',
-            { className: CARD_CLASS },
-            [headerParts.header, body],
+            {
+                className: CARD_CLASS,
+            },
+            [
+                headerParts.header,
+                body,
+            ],
         );
         card.classList.toggle(CARD_OPEN_CLASS, isOpen);
         return {
