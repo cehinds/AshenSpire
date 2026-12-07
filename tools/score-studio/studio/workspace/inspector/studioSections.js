@@ -32,9 +32,11 @@ const {
     attributes,
     studioSections,
 } = inspector;
-const STUDIO_TEXT = 'workspaceInspector.studio';
-const ART_SECTION = 'art';
+const STUDIO_TEXT = studioSections.textPath;
+const PATH_SEP = studioSections.pathSeparator;
+const ART_SECTION = studioSections.artId;
 const UPGRADES_SECTION = studioSections.upgradesId;
+const { sectionSubPaths } = studioSections;
 const RowBuilders = Object.freeze({
     upgrades: (card) => [...UpgradeRows(card), ...UpgradeExtraRows(card)],
     appearances: AppearanceRows,
@@ -44,7 +46,7 @@ const RowBuilders = Object.freeze({
 
 function studioWords(path, tokens)
 {
-    return StudioText(`${STUDIO_TEXT}.${path}`, tokens);
+    return StudioText([STUDIO_TEXT, path].join(PATH_SEP), tokens);
 }
 
 function rowNode(card, row)
@@ -57,7 +59,7 @@ function rowNode(card, row)
         },
         {
             apply: (picked, value) => ApplyStudioChoice(card, picked, value),
-            placeholder: studioWords('upgrade.typeNumber'),
+            placeholder: studioWords(studioSections.typeNumberWordKey),
             activate: () => EditUpgradeText(card),
             remove: (row) => UpgradeRemoveButton(card, row),
         },
@@ -67,7 +69,7 @@ function rowNode(card, row)
 function labelNode(card, sectionId)
 {
     const label = El(tags.div, classes.sectionLabel);
-    const name = studioWords(`sections.${sectionId}`);
+    const name = studioWords([sectionSubPaths.sections, sectionId].join(PATH_SEP));
     label.dataset[sections.attributes.nameData] = name;
     label.append(El(tags.span, '', name));
     const sync = sectionId === UPGRADES_SECTION
@@ -95,7 +97,7 @@ function rowContent(card, sectionId)
     const rows = RowBuilders[sectionId](card);
     return rows.length
         ? rows.map((row) => rowNode(card, row))
-        : [MutedLine(studioWords(`${sectionId}.none`))];
+        : [MutedLine(studioWords([sectionId, studioSections.noneWordId].join(PATH_SEP)))];
 }
 
 function sectionNodes(card, sectionId)

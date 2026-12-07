@@ -1,6 +1,7 @@
 // The edits of the Studio-only sections, as one table of action ids. A row names its action and
 // its own arguments; the picked value comes last. Each edit runs on the named card through
 // Studio's own functions, so history, the draft, the tile and the score stay in step.
+import inspector from '../config/inspector.json' with { type: 'json' };
 import { state } from '../../studioState.js';
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { SetStarterCopies } from '../../cardAppearances.js';
@@ -51,8 +52,9 @@ import { RedrawInspector } from './inspectorRedraw.js';
 import { UpgradeExtraEdits } from './upgradeExtraEdits.js';
 import { MutateUpgrade } from './upgradeMutation.js';
 
-const RANK_KEY = 'rank';
-const ENABLED_KEY = 'enabled';
+const { overrideKeys } = inspector.studioSections;
+const RANK_KEY = overrideKeys.rank;
+const ENABLED_KEY = overrideKeys.enabled;
 
 function overrideAfter(def, key, value)
 {

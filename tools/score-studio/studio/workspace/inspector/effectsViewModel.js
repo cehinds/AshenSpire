@@ -22,8 +22,11 @@ const {
     fields: effectFields,
     defaults: effectDefaults,
     opGroups,
+    wordIds: effectWordIds,
+    subPaths: effectSubPaths,
 } = effects;
-const EFFECTS_TEXT = 'workspaceInspector.effects';
+const EFFECTS_TEXT = effects.textPath;
+const PATH_SEP = triggersSection.pathSeparator;
 const NO_PARTS = {};
 const UNIT_MULTIPLIER = effectDefaults.multiplier;
 const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
@@ -49,7 +52,7 @@ export const DefaultEffectDeps = Object.freeze({
 
 function effectsWords(key, tokens)
 {
-    return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
+    return StudioText([EFFECTS_TEXT, key].join(PATH_SEP), tokens);
 }
 
 function ownWords(textKey, fallback, tokens)
@@ -79,7 +82,12 @@ export function EffectName(op)
 /** A target's short words (Enemy, Self...); an unknown target shows as it is. */
 export function TargetName(target)
 {
-    return ownWords(`${EFFECTS_TEXT}.targets.${target}`, target);
+    const key = [
+        EFFECTS_TEXT,
+        effectSubPaths.targets,
+        target,
+    ].join(PATH_SEP);
+    return ownWords(key, target);
 }
 
 /** The targets an effect can take, as { value, label } in Studio's order. */
@@ -119,7 +127,7 @@ function countOf(def, effect, index, deps)
     {
         return null;
     }
-    const isNumber = typeof raw === 'number' && Number.isFinite(raw);
+    const isNumber = Number.isFinite(raw);
     const numberText = signed && raw > 0
         ? `${PLUS_GLYPH}${raw}`
         : String(raw);
@@ -132,7 +140,7 @@ function countOf(def, effect, index, deps)
             : null,
         text: isNumber
             ? numberText
-            : effectsWords('formula'),
+            : effectsWords(effectWordIds.formula),
         editable: isNumber,
     };
 }
@@ -149,9 +157,9 @@ function pointsOf(chip, deps)
     }
     return {
         text: chip.shared
-            ? effectsWords('shared')
+            ? effectsWords(effectWordIds.shared)
             : deps.formatScore(chip.total),
-        tip: chip.title || effectsWords('sharedTip'),
+        tip: chip.title || effectsWords(effectWordIds.sharedTip),
         shared: Boolean(chip.shared),
     };
 }
@@ -263,7 +271,7 @@ export function StatusChoices(deps = DefaultEffectDeps)
         {
             value: status,
             label: StatusName(status),
-            hint: effectsWords('perStack', { weight: deps.statusWeightOf(status) ?? 0 }),
+            hint: effectsWords(effectWordIds.perStack, { weight: deps.statusWeightOf(status) ?? 0 }),
         }
     ));
 }

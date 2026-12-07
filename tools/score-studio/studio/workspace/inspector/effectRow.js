@@ -494,7 +494,7 @@ function detailsOf(card, row, picker)
     if (row.thisTurn !== null)
     {
         box.append(detailField(
-            label(effects.fixedDetails[0]),
+            label(effectFields.duration),
             durationToggleButton(card, row),
         ));
     }
