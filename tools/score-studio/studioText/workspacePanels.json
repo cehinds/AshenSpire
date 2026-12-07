@@ -54,6 +54,11 @@
     "workspaceHead": "Workspace tabs",
     "moreHead": "More panes"
   },
+  "tabOverflow": {
+    "$note": "The '...' overflow dropdown button when a tab strip is narrower than its open tabs.",
+    "label": "More tabs",
+    "tip": "More tabs ({count} hidden)"
+  },
   "docks": {
     "$note": "A whole dock's name.",
     "left": "Left dock",

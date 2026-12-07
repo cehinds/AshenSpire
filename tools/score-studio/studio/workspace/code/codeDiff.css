@@ -1,6 +1,10 @@
 /* Code view changed-line gutter/band highlights and unified diff view. */
-.code-tabs { align-items: center; overflow-x: auto; scrollbar-width: thin; }
-.code-tab { user-select: none; -webkit-user-select: none; flex: none; }
+.code-main { min-width: 0; max-width: 100%; overflow: hidden; }
+.code-tabs { align-items: center; overflow: hidden; min-width: 0; max-width: 100%; }
+.code-tab { user-select: none; -webkit-user-select: none; flex: 0 0 auto; min-width: 0; max-width: 100%; }
+.code-tabs.is-tab-strip-tight > .code-tab.active { flex: 0 1 auto; overflow: hidden; }
+.code-tab > .tab-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.code-tab[hidden] { display: none; }
 .code-tab.dragging { opacity: .45; }
 .code-tab-actions { display: inline-flex; align-items: center; gap: 4px; padding-bottom: 3px; flex: none; }
 .code-diff-btn { height: 22px; padding: 0 8px; font: 11px var(--mono); white-space: nowrap; }
