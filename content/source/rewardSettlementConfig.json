@@ -95,6 +95,83 @@
     "weapon": "weapons",
     "armor": "armors"
   },
+  "formulas": {
+    "pityChance": {
+      "op": "clamp",
+      "min": 0,
+      "max": "percentScale",
+      "expr": {
+        "op": "linear",
+        "base": "base",
+        "terms": [
+          {
+            "var": "pityMisses",
+            "coeff": "step"
+          }
+        ]
+      }
+    },
+    "cindersAvg": {
+      "op": "round",
+      "mode": "round",
+      "expr": {
+        "op": "div",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              "min",
+              "max"
+            ]
+          },
+          2
+        ]
+      }
+    },
+    "simFloor": {
+      "op": "add",
+      "args": [
+        "floorStart",
+        {
+          "op": "mod",
+          "args": [
+            "idx",
+            "floorsPerAct"
+          ]
+        }
+      ]
+    },
+    "perFight": {
+      "op": "round",
+      "mode": "round",
+      "scale": "roundScale",
+      "expr": {
+        "op": "div",
+        "args": [
+          "total",
+          "count"
+        ]
+      }
+    },
+    "perAct": {
+      "op": "round",
+      "mode": "round",
+      "scale": "actRoundScale",
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              "total",
+              "count"
+            ]
+          },
+          "floorsPerAct"
+        ]
+      }
+    }
+  },
   "triggers": [
     {
       "id": "combatWon",

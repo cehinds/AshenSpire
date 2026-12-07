@@ -11,34 +11,42 @@ import {
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
+import {
+    GetFolderGroup,
+    GetPathBundleMap,
+    GetPathConfig,
+    GetPathGroup,
+    GetRebuildCommands,
+    GetRepoFolder,
+} from '../src/model/pathRegistry.js';
 import {
     DEFAULT_5_TO_4_MIGRATION,
     PlanAttributeMigration,
 } from '../src/model/attributeMigration.js';
 
 const ROOT_DEFAULT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PATH_CFG = GetPathConfig();
 const {
     encoding: FILE_ENCODING,
-    jsonIndent: JSON_INDENT,
     numbers: PATH_NUMS,
     flags: PATH_FLAGS,
-    attributeMigration: MIGRATION_CFG,
-} = pathsConfig;
-const {
-    backupDir: BACKUP_DIR_REL,
-    backupIdPrefix: BACKUP_ID_PREFIX,
-    safeBackupIdPattern: SAFE_BACKUP_ID_PATTERN,
-    errorPreviewChars: ERROR_PREVIEW_CHARS,
-    jsonExtension: JSON_EXT,
-    ignoredPrefix: IGNORED_PREFIX,
+    extensions: PATH_EXTS,
+    prefixes: PATH_PREFIXES,
+    patterns: PATH_PATTERNS,
     cliFlags: CLI_FLAGS,
-    studioBundle: BUNDLE_PATHS,
-    staticPaths: STATIC_MIGRATION_PATHS,
-    dynamicFolders: DYNAMIC_FOLDERS,
-    rebuildSteps: REBUILD_STEPS,
-} = MIGRATION_CFG;
-const SAFE_BACKUP_ID_RE = new RegExp(SAFE_BACKUP_ID_PATTERN, 'g');
+} = PATH_CFG;
+
+const JSON_INDENT = PATH_NUMS.jsonIndent;
+const ERROR_PREVIEW_CHARS = PATH_NUMS.migrationErrorPreviewChars;
+const JSON_EXT = PATH_EXTS.json;
+const IGNORED_PREFIX = PATH_PREFIXES.ignoredFile;
+const BACKUP_ID_PREFIX = PATH_PREFIXES.backupIdPrefix;
+const BACKUP_DIR_REL = GetRepoFolder('migrationBackupsDir');
+const STATIC_MIGRATION_PATHS = GetPathGroup('migrationStaticFiles');
+const DYNAMIC_FOLDERS = GetFolderGroup('migrationDynamicFolders');
+const REBUILD_STEPS = GetRebuildCommands('attributeMigration');
+const BUNDLE_PATHS = GetPathBundleMap('attributeStudio');
+const SAFE_BACKUP_ID_RE = new RegExp(PATH_PATTERNS.safeBackupId, 'g');
 
 /** Read all attribute-bearing files in the workspace into a repo-relative text map. */
 export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
@@ -65,7 +73,7 @@ export function ReadMigrationFileSet(rootDir = ROOT_DEFAULT)
             {
                 continue;
             }
-            const relPath = `${folderRel}/${name}`;
+            const relPath = `${folderRel}${PATH_PREFIXES.pathSlash}${name}`;
             filesMap[relPath] = readFileSync(resolve(folderAbs, name), FILE_ENCODING);
         }
     }

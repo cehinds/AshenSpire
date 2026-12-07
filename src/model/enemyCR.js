@@ -3,9 +3,11 @@
 // and Floor-by-Floor Difficulty Curve builder.
 import { balanceLevels } from '../content/generated/balanceLevels.js';
 import { levelsConfig } from '../content/generated/levelsConfig.js';
+import { EvaluateFormula } from './formulaEngine.js';
 
 const {
     flags: LEVEL_FLAGS,
+    formulas: LEVEL_FORMULAS,
 } = levelsConfig;
 
 export const PROGRESSION_MODES = Object.freeze([
@@ -423,11 +425,16 @@ export function EvaluateEncounterCR(
     const damageMult = Number.isFinite(adj.damageMult)
         ? adj.damageMult
         : defaultDamageMult;
-    const computedLevel = (act - defaultAct) * levelsPerActStep
-        + Math.ceil(floor / floorsPerLevelStep);
     const level = Number.isFinite(adj.level)
         ? adj.level
-        : Math.max(defaultLevel, computedLevel);
+        : EvaluateFormula(LEVEL_FORMULAS.encounterLevel, {
+            act,
+            floor,
+            defaultAct,
+            defaultLevel,
+            levelsPerActStep,
+            floorsPerLevelStep,
+        });
 
     const enemyIds = Array.isArray(adj.enemies) && adj.enemies.length > zero
         ? adj.enemies
@@ -732,12 +739,23 @@ export function AutoAdjustEncounter(
         ? before.budget.target / baseEval.combinedCr
         : levelsConfig.defaultHpMult;
     const roundScale = levelsConfig.roundHundredths;
-    const clampedHp = Math.max(cfg.minHpMult, Math.min(cfg.maxHpMult, ratio));
-    const hpMult = Math.round(clampedHp * roundScale) / roundScale;
-    const ratioDelta = ratio - levelsConfig.defaultDamageMult;
-    const rawDmgMult = levelsConfig.defaultDamageMult + ratioDelta * cfg.damageRatioScale;
-    const clampedDmg = Math.max(cfg.minDamageMult, Math.min(cfg.maxDamageMult, rawDmgMult));
-    const damageMult = Math.round(clampedDmg * roundScale) / roundScale;
+    const hpMult = EvaluateFormula(LEVEL_FORMULAS.clampedMult, {
+        rawMult: ratio,
+        minMult: cfg.minHpMult,
+        maxMult: cfg.maxHpMult,
+        roundScale,
+    });
+    const rawDmgMult = EvaluateFormula(LEVEL_FORMULAS.damageMultFromRatio, {
+        ratio,
+        defaultDamageMult: levelsConfig.defaultDamageMult,
+        damageRatioScale: cfg.damageRatioScale,
+    });
+    const damageMult = EvaluateFormula(LEVEL_FORMULAS.clampedMult, {
+        rawMult: rawDmgMult,
+        minMult: cfg.minDamageMult,
+        maxMult: cfg.maxDamageMult,
+        roundScale,
+    });
     const levelShift = ratio > cfg.levelUpRatio
         ? levelsConfig.levelShiftUp
         : ratio < cfg.levelDownRatio

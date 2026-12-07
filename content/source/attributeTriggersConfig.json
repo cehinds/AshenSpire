@@ -86,5 +86,34 @@
     "cardPlayed": "cardPlayed",
     "hpLost": "hpLost"
   },
-  "triggerKind": "attribute"
+  "triggerKind": "attribute",
+  "formulas": {
+    "hpPct": {
+      "op": "mul",
+      "args": [
+        {
+          "op": "div",
+          "args": [
+            "hp",
+            "maxHp"
+          ]
+        },
+        "percentScale"
+      ]
+    },
+    "defaultAmount": {
+      "op": "linear",
+      "base": "flat",
+      "terms": [
+        {
+          "var": "attrValue",
+          "coeff": "scale",
+          "when": {
+            "var": "scaleByAttribute",
+            "op": "truthy"
+          }
+        }
+      ]
+    }
+  }
 }

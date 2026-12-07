@@ -2,6 +2,7 @@
 // Named Loot Tables, Per-Enemy Drop Overrides, Effective Drop-Rate Calculator, and 100-Fight Simulator.
 import { createRng } from '../engine/rng.js';
 import { CHARGE_FLASK_KINDS } from './gracerefill.js';
+import { EvaluateFormula } from './formulaEngine.js';
 import { rewardSettlementConfig } from '../content/generated/rewardSettlementConfig.js';
 
 export const REWARD_TRIGGERS = rewardSettlementConfig.triggers;
@@ -10,6 +11,7 @@ export const REWARD_GIVE_KINDS = rewardSettlementConfig.giveKinds;
 const {
     numbers: REWARD_NUMS,
     flags: REWARD_FLAGS,
+    formulas: REWARD_FORMULAS,
     defaultRngStream: DEFAULT_RNG_STREAM,
     percentScale: PERCENT_SCALE,
     defaultPool: DEFAULT_POOL,
@@ -201,8 +203,12 @@ function resolveEffectiveChance(freq, ruleState)
             ? freq.pity.basePct
             : (Number(freq.chancePct) || REWARD_NUMS.zero);
         const step = Number.isFinite(freq.pity.stepPct) ? freq.pity.stepPct : REWARD_NUMS.zero;
-        const scaled = base + step * (ruleState?.pityMisses || REWARD_NUMS.zero);
-        return Math.max(REWARD_NUMS.zero, Math.min(PERCENT_SCALE, scaled));
+        return EvaluateFormula(freq.pity.formula || REWARD_FORMULAS.pityChance, {
+            base,
+            step,
+            pityMisses: ruleState?.pityMisses || REWARD_NUMS.zero,
+            percentScale: PERCENT_SCALE,
+        });
     }
     const raw = Number.isFinite(freq?.chancePct) ? freq.chancePct : PERCENT_SCALE;
     return Math.max(REWARD_NUMS.zero, Math.min(PERCENT_SCALE, raw));
@@ -718,11 +724,10 @@ export function EffectiveDropOdds(
                 rewardsConfig?.flaskDropBasePct ?? REWARD_DEFAULTS.flaskDropBasePct,
             ),
             featPct: Number(rewardsConfig?.sourceBonuses?.combatFeatChancePct ?? REWARD_NUMS.zero),
-            cindersAvg: Math.round(
-                ((cinderBand[REWARD_NUMS.zero] || REWARD_NUMS.zero)
-                    + (cinderBand[REWARD_NUMS.one] || REWARD_NUMS.zero))
-                / REWARD_NUMS.two,
-            ),
+            cindersAvg: EvaluateFormula(REWARD_FORMULAS.cindersAvg, {
+                min: cinderBand[REWARD_NUMS.zero] || REWARD_NUMS.zero,
+                max: cinderBand[REWARD_NUMS.one] || REWARD_NUMS.zero,
+            }),
             matchingRules,
         };
     }
@@ -763,7 +768,11 @@ export function SimulateRewardFights({
     );
     for (let idx = REWARD_NUMS.zero; idx < count; idx += REWARD_NUMS.one)
     {
-        const floor = floorStart + (idx % REWARD_DEFAULTS.floorsPerAct);
+        const floor = EvaluateFormula(REWARD_FORMULAS.simFloor, {
+            floorStart,
+            idx,
+            floorsPerAct: REWARD_DEFAULTS.floorsPerAct,
+        });
         const spoils = EvaluateRewardRules({
             rewardsConfig,
             event: EVENT_IDS.combatWon,
@@ -793,15 +802,17 @@ export function SimulateRewardFights({
             totals.ruleFires[ruleId] = prevFires + REWARD_NUMS.one;
         }
     }
-    const perFight = key =>
-        Math.round((totals[key] / count) * REWARD_DEFAULTS.roundScale) / REWARD_DEFAULTS.roundScale;
-    const perAct = key =>
-    {
-        const scaled = (totals[key] / count)
-            * REWARD_DEFAULTS.floorsPerAct
-            * REWARD_DEFAULTS.actRoundScale;
-        return Math.round(scaled) / REWARD_DEFAULTS.actRoundScale;
-    };
+    const perFight = key => EvaluateFormula(REWARD_FORMULAS.perFight, {
+        total: totals[key],
+        count,
+        roundScale: REWARD_DEFAULTS.roundScale,
+    });
+    const perAct = key => EvaluateFormula(REWARD_FORMULAS.perAct, {
+        total: totals[key],
+        count,
+        floorsPerAct: REWARD_DEFAULTS.floorsPerAct,
+        actRoundScale: REWARD_DEFAULTS.actRoundScale,
+    });
     return {
         fights: count,
         totals,

@@ -66,7 +66,7 @@ export function rollRuneReward(registries, rng, pool, relicIds) {
  * Evaluate composable reward rules (`balance.rewards.customRules`), named loot tables,
  * and per-enemy drop overrides (`balance.rewards.enemyDrops`) for a combat victory or event.
  */
-export function rollDynamicCombatRewards(registries, rng, run, context = {}) {
+export function RollDynamicCombatRewards(registries, rng, run, context = {}) {
   const rewardsConfig = registries?.balance?.rewards || {};
   const state = run ? (run.rewardRuleState ||= {}) : {};
   return EvaluateRewardRules({

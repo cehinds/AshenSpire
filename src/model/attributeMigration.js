@@ -3,8 +3,16 @@
 // additions, and removals across all authored content, CSVs, packs, and engine defaults.
 
 import { attributeMigrationConfig } from '../content/generated/attributeMigrationConfig.js';
+import { EvaluatePolicyAggregate } from './formulaEngine.js';
+import {
+    GetFolderGroup,
+    GetPathGroup,
+    GetRepoFolder,
+    GetRepoPath,
+    PathHasExtension,
+    PathInFolder,
+} from './pathRegistry.js';
 
-const ID_SANITIZE_REGEX = new RegExp(attributeMigrationConfig.idSanitizePattern, 'g');
 const {
     numbers: MIG_NUMS,
     flags: MIG_FLAGS,
@@ -14,7 +22,64 @@ const {
     defaultPlayerPointBudget: DEFAULT_PLAYER_POINT_BUDGET,
     defaultHpPerLevel: DEFAULT_HP_PER_LEVEL,
     defaultMpPerLevel: DEFAULT_MP_PER_LEVEL,
+    defaultCategory: DEFAULT_CATEGORY,
+    pathCategoryRules: CATEGORY_RULES,
+    delimiters: DELIMS,
+    tokens: TOKENS,
+    patterns: PATTERNS,
+    skipLegacyScan: SKIP_LEGACY_SCAN,
+    recordPresets: RECORD_PRESETS,
+    pathKeys: PATH_KEYS,
 } = attributeMigrationConfig;
+
+const ID_SANITIZE_REGEX = new RegExp(
+    attributeMigrationConfig.idSanitizePattern,
+    TOKENS.regexFlagsGlobal,
+);
+const SELF_STAT_MOD_REGEX = new RegExp(PATTERNS.selfStatMod);
+const SELF_ATTR_MOD_REGEX = new RegExp(PATTERNS.selfAttrMod);
+const KEY_SCAN_STRIP_REGEX = new RegExp(PATTERNS.keyScanStrip, TOKENS.regexFlagsGlobal);
+const REQUIREMENT_CSV_REGEX = new RegExp(PATTERNS.requirementCsv, TOKENS.regexFlagsGlobal);
+const LINE_BREAK_REGEX = new RegExp(PATTERNS.lineBreak);
+const QUOTE_GLOBAL_REGEX = new RegExp(DELIMS.quote, TOKENS.regexFlagsGlobal);
+
+const MIG_PATHS = Object.freeze({
+    attributes: GetRepoPath(PATH_KEYS.attributes),
+    attributeRules: GetRepoPath(PATH_KEYS.attributeRules),
+    creationModes: GetRepoPath(PATH_KEYS.creationModes),
+    derivedStatRules: GetRepoPath(PATH_KEYS.derivedStatRules),
+    balanceClassLevelBonus: GetRepoPath(PATH_KEYS.balanceClassLevelBonus),
+    balanceSkill: GetRepoPath(PATH_KEYS.balanceSkill),
+    balanceLevelUp: GetRepoPath(PATH_KEYS.balanceLevelUp),
+    balanceProgression: GetRepoPath(PATH_KEYS.balanceProgression),
+    spellTraditions: GetRepoPath(PATH_KEYS.spellTraditions),
+    fixCoreMechanics: GetRepoPath(PATH_KEYS.fixCoreMechanics),
+    equipmentRequirements: GetRepoPath(PATH_KEYS.equipmentRequirements),
+    equipMods: GetRepoPath(PATH_KEYS.equipMods),
+    weapons: GetRepoPath(PATH_KEYS.weapons),
+    outfits: GetRepoPath(PATH_KEYS.outfits),
+    equipmentTypes: GetRepoPath(PATH_KEYS.equipmentTypes),
+    itemProperties: GetRepoPath(PATH_KEYS.itemProperties),
+    itemUpgradeChanges: GetRepoPath(PATH_KEYS.itemUpgradeChanges),
+    scoring: GetRepoPath(PATH_KEYS.scoring),
+    coreStats: GetRepoPath(PATH_KEYS.coreStats),
+    coreCharacters: GetRepoPath(PATH_KEYS.coreCharacters),
+    coreGear: GetRepoPath(PATH_KEYS.coreGear),
+    coreEnemyRelics: GetRepoPath(PATH_KEYS.coreEnemyRelics),
+    templates: GetRepoPath(PATH_KEYS.templates),
+    moduleCardsDefaults: GetRepoPath(PATH_KEYS.moduleCardsDefaults),
+    moduleCharactersDefaults: GetRepoPath(PATH_KEYS.moduleCharactersDefaults),
+    moduleGearDefaults: GetRepoPath(PATH_KEYS.moduleGearDefaults),
+    actEnemyFiles: GetPathGroup(PATH_KEYS.actEnemyGroup),
+    packCardFiles: GetPathGroup(PATH_KEYS.packCardGroup),
+    gearModCsvFiles: Object.freeze([
+        GetRepoPath(PATH_KEYS.weapons),
+        GetRepoPath(PATH_KEYS.outfits),
+    ]),
+    charSheetFolders: GetFolderGroup(PATH_KEYS.charSheetFoldersGroup),
+    skipScanFiles: SKIP_LEGACY_SCAN.fileKeys.map(GetRepoPath),
+    skipScanFolders: SKIP_LEGACY_SCAN.folderKeys.map(GetRepoFolder),
+});
 
 export const MERGE_POLICIES = Object.freeze(attributeMigrationConfig.mergePolicies);
 
@@ -25,6 +90,23 @@ export const DEFAULT_5_TO_4_MIGRATION = Object.freeze(
 const DERIVED_NON_ATTR_KEYS = new Set(attributeMigrationConfig.derivedNonAttrKeys);
 const NON_ATTR_STAT_KEYS = new Set(attributeMigrationConfig.nonAttrStatKeys);
 const RATING_NON_ATTR_KEYS = new Set(attributeMigrationConfig.ratingNonAttrKeys);
+
+const DERIVED_ROW_OPTIONS = Object.freeze({
+    ...RECORD_PRESETS.derivedRow,
+    nonAttrKeys: DERIVED_NON_ATTR_KEYS,
+});
+const ITEM_STATS_OPTIONS = Object.freeze({
+    ...RECORD_PRESETS.itemStats,
+    nonAttrKeys: NON_ATTR_STAT_KEYS,
+});
+const GEAR_POINT_VALUES_OPTIONS = Object.freeze({
+    ...RECORD_PRESETS.gearPointValues,
+    nonAttrKeys: RATING_NON_ATTR_KEYS,
+});
+const GEAR_POINTS_OPTIONS = Object.freeze({
+    ...RECORD_PRESETS.gearPoints,
+    nonAttrKeys: RATING_NON_ATTR_KEYS,
+});
 
 function isPlainObject(value)
 {
@@ -40,59 +122,18 @@ export function MergeNumericValues(
     integer = MIG_FLAGS.yes,
 )
 {
-    const zero = attributeMigrationConfig.firstSliceIndex;
-    if (policy === POLICY_IDS.reset)
-    {
-        const val = Number.isFinite(defaultValue)
-            ? defaultValue
-            : attributeMigrationConfig.startingValue;
-        return integer
-            ? Math.round(val)
-            : val;
-    }
-    if (!Array.isArray(entries) || entries.length === zero)
-    {
-        const val = Number.isFinite(defaultValue)
-            ? defaultValue
-            : zero;
-        return integer
-            ? Math.round(val)
-            : val;
-    }
-    let result = zero;
-    if (policy === POLICY_IDS.sum)
-    {
-        result = entries.reduce((acc, item) => acc + item.value, zero);
-    }
-    else if (policy === POLICY_IDS.average)
-    {
-        result = entries.reduce((acc, item) => acc + item.value, zero) / entries.length;
-    }
-    else if (policy === POLICY_IDS.weighted && isPlainObject(weights))
-    {
-        let weightedSum = zero;
-        let totalWeight = zero;
-        for (const item of entries)
-        {
-            const weight = Number(weights[item.id]);
-            const safeWeight = Number.isFinite(weight) && weight >= zero
-                ? weight
-                : attributeMigrationConfig.defaultWeight;
-            weightedSum += item.value * safeWeight;
-            totalWeight += safeWeight;
-        }
-        result = totalWeight > zero
-            ? weightedSum / totalWeight
-            : Math.max(...entries.map(item => item.value));
-    }
-    else
-    {
-        result = Math.max(...entries.map(item => item.value));
-    }
-    const precision = attributeMigrationConfig.precisionScale;
-    return integer
-        ? Math.round(result)
-        : Math.round(result * precision) / precision;
+    const fallbackVal = policy === POLICY_IDS.reset
+        ? (Number.isFinite(defaultValue) ? defaultValue : attributeMigrationConfig.startingValue)
+        : (Number.isFinite(defaultValue) ? defaultValue : attributeMigrationConfig.firstSliceIndex);
+    return EvaluatePolicyAggregate({
+        entries,
+        policy,
+        weights,
+        defaultValue: fallbackVal,
+        defaultWeight: attributeMigrationConfig.defaultWeight,
+        integer,
+        precisionScale: attributeMigrationConfig.precisionScale,
+    });
 }
 
 const CLEAN_SHORT_REGEX = new RegExp(attributeMigrationConfig.cleanShortPattern, 'g');
@@ -390,13 +431,13 @@ function migrateModString(modString, lookup)
     {
         return modString;
     }
-    const parts = modString.split('|').filter(Boolean);
+    const parts = modString.split(DELIMS.pipe).filter(Boolean);
     const mergedStatMods = new Map();
     const resultParts = [];
 
     for (const part of parts)
     {
-        const selfStatMatch = /^self\.(stat[A-Z][A-Za-z0-9]*)=([+-]?\d+)$/.exec(part);
+        const selfStatMatch = SELF_STAT_MOD_REGEX.exec(part);
         if (selfStatMatch && lookup.oldStatModField.has(selfStatMatch[MIG_NUMS.one]))
         {
             const oldAttr = lookup.oldStatModField.get(selfStatMatch[MIG_NUMS.one]);
@@ -414,14 +455,14 @@ function migrateModString(modString, lookup)
                 continue;
             }
         }
-        const selfAttrMatch = /^self\.([a-z][A-Za-z0-9_]*)=([+-]?\d+)$/.exec(part);
+        const selfAttrMatch = SELF_ATTR_MOD_REGEX.exec(part);
         if (selfAttrMatch && lookup.oldToNew.has(selfAttrMatch[MIG_NUMS.one]))
         {
             const oldAttr = selfAttrMatch[MIG_NUMS.one];
             const newAttr = mapAttributeId(oldAttr, lookup);
             if (newAttr)
             {
-                const key = `__direct__${newAttr}`;
+                const key = `${TOKENS.directKeyPrefix}${newAttr}`;
                 const list = mergedStatMods.get(key) || [];
                 list.push({
                     id: oldAttr,
@@ -451,9 +492,9 @@ function migrateModString(modString, lookup)
             );
         const sign = combined >= MIG_NUMS.zero ? `+${combined}` : String(combined);
         const fieldName = entries[MIG_NUMS.zero].direct ? attrId : fieldKey;
-        resultParts.push(`self.${fieldName}=${sign}`);
+        resultParts.push(`${TOKENS.modPrefix}${fieldName}${TOKENS.modAssign}${sign}`);
     }
-    return resultParts.join('|');
+    return resultParts.join(DELIMS.pipe);
 }
 
 function migrateDerivedStatRow(row, lookup)
@@ -462,12 +503,7 @@ function migrateDerivedStatRow(row, lookup)
     {
         return row;
     }
-    const migrated = migrateAttributeRecord(row, lookup, {
-        includeAllTargets: MIG_FLAGS.no,
-        integer: MIG_FLAGS.no,
-        preserveNonAttrKeys: MIG_FLAGS.yes,
-        nonAttrKeys: DERIVED_NON_ATTR_KEYS,
-    });
+    const migrated = migrateAttributeRecord(row, lookup, DERIVED_ROW_OPTIONS);
     if (isPlainObject(row.byClass))
     {
         migrated.byClass = Object.fromEntries(
@@ -507,7 +543,7 @@ function migrateCardEffectsArray(effects, lookup, labelChanges)
             return effect;
         }
         const next = { ...effect };
-        if (next.op === 'changeAttribute' && typeof next.attribute === 'string')
+        if (next.op === TOKENS.changeAttributeOp && typeof next.attribute === 'string')
         {
             const mapped = mapAttributeId(next.attribute, lookup);
             if (mapped && mapped !== next.attribute)
@@ -580,9 +616,9 @@ function migrateCardList(cards, lookup, entries)
                 }
             }
             entries.push({
-                label: next.name || next.id || 'card',
-                before: localChanges.join(', '),
-                after: next.textTemplate || localChanges.join(', '),
+                label: next.name || next.id || TOKENS.cardFallbackLabel,
+                before: localChanges.join(DELIMS.commaSpaced),
+                after: next.textTemplate || localChanges.join(DELIMS.commaSpaced),
             });
         }
         return next;
@@ -591,13 +627,13 @@ function migrateCardList(cards, lookup, entries)
 
 function migrateCsvLines(text, transformRow)
 {
-    const eol = text.includes('\r\n') ? '\r\n' : '\n';
-    const lines = text.split(/\r?\n/);
+    const eol = text.includes(DELIMS.crlf) ? DELIMS.crlf : DELIMS.lf;
+    const lines = text.split(LINE_BREAK_REGEX);
     let header = null;
     const outLines = [];
     for (const line of lines)
     {
-        if (!line.trim() || line.trimStart().startsWith('#'))
+        if (!line.trim() || line.trimStart().startsWith(DELIMS.comment))
         {
             outLines.push(line);
             continue;
@@ -609,7 +645,9 @@ function migrateCsvLines(text, transformRow)
             continue;
         }
         const cells = parseCsvLine(line);
-        const row = Object.fromEntries(header.map((col, idx) => [col, cells[idx] ?? '']));
+        const row = Object.fromEntries(
+            header.map((col, idx) => [col, cells[idx] ?? DELIMS.empty]),
+        );
         const updated = transformRow(row, header);
         if (updated === null)
         {
@@ -621,7 +659,10 @@ function migrateCsvLines(text, transformRow)
         }
         else
         {
-            outLines.push(header.map(col => formatCsvCell(updated[col] ?? '')).join(','));
+            const serialized = header
+                .map(col => formatCsvCell(updated[col] ?? DELIMS.empty))
+                .join(DELIMS.comma);
+            outLines.push(serialized);
         }
     }
     return outLines.join(eol);
@@ -630,24 +671,25 @@ function migrateCsvLines(text, transformRow)
 function parseCsvLine(line)
 {
     const cells = [];
-    let current = '';
+    let current = DELIMS.empty;
     let quoted = MIG_FLAGS.no;
     for (let idx = MIG_NUMS.zero; idx < line.length; idx += MIG_NUMS.one)
     {
         const ch = line[idx];
-        if (ch === '"' && quoted && line[idx + MIG_NUMS.one] === '"')
+        const nextCh = line[idx + MIG_NUMS.one];
+        if (ch === DELIMS.quote && quoted && nextCh === DELIMS.quote)
         {
-            current += '"';
+            current += DELIMS.quote;
             idx += MIG_NUMS.one;
         }
-        else if (ch === '"')
+        else if (ch === DELIMS.quote)
         {
             quoted = !quoted;
         }
-        else if (ch === ',' && !quoted)
+        else if (ch === DELIMS.comma && !quoted)
         {
             cells.push(current);
-            current = '';
+            current = DELIMS.empty;
         }
         else
         {
@@ -660,22 +702,26 @@ function parseCsvLine(line)
 
 function formatCsvCell(value)
 {
-    const text = String(value ?? '');
-    if (text.includes(',') || text.includes('"') || text.includes('\n'))
+    const text = String(value ?? DELIMS.empty);
+    const needsQuotes = text.includes(DELIMS.comma)
+        || text.includes(DELIMS.quote)
+        || text.includes(DELIMS.lf);
+    if (needsQuotes)
     {
-        return `"${text.replace(/"/g, '""')}"`;
+        const escaped = text.replace(QUOTE_GLOBAL_REGEX, DELIMS.escapedQuote);
+        return `${DELIMS.quote}${escaped}${DELIMS.quote}`;
     }
     return text;
 }
 
 function stableJson(data)
 {
-    return `${JSON.stringify(data, null, MIG_NUMS.two)}\n`;
+    return `${JSON.stringify(data, null, MIG_NUMS.jsonIndent)}${DELIMS.lf}`;
 }
 
 function categoryForPath(path)
 {
-    for (const rule of attributeMigrationConfig.pathCategoryRules)
+    for (const rule of CATEGORY_RULES)
     {
         const hasInclude = (rule.includes || []).some(token => path.includes(token));
         const hasSuffix = (rule.endsWith || []).some(suffix => path.endsWith(suffix));
@@ -684,7 +730,7 @@ function categoryForPath(path)
             return rule.category;
         }
     }
-    return attributeMigrationConfig.defaultCategory;
+    return DEFAULT_CATEGORY;
 }
 
 function scanDanglingLegacyKeys(nextFiles, lookup)
@@ -695,7 +741,10 @@ function scanDanglingLegacyKeys(nextFiles, lookup)
         return [];
     }
     const findings = [];
-    const keyRegex = new RegExp(`"(?:${retired.join('|')})"\\s*:`, 'g');
+    const keyRegex = new RegExp(
+        `${DELIMS.quote}(?:${retired.join(DELIMS.pipe)})${DELIMS.quote}\\s*:`,
+        TOKENS.regexFlagsGlobal,
+    );
     const modFields = retired
         .map(id =>
         {
@@ -704,21 +753,26 @@ function scanDanglingLegacyKeys(nextFiles, lookup)
             return [def ? statModFieldForAttr(def) : null, fallback].filter(Boolean);
         })
         .flat();
+    const modFieldPattern = [...new Set(modFields)].join(DELIMS.pipe);
     const modRegex = modFields.length > MIG_NUMS.zero
-        ? new RegExp(`self\\.(?:${[...new Set(modFields)].join('|')})=`, 'g')
+        ? new RegExp(
+            `${TOKENS.modPrefixEscaped}(?:${modFieldPattern})${TOKENS.modAssign}`,
+            TOKENS.regexFlagsGlobal,
+        )
         : null;
 
     for (const [path, text] of Object.entries(nextFiles))
     {
-        // Skip status/feature files where strength/dexterity are combat status ids
-        if (path.endsWith('statuses.json') || path.includes('/features/'))
+        const skipByFile = MIG_PATHS.skipScanFiles.some(skipPath => path === skipPath);
+        const skipByFolder = MIG_PATHS.skipScanFolders.some(folder => path.includes(folder));
+        if (skipByFile || skipByFolder)
         {
             continue;
         }
-        if (path.endsWith('.json'))
+        if (PathHasExtension(path, PATH_KEYS.jsonExt))
         {
             const parsed = JSON.parse(text);
-            const scanObj = path === 'content/source/scoring.json'
+            const scanObj = path === MIG_PATHS.scoring
                 ? {
                     items: parsed.items,
                     changeAttribute: parsed.effects?.changeAttribute,
@@ -726,14 +780,16 @@ function scanDanglingLegacyKeys(nextFiles, lookup)
                 : parsed;
             const scanText = JSON.stringify(scanObj);
             const matches = [...scanText.matchAll(keyRegex)]
-                .map(match => match[MIG_NUMS.zero].replace(/["\s:]/g, ''));
+                .map(match => match[MIG_NUMS.zero].replace(KEY_SCAN_STRIP_REGEX, DELIMS.empty));
             if (matches.length > MIG_NUMS.zero)
             {
                 const unique = [...new Set(matches)];
                 findings.push({ path, keys: unique, count: matches.length });
             }
         }
-        if (modRegex && (path.endsWith('.csv') || path.endsWith('.json')))
+        const canScanMods = PathHasExtension(path, PATH_KEYS.csvExt)
+            || PathHasExtension(path, PATH_KEYS.jsonExt);
+        if (modRegex && canScanMods)
         {
             const modMatches = [...text.matchAll(modRegex)];
             if (modMatches.length > MIG_NUMS.zero)
@@ -756,11 +812,11 @@ function scanDanglingLegacyKeys(nextFiles, lookup)
  */
 export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION)
 {
-    const sourceAttributes = filesMap['content/source/attributes.json']
-        ? JSON.parse(filesMap['content/source/attributes.json'])
+    const sourceAttributes = filesMap[MIG_PATHS.attributes]
+        ? JSON.parse(filesMap[MIG_PATHS.attributes])
         : [];
-    const creationModes = filesMap['content/source/creationModes.json']
-        ? JSON.parse(filesMap['content/source/creationModes.json'])
+    const creationModes = filesMap[MIG_PATHS.creationModes]
+        ? JSON.parse(filesMap[MIG_PATHS.creationModes])
         : [];
     const lookup = buildLookupTables(sourceAttributes, plan);
     const changes = [];
@@ -784,28 +840,29 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
     };
 
     // 1. content/source/attributes.json
-    if (filesMap['content/source/attributes.json'])
+    if (filesMap[MIG_PATHS.attributes])
     {
         const entries = lookup.targetAttributes.map(attr =>
         {
-            const policyName = lookup.newToGroup.get(attr.id)?.policy || 'new';
+            const group = lookup.newToGroup.get(attr.id);
+            const policyName = group?.policy || TOKENS.policyFallback;
+            const beforeText = (group?.from || []).join(DELIMS.plusSpaced) || TOKENS.newMarker;
             return {
                 label: `${attr.label} (${attr.shortLabel})`,
-                before: (lookup.newToGroup.get(attr.id)?.from || []).join(' + ') || '(new)',
+                before: beforeText,
                 after: `${attr.id} (order ${attr.order}, policy: ${policyName})`,
             };
         });
         recordChange(
-            'content/source/attributes.json',
+            MIG_PATHS.attributes,
             stableJson(lookup.targetAttributes),
             entries,
         );
     }
 
-    // 2. content/source/attributeRules.json
-    if (filesMap['content/source/attributeRules.json'])
+    if (filesMap[MIG_PATHS.attributeRules])
     {
-        const rules = JSON.parse(filesMap['content/source/attributeRules.json']);
+        const rules = JSON.parse(filesMap[MIG_PATHS.attributeRules]);
         const modeMap = new Map(creationModes.map(mode => [mode.id, mode]));
         const entries = [];
         const nextPresets = {};
@@ -816,13 +873,12 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             for (const [classId, alloc] of Object.entries(classMap || {}))
             {
                 let migrated = migrateAttributeRecord(alloc, lookup, {
-                    includeAllTargets: MIG_FLAGS.yes,
+                    ...RECORD_PRESETS.fullEnemyInt,
                     defaultMissing: mode?.baseline ?? MIG_NUMS.one,
-                    integer: MIG_FLAGS.yes,
                 });
-                if (mode && mode.redistribution === 'fixedTotal')
+                if (mode && mode.redistribution === TOKENS.fixedTotalMode)
                 {
-                    const floor = mode.belowBaseline === 'forbid'
+                    const floor = mode.belowBaseline === TOKENS.forbidKey
                         ? Math.max(mode.minimum, mode.baseline)
                         : mode.minimum;
                     const expectedTotal = mode.baseline * lookup.targetIds.length + mode.bonusPool;
@@ -863,13 +919,12 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             migrations,
         };
         delete nextRules.retired;
-        recordChange('content/source/attributeRules.json', stableJson(nextRules), entries);
+        recordChange(MIG_PATHS.attributeRules, stableJson(nextRules), entries);
     }
 
-    // 3. content/source/derivedStatRules.json
-    if (filesMap['content/source/derivedStatRules.json'])
+    if (filesMap[MIG_PATHS.derivedStatRules])
     {
-        const derived = JSON.parse(filesMap['content/source/derivedStatRules.json']);
+        const derived = JSON.parse(filesMap[MIG_PATHS.derivedStatRules]);
         const entries = [];
         const nextRulesObj = {};
         for (const [statId, row] of Object.entries(derived.rules || {}))
@@ -886,7 +941,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         {
             const before = nextRulesObj[statId]
                 ? JSON.stringify(nextRulesObj[statId])
-                : '(implicit)';
+                : TOKENS.implicitMarker;
             nextRulesObj[statId] = structuredClone(overrideRow);
             entries.push({
                 label: `rules.${statId} (formula)`,
@@ -899,13 +954,12 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             rulesetVersion: DERIVED_RULESET_VERSION,
             rules: nextRulesObj,
         };
-        recordChange('content/source/derivedStatRules.json', stableJson(nextDerived), entries);
+        recordChange(MIG_PATHS.derivedStatRules, stableJson(nextDerived), entries);
     }
 
-    // 4. content/source/balanceClassLevelBonus.json
-    if (filesMap['content/source/balanceClassLevelBonus.json'])
+    if (filesMap[MIG_PATHS.balanceClassLevelBonus])
     {
-        const bonus = JSON.parse(filesMap['content/source/balanceClassLevelBonus.json']);
+        const bonus = JSON.parse(filesMap[MIG_PATHS.balanceClassLevelBonus]);
         const entries = [];
         const nextAttrByClass = {};
         for (const [classId, attrId] of Object.entries(bonus.attributeByClass || {}))
@@ -918,16 +972,15 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
         }
         recordChange(
-            'content/source/balanceClassLevelBonus.json',
+            MIG_PATHS.balanceClassLevelBonus,
             stableJson({ ...bonus, attributeByClass: nextAttrByClass }),
             entries,
         );
     }
 
-    // 5. content/source/spellTraditions.json
-    if (filesMap['content/source/spellTraditions.json'])
+    if (filesMap[MIG_PATHS.spellTraditions])
     {
-        const trad = JSON.parse(filesMap['content/source/spellTraditions.json']);
+        const trad = JSON.parse(filesMap[MIG_PATHS.spellTraditions]);
         const entries = [];
         const nextTraditions = {};
         for (const [tradId, row] of Object.entries(trad.traditions || {}))
@@ -941,16 +994,15 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
         }
         recordChange(
-            'content/source/spellTraditions.json',
+            MIG_PATHS.spellTraditions,
             stableJson({ ...trad, traditions: nextTraditions }),
             entries,
         );
     }
 
-    // 6. content/source/fixCoreMechanics.json
-    if (filesMap['content/source/fixCoreMechanics.json'])
+    if (filesMap[MIG_PATHS.fixCoreMechanics])
     {
-        const fix = JSON.parse(filesMap['content/source/fixCoreMechanics.json']);
+        const fix = JSON.parse(filesMap[MIG_PATHS.fixCoreMechanics]);
         const entries = [];
         if (Array.isArray(fix.ratings?.prAttributes))
         {
@@ -960,18 +1012,19 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             ];
             fix.ratings.prAttributes = mapped;
             entries.push({
-                label: 'ratings.prAttributes',
+                label: TOKENS.ratingsPrLabel,
                 before: JSON.stringify(before),
                 after: JSON.stringify(mapped),
             });
-            recordChange('content/source/fixCoreMechanics.json', stableJson(fix), entries);
+            recordChange(MIG_PATHS.fixCoreMechanics, stableJson(fix), entries);
         }
     }
 
-    // 7. content/source/cards/*.json
     for (const [path, text] of Object.entries(filesMap))
     {
-        if (!path.startsWith('content/source/cards/') || !path.endsWith('.json'))
+        const isSourceCard = PathInFolder(path, PATH_KEYS.sourceCardsFolder)
+            && PathHasExtension(path, PATH_KEYS.jsonExt);
+        if (!isSourceCard)
         {
             continue;
         }
@@ -984,12 +1037,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         }
     }
 
-    // 8. content/source/act1/2/3Enemies.json
-    for (const actFile of [
-        'content/source/act1Enemies.json',
-        'content/source/act2Enemies.json',
-        'content/source/act3Enemies.json',
-    ])
+    for (const actFile of MIG_PATHS.actEnemyFiles)
     {
         if (!filesMap[actFile])
         {
@@ -1003,11 +1051,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             {
                 return enemy;
             }
-            const nextAttrs = migrateAttributeRecord(enemy.attributes, lookup, {
-                includeAllTargets: MIG_FLAGS.yes,
-                defaultMissing: MIG_NUMS.one,
-                integer: MIG_FLAGS.yes,
-            });
+            const nextAttrs = migrateAttributeRecord(
+                enemy.attributes,
+                lookup,
+                RECORD_PRESETS.fullEnemyInt,
+            );
             entries.push({
                 label: enemy.name || enemy.id,
                 before: JSON.stringify(enemy.attributes),
@@ -1018,37 +1066,36 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         recordChange(actFile, stableJson(migrated), entries);
     }
 
-    // 9. content/source/equipmentRequirements.csv
-    if (filesMap['content/source/equipmentRequirements.csv'])
+    if (filesMap[MIG_PATHS.equipmentRequirements])
     {
         const entries = [];
         const nextText = migrateCsvLines(
-            filesMap['content/source/equipmentRequirements.csv'],
+            filesMap[MIG_PATHS.equipmentRequirements],
             row =>
-        {
-            const mapped = mapAttributeId(row.attributeId, lookup);
-            if (!mapped || mapped === row.attributeId)
             {
-                return row;
-            }
-            entries.push({
-                label: row.itemId,
-                before: `${row.attributeId} >= ${row.minimum}`,
-                after: `${mapped} >= ${row.minimum}`,
-            });
-            return { ...row, attributeId: mapped };
-        });
-        recordChange('content/source/equipmentRequirements.csv', nextText, entries);
+                const mapped = mapAttributeId(row.attributeId, lookup);
+                if (!mapped || mapped === row.attributeId)
+                {
+                    return row;
+                }
+                entries.push({
+                    label: row.itemId,
+                    before: `${row.attributeId} >= ${row.minimum}`,
+                    after: `${mapped} >= ${row.minimum}`,
+                });
+                return { ...row, attributeId: mapped };
+            },
+        );
+        recordChange(MIG_PATHS.equipmentRequirements, nextText, entries);
     }
 
-    // 10. content/source/equipMods.csv
-    if (filesMap['content/source/equipMods.csv'])
+    if (filesMap[MIG_PATHS.equipMods])
     {
         const entries = [];
         const emittedStatFields = new Set();
-        const nextText = migrateCsvLines(filesMap['content/source/equipMods.csv'], row =>
+        const nextText = migrateCsvLines(filesMap[MIG_PATHS.equipMods], row =>
         {
-            if (row.apply !== 'statPoint' || row.op === 'poise')
+            if (row.apply !== TOKENS.statPointKey || NON_ATTR_STAT_KEYS.has(row.op))
             {
                 return row;
             }
@@ -1086,11 +1133,10 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
             return nextRow;
         });
-        recordChange('content/source/equipMods.csv', nextText, entries);
+        recordChange(MIG_PATHS.equipMods, nextText, entries);
     }
 
-    // 11. content/source/weapons.csv and content/source/outfits.csv
-    for (const csvPath of ['content/source/weapons.csv', 'content/source/outfits.csv'])
+    for (const csvPath of MIG_PATHS.gearModCsvFiles)
     {
         if (!filesMap[csvPath])
         {
@@ -1118,10 +1164,9 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         recordChange(csvPath, nextText, entries);
     }
 
-    // 12. content/source/equipmentTypes.json
-    if (filesMap['content/source/equipmentTypes.json'])
+    if (filesMap[MIG_PATHS.equipmentTypes])
     {
-        const data = JSON.parse(filesMap['content/source/equipmentTypes.json']);
+        const data = JSON.parse(filesMap[MIG_PATHS.equipmentTypes]);
         const entries = [];
         const walkMods = (obj, prefix) =>
         {
@@ -1131,15 +1176,15 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
             for (const [key, val] of Object.entries(obj))
             {
-                if (key === 'mods' && Array.isArray(val))
+                if (key === TOKENS.modsKey && Array.isArray(val))
                 {
                     const nextMods = val.map(item => migrateModString(item, lookup));
                     if (JSON.stringify(nextMods) !== JSON.stringify(val))
                     {
                         entries.push({
                             label: prefix,
-                            before: val.join(' | '),
-                            after: nextMods.join(' | '),
+                            before: val.join(DELIMS.pipeSpaced),
+                            after: nextMods.join(DELIMS.pipeSpaced),
                         });
                         obj[key] = nextMods;
                     }
@@ -1150,17 +1195,16 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 }
             }
         };
-        walkMods(data, '');
+        walkMods(data, DELIMS.empty);
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('content/source/equipmentTypes.json', stableJson(data), entries);
+            recordChange(MIG_PATHS.equipmentTypes, stableJson(data), entries);
         }
     }
 
-    // 13. content/source/itemProperties.json
-    if (filesMap['content/source/itemProperties.json'])
+    if (filesMap[MIG_PATHS.itemProperties])
     {
-        const data = JSON.parse(filesMap['content/source/itemProperties.json']);
+        const data = JSON.parse(filesMap[MIG_PATHS.itemProperties]);
         const entries = [];
         const walkProps = (node, labelPrefix) =>
         {
@@ -1175,12 +1219,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
             if (isPlainObject(node.stats))
             {
-                const nextStats = migrateAttributeRecord(node.stats, lookup, {
-                    includeAllTargets: MIG_FLAGS.no,
-                    integer: MIG_FLAGS.yes,
-                    preserveNonAttrKeys: MIG_FLAGS.yes,
-                    nonAttrKeys: NON_ATTR_STAT_KEYS,
-                });
+                const nextStats = migrateAttributeRecord(node.stats, lookup, ITEM_STATS_OPTIONS);
                 if (JSON.stringify(nextStats) !== JSON.stringify(node.stats))
                 {
                     entries.push({
@@ -1211,8 +1250,8 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 {
                     entries.push({
                         label: node.id || labelPrefix,
-                        before: node.mods.join('|'),
-                        after: nextMods.join('|'),
+                        before: node.mods.join(DELIMS.pipe),
+                        after: nextMods.join(DELIMS.pipe),
                     });
                     node.mods = nextMods;
                 }
@@ -1251,24 +1290,23 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 }
             }
         };
-        walkProps(data, 'itemProperties');
+        walkProps(data, TOKENS.itemPropertiesRoot);
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('content/source/itemProperties.json', stableJson(data), entries);
+            recordChange(MIG_PATHS.itemProperties, stableJson(data), entries);
         }
     }
 
-    // 14. content/source/itemUpgradeChanges.csv
-    if (filesMap['content/source/itemUpgradeChanges.csv'])
+    if (filesMap[MIG_PATHS.itemUpgradeChanges])
     {
         const entries = [];
-        const nextText = migrateCsvLines(filesMap['content/source/itemUpgradeChanges.csv'], row =>
+        const nextText = migrateCsvLines(filesMap[MIG_PATHS.itemUpgradeChanges], row =>
         {
             let changed = MIG_FLAGS.no;
             const next = { ...row };
             for (const [col, val] of Object.entries(row))
             {
-                if (typeof val === 'string' && val.includes('self.'))
+                if (typeof val === 'string' && val.includes(TOKENS.modPrefix))
                 {
                     const migratedVal = migrateModString(val, lookup);
                     if (migratedVal !== val)
@@ -1281,7 +1319,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             if (changed)
             {
                 entries.push({
-                    label: row.id || row.itemId || 'row',
+                    label: row.id || row.itemId || TOKENS.rowFallbackLabel,
                     before: JSON.stringify(row),
                     after: JSON.stringify(next),
                 });
@@ -1289,13 +1327,12 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
             return row;
         });
-        recordChange('content/source/itemUpgradeChanges.csv', nextText, entries);
+        recordChange(MIG_PATHS.itemUpgradeChanges, nextText, entries);
     }
 
-    // 15. content/source/scoring.json (gear traits & attribute weights)
-    if (filesMap['content/source/scoring.json'])
+    if (filesMap[MIG_PATHS.scoring])
     {
-        const scoring = JSON.parse(filesMap['content/source/scoring.json']);
+        const scoring = JSON.parse(filesMap[MIG_PATHS.scoring]);
         const entries = [];
         const migrateWeightMap = (mapObj, label) =>
         {
@@ -1368,26 +1405,25 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         };
         if (isPlainObject(scoring.items?.gearTraits))
         {
-            migrateWeightMap(scoring.items.gearTraits, 'items.gearTraits');
+            migrateWeightMap(scoring.items.gearTraits, TOKENS.gearTraitsLabel);
         }
         if (isPlainObject(scoring.items?.attributes))
         {
-            migrateWeightMap(scoring.items.attributes, 'items.attributes');
+            migrateWeightMap(scoring.items.attributes, TOKENS.itemAttrsLabel);
         }
         if (isPlainObject(scoring.effects?.changeAttribute))
         {
-            migrateWeightMap(scoring.effects.changeAttribute, 'effects.changeAttribute');
+            migrateWeightMap(scoring.effects.changeAttribute, TOKENS.changeAttrEffectsLabel);
         }
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('content/source/scoring.json', stableJson(scoring), entries);
+            recordChange(MIG_PATHS.scoring, stableJson(scoring), entries);
         }
     }
 
-    // 16. games/ashenspire/packs/core/stats.json
-    if (filesMap['games/ashenspire/packs/core/stats.json'])
+    if (filesMap[MIG_PATHS.coreStats])
     {
-        const stats = JSON.parse(filesMap['games/ashenspire/packs/core/stats.json']);
+        const stats = JSON.parse(filesMap[MIG_PATHS.coreStats]);
         const entries = [];
         const prevHand = stats.handAttribute;
         const lastTarget = lookup.targetIds[lookup.targetIds.length - MIG_NUMS.one];
@@ -1479,42 +1515,41 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             };
         }
         entries.push({
-            label: 'handAttribute & levelGains',
-            before: `${prevHand} / ${Object.keys(stats.levelGains || {}).join(', ')}`,
-            after: `${nextHand} / ${lookup.targetIds.join(', ')}`,
+            label: TOKENS.handAndGainsLabel,
+            before: `${prevHand} / ${Object.keys(stats.levelGains || {}).join(DELIMS.commaSpaced)}`,
+            after: `${nextHand} / ${lookup.targetIds.join(DELIMS.commaSpaced)}`,
         });
-        recordChange('games/ashenspire/packs/core/stats.json', stableJson(nextStats), entries);
+        recordChange(MIG_PATHS.coreStats, stableJson(nextStats), entries);
     }
 
-    // 17. engine/modules/cards/defaults.json
-    if (filesMap['engine/modules/cards/defaults.json'])
+    if (filesMap[MIG_PATHS.moduleCardsDefaults])
     {
-        const cardsDefaults = JSON.parse(filesMap['engine/modules/cards/defaults.json']);
+        const cardsDefaults = JSON.parse(filesMap[MIG_PATHS.moduleCardsDefaults]);
         const mapped = mapAttributeId(cardsDefaults.handAttribute, lookup);
         if (mapped && mapped !== cardsDefaults.handAttribute)
         {
             recordChange(
-                'engine/modules/cards/defaults.json',
+                MIG_PATHS.moduleCardsDefaults,
                 stableJson({ ...cardsDefaults, handAttribute: mapped }),
-                [{ label: 'handAttribute', before: cardsDefaults.handAttribute, after: mapped }],
+                [
+                    {
+                        label: TOKENS.handAttributeLabel,
+                        before: cardsDefaults.handAttribute,
+                        after: mapped,
+                    },
+                ],
             );
         }
     }
 
-    // 18. engine/modules/characters/defaults.json
-    if (filesMap['engine/modules/characters/defaults.json'])
+    if (filesMap[MIG_PATHS.moduleCharactersDefaults])
     {
-        const charsDefaults = JSON.parse(filesMap['engine/modules/characters/defaults.json']);
+        const charsDefaults = JSON.parse(filesMap[MIG_PATHS.moduleCharactersDefaults]);
         const entries = [];
         const nextStatRules = {};
         for (const [statId, row] of Object.entries(charsDefaults.statRules || {}))
         {
-            nextStatRules[statId] = migrateAttributeRecord(row, lookup, {
-                includeAllTargets: MIG_FLAGS.no,
-                integer: MIG_FLAGS.no,
-                preserveNonAttrKeys: MIG_FLAGS.yes,
-                nonAttrKeys: new Set(['perLevel']),
-            });
+            nextStatRules[statId] = migrateAttributeRecord(row, lookup, DERIVED_ROW_OPTIONS);
         }
         if (plan.derivedStatOverrides?.hp)
         {
@@ -1556,10 +1591,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             ),
             priorityWeights: (charsDefaults.attributeFill?.priorityWeights || [])
                 .slice(MIG_NUMS.zero, lookup.targetIds.length),
-            caps: migrateAttributeRecord(charsDefaults.attributeFill?.caps || {}, lookup, {
-                includeAllTargets: MIG_FLAGS.no,
-                integer: MIG_FLAGS.yes,
-            }),
+            caps: migrateAttributeRecord(
+                charsDefaults.attributeFill?.caps || {},
+                lookup,
+                RECORD_PRESETS.partialInt,
+            ),
         };
         const rawCapEntries = Object.entries(
             charsDefaults.enemyLevelScaling?.attributeCaps || {},
@@ -1570,10 +1606,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 attributeCaps: Object.fromEntries(
                     rawCapEntries.map(([tier, caps]) => [
                         tier,
-                        migrateAttributeRecord(caps, lookup, {
-                            includeAllTargets: MIG_FLAGS.no,
-                            integer: MIG_FLAGS.yes,
-                        }),
+                        migrateAttributeRecord(caps, lookup, RECORD_PRESETS.partialInt),
                     ]),
                 ),
             }
@@ -1585,40 +1618,38 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             ...(nextScaling ? { enemyLevelScaling: nextScaling } : {}),
         };
         entries.push({
-            label: 'statRules & attributeFill',
-            before: (charsDefaults.attributeFill?.defaultPriority || []).join(', '),
-            after: nextFill.defaultPriority.join(', '),
+            label: TOKENS.statRulesFillLabel,
+            before: (charsDefaults.attributeFill?.defaultPriority || []).join(DELIMS.commaSpaced),
+            after: nextFill.defaultPriority.join(DELIMS.commaSpaced),
         });
         recordChange(
-            'engine/modules/characters/defaults.json',
+            MIG_PATHS.moduleCharactersDefaults,
             stableJson(nextCharsDefaults),
             entries,
         );
     }
 
-    // 19. engine/modules/gear/defaults.json
-    if (filesMap['engine/modules/gear/defaults.json'])
+    if (filesMap[MIG_PATHS.moduleGearDefaults])
     {
-        const gearDefaults = JSON.parse(filesMap['engine/modules/gear/defaults.json']);
+        const gearDefaults = JSON.parse(filesMap[MIG_PATHS.moduleGearDefaults]);
         const entries = [];
         if (isPlainObject(gearDefaults.pointValues))
         {
-            gearDefaults.pointValues = migrateAttributeRecord(gearDefaults.pointValues, lookup, {
-                includeAllTargets: MIG_FLAGS.yes,
-                defaultMissing: MIG_NUMS.one,
-                integer: MIG_FLAGS.no,
-                preserveNonAttrKeys: MIG_FLAGS.yes,
-                nonAttrKeys: RATING_NON_ATTR_KEYS,
-            });
+            gearDefaults.pointValues = migrateAttributeRecord(
+                gearDefaults.pointValues,
+                lookup,
+                GEAR_POINT_VALUES_OPTIONS,
+            );
         }
         const migrateBonusBlock = (block) =>
         {
             if (isPlainObject(block?.bonus))
             {
-                block.bonus = migrateAttributeRecord(block.bonus, lookup, {
-                    includeAllTargets: MIG_FLAGS.no,
-                    integer: MIG_FLAGS.no,
-                });
+                block.bonus = migrateAttributeRecord(
+                    block.bonus,
+                    lookup,
+                    RECORD_PRESETS.partialFloat,
+                );
             }
         };
         for (const tagRule of Object.values(gearDefaults.tags || {}))
@@ -1635,17 +1666,16 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         }
         migrateBonusBlock(gearDefaults.weights?.global);
         entries.push({
-            label: 'pointValues & bonus weights',
-            before: lookup.sourceIds.join(', '),
-            after: lookup.targetIds.join(', '),
+            label: TOKENS.pointValuesLabel,
+            before: lookup.sourceIds.join(DELIMS.commaSpaced),
+            after: lookup.targetIds.join(DELIMS.commaSpaced),
         });
-        recordChange('engine/modules/gear/defaults.json', stableJson(gearDefaults), entries);
+        recordChange(MIG_PATHS.moduleGearDefaults, stableJson(gearDefaults), entries);
     }
 
-    // 20. games/ashenspire/packs/core/gear.json
-    if (filesMap['games/ashenspire/packs/core/gear.json'])
+    if (filesMap[MIG_PATHS.coreGear])
     {
-        const gearList = JSON.parse(filesMap['games/ashenspire/packs/core/gear.json']);
+        const gearList = JSON.parse(filesMap[MIG_PATHS.coreGear]);
         const entries = [];
         const migrated = gearList.map(item =>
         {
@@ -1653,12 +1683,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             let touched = MIG_FLAGS.no;
             if (isPlainObject(next.points))
             {
-                const nextPoints = migrateAttributeRecord(next.points, lookup, {
-                    includeAllTargets: MIG_FLAGS.no,
-                    integer: MIG_FLAGS.yes,
-                    preserveNonAttrKeys: MIG_FLAGS.yes,
-                    nonAttrKeys: RATING_NON_ATTR_KEYS,
-                });
+                const nextPoints = migrateAttributeRecord(
+                    next.points,
+                    lookup,
+                    GEAR_POINTS_OPTIONS,
+                );
                 if (JSON.stringify(nextPoints) !== JSON.stringify(next.points))
                 {
                     next.points = nextPoints;
@@ -1667,10 +1696,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
             if (isPlainObject(next.weights?.bonus))
             {
-                const nextBonus = migrateAttributeRecord(next.weights.bonus, lookup, {
-                    includeAllTargets: MIG_FLAGS.no,
-                    integer: MIG_FLAGS.no,
-                });
+                const nextBonus = migrateAttributeRecord(
+                    next.weights.bonus,
+                    lookup,
+                    RECORD_PRESETS.partialFloat,
+                );
                 if (JSON.stringify(nextBonus) !== JSON.stringify(next.weights.bonus))
                 {
                     next.weights.bonus = nextBonus;
@@ -1689,14 +1719,13 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         });
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('games/ashenspire/packs/core/gear.json', stableJson(migrated), entries);
+            recordChange(MIG_PATHS.coreGear, stableJson(migrated), entries);
         }
     }
 
-    // 21. games/ashenspire/packs/core/enemyRelics.json
-    if (filesMap['games/ashenspire/packs/core/enemyRelics.json'])
+    if (filesMap[MIG_PATHS.coreEnemyRelics])
     {
-        const relics = JSON.parse(filesMap['games/ashenspire/packs/core/enemyRelics.json']);
+        const relics = JSON.parse(filesMap[MIG_PATHS.coreEnemyRelics]);
         const entries = [];
         const migrated = relics.map(relic =>
         {
@@ -1704,15 +1733,15 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             {
                 return relic;
             }
-            const nextMods = migrateModString(relic.modifiers.join('|'), lookup)
-                .split('|')
+            const nextMods = migrateModString(relic.modifiers.join(DELIMS.pipe), lookup)
+                .split(DELIMS.pipe)
                 .filter(Boolean);
             if (JSON.stringify(nextMods) !== JSON.stringify(relic.modifiers))
             {
                 entries.push({
                     label: relic.id,
-                    before: relic.modifiers.join(', '),
-                    after: nextMods.join(', '),
+                    before: relic.modifiers.join(DELIMS.commaSpaced),
+                    after: nextMods.join(DELIMS.commaSpaced),
                 });
                 return { ...relic, modifiers: nextMods };
             }
@@ -1721,18 +1750,14 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         if (entries.length > MIG_NUMS.zero)
         {
             recordChange(
-                'games/ashenspire/packs/core/enemyRelics.json',
+                MIG_PATHS.coreEnemyRelics,
                 stableJson(migrated),
                 entries,
             );
         }
     }
 
-    // 22. games/ashenspire/packs/core/cards.json & enemyCards.json
-    for (const packCardsPath of [
-        'games/ashenspire/packs/core/cards.json',
-        'games/ashenspire/packs/core/enemyCards.json',
-    ])
+    for (const packCardsPath of MIG_PATHS.packCardFiles)
     {
         if (!filesMap[packCardsPath])
         {
@@ -1747,11 +1772,10 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         }
     }
 
-    // 23. games/ashenspire/packs/core/characters.json
-    if (filesMap['games/ashenspire/packs/core/characters.json'])
+    if (filesMap[MIG_PATHS.coreCharacters])
     {
-        const characters = JSON.parse(filesMap['games/ashenspire/packs/core/characters.json']);
-        const statsJson = filesMap['games/ashenspire/packs/core/stats.json'];
+        const characters = JSON.parse(filesMap[MIG_PATHS.coreCharacters]);
+        const statsJson = filesMap[MIG_PATHS.coreStats];
         const playerBudget = statsJson
             ? (JSON.parse(statsJson).attributePointTotal || DEFAULT_PLAYER_POINT_BUDGET)
             : DEFAULT_PLAYER_POINT_BUDGET;
@@ -1760,13 +1784,12 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         {
             const next = structuredClone(row);
             let touched = MIG_FLAGS.no;
-            const isPlayer = Array.isArray(next.tags) && next.tags.includes('character.player');
+            const isPlayer = Array.isArray(next.tags) && next.tags.includes(TOKENS.playerTag);
             if (isPlainObject(next.attributes))
             {
                 let nextAttrs = migrateAttributeRecord(next.attributes, lookup, {
+                    ...RECORD_PRESETS.fullEnemyInt,
                     includeAllTargets: isPlayer,
-                    defaultMissing: MIG_NUMS.one,
-                    integer: MIG_FLAGS.yes,
                 });
                 if (isPlayer)
                 {
@@ -1795,10 +1818,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
             if (isPlainObject(next.attributeCaps))
             {
-                next.attributeCaps = migrateAttributeRecord(next.attributeCaps, lookup, {
-                    includeAllTargets: MIG_FLAGS.no,
-                    integer: MIG_FLAGS.yes,
-                });
+                next.attributeCaps = migrateAttributeRecord(
+                    next.attributeCaps,
+                    lookup,
+                    RECORD_PRESETS.partialInt,
+                );
                 touched = MIG_FLAGS.yes;
             }
             if (touched)
@@ -1814,39 +1838,37 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         if (entries.length > MIG_NUMS.zero)
         {
             recordChange(
-                'games/ashenspire/packs/core/characters.json',
+                MIG_PATHS.coreCharacters,
                 stableJson(migrated),
                 entries,
             );
         }
     }
 
-    // 24. games/ashenspire/packs/core/characters/*.json and enemies/*.json
-    const sheetStatsJson = filesMap['games/ashenspire/packs/core/stats.json'];
+    const sheetStatsJson = filesMap[MIG_PATHS.coreStats];
     const sheetPlayerBudget = sheetStatsJson
         ? (JSON.parse(sheetStatsJson).attributePointTotal || DEFAULT_PLAYER_POINT_BUDGET)
         : DEFAULT_PLAYER_POINT_BUDGET;
     for (const [path, text] of Object.entries(filesMap))
     {
-        const isCharSheet = path.startsWith('games/ashenspire/packs/core/characters/')
-            || path.startsWith('games/ashenspire/packs/core/enemies/');
-        if (!isCharSheet || !path.endsWith('.json'))
+        const isCharSheet = MIG_PATHS.charSheetFolders.some(folder =>
+            path.startsWith(`${folder}/`)) && PathHasExtension(path, PATH_KEYS.jsonExt);
+        if (!isCharSheet)
         {
             continue;
         }
         const sheet = JSON.parse(text);
         const entries = [];
         let touched = MIG_FLAGS.no;
-        const isPlayer = Array.isArray(sheet.tags) && sheet.tags.includes('character.player');
+        const isPlayer = Array.isArray(sheet.tags) && sheet.tags.includes(TOKENS.playerTag);
         if (isPlainObject(sheet.stats))
         {
             if (isPlainObject(sheet.stats.attributes))
             {
                 const before = JSON.stringify(sheet.stats.attributes);
                 let nextAttrs = migrateAttributeRecord(sheet.stats.attributes, lookup, {
+                    ...RECORD_PRESETS.fullEnemyInt,
                     includeAllTargets: isPlayer,
-                    defaultMissing: MIG_NUMS.one,
-                    integer: MIG_FLAGS.yes,
                 });
                 if (isPlayer)
                 {
@@ -1891,10 +1913,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 sheet.stats.attributeCaps = migrateAttributeRecord(
                     sheet.stats.attributeCaps,
                     lookup,
-                    {
-                        includeAllTargets: MIG_FLAGS.no,
-                        integer: MIG_FLAGS.yes,
-                    },
+                    RECORD_PRESETS.partialInt,
                 );
                 touched = MIG_FLAGS.yes;
             }
@@ -1905,10 +1924,9 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         }
     }
 
-    // 25. games/ashenspire/templates.json
-    if (filesMap['games/ashenspire/templates.json'])
+    if (filesMap[MIG_PATHS.templates])
     {
-        const templates = JSON.parse(filesMap['games/ashenspire/templates.json']);
+        const templates = JSON.parse(filesMap[MIG_PATHS.templates]);
         const entries = [];
         const walkTemplates = (node, label) =>
         {
@@ -1937,11 +1955,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             if (isPlainObject(node.attributes))
             {
                 const before = JSON.stringify(node.attributes);
-                node.attributes = migrateAttributeRecord(node.attributes, lookup, {
-                    includeAllTargets: MIG_FLAGS.yes,
-                    defaultMissing: MIG_NUMS.one,
-                    integer: MIG_FLAGS.yes,
-                });
+                node.attributes = migrateAttributeRecord(
+                    node.attributes,
+                    lookup,
+                    RECORD_PRESETS.templateAttrs,
+                );
                 if (JSON.stringify(node.attributes) !== before)
                 {
                     entries.push({
@@ -1959,17 +1977,16 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 }
             }
         };
-        walkTemplates(templates, 'templates');
+        walkTemplates(templates, TOKENS.templatesRoot);
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('games/ashenspire/templates.json', stableJson(templates), entries);
+            recordChange(MIG_PATHS.templates, stableJson(templates), entries);
         }
     }
 
-    // 26. content/source/balanceSkill.json (linkedAttributes)
-    if (filesMap['content/source/balanceSkill.json'])
+    if (filesMap[MIG_PATHS.balanceSkill])
     {
-        const skill = JSON.parse(filesMap['content/source/balanceSkill.json']);
+        const skill = JSON.parse(filesMap[MIG_PATHS.balanceSkill]);
         const entries = [];
         if (isPlainObject(skill.linkedAttributes))
         {
@@ -1996,14 +2013,13 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         }
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('content/source/balanceSkill.json', stableJson(skill), entries);
+            recordChange(MIG_PATHS.balanceSkill, stableJson(skill), entries);
         }
     }
 
-    // 27. content/source/balanceLevelUp.json (classPrimaryAttribute)
-    if (filesMap['content/source/balanceLevelUp.json'])
+    if (filesMap[MIG_PATHS.balanceLevelUp])
     {
-        const levelUp = JSON.parse(filesMap['content/source/balanceLevelUp.json']);
+        const levelUp = JSON.parse(filesMap[MIG_PATHS.balanceLevelUp]);
         const entries = [];
         const walkLevelUp = (node, label) =>
         {
@@ -2035,17 +2051,16 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 }
             }
         };
-        walkLevelUp(levelUp, 'balanceLevelUp');
+        walkLevelUp(levelUp, TOKENS.balanceLevelUpRoot);
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('content/source/balanceLevelUp.json', stableJson(levelUp), entries);
+            recordChange(MIG_PATHS.balanceLevelUp, stableJson(levelUp), entries);
         }
     }
 
-    // 28. content/source/balanceProgression.json (classAttributes)
-    if (filesMap['content/source/balanceProgression.json'])
+    if (filesMap[MIG_PATHS.balanceProgression])
     {
-        const prog = JSON.parse(filesMap['content/source/balanceProgression.json']);
+        const prog = JSON.parse(filesMap[MIG_PATHS.balanceProgression]);
         const entries = [];
         if (isPlainObject(prog.classAttributes))
         {
@@ -2072,24 +2087,22 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         }
         if (entries.length > MIG_NUMS.zero)
         {
-            recordChange('content/source/balanceProgression.json', stableJson(prog), entries);
+            recordChange(MIG_PATHS.balanceProgression, stableJson(prog), entries);
         }
     }
 
-    // 29. content/source/itemUpgradeChanges.csv (requirement:<attr>)
-    if (filesMap['content/source/itemUpgradeChanges.csv'])
+    if (filesMap[MIG_PATHS.itemUpgradeChanges])
     {
-        const upgradeCsv = filesMap['content/source/itemUpgradeChanges.csv'];
-        const lines = upgradeCsv.split(/\r?\n/);
+        const upgradeCsv = filesMap[MIG_PATHS.itemUpgradeChanges];
+        const lines = upgradeCsv.split(LINE_BREAK_REGEX);
         const entries = [];
-        const reqPattern = /,requirement:([a-zA-Z0-9_]+),/g;
         const nextLines = lines.map((line, index) =>
         {
-            if (!line || line.startsWith('#') || index === MIG_NUMS.zero)
+            if (!line || line.startsWith(DELIMS.comment) || index === MIG_NUMS.zero)
             {
                 return line;
             }
-            const nextLine = line.replace(reqPattern, (full, attrId) =>
+            const nextLine = line.replace(REQUIREMENT_CSV_REGEX, (full, attrId) =>
             {
                 const mapped = mapAttributeId(attrId, lookup);
                 if (mapped && mapped !== attrId)
@@ -2099,7 +2112,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                         before: `requirement:${attrId}`,
                         after: `requirement:${mapped}`,
                     });
-                    return `,requirement:${mapped},`;
+                    return `${TOKENS.requirementPrefix}${mapped}${TOKENS.requirementSuffix}`;
                 }
                 return full;
             });
@@ -2107,9 +2120,9 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
         });
         if (entries.length > MIG_NUMS.zero)
         {
-            const newline = upgradeCsv.includes('\r\n') ? '\r\n' : '\n';
+            const newline = upgradeCsv.includes(DELIMS.crlf) ? DELIMS.crlf : DELIMS.lf;
             recordChange(
-                'content/source/itemUpgradeChanges.csv',
+                MIG_PATHS.itemUpgradeChanges,
                 nextLines.join(newline),
                 entries,
             );

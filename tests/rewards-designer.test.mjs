@@ -1,7 +1,7 @@
 // tests/rewards-designer.test.mjs — Milestone 2 verification:
 // Composable reward rules (WHEN -> IF -> FREQUENCY / ODDS / PITY / CAPS -> GIVE),
 // Named Loot Tables with affinity weighting, Per-Enemy Drop Overrides, Effective Odds,
-// 100-Fight Simulator, and Sandbox/runtime rollDynamicCombatRewards parity.
+// 100-Fight Simulator, and Sandbox/runtime RollDynamicCombatRewards parity.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -14,7 +14,7 @@ import {
     SimulateRewardFights,
 } from '../src/model/rewardRules.js';
 import { createRunState } from '../src/model/state.js';
-import { rollDynamicCombatRewards } from '../src/engine/encounters.js';
+import { RollDynamicCombatRewards } from '../src/engine/encounters.js';
 import { createRng } from '../src/engine/rng.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -94,7 +94,7 @@ test('Milestone 2: composable reward rules support triggers, conditions, pity ra
     assert.equal(fires, 2, 'Pity should guarantee drops and maxPerRun=2 should cap total fires');
 });
 
-test('Milestone 2: per-enemy drop overrides drop in Sandbox/runtime rollDynamicCombatRewards', () =>
+test('Milestone 2: per-enemy drop overrides drop in Sandbox/runtime RollDynamicCombatRewards', () =>
 {
     const registries = createRegistries({
         ...contentBundle,
@@ -116,7 +116,7 @@ test('Milestone 2: per-enemy drop overrides drop in Sandbox/runtime rollDynamicC
         },
     });
     const run = { actNumber: 1, floor: 2, class: 'reaver' };
-    const spoils = rollDynamicCombatRewards(registries, createRng(42), run, {
+    const spoils = RollDynamicCombatRewards(registries, createRng(42), run, {
         event: 'combatWon',
         pool: 'normal',
         enemyIds: ['wanderingSoldier'],

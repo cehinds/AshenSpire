@@ -114,5 +114,72 @@
   "flags": {
     "yes": true,
     "no": false
+  },
+  "formulas": {
+    "encounterLevel": {
+      "op": "max",
+      "args": [
+        1,
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    "act",
+                    1
+                  ]
+                },
+                "levelsPerActStep"
+              ]
+            },
+            {
+              "op": "round",
+              "mode": "ceil",
+              "expr": {
+                "op": "div",
+                "args": [
+                  "floor",
+                  "floorsPerLevelStep"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "damageMultFromRatio": {
+      "op": "add",
+      "args": [
+        "defaultDamageMult",
+        {
+          "op": "mul",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                "ratio",
+                "defaultDamageMult"
+              ]
+            },
+            "damageRatioScale"
+          ]
+        }
+      ]
+    },
+    "clampedMult": {
+      "op": "round",
+      "mode": "round",
+      "scale": "roundScale",
+      "expr": {
+        "op": "clamp",
+        "min": "minMult",
+        "max": "maxMult",
+        "expr": "rawMult"
+      }
+    }
   }
 }

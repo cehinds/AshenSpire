@@ -7,7 +7,14 @@ import {
 } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
+import {
+    GetPathConfig,
+    GetRebuildCommands,
+    GetRepoFolder,
+    GetRepoPath,
+    JoinRepoPath,
+    PathHasExtension,
+} from '../src/model/pathRegistry.js';
 import { uiConfig } from '../src/config/generated/ui.js';
 import { ValidateUiLayoutState } from '../src/model/uiLayoutApi.js';
 import {
@@ -19,18 +26,17 @@ import {
 
 const {
     encoding: FILE_ENCODING,
-    jsonIndent: JSON_INDENT,
-    errorPreviewChars: ERROR_PREVIEW_CHARS,
-    safeFileIdPattern: SAFE_FILE_ID_PATTERN,
     numbers: PATH_NUMS,
     flags: PATH_FLAGS,
-    uiLayout: uiPaths,
-} = pathsConfig;
-const SAFE_FILE_ID_RE = new RegExp(SAFE_FILE_ID_PATTERN, 'g');
-const SCREENS_DIR = uiPaths.screensDir;
-const COMPONENTS_DIR = uiPaths.componentsDir;
-const COMMANDS_PATH = uiPaths.commandsPath;
-const SCREEN_LAYOUTS_PATH = uiPaths.screenLayoutsPath;
+    extensions: PATH_EXTS,
+    patterns: PATH_PATTERNS,
+} = GetPathConfig();
+const SAFE_FILE_ID_RE = new RegExp(PATH_PATTERNS.safeFileId, 'g');
+const SCREENS_DIR = GetRepoFolder('uiScreensDir');
+const COMPONENTS_DIR = GetRepoFolder('uiComponentsDir');
+const COMMANDS_PATH = GetRepoPath('uiCommands');
+const SCREEN_LAYOUTS_PATH = GetRepoPath('uiScreenLayouts');
+const REBUILD_STEPS = GetRebuildCommands('uiLayout');
 const {
     hudLayoutDir: HUD_LAYOUT_DIR,
     hudLayoutSource: HUD_LAYOUT_SOURCE,
@@ -41,7 +47,7 @@ function readHudLayoutBundle(rootDir)
     const out = {};
     for (const bp of FORM_FACTORS)
     {
-        const abs = resolve(rootDir, HUD_LAYOUT_DIR, `${bp}.json`);
+        const abs = resolve(rootDir, HUD_LAYOUT_DIR, `${bp}${PATH_EXTS.json}`);
         out[bp] = existsSync(abs)
             ? JSON.parse(readFileSync(abs, FILE_ENCODING))
             : {
@@ -77,7 +83,7 @@ function readJsonFolder(rootDir, relFolder)
     }
     for (const file of readdirSync(abs).sort())
     {
-        if (!file.endsWith('.json'))
+        if (!PathHasExtension(file, 'json'))
         {
             continue;
         }
@@ -153,7 +159,11 @@ export function ValidateUiLayoutPayload(rootDir, payload = {})
     };
 }
 
-export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS.yes } = {})
+export function SaveUiLayoutBundle(
+    rootDir,
+    payload = {},
+    { rebuild = PATH_FLAGS.yes } = {},
+)
 {
     const validation = ValidateUiLayoutPayload(rootDir, payload);
     if (!validation.ok)
@@ -165,7 +175,7 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS
     {
         writeFileSync(
             resolve(rootDir, SCREEN_LAYOUTS_PATH),
-            `${JSON.stringify(payload.screenLayouts, null, JSON_INDENT)}\n`,
+            `${JSON.stringify(payload.screenLayouts, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
         written.push(SCREEN_LAYOUTS_PATH);
@@ -176,10 +186,10 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS
         {
             continue;
         }
-        const rel = `${HUD_LAYOUT_DIR}/${bp}.json`;
+        const rel = `${HUD_LAYOUT_DIR}/${bp}${PATH_EXTS.json}`;
         writeFileSync(
             resolve(rootDir, rel),
-            `${JSON.stringify(doc, null, JSON_INDENT)}\n`,
+            `${JSON.stringify(doc, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
         written.push(rel);
@@ -191,10 +201,10 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS
         {
             continue;
         }
-        const rel = `${SCREENS_DIR}/${cleanId}.json`;
+        const rel = JoinRepoPath('uiScreensDir', cleanId, 'json');
         writeFileSync(
             resolve(rootDir, rel),
-            `${JSON.stringify(screenDoc, null, JSON_INDENT)}\n`,
+            `${JSON.stringify(screenDoc, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
         written.push(rel);
@@ -206,10 +216,10 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS
         {
             continue;
         }
-        const rel = `${COMPONENTS_DIR}/${cleanId}.json`;
+        const rel = JoinRepoPath('uiComponentsDir', cleanId, 'json');
         writeFileSync(
             resolve(rootDir, rel),
-            `${JSON.stringify(compDoc, null, JSON_INDENT)}\n`,
+            `${JSON.stringify(compDoc, null, PATH_NUMS.jsonIndent)}\n`,
             FILE_ENCODING,
         );
         written.push(rel);
@@ -219,7 +229,7 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS
     const errors = [];
     if (rebuild)
     {
-        for (const args of uiPaths.rebuildSteps)
+        for (const args of REBUILD_STEPS)
         {
             const cmdArgs = [resolve(rootDir, args[PATH_NUMS.zero]), ...args.slice(PATH_NUMS.one)];
             const run = spawnSync(process.execPath, cmdArgs, {
@@ -236,7 +246,7 @@ export function SaveUiLayoutBundle(rootDir, payload = {}, { rebuild = PATH_FLAGS
                 const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
                     step: stepName,
-                    message: rawMsg.trim().slice(PATH_NUMS.zero, ERROR_PREVIEW_CHARS),
+                    message: rawMsg.trim().slice(PATH_NUMS.zero, PATH_NUMS.errorPreviewChars),
                 });
             }
         }

@@ -1,11 +1,13 @@
 // src/engine/attributeTriggers.js — runtime evaluator for attribute-attached triggered rules
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
+import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
     numbers: TRIG_NUMS,
     flags: TRIG_FLAGS,
+    formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
     eventAliases: EVENT_ALIASES,
@@ -160,7 +162,11 @@ function matchesCondition(
     }
     if (Number.isFinite(condition.maxHpPct) && owner?.maxHp > ZERO)
     {
-        const hpPct = (owner.hp / owner.maxHp) * PERCENT_SCALE;
+        const hpPct = EvaluateFormula(TRIG_FORMULAS.hpPct, {
+            hp: owner.hp,
+            maxHp: owner.maxHp,
+            percentScale: PERCENT_SCALE,
+        });
         if (hpPct > condition.maxHpPct)
         {
             return NO;
@@ -262,17 +268,15 @@ function resolveAmount(action, attrValue)
     const flat = Number.isFinite(action.flat)
         ? action.flat
         : ZERO;
-    const raw = (scaleByAttribute ? attrValue * scale : ZERO) + flat;
+    const formulaSpec = action.formula || TRIG_FORMULAS.defaultAmount;
+    const raw = EvaluateFormula(formulaSpec, {
+        attrValue,
+        scale,
+        flat,
+        scaleByAttribute,
+    });
     const rounding = action.rounding || DEFAULT_ROUNDING;
-    if (rounding === ROUNDING_MODES.ceil)
-    {
-        return Math.ceil(raw);
-    }
-    if (rounding === ROUNDING_MODES.round)
-    {
-        return Math.round(raw);
-    }
-    return Math.floor(raw);
+    return ApplyRounding(raw, rounding);
 }
 
 function buildEffect(action, amount)

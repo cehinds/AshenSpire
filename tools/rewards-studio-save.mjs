@@ -6,22 +6,30 @@ import {
 } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
+import {
+    GetPathConfig,
+    GetRebuildCommands,
+    GetRepoPath,
+} from '../src/model/pathRegistry.js';
 
 const {
-    encoding,
-    jsonIndent,
-    errorPreviewChars,
+    encoding: FILE_ENCODING,
     numbers: PATH_NUMS,
     flags: PATH_FLAGS,
-    rewards: rewardPaths,
-} = pathsConfig;
+} = GetPathConfig();
+
+const REWARD_PATHS = Object.freeze({
+    balanceRewards: GetRepoPath('balanceRewards'),
+    coreRewards: GetRepoPath('coreRewards'),
+    moduleRewards: GetRepoPath('moduleRewardsDefaults'),
+});
+const REBUILD_STEPS = GetRebuildCommands('rewards');
 
 function readJson(rootDir, relPath)
 {
     const full = resolve(rootDir, relPath);
     return existsSync(full)
-        ? JSON.parse(readFileSync(full, encoding))
+        ? JSON.parse(readFileSync(full, FILE_ENCODING))
         : null;
 }
 
@@ -29,47 +37,52 @@ function writeJson(rootDir, relPath, doc)
 {
     writeFileSync(
         resolve(rootDir, relPath),
-        `${JSON.stringify(doc, null, jsonIndent)}\n`,
-        encoding,
+        `${JSON.stringify(doc, null, PATH_NUMS.jsonIndent)}\n`,
+        FILE_ENCODING,
     );
 }
 
 export function ReadRewardsStudioConfig(rootDir)
 {
     return {
-        balanceRewards: readJson(rootDir, rewardPaths.balanceRewards) || {},
-        coreRewards: readJson(rootDir, rewardPaths.coreRewards) || {},
-        moduleRewards: readJson(rootDir, rewardPaths.moduleRewards) || {},
+        balanceRewards: readJson(rootDir, REWARD_PATHS.balanceRewards) || {},
+        coreRewards: readJson(rootDir, REWARD_PATHS.coreRewards) || {},
+        moduleRewards: readJson(rootDir, REWARD_PATHS.moduleRewards) || {},
     };
 }
 
-export function SaveRewardsStudioConfig(rootDir, payload = {}, { rebuild = PATH_FLAGS.yes } = {})
+export function SaveRewardsStudioConfig(
+    rootDir,
+    payload = {},
+    { rebuild = PATH_FLAGS.yes } = {},
+)
 {
     const written = [];
-    const targets = [
-        [payload.balanceRewards, rewardPaths.balanceRewards],
-        [payload.coreRewards, rewardPaths.coreRewards],
-        [payload.moduleRewards, rewardPaths.moduleRewards],
-    ];
-    for (const [doc, relPath] of targets)
+    if (payload.balanceRewards)
     {
-        if (doc && typeof doc === 'object')
-        {
-            writeJson(rootDir, relPath, doc);
-            written.push(relPath);
-        }
+        writeJson(rootDir, REWARD_PATHS.balanceRewards, payload.balanceRewards);
+        written.push(REWARD_PATHS.balanceRewards);
     }
-
+    if (payload.coreRewards)
+    {
+        writeJson(rootDir, REWARD_PATHS.coreRewards, payload.coreRewards);
+        written.push(REWARD_PATHS.coreRewards);
+    }
+    if (payload.moduleRewards)
+    {
+        writeJson(rootDir, REWARD_PATHS.moduleRewards, payload.moduleRewards);
+        written.push(REWARD_PATHS.moduleRewards);
+    }
     const rebuilt = [];
     const errors = [];
     if (rebuild)
     {
-        for (const args of rewardPaths.rebuildSteps)
+        for (const args of REBUILD_STEPS)
         {
             const cmdArgs = [resolve(rootDir, args[PATH_NUMS.zero]), ...args.slice(PATH_NUMS.one)];
             const run = spawnSync(process.execPath, cmdArgs, {
                 cwd: rootDir,
-                encoding,
+                encoding: FILE_ENCODING,
             });
             const stepName = args.join(' ');
             if (run.status === PATH_NUMS.zero)
@@ -81,14 +94,10 @@ export function SaveRewardsStudioConfig(rootDir, payload = {}, { rebuild = PATH_
                 const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
                     step: stepName,
-                    message: rawMsg.trim().slice(PATH_NUMS.zero, errorPreviewChars),
+                    message: rawMsg.trim().slice(PATH_NUMS.zero, PATH_NUMS.errorPreviewChars),
                 });
             }
         }
     }
-    return {
-        written,
-        rebuilt,
-        errors,
-    };
+    return { written, rebuilt, errors };
 }

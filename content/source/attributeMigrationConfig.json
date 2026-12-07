@@ -83,6 +83,140 @@
   "defaultPlayerPointBudget": 6,
   "defaultHpPerLevel": 5,
   "defaultMpPerLevel": 0.2,
+  "delimiters": {
+    "pipe": "|",
+    "pipeSpaced": " | ",
+    "comma": ",",
+    "commaSpaced": ", ",
+    "plusSpaced": " + ",
+    "quote": "\"",
+    "escapedQuote": "\"\"",
+    "comment": "#",
+    "crlf": "\r\n",
+    "lf": "\n",
+    "empty": ""
+  },
+  "tokens": {
+    "modPrefix": "self.",
+    "modPrefixEscaped": "self\\.",
+    "modAssign": "=",
+    "directKeyPrefix": "__direct__",
+    "regexFlagsGlobal": "g",
+    "policyFallback": "new",
+    "newMarker": "(new)",
+    "implicitMarker": "(implicit)",
+    "playerTag": "character.player",
+    "fixedTotalMode": "fixedTotal",
+    "forbidKey": "forbid",
+    "modsKey": "mods",
+    "changeAttributeOp": "changeAttribute",
+    "statPointKey": "statPoint",
+    "requirementPrefix": ",requirement:",
+    "requirementSuffix": ",",
+    "cardFallbackLabel": "card",
+    "rowFallbackLabel": "row",
+    "itemPropertiesRoot": "itemProperties",
+    "templatesRoot": "templates",
+    "balanceLevelUpRoot": "balanceLevelUp",
+    "ratingsPrLabel": "ratings.prAttributes",
+    "handAndGainsLabel": "handAttribute & levelGains",
+    "handAttributeLabel": "handAttribute",
+    "statRulesFillLabel": "statRules & attributeFill",
+    "pointValuesLabel": "pointValues & bonus weights",
+    "gearTraitsLabel": "items.gearTraits",
+    "itemAttrsLabel": "items.attributes",
+    "changeAttrEffectsLabel": "effects.changeAttribute"
+  },
+  "patterns": {
+    "selfStatMod": "^self\\.(stat[A-Z][A-Za-z0-9]*)=([+-]?\\d+)$",
+    "selfAttrMod": "^self\\.([a-z][A-Za-z0-9_]*)=([+-]?\\d+)$",
+    "keyScanStrip": "[\"\\s:]",
+    "requirementCsv": ",requirement:([a-zA-Z0-9_]+),",
+    "lineBreak": "\\r?\\n"
+  },
+  "skipLegacyScan": {
+    "fileKeys": [
+      "statuses"
+    ],
+    "folderKeys": [
+      "featuresDir"
+    ]
+  },
+  "recordPresets": {
+    "derivedRow": {
+      "includeAllTargets": false,
+      "integer": false,
+      "preserveNonAttrKeys": true
+    },
+    "partialInt": {
+      "includeAllTargets": false,
+      "integer": true
+    },
+    "partialFloat": {
+      "includeAllTargets": false,
+      "integer": false
+    },
+    "fullEnemyInt": {
+      "includeAllTargets": true,
+      "defaultMissing": 1,
+      "integer": true
+    },
+    "itemStats": {
+      "includeAllTargets": false,
+      "integer": true,
+      "preserveNonAttrKeys": true
+    },
+    "gearPointValues": {
+      "includeAllTargets": true,
+      "defaultMissing": 1,
+      "integer": false,
+      "preserveNonAttrKeys": true
+    },
+    "gearPoints": {
+      "includeAllTargets": false,
+      "integer": true,
+      "preserveNonAttrKeys": true
+    },
+    "templateAttrs": {
+      "includeAllTargets": true,
+      "defaultMissing": 1,
+      "integer": true
+    }
+  },
+  "pathKeys": {
+    "attributes": "attributes",
+    "attributeRules": "attributeRules",
+    "creationModes": "creationModes",
+    "derivedStatRules": "derivedStatRules",
+    "balanceClassLevelBonus": "balanceClassLevelBonus",
+    "balanceSkill": "balanceSkill",
+    "balanceLevelUp": "balanceLevelUp",
+    "balanceProgression": "balanceProgression",
+    "spellTraditions": "spellTraditions",
+    "fixCoreMechanics": "fixCoreMechanics",
+    "equipmentRequirements": "equipmentRequirements",
+    "equipMods": "equipMods",
+    "weapons": "weapons",
+    "outfits": "outfits",
+    "equipmentTypes": "equipmentTypes",
+    "itemProperties": "itemProperties",
+    "itemUpgradeChanges": "itemUpgradeChanges",
+    "scoring": "scoring",
+    "coreStats": "coreStats",
+    "coreCharacters": "coreCharacters",
+    "coreGear": "coreGear",
+    "coreEnemyRelics": "coreEnemyRelics",
+    "templates": "templates",
+    "moduleCardsDefaults": "moduleCardsDefaults",
+    "moduleCharactersDefaults": "moduleCharactersDefaults",
+    "moduleGearDefaults": "moduleGearDefaults",
+    "sourceCardsFolder": "sourceCards",
+    "actEnemyGroup": "actEnemyFiles",
+    "packCardGroup": "packCardFiles",
+    "charSheetFoldersGroup": "characterSheetFolders",
+    "jsonExt": "json",
+    "csvExt": "csv"
+  },
   "precisionScale": 10000,
   "defaultWeight": 1,
   "budgetGuardIncreaseMax": 200,

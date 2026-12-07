@@ -6,22 +6,31 @@ import {
 } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import pathsConfig from './systems-studio-paths.json' with { type: 'json' };
+import {
+    GetPathConfig,
+    GetPathGroup,
+    GetRebuildCommands,
+    GetRepoPath,
+} from '../src/model/pathRegistry.js';
 
 const {
-    encoding,
-    jsonIndent,
-    errorPreviewChars,
+    encoding: FILE_ENCODING,
     numbers: PATH_NUMS,
     flags: PATH_FLAGS,
-    progression: progPaths,
-} = pathsConfig;
+} = GetPathConfig();
+
+const PROG_PATHS = Object.freeze({
+    balanceLevels: GetRepoPath('balanceLevels'),
+    charactersDefaults: GetRepoPath('moduleCharactersDefaults'),
+    encounterFiles: GetPathGroup('encounterFiles'),
+});
+const REBUILD_STEPS = GetRebuildCommands('progression');
 
 function readJson(rootDir, relPath)
 {
     const full = resolve(rootDir, relPath);
     return existsSync(full)
-        ? JSON.parse(readFileSync(full, encoding))
+        ? JSON.parse(readFileSync(full, FILE_ENCODING))
         : null;
 }
 
@@ -29,24 +38,25 @@ function writeJson(rootDir, relPath, doc)
 {
     writeFileSync(
         resolve(rootDir, relPath),
-        `${JSON.stringify(doc, null, jsonIndent)}\n`,
-        encoding,
+        `${JSON.stringify(doc, null, PATH_NUMS.jsonIndent)}\n`,
+        FILE_ENCODING,
     );
 }
 
 export function ReadProgressionStudioConfig(rootDir)
 {
-    const encounters = progPaths.encounterFiles.flatMap(relPath =>
+    const encounters = [];
+    for (const rel of PROG_PATHS.encounterFiles)
     {
-        const rows = readJson(rootDir, relPath) || [];
-        return rows.map(row => ({
-            ...row,
-            _file: relPath,
-        }));
-    });
+        const rows = readJson(rootDir, rel);
+        if (Array.isArray(rows))
+        {
+            encounters.push(...rows);
+        }
+    }
     return {
-        balanceLevels: readJson(rootDir, progPaths.balanceLevels) || {},
-        charactersDefaults: readJson(rootDir, progPaths.charactersDefaults) || {},
+        balanceLevels: readJson(rootDir, PROG_PATHS.balanceLevels) || {},
+        charactersDefaults: readJson(rootDir, PROG_PATHS.charactersDefaults) || {},
         encounters,
     };
 }
@@ -58,29 +68,26 @@ export function SaveProgressionStudioConfig(
 )
 {
     const written = [];
-    const targets = [
-        [payload.balanceLevels, progPaths.balanceLevels],
-        [payload.charactersDefaults, progPaths.charactersDefaults],
-    ];
-    for (const [doc, relPath] of targets)
+    if (payload.balanceLevels)
     {
-        if (doc && typeof doc === 'object')
-        {
-            writeJson(rootDir, relPath, doc);
-            written.push(relPath);
-        }
+        writeJson(rootDir, PROG_PATHS.balanceLevels, payload.balanceLevels);
+        written.push(PROG_PATHS.balanceLevels);
     }
-
+    if (payload.charactersDefaults)
+    {
+        writeJson(rootDir, PROG_PATHS.charactersDefaults, payload.charactersDefaults);
+        written.push(PROG_PATHS.charactersDefaults);
+    }
     const rebuilt = [];
     const errors = [];
     if (rebuild)
     {
-        for (const args of progPaths.rebuildSteps)
+        for (const args of REBUILD_STEPS)
         {
             const cmdArgs = [resolve(rootDir, args[PATH_NUMS.zero]), ...args.slice(PATH_NUMS.one)];
             const run = spawnSync(process.execPath, cmdArgs, {
                 cwd: rootDir,
-                encoding,
+                encoding: FILE_ENCODING,
             });
             const stepName = args.join(' ');
             if (run.status === PATH_NUMS.zero)
@@ -92,14 +99,10 @@ export function SaveProgressionStudioConfig(
                 const rawMsg = run.stderr || run.stdout || `Exit ${run.status}`;
                 errors.push({
                     step: stepName,
-                    message: rawMsg.trim().slice(PATH_NUMS.zero, errorPreviewChars),
+                    message: rawMsg.trim().slice(PATH_NUMS.zero, PATH_NUMS.errorPreviewChars),
                 });
             }
         }
     }
-    return {
-        written,
-        rebuilt,
-        errors,
-    };
+    return { written, rebuilt, errors };
 }

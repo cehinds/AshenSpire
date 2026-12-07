@@ -4,6 +4,13 @@
 
 import { uiConfig } from '../config/generated/ui.js';
 import { uiLayoutApiConfig } from '../content/generated/uiLayoutApiConfig.js';
+import { EvaluateBoxRules } from './formulaEngine.js';
+import {
+    GetRepoFolder,
+    GetRepoPath,
+    JoinRepoPath,
+    PathInFolder,
+} from './pathRegistry.js';
 
 export const UI_BREAKPOINTS = uiLayoutApiConfig.breakpoints;
 export const UI_ANCHORS = uiLayoutApiConfig.anchors;
@@ -17,7 +24,6 @@ const {
     minResizePx: MIN_RESIZE_PX,
     maxUndoHistory: MAX_UNDO_HISTORY,
     jsonIndent: JSON_INDENT,
-    layoutRefPrefix: LAYOUT_REF_PREFIX,
     playerAppliesTo: PLAYER_APPLIES_TO,
     enemyVisibilityQuery: ENEMY_VISIBILITY_QUERY,
     asciiPrintablePattern: ASCII_PRINTABLE_PATTERN,
@@ -28,9 +34,14 @@ const {
     patchOps: PATCH_OPS,
     patchTargets: PATCH_TARGETS,
     historyEvents: HISTORY_EVENTS,
-    diffPaths: DIFF_PATHS,
+    pathKeys: PATH_KEYS,
+    defaultRegionRules: REGION_RULES,
+    fallbackRegionRule: FALLBACK_REGION_RULE,
     defaultRegionGeometry: REGION_GEO,
 } = uiLayoutApiConfig;
+
+const LAYOUT_REF_FOLDER_PATH = `${GetRepoFolder(PATH_KEYS.layoutRefFolder)}/`;
+const SCREEN_LAYOUTS_PATH = GetRepoPath(PATH_KEYS.screenLayouts);
 
 const ASCII_PRINTABLE = new RegExp(ASCII_PRINTABLE_PATTERN);
 const GATED_FIELD_REGEXPS = Object.entries(GATED_FIELD_PATTERNS).map(
@@ -87,109 +98,17 @@ function checkAsciiRecursive(value, path, errors)
 
 function defaultBoxForRegion(region, index, viewport)
 {
-    const slot = String(region?.slot || '');
-    const vw = viewport.width;
-    const vh = viewport.height;
-    const margin = REGION_GEO.marginPx;
-    const {
-        header,
-        footer,
-        hand,
-        playerFormation,
-        enemyFormation,
-        targetLayer,
-        overlay,
-        fallbackGrid,
-    } = REGION_GEO;
-
-    if (slot === header.slot || slot.startsWith(header.prefix))
-    {
-        return {
-            x: margin,
-            y: margin,
-            width: vw - margin * UIL_NUMS.double,
-            height: header.heightPx,
-            anchor: header.anchor,
-            zIndex: header.zIndex,
-        };
-    }
-    if (slot === footer.slot || slot.startsWith(footer.prefix))
-    {
-        return {
-            x: vw - footer.widthPx - margin,
-            y: vh - footer.offsetYPx - margin,
-            width: footer.widthPx,
-            height: footer.heightPx,
-            anchor: footer.anchor,
-            zIndex: footer.zIndex,
-        };
-    }
-    if (slot === hand.slot)
-    {
-        return {
-            x: Math.round(vw * hand.xRatio),
-            y: vh - hand.yOffsetPx,
-            width: Math.round(vw * hand.widthRatio),
-            height: hand.heightPx,
-            anchor: hand.anchor,
-            zIndex: hand.zIndex,
-        };
-    }
-    if (slot === playerFormation.slot)
-    {
-        return {
-            x: Math.round(vw * playerFormation.xRatio),
-            y: Math.round(vh * playerFormation.yRatio),
-            width: Math.round(vw * playerFormation.widthRatio),
-            height: Math.round(vh * playerFormation.heightRatio),
-            anchor: playerFormation.anchor,
-            zIndex: playerFormation.zIndex,
-        };
-    }
-    if (slot === enemyFormation.slot)
-    {
-        return {
-            x: Math.round(vw * enemyFormation.xRatio),
-            y: Math.round(vh * enemyFormation.yRatio),
-            width: Math.round(vw * enemyFormation.widthRatio),
-            height: Math.round(vh * enemyFormation.heightRatio),
-            anchor: enemyFormation.anchor,
-            zIndex: enemyFormation.zIndex,
-        };
-    }
-    if (slot === targetLayer.slot)
-    {
-        return {
-            x: Math.round(vw * targetLayer.xRatio),
-            y: targetLayer.yPx,
-            width: Math.round(vw * targetLayer.widthRatio),
-            height: targetLayer.heightPx,
-            anchor: targetLayer.anchor,
-            zIndex: targetLayer.zIndex,
-        };
-    }
-    if (slot.startsWith(overlay.prefix))
-    {
-        return {
-            x: Math.round(vw * overlay.xRatio),
-            y: overlay.baseYPx + (index % overlay.stackCount) * overlay.stackStepPx,
-            width: Math.round(vw * overlay.widthRatio),
-            height: overlay.heightPx,
-            anchor: overlay.anchor,
-            zIndex: overlay.zIndex,
-        };
-    }
-    const col = index % fallbackGrid.columns;
-    const row = Math.floor(index / fallbackGrid.columns);
-    const cellW = Math.round((vw - margin * fallbackGrid.marginSlots) / fallbackGrid.columns);
-    return {
-        x: margin + col * cellW,
-        y: fallbackGrid.baseYPx + row * fallbackGrid.rowStepPx,
-        width: cellW,
-        height: fallbackGrid.heightPx,
-        anchor: fallbackGrid.anchor,
-        zIndex: fallbackGrid.baseZIndex + index,
-    };
+    return EvaluateBoxRules({
+        rules: REGION_RULES,
+        fallbackRule: FALLBACK_REGION_RULE,
+        slot: region?.slot,
+        vars: {
+            vw: viewport.width,
+            vh: viewport.height,
+            margin: REGION_GEO.marginPx,
+            index,
+        },
+    });
 }
 
 /** Validate screens, components, and breakpoint overrides against AshenSpire UI contracts. */
@@ -275,9 +194,11 @@ export function ValidateUiLayoutState({
             errors.push(`components.${compId}: must be an object`);
             continue;
         }
-        if (comp.layout?.ref && !String(comp.layout.ref).startsWith(LAYOUT_REF_PREFIX))
+        if (comp.layout?.ref && !PathInFolder(String(comp.layout.ref), PATH_KEYS.layoutRefFolder))
         {
-            errors.push(`components.${compId}.layout.ref: must reside under ${LAYOUT_REF_PREFIX}`);
+            errors.push(
+                `components.${compId}.layout.ref: must reside under ${LAYOUT_REF_FOLDER_PATH}`,
+            );
         }
         for (const child of comp.children || [])
         {
@@ -916,14 +837,14 @@ export function CreateUiLayoutApi(initialState = {})
                 }
             };
             compareJson(
-                DIFF_PATHS.screenLayouts,
+                SCREEN_LAYOUTS_PATH,
                 baseline.screenLayouts,
                 current.screenLayouts,
             );
             for (const bp of Object.keys(current.hudLayout || {}))
             {
                 compareJson(
-                    `${DIFF_PATHS.hudLayoutDir}/${bp}.json`,
+                    JoinRepoPath(PATH_KEYS.hudLayoutDir, bp, PATH_KEYS.jsonExt),
                     baseline.hudLayout?.[bp],
                     current.hudLayout?.[bp],
                 );
@@ -931,7 +852,7 @@ export function CreateUiLayoutApi(initialState = {})
             for (const id of Object.keys(current.screens))
             {
                 compareJson(
-                    `${DIFF_PATHS.screensDir}/${id}.json`,
+                    JoinRepoPath(PATH_KEYS.screensDir, id, PATH_KEYS.jsonExt),
                     baseline.screens[id],
                     current.screens[id],
                 );
@@ -939,7 +860,7 @@ export function CreateUiLayoutApi(initialState = {})
             for (const id of Object.keys(current.components))
             {
                 compareJson(
-                    `${DIFF_PATHS.componentsDir}/${id}.json`,
+                    JoinRepoPath(PATH_KEYS.componentsDir, id, PATH_KEYS.jsonExt),
                     baseline.components[id],
                     current.components[id],
                 );

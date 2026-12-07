@@ -91,7 +91,7 @@ import { CreatePreparedRun } from './services/runBirth.js';
 import { CreateRunPersistence } from './services/runPersistence.js';
 import { openOfflinePlay } from './ui/components/offlinePlay.js';
 import { modalOpen, onModalsClosed } from './ui/modalState.js';
-import { rollEncounter, rollRuneReward, rollDynamicCombatRewards } from './engine/encounters.js';
+import { rollEncounter, rollRuneReward, RollDynamicCombatRewards } from './engine/encounters.js';
 import { ApplyDynamicSpoilsToRun } from './model/rewardRules.js';
 import { configuredShopKind, ConfiguredTraderOffersSmith, ConfiguredTraderDock } from './model/gameProfileShopKind.js';
 import { commitGameProfileShopSale } from './model/gameProfileShopSales.js';
@@ -2508,7 +2508,7 @@ async function onCombatEnd(result, combat, enc) {
   // The receipt reflects the settled (rate-scaled) awards, never raw combat XP.
   // The cinders won are paid here and written into the receipt with the new total, so the spoils line (and a reload of it)
   // shows the number that was paid and never a live recomputation.
-  const dynamicSpoils = rollDynamicCombatRewards(registries, rng, run, {
+  const dynamicSpoils = RollDynamicCombatRewards(registries, rng, run, {
     event: 'combatWon',
     pool: enc.pool,
     enemyIds: enc.enemies || [],

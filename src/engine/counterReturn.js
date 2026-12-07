@@ -11,7 +11,9 @@ import { equippedIn } from '../model/loadout.js';
 import { ActiveAttributes } from '../model/attributeCatalog.js';
 
 const ARMOR_DEFAULTS = parseEvasionArmor(EVASION_ARMOR_CSV);
-const ATTRIBUTE_KEYS = Object.fromEntries(ActiveAttributes().map(attr => [attr.id, attr.shortLabel]));
+const ATTRIBUTE_KEYS = Object.fromEntries(
+    ActiveAttributes().map(attr => [attr.id, attr.shortLabel]),
+);
 const ARMOR_KIND = 'armor';
 const COUNTER_EXPANSION_VERSION = 2;
 const NO_LEVEL = 0;

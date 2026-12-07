@@ -69,11 +69,13 @@
     "resetToDefault": "resetToDefault",
     "saved": "saved"
   },
-  "diffPaths": {
-    "screenLayouts": "content/config/ui/presentation/screenLayouts.json",
-    "hudLayoutDir": "content/hud-layout",
-    "screensDir": "games/ashenspire/ui/screens",
-    "componentsDir": "engine/ui/components"
+  "pathKeys": {
+    "layoutRefFolder": "uiConfigRoot",
+    "screenLayouts": "uiScreenLayouts",
+    "hudLayoutDir": "uiHudLayoutDir",
+    "screensDir": "uiScreensDir",
+    "componentsDir": "uiComponentsDir",
+    "jsonExt": "json"
   },
   "breakpoints": {
     "desktop": {
@@ -117,6 +119,344 @@
     "bottom-right",
     "stretch"
   ],
+  "defaultRegionRules": [
+    {
+      "matchSlot": "header",
+      "matchPrefix": "top",
+      "x": "margin",
+      "y": "margin",
+      "width": {
+        "op": "sub",
+        "args": [
+          "vw",
+          {
+            "op": "mul",
+            "args": [
+              "margin",
+              2
+            ]
+          }
+        ]
+      },
+      "height": 64,
+      "anchor": "top-left",
+      "zIndex": 80
+    },
+    {
+      "matchSlot": "footer",
+      "matchPrefix": "bottom",
+      "x": {
+        "op": "sub",
+        "args": [
+          "vw",
+          200,
+          "margin"
+        ]
+      },
+      "y": {
+        "op": "sub",
+        "args": [
+          "vh",
+          68,
+          "margin"
+        ]
+      },
+      "width": 200,
+      "height": 60,
+      "anchor": "bottom-right",
+      "zIndex": 90
+    },
+    {
+      "matchSlot": "hand",
+      "x": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.15
+          ]
+        }
+      },
+      "y": {
+        "op": "sub",
+        "args": [
+          "vh",
+          180
+        ]
+      },
+      "width": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.7
+          ]
+        }
+      },
+      "height": 156,
+      "anchor": "bottom-center",
+      "zIndex": 85
+    },
+    {
+      "matchSlot": "formation.player",
+      "x": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.1
+          ]
+        }
+      },
+      "y": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vh",
+            0.25
+          ]
+        }
+      },
+      "width": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.26
+          ]
+        }
+      },
+      "height": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vh",
+            0.38
+          ]
+        }
+      },
+      "anchor": "center-left",
+      "zIndex": 40
+    },
+    {
+      "matchSlot": "formation.enemies",
+      "x": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.56
+          ]
+        }
+      },
+      "y": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vh",
+            0.22
+          ]
+        }
+      },
+      "width": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.34
+          ]
+        }
+      },
+      "height": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vh",
+            0.42
+          ]
+        }
+      },
+      "anchor": "center-right",
+      "zIndex": 40
+    },
+    {
+      "matchSlot": "targetLayer",
+      "x": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.36
+          ]
+        }
+      },
+      "y": 96,
+      "width": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.28
+          ]
+        }
+      },
+      "height": 84,
+      "anchor": "top-center",
+      "zIndex": 100
+    },
+    {
+      "matchPrefix": "overlay",
+      "x": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.65
+          ]
+        }
+      },
+      "y": {
+        "op": "add",
+        "args": [
+          96,
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "mod",
+                "args": [
+                  "index",
+                  3
+                ]
+              },
+              44
+            ]
+          }
+        ]
+      },
+      "width": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "mul",
+          "args": [
+            "vw",
+            0.3
+          ]
+        }
+      },
+      "height": 180,
+      "anchor": "top-right",
+      "zIndex": 500
+    }
+  ],
+  "fallbackRegionRule": {
+    "locals": {
+      "col": {
+        "op": "mod",
+        "args": [
+          "index",
+          2
+        ]
+      },
+      "row": {
+        "op": "round",
+        "mode": "floor",
+        "expr": {
+          "op": "div",
+          "args": [
+            "index",
+            2
+          ]
+        }
+      },
+      "cellW": {
+        "op": "round",
+        "mode": "round",
+        "expr": {
+          "op": "div",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                "vw",
+                {
+                  "op": "mul",
+                  "args": [
+                    "margin",
+                    3
+                  ]
+                }
+              ]
+            },
+            2
+          ]
+        }
+      }
+    },
+    "x": {
+      "op": "add",
+      "args": [
+        "margin",
+        {
+          "op": "mul",
+          "args": [
+            "col",
+            "cellW"
+          ]
+        }
+      ]
+    },
+    "y": {
+      "op": "add",
+      "args": [
+        96,
+        {
+          "op": "mul",
+          "args": [
+            "row",
+            120
+          ]
+        }
+      ]
+    },
+    "width": "cellW",
+    "height": 104,
+    "anchor": "top-left",
+    "zIndex": {
+      "op": "add",
+      "args": [
+        50,
+        "index"
+      ]
+    }
+  },
   "defaultRegionGeometry": {
     "marginPx": 16,
     "header": {
