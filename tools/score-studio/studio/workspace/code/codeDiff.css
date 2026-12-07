@@ -1,5 +1,7 @@
 /* Code view changed-line gutter/band highlights and unified diff view. */
-.code-tabs { align-items: center; }
+.code-tabs { align-items: center; overflow-x: auto; scrollbar-width: thin; }
+.code-tab { user-select: none; -webkit-user-select: none; flex: none; }
+.code-tab.dragging { opacity: .45; }
 .code-tab-actions { display: inline-flex; align-items: center; gap: 4px; padding-bottom: 3px; flex: none; }
 .code-diff-btn { height: 22px; padding: 0 8px; font: 11px var(--mono); white-space: nowrap; }
 .code-diff-btn.on { background: var(--accent); border-color: var(--accent); color: #0b1020; font-weight: 600; }

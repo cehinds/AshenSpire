@@ -24,6 +24,7 @@
     "floatButton": "ctl icon ghost",
     "dockBar": "dock-bar",
     "edgeTab": "edge-tab",
+    "wellTab": "well-tab",
     "stackSplitter": "stack-splitter",
     "zoneSplitter": "zone-splitter",
     "axisPrefix": "axis-",

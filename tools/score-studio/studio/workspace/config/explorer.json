@@ -121,6 +121,10 @@
     "ariaLabel": "aria-label",
     "readOnly": "readOnly"
   },
+  "selectors": {
+    "codeTab": ".code-tab"
+  },
+  "reorderAxis": "x",
   "textKeys": {
     "folderChangedTip": "workspaceExplorer.explorer.folderChangedTip"
   }

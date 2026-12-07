@@ -150,6 +150,20 @@ export function ActivateTab(path)
     EmitCodeChange();
 }
 
+/** Moves the tab at index `from` to index `to`, keeping active/preview/draft state intact. */
+export function MoveTab(from, to)
+{
+    const last = code.tabs.length - ONE;
+    if (from < FIRST || from > last || to < FIRST || to > last || from === to)
+    {
+        return false;
+    }
+    const [moved] = code.tabs.splice(from, ONE);
+    code.tabs.splice(to, FIRST, moved);
+    EmitCodeChange();
+    return true;
+}
+
 /** Closes the tab with its edits and problem; the tab next to it shows when it was active. */
 export function CloseTab(path)
 {
