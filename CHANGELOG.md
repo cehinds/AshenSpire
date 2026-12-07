@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-07
 
+- **Score Studio unified Character Inspector overhaul for players and enemies** ([#3359](https://github.com/cehinds/AshenSpire/pull/3359), `0.7.5.594`). Replaces the minimal Character record view with a full unified Character Inspector covering Gallery kind/class/tier filtering and Create/Duplicate/Delete, inline name editing and drag-and-drop portrait assignment, searchable Class dropdown, live Starting Level/Attribute editing with real derived-stat breakdowns, 1H/2H Loadout/Armor/Relics/Player Kit slots with drag-and-drop and expandable summaries, Starting Deck editing, conditional Enemy AI Moves/Weaknesses/Arcane Exposure, and interactive Trigger Animation/Stance/Reaction/Defeated sprite preview, override, and Code navigation.
 - **Score Studio Game Rules single-column collapsible accordion layout** ([#3357](https://github.com/cehinds/AshenSpire/pull/3357), `0.7.5.594`). Replaces the cramped 2-column list/form split inside Game Rules with one full-width scrollable column of collapsible VS Code Settings-style section cards that expand their form inline on click, and hides the Balance impact banner on non-balance sections like Studio settings when no balance changes exist.
 
 ## 2026-12-06
