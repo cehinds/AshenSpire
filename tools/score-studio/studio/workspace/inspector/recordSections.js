@@ -3,6 +3,7 @@
 // for is hidden while the record is inspected.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { El } from '../kit/el.js';
 import { Modal } from '../kit/modal.js';
 import { KindOf } from '../kinds/kindRegistry.js';
 import { EditRecordField } from '../kinds/kindActions.js';
@@ -11,13 +12,21 @@ import {
     FieldTypes,
     FindRecord,
     HeldBy,
+    IsRecordEditable,
     RecordName,
     RefChoices,
 } from '../kinds/kindRecords.js';
 import { ChoiceRowNode } from './choiceRows.js';
 import { EmptyLine, MutedLine } from './inspectorUi.js';
+import {
+    IsRecordFieldChanged,
+    RecordSectionTools,
+    StageRecordField,
+    StagedRecordView,
+} from './recordSectionTools.js';
+import { AppendToLabel } from './toolButton.js';
 
-const { record: layout } = inspector;
+const { record: layout, classes, tags, attributes, basics } = inspector;
 const RECORD_TEXT = 'workspaceInspector.record';
 const NO_TEXT = '';
 const NAME_SEPARATOR = ', ';
@@ -39,7 +48,16 @@ export function RecordSectionFor(kindId, sectionId)
     return KindOf(kindId).sections[layout.paneOrder.indexOf(sectionId)];
 }
 
-async function askValue(kindId, record, field)
+function stageOrEdit(kindId, record, sectionId, field, raw)
+{
+    if (KindOf(kindId).source.editableBuiltin)
+    {
+        return StageRecordField(kindId, idOf(kindId, record), sectionId, field, raw);
+    }
+    return EditRecordField(kindId, idOf(kindId, record), field, raw);
+}
+
+async function askValue(kindId, record, sectionId, field)
 {
     const typed = await Modal({
         title: words('ask.title', {
@@ -55,7 +73,7 @@ async function askValue(kindId, record, field)
     {
         return;
     }
-    const applied = EditRecordField(kindId, idOf(kindId, record), field, typed);
+    const applied = stageOrEdit(kindId, record, sectionId, field, typed);
     if (!applied)
     {
         Modal({
@@ -72,7 +90,7 @@ async function askValue(kindId, record, field)
     }
 }
 
-function refRow(kindId, record, field)
+function refRow(kindId, record, sectionId, field)
 {
     const choices = RefChoices(field, words('fields.none'));
     const current = record[field.id] ?? NO_TEXT;
@@ -81,35 +99,81 @@ function refRow(kindId, record, field)
         choices,
         value: current,
         text: picked?.label ?? current,
-        apply: (row, value) => EditRecordField(kindId, idOf(kindId, record), field, value),
+        apply: (row, value) => stageOrEdit(kindId, record, sectionId, field, value),
     };
 }
 
-function valueRow(kindId, record, field)
+function flagRow(kindId, record, sectionId, field)
+{
+    const choices = [
+        {
+            value: true,
+            label: StudioText(field.yesKey),
+        },
+        {
+            value: false,
+            label: StudioText(field.noKey),
+        },
+    ];
+    const current = Boolean(record[field.id]);
+    return {
+        choices,
+        value: current,
+        text: FieldText(field, record, RecordName),
+        apply: (row, value) => stageOrEdit(kindId, record, sectionId, field, value),
+    };
+}
+
+function choiceRow(kindId, record, sectionId, field)
+{
+    const choices = field.choices.map(choice => ({
+        value: choice.value,
+        label: StudioText(choice.labelKey),
+    }));
+    const current = record[field.id] ?? NO_TEXT;
+    return {
+        choices,
+        value: current,
+        text: FieldText(field, record, RecordName),
+        apply: (row, value) => stageOrEdit(kindId, record, sectionId, field, value),
+    };
+}
+
+function valueRow(kindId, record, sectionId, field)
 {
     if (field.type === FieldTypes.ref)
     {
-        return refRow(kindId, record, field);
+        return refRow(kindId, record, sectionId, field);
+    }
+    if (field.type === FieldTypes.flag)
+    {
+        return flagRow(kindId, record, sectionId, field);
+    }
+    if (field.type === FieldTypes.choice && Array.isArray(field.choices))
+    {
+        return choiceRow(kindId, record, sectionId, field);
     }
     return {
         text: FieldText(field, record, RecordName),
-        activate: () => askValue(kindId, record, field),
+        activate: () => askValue(kindId, record, sectionId, field),
     };
 }
 
-function fieldRow(kindId, record, field)
+function fieldRow(kindId, record, sectionId, field)
 {
+    const editable = IsRecordEditable(kindId, record);
     return {
-        ...valueRow(kindId, record, field),
+        ...valueRow(kindId, record, sectionId, field),
         label: StudioText(field.labelKey),
         tip: StudioText(field.tipKey),
-        locked: Boolean(record.builtin),
+        locked: !editable,
+        changed: editable && IsRecordFieldChanged(kindId, idOf(kindId, record), sectionId, field.id),
     };
 }
 
 function rowNode(row)
 {
-    return ChoiceRowNode(
+    const line = ChoiceRowNode(
         row,
         {
             columns: layout.columns,
@@ -120,6 +184,16 @@ function rowNode(row)
             activate: row.activate,
         },
     );
+    if (row.changed)
+    {
+        const cell = line.querySelector(`.${classes.fieldCell}`);
+        if (cell)
+        {
+            cell.dataset[attributes.source] = basics.dot.changedSlug;
+            cell.append(El(tags.span, classes.sourceDot));
+        }
+    }
+    return line;
 }
 
 function holdsNodes(kindId, record)
@@ -145,23 +219,35 @@ function sectionNodes(kindId, record, section)
     {
         return holdsNodes(kindId, record);
     }
+    const editable = IsRecordEditable(kindId, record);
+    const shown = editable
+        ? StagedRecordView(kindId, record, section.id)
+        : record;
     const fields = section.fields.map(id => KindOf(kindId).fields.find(field => field.id === id));
     const isFirst = KindOf(kindId).sections[0] === section;
-    const notice = record.builtin && isFirst
+    const notice = !editable && isFirst
         ? [MutedLine(StudioText(KindOf(kindId).source.readOnlyKey ?? `${RECORD_TEXT}.builtIn`))]
         : [];
     return [
         ...notice,
-        ...fields.map(field => rowNode(fieldRow(kindId, record, field))),
+        ...fields.map(field => rowNode(fieldRow(kindId, shown, section.id, field))),
     ];
 }
 
-function retitle(label, section)
+function retitle(label, section, kindId, record)
 {
     const title = label.querySelector(inspector.selectors.labelTitle);
     if (title)
     {
         title.textContent = StudioText(section.titleKey);
+    }
+    if (record && KindOf(kindId).source.editableBuiltin && !section.holds)
+    {
+        AppendToLabel(
+            label,
+            El(tags.span, classes.grow),
+            RecordSectionTools(kindId, record, section),
+        );
     }
 }
 
@@ -177,7 +263,7 @@ export function FillRecordSection(sectionId, rows, label, target)
     {
         return false;
     }
-    retitle(label, section);
+    retitle(label, section, target.kind, record);
     if (!record)
     {
         rows.append(EmptyLine(words('noRecord')));

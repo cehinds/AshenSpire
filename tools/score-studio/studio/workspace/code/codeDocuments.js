@@ -7,8 +7,12 @@ import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
 import { registries } from '../../studioCore.js';
 import { state } from '../../studioState.js';
+import { PushHistory } from '../../history.js';
+import { SaveDraft } from '../../draft.js';
 import { FightSetupCodeSource } from '../../fightSetupCode.js';
-import { FindRecord } from '../kinds/kindRecords.js';
+import { KindOf } from '../kinds/kindRegistry.js';
+import { BuiltinRecordsOf, FindRecord, UpdateRecord } from '../kinds/kindRecords.js';
+import { ClearStagedRecordEdits } from '../inspector/recordSectionTools.js';
 import {
     IsEditableSourcePath,
     OriginalSourceTextOf,
@@ -96,11 +100,64 @@ const Sources = Object.freeze({
     },
 });
 
+function applyRecordJsonText(kindId, ref, nextText)
+{
+    const current = FindRecord(kindId, ref);
+    if (!current)
+    {
+        return { problem: StudioText(GONE_KEY) };
+    }
+    let parsed;
+    try
+    {
+        parsed = JSON.parse(nextText);
+    }
+    catch (error)
+    {
+        return { problem: error.message || StudioText(GONE_KEY) };
+    }
+    if (!parsed || typeof parsed !== typeof current || Array.isArray(parsed))
+    {
+        return { problem: readOnlyNotice(kindId) };
+    }
+    const { idField, nameField } = KindOf(kindId).source;
+    const cleaned = Object.fromEntries(
+        Object.entries(parsed).filter(isVisible),
+    );
+    cleaned[idField] = current[idField];
+    PushHistory();
+    UpdateRecord(kindId, ref, existing => ({
+        ...existing,
+        ...cleaned,
+    }));
+    ClearStagedRecordEdits(kindId, ref);
+    SaveDraft({ autoName: false });
+    return {
+        problem: NO_TEXT,
+        name: cleaned[nameField] || ref,
+    };
+}
+
 function recordSource(kindId)
 {
+    const kind = KindOf(kindId);
+    const editable = Boolean(kind?.source?.editableBuiltin);
+    const idField = kind?.source?.idField;
     return {
         find: (ref) => FindRecord(kindId, ref),
         text: recordText,
+        original: editable
+            ? (ref) =>
+            {
+                const base = BuiltinRecordsOf(kindId).find(row => row[idField] === ref);
+                return base
+                    ? recordText(base)
+                    : undefined;
+            }
+            : undefined,
+        apply: editable
+            ? (ref, nextText) => applyRecordJsonText(kindId, ref, nextText)
+            : undefined,
     };
 }
 

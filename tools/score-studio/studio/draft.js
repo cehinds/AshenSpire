@@ -38,6 +38,7 @@ function draftRecord()
         generatorSettings: state.generatorSettings,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        characterOverrides: state.characterOverrides,
         loadouts: ListLoadouts(),
         galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,

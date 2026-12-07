@@ -12,6 +12,7 @@ import {
     FieldValueFrom,
     FindRecord,
     IsBuiltinRecord,
+    IsRecordEditable,
     NewRecord,
     RecordName,
     RecordsOf,
@@ -99,9 +100,12 @@ export function CreateRecord(kindId, base = {})
 export function EditRecordField(kindId, id, field, raw)
 {
     const record = FindRecord(kindId, id);
-    if (record?.builtin)
+    if (!IsRecordEditable(kindId, record))
     {
-        effects.toast(say('builtInRefused', { name: record.name }));
+        if (record?.builtin)
+        {
+            effects.toast(say('builtInRefused', { name: record.name }));
+        }
         return false;
     }
     const isRef = field.type === FieldTypes.ref;
@@ -122,6 +126,35 @@ export function EditRecordField(kindId, id, field, raw)
         value: shownValue(field, value),
     }));
     return true;
+}
+
+/** Applies multiple field updates to an editable record in one undo step; returns applied count. */
+export function EditRecordFields(kindId, id, entries)
+{
+    const record = FindRecord(kindId, id);
+    if (!IsRecordEditable(kindId, record) || !entries.length)
+    {
+        return 0;
+    }
+    const { nameField } = KindOf(kindId).source;
+    const parsed = [];
+    for (const { field, value: raw } of entries)
+    {
+        const isRef = field.type === FieldTypes.ref;
+        const value = isRef
+            ? raw || NO_REFERENCE
+            : FieldValueFrom(field, raw);
+        const isName = field.id === nameField;
+        if ((value === null && !isRef) || (isName && !value))
+        {
+            return 0;
+        }
+        parsed.push({ field, value });
+    }
+    effects.pushHistory();
+    parsed.forEach(({ field, value }) => SetRecordField(kindId, id, field.id, value));
+    finishChange();
+    return parsed.length;
 }
 
 // A record that pointed at a deleted one points at nothing now.
