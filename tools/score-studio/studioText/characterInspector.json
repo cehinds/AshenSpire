@@ -41,6 +41,14 @@
     "newCharacter": "+ Character",
     "newCharacterTip": "Create a new character record"
   },
+  "jump": {
+    "identity": "Identity",
+    "stats": "Stats",
+    "loadout": "Loadout",
+    "deck": "Deck",
+    "enemy": "Enemy",
+    "sprites": "Sprites"
+  },
   "sections": {
     "identity": "Identity & Portrait",
     "stats": "Level, Attributes & Derived Stats",
@@ -54,6 +62,8 @@
     "missingArt": "Missing Art",
     "openArt": "Open Art File",
     "openCode": "Open Config",
+    "resetPortrait": "Reset Art",
+    "portraitReset": "Reset portrait art for {name} to stock.",
     "id": "ID",
     "builtInLock": "Built-in ID",
     "kind": "Kind",
@@ -144,6 +154,7 @@
     "modsStat": "Mods: {value}",
     "grantsStat": "Grants: {value}",
     "outfitStat": "Rig: {value}",
+    "syncUpdated": "Synced weapon cards ({cards}) & animation rig",
     "droppedItem": "Assigned {item} to {slot}.",
     "invalidDrop": "Drop an item or relic tile onto this slot."
   },
@@ -216,6 +227,8 @@
     "openSprite": "Open Sprite",
     "openCode": "Open Code",
     "resetOverride": "Reset",
+    "spriteReset": "Reset {label} back to inherited sprite.",
+    "speedLabel": "{speed}x",
     "defeatedScale": "Scale",
     "defeatedAnchorX": "Anchor X",
     "defeatedAnchorY": "Anchor Y",

@@ -7,6 +7,8 @@ import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PatchCharacter } from './characterModel.js';
+import { UploadCharacterArt } from './characterArtUpload.js';
+import { CreateAnimationCanvasStage } from './characterCanvasStage.js';
 import { ResolveCharacterSprites } from './characterSprites.js';
 import { OpenCodeLocation } from './characterCodeNav.js';
 import {
@@ -31,6 +33,7 @@ const {
 const { sourceKinds } = spriteMap;
 const { sprites: spKeys, sections: secKeys } = textKeys;
 const activeTriggerByCharacter = new Map();
+let activePlaybackSpeed = 1;
 let activeTimer = null;
 
 function stopPlaybackTimer()
@@ -123,16 +126,22 @@ function buildFrameStrip(character, trigger, activeIndex, onPickIndex)
         }
         card.append(img, fallback, meta);
         card.addEventListener(DomEvent.Click, () => onPickIndex(index));
-        BindImageDropzone(card, ({ dataUrl, name }) =>
+        BindImageDropzone(card, async ({ dataUrl, name }) =>
         {
+            const uploaded = await UploadCharacterArt({
+                characterId: character.id,
+                slot: trigger.key,
+                fileName: name,
+                dataUrl,
+            });
             PatchCharacter(character.id, (d) =>
             {
                 d.sprites.animations ??= {};
                 const nextFrames = (trigger.frames ?? []).map((item) => ({ ...item }));
                 nextFrames[index] = {
                     ...nextFrames[index],
-                    file: name || nextFrames[index].file,
-                    dataUrl,
+                    file: uploaded.file || nextFrames[index].file,
+                    dataUrl: uploaded.dataUrl,
                 };
                 d.sprites.animations[trigger.key] = {
                     ...(d.sprites.animations[trigger.key] ?? {}),
@@ -146,6 +155,30 @@ function buildFrameStrip(character, trigger, activeIndex, onPickIndex)
     return strip;
 }
 
+function buildSpeedButtons(onSpeedChanged)
+{
+    const group = El(tags.div, classes.speedGroup);
+    for (const speed of config.playbackSpeeds)
+    {
+        const btn = ActionButton(
+            TextOf(spKeys.speedLabel, { speed }),
+            classes.segBtn,
+            () =>
+            {
+                activePlaybackSpeed = speed;
+                [...group.children].forEach((child, idx) =>
+                {
+                    child.classList.toggle(classes.segActive, config.playbackSpeeds[idx] === speed);
+                });
+                onSpeedChanged();
+            },
+        );
+        btn.classList.toggle(classes.segActive, activePlaybackSpeed === speed);
+        group.append(btn);
+    }
+    return group;
+}
+
 function buildAnimationPlayer(character, trigger)
 {
     const stage = El(tags.div, classes.spriteStage);
@@ -154,9 +187,8 @@ function buildAnimationPlayer(character, trigger)
     let frameIndex = 0;
     let playing = false;
     const previewWrap = El(tags.div, classes.spritePreviewWrap);
-    const previewImg = El(tags.img, classes.spritePreviewImg);
-    const missing = El(tags.span, classes.portraitMissing, TextOf(spKeys.missingSprite));
-    previewWrap.append(previewImg, missing);
+    const canvasStage = CreateAnimationCanvasStage();
+    previewWrap.append(canvasStage.canvas);
     const readout = El(tags.span, classes.muted, strings.empty);
     const scrubber = El(tags.input, classes.input);
     scrubber.type = inputTypes.range;
@@ -167,22 +199,48 @@ function buildAnimationPlayer(character, trigger)
     {
         const frame = frames[frameIndex];
         const src = spriteSrcOf(frame);
-        previewImg.hidden = !src;
-        missing.hidden = Boolean(src);
-        if (src)
-        {
-            previewImg.src = src;
-        }
-        scrubber.value = String(frameIndex);
-        readout.textContent = TextOf(spKeys.frameReadout, {
+        const label = TextOf(spKeys.frameReadout, {
             current: frames.length ? frameIndex + 1 : 0,
             total: frames.length,
         });
+        canvasStage.render({
+            src,
+            frameIndex,
+            totalFrames: frames.length,
+            travel: frame?.travel || 0,
+            isContact: Boolean(frame?.isContact),
+            scale: character.presentation?.spriteScale || defaults.spriteScale,
+            footAnchor: character.presentation?.footAnchor || defaults.footAnchor,
+            facingLeft: character.presentation?.artFaces === config.facings[0],
+            fallbackLabel: frame?.isContact
+                ? [label, TextOf(spKeys.contactBadge)].join(separators.space)
+                : label,
+        });
+        scrubber.value = String(frameIndex);
+        readout.textContent = label;
         stripHost.replaceChildren(buildFrameStrip(character, trigger, frameIndex, (idx) =>
         {
             frameIndex = idx;
             syncFrame();
         }));
+    };
+    const startLoop = () =>
+    {
+        stopPlaybackTimer();
+        const interval = Math.max(
+            defaults.frameMs / config.playbackSpeeds[config.playbackSpeeds.length - 1],
+            Math.round(trigger.frameMs / Math.max(defaults.tempo, trigger.tempo) / activePlaybackSpeed),
+        );
+        activeTimer = setInterval(() =>
+        {
+            if (!stage.isConnected)
+            {
+                stopPlaybackTimer();
+                return;
+            }
+            frameIndex = (frameIndex + 1) % frames.length;
+            syncFrame();
+        }, interval);
     };
     const playBtn = ActionButton(TextOf(spKeys.play), classes.ctlBtn, () =>
     {
@@ -197,19 +255,9 @@ function buildAnimationPlayer(character, trigger)
         {
             return;
         }
-        stopPlaybackTimer();
         playing = true;
         playBtn.textContent = TextOf(spKeys.pause);
-        activeTimer = setInterval(() =>
-        {
-            if (!stage.isConnected)
-            {
-                stopPlaybackTimer();
-                return;
-            }
-            frameIndex = (frameIndex + 1) % frames.length;
-            syncFrame();
-        }, Math.max(defaults.frameMs, Math.round(trigger.frameMs / Math.max(defaults.tempo, trigger.tempo))));
+        startLoop();
     });
     const prevBtn = ActionButton(glyphs.prev, classes.ctlBtn, () =>
     {
@@ -254,14 +302,41 @@ function buildAnimationPlayer(character, trigger)
         playBtn,
         prevBtn,
         nextBtn,
+        buildSpeedButtons(() =>
+        {
+            if (playing)
+            {
+                startLoop();
+            }
+        }),
         scrubber,
         readout,
         sourceBadgeNode(trigger.sourceKind),
         openSpriteBtn,
         openCodeBtn,
     );
-    BindImageDropzone(previewWrap, ({ dataUrl, name }) =>
+    if (trigger.sourceKind === sourceKinds.override)
     {
+        controls.append(ActionButton(glyphs.reset, classes.ctlBtn, () =>
+        {
+            PatchCharacter(character.id, (d) =>
+            {
+                if (d.sprites?.animations)
+                {
+                    delete d.sprites.animations[trigger.key];
+                }
+            });
+            WorkspaceToast(TextOf(spKeys.spriteReset, { label: trigger.key }), null);
+        }, TextOf(spKeys.resetOverride)));
+    }
+    BindImageDropzone(previewWrap, async ({ dataUrl, name }) =>
+    {
+        const uploaded = await UploadCharacterArt({
+            characterId: character.id,
+            slot: trigger.key,
+            fileName: name,
+            dataUrl,
+        });
         PatchCharacter(character.id, (d) =>
         {
             d.sprites.animations ??= {};
@@ -270,15 +345,15 @@ function buildAnimationPlayer(character, trigger)
             {
                 base[frameIndex] = {
                     ...base[frameIndex],
-                    file: name || base[frameIndex].file,
-                    dataUrl,
+                    file: uploaded.file || base[frameIndex].file,
+                    dataUrl: uploaded.dataUrl,
                 };
             }
             else
             {
                 base.push({
-                    file: name,
-                    dataUrl,
+                    file: uploaded.file,
+                    dataUrl: uploaded.dataUrl,
                     weight: 1,
                     isContact: true,
                 });
@@ -340,6 +415,7 @@ function buildSpriteTile({
     entry,
     characterId,
     onAssign,
+    onReset,
 })
 {
     const tile = El(tags.div, classes.spriteTile);
@@ -378,6 +454,10 @@ function buildSpriteTile({
             () => OpenCodeLocation(entry.codeRef, characterId),
         ),
     );
+    if (entry.sourceKind === sourceKinds.override && onReset)
+    {
+        actions.append(ActionButton(glyphs.reset, classes.ctlBtn, onReset, TextOf(spKeys.resetOverride)));
+    }
     tile.append(head, box, actions);
     return tile;
 }
@@ -396,17 +476,34 @@ function buildSpriteGridBlock(character, titleKey, prefixKey, entries, dataAttr,
             dataVal: entry.key,
             entry,
             characterId: character.id,
-            onAssign: ({ dataUrl, name }) =>
+            onAssign: async ({ dataUrl, name }) =>
             {
+                const uploaded = await UploadCharacterArt({
+                    characterId: character.id,
+                    slot: [bucketKey, entry.key].join(separators.underscore),
+                    fileName: name,
+                    dataUrl,
+                });
                 PatchCharacter(character.id, (d) =>
                 {
                     d.sprites[bucketKey] ??= {};
                     d.sprites[bucketKey][entry.key] = {
-                        file: name,
-                        dataUrl,
+                        file: uploaded.file,
+                        dataUrl: uploaded.dataUrl,
                     };
                 });
                 WorkspaceToast(TextOf(spKeys.spriteAssigned, { label }), null);
+            },
+            onReset: () =>
+            {
+                PatchCharacter(character.id, (d) =>
+                {
+                    if (d.sprites?.[bucketKey])
+                    {
+                        delete d.sprites[bucketKey][entry.key];
+                    }
+                });
+                WorkspaceToast(TextOf(spKeys.spriteReset, { label }), null);
             },
         }));
     }
@@ -418,23 +515,41 @@ function buildDefeatedBlock(character, defeated)
 {
     const wrap = El(tags.div, classes.statGroup);
     wrap.append(El(tags.div, classes.fieldLabel, TextOf(spKeys.defeatedTitle)));
+    const label = TextOf(spKeys.defeatedTitle);
     const tile = buildSpriteTile({
-        label: TextOf(spKeys.defeatedTitle),
+        label,
         dataAttr: attributes.reactionData,
         dataVal: spKeys.defeatedTitle,
         entry: defeated,
         characterId: character.id,
-        onAssign: ({ dataUrl, name }) =>
+        onAssign: async ({ dataUrl, name }) =>
         {
+            const uploaded = await UploadCharacterArt({
+                characterId: character.id,
+                slot: spKeys.defeatedTitle,
+                fileName: name,
+                dataUrl,
+            });
             PatchCharacter(character.id, (d) =>
             {
                 d.sprites.defeated = {
                     ...(d.sprites.defeated ?? {}),
-                    file: name,
-                    dataUrl,
+                    file: uploaded.file,
+                    dataUrl: uploaded.dataUrl,
                 };
             });
-            WorkspaceToast(TextOf(spKeys.spriteAssigned, { label: TextOf(spKeys.defeatedTitle) }), null);
+            WorkspaceToast(TextOf(spKeys.spriteAssigned, { label }), null);
+        },
+        onReset: () =>
+        {
+            PatchCharacter(character.id, (d) =>
+            {
+                if (d.sprites)
+                {
+                    delete d.sprites.defeated;
+                }
+            });
+            WorkspaceToast(TextOf(spKeys.spriteReset, { label }), null);
         },
     });
     const nums = El(tags.div, classes.fieldGrid);

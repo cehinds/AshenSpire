@@ -41,6 +41,14 @@
     "newCharacter": "gallery.newCharacter",
     "newCharacterTip": "gallery.newCharacterTip"
   },
+  "jump": {
+    "identity": "jump.identity",
+    "stats": "jump.stats",
+    "loadout": "jump.loadout",
+    "deck": "jump.deck",
+    "enemy": "jump.enemy",
+    "sprites": "jump.sprites"
+  },
   "sections": {
     "identity": "sections.identity",
     "stats": "sections.stats",
@@ -54,6 +62,8 @@
     "missingArt": "identity.missingArt",
     "openArt": "identity.openArt",
     "openCode": "identity.openCode",
+    "resetPortrait": "identity.resetPortrait",
+    "portraitReset": "identity.portraitReset",
     "id": "identity.id",
     "builtInLock": "identity.builtInLock",
     "kind": "identity.kind",
@@ -144,6 +154,7 @@
     "modsStat": "loadout.modsStat",
     "grantsStat": "loadout.grantsStat",
     "outfitStat": "loadout.outfitStat",
+    "syncUpdated": "loadout.syncUpdated",
     "droppedItem": "loadout.droppedItem",
     "invalidDrop": "loadout.invalidDrop"
   },
@@ -216,6 +227,8 @@
     "openSprite": "sprites.openSprite",
     "openCode": "sprites.openCode",
     "resetOverride": "sprites.resetOverride",
+    "spriteReset": "sprites.spriteReset",
+    "speedLabel": "sprites.speedLabel",
     "defeatedScale": "sprites.defeatedScale",
     "defeatedAnchorX": "sprites.defeatedAnchorX",
     "defeatedAnchorY": "sprites.defeatedAnchorY",

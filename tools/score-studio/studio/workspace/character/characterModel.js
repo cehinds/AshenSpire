@@ -14,10 +14,12 @@ import {
     RemoveRecord,
     UpdateRecord,
 } from '../kinds/kindRecords.js';
-import { LoadSourceText, SaveSourceText } from '../nav/sourceFiles.js';
+import { SaveCharacterToDisk } from './characterPersistence.js';
 import { CreateCustomCharacterRecord } from './characterFactory.js';
 
 export { CreateCustomCharacterRecord };
+
+const lastSyncByCharacter = new Map();
 
 const {
     kindId: KIND_ID,
@@ -403,6 +405,48 @@ export function IsCharacterDirty(id)
     return overrides.some((entry) => entry.id === id);
 }
 
+function syncWeaponGrantedCards(draft)
+{
+    const granted = weaponGrantedCardIds(draft.loadout);
+    const existing = draft.deck?.entries ?? [];
+    const kept = existing.filter((row) => row.source !== config.deckGroupKeys.weapon);
+    const keptIds = new Set(kept.map((row) => row.cardId));
+    const added = [];
+    for (const cardId of granted)
+    {
+        if (!keptIds.has(cardId))
+        {
+            keptIds.add(cardId);
+            added.push({
+                cardId,
+                copies: 1,
+                source: config.deckGroupKeys.weapon,
+            });
+        }
+    }
+    draft.deck = {
+        ...(draft.deck ?? { deckId: strings.empty }),
+        entries: [...kept, ...added],
+    };
+    return added.length;
+}
+
+function loadoutSignature(hydrated)
+{
+    return [
+        hydrated.classId || strings.empty,
+        hydrated.loadout?.mainHand || strings.empty,
+        hydrated.loadout?.offHand || strings.empty,
+        hydrated.loadout?.armor || strings.empty,
+    ].join(strings.keyDelimiter);
+}
+
+/** Returns the most recent loadout-driven sync summary for a character, or null. */
+export function LastCharacterSyncInfo(id)
+{
+    return lastSyncByCharacter.get(id) ?? null;
+}
+
 /** Applies a structured mutation to a character with undo history, draft save, and view sync. */
 export function PatchCharacter(id, mutator)
 {
@@ -411,10 +455,18 @@ export function PatchCharacter(id, mutator)
     {
         return null;
     }
+    const beforeSig = loadoutSignature(current);
     const next = cloneJson(current);
     mutator(next);
     next.enemy = next.kind === characterKinds.enemy;
     next.tier = next.enemyProfile?.tier ?? next.tier ?? strings.empty;
+    if (loadoutSignature(next) !== beforeSig)
+    {
+        const weaponCardCount = syncWeaponGrantedCards(next);
+        lastSyncByCharacter.set(id, {
+            cards: weaponCardCount,
+        });
+    }
     const summary = flatSummaryFrom(next);
     PushHistory();
     UpdateRecord(KIND_ID, id, (existing) => ({
@@ -500,27 +552,7 @@ export function IsTwoHandedWeapon(weaponId)
         || Boolean(found.twoHanded);
 }
 
-function mergeIntoRow(existing, hydrated)
-{
-    return {
-        ...(existing ?? {
-            id: hydrated.id,
-        }),
-        name: hydrated.name,
-        tags: hydrated.tags,
-        attributes: hydrated.attributes,
-        level: hydrated.level,
-        presentation: {
-            ...(existing?.presentation ?? {}),
-            art: hydrated.presentation.art,
-            size: hydrated.presentation.size,
-            tint: hydrated.presentation.tint,
-            artFaces: hydrated.presentation.artFaces,
-        },
-    };
-}
-
-/** Saves the character draft immediately and writes to characters.json when server write is live. */
+/** Saves the character draft immediately and writes full player/enemy JSON to disk when live. */
 export async function SaveCharacterNow(id)
 {
     const hydrated = HydrateCharacter(id);
@@ -531,40 +563,5 @@ export async function SaveCharacterNow(id)
         };
     }
     WriteDraftNow({ autoName: false });
-    try
-    {
-        const text = await LoadSourceText(codeFiles.characters);
-        const rows = text
-            ? JSON.parse(text)
-            : null;
-        if (!Array.isArray(rows))
-        {
-            return {
-                savedToFile: false,
-            };
-        }
-        const index = rows.findIndex((row) => row.id === id);
-        const merged = mergeIntoRow(rows[index], hydrated);
-        if (index >= 0)
-        {
-            rows[index] = merged;
-        }
-        else
-        {
-            rows.push(merged);
-        }
-        const saved = await SaveSourceText(
-            codeFiles.characters,
-            JSON.stringify(rows, null, config.defaults.moveMaxConsecutive),
-        );
-        return {
-            savedToFile: !saved?.problem,
-        };
-    }
-    catch
-    {
-        return {
-            savedToFile: false,
-        };
-    }
+    return SaveCharacterToDisk(hydrated);
 }
