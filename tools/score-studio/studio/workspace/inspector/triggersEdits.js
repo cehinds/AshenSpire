@@ -1,6 +1,7 @@
 // The Triggers editor's edits. Each change is a plain function of the record's definition (a
 // card, a custom tag), so tests and Undo/Apply drive it cleanly through one mutation path.
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
 import { AddFeatureTo } from '../../cardFeatureEdits.js';
 import {
     AttributeLabel,
@@ -17,8 +18,18 @@ import {
 import inspector from '../config/inspector.json' with { type: 'json' };
 
 const { triggersSection } = inspector;
-const { cadenceModes, flags, featureSeparator, tagFilters, filterPredicates } = triggerConfig;
-const MIN_LIMIT = triggersSection.ranges.limit.min;
+const {
+    cadenceModes,
+    flags,
+    featureSeparator,
+    tagFilters,
+    filterPredicates,
+    advanced,
+    effectFields,
+    templates,
+} = triggerConfig;
+const MIN_LIMIT = triggersSection.ranges[effectFields.limitRangeKey].min;
+const CLEAR_WHEN_FALSE = new Set(effectFields.clearWhenFalse);
 
 /** The count a typed value becomes: whole, and inside the field's range. */
 export function ClampTriggerCount(field, value)
@@ -58,89 +69,63 @@ function presetFor(eventId)
         : {};
 }
 
-/** 1-click trigger preset templates using dynamic attributes from attributes.json. */
+function templateWords(id, field, tokens)
+{
+    return StudioText(`${templates.textPath}.${id}.${field}`, tokens);
+}
+
+function resolveTemplatePlaceholders(node, attrId)
+{
+    if (Array.isArray(node))
+    {
+        return node.map((item) => resolveTemplatePlaceholders(item, attrId));
+    }
+    if (node && typeof node === 'object')
+    {
+        return Object.fromEntries(
+            Object.entries(node).map(([key, value]) => [
+                key,
+                resolveTemplatePlaceholders(value, attrId),
+            ]),
+        );
+    }
+    return node === effectFields.attributePlaceholder
+        ? attrId
+        : node;
+}
+
+/** 1-click trigger preset templates loaded from config/cardTriggers.json with dynamic attributes. */
 export function TriggerTemplateChoices()
 {
     const attrId = DefaultAttributeId();
-    const attrName = attrId ? AttributeLabel(attrId) : 'Attribute';
-    return [
-        {
-            value: 'turnEndBlock',
-            label: 'End of turn → Gain 4 Block (1/turn)',
-            tip: 'When your turn ends: Gain 4 Block. Once per turn.',
-        },
-        {
-            value: 'cardPlayDraw',
-            label: 'On card played → Draw 1 (1/turn)',
-            tip: 'When you play a card: Draw 1. Once per turn.',
-        },
-        ...(attrId
-            ? [
-                {
-                    value: 'damageAttr',
-                    label: `On damage dealt → Gain +1 ${attrName} (2/combat)`,
-                    tip: `When you deal damage: Gain +1 ${attrName} for the fight. Up to 2 times per combat.`,
-                },
-            ]
-            : []),
-        {
-            value: 'blockCounter',
-            label: 'On block gained → Deal 4 Random Enemy (2/turn)',
-            tip: 'When you gain Block: Deal 4 damage to a random enemy. Up to 2 times per turn.',
-        },
-        {
-            value: 'turnStartMana',
-            label: 'Start of turn → Restore 1 Mana (Once/combat)',
-            tip: 'When your turn starts: Restore 1 Mana. Once per combat.',
-        },
-    ];
+    const attrName = attrId
+        ? AttributeLabel(attrId)
+        : StudioText(`${templates.textPath}.${templates.fallbackAttributeWordKey}`);
+    const tokens = { [templates.attributeToken]: attrName };
+    return templates.list
+        .filter((entry) => !entry.requiresAttribute || Boolean(attrId))
+        .map((entry) => (
+            {
+                value: entry.id,
+                label: templateWords(entry.id, 'label', tokens),
+                tip: templateWords(entry.id, 'tip', tokens),
+            }
+        ));
 }
 
 function buildTriggerTemplate(templateId)
 {
+    const entry = templates.list.find((candidate) => candidate.id === templateId);
+    if (!entry)
+    {
+        return null;
+    }
     const attrId = DefaultAttributeId();
-    if (templateId === 'turnEndBlock')
+    if (entry.requiresAttribute && !attrId)
     {
-        return {
-            on: 'playerTurnEnd',
-            limitPerTurn: 1,
-            do: [{ op: 'block', target: 'self', amount: 4 }],
-        };
+        return null;
     }
-    if (templateId === 'cardPlayDraw')
-    {
-        return {
-            on: 'cardPlayed',
-            limitPerTurn: 1,
-            do: [{ op: 'draw', amount: 1 }],
-        };
-    }
-    if (templateId === 'damageAttr' && attrId)
-    {
-        return {
-            on: 'damageDealt',
-            if: { p: 'actorIsOwner' },
-            limitPerCombat: 2,
-            do: [{ op: 'changeAttribute', target: 'self', attribute: attrId, amount: 1, thisTurn: false }],
-        };
-    }
-    if (templateId === 'blockCounter')
-    {
-        return {
-            on: 'blockGained',
-            limitPerTurn: 2,
-            do: [{ op: 'damage', target: 'randomEnemy', amount: 4 }],
-        };
-    }
-    if (templateId === 'turnStartMana')
-    {
-        return {
-            on: 'playerTurnStart',
-            once: true,
-            do: [{ op: 'restoreMana', target: 'self', amount: 1 }],
-        };
-    }
-    return null;
+    return resolveTemplatePlaceholders(structuredClone(entry.trigger), attrId);
 }
 
 /** Appends a pre-configured trigger template to def.triggers; returns true if added. */
@@ -268,9 +253,9 @@ export function SetTriggerCount(def, index, doIndex, field, value, rangeKey = fi
 {
     const clamped = ClampTriggerCount(rangeKey, value);
     const effect = def.triggers[index].do[doIndex];
-    if (field === 'hits' && clamped <= 1)
+    if (field === effectFields.hits && clamped <= effectFields.hitsDefault)
     {
-        delete effect.hits;
+        delete effect[effectFields.hits];
         return;
     }
     effect[field] = clamped;
@@ -292,7 +277,12 @@ export function SetTriggerStatus(def, index, doIndex, status)
 export function SetTriggerEffectField(def, index, doIndex, field, value)
 {
     const effect = def.triggers[index].do[doIndex];
-    if (value === undefined || value === null || value === '' || (field === 'thisTurn' && value === false) || (field === 'random' && value === false))
+    if (
+        value === undefined
+        || value === null
+        || value === ''
+        || (CLEAR_WHEN_FALSE.has(field) && value === false)
+    )
     {
         delete effect[field];
         return;
@@ -314,26 +304,27 @@ function clearLimitFields(trigger)
 export function SetTriggerCadence(def, index, mode, counts = {})
 {
     const trigger = def.triggers[index];
+    const limitKey = effectFields.limitRangeKey;
     const currentTurn = EffectiveTurnLimit(trigger) ?? triggerConfig.newTrigger.limitPerTurn;
     const currentCombat = EffectiveCombatLimit(trigger) ?? triggerConfig.newTrigger.limitPerCombat;
     clearLimitFields(trigger);
     if (mode === cadenceModes.perTurn)
     {
-        trigger[flags.perTurn] = ClampTriggerCount('limit', counts.perTurn ?? currentTurn);
+        trigger[flags.perTurn] = ClampTriggerCount(limitKey, counts.perTurn ?? currentTurn);
         return;
     }
     if (mode === cadenceModes.perCombat)
     {
-        trigger[flags.perCombat] = ClampTriggerCount('limit', counts.perCombat ?? currentCombat);
+        trigger[flags.perCombat] = ClampTriggerCount(limitKey, counts.perCombat ?? currentCombat);
         return;
     }
     if (mode === cadenceModes.both)
     {
-        const perTurn = ClampTriggerCount('limit', counts.perTurn ?? currentTurn);
-        const rawCombat = ClampTriggerCount('limit', counts.perCombat ?? Math.max(currentCombat, perTurn + 1));
+        const perTurn = ClampTriggerCount(limitKey, counts.perTurn ?? currentTurn);
+        const rawCombat = ClampTriggerCount(limitKey, counts.perCombat ?? Math.max(currentCombat, perTurn + MIN_LIMIT));
         const perCombat = rawCombat > perTurn
             ? rawCombat
-            : ClampTriggerCount('limit', perTurn + 1);
+            : ClampTriggerCount(limitKey, perTurn + MIN_LIMIT);
         trigger[flags.perTurn] = perTurn;
         trigger[flags.perCombat] = perCombat;
     }
@@ -343,14 +334,15 @@ export function SetTriggerCadence(def, index, mode, counts = {})
 export function SetTriggerLimitCount(def, index, field, value)
 {
     const trigger = def.triggers[index];
-    const clamped = ClampTriggerCount('limit', value);
+    const limitKey = effectFields.limitRangeKey;
+    const clamped = ClampTriggerCount(limitKey, value);
     delete trigger[flags.once];
     if (field === flags.perTurn)
     {
         trigger[flags.perTurn] = clamped;
         if (trigger[flags.perCombat] != null && trigger[flags.perCombat] <= clamped)
         {
-            trigger[flags.perCombat] = ClampTriggerCount('limit', clamped + 1);
+            trigger[flags.perCombat] = ClampTriggerCount(limitKey, clamped + MIN_LIMIT);
         }
         return;
     }
@@ -365,7 +357,7 @@ export function SetTriggerLimitCount(def, index, field, value)
             }
             else
             {
-                trigger[flags.perTurn] = clamped - 1;
+                trigger[flags.perTurn] = clamped - MIN_LIMIT;
             }
         }
     }
@@ -406,11 +398,11 @@ function setIfPredicates(trigger, predicates, combinator = IfCombinator(trigger)
         delete trigger.if;
         return;
     }
-    trigger.if = predicates.length === 1
+    trigger.if = predicates.length === MIN_LIMIT
         ? predicates[0]
         : {
-            p: combinator === 'any'
-                ? 'any'
+            p: combinator === filterPredicates.any
+                ? filterPredicates.any
                 : filterPredicates.join,
             [filterPredicates.list]: predicates,
         };
@@ -444,14 +436,14 @@ export function SetIfCombinator(def, index, combinator)
 {
     const trigger = def.triggers[index];
     const predicates = IfPredicates(trigger);
-    if (predicates.length < 2)
+    if (predicates.length < filterPredicates.minCombinatorCount)
     {
         return;
     }
     setIfPredicates(trigger, predicates, combinator);
 }
 
-/** Wraps or unwraps the predicate at `position` in a `{ p: 'not', pred }` negation. */
+/** Wraps or unwraps the predicate at `position` in a negation predicate. */
 export function ToggleIfPredicateNegation(def, index, position)
 {
     const trigger = def.triggers[index];
@@ -464,7 +456,10 @@ export function ToggleIfPredicateNegation(def, index, position)
         const { negated, inner } = UnwrapPredicate(predicate);
         return negated
             ? inner
-            : { p: 'not', pred: inner };
+            : {
+                p: filterPredicates.not,
+                [filterPredicates.notInner]: inner,
+            };
     });
     setIfPredicates(trigger, predicates);
 }
@@ -473,37 +468,38 @@ export function ToggleIfPredicateNegation(def, index, position)
 export function SetTriggerAdvancedField(def, index, field, value)
 {
     const trigger = def.triggers[index];
-    if (field === 'chance')
+    const { fields, chance, limitPerAction, priority } = advanced;
+    if (field === fields.chance)
     {
         const pct = Math.round(Number(value));
-        if (!Number.isFinite(pct) || pct >= 100)
+        if (!Number.isFinite(pct) || pct >= chance.fullPct)
         {
-            delete trigger.chance;
+            delete trigger[fields.chance];
             return;
         }
-        trigger.chance = Math.max(1, Math.min(99, pct)) / 100;
+        trigger[fields.chance] = Math.max(chance.minPct, Math.min(chance.maxPct, pct)) / chance.fullPct;
         return;
     }
-    if (field === 'limitPerAction')
+    if (field === fields.limitPerAction)
     {
         const num = Math.round(Number(value));
-        if (!Number.isFinite(num) || num < 1)
+        if (!Number.isFinite(num) || num < limitPerAction.min)
         {
-            delete trigger.limitPerAction;
+            delete trigger[fields.limitPerAction];
             return;
         }
-        trigger.limitPerAction = Math.min(20, num);
+        trigger[fields.limitPerAction] = Math.min(limitPerAction.max, num);
         return;
     }
-    if (field === 'priority')
+    if (field === fields.priority)
     {
         const num = Math.round(Number(value));
-        if (!Number.isFinite(num) || num === 0)
+        if (!Number.isFinite(num) || num === priority.default)
         {
-            delete trigger.priority;
+            delete trigger[fields.priority];
             return;
         }
-        trigger.priority = Math.max(-10, Math.min(10, num));
+        trigger[fields.priority] = Math.max(priority.min, Math.min(priority.max, num));
     }
 }
 
@@ -521,7 +517,12 @@ export function UpdateIfPredicateField(def, index, position, patch)
         const updated = { ...inner };
         for (const [key, value] of Object.entries(patch))
         {
-            if (value === undefined || value === null || value === '' || (key === 'atLeast' && value <= 1))
+            if (
+                value === undefined
+                || value === null
+                || value === ''
+                || (key === filterPredicates.atLeastField && value <= filterPredicates.atLeastMin)
+            )
             {
                 delete updated[key];
             }
@@ -531,7 +532,10 @@ export function UpdateIfPredicateField(def, index, position, patch)
             }
         }
         return negated
-            ? { p: 'not', pred: updated }
+            ? {
+                p: filterPredicates.not,
+                [filterPredicates.notInner]: updated,
+            }
             : updated;
     });
     setIfPredicates(trigger, predicates);

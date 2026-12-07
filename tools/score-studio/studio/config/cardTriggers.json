@@ -66,8 +66,130 @@
     }
   },
   "filterPredicates": {
-    "$note": "The predicate that joins more than one condition on a trigger: the engine's own all, listing its parts under preds.",
+    "$note": "The predicates that join or negate conditions on a trigger.",
     "join": "all",
-    "list": "preds"
+    "any": "any",
+    "not": "not",
+    "notInner": "pred",
+    "list": "preds",
+    "atLeastField": "atLeast",
+    "atLeastMin": 1,
+    "minCombinatorCount": 2
+  },
+  "advanced": {
+    "$note": "Optional advanced trigger fields and their numeric bounds.",
+    "fields": {
+      "chance": "chance",
+      "limitPerAction": "limitPerAction",
+      "priority": "priority"
+    },
+    "chance": {
+      "minPct": 1,
+      "maxPct": 99,
+      "fullPct": 100
+    },
+    "limitPerAction": {
+      "min": 1,
+      "max": 20
+    },
+    "priority": {
+      "min": -10,
+      "max": 10,
+      "default": 0
+    }
+  },
+  "effectFields": {
+    "$note": "Effect field names and defaults managed by triggersEdits.",
+    "hits": "hits",
+    "hitsDefault": 1,
+    "clearWhenFalse": [
+      "thisTurn",
+      "random"
+    ],
+    "limitRangeKey": "limit",
+    "attributePlaceholder": "{defaultAttribute}"
+  },
+  "templates": {
+    "$note": "1-click trigger preset recipes; {defaultAttribute} resolves dynamically from attributes.json and text comes from studioText/cardTriggers.json.",
+    "textPath": "cardTriggers.templates",
+    "fallbackAttributeWordKey": "fallbackAttribute",
+    "attributeToken": "attribute",
+    "list": [
+      {
+        "id": "turnEndBlock",
+        "trigger": {
+          "on": "playerTurnEnd",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "cardPlayDraw",
+        "trigger": {
+          "on": "cardPlayed",
+          "limitPerTurn": 1,
+          "do": [
+            {
+              "op": "draw",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "damageAttr",
+        "requiresAttribute": true,
+        "trigger": {
+          "on": "damageDealt",
+          "if": {
+            "p": "actorIsOwner"
+          },
+          "limitPerCombat": 2,
+          "do": [
+            {
+              "op": "changeAttribute",
+              "target": "self",
+              "attribute": "{defaultAttribute}",
+              "amount": 1,
+              "thisTurn": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "blockCounter",
+        "trigger": {
+          "on": "blockGained",
+          "limitPerTurn": 2,
+          "do": [
+            {
+              "op": "damage",
+              "target": "randomEnemy",
+              "amount": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "turnStartMana",
+        "trigger": {
+          "on": "playerTurnStart",
+          "once": true,
+          "do": [
+            {
+              "op": "restoreMana",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    ]
   }
 }
