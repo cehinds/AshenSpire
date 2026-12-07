@@ -1044,6 +1044,12 @@
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/character/characterArtUpload.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterCanvasStage.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/character/characterCodeNav.js": {
       "max": 0
     },
@@ -1075,6 +1081,9 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/character/characterModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/character/characterPersistence.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/character/characterSprites.js": {

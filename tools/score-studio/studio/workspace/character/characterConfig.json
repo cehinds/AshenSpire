@@ -3,6 +3,71 @@
   "kindId": "character",
   "cardKindId": "card",
   "textPrefix": "characterInspector",
+  "endpoints": {
+    "uploadArt": "/__studio/upload-art",
+    "postMethod": "POST",
+    "contentTypeHeader": "Content-Type",
+    "jsonContentType": "application/json"
+  },
+  "dragActiveBodyClasses": {
+    "item": "ci-drag-item",
+    "card": "ci-drag-card",
+    "deck": "ci-drag-deck"
+  },
+  "jumpOrder": [
+    "identity",
+    "stats",
+    "loadout",
+    "deck",
+    "enemy",
+    "sprites"
+  ],
+  "scrollOptions": {
+    "behavior": "smooth",
+    "block": "start"
+  },
+  "fallbackAvatar": {
+    "playerTint": "#5b8cff",
+    "enemyTint": "#c95d5d",
+    "tintVar": "--ci-tint",
+    "maxShortGlyph": 3,
+    "maxInitials": 2
+  },
+  "playbackSpeeds": [
+    0.5,
+    1,
+    2
+  ],
+  "canvasStage": {
+    "width": 280,
+    "height": 176,
+    "floorOffset": 22,
+    "padding": 14,
+    "travelScale": 0.45,
+    "contactRingRadius": 28,
+    "lineWidth": 1.5,
+    "contactLineWidth": 2.5,
+    "font": "600 11px Inter, sans-serif",
+    "floorColor": "rgba(154, 164, 178, 0.35)",
+    "contactColor": "rgba(227, 167, 59, 0.75)",
+    "contactGlow": "rgba(227, 167, 59, 0.16)",
+    "placeholderColor": "rgba(154, 164, 178, 0.7)",
+    "twoD": "2d",
+    "textAlignCenter": "center",
+    "textBaselineMiddle": "middle",
+    "halfDivisor": 2,
+    "twoPiMultiplier": 2
+  },
+  "enemySheetRefs": {
+    "folder": "games/ashenspire/packs/core/enemies",
+    "extension": ".json",
+    "gearPrefix": "gear:",
+    "relicPrefix": "relic:",
+    "cardPrefix": "card:",
+    "relicSlotPrefix": "relic",
+    "defaultCostSource": "stance",
+    "jsonIndent": 2
+  },
   "tags": {
     "div": "div",
     "section": "section",
@@ -14,7 +79,8 @@
     "select": "select",
     "option": "option",
     "label": "label",
-    "img": "img"
+    "img": "img",
+    "canvas": "canvas"
   },
   "inputTypes": {
     "text": "text",
@@ -40,10 +106,12 @@
     "cardData": "ciCard",
     "kindFilterData": "ciKindFilter",
     "tileKindData": "tileKind",
-    "tileIdData": "tileId"
+    "tileIdData": "tileId",
+    "jumpData": "ciJump"
   },
   "events": {
     "dragStart": "dragstart",
+    "dragEnd": "dragend",
     "dragOver": "dragover",
     "dragLeave": "dragleave",
     "drop": "drop",
@@ -73,6 +141,17 @@
     "sectionBody": "ci-section-body",
     "headerBar": "ci-header-bar",
     "headerTools": "ci-header-tools",
+    "jumpBar": "ci-jump-bar",
+    "jumpPill": "ctl ghost mini ci-jump-pill",
+    "syncBadge": "ci-sync-badge",
+    "enemyTableHead": "ci-enemy-row ci-enemy-head",
+    "enemyWeakHead": "ci-enemy-weak-row ci-enemy-head",
+    "enemyWeakRow": "ci-enemy-weak-row",
+    "stageCanvas": "ci-stage-canvas",
+    "speedGroup": "ci-speed-group",
+    "glyphFallback": "ci-glyph-fallback",
+    "glyphFallbackMark": "ci-glyph-fallback-mark",
+    "glyphFallbackSub": "ci-glyph-fallback-sub",
     "dirtyPill": "ci-dirty-pill",
     "dirtyOn": "is-dirty",
     "ctlBtn": "ctl ghost mini ci-btn",
@@ -176,6 +255,7 @@
     "code": "</>",
     "art": "▣",
     "inspect": "↗",
+    "reset": "↺",
     "missing": "?"
   },
   "characterKinds": {

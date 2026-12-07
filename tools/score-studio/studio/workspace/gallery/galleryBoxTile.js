@@ -17,6 +17,7 @@ import {
 import { FaceFor } from './galleryFaces.js';
 import { BoxArtZoom } from '../../boxArt/boxArtView.js';
 import boxArtConfig from '../../boxArt/boxArt.json' with { type: 'json' };
+import { AttachCharacterTileFallback } from '../character/characterUiHelpers.js';
 
 const { tags } = gallery;
 const { box } = galleryViews;
@@ -55,9 +56,11 @@ function artBoxOf(entry)
     if (entry.boxArt)
     {
         artBox.append(BoxArtZoom(entry.boxArt, boxArtConfig.aspects.boxes));
+        AttachCharacterTileFallback(artBox, entry);
         return artBox;
     }
     artBox.append(El(tags.div, box.classes.icon, box.icons[entry.kind]));
+    AttachCharacterTileFallback(artBox, entry);
     return artBox;
 }
 

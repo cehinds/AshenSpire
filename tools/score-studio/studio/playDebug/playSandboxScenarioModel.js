@@ -10,6 +10,7 @@ import { ReferenceFight } from '../chargedCosts.js';
 import { resolveStudioDeck } from '../../deckCatalog.js';
 import { ChooseSetup } from '../playSetup.js';
 import { ScopedKey } from './playWatchScope.js';
+import { ComputeCharacterDerivedStats } from '../workspace/character/characterDerivedStats.js';
 
 const { numbers, emptyText } = config;
 const STORAGE_KEY = ScopedKey(config.storageKey);
@@ -123,11 +124,23 @@ function classDefaultDeckCardIds(classId)
     });
 }
 
+function matchingPlayerOverride(classId)
+{
+    return (state.characterOverrides || []).find(
+        (row) => !row.enemy && (row.id === classId || row.classId === classId),
+    ) ?? null;
+}
+
+function matchingEnemyOverride(enemyId)
+{
+    return (state.characterOverrides || []).find(
+        (row) => row.enemy && row.id === enemyId,
+    ) ?? null;
+}
+
 function characterOverrideDeckCardIds(classId)
 {
-    const override = (state.characterOverrides || []).find(
-        (row) => !row.enemy && (row.id === classId || row.classId === classId),
-    );
+    const override = matchingPlayerOverride(classId);
     const entries = override?.deck?.entries;
     if (!Array.isArray(entries) || entries.length === numbers.zero)
     {
@@ -143,6 +156,47 @@ function characterOverrideDeckCardIds(classId)
         const count = Math.max(numbers.one, Number(row.copies) || numbers.one);
         return Array.from({ length: count }, () => id);
     });
+}
+
+function derivedPlayerOverrides(classId)
+{
+    const override = matchingPlayerOverride(classId);
+    if (!override)
+    {
+        return null;
+    }
+    const { byId } = ComputeCharacterDerivedStats(override, registries);
+    const maxHp = Math.max(numbers.one, Math.round(byId.hp.total));
+    const maxStamina = Math.max(numbers.one, Math.round(byId.sp.total));
+    const maxMana = Math.max(numbers.one, Math.round(byId.mp.total));
+    const hand = Math.min(
+        numbers.maxHandSize,
+        Math.max(numbers.one, Math.round(byId.handSize.total)),
+    );
+    return {
+        maxHp,
+        hp: maxHp,
+        maxStamina,
+        stamina: maxStamina,
+        maxMana,
+        mana: maxMana,
+        handSize: hand,
+    };
+}
+
+function derivedEnemyOverrides(enemyId)
+{
+    const override = matchingEnemyOverride(enemyId);
+    if (!override)
+    {
+        return null;
+    }
+    const { byId } = ComputeCharacterDerivedStats(override, registries);
+    const maxHp = Math.max(numbers.one, Math.round(byId.hp.total));
+    return {
+        maxHp,
+        hp: maxHp,
+    };
 }
 
 function resolveDeckCards(classId, pinnedDeckId)
@@ -177,8 +231,12 @@ export function BuildPlaySandboxSetup(options)
         deckCardIds,
         classDefaultDeckIds,
         handSize = numbers.defaultHandSize,
+        playerStats = null,
+        enemyStats = null,
     } = options;
-    const player = {};
+    const player = {
+        ...(playerStats || {}),
+    };
     if (classId)
     {
         player.class = classId;
@@ -207,6 +265,7 @@ export function BuildPlaySandboxSetup(options)
         enemies: [{
             enemy: enemyId,
             count: numbers.one,
+            ...(enemyStats || {}),
         }],
         player,
     };
@@ -242,6 +301,8 @@ export function ActiveSandboxFightSetup()
         editedCardId,
         deckCardIds,
         classDefaultDeckIds: classDefaultDeckCardIds(current.classId),
+        playerStats: derivedPlayerOverrides(current.classId),
+        enemyStats: derivedEnemyOverrides(enemyId),
     });
 }
 

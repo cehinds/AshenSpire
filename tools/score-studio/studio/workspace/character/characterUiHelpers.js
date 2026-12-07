@@ -2,6 +2,7 @@
 // image file dropzones, sprite preview modal, and direct Code tab navigation.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { CreateSearchableDropdown } from '../../kit/searchableDropdown.js';
@@ -14,12 +15,15 @@ const {
     attributes,
     events,
     dragMime,
+    dragActiveBodyClasses,
+    fallbackAvatar,
     classes,
     glyphs,
     separators,
     strings,
 } = config;
 const collapsedSections = new Set();
+const classById = new Map((classesData ?? []).map((row) => [row.id, row]));
 
 /** Looks up a localized Character Inspector string by sub-key. */
 export function TextOf(subKey, tokens)
@@ -90,6 +94,31 @@ export function SectionCard(sectionId, title, metaText, bodyNodes)
     });
     section.append(head, body);
     return section;
+}
+
+/** Ensures a collapsible Character Inspector section is expanded both in memory and live DOM. */
+export function ExpandSection(sectionId, sectionEl)
+{
+    collapsedSections.delete(sectionId);
+    if (!sectionEl)
+    {
+        return;
+    }
+    sectionEl.classList.add(classes.sectionOpen);
+    const head = sectionEl.firstElementChild;
+    const body = sectionEl.lastElementChild;
+    if (head)
+    {
+        head.setAttribute(attributes.ariaExpanded, String(true));
+        if (head.firstElementChild)
+        {
+            head.firstElementChild.textContent = glyphs.open;
+        }
+    }
+    if (body)
+    {
+        body.hidden = false;
+    }
 }
 
 /** Mounts Studio's reusable single-select CreateSearchableDropdown in a container element. */
@@ -258,7 +287,7 @@ export function OpenSpriteViewerModal({
     });
 }
 
-/** Attaches HTML5 dragstart payload data to a gallery tile so Inspector dropzones accept it. */
+/** Attaches HTML5 dragstart payload data and body drag-glow classes to a gallery tile. */
 export function BindTileDragPayload(tile, entry)
 {
     const mime = config.dragKindMimes[entry?.kind];
@@ -266,9 +295,14 @@ export function BindTileDragPayload(tile, entry)
     {
         return;
     }
+    const bodyClass = dragActiveBodyClasses[entry.kind];
     tile.draggable = true;
     tile.addEventListener(events.dragStart, (event) =>
     {
+        if (bodyClass)
+        {
+            document.body?.classList.add(bodyClass);
+        }
         if (!event.dataTransfer)
         {
             return;
@@ -276,4 +310,69 @@ export function BindTileDragPayload(tile, entry)
         event.dataTransfer.setData(mime, entry.id);
         event.dataTransfer.setData(dragMime.text, entry.id);
     });
+    tile.addEventListener(events.dragEnd, () =>
+    {
+        if (bodyClass)
+        {
+            document.body?.classList.remove(bodyClass);
+        }
+    });
+}
+
+function monogramOf(entry)
+{
+    const rawGlyph = entry.def?.presentation?.glyph || strings.empty;
+    if (rawGlyph && rawGlyph.length <= fallbackAvatar.maxShortGlyph)
+    {
+        return rawGlyph;
+    }
+    const words = String(entry.name || entry.id || strings.empty)
+        .trim()
+        .split(separators.space)
+        .filter(Boolean);
+    const initials = words
+        .slice(0, fallbackAvatar.maxInitials)
+        .map((word) => word[0]?.toUpperCase() || strings.empty)
+        .join(strings.empty);
+    return initials || glyphs.missing;
+}
+
+function tintOf(entry)
+{
+    const def = entry.def ?? {};
+    const cls = classById.get(entry.classId || def.classId);
+    const defaultTint = def.enemy
+        ? fallbackAvatar.enemyTint
+        : fallbackAvatar.playerTint;
+    return def.presentation?.tint || cls?.cardTint || defaultTint;
+}
+
+/**
+ * Adds a tinted glyph/monogram fallback emblem inside a Character gallery tile art container
+ * whenever the portrait asset is unset or fails to load (hides itself if the portrait loads).
+ */
+export function AttachCharacterTileFallback(container, entry)
+{
+    if (!container || entry?.kind !== config.kindId)
+    {
+        return;
+    }
+    const emblem = El(tags.div, classes.glyphFallback);
+    emblem.style.setProperty(fallbackAvatar.tintVar, tintOf(entry));
+    emblem.append(
+        El(tags.span, classes.glyphFallbackMark, monogramOf(entry)),
+        El(tags.span, classes.glyphFallbackSub, entry.cls || entry.typeText || strings.empty),
+    );
+    container.prepend(emblem);
+    const asset = entry.boxArt?.asset;
+    if (!asset || !globalThis.Image)
+    {
+        return;
+    }
+    const probe = new globalThis.Image();
+    probe.addEventListener(events.load, () =>
+    {
+        emblem.hidden = true;
+    });
+    probe.src = asset;
 }

@@ -200,6 +200,16 @@ function buildMovesBlock(character)
     }
     else
     {
+        const colHead = El(tags.div, classes.enemyTableHead);
+        colHead.append(
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveCard)),
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveIntent)),
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveDamage)),
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveWeight)),
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveMaxConsecutive)),
+            El(tags.span, classes.fieldLabel, strings.empty),
+        );
+        table.append(colHead);
         moves.forEach((move, idx) => table.append(buildMoveRow(character.id, move, idx)));
     }
     wrap.append(head, table);
@@ -226,9 +236,19 @@ function buildWeaknessesBlock(character)
     {
         list.append(El(tags.div, classes.muted, TextOf(eKeys.noWeaknesses)));
     }
+    else
+    {
+        const colHead = El(tags.div, classes.enemyWeakHead);
+        colHead.append(
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.weaknessTo)),
+            El(tags.span, classes.fieldLabel, TextOf(eKeys.weaknessEffect)),
+            El(tags.span, classes.fieldLabel, strings.empty),
+        );
+        list.append(colHead);
+    }
     items.forEach((item, index) =>
     {
-        const row = El(tags.div, classes.enemyRow);
+        const row = El(tags.div, classes.enemyWeakRow);
         row.append(
             textInput(item.to, TextOf(eKeys.weaknessTo), (val) => PatchCharacter(character.id, (d) =>
             {
