@@ -39,6 +39,7 @@
     { "kind": "card", "field": "id", "timing": "restart" },
     { "kind": "card", "field": "class", "timing": "restart" },
     { "kind": "card", "field": "effects*", "timing": "nextUse" },
+    { "kind": "card", "field": "triggers*", "timing": "nextUse" },
     { "kind": "card", "field": "upgrade*", "timing": "nextUse" },
     { "kind": "card", "field": "staminaCost", "timing": "nextUse" },
     { "kind": "card", "field": "manaCost", "timing": "nextUse" },

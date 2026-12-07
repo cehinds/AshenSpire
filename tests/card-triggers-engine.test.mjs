@@ -486,3 +486,31 @@ test('co-op: a seat B fixed enterStance trigger changes seat B stance, not seat 
     assert.equal(combat.players.get(SEAT_B).entity.stanceId, stance);
     assert.equal(combat.players.get(SEAT_A).entity.stanceId, stanceBefore);
 });
+
+test('ReplaceRegistryRecord hot-patches card triggers through bindGameProfileRegistries', async () =>
+{
+    const { ReplaceRegistryRecord, resolveCard } = await import('../src/model/registries.js');
+    const {
+        applyGameProfileToContent,
+        bindGameProfileRegistries,
+        resolveGameProfile,
+    } = await import('../src/model/gameProfile.js');
+    const profile = resolveGameProfile('core');
+    const authored = applyGameProfileToContent(contentBundle, profile);
+    const bound = bindGameProfileRegistries(createRegistries(authored), profile);
+    const cardId = bound.cards.ids()[0];
+    const original = bound.cards.get(cardId);
+    const patched = {
+        ...structuredClone(original),
+        triggers: [
+            {
+                on: 'playerTurnEnd',
+                limitPerCombat: 2,
+                do: [{ op: 'block', target: 'self', amount: 4 }],
+            },
+        ],
+    };
+    ReplaceRegistryRecord(bound, 'cards', patched);
+    assert.equal(bound.cards.get(cardId).triggers[0].limitPerCombat, 2);
+    assert.equal(resolveCard(bound, { cardId }).triggers[0].limitPerCombat, 2);
+});
