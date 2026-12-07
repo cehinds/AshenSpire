@@ -42,7 +42,7 @@ test('spriteRigOverrides applies live scale, anchor, and trigger overrides with 
                 groups: {
                     customSwing: {
                         label: 'Custom Swing',
-                        triggers: ['attack', 'smash'],
+                        triggers: ['fixtureTriggerA', 'fixtureTriggerB'],
                         frames: [
                             { file: 'assets/fixture/f1.webp', durationMs: 90, isContact: false },
                             { file: 'assets/fixture/f2.webp', durationMs: 180, isContact: true },
@@ -65,12 +65,12 @@ test('spriteRigOverrides applies live scale, anchor, and trigger overrides with 
 
     assert.equal(GetActorSpriteRig('oversizedActor').combatScale, 2.5);
 
-    const clip = GetActorTriggerOverride('fixtureActor', 'smash');
+    const clip = GetActorTriggerOverride('fixtureActor', 'fixtureTriggerB');
     assert.ok(clip);
     assert.equal(clip.groupId, 'customSwing');
     assert.equal(clip.frames.length, 2);
     assert.equal(clip.frames[1].isContact, true);
-    assert.equal(GetActorTriggerOverride('fixtureActor', 'defend'), null);
+    assert.equal(GetActorTriggerOverride('fixtureActor', 'fixtureTriggerC'), null);
     ResetLiveSpriteRigOverrides();
 });
 
