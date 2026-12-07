@@ -13,7 +13,11 @@ import { state } from '../../studioState.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { OpenRecordJson } from '../nav/navCode.js';
-import { IsTwoHandedWeapon, PatchCharacter } from './characterModel.js';
+import {
+    IsTwoHandedWeapon,
+    LastCharacterSyncInfo,
+    PatchCharacter,
+} from './characterModel.js';
 import { OpenCodeLocation } from './characterCodeNav.js';
 import {
     ActionButton,
@@ -667,6 +671,13 @@ export function BuildLoadoutSection(character)
     if (!character.enemy)
     {
         nodes.push(buildPlayerExtrasBlock(character));
+    }
+    const syncInfo = LastCharacterSyncInfo(character.id);
+    if (syncInfo)
+    {
+        nodes.unshift(El(tags.div, classes.syncBadge, TextOf(lKeys.syncUpdated, {
+            cards: syncInfo.cards,
+        })));
     }
     const meta = [character.loadout.mainHand, character.loadout.armor].filter(Boolean).join(separators.comma);
     return SectionCard(secKeys.loadout, TextOf(secKeys.loadout), meta, nodes);

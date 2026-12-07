@@ -33,10 +33,38 @@ async function run()
     const { server, browser } = await LaunchStudio();
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     const errors = [];
+    const uploadedArtCalls = [];
+    const saveFileCalls = [];
     page.on('pageerror', (err) =>
     {
         console.error('PAGEERROR:', err.message);
         errors.push(`pageerror: ${err.message}`);
+    });
+    // Intercept disk-writing Studio API endpoints so E2E verifies full payloads without mutating the repo.
+    await page.route('**/__studio/upload-art', async (route) =>
+    {
+        const body = route.request().postDataJSON();
+        uploadedArtCalls.push(body);
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ok: false, mocked: true }),
+        });
+    });
+    await page.route('**/__content/file', async (route) =>
+    {
+        if (route.request().method() === 'PUT')
+        {
+            const body = route.request().postDataJSON();
+            saveFileCalls.push(body);
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ ok: true, path: body?.path || '' }),
+            });
+            return;
+        }
+        await route.continue();
     });
 
     try
@@ -46,9 +74,11 @@ async function run()
         await Pause(400);
         await page.waitForSelector('.ci-gallery-bar', { timeout: 20000 });
 
-        // 1. Gallery filtering (All -> Player -> Enemy -> Player)
+        // 1. Gallery filtering (All -> Player -> Enemy -> Player) & fallback avatar presence
         const allCount = await page.locator('.tile[data-tile-kind="character"]').count();
         assert.ok(allCount > 5, `expected characters in gallery, got ${allCount}`);
+        const fallbackCount = await page.locator('.tile[data-tile-kind="character"] .ci-glyph-fallback').count();
+        assert.ok(fallbackCount > 0, 'expected character gallery tiles to include glyph fallback emblems');
 
         await page.locator('.ci-gallery-bar button[data-ci-kind-filter="player"]').click();
         const playerCount = await page.locator('.tile[data-tile-kind="character"]').count();
@@ -77,11 +107,27 @@ async function run()
         assert.ok(tileText.includes(renamed), `gallery tile did not update name: ${tileText}`);
         assert.ok(await page.locator('.ci-dirty-pill.is-dirty').isVisible(), 'dirty pill should appear');
 
-        // 2b. Portrait drag-and-drop updates live preview
+        // 2b. Portrait drag-and-drop calls upload-art endpoint, updates live preview, and Reset Art works
         await dropPngOnSelector(page, '.ci-portrait-box', 'dropped-portrait.png');
         await page.waitForTimeout(250);
+        assert.ok(uploadedArtCalls.length >= 1, 'expected portrait drop to POST /__studio/upload-art');
         const portraitSrc = await page.locator('.ci-portrait-img').getAttribute('src');
         assert.ok(portraitSrc?.startsWith('data:image/png'), `expected data URL portrait, got ${portraitSrc}`);
+        const resetPortraitBtn = page.locator('.ci-portrait-actions button', { hasText: 'Reset Art' });
+        assert.ok(await resetPortraitBtn.isVisible(), 'Reset Art button should appear after portrait override');
+        await resetPortraitBtn.click();
+        await page.waitForTimeout(200);
+        await dropPngOnSelector(page, '.ci-portrait-box', 'dropped-portrait.png');
+        await page.waitForTimeout(250);
+
+        // 2b-ii. Sticky jump bar expands a collapsed section and scrolls cleanly
+        assert.ok(await page.locator('.ci-jump-bar').isVisible(), 'sticky jump bar missing');
+        const statsHead = page.locator('section[data-ci-section="sections.stats"] .ci-section-head');
+        await statsHead.click();
+        assert.equal(await statsHead.getAttribute('aria-expanded'), 'false');
+        await page.locator('.ci-jump-bar button[data-ci-jump="stats"]').click();
+        await page.waitForTimeout(150);
+        assert.equal(await statsHead.getAttribute('aria-expanded'), 'true', 'jump bar should expand collapsed section');
 
         // 2c. Class selection via searchable dropdown (open, pick another class, verify update)
         const classSearch = page.locator('section[data-ci-section="sections.identity"] .pane-deck-search').first();
@@ -161,9 +207,14 @@ async function run()
         const deckAfter = await page.locator('section[data-ci-section="sections.deck"] .ci-section-meta').textContent();
         assert.notEqual(deckAfter, deckBefore, `expected deck count to change after drop (${deckBefore} -> ${deckAfter})`);
 
-        // 7. Animation Sprites: switch trigger, Play/Pause, Next Frame, sprite drop override, Open Sprite modal
+        // 7. Animation Sprites: grounded <canvas> stage, speed selector, trigger switch, sprite override + Reset
         const spriteSection = page.locator('section[data-ci-section="sections.sprites"]');
         await spriteSection.scrollIntoViewIfNeeded();
+        const stageCanvas = spriteSection.locator('canvas.ci-stage-canvas');
+        assert.ok(await stageCanvas.isVisible(), 'expected grounded <canvas class="ci-stage-canvas"> stage');
+        const speedBtn = spriteSection.locator('.ci-speed-group button', { hasText: '2x' });
+        await speedBtn.click();
+        assert.ok(await speedBtn.evaluate((el) => el.classList.contains('is-active')), '2x speed pill should activate');
         const smashTab = spriteSection.locator('button[data-ci-trigger="smash"]');
         await smashTab.click();
         await page.waitForTimeout(150);
@@ -178,6 +229,12 @@ async function run()
         await page.waitForTimeout(200);
         const readyBadge = await page.locator('.ci-sprite-tile[data-ci-stance="ready"] .ci-source-badge').textContent();
         assert.equal(readyBadge.trim(), 'Override');
+        await page.locator('.ci-sprite-tile[data-ci-stance="ready"] button[title="Reset"]').click();
+        await page.waitForTimeout(200);
+        const resetBadge = await page.locator('.ci-sprite-tile[data-ci-stance="ready"] .ci-source-badge').textContent();
+        assert.equal(resetBadge.trim(), 'Inherited', 'Reset button should restore Inherited stance sprite');
+        await dropPngOnSelector(page, '.ci-sprite-tile[data-ci-stance="ready"] .ci-sprite-tile-img', 'custom-ready.png');
+        await page.waitForTimeout(200);
 
         // Save screenshot of Sprites section (before switching to Code pane)
         if (process.env.CI_SHOT_SPRITES)
@@ -195,17 +252,21 @@ async function run()
         await page.locator('.well-tab', { hasText: 'Gallery' }).first().click();
         await page.waitForSelector('.ci-gallery-bar', { timeout: 8000 });
 
-        // 6. Enemy character inspection: conditional Enemy section renders & edits
+        // 6. Enemy character inspection: conditional Enemy section renders with column headers & edits
         await page.locator('.ci-gallery-bar button[data-ci-kind-filter="enemy"]').click();
         await page.waitForTimeout(200);
         await page.locator('.tile[data-tile-kind="character"]').first().click();
         await page.waitForSelector('section[data-ci-section="sections.enemy"]', { timeout: 8000 });
         const addMoveBtn = page.locator('section[data-ci-section="sections.enemy"] button', { hasText: '+ Add Move' });
-        const movesBefore = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row').count();
+        const movesBefore = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row:not(.ci-enemy-head)').count();
         await addMoveBtn.click();
         await page.waitForTimeout(200);
-        const movesAfter = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row').count();
+        const movesAfter = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row:not(.ci-enemy-head)').count();
         assert.equal(movesAfter, movesBefore + 1, 'expected + Add Move to append an AI move row');
+        assert.ok(
+            await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-head').first().isVisible(),
+            'expected labeled column header above Enemy AI Moves',
+        );
 
         if (process.env.CI_SHOT_ENEMY)
         {
@@ -216,12 +277,12 @@ async function run()
         // 8. Undo / Redo & Save / Reload persistence
         await page.locator('.ci-header-bar button[title*="Undo"]').click();
         await page.waitForTimeout(200);
-        const movesUndone = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row').count();
+        const movesUndone = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row:not(.ci-enemy-head)').count();
         assert.equal(movesUndone, movesBefore, 'expected Undo to remove the added enemy move');
 
         await page.locator('.ci-header-bar button[title*="Redo"]').click();
         await page.waitForTimeout(200);
-        const movesRedone = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row').count();
+        const movesRedone = await page.locator('section[data-ci-section="sections.enemy"] .ci-enemy-row:not(.ci-enemy-head)').count();
         assert.equal(movesRedone, movesAfter, 'expected Redo to restore the added enemy move');
 
         // 8b. Test in Sandbox button launches Playtest cleanly
@@ -236,9 +297,14 @@ async function run()
         const newName = await page.locator('.d-card input.name-edit').inputValue();
         assert.ok(newName.length > 0, 'new custom character should open in Inspector');
 
-        // Save draft & verify player rename persists after reload
+        // Save draft & verify disk save endpoint payload + reload persistence
         await page.locator('.ci-header-bar button', { hasText: 'Save' }).click();
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(350);
+        assert.ok(saveFileCalls.length >= 1, 'expected Save button to invoke PUT /__content/file');
+        assert.ok(
+            saveFileCalls.some((call) => call?.path === 'games/ashenspire/packs/core/characters.json' && typeof call?.text === 'string'),
+            'expected Save payload to target characters.json with serialized JSON text',
+        );
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.waitForSelector(Settings.pages.readySelector, { timeout: 20000 });
         await page.waitForFunction(

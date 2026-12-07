@@ -2,6 +2,9 @@
 // stats + formula breakdowns, sprite resolution, and Character Gallery filters.
 // Uses synthetic fixture ids only (no game card/enemy/class ids).
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 
 const STORE = new Map();
@@ -32,6 +35,17 @@ const {
 } = await import(
     '../tools/score-studio/studio/workspace/character/characterSprites.js'
 );
+const {
+    SerializeEnemySheet,
+    SerializePlayerRow,
+} = await import(
+    '../tools/score-studio/studio/workspace/character/characterPersistence.js'
+);
+const { saveStudioUploadedArt } = await import('../tools/score-studio-save.mjs');
+const { BuildPlaySandboxSetup } = await import(
+    '../tools/score-studio/studio/playDebug/playSandboxScenarioModel.js'
+);
+const { ValidateFightSetup } = await import('../src/dev/fightSetup.js');
 
 function syntheticRegistries()
 {
@@ -238,4 +252,144 @@ test('ResolveCharacterPortrait and ResolveCharacterSprites reflect overrides and
     assert.equal(resolved.defeated.sourceKind, 'override');
     assert.equal(resolved.defeated.scale, 1.25);
     assert.equal(resolved.defeated.anchorX, 4);
+});
+
+test('SerializePlayerRow and SerializeEnemySheet preserve structure and write full character edits', () =>
+{
+    const player = SerializePlayerRow(
+        { id: 'fixtureHero', keepMe: true, player: { legacy: 1 } },
+        {
+            id: 'fixtureHero',
+            name: 'Fixture Hero Updated',
+            tags: ['character.player', 'tag.custom'],
+            level: 4,
+            attributes: { strength: 5, dexterity: 2, constitution: 3, wisdom: 1, intelligence: 2 },
+            description: 'Custom hero blurb',
+            presentation: { art: 'assets/studio-uploads/fixtureHero/p.png', size: 'medium', tint: '#123456', artFaces: 'right' },
+            loadout: {
+                mainHand: 'fixtureBlade',
+                offHand: '',
+                armor: 'fixtureMail',
+                equipSlot: '',
+                relics: ['fixtureCharm'],
+                signatureCard: 'fixtureSig',
+            },
+            deck: {
+                entries: [
+                    { cardId: 'fixtureBase', copies: 3, source: 'class' },
+                    { cardId: 'fixtureWeaponCard', copies: 2, source: 'weapon' },
+                ],
+            },
+        },
+    );
+    assert.equal(player.keepMe, true);
+    assert.equal(player.name, 'Fixture Hero Updated');
+    assert.equal(player.level, 4);
+    assert.deepEqual(player.defaultGear, [
+        { key: 'mainHand', id: 'fixtureBlade' },
+        { key: 'armor', id: 'fixtureMail' },
+    ]);
+    assert.deepEqual(player.defaultRelics, [{ key: 'relic1', id: 'fixtureCharm' }]);
+    assert.deepEqual(player.defaultDeck, [{ card: 'fixtureBase', copies: 3 }]);
+    assert.equal(player.player.specialCardId, 'fixtureSig');
+    assert.equal(player.player.description, 'Custom hero blurb');
+    assert.equal(player.player.legacy, 1);
+
+    const enemy = SerializeEnemySheet(
+        { id: 'fixtureFoe', derived: { maxHp: 42 }, ai: { 'card:fixtureSwing': { costSource: 'custom' } } },
+        {
+            id: 'fixtureFoe',
+            name: 'Fixture Foe Updated',
+            tags: ['character.enemy', 'tier.elite'],
+            levelProfile: { min: 2, max: 5 },
+            attributes: { strength: 3, dexterity: 2, constitution: 4, wisdom: 1, intelligence: 1 },
+            presentation: { art: 'fixtureArt', size: 'large', tint: '#aa3333', artFaces: 'left' },
+            loadout: { mainHand: 'fixtureClub', offHand: '', armor: '', equipSlot: '', relics: ['fixtureIdol'] },
+            deck: { entries: [{ cardId: 'fixtureSwing', copies: 2, source: 'class' }] },
+            enemyProfile: {
+                poiseMax: 18,
+                moves: [{ cardId: 'fixtureSwing', intent: 'attack', weight: 4, maxConsecutive: 2 }],
+                weaknesses: [{ to: 'fire', effect: 'burn' }],
+                arcaneExposure: { threshold: 5, mode: 'stagger' },
+            },
+        },
+    );
+    assert.deepEqual(enemy.derived, { maxHp: 42 });
+    assert.equal(enemy.stats.poiseMax, 18);
+    assert.deepEqual(enemy.stats.levelProfile, { min: 2, max: 5 });
+    assert.deepEqual(enemy.equipment, [{ slot: 'mainHand', ref: 'gear:fixtureClub' }]);
+    assert.deepEqual(enemy.relics, [{ slot: 'relic1', ref: 'relic:fixtureIdol' }]);
+    assert.deepEqual(enemy.deck, ['card:fixtureSwing', 'card:fixtureSwing']);
+    assert.equal(enemy.ai['card:fixtureSwing'].aiWeight, 4);
+    assert.equal(enemy.ai['card:fixtureSwing'].costSource, 'custom');
+    assert.deepEqual(enemy.behaviour.weaknesses, [{ to: 'fire', effect: 'burn' }]);
+    assert.equal(enemy.behaviour.arcaneExposure.threshold, 5);
+});
+
+test('saveStudioUploadedArt writes sanitized PNGs under assets/studio-uploads and rejects invalid inputs', async () =>
+{
+    const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ashenspire-art-upload-'));
+    try
+    {
+        const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7Z0sQAAAAASUVORK5CYII=';
+        const saved = saveStudioUploadedArt(tmpRoot, {
+            characterId: '../evil/hero!',
+            slot: 'portrait',
+            fileName: 'My Hero Art.png',
+            dataUrl: tinyPng,
+        });
+        assert.ok(saved.path.startsWith('assets/studio-uploads/evil_hero/portrait_my_hero_art'));
+        assert.ok(saved.path.endsWith('.png'));
+        const onDisk = await fs.readFile(path.join(tmpRoot, saved.path));
+        assert.equal(onDisk.length, saved.bytes);
+
+        assert.throws(() => saveStudioUploadedArt(tmpRoot, {
+            characterId: 'hero',
+            slot: 'portrait',
+            fileName: 'bad.txt',
+            dataUrl: 'data:text/plain;base64,SGVsbG8=',
+        }));
+    }
+    finally
+    {
+        await fs.rm(tmpRoot, { recursive: true, force: true });
+    }
+});
+
+test('BuildPlaySandboxSetup forwards derived playerStats and enemyStats as valid fightSetup overrides', () =>
+{
+    const setup = BuildPlaySandboxSetup(
+        {
+            classId: 'fixtureClass',
+            enemyId: 'fixtureFoe',
+            deckCardIds: ['fixtureCardA', 'fixtureCardB'],
+            playerStats: {
+                maxHp: 95,
+                hp: 95,
+                maxStamina: 6,
+                stamina: 6,
+                maxMana: 4,
+                mana: 4,
+                handSize: 8,
+            },
+            enemyStats: {
+                hp: 64,
+                maxHp: 64,
+            },
+        },
+        null,
+        {
+            defaultClassId: 'fixtureClass',
+            defaultEnemyId: 'fixtureFoe',
+            defaultDeck: ['fixtureCardA'],
+        },
+    );
+    assert.equal(setup.player.maxHp, 95);
+    assert.equal(setup.player.maxStamina, 6);
+    assert.equal(setup.player.maxMana, 4);
+    assert.equal(setup.player.handSize, 8);
+    assert.equal(setup.enemies[0].hp, 64);
+    assert.equal(setup.enemies[0].maxHp, 64);
+
+    assert.deepEqual(ValidateFightSetup(setup), []);
 });

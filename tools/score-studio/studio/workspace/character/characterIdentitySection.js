@@ -7,6 +7,7 @@ import { registries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PatchCharacter } from './characterModel.js';
+import { UploadCharacterArt } from './characterArtUpload.js';
 import { ResolveCharacterPortrait } from './characterSprites.js';
 import { OpenCodeLocation } from './characterCodeNav.js';
 import {
@@ -68,12 +69,18 @@ function buildPortraitColumn(character)
     box.append(missingBadge);
     BindImageDropzone(
         box,
-        ({ dataUrl, name }) =>
+        async ({ dataUrl, name }) =>
         {
+            const uploaded = await UploadCharacterArt({
+                characterId: character.id,
+                slot: secKeys.identity,
+                fileName: name,
+                dataUrl,
+            });
             PatchCharacter(character.id, (draft) =>
             {
-                draft.presentation.portraitDataUrl = dataUrl;
-                draft.presentation.art = name || draft.presentation.art;
+                draft.presentation.portraitDataUrl = uploaded.dataUrl;
+                draft.presentation.art = uploaded.file || draft.presentation.art;
             });
             WorkspaceToast(TextOf(idKeys.portraitUpdated, { name: character.name }), null);
         },
@@ -95,6 +102,18 @@ function buildPortraitColumn(character)
             character.id,
         )),
     );
+    if (character.presentation.portraitDataUrl || character.presentation.art?.includes(config.separators.slash))
+    {
+        actions.append(ActionButton(TextOf(idKeys.resetPortrait), classes.ctlBtn, () =>
+        {
+            PatchCharacter(character.id, (draft) =>
+            {
+                draft.presentation.portraitDataUrl = strings.empty;
+                draft.presentation.art = character.classId || character.id;
+            });
+            WorkspaceToast(TextOf(idKeys.portraitReset, { name: character.name }), null);
+        }));
+    }
     const column = El(tags.div, strings.empty);
     column.append(box, actions);
     return column;

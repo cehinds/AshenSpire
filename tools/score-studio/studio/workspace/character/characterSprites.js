@@ -72,6 +72,7 @@ function frameEntry(
     weight,
     isContact,
     dataUrl = strings.empty,
+    travel = 0,
 )
 {
     return {
@@ -79,6 +80,7 @@ function frameEntry(
         dataUrl: dataUrl ?? strings.empty,
         weight: Number(weight) || numbers.defaultWeight,
         isContact: Boolean(isContact),
+        travel: Number(travel) || 0,
     };
 }
 
@@ -121,6 +123,8 @@ function playerAltTriggerFrames(classId, triggerKey)
         classAnim.frames?.[pose]?.path ?? strings.empty,
         seq.durations?.[index],
         index === seq.impact,
+        strings.empty,
+        seq.travel?.[index],
     )).filter((item) => Boolean(item.file));
 }
 
