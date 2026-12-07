@@ -1,4 +1,6 @@
 import { LAYERED_CANVAS, LAYERED_SOURCES } from '../../content/layeredEnvironments.js';
+import { backdropRules } from '../../content/generated/backdropRules.js';
+import { ApplySceneBackdropOverride, BACKDROP_VISUAL_REFRESH_EVENT } from '../../model/combatBackdropOverrides.js';
 import { layeredArtUrl } from '../layeredArt.js';
 import { reducedMotionRequested } from '../motion.js';
 import { ART_SOURCE_EVENT } from '../highResArt.js';
@@ -153,6 +155,16 @@ export function fitLayeredEnvironment(backdrop, options) {
       const extraY = Number(box.layer.offsetY) || 0;
       const layerScale = Number(box.layer.scale) || 1;
       const zoomScale = (vp?.zoom || 1) * layerScale;
+      const isParallax = box.layer.motionMode === backdropRules.motionModes.parallax;
+      if (isParallax) {
+        node.dataset.parallaxDepth = String(Number(box.layer.parallaxDepth) || 0);
+      } else {
+        delete node.dataset.parallaxDepth;
+      }
+      const parallaxTx = isParallax
+        ? `translate3d(var(${backdropRules.parallax.cssVarX}, 0px), var(${backdropRules.parallax.cssVarY}, 0px), 0)`
+        : '';
+      const mirrorTx = place === box ? '' : 'scaleY(-1)';
       Object.assign(node.style, {
         left: `${place.x + (isLoop ? 0 : extraX)}px`,
         top: `${place.y + (isLoop ? 0 : extraY)}px`,
@@ -160,7 +172,7 @@ export function fitLayeredEnvironment(backdrop, options) {
         height: `${place.height * (isLoop ? 1 : zoomScale)}px`,
         opacity: String(box.layer.opacity ?? 1),
         filter: grade ? `brightness(${grade.brightness}) saturate(${grade.saturation})` : '',
-        transform: place === box ? '' : 'scaleY(-1)',
+        transform: [parallaxTx, mirrorTx].filter(Boolean).join(' '),
       });
     }
   }
@@ -169,11 +181,54 @@ export function fitLayeredEnvironment(backdrop, options) {
   return geometry;
 }
 
-/** Art and motion listeners share the battlefield lifecycle; geometry uses its existing fitter. */
+/** Art, active combat parallax sway, live Studio hot-reload, and reduced-motion listeners. */
 export function wireLayeredEnvironment(combat) {
   const effects = combat?.querySelector('.layered-environment-effects');
+  const backdrop = combat?.querySelector('.layered-environment');
   if (!effects) return () => {};
-  const reconcile = () => { effects.dataset.reducedMotion = String(reducedMotionRequested()); };
+  const parallaxCfg = backdropRules.parallax;
+  const resetParallax = () => {
+    for (const root of [backdrop, effects].filter(Boolean)) {
+      for (const node of root.querySelectorAll('[data-parallax-depth]')) {
+        node.style.setProperty(parallaxCfg.cssVarX, '0px');
+        node.style.setProperty(parallaxCfg.cssVarY, '0px');
+      }
+    }
+  };
+  const onPointerMove = (event) => {
+    if (reducedMotionRequested() || document.body?.dataset?.effects === parallaxCfg.effectsOffValue) {
+      resetParallax();
+      return;
+    }
+    const rect = combat.getBoundingClientRect?.();
+    if (!rect || !rect.width || !rect.height) return;
+    const normX = ((event.clientX - rect.left) / rect.width) * parallaxCfg.pointerScale - parallaxCfg.centerOffset;
+    const normY = ((event.clientY - rect.top) / rect.height) * parallaxCfg.pointerScale - parallaxCfg.centerOffset;
+    for (const root of [backdrop, effects].filter(Boolean)) {
+      for (const node of root.querySelectorAll('[data-parallax-depth]')) {
+        const depth = Number(node.dataset.parallaxDepth) || 0;
+        const dx = (normX * depth * parallaxCfg.maxShiftPx).toFixed(2);
+        const dy = (normY * depth * parallaxCfg.maxShiftPx * parallaxCfg.verticalRatio).toFixed(2);
+        node.style.setProperty(parallaxCfg.cssVarX, `${dx}px`);
+        node.style.setProperty(parallaxCfg.cssVarY, `${dy}px`);
+      }
+    }
+  };
+  const onVisualRefresh = () => {
+    if (!backdrop?.layeredRecipe) return;
+    const baseScene = backdrop.layeredBaseRecipe || backdrop.layeredRecipe;
+    backdrop.layeredBaseRecipe = baseScene;
+    backdrop.layeredRecipe = ApplySceneBackdropOverride(baseScene);
+    const rect = combat.getBoundingClientRect?.();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      fitLayeredEnvironment(backdrop, { width: rect.width, height: rect.height });
+    }
+  };
+  const reconcile = () => {
+    const reduced = reducedMotionRequested();
+    effects.dataset.reducedMotion = String(reduced);
+    if (reduced) resetParallax();
+  };
   const refreshArt = () => {
     for (const node of effects.querySelectorAll('[data-layer-asset]')) {
       node.style.backgroundImage = `url(${JSON.stringify(layeredArtUrl(node.dataset.layerAsset))})`;
@@ -181,10 +236,20 @@ export function wireLayeredEnvironment(combat) {
   };
   const media = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const observer = new MutationObserver(reconcile);
-  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-effects'] });
   media?.addEventListener('change', reconcile);
   document.addEventListener(ART_SOURCE_EVENT, refreshArt);
+  combat.addEventListener?.('pointermove', onPointerMove);
+  combat.addEventListener?.('pointerleave', resetParallax);
+  globalThis.window?.addEventListener?.(BACKDROP_VISUAL_REFRESH_EVENT, onVisualRefresh);
   reconcile();
   refreshArt();
-  return () => { observer.disconnect(); media?.removeEventListener('change', reconcile); document.removeEventListener(ART_SOURCE_EVENT, refreshArt); };
+  return () => {
+    observer.disconnect();
+    media?.removeEventListener('change', reconcile);
+    document.removeEventListener(ART_SOURCE_EVENT, refreshArt);
+    combat.removeEventListener?.('pointermove', onPointerMove);
+    combat.removeEventListener?.('pointerleave', resetParallax);
+    globalThis.window?.removeEventListener?.(BACKDROP_VISUAL_REFRESH_EVENT, onVisualRefresh);
+  };
 }

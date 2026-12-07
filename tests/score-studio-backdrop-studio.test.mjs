@@ -9,12 +9,17 @@ import {
     ApplySceneBackdropOverride,
     BackdropOverrideRevision,
     GetSceneBackdropOverride,
+    MatchAllBackdropRules,
     MatchBackdropRule,
     NormalizeBackdropLayer,
     NormalizeBackdropViewport,
     ResetLiveBackdropOverrides,
     SetLiveBackdropOverrides,
+    ValidateBackdropOverrides,
 } from '../src/model/combatBackdropOverrides.js';
+import {
+    BuildBackdropDiff,
+} from '../tools/score-studio/studio/workspace/backdrops/backdropStudioAnalysis.js';
 import {
     layeredEnvironmentGeometry,
     layeredEnvironmentHtml,
@@ -244,4 +249,41 @@ test('Backdrop catalog, asset filter, simulator, and serialization produce valid
     assert.equal(serialized.version, 1);
     assert.equal(serialized.rules[0].weight, 1);
     assert.deepEqual(serialized.rules[0].nodeTags, ['fixtureTag']);
+});
+
+test('MatchAllBackdropRules computes weighted % odds, ValidateBackdropOverrides flags defects, and BuildBackdropDiff reports changes', () =>
+{
+    const table = {
+        version: 1,
+        scenes: {
+            fixtureBadScene: {
+                layers: [
+                    { id: 'layerEmpty', asset: '', motionMode: 'fixed' },
+                    { id: 'layerStillLoop', asset: 'assets/fixture/clouds.webp', motionMode: 'loop', loop: { speedX: 0, speedY: 0 } },
+                ],
+            },
+        },
+        rules: [
+            { id: 'fixtureRuleA', seatId: 'fixtureSeat', sceneId: 'fixtureScene1', weight: 3 },
+            { id: 'fixtureRuleB', seatId: 'fixtureSeat', sceneId: 'fixtureScene2', weight: 1 },
+            { id: 'fixtureRuleBroken', seatId: 'fixtureSeat', sceneId: '', weight: 1 },
+        ],
+    };
+
+    const matches = MatchAllBackdropRules({ seatId: 'fixtureSeat' }, table);
+    assert.equal(matches.length, 2);
+    assert.equal(matches[0].percent, 75);
+    assert.equal(matches[1].percent, 25);
+
+    const issues = ValidateBackdropOverrides(table);
+    assert.ok(issues.some((item) => item.kind === 'emptyAsset'));
+    assert.ok(issues.some((item) => item.kind === 'zeroSpeedLoop'));
+    assert.ok(issues.some((item) => item.kind === 'missingScene'));
+
+    const diff = BuildBackdropDiff(
+        { version: 1, scenes: {}, rules: [] },
+        table,
+    );
+    assert.equal(diff.length, 4);
+    assert.ok(diff.every((row) => row.kind === 'added'));
 });
