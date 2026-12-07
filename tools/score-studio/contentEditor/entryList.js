@@ -91,15 +91,23 @@ export class EntryList
         this.onSelect(entry);
     }
 
-    Card(entry, selected)
+    Chevron(isOpen)
     {
-        const isOpen = entry === selected;
-        const detail = this.Fill(this.section.listDetail, entry);
-        const chevron = El('span', {
+        return El('span', {
             className: CHEVRON_CLASS,
-            text: isOpen ? CHEVRON_OPEN : CHEVRON_CLOSED,
-            attributes: { 'aria-hidden': 'true' },
+            text: isOpen
+                ? CHEVRON_OPEN
+                : CHEVRON_CLOSED,
+            attributes: {
+                'aria-hidden': 'true',
+            },
         });
+    }
+
+    Header(entry, isOpen)
+    {
+        const detail = this.Fill(this.section.listDetail, entry);
+        const chevron = this.Chevron(isOpen);
         const name = El('span', { className: this.classes.entryName, text: entry.Label() });
         const value = El('span', { className: this.classes.entryValue, text: this.Value(entry) });
         const header = El(
@@ -114,14 +122,7 @@ export class EntryList
                 },
                 on: {
                     click: () => this.ToggleEntry(entry),
-                    keydown: (event) =>
-                    {
-                        if (TOGGLE_KEYS.includes(event.key))
-                        {
-                            event.preventDefault();
-                            this.ToggleEntry(entry);
-                        }
-                    },
+                    keydown: (event) => this.OnHeaderKey(event, entry),
                 },
             },
             [
@@ -131,18 +132,38 @@ export class EntryList
             ],
         );
         header.classList.toggle(this.classes.selected, isOpen);
-
-        const body = El('div', { className: BODY_CLASS });
-        body.hidden = !isOpen;
-
-        const card = El('div', { className: CARD_CLASS }, [header, body]);
-        card.classList.toggle(CARD_OPEN_CLASS, isOpen);
         return {
-            card,
             header,
             chevron,
             name,
             value,
+        };
+    }
+
+    OnHeaderKey(event, entry)
+    {
+        if (TOGGLE_KEYS.includes(event.key))
+        {
+            event.preventDefault();
+            this.ToggleEntry(entry);
+        }
+    }
+
+    Card(entry, selected)
+    {
+        const isOpen = entry === selected;
+        const headerParts = this.Header(entry, isOpen);
+        const body = El('div', { className: BODY_CLASS });
+        body.hidden = !isOpen;
+        const card = El(
+            'div',
+            { className: CARD_CLASS },
+            [headerParts.header, body],
+        );
+        card.classList.toggle(CARD_OPEN_CLASS, isOpen);
+        return {
+            card,
+            ...headerParts,
             body,
         };
     }
@@ -189,7 +210,9 @@ export class EntryList
             parts.card.classList.toggle(CARD_OPEN_CLASS, isOpen);
             parts.header.classList.toggle(this.classes.selected, isOpen);
             parts.header.setAttribute('aria-expanded', String(isOpen));
-            parts.chevron.textContent = isOpen ? CHEVRON_OPEN : CHEVRON_CLOSED;
+            parts.chevron.textContent = isOpen
+                ? CHEVRON_OPEN
+                : CHEVRON_CLOSED;
             parts.body.hidden = !isOpen;
         }
     }
@@ -201,7 +224,9 @@ export class EntryList
         {
             return false;
         }
-        const parts = entry ? this.cards.get(entry) : null;
+        const parts = entry
+            ? this.cards.get(entry)
+            : null;
         if (!parts)
         {
             formContainer.hidden = true;
