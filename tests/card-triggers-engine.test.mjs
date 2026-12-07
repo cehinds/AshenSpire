@@ -10,6 +10,7 @@ import { executeAction } from '../src/engine/actions.js';
 import { chooseAbilityDiscard } from '../src/engine/abilityRiders.js';
 import { chooseZoneCards } from '../src/engine/cardZones.js';
 import { foundationTransaction } from '../src/engine/combatRules.js';
+import { DefaultAttributeIds } from '../src/model/attributeIds.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
@@ -177,6 +178,7 @@ test('limitPerTurn and limitPerCombat enforce both caps together', () =>
 
 test('a multi-effect trigger runs changeAttribute and draw together', () =>
 {
+    const attrId = DefaultAttributeIds()[0];
     const multiEffectCard = {
         ...fixture.cards.find(card => card.id === fixture.watchId),
         id: 'fixture.trigger.attrAndDraw',
@@ -185,7 +187,7 @@ test('a multi-effect trigger runs changeAttribute and draw together', () =>
                 on: 'cardPlayed',
                 limitPerCombat: 2,
                 do: [
-                    { op: 'changeAttribute', target: 'self', attribute: 'strength', amount: 2 },
+                    { op: 'changeAttribute', target: 'self', attribute: attrId, amount: 2 },
                     { op: 'draw', amount: 1 },
                 ],
             },
@@ -195,11 +197,11 @@ test('a multi-effect trigger runs changeAttribute and draw together', () =>
         cards: [...contentBundle.cards, ...fixture.cards, multiEffectCard],
     });
     const combat = startFight(registries, ['fixture.trigger.attrAndDraw']);
-    combat.player.attributes = { strength: 10 };
-    const startStrength = combat.player.attributes.strength;
+    combat.player.attributes = { [attrId]: 10 };
+    const startAttr = combat.player.attributes[attrId];
     const startHand = combat.piles.hand.length;
     playMover(combat);
-    assert.equal(combat.player.attributes.strength, startStrength + 2);
+    assert.equal(combat.player.attributes[attrId], startAttr + 2);
     assert.equal(combat.piles.hand.length, startHand + 1);
 });
 

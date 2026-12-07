@@ -368,7 +368,8 @@
   },
   "addList": {
     "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
-    "entry": { "value": 0, "label": 1 }
+    "entry": { "value": 0, "label": 1 },
+    "recentHintKey": "workspaceInspector.header.recentHint"
   },
   "warningChip": {
     "$note": "The chip beside a feature the engine cannot play (Studio's audit in featureBlocks.json): its classes and colour. The words are the audit's.",
