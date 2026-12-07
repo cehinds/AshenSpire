@@ -390,15 +390,21 @@ export function validateEffects(effects, path, vctx)
     });
 }
 
+const POSITIVE_LIMIT_FIELDS = Object.freeze([
+    'limitPerAction',
+    'limitPerCombat',
+]);
+const POSITIVE_INT_ERR = 'must be positive integer';
+
 const TRIGGER_FIELDS = new Set([
     'on',
     'if',
     'do',
     'once',
     'limitPerTurn',
+    ...POSITIVE_LIMIT_FIELDS,
     'chance',
     'rollScope',
-    'limitPerAction',
     'priority',
     'allowSecondary',
 ]);
@@ -468,12 +474,14 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
         {
             err(`${p}.rollScope`, 'invalid roll scope');
         }
-        if (
-            trig.limitPerAction !== undefined
-            && (!Number.isInteger(trig.limitPerAction) || trig.limitPerAction < 1)
-        )
+        const doPath = `${p}.do`;
+        for (const field of POSITIVE_LIMIT_FIELDS)
         {
-            err(`${p}.limitPerAction`, 'must be positive integer');
+            const limitVal = trig[field];
+            if (limitVal !== undefined && (!Number.isInteger(limitVal) || limitVal < 1))
+            {
+                err(`${p}.${field}`, POSITIVE_INT_ERR);
+            }
         }
         if (trig.priority !== undefined && !Number.isInteger(trig.priority))
         {
@@ -487,10 +495,10 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
         {
             err(`${p}.limitPerTurn`, 'limitPerTurn must be an integer');
         }
-        validateEffects(trig.do, `${p}.do`, vctx);
+        validateEffects(trig.do, doPath, vctx);
         if (refuseChoices)
         {
-            refuseChoiceEffects(trig.do, `${p}.do`, vctx);
+            refuseChoiceEffects(trig.do, doPath, vctx);
         }
     });
 }

@@ -1,0 +1,6 @@
+{
+  "$note": "Content source paths and sort fallbacks for dynamic Studio choices (attributes, stances, cards).",
+  "attributesFile": "content/source/attributes.json",
+  "fallbackOrder": 999,
+  "stringType": "string"
+}

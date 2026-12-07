@@ -272,3 +272,81 @@ test('every Studio-only section has a label word and its words', () =>
     assert.ok(words.studio.sections[id], id);
   }
 });
+
+test('trigger cards expose trigger effect and limit upgrade rows and sync upgraded view', async () =>
+{
+  const edit = await import('../tools/score-studio/studio/upgradeEdit.js');
+  const { upgradedDefinition } = await import('../src/model/cardUpgrade.js');
+  const triggeredCard = {
+    id: 'fixture.triggerUpgrade',
+    name: 'Trigger Card',
+    effects: [],
+    triggers: [
+      {
+        on: 'turnEnd',
+        once: true,
+        do: [
+          { op: 'block', target: 'self', amount: 3 },
+          { op: 'changeAttribute', target: 'self', attribute: 'strength', amount: 1, thisTurn: true },
+        ],
+      },
+    ],
+  };
+
+  const rows = model.UpgradeRows(triggeredCard, deps());
+  assert.ok(rows.some(r => r.id === 'trigger:0:do:0' && r.action === 'upgradeTriggerValue' && r.value === 3));
+  const attrRow = rows.find(r => r.id === 'trigger:0:do:1');
+  assert.ok(attrRow && attrRow.text === '+1' && attrRow.range.min < 0);
+  const limitRow = rows.find(r => r.id === 'trigger:0:limitPerCombat');
+  assert.ok(limitRow && limitRow.action === 'upgradeTriggerLimit' && limitRow.value === 1);
+
+  edit.SetUpgradeTriggerNumber(triggeredCard, 0, 0, 'amount', 6);
+  edit.SetUpgradeTriggerLimit(triggeredCard, 0, 'limitPerCombat', 3);
+  assert.equal(triggeredCard.triggers[0].do[0].amount, 3, 'base trigger unchanged');
+  assert.equal(triggeredCard.upgrade.triggers[0].do[0].amount, 6);
+  assert.equal(triggeredCard.upgrade.triggers[0].limitPerCombat, 3);
+  assert.equal(triggeredCard.upgrade.triggers[0].once, undefined);
+
+  const view = edit.UpgradedView(triggeredCard);
+  const gameDef = upgradedDefinition(triggeredCard);
+  assert.equal(view.triggers[0].do[0].amount, 6);
+  assert.equal(gameDef.triggers[0].limitPerCombat, 3);
+
+  edit.SetUpgradeTriggerLimit(triggeredCard, 0, 'limitPerCombat', null);
+  assert.equal(triggeredCard.upgrade.triggers[0].limitPerCombat, undefined);
+  const afterUnlimited = model.UpgradeRows(triggeredCard, deps()).find(r => r.id === 'trigger:0:limitPerCombat');
+  assert.ok(afterUnlimited && afterUnlimited.value === null && afterUnlimited.text === words.studio.upgrade.unlimited);
+});
+
+test('UpgradeDivergesFromBase & SyncUpgradeFromBase rebase stale upgrade effects and triggers while keeping numeric bumps', async () =>
+{
+  const edit = await import('../tools/score-studio/studio/upgradeEdit.js');
+  const stale = {
+    id: 'fixture.sync',
+    effects: [
+      { op: 'applyStatus', status: 'frail', stacks: 2, target: 'enemy' },
+      { op: 'block', amount: 5, target: 'self' },
+    ],
+    triggers: [
+      { on: 'playerTurnEnd', limitPerCombat: 1, do: [{ op: 'block', target: 'self', amount: 4 }] },
+      { on: 'cardPlayed', do: [{ op: 'draw', amount: 1 }] },
+    ],
+    upgrade: {
+      effects: [
+        { op: 'applyStatus', status: 'frail', stacks: 4, target: 'enemy' },
+        { op: 'applyStatus', status: 'vulnerable', stacks: 2, target: 'enemy' },
+      ],
+      triggers: [
+        { on: 'playerTurnEnd', limitPerCombat: 3, do: [{ op: 'block', target: 'self', amount: 7 }] },
+      ],
+    },
+  };
+  assert.equal(edit.UpgradeDivergesFromBase(stale), true);
+  edit.SyncUpgradeFromBase(stale);
+  assert.equal(edit.UpgradeDivergesFromBase(stale), false);
+  assert.equal(stale.upgrade.effects[0].stacks, 4, 'preserved matching Frail upgrade bump');
+  assert.equal(stale.upgrade.effects[1].op, 'block', 'replaced stale Vulnerable with base Block');
+  assert.equal(stale.upgrade.triggers.length, 2, 'added missing base trigger 2');
+  assert.equal(stale.upgrade.triggers[0].limitPerCombat, 3, 'preserved trigger 1 limit bump');
+  assert.equal(stale.upgrade.triggers[0].do[0].amount, 7, 'preserved trigger 1 block bump');
+});

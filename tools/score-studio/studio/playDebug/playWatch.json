@@ -87,6 +87,16 @@
     "namesKey": "names",
     "statusesKey": "statuses",
     "intentKey": "intent",
+    "triggersKey": "triggers",
+    "triggerFiresKey": "fires",
+    "triggerCounterSeparator": " · ",
+    "pathSeparator": ".",
+    "triggerWords": {
+      "rowLabel": "triggerRowLabel",
+      "combatCounter": "triggerCombatCounter",
+      "turnCounter": "triggerTurnCounter",
+      "unlimitedCounter": "triggerUnlimitedCounter"
+    },
     "phases": { "registry": "enemies" }
   },
   "replay": {

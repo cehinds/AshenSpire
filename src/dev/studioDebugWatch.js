@@ -1,6 +1,8 @@
 // The live state of a fight as plain data, for Studio's Watch panel and Breakpoints. Reads the
 // combat by the paths in the protocol's `watch.snapshot` block and never changes it.
 import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
+import { CardTriggerSources } from '../engine/cardTriggers.js';
+import { triggerOwnerKey } from '../engine/triggers.js';
 import { StatusTotals } from './studioDebugStatusTotals.js';
 
 const config = protocol.watch.snapshot;
@@ -116,12 +118,58 @@ function pileCountsOf(combat)
     ]));
 }
 
+function cardTriggersOf(combat)
+{
+    if (!combat?.player || !combat?.registries?.cards)
+    {
+        return NO_ITEMS;
+    }
+    const sources = CardTriggerSources(combat, null, (entity) => triggerOwnerKey(combat, entity));
+    return sources.map((row) =>
+    {
+        const st = combat.triggerState?.get?.(row.key);
+        const fires = st?.fires ?? FIRST_COUNT;
+        const turnFires = st?.turn === combat.turn
+            ? (st?.turnFires ?? FIRST_COUNT)
+            : FIRST_COUNT;
+        const trigger = row.trigger || {};
+        const limitPerCombat = trigger.once && Number.isInteger(trigger.limitPerCombat)
+            ? Math.min(1, trigger.limitPerCombat)
+            : (Number.isInteger(trigger.limitPerCombat) && trigger.limitPerCombat >= 1
+                ? trigger.limitPerCombat
+                : (trigger.once ? 1 : null));
+        const limitPerTurn = Number.isInteger(trigger.limitPerTurn) && trigger.limitPerTurn >= 1
+            ? trigger.limitPerTurn
+            : null;
+        const cardDef = combat.registries.cards.has(row.origin?.id)
+            ? combat.registries.cards.get(row.origin.id)
+            : null;
+        return {
+            key: row.key,
+            cardId: row.origin?.id || '',
+            cardName: cardDef?.name || row.origin?.id || '',
+            event: trigger.on || '',
+            fires,
+            turnFires,
+            limitPerCombat,
+            limitPerTurn,
+            remainingCombat: limitPerCombat !== null
+                ? Math.max(FIRST_COUNT, limitPerCombat - fires)
+                : null,
+            remainingTurn: limitPerTurn !== null
+                ? Math.max(FIRST_COUNT, limitPerTurn - turnFires)
+                : null,
+        };
+    });
+}
+
 /**
- * The fight's live state: { turn, phase, result, sides, piles: { name: [cardId] }, pileCounts
- * }.
+ * The fight's live state: { turn, phase, result, sides, piles: { name: [cardId] }, pileCounts,
+ * triggers? }.
  */
 export function WatchSnapshot(combat)
 {
+    const triggers = cardTriggersOf(combat);
     return {
         turn: valueAt(combat, config.turn),
         phase: valueAt(combat, config.phase),
@@ -129,5 +177,8 @@ export function WatchSnapshot(combat)
         sides: sidesOf(combat),
         piles: pilesOf(combat),
         [config.piles.countsKey]: pileCountsOf(combat),
+        ...(triggers.length > FIRST_COUNT
+            ? { triggers }
+            : {}),
     };
 }
