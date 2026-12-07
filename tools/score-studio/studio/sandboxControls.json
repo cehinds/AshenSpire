@@ -77,6 +77,9 @@
   "textGroup": "sandboxTab.controls",
   "actions": {
     "endTurn": "endTurn",
-    "chooseReaction": "chooseReaction"
-  }
+    "chooseReaction": "chooseReaction",
+    "debugRefill": "refill",
+    "debugSkipTurn": "skipTurn"
+  },
+  "sandboxTabSelector": ".studio-tab[data-tab=\"sandbox\"]"
 }

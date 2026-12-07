@@ -8,7 +8,6 @@ import {
 } from './galleryView.js';
 import { RenderArtTab } from './artTab.js';
 import { RenderWeights } from './weightsPanel.js';
-import { StartSandboxCombat } from './sandbox.js';
 import { OpenGameRules } from './gameRulesHost.js';
 import { MountPlayInTab, PLAY_VIEW_ID } from './playView.js';
 import {
@@ -144,11 +143,7 @@ function openTab(button)
     {
         showGalleryTab(tab, previousTab);
     }
-    if (tab === Tab.sandbox && !state.sandbox.combat)
-    {
-        StartSandboxCombat();
-    }
-    if (tab === PLAY_VIEW_ID)
+    if (tab === PLAY_VIEW_ID || tab === Tab.sandbox)
     {
         MountPlayInTab();
     }

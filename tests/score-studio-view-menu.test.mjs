@@ -8,7 +8,7 @@ const PANE_ACTION = 'pane';
 const VIEW_SECTION = 'view';
 const LAYOUTS_SECTION = 'layouts';
 const TOOL_WINDOWS = ['U', 'P', 'D', 'K', 'N', 'Y', 'L', 'OUT', 'F'];
-const OTHER_WINDOWS = ['J', 'X:rules', 'X:effects', 'X:sandbox', 'X:weights', 'X:design'];
+const OTHER_WINDOWS = ['J', 'X:rules', 'X:effects', 'X:weights', 'X:design'];
 const GALLERY_PANES = [
     'gallery',
     'C:loadout',

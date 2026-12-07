@@ -62,6 +62,7 @@
       "bar": "sandbox-bar",
       "head": "sandbox-head",
       "body": "sandbox-body",
+      "actionsRow": "sandbox-actions-row",
       "input": "sandbox-input",
       "button": "ctl",
       "danger": "ctl danger"

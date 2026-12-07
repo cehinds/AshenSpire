@@ -15,11 +15,11 @@ test('WellNewTabChoices lists workspace well panes first and excludes hidden/car
     const wellIds = wellPanes.map((entry) => entry.id);
     const moreIds = morePanes.map((entry) => entry.id);
 
-    // Core well panes offered in the primary group.
+    // Core well panes offered in the primary group (Sandbox is merged into Playtest J).
     assert.ok(wellIds.includes('J'));
     assert.ok(wellIds.includes('K'));
     assert.ok(wellIds.includes('X:rules'));
-    assert.ok(wellIds.includes('X:sandbox'));
+    assert.equal(wellIds.includes('X:sandbox'), false);
 
     // Secondary dockable tool panes offered under More panes.
     assert.ok(moreIds.includes('U'));
