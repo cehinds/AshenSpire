@@ -1047,6 +1047,9 @@
     "tools/score-studio/studio/workspace/backdrops/backdropCatalogModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/backdrops/backdropStudioAnalysis.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/backdrops/backdropStudioPane.js": {
       "max": 0
     },

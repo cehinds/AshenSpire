@@ -1,11 +1,39 @@
 {
-  "$note": "Configuration for Score Studio's Unity-style Combat Backdrop, Viewport Mask, Looping Layers & Map Seat/Node-Tag Studio (tools/score-studio/studio/workspace/backdrops/*.js).",
+  "$note": "Configuration for Score Studio's Unity-style Combat Backdrop, Viewport Mask, Looping Layers & Map Seat/Node-Tag Studio V2 (tools/score-studio/studio/workspace/backdrops/*.js). Zero magic values in JS.",
   "paneId": "X:backdrops",
+  "playPaneId": "J",
+  "splitSide": "right",
   "textPrefix": "backdropStudio",
   "storageKey": "studioLiveBackdrops",
   "overrideVersion": 1,
+  "tools": {
+    "camera": "camera",
+    "moveLayer": "moveLayer"
+  },
+  "defaults": {
+    "playingLoop": true,
+    "showSafeZones": true,
+    "showMultiAspect": false,
+    "seamCheck": false,
+    "compareStock": false,
+    "stageTool": "camera",
+    "parallaxScrub": 0,
+    "zero": 0,
+    "one": 1,
+    "opacity": 1,
+    "scale": 1,
+    "offsetX": 0,
+    "offsetY": 0,
+    "parallaxDepth": 0,
+    "visible": true,
+    "locked": false,
+    "clipToViewport": true,
+    "repeatX": true,
+    "repeatY": false
+  },
   "codeFiles": {
     "overrides": "content/source/combatBackdropOverrides.json",
+    "rules": "content/source/backdropRules.json",
     "locationPresentation": "content/source/locationPresentation.json",
     "environments": "content/config/ui/presentation/environments.json",
     "seats": "content/source/seats.json"
@@ -87,11 +115,56 @@
     "particles"
   ],
   "viewportPresets": [
-    { "id": "desktop", "width": 1, "height": 1, "x": 0, "y": 0 },
-    { "id": "widescreen", "width": 1, "height": 0.76, "x": 0, "y": 0.12 },
-    { "id": "tablet", "width": 0.82, "height": 1, "x": 0.09, "y": 0 },
-    { "id": "mobile", "width": 0.44, "height": 1, "x": 0.28, "y": 0 }
+    {
+      "id": "desktop",
+      "width": 1,
+      "height": 1,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "widescreen",
+      "width": 1,
+      "height": 0.76,
+      "x": 0,
+      "y": 0.12
+    },
+    {
+      "id": "tablet",
+      "width": 0.82,
+      "height": 1,
+      "x": 0.09,
+      "y": 0
+    },
+    {
+      "id": "mobile",
+      "width": 0.44,
+      "height": 1,
+      "x": 0.28,
+      "y": 0
+    }
   ],
+  "safeZones": {
+    "topHudHeightFrac": 0.11,
+    "handZoneHeightFrac": 0.22,
+    "playerBox": {
+      "xFrac": 0.22,
+      "wFrac": 0.14,
+      "hFrac": 0.36
+    },
+    "enemyBoxes": [
+      {
+        "xFrac": 0.62,
+        "wFrac": 0.13,
+        "hFrac": 0.34
+      },
+      {
+        "xFrac": 0.78,
+        "wFrac": 0.13,
+        "hFrac": 0.31
+      }
+    ]
+  },
   "limits": {
     "minCrop": 0.25,
     "maxCrop": 1,
@@ -133,7 +206,10 @@
     "height": 292,
     "twoD": "2d",
     "half": 2,
-    "parallaxPx": 18,
+    "parallaxPx": 22,
+    "handleHitRadius": 14,
+    "seamShiftRatio": 0.5,
+    "snapThresholdPx": 10,
     "bgTop": "#0d111a",
     "bgBottom": "#171f30",
     "maskColor": "rgba(8, 10, 16, 0.62)",
@@ -141,17 +217,69 @@
     "cropHandleColor": "#e3a73b",
     "floorColor": "rgba(227, 167, 59, 0.75)",
     "layerBoxColor": "rgba(91, 140, 255, 0.35)",
+    "hudZoneFill": "rgba(91, 140, 255, 0.14)",
+    "hudZoneStroke": "rgba(91, 140, 255, 0.45)",
+    "fighterFill": "rgba(92, 214, 141, 0.2)",
+    "fighterStroke": "rgba(92, 214, 141, 0.72)",
+    "enemyFill": "rgba(235, 87, 87, 0.2)",
+    "enemyStroke": "rgba(235, 87, 87, 0.72)",
+    "multiAspectStroke": "rgba(255, 255, 255, 0.32)",
+    "seamLineColor": "rgba(235, 87, 87, 0.9)",
+    "stockBadgeBg": "rgba(235, 87, 87, 0.88)",
+    "stockBadgeColor": "#ffffff",
+    "stockBadgeX": 10,
+    "stockBadgeY": 10,
+    "stockBadgeW": 84,
+    "stockBadgeH": 22,
     "labelBg": "rgba(12, 15, 22, 0.72)",
     "labelColor": "#dbe5f5",
     "lineWidth": 1.5,
     "cropLineWidth": 2,
     "handleSize": 8,
-    "dash": [6, 4],
+    "dash": [
+      6,
+      4
+    ],
     "font": "600 11px Inter, sans-serif",
     "alignLeft": "left",
+    "alignCenter": "center",
     "baselineTop": "top",
+    "baselineMiddle": "middle",
     "labelPad": 6,
-    "msPerSec": 1000
+    "msPerSec": 1000,
+    "dragModes": {
+      "pan": "pan",
+      "tl": "tl",
+      "tr": "tr",
+      "bl": "bl",
+      "br": "br",
+      "moveLayer": "moveLayer"
+    }
+  },
+  "shortcuts": {
+    "playPause": " ",
+    "nudgeLeft": "ArrowLeft",
+    "nudgeRight": "ArrowRight",
+    "nudgeUp": "ArrowUp",
+    "nudgeDown": "ArrowDown",
+    "toggleVis": "v",
+    "undo": "z",
+    "redo": "y",
+    "cropStep": 0.02,
+    "cropFastStep": 0.08,
+    "layerStepPx": 2,
+    "layerFastStepPx": 12,
+    "ignoreTags": [
+      "INPUT",
+      "TEXTAREA",
+      "SELECT"
+    ]
+  },
+  "diff": {
+    "added": "added",
+    "removed": "removed",
+    "changed": "changed",
+    "maxLines": 140
   },
   "dragMime": {
     "asset": "application/x-studio-backdrop-asset",
@@ -162,6 +290,7 @@
     "pointerDown": "pointerdown",
     "pointerMove": "pointermove",
     "pointerUp": "pointerup",
+    "keyDown": "keydown",
     "dragStart": "dragstart",
     "dragOver": "dragover",
     "dragLeave": "dragleave",
@@ -179,7 +308,8 @@
     "label": "label",
     "img": "img",
     "canvas": "canvas",
-    "pre": "pre"
+    "pre": "pre",
+    "dialog": "dialog"
   },
   "inputTypes": {
     "text": "text",
@@ -190,13 +320,16 @@
   },
   "attributes": {
     "ariaLabel": "aria-label",
+    "tabIndex": "tabindex",
     "presetId": "bsPreset",
     "layerId": "bsLayerId",
     "layerIndex": "bsLayerIdx",
     "motionMode": "bsMotion",
     "stackId": "bsStack",
     "assetPath": "bsAsset",
-    "ruleId": "bsRuleId"
+    "ruleId": "bsRuleId",
+    "toolId": "bsTool",
+    "nodeTag": "bsNodeTag"
   },
   "classes": {
     "root": "bs-root",
@@ -216,14 +349,17 @@
     "stageWrap": "bs-stage-wrap",
     "stageCanvas": "bs-stage-canvas",
     "stageHud": "bs-stage-hud",
+    "stageBar": "bs-stage-bar",
     "layerList": "bs-layer-list",
     "layerRow": "bs-layer-row",
     "layerRowHidden": "is-hidden-layer",
+    "layerThumb": "bs-layer-thumb",
     "layerMain": "bs-layer-main",
     "layerBadges": "bs-layer-badges",
     "badge": "bs-badge",
     "badgeAccent": "bs-badge is-accent",
     "badgeWarn": "bs-badge is-warn",
+    "badgeGood": "bs-badge is-good",
     "assetGrid": "bs-asset-grid",
     "assetCard": "bs-asset-card",
     "assetThumb": "bs-asset-thumb",
@@ -237,12 +373,23 @@
     "toggleLabel": "bs-toggle-label",
     "ruleCard": "bs-rule-card",
     "ruleGrid": "bs-rule-grid",
+    "tagChips": "bs-tag-chips",
+    "extraLayerList": "bs-extra-layer-list",
     "simBox": "bs-sim-box",
     "simResult": "bs-sim-result",
+    "oddsList": "bs-odds-list",
+    "validationList": "bs-validation-list",
+    "diffDialog": "bs-diff-dialog",
+    "diffList": "bs-diff-list",
+    "diffRow": "bs-diff-row",
+    "diffAdded": "is-added",
+    "diffRemoved": "is-removed",
+    "diffChanged": "is-changed",
     "dropHover": "is-drop-hover",
     "jsonPre": "bs-json-pre",
     "btn": "ctl ghost mini bs-btn",
     "primaryBtn": "ctl mini bs-btn bs-btn-primary",
+    "warnBtn": "ctl ghost mini bs-btn bs-btn-warn",
     "iconBtn": "ctl ghost mini bs-btn bs-icon-btn",
     "muted": "mt"
   },
@@ -251,12 +398,16 @@
     "pause": "❚❚",
     "eye": "◉",
     "eyeOff": "○",
+    "solo": "S",
     "lock": "🔒",
     "unlock": "🔓",
     "plus": "+",
     "remove": "×",
     "copy": "⧉",
     "undo": "↶",
+    "redo": "↷",
+    "split": "◫",
+    "compare": "⇄",
     "code": "</>"
   },
   "separators": {
@@ -272,10 +423,15 @@
     "defaultSceneId": "open-road",
     "defaultRulePrefix": "rule_",
     "defaultLayerPrefix": "layer_",
+    "defaultExtraPrefix": "extra_",
     "uploadSlot": "backdrop_layer",
     "uploadCharId": "backdrops",
     "pctSuffix": "%",
     "xSuffix": "x",
-    "pxSuffix": "px"
+    "pxSuffix": "px",
+    "stockTag": "STOCK",
+    "zeroTabIndex": "0",
+    "scenesScope": "scenes",
+    "rulesScope": "rules"
   }
 }
