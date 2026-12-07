@@ -266,6 +266,7 @@
       "$note": "The labels of the unfolded row.",
       "effect": "Effect",
       "status": "Status",
+      "attribute": "Attribute",
       "stacks": "Stacks",
       "amount": "Amount",
       "target": "Target",

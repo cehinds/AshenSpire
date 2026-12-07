@@ -4,7 +4,7 @@ import { DomEvent, KeyName } from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 
-const { tags, effects } = inspector;
+const { tags, attributes, effects } = inspector;
 const { stepper } = effects;
 const MINUS_GLYPH = stepper.minusGlyph;
 const PLUS_GLYPH = stepper.plusGlyph;
@@ -13,7 +13,7 @@ function formatDisplay(value, signed)
 {
     if (signed && value > 0)
     {
-        return `+${value}`;
+        return `${PLUS_GLYPH}${value}`;
     }
     return String(value);
 }
@@ -102,7 +102,7 @@ export function InlineNumberStepper(options)
     input.type = stepper.inputType;
     input.inputMode = stepper.inputMode;
     input.value = formatDisplay(value, signed);
-    input.setAttribute('aria-label', ariaLabel || title || stepper.defaultAriaLabel);
+    input.setAttribute(attributes.ariaLabel, ariaLabel || title || stepper.defaultAriaLabel);
     input.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     input.addEventListener(DomEvent.Focus, () => input.select());
     input.addEventListener(DomEvent.Change, () => emit(input.value));

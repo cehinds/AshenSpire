@@ -438,7 +438,7 @@ function detailsOf(card, row, picker)
     if (row.attribute !== null)
     {
         box.append(detailField(
-            'Attribute',
+            label(effectFields.attribute),
             valueButton(
                 row.attributeText || triggerWords('pickAttribute'),
                 triggerWords('attributeTip'),
@@ -449,12 +449,8 @@ function detailsOf(card, row, picker)
     if (row.thisTurn !== null)
     {
         box.append(detailField(
-            'Duration',
-            valueButton(
-                row.thisTurn ? triggerWords('durationTurn') : triggerWords('durationCombat'),
-                triggerWords('durationTip'),
-                picker.duration,
-            ),
+            label('duration'),
+            durationToggleButton(card, row),
         ));
     }
     if (row.count)
