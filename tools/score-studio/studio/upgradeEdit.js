@@ -14,10 +14,7 @@ const MIN_LIMIT = editConfig.minLimit;
 const SIGNATURE_SEPARATOR = editConfig.signatureSeparator;
 const TRIGGER_OPS_SEPARATOR = editConfig.triggerOpsSeparator;
 const TRIGGER_EVENT_SEPARATOR = editConfig.triggerEventSeparator;
-const CostPool = Object.freeze({
-    sp: 'sp',
-    mp: 'mp',
-});
+const CostPool = Object.freeze({ ...editConfig.costPools });
 
 // Effects and keywords replace the card's lists whole when merged, so edits copy them first.
 function ownEffects(definition)
@@ -74,7 +71,7 @@ export function UpgradedView(definition)
 export function UpgradeCostOf(definition, pool)
 {
     const field = editConfig.costFields[pool].find(name =>
-        typeof definition.upgrade?.[name] === 'number'
+        Number.isFinite(definition.upgrade?.[name]),
     );
     return field
         ? definition.upgrade[field]
@@ -350,10 +347,10 @@ export function SyncUpgradeFromBase(definition)
                 if (prev && prev.on === next.on)
                 {
                     const {
-        perCombat,
-        perTurn,
-        once,
-    } = LIMIT_FIELDS;
+                        perCombat,
+                        perTurn,
+                        once,
+                    } = LIMIT_FIELDS;
                     if (prev[perCombat] !== undefined)
                     {
                         next[perCombat] = prev[perCombat];

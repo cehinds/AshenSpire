@@ -2,6 +2,10 @@
   "$note": "Card upgrade block edit settings.",
   "textField": "textTemplate",
   "$note_textField": "Upgraded card text field.",
+  "costPools": {
+    "sp": "sp",
+    "mp": "mp"
+  },
   "costFields": {
     "$note": "Upgrade fields written for SP and MP costs.",
     "sp": [
