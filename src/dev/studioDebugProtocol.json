@@ -157,7 +157,8 @@
       "$note": "The kinds of change one message may carry. A record change names its registry; a live change names a fighter's field by path.",
       "record": "record",
       "live": "live",
-      "def": "def"
+      "def": "def",
+      "spriteRig": "spriteRig"
     },
     "defs": {
       "$note": "Field changes to a definition in a registry (a boss phase's threshold or the moves it unlocks). path says which field of the definition may change, with * for any index; fields says how a value is checked, by the last part of the path.",

@@ -7,6 +7,8 @@ import { applyHeal, applyLoseHp } from '../engine/actions.js';
 import { SettleQueue } from '../engine/combat.js';
 import { getCap } from '../engine/statuses.js';
 import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
+import { SetLiveSpriteRigOverrides } from '../model/spriteRigOverrides.js';
+import { SetStudioPaintedEquipmentOverride } from '../model/combatWeaponPresentation.js';
 import { ValueAt } from './studioDebugPath.js';
 
 const { patch, watch } = protocol;
@@ -318,6 +320,17 @@ function applyAll(combat, builders, changes, notes = [], befores = new Map())
                 change,
                 ...failure,
             });
+        }
+    });
+    changes.filter((change) => change.kind === patch.kinds.spriteRig).forEach((change) =>
+    {
+        if (change.value && typeof change.value === 'object')
+        {
+            SetLiveSpriteRigOverrides(change.value);
+        }
+        if (change.usePaintedEquipment !== undefined)
+        {
+            SetStudioPaintedEquipmentOverride(Boolean(change.usePaintedEquipment));
         }
     });
     const deferred = !SettleQueue(combat, queuedBefore) && combat.queue.length > queuedBefore;

@@ -2076,6 +2076,21 @@
     "tools/score-studio/studio/workspace/settings/envBanner.js": {
       "max": 10
     },
+    "tools/score-studio/studio/workspace/sprites/spriteCatalogModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioStage.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/sprites/spriteStudioTimeline.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/status/statusBar.js": {
       "max": 16
     },
