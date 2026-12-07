@@ -5,12 +5,39 @@ import { state } from '../../studioState.js';
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { SetStarterCopies } from '../../cardAppearances.js';
 import {
+    AddArtLayer,
+    CommitArtLayerTransform,
+    CopyArtLayer,
+    CopyArtStyle,
+    DuplicateArtLayer,
+    HasCopiedArtLayer,
+    HasCopiedArtStyle,
+    PasteArtLayer,
+    PasteArtStyle,
+    RemoveArtLayer,
+    RenameArtLayer,
+    ResetArtLayer,
     ResetArtLayers,
+    RestoreArtLayers,
+    SetArtBackgroundColor,
     SetArtLayerAsset,
+    SetArtLayerLocked,
     SetArtLayerOrder,
     SetArtLayerShown,
+    SetArtLayerTransform,
     StepArtLayer,
 } from '../../cardArtRows.js';
+import {
+    ApplyBatchComponentPatches,
+    CommitCardComponentTransform,
+    GroupCardItems,
+    ResetCardComponent,
+    SetCardComponentLocked,
+    SetCardComponentShown,
+    SetCardComponentSource,
+    SetCardComponentTransform,
+    UngroupCardItems,
+} from '../../cardComponentRows.js';
 import { SetUpgradeCost, SetUpgradeEffectTarget } from '../../upgradeEdit.js';
 import { SetUpgradeNumber } from '../../upgradeAutoText.js';
 import { WithCardSelected } from './cardFieldEdits.js';
@@ -104,5 +131,117 @@ export const StudioEdits = Object.freeze({
         return moved;
     },
     artReset: (cardId) => WithCardSelected(cardId, ResetArtLayers),
+    artRestore: (cardId, snapshot) => WithCardSelected(
+        cardId,
+        () => RestoreArtLayers(snapshot),
+    ),
+    artLayerReset: (cardId, layerId) => WithCardSelected(
+        cardId,
+        () => ResetArtLayer(layerId),
+    ),
+    artTransform: (cardId, layerId, patch, options) => WithCardSelected(
+        cardId,
+        () => SetArtLayerTransform(layerId, patch, options),
+    ),
+    artCommitTransform: () => CommitArtLayerTransform(),
+    artAddLayer: (cardId, assetId, initialTransform) =>
+    {
+        let created = null;
+        WithCardSelected(cardId, () =>
+        {
+            created = AddArtLayer(assetId, initialTransform);
+        });
+        return created;
+    },
+    artDuplicateLayer: (cardId, layerId) =>
+    {
+        let created = null;
+        WithCardSelected(cardId, () =>
+        {
+            created = DuplicateArtLayer(layerId);
+        });
+        return created;
+    },
+    artRemoveLayer: (cardId, layerId) => WithCardSelected(
+        cardId,
+        () => RemoveArtLayer(layerId),
+    ),
+    artRenameLayer: (cardId, layerId, label) =>
+    {
+        let renamed = false;
+        WithCardSelected(cardId, () =>
+        {
+            renamed = RenameArtLayer(layerId, label);
+        });
+        return renamed;
+    },
+    artSetLocked: (cardId, layerId, locked) => WithCardSelected(
+        cardId,
+        () => SetArtLayerLocked(layerId, locked),
+    ),
+    artCopyLayer: (card, layerId) => CopyArtLayer(card, layerId),
+    artPasteLayer: (cardId) =>
+    {
+        let created = null;
+        WithCardSelected(cardId, () =>
+        {
+            created = PasteArtLayer();
+        });
+        return created;
+    },
+    artHasCopiedLayer: HasCopiedArtLayer,
+    artCopyStyle: (card) => CopyArtStyle(card),
+    artPasteStyle: (cardId) =>
+    {
+        let pasted = false;
+        WithCardSelected(cardId, () =>
+        {
+            pasted = PasteArtStyle();
+        });
+        return pasted;
+    },
+    artHasCopiedStyle: HasCopiedArtStyle,
+    artBackgroundColor: (cardId, color) => WithCardSelected(
+        cardId,
+        () => SetArtBackgroundColor(color),
+    ),
+    componentShown: (cardId, componentId, shown) => WithCardSelected(
+        cardId,
+        () => SetCardComponentShown(componentId, shown),
+    ),
+    componentSetLocked: (cardId, componentId, locked) => WithCardSelected(
+        cardId,
+        () => SetCardComponentLocked(componentId, locked),
+    ),
+    componentSource: (cardId, componentId, href) => WithCardSelected(
+        cardId,
+        () => SetCardComponentSource(componentId, href),
+    ),
+    componentTransform: (cardId, componentId, patch, options) => WithCardSelected(
+        cardId,
+        () => SetCardComponentTransform(componentId, patch, options),
+    ),
+    componentBatchTransform: (cardId, patches, options) => WithCardSelected(
+        cardId,
+        () => ApplyBatchComponentPatches(patches, options),
+    ),
+    componentCommitTransform: () => CommitCardComponentTransform(),
+    componentReset: (cardId, componentId) => WithCardSelected(
+        cardId,
+        () => ResetCardComponent(componentId),
+    ),
+    artGroup: (cardId, memberIds, label) =>
+    {
+        let created = null;
+        WithCardSelected(cardId, () =>
+        {
+            created = GroupCardItems(memberIds, label);
+        });
+        return created;
+    },
+    artUngroup: (cardId, groupId) => WithCardSelected(
+        cardId,
+        () => UngroupCardItems(groupId),
+    ),
     override: setOverride,
 });

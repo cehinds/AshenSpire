@@ -209,9 +209,11 @@ export function UpgradeFaceNode(card, deps = DefaultUpgradeDeps)
     {
         return null;
     }
-    const host = El(tags.div, '');
+    const host = El(tags.div, upgradeExtras.faceHostClass);
     Object.assign(host.style, upgradeExtras.faceStyle);
-    host.append(face);
+    const frame = El(tags.div, upgradeExtras.faceFrameClass);
+    frame.append(face);
+    host.append(frame);
     return host;
 }
 

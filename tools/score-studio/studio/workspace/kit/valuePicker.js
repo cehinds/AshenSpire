@@ -6,7 +6,7 @@ import { El } from './el.js';
 import { LabelTip } from './kitHost.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from './menu.js';
 
-const { picker, tags, textKeys } = kit;
+const { events, picker, tags, textKeys } = kit;
 const { classes } = picker;
 const DEFAULT_OPTIONS = { searchable: true };
 const FIRST_ROW = 0;
@@ -19,10 +19,84 @@ function choiceMatches(choice, query)
     }
     const label = String(choice.label).toLowerCase();
     const tip = (choice.tip || '').toLowerCase();
-    return label.includes(query) || tip.includes(query);
+    const hint = (choice.hint || '').toLowerCase();
+    return label.includes(query) || tip.includes(query) || hint.includes(query);
 }
 
-function buildChoiceRow(choice, index, current, pick)
+function buildThumbNode(choice)
+{
+    const wrap = El(tags.span, classes.thumbWrap);
+    if (choice.thumbUrl)
+    {
+        const image = El(tags.image, classes.thumb);
+        image.alt = '';
+        image.addEventListener(events.error, () =>
+        {
+            image.hidden = true;
+        });
+        image.src = choice.thumbUrl;
+        wrap.append(image);
+    }
+    return wrap;
+}
+
+function buildSwatchNode(swatch)
+{
+    const isNone = swatch === picker.swatchNoneValue;
+    const node = El(
+        tags.span,
+        isNone
+            ? [classes.swatch, classes.swatchNone].join(kit.classSeparator)
+            : classes.swatch,
+    );
+    if (!isNone)
+    {
+        node.style.background = swatch;
+    }
+    return node;
+}
+
+function buildPreviewStage()
+{
+    const stage = El(tags.div, classes.preview);
+    const image = El(tags.image, classes.previewImage);
+    image.alt = '';
+    image.addEventListener(events.error, () =>
+    {
+        image.hidden = true;
+    });
+    const meta = El(tags.div, classes.previewMeta);
+    const label = El(tags.div, classes.previewLabel);
+    const id = El(tags.div, classes.previewId);
+    meta.append(label, id);
+    stage.append(image, meta);
+    return {
+        node: stage,
+        update: (choice) =>
+        {
+            if (!choice)
+            {
+                stage.hidden = true;
+                return;
+            }
+            stage.hidden = false;
+            if (choice.thumbUrl)
+            {
+                image.src = choice.thumbUrl;
+                image.hidden = false;
+            }
+            else
+            {
+                image.removeAttribute(picker.srcAttribute);
+                image.hidden = true;
+            }
+            label.textContent = String(choice.label ?? '');
+            id.textContent = String(choice.hint ?? '');
+        },
+    };
+}
+
+function buildChoiceRow(choice, index, current, view)
 {
     const currentClass = choice.value === current
         ? ` ${classes.current}`
@@ -40,14 +114,33 @@ function buildChoiceRow(choice, index, current, pick)
         row.draggable = true;
         row.setAttribute(picker.dragAttribute, JSON.stringify(choice.drag));
     }
+    if (view.options.showThumbs || choice.thumbUrl)
+    {
+        row.append(buildThumbNode(choice));
+    }
+    if (choice.swatch)
+    {
+        row.append(buildSwatchNode(choice.swatch));
+    }
     const hint = choice.value === current
         ? picker.checkGlyph
         : choice.hint || '';
-    row.append(El(tags.span, '', String(choice.label)), El(tags.span, classes.hint, hint));
+    row.append(
+        El(tags.span, classes.label, String(choice.label)),
+        El(tags.span, classes.hint, hint),
+    );
+    if (view.preview || view.options.onHover)
+    {
+        row.addEventListener(events.pointerEnter, () =>
+        {
+            view.preview?.update(choice);
+            view.options.onHover?.(choice);
+        });
+    }
     row.addEventListener(DomEvent.Click, event =>
     {
         event.stopPropagation();
-        pick(choice.value);
+        view.pick(choice.value);
     });
     return row;
 }
@@ -137,13 +230,14 @@ function drawList(view)
         : choices.filter(choice => choiceMatches(choice, query));
     for (const choice of shown)
     {
-        list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view.pick));
+        list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view));
     }
     const typed = typedNumberOf(options, query);
     const currentAt = Math.max(FIRST_ROW, shown.findIndex(choice => choice.value === current));
     view.active = typed === null
         ? currentAt
         : addTypedNumber(view, typed, shown);
+    view.shown = shown;
     if (list.children.length === 0)
     {
         list.append(El(tags.div, classes.empty, StudioText(textKeys.pickerEmpty)));
@@ -161,6 +255,12 @@ function highlightRow(view)
     const rows = rowsOf(view);
     rows.forEach((node, index) => node.classList.toggle(classes.active, index === view.active));
     rows[view.active]?.scrollIntoView?.(picker.scrollOptions);
+    const activeChoice = view.shown?.[view.active] ?? null;
+    if (view.preview)
+    {
+        view.preview.update(activeChoice);
+    }
+    view.options.onHover?.(activeChoice);
 }
 
 function onPickerKey(view, event)
@@ -196,25 +296,43 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
     }
     CloseMenu();
     const menuNode = El(tags.div, classes.menu);
+    if (settings.showThumbs)
+    {
+        menuNode.classList.add(classes.hasThumbs);
+    }
+    const preview = settings.showThumbs
+        ? buildPreviewStage()
+        : null;
     const view = {
         list: El(tags.div, classes.list),
         search: settings.searchable
             ? buildSearch(settings)
             : null,
+        preview,
         choices,
+        shown: choices,
         current,
         options: settings,
         active: FIRST_ROW,
         pick: value =>
         {
+            settings.onHover?.(null);
             CloseMenu();
             onPick(value);
         },
     };
+    if (settings.onHover)
+    {
+        menuNode.addEventListener(events.pointerLeave, () => settings.onHover(null));
+    }
     if (view.search)
     {
         menuNode.append(view.search);
         view.search.addEventListener(DomEvent.Input, () => drawList(view));
+    }
+    if (preview)
+    {
+        menuNode.append(preview.node);
     }
     menuNode.append(view.list);
     const keyTarget = view.search || menuNode;

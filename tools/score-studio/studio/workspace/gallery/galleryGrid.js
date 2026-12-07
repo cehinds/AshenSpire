@@ -144,6 +144,7 @@ export function FillTiles(tiles, kindList, head)
     {
         count.textContent = String(rows.length);
     }
+    return rows.length;
 }
 
 /** The pane id of a gallery section node or docked section pane, as its kind. */
@@ -174,13 +175,21 @@ export function FillSectionHost(host, kind)
     }
     if (!settings.isShown(kind))
     {
+        if (host.matches?.(selectors.sectionNode))
+        {
+            host.hidden = false;
+        }
         forgetWaiting(tiles);
         tiles.replaceChildren(
             El(tags.div, layout.emptyClass, StudioText('workspaceGallery.empty.hiddenByFilter')),
         );
         return;
     }
-    FillTiles(tiles, [kind], host.querySelector(selectors.head));
+    const rowCount = FillTiles(tiles, [kind], host.querySelector(selectors.head));
+    if (host.matches?.(selectors.sectionNode))
+    {
+        host.hidden = Boolean(settings.queryOf().trim() && rowCount === 0);
+    }
 }
 
 function newIdOfKind(kind, entries)

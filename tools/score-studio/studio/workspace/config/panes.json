@@ -85,7 +85,11 @@
     { "id": "X:effects", "feature": "effects", "home": { "well": true } },
     { "id": "X:weights", "feature": "weights", "home": { "well": true } },
     { "id": "X:design", "feature": "design", "home": { "well": true } },
-    { "id": "X:rules", "feature": "rules", "home": { "well": true } }
+    { "id": "X:rules", "feature": "rules", "home": { "well": true } },
+    { "id": "ART:canvas", "feature": "properties", "home": { "well": true } },
+    { "id": "ART:layers", "feature": "properties", "home": { "zone": "left" } },
+    { "id": "ART:controls", "feature": "properties", "home": { "zone": "right" } },
+    { "id": "ART:assets", "feature": "properties", "home": { "zone": "right" } }
   ],
   "retiredPaneRedirects": {
     "X:sandbox": "J"

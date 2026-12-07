@@ -149,6 +149,12 @@ export function UndoLast()
     HistoryActions.undo();
 }
 
+/** Redoes the last undone change, as the Redo button does. */
+export function RedoLast()
+{
+    HistoryActions.redo();
+}
+
 export function UpdateUndoButtons()
 {
     document.getElementById(buttonIds.undo).disabled = state.undoStack.length === 0;

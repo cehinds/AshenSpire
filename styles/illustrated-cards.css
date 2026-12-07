@@ -54,12 +54,12 @@
 /* The card footer pairs the shared intent symbol with its authored card type.
    Information keeps schools, damage types and the full tag vocabulary. */
 :root .illustrated-card-face .card-sigil-band {
-  position:relative;box-sizing:border-box;padding:0 3cqw .6cqw;
+  position:relative;box-sizing:border-box;padding:0 3cqw;
   width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4cqw;
   color:#efd09a;
 }
-:root .card-sigil-band .card-action-icon {position:relative;z-index:7;display:flex;flex:none;filter:drop-shadow(0 .5cqw .5cqw #080604);}
-:root .card-sigil-band .card-type-name {position:relative;z-index:8;text-shadow:0 .5cqw .5cqw #080604;}
+:root .card-sigil-band .card-action-icon {position:relative;z-index:7;display:inline-flex;align-items:center;justify-content:center;flex:none;filter:drop-shadow(0 .5cqw .5cqw #080604);}
+:root .card-sigil-band .card-type-name {position:relative;z-index:8;display:inline-flex;align-items:center;line-height:1;transform:translateY(-.05em);text-shadow:0 .5cqw .5cqw #080604;}
 :root .illustrated-card-face .card-base-action-frame {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 :root .combat-sigil { display:inline-flex;align-items:center;justify-content:center;flex:none; }
 :root .combat-sigil svg { display:block;width:100%;height:100%;pointer-events:none; }

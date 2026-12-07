@@ -31,14 +31,18 @@
     "pre": "pre",
     "heading": "h3",
     "paragraph": "p",
-    "style": "style"
+    "style": "style",
+    "image": "img"
   },
   "events": {
     "pointerDown": "pointerdown",
     "pointerMove": "pointermove",
     "pointerUp": "pointerup",
     "pointerEnter": "pointerenter",
-    "pointerLeave": "pointerleave"
+    "pointerLeave": "pointerleave",
+    "scroll": "scroll",
+    "resize": "resize",
+    "error": "error"
   },
   "css": {
     "$note": "The pieces the components CSS generator joins. noteMark starts the keys that are notes, not components.",
@@ -265,14 +269,27 @@
     },
     "classes": {
       "menu": "menu value-picker",
+      "hasThumbs": "has-thumbs",
       "list": "tag-list",
       "input": "ctl",
       "item": "mi",
       "current": "current",
       "hint": "hint",
+      "label": "picker-label",
+      "thumbWrap": "picker-thumb-wrap",
+      "thumb": "picker-thumb",
+      "swatch": "picker-swatch",
+      "swatchNone": "is-none",
+      "preview": "picker-preview",
+      "previewImage": "picker-preview-img",
+      "previewMeta": "picker-preview-meta",
+      "previewLabel": "picker-preview-label",
+      "previewId": "picker-preview-id",
       "active": "active",
       "empty": "empty"
-    }
+    },
+    "swatchNoneValue": "none",
+    "srcAttribute": "src"
   },
   "reorder": {
     "$note": "Drag to reorder: the landing line's size and gaps in px, how close a pointer must be to a row, and the names the drag uses.",
