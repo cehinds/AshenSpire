@@ -42,6 +42,39 @@ import {
     SystemsFocusButtonHtml,
     ToggleSystemsFocus,
 } from './kit/systemsFocus.js';
+import compConfig from './kit/components/components.json' with { type: 'json' };
+import {
+    BadgeHtml,
+    BreakHtml,
+    ButtonHtml,
+    ChartBarRowHtml,
+    ChartHtml,
+    DivHtml,
+    FieldHtml,
+    FormGridHtml,
+    InputHtml,
+    JoinHtml,
+    MutedTextHtml,
+    PaneHeadHtml,
+    PaneHtml,
+    SelectHtml,
+    SpanHtml,
+    SplitLayoutHtml,
+    StatCardHtml,
+    StatCardsGridHtml,
+    StrongHtml,
+    StudioShellHtml,
+    TableCellHtml,
+    TableHtml,
+    TableRowHtml,
+    ToolbarGroupHtml,
+} from './kit/components/index.js';
+
+const {
+    classes: COMP_CLS,
+    inputTypes: INPUT_TYPES,
+    buttonVariants: BTN_VARIANTS,
+} = compConfig;
 
 const PROG_PANEL = Object.freeze(systemsConfig.panels.progression);
 const PROG_UI = Object.freeze(systemsConfig.progressionUi);
@@ -253,58 +286,71 @@ function encounterStatusMeta(status)
 function encounterRowHtml(enc, ev)
 {
     const statusMeta = encounterStatusMeta(ev.status);
-    const metaText = EscapeHtml(
-        SystemsText(
-            'progression.encounterMeta',
-            {
-                act: ev.act,
-                floor: ev.floor,
-                hpMult: ev.hpMult,
-                damageMult: ev.damageMult,
-            },
-        ),
+    const metaText = SystemsText(
+        'progression.encounterMeta',
+        {
+            act: ev.act,
+            floor: ev.floor,
+            hpMult: ev.hpMult,
+            damageMult: ev.damageMult,
+        },
     );
-    const targetText = EscapeHtml(
-        SystemsText(
-            'progression.targetMeta',
-            {
-                target: ev.budget.target,
-                min: ev.budget.min,
-                max: ev.budget.max,
-            },
-        ),
+    const targetText = SystemsText(
+        'progression.targetMeta',
+        {
+            target: ev.budget.target,
+            min: ev.budget.min,
+            max: ev.budget.max,
+        },
     );
-    const membersText = EscapeHtml(
-        ev.members.map(member => member.enemyId).join(PROG_UI.memberSeparator),
-    );
-    const checkedAttr = ev.locked
-        ? SYS_CHROME.attrChecked
-        : '';
-    const disabledAttr = ev.locked
-        ? SYS_CHROME.attrDisabled
-        : '';
-    const lockTip = EscapeHtml(SystemsText('progression.lockTip'));
-    const adjustLabel = EscapeHtml(SystemsText('progression.adjustButton'));
-    const statusLabel = EscapeHtml(statusMeta.label);
-    return `
-        <td>
-            <strong>${EscapeHtml(enc.id)}</strong><br>
-            <span class="studio-muted" style="font-size:0.72rem">${metaText}</span>
-        </td>
-        <td>${EscapeHtml(ev.pool)}</td>
-        <td class="sys-col-wrap">${membersText}</td>
-        <td>
-            <strong>${ev.combinedCr}</strong><br>
-            <span class="studio-muted" style="font-size:0.72rem">${targetText}</span>
-        </td>
-        <td><span class="sys-badge ${statusMeta.badgeClass}">${statusLabel}</span></td>
-        <td><input type="checkbox" data-lock${checkedAttr} title="${lockTip}" /></td>
-        <td>
-            <button type="button" class="s-btn s-btn-sm" data-adjust${disabledAttr}>
-                ${adjustLabel}
-            </button>
-        </td>
-    `;
+    const membersText = ev.members.map(member => member.enemyId).join(PROG_UI.memberSeparator);
+    return JoinHtml([
+        TableCellHtml({
+            html: JoinHtml([
+                StrongHtml({ text: enc.id }),
+                BreakHtml(),
+                MutedTextHtml({
+                    text: metaText,
+                    inline: SYS_FLAGS.yes,
+                    style: 'font-size:0.72rem',
+                }),
+            ]),
+        }),
+        TableCellHtml({ text: ev.pool }),
+        TableCellHtml({ text: membersText, className: COMP_CLS.colWrap }),
+        TableCellHtml({
+            html: JoinHtml([
+                StrongHtml({ text: String(ev.combinedCr) }),
+                BreakHtml(),
+                MutedTextHtml({
+                    text: targetText,
+                    inline: SYS_FLAGS.yes,
+                    style: 'font-size:0.72rem',
+                }),
+            ]),
+        }),
+        TableCellHtml({
+            html: BadgeHtml({
+                label: statusMeta.label,
+                tone: statusMeta.badgeClass,
+            }),
+        }),
+        TableCellHtml({
+            html: InputHtml({
+                type: INPUT_TYPES.checkbox,
+                checked: Boolean(ev.locked),
+                title: SystemsText('progression.lockTip'),
+                data: { lock: SYS_TOKENS.empty },
+            }),
+        }),
+        TableCellHtml({
+            html: ButtonHtml({
+                label: SystemsText('progression.adjustButton'),
+                disabled: Boolean(ev.locked),
+                data: { adjust: SYS_TOKENS.empty },
+            }),
+        }),
+    ]);
 }
 
 function renderEncountersSubView(host)
@@ -330,77 +376,73 @@ function renderEncountersSubView(host)
 
     const onTarget = evals.filter(entry => entry.status === STATUS_IDS.onTarget).length;
     const lockedCount = evals.filter(entry => entry.locked).length;
-    const batchLabel = EscapeHtml(SystemsText('progression.batchAutoAdjust'));
-    const headingText = EscapeHtml(
-        SystemsText('progression.encountersHeading', { count: filtered.length }),
+    const headingText = SystemsText('progression.encountersHeading', { count: filtered.length });
+    const summaryText = SystemsText(
+        'progression.encountersSummary',
+        {
+            onTarget,
+            locked: lockedCount,
+        },
     );
-    const summaryText = EscapeHtml(
-        SystemsText(
-            'progression.encountersSummary',
-            {
-                onTarget,
-                locked: lockedCount,
-            },
-        ),
-    );
-    const tableHeadHtml = PROG_UI.encounterColumns
-        .map(key => `<th>${EscapeHtml(SystemsText(key))}</th>`)
-        .join('');
-
     const batchReport = progState.lastBatchReport;
     const batchReportHtml = batchReport
-        ? `
-            <div class="sys-toolbar-group" style="margin-bottom:6px">
-                <span class="sys-badge ${SYS_CHROME.badgeOkClass}">
-                    ${EscapeHtml(
-                        SystemsText(
-                            'progression.batchAdjustedBadge',
-                            { count: batchReport.adjustedCount },
-                        ),
-                    )}
-                </span>
-                <span class="sys-badge ${SYS_CHROME.badgeWarnClass}">
-                    ${EscapeHtml(
-                        SystemsText(
-                            'progression.batchLockedBadge',
-                            { count: batchReport.lockedCount },
-                        ),
-                    )}
-                </span>
-            </div>
-        `
-        : '';
+        ? ToolbarGroupHtml({
+            style: 'margin-bottom:6px',
+            items: [
+                BadgeHtml({
+                    label: SystemsText(
+                        'progression.batchAdjustedBadge',
+                        { count: batchReport.adjustedCount },
+                    ),
+                    tone: SYS_CHROME.badgeOkClass,
+                }),
+                BadgeHtml({
+                    label: SystemsText(
+                        'progression.batchLockedBadge',
+                        { count: batchReport.lockedCount },
+                    ),
+                    tone: SYS_CHROME.badgeWarnClass,
+                }),
+            ],
+        })
+        : SYS_TOKENS.empty;
 
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>
-                ${headingText}
-                <span class="studio-muted" style="font-weight:400;font-size:0.76rem">
-                    ${summaryText}
-                </span>
-            </h3>
-            <div class="sys-toolbar-group">
-                <select id="prog-pool-filter" class="rb-inline-input">
-                    ${poolOptionsHtml(PROG_ALL_POOLS, progState.poolFilter)}
-                </select>
-                ${squadSizeToggleHtml(progState.allowCompositionChange)}
-                <button
-                    id="prog-batch-rebalance"
-                    class="s-btn s-btn-sm s-btn-primary"
-                    type="button"
-                >${batchLabel}</button>
-            </div>
-        </div>
-        ${batchReportHtml}
-        <div class="sys-table-wrap">
-            <table class="sys-table">
-                <thead>
-                    <tr>${tableHeadHtml}</tr>
-                </thead>
-                <tbody id="prog-enc-tbody"></tbody>
-            </table>
-        </div>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            headingHtml: JoinHtml([
+                EscapeHtml(headingText),
+                ' ',
+                MutedTextHtml({
+                    text: summaryText,
+                    inline: SYS_FLAGS.yes,
+                    style: 'font-weight:400;font-size:0.76rem',
+                }),
+            ]),
+            actions: ToolbarGroupHtml({
+                items: [
+                    SelectHtml({
+                        id: 'prog-pool-filter',
+                        className: COMP_CLS.inlineInput,
+                        optionsHtml: poolOptionsHtml(PROG_ALL_POOLS, progState.poolFilter),
+                    }),
+                    squadSizeToggleHtml(progState.allowCompositionChange),
+                    ButtonHtml({
+                        id: 'prog-batch-rebalance',
+                        label: SystemsText('progression.batchAutoAdjust'),
+                        variant: BTN_VARIANTS.primary,
+                    }),
+                ],
+            }),
+        }),
+        batchReportHtml,
+        DivHtml({
+            className: COMP_CLS.tableWrap,
+            content: TableHtml({
+                headers: PROG_UI.encounterColumns.map(key => SystemsText(key)),
+                bodyId: 'prog-enc-tbody',
+            }),
+        }),
+    ]);
 
     host.querySelector('#prog-pool-filter').addEventListener('change', e =>
     {
@@ -519,134 +561,156 @@ function renderScalingSubView(host)
         ),
     ].join('');
 
-    host.innerHTML = `
-        <div class="sys-pane-head"><h3>${modeAHead}</h3></div>
-        <div class="sys-form-grid">
-            <div class="sys-field">
-                <label>${rangeLabel}</label>
-                <select id="sc-range">
-                    ${rangeOptionsHtml}
-                </select>
-            </div>
-            <div class="sys-field">
-                <label>${fpsLabel}</label>
-                <input
-                    id="sc-fps"
-                    type="number"
-                    min="${PROG_BOUNDS.floorsPerStepMin}"
-                    max="${PROG_BOUNDS.floorsPerStepMax}"
-                    value="${fpsVal}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${hpStepLabel}</label>
-                <input
-                    id="sc-hpstep"
-                    type="number"
-                    step="${PROG_BOUNDS.hpPerStepStep}"
-                    min="${PROG_BOUNDS.hpPerStepMin}"
-                    max="${PROG_BOUNDS.hpPerStepMax}"
-                    value="${hpStepVal}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${bossStepsLabel}</label>
-                <input
-                    id="sc-boss"
-                    type="number"
-                    min="${PROG_BOUNDS.bossStepsMin}"
-                    max="${PROG_BOUNDS.bossStepsMax}"
-                    value="${bossVal}"
-                />
-            </div>
-        </div>
-        <table class="sys-table" style="margin-top:8px">
-            <thead>
-                <tr>
-                    <th>${colAct}</th>
-                    <th>${colMinion}</th>
-                    <th>${colElite}</th>
-                    <th>${colBoss}</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${SYS_ACTS.map(act =>
-                {
-                    const actLvls = levels[act] || {};
-                    const minionText = (
-                        actLvls.minion || PROG_UI.defaultActLevels.minion
-                    ).join(PROG_UI.memberSeparator);
-                    const eliteText = (
-                        actLvls.elite || PROG_UI.defaultActLevels.elite
-                    ).join(PROG_UI.memberSeparator);
-                    const bossVal = actLvls.boss ?? PROG_UI.defaultActLevels.boss;
-                    return `
-                        <tr>
-                            <td><strong>${act.toUpperCase()}</strong></td>
-                            <td>
-                                <input type="text" class="rb-inline-input" style="width:100px"
-                                    data-lvl="${act}.minion" value="${minionText}" />
-                            </td>
-                            <td>
-                                <input type="text" class="rb-inline-input" style="width:100px"
-                                    data-lvl="${act}.elite" value="${eliteText}" />
-                            </td>
-                            <td>
-                                <input
-                                    type="number"
-                                    min="${PROG_BOUNDS.levelMin}"
-                                    max="${PROG_BOUNDS.levelMax}"
-                                    data-lvl="${act}.boss"
-                                    value="${bossVal}"
-                                />
-                            </td>
-                        </tr>
-                    `;
-                }).join('')}
-            </tbody>
-        </table>
+    const actLevelRows = SYS_ACTS.map(act =>
+    {
+        const actLvls = levels[act] || {};
+        const minionText = (
+            actLvls.minion || PROG_UI.defaultActLevels.minion
+        ).join(PROG_UI.memberSeparator);
+        const eliteText = (
+            actLvls.elite || PROG_UI.defaultActLevels.elite
+        ).join(PROG_UI.memberSeparator);
+        const actBossVal = actLvls.boss ?? PROG_UI.defaultActLevels.boss;
+        return TableRowHtml({
+            cells: [
+                TableCellHtml({ html: StrongHtml({ text: act.toUpperCase() }) }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.text,
+                        className: COMP_CLS.inlineInput,
+                        style: 'width:100px',
+                        data: { lvl: `${act}.minion` },
+                        value: minionText,
+                    }),
+                }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.text,
+                        className: COMP_CLS.inlineInput,
+                        style: 'width:100px',
+                        data: { lvl: `${act}.elite` },
+                        value: eliteText,
+                    }),
+                }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.number,
+                        min: PROG_BOUNDS.levelMin,
+                        max: PROG_BOUNDS.levelMax,
+                        data: { lvl: `${act}.boss` },
+                        value: actBossVal,
+                    }),
+                }),
+            ],
+        });
+    });
+    const budgetRows = SYS_ACTS.flatMap(act => PROG_POOLS.map(pool =>
+    {
+        const row = budgets[act]?.[pool] || DEFAULT_CR_BUDGETS[act][pool];
+        const prefix = `${act}.${pool}`;
+        return TableRowHtml({
+            cells: [
+                TableCellHtml({ html: StrongHtml({ text: `${act.toUpperCase()} ${pool}` }) }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.number,
+                        data: { bud: `${prefix}.min` },
+                        value: row.min,
+                    }),
+                }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.number,
+                        data: { bud: `${prefix}.target` },
+                        value: row.target,
+                    }),
+                }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.number,
+                        data: { bud: `${prefix}.max` },
+                        value: row.max,
+                    }),
+                }),
+                TableCellHtml({ text: `${row.minEnemies}–${row.maxEnemies}` }),
+                TableCellHtml({
+                    html: InputHtml({
+                        type: INPUT_TYPES.number,
+                        data: { bud: `${prefix}.perFloorSlope` },
+                        value: row.perFloorSlope ?? ZERO_COUNT,
+                    }),
+                }),
+            ],
+        });
+    }));
 
-        <div class="sys-pane-head" style="margin-top:12px"><h3>${modeBHead}</h3></div>
-        <table class="sys-table">
-            <thead>
-                <tr>
-                    <th>${colActPool}</th>
-                    <th>${colMinCr}</th>
-                    <th>${colTargetCr}</th>
-                    <th>${colMaxCr}</th>
-                    <th>${colEnemies}</th>
-                    <th>${colPerFloor}</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${SYS_ACTS.flatMap(act => PROG_POOLS.map(pool =>
-                {
-                    const row = budgets[act]?.[pool] || DEFAULT_CR_BUDGETS[act][pool];
-                    const prefix = `${act}.${pool}`;
-                    return `
-                        <tr>
-                            <td><strong>${act.toUpperCase()} ${pool}</strong></td>
-                            <td>
-                                <input type="number" data-bud="${prefix}.min" value="${row.min}" />
-                            </td>
-                            <td>
-                                <input type="number" data-bud="${prefix}.target"
-                                    value="${row.target}" />
-                            </td>
-                            <td>
-                                <input type="number" data-bud="${prefix}.max" value="${row.max}" />
-                            </td>
-                            <td>${row.minEnemies}–${row.maxEnemies}</td>
-                            <td>
-                                <input type="number" data-bud="${prefix}.perFloorSlope"
-                                    value="${row.perFloorSlope ?? ZERO_COUNT}" />
-                            </td>
-                        </tr>
-                    `;
-                })).join('')}
-            </tbody>
-        </table>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({ heading: modeAHead }),
+        FormGridHtml({
+            fields: [
+                FieldHtml({
+                    label: rangeLabel,
+                    control: SelectHtml({ id: 'sc-range', optionsHtml: rangeOptionsHtml }),
+                }),
+                FieldHtml({
+                    label: fpsLabel,
+                    control: InputHtml({
+                        id: 'sc-fps',
+                        type: INPUT_TYPES.number,
+                        min: PROG_BOUNDS.floorsPerStepMin,
+                        max: PROG_BOUNDS.floorsPerStepMax,
+                        value: fpsVal,
+                    }),
+                }),
+                FieldHtml({
+                    label: hpStepLabel,
+                    control: InputHtml({
+                        id: 'sc-hpstep',
+                        type: INPUT_TYPES.number,
+                        step: PROG_BOUNDS.hpPerStepStep,
+                        min: PROG_BOUNDS.hpPerStepMin,
+                        max: PROG_BOUNDS.hpPerStepMax,
+                        value: hpStepVal,
+                    }),
+                }),
+                FieldHtml({
+                    label: bossStepsLabel,
+                    control: InputHtml({
+                        id: 'sc-boss',
+                        type: INPUT_TYPES.number,
+                        min: PROG_BOUNDS.bossStepsMin,
+                        max: PROG_BOUNDS.bossStepsMax,
+                        value: bossVal,
+                    }),
+                }),
+            ],
+        }),
+        TableHtml({
+            style: 'margin-top:8px',
+            headers: [
+                colAct,
+                colMinion,
+                colElite,
+                colBoss,
+            ],
+            rows: actLevelRows,
+        }),
+        PaneHeadHtml({
+            heading: modeBHead,
+            style: 'margin-top:12px',
+        }),
+        TableHtml({
+            headers: [
+                colActPool,
+                colMinCr,
+                colTargetCr,
+                colMaxCr,
+                colEnemies,
+                colPerFloor,
+            ],
+            rows: budgetRows,
+        }),
+    ]);
 
     host.querySelector('#sc-range')?.addEventListener('change', event =>
     {
@@ -715,32 +779,20 @@ function renderScalingSubView(host)
 function renderFormulaSubView(host)
 {
     const formula = progState.balanceLevels.crFormula;
-    const heading = EscapeHtml(SystemsText('progression.formula.heading'));
-    const fieldsHtml = PROG_UI.formulaKeys
-        .map(key =>
-        {
-            const label = EscapeHtml(SystemsText(`progression.formula.${key}`));
-            const val = formula[key] ?? DEFAULT_CR_FORMULA[key];
-            return `
-                <div class="sys-field">
-                    <label>${label}</label>
-                    <input
-                        type="number"
-                        step="${PROG_BOUNDS.weightStep}"
-                        min="${PROG_BOUNDS.weightMin}"
-                        data-crw="${key}"
-                        value="${val}"
-                    />
-                </div>
-            `;
-        })
-        .join('');
-    host.innerHTML = `
-        <div class="sys-pane-head"><h3>${heading}</h3></div>
-        <div class="sys-form-grid">
-            ${fieldsHtml}
-        </div>
-    `;
+    const fields = PROG_UI.formulaKeys.map(key => FieldHtml({
+        label: SystemsText(`progression.formula.${key}`),
+        control: InputHtml({
+            type: INPUT_TYPES.number,
+            step: PROG_BOUNDS.weightStep,
+            min: PROG_BOUNDS.weightMin,
+            data: { crw: key },
+            value: formula[key] ?? DEFAULT_CR_FORMULA[key],
+        }),
+    }));
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({ heading: SystemsText('progression.formula.heading') }),
+        FormGridHtml({ fields }),
+    ]);
     host.querySelectorAll('[data-crw]').forEach(input =>
     {
         input.addEventListener('change', () =>
@@ -758,21 +810,23 @@ function empiricalBadgeHtml(point, healthyWinRatePct)
     const empirical = point.empirical;
     if (!empirical?.sampleFights)
     {
-        return '';
+        return SYS_TOKENS.empty;
     }
-    const badgeClass = empirical.winRatePct >= healthyWinRatePct
+    const tone = empirical.winRatePct >= healthyWinRatePct
         ? SYS_CHROME.badgeOkClass
         : SYS_CHROME.badgeWarnClass;
-    const badgeText = SystemsText(
-        'progression.empiricalBadge',
-        {
-            winRatePct: empirical.winRatePct,
-            avgTurns: empirical.avgTurns,
-            avgHpLost: empirical.avgHpLost,
-        },
-    );
-    const safeBadge = EscapeHtml(badgeText);
-    return `<span class="sys-badge ${badgeClass}" style="margin-left:4px">${safeBadge}</span>`;
+    return BadgeHtml({
+        label: SystemsText(
+            'progression.empiricalBadge',
+            {
+                winRatePct: empirical.winRatePct,
+                avgTurns: empirical.avgTurns,
+                avgHpLost: empirical.avgHpLost,
+            },
+        ),
+        tone,
+        style: 'margin-left:4px',
+    });
 }
 
 function curveRowHtml(point, maxCr, healthyWinRatePct)
@@ -781,30 +835,32 @@ function curveRowHtml(point, maxCr, healthyWinRatePct)
         PROG_UI.percentScale,
         Math.round((point.avgCr / maxCr) * PROG_UI.percentScale),
     );
-    const tooltip = EscapeHtml(
-        SystemsText(
-            'progression.curveBarTooltip',
-            {
-                avgCr: point.avgCr,
-                targetCr: point.targetCr,
-                avgHp: point.avgHp,
-                avgDmg: point.avgDmg,
-            },
-        ),
+    const tooltip = SystemsText(
+        'progression.curveBarTooltip',
+        {
+            avgCr: point.avgCr,
+            targetCr: point.targetCr,
+            avgHp: point.avgHp,
+            avgDmg: point.avgDmg,
+        },
     );
     const badgeHtml = empiricalBadgeHtml(point, healthyWinRatePct);
-    return `
-        <div class="sys-bar-row">
-            <span><strong>${EscapeHtml(point.label)}</strong></span>
-            <div class="sys-bar-track" title="${tooltip}">
-                <div class="sys-bar-fill" style="width:${fillPct}%"></div>
-            </div>
-            <span>
-                ${point.avgCr} <span class="studio-muted">/${point.targetCr}</span>
-                ${badgeHtml}
-            </span>
-        </div>
-    `;
+    return ChartBarRowHtml({
+        labelHtml: StrongHtml({ text: point.label }),
+        widthPct: fillPct,
+        barTitle: tooltip,
+        valueHtml: SpanHtml({
+            content: [
+                `${point.avgCr} `,
+                MutedTextHtml({
+                    text: `/${point.targetCr}`,
+                    inline: SYS_FLAGS.yes,
+                }),
+                ' ',
+                badgeHtml,
+            ],
+        }),
+    });
 }
 
 function renderRightInspectorAndCurve(host)
@@ -840,109 +896,89 @@ function renderRightInspectorAndCurve(host)
     const activeCurve = hasCalibrated
         ? progState.calibrationCurve.points
         : curve;
-    const curveRowsHtml = activeCurve
-        .map(point => curveRowHtml(point, maxCr, healthyWinRate))
-        .join('');
-    const curveHeading = EscapeHtml(SystemsText('progression.curveHeading'));
-    const calibrateLabel = EscapeHtml(SystemsText('progression.calibrateButton'));
-    const calibrateTip = EscapeHtml(SystemsText('progression.calibrateTip'));
-
-    const inspHead = EscapeHtml(SystemsText('progression.inspector.heading'));
-    const finalCrLbl = EscapeHtml(SystemsText('progression.inspector.finalCr'));
-    const autoCrLbl = EscapeHtml(SystemsText('progression.inspector.autoCr'));
-    const overrideLbl = EscapeHtml(SystemsText('progression.inspector.manualOverride'));
-    const autoPh = EscapeHtml(SystemsText('progression.inspector.autoPlaceholder'));
-    const colFactor = EscapeHtml(SystemsText('progression.inspector.colFactor'));
-    const colRaw = EscapeHtml(SystemsText('progression.inspector.colRaw'));
-    const colWeight = EscapeHtml(SystemsText('progression.inspector.colWeight'));
-    const colShare = EscapeHtml(SystemsText('progression.inspector.colShare'));
-    const bandText = cr
-        ? EscapeHtml(SystemsText('progression.inspector.bandFormula', { band: cr.band }))
-        : '';
-    const autoText = cr
-        ? EscapeHtml(
-            SystemsText(
-                'progression.inspector.autoFormula',
-                {
-                    hp: cr.effectiveHp,
-                    dmg: cr.avgDamage,
-                },
-            ),
-        )
-        : '';
+    const curveRows = activeCurve.map(point => curveRowHtml(point, maxCr, healthyWinRate));
     const crCardHtml = cr
-        ? `
-            <div class="sys-stat-cards" style="margin-bottom:8px">
-                <div class="sys-stat-card">
-                    <span class="stat-label">${finalCrLbl}</span>
-                    <span class="stat-value">${cr.cr}</span>
-                    <span class="stat-formula">${bandText}</span>
-                </div>
-                <div class="sys-stat-card">
-                    <span class="stat-label">${autoCrLbl}</span>
-                    <span class="stat-value">${cr.rawCr}</span>
-                    <span class="stat-formula">${autoText}</span>
-                </div>
-                <div class="sys-stat-card">
-                    <span class="stat-label">${overrideLbl}</span>
-                    <input
-                        id="prog-cr-override"
-                        type="number"
-                        step="${PROG_BOUNDS.crOverrideStep}"
-                        min="${PROG_BOUNDS.crOverrideMin}"
-                        placeholder="${autoPh}"
-                        value="${cr.manualOverride ?? SYS_TOKENS.empty}"
-                        class="rb-inline-input"
-                        style="width:78px;margin-top:4px"
-                    />
-                </div>
-            </div>
-            <table class="sys-table" style="margin-bottom:10px">
-                <thead>
-                    <tr>
-                        <th>${colFactor}</th>
-                        <th>${colRaw}</th>
-                        <th>${colWeight}</th>
-                        <th>${colShare}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${cr.breakdown.map(part => `
-                        <tr>
-                            <td>${EscapeHtml(part.label)}</td>
-                            <td>${part.raw}</td>
-                            <td>×${part.weight}</td>
-                            <td><strong>${part.contribution}</strong></td>
-                        </tr>
-                    `).join('')}
-                </tbody>
-            </table>
-        `
-        : '';
+        ? JoinHtml([
+            StatCardsGridHtml({
+                style: 'margin-bottom:8px',
+                cards: [
+                    StatCardHtml({
+                        label: SystemsText('progression.inspector.finalCr'),
+                        value: cr.cr,
+                        formula: SystemsText(
+                            'progression.inspector.bandFormula',
+                            { band: cr.band },
+                        ),
+                    }),
+                    StatCardHtml({
+                        label: SystemsText('progression.inspector.autoCr'),
+                        value: cr.rawCr,
+                        formula: SystemsText(
+                            'progression.inspector.autoFormula',
+                            {
+                                hp: cr.effectiveHp,
+                                dmg: cr.avgDamage,
+                            },
+                        ),
+                    }),
+                    StatCardHtml({
+                        label: SystemsText('progression.inspector.manualOverride'),
+                        valueHtml: InputHtml({
+                            id: 'prog-cr-override',
+                            type: INPUT_TYPES.number,
+                            step: PROG_BOUNDS.crOverrideStep,
+                            min: PROG_BOUNDS.crOverrideMin,
+                            placeholder: SystemsText('progression.inspector.autoPlaceholder'),
+                            value: cr.manualOverride ?? SYS_TOKENS.empty,
+                            className: COMP_CLS.inlineInput,
+                            style: 'width:78px;margin-top:4px',
+                        }),
+                    }),
+                ],
+            }),
+            TableHtml({
+                style: 'margin-bottom:10px',
+                headers: [
+                    SystemsText('progression.inspector.colFactor'),
+                    SystemsText('progression.inspector.colRaw'),
+                    SystemsText('progression.inspector.colWeight'),
+                    SystemsText('progression.inspector.colShare'),
+                ],
+                rows: cr.breakdown.map(part => TableRowHtml({
+                    cells: [
+                        TableCellHtml({ text: part.label }),
+                        TableCellHtml({ text: String(part.raw) }),
+                        TableCellHtml({ text: `×${part.weight}` }),
+                        TableCellHtml({ html: StrongHtml({ text: String(part.contribution) }) }),
+                    ],
+                })),
+            }),
+        ])
+        : SYS_TOKENS.empty;
 
-    host.innerHTML = `
-        <div class="sys-pane-head"><h3>${inspHead}</h3></div>
-        <div id="prog-enemy-picker" style="margin-bottom:8px"></div>
-        ${crCardHtml}
-
-        <div class="sys-pane-head">
-            <h3>${curveHeading}</h3>
-            <div class="sys-toolbar-group">
-                <select id="prog-curve-pool" class="rb-inline-input">
-                    ${poolOptionsHtml(PROG_POOLS, progState.curvePool)}
-                </select>
-                <button
-                    id="prog-calibrate-combat"
-                    class="s-btn s-btn-sm"
-                    type="button"
-                    title="${calibrateTip}"
-                >${calibrateLabel}</button>
-            </div>
-        </div>
-        <div class="sys-chart">
-            ${curveRowsHtml}
-        </div>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({ heading: SystemsText('progression.inspector.heading') }),
+        DivHtml({ id: 'prog-enemy-picker', style: 'margin-bottom:8px' }),
+        crCardHtml,
+        PaneHeadHtml({
+            heading: SystemsText('progression.curveHeading'),
+            actions: ToolbarGroupHtml({
+                items: [
+                    SelectHtml({
+                        id: 'prog-curve-pool',
+                        className: COMP_CLS.inlineInput,
+                        optionsHtml: poolOptionsHtml(PROG_POOLS, progState.curvePool),
+                    }),
+                    ButtonHtml({
+                        id: 'prog-calibrate-combat',
+                        label: SystemsText('progression.calibrateButton'),
+                        title: SystemsText('progression.calibrateTip'),
+                    }),
+                ],
+            }),
+        }),
+        ChartHtml({ rows: curveRows }),
+    ]);
 
     const enemyItems = enemies.map(enemy => ({
         id: enemy.id,
@@ -1056,46 +1092,49 @@ export async function RenderProgressionStudio()
         canUndo: progState.undoStack.length > ZERO_COUNT,
         canRedo: progState.redoStack.length > ZERO_COUNT,
     });
-    const revertDisabled = progState.dirty
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const saveDisabled = progState.writable
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const revertLabel = EscapeHtml(SystemsText('common.revert'));
-    const saveLabel = EscapeHtml(SystemsText('common.saveRebuild'));
-
-    root.innerHTML = `
-        <div class="sys-studio">
-            <div class="sys-toolbar">
-                <div class="sys-toolbar-group">
-                    <select id="prog-mode" class="rb-inline-input">
-                        ${modeOptionsHtml}
-                    </select>
-                    ${SystemsSyncBadgeHtml(progState.dirty)}
-                    ${SystemsFocusButtonHtml('prog-focus')}
-                </div>
-                <div class="sys-toolbar-group">
-                    ${historyHtml}
-                    <button id="prog-revert" class="s-btn s-btn-sm" type="button"${revertDisabled}>
-                        ${revertLabel}
-                    </button>
-                    <button
-                        id="prog-save"
-                        class="s-btn s-btn-sm s-btn-primary"
-                        type="button"${saveDisabled}
-                    >${saveLabel}</button>
-                </div>
-            </div>
-            <div class="sys-subtabs">
-                ${SystemsSubtabsHtml(PROG_SUBTABS, progState.subTab)}
-            </div>
-            <div class="sys-grid-2">
-                <div id="prog-pane-main" class="sys-pane"></div>
-                <div id="prog-pane-side" class="sys-pane"></div>
-            </div>
-        </div>
-    `;
+    root.innerHTML = StudioShellHtml({
+        toolbar: [
+            ToolbarGroupHtml({
+                items: [
+                    SelectHtml({
+                        id: 'prog-mode',
+                        className: COMP_CLS.inlineInput,
+                        optionsHtml: modeOptionsHtml,
+                    }),
+                    SystemsSyncBadgeHtml(progState.dirty),
+                    SystemsFocusButtonHtml('prog-focus'),
+                ],
+            }),
+            ToolbarGroupHtml({
+                items: [
+                    historyHtml,
+                    ButtonHtml({
+                        id: 'prog-revert',
+                        label: SystemsText('common.revert'),
+                        disabled: !progState.dirty,
+                    }),
+                    ButtonHtml({
+                        id: 'prog-save',
+                        label: SystemsText('common.saveRebuild'),
+                        variant: BTN_VARIANTS.primary,
+                        disabled: !progState.writable,
+                    }),
+                ],
+            }),
+        ],
+        body: [
+            DivHtml({
+                className: COMP_CLS.subtabs,
+                content: SystemsSubtabsHtml(PROG_SUBTABS, progState.subTab),
+            }),
+            SplitLayoutHtml({
+                panes: [
+                    PaneHtml({ id: 'prog-pane-main' }),
+                    PaneHtml({ id: 'prog-pane-side' }),
+                ],
+            }),
+        ],
+    });
 
     root.querySelector('#prog-focus').addEventListener('click', () =>
     {

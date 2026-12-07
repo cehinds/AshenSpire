@@ -2,6 +2,7 @@
 // folds the left Explorer and bottom Output docks so Systems Studios and the UI Layout
 // canvas get spacious center-pane real estate, then restores them cleanly on click.
 import focusConfig from './systemsFocus.json' with { type: 'json' };
+import { ButtonHtml } from './components/button.js';
 import { SetAutoHide } from '../workspace/panels/panelsModelDocks.js';
 import { GetPanels, MutatePanels } from '../workspace/panels/panelsStore.js';
 
@@ -64,9 +65,11 @@ export function SystemsFocusButtonHtml(id)
     const active = IsSystemsFocusActive();
     const label = active ? labels.restore : labels.focus;
     const title = active ? labels.restoreTip : labels.focusTip;
-    const btnClass = active ? `${classes.button}${classes.activeSuffix}` : classes.button;
-    return [
-        `<button id="${id}" class="${btnClass}" type="button" title="${title}">`,
-        `${label}</button>`,
-    ].join('');
+    const variant = active ? `${classes.button}${classes.activeSuffix}` : classes.button;
+    return ButtonHtml({
+        id,
+        label,
+        title,
+        variant,
+    });
 }

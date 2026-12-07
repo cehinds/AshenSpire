@@ -32,6 +32,40 @@ import {
     SystemsFocusButtonHtml,
     ToggleSystemsFocus,
 } from './kit/systemsFocus.js';
+import compConfig from './kit/components/components.json' with { type: 'json' };
+import {
+    BadgeHtml,
+    ButtonHtml,
+    CheckboxHtml,
+    ClassNames,
+    CodeBlockHtml,
+    CodeInlineHtml,
+    DivHtml,
+    FieldHtml,
+    FormGridHtml,
+    IframeHtml,
+    InputHtml,
+    JoinHtml,
+    ListHtml,
+    ListRowHtml,
+    MutedTextHtml,
+    OptionHtml,
+    PaneHeadHtml,
+    PaneHtml,
+    SelectHtml,
+    SpanHtml,
+    SplitLayoutHtml,
+    StrongHtml,
+    StudioShellHtml,
+    TextareaHtml,
+    ToolbarGroupHtml,
+} from './kit/components/index.js';
+
+const {
+    classes: COMP_CLS,
+    inputTypes: INPUT_TYPES,
+    buttonVariants: BTN_VARIANTS,
+} = compConfig;
 
 const UIL_PANEL = Object.freeze(systemsConfig.panels.uiLayout);
 const {
@@ -212,37 +246,36 @@ function underlayFrameHtml(bp, scale)
 {
     if (!uilState.showLiveUnderlay)
     {
-        return '';
+        return SYS_TOKENS.empty;
     }
-    const title = EscapeHtml(SystemsText('uiLayout.liveUnderlayTitle'));
-    const src = EscapeHtml(liveUnderlayUrl(uilState.screenId));
     const style = [
         `width:${bp.width}px`,
         `height:${bp.height}px`,
         `transform:scale(${scale})`,
         'transform-origin:top left',
     ].join(';');
-    return [
-        `<iframe class="uil-underlay-frame" title="${title}"`,
-        ` src="${src}" style="${style}"></iframe>`,
-    ].join('');
+    return IframeHtml({
+        className: 'uil-underlay-frame',
+        title: SystemsText('uiLayout.liveUnderlayTitle'),
+        src: liveUnderlayUrl(uilState.screenId),
+        style,
+    });
 }
 
 function compChipHtml(item)
 {
     const activeClass = item.componentId === uilState.selectedComponentId
-        ? UIL_CLASSES.active
-        : '';
+        ? UIL_CLASSES.active.trim()
+        : null;
     const overlayClass = isOverlayPlacement(item)
-        ? UIL_CLASSES.overlay
-        : '';
-    const label = EscapeHtml(SystemsComponentLabel(item.componentId));
-    const safeId = EscapeHtml(item.componentId);
-    const safeSlot = EscapeHtml(item.slot);
-    return [
-        `<button type="button" class="uil-comp-chip${activeClass}${overlayClass}"`,
-        ` data-uil-pick="${safeId}" title="${safeSlot}">${label}</button>`,
-    ].join('');
+        ? UIL_CLASSES.overlay.trim()
+        : null;
+    return ButtonHtml({
+        label: SystemsComponentLabel(item.componentId),
+        variant: ClassNames('uil-comp-chip', activeClass, overlayClass),
+        title: item.slot,
+        data: { 'uil-pick': item.componentId },
+    });
 }
 
 function syncUnderlayTokens(frame)
@@ -313,35 +346,46 @@ function renderCanvas(host)
         || item.componentId === uilState.selectedComponentId);
 
     const safeAreaHtml = uilState.showSafeArea
-        ? '<div class="uil-safe-area"></div>'
-        : '';
-    const compStripHtml = placements
-        .map(compChipHtml)
-        .join('');
+        ? DivHtml({ className: 'uil-safe-area' })
+        : SYS_TOKENS.empty;
+    const compStrip = placements.map(compChipHtml);
     const zoomKey = uilState.zoomMode === ZOOM_MODES.fit
         ? 'uiLayout.toolbar.zoomFit'
         : 'uiLayout.toolbar.zoomStd';
-    const zoomLabel = EscapeHtml(SystemsText(zoomKey));
     const canvasStyle = `width:${viewW}px;height:${viewH}px`;
-    host.innerHTML = `
-        <div class="uil-canvas-frame">
-            <div class="uil-canvas" style="${canvasStyle}" data-scale="${scale}">
-                ${underlayFrameHtml(bp, scale)}
-                ${safeAreaHtml}
-                <div class="uil-guide-v" id="uil-guide-v"></div>
-                <div class="uil-guide-h" id="uil-guide-h"></div>
-            </div>
-            <div class="uil-comp-strip">
-                ${compStripHtml}
-            </div>
-        </div>
-        <div class="uil-zoom-bar">
-            <span>${zoomPct}%</span>
-            <button id="uil-zoom-toggle" class="uil-zoom-btn" type="button">
-                ${zoomLabel}
-            </button>
-        </div>
-    `;
+    host.innerHTML = JoinHtml([
+        DivHtml({
+            className: 'uil-canvas-frame',
+            content: [
+                DivHtml({
+                    className: 'uil-canvas',
+                    style: canvasStyle,
+                    data: { scale },
+                    content: [
+                        underlayFrameHtml(bp, scale),
+                        safeAreaHtml,
+                        DivHtml({ id: 'uil-guide-v', className: 'uil-guide-v' }),
+                        DivHtml({ id: 'uil-guide-h', className: 'uil-guide-h' }),
+                    ],
+                }),
+                DivHtml({
+                    className: 'uil-comp-strip',
+                    content: compStrip,
+                }),
+            ],
+        }),
+        DivHtml({
+            className: 'uil-zoom-bar',
+            content: [
+                SpanHtml({ content: `${zoomPct}%` }),
+                ButtonHtml({
+                    id: 'uil-zoom-toggle',
+                    label: SystemsText(zoomKey),
+                    variant: 'uil-zoom-btn',
+                }),
+            ],
+        }),
+    ]);
     host.querySelectorAll('[data-uil-pick]').forEach(btn =>
     {
         btn.addEventListener('click', () =>
@@ -410,21 +454,26 @@ function renderCanvas(host)
         const showSlot = boxW >= CANVAS_CFG.slotLabelMinBoxWidthPx;
         const showMock = boxH >= CANVAS_CFG.previewTextMinBoxHeightPx;
         const slotHtml = showSlot
-            ? `<span class="uil-box-slot">${EscapeHtml(item.slot)}</span>`
-            : '';
-        const mockText = EscapeHtml(MOCK_PREVIEW[item.componentId] || dims);
+            ? SpanHtml({ className: 'uil-box-slot', content: EscapeHtml(item.slot) })
+            : SYS_TOKENS.empty;
+        const mockText = MOCK_PREVIEW[item.componentId] || dims;
         const mockHtml = showMock
-            ? `<div class="uil-box-preview">${mockText}</div>`
-            : '';
-        const resizeTip = EscapeHtml(SystemsText('uiLayout.toolbar.resizeTip'));
-        box.innerHTML = `
-            <div class="uil-box-head">
-                <span class="uil-box-name">${EscapeHtml(compLabel)}</span>
-                ${slotHtml}
-            </div>
-            ${mockHtml}
-            <div class="uil-resize-handle" title="${resizeTip}"></div>
-        `;
+            ? DivHtml({ className: 'uil-box-preview', content: EscapeHtml(mockText) })
+            : SYS_TOKENS.empty;
+        box.innerHTML = JoinHtml([
+            DivHtml({
+                className: 'uil-box-head',
+                content: [
+                    SpanHtml({ className: 'uil-box-name', content: EscapeHtml(compLabel) }),
+                    slotHtml,
+                ],
+            }),
+            mockHtml,
+            DivHtml({
+                className: 'uil-resize-handle',
+                title: SystemsText('uiLayout.toolbar.resizeTip'),
+            }),
+        ]);
 
         box.addEventListener('pointerdown', event =>
         {
@@ -550,8 +599,7 @@ function renderInspectorRight(host)
         : null;
     if (!item)
     {
-        const emptyText = EscapeHtml(SystemsText('uiLayout.inspector.emptyState'));
-        host.innerHTML = `<p class="studio-muted">${emptyText}</p>`;
+        host.innerHTML = MutedTextHtml({ text: SystemsText('uiLayout.inspector.emptyState') });
         return;
     }
     const compDef = uilState.api.exportState().components?.[item.componentId];
@@ -562,124 +610,154 @@ function renderInspectorRight(host)
         ? eventPairs.join(', ')
         : noneLabel;
     const visRule = compDef?.viewModel?.visibility?.query || noneLabel;
-    const compDisplay = EscapeHtml(SystemsComponentLabel(item.componentId));
+    const compDisplay = SystemsComponentLabel(item.componentId);
     const badgeClass = item.hasOverride
         ? SYS_CHROME.badgeWarnClass
         : SYS_CHROME.badgeOkClass;
     const badgeText = item.hasOverride
         ? SystemsText('uiLayout.inspector.overrideBadge', { breakpoint: bp.id })
         : SystemsText('uiLayout.inspector.defaultBadge');
-    const anchorOptionsHtml = UI_ANCHORS
-        .map(anchor => SystemsOptionHtml(anchor, anchor, anchor === item.anchor))
-        .join('');
-    const visChecked = item.visible
-        ? SYS_CHROME.attrChecked
-        : '';
-    const alignLeft = EscapeHtml(SystemsText('uiLayout.inspector.alignLeft'));
-    const centerXLabel = EscapeHtml(SystemsText('uiLayout.inspector.centerX'));
-    const alignRight = EscapeHtml(SystemsText('uiLayout.inspector.alignRight'));
-    const zUpLabel = EscapeHtml(
-        SystemsText('uiLayout.inspector.zUp', { step: CANVAS_CFG.zStep }),
+    const anchorOptionsHtml = JoinHtml(
+        UI_ANCHORS.map(anchor => SystemsOptionHtml(anchor, anchor, anchor === item.anchor)),
     );
-    const zDownLabel = EscapeHtml(
-        SystemsText('uiLayout.inspector.zDown', { step: CANVAS_CFG.zStep }),
-    );
-    const slotLabel = EscapeHtml(SystemsText('uiLayout.inspector.slotLabel'));
-    const anchorLabel = EscapeHtml(SystemsText('uiLayout.inspector.anchorLabel'));
-    const xLabel = EscapeHtml(SystemsText('uiLayout.inspector.xLabel'));
-    const yLabel = EscapeHtml(SystemsText('uiLayout.inspector.yLabel'));
-    const widthLabel = EscapeHtml(SystemsText('uiLayout.inspector.widthLabel'));
-    const heightLabel = EscapeHtml(SystemsText('uiLayout.inspector.heightLabel'));
-    const zIndexLabel = EscapeHtml(SystemsText('uiLayout.inspector.zIndexLabel'));
-    const paddingLabel = EscapeHtml(SystemsText('uiLayout.inspector.paddingLabel'));
-    const visibleOn = EscapeHtml(
-        SystemsText('uiLayout.inspector.visibleOn', { label: bp.label }),
-    );
-    const whenLabel = EscapeHtml(SystemsText('uiLayout.inspector.whenLabel'));
-    const whenPh = EscapeHtml(SystemsText('uiLayout.inspector.whenPlaceholder'));
-    const visContractLabel = EscapeHtml(SystemsText('uiLayout.inspector.visibilityContract'));
-    const cmdEventsLabel = EscapeHtml(SystemsText('uiLayout.inspector.commandEvents'));
+    const inspectorFields = [
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.slotLabel'),
+            control: InputHtml({
+                id: 'uil-f-slot',
+                type: INPUT_TYPES.text,
+                value: item.slot,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.anchorLabel'),
+            control: SelectHtml({ id: 'uil-f-anchor', optionsHtml: anchorOptionsHtml }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.xLabel'),
+            control: InputHtml({
+                id: 'uil-f-x',
+                type: INPUT_TYPES.number,
+                value: item.x,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.yLabel'),
+            control: InputHtml({
+                id: 'uil-f-y',
+                type: INPUT_TYPES.number,
+                value: item.y,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.widthLabel'),
+            control: InputHtml({
+                id: 'uil-f-w',
+                type: INPUT_TYPES.number,
+                min: CANVAS_CFG.minWidthPx,
+                value: item.width,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.heightLabel'),
+            control: InputHtml({
+                id: 'uil-f-h',
+                type: INPUT_TYPES.number,
+                min: CANVAS_CFG.minHeightPx,
+                value: item.height,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.zIndexLabel'),
+            control: InputHtml({
+                id: 'uil-f-z',
+                type: INPUT_TYPES.number,
+                value: item.zIndex,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.paddingLabel'),
+            control: InputHtml({
+                id: 'uil-f-pad',
+                type: INPUT_TYPES.number,
+                min: CANVAS_CFG.minZIndex,
+                value: item.padding,
+            }),
+        }),
+        DivHtml({
+            className: ClassNames(COMP_CLS.field, COMP_CLS.fieldWide),
+            content: CheckboxHtml({
+                id: 'uil-f-vis',
+                checked: Boolean(item.visible),
+                label: SystemsText('uiLayout.inspector.visibleOn', { label: bp.label }),
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('uiLayout.inspector.whenLabel'),
+            wide: SYS_FLAGS.yes,
+            control: InputHtml({
+                id: 'uil-f-when',
+                type: INPUT_TYPES.text,
+                value: item.when || SYS_TOKENS.empty,
+                placeholder: SystemsText('uiLayout.inspector.whenPlaceholder'),
+            }),
+        }),
+    ];
 
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${compDisplay} (${EscapeHtml(bp.label)})</h3>
-            <span class="sys-badge ${badgeClass}">${EscapeHtml(badgeText)}</span>
-        </div>
-        <div class="sys-toolbar-group" style="margin-bottom:6px">
-            <button id="uil-al-left" class="s-btn s-btn-sm" type="button">${alignLeft}</button>
-            <button id="uil-al-cx" class="s-btn s-btn-sm" type="button">${centerXLabel}</button>
-            <button id="uil-al-right" class="s-btn s-btn-sm" type="button">${alignRight}</button>
-            <button id="uil-z-up" class="s-btn s-btn-sm" type="button">${zUpLabel}</button>
-            <button id="uil-z-down" class="s-btn s-btn-sm" type="button">${zDownLabel}</button>
-        </div>
-        <div class="sys-form-grid">
-            <div class="sys-field">
-                <label>${slotLabel}</label>
-                <input id="uil-f-slot" type="text" value="${EscapeHtml(item.slot)}" />
-            </div>
-            <div class="sys-field">
-                <label>${anchorLabel}</label>
-                <select id="uil-f-anchor">${anchorOptionsHtml}</select>
-            </div>
-            <div class="sys-field">
-                <label>${xLabel}</label>
-                <input id="uil-f-x" type="number" value="${item.x}" />
-            </div>
-            <div class="sys-field">
-                <label>${yLabel}</label>
-                <input id="uil-f-y" type="number" value="${item.y}" />
-            </div>
-            <div class="sys-field">
-                <label>${widthLabel}</label>
-                <input
-                    id="uil-f-w"
-                    type="number"
-                    min="${CANVAS_CFG.minWidthPx}"
-                    value="${item.width}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${heightLabel}</label>
-                <input
-                    id="uil-f-h"
-                    type="number"
-                    min="${CANVAS_CFG.minHeightPx}"
-                    value="${item.height}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${zIndexLabel}</label>
-                <input id="uil-f-z" type="number" value="${item.zIndex}" />
-            </div>
-            <div class="sys-field">
-                <label>${paddingLabel}</label>
-                <input
-                    id="uil-f-pad"
-                    type="number"
-                    min="${CANVAS_CFG.minZIndex}"
-                    value="${item.padding}"
-                />
-            </div>
-            <div class="sys-field is-wide">
-                <label class="studio-check">
-                    <input id="uil-f-vis" type="checkbox"${visChecked} /> ${visibleOn}
-                </label>
-            </div>
-            <div class="sys-field is-wide">
-                <label>${whenLabel}</label>
-                <input
-                    id="uil-f-when"
-                    type="text"
-                    value="${EscapeHtml(item.when || SYS_TOKENS.empty)}"
-                    placeholder="${whenPh}"
-                />
-            </div>
-        </div>
-        <div style="font-size:0.76rem;margin-top:8px" class="studio-muted">
-            <div><strong>${visContractLabel}</strong> ${EscapeHtml(visRule)}</div>
-            <div><strong>${cmdEventsLabel}</strong> ${EscapeHtml(eventsText)}</div>
-        </div>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: `${compDisplay} (${bp.label})`,
+            actions: BadgeHtml({ label: badgeText, tone: badgeClass }),
+        }),
+        ToolbarGroupHtml({
+            style: 'margin-bottom:6px',
+            items: [
+                ButtonHtml({
+                    id: 'uil-al-left',
+                    label: SystemsText('uiLayout.inspector.alignLeft'),
+                }),
+                ButtonHtml({
+                    id: 'uil-al-cx',
+                    label: SystemsText('uiLayout.inspector.centerX'),
+                }),
+                ButtonHtml({
+                    id: 'uil-al-right',
+                    label: SystemsText('uiLayout.inspector.alignRight'),
+                }),
+                ButtonHtml({
+                    id: 'uil-z-up',
+                    label: SystemsText('uiLayout.inspector.zUp', { step: CANVAS_CFG.zStep }),
+                }),
+                ButtonHtml({
+                    id: 'uil-z-down',
+                    label: SystemsText('uiLayout.inspector.zDown', { step: CANVAS_CFG.zStep }),
+                }),
+            ],
+        }),
+        FormGridHtml({ fields: inspectorFields }),
+        DivHtml({
+            className: COMP_CLS.muted,
+            style: 'font-size:0.76rem;margin-top:8px',
+            content: [
+                DivHtml({
+                    content: [
+                        StrongHtml({
+                            text: SystemsText('uiLayout.inspector.visibilityContract'),
+                        }),
+                        ' ',
+                        EscapeHtml(visRule),
+                    ],
+                }),
+                DivHtml({
+                    content: [
+                        StrongHtml({ text: SystemsText('uiLayout.inspector.commandEvents') }),
+                        ' ',
+                        EscapeHtml(eventsText),
+                    ],
+                }),
+            ],
+        }),
+    ]);
 
     const placeUpdate = patch => uilState.api.place(
         uilState.screenId,
@@ -759,56 +837,57 @@ function renderInspectorRight(host)
 
 function hudTokenInputHtml(def, value)
 {
-    const safeName = EscapeHtml(def.name);
     if (def.type === uiLayoutConfig.keywordTokenType && Array.isArray(def.values))
     {
-        const defaultOpt = EscapeHtml(
-            SystemsText('uiLayout.hudTokens.defaultOption', { value: def.default }),
-        );
-        const optionsHtml = def.values
-            .map(opt => SystemsOptionHtml(opt, opt, value === opt))
-            .join('');
-        return [
-            `<select class="uil-tok-input" data-token="${safeName}">`,
-            `<option value="">${defaultOpt}</option>`,
+        const optionsHtml = JoinHtml([
+            OptionHtml({
+                value: SYS_TOKENS.empty,
+                label: SystemsText('uiLayout.hudTokens.defaultOption', { value: def.default }),
+            }),
+            ...def.values.map(opt => SystemsOptionHtml(opt, opt, value === opt)),
+        ]);
+        return SelectHtml({
+            className: 'uil-tok-input',
+            data: { token: def.name },
             optionsHtml,
-            '</select>',
-        ].join('');
+        });
     }
-    const placeholder = EscapeHtml(
-        SystemsText('uiLayout.hudTokens.defaultPlaceholder', { value: def.default }),
-    );
-    return [
-        `<input class="uil-tok-input" type="text" data-token="${safeName}"`,
-        ` value="${EscapeHtml(value)}" placeholder="${placeholder}" />`,
-    ].join('');
+    return InputHtml({
+        className: 'uil-tok-input',
+        type: INPUT_TYPES.text,
+        data: { token: def.name },
+        value,
+        placeholder: SystemsText('uiLayout.hudTokens.defaultPlaceholder', { value: def.default }),
+    });
 }
 
 function hudTokenRowHtml(def, value)
 {
-    const safeName = EscapeHtml(def.name);
-    const disabledAttr = value
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const clearTip = EscapeHtml(SystemsText('uiLayout.hudTokens.clearTip'));
-    const clearGlyph = EscapeHtml(SystemsText('uiLayout.hudTokens.clearGlyph'));
-    return `
-        <div class="uil-token-row">
-            <div class="uil-token-meta">
-                <code>${safeName}</code>
-                <span class="studio-muted">${EscapeHtml(def.type)}</span>
-            </div>
-            <div class="uil-token-ctrl">
-                ${hudTokenInputHtml(def, value)}
-                <button
-                    class="s-btn s-btn-sm uil-tok-clear"
-                    type="button"
-                    data-token="${safeName}"
-                    title="${clearTip}"${disabledAttr}
-                >${clearGlyph}</button>
-            </div>
-        </div>
-    `;
+    return DivHtml({
+        className: 'uil-token-row',
+        content: [
+            DivHtml({
+                className: 'uil-token-meta',
+                content: [
+                    CodeInlineHtml(def.name),
+                    MutedTextHtml({ text: def.type, inline: SYS_FLAGS.yes }),
+                ],
+            }),
+            DivHtml({
+                className: 'uil-token-ctrl',
+                content: [
+                    hudTokenInputHtml(def, value),
+                    ButtonHtml({
+                        label: SystemsText('uiLayout.hudTokens.clearGlyph'),
+                        className: 'uil-tok-clear',
+                        data: { token: def.name },
+                        title: SystemsText('uiLayout.hudTokens.clearTip'),
+                        disabled: !value,
+                    }),
+                ],
+            }),
+        ],
+    });
 }
 
 function renderHudTokensRight(host)
@@ -818,41 +897,41 @@ function renderHudTokensRight(host)
     const defs = exported.hudTokenDefs || [];
     const tokens = uilState.api.getHudTokens(uilState.breakpoint);
     const overrideCount = Object.keys(tokens).length;
-    const heading = EscapeHtml(
-        SystemsText('uiLayout.hudTokens.heading', { label: bp.label }),
-    );
-    const badgeText = EscapeHtml(
-        SystemsText('uiLayout.hudTokens.overrideCount', { count: overrideCount }),
-    );
-    const resetLabel = EscapeHtml(
-        SystemsText('uiLayout.hudTokens.resetButton', { breakpoint: bp.id }),
-    );
-    const descHtml = SystemsText(
-        'uiLayout.hudTokens.description',
-        { breakpoint: EscapeHtml(bp.id) },
-    );
-    const emptyText = EscapeHtml(SystemsText('uiLayout.hudTokens.unavailable'));
     const listHtml = defs.length
-        ? defs.map(def => hudTokenRowHtml(def, tokens[def.name] ?? '')).join('')
-        : `<p class="studio-muted">${emptyText}</p>`;
+        ? defs.map(def => hudTokenRowHtml(def, tokens[def.name] ?? SYS_TOKENS.empty))
+        : MutedTextHtml({ text: SystemsText('uiLayout.hudTokens.unavailable') });
 
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${heading}</h3>
-            <div class="sys-toolbar-group">
-                <span class="sys-badge is-ok">${badgeText}</span>
-                <button id="uil-hud-reset" class="s-btn s-btn-sm" type="button">
-                    ${resetLabel}
-                </button>
-            </div>
-        </div>
-        <p class="studio-muted" style="font-size:0.75rem;margin:0 0 8px">
-            ${descHtml}
-        </p>
-        <div class="uil-token-list">
-            ${listHtml}
-        </div>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: SystemsText('uiLayout.hudTokens.heading', { label: bp.label }),
+            actions: ToolbarGroupHtml({
+                items: [
+                    BadgeHtml({
+                        label: SystemsText(
+                            'uiLayout.hudTokens.overrideCount',
+                            { count: overrideCount },
+                        ),
+                        tone: SYS_CHROME.badgeOkClass,
+                    }),
+                    ButtonHtml({
+                        id: 'uil-hud-reset',
+                        label: SystemsText(
+                            'uiLayout.hudTokens.resetButton',
+                            { breakpoint: bp.id },
+                        ),
+                    }),
+                ],
+            }),
+        }),
+        MutedTextHtml({
+            html: SystemsText('uiLayout.hudTokens.description', { breakpoint: EscapeHtml(bp.id) }),
+            style: 'font-size:0.75rem;margin:0 0 8px',
+        }),
+        DivHtml({
+            className: 'uil-token-list',
+            content: listHtml,
+        }),
+    ]);
 
     host.querySelector('#uil-hud-reset')?.addEventListener('click', () =>
     {
@@ -926,8 +1005,6 @@ function renderJsonRight(host)
                 : fullState.screenLayouts;
     const text = JSON.stringify(targetObj || {}, null, SYS_NUMS.jsonIndent);
 
-    const jsonHeading = EscapeHtml(SystemsText('uiLayout.json.heading'));
-    const applyLabel = EscapeHtml(SystemsText('uiLayout.json.applyButton'));
     const codeBoxStyle = [
         'width:100%',
         'font-family:monospace',
@@ -939,22 +1016,37 @@ function renderJsonRight(host)
         'padding:8px',
         'box-sizing:border-box',
     ].join(';');
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${jsonHeading}</h3>
-            <select id="uil-json-scope" class="rb-inline-input">
-                ${jsonScopeOptionsHtml()}
-            </select>
-        </div>
-        <textarea id="uil-json-text" rows="${CANVAS_CFG.jsonEditorRows}"
-            style="${codeBoxStyle}">${EscapeHtml(text)}</textarea>
-        <div class="sys-toolbar-group" style="margin-top:6px">
-            <button id="uil-json-apply" class="s-btn s-btn-sm s-btn-primary" type="button">
-                ${applyLabel}
-            </button>
-        </div>
-        <div id="uil-json-err" class="studio-muted" style="color:#f5a3a3;font-size:0.78rem"></div>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: SystemsText('uiLayout.json.heading'),
+            actions: SelectHtml({
+                id: 'uil-json-scope',
+                className: COMP_CLS.inlineInput,
+                optionsHtml: jsonScopeOptionsHtml(),
+            }),
+        }),
+        TextareaHtml({
+            id: 'uil-json-text',
+            rows: CANVAS_CFG.jsonEditorRows,
+            style: codeBoxStyle,
+            value: text,
+        }),
+        ToolbarGroupHtml({
+            style: 'margin-top:6px',
+            items: [
+                ButtonHtml({
+                    id: 'uil-json-apply',
+                    label: SystemsText('uiLayout.json.applyButton'),
+                    variant: BTN_VARIANTS.primary,
+                }),
+            ],
+        }),
+        DivHtml({
+            id: 'uil-json-err',
+            className: COMP_CLS.muted,
+            style: 'color:#f5a3a3;font-size:0.78rem',
+        }),
+    ]);
     host.querySelector('#uil-json-scope').addEventListener('change', e =>
     {
         uilState.jsonScope = e.target.value;
@@ -1011,13 +1103,6 @@ function renderJsonRight(host)
 
 function renderApiRight(host)
 {
-    const apiHeading = EscapeHtml(SystemsText('uiLayout.api.heading'));
-    const methodsHint = SystemsText('uiLayout.api.methodsHint');
-    const runLabel = EscapeHtml(SystemsText('uiLayout.api.runButton'));
-    const sampleLabel = EscapeHtml(SystemsText('uiLayout.api.samplePatchButton'));
-    const outputText = EscapeHtml(
-        uilState.apiOutput || SystemsText('uiLayout.api.emptyOutput'),
-    );
     const scriptStyle = [
         'width:100%',
         'font-family:monospace',
@@ -1038,21 +1123,36 @@ function renderApiRight(host)
         'max-height:180px',
         'margin:0',
     ].join(';');
-    host.innerHTML = `
-        <div class="sys-pane-head"><h3>${apiHeading}</h3></div>
-        <p class="studio-muted" style="font-size:0.78rem;margin:0">${methodsHint}</p>
-        <textarea id="uil-api-script" rows="${CANVAS_CFG.apiScriptRows}"
-            style="${scriptStyle}">${EscapeHtml(uilState.apiScript)}</textarea>
-        <div class="sys-toolbar-group">
-            <button id="uil-api-run" class="s-btn s-btn-sm s-btn-primary" type="button">
-                ${runLabel}
-            </button>
-            <button id="uil-api-patch" class="s-btn s-btn-sm" type="button">
-                ${sampleLabel}
-            </button>
-        </div>
-        <pre style="${preStyle}">${outputText}</pre>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({ heading: SystemsText('uiLayout.api.heading') }),
+        MutedTextHtml({
+            html: SystemsText('uiLayout.api.methodsHint'),
+            style: 'font-size:0.78rem;margin:0',
+        }),
+        TextareaHtml({
+            id: 'uil-api-script',
+            rows: CANVAS_CFG.apiScriptRows,
+            style: scriptStyle,
+            value: uilState.apiScript,
+        }),
+        ToolbarGroupHtml({
+            items: [
+                ButtonHtml({
+                    id: 'uil-api-run',
+                    label: SystemsText('uiLayout.api.runButton'),
+                    variant: BTN_VARIANTS.primary,
+                }),
+                ButtonHtml({
+                    id: 'uil-api-patch',
+                    label: SystemsText('uiLayout.api.samplePatchButton'),
+                }),
+            ],
+        }),
+        CodeBlockHtml({
+            style: preStyle,
+            content: uilState.apiOutput || SystemsText('uiLayout.api.emptyOutput'),
+        }),
+    ]);
     host.querySelector('#uil-api-patch').addEventListener('click', () =>
     {
         const sampleCompId = uilState.selectedComponentId
@@ -1093,48 +1193,50 @@ function renderDiffRight(host)
 {
     const validation = uilState.api.validate();
     const diffs = uilState.api.diff();
-    const diffHeading = EscapeHtml(SystemsText('uiLayout.diff.heading'));
     const badgeClass = validation.ok
         ? SYS_CHROME.badgeOkClass
         : SYS_CHROME.badgeErrClass;
     const badgeLabel = validation.ok
         ? SystemsText('uiLayout.diff.validBadge')
         : SystemsText('uiLayout.diff.errorCountBadge', { count: validation.errors.length });
-    const zeroErrors = EscapeHtml(SystemsText('uiLayout.diff.zeroErrorsHint'));
-    const noDiffs = EscapeHtml(SystemsText('uiLayout.diff.noDiffs'));
-    const errorItemsHtml = validation.errors
-        .map(err => `<li>${EscapeHtml(err)}</li>`)
-        .join('');
     const errorsHtml = validation.errors.length
-        ? `<ul style="color:#f5a3a3;font-size:0.78rem">${errorItemsHtml}</ul>`
-        : `<p class="studio-muted" style="font-size:0.78rem;margin:0">${zeroErrors}</p>`;
-    const diffListHtml = diffs.length
-        ? diffs
-            .map(item =>
-            {
-                const label = EscapeHtml(item.label);
-                const snippet = EscapeHtml(
-                    item.after.slice(SYS_NUMS.zero, uiLayoutConfig.defaults.diffSnippetChars),
-                );
-                return [
-                    '<div class="sys-diff-file">',
-                    `<strong>${label}</strong>`,
-                    `<div class="sys-diff-entry">${snippet}</div>`,
-                    '</div>',
-                ].join('');
-            })
-            .join('')
-        : `<span class="studio-muted">${noDiffs}</span>`;
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${diffHeading}</h3>
-            <span class="sys-badge ${badgeClass}">${EscapeHtml(badgeLabel)}</span>
-        </div>
-        ${errorsHtml}
-        <div class="sys-diff-list" style="margin-top:8px">
-            ${diffListHtml}
-        </div>
-    `;
+        ? ListHtml({
+            style: 'color:#f5a3a3;font-size:0.78rem',
+            items: validation.errors.map(err => ListRowHtml({ content: EscapeHtml(err) })),
+        })
+        : MutedTextHtml({
+            text: SystemsText('uiLayout.diff.zeroErrorsHint'),
+            style: 'font-size:0.78rem;margin:0',
+        });
+    const diffItems = diffs.length
+        ? diffs.map(item => DivHtml({
+            className: COMP_CLS.diffFile,
+            content: [
+                StrongHtml({ text: item.label }),
+                DivHtml({
+                    className: COMP_CLS.diffEntry,
+                    content: EscapeHtml(
+                        item.after.slice(SYS_NUMS.zero, uiLayoutConfig.defaults.diffSnippetChars),
+                    ),
+                }),
+            ],
+        }))
+        : MutedTextHtml({
+            text: SystemsText('uiLayout.diff.noDiffs'),
+            inline: SYS_FLAGS.yes,
+        });
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: SystemsText('uiLayout.diff.heading'),
+            actions: BadgeHtml({ label: badgeLabel, tone: badgeClass }),
+        }),
+        errorsHtml,
+        DivHtml({
+            className: COMP_CLS.diffList,
+            style: 'margin-top:8px',
+            content: diffItems,
+        }),
+    ]);
 }
 
 function rightTabButtonsHtml(diffCount)
@@ -1205,67 +1307,68 @@ export async function RenderUiLayoutStudio()
         canUndo: uilState.api.canUndo(),
         canRedo: uilState.api.canRedo(),
     });
-    const resetAllDisabled = diffCount
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const saveDisabled = uilState.writable && validation.ok
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const resetBpLabel = EscapeHtml(SystemsText('uiLayout.toolbar.resetBp'));
-    const resetBpTip = EscapeHtml(SystemsText('uiLayout.toolbar.resetBpTip'));
-    const resetAllLabel = EscapeHtml(SystemsText('uiLayout.toolbar.resetAll'));
-    const resetAllTip = EscapeHtml(SystemsText('uiLayout.toolbar.resetAllTip'));
-    const saveLabel = EscapeHtml(SystemsText('uiLayout.toolbar.saveValidate'));
-
-    root.innerHTML = `
-        <div class="sys-studio">
-            <div class="sys-toolbar">
-                <div class="sys-toolbar-group">
-                    <select id="uil-screen" class="rb-inline-input">
-                        ${screenOptionsHtml}
-                    </select>
-                    <select id="uil-bp" class="rb-inline-input">
-                        ${bpOptionsHtml}
-                    </select>
-                    ${snapHtml}
-                    ${safeHtml}
-                    ${underlayCheckboxHtml()}
-                    ${overlaysHtml}
-                    <span class="sys-badge ${validClass}">${EscapeHtml(validText)}</span>
-                </div>
-                <div class="sys-toolbar-group">
-                    ${SystemsFocusButtonHtml('uil-focus')}
-                    ${historyHtml}
-                    <button
-                        id="uil-reset-bp"
-                        class="s-btn s-btn-sm"
-                        type="button"
-                        title="${resetBpTip}"
-                    >${resetBpLabel}</button>
-                    <button
-                        id="uil-reset-all"
-                        class="s-btn s-btn-sm"
-                        type="button"
-                        title="${resetAllTip}"${resetAllDisabled}
-                    >${resetAllLabel}</button>
-                    <button
-                        id="uil-save"
-                        class="s-btn s-btn-sm s-btn-primary"
-                        type="button"${saveDisabled}
-                    >${saveLabel}</button>
-                </div>
-            </div>
-            <div class="sys-grid-2 uil-layout-grid">
-                <div class="uil-stage-wrap" id="uil-canvas-host"></div>
-                <div class="sys-pane">
-                    <div class="sys-subtabs" style="margin-bottom:4px">
-                        ${rightTabButtonsHtml(diffCount)}
-                    </div>
-                    <div id="uil-right-body"></div>
-                </div>
-            </div>
-        </div>
-    `;
+    root.innerHTML = StudioShellHtml({
+        toolbar: [
+            ToolbarGroupHtml({
+                items: [
+                    SelectHtml({
+                        id: 'uil-screen',
+                        className: COMP_CLS.inlineInput,
+                        optionsHtml: screenOptionsHtml,
+                    }),
+                    SelectHtml({
+                        id: 'uil-bp',
+                        className: COMP_CLS.inlineInput,
+                        optionsHtml: bpOptionsHtml,
+                    }),
+                    snapHtml,
+                    safeHtml,
+                    underlayCheckboxHtml(),
+                    overlaysHtml,
+                    BadgeHtml({ label: validText, tone: validClass }),
+                ],
+            }),
+            ToolbarGroupHtml({
+                items: [
+                    SystemsFocusButtonHtml('uil-focus'),
+                    historyHtml,
+                    ButtonHtml({
+                        id: 'uil-reset-bp',
+                        label: SystemsText('uiLayout.toolbar.resetBp'),
+                        title: SystemsText('uiLayout.toolbar.resetBpTip'),
+                    }),
+                    ButtonHtml({
+                        id: 'uil-reset-all',
+                        label: SystemsText('uiLayout.toolbar.resetAll'),
+                        title: SystemsText('uiLayout.toolbar.resetAllTip'),
+                        disabled: !diffCount,
+                    }),
+                    ButtonHtml({
+                        id: 'uil-save',
+                        label: SystemsText('uiLayout.toolbar.saveValidate'),
+                        variant: BTN_VARIANTS.primary,
+                        disabled: !(uilState.writable && validation.ok),
+                    }),
+                ],
+            }),
+        ],
+        body: SplitLayoutHtml({
+            className: ClassNames(COMP_CLS.grid2, 'uil-layout-grid'),
+            panes: [
+                DivHtml({ id: 'uil-canvas-host', className: 'uil-stage-wrap' }),
+                PaneHtml({
+                    content: [
+                        DivHtml({
+                            className: COMP_CLS.subtabs,
+                            style: 'margin-bottom:4px',
+                            content: rightTabButtonsHtml(diffCount),
+                        }),
+                        DivHtml({ id: 'uil-right-body' }),
+                    ],
+                }),
+            ],
+        }),
+    });
 
     root.querySelector('#uil-focus').addEventListener('click', () =>
     {

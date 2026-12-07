@@ -15,7 +15,8 @@
   },
   "extensions": {
     "json": ".json",
-    "csv": ".csv"
+    "csv": ".csv",
+    "html": ".html"
   },
   "prefixes": {
     "ignoredFile": "_",
@@ -94,7 +95,8 @@
     "moduleGearDefaults": "engine/modules/gear/defaults.json",
     "moduleRewardsDefaults": "engine/modules/rewards/defaults.json",
     "uiCommands": "engine/ui/commands.json",
-    "uiScreenLayouts": "content/config/ui/presentation/screenLayouts.json"
+    "uiScreenLayouts": "content/config/ui/presentation/screenLayouts.json",
+    "studioPartialsRegistry": "tools/score-studio/studio/kit/partials/partials.generated.json"
   },
   "folders": {
     "sourceCards": "content/source/cards",
@@ -105,7 +107,8 @@
     "uiHudLayoutDir": "content/hud-layout",
     "uiConfigRoot": "content/config/ui",
     "migrationBackupsDir": ".studio-projects/backups",
-    "featuresDir": "/features/"
+    "featuresDir": "/features/",
+    "studioPartialsDir": "tools/score-studio/studio/kit/partials"
   },
   "groups": {
     "actEnemyFiles": [

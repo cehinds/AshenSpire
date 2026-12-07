@@ -34,6 +34,40 @@ import {
     SystemsFocusButtonHtml,
     ToggleSystemsFocus,
 } from './kit/systemsFocus.js';
+import compConfig from './kit/components/components.json' with { type: 'json' };
+import {
+    BadgeHtml,
+    ButtonHtml,
+    CodeInlineHtml,
+    DivHtml,
+    FieldHtml,
+    FormGridHtml,
+    InputHtml,
+    JoinHtml,
+    ListHtml,
+    ListRowHtml,
+    MutedTextHtml,
+    OptionHtml,
+    PaneHeadHtml,
+    PaneHtml,
+    SelectHtml,
+    SpanHtml,
+    SplitLayoutHtml,
+    StatCardHtml,
+    StatCardsGridHtml,
+    StrongHtml,
+    StudioShellHtml,
+    TableCellHtml,
+    TableHtml,
+    TableRowHtml,
+    ToolbarGroupHtml,
+} from './kit/components/index.js';
+
+const {
+    classes: COMP_CLS,
+    inputTypes: INPUT_TYPES,
+    buttonVariants: BTN_VARIANTS,
+} = compConfig;
 
 const ATTR_PANEL = Object.freeze(systemsConfig.panels.attributes);
 const {
@@ -324,25 +358,31 @@ async function saveToRepo()
 
 function renderListPane(host)
 {
-    const heading = EscapeHtml(
-        SystemsText('attributes.list.heading', { count: attrState.attributes.length }),
-    );
-    const newLabel = EscapeHtml(SystemsText('attributes.list.newButton'));
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${heading}</h3>
-            <button id="attr-btn-add" class="s-btn s-btn-sm s-btn-primary" type="button">
-                ${newLabel}
-            </button>
-        </div>
-        <div id="attr-list-items" class="sys-card-list"></div>
-    `;
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: SystemsText(
+                'attributes.list.heading',
+                { count: attrState.attributes.length },
+            ),
+            actions: ButtonHtml({
+                id: 'attr-btn-add',
+                label: SystemsText('attributes.list.newButton'),
+                variant: BTN_VARIANTS.primary,
+            }),
+        }),
+        DivHtml({
+            id: 'attr-list-items',
+            className: COMP_CLS.cardList,
+        }),
+    ]);
     const listNode = host.querySelector('#attr-list-items');
-    attrState.attributes.forEach((attr, index) =>
+    attrState.attributes.forEach((attr) =>
     {
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `sys-list-item${attr.id === attrState.selectedId ? ' is-selected' : ''}`;
+        btn.type = INPUT_TYPES.button;
+        btn.className = attr.id === attrState.selectedId
+            ? `${COMP_CLS.listItem} ${COMP_CLS.listItemSelected}`
+            : COMP_CLS.listItem;
         const triggerCount = Array.isArray(attr.triggeredRules)
             ? attr.triggeredRules.length
             : ZERO_COUNT;
@@ -350,23 +390,43 @@ function renderListPane(host)
         const ruleKey = triggerCount > attributeMigrationConfig.orderStep
             ? 'attributes.list.rulePlural'
             : 'attributes.list.ruleSingular';
-        const ruleBadgeText = EscapeHtml(SystemsText(ruleKey, { count: triggerCount }));
         const triggerBadge = triggerCount
-            ? `<span class="sys-badge ${SYS_CHROME.badgeOkClass}">${ruleBadgeText}</span>`
-            : '';
-        btn.innerHTML = `
-            <span style="display:flex;align-items:center;gap:8px;min-width:0">
-                <span class="sys-swatch" style="background:${swatchColor}"></span>
-                <span>
-                    <strong>${EscapeHtml(attr.label)}</strong>
-                    <span class="studio-muted">(${EscapeHtml(attr.shortLabel)})</span>
-                </span>
-            </span>
-            <span style="display:flex;align-items:center;gap:4px">
-                ${triggerBadge}
-                <span class="studio-muted">#${attr.order}</span>
-            </span>
-        `;
+            ? BadgeHtml({
+                label: SystemsText(ruleKey, { count: triggerCount }),
+                tone: SYS_CHROME.badgeOkClass,
+            })
+            : SYS_TOKENS.empty;
+        btn.innerHTML = JoinHtml([
+            SpanHtml({
+                style: 'display:flex;align-items:center;gap:8px;min-width:0',
+                content: [
+                    SpanHtml({
+                        className: COMP_CLS.swatch,
+                        style: `background:${swatchColor}`,
+                    }),
+                    SpanHtml({
+                        content: [
+                            StrongHtml({ text: attr.label }),
+                            ' ',
+                            MutedTextHtml({
+                                text: `(${attr.shortLabel})`,
+                                inline: SYS_FLAGS.yes,
+                            }),
+                        ],
+                    }),
+                ],
+            }),
+            SpanHtml({
+                style: 'display:flex;align-items:center;gap:4px',
+                content: [
+                    triggerBadge,
+                    MutedTextHtml({
+                        text: `#${attr.order}`,
+                        inline: SYS_FLAGS.yes,
+                    }),
+                ],
+            }),
+        ]);
         btn.addEventListener('click', () =>
         {
             attrState.selectedId = attr.id;
@@ -403,114 +463,112 @@ function renderEditorPane(host)
     const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
     if (!selected)
     {
-        const emptyMsg = EscapeHtml(SystemsText('attributes.editor.emptyState'));
-        host.innerHTML = `<p class="studio-muted">${emptyMsg}</p>`;
+        host.innerHTML = MutedTextHtml({ text: SystemsText('attributes.editor.emptyState') });
         return;
     }
     const idx = attrState.attributes.indexOf(selected);
-    const upDisabled = idx <= ZERO_COUNT
-        ? SYS_CHROME.attrDisabled
-        : '';
-    const downDisabled = idx >= attrState.attributes.length - attributeMigrationConfig.orderStep
-        ? SYS_CHROME.attrDisabled
-        : '';
-    const delDisabled = attrState.attributes.length <= attributeMigrationConfig.minMappingRows
-        ? SYS_CHROME.attrDisabled
-        : '';
-    const upLabel = EscapeHtml(SystemsText('common.up'));
-    const downLabel = EscapeHtml(SystemsText('common.down'));
-    const removeLabel = EscapeHtml(SystemsText('common.remove'));
-    const idLabel = EscapeHtml(SystemsText('attributes.editor.attributeId'));
-    const nameLabel = EscapeHtml(SystemsText('attributes.editor.displayName'));
-    const shortLabel = EscapeHtml(SystemsText('attributes.editor.shortLabel'));
-    const startLabel = EscapeHtml(SystemsText('attributes.editor.startingValue'));
-    const iconLabel = EscapeHtml(SystemsText('attributes.editor.iconKey'));
-    const iconPh = EscapeHtml(SystemsText('attributes.editor.iconPlaceholder'));
-    const colorLabel = EscapeHtml(SystemsText('attributes.editor.color'));
-    const senseLabel = EscapeHtml(SystemsText('attributes.editor.tooltipSense'));
-    const formulasHead = EscapeHtml(SystemsText('attributes.editor.formulasHeading'));
-    const triggersHead = EscapeHtml(SystemsText('attributes.editor.triggersHeading'));
-    const startVal = EscapeHtml(selected.startingValue ?? attributeMigrationConfig.startingValue);
+    const upDisabled = idx <= ZERO_COUNT;
+    const downDisabled = idx >= attrState.attributes.length - attributeMigrationConfig.orderStep;
+    const delDisabled = attrState.attributes.length <= attributeMigrationConfig.minMappingRows;
+    const startVal = selected.startingValue ?? attributeMigrationConfig.startingValue;
     const defaultColor = attributeMigrationConfig.palette[attributeMigrationConfig.firstSliceIndex];
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${EscapeHtml(selected.label)} (${EscapeHtml(selected.shortLabel)})</h3>
-            <div class="sys-toolbar-group">
-                <button id="attr-move-up" class="s-btn s-btn-sm" type="button"${upDisabled}>
-                    ${upLabel}
-                </button>
-                <button id="attr-move-down" class="s-btn s-btn-sm" type="button"${downDisabled}>
-                    ${downLabel}
-                </button>
-                <button id="attr-delete" class="s-btn s-btn-sm" type="button"${delDisabled}>
-                    ${removeLabel}
-                </button>
-            </div>
-        </div>
-        <div class="sys-form-grid">
-            <div class="sys-field">
-                <label>${idLabel}</label>
-                <input id="attr-edit-id" type="text" value="${EscapeHtml(selected.id)}" />
-            </div>
-            <div class="sys-field">
-                <label>${nameLabel}</label>
-                <input id="attr-edit-label" type="text" value="${EscapeHtml(selected.label)}" />
-            </div>
-            <div class="sys-field">
-                <label>${shortLabel}</label>
-                <input
-                    id="attr-edit-short"
-                    type="text"
-                    value="${EscapeHtml(selected.shortLabel)}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${startLabel}</label>
-                <input
-                    id="attr-edit-start"
-                    type="number"
-                    min="${ATTR_BOUNDS.startingMin}"
-                    max="${ATTR_BOUNDS.startingMax}"
-                    value="${startVal}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${iconLabel}</label>
-                <input
-                    id="attr-edit-icon"
-                    type="text"
-                    value="${EscapeHtml(selected.icon || SYS_TOKENS.empty)}"
-                    placeholder="${iconPh}"
-                />
-            </div>
-            <div class="sys-field">
-                <label>${colorLabel}</label>
-                <input
-                    id="attr-edit-color"
-                    type="color"
-                    value="${EscapeHtml(selected.color || defaultColor)}"
-                />
-            </div>
-            <div class="sys-field is-wide">
-                <label>${senseLabel}</label>
-                <input
-                    id="attr-edit-sense"
-                    type="text"
-                    value="${EscapeHtml(selected.sense || SYS_TOKENS.empty)}"
-                />
-            </div>
-        </div>
-
-        <div class="sys-pane-head" style="margin-top:8px">
-            <h3>${formulasHead}</h3>
-        </div>
-        <div id="attr-formulas-wrap"></div>
-
-        <div class="sys-pane-head" style="margin-top:8px">
-            <h3>${triggersHead}</h3>
-        </div>
-        <div id="attr-triggers-wrap"></div>
-    `;
+    const editorFields = [
+        FieldHtml({
+            label: SystemsText('attributes.editor.attributeId'),
+            control: InputHtml({
+                id: 'attr-edit-id',
+                type: INPUT_TYPES.text,
+                value: selected.id,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.displayName'),
+            control: InputHtml({
+                id: 'attr-edit-label',
+                type: INPUT_TYPES.text,
+                value: selected.label,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.shortLabel'),
+            control: InputHtml({
+                id: 'attr-edit-short',
+                type: INPUT_TYPES.text,
+                value: selected.shortLabel,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.startingValue'),
+            control: InputHtml({
+                id: 'attr-edit-start',
+                type: INPUT_TYPES.number,
+                min: ATTR_BOUNDS.startingMin,
+                max: ATTR_BOUNDS.startingMax,
+                value: startVal,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.iconKey'),
+            control: InputHtml({
+                id: 'attr-edit-icon',
+                type: INPUT_TYPES.text,
+                value: selected.icon || SYS_TOKENS.empty,
+                placeholder: SystemsText('attributes.editor.iconPlaceholder'),
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.color'),
+            control: InputHtml({
+                id: 'attr-edit-color',
+                type: INPUT_TYPES.color,
+                value: selected.color || defaultColor,
+            }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.tooltipSense'),
+            wide: SYS_FLAGS.yes,
+            control: InputHtml({
+                id: 'attr-edit-sense',
+                type: INPUT_TYPES.text,
+                value: selected.sense || SYS_TOKENS.empty,
+            }),
+        }),
+    ];
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: `${selected.label} (${selected.shortLabel})`,
+            actions: ToolbarGroupHtml({
+                items: [
+                    ButtonHtml({
+                        id: 'attr-move-up',
+                        label: SystemsText('common.up'),
+                        disabled: upDisabled,
+                    }),
+                    ButtonHtml({
+                        id: 'attr-move-down',
+                        label: SystemsText('common.down'),
+                        disabled: downDisabled,
+                    }),
+                    ButtonHtml({
+                        id: 'attr-delete',
+                        label: SystemsText('common.remove'),
+                        disabled: delDisabled,
+                    }),
+                ],
+            }),
+        }),
+        FormGridHtml({ fields: editorFields }),
+        PaneHeadHtml({
+            heading: SystemsText('attributes.editor.formulasHeading'),
+            style: 'margin-top:8px',
+        }),
+        DivHtml({ id: 'attr-formulas-wrap' }),
+        PaneHeadHtml({
+            heading: SystemsText('attributes.editor.triggersHeading'),
+            style: 'margin-top:8px',
+        }),
+        DivHtml({ id: 'attr-triggers-wrap' }),
+    ]);
 
     host.querySelector('#attr-move-up')?.addEventListener('click', () =>
     {
@@ -753,136 +811,130 @@ function renderEditorPane(host)
 function renderFormulaTable(host)
 {
     const rules = attrState.derivedStatRules?.rules || {};
-    const table = document.createElement('table');
-    table.className = 'sys-table';
-    const headerAttrs = attrState.attributes
-        .map(attr => `<th>${EscapeHtml(attr.shortLabel)}</th>`)
-        .join('');
-    const colStat = EscapeHtml(SystemsText('attributes.formulas.colDerivedStat'));
-    const colBase = EscapeHtml(SystemsText('attributes.formulas.colBase'));
-    const colLvl = EscapeHtml(SystemsText('attributes.formulas.colPerLevel'));
-    const colRound = EscapeHtml(SystemsText('attributes.formulas.colRound'));
-    const colMin = EscapeHtml(SystemsText('attributes.formulas.colMin'));
-    const colMax = EscapeHtml(SystemsText('attributes.formulas.colMax'));
-    table.innerHTML = `
-        <thead>
-            <tr>
-                <th>${colStat}</th>
-                <th>${colBase}</th>
-                ${headerAttrs}
-                <th>${colLvl}</th>
-                <th>${colRound}</th>
-                <th>${colMin}</th>
-                <th>${colMax}</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    `;
-    const tbody = table.querySelector('tbody');
-    for (const meta of DERIVED_ROW_LABELS)
+    const headers = [
+        SystemsText('attributes.formulas.colDerivedStat'),
+        SystemsText('attributes.formulas.colBase'),
+        ...attrState.attributes.map(attr => attr.shortLabel),
+        SystemsText('attributes.formulas.colPerLevel'),
+        SystemsText('attributes.formulas.colRound'),
+        SystemsText('attributes.formulas.colMin'),
+        SystemsText('attributes.formulas.colMax'),
+    ];
+    const rowsHtml = DERIVED_ROW_LABELS.map(meta =>
     {
         const row = rules[meta.id] || { base: SYS_NUMS.zero, perLevel: SYS_NUMS.zero };
-        const tr = document.createElement('tr');
-        const attrCells = attrState.attributes
-            .map(attr =>
-            {
-                const val = row[attr.id] ?? SYS_NUMS.zero;
-                return (
-                    `<td><input type="number" step="${ATTR_BOUNDS.formulaWeightStep}"`
-                    + ` min="${ATTR_BOUNDS.formulaWeightMin}"`
-                    + ` data-stat="${meta.id}" data-key="${attr.id}" value="${val}" /></td>`
-                );
-            })
-            .join(SYS_TOKENS.empty);
         const rounding = row.rounding || ATTR_DEFAULTS.defaultRounding;
-        const roundOpt = mode =>
+        const cells = [
+            TableCellHtml({ html: StrongHtml({ text: meta.label }) }),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.number,
+                    step: ATTR_BOUNDS.formulaIntStep,
+                    min: ATTR_BOUNDS.formulaIntMin,
+                    value: row.base ?? SYS_NUMS.zero,
+                    data: { stat: meta.id, key: DERIVED_KEYS.base },
+                }),
+            }),
+            ...attrState.attributes.map(attr => TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.number,
+                    step: ATTR_BOUNDS.formulaWeightStep,
+                    min: ATTR_BOUNDS.formulaWeightMin,
+                    value: row[attr.id] ?? SYS_NUMS.zero,
+                    data: { stat: meta.id, key: attr.id },
+                }),
+            })),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.number,
+                    step: ATTR_BOUNDS.formulaWeightStep,
+                    min: ATTR_BOUNDS.formulaWeightMin,
+                    value: row.perLevel ?? SYS_NUMS.zero,
+                    data: { stat: meta.id, key: DERIVED_KEYS.perLevel },
+                }),
+            }),
+            TableCellHtml({
+                html: SelectHtml({
+                    data: { stat: meta.id, key: DERIVED_KEYS.rounding },
+                    options: ATTR_DEFAULTS.roundingModes.map(mode => ({
+                        value: mode,
+                        label: mode,
+                        selected: rounding === mode,
+                    })),
+                }),
+            }),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.number,
+                    step: ATTR_BOUNDS.formulaIntStep,
+                    min: ATTR_BOUNDS.formulaIntMin,
+                    placeholder: '-',
+                    value: row.min ?? SYS_TOKENS.empty,
+                    data: { stat: meta.id, key: DERIVED_KEYS.min },
+                }),
+            }),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.number,
+                    step: ATTR_BOUNDS.formulaIntStep,
+                    min: ATTR_BOUNDS.formulaIntMin,
+                    placeholder: '-',
+                    value: row.max ?? SYS_TOKENS.empty,
+                    data: { stat: meta.id, key: DERIVED_KEYS.max },
+                }),
+            }),
+        ];
+        return TableRowHtml({ cells });
+    });
+    host.innerHTML = TableHtml({ headers, rows: rowsHtml });
+    host.querySelectorAll('input, select').forEach(control =>
+    {
+        control.addEventListener('change', () =>
         {
-            const selAttr = rounding === mode ? SYS_CHROME.attrSelected : SYS_TOKENS.empty;
-            return `<option value="${mode}"${selAttr}>${mode}</option>`;
-        };
-        tr.innerHTML = `
-            <td><strong>${EscapeHtml(meta.label)}</strong></td>
-            <td>
-                <input type="number" step="${ATTR_BOUNDS.formulaIntStep}"
-                    min="${ATTR_BOUNDS.formulaIntMin}"
-                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.base}"
-                    value="${row.base ?? SYS_NUMS.zero}" />
-            </td>
-            ${attrCells}
-            <td>
-                <input type="number" step="${ATTR_BOUNDS.formulaWeightStep}"
-                    min="${ATTR_BOUNDS.formulaWeightMin}"
-                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.perLevel}"
-                    value="${row.perLevel ?? SYS_NUMS.zero}" />
-            </td>
-            <td>
-                <select data-stat="${meta.id}" data-key="${DERIVED_KEYS.rounding}">
-                    ${ATTR_DEFAULTS.roundingModes.map(roundOpt).join(SYS_TOKENS.empty)}
-                </select>
-            </td>
-            <td>
-                <input type="number" step="${ATTR_BOUNDS.formulaIntStep}"
-                    min="${ATTR_BOUNDS.formulaIntMin}" placeholder="-"
-                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.min}"
-                    value="${row.min ?? SYS_TOKENS.empty}" />
-            </td>
-            <td>
-                <input type="number" step="${ATTR_BOUNDS.formulaIntStep}"
-                    min="${ATTR_BOUNDS.formulaIntMin}" placeholder="-"
-                    data-stat="${meta.id}" data-key="${DERIVED_KEYS.max}"
-                    value="${row.max ?? SYS_TOKENS.empty}" />
-            </td>
-        `;
-        tr.querySelectorAll('input, select').forEach(control =>
-        {
-            control.addEventListener('change', () =>
+            pushUndo();
+            const statId = control.dataset.stat;
+            attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
+            attrState.derivedStatRules.rules ||= {};
+            attrState.derivedStatRules.rules[statId] ||= {
+                base: SYS_NUMS.zero,
+                perLevel: SYS_NUMS.zero,
+            };
+            const targetRow = attrState.derivedStatRules.rules[statId];
+            const key = control.dataset.key;
+            if (key === DERIVED_KEYS.rounding)
             {
-                pushUndo();
-                attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
-                attrState.derivedStatRules.rules ||= {};
-                attrState.derivedStatRules.rules[meta.id] ||= {
-                    base: SYS_NUMS.zero,
-                    perLevel: SYS_NUMS.zero,
-                };
-                const targetRow = attrState.derivedStatRules.rules[meta.id];
-                const key = control.dataset.key;
-                if (key === DERIVED_KEYS.rounding)
+                targetRow.rounding = control.value;
+            }
+            else if (key === DERIVED_KEYS.min || key === DERIVED_KEYS.max)
+            {
+                if (control.value === SYS_TOKENS.empty)
                 {
-                    targetRow.rounding = control.value;
-                }
-                else if (key === DERIVED_KEYS.min || key === DERIVED_KEYS.max)
-                {
-                    if (control.value === SYS_TOKENS.empty)
-                    {
-                        delete targetRow[key];
-                    }
-                    else
-                    {
-                        targetRow[key] = Number(control.value);
-                    }
+                    delete targetRow[key];
                 }
                 else
                 {
-                    const val = Number(control.value) || SYS_NUMS.zero;
-                    if (key === DERIVED_KEYS.base || key === DERIVED_KEYS.perLevel)
-                    {
-                        targetRow[key] = val;
-                    }
-                    else if (val === SYS_NUMS.zero)
-                    {
-                        delete targetRow[key];
-                    }
-                    else
-                    {
-                        targetRow[key] = val;
-                    }
+                    targetRow[key] = Number(control.value);
                 }
-                RenderAttributesStudio();
-            });
+            }
+            else
+            {
+                const val = Number(control.value) || SYS_NUMS.zero;
+                if (key === DERIVED_KEYS.base || key === DERIVED_KEYS.perLevel)
+                {
+                    targetRow[key] = val;
+                }
+                else if (val === SYS_NUMS.zero)
+                {
+                    delete targetRow[key];
+                }
+                else
+                {
+                    targetRow[key] = val;
+                }
+            }
+            RenderAttributesStudio();
         });
-        tbody.append(tr);
-    }
-    host.replaceChildren(table);
+    });
 }
 
 function renderCalculatorPane(host)
@@ -891,25 +943,23 @@ function renderCalculatorPane(host)
     const attrSliders = attrState.attributes.map(attr =>
     {
         const val = attrState.calcAttrs[attr.id] ?? SYS_NUMS.one;
-        const safeLabel = EscapeHtml(attr.label);
-        const safeShort = EscapeHtml(attr.shortLabel);
-        const safeId = EscapeHtml(attr.id);
-        return `
-            <div class="sys-field">
-                <label>${safeLabel} (${safeShort}): <strong>${val}</strong></label>
-                <input
-                    type="range"
-                    min="${ATTR_BOUNDS.calcAttrMin}"
-                    max="${ATTR_BOUNDS.calcAttrMax}"
-                    step="${ATTR_BOUNDS.calcAttrStep}"
-                    data-calc-attr="${safeId}"
-                    value="${val}"
-                />
-            </div>
-        `;
-    }).join('');
+        return FieldHtml({
+            labelHtml: JoinHtml([
+                EscapeHtml(`${attr.label} (${attr.shortLabel}): `),
+                StrongHtml({ text: String(val) }),
+            ]),
+            control: InputHtml({
+                type: INPUT_TYPES.range,
+                min: ATTR_BOUNDS.calcAttrMin,
+                max: ATTR_BOUNDS.calcAttrMax,
+                step: ATTR_BOUNDS.calcAttrStep,
+                value: val,
+                data: { 'calc-attr': attr.id },
+            }),
+        });
+    });
 
-    const cardsHtml = DERIVED_ROW_LABELS.map(meta =>
+    const cards = DERIVED_ROW_LABELS.map(meta =>
     {
         const row = resolvedRuleRow(attrState.derivedStatRules, meta.id, attrState.calcClass);
         const receipt = row
@@ -933,14 +983,12 @@ function renderCalculatorPane(host)
             termParts.push(`+${receipt.levelBonus} lvl`);
         }
         const formulaText = `${receipt.base}${termParts.length ? ` ${termParts.join(' ')}` : ''}`;
-        return `
-            <div class="sys-stat-card">
-                <span class="stat-label">${EscapeHtml(meta.label)}</span>
-                <span class="stat-value">${receipt.value}</span>
-                <span class="stat-formula">${EscapeHtml(formulaText)}</span>
-            </div>
-        `;
-    }).join('');
+        return StatCardHtml({
+            label: meta.label,
+            value: receipt.value,
+            formula: formulaText,
+        });
+    });
 
     const triggerLines = attrState.attributes.flatMap(attr =>
         (attr.triggeredRules || [])
@@ -957,62 +1005,71 @@ function renderCalculatorPane(host)
                 const scaled = Math.floor(statTerm + (action.flat ?? SYS_NUMS.zero));
                 const cardTypeHint = rule.if?.cardType
                     ? ` (${EscapeHtml(rule.if.cardType)})`
-                    : '';
-                return (
-                    `<li><strong>${EscapeHtml(attr.label)}</strong>: `
-                    + `When <code>${EscapeHtml(rule.when)}</code>${cardTypeHint} `
-                    + `-> <code>${EscapeHtml(action.op)}</code> <strong>${scaled}</strong></li>`
-                );
+                    : SYS_TOKENS.empty;
+                return ListRowHtml({
+                    content: [
+                        StrongHtml({ text: attr.label }),
+                        ': When ',
+                        CodeInlineHtml(rule.when),
+                        cardTypeHint,
+                        ' -> ',
+                        CodeInlineHtml(action.op),
+                        ' ',
+                        StrongHtml({ text: String(scaled) }),
+                    ],
+                });
             }),
     );
 
-    const calcHeading = EscapeHtml(SystemsText('attributes.calculator.heading'));
-    const classLabel = EscapeHtml(SystemsText('attributes.calculator.classLabel'));
-    const levelLabel = EscapeHtml(SystemsText('attributes.calculator.levelLabel'));
-    const activeRulesHead = EscapeHtml(SystemsText('attributes.calculator.activeRulesHeading'));
-    const noRulesMsg = EscapeHtml(SystemsText('attributes.calculator.noTriggeredRules'));
-    const classOptionsHtml = CLASS_IDS
-        .map(cls =>
-        {
-            const selAttr = cls === attrState.calcClass
-                ? SYS_CHROME.attrSelected
-                : '';
-            return `<option value="${cls}"${selAttr}>${cls}</option>`;
-        })
-        .join('');
     const rulesListHtml = triggerLines.length
-        ? `<ul style="margin:0;padding-left:18px;font-size:0.8rem">${triggerLines.join('')}</ul>`
-        : `<p class="studio-muted" style="margin:0;font-size:0.8rem">${noRulesMsg}</p>`;
+        ? ListHtml({
+            items: triggerLines,
+            style: 'margin:0;padding-left:18px;font-size:0.8rem',
+        })
+        : MutedTextHtml({
+            text: SystemsText('attributes.calculator.noTriggeredRules'),
+            style: 'margin:0;font-size:0.8rem',
+        });
 
-    host.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${calcHeading}</h3>
-        </div>
-        <div class="sys-form-grid">
-            <div class="sys-field">
-                <label>${classLabel}</label>
-                <select id="attr-calc-class">
-                    ${classOptionsHtml}
-                </select>
-            </div>
-            <div class="sys-field">
-                <label>${levelLabel} <strong>${attrState.calcLevel}</strong></label>
-                <input
-                    id="attr-calc-level"
-                    type="range"
-                    min="${ATTR_BOUNDS.calcLevelMin}"
-                    max="${ATTR_BOUNDS.calcLevelMax}"
-                    value="${attrState.calcLevel}"
-                />
-            </div>
-            ${attrSliders}
-        </div>
-        <div class="sys-stat-cards">${cardsHtml}</div>
-        <div class="sys-pane-head" style="margin-top:6px">
-            <h3>${activeRulesHead}</h3>
-        </div>
-        ${rulesListHtml}
-    `;
+    const calcFields = [
+        FieldHtml({
+            label: SystemsText('attributes.calculator.classLabel'),
+            control: SelectHtml({
+                id: 'attr-calc-class',
+                options: CLASS_IDS.map(cls => ({
+                    value: cls,
+                    label: cls,
+                    selected: cls === attrState.calcClass,
+                })),
+            }),
+        }),
+        FieldHtml({
+            labelHtml: JoinHtml([
+                EscapeHtml(SystemsText('attributes.calculator.levelLabel')),
+                ' ',
+                StrongHtml({ text: String(attrState.calcLevel) }),
+            ]),
+            control: InputHtml({
+                id: 'attr-calc-level',
+                type: INPUT_TYPES.range,
+                min: ATTR_BOUNDS.calcLevelMin,
+                max: ATTR_BOUNDS.calcLevelMax,
+                value: attrState.calcLevel,
+            }),
+        }),
+        ...attrSliders,
+    ];
+
+    host.innerHTML = JoinHtml([
+        PaneHeadHtml({ heading: SystemsText('attributes.calculator.heading') }),
+        FormGridHtml({ fields: calcFields }),
+        StatCardsGridHtml({ cards }),
+        PaneHeadHtml({
+            heading: SystemsText('attributes.calculator.activeRulesHeading'),
+            style: 'margin-top:6px',
+        }),
+        rulesListHtml,
+    ]);
 
     host.querySelector('#attr-calc-class')?.addEventListener('change', event =>
     {
@@ -1063,18 +1120,19 @@ function openMigrationWizard()
 function migrationPolicyOptionsHtml(selectedPolicy)
 {
     const recSuffix = SystemsText('migrationWizard.recommendedSuffix');
-    return MERGE_POLICIES
-        .map(policy =>
+    return JoinHtml(
+        MERGE_POLICIES.map(policy =>
         {
-            const selectedAttr = selectedPolicy === policy
-                ? ' selected'
-                : '';
             const suffix = policy === attributeMigrationConfig.defaultPolicy
                 ? recSuffix
-                : '';
-            return `<option value="${policy}"${selectedAttr}>${policy}${suffix}</option>`;
-        })
-        .join('');
+                : SYS_TOKENS.empty;
+            return OptionHtml({
+                value: policy,
+                label: `${policy}${suffix}`,
+                selected: selectedPolicy === policy,
+            });
+        }),
+    );
 }
 
 function migrationRowHtml(
@@ -1091,69 +1149,62 @@ function migrationRowHtml(
         .slice(SYS_NUMS.zero, shortLen)
         .toUpperCase();
     const shortLabel = row.shortLabel || targetMeta.shortLabel || fallbackShort;
-    const fromText = EscapeHtml((row.from || []).join(attributeMigrationConfig.sourceJoinSeparator));
-    const toText = EscapeHtml(row.to || SYS_TOKENS.empty);
-    const srcPh = EscapeHtml(SystemsText('migrationWizard.placeholders.sources'));
-    const toPh = EscapeHtml(SystemsText('migrationWizard.placeholders.targetId'));
-    const namePh = EscapeHtml(SystemsText('migrationWizard.placeholders.name'));
-    const shortPh = EscapeHtml(SystemsText('migrationWizard.placeholders.short'));
-    const delAttr = disableDelete
-        ? ' disabled'
-        : '';
-    const delGlyph = EscapeHtml(SystemsText('migrationWizard.removeGlyph'));
-    return `
-        <tr>
-            <td>
-                <input
-                    data-mig-from="${index}"
-                    type="text"
-                    value="${fromText}"
-                    placeholder="${srcPh}"
-                    style="width:150px"
-                />
-            </td>
-            <td>-></td>
-            <td>
-                <input
-                    data-mig-to="${index}"
-                    type="text"
-                    value="${toText}"
-                    placeholder="${toPh}"
-                    style="width:96px"
-                />
-            </td>
-            <td>
-                <input
-                    data-mig-label="${index}"
-                    type="text"
-                    value="${EscapeHtml(label)}"
-                    placeholder="${namePh}"
-                    style="width:104px"
-                />
-            </td>
-            <td>
-                <input
-                    data-mig-short="${index}"
-                    type="text"
-                    value="${EscapeHtml(shortLabel)}"
-                    placeholder="${shortPh}"
-                    style="width:54px"
-                />
-            </td>
-            <td>
-                <select data-mig-policy="${index}">
-                    ${migrationPolicyOptionsHtml(row.policy)}
-                </select>
-            </td>
-            <td>
-                <button
-                    data-mig-del="${index}"
-                    class="s-btn s-btn-sm"
-                    type="button"${delAttr}
-                >${delGlyph}</button>
-            </td>
-        </tr>
-    `;
+    const fromText = (row.from || []).join(attributeMigrationConfig.sourceJoinSeparator);
+    const toText = row.to || SYS_TOKENS.empty;
+    return TableRowHtml({
+        cells: [
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.text,
+                    value: fromText,
+                    placeholder: SystemsText('migrationWizard.placeholders.sources'),
+                    style: 'width:150px',
+                    data: { 'mig-from': index },
+                }),
+            }),
+            TableCellHtml({ text: '->' }),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.text,
+                    value: toText,
+                    placeholder: SystemsText('migrationWizard.placeholders.targetId'),
+                    style: 'width:96px',
+                    data: { 'mig-to': index },
+                }),
+            }),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.text,
+                    value: label,
+                    placeholder: SystemsText('migrationWizard.placeholders.name'),
+                    style: 'width:104px',
+                    data: { 'mig-label': index },
+                }),
+            }),
+            TableCellHtml({
+                html: InputHtml({
+                    type: INPUT_TYPES.text,
+                    value: shortLabel,
+                    placeholder: SystemsText('migrationWizard.placeholders.short'),
+                    style: 'width:54px',
+                    data: { 'mig-short': index },
+                }),
+            }),
+            TableCellHtml({
+                html: SelectHtml({
+                    optionsHtml: migrationPolicyOptionsHtml(row.policy),
+                    data: { 'mig-policy': index },
+                }),
+            }),
+            TableCellHtml({
+                html: ButtonHtml({
+                    label: SystemsText('migrationWizard.removeGlyph'),
+                    disabled: disableDelete,
+                    data: { 'mig-del': index },
+                }),
+            }),
+        ],
+    });
 }
 
 function renderMigrationModal(modal)
@@ -1162,120 +1213,131 @@ function renderMigrationModal(modal)
     const preview = attrState.migrationPreview;
     const attrById = new Map((draft.newAttributes || []).map(attr => [attr.id, attr]));
     const disableDelete = draft.mappings.length <= SYS_NUMS.one;
-    const mappingRows = draft.mappings
-        .map((row, index) => migrationRowHtml(
-            row,
-            index,
-            attrById,
-            disableDelete,
-        ))
-        .join('');
-    const emptyPreviewText = SystemsText('migrationWizard.emptyPreview');
-    const emptyPreviewHtml = `<p class="studio-muted">${emptyPreviewText}</p>`;
+    const mappingRows = draft.mappings.map((row, index) => migrationRowHtml(
+        row,
+        index,
+        attrById,
+        disableDelete,
+    ));
+    const emptyPreviewHtml = MutedTextHtml({ text: SystemsText('migrationWizard.emptyPreview') });
     const renderChangeHtml = change =>
     {
-        const plural = change.changeCount > SYS_NUMS.one ? 's' : '';
+        const plural = change.changeCount > SYS_NUMS.one ? 's' : SYS_TOKENS.empty;
         const diffEntries = change.entries
             .slice(SYS_NUMS.zero, ATTR_DEFAULTS.diffEntryPreviewLimit)
-            .map(entry =>
-                `<div class="sys-diff-entry">${EscapeHtml(entry.label)}: `
-                + `${EscapeHtml(entry.before)} -> ${EscapeHtml(entry.after)}</div>`,
-            )
-            .join('');
-        return `
-            <div class="sys-diff-file">
-                <strong>${EscapeHtml(change.path)}</strong>
-                <span class="studio-muted">(${change.changeCount} change${plural})</span>
-                ${diffEntries}
-            </div>
-        `;
+            .map(entry => DivHtml({
+                className: COMP_CLS.diffEntry,
+                content: EscapeHtml(`${entry.label}: ${entry.before} -> ${entry.after}`),
+            }));
+        return DivHtml({
+            className: COMP_CLS.diffFile,
+            content: [
+                StrongHtml({ text: change.path }),
+                ' ',
+                MutedTextHtml({
+                    text: `(${change.changeCount} change${plural})`,
+                    inline: SYS_FLAGS.yes,
+                }),
+                ...diffEntries,
+            ],
+        });
     };
     const danglingCls = preview?.summary?.danglingCount === SYS_NUMS.zero
         ? SYS_CHROME.badgeOkClass
         : SYS_CHROME.badgeErrClass;
     const previewHtml = preview
-        ? `
-            <div class="sys-toolbar-group" style="margin:8px 0">
-                <span class="sys-badge is-ok">
-                    ${preview.summary.totalFilesChanged} files changed
-                </span>
-                <span class="sys-badge is-ok">
-                    ${preview.summary.totalEntriesChanged} entries updated
-                </span>
-                <span class="sys-badge ${danglingCls}">
-                    ${preview.summary.danglingCount} dangling legacy keys
-                </span>
-            </div>
-            <div class="sys-diff-list">
-                ${preview.changes.map(renderChangeHtml).join('')}
-            </div>
-        `
+        ? JoinHtml([
+            ToolbarGroupHtml({
+                style: 'margin:8px 0',
+                items: [
+                    BadgeHtml({
+                        label: `${preview.summary.totalFilesChanged} files changed`,
+                        tone: SYS_CHROME.badgeOkClass,
+                    }),
+                    BadgeHtml({
+                        label: `${preview.summary.totalEntriesChanged} entries updated`,
+                        tone: SYS_CHROME.badgeOkClass,
+                    }),
+                    BadgeHtml({
+                        label: `${preview.summary.danglingCount} dangling legacy keys`,
+                        tone: danglingCls,
+                    }),
+                ],
+            }),
+            DivHtml({
+                className: COMP_CLS.diffList,
+                content: preview.changes.map(renderChangeHtml),
+            }),
+        ])
         : emptyPreviewHtml;
-    const title = EscapeHtml(SystemsText('migrationWizard.title'));
-    const intro = EscapeHtml(SystemsText('migrationWizard.intro'));
-    const presetFiveToFour = EscapeHtml(SystemsText('migrationWizard.presetFiveToFour'));
-    const presetCurrent = EscapeHtml(SystemsText('migrationWizard.presetFromCurrent'));
-    const addMapping = EscapeHtml(SystemsText('migrationWizard.addMapping'));
-    const closeLabel = EscapeHtml(SystemsText('migrationWizard.close'));
-    const colSources = EscapeHtml(SystemsText('migrationWizard.columns.sources'));
-    const colTargetId = EscapeHtml(SystemsText('migrationWizard.columns.targetId'));
-    const colName = EscapeHtml(SystemsText('migrationWizard.columns.name'));
-    const colShort = EscapeHtml(SystemsText('migrationWizard.columns.short'));
-    const colPolicy = EscapeHtml(SystemsText('migrationWizard.columns.policy'));
-    const undoMigrationLabel = EscapeHtml(SystemsText('migrationWizard.undoLastMigration'));
     const restoreBtn = attrState.lastBackupId
-        ? `<button id="mig-restore" class="s-btn" type="button">${undoMigrationLabel}</button>`
-        : '';
-    const applyDisabled = preview
-        ? ''
-        : ' disabled';
+        ? ButtonHtml({
+            id: 'mig-restore',
+            label: SystemsText('migrationWizard.undoLastMigration'),
+            variant: BTN_VARIANTS.base,
+        })
+        : SYS_TOKENS.empty;
 
-    modal.innerHTML = `
-        <div class="sys-pane-head">
-            <h3>${title}</h3>
-            <div class="sys-toolbar-group">
-                <button id="mig-preset-5to4" class="s-btn s-btn-sm" type="button">
-                    ${presetFiveToFour}
-                </button>
-                <button id="mig-preset-current" class="s-btn s-btn-sm" type="button">
-                    ${presetCurrent}
-                </button>
-                <button id="mig-add-row" class="s-btn s-btn-sm" type="button">
-                    ${addMapping}
-                </button>
-                <button id="mig-close" class="s-btn s-btn-sm" type="button">
-                    ${closeLabel}
-                </button>
-            </div>
-        </div>
-        <p class="studio-muted" style="font-size:0.84rem;margin:6px 0">
-            ${intro}
-        </p>
-        <table class="sys-table">
-            <thead>
-                <tr>
-                    <th>${colSources}</th>
-                    <th></th>
-                    <th>${colTargetId}</th>
-                    <th>${colName}</th>
-                    <th>${colShort}</th>
-                    <th>${colPolicy}</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>${mappingRows}</tbody>
-        </table>
-        <div style="margin-top:10px">${previewHtml}</div>
-        <div class="sys-toolbar-group" style="margin-top:12px;justify-content:flex-end">
-            ${restoreBtn}
-            <button id="mig-preview" class="s-btn" type="button">
-                ${EscapeHtml(SystemsText('migrationWizard.previewDiff'))}
-            </button>
-            <button id="mig-apply" class="s-btn s-btn-primary" type="button"${applyDisabled}>
-                ${EscapeHtml(SystemsText('migrationWizard.applyMigration'))}
-            </button>
-        </div>
-    `;
+    modal.innerHTML = JoinHtml([
+        PaneHeadHtml({
+            heading: SystemsText('migrationWizard.title'),
+            actions: ToolbarGroupHtml({
+                items: [
+                    ButtonHtml({
+                        id: 'mig-preset-5to4',
+                        label: SystemsText('migrationWizard.presetFiveToFour'),
+                    }),
+                    ButtonHtml({
+                        id: 'mig-preset-current',
+                        label: SystemsText('migrationWizard.presetFromCurrent'),
+                    }),
+                    ButtonHtml({
+                        id: 'mig-add-row',
+                        label: SystemsText('migrationWizard.addMapping'),
+                    }),
+                    ButtonHtml({
+                        id: 'mig-close',
+                        label: SystemsText('migrationWizard.close'),
+                    }),
+                ],
+            }),
+        }),
+        MutedTextHtml({
+            text: SystemsText('migrationWizard.intro'),
+            style: 'font-size:0.84rem;margin:6px 0',
+        }),
+        TableHtml({
+            headers: [
+                SystemsText('migrationWizard.columns.sources'),
+                SYS_TOKENS.empty,
+                SystemsText('migrationWizard.columns.targetId'),
+                SystemsText('migrationWizard.columns.name'),
+                SystemsText('migrationWizard.columns.short'),
+                SystemsText('migrationWizard.columns.policy'),
+                SYS_TOKENS.empty,
+            ],
+            rows: mappingRows,
+        }),
+        DivHtml({ style: 'margin-top:10px', content: previewHtml }),
+        ToolbarGroupHtml({
+            style: 'margin-top:12px;justify-content:flex-end',
+            items: [
+                restoreBtn,
+                ButtonHtml({
+                    id: 'mig-preview',
+                    label: SystemsText('migrationWizard.previewDiff'),
+                    variant: BTN_VARIANTS.base,
+                }),
+                ButtonHtml({
+                    id: 'mig-apply',
+                    label: SystemsText('migrationWizard.applyMigration'),
+                    variant: BTN_VARIANTS.base,
+                    className: 's-btn-primary',
+                    disabled: !preview,
+                }),
+            ],
+        }),
+    ]);
 
     modal.querySelector('#mig-close').addEventListener('click', () => modal.close());
     modal.querySelector('#mig-preset-5to4').addEventListener('click', () =>
@@ -1500,49 +1562,45 @@ export async function RenderAttributesStudio()
         canUndo: attrState.undoStack.length > ZERO_COUNT,
         canRedo: attrState.redoStack.length > ZERO_COUNT,
     });
-    const revertDisabled = attrState.dirty
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const saveDisabled = attrState.writable
-        ? ''
-        : SYS_CHROME.attrDisabled;
-    const revertLabel = EscapeHtml(SystemsText('common.revert'));
-    const migrateLabel = EscapeHtml(SystemsText('attributes.migrateButton'));
-    const migrateTip = EscapeHtml(SystemsText('attributes.migrateTip'));
-    const saveLabel = EscapeHtml(SystemsText('common.saveRebuild'));
-
-    root.innerHTML = `
-        <div class="sys-studio">
-            <div class="sys-toolbar">
-                <div class="sys-toolbar-group">
-                    ${SystemsSyncBadgeHtml(attrState.dirty)}
-                    ${SystemsFocusButtonHtml('attr-focus')}
-                </div>
-                <div class="sys-toolbar-group">
-                    ${historyHtml}
-                    <button id="attr-revert" class="s-btn s-btn-sm" type="button"${revertDisabled}>
-                        ${revertLabel}
-                    </button>
-                    <button
-                        id="attr-open-wizard"
-                        class="s-btn s-btn-sm"
-                        type="button"
-                        title="${migrateTip}"
-                    >${migrateLabel}</button>
-                    <button
-                        id="attr-save"
-                        class="s-btn s-btn-sm s-btn-primary"
-                        type="button"${saveDisabled}
-                    >${saveLabel}</button>
-                </div>
-            </div>
-            <div class="sys-grid-3">
-                <div id="attr-pane-list" class="sys-pane"></div>
-                <div id="attr-pane-editor" class="sys-pane"></div>
-                <div id="attr-pane-calc" class="sys-pane"></div>
-            </div>
-        </div>
-    `;
+    root.innerHTML = StudioShellHtml({
+        toolbar: [
+            ToolbarGroupHtml({
+                items: [
+                    SystemsSyncBadgeHtml(attrState.dirty),
+                    SystemsFocusButtonHtml('attr-focus'),
+                ],
+            }),
+            ToolbarGroupHtml({
+                items: [
+                    historyHtml,
+                    ButtonHtml({
+                        id: 'attr-revert',
+                        label: SystemsText('common.revert'),
+                        disabled: !attrState.dirty,
+                    }),
+                    ButtonHtml({
+                        id: 'attr-open-wizard',
+                        label: SystemsText('attributes.migrateButton'),
+                        title: SystemsText('attributes.migrateTip'),
+                    }),
+                    ButtonHtml({
+                        id: 'attr-save',
+                        label: SystemsText('common.saveRebuild'),
+                        variant: BTN_VARIANTS.primary,
+                        disabled: !attrState.writable,
+                    }),
+                ],
+            }),
+        ],
+        body: SplitLayoutHtml({
+            className: COMP_CLS.grid3,
+            panes: [
+                PaneHtml({ id: 'attr-pane-list' }),
+                PaneHtml({ id: 'attr-pane-editor' }),
+                PaneHtml({ id: 'attr-pane-calc' }),
+            ],
+        }),
+    });
 
     root.querySelector('#attr-focus').addEventListener('click', () =>
     {
