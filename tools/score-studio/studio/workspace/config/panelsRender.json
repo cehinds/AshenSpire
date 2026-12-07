@@ -105,6 +105,7 @@
     "pin": ".pin",
     "ownPin": ":scope > .pin",
     "edgeTab": ".edge-tab",
+    "wellTab": ".well-tab",
     "backdrop": ".modal-backdrop",
     "titleControls": "button, input, select, textarea, a",
     "headControls": "button, input, select, label, a",
