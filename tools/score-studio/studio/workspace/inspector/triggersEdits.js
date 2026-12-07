@@ -3,6 +3,10 @@
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
 import { AddFeatureTo } from '../../cardFeatureEdits.js';
 import {
+    AttributeLabel,
+    DefaultAttributeId,
+} from '../../dynamicChoices.js';
+import {
     EffectiveCombatLimit,
     EffectiveTurnLimit,
     EventCardPreset,
@@ -52,6 +56,104 @@ function presetFor(eventId)
     return preset
         ? { if: structuredClone(preset) }
         : {};
+}
+
+/** 1-click trigger preset templates using dynamic attributes from attributes.json. */
+export function TriggerTemplateChoices()
+{
+    const attrId = DefaultAttributeId();
+    const attrName = attrId ? AttributeLabel(attrId) : 'Attribute';
+    return [
+        {
+            value: 'turnEndBlock',
+            label: 'End of turn → Gain 4 Block (1/turn)',
+            tip: 'When your turn ends: Gain 4 Block. Once per turn.',
+        },
+        {
+            value: 'cardPlayDraw',
+            label: 'On card played → Draw 1 (1/turn)',
+            tip: 'When you play a card: Draw 1. Once per turn.',
+        },
+        ...(attrId
+            ? [
+                {
+                    value: 'damageAttr',
+                    label: `On damage dealt → Gain +1 ${attrName} (2/combat)`,
+                    tip: `When you deal damage: Gain +1 ${attrName} for the fight. Up to 2 times per combat.`,
+                },
+            ]
+            : []),
+        {
+            value: 'blockCounter',
+            label: 'On block gained → Deal 4 Random Enemy (2/turn)',
+            tip: 'When you gain Block: Deal 4 damage to a random enemy. Up to 2 times per turn.',
+        },
+        {
+            value: 'turnStartMana',
+            label: 'Start of turn → Restore 1 Mana (Once/combat)',
+            tip: 'When your turn starts: Restore 1 Mana. Once per combat.',
+        },
+    ];
+}
+
+function buildTriggerTemplate(templateId)
+{
+    const attrId = DefaultAttributeId();
+    if (templateId === 'turnEndBlock')
+    {
+        return {
+            on: 'playerTurnEnd',
+            limitPerTurn: 1,
+            do: [{ op: 'block', target: 'self', amount: 4 }],
+        };
+    }
+    if (templateId === 'cardPlayDraw')
+    {
+        return {
+            on: 'cardPlayed',
+            limitPerTurn: 1,
+            do: [{ op: 'draw', amount: 1 }],
+        };
+    }
+    if (templateId === 'damageAttr' && attrId)
+    {
+        return {
+            on: 'damageDealt',
+            if: { p: 'actorIsOwner' },
+            limitPerCombat: 2,
+            do: [{ op: 'changeAttribute', target: 'self', attribute: attrId, amount: 1, thisTurn: false }],
+        };
+    }
+    if (templateId === 'blockCounter')
+    {
+        return {
+            on: 'blockGained',
+            limitPerTurn: 2,
+            do: [{ op: 'damage', target: 'randomEnemy', amount: 4 }],
+        };
+    }
+    if (templateId === 'turnStartMana')
+    {
+        return {
+            on: 'playerTurnStart',
+            once: true,
+            do: [{ op: 'restoreMana', target: 'self', amount: 1 }],
+        };
+    }
+    return null;
+}
+
+/** Appends a pre-configured trigger template to def.triggers; returns true if added. */
+export function AddTriggerTemplateTo(def, templateId)
+{
+    const entry = buildTriggerTemplate(templateId);
+    if (!entry)
+    {
+        return false;
+    }
+    def.triggers ||= [];
+    def.triggers.push(entry);
+    return true;
 }
 
 /** Adds a trigger on the event whose initial effect is the picked feature. */

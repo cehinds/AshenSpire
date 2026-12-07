@@ -354,3 +354,18 @@ test('TriggerRows emits contextual engine warnings with 1-click quick fixes', ()
     assert.ok(warnRow.warnings.some(w => w.code === 'missingAttribute'));
     assert.ok(warnRow.warnings.some(w => w.code === 'missingStance'));
 });
+
+test('TriggerTemplateChoices & AddTriggerTemplateTo stamp dynamic 1-click recipes', () =>
+{
+    const choices = edits.TriggerTemplateChoices();
+    assert.ok(choices.length >= 4);
+    const card = { id: 'fixture.tpl', effects: [] };
+    assert.equal(edits.AddTriggerTemplateTo(card, 'damageAttr'), true);
+    assert.equal(card.triggers.length, 1);
+    assert.equal(card.triggers[0].on, 'damageDealt');
+    assert.equal(card.triggers[0].limitPerCombat, 2);
+    assert.equal(card.triggers[0].do[0].op, 'changeAttribute');
+    assert.ok(card.triggers[0].do[0].attribute, 'uses dynamic first attribute');
+    assert.equal(edits.AddTriggerTemplateTo(card, 'blockCounter'), true);
+    assert.equal(card.triggers[1].do[0].target, 'randomEnemy');
+});

@@ -13,12 +13,14 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { StatusChoices } from './effectsViewModel.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { AddLink, MutedLine, ValueButton } from './inspectorUi.js';
+import { IsAutoText, SetAutoText } from './cardFieldEdits.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
     AddConditionPredicate,
     AddTagFilter,
     AddTriggerEffect,
+    AddTriggerTemplateTo,
     AddTriggerTo,
     ClampTriggerCount,
     DuplicateTriggerIn,
@@ -33,6 +35,7 @@ import {
     SetTriggerLimitCount,
     SetTriggerTarget,
     ToggleIfPredicateNegation,
+    TriggerTemplateChoices,
     UpdateIfPredicateField,
 } from './triggersEdits.js';
 import { TriggerEventChoices, TriggerRows } from './triggersModel.js';
@@ -1023,15 +1026,69 @@ function triggerBlock(binding, row, totalTriggers)
     return block;
 }
 
-function footerAddButton(binding)
+function openTemplatesPicker(anchor, binding)
 {
-    const button = ValueButton(
+    const choices = TriggerTemplateChoices();
+    ValuePicker(
+        anchor,
+        choices,
+        null,
+        (templateId) =>
+        {
+            const picked = choices.find((choice) => choice.value === templateId);
+            binding.edit((def) => AddTriggerTemplateTo(def, templateId));
+            binding.announce(triggerWords(wordIds.added, {
+                [tokens.name]: picked?.label || templateId,
+            }));
+        },
+        { placeholder: 'Search trigger templates…' },
+    );
+}
+
+function customTextSyncNotice(binding)
+{
+    const record = binding.record;
+    if (!record || typeof record.textTemplate !== 'string' || !record.id)
+    {
+        return null;
+    }
+    if (IsAutoText(record))
+    {
+        return null;
+    }
+    const bar = El(tags.div, 'trigger-custom-text-notice');
+    bar.append(El(tags.span, 'trigger-custom-text-msg', 'Card text is Custom — triggers will not auto-write to CARD TEXT.'));
+    const btn = El(tags.button, 'trigger-custom-text-btn', 'Switch to Auto');
+    btn.type = 'button';
+    btn.title = 'Switch CARD TEXT to Auto so trigger sentences appear automatically';
+    btn.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        SetAutoText(record.id, true);
+        binding.announce('Switched Card text to Auto.');
+    });
+    bar.append(btn);
+    return bar;
+}
+
+function footerAddBar(binding)
+{
+    const bar = El(tags.div, 'trigger-footer-bar');
+    const addBtn = ValueButton(
         triggerWords(wordIds.add),
         triggerWords(wordIds.addTip),
         (anchor) => openAddTriggerPicker(anchor, binding),
     );
-    button.classList.add('trigger-ctl', 'trigger-add-footer');
-    return button;
+    addBtn.classList.add('trigger-ctl', 'trigger-add-footer');
+    const tplBtn = ValueButton(
+        'Templates',
+        'Insert a ready-made trigger recipe in 1 click',
+        (anchor) => openTemplatesPicker(anchor, binding),
+        true,
+    );
+    tplBtn.classList.add('trigger-ctl', 'trigger-templates-btn');
+    bar.append(addBtn, tplBtn);
+    return bar;
 }
 
 /** The + Add trigger link of a Triggers section header for the binding. */
@@ -1052,11 +1109,13 @@ export function TriggerRowNodes(binding)
     {
         return [
             MutedLine(triggerWords(wordIds.none)),
-            footerAddButton(binding),
+            footerAddBar(binding),
         ];
     }
+    const notice = customTextSyncNotice(binding);
     return [
         ...list.map((row) => triggerBlock(binding, row, list.length)),
-        footerAddButton(binding),
+        ...(notice ? [notice] : []),
+        footerAddBar(binding),
     ];
 }
