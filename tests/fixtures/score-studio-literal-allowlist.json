@@ -309,6 +309,9 @@
     "tools/score-studio/studio/draftScope.js": {
       "max": 1
     },
+    "tools/score-studio/studio/dynamicChoices.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/effectText.js": {
       "max": 0
     },
@@ -325,7 +328,7 @@
       "max": 0
     },
     "tools/score-studio/studio/featureDefaults.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/featureText.js": {
       "max": 26
@@ -1504,7 +1507,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/effectRow.js": {
-      "max": 36
+      "max": 31
     },
     "tools/score-studio/studio/workspace/inspector/effectsSection.js": {
       "max": 8
@@ -1516,10 +1519,13 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/featureEdits.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/fieldWeightChip.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/inlineNumberStepper.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/inspectedKindMemory.js": {
       "max": 0
@@ -1636,6 +1642,9 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/inspector/triggerEffectChoices.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggerEffectRow.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/triggerTagChoices.js": {

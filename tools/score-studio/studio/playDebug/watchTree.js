@@ -251,10 +251,11 @@ function pilesGroup(snapshot)
 
 function triggerCounterText(entry)
 {
+    const { triggerWords } = watch;
     const parts = [];
     if (entry.limitPerCombat !== null)
     {
-        parts.push(words('triggerCombatCounter', {
+        parts.push(words(triggerWords.combatCounter, {
             fires: entry.fires,
             limit: entry.limitPerCombat,
             remaining: entry.remainingCombat,
@@ -262,7 +263,7 @@ function triggerCounterText(entry)
     }
     if (entry.limitPerTurn !== null)
     {
-        parts.push(words('triggerTurnCounter', {
+        parts.push(words(triggerWords.turnCounter, {
             fires: entry.turnFires,
             limit: entry.limitPerTurn,
             remaining: entry.remainingTurn,
@@ -270,7 +271,7 @@ function triggerCounterText(entry)
     }
     return parts.length
         ? parts.join(watch.triggerCounterSeparator)
-        : words('triggerUnlimitedCounter', { fires: entry.fires });
+        : words(triggerWords.unlimitedCounter, { fires: entry.fires });
 }
 
 function triggersGroup(snapshot)
@@ -280,13 +281,18 @@ function triggersGroup(snapshot)
     {
         return null;
     }
+    const { triggerWords, pathSeparator } = watch;
     return {
         id: watch.triggersKey,
         title: words(watch.triggersKey),
         rows: list.map((entry, index) => (
             {
-                path: `${watch.triggersKey}.${index}.${watch.triggerFiresKey}`,
-                label: words('triggerRowLabel', {
+                path: [
+                    watch.triggersKey,
+                    index,
+                    watch.triggerFiresKey,
+                ].join(pathSeparator),
+                label: words(triggerWords.rowLabel, {
                     card: entry.cardName || entry.cardId,
                     event: entry.event,
                 }),

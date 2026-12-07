@@ -15,8 +15,14 @@ import { ArtLayerList, ArtLayersCustomised } from '../../cardArtRows.js';
 import { EffectName, StatusName } from './effectsViewModel.js';
 import { ReadableName } from './readableName.js';
 
-const { studioSections, effects } = inspector;
+const {
+    studioSections,
+    effects,
+    triggersSection,
+} = inspector;
 const { targetRow, triggerUpgrade } = studioSections;
+const { wordIds: triggerUpgradeWords } = triggerUpgrade;
+const PLUS_GLYPH = triggersSection.glyphs.plus;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const FIRST_NUMBER = 0;
 const CHANGE_ATTRIBUTE_OP = studioSections.changeAttributeOp;
@@ -191,7 +197,7 @@ function signedNumberChoices(max)
         choices.push({
             value,
             label: value > FIRST_NUMBER
-                ? `+${value}`
+                ? `${PLUS_GLYPH}${value}`
                 : String(value),
         });
     }
@@ -209,19 +215,19 @@ function upgradeTriggerEffectRow(effect, triggerIndex, doIndex)
     const displayIndex = triggerIndex + LIMIT_MIN;
     const isSigned = effect.op === CHANGE_ATTRIBUTE_OP;
     const rawValue = effect[field];
-    const label = studioWords('upgrade.triggerEffectLabel', {
+    const label = studioWords(triggerUpgradeWords.effectLabel, {
         index: displayIndex,
         name,
     });
     return {
         id: `${triggerUpgrade.prefix}${triggerIndex}${triggerUpgrade.doSegment}${doIndex}`,
         label,
-        tip: studioWords('upgrade.triggerEffectTip', {
+        tip: studioWords(triggerUpgradeWords.effectTip, {
             index: displayIndex,
             name,
         }),
         text: isSigned && rawValue > FIRST_NUMBER
-            ? `+${rawValue}`
+            ? `${PLUS_GLYPH}${rawValue}`
             : String(rawValue),
         value: rawValue,
         choices: isSigned
@@ -258,23 +264,24 @@ function upgradeTriggerLimitRow(trigger, baseTrigger, triggerIndex, limitKind)
         : (trigger[LIMIT_PER_TURN] ?? null);
     const displayIndex = triggerIndex + LIMIT_MIN;
     const labelKey = isCombat
-        ? 'upgrade.triggerLimitCombatLabel'
-        : 'upgrade.triggerLimitTurnLabel';
+        ? triggerUpgradeWords.limitCombatLabel
+        : triggerUpgradeWords.limitTurnLabel;
     const tipKey = isCombat
-        ? 'upgrade.triggerLimitCombatTip'
-        : 'upgrade.triggerLimitTurnTip';
+        ? triggerUpgradeWords.limitCombatTip
+        : triggerUpgradeWords.limitTurnTip;
+    const unlimitedText = studioWords(triggerUpgradeWords.unlimited);
     return {
         id: `${triggerUpgrade.prefix}${triggerIndex}${triggerUpgrade.limitSeparator}${limitKind}`,
         label: studioWords(labelKey, { index: displayIndex }),
         tip: studioWords(tipKey, { index: displayIndex }),
         text: current === null
-            ? studioWords('upgrade.unlimited')
+            ? unlimitedText
             : String(current),
         value: current,
         choices: [
             {
                 value: null,
-                label: studioWords('upgrade.unlimited'),
+                label: unlimitedText,
             },
             ...positiveNumberChoices(studioSections.countMax),
         ],

@@ -17,17 +17,34 @@ import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { OpenEffectKey, ShownParts, ToggleOpenEffect } from './inspectorState.js';
 import { CardEffectChoices } from './triggerEffectChoices.js';
 
-const { classes, tags, glyphs, attributes, effects, triggersSection } = inspector;
+const {
+    classes,
+    tags,
+    glyphs,
+    attributes,
+    effects,
+    triggersSection,
+} = inspector;
 const { fields: effectFields } = effects;
+const {
+    wordIds: triggerWordIds,
+    pathSeparator: triggerPathSep,
+    textPath: triggerTextPath,
+} = triggersSection;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
-const TRIGGERS_TEXT = triggersSection.textPath;
 const INTERACTIVE_SELECTOR = effects.interactiveSelector;
 const PLUS_GLYPH = triggersSection.glyphs.plus;
+const SPACE = effects.stepper.space;
 const PART = Object.freeze({
     target: 'target',
     multiplier: 'multiplier',
     points: 'points',
 });
+
+function joinClasses(...parts)
+{
+    return parts.filter(Boolean).join(SPACE);
+}
 
 function valueButton(text, title, open)
 {
@@ -41,7 +58,7 @@ function effectsWords(key, tokens)
 
 function triggerWords(key, tokens)
 {
-    return StudioText(`${TRIGGERS_TEXT}.${key}`, tokens);
+    return StudioText([triggerTextPath, key].join(triggerPathSep), tokens);
 }
 
 function labelOf(choices, value)
@@ -75,11 +92,14 @@ function effectSwapPicker(card, row)
                     return;
                 }
                 FeatureEdits.replaceEffect(card.id, row.index, featureValue);
-                ToastWithUndo(triggerWords('effectChanged', { name: labelOf(choices, featureValue) }));
+                ToastWithUndo(triggerWords(
+                    triggerWordIds.effectChanged,
+                    { name: labelOf(choices, featureValue) },
+                ));
             },
             {
                 grouped: true,
-                placeholder: triggerWords('searchEffect'),
+                placeholder: triggerWords(triggerWordIds.searchEffect),
                 rank: RankFeatureChoices,
             },
         );
@@ -119,12 +139,12 @@ function attributePicker(card, row)
                     return;
                 }
                 FeatureEdits.setField(card.id, row.index, effectFields.attribute, attribute);
-                ToastWithUndo(triggerWords('changed', {
+                ToastWithUndo(triggerWords(triggerWordIds.changed, {
                     name: row.name,
                     value: labelOf(choices, attribute),
                 }));
             },
-            { placeholder: triggerWords('searchAttribute') },
+            { placeholder: triggerWords(triggerWordIds.searchAttribute) },
         );
     };
 }
@@ -133,19 +153,19 @@ function durationToggleButton(card, row)
 {
     const current = Boolean(row.thisTurn);
     const label = current
-        ? triggerWords('durationTurn')
-        : triggerWords('durationCombat');
+        ? triggerWords(triggerWordIds.durationTurn)
+        : triggerWords(triggerWordIds.durationCombat);
     const nextLabel = current
-        ? triggerWords('durationCombat')
-        : triggerWords('durationTurn');
+        ? triggerWords(triggerWordIds.durationCombat)
+        : triggerWords(triggerWordIds.durationTurn);
     const button = El(
         tags.button,
-        `${classes.ctl} ${classes.val} ${effects.classes.durationToggle}`,
+        joinClasses(classes.ctl, classes.val, effects.classes.durationToggle),
         label,
     );
     button.type = effects.buttonType;
-    button.title = triggerWords('durationSwitchTip', {
-        tip: triggerWords('durationTip'),
+    button.title = triggerWords(triggerWordIds.durationSwitchTip, {
+        tip: triggerWords(triggerWordIds.durationTip),
         next: nextLabel,
     });
     button.addEventListener(DomEvent.Click, (event) =>
@@ -153,7 +173,7 @@ function durationToggleButton(card, row)
         event.stopPropagation();
         const next = !current;
         FeatureEdits.setField(card.id, row.index, effectFields.thisTurn, next);
-        ToastWithUndo(triggerWords('changed', {
+        ToastWithUndo(triggerWords(triggerWordIds.changed, {
             name: row.name,
             value: nextLabel,
         }));
@@ -197,12 +217,12 @@ function stancePicker(card, row)
                     return;
                 }
                 FeatureEdits.setField(card.id, row.index, effectFields.stance, stance);
-                ToastWithUndo(triggerWords('changed', {
+                ToastWithUndo(triggerWords(triggerWordIds.changed, {
                     name: row.name,
                     value: labelOf(choices, stance),
                 }));
             },
-            { placeholder: triggerWords('searchStance') },
+            { placeholder: triggerWords(triggerWordIds.searchStance) },
         );
     };
 }
@@ -223,12 +243,12 @@ function cardParamPicker(card, row)
                     return;
                 }
                 FeatureEdits.setField(card.id, row.index, effectFields.card, cardId);
-                ToastWithUndo(triggerWords('changed', {
+                ToastWithUndo(triggerWords(triggerWordIds.changed, {
                     name: row.name,
                     value: labelOf(choices, cardId),
                 }));
             },
-            { placeholder: triggerWords('searchCard') },
+            { placeholder: triggerWords(triggerWordIds.searchCard) },
         );
     };
 }
@@ -255,7 +275,7 @@ function whyLocked(nameKey, reason)
 
 function nameButton(row, picker)
 {
-    return valueButton(row.name, triggerWords('effectTip'), picker.name);
+    return valueButton(row.name, triggerWords(triggerWordIds.effectTip), picker.name);
 }
 
 function countControl(card, row)
@@ -277,7 +297,7 @@ function countControl(card, row)
         range,
         signed: Boolean(row.count.signed),
         title: effectsWords(tipKey),
-        ariaLabel: `${row.name} ${row.count.field}`,
+        ariaLabel: joinClasses(row.name, row.count.field),
         editable: true,
         onChange: (typed) =>
         {
@@ -300,8 +320,8 @@ function extraInlineButtons(card, row, picker)
     if (row.attribute !== null)
     {
         const attrBtn = valueButton(
-            row.attributeText || triggerWords('pickAttribute'),
-            triggerWords('attributeTip'),
+            row.attributeText || triggerWords(triggerWordIds.pickAttribute),
+            triggerWords(triggerWordIds.attributeTip),
             picker.attribute,
         );
         attrBtn.classList.add(effects.classes.attrPick);
@@ -309,25 +329,26 @@ function extraInlineButtons(card, row, picker)
     }
     if (row.statusParam !== null)
     {
+        const statusFallback = triggerWords(triggerWordIds.searchStatus);
         nodes.push(valueButton(
-            row.statusParamText || row.statusParam || triggerWords('searchStatus'),
-            triggerWords('searchStatus'),
+            row.statusParamText || row.statusParam || statusFallback,
+            statusFallback,
             picker.statusParam,
         ));
     }
     if (row.stance !== null)
     {
         nodes.push(valueButton(
-            row.stanceText || triggerWords('pickStance'),
-            triggerWords('stanceTip'),
+            row.stanceText || triggerWords(triggerWordIds.pickStance),
+            triggerWords(triggerWordIds.stanceTip),
             picker.stance,
         ));
     }
     if (row.card !== null)
     {
         nodes.push(valueButton(
-            row.cardText || triggerWords('pickCard'),
-            triggerWords('cardTip'),
+            row.cardText || triggerWords(triggerWordIds.pickCard),
+            triggerWords(triggerWordIds.cardTip),
             picker.cardParam,
         ));
     }
@@ -367,7 +388,7 @@ function removeButton(card, row)
 
 function summaryLine(card, row, picker)
 {
-    const line = El(tags.div, `${classes.effectRow} ${effects.classes.unifiedRow}`);
+    const line = El(tags.div, joinClasses(classes.effectRow, effects.classes.unifiedRow));
     line.dataset[attributes.effect] = String(row.index);
     line.title = row.tip;
     line.append(nameButton(row, picker));
@@ -440,8 +461,8 @@ function detailsOf(card, row, picker)
         box.append(detailField(
             label(effectFields.attribute),
             valueButton(
-                row.attributeText || triggerWords('pickAttribute'),
-                triggerWords('attributeTip'),
+                row.attributeText || triggerWords(triggerWordIds.pickAttribute),
+                triggerWords(triggerWordIds.attributeTip),
                 picker.attribute,
             ),
         ));
@@ -449,7 +470,7 @@ function detailsOf(card, row, picker)
     if (row.thisTurn !== null)
     {
         box.append(detailField(
-            label('duration'),
+            label(effects.fixedDetails[0]),
             durationToggleButton(card, row),
         ));
     }

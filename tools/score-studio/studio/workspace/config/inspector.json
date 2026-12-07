@@ -922,13 +922,22 @@
     "booleanChoiceLimit": 2,
     "changeAttributeOp": "changeAttribute",
     "triggerUpgrade": {
-      "$note": "Row id templates, actions, and limit field names for trigger upgrade rows.",
+      "$note": "Row id templates, actions, word keys, and limit field names for trigger upgrade rows.",
       "prefix": "trigger:",
       "doSegment": ":do:",
       "limitSeparator": ":",
       "valueAction": "upgradeTriggerValue",
       "limitAction": "upgradeTriggerLimit",
       "changedKey": "upgrade.changed",
+      "wordIds": {
+        "effectLabel": "upgrade.triggerEffectLabel",
+        "effectTip": "upgrade.triggerEffectTip",
+        "limitCombatLabel": "upgrade.triggerLimitCombatLabel",
+        "limitTurnLabel": "upgrade.triggerLimitTurnLabel",
+        "limitCombatTip": "upgrade.triggerLimitCombatTip",
+        "limitTurnTip": "upgrade.triggerLimitTurnTip",
+        "unlimited": "upgrade.unlimited"
+      },
       "limitFields": {
         "perCombat": "limitPerCombat",
         "perTurn": "limitPerTurn"
