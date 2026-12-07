@@ -6,6 +6,7 @@ import { state } from './studioState.js';
 
 const ATTRIBUTES_FILE = dynamicConfig.attributesFile;
 const FALLBACK_ORDER = dynamicConfig.fallbackOrder;
+const STRING_TYPE = dynamicConfig.stringType;
 
 function sortByOrder(entries)
 {
@@ -32,7 +33,7 @@ export function AttributeEntries(overrideEntries = null)
     {
         return [];
     }
-    return sortByOrder(live.filter((entry) => entry && typeof entry.id === 'string'));
+    return sortByOrder(live.filter((entry) => entry && typeof entry.id === STRING_TYPE));
 }
 
 /** Picker choices for attributes: { value, label, hint, tip } in attributes.json order. */
@@ -70,7 +71,7 @@ export function StanceEntries()
 {
     const entries = studioRegistries.stances?.all?.() || [];
     return entries
-        .filter((entry) => entry && typeof entry.id === 'string')
+        .filter((entry) => entry && typeof entry.id === STRING_TYPE)
         .slice()
         .sort((first, second) => String(first.name || first.id).localeCompare(String(second.name || second.id)));
 }

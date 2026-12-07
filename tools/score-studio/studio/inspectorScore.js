@@ -162,7 +162,7 @@ function effectRowFor(def, effect)
     {
         return barrierScoreRow(effect);
     }
-    if (effect.op === EffectOp.changeAttribute && typeof effect.attribute === 'string')
+    if (effect.op === EffectOp.changeAttribute && Boolean(effect.attribute))
     {
         return attributeScoreRow(effect);
     }

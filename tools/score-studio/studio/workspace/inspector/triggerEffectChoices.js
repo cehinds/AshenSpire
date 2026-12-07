@@ -1,19 +1,24 @@
-// The effects a trigger can run: every engine-supported combat op (from COMBAT_OPCODES and
-// ops.json) plus all statuses, grouped by category and excluding ops hidden from triggers.
+// The effects a trigger can run: every engine-supported combat op (from the actions vocabulary
+// and ops.json) plus all statuses, grouped by category and excluding ops hidden from triggers.
 import opsCatalog from '../../../../../engine/runtime/ops.json' with { type: 'json' };
-import { COMBAT_OPCODES } from '../../../../../src/model/schemas.js';
 import { StudioText } from '../../../studioText.js';
 import { ActionIdsWithFlag } from '../../triggerWords.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
-import { EffectName, StatusChoices, StatusName } from './effectsViewModel.js';
+import {
+    EffectName,
+    StatusChoices,
+    StatusName,
+} from './effectsViewModel.js';
 import { DefaultChoiceDeps, FeatureChoices } from './featureChoices.js';
 
 const { effects, triggersSection } = inspector;
 const HIDDEN_FLAG = triggersSection.hiddenFlagPath;
 const EFFECT_PREFIX = triggersSection.addPrefixes[0];
 const STATUS_PREFIX = triggersSection.addPrefixes[1];
-const GROUP_TEXT_PREFIX = `${triggersSection.textPath}.effectGroups.`;
 const INTERNAL_HIDDEN = new Set(triggersSection.internalHiddenOps || []);
+const PATH_SEP = triggersSection.pathSeparator;
+const COMBAT_SCOPE_PATH = triggersSection.combatScopePath;
+const COMBAT_SCOPE_VALUE = triggersSection.combatScopeValue;
 
 function hiddenChoiceValues()
 {
@@ -26,7 +31,12 @@ function hiddenChoiceValues()
 
 function groupLabelOf(groupId)
 {
-    return StudioText(`${GROUP_TEXT_PREFIX}${groupId}`);
+    const key = [
+        triggersSection.textPath,
+        triggersSection.effectGroupsPath,
+        groupId,
+    ].join(PATH_SEP);
+    return StudioText(key);
 }
 
 function groupIdForValue(value)
@@ -85,7 +95,8 @@ function decorateChoice(choice, statusHints)
 function catalogFallbackEntries(knownValues, hidden)
 {
     const extras = [];
-    for (const op of COMBAT_OPCODES)
+    const combatOps = ActionIdsWithFlag(COMBAT_SCOPE_PATH, COMBAT_SCOPE_VALUE);
+    for (const op of combatOps)
     {
         if (op === effects.statusOp)
         {

@@ -214,6 +214,8 @@
     "textPath": "cardTriggers.templates",
     "fallbackAttributeWordKey": "fallbackAttribute",
     "attributeToken": "attribute",
+    "labelField": "label",
+    "tipField": "tip",
     "list": [
       {
         "id": "turnEndBlock",

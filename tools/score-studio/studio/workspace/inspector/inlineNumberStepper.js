@@ -4,10 +4,20 @@ import { DomEvent, KeyName } from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 
-const { tags, attributes, effects } = inspector;
+const {
+    tags,
+    attributes,
+    effects,
+} = inspector;
 const { stepper } = effects;
 const MINUS_GLYPH = stepper.minusGlyph;
 const PLUS_GLYPH = stepper.plusGlyph;
+const SPACE = stepper.space;
+
+function stepTip(base, suffix)
+{
+    return [base, suffix].filter(Boolean).join(SPACE);
+}
 
 function formatDisplay(value, signed)
 {
@@ -85,15 +95,16 @@ export function InlineNumberStepper(options)
         onChange(next);
     };
 
+    const baseTip = title || ariaLabel;
     const decBtn = stepButton(
         MINUS_GLYPH,
-        `${title || ariaLabel} (${MINUS_GLYPH}1)`.trim(),
+        stepTip(baseTip, stepper.stepMinusSuffix),
         value <= range.min,
         () => emit(value - 1),
     );
     const incBtn = stepButton(
         PLUS_GLYPH,
-        `${title || ariaLabel} (${PLUS_GLYPH}1)`.trim(),
+        stepTip(baseTip, stepper.stepPlusSuffix),
         value >= range.max,
         () => emit(value + 1),
     );

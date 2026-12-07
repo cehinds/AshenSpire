@@ -19,6 +19,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 
 const { triggersSection } = inspector;
 const {
+    text,
     cadenceModes,
     flags,
     featureSeparator,
@@ -30,6 +31,8 @@ const {
 } = triggerConfig;
 const MIN_LIMIT = triggersSection.ranges[effectFields.limitRangeKey].min;
 const CLEAR_WHEN_FALSE = new Set(effectFields.clearWhenFalse);
+const OBJECT_TYPE = text.types.object;
+const PATH_SEP = text.pathSeparator;
 
 /** The count a typed value becomes: whole, and inside the field's range. */
 export function ClampTriggerCount(field, value)
@@ -71,7 +74,12 @@ function presetFor(eventId)
 
 function templateWords(id, field, tokens)
 {
-    return StudioText(`${templates.textPath}.${id}.${field}`, tokens);
+    const key = [
+        templates.textPath,
+        id,
+        field,
+    ].join(PATH_SEP);
+    return StudioText(key, tokens);
 }
 
 function resolveTemplatePlaceholders(node, attrId)
@@ -80,7 +88,7 @@ function resolveTemplatePlaceholders(node, attrId)
     {
         return node.map((item) => resolveTemplatePlaceholders(item, attrId));
     }
-    if (node && typeof node === 'object')
+    if (node && typeof node === OBJECT_TYPE)
     {
         return Object.fromEntries(
             Object.entries(node).map(([key, value]) => [
@@ -98,17 +106,21 @@ function resolveTemplatePlaceholders(node, attrId)
 export function TriggerTemplateChoices()
 {
     const attrId = DefaultAttributeId();
+    const fallbackKey = [
+        templates.textPath,
+        templates.fallbackAttributeWordKey,
+    ].join(PATH_SEP);
     const attrName = attrId
         ? AttributeLabel(attrId)
-        : StudioText(`${templates.textPath}.${templates.fallbackAttributeWordKey}`);
+        : StudioText(fallbackKey);
     const tokens = { [templates.attributeToken]: attrName };
     return templates.list
         .filter((entry) => !entry.requiresAttribute || Boolean(attrId))
         .map((entry) => (
             {
                 value: entry.id,
-                label: templateWords(entry.id, 'label', tokens),
-                tip: templateWords(entry.id, 'tip', tokens),
+                label: templateWords(entry.id, templates.labelField, tokens),
+                tip: templateWords(entry.id, templates.tipField, tokens),
             }
         ));
 }
@@ -468,7 +480,12 @@ export function ToggleIfPredicateNegation(def, index, position)
 export function SetTriggerAdvancedField(def, index, field, value)
 {
     const trigger = def.triggers[index];
-    const { fields, chance, limitPerAction, priority } = advanced;
+    const {
+        fields,
+        chance,
+        limitPerAction,
+        priority,
+    } = advanced;
     if (field === fields.chance)
     {
         const pct = Math.round(Number(value));
@@ -477,7 +494,8 @@ export function SetTriggerAdvancedField(def, index, field, value)
             delete trigger[fields.chance];
             return;
         }
-        trigger[fields.chance] = Math.max(chance.minPct, Math.min(chance.maxPct, pct)) / chance.fullPct;
+        const bounded = Math.max(chance.minPct, Math.min(chance.maxPct, pct));
+        trigger[fields.chance] = bounded / chance.fullPct;
         return;
     }
     if (field === fields.limitPerAction)

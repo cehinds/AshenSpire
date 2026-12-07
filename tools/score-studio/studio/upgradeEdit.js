@@ -291,7 +291,7 @@ function copyNumericOverrides(target, previous)
 {
     for (const field of VALUE_FIELDS)
     {
-        if (typeof previous?.[field] === 'number' && Number.isFinite(previous[field]) && field in target)
+        if (Number.isFinite(previous?.[field]) && field in target)
         {
             target[field] = previous[field];
         }
