@@ -1,17 +1,18 @@
-// Map Act / Seat / Region / Node-Type / Node-Tag Background Generation Rules editor and live
-// deterministic Node Simulator inside Backdrop Studio.
+// Map Act / Seat / Region / Node-Type / Multi-Node-Tag Background Generation Rules editor,
+// Per-Rule Extra Layer attachments, and live deterministic Node Simulator with weighted % odds.
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import {
+    AllBackdropAssets,
     AllBackdropScenes,
     SimulateMapNodeBackdrop,
 } from './backdropCatalogModel.js';
+import { AnalyzeBackdropRuleMatches } from './backdropStudioAnalysis.js';
 import {
     CurrentBackdropOverrideTable,
     MutateBackdropRules,
     PatchBackdropUi,
-    PushBackdropLive,
     SelectBackdropScene,
 } from './backdropStudioStore.js';
 import config from './backdropStudioConfig.json' with { type: 'json' };
@@ -24,6 +25,10 @@ const {
     nodeTags,
     times,
     weathers,
+    stackIds,
+    motionIds,
+    layerRoles,
+    defaults,
     limits,
     tags,
     inputTypes,
@@ -92,7 +97,9 @@ function buildSimulator(state, sceneIds)
         makeSelect(textOf(rKeys.time), times, sim.timeId, (timeId) => setSim({ timeId })),
         makeSelect(textOf(rKeys.weather), weathers, sim.weatherId, (weatherId) => setSim({ weatherId })),
     );
-    const resolved = SimulateMapNodeBackdrop(sim, CurrentBackdropOverrideTable());
+    const table = CurrentBackdropOverrideTable();
+    const resolved = SimulateMapNodeBackdrop(sim, table);
+    const allMatches = AnalyzeBackdropRuleMatches(sim, table);
     const resultRow = El(tags.div, classes.simResult);
     const msg = resolved.matchedRule
         ? textOf(rKeys.simResolved, {
@@ -111,6 +118,21 @@ function buildSimulator(state, sceneIds)
         }),
     );
     box.append(El(tags.div, classes.panelTitle, textOf(rKeys.simTitle)), grid, resultRow);
+    if (allMatches.length > defaults.zero)
+    {
+        const oddsRow = El(tags.div, classes.oddsList);
+        for (const entry of allMatches)
+        {
+            oddsRow.append(
+                El(tags.span, classes.badge, textOf(rKeys.oddsEntry, {
+                    rule: entry.rule.id,
+                    scene: entry.sceneId,
+                    pct: entry.percent,
+                })),
+            );
+        }
+        box.append(oddsRow);
+    }
     return box;
 }
 
@@ -127,15 +149,41 @@ function buildRuleRow(rule, index, sceneIds)
                 mutator(list[index]);
             }
         });
-        PushBackdropLive();
     };
     const head = El(tags.div, classes.panelHead);
     head.append(
         El(tags.span, classes.badge, rule.id),
+        btn(textOf(rKeys.addExtraLayer), classes.btn, () =>
+        {
+            const firstAsset = AllBackdropAssets()[defaults.zero]?.asset || strings.empty;
+            updateRule((r) =>
+            {
+                r.extraLayers = Array.isArray(r.extraLayers) ? r.extraLayers : [];
+                const nextNum = r.extraLayers.length + defaults.one;
+                r.extraLayers.push({
+                    id: [strings.defaultExtraPrefix, nextNum].join(strings.empty),
+                    label: [strings.defaultExtraPrefix, nextNum].join(strings.empty),
+                    asset: firstAsset,
+                    role: layerRoles[defaults.zero],
+                    stack: stackIds.foreground,
+                    motionMode: motionIds.loop,
+                    visible: defaults.visible,
+                    opacity: defaults.opacity,
+                    scale: defaults.scale,
+                    loop: {
+                        durationMs: limits.defaultDuration,
+                        speedX: limits.defaultLoopSpeedX,
+                        speedY: defaults.zero,
+                        repeatX: defaults.repeatX,
+                        repeatY: defaults.repeatY,
+                        tileSize: limits.defaultTileSize,
+                    },
+                });
+            });
+        }),
         btn(glyphs.remove, classes.iconBtn, () =>
         {
-            MutateBackdropRules((list) => list.splice(index, 1));
-            PushBackdropLive();
+            MutateBackdropRules((list) => list.splice(index, defaults.one));
         }),
     );
     const grid = El(tags.div, classes.ruleGrid);
@@ -149,7 +197,6 @@ function buildRuleRow(rule, index, sceneIds)
         r.weight = Math.max(limits.defaultWeight, Number(wInput.value) || limits.defaultWeight);
     }));
     weightField.append(El(tags.label, classes.fieldLabel, textOf(rKeys.weight)), wInput);
-    const currentTag = rule.nodeTags?.[0] || strings.empty;
     grid.append(
         makeSelect(textOf(rKeys.seat), seats, rule.seatId || strings.empty, (val) => updateRule((r) =>
         {
@@ -163,21 +210,67 @@ function buildRuleRow(rule, index, sceneIds)
         {
             r.nodeType = val;
         })),
-        makeSelect(textOf(rKeys.nodeTag), [strings.empty, ...nodeTags], currentTag, (val) => updateRule((r) =>
-        {
-            r.nodeTags = val ? [val] : [];
-        })),
-        makeSelect(textOf(rKeys.scene), sceneIds, rule.sceneId || sceneIds[0], (val) => updateRule((r) =>
+        makeSelect(textOf(rKeys.scene), sceneIds, rule.sceneId || sceneIds[defaults.zero], (val) => updateRule((r) =>
         {
             r.sceneId = val;
         })),
         weightField,
     );
-    card.append(head, grid);
+
+    const activeTags = new Set(Array.isArray(rule.nodeTags) ? rule.nodeTags : []);
+    const tagRow = El(tags.div, classes.tagChips);
+    for (const tag of nodeTags)
+    {
+        const chip = btn(tag, classes.pillBtn, () => updateRule((r) =>
+        {
+            const set = new Set(Array.isArray(r.nodeTags) ? r.nodeTags : []);
+            if (set.has(tag))
+            {
+                set.delete(tag);
+            }
+            else
+            {
+                set.add(tag);
+            }
+            r.nodeTags = [...set];
+        }));
+        chip.dataset[attributes.nodeTag] = tag;
+        chip.classList.toggle(classes.active, activeTags.has(tag));
+        tagRow.append(chip);
+    }
+
+    card.append(
+        head,
+        grid,
+        El(tags.div, classes.fieldLabel, textOf(rKeys.nodeTagsMulti)),
+        tagRow,
+    );
+
+    const extras = Array.isArray(rule.extraLayers) ? rule.extraLayers : [];
+    if (extras.length > defaults.zero)
+    {
+        const extraList = El(tags.div, classes.extraLayerList);
+        extras.forEach((extra, extraIdx) =>
+        {
+            const row = El(tags.div, classes.panelHead);
+            row.append(
+                El(tags.span, classes.badgeAccent, [extra.id, extra.motionMode].join(separators.colon)),
+                btn(glyphs.remove, classes.iconBtn, () => updateRule((r) =>
+                {
+                    r.extraLayers.splice(extraIdx, defaults.one);
+                })),
+            );
+            extraList.append(row);
+        });
+        card.append(
+            El(tags.div, classes.fieldLabel, textOf(rKeys.extraLayersTitle)),
+            extraList,
+        );
+    }
     return card;
 }
 
-/** Builds the Map Act/Seat/Node-Tag Background Generation Rules block + live Node Simulator. */
+/** Builds the Map Act/Seat/Multi-Node-Tag Generation Rules block + live Node Simulator. */
 export function BuildBackdropRulesBlock(state)
 {
     const block = El(tags.div, classes.block);
@@ -190,19 +283,18 @@ export function BuildBackdropRulesBlock(state)
             MutateBackdropRules((list) =>
             {
                 list.push({
-                    id: [strings.defaultRulePrefix, list.length + 1].join(strings.empty),
+                    id: [strings.defaultRulePrefix, list.length + defaults.one].join(strings.empty),
                     seatId: state.sim.seatId || strings.empty,
                     regionId: state.sim.regionId || strings.empty,
                     nodeType: state.sim.nodeType || strings.empty,
                     nodeTags: state.sim.nodeTag ? [state.sim.nodeTag] : [],
                     timeId: strings.empty,
                     weatherId: strings.empty,
-                    sceneId: state.sceneId || sceneIds[0] || strings.defaultSceneId,
+                    sceneId: state.sceneId || sceneIds[defaults.zero] || strings.defaultSceneId,
                     weight: limits.defaultWeight,
                     extraLayers: [],
                 });
             });
-            PushBackdropLive();
         }),
     );
     block.append(head, buildSimulator(state, sceneIds));

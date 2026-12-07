@@ -133,11 +133,45 @@ async function run()
         await page.waitForTimeout(150);
         assert.ok((await page.locator('.bs-json-pre').textContent()).includes('"floorPercent": 68'), 'Floor Horizon % should update live JSON');
 
-        // 6. Add a Map Act/Seat/Node-Tag Generation Rule & verify live Node Simulator matches it
+        // 6. Add a Map Act/Seat/Node-Tag Generation Rule, toggle Multi-Tag chips & + Extra Layer,
+        //    verify live Node Simulator matches it with weighted % odds, and test V2 Stage Tools,
+        //    Solo layer, A/B Stock Compare, Undo/Redo, and clickable Unsaved Diff modal
         await page.locator('.bs-col-center button', { hasText: '+ Rule' }).click();
         await page.waitForTimeout(150);
         const simBadge = await page.locator('.bs-sim-result .bs-badge').textContent();
         assert.ok(simBadge.includes('Matched Rule'), `expected simulator to resolve matched rule, got: ${simBadge}`);
+        assert.ok((await page.locator('.bs-odds-list .bs-badge').count()) > 0, 'expected weighted % odds badge for matched rules');
+
+        await page.locator('.bs-rule-card button', { hasText: '+ Extra Layer' }).first().click();
+        await page.waitForTimeout(120);
+        assert.ok(
+            (await page.locator('.bs-json-pre').textContent()).includes('"extraLayers": ['),
+            '+ Extra Layer should attach a foreground looping layer to the rule',
+        );
+
+        await page.locator('.bs-stage-bar button', { hasText: 'Multi-Aspect' }).click();
+        await page.locator('.bs-stage-bar button', { hasText: '50% Seam Check' }).click();
+        await page.locator('.bs-stage-bar button[data-bs-tool="moveLayer"]').click();
+        await page.locator('.bs-stage-bar button[data-bs-tool="camera"]').click();
+        await page.waitForTimeout(120);
+
+        await page.locator('.bs-layer-row').first().locator('button', { hasText: 'S' }).click();
+        await page.locator('.bs-layer-row').first().locator('button', { hasText: 'S' }).click();
+        await page.waitForTimeout(100);
+
+        await page.locator('.bs-toolbar button', { hasText: 'A/B Stock' }).click();
+        await page.locator('.bs-toolbar button', { hasText: 'A/B Stock' }).click();
+        await page.locator('.bs-toolbar button[title*="Undo"]').click();
+        await page.locator('.bs-toolbar button[title*="Redo"]').click();
+        await page.waitForTimeout(120);
+
+        const unsavedBtn = page.locator('.bs-toolbar button', { hasText: 'Unsaved' });
+        assert.ok(await unsavedBtn.isVisible(), 'Unsaved diff badge should be visible after edits');
+        await unsavedBtn.click();
+        await page.waitForSelector('dialog.bs-diff-dialog[open]', { timeout: 5000 });
+        assert.ok((await page.locator('.bs-diff-row').count()) > 0, 'Unsaved diff dialog should list changed entries');
+        await page.locator('dialog.bs-diff-dialog button', { hasText: 'Close' }).first().click();
+        await page.waitForTimeout(120);
 
         if (process.env.BS_SHOT)
         {
