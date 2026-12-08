@@ -1542,12 +1542,564 @@ input[type="color"].art-modal-swatch-btn {
   min-height: 260px;
 }
 
+/* Unified Design Studio surface (embedded center-well pane X:design + modal) */
+.design-modal-host {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal.art-customizer-modal {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.design-studio-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.design-studio-shell.is-embedded {
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.design-studio-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.design-studio-header .art-modal-head-actions {
+  flex-wrap: wrap;
+}
+
+.art-modal-layer-item.is-overlay-rule .ctl.mini {
+  color: var(--muted);
+}
+
+.art-modal-layer-item.is-overlay-rule .ctl.mini:hover,
+.art-modal-layer-item.is-overlay-rule .ctl.mini.is-active {
+  color: var(--fg);
+}
+
+.design-entity-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.design-target-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  gap: 2px;
+  flex: none;
+}
+
+.design-target-btn {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+.design-target-btn.is-active {
+  background: var(--accent-soft);
+  color: #d6e4ff;
+  border-color: var(--accent);
+}
+
+.design-entity-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 140px;
+  max-width: 260px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.design-save-btn {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.design-save-btn.is-dirty {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.design-dirty-badge {
+  color: #f5b951;
+  font-size: 14px;
+  line-height: 1;
+  margin-left: 4px;
+}
+
+.design-studio-shell.is-compact-modal .art-modal-body {
+  grid-template-columns: minmax(220px, 38%) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.design-studio-shell.is-compact-modal .art-modal-tabs {
+  flex-wrap: wrap;
+}
+
+.design-studio-shell.is-compact-modal .art-slider-pair {
+  grid-template-columns: 1fr;
+}
+
+.design-studio-shell.is-narrow-pane .art-modal-body {
+  grid-template-columns: 1fr;
+  grid-template-rows: 190px minmax(0, 1fr);
+  overflow-y: auto;
+}
+
+.design-studio-shell.is-narrow-pane .art-canvas-viewport {
+  min-height: 120px;
+}
+
+.design-studio-shell.is-narrow-pane .art-modal-preview-actions {
+  display: none;
+}
+
+.design-studio-shell.is-narrow-pane .design-overlay-form-grid,
+.design-studio-shell.is-narrow-pane .design-icon-card-body {
+  grid-template-columns: 1fr;
+}
+
+.design-studio-shell.is-narrow-pane .design-overlay-field.is-span-two {
+  grid-column: span 1;
+}
+
+.design-inline-overlay-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.design-studio-shell.is-compact-modal .art-modal-splitter,
+.design-studio-shell.is-compact-modal .art-modal-body > .art-modal-layers-col {
+  display: none;
+}
+
+.design-studio-shell:not(.is-compact-modal) .art-layer-strip,
+.design-studio-shell:not(.is-compact-modal) .art-layers-tab {
+  display: none;
+}
+
+/* Middle-column section headers & scope pills (THIS CARD vs GLOBAL) */
+.design-tree-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 2px 2px;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+
+.design-tree-section-head:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.design-tree-section-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.design-scope-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  flex: none;
+}
+
+.design-scope-tag.is-card {
+  background: rgba(108, 152, 255, .14);
+  color: #9db9ff;
+  border: 1px solid rgba(108, 152, 255, .32);
+}
+
+.design-scope-tag.is-global {
+  background: rgba(245, 185, 81, .14);
+  color: #f7c96e;
+  border: 1px solid rgba(245, 185, 81, .35);
+}
+
+.design-global-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(245, 185, 81, .12);
+  border: 1px solid rgba(245, 185, 81, .36);
+  color: #f7c96e;
+}
+
+.design-global-banner.is-zero {
+  background: rgba(232, 93, 93, .12);
+  border-color: rgba(232, 93, 93, .4);
+  color: #f29a9a;
+}
+
+.design-match-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  background: rgba(245, 185, 81, .14);
+  color: #f7c96e;
+  border: 1px solid rgba(245, 185, 81, .28);
+  flex: none;
+}
+
+.design-match-badge.is-zero {
+  background: rgba(232, 93, 93, .14);
+  color: #f29a9a;
+  border-color: rgba(232, 93, 93, .32);
+}
+
+.art-modal-layer-item.is-overlay-rule.is-unmatched {
+  opacity: .68;
+}
+
+.art-select-box.is-overlay-rule {
+  border-color: #f5b951;
+}
+
+.art-select-box.is-overlay-rule .art-select-label {
+  background: #c98a1c;
+  color: #10131a;
+}
+
+.design-canvas-overlays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.design-item-preview-host {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* Inline Asset Quick-Bar (no Transform <-> Asset Picker tab ping-pong) */
+.design-inline-asset-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+
+.design-inline-asset-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: contain;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(0, 0, 0, .25);
+}
+
+.design-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  text-align: left;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.design-inline-asset-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-inline-asset-hint {
+  font-size: 10.5px;
+  font-family: var(--mono);
+  color: var(--muted);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Global Overlay Rule inspector form */
+.design-overlay-panel,
+.design-icon-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.design-overlay-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+
+.design-overlay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.design-overlay-field.is-span-two {
+  grid-column: span 2;
+}
+
+.design-overlay-field-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.design-overlay-kind-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Icon Rail panel inside Design Studio */
+.design-icon-template-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.design-icon-template-bar .design-picker-btn {
+  width: auto;
+  flex: 1 1 130px;
+}
+
+.design-icon-subtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.design-icon-subtab {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.design-icon-subtab:hover {
+  color: var(--fg);
+  background: var(--raised);
+}
+
+.design-icon-subtab.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: #d6e4ff;
+  font-weight: 600;
+}
+
+.design-icon-search {
+  width: 100%;
+  height: 28px;
+  margin-bottom: 8px;
+}
+
+.design-icon-group-card,
+.design-icon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  margin-bottom: 6px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+
+.design-icon-card.is-focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.design-icon-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.design-icon-card-head svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--fg);
+  fill: currentColor;
+}
+
+.design-icon-tag-chip svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--fg);
+  fill: currentColor;
+}
+
+.design-icon-card-head > :last-child {
+  margin-left: auto;
+}
+
+.design-icon-tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.design-icon-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+
+.design-icon-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+/* Sample cards preview strip under canvas */
+.design-sample-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  max-height: 165px;
+  overflow: hidden;
+}
+
+.design-sample-card {
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.design-sample-card.is-active {
+  border-color: var(--accent);
+}
+
+.design-sample-card > * {
+  transform: scale(0.45);
+  transform-origin: top center;
+}
+
+/* One-click Design button in the Inspector D header */
+.d-design-btn {
+  color: #9db9ff;
+  flex: none;
+  white-space: nowrap;
+}
+
+.d-design-btn:hover {
+  color: #d6e4ff;
+  background: var(--accent-soft);
+}
+
 @media (max-width: 620px) {
   .art-modal-body,
+  .design-studio-shell.is-compact-modal .art-modal-body,
   .modal.art-customizer-modal.is-compact-modal .art-modal-body {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
     overflow-y: auto;
+  }
+
+  .design-overlay-form-grid,
+  .design-icon-card-body {
+    grid-template-columns: 1fr;
+  }
+
+  .design-overlay-field.is-span-two {
+    grid-column: span 1;
   }
 
   .art-canvas-viewport {

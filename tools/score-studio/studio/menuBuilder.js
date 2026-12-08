@@ -30,6 +30,8 @@ import { CreateDesktopActions } from '../desktopCommands.js';
 import { ConnectNativeMenu } from '../nativeMenuLink.js';
 import { CreateWebUpdateAdapter, LoadPageVersion } from '../studioVersion.js';
 import { WatchDocumentTitle } from '../documentTitle.js';
+import { SharedIconRailController } from './workspace/inspector/designIconRailController.js';
+import { SaveDirtyOverlayRules } from './workspace/inspector/designOverlayActions.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -500,6 +502,8 @@ export function SaveGameFiles()
 export function SaveStudioFiles()
 {
     StudioUi.cardIconsUi?.SaveIfDirty();
+    SharedIconRailController().SaveIfDirty();
+    SaveDirtyOverlayRules().catch(() => {});
     const session = StudioUi.projectSession;
     if (!session)
     {

@@ -2,13 +2,18 @@
 // zoomable 35%-250% + Fit, Base/Upgraded toggle, Before/After default art comparison,
 // guides & snap lines, solo/hover isolation, direct drag/scale/rotate handles, and asset dropzone.
 import artStudio from '../config/artStudio.json' with { type: 'json' };
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
+import { reviewedCardArtCatalog } from '../../../../../src/content/reviewedCardArt.generated.js';
 import { StudioText } from '../../../studioText.js';
+import { MatchingCustomLayers } from '../../artLayers.js';
 import { BuildCardFace } from '../../cardFaceBuild.js';
 import { LiveCardIdFor } from '../../cardModel.js';
+import { SafeNum } from '../../studioCore.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
+import { OverlayIndexOf } from './designOverlayModel.js';
 
 const { tags, studioSections } = inspector;
 const { art } = studioSections;
@@ -212,6 +217,7 @@ export function CreateArtCanvas(callbacks)
         tempPreview: null,
         artVersion: cfg.zero,
         lastCard: null,
+        lastItem: null,
         lastRows: [],
         lastSelectedId: null,
         lastSelectedIds: [],
@@ -516,6 +522,27 @@ export function CreateArtCanvas(callbacks)
             selectFromHits(frameHit.rows, shiftKey);
             return;
         }
+        const faceRect = frameOverlay.getBoundingClientRect();
+        if (faceRect.width && faceRect.height)
+        {
+            const fx = ((clientX - faceRect.left) / faceRect.width) * defaults.percentScale;
+            const fy = ((clientY - faceRect.top) / faceRect.height) * defaults.percentScale;
+            const overlayHits = viewState.lastRows.filter((row) =>
+            {
+                if (!row.isOverlay || !row.value || !row.matchesActive || !row.box)
+                {
+                    return false;
+                }
+                const halfW = (row.box.widthPct * Math.abs(row.transform.scale)) / HALF;
+                const halfH = (row.box.heightPct * Math.abs(row.transform.scale)) / HALF;
+                return Math.abs(fx - row.box.leftPct) <= halfW
+                    && Math.abs(fy - row.box.topPct) <= halfH;
+            });
+            if (selectFromHits(overlayHits, shiftKey))
+            {
+                return;
+            }
+        }
         const rect = overlay.getBoundingClientRect();
         if (!rect.width || !rect.height)
         {
@@ -525,7 +552,7 @@ export function CreateArtCanvas(callbacks)
         const clickY = ((clientY - rect.top) / rect.height) * defaults.percentScale;
         const hits = viewState.lastRows.filter((row) =>
         {
-            if (!row.value || row.isBackground || row.isComponent || !row.box)
+            if (!row.value || row.isBackground || row.isComponent || row.isOverlay || !row.box)
             {
                 return false;
             }
@@ -751,8 +778,11 @@ export function CreateArtCanvas(callbacks)
             {
                 const hoverNode = El(tags.div, classes.canvasHoverBox);
                 positionBoxNode(hoverNode, hovered, hoverBox);
-                hoverNode.append(El(tags.span, classes.hoverLabel, hovered.label));
-                (hovered.isComponent ? frameOverlay : overlay).append(hoverNode);
+                const hoverText = hovered.isOverlay
+                    ? `${designCfg.glyphs.global} ${hovered.label}`
+                    : hovered.label;
+                hoverNode.append(El(tags.span, classes.hoverLabel, hoverText));
+                (hovered.isComponent || hovered.isOverlay ? frameOverlay : overlay).append(hoverNode);
             }
         }
         for (const extraId of viewState.lastSelectedIds)
@@ -767,11 +797,11 @@ export function CreateArtCanvas(callbacks)
             {
                 const multiNode = El(tags.div, classes.multiBox);
                 positionBoxNode(multiNode, extraRow, extraBox);
-                (extraRow.isComponent ? frameOverlay : overlay).append(multiNode);
+                (extraRow.isComponent || extraRow.isOverlay ? frameOverlay : overlay).append(multiNode);
             }
         }
         const selected = viewState.lastRows.find((row) => row.layerId === viewState.lastSelectedId);
-        if (!selected)
+        if (!selected || (selected.isOverlay && !selected.matchesActive))
         {
             return;
         }
@@ -780,10 +810,14 @@ export function CreateArtCanvas(callbacks)
         {
             return;
         }
-        const targetHost = selected.isComponent ? frameOverlay : overlay;
+        const targetHost = selected.isComponent || selected.isOverlay ? frameOverlay : overlay;
         const selectBox = El(tags.div, classes.canvasBox);
         selectBox.classList.toggle(classes.canvasLocked, Boolean(selected.isLocked));
         selectBox.classList.toggle(classes.selectHidden, !selected.value);
+        if (selected.isOverlay)
+        {
+            selectBox.classList.add(designCfg.classes.overlayRuleRow);
+        }
         if (previousSelectedId !== null && previousSelectedId !== selected.layerId)
         {
             selectBox.classList.add(classes.selectSwitched);
@@ -791,9 +825,12 @@ export function CreateArtCanvas(callbacks)
         previousSelectedId = selected.layerId;
         positionBoxNode(selectBox, selected, selectedBox);
         wireMoveDrag(selectBox, selected, targetHost);
+        const baseLabel = selected.isOverlay
+            ? `${designCfg.glyphs.global} ${selected.label}`
+            : selected.label;
         const labelText = selected.value
-            ? selected.label
-            : selected.label + cssParts.openParen + StudioText(Keys.hidden) + cssParts.closeParen;
+            ? baseLabel
+            : baseLabel + cssParts.openParen + StudioText(Keys.hidden) + cssParts.closeParen;
         const selectLabel = El(tags.span, classes.selectLabel, labelText);
         selectBox.append(selectLabel);
         if (!selected.isLocked && selected.value)
@@ -808,10 +845,13 @@ export function CreateArtCanvas(callbacks)
                 wireScaleHandle(handle, selected, targetHost, selectedBox);
                 selectBox.append(handle);
             }
-            const stem = El(tags.div, classes.canvasRotateStem);
-            const knob = El(tags.div, classes.canvasRotateHandle);
-            wireRotateHandle(knob, selected, targetHost, selectedBox);
-            selectBox.append(stem, knob);
+            if (!selected.isOverlay)
+            {
+                const stem = El(tags.div, classes.canvasRotateStem);
+                const knob = El(tags.div, classes.canvasRotateHandle);
+                wireRotateHandle(knob, selected, targetHost, selectedBox);
+                selectBox.append(stem, knob);
+            }
         }
         targetHost.append(selectBox);
     }
@@ -866,8 +906,102 @@ export function CreateArtCanvas(callbacks)
         });
     }
 
+    function appendGlobalOverlayPreview(card)
+    {
+        if (viewState.showDefault)
+        {
+            return;
+        }
+        const matching = MatchingCustomLayers(card);
+        const tempOverlayIdx = OverlayIndexOf(viewState.tempPreview?.layerId);
+        const previewRows = matching.map((layer) => ({ ...layer }));
+        if (tempOverlayIdx !== null)
+        {
+            const row = viewState.lastRows.find((entry) => entry.overlayIndex === tempOverlayIdx);
+            if (row?.rule)
+            {
+                const target = previewRows.find((entry) => entry.id === row.rule.id);
+                const patch = viewState.tempPreview;
+                if (target)
+                {
+                    if (patch.assetId !== undefined)
+                    {
+                        target.assetId = patch.assetId;
+                    }
+                    if (patch.blendMode !== undefined)
+                    {
+                        target.blendMode = patch.blendMode;
+                    }
+                    if (patch.transform?.opacity !== undefined)
+                    {
+                        target.opacity = Math.round(patch.transform.opacity * defaults.percentScale);
+                    }
+                    if (patch.transform?.scale !== undefined)
+                    {
+                        target.scale = Math.round(patch.transform.scale * defaults.percentScale);
+                    }
+                    if (patch.transform?.x !== undefined)
+                    {
+                        target.x = designCfg.defaults.overlayX + patch.transform.x;
+                    }
+                    if (patch.transform?.y !== undefined)
+                    {
+                        target.y = designCfg.defaults.overlayY + patch.transform.y;
+                    }
+                }
+            }
+        }
+        if (!previewRows.length)
+        {
+            return;
+        }
+        const layerWrap = El(tags.div, designCfg.dom.overlayContainerClass);
+        for (const layer of previewRows)
+        {
+            const asset = reviewedCardArtCatalog.assets?.[layer.assetId];
+            if (!asset?.path)
+            {
+                continue;
+            }
+            const img = El(tags.image);
+            const size = `${SafeNum(layer.scale, designCfg.defaults.overlayScale)}${units.percent}`;
+            img.src = asset.path;
+            img.alt = '';
+            Object.assign(img.style, {
+                position: 'absolute',
+                left: `${SafeNum(layer.x, designCfg.defaults.overlayX)}${units.percent}`,
+                top: `${SafeNum(layer.y, designCfg.defaults.overlayY)}${units.percent}`,
+                width: size,
+                height: size,
+                objectFit: 'contain',
+                transform: 'translate(-50%, -50%)',
+                opacity: String(Math.max(0, Math.min(100, SafeNum(layer.opacity, 100))) / 100),
+                mixBlendMode: layer.blendMode || defaults.blendMode,
+                zIndex: String(Math.round(SafeNum(layer.zIndex, designCfg.defaults.overlayZIndex))),
+                pointerEvents: 'none',
+            });
+            layerWrap.append(img);
+        }
+        applyCacheBust(layerWrap);
+        faceHost.append(layerWrap);
+    }
+
     function redraw()
     {
+        if (viewState.lastItem && callbacks.renderItemPreview)
+        {
+            renderToolbar();
+            compareBadge.hidden = true;
+            updateActiveBadge();
+            faceHost.replaceChildren();
+            const itemWrap = El(tags.div, designCfg.dom.canvasItemHostClass);
+            callbacks.renderItemPreview(viewState.lastItem, itemWrap);
+            faceHost.append(itemWrap);
+            applyFaceSize();
+            syncOverlayBounds();
+            redrawOverlay();
+            return;
+        }
         if (!viewState.lastCard)
         {
             return;
@@ -886,6 +1020,7 @@ export function CreateArtCanvas(callbacks)
             {
                 applyCacheBust(face);
                 faceHost.append(face);
+                appendGlobalOverlayPreview(rawCard);
                 applySoloDimming(faceHost, viewState.soloLayerId);
             }
         }
@@ -985,9 +1120,17 @@ export function CreateArtCanvas(callbacks)
         }, cfg.frameFlashMs);
     }
 
-    // Click on card components outside the art window selects them directly; unmapped chrome flashes.
+    // Click on card components outside the art window selects them directly; icon rail symbols jump straight to Icon Rail.
     faceHost.addEventListener(DomEvent.Click, (event) =>
     {
+        const iconSymbol = event.target?.closest?.(designCfg.dom.iconRailSelector);
+        if (iconSymbol && callbacks.onClickIconRail)
+        {
+            event.stopPropagation();
+            const iconId = iconSymbol.getAttribute(designCfg.dom.iconIdAttr) || null;
+            callbacks.onClickIconRail(iconId);
+            return;
+        }
         const { candidates, rows } = hitFrameComponentsAt(event.clientX, event.clientY);
         if (selectFromHits(rows, Boolean(event.shiftKey)))
         {
@@ -1026,7 +1169,7 @@ export function CreateArtCanvas(callbacks)
         const cy = ((clientY - rect.top) / rect.height) * defaults.percentScale;
         const artHit = viewState.lastRows.find((row) =>
         {
-            if (!row.value || row.isBackground || row.isComponent || !row.box)
+            if (!row.value || row.isBackground || row.isComponent || row.isOverlay || !row.box)
             {
                 return false;
             }
@@ -1124,11 +1267,22 @@ export function CreateArtCanvas(callbacks)
         },
         update: (card, rows, selectedId, artVersion = cfg.zero, selectedIds = []) =>
         {
+            viewState.lastItem = null;
             viewState.lastCard = card;
             viewState.lastRows = rows;
             viewState.lastSelectedId = selectedId;
             viewState.artVersion = artVersion;
             viewState.lastSelectedIds = selectedIds;
+            redraw();
+        },
+        updateItem: (item, rows, selectedId, artVersion = cfg.zero) =>
+        {
+            viewState.lastCard = null;
+            viewState.lastItem = item;
+            viewState.lastRows = rows;
+            viewState.lastSelectedId = selectedId;
+            viewState.artVersion = artVersion;
+            viewState.lastSelectedIds = selectedId ? [selectedId] : [];
             redraw();
         },
         measureBox: (row) => componentBoxFor(row),

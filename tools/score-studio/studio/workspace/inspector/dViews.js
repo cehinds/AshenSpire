@@ -17,6 +17,7 @@ import { PlacedPanel } from '../panels/panelsQueries.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { DomEvent } from '../../kit/dom.js';
 import { CurrentView, InspectedKind, SetCurrentView } from './inspectorState.js';
+import { OpenDesignStudio } from './designStudioSurface.js';
 
 const { classes, tags, views } = inspector;
 const VIEW_TEXT = 'workspaceInspector.views';
@@ -147,7 +148,15 @@ export function ViewMenuItems()
             hint: CurrentView() === view.id
                 ? CURRENT_MARK
                 : '',
-            run: () => SetCurrentView(view.id),
+            run: () =>
+            {
+                if (view.openPane)
+                {
+                    OpenDesignStudio();
+                    return;
+                }
+                SetCurrentView(view.id);
+            },
         }
     ));
 }
@@ -193,6 +202,17 @@ export function RenderDView()
     const view = viewSpec(CurrentView());
     const page = El(tags.div, classes.dPage);
     page.setAttribute(workspace.hostedAttribute, '');
+    if (!view || view.openPane)
+    {
+        releaseMounted();
+        const focus = CurrentView() === 'icons' ? 'icons' : null;
+        queueMicrotask(() =>
+        {
+            OpenDesignStudio({ focus });
+            SetCurrentView(views.default);
+        });
+        return page;
+    }
     if (view.pane && PlacedPanel(GetPanels(), view.pane))
     {
         // Its pane is open and claims the element as it draws; give the element back first.
