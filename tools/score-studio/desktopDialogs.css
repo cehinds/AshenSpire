@@ -60,8 +60,15 @@ body.studio-body .studio-modal.desktop-panel > form {
     white-space: nowrap;
 }
 .desktop-question { margin: 0 0 12px; }
-body.studio-body .studio-modal.desktop-update { width: min(440px, calc(100vw - 24px)); }
-.desktop-update-lines p { margin: 0 0 6px; }
+body.studio-body .studio-modal.desktop-update {
+    width: min(440px, calc(100vw - 24px));
+    overflow-x: hidden;
+}
+.desktop-update-lines p {
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
 .desktop-update-bar {
     display: block;
     width: 100%;
