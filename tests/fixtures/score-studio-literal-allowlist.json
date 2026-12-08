@@ -1674,6 +1674,27 @@
     "tools/score-studio/studio/workspace/inspector/dViews.js": {
       "max": 9
     },
+    "tools/score-studio/studio/workspace/inspector/designIconRailController.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/designIconRailPanel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/designOverlayActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/designOverlayModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/designOverlayPanel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/designStudioSurface.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/designTreeRows.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/disabledFeedback.js": {
       "max": 0
     },

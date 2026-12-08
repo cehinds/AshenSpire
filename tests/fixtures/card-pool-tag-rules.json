@@ -1,0 +1,133 @@
+{
+  "$note": "Data-driven test cases and fixtures for tests/card-pool-tag-rules.test.mjs. Guard stance id is resolved dynamically from ActiveGameStances so no fixture spells a card id.",
+  "customProfile": {
+    "modules": {
+      "stances": {
+        "ruleset": "triangle",
+        "triangle": {
+          "stances": [
+            { "id": "attack", "kind": "stance", "enabled": true, "name": "Strike" },
+            { "id": "smash", "kind": "stance", "enabled": false, "name": "Smash" },
+            { "id": "guardSlot", "kind": "stance", "enabled": true, "name": "Guard" },
+            { "id": "parry", "kind": "stance", "enabled": true, "name": "Parry" },
+            { "id": "counter", "kind": "tag", "enabled": true, "name": "Counter", "maneuver": "counter" }
+          ]
+        }
+      }
+    }
+  },
+  "expectedCustomStances": {
+    "ids": ["attack", "guardSlot", "parry"],
+    "firstName": "Strike",
+    "thirdName": "Parry"
+  },
+  "wardenProfile": {
+    "modules": {
+      "stances": {
+        "ruleset": "triangle",
+        "triangle": {
+          "stances": [
+            { "id": "attack", "kind": "stance", "enabled": true, "name": "Attack" },
+            { "id": "warden", "kind": "stance", "enabled": true, "name": "Warden" }
+          ]
+        }
+      }
+    }
+  },
+  "wardenRules": [
+    { "tag": "school:earth", "stance": "warden", "leading": true }
+  ],
+  "tags": {
+    "heavy": "trait:impact",
+    "fire": "school:fire",
+    "divine": "school:divine",
+    "earth": "school:earth",
+    "spell": "camp:spell",
+    "arcane": "tradition:arcane",
+    "sacred": "damage:sacred",
+    "blood": "theme:blood",
+    "oath": "theme:oath",
+    "custom": "custom:testTag"
+  },
+  "stances": {
+    "attack": "attack",
+    "smash": "smash",
+    "skill": "skill",
+    "sweep": "sweep",
+    "counter": "counter",
+    "warden": "maneuver:warden",
+    "maneuverPrefix": "maneuver:"
+  },
+  "reasons": {
+    "leadingTag": "leadingTag",
+    "overrideType": "overrideType"
+  },
+  "resolutionCases": {
+    "fireTags": ["camp:spell", "tradition:arcane", "school:fire"],
+    "divineTags": ["camp:spell", "school:divine", "damage:sacred"],
+    "fireOverrideTags": ["camp:spell", "school:fire"]
+  },
+  "poolPlans": {
+    "tagDefaults": {
+      "perSchool": { "fire": 3, "divine": 3, "earth": 2, "none": 4 },
+      "rarity": { "common": 100 },
+      "rank": { "1": 100 },
+      "useTagTypeDefaults": true,
+      "seed": "tag-defaults-1"
+    },
+    "heavyCount": 4,
+    "expectedTotal": 12,
+    "expectedFireCount": 3,
+    "fireSchool": "fire",
+    "divineSchool": "divine",
+    "customStance": {
+      "perSchool": { "earth": 2 },
+      "rarity": { "common": 100 },
+      "rank": { "1": 100 },
+      "useTagTypeDefaults": true,
+      "seed": "custom-stance-1"
+    },
+    "expectedEarthMatches": 2,
+    "disabledDefaults": {
+      "perSchool": { "divine": 4 },
+      "type": { "attack": 100 },
+      "rarity": { "common": 100 },
+      "rank": { "1": 100 },
+      "useTagTypeDefaults": false,
+      "seed": "off-1"
+    },
+    "splitPlan": {
+      "perSchool": { "fire": 10 },
+      "rarity": { "common": 100 },
+      "rank": { "1": 100 },
+      "useTagTypeDefaults": true,
+      "seed": "split-1"
+    },
+    "expectedSplitCounts": {
+      "attack": 6,
+      "sweep": 4,
+      "conflictCount": 10
+    }
+  },
+  "boardQueries": {
+    "customFilter": "testtag",
+    "expectedFilterCount": 1
+  },
+  "splitWeights": {
+    "attack": 60,
+    "sweep": 40
+  },
+  "presets": {
+    "required": ["reaver", "starseer", "herald"],
+    "heraldId": "herald",
+    "expectedHeraldDivineSkill": 65,
+    "expectedHeraldDivineGuard": 25
+  },
+  "inferSampleSpecs": [
+    { "type": "attack", "stanceRole": "smash", "tag": "school:fire" },
+    { "type": "attack", "stanceRole": "smash", "tag": "school:fire" },
+    { "type": "skill", "stanceRole": "guard", "tag": "school:divine" },
+    { "type": "skill", "stanceRole": "guard", "tag": "school:divine" }
+  ],
+  "expectedMinInferredUpdates": 2
+}

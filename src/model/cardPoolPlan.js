@@ -16,6 +16,11 @@ import {
     SeededRandom,
 } from './cardGenerator.js';
 import { StaminaCostOf } from './chargedCost.js';
+import {
+    ActiveGameStances,
+    ApplyTagTypeDefaultsToPool,
+    DefaultTagTypeRules,
+} from './cardPoolTagRules.js';
 
 const {
     lists: LISTS,
@@ -340,6 +345,7 @@ export function PlanCardPoolInputs(
     options = {},
     {
         scoring = shippedScoring,
+        gameProfile = null,
         allowedSchools = null,
         allowedCamps = null,
         allowedTypes = null,
@@ -403,6 +409,37 @@ export function PlanCardPoolInputs(
     const rarities = dealKeys(options.rarity, totalCount, RARITIES, rand);
     const ranks = dealKeys(options.rank, totalCount, activeRankKeys, rand).map(Number);
     const types = dealKeys(options.type, totalCount, typeKeys, rand);
+    const extraTags = indices.map(() => []);
+    const customStances = indices.map(() => TOKENS.empty);
+    let tagMatches = {};
+    let stanceCounts = {};
+    let conflictSummary = [];
+    if (
+        options.useTagTypeDefaults !== false
+        && Array.isArray(options.tagTypeDefaults)
+        && options.tagTypeDefaults.length
+    )
+    {
+        const activeStances = ActiveGameStances(gameProfile);
+        const applied = ApplyTagTypeDefaultsToPool(
+            {
+                camps,
+                schools,
+                types,
+                extraTags,
+                customStances,
+            },
+            options.tagTypeDefaults,
+            {
+                rand,
+                activeStances,
+                dealFn: dealKeys,
+            },
+        );
+        tagMatches = applied.tagMatches;
+        stanceCounts = applied.stanceCounts;
+        conflictSummary = applied.conflictSummary;
+    }
     const staminaCosts = dealKeys(options.sp, totalCount, COSTS, rand).map(Number);
     const effectCounts = dealKeys(options.effects, totalCount, EFFECT_COUNTS, rand).map(Number);
 
@@ -458,6 +495,12 @@ export function PlanCardPoolInputs(
         effects: effectCounts[index],
         allowedEffects,
         allowedStatuses,
+        ...(extraTags[index].length
+            ? { extraTags: extraTags[index] }
+            : {}),
+        ...(customStances[index]
+            ? { customStance: customStances[index] }
+            : {}),
         ...(keyedSet.has(index)
             ? { keyword: keywordList[Math.floor(rand() * keywordList.length)] }
             : {}),
@@ -472,6 +515,9 @@ export function PlanCardPoolInputs(
         count: totalCount,
         inputs,
         martialToMagic,
+        tagMatches,
+        stanceCounts,
+        conflictSummary,
     };
 }
 
@@ -496,6 +542,7 @@ export function PlanCardPool(
     {
         scoring = shippedScoring,
         spellExposureBuildup,
+        gameProfile = null,
         allowedSchools = null,
         allowedCamps = null,
         allowedTypes = null,
@@ -509,8 +556,12 @@ export function PlanCardPool(
         count,
         inputs,
         martialToMagic,
+        tagMatches,
+        stanceCounts,
+        conflictSummary,
     } = PlanCardPoolInputs(options, {
         scoring,
+        gameProfile,
         allowedSchools,
         allowedCamps,
         allowedTypes,
@@ -534,6 +585,9 @@ export function PlanCardPool(
         targets: built.map(entry => entry.cp),
         misses: built.filter(entry => entry.miss).length,
         martialToMagic,
+        tagMatches,
+        stanceCounts,
+        conflictSummary,
         counts: PoolCounts(inputs),
     };
 }
@@ -741,6 +795,8 @@ export function MeasurePoolShape(
             sweeplessAttacks.filter(card => cardTags(card).includes(TAGS.targetingArea)).length,
             sweeplessAttacks.length,
         ),
+        useTagTypeDefaults: true,
+        tagTypeDefaults: DefaultTagTypeRules(),
         seed: TUNING.defaultSeed,
         cls: TOKENS.colorless,
     };

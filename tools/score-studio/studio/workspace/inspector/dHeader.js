@@ -1,6 +1,7 @@
 // The D header: the card's name, class and type on the left, the view menu, the lock and ⋮ on
 // the right. The name renames the card; class and type are dropdowns; CP follows the score.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -20,6 +21,7 @@ import {
 } from './inspectorState.js';
 import { CpChip, PickAndApply, ValueButton } from './inspectorUi.js';
 import { ViewLabel, ViewMenuItems } from './dViews.js';
+import { OpenDesignStudio } from './designStudioSurface.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { ItemHeaderParts } from './itemHeader.js';
 import { RecordHeaderParts } from './recordHeader.js';
@@ -201,12 +203,29 @@ function headerParts(head)
         : cardParts(head);
 }
 
+function designQuickButton()
+{
+    const label = [
+        designCfg.glyphs.design,
+        StudioText(designCfg.textKeys.openDesign),
+    ].join(designCfg.punctuation.space);
+    const button = El(tags.button, designCfg.classes.headerDesignBtn, label);
+    button.type = designCfg.inputTypes.button;
+    button.title = StudioText(designCfg.textKeys.openDesignTip);
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        OpenDesignStudio();
+    });
+    return button;
+}
+
 /** Fills the header element (the node head's .custom div) for the inspected card or item. */
 export function RenderDHeader(head)
 {
     head.classList.add(classes.dHead);
     const parts = headerParts(head);
-    head.append(parts.identity, viewButton(), parts.right);
+    head.append(parts.identity, designQuickButton(), viewButton(), parts.right);
     headObserver?.observe(head);
     queueMicrotask(() => FitDHead(head));
 }

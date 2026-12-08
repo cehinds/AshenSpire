@@ -126,6 +126,12 @@
         ]
       },
       {
+        "pathPattern": "^content/source/cardPoolTagTypeDefaults\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
         "pathPattern": "^games/[^/]+/packs/core/(classUnlocks|gear|characters/[^/]+)\\.json$",
         "stepLabels": [
           "Build enemy sheets",

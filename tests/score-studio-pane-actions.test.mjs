@@ -87,24 +87,18 @@ test('Reset lives in the more menu and follows the canReset fact', () =>
 
 test('applying a template replaces the kept fields and leaves id, name and flags', () =>
 {
-  const card = {
-    id: 'c1',
-    name: 'Mine',
-    _edited: true,
-    cost: 3,
-    keywords: ['old'],
-    effects: [{ op: 'old' }],
-  };
-  const template = { card: { type: 'attack', cost: 1, effects: [{ op: 'damage' }] } };
+  const card = structuredClone(cases.templateApply.card);
+  const template = structuredClone(cases.templateApply.template);
+  const expectedEffects = structuredClone(template.card.effects);
   ApplyTemplateFields(card, template);
-  assert.equal(card.id, 'c1');
-  assert.equal(card.name, 'Mine');
-  assert.equal(card._edited, true);
-  assert.equal(card.cost, 1);
+  assert.equal(card.id, cases.templateApply.card.id);
+  assert.equal(card.name, cases.templateApply.card.name);
+  assert.equal(card._edited, cases.templateApply.card._edited);
+  assert.equal(card.cost, template.card.cost);
   assert.equal(card.keywords, undefined);
-  assert.deepEqual(card.effects, [{ op: 'damage' }]);
+  assert.deepEqual(card.effects, expectedEffects);
   template.card.effects[0].op = 'changed';
-  assert.equal(card.effects[0].op, 'damage');
+  assert.equal(card.effects[0].op, expectedEffects[0].op);
 });
 
 test('the strip draws one control per row, opens a menu and runs the chosen item', () => withKitDom(dom =>

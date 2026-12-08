@@ -1,6 +1,7 @@
 // Owner 2026-11-01: an equipped armament carrying the Focus item type takes 1 Mana off every magic card, floored at 0.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
@@ -9,13 +10,22 @@ import { createCombat, dispatch, previewCard, cardPlayCosts } from '../src/engin
 import { playingCardModel } from '../src/model/playingCard.js';
 import { focusManaDiscount } from '../src/model/focusMana.js';
 import { firstAffordableCard } from '../tools/simbot.mjs';
+import { RealBlockSkillCard } from './helpers/real-cards.mjs';
 
-const fixture = (id, cost, manaCost, tags = ['camp:spell', 'source:spell', 'maneuver:defend']) => ({ id, name: id, type: 'skill', kindIds: ['classification.skill'], costRule: 'fixed', cost, manaCost,
-  tags, effects: [{ op: 'block', target: 'self', amount: 1 }], textTemplate: 'Gain {block} Block.' });
-// mp* are magic cards (spell camp); wp2 is a weapon art that costs 2 Mana but carries no magic tag.
-// A spell-camp card is priced at least 1 Mana by the engine, so mp0 plays at 1 and 0 with Focus.
-const cards = [fixture('mp2', 1, 2), fixture('mp1', 1, 1), fixture('mp0', 1, 0), fixture('mp5', 1, 5),
-  fixture('wp2', 1, 2, ['camp:physical', 'source:weapon', 'maneuver:defend'])];
+const { focusManaCards } = JSON.parse(
+  readFileSync(new URL('./fixtures/studio-test-cases.json', import.meta.url), 'utf8'),
+);
+const baseSkill = RealBlockSkillCard();
+const cards = focusManaCards.matrix.map(spec => ({
+  ...structuredClone(baseSkill),
+  id: spec.id,
+  name: spec.id,
+  costRule: 'fixed',
+  cost: spec.cost,
+  staminaCost: spec.cost,
+  manaCost: spec.manaCost,
+  tags: spec.spell ? [...focusManaCards.spellTags] : [...focusManaCards.physicalTags],
+}));
 // Card tags are read from the tagging table, so each fixture's tags are registered there.
 const tagging = cards.flatMap(c => c.tags.map(tagId => ({ family: 'card', scope: '', objectId: c.id, tagId })));
 const registries = createRegistries({ ...contentBundle, cards: [...contentBundle.cards, ...cards], tagging: [...contentBundle.tagging, ...tagging] });
@@ -37,11 +47,11 @@ function fight(rightHand, { mana = 10, stance = PREPARED } = {}) {
 
 test('a Focus sceptre takes 1 Mana off each card, floored at 0, and leaves Stamina alone', () => {
   const plain = fight('greatsword'), focus = fight('boneSceptre');
-  for (const [id, base, reduced] of [['mp2', 2, 1], ['mp1', 1, 0], ['mp0', 1, 0], ['mp5', 5, 4]]) {
-    assert.equal(cardPlayCosts(plain, id).mana, base, `${id} without Focus`);
-    assert.equal(cardPlayCosts(focus, id).mana, reduced, `${id} with Focus`);
-    assert.equal(cardPlayCosts(focus, id).stamina, cardPlayCosts(plain, id).stamina, `${id}: Stamina unchanged`);
-    assert.equal(previewCard(focus, id).manaCost, reduced, `${id}: preview agrees`);
+  for (const spec of focusManaCards.matrix.filter(entry => entry.spell)) {
+    assert.equal(cardPlayCosts(plain, spec.id).mana, spec.expectedBase, `${spec.id} without Focus`);
+    assert.equal(cardPlayCosts(focus, spec.id).mana, spec.expectedReduced, `${spec.id} with Focus`);
+    assert.equal(cardPlayCosts(focus, spec.id).stamina, cardPlayCosts(plain, spec.id).stamina, `${spec.id}: Stamina unchanged`);
+    assert.equal(previewCard(focus, spec.id).manaCost, spec.expectedReduced, `${spec.id}: preview agrees`);
   }
 });
 
@@ -86,8 +96,12 @@ test('a card payable only after the discount is not blocked as unaffordable', ()
 test('the discount does not stack and every shipped Focus armament and sceptre is known', () => {
   assert.equal(focusManaDiscount(registries, fight('boneSceptre').loadout, 'starseer', registries.cards.get('mp2'), { combatStance: PREPARED }), 1);
   assert.equal(focusManaDiscount(registries, fight('greatsword').loadout, 'starseer', registries.cards.get('mp2'), { combatStance: PREPARED }), 0);
-  const focusIds = [...registries.equipment.armaments?.values?.() ?? []].filter(p => (p.itemTypeTags || []).includes(registries.balance.mana.focusItemType)).map(p => p.id).sort();
-  for (const id of ['boneSceptre', 'emberlightSceptre', 'ashStaff', 'blightRod']) assert.ok(focusIds.includes(id), `${id} is a Focus armament`);
+  const focusTag = registries.balance.mana.focusItemType;
+  const focusIds = [...registries.equipment.armaments?.values?.() ?? []].filter(p => (p.itemTypeTags || []).includes(focusTag)).map(p => p.id).sort();
+  assert.ok(focusIds.length > 0, 'shipped equipment JSON defines at least one Focus armament');
+  for (const id of focusIds) {
+    assert.equal(focusManaDiscount(registries, fight(id).loadout, 'starseer', registries.cards.get('mp2'), { combatStance: PREPARED }), 1, `${id} grants Focus discount`);
+  }
 });
 
 test('two equipped Focus armaments still give a single -1 (owner, 2026-11-01: Focus does not stack)', () => {

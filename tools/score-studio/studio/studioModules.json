@@ -512,6 +512,18 @@
       "$note": "The Generate cards dialog: pool priorities, preview, and cards fitted to exact CP. Wire() adds its listeners; nameSetsUi wires it where Generate cards was wired."
     },
     {
+      "id": "tagStanceBoardModel",
+      "path": "./tagStanceBoardModel.js",
+      "enabled": true,
+      "$note": "Pure state operations for the Generate card pool Tag -> Stance customization board."
+    },
+    {
+      "id": "tagStanceBoard",
+      "path": "./tagStanceBoard.js",
+      "enabled": true,
+      "$note": "Interactive drag-and-drop Tag -> Stance customization board with right-click menus, filters, and JSON save."
+    },
+    {
       "id": "costRulesSync",
       "path": "./costRulesSync.js",
       "enabled": true,

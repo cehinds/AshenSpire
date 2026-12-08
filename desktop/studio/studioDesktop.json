@@ -96,6 +96,19 @@
   },
   "updateCheck": {
     "timeoutMs": 15000,
+    "retryAttempts": 4,
+    "$note_retryAttempts": "Total tries for reading the release manifest before reporting an error.",
+    "retryDelayMs": 1000,
+    "$note_retryDelayMs": "Milliseconds to wait between retries when the manifest briefly returns a retryable HTTP status.",
+    "retryStatusCodes": [
+      404,
+      429,
+      500,
+      502,
+      503,
+      504
+    ],
+    "$note_retryStatusCodes": "HTTP statuses that may clear after a short wait (such as a rolling release upload).",
     "allowDowngrade": false,
     "$note_allowDowngrade": "When false, a channel build whose version is not newer than the installed one reads as up to date.",
     "downloadTimeoutMs": 600000,

@@ -9,6 +9,8 @@ import { DrawHistoryBody } from './historyPane.js';
 import { DrawLabelsBody } from '../debug/labels/labelsPane.js';
 import { DrawSpriteStudioPane } from '../sprites/spriteStudioPane.js';
 import { DrawBackdropStudioPane } from '../backdrops/backdropStudioPane.js';
+import { DrawDesignStudioPane } from '../inspector/designStudioSurface.js';
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import { MoveDialogsToBody } from './hostedDialogs.js';
 import {
     ParkHosted,
@@ -75,6 +77,7 @@ const BodyDrawers = new Map([
     [labels.pane, DrawLabelsBody],
     [sprites.pane, DrawSpriteStudioPane],
     [backdrops.pane, DrawBackdropStudioPane],
+    [designCfg.paneId, DrawDesignStudioPane],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],

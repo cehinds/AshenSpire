@@ -417,6 +417,8 @@ function buildIdentityTags({
     useDefaultGuard,
     area,
     range,
+    customStance,
+    extraTags,
 })
 {
     const tags = [`${PREFIXES.camp}${camp}`];
@@ -424,7 +426,11 @@ function buildIdentityTags({
     {
         tags.push(TAGS.spellSource);
     }
-    if (primaryManeuver)
+    if (customStance)
+    {
+        tags.push(`${PREFIXES.maneuver}${customStance}`);
+    }
+    else if (primaryManeuver)
     {
         tags.push(primaryManeuver);
     }
@@ -444,6 +450,13 @@ function buildIdentityTags({
     if (kind === TOKENS.attack && campKind !== TOKENS.martial && MAPS.schoolDamage[school])
     {
         tags.push(MAPS.schoolDamage[school]);
+    }
+    for (const extraTag of extraTags || [])
+    {
+        if (extraTag && !tags.includes(extraTag))
+        {
+            tags.push(extraTag);
+        }
     }
     if (kind === TOKENS.attack && !area && range)
     {
@@ -471,10 +484,19 @@ function buildSeedString({
     const campForSeed = campKind === TOKENS.magic
         ? TOKENS.spell
         : TOKENS.physical;
+    const hasTagExtra = Boolean(input.extraTags?.length || input.customStance);
     const plain = !batchMode
         && school === TOKENS.none
         && campKind !== TOKENS.hybrid
+        && !hasTagExtra
         && LISTS.newTargetFields.every(field => input[field] === undefined);
+    const tagExtra = hasTagExtra
+        ? [
+            TOKENS.empty,
+            (input.extraTags || []).join(listSep),
+            input.customStance || TOKENS.empty,
+        ].join(sep)
+        : TOKENS.empty;
     let extra = TOKENS.empty;
     if (batchMode)
     {
@@ -486,7 +508,7 @@ function buildSeedString({
             effectCount || TOKENS.empty,
             input.targeting || TOKENS.empty,
             requestedKeywords.join(listSep),
-        ].join(sep);
+        ].join(sep) + tagExtra;
     }
     else if (!plain)
     {
@@ -498,7 +520,7 @@ function buildSeedString({
             campKind,
             school,
             ...encodedFields,
-        ].join(sep);
+        ].join(sep) + tagExtra;
     }
     return [
         seed,
@@ -1232,6 +1254,8 @@ export function GenerateFace(
         useDefaultGuard: legacy || batchMode,
         area,
         range: input.range,
+        customStance: input.customStance,
+        extraTags: input.extraTags,
     });
     if (type === TOKENS.counter && campKind !== TOKENS.magic)
     {

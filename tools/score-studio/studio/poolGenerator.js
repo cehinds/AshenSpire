@@ -14,7 +14,7 @@ import {
 } from '../cardPoolForm.js';
 import { SelectionOptions } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import { Clone, EscapeHtml, studioCardOverrides } from './studioCore.js';
+import { Clone, EscapeHtml, studioCardOverrides, studioRegistries } from './studioCore.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import {
@@ -46,6 +46,12 @@ import {
     TextGroup,
 } from './kit/text.js';
 import generatorTable from './poolGenerator.json' with { type: 'json' };
+import boardConfig from './tagStanceBoard.json' with { type: 'json' };
+import { CreateTagStanceBoard } from './tagStanceBoard.js';
+
+const tagStanceBoard = CreateTagStanceBoard({
+    getCards: () => state.cards || BuildCardList(),
+});
 
 const GENERATOR_CLASSES = Object.freeze([
     ...generatorTable.extraClasses,
@@ -94,6 +100,7 @@ function generationContext(ctx = poolFormContext())
         allowedRanges: ctx.ranges.map(entry => entry.id),
         allowedKeywords: ctx.keywords.map(entry => entry.id),
         allowArea: ctx.areaEnabled,
+        gameProfile: studioRegistries?.gameProfile ?? null,
     };
 }
 
@@ -155,6 +162,13 @@ function renderGeneratorForm(settings)
     const ctx = poolFormContext();
     const pruned = pruneSettingsToContext(settings, ctx);
     body.innerHTML = RenderPoolForm(pruned, ctx);
+    const boardHost = document.createElement(boardConfig.tags.div);
+    boardHost.id = boardConfig.hostId;
+    body.appendChild(boardHost);
+    tagStanceBoard.mount(boardHost, {
+        enabled: pruned.useTagTypeDefaults,
+        rules: pruned.tagTypeDefaults,
+    });
     UpdatePoolSums(body, ctx.maxRank, ctx);
     ById(ElementId.preview).hidden = true;
 }
@@ -179,7 +193,10 @@ export function RefreshGenerateDialogIfOpen()
         return;
     }
     const ctx = poolFormContext();
-    const current = ReadPoolForm(body, ctx.maxRank, ctx);
+    const current = {
+        ...ReadPoolForm(body, ctx.maxRank, ctx),
+        ...tagStanceBoard.getState(),
+    };
     renderGeneratorForm({
         ...generatorDefaults(ctx),
         ...current,
@@ -190,12 +207,18 @@ export function RefreshGenerateDialogIfOpen()
 function readGeneratorSettings({ normalise = false } = {})
 {
     const ctx = poolFormContext();
-    const read = ReadPoolForm(generatorForm(), ctx.maxRank, ctx);
+    const read = {
+        ...ReadPoolForm(generatorForm(), ctx.maxRank, ctx),
+        ...tagStanceBoard.getState(),
+    };
     if (!normalise)
     {
         return read;
     }
-    const settings = NormaliseSettings(read, ctx.maxRank, ctx);
+    const settings = {
+        ...NormaliseSettings(read, ctx.maxRank, ctx),
+        ...tagStanceBoard.getState(),
+    };
     renderGeneratorForm(settings);
     return settings;
 }
@@ -256,6 +279,11 @@ function schoolLabel(key)
         : key;
 }
 
+function previewRowHtml(labelText, text)
+{
+    return `<div><strong>${labelText}</strong> ${EscapeHtml(text)}</div>`;
+}
+
 function previewCountHtml(
     labelText,
     counts,
@@ -263,7 +291,7 @@ function previewCountHtml(
     sortEntries = null,
 )
 {
-    return `<div><strong>${labelText}</strong> ${EscapeHtml(countsLine(counts, keyLabel, sortEntries))}</div>`;
+    return previewRowHtml(labelText, countsLine(counts, keyLabel, sortEntries));
 }
 
 // One preview note for `count` cards, with the one-card or many-card wording; none for zero.
@@ -347,6 +375,38 @@ function previewCostRowsHtml(plan)
     );
 }
 
+function tagDefaultsPreviewHtml(plan)
+{
+    const matches = plan.tagMatches || {};
+    if (!Object.keys(matches).length)
+    {
+        return '';
+    }
+    return previewCountHtml(
+        poolText.tagDefaults(),
+        matches,
+        key => key,
+    );
+}
+
+function tagPrecedencePreviewHtml(plan)
+{
+    const conflicts = plan.conflictSummary || [];
+    if (!conflicts.length)
+    {
+        return '';
+    }
+    const items = conflicts
+        .sort((first, second) => second.count - first.count)
+        .map(entry => poolText.precedenceEntry({
+            winner: entry.winnerTag,
+            target: entry.cardType || entry.stance,
+            overridden: entry.overriddenTags.join(poolText.countSeparator()),
+            count: entry.count,
+        }))
+        .join(poolText.countSeparator());
+    return previewRowHtml(poolText.tagPrecedence(), items);
+}
 function previewHtml(plan)
 {
     return [
@@ -367,6 +427,13 @@ function previewHtml(plan)
             schoolLabel,
         ),
         ...previewCostRowsHtml(plan),
+        previewCountHtml(
+            poolText.cardType(),
+            plan.counts.type,
+            key => key,
+        ),
+        tagDefaultsPreviewHtml(plan),
+        tagPrecedencePreviewHtml(plan),
         martialToMagicNote(plan),
         costRaisedNote(plan),
         missesNote(plan),
@@ -687,6 +754,7 @@ function rollSeed(event)
 
 function resetGeneratorForm()
 {
+    tagStanceBoard.closeContextMenu();
     renderGeneratorForm({
         ...generatorDefaults(),
         mode: readGeneratorSettings().mode,
@@ -709,6 +777,7 @@ function generateAfterPaint(event)
         {
             if (applyGeneratedPool())
             {
+                tagStanceBoard.closeContextMenu();
                 ById(ElementId.modal).close(generatorTable.generateCloseValue);
             }
         }
