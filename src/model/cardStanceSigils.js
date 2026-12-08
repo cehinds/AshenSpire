@@ -1,6 +1,7 @@
-// A card face's stance marks under the stance triangle: the triangle stance's mark and word take
-// the place of the old maneuver's, and a tag with a look adds its own mark. Spells keep theirs.
+// A card face's stance marks under custom stance rules: the resolved stance's mark and word take
+// the place of the old maneuver or spell action, and a tag with a look adds its own mark.
 import { ACTION_SIGILS } from '../content/combatSigils.js';
+import { cardPreparationCategory } from './cardClassification.js';
 import { TriangleRules } from './stanceTriangle.js';
 import { StanceLook } from './stanceLook.js';
 
@@ -31,11 +32,17 @@ function tagFields(look)
   };
 }
 
-function stanceFields(rules, identity, look)
+function withoutMirror(identity)
+{
+  const { mirror: _unused, ...rest } = identity;
+  return rest;
+}
+
+function stanceFields(rules, identity, def, look)
 {
   const restyled = look.icon
     && Object.hasOwn(ACTION_SIGILS, look.icon)
-    && namesStance(rules, identity.action);
+    && (namesStance(rules, identity.action) || Boolean(cardPreparationCategory(def)));
   if (!restyled)
   {
     return {};
@@ -57,10 +64,14 @@ export function TriangleCardSigils(identity, def, subject)
   {
     return identity;
   }
+  const stance = stanceFields(rules, identity, def, look);
+  const base = stance.action && identity.mirror
+    ? withoutMirror(identity)
+    : identity;
   return Object.freeze(
     {
-      ...identity,
-      ...stanceFields(rules, identity, look),
+      ...base,
+      ...stance,
       ...tagFields(look),
     },
   );

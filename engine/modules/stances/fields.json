@@ -3,7 +3,7 @@
   "optionSources": {
     "$note": "Reusable stance option sources; reads the legacy persisted `triangle` block.",
     "activeStances": {
-      "any": [
+      "firstNonEmpty": [
         {
           "entry": "triangle.include"
         },

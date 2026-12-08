@@ -72,6 +72,9 @@
     "tools/score-studio/studio.js": {
       "max": 0
     },
+    "tools/score-studio/studio/activeTags.js": {
+      "max": 8
+    },
     "tools/score-studio/studio/addFeatureList.js": {
       "max": 0
     },
@@ -91,7 +94,7 @@
       "max": 110
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 414
+      "max": 291
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -218,6 +221,12 @@
     },
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/contentGeneratorForm.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/contentGeneratorModel.js": {
+      "max": 58
     },
     "tools/score-studio/studio/contentIds.js": {
       "max": 0
@@ -451,7 +460,7 @@
       "max": 0
     },
     "tools/score-studio/studio/gameRulesHost.js": {
-      "max": 1
+      "max": 3
     },
     "tools/score-studio/studio/git/branchFilter.js": {
       "max": 0
@@ -537,6 +546,36 @@
     "tools/score-studio/studio/kit/coalescedRender.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/components/attrUtils.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/kit/components/badge.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/button.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/card.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/chart.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/field.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/index.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/modal.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/pane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/table.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/kit/contextMenu.js": {
       "max": 8
     },
@@ -567,6 +606,9 @@
     "tools/score-studio/studio/kit/optionList.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/partialView.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/kit/plural.js": {
       "max": 0
     },
@@ -586,13 +628,13 @@
       "max": 4
     },
     "tools/score-studio/studio/kit/systemsChrome.js": {
-      "max": 38
+      "max": 8
     },
     "tools/score-studio/studio/kit/systemsDraft.js": {
-      "max": 6
+      "max": 4
     },
     "tools/score-studio/studio/kit/systemsFocus.js": {
-      "max": 5
+      "max": 0
     },
     "tools/score-studio/studio/kit/systemsStore.js": {
       "max": 0
@@ -847,10 +889,10 @@
       "max": 0
     },
     "tools/score-studio/studio/poolGenerator.js": {
-      "max": 16
+      "max": 17
     },
     "tools/score-studio/studio/progressionStudio.js": {
-      "max": 250
+      "max": 166
     },
     "tools/score-studio/studio/publishButton.js": {
       "max": 0
@@ -865,10 +907,10 @@
       "max": 0
     },
     "tools/score-studio/studio/rebalancePreview.js": {
-      "max": 0
+      "max": 2
     },
     "tools/score-studio/studio/rewardsStudio.js": {
-      "max": 416
+      "max": 318
     },
     "tools/score-studio/studio/runTargetMenu.js": {
       "max": 0
@@ -1012,7 +1054,7 @@
       "max": 0
     },
     "tools/score-studio/studio/uiLayoutStudio.js": {
-      "max": 390
+      "max": 317
     },
     "tools/score-studio/studio/upgradeAutoText.js": {
       "max": 0
@@ -1417,7 +1459,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryFilterState.js": {
-      "max": 0
+      "max": 7
     },
     "tools/score-studio/studio/workspace/gallery/galleryGrid.js": {
       "max": 0
@@ -1489,7 +1531,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/rowBStudioFilters.js": {
-      "max": 0
+      "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/rowBToolbarMenus.js": {
       "max": 1
@@ -1618,7 +1660,7 @@
       "max": 3
     },
     "tools/score-studio/studio/workspace/inspector/cardViewModel.js": {
-      "max": 13
+      "max": 20
     },
     "tools/score-studio/studio/workspace/inspector/choiceRows.js": {
       "max": 0

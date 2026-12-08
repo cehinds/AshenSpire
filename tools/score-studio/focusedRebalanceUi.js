@@ -1230,6 +1230,11 @@ class RebalanceWorkspace
                 },
             );
         }
+        const stanceChoices = this.context.stanceChoices?.();
+        const allowedStances = Array.isArray(stanceChoices)
+            ? stanceChoices.map(option => option.value)
+            : null;
+        const stanceTags = this.context.stanceTagMap?.() ?? null;
         return RebalanceCardAsync(
             entry,
             settings,
@@ -1238,6 +1243,8 @@ class RebalanceWorkspace
                 shouldCancel: () => !job.isCurrent(),
                 yieldToUi: job.yieldToUi,
                 faceOf: definition => this.stagedFace(definition, definition === entry),
+                allowedStances,
+                stanceTags,
             },
         );
     }

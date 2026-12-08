@@ -33,11 +33,21 @@ const listeners = new Set();
 let entriesSource = null;
 let state = null;
 
+const COST_FILTERS = studioFilters.costFilters || [];
+
+function defaultCostFilters()
+{
+    return Object.fromEntries(
+        COST_FILTERS.map(entry => [entry.id, studioFilters.allValue]),
+    );
+}
+
 function MakeStudioFilters()
 {
     return {
         rank: studioFilters.allValue,
         shifted: false,
+        ...defaultCostFilters(),
         deck: studioFilters.allValue,
     };
 }
@@ -138,9 +148,43 @@ export function EntriesSourceRows()
         : [];
 }
 
+function rowCostValue(row, spec)
+{
+    const costs = typeof row.costOf === 'function'
+        ? row.costOf()
+        : null;
+    const raw = costs && costs[spec.costField] !== undefined && costs[spec.costField] !== null
+        ? costs[spec.costField]
+        : (row[spec.id] ?? row[spec.costField]);
+    if (raw === undefined || raw === null || raw === '')
+    {
+        return null;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed)
+        ? parsed
+        : null;
+}
+
+function matchesCost(selected, value)
+{
+    if (!selected || selected === studioFilters.allValue || value === null)
+    {
+        return true;
+    }
+    const suffix = studioFilters.costPlusSuffix;
+    if (selected.endsWith(suffix))
+    {
+        const floor = Number(selected.slice(0, -suffix.length));
+        return Number.isFinite(floor) && value >= floor;
+    }
+    return value === Number(selected);
+}
+
 function matchesStudio(filter, row)
 {
-    const { rank, shifted, deck } = filter.studio ?? MakeStudioFilters();
+    const studio = filter.studio ?? MakeStudioFilters();
+    const { rank, shifted, deck } = studio;
     if (rank !== studioFilters.allValue && row.rank !== undefined && row.rank !== rank)
     {
         return false;
@@ -148,6 +192,13 @@ function matchesStudio(filter, row)
     if (shifted && row.shifted !== undefined && !row.shifted)
     {
         return false;
+    }
+    for (const spec of COST_FILTERS)
+    {
+        if (!matchesCost(studio[spec.id], rowCostValue(row, spec)))
+        {
+            return false;
+        }
     }
     return deck === studioFilters.allValue
         || !row.deckIds
@@ -167,6 +218,32 @@ function ByName(first, second)
     return first.name.localeCompare(second.name);
 }
 
+function compareByCost(spec)
+{
+    return (first, second) =>
+    {
+        const left = rowCostValue(first, spec);
+        const right = rowCostValue(second, spec);
+        if (left === null && right === null)
+        {
+            return ByName(first, second);
+        }
+        if (left === null)
+        {
+            return 1;
+        }
+        if (right === null)
+        {
+            return -1;
+        }
+        return (left - right) || ByName(first, second);
+    };
+}
+
+const COST_COMPARATORS = Object.fromEntries(
+    COST_FILTERS.map(spec => [spec.id, compareByCost(spec)]),
+);
+
 function SortComparator(filter)
 {
     const comparators = {
@@ -174,6 +251,7 @@ function SortComparator(filter)
         name: ByName,
         class: (first, second) => first.cls.localeCompare(second.cls),
         cp: (first, second) => first.cp - second.cp,
+        ...COST_COMPARATORS,
         kind: (first, second) => filter.order.indexOf(first.kind) - filter.order.indexOf(second.kind),
     };
     return comparators[filter.sort] ?? comparators.custom;

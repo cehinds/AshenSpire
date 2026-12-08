@@ -95,38 +95,110 @@ function pickDeck(filter, refresh)
     };
 }
 
+const COST_FILTERS = studioFilters.costFilters || [];
+
+function costOptions(spec)
+{
+    const buckets = studioFilters.costBuckets || [];
+    const lastIndex = buckets.length - 1;
+    const choices = buckets.map((cost, index) =>
+    {
+        const isLast = index === lastIndex;
+        const value = isLast
+            ? `${cost}${studioFilters.costPlusSuffix}`
+            : String(cost);
+        const label = StudioText(
+            isLast
+                ? spec.plusOptionKey
+                : spec.optionKey,
+            { cost },
+        );
+        return { value, label };
+    });
+    return [
+        {
+            value: studioFilters.allValue,
+            label: StudioText(textKeys.allOption),
+        },
+        ...choices,
+    ];
+}
+
+function pickCost(filter, field, refresh)
+{
+    return value =>
+    {
+        filter.studio[field] = value;
+        refresh();
+    };
+}
+
+/** Resets Studio's More filters back to their defaults and mirrors the legacy controls. */
+export function ResetStudioFilters(filter)
+{
+    filter.studio.rank = studioFilters.allValue;
+    filter.studio.shifted = false;
+    for (const spec of COST_FILTERS)
+    {
+        filter.studio[spec.id] = studioFilters.allValue;
+    }
+    filter.studio.deck = studioFilters.allValue;
+    MirrorLegacyValue(studioFilters.controls.rank, studioFilters.allValue);
+    MirrorLegacyValue(studioFilters.controls.shift, studioFilters.allValue);
+    MirrorLegacyValue(studioFilters.controls.deck, studioFilters.allValue);
+}
+
 /** The More group's rows for a filter; refresh runs after any choice. */
 export function StudioFilterRows(filter, refresh)
 {
     const rankOptions = LegacyOptions(studioFilters.controls.rank);
     const deckOptions = LegacyOptions(studioFilters.controls.deck);
-    if (!rankOptions.length && !deckOptions.length)
-    {
-        return [];
-    }
-    return [
+    const rows = [
         El(tags.hr),
         El(tags.div, kit.menu.classes.head, StudioText(textKeys.moreHead)),
-        buildSelectRow(
-            StudioText(textKeys.rank),
-            StudioText(textKeys.rankTip),
-            rankOptions,
-            filter.studio.rank,
-            pickRank(filter, refresh),
-        ),
-        CheckRow(
-            StudioText(textKeys.shifted),
-            filter.studio.shifted,
-            pickShifted(filter, refresh),
-            null,
-            StudioText(textKeys.shiftedTip),
-        ),
-        buildSelectRow(
-            StudioText(textKeys.deck),
-            StudioText(textKeys.deckTip),
-            deckOptions,
-            filter.studio.deck,
-            pickDeck(filter, refresh),
-        ),
     ];
+    if (rankOptions.length)
+    {
+        rows.push(
+            buildSelectRow(
+                StudioText(textKeys.rank),
+                StudioText(textKeys.rankTip),
+                rankOptions,
+                filter.studio.rank,
+                pickRank(filter, refresh),
+            ),
+            CheckRow(
+                StudioText(textKeys.shifted),
+                filter.studio.shifted,
+                pickShifted(filter, refresh),
+                null,
+                StudioText(textKeys.shiftedTip),
+            ),
+        );
+    }
+    for (const spec of COST_FILTERS)
+    {
+        rows.push(
+            buildSelectRow(
+                StudioText(spec.labelKey),
+                StudioText(spec.tipKey),
+                costOptions(spec),
+                filter.studio[spec.id] ?? studioFilters.allValue,
+                pickCost(filter, spec.id, refresh),
+            ),
+        );
+    }
+    if (deckOptions.length)
+    {
+        rows.push(
+            buildSelectRow(
+                StudioText(textKeys.deck),
+                StudioText(textKeys.deckTip),
+                deckOptions,
+                filter.studio.deck,
+                pickDeck(filter, refresh),
+            ),
+        );
+    }
+    return rows;
 }

@@ -302,13 +302,27 @@
     "$note": "Tools > Set Card Type by tag modal labels, preview row, and toast.",
     "heading": "Set Card Type by tag",
     "intro": "Assign a Card Type to matching cards without losing their tags. Save afterwards to write to the game.",
-    "tagLabel": "Cards with tag",
+    "tagLabel": "Cards with tag or effect",
+    "tagSearchPlaceholder": "Search tags or effects (e.g. guard, block, maneuver:defend)…",
+    "tagSearchEmpty": "No matching tags or effects",
+    "tagCount": "{count} card(s)",
+    "tagLabelWithId": "{label} ({id})",
+    "effectBadge": "Effect",
+    "keywordBadge": "Keyword",
     "typeLabel": "Set Card Type to",
     "keepTagsLabel": "Keep existing tags (recommended)",
     "skipSpellsLabel": "Skip Spell cards",
     "summary": "{count} matching card(s) will update:",
-    "summaryEmpty": "No matching cards need updating.",
+    "summaryMixed": "{changed} of {total} matching card(s) will change Card Type ({same} already {target}):",
+    "summaryAllChanged": "{changed} matching card(s) will change Card Type:",
+    "summaryAllSame": "All {total} matching card(s) are already {target}:",
+    "summaryAllSameLock": "All {total} matching card(s) are already {target} ({lockCount} without explicit Card Type):",
+    "summaryEmpty": "No matching cards found for this tag.",
     "row": "{name}: {before} → {after}",
+    "rowChanged": "{before} → {after}",
+    "rowSame": "{before}",
+    "badgeChanged": "Will change",
+    "badgeSame": "Already same",
     "apply": "Apply",
     "cancel": "Cancel",
     "applied": "Updated Card Type on {count} card(s). Press Save to write to the game."
@@ -359,5 +373,203 @@
     "toastQuarantined": "Quarantined {count} non-operational entry(ies) (disabled from game pools).",
     "toastDeleted": "Permanently deleted {count} non-operational entry(ies).",
     "toastReplaced": "Replaced feature with {feature} on {count} card(s)."
+  },
+  "contentGenerator": {
+    "$note": "Tools > Generate content modal: tabs, fields, option labels, live preview, and toasts.",
+    "heading": "Generate content",
+    "intro": "Procedurally generate decks, loadouts, classes, enemies, custom tags, weapons, armors, and relics from a deterministic seed. Undo reverts the whole batch.",
+    "auto": "Auto",
+    "tabs": {
+      "$note": "Tab labels for each content type in the Content Generator modal.",
+      "decks": "Decks",
+      "loadouts": "Loadouts",
+      "classes": "Classes",
+      "enemies": "Enemies",
+      "tags": "Tags",
+      "weapons": "Weapons",
+      "armors": "Armors",
+      "relics": "Relics"
+    },
+    "fields": {
+      "$note": "Form field labels and checkbox labels inside the Content Generator modal.",
+      "count": "Count",
+      "seed": "Seed",
+      "diceIcon": "🎲",
+      "diceTip": "Pick a new random seed",
+      "class": "Class",
+      "classAuto": "Auto (any class)",
+      "classNone": "Unassigned",
+      "archetype": "Archetype",
+      "deckSize": "Cards per deck",
+      "maxCopies": "Max copies per card",
+      "cardSource": "Card source",
+      "itemSource": "Equipment source",
+      "rank": "Rank",
+      "rarity": "Rarity",
+      "setActiveFirst": "Set first generated deck as active deck",
+      "weaponCount": "Weapons per loadout",
+      "armourCount": "Armors per loadout",
+      "relicCount": "Relics per loadout",
+      "minHp": "Min HP",
+      "maxHp": "Max HP",
+      "includeStarterKit": "Also generate starter deck & loadout for each class",
+      "role": "Character role",
+      "tier": "Enemy tier",
+      "minLevel": "Min level",
+      "maxLevel": "Max level",
+      "movesCount": "Moves / deck entries",
+      "equipFromPool": "Equip weapon, armor & relic from pool (or generate)",
+      "theme": "Tag theme",
+      "includeMembers": "Include member tags",
+      "includeEffects": "Include combat effects",
+      "includeTriggers": "Include reaction triggers",
+      "weaponType": "Weapon type",
+      "armourGroup": "Armor group",
+      "range": "Range",
+      "element": "Element",
+      "traitCount": "Traits",
+      "relicMode": "Relic mode",
+      "targetLoadout": "Add to loadout",
+      "noLoadout": "None (gallery only)",
+      "aimMaxCp": "Aim for rank max CP",
+      "applyNaming": "Auto-generate names"
+    },
+    "ranks": {
+      "$note": "Rank selector options.",
+      "r0": "Unranked (0)",
+      "r1": "Rank 1",
+      "r2": "Rank 2",
+      "r3": "Rank 3",
+      "r4": "Rank 4",
+      "r5": "Rank 5",
+      "r6": "Rank 6"
+    },
+    "rarities": {
+      "$note": "Rarity selector options.",
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "boss": "Boss"
+    },
+    "sources": {
+      "$note": "Pool source selector options for decks and loadouts.",
+      "existingOrGenerate": "Use existing + generate missing",
+      "generate": "Always generate fresh entries",
+      "existing": "Use existing entries only"
+    },
+    "deckArchetypes": {
+      "$note": "Deck archetype selector options.",
+      "balanced": "Balanced",
+      "aggro": "Aggro",
+      "defense": "Defense",
+      "spell": "Arcane",
+      "hybrid": "Hybrid"
+    },
+    "classArchetypes": {
+      "$note": "Class archetype selector options.",
+      "martial": "Martial",
+      "arcane": "Arcane",
+      "skirmisher": "Skirmisher",
+      "guardian": "Guardian",
+      "hybrid": "Hybrid"
+    },
+    "roles": {
+      "$note": "Character role selector options.",
+      "enemy": "Enemy",
+      "player": "Player character"
+    },
+    "enemyTiers": {
+      "$note": "Enemy tier selector options.",
+      "minion": "Minion",
+      "normal": "Normal",
+      "elite": "Elite",
+      "boss": "Boss"
+    },
+    "enemyArchetypes": {
+      "$note": "Enemy combat archetype selector options.",
+      "bruiser": "Bruiser",
+      "skirmisher": "Skirmisher",
+      "caster": "Caster",
+      "tank": "Tank",
+      "assassin": "Assassin"
+    },
+    "tagThemes": {
+      "$note": "Custom tag theme selector options.",
+      "offense": "Offense",
+      "defense": "Defense",
+      "elemental": "Elemental",
+      "utility": "Utility",
+      "stance": "Stance"
+    },
+    "ranges": {
+      "$note": "Weapon range selector options.",
+      "melee": "Melee",
+      "reach": "Reach",
+      "ranged": "Ranged"
+    },
+    "armourGroups": {
+      "$note": "Armor group selector options.",
+      "unarmoured": "Unarmoured",
+      "light": "Light",
+      "medium": "Medium",
+      "heavy": "Heavy"
+    },
+    "elements": {
+      "$note": "Element selector options.",
+      "none": "Neutral",
+      "fire": "Fire",
+      "frost": "Frost",
+      "lightning": "Lightning",
+      "decay": "Decay",
+      "bleed": "Bleed",
+      "venom": "Venom",
+      "divine": "Divine"
+    },
+    "traits": {
+      "$note": "Equipment trait count selector options.",
+      "t0": "0 traits",
+      "t1": "1 trait",
+      "t2": "2 traits",
+      "t3": "3 traits"
+    },
+    "relicModes": {
+      "$note": "Relic mode selector options.",
+      "passive": "Passive bonus",
+      "trigger": "Triggered effect"
+    },
+    "preview": {
+      "$note": "Live preview headings inside the Content Generator modal.",
+      "empty": "Nothing to generate with the current settings.",
+      "more": "…and {count} more entry(ies)",
+      "decks": "Preview: {count} deck(s) ({cards} new card(s) to generate)",
+      "loadouts": "Preview: {count} loadout(s) ({items} new item(s) to generate)",
+      "classes": "Preview: {count} class(es) ({decks} starter deck(s), {loadouts} starter loadout(s))",
+      "enemies": "Preview: {count} character(s) ({items} new item(s), {cards} new card(s))",
+      "tags": "Preview: {count} custom tag(s)",
+      "equipment": "Preview: {count} equipment item(s)"
+    },
+    "rows": {
+      "$note": "Per-row metadata shown in the live preview list.",
+      "deck": "{cards} card(s) · {cls}",
+      "loadout": "{items} item(s) · {cls}",
+      "class": "{hp} HP · {archetype}",
+      "enemy": "{tier} · Lv.{level} · {moves} move(s)",
+      "tag": "{id} · {members} tag(s) · {effects} fx",
+      "item": "{kind} · {rarity}"
+    },
+    "actions": {
+      "$note": "Footer buttons of the Content Generator modal.",
+      "cancel": "Cancel",
+      "generate": "Generate"
+    },
+    "toast": {
+      "$note": "Confirmation toasts shown after generating content.",
+      "decks": "Generated {count} deck(s) (+{cards} new card(s)).",
+      "loadouts": "Generated {count} loadout(s) (+{items} new item(s)).",
+      "classes": "Generated {count} class(es) ({decks} deck(s), {loadouts} loadout(s)).",
+      "enemies": "Generated {count} character(s).",
+      "tags": "Generated {count} custom tag(s).",
+      "equipment": "Generated {count} equipment item(s)."
+    }
   }
 }

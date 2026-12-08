@@ -25,6 +25,20 @@
     "note": "gen-preview-note",
     "sampleNames": "gen-sample-names"
   },
+  "previewCostRows": [
+    {
+      "id": "stamina",
+      "labelKey": "spCost",
+      "entryKey": "spEntry"
+    },
+    {
+      "id": "mana",
+      "cardField": "manaCost",
+      "labelKey": "mpCost",
+      "entryKey": "mpEntry"
+    }
+  ],
+  "staminaCostRowId": "stamina",
   "diceButtonSelector": "#btn-gen-dice",
   "singleEffectCount": 1,
   "firstSuffix": 2,

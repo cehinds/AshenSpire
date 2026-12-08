@@ -62,14 +62,24 @@
       "type": "list",
       "itemType": "select",
       "from": {
-        "options": [
-          "counter",
-          "smash",
-          "sweep",
-          "ranged",
-          "casting",
-          "defend",
-          "attack"
+        "any": [
+          {
+            "firstNonEmpty": [
+              {
+                "records": "stances"
+              },
+              {
+                "file": "engine/modules/stances/defaults.json",
+                "path": "triangle.stances"
+              }
+            ]
+          },
+          {
+            "options": [
+              "ranged",
+              "casting"
+            ]
+          }
         ]
       },
       "hint": "A card with two maneuver: tags takes the first listed. Both tags stay on the card."

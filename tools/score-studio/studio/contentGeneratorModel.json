@@ -1,0 +1,445 @@
+{
+  "$note": "Data tables, word banks, archetype profiles, tuning numbers, patterns, templates, and limits for the procedural Content Generator (contentGeneratorModel.js).",
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "firstDuplicateSuffix": 2
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
+  "types": {
+    "fn": "function",
+    "object": "object"
+  },
+  "strings": {
+    "empty": "",
+    "underscore": "_",
+    "space": " ",
+    "commaSpace": ", ",
+    "seedPipe": "|"
+  },
+  "patterns": {
+    "nonAlnum": "[^a-z0-9]+",
+    "edgeUnderscore": "^_+|_+$",
+    "nonWordSplit": "[^a-zA-Z0-9]+",
+    "itemKeyPrefix": "^[a-z]+:",
+    "globalFlags": "g",
+    "ignoreCaseFlag": "i"
+  },
+  "tuning": {
+    "deckPickSafetyMultiplier": 4,
+    "preferredCardChance": 0.75,
+    "memberTagMaxCount": 2,
+    "memberTagAttemptMultiplier": 3,
+    "starterKitRelicCount": 1,
+    "enemyGearSlotCount": 1,
+    "primaryMoveMaxConsecutive": 2,
+    "secondaryMoveMaxConsecutive": 1
+  },
+  "sharedClassId": "colorless",
+  "idPrefixes": {
+    "deck": "deck_",
+    "loadout": "loadout_",
+    "customClass": "custom_"
+  },
+  "slugFallbacks": {
+    "deck": "deck",
+    "loadout": "loadout",
+    "customClass": "class",
+    "character": "character",
+    "tag": "tag"
+  },
+  "seedNamespaces": {
+    "decks": "decks",
+    "loadouts": "loadouts",
+    "classes": "classes",
+    "enemies": "enemies",
+    "tags": "tags",
+    "deckFresh": "deck",
+    "deckFill": "deckfill",
+    "classDeck": "clsdeck",
+    "classLoadout": "clsloadout",
+    "char": "char",
+    "weapon": "w",
+    "armour": "a",
+    "relic": "r",
+    "moves": "moves"
+  },
+  "fallbackTitles": {
+    "deckSuffix": "Deck",
+    "loadout": "Loadout",
+    "customClass": "Custom Class",
+    "enemy": "Enemy",
+    "character": "Character",
+    "tag": "Custom Tag",
+    "starterDeckSuffix": "Starter Deck",
+    "starterLoadoutSuffix": "Starter Kit"
+  },
+  "noteTemplates": {
+    "deck": "{notes} (Seed: {seed})",
+    "loadout": "Generated loadout ({weapons}W / {armours}A / {relics}R · Seed: {seed})"
+  },
+  "presentationDefaults": {
+    "artFaces": "right",
+    "spriteScale": 1,
+    "footAnchor": 0.9
+  },
+  "emptyLoadoutTemplate": {
+    "mainHand": "",
+    "offHand": "",
+    "armor": "",
+    "equipSlot": "",
+    "relics": [],
+    "startingRelic": "",
+    "kitRelic": "",
+    "flasks": {
+      "hp": 0,
+      "mana": 0
+    },
+    "abilityCard": "",
+    "signatureCard": "",
+    "skillFeats": []
+  },
+  "limits": {
+    "minCount": 1,
+    "maxCount": 50,
+    "minDeckSize": 4,
+    "maxDeckSize": 40,
+    "minCopies": 1,
+    "maxCopies": 4,
+    "minHp": 20,
+    "maxHp": 300,
+    "minLevel": 1,
+    "maxLevel": 20,
+    "minEquipmentCount": 0,
+    "maxWeapons": 2,
+    "maxArmours": 1,
+    "maxRelics": 4
+  },
+  "defaults": {
+    "seed": "1",
+    "auto": "auto",
+    "deckCount": 3,
+    "deckSize": 12,
+    "maxCopies": 2,
+    "loadoutCount": 3,
+    "weaponCount": 1,
+    "armourCount": 1,
+    "relicCount": 2,
+    "classCount": 3,
+    "classMinHp": 65,
+    "classMaxHp": 105,
+    "enemyCount": 5,
+    "enemyMinLevel": 1,
+    "enemyMaxLevel": 6,
+    "enemyDeckSize": 5,
+    "tagCount": 5,
+    "equipmentCount": 6,
+    "customTagParentNode": "card",
+    "customTagChipColor": "7FA8C9",
+    "customTagChipGlyph": "◆",
+    "customTagPrefix": "custom:",
+    "customTagNote": "Custom tags made in Score Studio."
+  },
+  "prng": {
+    "fnvOffset": 2166136261,
+    "fnvPrime": 16777619,
+    "mulberryStep": 1831565813,
+    "mixShiftA": 15,
+    "mixShiftB": 7,
+    "mixShiftC": 14,
+    "mixMaskA": 1,
+    "mixMaskB": 61,
+    "uint32Range": 4294967296
+  },
+  "itemKinds": {
+    "weapon": "weapon",
+    "armour": "armour",
+    "relic": "relic"
+  },
+  "sources": {
+    "existing": "existing",
+    "generate": "generate",
+    "existingOrGenerate": "existingOrGenerate"
+  },
+  "roles": {
+    "enemy": "enemy",
+    "player": "player"
+  },
+  "deckArchetypes": {
+    "balanced": {
+      "label": "Balanced",
+      "preferredTypes": ["attack", "skill"],
+      "preferredCamp": "auto",
+      "notes": "Balanced mix of offense and defense."
+    },
+    "aggro": {
+      "label": "Aggro",
+      "preferredTypes": ["attack"],
+      "preferredCamp": "physical",
+      "notes": "Fast offensive pressure built around attacks."
+    },
+    "defense": {
+      "label": "Defense",
+      "preferredTypes": ["skill"],
+      "preferredCamp": "physical",
+      "notes": "Defensive shell focused on guard, block, and sustain."
+    },
+    "spell": {
+      "label": "Arcane",
+      "preferredTypes": ["attack", "skill"],
+      "preferredCamp": "spell",
+      "notes": "Spell-focused deck leveraging magic schools."
+    },
+    "hybrid": {
+      "label": "Hybrid",
+      "preferredTypes": ["attack", "skill"],
+      "preferredCamp": "auto",
+      "notes": "Blended martial and arcane toolkit."
+    }
+  },
+  "classArchetypes": {
+    "martial": {
+      "deckArchetype": "aggro",
+      "hpBonus": 10,
+      "tints": ["#c95d5d", "#d97b43", "#b84b4b", "#c46a3b"],
+      "prefixes": ["Iron", "Vanguard", "Crimson", "War", "Oath", "Steel", "Bastion", "Ashen"],
+      "nouns": ["Warden", "Blademaster", "Brawler", "Lancer", "Champion", "Marauder", "Templar", "Breaker"],
+      "summary": "Frontline martial specialist focused on direct weapon pressure and stamina tempo."
+    },
+    "arcane": {
+      "deckArchetype": "spell",
+      "hpBonus": -10,
+      "tints": ["#6d8cff", "#8b6dff", "#5ba8d9", "#9d72e8"],
+      "prefixes": ["Astral", "Rift", "Cinder", "Frost", "Aether", "Rune", "Dusk", "Star"],
+      "nouns": ["Weaver", "Invoker", "Savant", "Oracle", "Channeler", "Magus", "Cantor", "Seer"],
+      "summary": "Spellcasting specialist wielding elemental schools and high-impact mana bursts."
+    },
+    "skirmisher": {
+      "deckArchetype": "balanced",
+      "hpBonus": -4,
+      "tints": ["#4caf7d", "#52b788", "#3d9970", "#7fb069"],
+      "prefixes": ["Shadow", "Night", "Veil", "Whisper", "Silent", "Gale", "Thorn", "Mist"],
+      "nouns": ["Stalker", "Cutthroat", "Duelist", "Skirmisher", "Phantom", "Drifter", "Corsair", "Scout"],
+      "summary": "Agile skirmisher combining quick strikes, evasion, and precision riders."
+    },
+    "guardian": {
+      "deckArchetype": "defense",
+      "hpBonus": 16,
+      "tints": ["#d4a64a", "#c9963b", "#8fa3b8", "#b38e4d"],
+      "prefixes": ["Aegis", "Stone", "Citadel", "Radiant", "Silver", "Gilded", "Watch", "Anvil"],
+      "nouns": ["Sentinel", "Bulwark", "Paladin", "Protector", "Justicar", "Keeper", "Shieldbearer", "Hospitaller"],
+      "summary": "Armored defender built to outlast foes with block, counters, and poise stability."
+    },
+    "hybrid": {
+      "deckArchetype": "hybrid",
+      "hpBonus": 2,
+      "tints": ["#c97aa8", "#9b6db8", "#5ca8a8", "#d4845a"],
+      "prefixes": ["Spell", "Dusk", "Eclipse", "Storm", "Runic", "Twilight", "Fell", "Ember"],
+      "nouns": ["Blade", "Knight", "Inquisitor", "Strider", "Mystic", "Reckoner", "Warden", "Valkyrie"],
+      "summary": "Versatile hybrid weaving martial maneuvers together with arcane follow-ups."
+    }
+  },
+  "enemyTiers": {
+    "minion": {
+      "statBudget": 5,
+      "poiseBase": 6,
+      "size": "small",
+      "levelOffset": 0,
+      "moveCount": 3,
+      "arcaneThreshold": 8,
+      "prefixes": ["Lesser", "Stray", "Hollow", "Feral", "Scrap", "Wandering"]
+    },
+    "normal": {
+      "statBudget": 8,
+      "poiseBase": 10,
+      "size": "medium",
+      "levelOffset": 1,
+      "moveCount": 4,
+      "arcaneThreshold": 12,
+      "prefixes": ["Cinder", "Blight", "Iron", "Crypt", "Dread", "Grim", "Mire", "Ruin"]
+    },
+    "elite": {
+      "statBudget": 12,
+      "poiseBase": 16,
+      "size": "large",
+      "levelOffset": 2,
+      "moveCount": 5,
+      "arcaneThreshold": 16,
+      "prefixes": ["Oathbound", "Gilded", "Cursed", "Dreadlord", "Apex", "Abyssal"]
+    },
+    "boss": {
+      "statBudget": 18,
+      "poiseBase": 24,
+      "size": "large",
+      "levelOffset": 4,
+      "moveCount": 6,
+      "arcaneThreshold": 22,
+      "prefixes": ["Sovereign", "Arch", "Cataclysm", "Eternal", "Elder", "Tyrant"]
+    }
+  },
+  "enemyArchetypes": {
+    "bruiser": {
+      "nouns": ["Mauler", "Brute", "Crusher", "Cleaver", "Hulk", "Ravager"],
+      "tints": ["#c95d5d", "#b84b3e", "#a84444"],
+      "glyph": "⚔",
+      "weights": [0.42, 0.16, 0.30, 0.12],
+      "weaknesses": ["frost", "lightning"],
+      "arcaneMode": "volatile",
+      "arcaneOnBreak": "stagger",
+      "summary": "Heavy melee combatant delivering high-impact blows."
+    },
+    "skirmisher": {
+      "nouns": ["Raider", "Prowler", "Harrier", "Hound", "Runner", "Lancer"],
+      "tints": ["#d98a3c", "#c97a3b", "#b88a44"],
+      "glyph": "⚡",
+      "weights": [0.24, 0.42, 0.18, 0.16],
+      "weaknesses": ["fire", "bleed"],
+      "arcaneMode": "surge",
+      "arcaneOnBreak": "expose",
+      "summary": "Fast flanker chaining agile strikes and evasion."
+    },
+    "caster": {
+      "nouns": ["Hexer", "Acolyte", "Invoker", "Wraith", "Cultist", "Warlock"],
+      "tints": ["#7a6dff", "#5b8cff", "#9b6db8"],
+      "glyph": "✦",
+      "weights": [0.12, 0.20, 0.18, 0.50],
+      "weaknesses": ["physical", "bleed"],
+      "arcaneMode": "overload",
+      "arcaneOnBreak": "silence",
+      "summary": "Arcane foe unleashing elemental curses and status buildup."
+    },
+    "tank": {
+      "nouns": ["Golem", "Warden", "Juggernaut", "Bastion", "Colossus", "Knight"],
+      "tints": ["#7f95ab", "#8fa3b8", "#6d859c"],
+      "glyph": "🛡",
+      "weights": [0.28, 0.10, 0.48, 0.14],
+      "weaknesses": ["lightning", "decay"],
+      "arcaneMode": "shatter",
+      "arcaneOnBreak": "sunder",
+      "summary": "High-poise bulwark guarding behind heavy plating."
+    },
+    "assassin": {
+      "nouns": ["Shade", "Stalker", "Reaper", "Viper", "Wisp", "Cutthroat"],
+      "tints": ["#4caf7d", "#3c9970", "#558b6e"],
+      "glyph": "🗡",
+      "weights": [0.22, 0.44, 0.12, 0.22],
+      "weaknesses": ["divine", "fire"],
+      "arcaneMode": "feedback",
+      "arcaneOnBreak": "vulnerable",
+      "summary": "Lethal ambusher exploiting bleed, venom, and exposed targets."
+    }
+  },
+  "tagThemes": {
+    "offense": {
+      "icons": ["attack", "smash", "sweep"],
+      "prefixes": ["Ruthless", "Rending", "Shatter", "Furious", "Relentless", "Execution"],
+      "nouns": ["Edge", "Tempo", "Impact", "Assault", "Cleaver", "Momentum"],
+      "blurb": "Amplifies offensive strikes with extra pressure.",
+      "effects": [
+        { "op": "damage", "amount": 2, "target": "enemy" },
+        { "op": "poise", "amount": 2, "target": "enemy" },
+        { "op": "applyStatus", "status": "vulnerable", "stacks": 1, "target": "enemy" }
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [{ "op": "damage", "amount": 1, "target": "enemy" }]
+        }
+      ],
+      "memberHints": ["attack", "smash", "sweep", "physical"]
+    },
+    "defense": {
+      "icons": ["defense", "counter", "skill"],
+      "prefixes": ["Iron", "Steadfast", "Warding", "Bulwark", "Aegis", "Tempered"],
+      "nouns": ["Guard", "Shell", "Vigil", "Parry", "Stance", "Resolve"],
+      "blurb": "Reinforces defensive maneuvers with guard and sustain.",
+      "effects": [
+        { "op": "block", "amount": 3, "target": "self" },
+        { "op": "heal", "amount": 2, "target": "self" },
+        { "op": "applyStatus", "status": "ward", "stacks": 1, "target": "self" }
+      ],
+      "triggers": [
+        {
+          "on": "turnStart",
+          "do": [{ "op": "block", "amount": 2, "target": "self" }]
+        }
+      ],
+      "memberHints": ["skill", "defend", "guard", "counter"]
+    },
+    "elemental": {
+      "icons": ["spell", "attack", "skill"],
+      "prefixes": ["Ember", "Rime", "Voltaic", "Blight", "Solar", "Aether"],
+      "nouns": ["Surge", "Brand", "Nova", "Weave", "Conduct", "Resonance"],
+      "blurb": "Infuses cards with elemental buildup and arcane resonance.",
+      "effects": [
+        { "op": "applyStatus", "status": "burn", "stacks": 2, "target": "enemy" },
+        { "op": "applyStatus", "status": "frost", "stacks": 2, "target": "enemy" },
+        { "op": "applyStatus", "status": "blight", "stacks": 2, "target": "enemy" }
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [{ "op": "restoreMana", "amount": 1, "target": "self" }]
+        }
+      ],
+      "memberHints": ["spell", "fire", "frost", "lightning", "decay"]
+    },
+    "utility": {
+      "icons": ["skill", ""],
+      "prefixes": ["Tactical", "Nimble", "Flow", "Insight", "Prepared", "Swift"],
+      "nouns": ["Cycle", "Pivot", "Focus", "Cadence", "Reserve", "Gambit"],
+      "blurb": "Improves hand flow, recovery, and tactical flexibility.",
+      "effects": [
+        { "op": "draw", "amount": 1, "target": "self" },
+        { "op": "restoreStamina", "amount": 1, "target": "self" },
+        { "op": "restoreMana", "amount": 1, "target": "self" }
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [{ "op": "draw", "amount": 1, "target": "self" }]
+        }
+      ],
+      "memberHints": ["skill", "draw", "retain"]
+    },
+    "stance": {
+      "icons": ["counter", "smash", "defense"],
+      "prefixes": ["Flowing", "Coiled", "Grounded", "Advancing", "Reactive", "Balanced"],
+      "nouns": ["Form", "Posture", "Kata", "Transition", "Footwork", "Rhythm"],
+      "blurb": "Rewards deliberate stance transitions and counterplay.",
+      "effects": [
+        { "op": "block", "amount": 2, "target": "self" },
+        { "op": "poise", "amount": 2, "target": "enemy" },
+        { "op": "damage", "amount": 2, "target": "enemy" }
+      ],
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [{ "op": "block", "amount": 1, "target": "self" }]
+        }
+      ],
+      "memberHints": ["maneuver", "counter", "smash", "defend", "sweep"]
+    }
+  },
+  "naming": {
+    "deckPrefixes": ["Iron", "Ember", "Storm", "Shadow", "Aegis", "Rift", "Vanguard", "Twilight", "Gilded", "Ashen", "Frost", "Sovereign"],
+    "deckNouns": ["Compendium", "Arsenal", "Tactics", "Doctrine", "Gambit", "Codex", "Vanguard", "Folio", "Formation", "Protocol"],
+    "loadoutPrefixes": ["Field", "Veteran", "Citadel", "Relic", "Warden", "Raider", "Arcane", "Expedition", "Champion", "Frontier"],
+    "loadoutNouns": ["Kit", "Panoply", "Armament", "Rig", "Loadout", "Gearset", "Harness", "Pack", "Trappings", "Outfit"]
+  },
+  "characterTags": {
+    "enemyPrefix": "role.enemy",
+    "playerPrefix": "role.player",
+    "tierPrefix": "tier.",
+    "classPrefix": "class.",
+    "archetypePrefix": "archetype."
+  },
+  "modes": {
+    "scripted": "scripted",
+    "built": "built"
+  },
+  "defaultAttributes": ["might", "agility", "constitution", "mind"]
+}

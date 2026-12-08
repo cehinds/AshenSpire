@@ -243,6 +243,7 @@ function buildClearRow(context)
         filter.classes = new Set(vocabulary.classes);
         filter.sort = filterConfig.defaultSort;
         filter.descending = false;
+        context.options.onClear?.();
         context.change();
     });
     return [El(tags.hr), clear];

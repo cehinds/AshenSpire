@@ -19,6 +19,7 @@ import { TextGroup } from './kit/text.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
 import { JumpStacks } from './history/historyStacks.js';
 import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
+import { SyncCustomTagsFromDraft } from './gameRulesHost.js';
 
 export const DRAFT_STATUS_ID = historyTable.draftStatusId;
 const buttonIds = historyTable.buttonIds;
@@ -96,6 +97,11 @@ function restoreOptionalFields(snapshot)
     {
         ReplaceLoadouts(snapshot.loadouts);
     }
+    if (snapshot.gameContent && typeof snapshot.gameContent === 'object')
+    {
+        state.gameContent = snapshot.gameContent;
+        SyncCustomTagsFromDraft();
+    }
 }
 
 // Moves count states from one stack to the other and restores the target once: one view sync
@@ -140,6 +146,7 @@ export function SnapshotState()
         galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
+        gameContent: state.gameContent,
     });
 }
 

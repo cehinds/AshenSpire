@@ -48,6 +48,23 @@
         }
       },
       {
+        "$note": "Set Card Type by tag modal: wide enough for diff badges and overflow visible so the searchable tag list is not clipped.",
+        "selector": "#card-type-migration-dialog",
+        "style": {
+          "width": "min(520px, 94%)",
+          "overflow": "visible"
+        }
+      },
+      {
+        "$note": "Content generator modal: wide tabbed generator for decks, loadouts, classes, enemies, tags, weapons, armors, and relics.",
+        "selector": "#studio-content-generator-dialog",
+        "style": {
+          "width": "min(760px, 94%)",
+          "maxHeight": "90%",
+          "overflow": "auto"
+        }
+      },
+      {
         "selector": ".studio-modal-wide, .subclass-catalog-modal, .card-filters-modal, .item-filters-modal, .generate-cards-modal, .content-modal, .desktop-panel",
         "style": {
           "width": "min(820px, 94%)"
