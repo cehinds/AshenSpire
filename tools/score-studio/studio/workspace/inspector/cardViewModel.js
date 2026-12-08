@@ -18,7 +18,12 @@ import {
     IsPriceFixed,
     IsXCostCard,
 } from '../../chargedCosts.js';
-import { AvailableCardKinds } from '../../stanceTags.js';
+import { AvailableCardKinds, CardKindLabel } from '../../stanceTags.js';
+import {
+    ActiveCampChoices,
+    IsAreaTargetingActive,
+    IsTagActiveInStudio,
+} from '../../activeTags.js';
 import { registries } from '../../studioCore.js';
 import { FieldDiffers } from '../../fieldReset.js';
 import { ShownWeightEntry } from '../../fieldWeightEdit.js';
@@ -143,17 +148,53 @@ function listFromText(group, ids)
     ));
 }
 
-function typeChoices()
+function schoolChoices(def)
 {
-    const shown = AvailableCardKinds(CARD_TYPE_ROWS.map((row) => row.id));
+    const active = new Set(ActiveCampChoices().map((entry) => entry.id));
+    const current = def ? schoolOf(def) : '';
+    const allowed = new Set();
+    if (active.has('martial'))
+    {
+        allowed.add(MARTIAL_SCHOOL);
+    }
+    if (active.has('magic'))
+    {
+        allowed.add(MAGIC_SCHOOL);
+    }
+    if (active.has('hybrid'))
+    {
+        allowed.add(BOTH_SCHOOLS);
+    }
+    return listFromText('schools', basics.schools)
+        .filter((choice) => allowed.has(choice.value) || choice.value === current);
+}
+
+function typeChoices(def)
+{
+    const current = def ? PickerKindOf(def) : '';
+    const shown = AvailableCardKinds(CARD_TYPE_ROWS.map((row) => row.id))
+        .filter((id) => id === 'skill'
+            ? IsTagActiveInStudio('classification.skill')
+            : IsTagActiveInStudio(`maneuver:${id}`));
     return CARD_TYPE_ROWS
-        .filter((row) => shown.includes(row.id))
+        .filter((row) => shown.includes(row.id) || row.id === current)
         .map((row) => (
             {
                 value: row.id,
-                label: row.name,
+                label: CardKindLabel(row),
             }
         ));
+}
+
+function targetChoices(spec, def, deps)
+{
+    const options = deps.optionsOf(spec.select);
+    if (IsAreaTargetingActive())
+    {
+        return options;
+    }
+    const current = def ? GetCardTarget(def) : '';
+    return options.filter((choice) => choice.value !== 'allEnemies' || choice.value === current);
 }
 
 function numberChoices(spec)
@@ -189,8 +230,9 @@ export function FieldChoices(fieldId, def, deps = DefaultDeps)
         return numberChoices(spec);
     }
     const builders = {
-        school: () => listFromText('schools', basics.schools),
-        type: typeChoices,
+        school: () => schoolChoices(def),
+        type: () => typeChoices(def),
+        target: () => targetChoices(spec, def, deps),
         costRule: () => costRuleChoices(def, deps),
     };
     return builders[fieldId]?.() ?? deps.optionsOf(spec.select);

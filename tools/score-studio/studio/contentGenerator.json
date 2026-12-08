@@ -1,0 +1,300 @@
+{
+  "$note": "Tools > Generate content modal config: tab ids, DOM ids/classes, defaults, select option tables, and StudioText keys.",
+  "tabIds": {
+    "decks": "decks",
+    "loadouts": "loadouts",
+    "classes": "classes",
+    "enemies": "enemies",
+    "tags": "tags",
+    "weapons": "weapons",
+    "armors": "armors",
+    "relics": "relics"
+  },
+  "tabs": [
+    { "id": "decks", "labelKey": "toolsDialogs.contentGenerator.tabs.decks" },
+    { "id": "loadouts", "labelKey": "toolsDialogs.contentGenerator.tabs.loadouts" },
+    { "id": "classes", "labelKey": "toolsDialogs.contentGenerator.tabs.classes" },
+    { "id": "enemies", "labelKey": "toolsDialogs.contentGenerator.tabs.enemies" },
+    { "id": "tags", "labelKey": "toolsDialogs.contentGenerator.tabs.tags" },
+    { "id": "weapons", "labelKey": "toolsDialogs.contentGenerator.tabs.weapons" },
+    { "id": "armors", "labelKey": "toolsDialogs.contentGenerator.tabs.armors" },
+    { "id": "relics", "labelKey": "toolsDialogs.contentGenerator.tabs.relics" }
+  ],
+  "defaultTab": "decks",
+  "defaultCountsByTab": {
+    "decks": 3,
+    "loadouts": 3,
+    "classes": 3,
+    "enemies": 5,
+    "tags": 5,
+    "weapons": 6,
+    "armors": 6,
+    "relics": 6
+  },
+  "equipmentTabKinds": {
+    "weapons": "weapon",
+    "armors": "armour",
+    "relics": "relic"
+  },
+  "initialChecks": {
+    "setActiveFirst": false,
+    "includeStarterKit": true,
+    "equipFromPool": true,
+    "includeMembers": true,
+    "includeEffects": true,
+    "includeTriggers": false,
+    "aimMaxCp": true,
+    "applyNaming": true
+  },
+  "kindIds": {
+    "character": "character"
+  },
+  "idPrefixes": {
+    "card": "gen_",
+    "item": "genItem_"
+  },
+  "salts": {
+    "preview": "preview",
+    "attributeProbeName": "probe"
+  },
+  "draftOptions": {
+    "autoName": false
+  },
+  "cardFlags": {
+    "_custom": true,
+    "_generated": true,
+    "_edited": true,
+    "_autoName": true
+  },
+  "customTagsFile": "content/source/balanceCustomTags.json",
+  "customTagsEvent": "studio-custom-tags-changed",
+  "jsonIndent": 2,
+  "maxPreviewRows": 12,
+  "diceRadix": 36,
+  "diceRange": 999999,
+  "dom": {
+    "dialogId": "studio-content-generator-dialog",
+    "headingId": "studio-content-generator-heading",
+    "ariaLabelledBy": "aria-labelledby",
+    "roleAttribute": "role",
+    "roleTablist": "tablist",
+    "roleTab": "tab",
+    "ariaSelected": "aria-selected",
+    "buttonType": "button",
+    "checkboxType": "checkbox",
+    "numberType": "number",
+    "textType": "text",
+    "empty": "",
+    "zero": 0,
+    "tags": {
+      "dialog": "dialog",
+      "div": "div",
+      "heading": "h3",
+      "paragraph": "p",
+      "label": "label",
+      "span": "span",
+      "input": "input",
+      "select": "select",
+      "option": "option",
+      "button": "button",
+      "ul": "ul",
+      "li": "li"
+    },
+    "classes": {
+      "dialog": "studio-modal studio-modal-wide content-generator-modal",
+      "body": "content-generator-body",
+      "header": "content-generator-header",
+      "intro": "studio-muted content-generator-intro",
+      "tabs": "content-generator-tabs",
+      "tab": "s-btn content-generator-tab",
+      "tabActive": "is-active",
+      "grid": "modal-form-grid content-generator-grid",
+      "field": "content-generator-field",
+      "seedRow": "content-generator-seed-row",
+      "diceBtn": "s-btn content-generator-dice",
+      "checksRow": "modal-checks-row content-generator-checks",
+      "check": "studio-check",
+      "previewBox": "content-generator-preview",
+      "summary": "studio-muted content-generator-summary",
+      "list": "content-generator-list",
+      "row": "content-generator-row",
+      "rowName": "content-generator-row-name",
+      "rowMeta": "content-generator-row-meta",
+      "more": "studio-muted content-generator-more",
+      "actions": "modal-actions",
+      "button": "s-btn",
+      "primary": "s-btn s-btn-primary"
+    }
+  },
+  "options": {
+    "ranks": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "0", "labelKey": "toolsDialogs.contentGenerator.ranks.r0" },
+      { "value": "1", "labelKey": "toolsDialogs.contentGenerator.ranks.r1" },
+      { "value": "2", "labelKey": "toolsDialogs.contentGenerator.ranks.r2" },
+      { "value": "3", "labelKey": "toolsDialogs.contentGenerator.ranks.r3" },
+      { "value": "4", "labelKey": "toolsDialogs.contentGenerator.ranks.r4" },
+      { "value": "5", "labelKey": "toolsDialogs.contentGenerator.ranks.r5" },
+      { "value": "6", "labelKey": "toolsDialogs.contentGenerator.ranks.r6" }
+    ],
+    "rarities": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "common", "labelKey": "toolsDialogs.contentGenerator.rarities.common" },
+      { "value": "uncommon", "labelKey": "toolsDialogs.contentGenerator.rarities.uncommon" },
+      { "value": "rare", "labelKey": "toolsDialogs.contentGenerator.rarities.rare" },
+      { "value": "boss", "labelKey": "toolsDialogs.contentGenerator.rarities.boss" }
+    ],
+    "sources": [
+      { "value": "existingOrGenerate", "labelKey": "toolsDialogs.contentGenerator.sources.existingOrGenerate" },
+      { "value": "generate", "labelKey": "toolsDialogs.contentGenerator.sources.generate" },
+      { "value": "existing", "labelKey": "toolsDialogs.contentGenerator.sources.existing" }
+    ],
+    "deckArchetypes": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "balanced", "labelKey": "toolsDialogs.contentGenerator.deckArchetypes.balanced" },
+      { "value": "aggro", "labelKey": "toolsDialogs.contentGenerator.deckArchetypes.aggro" },
+      { "value": "defense", "labelKey": "toolsDialogs.contentGenerator.deckArchetypes.defense" },
+      { "value": "spell", "labelKey": "toolsDialogs.contentGenerator.deckArchetypes.spell" },
+      { "value": "hybrid", "labelKey": "toolsDialogs.contentGenerator.deckArchetypes.hybrid" }
+    ],
+    "classArchetypes": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "martial", "labelKey": "toolsDialogs.contentGenerator.classArchetypes.martial" },
+      { "value": "arcane", "labelKey": "toolsDialogs.contentGenerator.classArchetypes.arcane" },
+      { "value": "skirmisher", "labelKey": "toolsDialogs.contentGenerator.classArchetypes.skirmisher" },
+      { "value": "guardian", "labelKey": "toolsDialogs.contentGenerator.classArchetypes.guardian" },
+      { "value": "hybrid", "labelKey": "toolsDialogs.contentGenerator.classArchetypes.hybrid" }
+    ],
+    "roles": [
+      { "value": "enemy", "labelKey": "toolsDialogs.contentGenerator.roles.enemy" },
+      { "value": "player", "labelKey": "toolsDialogs.contentGenerator.roles.player" }
+    ],
+    "enemyTiers": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "minion", "labelKey": "toolsDialogs.contentGenerator.enemyTiers.minion" },
+      { "value": "normal", "labelKey": "toolsDialogs.contentGenerator.enemyTiers.normal" },
+      { "value": "elite", "labelKey": "toolsDialogs.contentGenerator.enemyTiers.elite" },
+      { "value": "boss", "labelKey": "toolsDialogs.contentGenerator.enemyTiers.boss" }
+    ],
+    "enemyArchetypes": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "bruiser", "labelKey": "toolsDialogs.contentGenerator.enemyArchetypes.bruiser" },
+      { "value": "skirmisher", "labelKey": "toolsDialogs.contentGenerator.enemyArchetypes.skirmisher" },
+      { "value": "caster", "labelKey": "toolsDialogs.contentGenerator.enemyArchetypes.caster" },
+      { "value": "tank", "labelKey": "toolsDialogs.contentGenerator.enemyArchetypes.tank" },
+      { "value": "assassin", "labelKey": "toolsDialogs.contentGenerator.enemyArchetypes.assassin" }
+    ],
+    "tagThemes": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "offense", "labelKey": "toolsDialogs.contentGenerator.tagThemes.offense" },
+      { "value": "defense", "labelKey": "toolsDialogs.contentGenerator.tagThemes.defense" },
+      { "value": "elemental", "labelKey": "toolsDialogs.contentGenerator.tagThemes.elemental" },
+      { "value": "utility", "labelKey": "toolsDialogs.contentGenerator.tagThemes.utility" },
+      { "value": "stance", "labelKey": "toolsDialogs.contentGenerator.tagThemes.stance" }
+    ],
+    "ranges": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "melee", "labelKey": "toolsDialogs.contentGenerator.ranges.melee" },
+      { "value": "reach", "labelKey": "toolsDialogs.contentGenerator.ranges.reach" },
+      { "value": "ranged", "labelKey": "toolsDialogs.contentGenerator.ranges.ranged" }
+    ],
+    "armourGroups": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "unarmoured", "labelKey": "toolsDialogs.contentGenerator.armourGroups.unarmoured" },
+      { "value": "light", "labelKey": "toolsDialogs.contentGenerator.armourGroups.light" },
+      { "value": "medium", "labelKey": "toolsDialogs.contentGenerator.armourGroups.medium" },
+      { "value": "heavy", "labelKey": "toolsDialogs.contentGenerator.armourGroups.heavy" }
+    ],
+    "elements": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "none", "labelKey": "toolsDialogs.contentGenerator.elements.none" },
+      { "value": "fire", "labelKey": "toolsDialogs.contentGenerator.elements.fire" },
+      { "value": "frost", "labelKey": "toolsDialogs.contentGenerator.elements.frost" },
+      { "value": "lightning", "labelKey": "toolsDialogs.contentGenerator.elements.lightning" },
+      { "value": "decay", "labelKey": "toolsDialogs.contentGenerator.elements.decay" },
+      { "value": "bleed", "labelKey": "toolsDialogs.contentGenerator.elements.bleed" },
+      { "value": "venom", "labelKey": "toolsDialogs.contentGenerator.elements.venom" },
+      { "value": "divine", "labelKey": "toolsDialogs.contentGenerator.elements.divine" }
+    ],
+    "traitCounts": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "0", "labelKey": "toolsDialogs.contentGenerator.traits.t0" },
+      { "value": "1", "labelKey": "toolsDialogs.contentGenerator.traits.t1" },
+      { "value": "2", "labelKey": "toolsDialogs.contentGenerator.traits.t2" },
+      { "value": "3", "labelKey": "toolsDialogs.contentGenerator.traits.t3" }
+    ],
+    "relicModes": [
+      { "value": "auto", "labelKey": "toolsDialogs.contentGenerator.auto" },
+      { "value": "passive", "labelKey": "toolsDialogs.contentGenerator.relicModes.passive" },
+      { "value": "trigger", "labelKey": "toolsDialogs.contentGenerator.relicModes.trigger" }
+    ]
+  },
+  "text": {
+    "auto": "toolsDialogs.contentGenerator.auto",
+    "heading": "toolsDialogs.contentGenerator.heading",
+    "intro": "toolsDialogs.contentGenerator.intro",
+    "countLabel": "toolsDialogs.contentGenerator.fields.count",
+    "seedLabel": "toolsDialogs.contentGenerator.fields.seed",
+    "diceIcon": "toolsDialogs.contentGenerator.fields.diceIcon",
+    "diceTip": "toolsDialogs.contentGenerator.fields.diceTip",
+    "classLabel": "toolsDialogs.contentGenerator.fields.class",
+    "classAuto": "toolsDialogs.contentGenerator.fields.classAuto",
+    "classNone": "toolsDialogs.contentGenerator.fields.classNone",
+    "archetypeLabel": "toolsDialogs.contentGenerator.fields.archetype",
+    "deckSizeLabel": "toolsDialogs.contentGenerator.fields.deckSize",
+    "maxCopiesLabel": "toolsDialogs.contentGenerator.fields.maxCopies",
+    "cardSourceLabel": "toolsDialogs.contentGenerator.fields.cardSource",
+    "itemSourceLabel": "toolsDialogs.contentGenerator.fields.itemSource",
+    "rankLabel": "toolsDialogs.contentGenerator.fields.rank",
+    "rarityLabel": "toolsDialogs.contentGenerator.fields.rarity",
+    "setActiveFirstLabel": "toolsDialogs.contentGenerator.fields.setActiveFirst",
+    "weaponCountLabel": "toolsDialogs.contentGenerator.fields.weaponCount",
+    "armourCountLabel": "toolsDialogs.contentGenerator.fields.armourCount",
+    "relicCountLabel": "toolsDialogs.contentGenerator.fields.relicCount",
+    "minHpLabel": "toolsDialogs.contentGenerator.fields.minHp",
+    "maxHpLabel": "toolsDialogs.contentGenerator.fields.maxHp",
+    "includeStarterKitLabel": "toolsDialogs.contentGenerator.fields.includeStarterKit",
+    "roleLabel": "toolsDialogs.contentGenerator.fields.role",
+    "tierLabel": "toolsDialogs.contentGenerator.fields.tier",
+    "minLevelLabel": "toolsDialogs.contentGenerator.fields.minLevel",
+    "maxLevelLabel": "toolsDialogs.contentGenerator.fields.maxLevel",
+    "movesCountLabel": "toolsDialogs.contentGenerator.fields.movesCount",
+    "equipFromPoolLabel": "toolsDialogs.contentGenerator.fields.equipFromPool",
+    "themeLabel": "toolsDialogs.contentGenerator.fields.theme",
+    "includeMembersLabel": "toolsDialogs.contentGenerator.fields.includeMembers",
+    "includeEffectsLabel": "toolsDialogs.contentGenerator.fields.includeEffects",
+    "includeTriggersLabel": "toolsDialogs.contentGenerator.fields.includeTriggers",
+    "weaponTypeLabel": "toolsDialogs.contentGenerator.fields.weaponType",
+    "armourGroupLabel": "toolsDialogs.contentGenerator.fields.armourGroup",
+    "rangeLabel": "toolsDialogs.contentGenerator.fields.range",
+    "elementLabel": "toolsDialogs.contentGenerator.fields.element",
+    "traitCountLabel": "toolsDialogs.contentGenerator.fields.traitCount",
+    "relicModeLabel": "toolsDialogs.contentGenerator.fields.relicMode",
+    "targetLoadoutLabel": "toolsDialogs.contentGenerator.fields.targetLoadout",
+    "noLoadout": "toolsDialogs.contentGenerator.fields.noLoadout",
+    "aimMaxCpLabel": "toolsDialogs.contentGenerator.fields.aimMaxCp",
+    "applyNamingLabel": "toolsDialogs.contentGenerator.fields.applyNaming",
+    "previewEmpty": "toolsDialogs.contentGenerator.preview.empty",
+    "previewMore": "toolsDialogs.contentGenerator.preview.more",
+    "previewDecks": "toolsDialogs.contentGenerator.preview.decks",
+    "previewLoadouts": "toolsDialogs.contentGenerator.preview.loadouts",
+    "previewClasses": "toolsDialogs.contentGenerator.preview.classes",
+    "previewEnemies": "toolsDialogs.contentGenerator.preview.enemies",
+    "previewTags": "toolsDialogs.contentGenerator.preview.tags",
+    "previewEquipment": "toolsDialogs.contentGenerator.preview.equipment",
+    "rowDeckMeta": "toolsDialogs.contentGenerator.rows.deck",
+    "rowLoadoutMeta": "toolsDialogs.contentGenerator.rows.loadout",
+    "rowClassMeta": "toolsDialogs.contentGenerator.rows.class",
+    "rowEnemyMeta": "toolsDialogs.contentGenerator.rows.enemy",
+    "rowTagMeta": "toolsDialogs.contentGenerator.rows.tag",
+    "rowItemMeta": "toolsDialogs.contentGenerator.rows.item",
+    "cancel": "toolsDialogs.contentGenerator.actions.cancel",
+    "generate": "toolsDialogs.contentGenerator.actions.generate",
+    "toastDecks": "toolsDialogs.contentGenerator.toast.decks",
+    "toastLoadouts": "toolsDialogs.contentGenerator.toast.loadouts",
+    "toastClasses": "toolsDialogs.contentGenerator.toast.classes",
+    "toastEnemies": "toolsDialogs.contentGenerator.toast.enemies",
+    "toastTags": "toolsDialogs.contentGenerator.toast.tags",
+    "toastEquipment": "toolsDialogs.contentGenerator.toast.equipment"
+  }
+}

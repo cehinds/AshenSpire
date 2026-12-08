@@ -124,10 +124,10 @@ function stanceTagIconHtml(identity, subOverrides)
   );
 }
 
-// The word under the marks: a Spell's type label, the triangle stance's word, else the mark's.
+// The word under the marks: the active stance's word, else a Spell's type label, else the mark's.
 function bandLabel(identity, mark)
 {
-  return identity.displayLabel || identity.stanceLabel || mark.label;
+  return identity.stanceLabel || identity.displayLabel || mark.label;
 }
 
 /** The words the card footer prints, lower-cased, for the rail's hide-if-printed rule. */

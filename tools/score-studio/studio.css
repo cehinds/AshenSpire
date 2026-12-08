@@ -1794,8 +1794,9 @@ body.studio-body .publish-pr-link {
 
 .card-type-migration-modal {
   margin: auto;
-  max-width: 460px;
+  max-width: 520px;
   width: calc(100vw - 32px);
+  overflow: visible;
 }
 
 .card-type-migration-body {
@@ -1810,12 +1811,100 @@ body.studio-body .publish-pr-link {
   gap: 4px;
 }
 
+.card-type-migration-field-label {
+  font-weight: 500;
+}
+
+.card-type-migration-body .pane-deck-search.ctl {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  width: auto;
+}
+
 .card-type-migration-preview {
   margin: 0;
-  padding-left: 18px;
-  max-height: 180px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
   overflow-y: auto;
   font-size: 0.85rem;
+}
+
+.card-type-migration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--st-border);
+  border-left-width: 3px;
+}
+
+.card-type-migration-row.is-changed {
+  background: color-mix(in srgb, var(--st-good) 14%, var(--st-surface));
+  border-color: color-mix(in srgb, var(--st-good) 38%, var(--st-border));
+  border-left-color: var(--st-good);
+  color: var(--st-text);
+}
+
+.card-type-migration-row.is-same {
+  background: color-mix(in srgb, var(--st-surface-2) 55%, transparent);
+  border-left-color: var(--st-border);
+  color: var(--st-muted);
+  opacity: 0.78;
+}
+
+.card-type-migration-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.card-type-migration-row.is-same .card-type-migration-name {
+  font-weight: 400;
+}
+
+.card-type-migration-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.card-type-migration-transition {
+  white-space: nowrap;
+}
+
+.card-type-migration-row.is-changed .card-type-migration-transition {
+  color: var(--st-good);
+  font-weight: 600;
+}
+
+.card-type-migration-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.card-type-migration-badge.is-changed {
+  background: color-mix(in srgb, var(--st-good) 24%, transparent);
+  color: var(--st-good);
+  border: 1px solid color-mix(in srgb, var(--st-good) 45%, transparent);
+}
+
+.card-type-migration-badge.is-same {
+  background: color-mix(in srgb, var(--st-muted) 14%, transparent);
+  color: var(--st-muted);
+  border: 1px solid color-mix(in srgb, var(--st-muted) 28%, transparent);
 }
 
 .content-refactor-textarea {
@@ -1915,6 +2004,110 @@ body.studio-body .publish-pr-link {
 .studio-btn-danger {
   border-color: #c94a4a;
   color: #ff8e8e;
+}
+
+/* Tools > Generate content modal */
+.content-generator-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.content-generator-intro {
+  margin: 0;
+}
+
+.content-generator-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.content-generator-tab.is-active {
+  background: var(--accent-soft, rgba(122, 162, 247, 0.18));
+  border-color: var(--st-accent, #7aa2f7);
+  color: #c9d8ff;
+  font-weight: 600;
+}
+
+.content-generator-checks .studio-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.content-generator-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.content-generator-seed-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.content-generator-seed-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.content-generator-dice {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+}
+
+.content-generator-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--st-border, #353b4b);
+  border-radius: 6px;
+  background: var(--st-surface, rgba(255, 255, 255, 0.03));
+}
+
+.content-generator-summary,
+.content-generator-more {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.content-generator-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.content-generator-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 0.84rem;
+}
+
+.content-generator-row-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content-generator-row-meta {
+  color: var(--st-muted, #9aa4b2);
+  font-size: 0.78rem;
+  flex: 0 0 auto;
 }
 
 /* Views hosted in the workspace Inspector: a narrow page stacks the two-column editors. */

@@ -10,7 +10,11 @@ import { RenderSandbox } from './sandbox.js';
 import { RenderItemsGrid } from './itemsGallery.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
-import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
+import {
+    PopulateRebalanceEffectOptions,
+    PopulateRebalanceStanceOptions,
+    PopulateRebalanceStatusOptions,
+} from './rebalancePreview.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { RefreshGalleryToolbars } from './galleryToolbar.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
@@ -49,7 +53,11 @@ export function SyncAllViews()
 {
     // Content changed: keep a still-valid active entity, clear a removed one.
     activeEntities.reconcile();
+    PopulateRebalanceEffectOptions();
     PopulateRebalanceStatusOptions();
+    PopulateRebalanceStanceOptions();
+    StudioUi.studioToolsUi?.populateDeckAndClassDropdowns?.();
+    StudioUi.refreshGenerateDialog?.();
     PopulateRankFilter();
     PopulateCardOptions();
     PopulateAddFeatureDropdown();

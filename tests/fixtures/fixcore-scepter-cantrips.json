@@ -1,0 +1,147 @@
+{
+  "$note": "Footer expectations for mirrored cantrips, exclusive spells, and equipment spell profiles under legacy maneuvers and custom stance rules.",
+  "sharedCantrip": {
+    "instanceId": "x",
+    "legacy": {
+      "sigils": {
+        "action": "spell",
+        "school": null,
+        "mirror": "attack",
+        "traditions": [
+          "arcane",
+          "divine"
+        ],
+        "category": "shared",
+        "displayLabel": "Spell"
+      },
+      "primarySigil": "spell",
+      "mirror": "attack",
+      "marks": [
+        "spell",
+        "attack"
+      ],
+      "word": "Spell"
+    },
+    "custom": {
+      "sigils": {
+        "action": "attack",
+        "school": null,
+        "stanceLabel": "Attack",
+        "traditions": [
+          "arcane",
+          "divine"
+        ],
+        "category": "shared",
+        "displayLabel": "Spell"
+      },
+      "primarySigil": "attack",
+      "marks": [
+        "attack"
+      ],
+      "word": "Attack"
+    }
+  },
+  "exclusiveSpecial": {
+    "instanceId": "y",
+    "legacy": {
+      "sigils": {
+        "action": "spell",
+        "school": "force",
+        "traditions": [
+          "arcane"
+        ],
+        "category": "arcane",
+        "displayLabel": "Arcane"
+      },
+      "marks": [
+        "spell",
+        "arcane"
+      ],
+      "word": "Arcane"
+    },
+    "custom": {
+      "sigils": {
+        "action": "attack",
+        "school": "force",
+        "stanceLabel": "Attack",
+        "traditions": [
+          "arcane"
+        ],
+        "category": "arcane",
+        "displayLabel": "Arcane"
+      },
+      "marks": [
+        "attack",
+        "arcane"
+      ],
+      "word": "Attack"
+    }
+  },
+  "equipmentFooters": [
+    {
+      "mode": "legacy",
+      "profileId": "sceptreArcaneAttack",
+      "marks": [
+        "spell",
+        "divine",
+        "attack"
+      ],
+      "word": "Divine"
+    },
+    {
+      "mode": "legacy",
+      "profileId": "sceptreGuard",
+      "marks": [
+        "spell",
+        "divine",
+        "$baseCard"
+      ],
+      "word": "Divine"
+    },
+    {
+      "mode": "legacy",
+      "profileId": "staffTechnique",
+      "marks": [
+        "spell",
+        "arcane",
+        "skill"
+      ],
+      "word": "Arcane"
+    },
+    {
+      "mode": "custom",
+      "profileId": "sceptreArcaneAttack",
+      "marks": [
+        "attack",
+        "divine"
+      ],
+      "word": "Attack"
+    },
+    {
+      "mode": "custom",
+      "profileId": "sceptreGuard",
+      "marks": [
+        "defense",
+        "divine"
+      ],
+      "word": "Defend"
+    },
+    {
+      "mode": "custom",
+      "profileId": "staffTechnique",
+      "marks": [
+        "defense",
+        "arcane"
+      ],
+      "word": "Defend"
+    },
+    {
+      "mode": "custom",
+      "profileId": "bladeAttack",
+      "marks": [
+        "attack"
+      ],
+      "word": "Attack"
+    }
+  ]
+}

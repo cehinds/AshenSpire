@@ -20,6 +20,12 @@ import { RenderCardWithLayers } from './cardFace.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderItemCardPreview } from './itemsGallery.js';
 import { TextGroup } from './kit/text.js';
+import { CardStanceChoices } from './stanceTags.js';
+import {
+    IsRiderEffectActiveInStudio,
+    IsStatusActiveInStudio,
+    IsTagActiveInStudio,
+} from './activeTags.js';
 import previewConfig from './rebalancePreview.json' with { type: 'json' };
 
 const ITEMS_TARGET = previewConfig.targets.items;
@@ -27,6 +33,7 @@ const CARDS_TARGET = previewConfig.targets.cards;
 const PREVIEW_LEVEL = previewConfig.previewLevel;
 const EFFECT_OPTIONS_ID = previewConfig.ids.effectOptions;
 const STATUS_OPTIONS_ID = previewConfig.ids.statusOptions;
+const STANCE_OPTIONS_ID = previewConfig.ids.stanceOptions;
 const STATUS_KIND = previewConfig.statusKind;
 const dom = previewConfig.dom;
 const statusText = TextGroup(previewConfig.statusTextGroup);
@@ -200,11 +207,70 @@ export function PopulateRebalanceStatusOptions()
     const checkedInputs = [...statuses.querySelectorAll(dom.checkedSelector)];
     const checked = new Set(checkedInputs.map(input => input.value));
     statuses.replaceChildren();
-    const statusOptions = FocusedEffectOptions(state.scoring).filter(row =>
-        row.kind === STATUS_KIND
-    );
+    const statusOptions = FocusedEffectOptions(state.scoring)
+        .filter(row => row.kind === STATUS_KIND && IsStatusActiveInStudio(row.status || row.id.replace(/^status:/, '')));
     for (const option of statusOptions)
     {
         statuses.append(statusChoice(option, checked));
+    }
+}
+
+/** Shows or hides the Rebalance modal's base effect checkboxes based on live active tags. */
+export function PopulateRebalanceEffectOptions()
+{
+    const effects = document.getElementById(EFFECT_OPTIONS_ID);
+    if (!effects)
+    {
+        return;
+    }
+    for (const input of effects.querySelectorAll('input[data-rebal-effect]'))
+    {
+        const value = input.value || '';
+        if (value.startsWith('status:'))
+        {
+            continue;
+        }
+        const active = IsRiderEffectActiveInStudio(value);
+        const label = input.closest(dom.labelTag);
+        if (label)
+        {
+            label.hidden = !active;
+        }
+        if (!active)
+        {
+            input.checked = false;
+        }
+    }
+}
+
+function stanceChoice(option, checked)
+{
+    const label = document.createElement(dom.labelTag);
+    label.className = dom.checkClass;
+    const input = document.createElement(dom.inputTag);
+    input.type = dom.checkboxType;
+    input.dataset.rebalStance = '';
+    input.value = option.value;
+    input.checked = checked.has(option.value);
+    label.append(input, document.createTextNode(`${dom.labelSpace}${option.label}`));
+    return label;
+}
+
+/** Rebuilds the Rebalance modal's Stances checkboxes from the live approved stance list & active tags. */
+export function PopulateRebalanceStanceOptions(choices = CardStanceChoices())
+{
+    const stances = document.getElementById(STANCE_OPTIONS_ID);
+    if (!stances)
+    {
+        return;
+    }
+    const checkedInputs = [...stances.querySelectorAll(dom.checkedSelector)]
+        .filter(input => input.checked);
+    const checked = new Set(checkedInputs.map(input => input.value));
+    stances.replaceChildren();
+    const activeChoices = choices.filter(option => !option.tag || IsTagActiveInStudio(option.tag));
+    for (const option of activeChoices)
+    {
+        stances.append(stanceChoice(option, checked));
     }
 }

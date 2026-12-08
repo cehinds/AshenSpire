@@ -1705,9 +1705,10 @@ export function playingCardModel(
             label: traditionType
                 ? traditionType.toUpperCase()
                 : classification.cardCategory.toUpperCase(),
-            subtype: traditionType
-                ? classification.cardCategory === 'power' ? t('deckEditor.stance.power') : null
-                : TriangleSubtype(sigils) ?? stanceSubtype,
+            subtype: TriangleSubtype(sigils)
+                ?? (traditionType
+                    ? classification.cardCategory === 'power' ? t('deckEditor.stance.power') : null
+                    : stanceSubtype),
             abilityLabel: traditionType
                 ? abilityRank === 0 ? t('deckEditor.rank.cantrip') : null
                 : abilityLabel,

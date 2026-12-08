@@ -9,6 +9,7 @@ import {
 } from '../../statusLabels.js';
 import { Capitalise } from '../../studioCore.js';
 import { state } from '../../studioState.js';
+import { IsStatusActiveInStudio } from '../../activeTags.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { FaceAmountFor } from '../../cardText.js';
 import { AttributeLabel, CardLabel, StanceLabel } from '../../dynamicChoices.js';
@@ -48,7 +49,9 @@ export const DefaultEffectDeps = Object.freeze({
     faceAmountOf: (def, index) => FaceAmountFor(def, index),
     formatScore: FormatScore,
     statusWeightOf: (status) => state.scoring.statuses?.[status]?.weight,
-    statusIds: () => Object.keys(state.scoring.statuses || {}).sort(),
+    statusIds: () => Object.keys(state.scoring.statuses || {})
+        .filter(IsStatusActiveInStudio)
+        .sort(),
     tipOf: (kind, id) => FeatureTitleText(DescribeFeature(kind, id)),
     warningOf: (def, feature) => EngineBlocks(def, feature),
 });

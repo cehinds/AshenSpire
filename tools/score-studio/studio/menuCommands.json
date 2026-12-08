@@ -522,9 +522,81 @@
           "labelKey": "menus.toolsMenu.batchItems"
         },
         {
+          "kind": "command",
+          "id": "menu-generate-weapons",
+          "labelKey": "menus.toolsMenu.generateWeapons",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openWeapons"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-armors",
+          "labelKey": "menus.toolsMenu.generateArmors",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openArmors"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-relics",
+          "labelKey": "menus.toolsMenu.generateRelics",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openRelics"
+        },
+        {
           "kind": "move",
           "id": "btn-auto-balance-items",
           "labelKey": "menus.toolsMenu.balanceItems"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-content",
+          "labelKey": "menus.toolsMenu.generateContent",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "open"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-decks",
+          "labelKey": "menus.toolsMenu.generateDecks",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openDecks"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-loadouts",
+          "labelKey": "menus.toolsMenu.generateLoadouts",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openLoadouts"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-classes",
+          "labelKey": "menus.toolsMenu.generateClasses",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openClasses"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-enemies",
+          "labelKey": "menus.toolsMenu.generateEnemies",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openEnemies"
+        },
+        {
+          "kind": "command",
+          "id": "menu-generate-tags",
+          "labelKey": "menus.toolsMenu.generateTags",
+          "action": "studioUi",
+          "ui": "contentGeneratorUi",
+          "method": "openTags"
         },
         {
           "kind": "command",

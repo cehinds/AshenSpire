@@ -6,7 +6,29 @@ import { dominantDamageType } from './attackTags.js';
 import { ResolveTagConflict } from './tagConflicts.js';
 
 const CAMP = new Set(['physical', 'spell']);
-export const MANEUVER = new Set(['attack', 'defend', 'counter', 'sweep', 'ranged', 'smash', 'casting']);
+const BASE_MANEUVERS = Object.freeze(['attack', 'defend', 'counter', 'sweep', 'ranged', 'smash', 'casting']);
+export const MANEUVER = new Set(BASE_MANEUVERS);
+
+/** Updates known maneuver:* values with custom stance maneuvers from live Stance rules. */
+export function SetCustomManeuvers(ids = null)
+{
+  MANEUVER.clear();
+  for (const id of BASE_MANEUVERS)
+  {
+    MANEUVER.add(id);
+  }
+  if (!Array.isArray(ids))
+  {
+    return;
+  }
+  for (const id of ids)
+  {
+    if (id)
+    {
+      MANEUVER.add(id);
+    }
+  }
+}
 export const SCHOOL = new Set(['frost', 'fire', 'lightning', 'force', 'alteration', 'illusion', 'divine', 'decay', 'earth']);
 const COUNTER = new Set(['melee', 'ranged', 'spell']);
 const RANGE = new Set(RANGES);

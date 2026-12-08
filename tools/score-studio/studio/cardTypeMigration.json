@@ -1,8 +1,28 @@
 {
   "$note": "Config, DOM ids/classes, and text keys for Tools > Set Card Type by tag modal.",
   "spellCampTag": "camp:spell",
+  "cardTaggingFamily": "card",
+  "scoringNotePrefix": "$",
+  "searchSeparator": " ",
+  "prefixes": {
+    "coreCard": "core.",
+    "effect": "effect:",
+    "keyword": "keyword:"
+  },
   "defaultKeepTags": true,
   "defaultSkipSpells": true,
+  "dropdown": {
+    "$note": "Overrides for studio/kit/searchableDropdown.js: single-select searchable tag picker.",
+    "behavior": {
+      "multiSelect": false,
+      "showSelectAll": false,
+      "showChips": false,
+      "closeOnSelect": true
+    },
+    "tooltip": {
+      "enabled": false
+    }
+  },
   "dom": {
     "dialogId": "card-type-migration-dialog",
     "tagSelectId": "card-type-migration-tag",
@@ -13,6 +33,7 @@
     "summaryId": "card-type-migration-summary",
     "applyId": "card-type-migration-apply",
     "cancelId": "card-type-migration-cancel",
+    "pointerDownEvent": "pointerdown",
     "tags": {
       "dialog": "dialog",
       "div": "div",
@@ -24,7 +45,8 @@
       "input": "input",
       "button": "button",
       "ul": "ul",
-      "li": "li"
+      "li": "li",
+      "span": "span"
     },
     "inputTypeCheckbox": "checkbox",
     "buttonType": "button",
@@ -32,9 +54,18 @@
       "dialog": "studio-modal card-type-migration-modal",
       "body": "card-type-migration-body",
       "field": "card-type-migration-field",
+      "fieldLabel": "card-type-migration-field-label",
       "check": "studio-check",
       "summary": "studio-muted",
       "preview": "card-type-migration-preview",
+      "previewRow": "card-type-migration-row",
+      "previewRowChanged": "card-type-migration-row is-changed",
+      "previewRowSame": "card-type-migration-row is-same",
+      "previewName": "card-type-migration-name",
+      "previewMeta": "card-type-migration-meta",
+      "previewTransition": "card-type-migration-transition",
+      "previewBadgeChanged": "card-type-migration-badge is-changed",
+      "previewBadgeSame": "card-type-migration-badge is-same",
       "actions": "modal-actions",
       "button": "s-btn",
       "primary": "s-btn s-btn-primary"
@@ -44,12 +75,26 @@
     "heading": "toolsDialogs.cardTypeMigration.heading",
     "intro": "toolsDialogs.cardTypeMigration.intro",
     "tagLabel": "toolsDialogs.cardTypeMigration.tagLabel",
+    "tagSearchPlaceholder": "toolsDialogs.cardTypeMigration.tagSearchPlaceholder",
+    "tagSearchEmpty": "toolsDialogs.cardTypeMigration.tagSearchEmpty",
+    "tagCount": "toolsDialogs.cardTypeMigration.tagCount",
+    "tagLabelWithId": "toolsDialogs.cardTypeMigration.tagLabelWithId",
+    "effectBadge": "toolsDialogs.cardTypeMigration.effectBadge",
+    "keywordBadge": "toolsDialogs.cardTypeMigration.keywordBadge",
     "typeLabel": "toolsDialogs.cardTypeMigration.typeLabel",
     "keepTagsLabel": "toolsDialogs.cardTypeMigration.keepTagsLabel",
     "skipSpellsLabel": "toolsDialogs.cardTypeMigration.skipSpellsLabel",
     "summary": "toolsDialogs.cardTypeMigration.summary",
+    "summaryMixed": "toolsDialogs.cardTypeMigration.summaryMixed",
+    "summaryAllChanged": "toolsDialogs.cardTypeMigration.summaryAllChanged",
+    "summaryAllSame": "toolsDialogs.cardTypeMigration.summaryAllSame",
+    "summaryAllSameLock": "toolsDialogs.cardTypeMigration.summaryAllSameLock",
     "summaryEmpty": "toolsDialogs.cardTypeMigration.summaryEmpty",
     "row": "toolsDialogs.cardTypeMigration.row",
+    "rowChanged": "toolsDialogs.cardTypeMigration.rowChanged",
+    "rowSame": "toolsDialogs.cardTypeMigration.rowSame",
+    "badgeChanged": "toolsDialogs.cardTypeMigration.badgeChanged",
+    "badgeSame": "toolsDialogs.cardTypeMigration.badgeSame",
     "apply": "toolsDialogs.cardTypeMigration.apply",
     "cancel": "toolsDialogs.cardTypeMigration.cancel",
     "applied": "toolsDialogs.cardTypeMigration.applied"

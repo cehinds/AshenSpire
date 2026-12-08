@@ -77,7 +77,10 @@ export class StanceRulesSection extends ContentSection
     {
         if (this.model)
         {
-            ApplyStudioStanceOverrides(this.model.List());
+            ApplyStudioStanceOverrides(
+                this.model.List(),
+                this.model.Settings(),
+            );
         }
     }
 
@@ -215,6 +218,7 @@ export class StanceRulesSection extends ContentSection
     AfterChange()
     {
         super.AfterChange();
+        this.NotifyChanged();
         this.problemHost?.replaceChildren(...this.ProblemLines(this.model.List()));
     }
 

@@ -10,10 +10,16 @@ import {
 } from '../../../src/content/index.js';
 import { createRegistries } from '../../../src/model/registries.js';
 import * as Profile from '../../../src/model/gameProfile.js';
+import { SetCustomManeuvers } from '../../../src/model/combatCardProfile.js';
+import { StanceListEngineKeys } from '../../../src/model/stanceList.js';
 import coreConfig from './studioCore.json' with { type: 'json' };
 
 const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
 const HTML_ENTITIES = coreConfig.htmlEntities;
+const STANCES_MODULE = coreConfig.stancesModule;
+const STANCE_RULES_BLOCK = coreConfig.stanceRulesBlock;
+const STANCE_LIST_FIELD = coreConfig.stanceListField;
+const MANEUVER_TAG_PREFIX = coreConfig.maneuverTagPrefix;
 
 const profile = Profile.resolveGameProfile(coreConfig.profileId);
 
@@ -73,6 +79,7 @@ export const studioSystemOverrides = {
     rewards: null,
     progression: null,
     stances: null,
+    stanceSettings: null,
 };
 
 export function ApplyStudioAttributeOverrides({ attributes, derivedStatRules, attributeRules } = {})
@@ -101,11 +108,86 @@ export function ApplyStudioProgressionOverrides(progressionConfig)
     studioSystemOverrides.progression = progressionConfig ? structuredClone(progressionConfig) : null;
 }
 
-export function ApplyStudioStanceOverrides(stances)
+function isObject(value)
 {
-    studioSystemOverrides.stances = Array.isArray(stances)
+    return Boolean(value) && Object(value) === value && !Array.isArray(value);
+}
+
+function mergedStanceModuleSettings(stances, settings)
+{
+    const base = registries.gameProfile?.modules?.[STANCES_MODULE];
+    if (!base)
+    {
+        return null;
+    }
+    const baseBlock = base[STANCE_RULES_BLOCK] || {};
+    const nextSettings = isObject(settings)
+        ? structuredClone(settings)
+        : {};
+    const editedBlock = isObject(nextSettings[STANCE_RULES_BLOCK])
+        ? nextSettings[STANCE_RULES_BLOCK]
+        : {};
+    const list = Array.isArray(stances)
+        ? structuredClone(stances)
+        : (Array.isArray(editedBlock[STANCE_LIST_FIELD])
+            ? structuredClone(editedBlock[STANCE_LIST_FIELD])
+            : baseBlock[STANCE_LIST_FIELD]);
+    const derived = Array.isArray(list)
+        ? {
+            [STANCE_LIST_FIELD]: list,
+            ...StanceListEngineKeys(list),
+        }
+        : {};
+    return {
+        ...base,
+        ...nextSettings,
+        [STANCE_RULES_BLOCK]: {
+            ...baseBlock,
+            ...editedBlock,
+            ...derived,
+        },
+    };
+}
+
+function customManeuverIdsOf(stances)
+{
+    if (!Array.isArray(stances))
+    {
+        return null;
+    }
+    const ids = [];
+    for (const entry of stances)
+    {
+        if (!entry)
+        {
+            continue;
+        }
+        if (entry.maneuver)
+        {
+            ids.push(entry.maneuver);
+        }
+        for (const tag of entry.relatedTags || [])
+        {
+            if (tag?.startsWith?.(MANEUVER_TAG_PREFIX))
+            {
+                ids.push(tag.slice(MANEUVER_TAG_PREFIX.length));
+            }
+        }
+    }
+    return ids;
+}
+
+export function ApplyStudioStanceOverrides(stances, settings = null)
+{
+    const hasList = Array.isArray(stances);
+    const hasSettings = isObject(settings);
+    studioSystemOverrides.stances = hasList
         ? structuredClone(stances)
         : null;
+    studioSystemOverrides.stanceSettings = hasList || hasSettings
+        ? mergedStanceModuleSettings(stances, settings)
+        : null;
+    SetCustomManeuvers(customManeuverIdsOf(studioSystemOverrides.stances));
 }
 
 export const studioRegistries = {
@@ -159,6 +241,20 @@ export const studioRegistries = {
             ...(studioSystemOverrides.progression
                 ? { levels: studioSystemOverrides.progression }
                 : {}),
+        };
+    },
+    get gameProfile()
+    {
+        if (!studioSystemOverrides.stanceSettings || !registries.gameProfile)
+        {
+            return registries.gameProfile;
+        }
+        return {
+            ...registries.gameProfile,
+            modules: {
+                ...registries.gameProfile.modules,
+                [STANCES_MODULE]: studioSystemOverrides.stanceSettings,
+            },
         };
     },
 };

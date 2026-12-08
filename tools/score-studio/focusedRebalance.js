@@ -1011,11 +1011,14 @@ function eligibleEffects(effects, shape)
     return eligible;
 }
 
-function checkStances(stances, errors)
+function checkStances(stances, errors, allowedStances = null)
 {
+    const allowed = Array.isArray(allowedStances) && allowedStances.length
+        ? allowedStances
+        : GENERATOR_STANCES;
     for (const id of stances)
     {
-        if (!GENERATOR_STANCES.includes(id))
+        if (!allowed.includes(id))
         {
             errors.push(StudioText('rebalance.shape.unsupportedStance', { id }));
         }
@@ -1240,10 +1243,16 @@ function applyStanceTags(shape)
     if (maneuver)
     {
         const otherTags = (card.tags || []).filter(tag => !tag.startsWith(TagPrefix.maneuver));
-        card.tags = [
-            ...otherTags,
-            `${TagPrefix.maneuver}${maneuver}`,
-        ];
+        const hasMappedTag = Boolean(shape.stanceTags && Object.hasOwn(shape.stanceTags, maneuver));
+        const mappedTag = hasMappedTag
+            ? shape.stanceTags[maneuver]
+            : `${TagPrefix.maneuver}${maneuver}`;
+        card.tags = mappedTag
+            ? [
+                ...otherTags,
+                mappedTag,
+            ]
+            : otherTags;
         shape.changed = true;
     }
     if (shape.selectedStances.includes(EVADE_STANCE))
@@ -1317,6 +1326,8 @@ function createShape(
         changed: false,
         used: new Set(),
         selectedStances: [],
+        allowedStances: run.allowedStances,
+        stanceTags: run.stanceTags,
     };
 }
 
@@ -1337,7 +1348,7 @@ function preferredShape(
         run,
     );
     const eligible = eligibleEffects(effects, shape);
-    checkStances(stances, shape.errors);
+    checkStances(stances, shape.errors, shape.allowedStances);
     if (shape.errors.length)
     {
         return false;
@@ -1814,6 +1825,8 @@ function startCardRun(
     settings,
     scoring,
     faceOf,
+    allowedStances = null,
+    stanceTags = null,
 )
 {
     const before = FocusedCardMetrics(original, { scoring, faceOf });
@@ -1826,6 +1839,8 @@ function startCardRun(
     const run = {
         scoring,
         faceOf,
+        allowedStances,
+        stanceTags,
         errors: context.errors,
         warnings: [],
     };
@@ -1836,7 +1851,7 @@ function startCardRun(
 function* rebalanceCardFlow(
     original,
     settings = {},
-    { scoring = defaultScoring, faceOf } = {},
+    { scoring = defaultScoring, faceOf, allowedStances = null, stanceTags = null } = {},
 )
 {
     const { context, run } = startCardRun(
@@ -1844,6 +1859,8 @@ function* rebalanceCardFlow(
         settings,
         scoring,
         faceOf,
+        allowedStances,
+        stanceTags,
     );
     let card = cloneValue(original);
     if (!run.errors.length && hasRequestedChange(settings))

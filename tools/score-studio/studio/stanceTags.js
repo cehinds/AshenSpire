@@ -3,7 +3,12 @@
 import stancesSectionConfig from '../contentEditor/sections/stances.json' with { type: 'json' };
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import stanceConfig from './stanceTags.json' with { type: 'json' };
-import { studioRegistries, studioSystemOverrides } from './studioCore.js';
+import {
+    Capitalise,
+    registries as baseRegistries,
+    studioRegistries,
+    studioSystemOverrides,
+} from './studioCore.js';
 import { state } from './studioState.js';
 import { balance } from '../../../src/content/balance.js';
 import { TextGroup } from './kit/text.js';
@@ -91,6 +96,49 @@ export function StanceTagEntries(list = ApprovedStanceList())
         .filter(row => row.tag);
 }
 
+/** Stance maneuver tags present in the shipped base stance list, so deletions hide them. */
+export function ShippedStanceTags()
+{
+    const settings = baseRegistries?.gameProfile?.modules?.[STANCES_MODULE];
+    const list = settings?.[TRIANGLE_FIELD]?.[LIST_FIELD] ?? NO_STANCES;
+    return new Set(list.map(stanceTagOf).filter(Boolean));
+}
+
+/** Every enabled stance or stance-tag choice for Batch Generate and Rebalance, in list order. */
+export function CardStanceChoices(list = ApprovedStanceList())
+{
+    return list
+        .filter(entry => entry && typeof entry.id === STRING_TYPE && !isOff(entry))
+        .map(entry => ({
+            value: entry.id,
+            label: entry.name || Capitalise(entry.id),
+            tag: stanceTagOf(entry),
+            kind: entry.kind,
+        }));
+}
+
+/** Map of enabled stance id -> its maneuver tag (or null when the stance carries no tag). */
+export function CardStanceTagMap(list = ApprovedStanceList())
+{
+    return Object.fromEntries(
+        CardStanceChoices(list).map(choice => [
+            choice.value,
+            choice.tag,
+        ]),
+    );
+}
+
+/** Live display label for a Card Type row, following its stance entry's name when linked. */
+export function CardKindLabel(row, list = ApprovedStanceList())
+{
+    if (!row?.stance)
+    {
+        return row?.name || '';
+    }
+    const entry = list.find(candidate => candidate && candidate.id === row.stance);
+    return entry?.name || row.name;
+}
+
 /** The Card Types the picker shows: every kind, minus the stance kinds whose entry is off. */
 export function AvailableCardKinds(kinds, list = ApprovedStanceList())
 {
@@ -122,10 +170,19 @@ function fillCardKindOptions(select)
 export function ApplyCardKindOptions(select, currentKind, list = ApprovedStanceList())
 {
     fillCardKindOptions(select);
+    const rowsById = new Map(CARD_TYPE_ROWS.map(row => [
+        row.id,
+        row,
+    ]));
     const options = [...select.options];
     const shown = new Set(AvailableCardKinds(options.map(option => option.value), list));
     for (const option of options)
     {
         option.hidden = !shown.has(option.value) && option.value !== currentKind;
+        const row = rowsById.get(option.value);
+        if (row)
+        {
+            option.textContent = CardKindLabel(row, list);
+        }
     }
 }

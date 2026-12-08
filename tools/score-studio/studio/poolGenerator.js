@@ -13,11 +13,26 @@ import {
     UpdatePoolSums,
 } from '../cardPoolForm.js';
 import { SelectionOptions } from '../workingContext.js';
-import { state } from './studioState.js';
+import { state, StudioUi } from './studioState.js';
 import { Clone, EscapeHtml, studioCardOverrides, studioRegistries } from './studioCore.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
-import { LIVE_ID_PREFIX, NormalizeStudioCard, REF_CLASSES, ScoreCardEntry } from './cardModel.js';
+import {
+    LIVE_ID_PREFIX,
+    NormalizeStudioCard,
+    REF_CLASSES,
+    ScoreCardEntry,
+} from './cardModel.js';
+import {
+    ActiveCampChoices,
+    ActiveCardTypeChoices,
+    ActiveKeywordChoices,
+    ActiveRangeChoices,
+    ActiveRiderEffectChoices,
+    ActiveSchoolChoices,
+    ActiveStatusChoices,
+    IsAreaTargetingActive,
+} from './activeTags.js';
 import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
@@ -58,19 +73,48 @@ function generatorForm()
     return ById(ElementId.body);
 }
 
-function generationContext()
+function poolFormContext()
+{
+    return {
+        maxRank: generatorMaxRank(),
+        classes: GENERATOR_CLASSES,
+        schools: ActiveSchoolChoices(),
+        camps: ActiveCampChoices(),
+        types: ActiveCardTypeChoices(),
+        ranges: ActiveRangeChoices(),
+        effects: ActiveRiderEffectChoices(),
+        statuses: ActiveStatusChoices(),
+        keywords: ActiveKeywordChoices(),
+        areaEnabled: IsAreaTargetingActive(),
+    };
+}
+
+function generationContext(ctx = poolFormContext())
 {
     return {
         scoring: state.scoring,
         spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup,
+        allowedSchools: ctx.schools.map(entry => entry.id),
+        allowedCamps: ctx.camps.map(entry => entry.id),
+        allowedTypes: ctx.types.map(entry => entry.id),
+        allowedRanges: ctx.ranges.map(entry => entry.id),
+        allowedKeywords: ctx.keywords.map(entry => entry.id),
+        allowArea: ctx.areaEnabled,
         gameProfile: studioRegistries?.gameProfile ?? null,
     };
 }
 
-function generatorDefaults()
+function generatorDefaults(ctx = poolFormContext())
 {
-    const shape = state.coreShape || MeasurePoolShape(BuildCardList(), {
-        scoring: state.repoScoring,
+    const shape = MeasurePoolShape(BuildCardList(), {
+        scoring: state.scoring || state.repoScoring,
+        schools: ctx.schools.map(entry => entry.id),
+        camps: ctx.camps.map(entry => entry.id),
+        types: ctx.types.map(entry => entry.id),
+        ranges: ctx.ranges.map(entry => entry.id),
+        effects: ctx.effects.map(entry => entry.id),
+        statuses: ctx.statuses.map(entry => entry.id),
+        keywords: ctx.keywords.map(entry => entry.id),
     });
     return {
         mode: PoolMode.replaceGenerated,
@@ -78,39 +122,93 @@ function generatorDefaults()
     };
 }
 
+function filterMapKeys(record, allowedIds)
+{
+    if (!record || typeof record !== 'object')
+    {
+        return {};
+    }
+    const allowed = new Set(allowedIds);
+    return Object.fromEntries(
+        Object.entries(record).filter(([key]) => allowed.has(key)),
+    );
+}
+
+function pruneSettingsToContext(settings, ctx)
+{
+    const schoolIds = ctx.schools.map(entry => entry.id);
+    const campIds = ctx.camps.map(entry => entry.id);
+    const typeIds = ctx.types.map(entry => entry.id);
+    const rangeIds = ctx.ranges.map(entry => entry.id);
+    const effectIds = new Set(ctx.effects.map(entry => entry.id));
+    const statusIds = new Set(ctx.statuses.map(entry => entry.id));
+    const keywordIds = new Set(ctx.keywords.map(entry => entry.id));
+    return {
+        ...settings,
+        perSchool: filterMapKeys(settings.perSchool, schoolIds),
+        perCamp: filterMapKeys(settings.perCamp, campIds),
+        type: filterMapKeys(settings.type, typeIds),
+        range: filterMapKeys(settings.range, rangeIds),
+        allowedEffects: (settings.allowedEffects || []).filter(id => effectIds.has(id)),
+        allowedStatuses: (settings.allowedStatuses || []).filter(id => statusIds.has(id)),
+        allowedKeywords: (settings.allowedKeywords || []).filter(id => keywordIds.has(id)),
+        ...(ctx.areaEnabled ? {} : { areaOdds: 0 }),
+    };
+}
+
 function renderGeneratorForm(settings)
 {
     const body = generatorForm();
-    body.innerHTML = RenderPoolForm(settings, {
-        maxRank: generatorMaxRank(),
-        statuses: Object.keys(state.scoring.statuses || {}),
-        classes: GENERATOR_CLASSES,
-    });
+    const ctx = poolFormContext();
+    const pruned = pruneSettingsToContext(settings, ctx);
+    body.innerHTML = RenderPoolForm(pruned, ctx);
     const boardHost = document.createElement(boardConfig.tags.div);
     boardHost.id = boardConfig.hostId;
     body.appendChild(boardHost);
     tagStanceBoard.mount(boardHost, {
-        enabled: settings.useTagTypeDefaults,
-        rules: settings.tagTypeDefaults,
+        enabled: pruned.useTagTypeDefaults,
+        rules: pruned.tagTypeDefaults,
     });
-    UpdatePoolSums(body, generatorMaxRank());
+    UpdatePoolSums(body, ctx.maxRank, ctx);
     ById(ElementId.preview).hidden = true;
 }
 
 function openGenerateDialog()
 {
+    const ctx = poolFormContext();
     renderGeneratorForm({
-        ...generatorDefaults(),
+        ...generatorDefaults(ctx),
         ...(state.generatorSettings || {}),
     });
     ById(ElementId.modal).showModal();
 }
 
+/** Re-renders the Generate cards modal in place if it is currently open when tags change. */
+export function RefreshGenerateDialogIfOpen()
+{
+    const modal = ById(ElementId.modal);
+    const body = generatorForm();
+    if (!modal?.open || !body)
+    {
+        return;
+    }
+    const ctx = poolFormContext();
+    const current = {
+        ...ReadPoolForm(body, ctx.maxRank, ctx),
+        ...tagStanceBoard.getState(),
+    };
+    renderGeneratorForm({
+        ...generatorDefaults(ctx),
+        ...current,
+    });
+}
+
 // With normalise, each percent group is scaled to 100 and written back, so the owner sees what ran.
 function readGeneratorSettings({ normalise = false } = {})
 {
+    const ctx = poolFormContext();
     const read = {
-        ...ReadPoolForm(generatorForm(), generatorMaxRank()),
+        ...ReadPoolForm(generatorForm(), ctx.maxRank, ctx),
         ...tagStanceBoard.getState(),
     };
     if (!normalise)
@@ -118,7 +216,7 @@ function readGeneratorSettings({ normalise = false } = {})
         return read;
     }
     const settings = {
-        ...NormaliseSettings(read, generatorMaxRank()),
+        ...NormaliseSettings(read, ctx.maxRank, ctx),
         ...tagStanceBoard.getState(),
     };
     renderGeneratorForm(settings);
@@ -144,10 +242,11 @@ function costRaisedCount(plan)
     }).length;
 }
 
-function countsLine(counts, label)
+function countsLine(counts, label, sortEntries = null)
 {
-    return Object.entries(counts)
-        .sort((first, second) => second[1] - first[1])
+    const entries = Object.entries(counts);
+    entries.sort(sortEntries || ((first, second) => second[1] - first[1]));
+    return entries
         .map(([key, count]) =>
             poolText.countEntry({
                 key: label(key),
@@ -155,6 +254,22 @@ function countsLine(counts, label)
             })
         )
         .join(poolText.countSeparator());
+}
+
+function costCountsOf(cards, readCost)
+{
+    const counts = {};
+    for (const card of cards)
+    {
+        const key = String(Math.max(0, Number(readCost(card)) || 0));
+        counts[key] = (counts[key] || 0) + 1;
+    }
+    return counts;
+}
+
+function numericKeyOrder(first, second)
+{
+    return Number(first[0]) - Number(second[0]);
 }
 
 function schoolLabel(key)
@@ -173,9 +288,10 @@ function previewCountHtml(
     labelText,
     counts,
     keyLabel,
+    sortEntries = null,
 )
 {
-    return previewRowHtml(labelText, countsLine(counts, keyLabel));
+    return previewRowHtml(labelText, countsLine(counts, keyLabel, sortEntries));
 }
 
 // One preview note for `count` cards, with the one-card or many-card wording; none for zero.
@@ -240,6 +356,25 @@ function sampleNamesHtml(plan)
     return `<ul class="${PreviewClass.sampleNames}">${names}</ul>`;
 }
 
+function readPreviewCost(card, row)
+{
+    return row.id === generatorTable.staminaCostRowId
+        ? StaminaCostOf(card)
+        : card[row.cardField];
+}
+
+function previewCostRowsHtml(plan)
+{
+    return generatorTable.previewCostRows.map(row =>
+        previewCountHtml(
+            poolText[row.labelKey](),
+            costCountsOf(plan.cards, card => readPreviewCost(card, row)),
+            key => poolText[row.entryKey]({ cost: key }),
+            numericKeyOrder,
+        )
+    );
+}
+
 function tagDefaultsPreviewHtml(plan)
 {
     const matches = plan.tagMatches || {};
@@ -272,7 +407,6 @@ function tagPrecedencePreviewHtml(plan)
         .join(poolText.countSeparator());
     return previewRowHtml(poolText.tagPrecedence(), items);
 }
-
 function previewHtml(plan)
 {
     return [
@@ -292,6 +426,7 @@ function previewHtml(plan)
             plan.counts.school,
             schoolLabel,
         ),
+        ...previewCostRowsHtml(plan),
         previewCountHtml(
             poolText.cardType(),
             plan.counts.type,
@@ -309,7 +444,12 @@ function previewHtml(plan)
 
 function previewGeneratedPool()
 {
-    const settings = NormaliseSettings(readGeneratorSettings(), generatorMaxRank());
+    const ctx = poolFormContext();
+    const settings = NormaliseSettings(
+        readGeneratorSettings(),
+        ctx.maxRank,
+        ctx,
+    );
     const preview = ById(ElementId.preview);
     let plan;
     try
@@ -654,9 +794,14 @@ function generateAfterPaint(event)
 export function Wire()
 {
     const body = generatorForm();
+    StudioUi.refreshGenerateDialog = RefreshGenerateDialogIfOpen;
     const actions = {
         open: openGenerateDialog,
-        updateSums: () => UpdatePoolSums(body, generatorMaxRank()),
+        updateSums: () =>
+        {
+            const ctx = poolFormContext();
+            UpdatePoolSums(body, ctx.maxRank, ctx);
+        },
         rollSeed,
         resetForm: resetGeneratorForm,
         preview: previewGeneratedPool,

@@ -379,7 +379,23 @@ class SearchableDropdown
         {
             return this.items;
         }
-        return this.items.filter(item => item.label.toLowerCase().includes(query));
+        const primary = [];
+        const secondary = [];
+        for (const item of this.items)
+        {
+            if (
+                item.label.toLowerCase().includes(query)
+                || String(item.id || '').toLowerCase().includes(query)
+            )
+            {
+                primary.push(item);
+            }
+            else if (item.searchText?.toLowerCase().includes(query))
+            {
+                secondary.push(item);
+            }
+        }
+        return [...primary, ...secondary];
     }
 
     selectedItems()

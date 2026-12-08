@@ -1295,6 +1295,25 @@
       "$note": "Tools > Refactor content modal for JSON-driven bulk migrations with live preview and Undo."
     },
     {
+      "id": "contentGeneratorModel",
+      "path": "./contentGeneratorModel.js",
+      "enabled": true,
+      "$note": "Pure deterministic procedural generators for decks, loadouts, classes, enemies, custom tags, and typed equipment."
+    },
+    {
+      "id": "contentGeneratorForm",
+      "path": "./contentGeneratorForm.js",
+      "enabled": true,
+      "$note": "Per-tab form controls and criteria reader for Tools > Generate content."
+    },
+    {
+      "id": "contentGenerator",
+      "path": "./contentGenerator.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Generate content modal for decks, loadouts, classes, enemies, custom tags, weapons, armors, and relics."
+    },
+    {
       "id": "featureAuditModel",
       "path": "./featureAuditModel.js",
       "enabled": true,

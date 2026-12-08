@@ -1,20 +1,21 @@
-// Modals for Custom tags in Game rules: edit a composite tag (member tag chips + effects)
-// and confirm deletion. Every word and class comes from customTags.json.
+// Modals for Master tags in Game rules: create or edit any built-in or custom tag with active
+// toggle, searchable member tags, searchable combat effects/statuses, and the full card-style
+// WHEN/IF/LIMIT/THEN triggers editor.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
-import { COMBAT_OPCODES } from '../../../src/model/schemas.js';
-import { StudioText } from '../studioText.js';
-import { Capitalise, studioRegistries } from '../studio/studioCore.js';
-import { NewEffect } from '../studio/featureDefaults.js';
+import { Capitalise } from '../studio/studioCore.js';
 import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
-import { TriggerRowNodes, TriggersAddLink } from '../studio/workspace/inspector/triggersEditor.js';
+import {
+    TriggerRowNodes,
+    TriggersAddLink,
+} from '../studio/workspace/inspector/triggersEditor.js';
+import {
+    CombatEffectsEditor,
+    RelatedTagsEditor,
+} from './stanceEntryEditors.js';
 import { Button, El } from './dom.js';
 
-const REMOVE_MARK = '×';
-const APPLY_STATUS_OP = 'applyStatus';
-const EFFECT_TEXT_PREFIX = 'editorDock.addFeature.effects.';
-const ENEMY_TARGET = 'enemy';
 const NON_ALNUM = /[^a-zA-Z0-9]+/g;
-const NO_CARD = Object.freeze({});
+const CHECKBOX_TYPE = 'checkbox';
 
 function slugOf(name)
 {
@@ -30,41 +31,6 @@ function slugOf(name)
         .join('');
 }
 
-function effectLabel(op)
-{
-    const key = `${EFFECT_TEXT_PREFIX}${op}`;
-    const label = StudioText(key);
-    return label !== key
-        ? label
-        : Capitalise(op);
-}
-
-// A composite tag's effect starts like a card's new effect, aimed at the default target.
-function defaultEffectFor(op)
-{
-    return NewEffect(NO_CARD, op);
-}
-
-function registeredTagOptions()
-{
-    return (studioRegistries.tags || [])
-        .map(tag => [
-            tag.id,
-            `${tag.label || tag.id} (${tag.id})`,
-        ])
-        .sort(([first], [second]) => first.localeCompare(second));
-}
-
-function combatOpOptions()
-{
-    return COMBAT_OPCODES
-        .filter(op => op !== APPLY_STATUS_OP)
-        .map(op => [
-            op,
-            effectLabel(op),
-        ]);
-}
-
 export class CustomTagsDialogs
 {
     constructor({ settings, onChange })
@@ -72,6 +38,7 @@ export class CustomTagsDialogs
         this.settings = settings;
         this.text = settings.text;
         this.classes = settings.classes;
+        this.editor = settings.editor;
         this.onChange = onChange;
     }
 
@@ -88,11 +55,14 @@ export class CustomTagsDialogs
         return dialog;
     }
 
-    Field(label, control)
+    Field(label, control, hint = '')
     {
         return El(
             'label',
-            { className: this.classes.field },
+            {
+                className: this.classes.field,
+                title: hint,
+            },
             [
                 El('span', { className: this.classes.fieldLabel, text: label }),
                 control,
@@ -115,8 +85,37 @@ export class CustomTagsDialogs
             name: tag.name || tag.id,
             id: tag.id,
         });
+        this.OpenConfirm({
+            title: this.text.deleteTitle,
+            body,
+            confirmLabel: this.text.deleteConfirm,
+            onConfirm,
+        });
+    }
+
+    ConfirmReset(tag, onConfirm)
+    {
+        const body = FillTemplate(this.text.resetBody, {
+            name: tag.name || tag.id,
+            id: tag.id,
+        });
+        this.OpenConfirm({
+            title: this.text.resetTitle,
+            body,
+            confirmLabel: this.text.resetConfirm,
+            onConfirm,
+        });
+    }
+
+    OpenConfirm({
+        title,
+        body,
+        confirmLabel,
+        onConfirm,
+    })
+    {
         const dialog = this.Open([
-            El('h3', { text: this.text.deleteTitle }),
+            El('h3', { text: title }),
             El('p', { text: body }),
         ]);
         const cancel = Button(
@@ -125,7 +124,7 @@ export class CustomTagsDialogs
             () => dialog.close(),
         );
         const confirm = Button(
-            this.text.deleteConfirm,
+            confirmLabel,
             this.classes.primaryButton,
             () =>
             {
@@ -144,30 +143,60 @@ export class CustomTagsDialogs
         entry,
         {
             isNew,
+            isBuiltIn = false,
             existingIds,
             onSave,
         },
     )
     {
         const draft = structuredClone(entry);
-        draft.members = Array.isArray(draft.members) ? draft.members : [];
-        draft.effects = Array.isArray(draft.effects) ? draft.effects : [];
-        draft.triggers = Array.isArray(draft.triggers) ? draft.triggers : [];
+        draft.enabled = draft.enabled !== false;
+        draft.members = Array.isArray(draft.members)
+            ? draft.members
+            : [];
+        draft.relatedTags = [...draft.members];
+        draft.effects = Array.isArray(draft.effects)
+            ? draft.effects
+            : [];
+        draft.triggers = Array.isArray(draft.triggers)
+            ? draft.triggers
+            : [];
         const problem = El('div', { className: this.classes.problem });
-        const controls = this.HeaderControls(draft, isNew);
+        const controls = this.HeaderControls(draft, { isNew, isBuiltIn });
         const title = isNew
             ? this.text.newTitle
             : FillTemplate(this.text.editTitle, { name: entry.name || entry.id });
-        const dialog = this.Open([
+        const headerFields = [
             El('h3', { text: title }),
+            this.Field(this.text.activeLabel, controls.activeBox, this.text.activeHint),
+        ];
+        if (controls.prefixSelect)
+        {
+            headerFields.push(this.Field(this.text.prefixLabel, controls.prefixSelect));
+        }
+        headerFields.push(
             this.Field(this.text.nameLabel, controls.nameInput),
             this.Field(this.text.idLabel, controls.idInput),
+            this.Field(this.text.blurbLabel, controls.blurbInput),
             this.Field(this.text.iconLabel, controls.iconSelect),
-            this.MembersEditor(draft),
-            this.EffectsEditor(draft),
+            RelatedTagsEditor({
+                draft,
+                label: this.text.membersTitle,
+                text: this.text,
+                classes: this.classes,
+                editor: this.editor,
+            }),
+            CombatEffectsEditor({
+                draft,
+                label: this.text.effectsTitle,
+                text: this.text,
+                classes: this.classes,
+                editor: this.editor,
+            }),
             this.TriggersEditor(draft),
             problem,
-        ]);
+        );
+        const dialog = this.Open(headerFields);
         const onConfirm = () => this.SaveEditedTag({
             dialog,
             draft,
@@ -203,9 +232,7 @@ export class CustomTagsDialogs
     {
         const error = this.ValidateAndCommit({
             draft,
-            nameInput: controls.nameInput,
-            idInput: controls.idInput,
-            iconSelect: controls.iconSelect,
+            controls,
             existingIds,
             originalId,
         });
@@ -214,10 +241,18 @@ export class CustomTagsDialogs
             problem.textContent = error;
             return;
         }
+        draft.members = Array.isArray(draft.relatedTags)
+            ? [...draft.relatedTags]
+            : [];
+        delete draft.relatedTags;
         const triggerList = draft.triggers ?? [];
         if (!triggerList.length)
         {
             delete draft.triggers;
+        }
+        if (!draft.blurb)
+        {
+            delete draft.blurb;
         }
         dialog.close();
         onSave(draft);
@@ -228,6 +263,7 @@ export class CustomTagsDialogs
         fieldKey,
         placeholder,
         value,
+        { readOnly = false } = {},
     )
     {
         const input = El('input', {
@@ -239,12 +275,43 @@ export class CustomTagsDialogs
             },
         });
         input.value = value || '';
+        input.readOnly = readOnly;
         return input;
     }
 
-    HeaderControls(draft, isNew)
+    PrefixSelect()
+    {
+        const prefixes = this.settings.idPrefixes || [];
+        const options = prefixes.map(entry => El('option', {
+            text: entry.label,
+            attributes: { value: entry.value },
+        }));
+        const select = El(
+            'select',
+            {
+                className: this.classes.select,
+                attributes: { 'data-ct-field': 'prefix' },
+            },
+            options,
+        );
+        select.value = this.settings.idPrefix;
+        return select;
+    }
+
+    HeaderControls(draft, { isNew, isBuiltIn })
     {
         let idTouched = !isNew;
+        const activeBox = El('input', {
+            className: this.classes.check,
+            attributes: {
+                type: CHECKBOX_TYPE,
+                'data-ct-field': 'enabled',
+            },
+        });
+        activeBox.checked = draft.enabled !== false;
+        const prefixSelect = isNew
+            ? this.PrefixSelect()
+            : null;
         const nameInput = this.TextInput(
             'name',
             this.text.namePlaceholder,
@@ -254,24 +321,39 @@ export class CustomTagsDialogs
             'id',
             this.text.idPlaceholder,
             draft.id,
+            { readOnly: isBuiltIn },
         );
-        nameInput.addEventListener('input', () =>
+        const blurbInput = this.TextInput(
+            'blurb',
+            this.text.blurbPlaceholder,
+            draft.blurb,
+        );
+        const updateSlug = () =>
         {
-            if (!idTouched)
+            if (idTouched)
             {
-                const slug = slugOf(nameInput.value);
-                idInput.value = slug
-                    ? `${this.settings.idPrefix}${slug}`
-                    : '';
+                return;
             }
-        });
+            const slug = slugOf(nameInput.value);
+            const prefix = prefixSelect
+                ? prefixSelect.value
+                : this.settings.idPrefix;
+            idInput.value = slug
+                ? `${prefix}${slug}`
+                : '';
+        };
+        nameInput.addEventListener('input', updateSlug);
+        prefixSelect?.addEventListener('change', updateSlug);
         idInput.addEventListener('input', () =>
         {
             idTouched = true;
         });
         return {
+            activeBox,
+            prefixSelect,
             nameInput,
             idInput,
+            blurbInput,
             iconSelect: this.IconSelect(draft.icon || ''),
         };
     }
@@ -293,14 +375,12 @@ export class CustomTagsDialogs
 
     ValidateAndCommit({
         draft,
-        nameInput,
-        idInput,
-        iconSelect,
+        controls,
         existingIds,
         originalId,
     })
     {
-        const id = idInput.value.trim();
+        const id = controls.idInput.value.trim();
         if (!id)
         {
             return this.text.errorEmptyId;
@@ -310,123 +390,14 @@ export class CustomTagsDialogs
             return FillTemplate(this.text.errorDuplicateId, { id });
         }
         draft.id = id;
-        draft.name = nameInput.value.trim() || id;
-        draft.icon = iconSelect.value;
+        draft.name = controls.nameInput.value.trim() || id;
+        draft.blurb = controls.blurbInput.value.trim();
+        draft.icon = controls.iconSelect.value;
+        draft.enabled = controls.activeBox.checked;
         return null;
     }
 
-    RenderMemberChips(chipsHost, draft)
-    {
-        if (!draft.members.length)
-        {
-            chipsHost.replaceChildren(El('span', {
-                className: this.classes.empty,
-                text: this.text.membersEmpty,
-            }));
-            return;
-        }
-        chipsHost.replaceChildren(...draft.members.map(tagId => El(
-            'span',
-            { className: this.classes.chip },
-            [
-                El('span', { text: tagId }),
-                Button(
-                    REMOVE_MARK,
-                    this.classes.chipRemove,
-                    () =>
-                    {
-                        draft.members = draft.members.filter(id => id !== tagId);
-                        this.RenderMemberChips(chipsHost, draft);
-                    },
-                ),
-            ],
-        )));
-    }
-
-    MembersEditor(draft)
-    {
-        const chipsHost = El('div', { className: this.classes.chips });
-        const select = this.SelectWithPlaceholder(
-            this.text.membersPlaceholder,
-            registeredTagOptions(),
-            'data-ct-member-select',
-        );
-        const addButton = Button(
-            this.text.membersAdd,
-            this.classes.button,
-            () =>
-            {
-                const tagId = select.value;
-                if (tagId && !draft.members.includes(tagId))
-                {
-                    draft.members.push(tagId);
-                    select.value = '';
-                    this.RenderMemberChips(chipsHost, draft);
-                }
-            },
-        );
-        addButton.dataset.ctAddMember = 'true';
-        this.RenderMemberChips(chipsHost, draft);
-        return this.EditorSection(
-            this.text.membersTitle,
-            chipsHost,
-            select,
-            addButton,
-        );
-    }
-
-    RenderEffectsList(listHost, draft)
-    {
-        if (!draft.effects.length)
-        {
-            listHost.replaceChildren(El('span', {
-                className: this.classes.empty,
-                text: this.text.effectsEmpty,
-            }));
-            return;
-        }
-        const render = () => this.RenderEffectsList(listHost, draft);
-        listHost.replaceChildren(...draft.effects.map((effect, index) => this.EffectRow(
-            draft,
-            effect,
-            index,
-            render,
-        )));
-    }
-
-    EffectsEditor(draft)
-    {
-        const listHost = El('div', { className: this.classes.effectsList });
-        const select = this.SelectWithPlaceholder(
-            this.text.effectsPlaceholder,
-            combatOpOptions(),
-            'data-ct-effect-select',
-        );
-        const addButton = Button(
-            this.text.effectsAdd,
-            this.classes.button,
-            () =>
-            {
-                const op = select.value;
-                if (op)
-                {
-                    draft.effects.push(defaultEffectFor(op));
-                    select.value = '';
-                    this.RenderEffectsList(listHost, draft);
-                }
-            },
-        );
-        addButton.dataset.ctAddEffect = 'true';
-        this.RenderEffectsList(listHost, draft);
-        return this.EditorSection(
-            this.text.effectsTitle,
-            listHost,
-            select,
-            addButton,
-        );
-    }
-
-    // The same Triggers editor a card's Triggers section draws, bound to this tag's draft.
+    // The same WHEN/IF/LIMIT/THEN Triggers editor a card's Triggers section draws.
     TriggersEditor(draft)
     {
         const host = El('div', { className: this.classes.triggersList });
@@ -452,117 +423,6 @@ export class CustomTagsDialogs
                 El('h4', { className: this.classes.sectionTitle, text: this.text.triggersTitle }),
                 host,
             ],
-        );
-    }
-
-    EditorSection(
-        title,
-        bodyHost,
-        select,
-        addButton,
-    )
-    {
-        return El(
-            'div',
-            {},
-            [
-                El('h4', { className: this.classes.sectionTitle, text: title }),
-                bodyHost,
-                El(
-                    'div',
-                    { className: this.classes.addRow },
-                    [
-                        select,
-                        addButton,
-                    ],
-                ),
-            ],
-        );
-    }
-
-    EffectAmountInput(effect, index)
-    {
-        const input = El('input', {
-            className: this.classes.effectAmount,
-            attributes: {
-                type: 'number',
-                step: '1',
-                'data-ct-eff-amount': String(index),
-            },
-        });
-        input.value = String(effect.amount ?? 1);
-        input.addEventListener('change', () =>
-        {
-            const num = Number(input.value);
-            if (Number.isFinite(num))
-            {
-                effect.amount = num;
-            }
-        });
-        return input;
-    }
-
-    EffectRow(
-        draft,
-        effect,
-        index,
-        onRender,
-    )
-    {
-        const targetSelect = El(
-            'select',
-            { className: this.classes.select },
-            this.settings.targets.map(target => El('option', {
-                text: target,
-                attributes: { value: target },
-            })),
-        );
-        targetSelect.value = effect.target || ENEMY_TARGET;
-        targetSelect.addEventListener('change', () =>
-        {
-            effect.target = targetSelect.value;
-        });
-        const remove = Button(
-            REMOVE_MARK,
-            this.classes.remove,
-            () =>
-            {
-                draft.effects.splice(index, 1);
-                onRender();
-            },
-        );
-        return El(
-            'div',
-            { className: this.classes.effectRow },
-            [
-                El('span', { className: this.classes.effectOp, text: effectLabel(effect.op) }),
-                this.EffectAmountInput(effect, index),
-                targetSelect,
-                remove,
-            ],
-        );
-    }
-
-    SelectWithPlaceholder(
-        placeholder,
-        options,
-        dataAttr,
-    )
-    {
-        const nodes = [
-            El('option', { text: placeholder, attributes: { value: '' } }),
-            ...options.map(([value, label]) => El('option', {
-                text: label,
-                attributes: { value },
-            })),
-        ];
-        return El(
-            'select',
-            {
-                className: this.classes.select,
-                attributes: { [dataAttr]: 'true' },
-            },
-            nodes,
         );
     }
 }
