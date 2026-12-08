@@ -45,8 +45,11 @@ const {
     conditionRanges,
     warningConfig,
     chipLabelIds,
+    chipUiIds,
+    wordIds: triggerWordIds,
     subPaths,
     pathSeparator,
+    summaryListJoin,
 } = triggersSection;
 const {
     cadenceModes,
@@ -552,32 +555,49 @@ export function TriggerRows(def)
     return (def?.triggers || []).map((trigger, index) => rowOf(def, trigger, index));
 }
 
+function triggerSummaryWord(wordId, wordTokens)
+{
+    const fullKey = [
+        triggersSection.textPath,
+        wordId,
+    ].join(pathSeparator);
+    return StudioText(fullKey, wordTokens);
+}
+
 function triggerConditionSummary(row)
 {
     const parts = [row.eventText];
     if (row.conditions?.length)
     {
+        const notPrefix = StudioText([
+            triggersSection.textPath,
+            subPaths.chipUi,
+            chipUiIds.notLabel,
+        ].join(pathSeparator));
         const labels = row.conditions.map((item) => (
             item.negated
-                ? `NOT ${item.label}`
+                ? `${notPrefix}${effects.stepper.space}${item.label}`
                 : item.label
         ));
-        parts.push(labels.join(', '));
+        parts.push(labels.join(summaryListJoin));
     }
     const { mode, perTurn, perCombat } = row.limit;
     if (mode === cadenceModes.perTurn)
     {
-        parts.push(`${perTurn}/turn`);
+        parts.push(triggerSummaryWord(triggerWordIds.summaryPerTurn, { count: perTurn }));
     }
     else if (mode === cadenceModes.perCombat)
     {
-        parts.push(`${perCombat}/combat`);
+        parts.push(triggerSummaryWord(triggerWordIds.summaryPerCombat, { count: perCombat }));
     }
     else if (mode === cadenceModes.both)
     {
-        parts.push(`${perTurn}/turn · ${perCombat}/combat`);
+        parts.push(triggerSummaryWord(triggerWordIds.summaryBoth, {
+            turn: perTurn,
+            combat: perCombat,
+        }));
     }
-    return parts.join(' · ');
+    return parts.join(triggerSummaryWord(triggerWordIds.summarySeparator));
 }
 
 /** Flat triggered-effect summary rows for the Effects section, synced to each trigger condition. */

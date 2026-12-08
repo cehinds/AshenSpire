@@ -1,4 +1,5 @@
 import { uiStrings } from '../content/generated/uiStrings.js';
+import { cardFaceTextConfig } from '../content/generated/cardFaceTextConfig.js';
 import { effectiveD20Percent } from './d20Chance.js';
 
 // A chance note shows only a partial 5% step: a sure (100) or sure-failure (0) rolled chance prints nothing.
@@ -464,7 +465,7 @@ function buildLines(def, preview, registries, rules = null, { stanceEntry, repre
       // An upgrade's own copy (card upgrade menu, W25) reads plainly; any other generated card keeps its authored text.
       case 'addCard': if (effect.card === def.id && effect.pile === 'discard') return frag('bonus', 'Add a copy to your discard pile'); return fail();
       case 'exhaust': return effect.self
-        ? frag('bonus', 'Exhaust this card')
+        ? frag('bonus', cardFaceTextConfig.exhaustSelfText)
         : frag('bonus', `Exhaust ${num(n, base)}${effect.random ? ' at random' : ''}`);
       case 'shuffleDiscardIntoDraw': return frag('bonus', 'Shuffle your discard pile into your draw pile');
       // A chosen hand card that takes another stance or range for the fight: "Change 1 card's stance to Smash this combat".
@@ -561,17 +562,17 @@ function buildLines(def, preview, registries, rules = null, { stanceEntry, repre
     if (effect.if && !fragments.length) continue; // a condition with nothing left to say (a Core return zeroed its row) is not listed
     if (effect.if)
     {
-      const key = `${effect.recurring ? 'recurring:' : ''}${JSON.stringify(effect.if)}`;
+      const key = `${effect.recurring ? cardFaceTextConfig.recurringKeyPrefix : ''}${JSON.stringify(effect.if)}`;
       const prefix = effect.recurring
-        ? `Every turn, ${prefixFor(effect.if)}`
+        ? `${cardFaceTextConfig.recurringConditionalPrefix}${prefixFor(effect.if)}`
         : prefixFor(effect.if);
       if (!groups.has(key)) groups.set(key, { prefix, fragments: [], sleeping: JSON.stringify(effect.if).includes('"status":"sleep"') });
       groups.get(key).fragments.push(...fragments);
     }
     else if (effect.recurring)
     {
-      const key = '__recurring__';
-      if (!groups.has(key)) groups.set(key, { prefix: 'Every turn: ', fragments: [], sleeping: false });
+      const key = cardFaceTextConfig.recurringGroupKey;
+      if (!groups.has(key)) groups.set(key, { prefix: cardFaceTextConfig.recurringPrefix, fragments: [], sleeping: false });
       groups.get(key).fragments.push(...fragments);
     }
     else unconditional.push(...fragments);

@@ -1,4 +1,5 @@
 import { GrantRelicCardCopies } from '../model/cardCopyService.js';
+import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { ChannelWeight } from '../model/damageChannels.js';
 import { GearGainBonus, GearProps, GearState } from './gearReceipt.js';
 import { GearHitRiders } from '../model/gearEffects.js';
@@ -2380,8 +2381,8 @@ export const OPCODE_HANDLERS = Object.freeze({
           const selfInstanceId = action.meta?.selfCard;
           if (selfInstanceId)
           {
-            const sourcePiles = ['hand', 'draw', 'discard'];
-            for (const pileName of sourcePiles)
+            const { piles, events, reasons } = effectLifecycleConfig;
+            for (const pileName of piles.exhaustSelfSources)
             {
               const pile = seated.piles?.[pileName];
               if (!Array.isArray(pile))
@@ -2394,11 +2395,11 @@ export const OPCODE_HANDLERS = Object.freeze({
                 continue;
               }
               const [card] = pile.splice(at, 1);
-              seated.piles.exhaust.push(card);
-              seated.emit('cardExhausted', {
+              seated.piles[piles.exhaust].push(card);
+              seated.emit(events.cardExhausted, {
                 cardInstanceId: card.instanceId,
                 cardId: card.cardId,
-                reason: 'effect',
+                reason: reasons.effect,
               });
               return;
             }

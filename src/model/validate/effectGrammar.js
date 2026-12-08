@@ -19,20 +19,17 @@ import { RANGES } from '../combatRanges.js';
 import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { MissingRequiredFields } from '../ruleVocabCheck.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
+import { effectGrammarConfig } from '../../content/generated/effectGrammarConfig.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
 import { ValidateConditionTree } from './conditionTrees.js';
 
-const COMMON_EFFECT_FIELDS = [
-    'op',
-    'target',
-    'amount',
-    'if',
-    'repeat',
-    'oncePerTurn',
-    'mode',
-    'recurring',
-];
+const COMMON_EFFECT_FIELDS = effectGrammarConfig.commonEffectFields;
+const BOOLEAN_TYPE = effectGrammarConfig.types.boolean;
+const EXHAUST_OP = effectGrammarConfig.ops.exhaust;
+const RECURRING_FIELD = effectGrammarConfig.fields.recurring;
+const SELF_FIELD = effectGrammarConfig.fields.self;
+const GRAMMAR_MESSAGES = effectGrammarConfig.messages;
 
 // The funded part is a whole number no larger than the restore it comes out of.
 function validateFundedPart(effect, path, reportError)
@@ -247,13 +244,17 @@ export function validateEffects(effects, path, vctx)
                 err(`${p}.classId`, `'classId' must be a class id`);
             }
         }
-        if (eff.recurring !== undefined && typeof eff.recurring !== 'boolean')
+        if (eff[RECURRING_FIELD] !== undefined && typeof eff[RECURRING_FIELD] !== BOOLEAN_TYPE)
         {
-            err(`${p}.recurring`, `'recurring' must be a boolean`);
+            err(`${p}.${RECURRING_FIELD}`, GRAMMAR_MESSAGES.recurringBoolean);
         }
-        if (eff.op === 'exhaust' && eff.self !== undefined && typeof eff.self !== 'boolean')
+        if (
+            eff.op === EXHAUST_OP
+            && eff[SELF_FIELD] !== undefined
+            && typeof eff[SELF_FIELD] !== BOOLEAN_TYPE
+        )
         {
-            err(`${p}.self`, `'self' must be a boolean on opcode 'exhaust'`);
+            err(`${p}.${SELF_FIELD}`, GRAMMAR_MESSAGES.exhaustSelfBoolean);
         }
         // A fixed-price grade states the part of its restore that pays its own price (`funded`).
         if (eff.funded !== undefined)

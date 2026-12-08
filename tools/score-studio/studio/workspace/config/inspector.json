@@ -514,6 +514,12 @@
       "random": "random",
       "self": "self"
     },
+    "triggerPulseMs": 900,
+    "triggerBlockSelector": ".trigger-block",
+    "triggerScrollOptions": {
+      "behavior": "smooth",
+      "block": "nearest"
+    },
     "stepper": {
       "$note": "Inline numeric stepper glyphs, classes, and input attributes shared by Effects and Triggers.",
       "minusGlyph": "−",
@@ -801,6 +807,7 @@
     "filterKindWordIds": { "card": "filterKindCard", "target": "filterKindTarget" },
     "$note_filterKindWordIds": "The Triggers word each tag filter kind (cardTagIs, entityTagIs) is listed by.",
     "filterLabelJoin": ": ",
+    "summaryListJoin": ", ",
     "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" },
     "glyphs": {
       "moveUp": "↑",

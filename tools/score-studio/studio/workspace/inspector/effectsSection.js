@@ -20,7 +20,8 @@ const { wordIds: effectWordIds } = effects;
 const EFFECTS_TEXT = effects.textPath;
 const NO_CARD_TEXT = effects.noCardText;
 const PATH_SEP = triggersSection.pathSeparator;
-const PULSE_MS = 900;
+const PULSE_MS = effects.triggerPulseMs;
+const TRIGGER_SCROLL_OPTIONS = effects.triggerScrollOptions;
 
 function effectsWords(key, tokens)
 {
@@ -52,13 +53,14 @@ function addEffectPicker(anchor, card)
 
 function focusTriggerBlock(triggerIndex)
 {
-    const selector = `.${triggersSection.classes.block}[data-${attributes.trigger}="${triggerIndex}"]`;
-    const target = document.querySelector(selector);
+    const wanted = String(triggerIndex);
+    const target = [...document.querySelectorAll(effects.triggerBlockSelector)]
+        .find((node) => node.dataset[attributes.trigger] === wanted);
     if (!target)
     {
         return;
     }
-    target.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    target.scrollIntoView?.(TRIGGER_SCROLL_OPTIONS);
     target.classList.add(effects.classes.triggeredPulse);
     setTimeout(() => target.classList.remove(effects.classes.triggeredPulse), PULSE_MS);
 }
@@ -73,9 +75,10 @@ function triggeredEffectRowNode(row)
     {
         summaryParts.push(row.countText);
     }
+    const summary = summaryParts.join(effects.stepper.space);
     const labelText = row.targetText
-        ? `${summaryParts.join(effects.stepper.space)} ${effects.separator} ${row.targetText}`
-        : summaryParts.join(effects.stepper.space);
+        ? [summary, effects.separator, row.targetText].join(effects.stepper.space)
+        : summary;
     line.append(
         El(tags.span, '', labelText),
         El(tags.span, classes.grow),

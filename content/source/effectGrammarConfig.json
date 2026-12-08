@@ -1,0 +1,27 @@
+{
+  "$note": "Common effect fields, opcode identifiers, and validation messages for src/model/validate/effectGrammar.js.",
+  "commonEffectFields": [
+    "op",
+    "target",
+    "amount",
+    "if",
+    "repeat",
+    "oncePerTurn",
+    "mode",
+    "recurring"
+  ],
+  "types": {
+    "boolean": "boolean"
+  },
+  "ops": {
+    "exhaust": "exhaust"
+  },
+  "fields": {
+    "recurring": "recurring",
+    "self": "self"
+  },
+  "messages": {
+    "recurringBoolean": "'recurring' must be a boolean",
+    "exhaustSelfBoolean": "'self' must be a boolean on opcode 'exhaust'"
+  }
+}

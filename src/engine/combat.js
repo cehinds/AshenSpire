@@ -1,4 +1,5 @@
 import { OwnCardRank } from '../model/cardRank.js';
+import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 // The weapon-Poise preview reads the same defence identity as the receipt (a tag under the triangle).
 import { RowBenefitStance } from '../model/stanceTriangle.js';
 import { GearManaCost, GearTypeEffectsEnabled, GearRuleTriggered } from '../model/gearEffects.js';
@@ -1396,11 +1397,14 @@ function startPlayerTurn(combat)
 
     // playerTurnStart triggers + owner-relative status/stance hooks.
     combat.emit('playerTurnStart', { turn: combat.turn });
+    const { targets: lifecycleTargets } = effectLifecycleConfig;
     for (const recurring of p.recurringBuffs || [])
     {
         for (const eff of recurring.effects || [])
         {
-            const needsEnemy = eff.target && eff.target !== 'self' && eff.target !== 'owner';
+            const needsEnemy = eff.target
+                && eff.target !== lifecycleTargets.self
+                && eff.target !== lifecycleTargets.owner;
             const fallbackEnemy = (combat.enemies || []).find((enemy) => enemy.alive);
             const resolvedTarget = needsEnemy
                 ? (fallbackEnemy || p)
@@ -4082,7 +4086,13 @@ function doPlayCard(
         ...(cardRef.tags || []),
         ...(cardRef.authoredTags || []),
     ];
-    const hasRecurringTag = allCardTags.includes('trait:recurring');
+    const {
+        ops: lifecycleOps,
+        tags: lifecycleTags,
+        targets: recurringTargets,
+        recurringExcludedDebuffs,
+    } = effectLifecycleConfig;
+    const hasRecurringTag = allCardTags.includes(lifecycleTags.recurring);
     const recurringEffects = (tacticalEffects || []).filter((eff) =>
     {
         if (!eff)
@@ -4094,10 +4104,10 @@ function doPlayCard(
             return true;
         }
         return hasRecurringTag
-            && eff.target === 'self'
-            && (eff.op === 'changeAttribute'
-                || (eff.op === 'applyStatus'
-                    && !['weak', 'frail', 'vulnerable', 'bleed', 'burn'].includes(eff.status)));
+            && eff.target === recurringTargets.self
+            && (eff.op === lifecycleOps.changeAttribute
+                || (eff.op === lifecycleOps.applyStatus
+                    && !recurringExcludedDebuffs.includes(eff.status)));
     });
     if (recurringEffects.length)
     {
@@ -4202,16 +4212,22 @@ function finishAbilityPlay(combat)
     if (!combat.result)
     {
         // Wither N (content/source/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
-        const exhausts = def.keywords?.includes('exhaust') || play.exhaustSelf === true;
+        const {
+            keywords: lifecycleKeywords,
+            destinations: lifecycleDestinations,
+            cardTypes: lifecycleCardTypes,
+        } = effectLifecycleConfig;
+        const exhausts = def.keywords?.includes(lifecycleKeywords.exhaust)
+            || play.exhaustSelf === true;
         const withered = !exhausts && Withered(combat.player, inst, def, combat);
         const destination = configuredCombat(combat)
             ? (exhausts || withered
-                ? 'EXHAUST_PILE'
-                : def.type === 'power'
-                ? 'REMOVED_FROM_PLAY'
-                : 'DISCARD_PILE')
+                ? lifecycleDestinations.exhaust
+                : def.type === lifecycleCardTypes.power
+                ? lifecycleDestinations.removed
+                : lifecycleDestinations.discard)
             : (play.exhaustSelf === true
-                ? 'EXHAUST_PILE'
+                ? lifecycleDestinations.exhaust
                 : combat.registries.framework.afterPlayDestination(def, { withered }));
         if (destination === 'EXHAUST_PILE')
         {

@@ -106,7 +106,8 @@ function setField(cardId, index, field, value)
 
 function setExhaustMode(cardId, index, mode)
 {
-    const defaultAmount = editTable.newFeature.effectAmounts[opGroups.exhaust] ?? 1;
+    const defaultAmount = editTable.newFeature.effectAmounts[opGroups.exhaust]
+        ?? editTable.newFeature.defaultEffectAmount;
     onEffect(cardId, index, (effect) =>
     {
         if (mode === exhaustModes.self)

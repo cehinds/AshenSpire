@@ -1,4 +1,5 @@
 import { BaseFace, ScoreCard, CombatPower, RankOf } from './combatPower.js';
+import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { CountCardParts } from './cardLimits.js';
 import { CardChargeRules, IsVariableCost, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
@@ -342,17 +343,22 @@ export function CardDefinitionToScoreFace(
     face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
     face.mp = num(def.manaCost, 0);
     face.kw = [...(def.keywords || [])];
+    const {
+        ops: lifecycleOps,
+        keywords: lifecycleKeywords,
+        tags: lifecycleTags,
+    } = effectLifecycleConfig;
     const hasSelfExhaust = (def.effects || []).some(
-        (eff) => eff?.op === 'exhaust' && eff.self === true,
+        (eff) => eff?.op === lifecycleOps.exhaust && eff.self === true,
     );
-    if (hasSelfExhaust && !face.kw.includes('exhaust'))
+    if (hasSelfExhaust && !face.kw.includes(lifecycleKeywords.exhaust))
     {
-        face.kw.push('exhaust');
+        face.kw.push(lifecycleKeywords.exhaust);
     }
     const hasRecurringEffect = (def.effects || []).some((eff) => eff?.recurring === true);
-    if (hasRecurringEffect && !tags.includes('trait:recurring'))
+    if (hasRecurringEffect && !tags.includes(lifecycleTags.recurring))
     {
-        tags.push('trait:recurring');
+        tags.push(lifecycleTags.recurring);
     }
     face.drawbacks = CountCardParts(def).drawbacks;
     face.tags = tags;

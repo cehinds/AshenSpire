@@ -1,0 +1,8 @@
+{
+  "$note": "Data-driven labels, prefixes, and group keys for card face text rendering (src/model/cardFaceText.js).",
+  "exhaustSelfText": "Exhaust this card",
+  "recurringPrefix": "Every turn: ",
+  "recurringConditionalPrefix": "Every turn, ",
+  "recurringKeyPrefix": "recurring:",
+  "recurringGroupKey": "__recurring__"
+}
