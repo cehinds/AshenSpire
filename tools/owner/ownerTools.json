@@ -144,6 +144,13 @@
       ]
     },
     {
+      "label": "Build active catalog",
+      "args": [
+        "tools/active-catalog.mjs",
+        "--write"
+      ]
+    },
+    {
       "label": "Build interface index",
       "args": [
         "tools/ui-validate.mjs"
@@ -225,6 +232,13 @@
       "label": "Check derived tables",
       "args": [
         "tools/derived-tables.mjs",
+        "--check"
+      ]
+    },
+    {
+      "label": "Check active catalog",
+      "args": [
+        "tools/active-catalog.mjs",
         "--check"
       ]
     },

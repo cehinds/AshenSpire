@@ -33,6 +33,8 @@
     "cards:import-subclasses": "node tools/import-subclass-catalog.mjs",
     "level-lists": "node tools/level-lists.mjs",
     "level-lists:check": "node tools/level-lists.mjs --check",
+    "active-catalog": "node tools/active-catalog.mjs --write",
+    "active-catalog:check": "node tools/active-catalog.mjs --check",
     "qa:redraw-probe": "node tools/redraw-probe.mjs",
     "qa:combat-canvas": "node tools/combat-canvas-qa.mjs",
     "probe:enemy-turn": "node tools/verdict.mjs -- node tools/enemy-turn-probe.mjs",

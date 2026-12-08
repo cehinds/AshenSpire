@@ -19,16 +19,25 @@ const NO_CHANGE = {
 export class ImpactPanel
 {
     // `config` is balanceImpact.json; `folderUrl` is where the worker module lives.
-    constructor({ store, config, folderUrl })
+    constructor({
+        store,
+        config,
+        folderUrl,
+        onUpdate = null,
+    })
     {
         this.config = config;
         this.classes = config.classes;
         this.text = config.text;
+        this.flags = config.flags;
+        this.numbers = config.numbers;
         this.workerUrl = new URL(config.worker, folderUrl);
         this.sources = new ImpactSources(store, config.subjects);
-        this.requestId = 0;
+        this.requestId = this.numbers.zero;
         this.worker = null;
-        this.hasChanges = false;
+        this.hasChanges = this.flags.no;
+        this.hasError = this.flags.no;
+        this.onUpdate = onUpdate;
         this.Build();
     }
 
@@ -151,18 +160,22 @@ export class ImpactPanel
 
     ShowResult(compare)
     {
-        this.SetWorking(false);
-        this.hasChanges = Boolean(compare?.changedCount > 0);
+        this.SetWorking(this.flags.no);
+        this.hasChanges = Boolean(compare?.changedCount > this.numbers.zero);
+        this.hasError = this.flags.no;
         this.element.classList.remove(this.classes.error);
         this.summary.textContent = this.Title(ImpactSummary(compare, this.config));
         this.body.replaceChildren(...ImpactBody(compare, this.config));
+        this.onUpdate?.();
     }
 
     ShowError(message)
     {
-        this.SetWorking(false);
+        this.SetWorking(this.flags.no);
+        this.hasError = this.flags.yes;
         this.element.classList.add(this.classes.error);
         this.summary.textContent = FillTemplate(this.text.failed, { error: message });
         this.body.replaceChildren();
+        this.onUpdate?.();
     }
 }

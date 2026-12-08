@@ -1,0 +1,99 @@
+{
+  "$note": "Configuration for tests/game-rules-enemies-and-card-text.browser.mjs. Section labels, panel titles, tier counts, and Custom mode labels are read dynamically from live Studio JSON.",
+  "pagePath": "/tools/score-studio/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "env": {
+    "screenshotDir": "SCREENSHOT_DIR"
+  },
+  "events": {
+    "pageError": "pageerror"
+  },
+  "keys": {
+    "enter": "Enter"
+  },
+  "states": {
+    "visible": "visible"
+  },
+  "flags": {
+    "yes": true,
+    "no": false
+  },
+  "numbers": {
+    "zero": 0,
+    "overlapTolerancePx": 2,
+    "fullWidthTolerancePx": 40,
+    "minInputWidthPx": 120,
+    "waitTimeoutMs": 8000,
+    "pauseBootMs": 700,
+    "pauseComboMs": 250,
+    "pauseSectionMs": 600,
+    "pauseInputMs": 350,
+    "pauseShotMs": 200,
+    "pauseShortMs": 150,
+    "pauseMenuMs": 250,
+    "pauseOpenMs": 500,
+    "pauseRenderMs": 400,
+    "pauseSwitchMs": 300
+  },
+  "selectors": {
+    "menuButton": ".topbar [data-menu]",
+    "menuItem": ".menu .mi",
+    "searchInput": ".ce-toolbar input.ce-search",
+    "searchCombo": ".content-editor .ce-search-combo",
+    "cardTextArea": "textarea.card-text-area",
+    "cardTextMode": ".card-text-mode",
+    "enemiesRoot": ".ce-en-root",
+    "impact": ".ce-impact",
+    "body": ".ce-body",
+    "openCard": ".ce-accordion-card.is-open",
+    "openFormHead": ".ce-accordion-card.is-open .ce-form-head",
+    "openWhereUsed": ".ce-accordion-card.is-open .ce-used",
+    "openFormBody": ".ce-accordion-card.is-open .ce-form-body",
+    "openFirstInput": ".ce-accordion-card.is-open .ce-form-body input.ce-control",
+    "openSublabels": ".ce-accordion-card.is-open .ce-sublabel",
+    "artFrame": ".ce-en-art-frame",
+    "tierBtn": ".ce-en-tier-btn",
+    "enemyCard": ".ce-en-card"
+  },
+  "menuText": {
+    "viewPattern": "^View$",
+    "gameRules": "Game rules"
+  },
+  "sectionIds": {
+    "enemies": "enemies",
+    "enemyCards": "enemyCards",
+    "cardPools": "cardPools"
+  },
+  "cardText": {
+    "sample": "Custom authored wording for {damage} force."
+  },
+  "screenshots": {
+    "cardText": "card-text-inspector.png",
+    "enemiesTop": "game-rules-enemies-top.png",
+    "enemiesPlacementDrops": "game-rules-enemies-placement-drops.png",
+    "enemiesDeckFeatures": "game-rules-enemies-deck-features.png",
+    "enemyCards": "game-rules-enemy-cards.png",
+    "cardPools": "game-rules-card-pools.png"
+  },
+  "strings": {
+    "empty": "",
+    "errorSep": "; "
+  },
+  "messages": {
+    "cardTextEditable": "Card text textarea is directly editable",
+    "cardTextModeCustom": "Typing switches Card Text mode to Custom",
+    "impactHidden": "Idle Balance impact stays hidden",
+    "enemiesFullWidth": "Enemies accordion card spans full width",
+    "whereUsedNoOverlap": "Where used must not overlap form head buttons",
+    "artVisible": "Enemy art preview visible",
+    "tiersPresent": "Configured role tier buttons present",
+    "enemyCardInputWide": "Enemy card Name input is wide and usable",
+    "effectsLabeled": "Effects rows show clear field labels",
+    "cardPoolsFullWidth": "Card pools spans full width",
+    "noPageErrors": "unexpected page errors",
+    "pass": "PASS Game Rules (Enemies, Enemy cards, Card pools) and inline Card Text verified."
+  }
+}

@@ -1,33 +1,26 @@
-/* The Game rules editor in a workspace pane: the wide layout the old customization pane gave it,
-   the list left of the form with a drag handle between them. */
+/* The Game rules editor in a workspace pane: always uses the single-column full-width
+   accordion layout from contentEditor.css so Balance impact and Where used never crush forms. */
 body.studio-body [data-studio-hosted] .content-editor
 {
     container-type: inline-size;
 }
 
-@container (min-width: 720px)
+body.studio-body [data-studio-hosted] .ce-body
 {
-    body.studio-body [data-studio-hosted] .ce-body
-    {
-        flex-direction: row;
-    }
+    flex-direction: column;
+}
 
-    body.studio-body [data-studio-hosted] .ce-list-pane
-    {
-        width: var(--ce-list-width, 300px);
-        flex: none;
-        border-bottom: 0;
-        border-right: 0;
-    }
+body.studio-body [data-studio-hosted] .ce-list-pane
+{
+    width: 100%;
+    flex: none;
+    border-bottom: 0;
+    border-right: 0;
+}
 
-    body.studio-body [data-studio-hosted] .ce-splitter
-    {
-        display: block;
-        flex: none;
-        width: 6px;
-        cursor: col-resize;
-        background: var(--st-border);
-    }
+body.studio-body [data-studio-hosted] .ce-splitter
+{
+    display: none;
 }
 
 /* The Output pane's chips share one row that scrolls sideways, so twelve of them never push

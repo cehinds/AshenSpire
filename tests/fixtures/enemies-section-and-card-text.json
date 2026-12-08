@@ -1,0 +1,58 @@
+{
+  "$note": "Structural test settings, synthetic test ids, titles, and messages for tests/enemies-section-and-card-text.test.mjs. All game attributes, tags, mechanics, tiers, acts, reward pools, and cards are read dynamically from activeCatalog.json and live game JSON.",
+  "flags": {
+    "yes": true,
+    "no": false
+  },
+  "numbers": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "overrideCr": 99,
+    "hpOverride": 120,
+    "sampleLevelMin": 2,
+    "sampleLevelMax": 4,
+    "samplePoiseMax": 7,
+    "sampleAiWeight": 40,
+    "sampleMaxConsecutive": 2,
+    "sampleCardDamage": 8
+  },
+  "strings": {
+    "empty": "",
+    "syntheticEnemyId": "syntheticTestEnemy",
+    "syntheticEnemyName": "Synthetic Test Enemy",
+    "syntheticCardCut": "syntheticTestEnemy.cut",
+    "syntheticCardGuard": "syntheticTestEnemy.guard",
+    "syntheticCardUlt": "syntheticTestEnemy.ult",
+    "uploadedArtPath": "assets/studio-uploads/custom.png",
+    "costSourceAuthored": "authored",
+    "damageOp": "damage",
+    "customCardTextWithDamage": "Custom authored wording for {damage} force.",
+    "customCardTextPlain": "Custom authored wording for this card.",
+    "expectedCustomPhrase": "Custom authored wording for",
+    "damageToken": "{damage}",
+    "inspectLevel": "inspect",
+    "tempDirPrefix": "ashen-active-catalog-",
+    "utf8": "utf8",
+    "jsonIndent": 2
+  },
+  "tests": {
+    "activeCatalogSync": "activeCatalog.json stays in sync with authored attributes, tags, and mechanics",
+    "activeCatalogDynamic": "BuildActiveCatalog dynamically drops removed attributes and disabled tags/mechanics",
+    "tiers": "EnemyTierId and SetEnemyTier cycle cleanly across every active tier",
+    "art": "EnemyArtCandidates resolves configured art patterns and direct uploaded art paths",
+    "cr": "ComputeEnemySheetCR respects manual CR override in balanceLevels",
+    "encounters": "Act and map node encounters can be created, moved across active acts, and removed",
+    "drops": "EnsureEnemyDrops initializes per-enemy drop rates from live balanceRewards defaults",
+    "deckSync": "Deck, reserve, phase unlocks, and AI hints stay synchronized",
+    "customFace": "customFaceText causes renderCard to print authored custom text on an active card"
+  },
+  "messages": {
+    "expectedCustomText": "expected custom text in card face markup",
+    "expectedTokenFilled": "expected damage token filled in card face markup",
+    "expectedActiveAttributes": "expected active attributes in catalog",
+    "expectedActiveTags": "expected active tags in catalog",
+    "expectedActiveMechanics": "expected active mechanics in catalog",
+    "expectedActiveCard": "expected at least one active player card in registries"
+  }
+}

@@ -316,8 +316,49 @@
         "options": [
           "attack",
           "skill",
-          "power"
+          "power",
+          "status",
+          "curse"
         ]
+      },
+      {
+        "path": "target",
+        "label": "Target",
+        "type": "select",
+        "omitEmpty": true,
+        "options": [
+          "enemy",
+          "allEnemies",
+          "randomEnemy",
+          "self",
+          "ally",
+          "allAllies"
+        ]
+      },
+      {
+        "path": "combatProfile.damageType",
+        "label": "Damage type",
+        "type": "text",
+        "omitEmpty": true,
+        "suggest": {
+          "file": "content/source/balanceCombatRules.json",
+          "path": "damageTypes"
+        }
+      },
+      {
+        "path": "combatProfile.school",
+        "label": "School",
+        "type": "text",
+        "omitEmpty": true,
+        "suggest": {
+          "options": [
+            "martial",
+            "magic",
+            "arcane",
+            "divine",
+            "nature"
+          ]
+        }
       },
       {
         "chargedCost": {
@@ -367,15 +408,32 @@
         "suggest": {
           "options": [
             "exhaust",
-            "ethereal"
+            "ethereal",
+            "retain",
+            "innate",
+            "unplayable"
           ]
         }
+      },
+      {
+        "path": "tags",
+        "label": "Tags",
+        "type": "list",
+        "itemType": "text",
+        "omitEmpty": true
       },
       {
         "path": "textTemplate",
         "label": "Text",
         "type": "text",
         "multiline": true
+      },
+      {
+        "path": "flavor",
+        "label": "Flavor",
+        "type": "text",
+        "multiline": true,
+        "omitEmpty": true
       },
       {
         "path": "effects",
@@ -416,7 +474,10 @@
               "options": [
                 "enemy",
                 "allEnemies",
-                "self"
+                "randomEnemy",
+                "self",
+                "ally",
+                "allAllies"
               ]
             }
           },
@@ -424,6 +485,15 @@
             "path": "amount",
             "label": "Amount",
             "type": "number"
+          },
+          {
+            "path": "damageType",
+            "label": "Damage type",
+            "type": "text",
+            "suggest": {
+              "file": "content/source/balanceCombatRules.json",
+              "path": "damageTypes"
+            }
           },
           {
             "path": "status",
@@ -445,6 +515,20 @@
             "type": "number"
           }
         ]
+      },
+      {
+        "path": "modifiers",
+        "label": "Modifiers",
+        "type": "modifiers",
+        "omitEmpty": true,
+        "hint": "Passive or conditional stat, pool, block, and damage modifiers."
+      },
+      {
+        "path": "triggers",
+        "label": "Triggers",
+        "type": "triggers",
+        "omitEmpty": true,
+        "hint": "Combat event triggers with WHEN / IF / THEN pickers."
       }
     ],
     "combatDamageType": [
@@ -995,6 +1079,7 @@
     },
     {
       "id": "enemies",
+      "kind": "enemies",
       "label": "Enemies",
       "templates": "enemies",
       "folder": "games/ashenspire/packs/core/characters",
@@ -1026,13 +1111,7 @@
           "type": "list",
           "itemType": "text",
           "suggest": {
-            "options": [
-              "strength",
-              "dexterity",
-              "constitution",
-              "wisdom",
-              "intelligence"
-            ]
+            "file": "content/source/attributes.json"
           }
         },
         {

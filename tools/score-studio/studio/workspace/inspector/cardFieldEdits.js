@@ -27,12 +27,13 @@ import {
 import { ShownCosts } from './cardViewModel.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 
-const { basics } = inspector;
+const { basics, text: textConfig } = inspector;
+const { flags: TEXT_FLAGS } = textConfig;
 const [MARTIAL_SCHOOL, MAGIC_SCHOOL] = basics.schools;
-const NO_AUTO_NAME = { autoName: false };
+const NO_AUTO_NAME = { autoName: TEXT_FLAGS.no };
 const TEXT_EDIT = {
-    autoName: false,
-    autoText: false,
+    autoName: TEXT_FLAGS.no,
+    autoText: TEXT_FLAGS.no,
 };
 
 const FieldSetters = Object.freeze({
@@ -144,22 +145,26 @@ export function IsAutoText(def)
     return AutoTextApplies(def, Boolean(autoToggle()?.checked));
 }
 
-/** Types the card's own text; Auto text goes off so the words are kept. */
-export function SetCardText(cardId, text)
+/** Types the card's own text; Auto text goes off so the words print on the card face. */
+export function SetCardText(cardId, text, { recordHistory = TEXT_FLAGS.yes } = {})
 {
     const toggle = autoToggle();
     if (toggle)
     {
-        toggle.checked = false;
+        toggle.checked = TEXT_FLAGS.no;
     }
-    WriteStoredJson(AUTO_TEXT_KEY, false);
+    WriteStoredJson(AUTO_TEXT_KEY, TEXT_FLAGS.no);
     WithCardSelected(
         cardId,
         () => MutateSelectedCard((def) =>
         {
             def.textTemplate = text;
+            def.customFaceText = TEXT_FLAGS.yes;
             KeepOwnText(def);
-        }, TEXT_EDIT),
+        }, {
+            ...TEXT_EDIT,
+            recordHistory,
+        }),
     );
 }
 
@@ -174,7 +179,10 @@ export function SetAutoText(cardId, on)
     WriteStoredJson(AUTO_TEXT_KEY, on);
     if (!on)
     {
-        WithCardSelected(cardId, () => MutateSelectedCard(KeepOwnText, NO_AUTO_NAME));
+        WithCardSelected(cardId, () => MutateSelectedCard((def) =>
+        {
+            KeepOwnText(def);
+        }, NO_AUTO_NAME));
         RedrawInspector();
         return;
     }
@@ -182,7 +190,8 @@ export function SetAutoText(cardId, on)
         cardId,
         () => MutateSelectedCard((def) =>
         {
-            def._autoText = true;
+            delete def.customFaceText;
+            def._autoText = TEXT_FLAGS.yes;
         }, NO_AUTO_NAME),
     );
 }

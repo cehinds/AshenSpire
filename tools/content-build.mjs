@@ -3016,10 +3016,12 @@ else
     compileBrowserMechanics({ check: CHECK });
     const { CompileRuleVocab } = await import('./rule-vocab.mjs');
     const { CompileDebugConfig } = await import('./debug-config.mjs');
+    const { SyncActiveCatalog } = await import('./active-catalog.mjs');
     try
     {
         CompileRuleVocab({ check: CHECK, root: process.env[RULE_VOCAB_ROOT_ENV] || ROOT });
         CompileDebugConfig({ check: CHECK, root: process.env[RULE_VOCAB_ROOT_ENV] || ROOT });
+        SyncActiveCatalog({ root: ROOT, check: CHECK });
     }
     catch (e)
     {

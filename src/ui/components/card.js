@@ -442,14 +442,15 @@ export function renderCard(registries, ref, opts = {}) {
     // authored rule never leaves a stub such as "Choose a hand card." (owner, 2026-11-17). Only for effects the
     // face model phrases whole: a base card's other rows carry authored meaning (X targets, scaling) it would drop.
     const authoredFace = Array.isArray(def.faceTemplate) && def.faceTemplate.length;
-    generatedSummary = baseCardPresentation[def.id] && !authoredFace && def.effects?.length && def.effects.every(effect => GENERATED_BASE_FACE_OPS.includes(effect.op))
+    const useCustomFaceText = Boolean(def.customFaceText);
+    generatedSummary = baseCardPresentation[def.id] && !authoredFace && !useCustomFaceText && def.effects?.length && def.effects.every(effect => GENERATED_BASE_FACE_OPS.includes(effect.op))
       ? (cardFaceLines(def, opts.preview || null, registries, opts.rules || null, { stanceEntry: false }) || [])
         .filter(line => !['detail', 'tag'].includes(line.kind)).map(line => ('faceHtml' in line ? line.faceHtml : line.html).replace(/[.,]\s*$/, '')).filter(Boolean)
       : [];
     const representedEffects = model.sideTags.flatMap(tag => tag.representedEffects || []);
     const representedEntry = model.sideTags.flatMap(tag => tag.representedEntry || []);
     const representedRules = model.sideTags.flatMap(tag => tag.representedRules || []);
-    allFaceLines = baseCardPresentation[def.id] ? null : cardFaceLines(def, opts.preview || null, registries, opts.rules || null,
+    allFaceLines = (baseCardPresentation[def.id] || useCustomFaceText) ? null : cardFaceLines(def, opts.preview || null, registries, opts.rules || null,
       { stanceEntry: false, representedEffects, representedEntry, representedRules, instanceId: model.instanceId || null });
     // The bounded projection selects whole qualified clauses after the live
     // model has suppressed benefits already represented by exact tag values.

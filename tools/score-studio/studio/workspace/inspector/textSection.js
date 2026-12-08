@@ -1,9 +1,10 @@
-// Card text (E5): the words the card face prints. Auto writes them from the effects; Custom keeps
-// the designer's own template. Click the words to edit them, the mark to switch Auto.
+// Card text (E5): inline editable textarea for the card's text template. Auto writes it from
+// the effects; typing directly switches to Custom and prints the edited words live on the face.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { FaceTextFor } from '../../cardFaceBuild.js';
 import { TextWarningLines } from '../../cardText.js';
+import { CreateEditBurst } from '../../cardEdit.js';
 import { UndoLast } from '../../history.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -11,120 +12,75 @@ import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { IsAutoText, SetAutoText, SetCardText } from './cardFieldEdits.js';
 import { ShownParts } from './inspectorState.js';
-import { MutedLine, ToastWithUndo } from './inspectorUi.js';
-import { EditWordsModal } from './textModal.js';
+import { MutedLine } from './inspectorUi.js';
 
-const { classes, tags } = inspector;
+const { classes, tags, text: TEXT_CFG } = inspector;
 const {
-    activateKeys,
-    buttonRole,
-    focusTabIndex,
-    pointerCursor,
-    roleAttribute,
-    undoKey,
-} = inspector.text;
-const TEXT_KEY = 'workspaceInspector.text';
-const BASICS_NO_CARD = 'workspaceInspector.basics.noCard';
-const PART = Object.freeze({
-    mode: 'mode',
-    warnings: 'warnings',
-});
+    flags: FLAGS,
+    inlineClasses: TEXT_CLASSES,
+    inlineEditor: EDITOR_CFG,
+    keys: TEXT_KEYS,
+    noCardKey: BASICS_NO_CARD,
+    parts: PART,
+    textKeyPrefix: TEXT_KEY,
+    undoKey: UNDO_KEY,
+    warningClasses: WARNING_CLASSES,
+    warningColor: WARNING_COLOR,
+} = TEXT_CFG;
+
+const textBurst = CreateEditBurst();
+let focusRestore = null;
 
 function textWords(key, tokens)
 {
-    return StudioText(`${TEXT_KEY}.${key}`, tokens);
-}
-
-// A span that acts as a button: focusable, and Enter or Space does what the click does.
-function pressable(node, title, onPress)
-{
-    node.title = title;
-    node.style.cursor = pointerCursor;
-    node.tabIndex = focusTabIndex;
-    node.setAttribute(roleAttribute, buttonRole);
-    node.addEventListener(DomEvent.Click, onPress);
-    node.addEventListener(DomEvent.KeyDown, (event) =>
-    {
-        if (!activateKeys.includes(event.key))
-        {
-            return;
-        }
-        event.preventDefault();
-        onPress();
-    });
-    return node;
+    return StudioText(`${TEXT_KEY}${EDITOR_CFG.dot}${key}`, tokens);
 }
 
 function toastWithAction(message, run)
 {
     WorkspaceToast(message, {
-        label: StudioText(undoKey),
+        label: StudioText(UNDO_KEY),
         run,
     });
-}
-
-async function editText(card)
-{
-    const text = await EditWordsModal({
-        title: textWords('editTitle'),
-        confirm: textWords('apply'),
-        label: textWords('editLabel'),
-        value: card.textTemplate || '',
-    });
-    if (text === null)
-    {
-        return;
-    }
-    SetCardText(card.id, text);
-    ToastWithUndo(textWords('autoOff'));
 }
 
 // Turning Auto on is one history step, so Undo steps it back and puts the switch back with it.
 // Turning it off changes no card, so its Undo only turns the switch on again.
 function switchAuto(card, auto)
 {
+    focusRestore = null;
     SetAutoText(card.id, !auto);
     if (auto)
     {
-        toastWithAction(textWords('autoOff'), () => SetAutoText(card.id, true));
+        toastWithAction(textWords(TEXT_KEYS.autoOff), () => SetAutoText(card.id, FLAGS.yes));
         return;
     }
-    toastWithAction(textWords('autoOn'), () =>
+    toastWithAction(textWords(TEXT_KEYS.autoOn), () =>
     {
         UndoLast();
-        SetAutoText(card.id, false);
+        SetAutoText(card.id, FLAGS.no);
     });
 }
 
-// Auto shows the words the face prints; Custom shows the template as typed.
-function wordsSpan(card, auto, printed)
+function modeButton(card, auto)
 {
-    const shown = auto
-        ? printed
-        : card.textTemplate;
-    const words = El(tags.span, '', shown || textWords('empty'));
-    return pressable(words, textWords('editTip'), () => editText(card));
-}
-
-function autoMark(card, auto)
-{
-    const mark = El(
-        tags.span,
-        classes.lineValue,
-        auto
-            ? textWords('auto')
-            : textWords('custom'),
-    );
-    const tip = auto
-        ? textWords('autoTip')
-        : textWords('customTip');
-    return pressable(mark, tip, () => switchAuto(card, auto));
+    const label = auto
+        ? textWords(TEXT_KEYS.auto)
+        : textWords(TEXT_KEYS.custom);
+    const btn = El(tags.button, TEXT_CLASSES.modeBtn, label);
+    btn.type = EDITOR_CFG.buttonType;
+    btn.classList.toggle(TEXT_CLASSES.modeActive, !auto);
+    btn.title = auto
+        ? textWords(TEXT_KEYS.autoTip)
+        : textWords(TEXT_KEYS.customTip);
+    btn.addEventListener(DomEvent.Click, () => switchAuto(card, auto));
+    return btn;
 }
 
 function warningLine(sentence)
 {
-    const line = El(tags.div, inspector.text.warningClasses, sentence);
-    line.style.color = inspector.text.warningColor;
+    const line = El(tags.div, WARNING_CLASSES, sentence);
+    line.style.color = WARNING_COLOR;
     return line;
 }
 
@@ -132,11 +88,55 @@ function facePrintLines(card, auto, printed)
 {
     const differs = Boolean(printed) && printed !== card.textTemplate;
     return !auto && differs
-        ? [MutedLine(textWords('facePrint', { text: printed }))]
+        ? [MutedLine(textWords(TEXT_KEYS.facePrint, { text: printed }))]
         : [];
 }
 
-/** Fills the Card text section: the chrome on the label, the printed words under it. */
+function buildTextArea(card, auto, printed)
+{
+    const area = El(EDITOR_CFG.textareaTag, TEXT_CLASSES.area);
+    area.rows = EDITOR_CFG.rows;
+    area.spellcheck = FLAGS.yes;
+    area.value = auto
+        ? (printed || card.textTemplate || EDITOR_CFG.empty)
+        : (card.textTemplate || EDITOR_CFG.empty);
+    area.placeholder = textWords(TEXT_KEYS.empty);
+    area.title = textWords(TEXT_KEYS.editTip);
+    area.setAttribute(EDITOR_CFG.ariaLabelAttr, textWords(TEXT_KEYS.editLabel));
+    area.addEventListener(DomEvent.Input, () =>
+    {
+        textBurst.begin();
+        focusRestore = {
+            cardId: card.id,
+            start: area.selectionStart,
+            end: area.selectionEnd,
+        };
+        SetCardText(card.id, area.value, { recordHistory: FLAGS.no });
+    });
+    area.addEventListener(DomEvent.Blur, () =>
+    {
+        textBurst.end();
+        if (focusRestore?.cardId === card.id)
+        {
+            focusRestore = null;
+        }
+    });
+    if (focusRestore?.cardId === card.id)
+    {
+        const { start, end } = focusRestore;
+        requestAnimationFrame(() =>
+        {
+            if (area.isConnected)
+            {
+                area.focus({ preventScroll: FLAGS.yes });
+                area.setSelectionRange(start, end);
+            }
+        });
+    }
+    return area;
+}
+
+/** Fills the Card text section with a live inline editor and Auto/Custom mode switch. */
 export function FillTextSection(rows, label, card)
 {
     if (!card)
@@ -148,13 +148,16 @@ export function FillTextSection(rows, label, card)
     const shown = ShownParts(inspector.ids.text);
     const auto = IsAutoText(card);
     const printed = FaceTextFor(card);
-    const line = El(tags.div, classes.lineRow);
-    line.append(wordsSpan(card, auto, printed));
+
+    const box = El(tags.div, TEXT_CLASSES.box);
     if (shown.includes(PART.mode))
     {
-        line.append(autoMark(card, auto));
+        const head = El(tags.div, TEXT_CLASSES.head);
+        head.append(modeButton(card, auto));
+        box.append(head);
     }
-    rows.append(line, ...facePrintLines(card, auto, printed));
+    box.append(buildTextArea(card, auto, printed));
+    rows.append(box, ...facePrintLines(card, auto, printed));
     if (shown.includes(PART.warnings))
     {
         rows.append(...TextWarningLines(card).map(warningLine));

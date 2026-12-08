@@ -16,6 +16,13 @@
   "maxRows": 8,
   "maxCrossings": 10,
   "decimals": 1,
+  "flags": {
+    "yes": true,
+    "no": false
+  },
+  "numbers": {
+    "zero": 0
+  },
   "hiddenSections": [
     "studioSettings",
     "wording",

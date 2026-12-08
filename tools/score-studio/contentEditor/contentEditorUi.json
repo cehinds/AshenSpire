@@ -194,6 +194,10 @@
     }
   },
   "classes": {
+    "tags": {
+      "div": "div",
+      "span": "span"
+    },
     "root": "content-editor",
     "toolbar": "ce-toolbar",
     "sectionSelect": "ce-control ce-section-select",
@@ -223,6 +227,10 @@
     "formTitle": "ce-form-title",
     "formKey": "ce-form-key",
     "formBody": "ce-form-body",
+    "objectRow": "ce-object-row",
+    "subcell": "ce-subcell",
+    "subcellNumber": "ce-subcell is-number",
+    "sublabel": "ce-sublabel",
     "jsonToggle": "studio-toggle ce-json-toggle",
     "limitsHost": "ce-limits-host",
     "limits": "ce-limits",

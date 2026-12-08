@@ -108,8 +108,9 @@ body.studio-body .ce-entry-value {
   font-variant-numeric: tabular-nums;
 }
 body.studio-body .ce-accordion-body {
+  container-type: inline-size;
   border-top: 1px solid var(--st-border, var(--line));
-  padding: 10px 12px 12px;
+  padding: 12px 14px 14px;
   background: var(--st-bg, var(--bg));
 }
 body.studio-body .ce-accordion-body[hidden] {
@@ -121,12 +122,20 @@ body.studio-body .ce-accordion-body .ce-form-title {
 body.studio-body .ce-accordion-body .ce-form-head {
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--st-border, var(--line));
+}
+body.studio-body .ce-accordion-body .ce-form-head button {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 body.studio-body .ce-accordion-body .ce-form-key {
   margin-right: auto;
   font-family: var(--mono, monospace);
   font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 body.studio-body .ce-form-pane {
   container-type: inline-size;
@@ -170,9 +179,10 @@ body.studio-body .ce-limits-problem { color: var(--st-bad); margin-top: var(--st
 body.studio-body .ce-form-body {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
-  gap: var(--studio-gap-2) var(--studio-gap-3);
+  gap: 8px 12px;
   align-items: start;
-  max-width: 900px;
+  width: 100%;
+  max-width: 1100px;
 }
 body.studio-body .ce-field { display: contents; }
 body.studio-body .ce-label {
@@ -186,8 +196,8 @@ body.studio-body .ce-label {
 body.studio-body .ce-control {
   box-sizing: border-box;
   min-width: 0;
-  height: 26px;
-  padding: 2px 6px;
+  height: 28px;
+  padding: 3px 8px;
   background: var(--st-bg);
   color: var(--st-text);
   border: 1px solid var(--st-border);
@@ -195,26 +205,61 @@ body.studio-body .ce-control {
   font: inherit;
 }
 body.studio-body .ce-field > .ce-control { width: 100%; }
-body.studio-body .ce-field-number > .ce-control { width: 110px; text-align: right; }
+body.studio-body .ce-field-number > .ce-control { width: 120px; text-align: right; }
 body.studio-body input[type="number"].ce-control { text-align: right; }
 body.studio-body textarea.ce-control {
+  width: 100%;
+  min-height: 76px;
   height: auto;
+  padding: 6px 8px;
   resize: vertical;
-  line-height: 1.4;
+  line-height: 1.45;
 }
-body.studio-body .ce-json { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+body.studio-body .ce-json {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  min-height: 240px;
+}
 body.studio-body .ce-control.is-invalid { border-color: var(--st-bad); }
 body.studio-body .ce-rows {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--studio-gap-1);
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
 }
 body.studio-body .ce-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+body.studio-body .ce-row.ce-object-row {
+  padding: 8px;
+  border: 1px solid var(--st-border, var(--line));
+  border-radius: 5px;
+  background: var(--st-surface, var(--panel));
+}
+body.studio-body .ce-subcell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 110px;
+  min-width: 90px;
+}
+body.studio-body .ce-subcell.is-number {
+  flex: 0 1 76px;
+  min-width: 68px;
+}
+body.studio-body .ce-sublabel {
+  font-size: 10.5px;
+  color: var(--st-muted, var(--muted));
+  line-height: 1.2;
+}
+body.studio-body .ce-subcell > .ce-control {
   width: 100%;
 }
 body.studio-body .ce-row > .ce-control { flex: 1 1 90px; }
@@ -293,21 +338,32 @@ body.studio-body .ce-field.ce-label-wraps > .ce-label {
 }
 body.studio-body .ce-field.is-inherited > .ce-label { font-style: italic; opacity: 0.7; }
 body.studio-body .ce-field.is-inherited .ce-inherit-cell > :first-child { opacity: 0.5; }
-/* Where used: a narrow column beside the form, stacked under it on small screens. */
+/* Where used: a narrow column beside the form on wide panes, stacked cleanly under it otherwise. */
 body.studio-body .ce-form-row {
   display: flex;
   align-items: flex-start;
-  gap: var(--studio-gap-4);
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
 }
-body.studio-body .ce-form-row > .ce-form { flex: 1; min-width: 0; }
+body.studio-body .ce-form-row > .ce-form {
+  flex: 1 1 520px;
+  min-width: 0;
+  width: 100%;
+}
 body.studio-body .ce-used {
   position: sticky;
   top: 0;
-  width: 260px;
-  flex: none;
+  width: 240px;
+  flex: 0 0 240px;
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--st-border);
   border-radius: 6px;
   background: var(--st-surface);
+}
+body.studio-body .ce-used[hidden] {
+  display: none;
 }
 body.studio-body .ce-used-head {
   display: flex;
@@ -335,11 +391,12 @@ body.studio-body .ce-used-name {
   text-align: right;
 }
 body.studio-body .ce-used-empty { padding: var(--studio-gap-1) var(--studio-gap-2); color: var(--st-muted); }
-@container (max-width: 760px) {
+@container (max-width: 820px) {
   body.studio-body .ce-form-row { flex-direction: column; align-items: stretch; }
-  body.studio-body .ce-used { position: static; width: 100%; }
+  body.studio-body .ce-form-row > .ce-form { flex: none; width: 100%; }
+  body.studio-body .ce-used { position: static; flex: none; width: 100%; }
 }
-@container (max-width: 460px) {
+@container (max-width: 500px) {
   body.studio-body .ce-form-body { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   body.studio-body .ce-label { text-align: left; padding-top: 6px; }
   body.studio-body .ce-problem { grid-column: 1; }
@@ -438,12 +495,14 @@ body.studio-body .ce-feature-saves-row { align-items: center; }
 
 /* Balance impact: old and new CP and difficulty of unsaved edits, scored in a worker. */
 body.studio-body .ce-impact {
-  margin-bottom: var(--studio-gap-3);
-  padding: var(--studio-gap-2) var(--studio-gap-3);
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+  padding: 6px 10px;
   border: 1px solid var(--st-border);
-  border-radius: var(--studio-radius);
+  border-radius: var(--studio-radius, 6px);
   background: var(--st-surface);
-  max-width: 900px;
 }
 body.studio-body .ce-impact-summary { cursor: pointer; font-weight: 700; }
 body.studio-body .ce-impact.is-working .ce-impact-summary { color: var(--st-muted); }

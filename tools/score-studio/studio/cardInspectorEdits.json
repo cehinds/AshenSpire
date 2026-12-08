@@ -534,7 +534,11 @@
     "pixelUnit": "px",
     "hpCostOp": "loseHp",
     "selfTarget": "self",
-    "autoNameOffToastKey": "cardsTab.inspectorEdits.autoNameOff"
+    "autoNameOffToastKey": "cardsTab.inspectorEdits.autoNameOff",
+    "flags": {
+      "yes": true,
+      "no": false
+    }
   },
   "featureEdits": {
     "$note": "Selectors and sandbox tab name read by studio/cardFeatureEdits.js.",
