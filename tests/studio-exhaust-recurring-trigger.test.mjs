@@ -75,7 +75,10 @@ function makeInstance(cardId, index = 0)
 
 function startFight(registries, handCardIds)
 {
-    const deck = Array.from({ length: 10 }, (_, index) => makeInstance('strike', `d${index}`));
+    const deck = Array.from(
+        { length: 10 },
+        (_, index) => makeInstance(fixture.cards[0].id, `d${index}`),
+    );
     const combat = createCombat({
         registries,
         gameProfile: registries.gameProfile,
@@ -167,7 +170,7 @@ test('validation: accepts exhaust self and recurring booleans, rejects non-boole
         err: (path, msg) => errors.push(`${path}: ${msg}`),
         ids: {
             statuses: new Set(['weak']),
-            cards: new Set(['strike']),
+            cards: new Set([fixture.cards[0].id]),
             stances: new Set(['bulwark']),
             classes: new Set(['reaver']),
             relics: new Set([]),
