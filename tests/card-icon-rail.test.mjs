@@ -17,7 +17,7 @@ import {
   MergeRailSettings,
   ResolveRailConfig,
 } from '../src/model/cardIconRailConfig.js';
-import { ShapeFor } from '../src/ui/components/cardIconGlyphs.js';
+import { HasTagSymbol, IconIdFor, ShapeFor } from '../src/ui/components/cardIconGlyphs.js';
 import { cardSideTags } from '../src/ui/components/cardTagSymbols.js';
 import {
   CardIconRailRows,
@@ -175,4 +175,33 @@ test('a template holds only overrides: resolving it changes just those keys', ()
       }
     }
   }
+});
+
+test('Wave / AOE cards carry a dedicated AOE icon on the card rail', () =>
+{
+  assert.equal(HasTagSymbol('targeting:area'), true);
+  assert.equal(IconIdFor({ id: 'targeting:area' }), 'aoe');
+  assert.equal(IconIdFor({ id: 'targeting.allEnemies' }), 'aoe');
+  assert.equal(IconIdFor({ id: 'delivery:area' }), 'aoe');
+  const waveDef = {
+    type: 'attack',
+    tags: ['camp:spell', 'school:fire', 'damage:fire', 'targeting:area', 'targeting.allEnemies'],
+    effects: [{ op: 'damage', target: 'allEnemies', amount: 6 }],
+  };
+  const waveModel = {
+    tags: [
+      { id: 'camp:spell', label: 'Spell' },
+      { id: 'damage:fire', label: 'Fire' },
+      { id: 'targeting:area', label: 'Area (AOE)', blurb: 'Hits all enemies (Area of Effect).' },
+    ],
+  };
+  const sideTags = cardSideTags(waveModel, waveDef, shipped);
+  assert.ok(sideTags.some(tag => tag.id === 'targeting:area'), 'cardSideTags includes targeting:area');
+  const rows = CardIconRailRows(sideTags, defaultConfig);
+  const aoeRow = rows.find(row => row.tag.id === 'targeting:area');
+  assert.ok(aoeRow, 'CardIconRailRows includes the AOE row');
+  assert.equal(aoeRow.iconId, 'aoe');
+  const html = CardTagRailHtml(sideTags, null, { config: defaultConfig });
+  assert.match(html, /data-icon-id="aoe"/);
+  assert.match(html, /Area \(AOE\)/);
 });

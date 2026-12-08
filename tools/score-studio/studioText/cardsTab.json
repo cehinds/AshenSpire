@@ -315,7 +315,9 @@
     "costRaisedOne": "{count} card costs more than planned, to stay at their CP without an HP cost.",
     "costRaisedMany": "{count} cards cost more than planned, to stay at their CP without an HP cost.",
     "missesOne": "{count} card is too strong for its CP and keeps the nearest.",
-    "missesMany": "{count} cards are too strong for their CP and keep the nearest."
+    "missesMany": "{count} cards are too strong for their CP and keep the nearest.",
+    "skippedDuplicatesOne": "{count} duplicate card was skipped to enforce name and cost uniqueness.",
+    "skippedDuplicatesMany": "{count} duplicate cards were skipped to enforce name and cost uniqueness."
   },
   "nameParts": {
     "$note": "What each part of a convention name is, in the Naming group's keep-order list.",

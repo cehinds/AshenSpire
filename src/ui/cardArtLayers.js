@@ -44,6 +44,40 @@ export function cardArtLayersHtml(composition) {
 // identical in square thumbnails, the short hand crop, and full inspection cards.
 const tintFilterId = (polarity, strength) => `card-stat-tint-${polarity}-${strength === 1 ? 'chevrons' : 'object'}`;
 const tintDefinitionsId = 'card-stat-tint-definitions';
+const etherealTintDefinitionsId = 'card-ethereal-tint-definitions';
+const etherealTintFilterId = (element, hex) => `card-ethereal-tint-${String(element || '').replace(/[^a-z0-9_-]/gi, '')}-${String(hex || '').replace(/[^a-f0-9]/gi, '')}`;
+
+function hexToRgbUnit(hex) {
+  const clean = typeof hex === 'string' ? hex.trim().replace(/^#/, '') : '';
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+  return [
+    parseInt(clean.slice(0, 2), 16) / 255,
+    parseInt(clean.slice(2, 4), 16) / 255,
+    parseInt(clean.slice(4, 6), 16) / 255,
+  ];
+}
+
+function installEtherealTintFilter(element, hex, scale = 1.35) {
+  const doc = globalThis.document;
+  const rgb = hexToRgbUnit(hex);
+  if (!doc?.body || !rgb) return null;
+  const id = etherealTintFilterId(element, hex);
+  let svg = doc.body.querySelector(`#${etherealTintDefinitionsId}`);
+  if (!svg) {
+    doc.body.insertAdjacentHTML('afterbegin', `<svg id="${etherealTintDefinitionsId}" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs></defs></svg>`);
+    svg = doc.body.querySelector(`#${etherealTintDefinitionsId}`);
+  }
+  const defs = svg?.querySelector('defs');
+  if (defs && !defs.querySelector(`#${id}`)) {
+    const weights = [0.2126, 0.7152, 0.0722];
+    const matrix = rgb.flatMap(channel => [
+      ...weights.map(weight => (weight * channel * scale).toFixed(6)),
+      0, 0,
+    ]).concat(0, 0, 0, 1, 0).join(' ');
+    defs.insertAdjacentHTML('beforeend', `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix}"/></filter>`);
+  }
+  return id;
+}
 
 function installStatTintFilters() {
   const doc = globalThis.document;
@@ -83,6 +117,14 @@ function componentLayersHtml(art) {
       const { polarity, strength } = layer.modifierTint;
       const filter = `url(#${tintFilterId(polarity, strength)})`;
       spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(' ') };
+    }
+    if (layer.etherealTint) {
+      const { element, color: tintHex, scale } = layer.etherealTint;
+      const id = installEtherealTintFilter(element, tintHex, scale);
+      if (id) {
+        const filter = `url(#${id})`;
+        spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(' ') };
+      }
     }
     const css = Object.entries(spriteCss).map(([key, value]) => `${key.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}:${value}`).join(';');
     return `<img data-card-art-component="${esc(layer.assetId)}" data-art-layer="${esc(layer.id)}" alt="" aria-hidden="true" draggable="false" src="${esc(cardCutoutUrl(layer.path))}" style="${esc(css)}" />`;

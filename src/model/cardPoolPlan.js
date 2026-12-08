@@ -6,15 +6,19 @@ import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import {
     CAMPS,
     CARD_TYPES,
+    CardMechanicalSignature,
     GenerateCardWithTarget,
     KEYWORDS,
     MinPlainCp,
+    NormalizedCardName,
     RANGES,
     RIDER_EFFECTS,
     RankBand,
     SCHOOLS,
     SeededRandom,
 } from './cardGenerator.js';
+
+export { CardMechanicalSignature, NormalizedCardName };
 import { StaminaCostOf } from './chargedCost.js';
 import {
     ActiveGameStances,
@@ -536,6 +540,150 @@ export function PoolCounts(inputs)
     );
 }
 
+const ATTACK_ONLY_RIDER_SET = new Set(LISTS.attackOnlyRiders);
+const SKILL_ONLY_RIDER_SET = new Set(LISTS.skillOnlyRiders);
+const MAGIC_ATTACK_TYPE_SET = new Set(LISTS.magicAttackTypes);
+
+function normalizeMaxSameName(value)
+{
+    if (value === undefined || value === null || value === TOKENS.empty)
+    {
+        return 0;
+    }
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0
+        ? Math.floor(parsed)
+        : 0;
+}
+
+function duplicateReasonOf(
+    card,
+    nameCounts,
+    seenSignatures,
+    maxSameName,
+    avoidCostDuplicates,
+)
+{
+    const nameKey = NormalizedCardName(card?.name);
+    if (maxSameName > 0 && nameKey && (nameCounts.get(nameKey) || 0) >= maxSameName)
+    {
+        return 'name';
+    }
+    if (avoidCostDuplicates && seenSignatures.has(CardMechanicalSignature(card)))
+    {
+        return 'cost';
+    }
+    return null;
+}
+
+function recordCardUniqueness(card, nameCounts, seenSignatures, avoidCostDuplicates)
+{
+    const nameKey = NormalizedCardName(card?.name);
+    if (nameKey)
+    {
+        nameCounts.set(nameKey, (nameCounts.get(nameKey) || 0) + 1);
+    }
+    if (avoidCostDuplicates)
+    {
+        seenSignatures.add(CardMechanicalSignature(card));
+    }
+}
+
+function eligibleDiversifyRiders(target, scoring)
+{
+    const isAttack = target.camp === TOKENS.magic
+        ? MAGIC_ATTACK_TYPE_SET.has(target.type)
+        : ATTACK_TYPE_SET.has(target.type);
+    const excluded = isAttack
+        ? SKILL_ONLY_RIDER_SET
+        : ATTACK_ONLY_RIDER_SET;
+    const statusRiders = (target.allowedStatuses || [])
+        .filter(statusId => Boolean(scoring.statuses?.[statusId]))
+        .map(statusId => `${PREFIXES.status}${statusId}`);
+    const effectRiders = (target.allowedEffects || [])
+        .filter(effectId => RIDER_EFFECTS.includes(effectId) && !excluded.has(effectId));
+    return [
+        ...statusRiders,
+        ...effectRiders,
+    ];
+}
+
+function buildDiversifiedVariants(
+    target,
+    slotIndex,
+    reason,
+    {
+        allowedRanges,
+        allowedKeywords,
+        allowArea,
+        scoring,
+    },
+)
+{
+    const variants = [];
+    const rangeKeys = Array.isArray(allowedRanges) && allowedRanges.length
+        ? allowedRanges
+        : RANGES;
+    const keywordKeys = Array.isArray(allowedKeywords)
+        ? allowedKeywords
+        : [];
+    const isAttack = target.camp === TOKENS.magic
+        ? MAGIC_ATTACK_TYPE_SET.has(target.type)
+        : ATTACK_TYPE_SET.has(target.type);
+
+    if (reason === 'name')
+    {
+        for (let roll = 1; roll <= 3; roll++)
+        {
+            variants.push({
+                ...target,
+                nameRoll: roll,
+            });
+        }
+    }
+    if (isAttack && !target.area)
+    {
+        for (const range of rangeKeys)
+        {
+            if (range !== target.range)
+            {
+                variants.push({
+                    ...target,
+                    range,
+                });
+            }
+        }
+        if (allowArea)
+        {
+            variants.push({
+                ...target,
+                area: true,
+                range: undefined,
+            });
+        }
+    }
+    const riders = eligibleDiversifyRiders(target, scoring);
+    const riderCount = riders.length;
+    for (let offset = 0; offset < riderCount; offset++)
+    {
+        const rider = riders[(slotIndex + offset) % riderCount];
+        variants.push({
+            ...target,
+            effects: Math.max(2, target.effects || 1),
+            riders: [rider],
+        });
+    }
+    if (!target.keyword && keywordKeys.length)
+    {
+        const keyword = keywordKeys[slotIndex % keywordKeys.length];
+        variants.push({
+            ...target,
+            keyword,
+        });
+    }
+    return variants.slice(0, TUNING.poolDiversifyAttempts);
+}
+
 /** Plans and generates a whole card pool with target CPs, miss counts, and summary tallies. */
 export function PlanCardPool(
     options = {},
@@ -549,6 +697,7 @@ export function PlanCardPool(
         allowedRanges = null,
         allowedKeywords = null,
         allowArea = true,
+        existingCards = null,
     } = {},
 )
 {
@@ -569,7 +718,7 @@ export function PlanCardPool(
         allowedKeywords,
         allowArea,
     });
-    const built = inputs.map(target => GenerateCardWithTarget(target, {
+    const genOpts = {
         scoring,
         ...(spellExposureBuildup !== undefined
             ? { spellExposureBuildup }
@@ -577,18 +726,122 @@ export function PlanCardPool(
         ...(allowedSchools
             ? { allowedSchools }
             : {}),
-    }));
+    };
+    const maxSameName = normalizeMaxSameName(options.maxSameName);
+    const avoidCostDuplicates = Boolean(options.avoidCostDuplicates);
+    if (!maxSameName && !avoidCostDuplicates)
+    {
+        const built = inputs.map(target => GenerateCardWithTarget(target, genOpts));
+        return {
+            count,
+            requestedCount: count,
+            inputs,
+            cards: built.map(entry => entry.card),
+            targets: built.map(entry => entry.cp),
+            misses: built.filter(entry => entry.miss).length,
+            skippedDuplicates: 0,
+            skippedByName: 0,
+            skippedByCost: 0,
+            martialToMagic,
+            tagMatches,
+            stanceCounts,
+            conflictSummary,
+            counts: PoolCounts(inputs),
+        };
+    }
+
+    const nameCounts = new Map();
+    const seenSignatures = new Set();
+    for (const existing of existingCards || [])
+    {
+        recordCardUniqueness(existing, nameCounts, seenSignatures, avoidCostDuplicates);
+    }
+
+    const keptEntries = [];
+    const keptInputs = [];
+    let skippedByName = 0;
+    let skippedByCost = 0;
+
+    for (let slotIndex = 0; slotIndex < inputs.length; slotIndex++)
+    {
+        const target = inputs[slotIndex];
+        let chosenTarget = target;
+        let chosenEntry = GenerateCardWithTarget(target, genOpts);
+        let reason = duplicateReasonOf(
+            chosenEntry.card,
+            nameCounts,
+            seenSignatures,
+            maxSameName,
+            avoidCostDuplicates,
+        );
+        if (reason)
+        {
+            const variants = buildDiversifiedVariants(target, slotIndex, reason, {
+                allowedRanges,
+                allowedKeywords: options.allowedKeywords || allowedKeywords,
+                allowArea,
+                scoring,
+            });
+            let resolved = null;
+            for (let attempt = 0; attempt < variants.length; attempt++)
+            {
+                const candidateTarget = {
+                    ...variants[attempt],
+                    seed: `${target.seed}${TOKENS.batchIndexSeparator}${TOKENS.diversifySeedPrefix}${attempt + 1}`,
+                };
+                const candidateEntry = GenerateCardWithTarget(candidateTarget, genOpts);
+                const candidateReason = duplicateReasonOf(
+                    candidateEntry.card,
+                    nameCounts,
+                    seenSignatures,
+                    maxSameName,
+                    avoidCostDuplicates,
+                );
+                if (!candidateReason)
+                {
+                    resolved = {
+                        target: candidateTarget,
+                        entry: candidateEntry,
+                    };
+                    break;
+                }
+            }
+            if (!resolved)
+            {
+                if (reason === 'name')
+                {
+                    skippedByName++;
+                }
+                else
+                {
+                    skippedByCost++;
+                }
+                continue;
+            }
+            chosenTarget = resolved.target;
+            chosenEntry = resolved.entry;
+        }
+        recordCardUniqueness(chosenEntry.card, nameCounts, seenSignatures, avoidCostDuplicates);
+        keptEntries.push(chosenEntry);
+        keptInputs.push(chosenTarget);
+    }
+
+    const skippedDuplicates = skippedByName + skippedByCost;
     return {
-        count,
-        inputs,
-        cards: built.map(entry => entry.card),
-        targets: built.map(entry => entry.cp),
-        misses: built.filter(entry => entry.miss).length,
+        count: keptEntries.length,
+        requestedCount: count,
+        inputs: keptInputs,
+        cards: keptEntries.map(entry => entry.card),
+        targets: keptEntries.map(entry => entry.cp),
+        misses: keptEntries.filter(entry => entry.miss).length,
+        skippedDuplicates,
+        skippedByName,
+        skippedByCost,
         martialToMagic,
         tagMatches,
         stanceCounts,
         conflictSummary,
-        counts: PoolCounts(inputs),
+        counts: PoolCounts(keptInputs),
     };
 }
 
