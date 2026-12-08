@@ -38,6 +38,7 @@ const {
     fields: effectFields,
     defaults: effectDefaults,
     opGroups,
+    exhaustModes,
 } = effects;
 const {
     conditionPredicates,
@@ -45,8 +46,11 @@ const {
     conditionRanges,
     warningConfig,
     chipLabelIds,
+    chipUiIds,
+    wordIds: triggerWordIds,
     subPaths,
     pathSeparator,
+    summaryListJoin,
 } = triggersSection;
 const {
     cadenceModes,
@@ -63,6 +67,8 @@ const CARD_COUNT_OPS = new Set(opGroups.cardCount);
 const RANDOM_FLAG_OPS = new Set(opGroups.randomFlag);
 const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
 const DAMAGE_OP = opGroups.damage;
+const EXHAUST_OP = opGroups.exhaust;
+const EXHAUST_SELF_KEY = opGroups.exhaustSelfKey;
 const FULL_CHANCE_PCT = advanced.chance.fullPct;
 const CHANCE_FULL_RATIO = 1;
 const MIN_STACKS_DEFAULT = conditionRanges.minStacks.default;
@@ -144,12 +150,32 @@ function featureValueOf(effect)
     {
         return `${STATUS_PREFIX}${effect.status}`;
     }
+    if (effect.op === EXHAUST_OP && effect.self === true)
+    {
+        return `${EFFECT_PREFIX}${EXHAUST_SELF_KEY}`;
+    }
     return `${EFFECT_PREFIX}${effect.op}`;
+}
+
+function exhaustModeOf(effect)
+{
+    if (effect.op !== EXHAUST_OP)
+    {
+        return null;
+    }
+    if (effect.self === true)
+    {
+        return exhaustModes.self;
+    }
+    return effect.random === true
+        ? exhaustModes.random
+        : exhaustModes.hand;
 }
 
 function effectPart(effect, doIndex)
 {
     const isStatus = effect.op === effects.statusOp;
+    const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
     const hasTarget = effect.target !== undefined || !IsTargetlessOp(effect.op);
     const fallbackTarget = hasTarget
         ? effectDefaults.target
@@ -166,12 +192,18 @@ function effectPart(effect, doIndex)
         featureValue: featureValueOf(effect),
         id: isStatus
             ? effect.status
-            : effect.op,
+            : (isExhaustSelf
+                ? EXHAUST_SELF_KEY
+                : effect.op),
         isStatus,
         name: isStatus
             ? StatusName(effect.status)
-            : EffectName(effect.op),
-        count: countOf(effect),
+            : (isExhaustSelf
+                ? EffectName(EXHAUST_SELF_KEY)
+                : EffectName(effect.op)),
+        count: isExhaustSelf
+            ? null
+            : countOf(effect),
         target: targetValue,
         targetText: targetValue !== null
             ? TargetName(targetValue)
@@ -209,6 +241,7 @@ function effectPart(effect, doIndex)
         hits: effect.op === DAMAGE_OP
             ? hitsValue
             : null,
+        exhaustMode: exhaustModeOf(effect),
         random: RANDOM_FLAG_OPS.has(effect.op)
             ? Boolean(effect.random)
             : null,
@@ -524,4 +557,75 @@ function rowOf(def, trigger, index)
 export function TriggerRows(def)
 {
     return (def?.triggers || []).map((trigger, index) => rowOf(def, trigger, index));
+}
+
+function triggerSummaryWord(wordId, wordTokens)
+{
+    const fullKey = [
+        triggersSection.textPath,
+        wordId,
+    ].join(pathSeparator);
+    return StudioText(fullKey, wordTokens);
+}
+
+function triggerConditionSummary(row)
+{
+    const parts = [row.eventText];
+    if (row.conditions?.length)
+    {
+        const notPrefix = StudioText([
+            triggersSection.textPath,
+            subPaths.chipUi,
+            chipUiIds.notLabel,
+        ].join(pathSeparator));
+        const labels = row.conditions.map((item) => (
+            item.negated
+                ? `${notPrefix}${effects.stepper.space}${item.label}`
+                : item.label
+        ));
+        parts.push(labels.join(summaryListJoin));
+    }
+    const { mode, perTurn, perCombat } = row.limit;
+    if (mode === cadenceModes.perTurn)
+    {
+        parts.push(triggerSummaryWord(triggerWordIds.summaryPerTurn, { count: perTurn }));
+    }
+    else if (mode === cadenceModes.perCombat)
+    {
+        parts.push(triggerSummaryWord(triggerWordIds.summaryPerCombat, { count: perCombat }));
+    }
+    else if (mode === cadenceModes.both)
+    {
+        parts.push(triggerSummaryWord(triggerWordIds.summaryBoth, {
+            turn: perTurn,
+            combat: perCombat,
+        }));
+    }
+    return parts.join(triggerSummaryWord(triggerWordIds.summarySeparator));
+}
+
+/** Flat triggered-effect summary rows for the Effects section, synced to each trigger condition. */
+export function TriggeredEffectRows(def)
+{
+    const rows = [];
+    for (const trigger of TriggerRows(def))
+    {
+        const conditionText = triggerConditionSummary(trigger);
+        for (const part of trigger.effects)
+        {
+            rows.push({
+                triggerIndex: trigger.index,
+                doIndex: part.doIndex,
+                op: part.op,
+                name: part.name,
+                countText: part.count
+                    ? part.count.text
+                    : '',
+                targetText: part.targetText || '',
+                conditionText,
+                previewText: trigger.previewText || conditionText,
+            });
+        }
+    }
+    return rows;
 }

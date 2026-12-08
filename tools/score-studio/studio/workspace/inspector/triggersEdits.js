@@ -17,7 +17,13 @@ import {
 } from '../../triggerWords.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 
-const { triggersSection } = inspector;
+const { effects, triggersSection } = inspector;
+const {
+    fields: effectFieldNames,
+    exhaustModes,
+} = effects;
+const UNTARGETED_EVENTS = new Set(triggersSection.untargetedEvents || []);
+const { warningConfig } = triggersSection;
 const {
     text,
     cadenceModes,
@@ -153,14 +159,41 @@ export function AddTriggerTemplateTo(def, templateId)
     return true;
 }
 
+function syncEffectTargetForEvent(eventId, effect)
+{
+    if (!effect || !UNTARGETED_EVENTS.has(eventId))
+    {
+        return effect;
+    }
+    if (effect.target === warningConfig.enemyTarget)
+    {
+        effect.target = warningConfig.fallbackEnemyTarget;
+    }
+    return effect;
+}
+
+function syncTriggerTargets(trigger)
+{
+    if (!trigger?.do?.length)
+    {
+        return;
+    }
+    for (const effect of trigger.do)
+    {
+        syncEffectTargetForEvent(trigger.on, effect);
+    }
+}
+
 /** Adds a trigger on the event whose initial effect is the picked feature. */
 export function AddTriggerTo(def, eventId, featureValue)
 {
     def.triggers ||= [];
+    const created = newEffectFor(def, featureValue);
+    syncEffectTargetForEvent(eventId, created);
     def.triggers.push({
         on: eventId,
         ...presetFor(eventId),
-        do: [newEffectFor(def, featureValue)],
+        do: [created],
     });
 }
 
@@ -203,7 +236,9 @@ export function AddTriggerEffect(def, index, featureValue)
 {
     const trigger = def.triggers[index];
     trigger.do ||= [];
-    trigger.do.push(newEffectFor(def, featureValue));
+    const created = newEffectFor(def, featureValue);
+    syncEffectTargetForEvent(trigger.on, created);
+    trigger.do.push(created);
 }
 
 /** Replaces an existing effect inside a trigger with a newly selected effect or status. */
@@ -215,6 +250,7 @@ export function ReplaceTriggerEffect(def, index, doIndex, featureValue)
     {
         return;
     }
+    syncEffectTargetForEvent(trigger.on, next);
     trigger.do[doIndex] = next;
 }
 
@@ -258,6 +294,7 @@ export function SetTriggerEvent(def, index, eventId)
         on: eventId,
         ...presetFor(eventId),
     });
+    syncTriggerTargets(trigger);
 }
 
 /** Sets the numeric count field (amount, stacks, count, bands, hits) of one trigger effect. */
@@ -300,6 +337,30 @@ export function SetTriggerEffectField(def, index, doIndex, field, value)
         return;
     }
     effect[field] = value;
+}
+
+/** Sets exhaust mode (hand, random, or self) on a trigger's exhaust effect. */
+export function SetTriggerExhaustMode(def, index, doIndex, mode)
+{
+    const effect = def.triggers[index].do[doIndex];
+    if (mode === exhaustModes.self)
+    {
+        effect[effectFieldNames.self] = true;
+        delete effect[effectFieldNames.random];
+        delete effect[effects.amountField];
+        return;
+    }
+    delete effect[effectFieldNames.self];
+    if (!Number.isFinite(effect[effects.amountField]))
+    {
+        effect[effects.amountField] = text.defaultAmount;
+    }
+    if (mode === exhaustModes.random)
+    {
+        effect[effectFieldNames.random] = true;
+        return;
+    }
+    delete effect[effectFieldNames.random];
 }
 
 function clearLimitFields(trigger)

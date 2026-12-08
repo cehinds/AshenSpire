@@ -6,10 +6,12 @@ import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { CardCanSave } from '../../cardSaveButton.js';
+import { MutateSelectedCard } from '../../cardEdit.js';
 import { HistoryRevision } from '../../history.js';
 import { StudioUi } from '../../studioState.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
+import { WithCardSelected } from './cardFieldEdits.js';
 import { FlashAction, FlashMark, FlashOf, StartFlash } from './sectionFlash.js';
 import {
     BackToSaved,
@@ -80,6 +82,21 @@ export function UndoSection(sectionId, card)
     WorkspaceToast(words('undoneToast', { name: nameOf(sectionId) }), null);
 }
 
+function syncTriggersCardText(card)
+{
+    if (!card?.id)
+    {
+        return;
+    }
+    WithCardSelected(
+        card.id,
+        () => MutateSelectedCard((def) =>
+        {
+            def._autoText = true;
+        }, { autoName: false, autoText: true }),
+    );
+}
+
 /** Keeps the section's state as applied; a toast says how many keys changed. */
 export function ApplySection(sectionId, card)
 {
@@ -90,7 +107,11 @@ export function ApplySection(sectionId, card)
         return;
     }
     const count = ChangedKeys(memory).length;
-    KeepSection(memory);
+    if (sectionId === inspector.ids.triggers)
+    {
+        syncTriggersCardText(card);
+    }
+    KeepSection(MemoryFor(sectionId, card));
     StartFlash(sectionId, card.id, FlashAction.Apply);
     WorkspaceToast(
         words('appliedToast', {

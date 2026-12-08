@@ -205,7 +205,9 @@
     "hitsDefault": 1,
     "clearWhenFalse": [
       "thisTurn",
-      "random"
+      "random",
+      "self",
+      "recurring"
     ],
     "limitRangeKey": "limit",
     "attributePlaceholder": "{defaultAttribute}"
@@ -289,6 +291,36 @@
               "op": "restoreMana",
               "target": "self",
               "amount": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "turnStartBlockRecurring",
+        "trigger": {
+          "on": "playerTurnStart",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "turnEndBlockExhaust",
+        "trigger": {
+          "on": "playerTurnEnd",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            },
+            {
+              "op": "exhaust",
+              "self": true
             }
           ]
         }

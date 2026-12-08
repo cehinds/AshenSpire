@@ -24,6 +24,7 @@ import {
     ReplaceTriggerEffect,
     SetTriggerCount,
     SetTriggerEffectField,
+    SetTriggerExhaustMode,
     SetTriggerStatus,
     SetTriggerTarget,
 } from './triggersEdits.js';
@@ -43,7 +44,7 @@ const {
     classes: triggerClasses,
     dataKeys,
 } = triggersSection;
-const { fields: effectFields } = effects;
+const { fields: effectFields, exhaustModes } = effects;
 const SPACE = effects.stepper.space;
 const MOVE_UP_GLYPH = triggerGlyphs.moveUp;
 const MOVE_DOWN_GLYPH = triggerGlyphs.moveDown;
@@ -424,6 +425,46 @@ function targetButton(binding, row, part)
     );
 }
 
+function exhaustModeChoices()
+{
+    return [
+        { value: exhaustModes.hand, label: triggerWords(wordIds.exhaustModeHand) },
+        { value: exhaustModes.random, label: triggerWords(wordIds.exhaustModeRandom) },
+        { value: exhaustModes.self, label: triggerWords(wordIds.exhaustModeSelf) },
+    ];
+}
+
+function exhaustModeButton(binding, row, part)
+{
+    const choices = exhaustModeChoices();
+    const button = styledValueButton(
+        labelOf(choices, part.exhaustMode),
+        triggerWords(wordIds.exhaustModeTip),
+        (anchor) => pickValue(
+            anchor,
+            choices,
+            part.exhaustMode,
+            (mode) => changeValue(
+                binding,
+                part.name,
+                part.exhaustMode,
+                {
+                    value: mode,
+                    shown: labelOf(choices, mode),
+                },
+                () => binding.edit(
+                    (def) => SetTriggerExhaustMode(def, row.index, part.doIndex, mode),
+                ),
+            ),
+            wordIds.searchExhaustMode,
+            { searchable: false },
+        ),
+        triggerClasses.exhaustModePick,
+    );
+    button.classList.toggle(triggersSection.onClass, part.exhaustMode === exhaustModes.self);
+    return button;
+}
+
 function randomToggleButton(binding, row, part)
 {
     const isRandom = Boolean(part.random);
@@ -497,6 +538,10 @@ function paramControls(binding, row, part)
     if (part.thisTurn !== null)
     {
         nodes.push(durationButton(binding, row, part));
+    }
+    if (part.exhaustMode !== null)
+    {
+        nodes.push(exhaustModeButton(binding, row, part));
     }
     if (part.random !== null)
     {
