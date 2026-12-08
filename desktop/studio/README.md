@@ -28,10 +28,8 @@ The **Studio** menu holds the repo hooks.
 
 ## The menu bar and window title
 
-- The native menu bar is built from the Studio's own `tools/score-studio/studio/menuCommands.json` and `studioText/*.json` in the active root (`lib/nativeMenu.js`), so it matches the in-page bar and follows updates.
-- The in-page bar is hidden in the app and shown in the browser; `desktopOnly` table entries (Studio, Window and Help menus, standard roles) exist only natively.
-- A native item sends its id to the page (`onMenuCommand`), which runs the same handler as the in-page item. Only ids in the table run.
-- Which standard roles show (copy, paste, reload, window controls, developer tools) is `desktop.nativeMenu.allowedRoles` in [studioDesktop.json](studioDesktop.json).
+- The workspace renders its own in-page menu bar (`File Edit View Content Debug Git Tools Window Help`), so `desktop.nativeMenu.enabled` is `false` in [studioDesktop.json](studioDesktop.json) and the Electron shell hides its native OS menu bar to avoid stacking two menu bars.
+- When `desktop.nativeMenu.enabled` is turned on, `lib/nativeMenu.js` builds the native bar from `tools/score-studio/studio/menuCommands.json` and `studioText/*.json`, wiring item ids back through `onMenuCommand` and filtering standard roles by `desktop.nativeMenu.allowedRoles`.
 - The window title is `desktop.window.titleFormat` with `{version}` filled from the installed build, the game's `<release>.<ordinal>` that `build-snapshot.mjs` writes to the manifest.
 - `build-installer.mjs` takes the installer, app and NSIS version from that same manifest value.
 - **File > Advanced settings…** opens a modal with the channel, mode, folders, scoring file and auto-save; its rows are in `tools/score-studio/desktopUi.json`.
