@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-08
 
-- **Fix Score Studio multi-card Rebalance Apply changes and disabled button styling** ([#3389](https://github.com/cehinds/AshenSpire/pull/3389), `0.7.5.638`). Multi-card rebalance batches now let you apply valid staged cards while leaving infeasible entries unchanged, and run with frame-budgeted UI yielding instead of 25ms sleeps. Disabled workspace dialog buttons now render visibly dimmed and ignore hover highlights.
+- **Fix Score Studio multi-card Rebalance Apply changes and disabled button styling** ([#3389](https://github.com/cehinds/AshenSpire/pull/3389), `0.7.5.640`). Multi-card rebalance batches now let you apply valid staged cards while leaving infeasible entries unchanged, and run with frame-budgeted UI yielding instead of 25ms sleeps. Disabled workspace dialog buttons now render visibly dimmed and ignore hover highlights.
 
 ## 2026-12-07
 
