@@ -92,12 +92,15 @@ const {
 const {
     classes,
     defaults,
+    domains,
     glyphs,
+    modes,
     paneId: DESIGN_PANE_ID,
     prefixes,
+    punctuation,
     scopes,
+    tabs: EXTRA_TABS,
     textKeys: Keys,
-    textPrefix,
 } = designCfg;
 
 const session = {
@@ -114,7 +117,7 @@ const session = {
     splitScale: false,
     artVersion: canvasCfg.zero,
     collapsedParents: new Set(),
-    lastEditDomain: 'studio',
+    lastEditDomain: domains.studio,
     picker: {
         query: '',
         category: artStudio.assetCategories[canvasCfg.zero],
@@ -124,9 +127,9 @@ const session = {
 
 let activePaneMount = null;
 
-function textOf(key, tokens)
+function joinClasses(...parts)
 {
-    return StudioText(`${textPrefix}.${Keys[key]}`, tokens);
+    return parts.filter(Boolean).join(punctuation.space);
 }
 
 function makeButton(className, label, title = '')
@@ -162,26 +165,20 @@ function isIconRailSelected(layerId)
     return layerId === prefixes.iconRail;
 }
 
-const NARROW_BREAKPOINT_PX = 680;
-const EXTRA_TABS = Object.freeze({
-    overlays: 'overlays',
-    icons: 'icons',
-});
-
 function dirtySummary(iconCtrl)
 {
     const parts = [];
     if (EditedCards().length > defaults.zero)
     {
-        parts.push(textOf('dirtyCardArt'));
+        parts.push(StudioText(Keys.dirtyCardArt));
     }
     if (ArtLayersChanged() || AreOverlaysDirty().any)
     {
-        parts.push(textOf('dirtyOverlays'));
+        parts.push(StudioText(Keys.dirtyOverlays));
     }
     if (iconCtrl.IsDirty())
     {
-        parts.push(textOf('dirtyIcons'));
+        parts.push(StudioText(Keys.dirtyIcons));
     }
     return parts;
 }
@@ -242,7 +239,9 @@ function openEntityPicker(anchor, isItems, currentEntity)
         },
         {
             searchable: true,
-            placeholder: isItems ? textOf('pickItemSearch') : textOf('pickCardSearch'),
+            placeholder: isItems
+                ? StudioText(Keys.pickItemSearch)
+                : StudioText(Keys.pickCardSearch),
         },
     );
 }
@@ -275,7 +274,7 @@ function buildSampleCardsStrip(activeCardId)
  */
 export function MountDesignStudio(host, options = {})
 {
-    const isModal = options.mode === 'modal';
+    const isModal = options.mode === modes.modal;
     const iconCtrl = SharedIconRailController();
     iconCtrl.EnsureLoaded();
 
@@ -294,7 +293,7 @@ export function MountDesignStudio(host, options = {})
         session.selectedLayerId = options.initialLayerId;
         session.selectedIds = [options.initialLayerId];
     }
-    else if (options.initialFocus === 'icons')
+    else if (options.initialFocus === domains.icons)
     {
         session.target = DesignTargets.cards;
         session.selectedLayerId = prefixes.iconRail;
@@ -306,19 +305,19 @@ export function MountDesignStudio(host, options = {})
         tags.div,
         isModal
             ? classes.shell
-            : `${classes.shell} ${classes.embedded}`,
+            : joinClasses(classes.shell, classes.embedded),
     );
 
-    const header = El(tags.div, `${artModal.headerClass} ${classes.header}`);
+    const header = El(tags.div, joinClasses(artModal.headerClass, classes.header));
     const headerLeft = El(tags.div, classes.entityNav);
     const targetSwitch = El(tags.div, classes.targetSwitch);
-    const cardsTargetBtn = makeButton(classes.targetBtn, textOf('cardsTarget'));
-    const itemsTargetBtn = makeButton(classes.targetBtn, textOf('itemsTarget'));
+    const cardsTargetBtn = makeButton(classes.targetBtn, StudioText(Keys.cardsTarget));
+    const itemsTargetBtn = makeButton(classes.targetBtn, StudioText(Keys.itemsTarget));
     targetSwitch.append(cardsTargetBtn, itemsTargetBtn);
 
-    const prevBtn = makeButton(inspector.classes.toolButton, glyphs.prev, textOf('prevTip'));
-    const entityBtn = makeButton(classes.entityPicker, '', textOf('pickEntityTip'));
-    const nextBtn = makeButton(inspector.classes.toolButton, glyphs.next, textOf('nextTip'));
+    const prevBtn = makeButton(inspector.classes.toolButton, glyphs.prev, StudioText(Keys.prevTip));
+    const entityBtn = makeButton(classes.entityPicker, '', StudioText(Keys.pickEntityTip));
+    const nextBtn = makeButton(inspector.classes.toolButton, glyphs.next, StudioText(Keys.nextTip));
     headerLeft.append(targetSwitch, prevBtn, entityBtn, nextBtn);
 
     const headActions = El(tags.div, artClasses.headerActions);
@@ -344,8 +343,8 @@ export function MountDesignStudio(host, options = {})
     );
     const saveBtn = makeButton(
         classes.saveBtn,
-        `${glyphs.save} ${textOf('saveDesign')}`,
-        textOf('saveDesignTip'),
+        [glyphs.save, StudioText(Keys.saveDesign)].join(punctuation.space),
+        StudioText(Keys.saveDesignTip),
     );
     const dockPanesBtn = makeButton(
         inspector.classes.toolButton,
@@ -362,8 +361,8 @@ export function MountDesignStudio(host, options = {})
     {
         dockToTabBtn = makeButton(
             inspector.classes.toolButton,
-            textOf('dockToTab'),
-            textOf('dockToTabTip'),
+            StudioText(Keys.dockToTab),
+            StudioText(Keys.dockToTabTip),
         );
         maxBtn = makeButton(
             inspector.classes.toolButton,
@@ -377,8 +376,8 @@ export function MountDesignStudio(host, options = {})
     {
         expandBtn = makeButton(
             inspector.classes.toolButton,
-            `${glyphs.expand} ${textOf('expandModal')}`,
-            textOf('expandModalTip'),
+            [glyphs.expand, StudioText(Keys.expandModal)].join(punctuation.space),
+            StudioText(Keys.expandModalTip),
         );
         headActions.append(expandBtn);
     }
@@ -390,8 +389,8 @@ export function MountDesignStudio(host, options = {})
     const previewActions = El(tags.div, artModal.previewActionsClass);
     const sampleToggleBtn = makeButton(
         inspector.classes.toolButton,
-        textOf('iconRailSampleToggle'),
-        textOf('iconRailSampleTip'),
+        StudioText(Keys.iconRailSampleToggle),
+        StudioText(Keys.iconRailSampleTip),
     );
     const resetLayerBtn = makeButton(inspector.classes.toolButton, StudioText(ArtKeys.resetLayer));
     const resetAllBtn = makeButton(inspector.classes.toolButton, StudioText(ArtKeys.resetAll));
@@ -440,7 +439,7 @@ export function MountDesignStudio(host, options = {})
         const overlayIdx = OverlayIndexOf(layerId);
         if (overlayIdx !== null)
         {
-            session.lastEditDomain = 'studio';
+            session.lastEditDomain = domains.studio;
             ApplyOverlayCanvasTransform(overlayIdx, patch, isItemsMode(), opts);
             return;
         }
@@ -449,7 +448,7 @@ export function MountDesignStudio(host, options = {})
         {
             return;
         }
-        session.lastEditDomain = 'studio';
+        session.lastEditDomain = domains.studio;
         const ids = session.selectedIds.length > canvasCfg.stepPositive
             && session.selectedIds.includes(layerId)
             ? session.selectedIds
@@ -741,9 +740,10 @@ export function MountDesignStudio(host, options = {})
 
         const dirtyParts = dirtySummary(iconCtrl);
         saveBtn.classList.toggle(classes.saveDirty, dirtyParts.length > defaults.zero);
+        const saveBase = [glyphs.save, StudioText(Keys.saveDesign)].join(punctuation.space);
         saveBtn.textContent = dirtyParts.length
-            ? `${glyphs.save} ${textOf('saveDesign')} (${dirtyParts.join(' · ')})`
-            : `${glyphs.save} ${textOf('saveDesign')}`;
+            ? `${saveBase}${punctuation.openParen}${dirtyParts.join(punctuation.midDot)}${punctuation.closeParen}`
+            : saveBase;
 
         const iconSelected = isIconRailSelected(session.selectedLayerId);
         sampleToggleBtn.hidden = isItems;
@@ -761,8 +761,8 @@ export function MountDesignStudio(host, options = {})
         const filterBtn = makeButton(
             inspector.classes.toolButton,
             session.showAllOverlays
-                ? textOf('filterAll', { count: overlayRows.length })
-                : textOf('filterMatching', { count: matchingRows.length }),
+                ? StudioText(Keys.filterAll, { count: overlayRows.length })
+                : StudioText(Keys.filterMatching, { count: matchingRows.length }),
         );
         filterBtn.classList.toggle(artClasses.chipActive, session.showAllOverlays);
         filterBtn.addEventListener(DomEvent.Click, () =>
@@ -773,8 +773,8 @@ export function MountDesignStudio(host, options = {})
 
         const addRuleBtn = makeButton(
             inspector.classes.toolButton,
-            `${glyphs.add} ${textOf('addOverlay')}`,
-            textOf('addOverlayTip'),
+            [glyphs.add, StudioText(Keys.addOverlay)].join(punctuation.space),
+            StudioText(Keys.addOverlayTip),
         );
         addRuleBtn.addEventListener(DomEvent.Click, (event) =>
         {
@@ -795,7 +795,7 @@ export function MountDesignStudio(host, options = {})
                         {
                             session.showAllOverlays = true;
                         }
-                        ToastWithUndo(textOf('overlayAdded', { name: rule.name }));
+                        ToastWithUndo(StudioText(Keys.overlayAdded, { name: rule.name }));
                         refreshAll();
                     },
                 })),
@@ -803,13 +803,13 @@ export function MountDesignStudio(host, options = {})
         });
 
         const nodes = [
-            BuildSectionHeader(textOf('sectionOverlays'), scopes.global, [filterBtn, addRuleBtn]),
+            BuildSectionHeader(StudioText(Keys.sectionOverlays), scopes.global, [filterBtn, addRuleBtn]),
         ];
         if (!shownRows.length)
         {
             const msg = overlayRows.length
-                ? textOf('noMatchingOverlays')
-                : textOf('noOverlays');
+                ? StudioText(Keys.noMatchingOverlays)
+                : StudioText(Keys.noOverlays);
             nodes.push(El(tags.div, inspector.classes.muted, msg));
             return nodes;
         }
@@ -838,7 +838,7 @@ export function MountDesignStudio(host, options = {})
                 {
                     session.selectedLayerId = OverlayLayerId(dup.index);
                     session.selectedIds = [session.selectedLayerId];
-                    ToastWithUndo(textOf('overlayDuplicated', { name: dup.rule.name }));
+                    ToastWithUndo(StudioText(Keys.overlayDuplicated, { name: dup.rule.name }));
                     refreshAll();
                 }
             },
@@ -852,7 +852,7 @@ export function MountDesignStudio(host, options = {})
                         session.selectedLayerId = null;
                         session.selectedIds = [];
                     }
-                    ToastWithUndo(textOf('overlayRemoved', { name: removed.name || removed.id }));
+                    ToastWithUndo(StudioText(Keys.overlayRemoved, { name: removed.name || removed.id }));
                     refreshAll();
                 }
             },
@@ -908,7 +908,7 @@ export function MountDesignStudio(host, options = {})
         {
             const addArtBtn = makeButton(
                 inspector.classes.toolButton,
-                `${artGlyphs.add} ${StudioText(ArtKeys.addLayer)}`,
+                [artGlyphs.add, StudioText(ArtKeys.addLayer)].join(punctuation.space),
                 StudioText(ArtKeys.addLayerTip),
             );
             addArtBtn.addEventListener(DomEvent.Click, () =>
@@ -1035,7 +1035,7 @@ export function MountDesignStudio(host, options = {})
             };
 
             nodes.push(
-                BuildSectionHeader(textOf('sectionCardArt'), scopes.card, [addArtBtn, pasteArtBtn]),
+                BuildSectionHeader(StudioText(Keys.sectionCardArt), scopes.card, [addArtBtn, pasteArtBtn]),
                 ...artRows.map((row) => BuildLayerItem(row, session, rowActions)),
             );
 
@@ -1044,7 +1044,7 @@ export function MountDesignStudio(host, options = {})
             if (visibleComps.length)
             {
                 nodes.push(
-                    BuildSectionHeader(textOf('sectionComponents'), scopes.card),
+                    BuildSectionHeader(StudioText(Keys.sectionComponents), scopes.card),
                     ...visibleComps.map((row) => BuildLayerItem(row, session, rowActions)),
                 );
             }
@@ -1055,7 +1055,7 @@ export function MountDesignStudio(host, options = {})
         if (!isItems)
         {
             nodes.push(
-                BuildSectionHeader(textOf('sectionIconRail'), scopes.global),
+                BuildSectionHeader(StudioText(Keys.sectionIconRail), scopes.global),
                 BuildIconRailTreeItem(
                     iconCtrl,
                     isIconRailSelected(session.selectedLayerId),
@@ -1095,7 +1095,14 @@ export function MountDesignStudio(host, options = {})
         tabSpecs.push({
             id: EXTRA_TABS.overlays,
             cls: artClasses.tabBtn,
-            label: `${textOf('sectionOverlays')} (${matchingCount}/${overlayRows.length})`,
+            label: [
+                StudioText(Keys.sectionOverlays),
+                punctuation.openParen,
+                matchingCount,
+                punctuation.slash,
+                overlayRows.length,
+                punctuation.closeParen,
+            ].join(''),
             dataTab: EXTRA_TABS.overlays,
         });
         if (!isItems)
@@ -1103,7 +1110,7 @@ export function MountDesignStudio(host, options = {})
             tabSpecs.push({
                 id: EXTRA_TABS.icons,
                 cls: artClasses.tabBtn,
-                label: `${glyphs.iconRail} ${textOf('sectionIconRail')}`,
+                label: [glyphs.iconRail, StudioText(Keys.sectionIconRail)].join(punctuation.space),
                 dataTab: EXTRA_TABS.icons,
             });
         }
@@ -1230,7 +1237,7 @@ export function MountDesignStudio(host, options = {})
         {
             editorCol.append(BuildIconRailPanel(iconCtrl, session, () =>
             {
-                session.lastEditDomain = 'icons';
+                session.lastEditDomain = domains.icons;
                 refreshAll();
             }));
             return;
@@ -1240,7 +1247,7 @@ export function MountDesignStudio(host, options = {})
         {
             if (compact)
             {
-                const inlineOverlayList = El(tags.div, 'design-inline-overlay-list');
+                const inlineOverlayList = El(tags.div, classes.inlineOverlayList);
                 inlineOverlayList.append(...buildOverlaySectionNodes(entity, isItems, overlayRows));
                 editorCol.append(inlineOverlayList);
             }
@@ -1249,7 +1256,7 @@ export function MountDesignStudio(host, options = {})
                 const overlayPanel = BuildOverlayRulePanel(selected, {
                     live: (patch) =>
                     {
-                        session.lastEditDomain = 'studio';
+                        session.lastEditDomain = domains.studio;
                         PatchOverlayRule(selected.overlayIndex, patch, isItems, { live: true });
                         refreshCanvasAndTree();
                     },
@@ -1260,7 +1267,7 @@ export function MountDesignStudio(host, options = {})
                     },
                     instant: (patch) =>
                     {
-                        session.lastEditDomain = 'studio';
+                        session.lastEditDomain = domains.studio;
                         PatchOverlayRule(selected.overlayIndex, patch, isItems);
                         refreshAll();
                     },
@@ -1333,7 +1340,7 @@ export function MountDesignStudio(host, options = {})
             const overlayPanel = BuildOverlayRulePanel(selected, {
                 live: (patch) =>
                 {
-                    session.lastEditDomain = 'studio';
+                    session.lastEditDomain = domains.studio;
                     PatchOverlayRule(selected.overlayIndex, patch, isItems, { live: true });
                     refreshCanvasAndTree();
                 },
@@ -1344,7 +1351,7 @@ export function MountDesignStudio(host, options = {})
                 },
                 instant: (patch) =>
                 {
-                    session.lastEditDomain = 'studio';
+                    session.lastEditDomain = domains.studio;
                     PatchOverlayRule(selected.overlayIndex, patch, isItems);
                     refreshAll();
                 },
@@ -1456,11 +1463,11 @@ export function MountDesignStudio(host, options = {})
 
     function runUndo()
     {
-        const preferIcons = (isIconRailSelected(session.selectedLayerId) || session.lastEditDomain === 'icons')
+        const preferIcons = (isIconRailSelected(session.selectedLayerId) || session.lastEditDomain === domains.icons)
             && iconCtrl.CanUndo();
         if (preferIcons && iconCtrl.Undo())
         {
-            ToastWithUndo(textOf('iconRailUndoDone'));
+            ToastWithUndo(StudioText(Keys.iconRailUndoDone));
             refreshAll();
             return;
         }
@@ -1471,18 +1478,18 @@ export function MountDesignStudio(host, options = {})
         }
         if (iconCtrl.CanUndo() && iconCtrl.Undo())
         {
-            ToastWithUndo(textOf('iconRailUndoDone'));
+            ToastWithUndo(StudioText(Keys.iconRailUndoDone));
             refreshAll();
         }
     }
 
     function runRedo()
     {
-        const preferIcons = (isIconRailSelected(session.selectedLayerId) || session.lastEditDomain === 'icons')
+        const preferIcons = (isIconRailSelected(session.selectedLayerId) || session.lastEditDomain === domains.icons)
             && iconCtrl.CanRedo();
         if (preferIcons && iconCtrl.Redo())
         {
-            ToastWithUndo(textOf('iconRailRedoDone'));
+            ToastWithUndo(StudioText(Keys.iconRailRedoDone));
             refreshAll();
             return;
         }
@@ -1493,7 +1500,7 @@ export function MountDesignStudio(host, options = {})
         }
         if (iconCtrl.CanRedo() && iconCtrl.Redo())
         {
-            ToastWithUndo(textOf('iconRailRedoDone'));
+            ToastWithUndo(StudioText(Keys.iconRailRedoDone));
             refreshAll();
         }
     }
@@ -1509,7 +1516,7 @@ export function MountDesignStudio(host, options = {})
             {
                 await SaveStudioFiles();
             }
-            ToastWithUndo(textOf('savedAll'));
+            ToastWithUndo(StudioText(Keys.savedAll));
         }
         catch (error)
         {
@@ -1652,7 +1659,7 @@ export function MountDesignStudio(host, options = {})
             return;
         }
         const nextCompact = width <= splitterCfg.compactBreakpointPx;
-        const nextNarrow = width <= NARROW_BREAKPOINT_PX;
+        const nextNarrow = width <= defaults.narrowBreakpointPx;
         if (nextCompact === compact && nextNarrow === narrow)
         {
             return;
@@ -1660,7 +1667,7 @@ export function MountDesignStudio(host, options = {})
         compact = nextCompact;
         narrow = nextNarrow;
         shell.classList.toggle(artClasses.modalCompact, compact);
-        shell.classList.toggle('is-narrow-pane', narrow);
+        shell.classList.toggle(classes.narrowPane, narrow);
         refreshAll();
         requestAnimationFrame(() => canvas.fit());
     }
@@ -1795,9 +1802,9 @@ export function MountDesignStudio(host, options = {})
     document.addEventListener(artEvents.paste, onPaste);
 
     compact = shell.clientWidth > defaults.zero && shell.clientWidth <= splitterCfg.compactBreakpointPx;
-    narrow = shell.clientWidth > defaults.zero && shell.clientWidth <= NARROW_BREAKPOINT_PX;
+    narrow = shell.clientWidth > defaults.zero && shell.clientWidth <= defaults.narrowBreakpointPx;
     shell.classList.toggle(artClasses.modalCompact, compact);
-    shell.classList.toggle('is-narrow-pane', narrow);
+    shell.classList.toggle(classes.narrowPane, narrow);
     refreshAll();
     requestAnimationFrame(() => canvas.fit());
 
@@ -1809,7 +1816,7 @@ export function MountDesignStudio(host, options = {})
             {
                 session.target = target;
             }
-            if (focus === 'icons')
+            if (focus === domains.icons)
             {
                 session.target = DesignTargets.cards;
                 session.selectedLayerId = prefixes.iconRail;
@@ -1852,7 +1859,7 @@ export function DrawDesignStudioPane(body)
         return;
     }
     const api = MountDesignStudio(body, {
-        mode: 'pane',
+        mode: modes.pane,
         onExpandModal: (card, layerId) =>
         {
             import('./artCustomizeModal.js').then(({ OpenArtCustomizeModal }) =>
@@ -1871,7 +1878,7 @@ export function OpenDesignStudio({ focus = null, layerId = null, target = null }
     {
         session.target = target;
     }
-    if (focus === 'icons')
+    if (focus === domains.icons)
     {
         session.target = DesignTargets.cards;
         session.selectedLayerId = prefixes.iconRail;

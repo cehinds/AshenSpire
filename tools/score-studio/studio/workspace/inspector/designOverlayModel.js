@@ -11,29 +11,23 @@ import { ArtAssetCatalog } from '../../cardArtRows.js';
 
 const {
     defaults,
+    externalTextKeys: ExtKeys,
+    itemKinds: ALL_ITEM_KINDS,
+    matchKinds,
+    modes,
     prefixes,
+    punctuation,
     scopes,
     targets,
-    itemKinds: ALL_ITEM_KINDS,
-    textPrefix,
     textKeys: Keys,
 } = designCfg;
-const APPLY_STATUS_OP = 'applyStatus';
-const DEFAULT_MATCH_KIND = 'default';
-const FAMILY_SEPARATOR = ':';
-const LIST_SEPARATOR = ',';
 const ZERO = defaults.zero;
 const ONE = defaults.one;
-
-function textOf(key, tokens)
-{
-    return StudioText(`${textPrefix}.${Keys[key]}`, tokens);
-}
 
 function splitList(value)
 {
     return String(value || '')
-        .split(LIST_SEPARATOR)
+        .split(punctuation.comma)
         .map((part) => part.trim().toLowerCase())
         .filter(Boolean);
 }
@@ -41,19 +35,19 @@ function splitList(value)
 function tagFamilyGroup(tagId)
 {
     const text = String(tagId || '');
-    const colon = text.indexOf(FAMILY_SEPARATOR);
+    const colon = text.indexOf(punctuation.colon);
     if (colon <= ZERO)
     {
-        return textOf('groupOther');
+        return StudioText(Keys.groupOther);
     }
     const family = text.slice(ZERO, colon);
-    return textOf('groupFamilyPrefix', { family });
+    return StudioText(Keys.groupFamilyPrefix, { family });
 }
 
 function cardStatusesOf(def)
 {
     return (def?.effects || [])
-        .filter((effect) => effect?.op === APPLY_STATUS_OP && effect.status)
+        .filter((effect) => effect?.op === defaults.applyStatusOp && effect.status)
         .map((effect) => effect.status);
 }
 
@@ -69,20 +63,20 @@ export function MatchesCardOverlayRule(rule, def, { checkEnabled = false } = {})
         return false;
     }
     const kind = rule.matchKind;
-    if (kind === DEFAULT_MATCH_KIND)
+    if (kind === matchKinds.default)
     {
         return true;
     }
     const value = String(rule.matchValue || '');
-    if (kind === 'type')
+    if (kind === matchKinds.type)
     {
         return def.type === value;
     }
-    if (kind === 'tag')
+    if (kind === matchKinds.tag)
     {
         return (def.tags || []).includes(value);
     }
-    if (kind === 'status')
+    if (kind === matchKinds.status)
     {
         return cardStatusesOf(def).includes(value);
     }
@@ -108,7 +102,7 @@ export function MatchesItemOverlayRule(rule, item, { checkEnabled = false, regis
     {
         return false;
     }
-    if (rule.matchKind === DEFAULT_MATCH_KIND)
+    if (rule.matchKind === matchKinds.default)
     {
         return true;
     }
@@ -119,24 +113,25 @@ export function MatchesItemOverlayRule(rule, item, { checkEnabled = false, regis
     }
     switch (rule.matchKind)
     {
-        case 'element':
+        case matchKinds.element:
             return targetsList.some((token) => facts.elements.has(token));
-        case 'trait':
+        case matchKinds.trait:
             return targetsList.some((token) => facts.traits.has(token));
-        case 'tag':
+        case matchKinds.tag:
             return targetsList.some((token) => facts.tags.has(token));
-        case 'gearType':
+        case matchKinds.gearType:
             return Boolean(facts.gearType) && targetsList.includes(String(facts.gearType).toLowerCase());
-        case 'armourGroup':
+        case matchKinds.armourGroup:
             return Boolean(facts.armourGroup) && targetsList.includes(String(facts.armourGroup).toLowerCase());
-        case 'rarity':
+        case matchKinds.rarity:
             return targetsList.includes(facts.rarity);
-        case 'poise':
+        case matchKinds.poise:
             return targetsList.some((token) =>
             {
-                if (token === 'heavy' || token === '2+')
+                if (token === defaults.poiseHeavy || token === defaults.poiseTwoPlus)
                 {
-                    return facts.poiseDamage >= 2 || facts.armourPoiseBonus > ZERO;
+                    return facts.poiseDamage >= defaults.poiseHeavyThreshold
+                        || facts.armourPoiseBonus > ZERO;
                 }
                 const numeric = Number(token);
                 return Number.isFinite(numeric)
@@ -167,17 +162,17 @@ export function FormatMatchCount(count, isItems)
 {
     if (!count)
     {
-        return textOf('matchCountZero');
+        return StudioText(Keys.matchCountZero);
     }
     if (isItems)
     {
         return count === ONE
-            ? textOf('itemMatchCountOne')
-            : textOf('itemMatchCountMany', { count });
+            ? StudioText(Keys.itemMatchCountOne)
+            : StudioText(Keys.itemMatchCountMany, { count });
     }
     return count === ONE
-        ? textOf('matchCountOne')
-        : textOf('matchCountMany', { count });
+        ? StudioText(Keys.matchCountOne)
+        : StudioText(Keys.matchCountMany, { count });
 }
 
 function addCount(map, key)
@@ -191,18 +186,18 @@ function addCount(map, key)
 
 function cardMatchChoices(matchKind, cards, registries)
 {
-    if (matchKind === DEFAULT_MATCH_KIND)
+    if (matchKind === matchKinds.default)
     {
         return [
             {
                 value: '',
-                label: textOf('matchValueAll'),
+                label: StudioText(Keys.matchValueAll),
                 hint: FormatMatchCount(cards.length, false),
             },
         ];
     }
     const counts = new Map();
-    if (matchKind === 'tag')
+    if (matchKind === matchKinds.tag)
     {
         for (const tag of registries?.tags?.list?.() || [])
         {
@@ -227,7 +222,7 @@ function cardMatchChoices(matchKind, cards, registries)
                 group: tagFamilyGroup(value),
             }));
     }
-    if (matchKind === 'status')
+    if (matchKind === matchKinds.status)
     {
         for (const status of registries?.statuses?.list?.() || [])
         {
@@ -251,7 +246,7 @@ function cardMatchChoices(matchKind, cards, registries)
                 hint: FormatMatchCount(count, false),
             }));
     }
-    if (matchKind === 'type')
+    if (matchKind === matchKinds.type)
     {
         for (const card of cards)
         {
@@ -270,12 +265,12 @@ function cardMatchChoices(matchKind, cards, registries)
 
 function itemMatchChoices(matchKind, items, registries)
 {
-    if (matchKind === DEFAULT_MATCH_KIND)
+    if (matchKind === matchKinds.default)
     {
         return [
             {
                 value: '',
-                label: textOf('matchValueAll'),
+                label: StudioText(Keys.matchValueAll),
                 hint: FormatMatchCount(items.length, true),
             },
         ];
@@ -284,36 +279,36 @@ function itemMatchChoices(matchKind, items, registries)
     for (const item of items)
     {
         const facts = ItemArtFacts(item, { kind: item.kind, registries });
-        if (matchKind === 'element')
+        if (matchKind === matchKinds.element)
         {
             facts.elements.forEach((value) => candidates.add(value));
         }
-        else if (matchKind === 'trait')
+        else if (matchKind === matchKinds.trait)
         {
             facts.traits.forEach((value) => candidates.add(value));
         }
-        else if (matchKind === 'tag')
+        else if (matchKind === matchKinds.tag)
         {
             facts.tags.forEach((value) => candidates.add(value));
         }
-        else if (matchKind === 'gearType' && facts.gearType)
+        else if (matchKind === matchKinds.gearType && facts.gearType)
         {
             candidates.add(facts.gearType);
         }
-        else if (matchKind === 'armourGroup' && facts.armourGroup)
+        else if (matchKind === matchKinds.armourGroup && facts.armourGroup)
         {
             candidates.add(facts.armourGroup);
         }
-        else if (matchKind === 'rarity' && facts.rarity)
+        else if (matchKind === matchKinds.rarity && facts.rarity)
         {
             candidates.add(facts.rarity);
         }
-        else if (matchKind === 'poise')
+        else if (matchKind === matchKinds.poise)
         {
-            if (facts.poiseDamage >= 2 || facts.armourPoiseBonus > ZERO)
+            if (facts.poiseDamage >= defaults.poiseHeavyThreshold || facts.armourPoiseBonus > ZERO)
             {
-                candidates.add('heavy');
-                candidates.add('2+');
+                candidates.add(defaults.poiseHeavy);
+                candidates.add(defaults.poiseTwoPlus);
             }
             if (facts.poiseDamage > ZERO)
             {
@@ -335,7 +330,7 @@ function itemMatchChoices(matchKind, items, registries)
             value,
             label: value,
             hint: FormatMatchCount(count, true),
-            group: matchKind === 'tag'
+            group: matchKind === matchKinds.tag
                 ? tagFamilyGroup(value)
                 : undefined,
         }));
@@ -364,7 +359,7 @@ export function OverlayAssetChoices(catalog = null)
         thumbUrl: entry.thumbUrl || reviewedCardArtCatalog.assets?.[entry.id]?.path || '',
         group: entry.kind
             ? entry.kind.charAt(ZERO).toUpperCase() + entry.kind.slice(ONE)
-            : textOf('groupOther'),
+            : StudioText(Keys.groupOther),
     }));
 }
 
@@ -373,7 +368,7 @@ export function OverlayMotifChoices()
 {
     return ITEM_MOTIF_OPTIONS.map((motif) => ({
         value: motif,
-        label: motif || StudioText('artTab.layerCard.noMotif'),
+        label: motif || StudioText(ExtKeys.noMotif),
     }));
 }
 
@@ -385,13 +380,13 @@ export function OverlayAssetThumbUrl(assetId)
         return '';
     }
     return reviewedCardArtCatalog.assets?.[assetId]?.path
-        || (String(assetId).includes('/') ? assetId : '');
+        || (String(assetId).includes(punctuation.slash) ? assetId : '');
 }
 
 /** Extracts the overlay array index from a layerId like "overlay:0", or null. */
 export function OverlayIndexOf(layerId)
 {
-    if (typeof layerId !== 'string' || !layerId.startsWith(prefixes.overlay))
+    if (typeof layerId !== defaults.stringType || !layerId.startsWith(prefixes.overlay))
     {
         return null;
     }
@@ -441,12 +436,14 @@ export function OverlayRuleRows(
             isItems,
             scope: scopes.global,
             rule,
-            label: rule.name || rule.id || `#${index + ONE}`,
+            label: rule.name || rule.id || `${punctuation.hash}${index + ONE}`,
             value: rule.enabled !== false,
             isLocked: false,
             matchesActive,
             matchCount: matched.length,
-            matchedNames: matched.slice(ZERO, 8).map((entry) => entry.name || entry.id),
+            matchedNames: matched
+                .slice(ZERO, defaults.matchedNamesLimit)
+                .map((entry) => entry.name || entry.id),
             asset: {
                 value: rule.assetId || '',
                 effectiveId: rule.assetId || '',
@@ -486,22 +483,22 @@ export function OverlayRulePresetsFor(
     const presets = [];
     if (!isItems && entity)
     {
-        const preferredTags = (entity.tags || []).slice(ZERO, 4);
+        const preferredTags = (entity.tags || []).slice(ZERO, defaults.preferredTagsLimit);
         for (const tag of preferredTags)
         {
             const count = MatchingEntitiesForOverlay(
-                { matchKind: 'tag', matchValue: tag },
+                { matchKind: matchKinds.tag, matchValue: tag },
                 false,
                 { cards },
             ).length;
             presets.push({
-                label: textOf('presetMatchTag', {
+                label: StudioText(Keys.presetMatchTag, {
                     value: tag,
                     count: FormatMatchCount(count, false),
                 }),
                 patch: {
-                    name: `${tag} Overlay`,
-                    matchKind: 'tag',
+                    name: `${tag}${punctuation.overlaySuffix}`,
+                    matchKind: matchKinds.tag,
                     matchValue: tag,
                 },
             });
@@ -509,18 +506,18 @@ export function OverlayRulePresetsFor(
         if (entity.type)
         {
             const count = MatchingEntitiesForOverlay(
-                { matchKind: 'type', matchValue: entity.type },
+                { matchKind: matchKinds.type, matchValue: entity.type },
                 false,
                 { cards },
             ).length;
             presets.push({
-                label: textOf('presetMatchType', {
+                label: StudioText(Keys.presetMatchType, {
                     value: entity.type,
                     count: FormatMatchCount(count, false),
                 }),
                 patch: {
-                    name: `${entity.type} Overlay`,
-                    matchKind: 'type',
+                    name: `${entity.type}${punctuation.overlaySuffix}`,
+                    matchKind: matchKinds.type,
                     matchValue: entity.type,
                 },
             });
@@ -529,21 +526,21 @@ export function OverlayRulePresetsFor(
     else if (isItems && entity)
     {
         const facts = ItemArtFacts(entity, { kind: entity.kind, registries });
-        for (const element of [...facts.elements].slice(ZERO, 2))
+        for (const element of [...facts.elements].slice(ZERO, defaults.preferredElementsLimit))
         {
             const count = MatchingEntitiesForOverlay(
-                { matchKind: 'element', matchValue: element, entityKinds: [facts.itemKind] },
+                { matchKind: matchKinds.element, matchValue: element, entityKinds: [facts.itemKind] },
                 true,
                 { items, registries },
             ).length;
             presets.push({
-                label: textOf('presetMatchTag', {
+                label: StudioText(Keys.presetMatchTag, {
                     value: element,
                     count: FormatMatchCount(count, true),
                 }),
                 patch: {
-                    name: `${element} Overlay`,
-                    matchKind: 'element',
+                    name: `${element}${punctuation.overlaySuffix}`,
+                    matchKind: matchKinds.element,
                     matchValue: element,
                     entityKinds: [facts.itemKind],
                 },
@@ -552,18 +549,18 @@ export function OverlayRulePresetsFor(
         if (facts.gearType)
         {
             const count = MatchingEntitiesForOverlay(
-                { matchKind: 'gearType', matchValue: facts.gearType, entityKinds: [facts.itemKind] },
+                { matchKind: matchKinds.gearType, matchValue: facts.gearType, entityKinds: [facts.itemKind] },
                 true,
                 { items, registries },
             ).length;
             presets.push({
-                label: textOf('presetMatchType', {
+                label: StudioText(Keys.presetMatchType, {
                     value: facts.gearType,
                     count: FormatMatchCount(count, true),
                 }),
                 patch: {
-                    name: `${facts.gearType} Overlay`,
-                    matchKind: 'gearType',
+                    name: `${facts.gearType}${punctuation.overlaySuffix}`,
+                    matchKind: matchKinds.gearType,
                     matchValue: facts.gearType,
                     entityKinds: [facts.itemKind],
                 },
@@ -571,17 +568,17 @@ export function OverlayRulePresetsFor(
         }
     }
     presets.push({
-        label: textOf('presetMatchAll', {
+        label: StudioText(Keys.presetMatchAll, {
             count: FormatMatchCount(isItems ? items.length : cards.length, isItems),
         }),
         patch: {
-            name: 'Global Overlay',
-            matchKind: DEFAULT_MATCH_KIND,
+            name: defaults.globalOverlayName,
+            matchKind: matchKinds.default,
             matchValue: '',
         },
     });
     presets.push({
-        label: textOf('presetBlank'),
+        label: StudioText(Keys.presetBlank),
         patch: {},
     });
     return presets;
@@ -602,35 +599,36 @@ export function AreOverlaysDirty()
 /** Creates a normalized new overlay rule object with optional preset overrides. */
 export function BuildNewOverlayRule(existingCount, isItems, presetPatch = {})
 {
+    const stamp = Date.now().toString(defaults.idRadix);
     const base = isItems
         ? {
-            id: `item-layer-${Date.now().toString(36)}`,
-            name: 'New Item Layer',
+            id: [defaults.itemIdPrefix, stamp].join(punctuation.dash),
+            name: defaults.newItemName,
             enabled: true,
             entityKinds: Clone(ALL_ITEM_KINDS),
-            matchKind: 'trait',
+            matchKind: matchKinds.trait,
             matchValue: '',
-            mode: 'stack',
+            mode: modes.stack,
             motif: '',
             assetId: '',
             color: defaults.defaultTint,
             glow: '',
-            blendMode: 'screen',
-            opacity: 80,
+            blendMode: defaults.itemBlendMode,
+            opacity: defaults.itemOpacity,
             scale: defaults.overlayScale,
             x: defaults.overlayX,
             y: defaults.overlayY,
             zIndex: existingCount + ONE,
         }
         : {
-            id: `layer-${Date.now().toString(36)}`,
-            name: 'New Layer',
+            id: [defaults.cardIdPrefix, stamp].join(punctuation.dash),
+            name: defaults.newCardName,
             enabled: true,
-            matchKind: 'tag',
+            matchKind: matchKinds.tag,
             matchValue: '',
             assetId: '',
-            mode: 'stack',
-            blendMode: 'normal',
+            mode: modes.stack,
+            blendMode: defaults.defaultBlendMode,
             opacity: defaults.overlayOpacity,
             scale: defaults.overlayScale,
             x: defaults.overlayX,

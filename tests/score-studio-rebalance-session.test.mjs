@@ -1,8 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RebalanceSession, ApplyRebalanceSession as applyRebalanceSession } from '../tools/score-studio/rebalanceSession.js';
+import { contentBundle } from '../src/content/index.js';
+import { PickCoreCards } from './helpers/real-cards.mjs';
 
-const card = (id, n = 3) => ({ id, name: id, rarity: 'common', effects: [{ op: 'damage', target: 'enemy', amount: n }] });
+const REAL_CARDS = PickCoreCards(
+  3,
+  (entry) => Array.isArray(entry.effects) && Number.isFinite(entry.effects[0]?.amount),
+  'cards with a numeric first effect amount',
+);
+const REAL_ITEMS = [
+  { ...structuredClone(contentBundle.equipment.armaments[0]), key: `weapon:${contentBundle.equipment.armaments[0].id}` },
+  { ...structuredClone(contentBundle.relics[0]), key: `relic:${contentBundle.relics[0].id}` },
+];
+const BASE_AMOUNT = REAL_CARDS[0].effects[0].amount;
+const card = (id, amount = null) =>
+{
+  const template = REAL_CARDS.find((entry) => entry.id === id) || REAL_CARDS[0];
+  const cloned = structuredClone(template);
+  cloned.id = id;
+  cloned.name = id;
+  if (amount !== null)
+  {
+    cloned.effects[0].amount = amount;
+  }
+  return cloned;
+};
 const tune = (entry, settings) => ({ card: { ...entry, effects: [{ ...entry.effects[0], amount: entry.effects[0].amount + settings.reroll }] }, metrics: { cp: settings.reroll, rank: 1, rarity: entry.rarity }, warnings: [], feasible: true });
 const session = (entries, extra = {}) => new RebalanceSession({ entries, settings: { seed: 'test' }, tune, yieldToUi: () => Promise.resolve(), ...extra });
 
@@ -12,25 +35,25 @@ test('preview snapshots a frozen scope and does not mutate draft entries, decks,
   assert.deepEqual(active.ids, ['a', 'b']); assert.ok(Object.isFrozen(active.ids));
   await active.run();
   assert.deepEqual(source.slice(0, 2), original); assert.deepEqual(active.view().original, original[0]);
-  assert.equal(active.view().candidate.effects[0].amount, 4); assert.equal(active.canApply, true);
+  assert.equal(active.view().candidate.effects[0].amount, BASE_AMOUNT + 1); assert.equal(active.canApply, true);
 });
 
 test('reroll affects only the current card, uses different seeds, and retains navigable variations', async () => {
   const calls = [], active = session([card('a'), card('b')], { tune: (entry, settings) => { calls.push([entry.id, settings.seed]); return tune(entry, settings); } });
   await active.run(); active.navigateCard(1); const firstB = active.view().candidate;
   await active.run({ currentOnly: true }); const secondB = active.view().candidate;
-  assert.equal(secondB.effects[0].amount, 5); assert.notEqual(calls[1][1], calls[2][1]);
+  assert.equal(secondB.effects[0].amount, BASE_AMOUNT + 2); assert.notEqual(calls[1][1], calls[2][1]);
   assert.deepEqual(calls.map(row => row[0]), ['a', 'b', 'b']);
   active.navigateVariation(-1); assert.deepEqual(active.view().candidate, firstB);
   active.navigateVariation(1); assert.deepEqual(active.view().candidate, secondB);
-  active.navigateCard(-1); assert.equal(active.view().candidate.effects[0].amount, 4);
+  active.navigateCard(-1); assert.equal(active.view().candidate.effects[0].amount, BASE_AMOUNT + 1);
 });
 
 test('Revert restores the opening candidate without destroying its variation history or changing the draft', async () => {
   const source = [card('a')], active = session(source); await active.run();
   active.revertCurrent(); assert.deepEqual(active.view().candidate, source[0]); assert.equal(active.canApply, false);
   assert.equal(active.view().variationTotal, 1); active.navigateVariation(1); assert.equal(active.canApply, true);
-  assert.equal(source[0].effects[0].amount, 3);
+  assert.equal(source[0].effects[0].amount, BASE_AMOUNT);
 });
 
 test('settings changes invalidate Apply until regeneration; navigating an old-settings variation remains stale', async () => {
@@ -77,7 +100,7 @@ test('Apply takes one undo point and changes only staged changed IDs; reverted a
   const before = structuredClone(state), b = state.cards[1], c = state.cards[2];
   const active = session([state.cards[0], state.cards[2]]); await active.run(); active.navigateCard(1); active.revertCurrent();
   let undo = 0; const result = applyRebalanceSession(active, state, { pushHistory: () => { undo++; assert.deepEqual(state, before); } });
-  assert.equal(undo, 1); assert.deepEqual(result.ids, ['a']); assert.equal(state.cards[0].effects[0].amount, 4);
+  assert.equal(undo, 1); assert.deepEqual(result.ids, ['a']); assert.equal(state.cards[0].effects[0].amount, BASE_AMOUNT + 1);
   assert.equal(state.cards[1], b); assert.equal(state.cards[2], c); assert.deepEqual(state.customDecks, before.customDecks); assert.equal(state.cards.length, 3);
 });
 
@@ -90,7 +113,7 @@ test('Apply rejects external edits and missing scope IDs before creating an undo
 });
 
 test('item previews apply by stable item key without changing cards or generating/trimming items', async () => {
-  const state = { cards: [card('a')], items: [{ key: 'weapon:a', name: 'A', base: 1 }, { key: 'relic:b', name: 'B', base: 2 }] };
+  const state = { cards: [card('a')], items: structuredClone(REAL_ITEMS) };
   const originalCards = state.cards, untouched = state.items[1];
   const active = session([state.items[0]], { target: 'items', tune: item => ({ item: { ...item, base: 3 }, metrics: { cp: 3, rank: 1, rarity: 'common' } }) });
   await active.run(); applyRebalanceSession(active, state);

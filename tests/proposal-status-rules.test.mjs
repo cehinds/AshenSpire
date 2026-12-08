@@ -4,11 +4,18 @@ import { readFileSync } from 'node:fs';
 import { proposalRuleEnabled, proposalTurnRules, proposalThresholdRules, proposalCardRules,
   proposalTargetRules, proposalHitRules, proposalAfterHitRules, proposalHealingRules,
   proposalRetainProtection } from '../src/model/proposalStatusRules.js';
+import { RealPhysicalAttackCard } from './helpers/real-cards.mjs';
 const data=JSON.parse(readFileSync(new URL('../games/ashenspire/packs/base-cards/statuses.json',import.meta.url)));
 const {rules}=data;
 const actor=(id,statuses={},extra={})=>({id,hp:40,block:0,barrier:0,statuses:Object.fromEntries(Object.entries(statuses).map(([key,stacks])=>['base.'+key,{stacks}])),...extra});
 const player=actor('p'), enemy=actor('e');
-const card={type:'attack',range:'melee',tags:['camp:physical','source:weapon'],effects:[{op:'damage',target:'enemy',amount:13}]};
+const baseAttack=RealPhysicalAttackCard();
+const card={
+  ...baseAttack,
+  range:'melee',
+  tags:[...new Set([...(baseAttack.tags||[]),'source:weapon'])],
+};
+const cardDamageAmount=card.effects.find(effect=>effect.op==='damage').amount;
 const hit=(target,extra={})=>proposalHitRules({actor:player,target,amount:10,damageType:'slashing',camp:'physical',range:'melee',rules,...extra});
 
 test('all authored statuses have one unique rule and one explicit lifecycle',()=>{
@@ -128,7 +135,7 @@ test('enchantments and extra equipment actions use ordinary nonrecursive effects
  const enchanted=hit(enemy,{actor:caster,card});
  assert.equal(enchanted.effects[0].amount,3);assert.equal(enchanted.effects[0].damageType,'fire');
  const extra=proposalCardRules({actor:caster,card,rules});
- assert.equal(extra.effects[0].amount,13);assert.equal(extra.effects[0].proposalReactive,true);
+ assert.equal(extra.effects[0].amount,cardDamageAmount);assert.equal(extra.effects[0].proposalReactive,true);
  assert.equal(extra.statusChanges[0].status,'base.extra-weapon');
  const shield=proposalCardRules({actor:caster,card:{type:'skill',tags:['shield'],effects:[{op:'block',amount:9}]},rules});
  assert.equal(shield.effects[0].amount,9);

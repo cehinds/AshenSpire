@@ -651,12 +651,6 @@
       "brace",
       "kickOff"
     ],
-    "tests/click-impact-card.test.mjs": [
-      "defend",
-      "guardCounter",
-      "shieldBash",
-      "strike"
-    ],
     "tests/click-impact.test.mjs": [
       "strike"
     ],

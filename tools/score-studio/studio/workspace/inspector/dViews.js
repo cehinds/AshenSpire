@@ -2,6 +2,7 @@
 // element that already does that job (Design, Weights, Card icons, Game rules, Play, Deck lists)
 // into the page and starts it, the way the old customization pane did.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state, StudioUi } from '../../studioState.js';
@@ -205,7 +206,9 @@ export function RenderDView()
     if (!view || view.openPane)
     {
         releaseMounted();
-        const focus = CurrentView() === 'icons' ? 'icons' : null;
+        const focus = CurrentView() === designCfg.legacyViews.icons
+            ? designCfg.legacyViews.icons
+            : null;
         queueMicrotask(() =>
         {
             OpenDesignStudio({ focus });

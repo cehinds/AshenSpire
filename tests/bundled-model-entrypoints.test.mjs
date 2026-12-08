@@ -7,6 +7,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { ProjectCardMechanicalValues } from '../src/model/cardMechanicalProjection.js';
 import { loadBundleCompiler } from './helpers/production-bundle.mjs';
+import { RealPhysicalAttackCard } from './helpers/real-cards.mjs';
 
 // A fresh classic loader must work without main.js priming its import graph.
 // Definitions come from today's content; each VM initializes its own factories.
@@ -22,10 +23,7 @@ function startingDecks(bundle, makeRegistries, makeRun) {
 }
 
 const expected = startingDecks(contentBundle, createRegistries, createRunState);
-const projectionCard = { id: 'fixture.entryProjection', name: 'Entry projection', class: 'reaver', type: 'attack',
-  rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', keywords: [],
-  tags: ['classification.attack', 'camp:physical', 'maneuver:attack'],
-  effects: [{ op: 'damage', target: 'enemy', amount: 5 }], textTemplate: 'Deal {damage} damage.' };
+const projectionCard = RealPhysicalAttackCard();
 const expectedProjection = JSON.parse(JSON.stringify(ProjectCardMechanicalValues(projectionCard)));
 const compiler = loadBundleCompiler();
 const factories = compiler.order.map(id => {

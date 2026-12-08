@@ -2,6 +2,7 @@
 // (per-card art, components, global overlays, and card icons) in an expanded overlay
 // with Cancel/Restore, Maximize, and one-click "Open in Design tab".
 import artStudio from '../config/artStudio.json' with { type: 'json' };
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -64,7 +65,7 @@ export function OpenArtCustomizeModal(card, initialLayerId = null)
     const box = El(tags.div, artModal.boxClass);
     box.setAttribute(kit.modal.roleAttribute, kit.modal.role);
 
-    const contentHost = El(tags.div, 'design-modal-host');
+    const contentHost = El(tags.div, designCfg.classes.modalHost);
     const footer = El(tags.div, artModal.footerClass);
     const footerHint = El(tags.span, classes.footerHint, StudioText(Keys.footerHint));
     const footerActions = El(tags.div, classes.footerActions);
@@ -98,7 +99,7 @@ export function OpenArtCustomizeModal(card, initialLayerId = null)
     }
 
     activeMount = MountDesignStudio(contentHost, {
-        mode: 'modal',
+        mode: designCfg.modes.modal,
         initialCardId: card?.id || null,
         initialLayerId,
         onClose: close,

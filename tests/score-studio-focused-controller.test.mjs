@@ -6,10 +6,11 @@ import { FocusedCardMetrics as focusedCardMetrics } from '../tools/score-studio/
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { GenerateItem, ScoreGeneratedItem } from '../src/model/itemGenerator.js';
 import { scoring } from '../src/content/generated/scoring.js';
+import { RealPhysicalAttackCard } from './helpers/real-cards.mjs';
 
-// The fixture card measures Rank 1 under the 1:1 scoring, so that rank is one a preview can meet.
-const REACHABLE_CARD_RANK = '1';
-const card = id => ({ id, name: `Hand named ${id}`, class: 'reaver', type: 'attack', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'attack', tags: ['camp:physical', 'source:weapon', 'maneuver:attack'], keywords: [], effects: [{ op: 'damage', target: 'enemy', amount: 6 }], textTemplate: 'Deal {damage} damage.' });
+const BASE_ATTACK = RealPhysicalAttackCard();
+const REACHABLE_CARD_RANK = String(focusedCardMetrics(BASE_ATTACK, { scoring }).rank);
+const card = id => ({ ...structuredClone(BASE_ATTACK), id, name: `${BASE_ATTACK.name} ${id}` });
 function fixture({ ids = ['a'], target = 'cards' } = {}) {
   const dom = rewardDom(), doc = dom.document;
   doc.getElementById = id => doc.querySelector(`#${id}`);

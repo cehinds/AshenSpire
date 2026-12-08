@@ -1,0 +1,205 @@
+{
+  "$note": "JSON-driven test fixtures for Score Studio and tool unit tests (no hardcoded inline cards or removed mechanics in .mjs files).",
+  "cardTemplateMeta": {
+    "$note": "Studio-only metadata overlaid onto a real pack card to verify TemplateCardFields strips identity, flags, and scoring overrides.",
+    "magicShare": 0.25,
+    "kindIds": [
+      "classification.attack"
+    ],
+    "upgradeMenu": {
+      "a": 1
+    },
+    "scoringOverride": {
+      "rank": 3
+    },
+    "_edited": true,
+    "_autoName": false,
+    "_custom": false,
+    "_newDraft": true
+  },
+  "clickImpactCases": {
+    "$note": "Synthetic target/effect shapes exercising immediate hostile damage vs immediate combat impact classification (no retired poiseDamage).",
+    "hostileTargets": [
+      "enemy",
+      "allEnemies",
+      "randomEnemy",
+      "otherEnemies"
+    ],
+    "damageEffect": {
+      "op": "damage",
+      "value": 6
+    },
+    "nonHostileDamageCard": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "self",
+          "value": 6
+        }
+      ]
+    },
+    "nonDamageHostileImpactCard": {
+      "effects": [
+        {
+          "op": "wardDamage",
+          "target": "enemy",
+          "amount": 3
+        }
+      ]
+    }
+  },
+  "focusedRebalanceCases": {
+    "$note": "Edge-case overrides applied to a real core/cards.json card when testing ceilings, charges, and upgrades in Score Studio focused rebalance.",
+    "ceilingDamageEffect": {
+      "op": "damage",
+      "target": "enemy",
+      "amount": 80
+    },
+    "conditionalCeilingEffect": {
+      "op": "damage",
+      "target": "enemy",
+      "amount": 80,
+      "if": {
+        "p": "hasStatus",
+        "of": "target",
+        "status": "bleed"
+      }
+    },
+    "chargeCeilingEffect": {
+      "op": "grantCardCharge",
+      "target": "self",
+      "key": "test",
+      "damage": 21
+    },
+    "alternateStatusVariant": [
+      {
+        "if": {
+          "p": "always"
+        },
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "self",
+            "status": "prepared",
+            "stacks": 99
+          }
+        ]
+      }
+    ],
+    "dynamicFormulaEffect": {
+      "op": "damage",
+      "target": "enemy",
+      "amount": {
+        "f": "stacks",
+        "of": "target",
+        "status": "bleed"
+      }
+    },
+    "chargeOnlyCard": {
+      "id": "focused.charge",
+      "class": "starseer",
+      "tags": [
+        "camp:spell",
+        "source:spell"
+      ],
+      "staminaCost": 0,
+      "manaCost": 1,
+      "effects": [
+        {
+          "op": "grantCardCharge",
+          "target": "self",
+          "key": "focused.charge",
+          "abilityKind": "spell",
+          "damage": 2
+        }
+      ],
+      "textTemplate": "Your next spell increases existing damage by {chargeDamage}."
+    },
+    "upgradeOverlay": {
+      "name": "My upgrade",
+      "damageDelta": 2
+    },
+    "infeasibleSettings": [
+      {
+        "targetRank": 1,
+        "targetCp": 40,
+        "sp": 1,
+        "mp": 0
+      },
+      {
+        "targetRank": 1,
+        "sp": 0,
+        "mp": 0
+      },
+      {
+        "targetRank": 2,
+        "mp": 1
+      },
+      {
+        "preferredEffects": [
+          "imaginary-op"
+        ]
+      },
+      {
+        "effectCount": 9
+      }
+    ]
+  },
+  "focusManaCards": {
+    "$note": "Mana-cost ladder overlaid onto a real skill card to verify Focus -1 Mana discount flooring and non-magic exclusion.",
+    "spellTags": [
+      "classification.skill",
+      "camp:spell",
+      "source:spell",
+      "maneuver:defend"
+    ],
+    "physicalTags": [
+      "classification.skill",
+      "camp:physical",
+      "source:weapon",
+      "maneuver:defend"
+    ],
+    "matrix": [
+      {
+        "id": "mp2",
+        "cost": 1,
+        "manaCost": 2,
+        "spell": true,
+        "expectedBase": 2,
+        "expectedReduced": 1
+      },
+      {
+        "id": "mp1",
+        "cost": 1,
+        "manaCost": 1,
+        "spell": true,
+        "expectedBase": 1,
+        "expectedReduced": 0
+      },
+      {
+        "id": "mp0",
+        "cost": 1,
+        "manaCost": 0,
+        "spell": true,
+        "expectedBase": 1,
+        "expectedReduced": 0
+      },
+      {
+        "id": "mp5",
+        "cost": 1,
+        "manaCost": 5,
+        "spell": true,
+        "expectedBase": 5,
+        "expectedReduced": 4
+      },
+      {
+        "id": "wp2",
+        "cost": 1,
+        "manaCost": 2,
+        "spell": false,
+        "expectedBase": 2,
+        "expectedReduced": 2
+      }
+    ]
+  }
+}

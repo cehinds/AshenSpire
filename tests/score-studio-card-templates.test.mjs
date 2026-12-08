@@ -19,7 +19,13 @@ import {
   ParseTemplateFile,
   MergeImportedTemplates,
 } from '../tools/score-studio/cardTemplates.js';
+import { readFileSync } from 'node:fs';
 import { InitCardTemplatesUi } from '../tools/score-studio/cardTemplatesUi.js';
+import { FindCoreCard, RealBlockSkillCard } from './helpers/real-cards.mjs';
+
+const { cardTemplateMeta } = JSON.parse(
+  readFileSync(new URL('./fixtures/studio-test-cases.json', import.meta.url), 'utf8'),
+);
 
 const EXPECTED_TEMPLATES_PATH = 'content/source/studio/templates.json';
 const NAME_MISSING_TEXT = 'Give the template a name.';
@@ -30,47 +36,17 @@ const EFFECT_PROBLEM = 'Effect 2 must be an object with an "op" name.';
 
 function sourceCard()
 {
+  const realAttack = FindCoreCard(
+    (entry) => entry.type === 'attack'
+      && Array.isArray(entry.effects)
+      && entry.effects.length >= 2
+      && Number.isFinite(entry.effects[0]?.amount),
+    'multi-effect attack card with numeric first effect',
+  );
+  const { $note: _note, ...meta } = cardTemplateMeta;
   return {
-    id: 'reaver.cleave',
-    name: 'Cleave',
-    class: 'reaver',
-    rarity: 'uncommon',
-    type: 'attack',
-    icon: 'attack',
-    cost: 2,
-    staminaCost: 2,
-    manaCost: 1,
-    costRule: 'fixed',
-    damageSchool: 'physical',
-    magicShare: 0.25,
-    effects: [
-      {
-        op: 'damage',
-        amount: 8,
-        target: 'allEnemies',
-      },
-      {
-        op: 'applyStatus',
-        status: 'weak',
-        amount: 1,
-        target: 'allEnemies',
-      },
-    ],
-    tags: [
-      'camp:physical',
-      'classification.attack',
-      'targeting:area',
-      'targeting.allEnemies',
-    ],
-    keywords: ['exhaust'],
-    kindIds: ['classification.attack'],
-    textTemplate: 'Deal {damage} to all enemies.',
-    upgradeMenu: { a: 1 },
-    scoringOverride: { rank: 3 },
-    _edited: true,
-    _autoName: false,
-    _custom: false,
-    _newDraft: true,
+    ...realAttack,
+    ...structuredClone(meta),
   };
 }
 
@@ -204,17 +180,7 @@ test('a taken name asks first; Cancel stores nothing and Replace keeps the id wi
     now: 'then',
   });
   const frozen = structuredClone(first);
-  const other = {
-    ...sourceCard(),
-    type: 'skill',
-    effects: [
-      {
-        op: 'block',
-        amount: 5,
-        target: 'self',
-      },
-    ],
-  };
+  const other = RealBlockSkillCard();
   const asked = SaveCardAsTemplate(first, other, { name: 'cleave KIT' });
   assert.equal(asked.taken.id, 'template.cleave-kit',
     'a taken name (any case) returns the existing template');
@@ -301,11 +267,12 @@ test('copy, not linked: editing or replacing a template never changes a card mad
   DeleteTemplate(replaced, replaced[0].id);
   assert.equal(JSON.stringify(card), cardBefore);
   // And the other way: editing the card does not change the template.
-  const fresh = savedList([], sourceCard(), { name: 'Kit' });
+  const source = sourceCard();
+  const fresh = savedList([], source, { name: 'Kit' });
   const made = CardFromTemplate(fresh[0], { id: 'custom.card_b' });
-  made.effects[0].amount = 1;
+  made.effects[0].amount = source.effects[0].amount + 99;
   made.tags.length = 0;
-  assert.equal(fresh[0].card.effects[0].amount, 8);
+  assert.equal(fresh[0].card.effects[0].amount, source.effects[0].amount);
   assert.ok(fresh[0].card.tags.length > 0);
 });
 

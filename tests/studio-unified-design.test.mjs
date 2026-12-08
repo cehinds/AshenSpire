@@ -81,9 +81,12 @@ function realItemsFromRegistries()
 
 test('every designStudio.json textKey resolves in StudioText', () =>
 {
-    for (const [key, subKey] of Object.entries(designCfg.textKeys))
+    const allKeys = {
+        ...designCfg.textKeys,
+        ...(designCfg.externalTextKeys || {}),
+    };
+    for (const [key, fullKey] of Object.entries(allKeys))
     {
-        const fullKey = `${designCfg.textPrefix}.${subKey}`;
         const resolved = StudioText(fullKey, {
             name: 'Sample',
             count: 3,
@@ -91,6 +94,7 @@ test('every designStudio.json textKey resolves in StudioText', () =>
             template: 'Base',
             list: 'A, B',
             family: 'group',
+            pattern: 'school:*',
         });
         assert.ok(resolved && resolved !== fullKey, `missing StudioText for ${key} (${fullKey})`);
     }
