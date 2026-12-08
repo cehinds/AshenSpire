@@ -89,9 +89,19 @@ const registriesByMode = {
 };
 const sigilMarks = html => [...html.matchAll(SIGIL_PATTERN)].map(match => match[1]);
 const footerWord = html => html.match(WORD_PATTERN)?.[1];
+const sharedCantripId = reg.cards.all().find(
+  entry => entry.mirrors === 'attack' && (entry.tags || []).includes('rank.cantrip'),
+)?.id;
+const exclusiveSpecialId = reg.cards.all().find(
+  entry => !entry.mirrors
+    && (entry.tags || []).includes('school:force')
+    && (entry.tags || []).includes('tradition:arcane')
+    && !(entry.tags || []).includes('tradition:divine'),
+)?.id;
 
 test('footer of a shared mirrored cantrip shows the Spell mark and the basic mark', () => {
-  const { cardId, instanceId, legacy, custom } = FOOTER_CASES.sharedCantrip;
+  const { instanceId, legacy, custom } = FOOTER_CASES.sharedCantrip;
+  const cardId = sharedCantripId;
   const legacyModel = playingCardModel(maneuversReg, { cardId, instanceId, upgraded: false });
   assert.deepEqual(legacyModel.sigils, legacy.sigils);
   const legacyHtml = cardSigilsHtml(legacyModel.sigils);
@@ -114,7 +124,8 @@ test('footer of a shared mirrored cantrip shows the Spell mark and the basic mar
 test('generic smash mirror retains its word; a current exclusive spell uses its tradition', () => {
   assert.deepEqual(cardSigilIdentity('Spell', { camp: 'spell', mirrors: 'smash' }), { action: 'spell', school: null, mirror: 'smash' });
   assert.match(cardSigilsHtml(cardSigilIdentity('Spell', { camp: 'spell', mirrors: 'smash' })), /card-type-name[^>]*>Smash</);
-  const { cardId, instanceId, legacy, custom } = FOOTER_CASES.exclusiveSpecial;
+  const { instanceId, legacy, custom } = FOOTER_CASES.exclusiveSpecial;
+  const cardId = exclusiveSpecialId;
   const legacySpecial = playingCardModel(maneuversReg, { cardId, instanceId, upgraded: false });
   assert.deepEqual(legacySpecial.sigils, legacy.sigils);
   const legacyHtml = cardSigilsHtml(legacySpecial.sigils);
@@ -160,13 +171,26 @@ test('Arcane Strike, Ritual Ward and Staff Channel are Spells and Cantrips in th
 });
 
 test('equipment spell footers show the Spell mark, the category mark and each mirrored basic mark', () => {
+  const baseCardByProfile = new Map(
+    reg.equipment.basicCardProfiles.map(entry => [entry.id, entry.baseCardId]),
+  );
   for (const row of FOOTER_CASES.equipmentFooters) {
     const model = playingCardModel(
       registriesByMode[row.mode],
-      { cardId: row.cardId, profileId: row.profileId, instanceId: 'p-' + row.profileId, upgraded: false },
+      {
+        cardId: baseCardByProfile.get(row.profileId),
+        profileId: row.profileId,
+        instanceId: 'p-' + row.profileId,
+        upgraded: false,
+      },
     );
     const html = cardSigilsHtml(model.sigils);
-    assert.deepEqual(sigilMarks(html), row.marks, `${row.mode}:${row.profileId}`);
+    const expectedMarks = row.marks.map(mark => (
+      mark === '$baseCard'
+        ? baseCardByProfile.get(row.profileId)
+        : mark
+    ));
+    assert.deepEqual(sigilMarks(html), expectedMarks, `${row.mode}:${row.profileId}`);
     assert.equal(footerWord(html), row.word, `${row.mode}:${row.profileId}`);
   }
   assert.equal(mirrorSigil('technique').mark.label, 'Technique');

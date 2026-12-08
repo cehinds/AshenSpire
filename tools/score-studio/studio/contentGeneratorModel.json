@@ -18,7 +18,9 @@
     "underscore": "_",
     "space": " ",
     "commaSpace": ", ",
-    "seedPipe": "|"
+    "seedPipe": "|",
+    "tokenOpen": "{",
+    "tokenClose": "}"
   },
   "patterns": {
     "nonAlnum": "[^a-z0-9]+",

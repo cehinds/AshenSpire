@@ -1,7 +1,6 @@
 {
   "$note": "Footer expectations for mirrored cantrips, exclusive spells, and equipment spell profiles under legacy maneuvers and custom stance rules.",
   "sharedCantrip": {
-    "cardId": "core.cantrip",
     "instanceId": "x",
     "legacy": {
       "sigils": {
@@ -43,7 +42,6 @@
     }
   },
   "exclusiveSpecial": {
-    "cardId": "core.starseerSpecial",
     "instanceId": "y",
     "legacy": {
       "sigils": {
@@ -82,7 +80,6 @@
   "equipmentFooters": [
     {
       "mode": "legacy",
-      "cardId": "strike",
       "profileId": "sceptreArcaneAttack",
       "marks": [
         "spell",
@@ -93,18 +90,16 @@
     },
     {
       "mode": "legacy",
-      "cardId": "defend",
       "profileId": "sceptreGuard",
       "marks": [
         "spell",
         "divine",
-        "defend"
+        "$baseCard"
       ],
       "word": "Divine"
     },
     {
       "mode": "legacy",
-      "cardId": "technique",
       "profileId": "staffTechnique",
       "marks": [
         "spell",
@@ -115,7 +110,6 @@
     },
     {
       "mode": "custom",
-      "cardId": "strike",
       "profileId": "sceptreArcaneAttack",
       "marks": [
         "attack",
@@ -125,7 +119,6 @@
     },
     {
       "mode": "custom",
-      "cardId": "defend",
       "profileId": "sceptreGuard",
       "marks": [
         "defense",
@@ -135,7 +128,6 @@
     },
     {
       "mode": "custom",
-      "cardId": "technique",
       "profileId": "staffTechnique",
       "marks": [
         "defense",
@@ -145,7 +137,6 @@
     },
     {
       "mode": "custom",
-      "cardId": "strike",
       "profileId": "bladeAttack",
       "marks": [
         "attack"

@@ -61,7 +61,10 @@ function clampInt(
 function fillTemplate(template, tokens)
 {
     return Object.entries(tokens).reduce(
-        (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
+        (result, [key, value]) => result.replaceAll(
+            `${strings.tokenOpen}${key}${strings.tokenClose}`,
+            String(value),
+        ),
         template,
     );
 }
