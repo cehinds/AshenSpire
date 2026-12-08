@@ -242,10 +242,11 @@ export function GenerateFace(input, { scoring = shippedScoring, enforceTierUnloc
   // A target with none of the newer fields is the first generator's card (one optional Poise or draw rider) and keeps its seed string.
   const campForSeed = campKind === 'magic' ? 'spell' : 'physical';
   const legacy = !batchMode && input.effects === undefined && input.riders === undefined;
-  const plain = !batchMode && school === 'none' && campKind !== 'hybrid' && NEW_FIELDS.every((k) => input[k] === undefined);
+  const plain = !batchMode && school === 'none' && campKind !== 'hybrid' && !input.extraTags?.length && !input.customStance && NEW_FIELDS.every((k) => input[k] === undefined);
+  const tagExtra = (input.extraTags?.length || input.customStance) ? `|${(input.extraTags || []).join(',')}|${input.customStance || ''}` : '';
   const extra = batchMode
-    ? `|${campKind}|${school}|${stances.join(',')}|${effectCount || ''}|${input.targeting || ''}|${requestedKeywords.join(',')}`
-    : (plain ? '' : `|${campKind}|${school}|${NEW_FIELDS.map((k) => JSON.stringify(input[k] ?? null)).join('|')}`);
+    ? `|${campKind}|${school}|${stances.join(',')}|${effectCount || ''}|${input.targeting || ''}|${requestedKeywords.join(',')}${tagExtra}`
+    : (plain ? '' : `|${campKind}|${school}|${NEW_FIELDS.map((k) => JSON.stringify(input[k] ?? null)).join('|')}${tagExtra}`);
   const rand = seededPrng(`${seed}|${rarity}|${cls}|${campForSeed}|${type}${extra}`);
 
   let cp;
@@ -286,12 +287,16 @@ export function GenerateFace(input, { scoring = shippedScoring, enforceTierUnloc
   if (campKind === 'hybrid') face.magicShare = HYBRID_MAGIC_SHARE;
   const tags = [`camp:${camp}`];
   if (camp === 'spell') tags.push('source:spell');
-  if (primaryManeuver) tags.push(primaryManeuver);
+  if (input.customStance) tags.push(`maneuver:${input.customStance}`);
+  else if (primaryManeuver) tags.push(primaryManeuver);
   else if ((legacy || batchMode) && camp !== 'spell') tags.push('maneuver:defend'); // legacy & batch physical skills default to Guard
   tags.push(`classification.${kind}`, ...(shape.extraTags || []));
   if (campKind !== 'martial' && school !== 'none') tags.push(`school:${school}`);
   if (camp === 'spell') tags.push(school === 'divine' ? 'tradition:divine' : 'tradition:arcane');
   if (kind === 'attack' && campKind !== 'martial' && SCHOOL_DAMAGE[school]) tags.push(SCHOOL_DAMAGE[school]); // a martial card has no school
+  for (const extraTag of input.extraTags || []) {
+    if (extraTag && !tags.includes(extraTag)) tags.push(extraTag);
+  }
   let area = Boolean(input.area || input.targeting === 'area' || shape.area);
   if (tierEnforced && area && !shape.area && !UpgradeKindUnlocked('targeting', effectiveTier, scoring)) area = false;
   if (kind === 'attack' && !area && input.range) tags.push(`range:${input.range}`);

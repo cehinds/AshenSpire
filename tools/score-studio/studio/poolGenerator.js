@@ -14,7 +14,7 @@ import {
 } from '../cardPoolForm.js';
 import { SelectionOptions } from '../workingContext.js';
 import { state } from './studioState.js';
-import { Clone, EscapeHtml, studioCardOverrides } from './studioCore.js';
+import { Clone, EscapeHtml, studioCardOverrides, studioRegistries } from './studioCore.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { LIVE_ID_PREFIX, NormalizeStudioCard, REF_CLASSES, ScoreCardEntry } from './cardModel.js';
@@ -31,6 +31,10 @@ import {
     TextGroup,
 } from './kit/text.js';
 import generatorTable from './poolGenerator.json' with { type: 'json' };
+import boardConfig from './tagStanceBoard.json' with { type: 'json' };
+import { CreateTagStanceBoard } from './tagStanceBoard.js';
+
+const tagStanceBoard = CreateTagStanceBoard();
 
 const GENERATOR_CLASSES = Object.freeze([
     ...generatorTable.extraClasses,
@@ -57,6 +61,7 @@ function generationContext()
     return {
         scoring: state.scoring,
         spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup,
+        gameProfile: studioRegistries?.gameProfile ?? null,
     };
 }
 
@@ -79,6 +84,13 @@ function renderGeneratorForm(settings)
         statuses: Object.keys(state.scoring.statuses || {}),
         classes: GENERATOR_CLASSES,
     });
+    const boardHost = document.createElement(boardConfig.tags.div);
+    boardHost.id = boardConfig.hostId;
+    body.appendChild(boardHost);
+    tagStanceBoard.mount(boardHost, {
+        enabled: settings.useTagTypeDefaults,
+        rules: settings.tagTypeDefaults,
+    });
     UpdatePoolSums(body, generatorMaxRank());
     ById(ElementId.preview).hidden = true;
 }
@@ -95,12 +107,18 @@ function openGenerateDialog()
 // With normalise, each percent group is scaled to 100 and written back, so the owner sees what ran.
 function readGeneratorSettings({ normalise = false } = {})
 {
-    const read = ReadPoolForm(generatorForm(), generatorMaxRank());
+    const read = {
+        ...ReadPoolForm(generatorForm(), generatorMaxRank()),
+        ...tagStanceBoard.getState(),
+    };
     if (!normalise)
     {
         return read;
     }
-    const settings = NormaliseSettings(read, generatorMaxRank());
+    const settings = {
+        ...NormaliseSettings(read, generatorMaxRank()),
+        ...tagStanceBoard.getState(),
+    };
     renderGeneratorForm(settings);
     return settings;
 }
@@ -215,6 +233,20 @@ function sampleNamesHtml(plan)
     return `<ul class="${PreviewClass.sampleNames}">${names}</ul>`;
 }
 
+function tagDefaultsPreviewHtml(plan)
+{
+    const matches = plan.tagMatches || {};
+    if (!Object.keys(matches).length)
+    {
+        return '';
+    }
+    return previewCountHtml(
+        poolText.tagDefaults(),
+        matches,
+        key => key,
+    );
+}
+
 function previewHtml(plan)
 {
     return [
@@ -234,6 +266,12 @@ function previewHtml(plan)
             plan.counts.school,
             schoolLabel,
         ),
+        previewCountHtml(
+            poolText.cardType(),
+            plan.counts.type,
+            key => key,
+        ),
+        tagDefaultsPreviewHtml(plan),
         martialToMagicNote(plan),
         costRaisedNote(plan),
         missesNote(plan),
@@ -549,6 +587,7 @@ function rollSeed(event)
 
 function resetGeneratorForm()
 {
+    tagStanceBoard.closeContextMenu();
     renderGeneratorForm({
         ...generatorDefaults(),
         mode: readGeneratorSettings().mode,
@@ -571,6 +610,7 @@ function generateAfterPaint(event)
         {
             if (applyGeneratedPool())
             {
+                tagStanceBoard.closeContextMenu();
                 ById(ElementId.modal).close(generatorTable.generateCloseValue);
             }
         }

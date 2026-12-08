@@ -298,6 +298,8 @@
     "rarity": "Rarity:",
     "rank": "Rank:",
     "school": "School:",
+    "cardType": "Type:",
+    "tagDefaults": "Tag defaults:",
     "noSchool": "no school",
     "countEntry": "{key} {count}",
     "countSeparator": ", ",

@@ -1178,6 +1178,48 @@ body.studio-body .gen-preview { margin-top: var(--studio-gap-2); background: #0e
 body.studio-body .gen-preview h4 { margin: 0; font-size: 12px; }
 body.studio-body .gen-preview-note { color: var(--st-warn); }
 body.studio-body .gen-preview ul { margin: 0; padding-left: 18px; }
+body.studio-body .gen-tag-board-section { display: flex; flex-direction: column; gap: var(--studio-gap-2); }
+body.studio-body .gen-tag-toolbar { display: flex; flex-direction: column; gap: var(--studio-gap-2); }
+body.studio-body .gen-tag-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--studio-gap-2); }
+body.studio-body .gen-tag-toggle { flex: 1 1 240px; }
+body.studio-body .gen-tag-search { background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: 4px; padding: 4px 8px; min-height: var(--studio-control-h); flex: 1 1 150px; min-width: 120px; }
+body.studio-body .gen-tag-btn { font-size: 11px; padding: 3px 8px; min-height: 26px; }
+body.studio-body .gen-tag-families { display: flex; flex-wrap: wrap; gap: 4px; }
+body.studio-body .gen-tag-family-btn { background: var(--st-surface-2); color: var(--st-muted); border: 1px solid var(--st-border); border-radius: 999px; padding: 2px 9px; font-size: 11px; cursor: pointer; }
+body.studio-body .gen-tag-family-btn.is-active { background: var(--st-accent, #3b82f6); color: #fff; border-color: transparent; font-weight: 600; }
+body.studio-body .gen-tag-add-row { display: flex; flex-wrap: wrap; gap: var(--studio-gap-1); align-items: center; }
+body.studio-body .gen-tag-add-input { flex: 2 1 180px; background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: 4px; padding: 4px 8px; min-height: var(--studio-control-h); }
+body.studio-body .gen-tag-add-select { flex: 0 1 140px; background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: 4px; padding: 4px 6px; min-height: var(--studio-control-h); }
+body.studio-body .gen-tag-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: var(--studio-gap-2); }
+body.studio-body .gen-tag-col { background: var(--st-surface-2); border: 1px solid var(--st-border); border-radius: 6px; display: flex; flex-direction: column; min-height: 140px; max-height: 270px; transition: border-color 120ms ease, background 120ms ease; }
+body.studio-body .gen-tag-col.is-unassigned { border-style: dashed; opacity: 0.92; }
+body.studio-body .gen-tag-col.is-drag-over { border-color: var(--st-accent, #3b82f6); box-shadow: inset 0 0 0 1px var(--st-accent, #3b82f6); }
+body.studio-body .gen-tag-col-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid var(--st-border); font-size: 12px; font-weight: 600; cursor: context-menu; user-select: none; }
+body.studio-body .gen-tag-col-count { font-size: 11px; color: var(--st-muted); background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 999px; }
+body.studio-body .gen-tag-col-body { padding: 6px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; flex: 1 1 auto; }
+body.studio-body .gen-tag-empty { color: var(--st-muted); font-size: 11px; text-align: center; padding: 18px 6px; }
+body.studio-body .gen-tag-chip { display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--st-border); background: var(--st-surface-1, #141923); font-size: 11px; cursor: grab; user-select: none; }
+body.studio-body .gen-tag-chip:active { cursor: grabbing; }
+body.studio-body .gen-tag-chip.is-leading { border-color: var(--st-warn, #eab308); }
+body.studio-body .gen-tag-chip.is-selected { outline: 1px solid var(--st-accent, #3b82f6); background: rgba(59,130,246,0.16); }
+body.studio-body .gen-tag-chip.is-dragging { opacity: 0.45; }
+body.studio-body .gen-tag-chip.is-drop-before { border-top: 2px solid var(--st-accent, #3b82f6); }
+body.studio-body .gen-tag-star { background: none; border: none; color: var(--st-muted); padding: 0 2px; cursor: pointer; font-size: 12px; line-height: 1; }
+body.studio-body .gen-tag-chip.is-leading .gen-tag-star { color: var(--st-warn, #eab308); }
+body.studio-body .gen-tag-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.studio-body .gen-tag-meta { font-size: 10px; padding: 1px 4px; border-radius: 3px; background: rgba(96,165,250,0.18); color: var(--st-text); white-space: nowrap; }
+body.studio-body .gen-tag-menu-btn { background: none; border: none; color: var(--st-muted); padding: 0 3px; cursor: pointer; font-size: 12px; line-height: 1; }
+body.studio-body .gen-tag-menu-btn:hover { color: var(--st-text); }
+body.studio-body .gen-tag-json-drawer { display: flex; flex-direction: column; gap: 6px; }
+body.studio-body .gen-tag-json-text { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 11px; background: #0e1117; color: var(--st-text); border: 1px solid var(--st-border); border-radius: 4px; padding: 6px; }
+body.studio-body .gen-tag-json-actions { display: flex; gap: var(--studio-gap-1); }
+.gen-tag-ctx-menu { position: fixed; z-index: 9999; min-width: 205px; max-height: 75vh; overflow-y: auto; background: #141923; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 1px; font-size: 12px; }
+.gen-tag-ctx-title { font-weight: 600; font-size: 11px; color: #9ca3af; padding: 4px 8px; }
+.gen-tag-ctx-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; padding: 4px 8px 2px; }
+.gen-tag-ctx-item { background: none; border: none; color: inherit; text-align: left; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.gen-tag-ctx-item:hover { background: rgba(59,130,246,0.22); }
+.gen-tag-ctx-item.is-current { font-weight: 600; color: #93c5fd; }
+.gen-tag-ctx-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 3px 4px; }
 @media (max-width: 480px) {
   body.studio-body .gen-group { padding: var(--studio-gap-1) var(--studio-gap-2); }
   body.studio-body .gen-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }

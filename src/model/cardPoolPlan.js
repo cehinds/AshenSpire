@@ -22,6 +22,11 @@
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import { StaminaCostOf } from './chargedCost.js';
 import { GenerateCardWithTarget, SeededRandom, SCHOOLS, CAMPS, CARD_TYPES, RANGES, KEYWORDS, RIDER_EFFECTS } from './cardGenerator.js';
+import {
+  ActiveGameStances,
+  ApplyTagTypeDefaultsToPool,
+  DefaultTagTypeRules,
+} from './cardPoolTagRules.js';
 
 export const RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
 export const EFFECT_COUNTS = Object.freeze(['1', '2', '3']);
@@ -71,8 +76,8 @@ function chooseShare(indices, odds, rand) {
   return new Set(shuffle([...indices], rand).slice(0, k));
 }
 
-/** The planned GenerateCard targets: {count, inputs, martialToMagic} (martial cards made magic to fit the school counts). */
-export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring } = {}) {
+/** The planned GenerateCard targets: {count, inputs, martialToMagic, tagMatches, stanceCounts}. */
+export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring, gameProfile = null } = {}) {
   const o = options;
   const seed = o.seed ?? 1;
   const rand = SeededRandom(`pool|${seed}`);
@@ -109,6 +114,21 @@ export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring } = 
   const rarities = deal(o.rarity, n, RARITIES, rand);
   const ranks = deal(o.rank, n, rankKeys.length ? rankKeys : ['0'], rand).map(Number);
   const types = deal(o.type, n, CARD_TYPES, rand);
+  const extraTags = idx.map(() => []);
+  const customStances = idx.map(() => '');
+  let tagMatches = {};
+  let stanceCounts = {};
+  if (o.useTagTypeDefaults !== false && Array.isArray(o.tagTypeDefaults) && o.tagTypeDefaults.length)
+  {
+    const activeStances = ActiveGameStances(gameProfile);
+    const applied = ApplyTagTypeDefaultsToPool(
+      { camps, schools, types, extraTags, customStances },
+      o.tagTypeDefaults,
+      { rand, activeStances, dealFn: deal },
+    );
+    tagMatches = applied.tagMatches;
+    stanceCounts = applied.stanceCounts;
+  }
   const sps = deal(o.sp, n, COSTS, rand).map(Number);
   const effects = deal(o.effects, n, EFFECT_COUNTS, rand).map(Number);
   const casters = idx.filter((i) => camps[i] !== 'martial');
@@ -131,10 +151,12 @@ export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring } = 
   const inputs = idx.map((i) => ({
     rarity: rarities[i], rank: ranks[i], cls: o.cls || 'colorless', camp: camps[i], type: types[i], school: schools[i],
     ...(ranges[i] ? { range: ranges[i] } : {}), sp: sps[i], mp: mps[i], effects: effects[i], allowedEffects, allowedStatuses,
+    ...(extraTags[i].length ? { extraTags: extraTags[i] } : {}),
+    ...(customStances[i] ? { customStance: customStances[i] } : {}),
     ...(keyed.has(i) ? { keyword: keywordList[Math.floor(rand() * keywordList.length)] } : {}),
     drawback: drawn.has(i), area: areas.has(i), seed: `${seed}.${i + 1}`,
   }));
-  return { count: n, inputs, martialToMagic };
+  return { count: n, inputs, martialToMagic, tagMatches, stanceCounts };
 }
 
 /** Counts of a planned pool by rarity, rank, school, camp and type (for the preview). */
@@ -147,10 +169,20 @@ export function PoolCounts(inputs) {
  * PlanCardPool(options, {scoring, spellExposureBuildup}) -> {count, inputs, cards, targets, misses, martialToMagic, counts}: the planned targets, the generated
  * cards, the combat power each card was built to (targets[i] for cards[i]) and how many could not reach it (marked _cpMiss).
  */
-export function PlanCardPool(options = {}, { scoring = shippedScoring, spellExposureBuildup } = {}) {
-  const { count, inputs, martialToMagic } = PlanCardPoolInputs(options, { scoring });
+export function PlanCardPool(options = {}, { scoring = shippedScoring, spellExposureBuildup, gameProfile = null } = {}) {
+  const { count, inputs, martialToMagic, tagMatches, stanceCounts } = PlanCardPoolInputs(options, { scoring, gameProfile });
   const built = inputs.map((t) => GenerateCardWithTarget(t, { scoring, ...(spellExposureBuildup !== undefined ? { spellExposureBuildup } : {}) }));
-  return { count, inputs, cards: built.map((b) => b.card), targets: built.map((b) => b.cp), misses: built.filter((b) => b.miss).length, martialToMagic, counts: PoolCounts(inputs) };
+  return {
+    count,
+    inputs,
+    cards: built.map((b) => b.card),
+    targets: built.map((b) => b.cp),
+    misses: built.filter((b) => b.miss).length,
+    martialToMagic,
+    tagMatches,
+    stanceCounts,
+    counts: PoolCounts(inputs),
+  };
 }
 
 // The rider kind a Core effect would be on a generated card (null when it is the primary or not a rider).
@@ -218,6 +250,8 @@ export function MeasurePoolShape(cards, { rankOf, scoring = shippedScoring } = {
     keywordOdds: pct(cards.filter((c) => (c.keywords || []).some((k) => KEYWORDS.includes(k))).length, cards.length),
     drawbackOdds: pct(cards.filter((c) => (c.effects || []).some((e) => e.op === 'loseHp')).length, cards.length),
     areaOdds: pct(sweepless.filter((c) => tags(c).includes('targeting:area')).length, sweepless.length),
+    useTagTypeDefaults: true,
+    tagTypeDefaults: DefaultTagTypeRules(),
     seed: 1,
     cls: 'colorless',
   };
