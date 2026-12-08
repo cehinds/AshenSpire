@@ -205,13 +205,13 @@ function headerParts(head)
 
 function designQuickButton()
 {
-    const button = El(
-        tags.button,
-        designCfg.classes.headerDesignBtn,
-        `${designCfg.glyphs.design} ${StudioText(`${designCfg.textPrefix}.${designCfg.textKeys.openDesign}`)}`,
-    );
-    button.type = 'button';
-    button.title = StudioText(`${designCfg.textPrefix}.${designCfg.textKeys.openDesignTip}`);
+    const label = [
+        designCfg.glyphs.design,
+        StudioText(designCfg.textKeys.openDesign),
+    ].join(designCfg.punctuation.space);
+    const button = El(tags.button, designCfg.classes.headerDesignBtn, label);
+    button.type = designCfg.inputTypes.button;
+    button.title = StudioText(designCfg.textKeys.openDesignTip);
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

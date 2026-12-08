@@ -1,6 +1,7 @@
 // Pure, DOM-free controller for the Card Icon Rail (balanceCardIconRail.json)
 // used by both Design Studio and File > Save: manages working state, Undo/Redo, and live preview.
 import viewTable from '../../cardIconsView.json' with { type: 'json' };
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import {
     CanDeleteTemplate,
     CloneValue,
@@ -16,8 +17,8 @@ import { CardIconsStore } from '../../cardIconsStore.js';
 import { SetRailPreviewDocument } from '../../../../../src/model/cardIconRailConfig.js';
 import { Notify, TextGroup } from '../../kit/text.js';
 
-const iconText = TextGroup('cardIcons');
-const MAX_HISTORY = 50;
+const iconText = TextGroup(designCfg.defaults.cardIconsGroup);
+const MAX_HISTORY = designCfg.defaults.maxIconHistory;
 
 /** Controller for Card Icon Rail editing with Undo/Redo, templates, and live preview. */
 export class DesignIconRailController

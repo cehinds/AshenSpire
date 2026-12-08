@@ -11,26 +11,18 @@ import {
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { CardLimitsSummary } from '../tools/score-studio/contentEditor/cardLimitsSummary.js';
 import { UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { FindCoreCard } from './helpers/real-cards.mjs';
 
 const RULES = DEFAULT_CARD_LIMIT_RULES;
 const WORDING = UI_CONFIG.text.cardLimits;
-const DRAWBACK_OP = Object.keys(RULES.drawbackOps)[0];
-const CARD = {
-    id: 'test.counter',
-    name: 'Counter',
-    keywords: [],
-    effects: [
-        {
-            op: 'damage',
-            target: 'enemy',
-            amount: 6,
-        },
-        {
-            op: DRAWBACK_OP,
-            target: 'self',
-        },
-    ],
-};
+const CARD = FindCoreCard(
+    (entry) =>
+    {
+        const parts = CountCardParts(entry, RULES);
+        return parts.effects > 0 && parts.drawbacks.length > 0;
+    },
+    'card with both effects and drawbacks',
+);
 const PARTS = CountCardParts(CARD);
 const EFFECTS = PARTS.effects;
 const DRAWBACKS = PARTS.drawbacks.length;

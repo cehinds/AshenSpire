@@ -779,7 +779,7 @@ export function CreateArtCanvas(callbacks)
                 const hoverNode = El(tags.div, classes.canvasHoverBox);
                 positionBoxNode(hoverNode, hovered, hoverBox);
                 const hoverText = hovered.isOverlay
-                    ? `${designCfg.glyphs.global} ${hovered.label}`
+                    ? `${designCfg.glyphs.global}${designCfg.punctuation.space}${hovered.label}`
                     : hovered.label;
                 hoverNode.append(El(tags.span, classes.hoverLabel, hoverText));
                 (hovered.isComponent || hovered.isOverlay ? frameOverlay : overlay).append(hoverNode);
@@ -826,7 +826,7 @@ export function CreateArtCanvas(callbacks)
         positionBoxNode(selectBox, selected, selectedBox);
         wireMoveDrag(selectBox, selected, targetHost);
         const baseLabel = selected.isOverlay
-            ? `${designCfg.glyphs.global} ${selected.label}`
+            ? `${designCfg.glyphs.global}${designCfg.punctuation.space}${selected.label}`
             : selected.label;
         const labelText = selected.value
             ? baseLabel
@@ -967,18 +967,23 @@ export function CreateArtCanvas(callbacks)
             const size = `${SafeNum(layer.scale, designCfg.defaults.overlayScale)}${units.percent}`;
             img.src = asset.path;
             img.alt = '';
+            const opacityLimit = designCfg.defaults.maxOpacity;
+            const opacityValue = Math.max(
+                designCfg.defaults.minOpacity,
+                Math.min(opacityLimit, SafeNum(layer.opacity, opacityLimit)),
+            ) / opacityLimit;
             Object.assign(img.style, {
-                position: 'absolute',
+                position: designCfg.cssValues.absolute,
                 left: `${SafeNum(layer.x, designCfg.defaults.overlayX)}${units.percent}`,
                 top: `${SafeNum(layer.y, designCfg.defaults.overlayY)}${units.percent}`,
                 width: size,
                 height: size,
-                objectFit: 'contain',
-                transform: 'translate(-50%, -50%)',
-                opacity: String(Math.max(0, Math.min(100, SafeNum(layer.opacity, 100))) / 100),
+                objectFit: designCfg.cssValues.contain,
+                transform: designCfg.cssValues.centerTranslate,
+                opacity: String(opacityValue),
                 mixBlendMode: layer.blendMode || defaults.blendMode,
                 zIndex: String(Math.round(SafeNum(layer.zIndex, designCfg.defaults.overlayZIndex))),
-                pointerEvents: 'none',
+                pointerEvents: designCfg.cssValues.none,
             });
             layerWrap.append(img);
         }

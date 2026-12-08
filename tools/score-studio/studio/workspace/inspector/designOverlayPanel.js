@@ -21,29 +21,36 @@ import {
 const { tags, studioSections } = inspector;
 const { inputTypes, modal: artModal } = studioSections.art;
 const {
+    artTabGroups,
     blendModes,
     cardMatchKinds,
     cardModes,
     classes,
     defaults,
+    domEvents,
+    externalTextKeys: ExtKeys,
+    fields,
     glyphs,
+    inputTypes: designInputTypes,
     itemKinds,
     itemMatchKinds,
     itemModes,
+    matchKinds,
     presets,
+    punctuation,
+    tags: designTags,
     textKeys: Keys,
-    textPrefix,
 } = designCfg;
 const { units } = artStudio;
 
-function textOf(key, tokens)
+function joinClasses(...parts)
 {
-    return StudioText(`${textPrefix}.${Keys[key]}`, tokens);
+    return parts.filter(Boolean).join(punctuation.space);
 }
 
 function choiceLabel(group, value)
 {
-    return StudioText(`artTab.${group}.${value}`);
+    return StudioText([artTabGroups.prefix, group, value].join(punctuation.dot));
 }
 
 function buildField(labelText, control, spanTwo = false)
@@ -51,7 +58,7 @@ function buildField(labelText, control, spanTwo = false)
     const wrap = El(
         tags.div,
         spanTwo
-            ? `${classes.overlayField} ${classes.overlayFieldSpan}`
+            ? joinClasses(classes.overlayField, classes.overlayFieldSpan)
             : classes.overlayField,
     );
     wrap.append(El(tags.span, classes.overlayFieldLabel, labelText), control);
@@ -78,7 +85,7 @@ function buildPickerButton({
     {
         const img = El(tags.image, classes.inlineAssetThumb);
         img.alt = '';
-        img.addEventListener('error', () =>
+        img.addEventListener(domEvents.error, () =>
         {
             img.hidden = true;
         });
@@ -116,13 +123,13 @@ export function BuildInlineAssetBar({
     }
     const bar = El(tags.div, classes.inlineAssetBar);
     const currentId = row.asset?.value || row.asset?.effectiveId || '';
-    const currentLabel = row.asset?.name || currentId || StudioText('workspaceInspector.studio.art.none');
+    const currentLabel = row.asset?.name || currentId || StudioText(ExtKeys.artNone);
     const thumbUrl = row.asset?.thumbUrl || OverlayAssetThumbUrl(currentId);
     const pickerBtn = buildPickerButton({
         label: currentLabel,
         hint: currentId && currentId !== currentLabel ? currentId : '',
         thumbUrl,
-        title: textOf('inlineAssetSearch'),
+        title: StudioText(Keys.inlineAssetSearch),
         onOpen: (anchor) =>
         {
             const choices = OverlayAssetChoices();
@@ -130,7 +137,7 @@ export function BuildInlineAssetBar({
             {
                 choices.unshift({
                     value: null,
-                    label: StudioText('workspaceInspector.studio.art.studio.useDefault'),
+                    label: StudioText(ExtKeys.artUseDefault),
                     hint: '',
                 });
             }
@@ -147,7 +154,7 @@ export function BuildInlineAssetBar({
                     searchable: true,
                     grouped: true,
                     showThumbs: true,
-                    placeholder: textOf('inlineAssetSearch'),
+                    placeholder: StudioText(Keys.inlineAssetSearch),
                     onHover: (choice) => onHoverPreview?.(choice
                         ? { layerId: row.layerId, assetId: choice.value }
                         : null),
@@ -155,12 +162,12 @@ export function BuildInlineAssetBar({
             );
         },
     });
-    const browseBtn = El(tags.button, inspector.classes.toolButton, textOf('inlineAssetBrowse'));
+    const browseBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.inlineAssetBrowse));
     browseBtn.type = inputTypes.button;
-    browseBtn.title = textOf('inlineAssetBrowseTip');
+    browseBtn.title = StudioText(Keys.inlineAssetBrowseTip);
     browseBtn.addEventListener(DomEvent.Click, () => onOpenAssetTab?.());
     bar.append(
-        El(tags.span, classes.overlayFieldLabel, textOf('inlineAssetHead')),
+        El(tags.span, classes.overlayFieldLabel, StudioText(Keys.inlineAssetHead)),
         pickerBtn,
         browseBtn,
     );
@@ -174,16 +181,16 @@ function buildScopeBanner(row)
         tags.div,
         row.matchCount
             ? classes.globalBanner
-            : `${classes.globalBanner} ${classes.matchZero}`,
+            : joinClasses(classes.globalBanner, classes.matchZero),
     );
     const text = row.matchCount
-        ? textOf('globalOverlayBanner', { count: countLabel })
-        : textOf('globalOverlayZero');
-    banner.append(El(tags.span, '', `${glyphs.global} ${text}`));
+        ? StudioText(Keys.globalOverlayBanner, { count: countLabel })
+        : StudioText(Keys.globalOverlayZero);
+    banner.append(El(tags.span, '', [glyphs.global, text].join(punctuation.space)));
     if (row.matchedNames?.length)
     {
-        banner.title = textOf('allMatchesTitle', {
-            list: row.matchedNames.join(', '),
+        banner.title = StudioText(Keys.allMatchesTitle, {
+            list: row.matchedNames.join(punctuation.commaSpace),
         });
     }
     return banner;
@@ -195,9 +202,9 @@ function buildItemKindsRow(rule, onPatch)
     const row = El(tags.div, classes.overlayKindRow);
     for (const kind of itemKinds)
     {
-        const label = El('label', 'studio-check');
+        const label = El(designTags.label, classes.studioCheck);
         const box = El(tags.input);
-        box.type = 'checkbox';
+        box.type = designInputTypes.checkbox;
         box.checked = activeKinds.has(kind);
         box.addEventListener(DomEvent.Change, () =>
         {
@@ -212,10 +219,10 @@ function buildItemKindsRow(rule, onPatch)
             }
             onPatch({ entityKinds: [...next] });
         });
-        label.append(box, ` ${choiceLabel('itemKinds', kind)}`);
+        label.append(box, `${punctuation.space}${choiceLabel(artTabGroups.itemKinds, kind)}`);
         row.append(label);
     }
-    return buildField(textOf('appliesToLabel'), row, true);
+    return buildField(StudioText(Keys.appliesToLabel), row, true);
 }
 
 /**
@@ -232,14 +239,14 @@ export function BuildOverlayRulePanel(row, handlers)
 
     // 1. Name input
     const nameInput = El(tags.input, inspector.classes.ctl);
-    nameInput.type = 'text';
+    nameInput.type = designInputTypes.text;
     nameInput.value = rule.name || '';
     nameInput.addEventListener(DomEvent.Input, () =>
     {
         handlers.live({ name: nameInput.value });
     });
     nameInput.addEventListener(DomEvent.Change, () => handlers.commit());
-    grid.append(buildField(textOf('nameLabel'), nameInput));
+    grid.append(buildField(StudioText(Keys.nameLabel), nameInput));
 
     // 2. Match Rule dropdown (searchable ValuePicker)
     const matchKindList = isItems
@@ -247,9 +254,12 @@ export function BuildOverlayRulePanel(row, handlers)
         : cardMatchKinds;
     const matchKindChoices = matchKindList.map((kind) => ({
         value: kind,
-        label: choiceLabel('matchRules', kind),
+        label: choiceLabel(artTabGroups.matchRules, kind),
     }));
-    const currentKindLabel = choiceLabel('matchRules', rule.matchKind || matchKindList[defaults.zero]);
+    const currentKindLabel = choiceLabel(
+        artTabGroups.matchRules,
+        rule.matchKind || matchKindList[defaults.zero],
+    );
     const matchKindBtn = buildPickerButton({
         label: currentKindLabel,
         onOpen: (anchor) => ValuePicker(
@@ -258,26 +268,26 @@ export function BuildOverlayRulePanel(row, handlers)
             rule.matchKind,
             (nextKind) =>
             {
-                const nextValue = nextKind === 'default' ? '' : rule.matchValue;
+                const nextValue = nextKind === matchKinds.default ? '' : rule.matchValue;
                 handlers.instant({ matchKind: nextKind, matchValue: nextValue });
             },
             { searchable: false },
         ),
     });
-    grid.append(buildField(textOf('matchRuleLabel'), matchKindBtn));
+    grid.append(buildField(StudioText(Keys.matchRuleLabel), matchKindBtn));
 
     // 3. Match Value — Searchable dropdown with live card/item counts!
-    const isDefaultMatch = rule.matchKind === 'default';
+    const isDefaultMatch = rule.matchKind === matchKinds.default;
     const matchValueDisplay = isDefaultMatch
-        ? textOf('matchValueAll')
-        : (rule.matchValue || textOf('matchValuePick'));
+        ? StudioText(Keys.matchValueAll)
+        : (rule.matchValue || StudioText(Keys.matchValuePick));
     const matchValueBtn = buildPickerButton({
         label: matchValueDisplay,
         hint: !isDefaultMatch && rule.matchValue
             ? FormatMatchCount(row.matchCount, isItems)
             : '',
         disabled: isDefaultMatch,
-        title: textOf('matchValueSearch'),
+        title: StudioText(Keys.matchValueSearch),
         onOpen: (anchor) =>
         {
             const choices = OverlayMatchChoices(rule.matchKind, isItems);
@@ -288,24 +298,24 @@ export function BuildOverlayRulePanel(row, handlers)
                 (nextValue) => handlers.instant({ matchValue: nextValue }),
                 {
                     searchable: true,
-                    grouped: rule.matchKind === 'tag',
+                    grouped: rule.matchKind === matchKinds.tag,
                     allowCustom: true,
-                    placeholder: textOf('matchValueSearch'),
+                    placeholder: StudioText(Keys.matchValueSearch),
                 },
             );
         },
     });
-    matchValueBtn.dataset.designField = 'matchValue';
-    grid.append(buildField(textOf('matchValueLabel'), matchValueBtn));
+    matchValueBtn.dataset.designField = fields.matchValue;
+    grid.append(buildField(StudioText(Keys.matchValueLabel), matchValueBtn));
 
     // 4. PNG Asset ID — Searchable thumbnail dropdown + hover preview + Browse link!
     const assetThumb = OverlayAssetThumbUrl(rule.assetId);
-    const assetDisplay = row.asset?.name || rule.assetId || textOf('assetIdPick');
+    const assetDisplay = row.asset?.name || rule.assetId || StudioText(Keys.assetIdPick);
     const assetBtn = buildPickerButton({
         label: assetDisplay,
         hint: rule.assetId && rule.assetId !== assetDisplay ? rule.assetId : '',
         thumbUrl: assetThumb,
-        title: textOf('assetIdSearch'),
+        title: StudioText(Keys.assetIdSearch),
         onOpen: (anchor) =>
         {
             const choices = OverlayAssetChoices();
@@ -319,7 +329,7 @@ export function BuildOverlayRulePanel(row, handlers)
                     grouped: true,
                     showThumbs: true,
                     allowCustom: true,
-                    placeholder: textOf('assetIdSearch'),
+                    placeholder: StudioText(Keys.assetIdSearch),
                     onHover: (choice) => handlers.hoverPreview?.(choice
                         ? { layerId: row.layerId, assetId: choice.value }
                         : null),
@@ -327,12 +337,12 @@ export function BuildOverlayRulePanel(row, handlers)
             );
         },
     });
-    assetBtn.dataset.designField = 'assetId';
-    grid.append(buildField(textOf('assetIdLabel'), assetBtn));
+    assetBtn.dataset.designField = fields.assetId;
+    grid.append(buildField(StudioText(Keys.assetIdLabel), assetBtn));
 
     // 5. Mode & Blend Mode
     const modeList = isItems ? itemModes : cardModes;
-    const modeGroup = isItems ? 'itemModes' : 'cardModes';
+    const modeGroup = isItems ? artTabGroups.itemModes : artTabGroups.cardModes;
     const modeChoices = modeList.map((mode) => ({
         value: mode,
         label: choiceLabel(modeGroup, mode),
@@ -347,14 +357,14 @@ export function BuildOverlayRulePanel(row, handlers)
             { searchable: false },
         ),
     });
-    grid.append(buildField(textOf('modeLabel'), modeBtn));
+    grid.append(buildField(StudioText(Keys.modeLabel), modeBtn));
 
     const blendChoices = blendModes.map((mode) => ({
         value: mode,
-        label: choiceLabel('blendModes', mode),
+        label: choiceLabel(artTabGroups.blendModes, mode),
     }));
     const blendBtn = buildPickerButton({
-        label: choiceLabel('blendModes', rule.blendMode || defaults.defaultBlendMode),
+        label: choiceLabel(artTabGroups.blendModes, rule.blendMode || defaults.defaultBlendMode),
         onOpen: (anchor) => ValuePicker(
             anchor,
             blendChoices,
@@ -368,7 +378,7 @@ export function BuildOverlayRulePanel(row, handlers)
             },
         ),
     });
-    grid.append(buildField(textOf('blendLabel'), blendBtn));
+    grid.append(buildField(StudioText(Keys.blendLabel), blendBtn));
 
     // 6. Item-only fields (Applies To, Motif searchable picker, Tint, Glow)
     if (isItems)
@@ -376,7 +386,7 @@ export function BuildOverlayRulePanel(row, handlers)
         grid.append(buildItemKindsRow(rule, (patch) => handlers.instant(patch)));
         const motifChoices = OverlayMotifChoices();
         const motifBtn = buildPickerButton({
-            label: rule.motif || StudioText('artTab.layerCard.noMotif'),
+            label: rule.motif || StudioText(ExtKeys.noMotif),
             onOpen: (anchor) => ValuePicker(
                 anchor,
                 motifChoices,
@@ -384,26 +394,26 @@ export function BuildOverlayRulePanel(row, handlers)
                 (nextMotif) => handlers.instant({ motif: nextMotif }),
                 {
                     searchable: true,
-                    placeholder: textOf('motifSearch'),
+                    placeholder: StudioText(Keys.motifSearch),
                 },
             ),
         });
-        grid.append(buildField(textOf('motifLabel'), motifBtn));
+        grid.append(buildField(StudioText(Keys.motifLabel), motifBtn));
 
         const tintInput = El(tags.input, inspector.classes.ctl);
-        tintInput.type = 'color';
+        tintInput.type = designInputTypes.color;
         tintInput.value = rule.color || defaults.defaultTint;
         tintInput.addEventListener(DomEvent.Input, () => handlers.live({ color: tintInput.value }));
         tintInput.addEventListener(DomEvent.Change, () => handlers.commit());
-        grid.append(buildField(textOf('tintLabel'), tintInput));
+        grid.append(buildField(StudioText(Keys.tintLabel), tintInput));
 
         const glowInput = El(tags.input, inspector.classes.ctl);
-        glowInput.type = 'text';
+        glowInput.type = designInputTypes.text;
         glowInput.value = rule.glow || '';
-        glowInput.placeholder = StudioText('artTab.layerCard.glowPlaceholder');
+        glowInput.placeholder = StudioText(ExtKeys.glowPlaceholder);
         glowInput.addEventListener(DomEvent.Input, () => handlers.live({ glow: glowInput.value }));
         glowInput.addEventListener(DomEvent.Change, () => handlers.commit());
-        grid.append(buildField(textOf('glowLabel'), glowInput));
+        grid.append(buildField(StudioText(Keys.glowLabel), glowInput));
     }
 
     panel.append(grid);
@@ -413,10 +423,10 @@ export function BuildOverlayRulePanel(row, handlers)
     transformSection.append(El(
         tags.div,
         artModal.panelHeadClass,
-        StudioText('workspaceInspector.studio.art.modal.transformsHead'),
+        StudioText(ExtKeys.artTransformsHead),
     ));
     const opacityCtrl = BuildArtNumericSlider({
-        label: textOf('opacityLabel'),
+        label: StudioText(Keys.opacityLabel),
         min: defaults.minOpacity,
         max: defaults.maxOpacity,
         step: defaults.one,
@@ -431,7 +441,7 @@ export function BuildOverlayRulePanel(row, handlers)
             : { layerId: row.layerId, transform: { opacity: val / defaults.maxOpacity } }),
     });
     const scaleCtrl = BuildArtNumericSlider({
-        label: textOf('scaleLabel'),
+        label: StudioText(Keys.scaleLabel),
         min: defaults.minScale,
         max: defaults.maxScale,
         step: defaults.one,
@@ -446,7 +456,7 @@ export function BuildOverlayRulePanel(row, handlers)
             : { layerId: row.layerId, transform: { scale: val / defaults.maxOpacity } }),
     });
     const xCtrl = BuildArtNumericSlider({
-        label: textOf('xLabel'),
+        label: StudioText(Keys.xLabel),
         min: defaults.minX,
         max: defaults.maxX,
         step: defaults.one,
@@ -461,7 +471,7 @@ export function BuildOverlayRulePanel(row, handlers)
             : { layerId: row.layerId, transform: { x: val - defaults.overlayX } }),
     });
     const yCtrl = BuildArtNumericSlider({
-        label: textOf('yLabel'),
+        label: StudioText(Keys.yLabel),
         min: defaults.minY,
         max: defaults.maxY,
         step: defaults.one,
@@ -476,7 +486,7 @@ export function BuildOverlayRulePanel(row, handlers)
             : { layerId: row.layerId, transform: { y: val - defaults.overlayY } }),
     });
     const zCtrl = BuildArtNumericSlider({
-        label: textOf('zIndexLabel'),
+        label: StudioText(Keys.zIndexLabel),
         min: defaults.minZIndex,
         max: defaults.maxZIndex,
         step: defaults.one,

@@ -152,8 +152,11 @@ export function DuplicateOverlayRule(index, isItems)
     PushHistory();
     const copy = {
         ...Clone(source),
-        id: `${source.id || 'layer'}-${Date.now().toString(36)}`,
-        name: `${source.name || source.id} Copy`,
+        id: [
+            source.id || defaults.cardIdPrefix,
+            Date.now().toString(defaults.idRadix),
+        ].join(designCfg.punctuation.dash),
+        name: `${source.name || source.id}${designCfg.punctuation.copySuffix}`,
     };
     list.splice(index + defaults.one, defaults.zero, copy);
     refreshSurfaces(isItems, true);
