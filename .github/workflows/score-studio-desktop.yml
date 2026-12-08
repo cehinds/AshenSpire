@@ -18,10 +18,8 @@ on:
         required: false
         default: ''
 
-# A newer push to a branch makes its older build stale; pull request runs finish, so the Windows smoke completes.
-concurrency:
-  group: score-studio-desktop-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'pull_request' && github.sha || 'branch' }}
-  cancel-in-progress: ${{ github.event_name != 'pull_request' }}
+# A newer push to a branch cancels stale builds/smoke; publish runs to completion in order so
+# rolling studio-<branch> assets are never left half-uploaded.
 
 permissions:
   contents: read
@@ -32,6 +30,9 @@ env:
 
 jobs:
   build:
+    concurrency:
+      group: score-studio-desktop-build-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'pull_request' && github.sha || 'branch' }}
+      cancel-in-progress: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -100,6 +101,9 @@ jobs:
   smoke:
     needs: build
     if: github.event_name != 'push' || github.ref_name != 'dev'
+    concurrency:
+      group: score-studio-desktop-smoke-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'pull_request' && github.sha || 'branch' }}
+      cancel-in-progress: ${{ github.event_name != 'pull_request' }}
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -175,6 +179,9 @@ jobs:
   publish:
     needs: [build, smoke]
     if: always() && github.event_name == 'push' && needs.build.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped')
+    concurrency:
+      group: score-studio-desktop-publish-${{ github.ref_name }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write # the studio-<branch> prerelease
@@ -192,11 +199,29 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           tag="studio-$BRANCH"
-          gh release delete "$tag" --cleanup-tag --yes || true
-          gh release create "$tag" \
-            assets/ScoreStudio-Setup.exe \
-            assets/ScoreStudio-snapshot.tar.gz \
-            assets/studio-manifest.json \
-            --prerelease --latest=false --target "$GITHUB_SHA" \
-            --title "Score Studio desktop ($BRANCH)" \
-            --notes "Score Studio desktop built from $BRANCH at $GITHUB_SHA. Replaced on every push to $BRANCH."
+          title="Score Studio desktop ($BRANCH)"
+          notes="Score Studio desktop built from $BRANCH at $GITHUB_SHA. Replaced on every push to $BRANCH."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Update assets in place instead of deleting the release so the download URL never
+            # disappears during a build; upload binaries before the manifest so readers never see
+            # a manifest ahead of its archives.
+            gh release upload "$tag" \
+              assets/ScoreStudio-Setup.exe \
+              assets/ScoreStudio-snapshot.tar.gz \
+              --clobber
+            gh release upload "$tag" \
+              assets/studio-manifest.json \
+              --clobber
+            gh release edit "$tag" \
+              --prerelease --latest=false \
+              --title "$title" \
+              --notes "$notes"
+          else
+            gh release create "$tag" \
+              assets/ScoreStudio-Setup.exe \
+              assets/ScoreStudio-snapshot.tar.gz \
+              assets/studio-manifest.json \
+              --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "$title" \
+              --notes "$notes"
+          fi
