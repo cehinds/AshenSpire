@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-07
 
+- **Clean painted environment workflow** ([#3385](https://github.com/cehinds/AshenSpire/pull/3385), `0.7.5.632`). The art guide adds reusable scene and layer briefs with full-size checks for material detail, transparency and reconstructed scenery.
 - **Remove duplicate native menu bar from Score Studio Windows installer** ([#3384](https://github.com/cehinds/AshenSpire/pull/3384), `0.7.5.630`). Disables the legacy Electron native menu bar in `desktop/studio` (`shellVersion` 4) so the installed desktop app shows only the workspace topbar menu without stacking two menu bars.
 - **Fix published dev Score Studio failing to load missing JSON imports** ([#3383](https://github.com/cehinds/AshenSpire/pull/3383), `0.7.5.628`). Adds the seven static JSON files imported by Score Studio character, animation, backdrop, and class modules to `SCORE_STUDIO_TREES` in `tools/pages-site.mjs` so the hosted GitHub Pages Score Studio loads without HTTP 404 module failures.
 - **Fix Score Studio box art crash on path-based character portraits** ([#3382](https://github.com/cehinds/AshenSpire/pull/3382), `0.7.5.626`). Prevents unhandled `PlaceBoxArt` null errors during Score Studio startup when character gallery portraits resolve via relative asset paths instead of stored data URLs, and guards `RenderWell` when the gallery container is absent.
