@@ -75,3 +75,31 @@ test('card pool plan: schools go only to magic and hybrid cards; extra school co
   assert.equal(mixed.inputs.filter((t) => t.camp === 'martial').length, 7);
   assert.ok(mixed.inputs.filter((t) => t.camp === 'martial').every((t) => t.school === 'none'));
 });
+
+test('card pool plan: SP and MP percentages stay exact on low-rank mixed pools without raising costs', () => {
+  const plan = PlanCardPool({
+    cls: 'colorless',
+    seed: '1',
+    perSchool: { fire: 25, frost: 25, lightning: 0, force: 10, decay: 15, divine: 25, illusion: 0, earth: 0, alteration: 0, none: 50 },
+    perCamp: { martial: 60, magic: 60, hybrid: 30 },
+    rarity: { common: 70, uncommon: 25, rare: 5 },
+    rank: { 0: 90, 1: 10, 2: 0, 3: 0, 4: 0, 5: 0 },
+    sp: { 0: 10, 1: 70, 2: 10, 3: 10 },
+    mp: { 0: 50, 1: 40, 2: 9, 3: 1 },
+    type: { attack: 20, skill: 25, smash: 20, sweep: 0, counter: 0, defend: 35 },
+    range: { melee: 70, reach: 30 },
+    effects: { 1: 70, 2: 20, 3: 10 },
+    keywordOdds: 10,
+    drawbackOdds: 5,
+    areaOdds: 10,
+  });
+  const countBy = (list, read) => list.reduce((counts, item) => {
+    const key = String(read(item));
+    counts[key] = (counts[key] || 0) + 1;
+    return counts;
+  }, {});
+  assert.deepEqual(countBy(plan.cards, (c) => c.staminaCost), { 0: 15, 1: 105, 2: 15, 3: 15 });
+  const casterCards = plan.cards.filter((_, index) => plan.inputs[index].camp !== 'martial');
+  assert.deepEqual(countBy(casterCards, (c) => c.manaCost), { 0: 50, 1: 40, 2: 9, 3: 1 });
+  assert.equal(plan.misses, 0);
+});

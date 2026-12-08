@@ -1,224 +1,747 @@
-// src/model/cardPoolPlan.js — plan a whole generated card pool from totals and odds (owner, 2026-11-24).
-//
-// Pure and headless. PlanCardPool(options, {scoring}) turns pool-level priorities into one GenerateCard target per card, then the cards:
-//
-//   options = { total, perSchool: {fire: n, ..., none: n}, perCamp: {martial, magic, hybrid},
-//               rarity: {common: %, uncommon: %, rare: %}, rank: {0: %, 1: %, ...}, sp: {0..3: %}, mp: {0..3: %},
-//               type: {attack, skill, smash, sweep, counter, defend: %}, range: {melee, reach: %}, effects: {1, 2, 3: %},
-//               allowedEffects: [...], allowedStatuses: [...], allowedKeywords: [...], keywordOdds: %, drawbackOdds: %, areaOdds: %,
-//               seed, cls }
-//
-// Rules (each count is exact, by largest-remainder rounding, so the counts add up to the card count; SP and MP are the
-// costs dealt to each input: the generator may raise them to reach its CP without an HP cost, so the cards can cost more):
-//   - Card count: the per-school counts win when any is set (their sum is the count and `total` is ignored); otherwise `total`.
-//   - Camps: perCamp when any is set (scaled to the card count); otherwise a card with a school is magic and one without is martial.
-//     With neither per-school nor per-camp counts, martial and magic split evenly.
-//   - Schools: only magic and hybrid cards get a school. When the per-school counts need more of them than per-camp gives, martial
-//     cards become magic (reported as martialToMagic); 'none' goes to the rest. Without per-school counts, magic and hybrid cards spread evenly over the real schools and martial cards get none.
-//   - Percent groups are weights: they need not add to 100 (an all-zero group is spread evenly).
-//   - MP odds apply to magic and hybrid cards; martial cards cost no MP. Range odds apply to single-target attacks.
-//     Area odds apply to attacks that are not sweeps (a sweep is always area). Keyword, drawback and area odds are a share of the cards.
-//   - Every random choice comes from the seed, so one seed always plans the same pool.
+// Pure, headless, JSON-driven card pool planner: converts pool priorities into deterministic
+// GenerateCard targets and generated pools. Reads vocabularies and constants from
+// content/source/cardGeneratorConfig.json (compiled to src/content/generated/cardGeneratorConfig.js).
+import { cardGeneratorConfig as defaultConfig } from '../content/generated/cardGeneratorConfig.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import {
+    CAMPS,
+    CARD_TYPES,
+    GenerateCardWithTarget,
+    KEYWORDS,
+    MinPlainCp,
+    RANGES,
+    RIDER_EFFECTS,
+    RankBand,
+    SCHOOLS,
+    SeededRandom,
+} from './cardGenerator.js';
 import { StaminaCostOf } from './chargedCost.js';
-import { GenerateCardWithTarget, SeededRandom, SCHOOLS, CAMPS, CARD_TYPES, RANGES, KEYWORDS, RIDER_EFFECTS } from './cardGenerator.js';
 
-export const RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
-export const EFFECT_COUNTS = Object.freeze(['1', '2', '3']);
-export const COSTS = Object.freeze(['0', '1', '2', '3']);
+const {
+    lists: LISTS,
+    maps: MAPS,
+    tokens: TOKENS,
+    prefixes: PREFIXES,
+    tags: TAGS,
+    tuning: TUNING,
+} = defaultConfig;
+
+export const RARITIES = Object.freeze([...LISTS.poolRarities]);
+export const EFFECT_COUNTS = Object.freeze([...LISTS.poolEffectCounts]);
+export const COSTS = Object.freeze([...LISTS.poolCosts]);
+
 const HIGHEST_COST_BUCKET = Number(COSTS.at(-1));
+const ATTACK_TYPE_SET = new Set(LISTS.poolAttackTypes);
+const EXCLUDED_EFFECT_OP_SET = new Set(LISTS.poolExcludedEffectOps);
+const CASTER_COST_FIELD_SET = new Set(LISTS.poolCasterCostFields);
+const MIN_EFFECT_COUNT = Number(EFFECT_COUNTS[0]);
+const MAX_EFFECT_COUNT = Number(EFFECT_COUNTS.at(-1));
+const DEFAULT_WEIGHTS_BY_ZERO_RANK = Object.freeze({ [TOKENS.zeroRankKey]: 1 });
 
-// The SP cost bucket a card counts in, capped at the highest bucket.
 function costBucketOf(card)
 {
-  const price = Number(StaminaCostOf(card)) || 0;
-  return String(Math.min(HIGHEST_COST_BUCKET, Math.max(0, price)));
-}
-const ATTACK_TYPES = new Set(['attack', 'smash', 'sweep', 'counter']);
-const REAL_SCHOOLS = SCHOOLS.filter((s) => s !== 'none');
-
-const sumOf = (obj) => Object.values(obj || {}).reduce((s, v) => s + Math.max(0, Number(v) || 0), 0);
-
-/** Largest-remainder rounding: {key: weight} -> {key: whole count} adding up to n. Ties go to the earlier key; all-zero weights spread evenly. */
-export function Apportion(weights, n, keys = Object.keys(weights)) {
-  const w = keys.map((k) => Math.max(0, Number(weights[k]) || 0));
-  const total = w.reduce((s, v) => s + v, 0);
-  const share = total > 0 ? w.map((v) => (v * n) / total) : keys.map(() => n / keys.length);
-  const out = share.map(Math.floor);
-  let left = n - out.reduce((s, v) => s + v, 0);
-  const order = share.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  for (let j = 0; left > 0 && keys.length; j = (j + 1) % order.length, left--) out[order[j][1]]++;
-  return Object.fromEntries(keys.map((k, i) => [k, out[i]]));
+    const price = Number(StaminaCostOf(card)) || 0;
+    return String(Math.min(HIGHEST_COST_BUCKET, Math.max(0, price)));
 }
 
-/** A group's weights scaled to whole percentages that add up to 100 (the modal's normalise step). */
-export const NormalisePercent = (weights, keys = Object.keys(weights)) => Apportion(weights, 100, keys);
-
-function shuffle(list, rand) {
-  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-  return list;
+function sumValues(record)
+{
+    return Object.values(record || {}).reduce(
+        (total, value) => total + Math.max(0, Number(value) || 0),
+        0,
+    );
 }
 
-// n values with exactly the apportioned count of each key, in a seeded order.
-function deal(weights, n, keys, rand) {
-  const counts = Apportion(weights || {}, n, keys);
-  return shuffle(keys.flatMap((k) => Array(counts[k]).fill(k)), rand);
+function shuffleInPlace(items, rand)
+{
+    for (let index = items.length - 1; index > 0; index--)
+    {
+        const swapIndex = Math.floor(rand() * (index + 1));
+        const current = items[index];
+        items[index] = items[swapIndex];
+        items[swapIndex] = current;
+    }
+    return items;
 }
 
-// Exactly round(n x odds%) of the given indices, chosen by the seed.
-function chooseShare(indices, odds, rand) {
-  const k = Math.round((indices.length * Math.max(0, Math.min(100, Number(odds) || 0))) / 100);
-  return new Set(shuffle([...indices], rand).slice(0, k));
+function dealKeys(weights, count, keys, rand)
+{
+    const counts = Apportion(weights || {}, count, keys);
+    const expanded = keys.flatMap(key => Array(counts[key]).fill(key));
+    return shuffleInPlace(expanded, rand);
 }
 
-/** The planned GenerateCard targets: {count, inputs, martialToMagic} (martial cards made magic to fit the school counts). */
-export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring } = {}) {
-  const o = options;
-  const seed = o.seed ?? 1;
-  const rand = SeededRandom(`pool|${seed}`);
-  const schoolSet = sumOf(o.perSchool) > 0, campSet = sumOf(o.perCamp) > 0;
-  const n = schoolSet ? Math.round(sumOf(o.perSchool)) : Math.max(0, Math.round(Number(o.total) || 0));
-  const idx = [...Array(n).keys()];
-
-  // Camps, then schools by camp preference.
-  let schools = schoolSet ? deal(o.perSchool, n, SCHOOLS, rand) : null;
-  let camps;
-  if (campSet) camps = deal(o.perCamp, n, CAMPS, rand);
-  else if (schools) camps = schools.map((s) => (s === 'none' ? 'martial' : 'magic'));
-  else camps = deal({ martial: 1, magic: 1 }, n, CAMPS, rand);
-  let martialToMagic = 0;
-  if (schools && campSet) {
-    // Schools belong to magic and hybrid cards only: when the school counts need more of them, martial cards become magic.
-    const real = schools.filter((s) => s !== 'none').length;
-    const martial = idx.filter((i) => camps[i] === 'martial');
-    martialToMagic = Math.max(0, Math.min(martial.length, real - (n - martial.length)));
-    for (const i of martial.slice(0, martialToMagic)) camps[i] = 'magic';
-    const order = ['magic', 'hybrid', 'martial'].flatMap((c) => idx.filter((i) => camps[i] === c));
-    const queue = [...schools.filter((s) => s !== 'none'), ...schools.filter((s) => s === 'none')];
-    schools = Array(n);
-    order.forEach((i, j) => { schools[i] = queue[j]; });
-  } else if (!schools) {
-    const caster = idx.filter((i) => camps[i] !== 'martial');
-    const dealt = deal(Object.fromEntries(REAL_SCHOOLS.map((s) => [s, 1])), caster.length, REAL_SCHOOLS, rand);
-    schools = idx.map(() => 'none');
-    caster.forEach((i, j) => { schools[i] = dealt[j]; });
-  }
-
-  const maxRank = scoring.rank.maxRank;
-  const rankKeys = Object.keys(o.rank || { 0: 1 }).filter((k) => Number.isInteger(Number(k)) && Number(k) >= 0 && Number(k) <= maxRank);
-  const rarities = deal(o.rarity, n, RARITIES, rand);
-  const ranks = deal(o.rank, n, rankKeys.length ? rankKeys : ['0'], rand).map(Number);
-  const types = deal(o.type, n, CARD_TYPES, rand);
-  const sps = deal(o.sp, n, COSTS, rand).map(Number);
-  const effects = deal(o.effects, n, EFFECT_COUNTS, rand).map(Number);
-  const casters = idx.filter((i) => camps[i] !== 'martial');
-  const mpDealt = deal(o.mp, casters.length, COSTS, rand).map(Number);
-  const mps = idx.map(() => 0);
-  casters.forEach((i, j) => { mps[i] = mpDealt[j]; });
-  // A magic card casts, so only a martial or hybrid smash / sweep / counter keeps its attack maneuver; a magic sweep is still area.
-  const attacks = idx.filter((i) => ATTACK_TYPES.has(types[i]) && !(camps[i] === 'magic' && types[i] === 'counter')); // a magic counter is a skill
-  const areas = chooseShare(attacks.filter((i) => types[i] !== 'sweep'), o.areaOdds, rand);
-  const single = attacks.filter((i) => types[i] !== 'sweep' && !areas.has(i));
-  const rangeDealt = deal(o.range, single.length, RANGES, rand);
-  const ranges = idx.map(() => undefined);
-  single.forEach((i, j) => { ranges[i] = rangeDealt[j]; });
-  const keywordList = (o.allowedKeywords || ['exhaust']).filter((k) => KEYWORDS.includes(k));
-  const keyed = keywordList.length ? chooseShare(idx, o.keywordOdds, rand) : new Set();
-  const drawn = chooseShare(idx, o.drawbackOdds, rand);
-  const allowedEffects = (o.allowedEffects || RIDER_EFFECTS).filter((k) => RIDER_EFFECTS.includes(k));
-  const allowedStatuses = (o.allowedStatuses || []).filter((s) => scoring.statuses[s]);
-
-  const inputs = idx.map((i) => ({
-    rarity: rarities[i], rank: ranks[i], cls: o.cls || 'colorless', camp: camps[i], type: types[i], school: schools[i],
-    ...(ranges[i] ? { range: ranges[i] } : {}), sp: sps[i], mp: mps[i], effects: effects[i], allowedEffects, allowedStatuses,
-    ...(keyed.has(i) ? { keyword: keywordList[Math.floor(rand() * keywordList.length)] } : {}),
-    drawback: drawn.has(i), area: areas.has(i), seed: `${seed}.${i + 1}`,
-  }));
-  return { count: n, inputs, martialToMagic };
+function chooseShare(indices, odds, rand)
+{
+    const clampedOdds = Math.max(0, Math.min(TUNING.percentScale, Number(odds) || 0));
+    const shareCount = Math.round((indices.length * clampedOdds) / TUNING.percentScale);
+    return new Set(shuffleInPlace([...indices], rand).slice(0, shareCount));
 }
 
-/** Counts of a planned pool by rarity, rank, school, camp and type (for the preview). */
-export function PoolCounts(inputs) {
-  const tally = (key) => inputs.reduce((m, t) => { m[t[key]] = (m[t[key]] || 0) + 1; return m; }, {});
-  return { rarity: tally('rarity'), rank: tally('rank'), school: tally('school'), camp: tally('camp'), type: tally('type') };
+function riderKindOf(effect, cardType)
+{
+    if (effect.op === TOKENS.blockOp)
+    {
+        return cardType === TOKENS.attack
+            ? TOKENS.blockKind
+            : null;
+    }
+    if (effect.op === TOKENS.damageOp)
+    {
+        return cardType === TOKENS.attack
+            ? null
+            : TOKENS.damageKind;
+    }
+    return MAPS.opToRiderKind[effect.op] || null;
 }
 
-/**
- * PlanCardPool(options, {scoring, spellExposureBuildup}) -> {count, inputs, cards, targets, misses, martialToMagic, counts}: the planned targets, the generated
- * cards, the combat power each card was built to (targets[i] for cards[i]) and how many could not reach it (marked _cpMiss).
- */
-export function PlanCardPool(options = {}, { scoring = shippedScoring, spellExposureBuildup } = {}) {
-  const { count, inputs, martialToMagic } = PlanCardPoolInputs(options, { scoring });
-  const built = inputs.map((t) => GenerateCardWithTarget(t, { scoring, ...(spellExposureBuildup !== undefined ? { spellExposureBuildup } : {}) }));
-  return { count, inputs, cards: built.map((b) => b.card), targets: built.map((b) => b.cp), misses: built.filter((b) => b.miss).length, martialToMagic, counts: PoolCounts(inputs) };
+function resolveSchoolAndCampPlan({
+    options,
+    totalCount,
+    indices,
+    schoolKeys,
+    realSchoolKeys,
+    campKeys,
+    rand,
+})
+{
+    const schoolSet = sumValues(options.perSchool) > 0;
+    const campSet = sumValues(options.perCamp) > 0;
+    let schools = schoolSet
+        ? dealKeys(options.perSchool, totalCount, schoolKeys, rand)
+        : null;
+    let camps;
+    if (campSet)
+    {
+        camps = dealKeys(options.perCamp, totalCount, campKeys, rand);
+    }
+    else if (schools)
+    {
+        const martialFallback = campKeys.includes(TOKENS.martial)
+            ? TOKENS.martial
+            : campKeys[0];
+        const magicFallback = campKeys.includes(TOKENS.magic)
+            ? TOKENS.magic
+            : campKeys[0];
+        camps = schools.map(school =>
+            school === TOKENS.none
+                ? martialFallback
+                : magicFallback
+        );
+    }
+    else
+    {
+        camps = dealKeys(
+            {
+                [TOKENS.martial]: 1,
+                [TOKENS.magic]: 1,
+            },
+            totalCount,
+            campKeys,
+            rand,
+        );
+    }
+
+    let martialToMagic = 0;
+    if (schools && campSet)
+    {
+        const realCount = schools.filter(school => school !== TOKENS.none).length;
+        const martialIndices = indices.filter(index => camps[index] === TOKENS.martial);
+        const needed = realCount - (totalCount - martialIndices.length);
+        martialToMagic = Math.max(0, Math.min(martialIndices.length, needed));
+        if (campKeys.includes(TOKENS.magic))
+        {
+            for (const index of martialIndices.slice(0, martialToMagic))
+            {
+                camps[index] = TOKENS.magic;
+            }
+        }
+        else
+        {
+            martialToMagic = 0;
+        }
+        const orderedIndices = LISTS.poolCampOrder.flatMap(camp =>
+            indices.filter(index => camps[index] === camp)
+        );
+        const queuedSchools = [
+            ...schools.filter(school => school !== TOKENS.none),
+            ...schools.filter(school => school === TOKENS.none),
+        ];
+        schools = Array(totalCount);
+        orderedIndices.forEach((slotIndex, queueIndex) =>
+        {
+            schools[slotIndex] = queuedSchools[queueIndex];
+        });
+    }
+    else if (!schools)
+    {
+        const casterIndices = indices.filter(index => camps[index] !== TOKENS.martial);
+        const equalSchoolWeights = Object.fromEntries(
+            realSchoolKeys.map(school => [school, 1]),
+        );
+        const dealtSchools = realSchoolKeys.length
+            ? dealKeys(equalSchoolWeights, casterIndices.length, realSchoolKeys, rand)
+            : casterIndices.map(() => TOKENS.none);
+        schools = indices.map(() => TOKENS.none);
+        casterIndices.forEach((slotIndex, dealtIndex) =>
+        {
+            schools[slotIndex] = dealtSchools[dealtIndex];
+        });
+    }
+
+    return {
+        schools,
+        camps,
+        martialToMagic,
+    };
 }
 
-// The rider kind a Core effect would be on a generated card (null when it is the primary or not a rider).
-function riderKindOf(effect, type) {
-  switch (effect.op) {
-    case 'poiseDamage': return 'poise';
-    case 'block': return type === 'attack' ? 'block' : null;
-    case 'damage': return type === 'attack' ? null : 'damage';
-    case 'draw': return 'draw';
-    case 'heal': return 'heal';
-    case 'removeStatus': return 'cleanse';
-    case 'restoreStamina': return 'restoreSp';
-    case 'restoreMana': return 'restoreMp';
-    case 'moveEngagement': return 'move';
-    default: return null;
-  }
+/** Largest-remainder rounding: { key: weight } -> { key: whole count } summing to totalCount. */
+export function Apportion(weights, totalCount, keys = Object.keys(weights))
+{
+    const rawWeights = keys.map(key => Math.max(0, Number(weights[key]) || 0));
+    const weightTotal = rawWeights.reduce((total, value) => total + value, 0);
+    const shares = weightTotal > 0
+        ? rawWeights.map(value => (value * totalCount) / weightTotal)
+        : keys.map(() => totalCount / keys.length);
+    const rounded = shares.map(Math.floor);
+    let remainder = totalCount - rounded.reduce((total, value) => total + value, 0);
+    const order = shares
+        .map((value, index) => [value - Math.floor(value), index])
+        .sort((first, second) => second[0] - first[0] || first[1] - second[1]);
+    for (
+        let cursor = 0;
+        remainder > 0 && keys.length;
+        cursor = (cursor + 1) % order.length, remainder--
+    )
+    {
+        rounded[order[cursor][1]]++;
+    }
+    return Object.fromEntries(keys.map((key, index) => [key, rounded[index]]));
 }
 
-const percentOf = (counts, keys) => NormalisePercent(counts, keys);
+/** Scales a group's weights into whole percentages summing to 100. */
+export function NormalisePercent(weights, keys = Object.keys(weights))
+{
+    return Apportion(weights, TUNING.percentScale, keys);
+}
 
-/**
- * MeasurePoolShape(cards, {rankOf, scoring}) -> pool options shaped like the given cards (the modal's defaults are today's Core pool).
- * `rankOf(card)` gives a card's rank (Score Studio passes its own score).
- */
-export function MeasurePoolShape(cards, { rankOf, scoring = shippedScoring } = {}) {
-  const count = (fn, keys, list = cards) => { const m = Object.fromEntries(keys.map((k) => [k, 0])); for (const c of list) { const k = fn(c); if (k in m) m[k]++; } return m; };
-  const tags = (c) => c.tags || [];
-  const isMagic = (c) => tags(c).includes('camp:spell');
-  const isHybrid = (c) => !isMagic(c) && Number(c.magicShare) > 0;
-  const campOf = (c) => (isMagic(c) ? 'magic' : isHybrid(c) ? 'hybrid' : 'martial');
-  const schoolOf = (c) => (tags(c).find((t) => t.startsWith('school:') && SCHOOLS.includes(t.slice(7))) || 'school:none').slice(7);
-  const typeOf = (c) => {
-    for (const k of ['smash', 'sweep', 'counter', 'defend']) if (tags(c).includes(`maneuver:${k}`)) return k;
-    return c.type === 'attack' ? 'attack' : 'skill';
-  };
-  const attacks = cards.filter((c) => c.type === 'attack');
-  const rangeOf = (c) => {
-    const t = tags(c).find((x) => x === 'range:melee' || x === 'range:reach');
-    return t ? t.slice(6) : isMagic(c) ? 'reach' : 'melee';
-  };
-  const effectCount = (c) => String(Math.min(3, Math.max(1, new Set((c.effects || []).filter((e) => !['loseHp', 'discard'].includes(e.op)).map((e) => (e.op === 'applyStatus' ? `s:${e.status}` : e.op))).size)));
-  const riders = new Set(), statuses = new Set(), keywords = new Set();
-  for (const c of cards) for (const e of c.effects || []) {
-    const r = riderKindOf(e, c.type); if (r) riders.add(r);
-    if (e.op === 'applyStatus' && scoring.statuses[e.status] && typeof e.stacks === 'number') statuses.add(e.status);
-  }
-  for (const c of cards) for (const k of c.keywords || []) if (KEYWORDS.includes(k)) keywords.add(k);
-  const pct = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
-  const sweepless = attacks.filter((c) => typeOf(c) !== 'sweep');
-  const rankKeys = Array.from({ length: scoring.rank.maxRank + 1 }, (_, k) => String(k));
-  return {
-    total: cards.length,
-    perSchool: count(schoolOf, SCHOOLS),
-    perCamp: count(campOf, CAMPS),
-    rarity: percentOf(count((c) => c.rarity, RARITIES), RARITIES),
-    rank: percentOf(count((c) => String(rankOf ? rankOf(c) : 0), rankKeys), rankKeys),
-    sp: percentOf(count((card) => costBucketOf(card), COSTS), COSTS),
-    mp: percentOf(count((c) => String(Math.min(3, Math.max(0, Number(c.manaCost) || 0))), COSTS, cards.filter((c) => campOf(c) !== 'martial')), COSTS), // magic and hybrid cards
-    type: percentOf(count(typeOf, CARD_TYPES), CARD_TYPES),
-    range: percentOf(Object.fromEntries(RANGES.map((r) => [r, attacks.filter((c) => !tags(c).includes('targeting:area') && rangeOf(c) === r).length])), RANGES),
-    effects: percentOf(count(effectCount, EFFECT_COUNTS), EFFECT_COUNTS),
-    allowedEffects: RIDER_EFFECTS.filter((k) => riders.has(k)),
-    allowedStatuses: Object.keys(scoring.statuses).filter((s) => statuses.has(s)),
-    allowedKeywords: KEYWORDS.filter((k) => keywords.has(k)),
-    keywordOdds: pct(cards.filter((c) => (c.keywords || []).some((k) => KEYWORDS.includes(k))).length, cards.length),
-    drawbackOdds: pct(cards.filter((c) => (c.effects || []).some((e) => e.op === 'loseHp')).length, cards.length),
-    areaOdds: pct(sweepless.filter((c) => tags(c).includes('targeting:area')).length, sweepless.length),
-    seed: 1,
-    cls: 'colorless',
-  };
+function costExcess(input, scoring, allowedSchools)
+{
+    const maxCp = RankBand(input.rank, scoring).max;
+    return Math.max(0, MinPlainCp(input, { scoring, allowedSchools }) - maxCp);
+}
+
+function canSwapCostFields(first, second, fields)
+{
+    const needsCaster = fields.some(field => CASTER_COST_FIELD_SET.has(field));
+    if (needsCaster && (first.camp === TOKENS.martial || second.camp === TOKENS.martial))
+    {
+        return false;
+    }
+    return fields.some(field => first[field] !== second[field]);
+}
+
+function swapCostFields(first, second, fields)
+{
+    for (const field of fields)
+    {
+        const saved = first[field];
+        first[field] = second[field];
+        second[field] = saved;
+    }
+}
+
+function trySwapCostFields(first, second, fields, scoring, allowedSchools, requireZero)
+{
+    if (!canSwapCostFields(first, second, fields))
+    {
+        return false;
+    }
+    const before = costExcess(first, scoring, allowedSchools)
+        + costExcess(second, scoring, allowedSchools);
+    swapCostFields(first, second, fields);
+    const firstAfter = costExcess(first, scoring, allowedSchools);
+    const secondAfter = costExcess(second, scoring, allowedSchools);
+    const accepted = requireZero
+        ? firstAfter === 0 && secondAfter === 0
+        : firstAfter + secondAfter < before;
+    if (accepted)
+    {
+        return true;
+    }
+    swapCostFields(first, second, fields);
+    return false;
+}
+
+function matchSingleCardCosts(inputs, index, scoring, allowedSchools)
+{
+    const current = inputs[index];
+    const singleFieldGroups = LISTS.poolCostFields.map(field => [field]);
+    const exactGroups = LISTS.poolCostFields.length > 1
+        ? [...singleFieldGroups, LISTS.poolCostFields]
+        : singleFieldGroups;
+    for (const fields of exactGroups)
+    {
+        for (let other = 0; other < inputs.length; other++)
+        {
+            if (
+                other !== index
+                && trySwapCostFields(current, inputs[other], fields, scoring, allowedSchools, true)
+            )
+            {
+                return true;
+            }
+        }
+    }
+    for (const fields of singleFieldGroups)
+    {
+        for (let other = 0; other < inputs.length; other++)
+        {
+            if (
+                other !== index
+                && trySwapCostFields(current, inputs[other], fields, scoring, allowedSchools, false)
+            )
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Re-pairs already-dealt cost slots across cards (caster-only costs among casters) so low-cost
+// slots land on cards whose rank, rarity and tags can fit them without raising costs.
+function matchCostSlots(inputs, scoring, allowedSchools)
+{
+    for (let pass = 0; pass < TUNING.poolCostMatchPasses; pass++)
+    {
+        let changed = false;
+        for (let index = 0; index < inputs.length; index++)
+        {
+            if (costExcess(inputs[index], scoring, allowedSchools) === 0)
+            {
+                continue;
+            }
+            if (matchSingleCardCosts(inputs, index, scoring, allowedSchools))
+            {
+                changed = true;
+            }
+        }
+        if (!changed)
+        {
+            break;
+        }
+    }
+}
+
+/** Plans deterministic GenerateCard targets from pool priorities and active tag lists. */
+export function PlanCardPoolInputs(
+    options = {},
+    {
+        scoring = shippedScoring,
+        allowedSchools = null,
+        allowedCamps = null,
+        allowedTypes = null,
+        allowedRanges = null,
+        allowedKeywords = null,
+        allowArea = true,
+    } = {},
+)
+{
+    const seed = options.seed ?? TUNING.defaultSeed;
+    const rand = SeededRandom(`${TOKENS.poolSeedTag}${TOKENS.seedSeparator}${seed}`);
+    const schoolKeys = Array.isArray(allowedSchools) && allowedSchools.length
+        ? (allowedSchools.includes(TOKENS.none)
+            ? allowedSchools
+            : [...allowedSchools, TOKENS.none])
+        : SCHOOLS;
+    const realSchoolKeys = schoolKeys.filter(school => school !== TOKENS.none);
+    const campKeys = Array.isArray(allowedCamps) && allowedCamps.length
+        ? allowedCamps
+        : CAMPS;
+    const typeKeys = Array.isArray(allowedTypes) && allowedTypes.length
+        ? allowedTypes
+        : CARD_TYPES;
+    const rangeKeys = Array.isArray(allowedRanges) && allowedRanges.length
+        ? allowedRanges
+        : RANGES;
+    const keywordKeys = Array.isArray(allowedKeywords)
+        ? allowedKeywords
+        : KEYWORDS;
+
+    const schoolSum = sumValues(options.perSchool);
+    const totalCount = schoolSum > 0
+        ? Math.round(schoolSum)
+        : Math.max(0, Math.round(Number(options.total) || 0));
+    const indices = [...Array(totalCount).keys()];
+
+    const {
+        schools,
+        camps,
+        martialToMagic,
+    } = resolveSchoolAndCampPlan({
+        options,
+        totalCount,
+        indices,
+        schoolKeys,
+        realSchoolKeys,
+        campKeys,
+        rand,
+    });
+
+    const maxRank = scoring.rank.maxRank;
+    const rankKeys = Object.keys(options.rank || DEFAULT_WEIGHTS_BY_ZERO_RANK)
+        .filter(key =>
+            Number.isInteger(Number(key))
+            && Number(key) >= 0
+            && Number(key) <= maxRank
+        );
+    const activeRankKeys = rankKeys.length
+        ? rankKeys
+        : [TOKENS.zeroRankKey];
+    const rarities = dealKeys(options.rarity, totalCount, RARITIES, rand);
+    const ranks = dealKeys(options.rank, totalCount, activeRankKeys, rand).map(Number);
+    const types = dealKeys(options.type, totalCount, typeKeys, rand);
+    const staminaCosts = dealKeys(options.sp, totalCount, COSTS, rand).map(Number);
+    const effectCounts = dealKeys(options.effects, totalCount, EFFECT_COUNTS, rand).map(Number);
+
+    const casterIndices = indices.filter(index => camps[index] !== TOKENS.martial);
+    const dealtMana = dealKeys(options.mp, casterIndices.length, COSTS, rand).map(Number);
+    const manaCosts = indices.map(() => 0);
+    casterIndices.forEach((slotIndex, manaIndex) =>
+    {
+        manaCosts[slotIndex] = dealtMana[manaIndex];
+    });
+
+    const attackIndices = indices.filter(index =>
+        ATTACK_TYPE_SET.has(types[index])
+        && !(camps[index] === TOKENS.magic && types[index] === TOKENS.counter)
+    );
+    const areaEligible = attackIndices.filter(index => types[index] !== TOKENS.sweep);
+    const areaSet = allowArea
+        ? chooseShare(areaEligible, options.areaOdds, rand)
+        : new Set();
+    const singleTargetAttacks = areaEligible.filter(index => !areaSet.has(index));
+    const dealtRanges = rangeKeys.length
+        ? dealKeys(options.range, singleTargetAttacks.length, rangeKeys, rand)
+        : [];
+    const ranges = indices.map(() => undefined);
+    singleTargetAttacks.forEach((slotIndex, rangeIndex) =>
+    {
+        ranges[slotIndex] = dealtRanges[rangeIndex];
+    });
+
+    const keywordList = (options.allowedKeywords || [TOKENS.defaultKeyword])
+        .filter(keyword => keywordKeys.includes(keyword));
+    const keyedSet = keywordList.length
+        ? chooseShare(indices, options.keywordOdds, rand)
+        : new Set();
+    const drawbackSet = chooseShare(indices, options.drawbackOdds, rand);
+    const allowedEffects = (options.allowedEffects || RIDER_EFFECTS)
+        .filter(effectId => RIDER_EFFECTS.includes(effectId));
+    const allowedStatuses = (options.allowedStatuses || [])
+        .filter(statusId => Boolean(scoring.statuses[statusId]));
+
+    const inputs = indices.map(index => ({
+        rarity: rarities[index],
+        rank: ranks[index],
+        cls: options.cls || TOKENS.colorless,
+        camp: camps[index],
+        type: types[index],
+        school: schools[index],
+        ...(ranges[index]
+            ? { range: ranges[index] }
+            : {}),
+        sp: staminaCosts[index],
+        mp: manaCosts[index],
+        effects: effectCounts[index],
+        allowedEffects,
+        allowedStatuses,
+        ...(keyedSet.has(index)
+            ? { keyword: keywordList[Math.floor(rand() * keywordList.length)] }
+            : {}),
+        drawback: drawbackSet.has(index),
+        area: areaSet.has(index),
+        seed: `${seed}${TOKENS.idSeparator}${index + 1}`,
+    }));
+
+    matchCostSlots(inputs, scoring, allowedSchools);
+
+    return {
+        count: totalCount,
+        inputs,
+        martialToMagic,
+    };
+}
+
+/** Counts of a planned pool by rarity, rank, school, camp, and type. */
+export function PoolCounts(inputs)
+{
+    const tally = field =>
+        inputs.reduce((counts, entry) =>
+        {
+            const value = entry[field];
+            counts[value] = (counts[value] || 0) + 1;
+            return counts;
+        }, {});
+    return Object.fromEntries(
+        LISTS.poolCountFields.map(field => [field, tally(field)]),
+    );
+}
+
+/** Plans and generates a whole card pool with target CPs, miss counts, and summary tallies. */
+export function PlanCardPool(
+    options = {},
+    {
+        scoring = shippedScoring,
+        spellExposureBuildup,
+        allowedSchools = null,
+        allowedCamps = null,
+        allowedTypes = null,
+        allowedRanges = null,
+        allowedKeywords = null,
+        allowArea = true,
+    } = {},
+)
+{
+    const {
+        count,
+        inputs,
+        martialToMagic,
+    } = PlanCardPoolInputs(options, {
+        scoring,
+        allowedSchools,
+        allowedCamps,
+        allowedTypes,
+        allowedRanges,
+        allowedKeywords,
+        allowArea,
+    });
+    const built = inputs.map(target => GenerateCardWithTarget(target, {
+        scoring,
+        ...(spellExposureBuildup !== undefined
+            ? { spellExposureBuildup }
+            : {}),
+        ...(allowedSchools
+            ? { allowedSchools }
+            : {}),
+    }));
+    return {
+        count,
+        inputs,
+        cards: built.map(entry => entry.card),
+        targets: built.map(entry => entry.cp),
+        misses: built.filter(entry => entry.miss).length,
+        martialToMagic,
+        counts: PoolCounts(inputs),
+    };
+}
+
+/** Measures an existing card list into default pool-planner options shaped like those cards. */
+export function MeasurePoolShape(
+    cards,
+    {
+        rankOf,
+        scoring = shippedScoring,
+        schools = SCHOOLS,
+        camps = CAMPS,
+        types = CARD_TYPES,
+        ranges = RANGES,
+        effects = RIDER_EFFECTS,
+        statuses: allowedStatuses = null,
+        keywords: allowedKeywords = KEYWORDS,
+    } = {},
+)
+{
+    const schoolKeys = Array.isArray(schools) && schools.length
+        ? schools
+        : SCHOOLS;
+    const campKeys = Array.isArray(camps) && camps.length
+        ? camps
+        : CAMPS;
+    const typeKeys = Array.isArray(types) && types.length
+        ? types
+        : CARD_TYPES;
+    const rangeKeys = Array.isArray(ranges) && ranges.length
+        ? ranges
+        : RANGES;
+    const effectKeys = Array.isArray(effects)
+        ? effects
+        : RIDER_EFFECTS;
+    const statusKeys = Array.isArray(allowedStatuses)
+        ? allowedStatuses
+        : Object.keys(scoring.statuses);
+    const keywordKeys = Array.isArray(allowedKeywords)
+        ? allowedKeywords
+        : KEYWORDS;
+
+    const countBy = (reader, keys, list = cards) =>
+    {
+        const map = Object.fromEntries(keys.map(key => [key, 0]));
+        for (const card of list)
+        {
+            const key = reader(card);
+            if (key in map)
+            {
+                map[key]++;
+            }
+        }
+        return map;
+    };
+    const cardTags = card => card.tags || [];
+    const isMagic = card => cardTags(card).includes(TAGS.spellCamp);
+    const isHybrid = card => !isMagic(card) && Number(card.magicShare) > 0;
+    const campOf = card => (
+        isMagic(card)
+            ? TOKENS.magic
+            : (isHybrid(card)
+                ? TOKENS.hybrid
+                : TOKENS.martial)
+    );
+    const schoolPrefixLength = PREFIXES.school.length;
+    const defaultSchoolTag = `${PREFIXES.school}${TOKENS.none}`;
+    const schoolOf = card =>
+    {
+        const match = cardTags(card).find(tag =>
+            tag.startsWith(PREFIXES.school) && schoolKeys.includes(tag.slice(schoolPrefixLength))
+        );
+        return (match || defaultSchoolTag).slice(schoolPrefixLength);
+    };
+    const typeOf = card =>
+    {
+        for (const maneuver of LISTS.poolSpecialManeuvers)
+        {
+            if (cardTags(card).includes(`${PREFIXES.maneuver}${maneuver}`))
+            {
+                return maneuver;
+            }
+        }
+        return card.type === TOKENS.attack
+            ? TOKENS.attack
+            : TOKENS.skill;
+    };
+    const attacks = cards.filter(card => card.type === TOKENS.attack);
+    const rangePrefixLength = PREFIXES.range.length;
+    const rangeOf = card =>
+    {
+        const match = cardTags(card).find(tag =>
+            tag === TAGS.rangeMelee || tag === TAGS.rangeReach
+        );
+        if (match)
+        {
+            return match.slice(rangePrefixLength);
+        }
+        return isMagic(card)
+            ? TOKENS.reachRange
+            : TOKENS.meleeRange;
+    };
+    const effectCountOf = card =>
+    {
+        const distinct = new Set(
+            (card.effects || [])
+                .filter(effect => !EXCLUDED_EFFECT_OP_SET.has(effect.op))
+                .map(effect =>
+                    effect.op === TOKENS.applyStatusOp
+                        ? `${TOKENS.statusCountPrefix}${effect.status}`
+                        : effect.op
+                ),
+        );
+        const clamped = Math.min(MAX_EFFECT_COUNT, Math.max(MIN_EFFECT_COUNT, distinct.size));
+        return String(clamped);
+    };
+
+    const seenRiders = new Set();
+    const seenStatuses = new Set();
+    const seenKeywords = new Set();
+    for (const card of cards)
+    {
+        for (const effect of card.effects || [])
+        {
+            const rider = riderKindOf(effect, card.type);
+            if (rider)
+            {
+                seenRiders.add(rider);
+            }
+            if (
+                effect.op === TOKENS.applyStatusOp
+                && scoring.statuses[effect.status]
+                && Number.isFinite(effect.stacks)
+            )
+            {
+                seenStatuses.add(effect.status);
+            }
+        }
+        for (const keyword of card.keywords || [])
+        {
+            if (keywordKeys.includes(keyword))
+            {
+                seenKeywords.add(keyword);
+            }
+        }
+    }
+
+    const percentShare = (part, whole) => (
+        whole
+            ? Math.round((TUNING.percentScale * part) / whole)
+            : 0
+    );
+    const sweeplessAttacks = attacks.filter(card => typeOf(card) !== TOKENS.sweep);
+    const rankKeys = Array.from(
+        { length: scoring.rank.maxRank + 1 },
+        (_, rank) => String(rank),
+    );
+    const casterCards = cards.filter(card => campOf(card) !== TOKENS.martial);
+    const rangeCounts = Object.fromEntries(
+        rangeKeys.map(range => [
+            range,
+            attacks.filter(card =>
+                !cardTags(card).includes(TAGS.targetingArea) && rangeOf(card) === range
+            ).length,
+        ]),
+    );
+
+    return {
+        total: cards.length,
+        perSchool: countBy(schoolOf, schoolKeys),
+        perCamp: countBy(campOf, campKeys),
+        rarity: NormalisePercent(countBy(card => card.rarity, RARITIES), RARITIES),
+        rank: NormalisePercent(
+            countBy(card => String(rankOf ? rankOf(card) : 0), rankKeys),
+            rankKeys,
+        ),
+        sp: NormalisePercent(countBy(costBucketOf, COSTS), COSTS),
+        mp: NormalisePercent(
+            countBy(
+                card => String(Math.min(HIGHEST_COST_BUCKET, Math.max(0, Number(card.manaCost) || 0))),
+                COSTS,
+                casterCards,
+            ),
+            COSTS,
+        ),
+        type: NormalisePercent(countBy(typeOf, typeKeys), typeKeys),
+        range: NormalisePercent(rangeCounts, rangeKeys),
+        effects: NormalisePercent(countBy(effectCountOf, EFFECT_COUNTS), EFFECT_COUNTS),
+        allowedEffects: effectKeys.filter(effectId => seenRiders.has(effectId)),
+        allowedStatuses: statusKeys.filter(statusId => seenStatuses.has(statusId)),
+        allowedKeywords: keywordKeys.filter(keyword => seenKeywords.has(keyword)),
+        keywordOdds: percentShare(
+            cards.filter(card =>
+                (card.keywords || []).some(keyword => keywordKeys.includes(keyword))
+            ).length,
+            cards.length,
+        ),
+        drawbackOdds: percentShare(
+            cards.filter(card =>
+                (card.effects || []).some(effect => effect.op === TOKENS.loseHpOp)
+            ).length,
+            cards.length,
+        ),
+        areaOdds: percentShare(
+            sweeplessAttacks.filter(card => cardTags(card).includes(TAGS.targetingArea)).length,
+            sweeplessAttacks.length,
+        ),
+        seed: TUNING.defaultSeed,
+        cls: TOKENS.colorless,
+    };
 }
