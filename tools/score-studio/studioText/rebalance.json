@@ -88,13 +88,16 @@
     "poolHelp": "Pool mode can generate or trim entries using the Advanced quotas.",
     "stale": "Settings changed. Rebalance again before applying.",
     "invalid": "{count} previews cannot meet these constraints. Adjust settings or revert those entries.",
+    "partialStaged": "{count} staged changes ready; {skipped} cannot meet constraints and will stay unchanged.",
+    "applyValid": "Apply {count} valid",
     "staged": "{count} staged changes. Apply changes to update the draft.",
     "ready": "Choose settings, then Rebalance to preview changes.",
     "noEntries": "No entries in this scope.",
     "previewFailed": "Preview could not render: {message}",
     "runFailed": "Rebalance failed: {message}",
     "poolUpdated": "Pool quota preview updated. Apply pool changes commits the Advanced settings.",
-    "applied": "Applied {count} {target} changes."
+    "applied": "Applied {count} {target} changes.",
+    "appliedPartial": "Applied {count} {target} changes ({skipped} unchanged)."
   },
   "diff": {
     "$note": "The Changes list: one line per changed metric, cost, effect number or field.",

@@ -188,3 +188,29 @@ test('only completed explicit mobile previews reveal results, respecting reduced
     assert.equal(scrolls.length, 2, 'cancelled results do not scroll');
   } finally { f.restore(); }
 });
+
+test('multi-card batch with some infeasible cards enables Apply for valid entries and leaves infeasible cards unchanged', async () => {
+  const f = fixture({ ids: ['a', 'b'] });
+  try {
+    // Give card 'b' a status locked at Rank 1 so it cannot meet constraints while 'a' succeeds.
+    f.state.cards[1].tags = ['camp:spell', 'source:spell', 'maneuver:casting', 'school:divine'];
+    f.state.cards[1].rarity = 'common';
+    const before = structuredClone(f.state);
+    await f.ui.open();
+    f.doc.getElementById('rebal-target-rank').value = REACHABLE_CARD_RANK;
+    await f.ui.run();
+    assert.equal(f.ui.getSession().invalidCandidates.length, 1);
+    assert.equal(f.ui.getSession().canApply, false);
+    assert.equal(f.ui.getSession().canApplyValid, true);
+    assert.equal(f.doc.getElementById('btn-rebal-apply').disabled, false);
+    assert.match(f.doc.getElementById('btn-rebal-apply').textContent, /Apply 1 valid/);
+    assert.match(f.doc.getElementById('rebal-status').textContent, /1 staged changes ready; 1 cannot meet constraints/);
+    f.ui.apply();
+    assert.equal(f.calls.undos.length, 1);
+    assert.deepEqual(f.calls.hookSnapshots, [{ id: 'a', undos: 1 }]);
+    assert.notDeepEqual(f.state.cards[0], before.cards[0]);
+    assert.deepEqual(f.state.cards[1], before.cards[1]);
+    assert.deepEqual(f.state.cards[2], before.cards[2]);
+    assert.equal(f.dialog.open, false);
+  } finally { f.restore(); }
+});

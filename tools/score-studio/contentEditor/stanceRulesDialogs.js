@@ -1,7 +1,14 @@
-// The modals of the Stance rules section: edit one stance, confirm a delete, copy weights between
-// stances, and save selected stances as a template. Confirmations are modals, never inline.
+// The modals of the Stance rules section: create/edit a stance or tag (with live kind
+// switching, searchable pickers, and card-constructor triggers), confirm deletes, copy
+// weights, save local templates, and save/delete named stance ruleset presets.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { UniqueStanceId } from '../../../src/model/stanceList.js';
+import {
+    BonusRowPicker,
+    CombatEffectsEditor,
+    RelatedTagsEditor,
+    StanceTriggersEditor,
+} from './stanceEntryEditors.js';
 import {
     Button,
     El,
@@ -17,8 +24,32 @@ const NAME_SEPARATOR = ', ';
 const LIST_FIELD_TYPE = 'list';
 const BOOLEAN_FIELD_TYPE = 'boolean';
 const SELECT_FIELD_TYPE = 'select';
+const BONUS_ROW_FIELD_TYPE = 'bonusRow';
+const TAG_CHIPS_FIELD_TYPE = 'tagChips';
+const COMBAT_EFFECTS_FIELD_TYPE = 'combatEffects';
+const TRIGGERS_FIELD_TYPE = 'triggers';
 const STANCE_LIST_SOURCE = 'stances';
 const EMPTY_OPTION = '';
+const KIND_PATH = 'kind';
+const ID_PATH = 'id';
+const NAME_PATH = 'name';
+const MANEUVER_PATH = 'maneuver';
+const KIND_TAG = 'tag';
+const NON_ALNUM = /[^a-zA-Z0-9]+/g;
+
+function slugOf(name)
+{
+    const words = String(name || '').trim().split(NON_ALNUM).filter(Boolean);
+    if (!words.length)
+    {
+        return '';
+    }
+    return words
+        .map((word, index) => index === 0
+            ? word.toLowerCase()
+            : `${word[0].toUpperCase()}${word.slice(1).toLowerCase()}`)
+        .join('');
+}
 
 export class StanceRulesDialogs
 {
@@ -63,9 +94,9 @@ export class StanceRulesDialogs
         return El('div', { className: this.classes.dialogActions }, buttons);
     }
 
-    Field(label, control)
+    Field(label, control, hint = '')
     {
-        return El('label', { className: this.classes.field }, [
+        return El('label', { className: this.classes.field, title: hint }, [
             El('span', {
                 className: this.classes.fieldLabel,
                 text: label,
@@ -92,6 +123,71 @@ export class StanceRulesDialogs
         const confirm = Button(this.text.deleteConfirm, this.classes.button, () =>
         {
             this.model.Remove(ids);
+            dialog.close();
+            this.onChange();
+        });
+        const cancel = Button(this.text.cancel, this.classes.button, () => dialog.close());
+        dialog.append(this.Actions([
+            cancel,
+            confirm,
+        ]));
+    }
+
+    SavePreset()
+    {
+        const presets = this.model.Presets();
+        const activeId = this.model.ActivePresetId();
+        const defaultName = activeId
+            ? presets[activeId]?.name || activeId
+            : FillTemplate(this.text.presetDefaultName, {
+                count: Object.keys(presets).length + 1,
+            });
+        const nameInput = El('input', {
+            className: this.classes.control,
+            attributes: {
+                type: TEXT_TYPE,
+                placeholder: this.text.presetNamePlaceholder,
+            },
+        });
+        nameInput.value = defaultName;
+        const problem = El('div', { className: this.classes.problem });
+        const dialog = this.Open([
+            El('h3', { text: this.text.presetTitle }),
+            this.Field(this.text.presetName, nameInput),
+            problem,
+        ]);
+        const save = Button(this.text.presetSave, this.classes.primaryButton, () =>
+        {
+            const name = nameInput.value.trim();
+            if (!name)
+            {
+                problem.textContent = this.text.presetNeedName;
+                return;
+            }
+            const overwriteId = activeId && presets[activeId]?.name === name
+                ? activeId
+                : '';
+            this.model.SavePreset(name, overwriteId);
+            dialog.close();
+            this.onChange();
+        });
+        const cancel = Button(this.text.cancel, this.classes.button, () => dialog.close());
+        dialog.append(this.Actions([
+            cancel,
+            save,
+        ]));
+    }
+
+    ConfirmDeletePreset(presetId, presetName)
+    {
+        const body = FillTemplate(this.text.presetDeleteBody, { name: presetName });
+        const dialog = this.Open([
+            El('h3', { text: this.text.presetDeleteTitle }),
+            El('p', { text: body }),
+        ]);
+        const confirm = Button(this.text.deleteConfirm, this.classes.button, () =>
+        {
+            this.model.DeletePreset(presetId);
             dialog.close();
             this.onChange();
         });
@@ -208,7 +304,10 @@ export class StanceRulesDialogs
 
     SaveTemplate(list, ids)
     {
-        const nameInput = El('input', { attributes: { type: TEXT_TYPE } });
+        const nameInput = El('input', {
+            className: this.classes.control,
+            attributes: { type: TEXT_TYPE },
+        });
         nameInput.value = `${this.settings.template.namePrefix} ${this.TemplateNames().length + 1}`;
         const dialog = this.Open([
             El('h3', { text: this.text.templateTitle }),
@@ -245,7 +344,7 @@ export class StanceRulesDialogs
                 id: UniqueStanceId(list, entry.id),
             };
             delete copy.maneuver;
-            if (copy.kind === 'tag')
+            if (copy.kind === KIND_TAG)
             {
                 copy.enabled = false;
             }
@@ -253,6 +352,30 @@ export class StanceRulesDialogs
         }
         this.model.SetList(list);
         this.onChange();
+    }
+
+    CreateEntry(kind)
+    {
+        const list = this.model.List();
+        const isTag = kind === KIND_TAG;
+        const base = structuredClone(isTag
+            ? this.settings.newTagEntry
+            : this.settings.newEntry);
+        const id = UniqueStanceId(list, base.idPrefix);
+        delete base.idPrefix;
+        const draft = {
+            ...base,
+            id,
+            name: isTag
+                ? this.text.newTagName
+                : this.text.newName,
+            ...(isTag ? { maneuver: id } : {}),
+        };
+        this.OpenEntryModal(draft, {
+            list,
+            isNew: true,
+            originalId: null,
+        });
     }
 
     EditStance(id)
@@ -263,25 +386,112 @@ export class StanceRulesDialogs
         {
             return;
         }
-        const draft = structuredClone(entry);
-        const readers = [];
-        const visible = this.fields.fields.filter(field =>
-            !field.kinds || field.kinds.includes(entry.kind));
-        const rows = visible.map(field => this.FieldRow(
-            field,
-            draft,
+        this.OpenEntryModal(structuredClone(entry), {
             list,
-            readers,
-        ));
-        const dialog = this.Open([
-            El('h3', { text: entry.name || entry.id }),
-            ...rows,
-            ...this.BonusRows(draft),
-        ]);
-        const done = Button(this.text.close, this.classes.button, () =>
+            isNew: false,
+            originalId: id,
+        });
+    }
+
+    OpenEntryModal(
+        draft,
         {
-            readers.forEach(read => read());
-            this.model.UpdateEntry(id, draft);
+            list,
+            isNew,
+            originalId,
+        },
+    )
+    {
+        const baseReaders = [];
+        let kindReaders = [];
+        const kindHost = El('div', { className: this.classes.kindHost });
+        const bonusesHost = El('div', { className: this.classes.bonusesHost });
+        const problem = El('div', { className: this.classes.problem });
+        const controlsByPath = new Map();
+        const refreshKindFields = () =>
+        {
+            kindReaders = [];
+            const kindFields = this.fields.fields.filter(field =>
+                Array.isArray(field.kinds) && field.kinds.includes(draft.kind));
+            const nodes = kindFields.map(field => this.FieldNode(
+                field,
+                draft,
+                list,
+                kindReaders,
+                refreshKindFields,
+                refreshBonuses,
+                controlsByPath,
+            ));
+            kindHost.replaceChildren(...nodes);
+        };
+        const refreshBonuses = () =>
+        {
+            bonusesHost.replaceChildren(...this.BonusRows(draft));
+        };
+        const sharedFields = this.fields.fields.filter(field => !field.kinds);
+        const headerNodes = [];
+        const tailNodes = [];
+        const specialTypes = new Set([
+            TAG_CHIPS_FIELD_TYPE,
+            COMBAT_EFFECTS_FIELD_TYPE,
+            TRIGGERS_FIELD_TYPE,
+        ]);
+        for (const field of sharedFields)
+        {
+            const node = this.FieldNode(
+                field,
+                draft,
+                list,
+                baseReaders,
+                refreshKindFields,
+                refreshBonuses,
+                controlsByPath,
+            );
+            if (specialTypes.has(field.type))
+            {
+                tailNodes.push(node);
+            }
+            else
+            {
+                headerNodes.push(node);
+            }
+        }
+        if (isNew)
+        {
+            this.WireAutoSlug(controlsByPath, draft, list);
+        }
+        refreshKindFields();
+        refreshBonuses();
+        const heading = isNew
+            ? this.text.newModalTitle
+            : (draft.name || draft.id);
+        const dialog = this.Open([
+            El('h3', { text: heading }),
+            ...headerNodes,
+            kindHost,
+            bonusesHost,
+            ...tailNodes,
+            problem,
+        ]);
+        const done = Button(this.text.close, this.classes.primaryButton, () =>
+        {
+            baseReaders.forEach(read => read());
+            kindReaders.forEach(read => read());
+            const error = this.ValidateEntry(draft, list, originalId);
+            if (error)
+            {
+                problem.textContent = error;
+                return;
+            }
+            this.CleanEntry(draft);
+            if (isNew)
+            {
+                this.model.AddEntry(draft);
+            }
+            else
+            {
+                this.model.UpdateEntry(originalId, draft);
+            }
             this.CommitBonuses(draft);
             dialog.close();
             this.onChange();
@@ -293,20 +503,141 @@ export class StanceRulesDialogs
         ]));
     }
 
-    FieldRow(
+    WireAutoSlug(controlsByPath, draft, list)
+    {
+        const nameInput = controlsByPath.get(NAME_PATH);
+        const idInput = controlsByPath.get(ID_PATH);
+        if (!nameInput || !idInput)
+        {
+            return;
+        }
+        let idTouched = false;
+        idInput.addEventListener('input', () =>
+        {
+            idTouched = true;
+        });
+        nameInput.addEventListener('input', () =>
+        {
+            if (idTouched)
+            {
+                return;
+            }
+            const slug = slugOf(nameInput.value);
+            if (!slug)
+            {
+                return;
+            }
+            const nextId = UniqueStanceId(list, slug);
+            idInput.value = nextId;
+            draft.id = nextId;
+            const maneuverInput = controlsByPath.get(MANEUVER_PATH);
+            if (draft.kind === KIND_TAG && maneuverInput && !maneuverInput.dataset.touched)
+            {
+                maneuverInput.value = nextId;
+                draft.maneuver = nextId;
+            }
+        });
+    }
+
+    ValidateEntry(draft, list, originalId)
+    {
+        const id = String(draft.id || '').trim();
+        draft.id = id;
+        if (!id)
+        {
+            return this.text.errorEmptyId;
+        }
+        const pattern = new RegExp(this.fields.idPattern || '^[a-z][a-zA-Z0-9]*$');
+        if (!pattern.test(id))
+        {
+            return FillTemplate(this.text.errorBadId, { id });
+        }
+        const duplicate = list.some(entry => entry.id === id && entry.id !== originalId);
+        if (duplicate)
+        {
+            return FillTemplate(this.text.errorDuplicateId, { id });
+        }
+        return null;
+    }
+
+    CleanEntry(draft)
+    {
+        if (draft.kind === KIND_TAG)
+        {
+            delete draft.neutral;
+            delete draft.beats;
+            draft.maneuver = String(draft.maneuver || draft.id).trim();
+        }
+        else
+        {
+            delete draft.maneuver;
+            draft.neutral = Boolean(draft.neutral);
+            draft.beats = Array.isArray(draft.beats)
+                ? draft.beats
+                : [];
+        }
+        if (!draft.bonusKey)
+        {
+            delete draft.bonusKey;
+        }
+        if (!draft.icon)
+        {
+            delete draft.icon;
+        }
+        if (!draft.triggers?.length)
+        {
+            delete draft.triggers;
+        }
+    }
+
+    FieldNode(
         field,
         draft,
         list,
         readers,
+        onKindChange,
+        onBonusChange,
+        controlsByPath,
     )
     {
+        if (field.type === TAG_CHIPS_FIELD_TYPE)
+        {
+            return RelatedTagsEditor({
+                draft,
+                label: field.label,
+                text: this.text,
+                classes: this.classes,
+                editor: this.settings.editor,
+            });
+        }
+        if (field.type === COMBAT_EFFECTS_FIELD_TYPE)
+        {
+            return CombatEffectsEditor({
+                draft,
+                label: field.label,
+                text: this.text,
+                classes: this.classes,
+                editor: this.settings.editor,
+            });
+        }
+        if (field.type === TRIGGERS_FIELD_TYPE)
+        {
+            return StanceTriggersEditor({
+                draft,
+                text: this.text,
+                classes: this.classes,
+            });
+        }
         const control = this.FieldControl(
             field,
             draft,
             list,
             readers,
+            onKindChange,
+            onBonusChange,
+            controlsByPath,
         );
-        return this.Field(field.label, control);
+        return this.Field(field.label, control, field.hint || '');
     }
 
     FieldControl(
@@ -314,9 +645,23 @@ export class StanceRulesDialogs
         draft,
         list,
         readers,
+        onKindChange,
+        onBonusChange,
+        controlsByPath,
     )
     {
         const value = draft[field.path];
+        if (field.type === BONUS_ROW_FIELD_TYPE)
+        {
+            return BonusRowPicker({
+                draft,
+                model: this.model,
+                fields: this.fields,
+                text: this.text,
+                classes: this.classes,
+                onBonusChange,
+            });
+        }
         if (field.type === BOOLEAN_FIELD_TYPE)
         {
             const box = El('input', {
@@ -336,16 +681,16 @@ export class StanceRulesDialogs
         }
         if (field.type === SELECT_FIELD_TYPE)
         {
-            return this.SelectControl(field, draft, readers);
+            return this.SelectControl(field, draft, readers, onKindChange);
         }
         if (field.type === LIST_FIELD_TYPE && field.from === STANCE_LIST_SOURCE)
         {
             return this.StanceListControl(field, draft, list, readers);
         }
-        return this.TextControl(field, draft, readers);
+        return this.TextControl(field, draft, readers, controlsByPath);
     }
 
-    SelectControl(field, draft, readers)
+    SelectControl(field, draft, readers, onKindChange)
     {
         const words = field.optionWords || {};
         const blank = field.allowEmpty
@@ -360,6 +705,18 @@ export class StanceRulesDialogs
             ...options,
         ]);
         select.value = draft[field.path] ?? EMPTY_OPTION;
+        if (field.path === KIND_PATH)
+        {
+            select.addEventListener('change', () =>
+            {
+                draft.kind = select.value;
+                if (draft.kind === KIND_TAG && !draft.maneuver)
+                {
+                    draft.maneuver = draft.id || '';
+                }
+                onKindChange();
+            });
+        }
         readers.push(() =>
         {
             draft[field.path] = select.value || undefined;
@@ -371,7 +728,7 @@ export class StanceRulesDialogs
     StanceListControl(field, draft, list, readers)
     {
         const chosen = new Set(draft[field.path] || []);
-        const others = list.filter(other => other.kind !== 'tag' && other.id !== draft.id);
+        const others = list.filter(other => other.kind !== KIND_TAG && other.id !== draft.id);
         const boxes = others.map(other =>
         {
             const box = El('input', {
@@ -395,7 +752,7 @@ export class StanceRulesDialogs
         return El('span', { className: this.classes.radioGroup }, boxes.map(([, , row]) => row));
     }
 
-    TextControl(field, draft, readers)
+    TextControl(field, draft, readers, controlsByPath)
     {
         const isList = field.type === LIST_FIELD_TYPE;
         const input = El(isList ? 'textarea' : 'input', {
@@ -409,11 +766,20 @@ export class StanceRulesDialogs
             ? (value || []).join(LINE_BREAK)
             : (value ?? '');
         input.readOnly = Boolean(field.readOnly);
+        if (field.path === MANEUVER_PATH)
+        {
+            input.placeholder = this.text.maneuverHint;
+            input.addEventListener('input', () =>
+            {
+                input.dataset.touched = 'true';
+            });
+        }
+        controlsByPath.set(field.path, input);
         readers.push(() =>
         {
             draft[field.path] = isList
                 ? input.value.split(LINE_BREAK).map(line => line.trim()).filter(Boolean)
-                : input.value;
+                : input.value.trim();
         });
         return input;
     }
@@ -426,7 +792,10 @@ export class StanceRulesDialogs
         const skip = this.fields.bonusesSkipKeys || [];
         if (!row)
         {
-            return [El('p', { text: this.text.bonusesNone })];
+            return [El('p', {
+                className: this.classes.empty,
+                text: this.text.bonusesNone,
+            })];
         }
         const rows = Object.entries(row)
             .filter(([key]) => !skip.includes(key))
@@ -444,13 +813,17 @@ export class StanceRulesDialogs
                 return this.Field(key, input);
             });
         return [
-            El('h4', { text: this.text.bonusesTitle }),
+            El('h4', { className: this.classes.sectionTitle, text: this.text.bonusesTitle }),
             ...rows,
         ];
     }
 
     CommitBonuses(draft)
     {
+        if (!draft.bonusKey)
+        {
+            return;
+        }
         for (const [key, input] of this.bonusEdits)
         {
             const value = Number(input.value);

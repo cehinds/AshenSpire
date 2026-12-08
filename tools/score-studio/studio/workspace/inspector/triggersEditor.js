@@ -5,7 +5,7 @@
 import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
-import { StanceChoices } from '../../dynamicChoices.js';
+import { CombatStanceChoices, CombatStanceLabel } from '../../dynamicChoices.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
@@ -504,7 +504,7 @@ function handleConditionBuilder(anchor, binding, row, builderId)
     {
         pick(
             anchor,
-            StanceChoices(),
+            CombatStanceChoices(),
             null,
             (stance) => binding.edit((def) => AddConditionPredicate(def, row.index, {
                 p: spec.predicate,
@@ -652,15 +652,14 @@ function chipBodyNodes(binding, row, item)
     }
     if (inner?.p === conditionPredicates.inStance && inner.stance)
     {
-        const stances = StanceChoices();
         return [
             El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.inPrefix)),
             chipParamButton(
-                labelOf(stances, inner.stance),
+                CombatStanceLabel(inner.stance),
                 chipWord(chipUiIds.changeStanceTip),
                 (anchor) => pick(
                     anchor,
-                    stances,
+                    CombatStanceChoices(),
                     inner.stance,
                     (stance) => binding.edit(
                         (def) => UpdateIfPredicateField(def, row.index, item.position, { stance }),

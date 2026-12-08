@@ -2,6 +2,7 @@
 // Split out of validate.js; validate.js re-exports the four exported validators, so importers are unchanged.
 // Validation rules, closed sets, and message templates live in content/source/effectGrammarConfig.json.
 
+import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';
 import { validateZoneEffect } from '../../engine/cardZones.js';
 import { validateAttack } from '../combatRules.js';
 import {
@@ -63,6 +64,37 @@ const {
 } = effectGrammarConfig;
 
 const TRIGGER_FIELDS = new Set(TRIGGER_FIELDS_LIST);
+
+function collectConfiguredStanceIds(block, out)
+{
+    for (const entry of block?.stances || [])
+    {
+        if (typeof entry?.id === TYPES.string && entry.id)
+        {
+            out.add(entry.id);
+        }
+    }
+    for (const stanceId of block?.include || [])
+    {
+        if (typeof stanceId === TYPES.string && stanceId)
+        {
+            out.add(stanceId);
+        }
+    }
+}
+
+function configuredCombatStanceIds()
+{
+    const ids = new Set(effectGrammarConfig.builtinStances || []);
+    collectConfiguredStanceIds(gameProfileCatalog?.modules?.stances?.defaults?.triangle, ids);
+    for (const bundle of Object.values(gameProfileCatalog?.bundles || {}))
+    {
+        collectConfiguredStanceIds(bundle?.manifest?.modules?.stances?.settings?.triangle, ids);
+    }
+    return ids;
+}
+
+const KNOWN_COMBAT_STANCES = configuredCombatStanceIds();
 
 const ENUM_SOURCES = {
     cardTypes: CARD_TYPES,
@@ -552,7 +584,12 @@ function applyPredicateRule(rule, pred, path, vctx)
     if (rule.kind === 'registryOrList')
     {
         const list = effectGrammarConfig[rule.list];
-        if (typeof value !== TYPES.string || (!vctx.ids[rule.registry].has(value) && !list.includes(value)))
+        const knownDynamic = rule.registry === 'stances'
+            && (KNOWN_COMBAT_STANCES.has(value) || Boolean(vctx.combatStanceIds?.has(value)));
+        if (
+            typeof value !== TYPES.string
+            || (!vctx.ids[rule.registry].has(value) && !list.includes(value) && !knownDynamic)
+        )
         {
             err(fieldPath, msg(rule.messageKey, { [rule.valueToken]: value }));
         }

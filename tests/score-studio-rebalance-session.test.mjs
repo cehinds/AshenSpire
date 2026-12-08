@@ -125,11 +125,25 @@ test('an infeasible active preview blocks the entire Apply before undo or state 
   for (const failure of [{ feasible: false }, { constraintErrors: ['Unreachable CP'] }, { errors: ['Unsupported effect'] }]) {
     const source = [card('a'), card('b')], state = { cards: source }, before = structuredClone(state); let undos = 0;
     const active = session(source, { tune: (entry, settings) => ({ ...tune(entry, settings), ...(entry.id === 'b' ? failure : {}) }) });
-    await active.run(); assert.equal(active.canApply, false); assert.deepEqual(active.invalidCandidates, ['b']);
+    await active.run(); assert.equal(active.canApply, false); assert.equal(active.canApplyValid, true);
+    assert.deepEqual(active.invalidCandidates, ['b']); assert.deepEqual(active.validChangedEntries().map(e => e.id), ['a']);
     assert.throws(() => applyRebalanceSession(active, state, { pushHistory: () => undos++ }), /preview/);
     assert.equal(undos, 0); assert.deepEqual(state, before); assert.equal(state.cards, source);
     active.navigateCard(1); active.revertCurrent(); assert.equal(active.canApply, true);
   }
+});
+
+test('revertInvalid resets only infeasible cards so multi-card batches can apply valid changes', async () => {
+  const source = [card('a'), card('b'), card('c')], state = { cards: source }, originalB = source[1];
+  const active = session(source, { tune: (entry, settings) => ({ ...tune(entry, settings), ...(entry.id === 'b' ? { feasible: false, constraintErrors: ['Locked tier'] } : {}) }) });
+  await active.run(); assert.equal(active.canApply, false); assert.equal(active.canApplyValid, true);
+  assert.equal(active.revertInvalid(), 1); assert.deepEqual(active.invalidCandidates, []); assert.equal(active.canApply, true);
+  active.navigateCard(1); assert.equal(active.view().variationIndex, 0); assert.equal(active.view().variationTotal, 1);
+  let undos = 0; const result = applyRebalanceSession(active, state, { pushHistory: () => undos++ });
+  assert.equal(undos, 1); assert.deepEqual(result.ids, ['a', 'c']);
+  assert.equal(state.cards[0].effects[0].amount, BASE_AMOUNT + 1); assert.equal(state.cards[1], originalB); assert.equal(state.cards[2].effects[0].amount, BASE_AMOUNT + 1);
+  const allBad = session([card('x')], { tune: (entry, settings) => ({ ...tune(entry, settings), feasible: false }) });
+  await allBad.run(); assert.equal(allBad.canApplyValid, false);
 });
 
 

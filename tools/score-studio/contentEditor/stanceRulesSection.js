@@ -1,6 +1,7 @@
 // The Stance rules section of Game rules: the approved stance list as dense rows, with a
 // contextual bar for the selected rows and a modal per stance. Saves through the same store.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { ApplyStudioStanceOverrides } from '../studio/studioCore.js';
 import {
     Button,
     El,
@@ -62,9 +63,37 @@ export class StanceRulesSection extends ContentSection
             settings: this.rulesConfig,
             fields: this.fields,
             model: this.model,
-            onChange: () => this.Render(),
+            onChange: () =>
+            {
+                this.NotifyChanged();
+                this.Render();
+            },
         });
+        this.SyncRuntime();
         return super.Load();
+    }
+
+    SyncRuntime()
+    {
+        if (this.model)
+        {
+            ApplyStudioStanceOverrides(this.model.List());
+        }
+    }
+
+    NotifyChanged()
+    {
+        this.SyncRuntime();
+        if (globalThis.window?.dispatchEvent && this.rulesConfig?.eventName)
+        {
+            window.dispatchEvent(new Event(this.rulesConfig.eventName));
+        }
+    }
+
+    ApplyJson(edited)
+    {
+        super.ApplyJson(edited);
+        this.NotifyChanged();
     }
 
     get words()
@@ -85,6 +114,10 @@ export class StanceRulesSection extends ContentSection
 
     FormFields(entry)
     {
+        if (this.showJson)
+        {
+            return super.FormFields(entry);
+        }
         return [
             this.ListBlock(),
             ...super.FormFields(entry),
@@ -100,12 +133,76 @@ export class StanceRulesSection extends ContentSection
             'div',
             { className: this.rulesClasses.root },
             [
+                this.PresetBar(),
                 this.Toolbar(list),
                 this.SelectedBar(list),
                 this.ProblemBlock(list),
                 this.Rows(list),
             ],
         );
+    }
+
+    PresetBar()
+    {
+        const presets = this.model.Presets();
+        const activeId = this.model.ActivePresetId();
+        const { builtInPrefix, builtIns } = this.rulesConfig.preset;
+        const placeholder = El('option', {
+            text: this.words.presetCustomPlaceholder,
+            attributes: { value: '' },
+        });
+        const customOptions = Object.entries(presets).map(([id, preset]) => El('option', {
+            text: preset.name || id,
+            attributes: { value: id },
+        }));
+        const builtInOptions = builtIns.map(item => El('option', {
+            text: item.label,
+            attributes: { value: `${builtInPrefix}${item.id}` },
+        }));
+        const select = El('select', { className: this.rulesClasses.select }, [
+            placeholder,
+            ...customOptions,
+            ...builtInOptions,
+        ]);
+        select.value = activeId;
+        select.addEventListener('change', () => this.PickPreset(select.value));
+        const buttons = [
+            this.ActionButton(this.words.savePreset, () => this.dialogs.SavePreset()),
+        ];
+        if (activeId)
+        {
+            buttons.push(this.ActionButton(
+                this.words.deletePreset,
+                () => this.dialogs.ConfirmDeletePreset(activeId, presets[activeId]?.name || activeId),
+            ));
+        }
+        return El('div', { className: this.rulesClasses.presetBar }, [
+            El('span', {
+                className: this.rulesClasses.presetLabel,
+                text: this.words.presetsLabel,
+            }),
+            select,
+            ...buttons,
+        ]);
+    }
+
+    PickPreset(value)
+    {
+        if (!value)
+        {
+            return;
+        }
+        const { builtInPrefix } = this.rulesConfig.preset;
+        if (value.startsWith(builtInPrefix))
+        {
+            this.model.ApplyBuiltIn(value.slice(builtInPrefix.length));
+        }
+        else
+        {
+            this.model.ApplyPreset(value);
+        }
+        this.NotifyChanged();
+        this.Render();
     }
 
     // Edits in the settings form below can change what reads and predictions name, so this redraws.
@@ -146,6 +243,7 @@ export class StanceRulesSection extends ContentSection
             this.ActionButton(this.words.selectAll, () => this.SelectAll(list)),
             this.ActionButton(this.words.selectNone, () => this.SelectNone()),
             this.ActionButton(this.words.add, () => this.AddStance()),
+            this.ActionButton(this.words.addTag, () => this.AddTag()),
             this.TemplateSelect(),
             El('span', {
                 className: this.rulesClasses.summary,
@@ -219,16 +317,34 @@ export class StanceRulesSection extends ContentSection
         );
     }
 
+    RowMeta(entry)
+    {
+        const parts = [
+            entry.kind === KIND_TAG
+                ? this.words.kindTag
+                : this.words.kindStance,
+        ];
+        const effectCount = (entry.effects || []).length;
+        const triggerCount = (entry.triggers || []).length;
+        if (effectCount)
+        {
+            parts.push(FillTemplate(this.words.rowEffects, { count: effectCount }));
+        }
+        if (triggerCount)
+        {
+            parts.push(FillTemplate(this.words.rowTriggers, { count: triggerCount }));
+        }
+        return parts.join(this.words.rowMetaSeparator);
+    }
+
     Row(entry)
     {
         const isOff = entry.enabled === false;
         const rowClass = isOff
             ? this.rulesClasses.rowOff
             : this.rulesClasses.row;
-        const kindWord = entry.kind === KIND_TAG
-            ? this.words.kindTag
-            : this.words.kindStance;
         const shownName = entry.name || entry.id;
+        const editTip = FillTemplate(this.words.editTip, { name: shownName });
         return El(
             'div',
             { className: rowClass },
@@ -247,12 +363,18 @@ export class StanceRulesSection extends ContentSection
                     shownName,
                     this.rulesClasses.name,
                     () => this.dialogs.EditStance(entry.id),
-                    FillTemplate(this.words.editTip, { name: shownName }),
+                    editTip,
                 ),
                 El('span', {
                     className: this.rulesClasses.meta,
-                    text: kindWord,
+                    text: this.RowMeta(entry),
                 }),
+                Button(
+                    this.words.editGlyph,
+                    this.rulesClasses.edit,
+                    () => this.dialogs.EditStance(entry.id),
+                    editTip,
+                ),
                 Button(
                     REMOVE_MARK,
                     this.rulesClasses.remove,
@@ -278,6 +400,7 @@ export class StanceRulesSection extends ContentSection
     SetEnabled(id, enabled)
     {
         this.model.SetEnabled([id], enabled);
+        this.NotifyChanged();
         this.Render();
     }
 
@@ -308,13 +431,18 @@ export class StanceRulesSection extends ContentSection
 
     AddStance()
     {
-        this.model.Add();
-        this.Render();
+        this.dialogs.CreateEntry('stance');
+    }
+
+    AddTag()
+    {
+        this.dialogs.CreateEntry(KIND_TAG);
     }
 
     Duplicate(ids)
     {
         this.model.Duplicate(ids);
+        this.NotifyChanged();
         this.Render();
     }
 }

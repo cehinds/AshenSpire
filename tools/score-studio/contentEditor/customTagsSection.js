@@ -87,8 +87,19 @@ export class CustomTagsSection extends ContentSection
         this.RenderForm();
     }
 
-    FormFields()
+    ApplyJson(edited)
     {
+        super.ApplyJson(edited);
+        this.SyncRuntime();
+        window.dispatchEvent(new Event(this.tagsConfig.eventName));
+    }
+
+    FormFields(entry)
+    {
+        if (this.showJson)
+        {
+            return super.FormFields(entry);
+        }
         return [this.ListBlock()];
     }
 
@@ -145,6 +156,7 @@ export class CustomTagsSection extends ContentSection
             members: (tag.members || []).length,
             effects: (tag.effects || []).length,
         });
+        const editTip = FillTemplate(this.words.editTip, { name: shownName });
         return El('div', { className: this.tagClasses.row }, [
             Button(
                 shownName,
@@ -154,9 +166,19 @@ export class CustomTagsSection extends ContentSection
                     tag,
                     index,
                 ),
-                FillTemplate(this.words.editTip, { name: shownName }),
+                editTip,
             ),
             El('span', { className: this.tagClasses.meta, text: meta }),
+            Button(
+                this.words.editGlyph,
+                this.tagClasses.edit,
+                () => this.OpenEdit(
+                    tags,
+                    tag,
+                    index,
+                ),
+                editTip,
+            ),
             Button(
                 REMOVE_MARK,
                 this.tagClasses.remove,

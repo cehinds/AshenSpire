@@ -12,7 +12,33 @@ const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
 const METADATA_PREFIX = '$';
 const ANY_KEY = 'any';
+const PAIRS_KEY = 'pairs';
+const DEFAULT_PAIR_SEPARATOR = '>';
 const SECTIONS_WITH_KEY = 'sectionsWith';
+
+function isPairs(source)
+{
+    return Boolean(source?.[PAIRS_KEY]?.from);
+}
+
+function pairOptions(source, context)
+{
+    const spec = source[PAIRS_KEY];
+    const items = SourceOptions(spec.from, context);
+    const separator = spec.separator ?? DEFAULT_PAIR_SEPARATOR;
+    const pairs = [];
+    for (const first of items)
+    {
+        for (const second of items)
+        {
+            if (first !== second)
+            {
+                pairs.push(`${first}${separator}${second}`);
+            }
+        }
+    }
+    return withAffixes(pairs, source);
+}
 
 // An `any` source joins its member sources' options, in order.
 function isUnion(source)
@@ -216,6 +242,10 @@ export function ResolveSource(named, sections)
 export function SourceFiles(named, sections)
 {
     const source = expandSections(named, sections);
+    if (isPairs(source))
+    {
+        return SourceFiles(source[PAIRS_KEY].from, sections);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFiles(member, sections));
@@ -229,6 +259,10 @@ export function SourceFiles(named, sections)
 // The `{ module, export }` sources whose modules must be imported before their options are read.
 export function SourceModules(source)
 {
+    if (isPairs(source))
+    {
+        return SourceModules(source[PAIRS_KEY].from);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap(SourceModules);
@@ -242,6 +276,10 @@ export function SourceModules(source)
 export function SourceFolders(named, sections)
 {
     const source = expandSections(named, sections);
+    if (isPairs(source))
+    {
+        return SourceFolders(source[PAIRS_KEY].from, sections);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFolders(member, sections));
@@ -256,6 +294,10 @@ export function SourceFolders(named, sections)
 // an entry source, or a source filtered by a path the entry fills.
 export function IsEntrySource(source)
 {
+    if (isPairs(source))
+    {
+        return IsEntrySource(source[PAIRS_KEY].from);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].some(IsEntrySource);
@@ -267,6 +309,10 @@ export function IsEntrySource(source)
 export function SourceOptions(named, context)
 {
     const source = expandSections(named, context.sections);
+    if (isPairs(source))
+    {
+        return pairOptions(source, context);
+    }
     if (isUnion(source))
     {
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
