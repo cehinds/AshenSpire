@@ -112,16 +112,16 @@ test('RenameStanceId updates stances, beats, outcomes, reads, predictions, and d
     assert.ok(renamed.include.includes(newId));
     assert.ok(!renamed.include.includes(oldId));
     assert.deepEqual(renamed.beats.attack, [newId]);
-    assert.deepEqual(renamed.beats[newId], ['defend']);
+    assert.deepEqual(renamed.beats[newId], ['guardStance']);
     assert.equal(renamed.map.smash, newId);
     assert.equal(renamed.overrides['core.heavy'], newId);
     assert.equal(renamed.noManeuver, newId);
     assert.equal(renamed.byEffect.fallback, newId);
     assert.equal(renamed.byEffect.rules[0].stance, newId);
-    assert.deepEqual(renamed.defensiveFamily.members, ['defend', newId]);
+    assert.deepEqual(renamed.defensiveFamily.members, ['guardStance', newId]);
     assert.equal(renamed.reads.attacking, newId);
     assert.equal(renamed.predictionStances.Smash.stance, newId);
-    assert.equal(renamed.outcomes.bonusType[`${newId}>defend`], 'flat');
+    assert.equal(renamed.outcomes.bonusType[`${newId}>guardStance`], 'flat');
     assert.equal(renamed.outcomes.bonusAmount[`attack>${newId}`], 1.5);
 });
 

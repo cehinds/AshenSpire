@@ -377,16 +377,19 @@ test('inStance condition choices list live in-game combat stances and update dyn
         CombatStanceLabel,
         StanceChoices,
     } = await import('../tools/score-studio/studio/dynamicChoices.js');
+    const { ApprovedStanceList } = await import('../tools/score-studio/studio/stanceTags.js');
     const {
         ApplyStudioStanceOverrides,
     } = await import('../tools/score-studio/studio/studioCore.js');
     const { state } = await import('../tools/score-studio/studio/studioState.js');
     const { TriggerFilterWords } = await import('../tools/score-studio/studio/triggerWords.js');
 
+    const shippedStanceIds = ApprovedStanceList()
+        .filter(entry => entry.kind !== 'tag' && entry.enabled !== false)
+        .map(entry => entry.id);
     const initial = CombatStanceChoices();
     const initialIds = initial.map(choice => choice.value);
-    assert.deepEqual(initialIds, ['attack', 'defend', 'smash', 'skill']);
-    assert.ok(!initialIds.includes('brace'));
+    assert.deepEqual(initialIds, shippedStanceIds);
     assert.ok(!initialIds.includes('bulwark'));
     assert.ok(!initialIds.includes('gorefire'));
     assert.ok(!initialIds.includes('counter'));
@@ -398,14 +401,14 @@ test('inStance condition choices list live in-game combat stances and update dyn
     {
         ApplyStudioStanceOverrides([
             { id: 'attack', kind: 'stance', enabled: true, name: 'Attack' },
-            { id: 'defend', kind: 'stance', enabled: true, name: 'Defense' },
+            { id: 'guardStance', kind: 'stance', enabled: true, name: 'Defense' },
             { id: 'smash', kind: 'stance', enabled: false, name: 'Smash' },
             { id: 'skill', kind: 'stance', enabled: true, name: 'Skill' },
             { id: 'parry', kind: 'stance', enabled: true, name: 'Parry' },
-            { id: 'riposte', kind: 'tag', enabled: true, name: 'Riposte', maneuver: 'riposte' },
+            { id: 'rebuttal', kind: 'tag', enabled: true, name: 'Rebuttal', maneuver: 'rebuttal' },
         ]);
         const live = CombatStanceChoices();
-        assert.deepEqual(live.map(choice => choice.value), ['attack', 'defend', 'skill', 'parry']);
+        assert.deepEqual(live.map(choice => choice.value), ['attack', 'guardStance', 'skill', 'parry']);
         assert.deepEqual(
             live.map(choice => choice.label),
             ['Attack', 'Defense', 'Skill', 'Parry'],
@@ -427,7 +430,7 @@ test('inStance condition choices list live in-game combat stances and update dyn
                             triangle: {
                                 stances: [
                                     { id: 'attack', kind: 'stance', enabled: true, name: 'Attack' },
-                                    { id: 'feint', kind: 'stance', enabled: true, name: 'Feint' },
+                                    { id: 'lungeStance', kind: 'stance', enabled: true, name: 'Lunge' },
                                 ],
                             },
                         },
@@ -437,9 +440,9 @@ test('inStance condition choices list live in-game combat stances and update dyn
         };
         assert.deepEqual(
             CombatStanceChoices().map(choice => choice.value),
-            ['attack', 'feint'],
+            ['attack', 'lungeStance'],
         );
-        assert.equal(CombatStanceLabel('feint'), 'Feint');
+        assert.equal(CombatStanceLabel('lungeStance'), 'Lunge');
 
         state.gameContent = {
             ...(prevGameContent || {}),
@@ -449,7 +452,7 @@ test('inStance condition choices list live in-game combat stances and update dyn
         };
         assert.deepEqual(
             CombatStanceChoices().map(choice => choice.value),
-            ['attack', 'defend', 'smash', 'skill'],
+            shippedStanceIds,
         );
     }
     finally

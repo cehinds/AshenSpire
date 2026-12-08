@@ -19,15 +19,15 @@
       "effects": []
     },
     {
-      "id": "defend",
+      "id": "guardStance",
       "kind": "stance",
       "enabled": true,
-      "name": "Defend",
+      "name": "Guard",
       "icon": "defense",
       "neutral": false,
       "beats": ["attack"],
-      "bonusKey": "defend",
-      "relatedTags": ["maneuver:defend"],
+      "bonusKey": "guardStance",
+      "relatedTags": ["maneuver:guardStance"],
       "effects": []
     },
     {
@@ -37,7 +37,7 @@
       "name": "Smash",
       "icon": "smash",
       "neutral": false,
-      "beats": ["defend"],
+      "beats": ["guardStance"],
       "bonusKey": "smash",
       "relatedTags": ["maneuver:smash"],
       "effects": []
@@ -65,14 +65,14 @@
         "rules": [{ "stance": "smash", "ops": ["poiseDamage"] }],
         "fallback": "smash"
       },
-      "defensiveFamily": { "members": ["defend", "smash"], "held": "defend" },
+      "defensiveFamily": { "members": ["guardStance", "smash"], "held": "guardStance" },
       "reads": { "attacking": "smash" },
       "predictionStances": {
         "Smash": { "stance": "smash" }
       },
       "outcomes": {
-        "bonusType": { "smash>defend": "flat", "attack>smash": "multiplier" },
-        "bonusAmount": { "smash>defend": 4, "attack>smash": 1.5 }
+        "bonusType": { "smash>guardStance": "flat", "attack>smash": "multiplier" },
+        "bonusAmount": { "smash>guardStance": 4, "attack>smash": 1.5 }
       }
     }
   },
@@ -85,7 +85,7 @@
       "name": "Flank",
       "icon": "attack",
       "neutral": false,
-      "beats": ["defend"],
+      "beats": ["guardStance"],
       "bonusKey": "attack",
       "relatedTags": ["maneuver:flank"],
       "effects": [
@@ -102,14 +102,14 @@
     }
   },
   "pairsCase": {
-    "stances": ["attack", "defend", "flank"],
+    "stances": ["attack", "guardStance", "flank"],
     "expected": [
-      "attack>defend",
+      "attack>guardStance",
       "attack>flank",
-      "defend>attack",
-      "defend>flank",
+      "guardStance>attack",
+      "guardStance>flank",
       "flank>attack",
-      "flank>defend"
+      "flank>guardStance"
     ]
   }
 }
