@@ -223,6 +223,25 @@ function addTypedNumber(view, typed, shown)
     return shown.length;
 }
 
+// Adds a custom text row when allowCustom is enabled and the typed value is not already listed.
+function addTypedCustom(view, rawQuery, shown)
+{
+    if (!view.options.allowCustom || !rawQuery)
+    {
+        return null;
+    }
+    const lower = rawQuery.toLowerCase();
+    const exact = shown.findIndex((choice) =>
+        String(choice.value ?? '').toLowerCase() === lower
+        || String(choice.label ?? '').toLowerCase() === lower);
+    if (exact >= FIRST_ROW)
+    {
+        return exact;
+    }
+    view.list.append(buildTypedRow(rawQuery, view.pick));
+    return shown.length;
+}
+
 function appendChoiceRows(list, shown, choices, current, view, grouped)
 {
     if (!grouped)
@@ -250,9 +269,10 @@ function appendChoiceRows(list, shown, choices, current, view, grouped)
 function drawList(view)
 {
     const { list, search, choices, current, options } = view;
-    const query = search
-        ? search.value.trim().toLowerCase()
+    const rawQuery = search
+        ? search.value.trim()
         : '';
+    const query = rawQuery.toLowerCase();
     list.replaceChildren();
     const shown = options.rank && query
         ? options.rank(choices, query)
@@ -260,10 +280,15 @@ function drawList(view)
     const showGroups = Boolean(options.grouped) && !query;
     appendChoiceRows(list, shown, choices, current, view, showGroups);
     const typed = typedNumberOf(options, query);
+    const customAt = typed === null
+        ? addTypedCustom(view, rawQuery, shown)
+        : null;
     const currentAt = Math.max(FIRST_ROW, shown.findIndex(choice => choice.value === current));
-    view.active = typed === null
-        ? currentAt
-        : addTypedNumber(view, typed, shown);
+    view.active = typed !== null
+        ? addTypedNumber(view, typed, shown)
+        : customAt !== null
+            ? customAt
+            : currentAt;
     view.shown = shown;
     if (list.children.length === 0)
     {
