@@ -22,6 +22,7 @@ const {
     fields: effectFields,
     defaults: effectDefaults,
     opGroups,
+    exhaustModes,
     wordIds: effectWordIds,
     subPaths: effectSubPaths,
 } = effects;
@@ -35,6 +36,8 @@ const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
 const CARD_REF_OPS = new Set(opGroups.cardRef);
 const CARD_COUNT_OPS = new Set(opGroups.cardCount);
 const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
+const EXHAUST_OP = opGroups.exhaust;
+const EXHAUST_SELF_KEY = opGroups.exhaustSelfKey;
 const PLUS_GLYPH = triggersSection.glyphs.plus;
 
 /** What the rows read from outside the card: the score, its rows and chips, the face amount. */
@@ -164,6 +167,21 @@ function pointsOf(chip, deps)
     };
 }
 
+function exhaustModeOf(effect)
+{
+    if (effect.op !== EXHAUST_OP)
+    {
+        return null;
+    }
+    if (effect.self === true)
+    {
+        return exhaustModes.self;
+    }
+    return effect.random === true
+        ? exhaustModes.random
+        : exhaustModes.hand;
+}
+
 function rowOf(def, listed, scores, deps)
 {
     const {
@@ -172,9 +190,12 @@ function rowOf(def, listed, scores, deps)
         position,
     } = listed;
     const isStatus = effect.op === effects.statusOp;
+    const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
     const id = isStatus
         ? effect.status
-        : effect.op;
+        : (isExhaustSelf
+            ? EXHAUST_SELF_KEY
+            : effect.op);
     const hasTarget = effect.target !== undefined;
     const kind = isStatus
         ? effects.kinds.status
@@ -184,15 +205,17 @@ function rowOf(def, listed, scores, deps)
         op: effect.op,
         featureValue: isStatus
             ? `${effects.statusAddPrefix}${id}`
-            : `${effects.effectAddPrefix}${effect.op}`,
+            : `${effects.effectAddPrefix}${isExhaustSelf ? EXHAUST_SELF_KEY : effect.op}`,
         kind,
         id,
-        tip: deps.tipOf(kind, id),
-        warning: deps.warningOf?.(def, { kind, key: id, effect }) ?? null,
+        tip: deps.tipOf(kind, isExhaustSelf ? effect.op : id),
+        warning: deps.warningOf?.(def, { kind, key: isExhaustSelf ? effect.op : id, effect }) ?? null,
         name: isStatus
             ? StatusName(id)
             : EffectName(id),
-        count: countOf(def, effect, index, deps),
+        count: isExhaustSelf
+            ? null
+            : countOf(def, effect, index, deps),
         target: hasTarget
             ? effect.target
             : null,
@@ -208,6 +231,9 @@ function rowOf(def, listed, scores, deps)
         thisTurn: effect.op === CHANGE_ATTRIBUTE_OP
             ? effect.thisTurn === true
             : null,
+        exhaustMode: exhaustModeOf(effect),
+        recurring: effect.recurring === true,
+        canRecur: !isExhaustSelf,
         statusParam: STATUS_PARAM_OPS.has(effect.op)
             ? (effect.status || '')
             : null,

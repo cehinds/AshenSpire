@@ -166,6 +166,26 @@ function orderByCategory(choices)
     return [...ordered, ...leftovers];
 }
 
+function presetEffectEntries(knownValues, hidden)
+{
+    const extras = [];
+    for (const preset of triggersSection.presetEffects || [])
+    {
+        if (hidden.has(preset.value) || knownValues.has(preset.value))
+        {
+            continue;
+        }
+        knownValues.add(preset.value);
+        extras.push({
+            value: preset.value,
+            label: StudioText(preset.labelKey),
+            hint: '',
+            tip: StudioText(preset.tipKey),
+        });
+    }
+    return extras;
+}
+
 function buildGroupedCatalog(deps, hidden)
 {
     const statusHints = new Map(StatusChoices().map((status) => [status.value, status.hint]));
@@ -178,6 +198,7 @@ function buildGroupedCatalog(deps, hidden)
     const knownValues = new Set(base.map((choice) => choice.value));
     const merged = [
         ...base,
+        ...presetEffectEntries(knownValues, hidden),
         ...catalogFallbackEntries(knownValues, hidden),
     ].map((choice) => decorateChoice(choice, statusHints));
     return orderByCategory(merged);

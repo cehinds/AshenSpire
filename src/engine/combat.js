@@ -1400,11 +1400,16 @@ function startPlayerTurn(combat)
     {
         for (const eff of recurring.effects || [])
         {
+            const needsEnemy = eff.target && eff.target !== 'self' && eff.target !== 'owner';
+            const fallbackEnemy = (combat.enemies || []).find((enemy) => enemy.alive);
+            const resolvedTarget = needsEnemy
+                ? (fallbackEnemy || p)
+                : p;
             combat.enqueue({
                 effect: eff,
                 source: p,
                 owner: p,
-                target: p,
+                target: resolvedTarget,
                 meta: { recurring: true, cardId: recurring.cardId },
             });
         }
@@ -4077,23 +4082,35 @@ function doPlayCard(
         ...(cardRef.tags || []),
         ...(cardRef.authoredTags || []),
     ];
-    if (allCardTags.includes('trait:recurring'))
+    const hasRecurringTag = allCardTags.includes('trait:recurring');
+    const recurringEffects = (tacticalEffects || []).filter((eff) =>
     {
-        const recurringEffects = (tacticalEffects || []).filter((eff) =>
-            eff && eff.target === 'self'
+        if (!eff)
+        {
+            return false;
+        }
+        if (eff.recurring === true)
+        {
+            return true;
+        }
+        return hasRecurringTag
+            && eff.target === 'self'
             && (eff.op === 'changeAttribute'
                 || (eff.op === 'applyStatus'
-                    && !['weak', 'frail', 'vulnerable', 'bleed', 'burn'].includes(eff.status)))
-        );
-        if (recurringEffects.length)
-        {
-            p.recurringBuffs ||= [];
-            p.recurringBuffs.push({
-                cardId: inst.cardId,
-                name: def.name,
-                effects: structuredClone(recurringEffects),
-            });
-        }
+                    && !['weak', 'frail', 'vulnerable', 'bleed', 'burn'].includes(eff.status)));
+    });
+    if (recurringEffects.length)
+    {
+        p.recurringBuffs ||= [];
+        p.recurringBuffs.push({
+            cardId: inst.cardId,
+            name: def.name,
+            effects: structuredClone(recurringEffects).map((eff) =>
+            {
+                delete eff.recurring;
+                return eff;
+            }),
+        });
     }
     drainQueue(combat);
     // An enemy reaction window on this card's own root: it resolves when the root resumes.
@@ -4185,7 +4202,7 @@ function finishAbilityPlay(combat)
     if (!combat.result)
     {
         // Wither N (content/source/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
-        const exhausts = def.keywords?.includes('exhaust');
+        const exhausts = def.keywords?.includes('exhaust') || play.exhaustSelf === true;
         const withered = !exhausts && Withered(combat.player, inst, def, combat);
         const destination = configuredCombat(combat)
             ? (exhausts || withered
@@ -4193,7 +4210,9 @@ function finishAbilityPlay(combat)
                 : def.type === 'power'
                 ? 'REMOVED_FROM_PLAY'
                 : 'DISCARD_PILE')
-            : combat.registries.framework.afterPlayDestination(def, { withered });
+            : (play.exhaustSelf === true
+                ? 'EXHAUST_PILE'
+                : combat.registries.framework.afterPlayDestination(def, { withered }));
         if (destination === 'EXHAUST_PILE')
         {
             combat.piles.exhaust.push(inst);

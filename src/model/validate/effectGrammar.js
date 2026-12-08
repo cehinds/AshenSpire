@@ -23,7 +23,16 @@ import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
 import { ValidateConditionTree } from './conditionTrees.js';
 
-const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
+const COMMON_EFFECT_FIELDS = [
+    'op',
+    'target',
+    'amount',
+    'if',
+    'repeat',
+    'oncePerTurn',
+    'mode',
+    'recurring',
+];
 
 // The funded part is a whole number no larger than the restore it comes out of.
 function validateFundedPart(effect, path, reportError)
@@ -237,6 +246,14 @@ export function validateEffects(effects, path, vctx)
             {
                 err(`${p}.classId`, `'classId' must be a class id`);
             }
+        }
+        if (eff.recurring !== undefined && typeof eff.recurring !== 'boolean')
+        {
+            err(`${p}.recurring`, `'recurring' must be a boolean`);
+        }
+        if (eff.op === 'exhaust' && eff.self !== undefined && typeof eff.self !== 'boolean')
+        {
+            err(`${p}.self`, `'self' must be a boolean on opcode 'exhaust'`);
         }
         // A fixed-price grade states the part of its restore that pays its own price (`funded`).
         if (eff.funded !== undefined)

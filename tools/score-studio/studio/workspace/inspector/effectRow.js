@@ -27,6 +27,7 @@ const {
 } = inspector;
 const {
     fields: effectFields,
+    exhaustModes,
     parts: PART,
     subPaths: effectSubPaths,
     wordIds: effectWordIds,
@@ -159,6 +160,78 @@ function attributePicker(card, row)
             { placeholder: triggerWords(triggerWordIds.searchAttribute) },
         );
     };
+}
+
+function exhaustModeChoices()
+{
+    return [
+        { value: exhaustModes.hand, label: triggerWords(triggerWordIds.exhaustModeHand) },
+        { value: exhaustModes.random, label: triggerWords(triggerWordIds.exhaustModeRandom) },
+        { value: exhaustModes.self, label: triggerWords(triggerWordIds.exhaustModeSelf) },
+    ];
+}
+
+function exhaustModeButton(card, row)
+{
+    const choices = exhaustModeChoices();
+    const button = valueButton(
+        labelOf(choices, row.exhaustMode),
+        triggerWords(triggerWordIds.exhaustModeTip),
+        (anchor) => ValuePicker(
+            anchor,
+            choices,
+            row.exhaustMode,
+            (mode) =>
+            {
+                if (mode === row.exhaustMode)
+                {
+                    return;
+                }
+                FeatureEdits.setExhaustMode(card.id, row.index, mode);
+                ToastWithUndo(triggerWords(triggerWordIds.changed, {
+                    name: row.name,
+                    value: labelOf(choices, mode),
+                }));
+            },
+            {
+                searchable: false,
+                placeholder: triggerWords(triggerWordIds.searchExhaustMode),
+            },
+        ),
+    );
+    button.classList.add(effects.classes.exhaustModePick);
+    button.classList.toggle(triggersSection.onClass, row.exhaustMode === exhaustModes.self);
+    return button;
+}
+
+function recurringToggleButton(card, row)
+{
+    const active = Boolean(row.recurring);
+    const label = active
+        ? effectsWords(effectWordIds.recurringOn)
+        : effectsWords(effectWordIds.recurringOff);
+    const nextLabel = active
+        ? effectsWords(effectWordIds.recurringOff)
+        : effectsWords(effectWordIds.recurringOn);
+    const button = El(
+        tags.button,
+        joinClasses(classes.ctl, classes.val, effects.classes.recurringToggle),
+        label,
+    );
+    button.type = effects.buttonType;
+    button.title = effectsWords(effectWordIds.recurringTip);
+    button.setAttribute(attributes.ariaPressed, String(active));
+    button.classList.toggle(triggersSection.onClass, active);
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        FeatureEdits.setField(card.id, row.index, effectFields.recurring, !active);
+        ToastWithUndo(effectsWords(effectWordIds.recurringChanged, {
+            name: row.name,
+            value: nextLabel,
+        }));
+    });
+    return button;
 }
 
 function durationToggleButton(card, row)
@@ -380,6 +453,14 @@ function extraInlineButtons(card, row, picker)
     {
         nodes.push(durationToggleButton(card, row));
     }
+    if (row.exhaustMode !== null)
+    {
+        nodes.push(exhaustModeButton(card, row));
+    }
+    if (row.canRecur)
+    {
+        nodes.push(recurringToggleButton(card, row));
+    }
     return nodes;
 }
 
@@ -496,6 +577,20 @@ function detailsOf(card, row, picker)
         box.append(detailField(
             label(effectFields.duration),
             durationToggleButton(card, row),
+        ));
+    }
+    if (row.exhaustMode !== null)
+    {
+        box.append(detailField(
+            label(effects.opGroups.exhaust),
+            exhaustModeButton(card, row),
+        ));
+    }
+    if (row.canRecur)
+    {
+        box.append(detailField(
+            label(effectFields.recurring),
+            recurringToggleButton(card, row),
         ));
     }
     if (row.count)

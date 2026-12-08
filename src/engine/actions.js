@@ -2373,6 +2373,43 @@ export const OPCODE_HANDLERS = Object.freeze({
       return;
     },
     exhaust: (ctx, action, eff) => {
+      if (eff.self)
+      {
+        inOwnerSeat(ctx, action, (seated) =>
+        {
+          const selfInstanceId = action.meta?.selfCard;
+          if (selfInstanceId)
+          {
+            const sourcePiles = ['hand', 'draw', 'discard'];
+            for (const pileName of sourcePiles)
+            {
+              const pile = seated.piles?.[pileName];
+              if (!Array.isArray(pile))
+              {
+                continue;
+              }
+              const at = pile.findIndex((card) => card.instanceId === selfInstanceId);
+              if (at < 0)
+              {
+                continue;
+              }
+              const [card] = pile.splice(at, 1);
+              seated.piles.exhaust.push(card);
+              seated.emit('cardExhausted', {
+                cardInstanceId: card.instanceId,
+                cardId: card.cardId,
+                reason: 'effect',
+              });
+              return;
+            }
+          }
+          if (seated.pendingAbilityPlay?.instance)
+          {
+            seated.pendingAbilityPlay.exhaustSelf = true;
+          }
+        });
+        return;
+      }
       const n = Math.max(0, evalNum(ctx, action, eff.amount, 1));
       inOwnerSeat(ctx, action, (seated) => {
         for (let i = 0; i < n && seated.piles.hand.length > 0; i++) {

@@ -463,7 +463,9 @@ function buildLines(def, preview, registries, rules = null, { stanceEntry, repre
       // A generated card's own cost and keywords are only in the authored text.
       // An upgrade's own copy (card upgrade menu, W25) reads plainly; any other generated card keeps its authored text.
       case 'addCard': if (effect.card === def.id && effect.pile === 'discard') return frag('bonus', 'Add a copy to your discard pile'); return fail();
-      case 'exhaust': return frag('bonus', `Exhaust ${num(n, base)}${effect.random ? ' at random' : ''}`);
+      case 'exhaust': return effect.self
+        ? frag('bonus', 'Exhaust this card')
+        : frag('bonus', `Exhaust ${num(n, base)}${effect.random ? ' at random' : ''}`);
       case 'shuffleDiscardIntoDraw': return frag('bonus', 'Shuffle your discard pile into your draw pile');
       // A chosen hand card that takes another stance or range for the fight: "Change 1 card's stance to Smash this combat".
       case 'modifyCards': {
@@ -557,11 +559,22 @@ function buildLines(def, preview, registries, rules = null, { stanceEntry, repre
     const fragments = phraseEffect(effect, index);
     if (effect.oncePerTurn && fragments.length) fragments[fragments.length - 1].text += ' once per turn per family';
     if (effect.if && !fragments.length) continue; // a condition with nothing left to say (a Core return zeroed its row) is not listed
-    if (effect.if) {
-      const key = JSON.stringify(effect.if);
-      if (!groups.has(key)) groups.set(key, { prefix: prefixFor(effect.if), fragments: [], sleeping: JSON.stringify(effect.if).includes('"status":"sleep"') });
+    if (effect.if)
+    {
+      const key = `${effect.recurring ? 'recurring:' : ''}${JSON.stringify(effect.if)}`;
+      const prefix = effect.recurring
+        ? `Every turn, ${prefixFor(effect.if)}`
+        : prefixFor(effect.if);
+      if (!groups.has(key)) groups.set(key, { prefix, fragments: [], sleeping: JSON.stringify(effect.if).includes('"status":"sleep"') });
       groups.get(key).fragments.push(...fragments);
-    } else unconditional.push(...fragments);
+    }
+    else if (effect.recurring)
+    {
+      const key = '__recurring__';
+      if (!groups.has(key)) groups.set(key, { prefix: 'Every turn: ', fragments: [], sleeping: false });
+      groups.get(key).fragments.push(...fragments);
+    }
+    else unconditional.push(...fragments);
   }
 
   // Counter: what the payload returns, for each part the effects do not already deal.

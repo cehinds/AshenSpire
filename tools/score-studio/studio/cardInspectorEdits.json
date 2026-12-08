@@ -305,6 +305,13 @@
         "castLinkedSpell"
       ]
     },
+    "presetEffects": {
+      "$note": "Named preset effect keys offered alongside raw opcodes in the Effects and Triggers pickers.",
+      "exhaustSelf": {
+        "op": "exhaust",
+        "self": true
+      }
+    },
     "noAmountOps": [
       "removeStatus",
       "moveEngagement",

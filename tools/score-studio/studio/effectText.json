@@ -7,6 +7,8 @@
   "defaultPile": "discard",
   "applyStatusOp": "applyStatus",
   "changeAttributeOp": "changeAttribute",
+  "exhaustOp": "exhaust",
+  "exhaustSelfClause": "exhaustSelf",
   "changeAttributeClauses": {
     "selfGain": "changeAttributeGain",
     "selfLose": "changeAttributeLose",

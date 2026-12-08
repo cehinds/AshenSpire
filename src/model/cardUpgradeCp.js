@@ -170,7 +170,10 @@ function AddEffectsToFace(face, statuses, effects, def, scoring)
                 face.holdOne += num(eff.amount, 1);
                 break;
             case 'exhaust':
-                face.cull += num(eff.amount, 1);
+                if (!eff.self)
+                {
+                    face.cull += num(eff.amount, 1);
+                }
                 break;
             case 'shuffleDiscardIntoDraw':
                 face.shuffle += 1;
@@ -339,6 +342,18 @@ export function CardDefinitionToScoreFace(
     face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
     face.mp = num(def.manaCost, 0);
     face.kw = [...(def.keywords || [])];
+    const hasSelfExhaust = (def.effects || []).some(
+        (eff) => eff?.op === 'exhaust' && eff.self === true,
+    );
+    if (hasSelfExhaust && !face.kw.includes('exhaust'))
+    {
+        face.kw.push('exhaust');
+    }
+    const hasRecurringEffect = (def.effects || []).some((eff) => eff?.recurring === true);
+    if (hasRecurringEffect && !tags.includes('trait:recurring'))
+    {
+        tags.push('trait:recurring');
+    }
     face.drawbacks = CountCardParts(def).drawbacks;
     face.tags = tags;
     if (def.wither !== undefined)

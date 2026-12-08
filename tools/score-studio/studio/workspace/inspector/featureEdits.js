@@ -16,6 +16,7 @@ const {
     fields: effectFields,
     defaults: effectDefaults,
     opGroups,
+    exhaustModes,
 } = effects;
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const KIND_SEPARATOR = effects.kindSeparator;
@@ -92,12 +93,40 @@ function setField(cardId, index, field, value)
             || value === ''
             || (field === effectFields.thisTurn && value === false)
             || (field === effectFields.random && value === false)
+            || (field === effectFields.self && value === false)
+            || (field === effectFields.recurring && value === false)
         )
         {
             delete effect[field];
             return;
         }
         effect[field] = value;
+    });
+}
+
+function setExhaustMode(cardId, index, mode)
+{
+    const defaultAmount = editTable.newFeature.effectAmounts[opGroups.exhaust] ?? 1;
+    onEffect(cardId, index, (effect) =>
+    {
+        if (mode === exhaustModes.self)
+        {
+            effect[effectFields.self] = true;
+            delete effect[effectFields.random];
+            delete effect[effects.amountField];
+            return;
+        }
+        delete effect[effectFields.self];
+        if (!Number.isFinite(effect[effects.amountField]))
+        {
+            effect[effects.amountField] = defaultAmount;
+        }
+        if (mode === exhaustModes.random)
+        {
+            effect[effectFields.random] = true;
+            return;
+        }
+        delete effect[effectFields.random];
     });
 }
 
@@ -150,6 +179,7 @@ export const FeatureEdits = Object.freeze({
     removeTag,
     setCount,
     setField,
+    setExhaustMode,
     setStatus: (cardId, index, status) => onEffect(cardId, index, (effect) =>
     {
         effect.status = status;

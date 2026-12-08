@@ -240,6 +240,7 @@
       "gainEnergy": "Gain Energy",
       "discard": "Discard Cards",
       "exhaust": "Exhaust Cards",
+      "exhaustSelf": "Exhaust Self",
       "stagger": "Stagger",
       "retain": "Retain Cards",
       "dodgeRoll": "Dodge Roll",
@@ -380,6 +381,7 @@
     "fallbackTemplate": "{op}{amount}.",
     "fallbackAttribute": "Attribute",
     "keywordTemplate": "{keyword}.",
+    "recurringTemplate": "Every turn: {clause}",
     "statuses": {
       "$note": "Statuses whose auto-written clause uses fixed text rather than Gain/Apply {status} Label.",
       "barrier": "Gain {barrier} Poise.",
@@ -399,6 +401,7 @@
       "draw": "Draw {draw}.",
       "discard": "Discard {amount} card{plural}.",
       "exhaust": "Exhaust {amount} card{plural}.",
+      "exhaustSelf": "Exhaust this card.",
       "retain": "Retain {amount} card{plural}.",
       "heal": "Heal {amount} HP.",
       "loseHp": "Lose {amount} HP.",
