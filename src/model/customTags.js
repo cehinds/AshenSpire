@@ -5,39 +5,111 @@ import { balance } from '../content/balance.js';
 const expandedDefs = new WeakSet();
 let studioCustomTagsOverride = null;
 
+function normalizeConfig(raw)
+{
+    if (!raw || typeof raw !== 'object')
+    {
+        return {
+            tags: [],
+            disabledTags: [],
+        };
+    }
+    return {
+        ...raw,
+        tags: Array.isArray(raw.tags)
+            ? raw.tags
+            : [],
+        disabledTags: Array.isArray(raw.disabledTags)
+            ? raw.disabledTags
+            : [],
+    };
+}
+
 /** Active custom-tag config: Studio's live draft when set, else the shipped balance table. */
 export function ActiveCustomTags(config = null)
 {
-    if (config && Array.isArray(config.tags))
+    if (config && (Array.isArray(config.tags) || Array.isArray(config.disabledTags)))
     {
-        return config;
+        return normalizeConfig(config);
     }
-    if (studioCustomTagsOverride && Array.isArray(studioCustomTagsOverride.tags))
+    if (
+        studioCustomTagsOverride
+        && (Array.isArray(studioCustomTagsOverride.tags)
+            || Array.isArray(studioCustomTagsOverride.disabledTags))
+    )
     {
-        return studioCustomTagsOverride;
+        return normalizeConfig(studioCustomTagsOverride);
     }
-    return balance.customTags || { tags: [] };
+    return normalizeConfig(balance.customTags);
 }
 
 /** Updates the live custom-tag config in Score Studio without mutating the shipped table. */
 export function SetActiveCustomTags(config)
 {
-    studioCustomTagsOverride = config && Array.isArray(config.tags)
-        ? config
+    const hasData = Boolean(
+        config
+        && (Array.isArray(config.tags) || Array.isArray(config.disabledTags)),
+    );
+    studioCustomTagsOverride = hasData
+        ? normalizeConfig(config)
         : null;
+}
+
+/** Set of every tag id currently marked inactive in the active custom-tag config. */
+export function DisabledTagSet(config = null)
+{
+    const active = ActiveCustomTags(config);
+    const disabled = new Set(
+        active.disabledTags.filter(id => typeof id === 'string' && id),
+    );
+    for (const entry of active.tags)
+    {
+        if (entry?.id && entry.enabled === false)
+        {
+            disabled.add(entry.id);
+        }
+    }
+    return disabled;
+}
+
+/** True unless the tag id is marked inactive in the active tag config. */
+export function IsTagActive(tagId, config = null)
+{
+    if (!tagId)
+    {
+        return true;
+    }
+    return !DisabledTagSet(config).has(tagId);
+}
+
+/** Map of tag id -> custom/override entry from the active tag config. */
+export function TagOverrideMap(config = null)
+{
+    const tags = ActiveCustomTags(config).tags;
+    return new Map(
+        tags
+            .filter(entry => entry && entry.id)
+            .map(entry => [entry.id, entry]),
+    );
 }
 
 function customTagMap(config)
 {
-    const tags = ActiveCustomTags(config)?.tags || [];
+    const active = ActiveCustomTags(config);
+    const tags = active.tags;
     if (!tags.length)
     {
         return null;
     }
-    return new Map(tags.filter(entry => entry && entry.id).map(entry => [
-        entry.id,
-        entry,
-    ]));
+    const disabled = DisabledTagSet(active);
+    return new Map(
+        tags
+            .filter(entry => entry && entry.id && entry.enabled !== false && !disabled.has(entry.id))
+            .map(entry => [
+                entry.id,
+                entry,
+            ]),
+    );
 }
 
 function collectExpansion(

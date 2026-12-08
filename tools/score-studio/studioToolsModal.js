@@ -8,9 +8,18 @@ import {
     AutoBalanceCards,
     AutoBalanceItems,
 } from '../../src/model/autoBalance.js';
-import { GenerateCardBatch } from '../../src/model/cardGenerator.js';
+import {
+    GenerateCardBatch,
+    GENERATOR_STANCES,
+} from '../../src/model/cardGenerator.js';
 import { GenerateItemBatch } from '../../src/model/itemGenerator.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
+
+export {
+    GEAR_TYPES,
+    GenerateCardBatch,
+    GenerateItemBatch,
+};
 import {
     DEFAULT_CUSTOM_DECKS_PATH,
     buildStudioBundle,
@@ -29,6 +38,15 @@ import {
     RemoveItemsFromLoadout,
     RunWithoutUndoPoint,
 } from './loadoutStore.js';
+import {
+    ActiveBatchCampChoices,
+    ActiveKeywordChoices,
+    ActiveRiderEffectChoices,
+    ActiveSchoolChoices,
+    ActiveStatusChoices,
+    ActiveTargetingChoices,
+    IsTagActiveInStudio,
+} from './studio/activeTags.js';
 
 const SHARED_CLASS_ID = 'colorless';
 const ElementId = Object.freeze(
@@ -52,6 +70,7 @@ const ElementId = Object.freeze(
         genCardFields: 'gen-card-fields',
         genCardRarity: 'gen-card-rarity',
         genCardSchool: 'gen-card-school',
+        genCardStances: 'gen-card-stances',
         genCardTargeting: 'gen-card-targeting',
         genCardType: 'gen-card-type',
         genCount: 'gen-count',
@@ -106,6 +125,12 @@ const ElementId = Object.freeze(
 const RANK_INPUT_PREFIX = 'rebal-rank-';
 const CHECKED_STANCES_SELECTOR = '#gen-card-stances input:checked';
 const CHECKED_KEYWORDS_SELECTOR = '#gen-card-keywords input:checked';
+const CHECKED_INPUT_SELECTOR = 'input:checked';
+const STANCE_LABEL_TAG = 'label';
+const STANCE_INPUT_TAG = 'input';
+const STANCE_CHECK_CLASS = 'studio-check';
+const CHECKBOX_TYPE = 'checkbox';
+const STANCE_LABEL_SPACE = ' ';
 const Target = Object.freeze(
     {
         cards: 'cards',
@@ -665,6 +690,108 @@ export function initStudioToolsModals(ctx)
         }
     }
 
+    function currentStanceChoices()
+    {
+        const list = typeof ctx.stanceChoices === 'function'
+            ? ctx.stanceChoices()
+            : GENERATOR_STANCES.map(id => ({
+                value: id,
+                label: id[0].toUpperCase() + id.slice(1),
+            }));
+        return list.filter(option => !option.tag || IsTagActiveInStudio(option.tag));
+    }
+
+    function fillAutoSelect(selectId, choices)
+    {
+        const sel = document.getElementById(selectId);
+        if (!sel)
+        {
+            return;
+        }
+        const prev = sel.value || AUTO_VALUE;
+        sel.replaceChildren(new Option(StudioText('dialogs.batchGenerate.auto'), AUTO_VALUE));
+        for (const choice of choices)
+        {
+            sel.append(new Option(choice.label, choice.id));
+        }
+        sel.value = [...sel.options].some(opt => opt.value === prev)
+            ? prev
+            : AUTO_VALUE;
+    }
+
+    function populateBatchTagCriteria()
+    {
+        fillAutoSelect(ElementId.genCardSchool, ActiveSchoolChoices({ includeNone: false }));
+        fillAutoSelect(ElementId.genCardCamp, ActiveBatchCampChoices());
+        const typeChoices = [
+            {
+                id: 'attack',
+                tag: 'classification.attack',
+                label: StudioText('dialogs.batchGenerate.cardCriteria.attack'),
+            },
+            {
+                id: 'skill',
+                tag: 'classification.skill',
+                label: StudioText('dialogs.batchGenerate.cardCriteria.skill'),
+            },
+        ].filter(entry => IsTagActiveInStudio(entry.tag));
+        fillAutoSelect(ElementId.genCardType, typeChoices);
+        fillAutoSelect(ElementId.genCardTargeting, ActiveTargetingChoices());
+        const kwHost = document.getElementById('gen-card-keywords');
+        if (kwHost)
+        {
+            const checked = new Set(
+                [...kwHost.querySelectorAll(CHECKED_INPUT_SELECTOR)]
+                    .filter(input => input.checked)
+                    .map(input => input.value),
+            );
+            kwHost.replaceChildren();
+            for (const option of ActiveKeywordChoices())
+            {
+                const label = document.createElement(STANCE_LABEL_TAG);
+                label.className = STANCE_CHECK_CLASS;
+                const input = document.createElement(STANCE_INPUT_TAG);
+                input.type = CHECKBOX_TYPE;
+                input.value = option.id;
+                input.checked = checked.has(option.id);
+                label.append(
+                    input,
+                    document.createTextNode(`${STANCE_LABEL_SPACE}${option.label}`),
+                );
+                kwHost.append(label);
+            }
+        }
+    }
+
+    function populateCardStanceOptions()
+    {
+        const host = document.getElementById(ElementId.genCardStances);
+        if (!host)
+        {
+            return;
+        }
+        const checked = new Set(
+            [...host.querySelectorAll(CHECKED_INPUT_SELECTOR)]
+                .filter(input => input.checked)
+                .map(input => input.value),
+        );
+        host.replaceChildren();
+        for (const option of currentStanceChoices())
+        {
+            const label = document.createElement(STANCE_LABEL_TAG);
+            label.className = STANCE_CHECK_CLASS;
+            const input = document.createElement(STANCE_INPUT_TAG);
+            input.type = CHECKBOX_TYPE;
+            input.value = option.value;
+            input.checked = checked.has(option.value);
+            label.append(
+                input,
+                document.createTextNode(`${STANCE_LABEL_SPACE}${option.label}`),
+            );
+            host.append(label);
+        }
+    }
+
     function populateDeckAndClassDropdowns()
     {
         const classes = allClassOptions();
@@ -678,6 +805,8 @@ export function initStudioToolsModals(ctx)
             StudioText('dialogs.batchGenerate.noDeck'),
             state,
         );
+        populateBatchTagCriteria();
+        populateCardStanceOptions();
         for (const id of [ElementId.filterDeck, ElementId.filterItemDeck])
         {
             FillDeckFilter(id, state);
@@ -1142,6 +1271,7 @@ export function initStudioToolsModals(ctx)
             rebalTarget !== Target.items,
         );
         populateRebalanceScopes();
+        ctx.refreshRebalanceStances?.();
         loadRebalanceDefaults();
         focusedRebalanceUi?.reset();
     }
@@ -1399,6 +1529,9 @@ export function initStudioToolsModals(ctx)
                 (el) => el.value,
             );
             const effVal = document.getElementById(ElementId.genCardEffects).value;
+            const choices = currentStanceChoices();
+            const allowedStances = choices.map(option => option.value);
+            const stanceTags = ctx.stanceTagMap?.() ?? null;
             const { cards } = GenerateCardBatch(
                 {
                     count,
@@ -1417,7 +1550,17 @@ export function initStudioToolsModals(ctx)
                     applyNaming,
                     idPrefix: `gen_${Date.now().toString(36)}`,
                 },
-                { scoring: state.scoring },
+                {
+                    scoring: state.scoring,
+                    allowedStances,
+                    stanceTags,
+                    allowedSchools: ActiveSchoolChoices({ includeNone: false }).map(entry => entry.id),
+                    allowedCamps: ActiveBatchCampChoices().map(entry => entry.id),
+                    allowedTargeting: ActiveTargetingChoices().map(entry => entry.id),
+                    allowedKeywords: ActiveKeywordChoices().map(entry => entry.id),
+                    allowedEffects: ActiveRiderEffectChoices().map(entry => entry.id),
+                    allowedStatuses: ActiveStatusChoices().map(entry => entry.id),
+                },
             );
 
             for (const raw of cards.reverse())

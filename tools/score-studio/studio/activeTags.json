@@ -1,0 +1,57 @@
+{
+  "$note": "Shared prefixes, domain names, and tag-to-feature mappings for tools/score-studio/studio/activeTags.js.",
+  "prefixes": {
+    "school": "school:",
+    "camp": "camp:",
+    "maneuver": "maneuver:",
+    "range": "range:",
+    "targeting": "targeting:",
+    "lifecycle": "lifecycle.",
+    "status": "status:",
+    "effect": "effect:",
+    "classification": "classification."
+  },
+  "domains": {
+    "custom": "custom",
+    "status": "status",
+    "effect": "effect",
+    "maneuver": "maneuver",
+    "school": "school",
+    "camp": "camp",
+    "range": "range",
+    "targeting": "targeting",
+    "lifecycle": "lifecycle",
+    "other": "other"
+  },
+  "schoolNone": "none",
+  "areaTag": "targeting:area",
+  "singleTag": "targeting:single",
+  "campTags": {
+    "martial": "camp:physical",
+    "magic": "camp:spell",
+    "hybrid": "camp:hybrid"
+  },
+  "batchCampTags": {
+    "physical": "camp:physical",
+    "spell": "camp:spell"
+  },
+  "effectOpByRider": {
+    "poise": "poiseDamage",
+    "block": "block",
+    "damage": "damage",
+    "draw": "draw",
+    "heal": "heal",
+    "cleanse": "removeStatus",
+    "restoreSp": "restoreStamina",
+    "restoreMp": "restoreMana",
+    "move": "moveEngagement"
+  },
+  "poiseRiderId": "poise",
+  "poiseStatusId": "staggered",
+  "gameJsonSuffix": "game.json",
+  "poiseModulePath": [
+    "stagger",
+    "poise"
+  ],
+  "effectLabelPrefix": "toolsDialogs.cardPoolForm.effectLabel."
+}

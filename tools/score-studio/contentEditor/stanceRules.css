@@ -50,3 +50,10 @@
 .ct-effect-row { display: flex; align-items: center; gap: 6px; }
 .ct-effect-op { flex: 1 1 auto; min-width: 0; font-size: 12px; }
 .ct-effect-amount { width: 5em; flex: none; }
+.ct-filter-bar { padding: 5px 8px; border: 1px solid var(--st-border, #333); border-radius: 4px; background: color-mix(in srgb, var(--st-surface-2, #1b1e28) 70%, transparent); }
+.ct-search { flex: 2 1 180px; min-width: 140px; }
+.ct-id-pill { font-family: var(--st-mono, monospace); font-size: 11px; opacity: 0.65; flex: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-domain-pill { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--st-border, #444); opacity: 0.78; flex: none; }
+.ct-badge { font-size: 10px; padding: 1px 5px; border-radius: 999px; border: 1px solid var(--st-border, #444); opacity: 0.82; flex: none; text-transform: uppercase; letter-spacing: 0.03em; }
+.ct-badge.is-off { border-color: var(--st-bad, #d66); color: var(--st-bad, #e88); }
+.ct-badge.is-accent { border-color: var(--st-accent, #6ea8fe); color: var(--st-accent, #8ab4f8); }
