@@ -24,25 +24,72 @@ import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
 import { ValidateConditionTree } from './conditionTrees.js';
 
-const COMMON_EFFECT_FIELDS = effectGrammarConfig.commonEffectFields;
-const BOOLEAN_TYPE = effectGrammarConfig.types.boolean;
-const EXHAUST_OP = effectGrammarConfig.ops.exhaust;
-const RECURRING_FIELD = effectGrammarConfig.fields.recurring;
-const SELF_FIELD = effectGrammarConfig.fields.self;
-const GRAMMAR_MESSAGES = effectGrammarConfig.messages;
+const {
+    commonEffectFields: COMMON_EFFECT_FIELDS,
+    zoneEffectOps: ZONE_EFFECT_OPS,
+    booleanEffectFlags: BOOLEAN_EFFECT_FLAGS,
+    discardBooleanFlags: DISCARD_BOOLEAN_FLAGS,
+    burdenPiles: BURDEN_PILES,
+    abilityKinds: ABILITY_KINDS,
+    chargeFields: CHARGE_FIELDS,
+    damageScopes: DAMAGE_SCOPES,
+    moveEngagementTargets: MOVE_ENGAGEMENT_TARGETS,
+    moveEngagementBands: MOVE_ENGAGEMENT_BANDS,
+    enterStanceManeuvers: ENTER_STANCE_MANEUVERS,
+    numericEffectFields: NUMERIC_EFFECT_FIELDS,
+    taggedEffectOps: TAGGED_EFFECT_OPS,
+    staggerForbiddenTargets: STAGGER_FORBIDDEN_TARGETS,
+    flaskCapacityKinds: FLASK_CAPACITY_KINDS,
+    positiveLimitFields: POSITIVE_LIMIT_FIELDS,
+    triggerFields: TRIGGER_FIELDS_LIST,
+    rollScopes: ROLL_SCOPES,
+    defaultPredicateOf: DEFAULT_PREDICATE_OF,
+    hasStatusExtraOf: HAS_STATUS_EXTRA_OF,
+    turnMetricSnapshots: TURN_METRIC_SNAPSHOTS,
+    defaultSnapshots: DEFAULT_SNAPSHOTS,
+    tagPlayMetrics: TAG_PLAY_METRICS,
+    boundFields: BOUND_FIELDS,
+    builtinStances: BUILTIN_STANCES,
+    paidResources: PAID_RESOURCES,
+    formulaFields: FORMULA_FIELDS,
+    formulaMetrics: FORMULA_METRICS,
+    formulaOfRequiredOps: FORMULA_OF_REQUIRED_OPS,
+    formulaArgsOps: FORMULA_ARGS_OPS,
+    types: TYPES,
+    ops: OPS,
+    fields: FIELDS,
+    formulaOps: FORMULA_OP_IDS,
+    predicates: PRED_IDS,
+    bounds: BOUNDS,
+    listJoin: LIST_JOIN,
+    messages: MESSAGES,
+} = effectGrammarConfig;
+
+const TRIGGER_FIELDS = new Set(TRIGGER_FIELDS_LIST);
+
+function msg(key, tokens = null)
+{
+    const template = MESSAGES[key];
+    if (!tokens)
+    {
+        return template;
+    }
+    return template.replace(/\{(\w+)\}/g, (match, name) => (
+        Object.hasOwn(tokens, name)
+            ? String(tokens[name])
+            : match
+    ));
+}
 
 // The funded part is a whole number no larger than the restore it comes out of.
 function validateFundedPart(effect, path, reportError)
 {
-    const amountIsNumber = typeof effect.amount === 'number';
-    const fundedIsWhole = Number.isInteger(effect.funded) && effect.funded >= 0;
+    const amountIsNumber = typeof effect.amount === TYPES.number;
+    const fundedIsWhole = Number.isInteger(effect.funded) && effect.funded >= BOUNDS.minNonNegative;
     const fundedExceedsAmount = effect.funded > effect.amount;
     if (!fundedIsWhole || !amountIsNumber || fundedExceedsAmount)
     {
-        reportError(
-            `${path}.funded`,
-            'must be a non-negative integer no larger than a numeric amount',
-        );
+        reportError(`${path}.funded`, msg('fundedPart'));
     }
 }
 
@@ -51,7 +98,7 @@ export function validateEffects(effects, path, vctx)
     const { err } = vctx;
     if (!Array.isArray(effects))
     {
-        err(path, `Expected effects array, got ${describe(effects)}`);
+        err(path, msg('expectedEffectsArray', { got: describe(effects) }));
         return;
     }
     effects.forEach((eff, i) =>
@@ -59,7 +106,7 @@ export function validateEffects(effects, path, vctx)
         const p = `${path}[${i}]`;
         if (!isPlainObject(eff))
         {
-            err(p, `Effect must be an object, got ${describe(eff)}`);
+            err(p, msg('effectMustBeObject', { got: describe(eff) }));
             return;
         }
         if (eff.attack !== undefined)
@@ -74,26 +121,26 @@ export function validateEffects(effects, path, vctx)
             }
         }
         // Budgeted escape hatch: { script: 'name', ...args } (SPEC §3.1(6)).
-        if (typeof eff.script === 'string')
+        if (typeof eff.script === TYPES.string)
         {
             if (!vctx.ids.scripts.has(eff.script))
             {
-                err(`${p}.script`, `Dangling reference: unknown script '${eff.script}'`);
+                err(`${p}.script`, msg('danglingScript', { script: eff.script }));
             }
             return;
         }
-        if (typeof eff.op !== 'string')
+        if (typeof eff.op !== TYPES.string)
         {
-            err(p, 'Effect missing op');
+            err(p, msg('effectMissingOp'));
             return;
         }
         if (!OPCODES.includes(eff.op))
         {
-            err(p, `Unknown opcode '${eff.op}' (closed set, SPEC §3.4)`);
+            err(p, msg('unknownOpcode', { op: eff.op }));
             return;
         }
         const spec = EFFECT_SPECS[eff.op];
-        if (['moveCards', 'modifyCards'].includes(eff.op))
+        if (ZONE_EFFECT_OPS.includes(eff.op))
         {
             try
             {
@@ -105,70 +152,72 @@ export function validateEffects(effects, path, vctx)
             }
         }
         if (
-            eff.op === 'modifyCards' && eff.changes?.hideTurns
-            && typeof eff.changes.hideTurns === 'object'
+            eff.op === OPS.modifyCards && eff.changes?.hideTurns
+            && typeof eff.changes.hideTurns === TYPES.object
         )
         {
             validateFormula(eff.changes.hideTurns, `${p}.changes.hideTurns`, vctx);
         }
         if (
             eff.oncePerTurn !== undefined
-            && (typeof eff.oncePerTurn !== 'string' || !eff.oncePerTurn.trim())
+            && (typeof eff.oncePerTurn !== TYPES.string || !eff.oncePerTurn.trim())
         )
         {
-            err(`${p}.oncePerTurn`, 'must be a non-empty family marker');
+            err(`${p}.oncePerTurn`, msg('oncePerTurnMarker'));
         }
-        for (const flag of ['nonlethal', 'offering', ...(eff.op === 'discard' ? ['choose'] : [])])
+        const flagNames = eff.op === OPS.discard
+            ? [...BOOLEAN_EFFECT_FLAGS, ...DISCARD_BOOLEAN_FLAGS]
+            : BOOLEAN_EFFECT_FLAGS;
+        for (const flag of flagNames)
         {
-            if (eff[flag] !== undefined && typeof eff[flag] !== 'boolean')
+            if (eff[flag] !== undefined && typeof eff[flag] !== TYPES.boolean)
             {
-                err(`${p}.${flag}`, 'must be a boolean');
+                err(`${p}.${flag}`, msg('mustBeBoolean'));
             }
         }
         if (
-            eff.op === 'addBurden' && eff.pile !== undefined
-            && !['draw', 'hand'].includes(eff.pile)
+            eff.op === OPS.addBurden && eff.pile !== undefined
+            && !BURDEN_PILES.includes(eff.pile)
         )
         {
-            err(`${p}.pile`, 'Enemy burden pile must be draw or hand');
+            err(`${p}.pile`, msg('burdenPile'));
         }
-        if (eff.op === 'discard' && eff.choose && eff.random)
+        if (eff.op === OPS.discard && eff.choose && eff.random)
         {
-            err(p, 'chosen discard cannot also be random');
+            err(p, msg('discardChooseRandom'));
         }
-        if (eff.op === 'grantCardCharge')
+        if (eff.op === OPS.grantCardCharge)
         {
-            if (typeof eff.key !== 'string' || !eff.key.trim())
+            if (typeof eff.key !== TYPES.string || !eff.key.trim())
             {
-                err(`${p}.key`, 'must be a non-empty charge key');
+                err(`${p}.key`, msg('chargeKey'));
             }
             if (eff.cardType !== undefined && !CARD_TYPES.includes(eff.cardType))
             {
-                err(`${p}.cardType`, 'unknown card type');
+                err(`${p}.cardType`, msg('unknownCardType'));
             }
             if (eff.cardTag !== undefined && !vctx.nodeIds.has(eff.cardTag))
             {
-                err(`${p}.cardTag`, 'unknown card tag');
+                err(`${p}.cardTag`, msg('unknownCardTag'));
             }
-            if (eff.abilityKind !== undefined && !['spell', 'maneuver'].includes(eff.abilityKind))
+            if (eff.abilityKind !== undefined && !ABILITY_KINDS.includes(eff.abilityKind))
             {
-                err(`${p}.abilityKind`, 'must be spell or maneuver');
+                err(`${p}.abilityKind`, msg('abilityKind'));
             }
-            const chargeFields = ['damage', 'manaDiscount', 'block', 'heal', 'break', 'buildup'];
-            if (!chargeFields.some(field => eff[field] !== undefined))
+            if (!CHARGE_FIELDS.some(field => eff[field] !== undefined))
             {
-                err(p, 'charge must grant a numeric bonus');
+                err(p, msg('chargeBonusRequired'));
             }
-            for (const field of chargeFields)
+            for (const field of CHARGE_FIELDS)
             {
                 if (eff[field] !== undefined)
                 {
                     if (
-                        typeof eff[field] === 'number'
-                        && (!Number.isInteger(eff[field]) || eff[field] < 0)
+                        typeof eff[field] === TYPES.number
+                        && (!Number.isInteger(eff[field]) || eff[field] < BOUNDS.minNonNegative)
                     )
                     {
-                        err(`${p}.${field}`, 'must be a non-negative integer');
+                        err(`${p}.${field}`, msg('nonNegativeInt'));
                     }
                     else
                     {
@@ -178,11 +227,11 @@ export function validateEffects(effects, path, vctx)
             }
             if (eff.buildup !== undefined && !vctx.ids.statuses.has(eff.buildupStatus))
             {
-                err(`${p}.buildupStatus`, 'must name a status');
+                err(`${p}.buildupStatus`, msg('buildupStatus'));
             }
-            if (eff.damageScope !== undefined && !['effect', 'hit'].includes(eff.damageScope))
+            if (eff.damageScope !== undefined && !DAMAGE_SCOPES.includes(eff.damageScope))
             {
-                err(`${p}.damageScope`, 'must be effect or hit');
+                err(`${p}.damageScope`, msg('damageScope'));
             }
         }
         const allowed = new Set([...COMMON_EFFECT_FIELDS, ...spec.allowed]);
@@ -190,71 +239,67 @@ export function validateEffects(effects, path, vctx)
         {
             if (!allowed.has(key))
             {
-                err(`${p}.${key}`, `Unknown field '${key}' on opcode '${eff.op}'`);
+                err(`${p}.${key}`, msg('unknownEffectField', { key, op: eff.op }));
             }
         }
         for (const req of spec.required)
         {
             if (eff[req] === undefined)
             {
-                err(p, `Opcode '${eff.op}' missing required field '${req}'`);
+                err(p, msg('missingRequiredField', { op: eff.op, req }));
             }
         }
         if (
             eff.target !== undefined && !TARGETS.includes(eff.target)
-            && !(eff.op === 'moveEngagement' && eff.target === 'pendingAttacker')
+            && !(eff.op === OPS.moveEngagement && eff.target === FIELDS.pendingAttacker)
         )
         {
             err(
                 `${p}.target`,
-                `Unknown target '${eff.target}' (closed set: ${TARGETS.join(', ')})`,
+                msg('unknownTarget', {
+                    target: eff.target,
+                    allowed: TARGETS.join(LIST_JOIN),
+                }),
             );
         }
         if (
-            eff.op === 'moveEngagement'
-            && (!['enemy', 'pendingAttacker', 'self'].includes(eff.target)
-                || ![-1, 1].includes(eff.bands)
-                || (eff.target === 'self' && ![-1, 1].includes(eff.bands)))
+            eff.op === OPS.moveEngagement
+            && (!MOVE_ENGAGEMENT_TARGETS.includes(eff.target)
+                || !MOVE_ENGAGEMENT_BANDS.includes(eff.bands))
         )
         {
-            err(
-                p,
-                'moveEngagement requires enemy or pendingAttacker and bands -1 or 1 (self: bands 1 steps back out of the Advance, bands -1 steps in)',
-            );
+            err(p, msg('moveEngagement'));
         }
         // swapClass is `{ classId } | { random: true }` — one selector, never
         // neither (the door would swap to nothing) nor both (one would be ignored).
-        if (eff.op === 'swapClass')
+        if (eff.op === OPS.swapClass)
         {
             const named = eff.classId !== undefined;
             const random = eff.random !== undefined;
             if (random && eff.random !== true)
             {
-                err(
-                    `${p}.random`,
-                    `'random' must be true on opcode 'swapClass' (omit it for a named swap)`,
-                );
+                err(`${p}.random`, msg('swapClassRandom'));
             }
             if (named === random)
             {
-                err(p, `Opcode 'swapClass' takes exactly one of 'classId' or 'random: true'`);
+                err(p, msg('swapClassSelector'));
             }
-            else if (named && typeof eff.classId !== 'string')
+            else if (named && typeof eff.classId !== TYPES.string)
             {
-                err(`${p}.classId`, `'classId' must be a class id`);
+                err(`${p}.classId`, msg('swapClassId'));
             }
         }
-        if (eff[RECURRING_FIELD] !== undefined && typeof eff[RECURRING_FIELD] !== BOOLEAN_TYPE)
+        if (eff[FIELDS.recurring] !== undefined && typeof eff[FIELDS.recurring] !== TYPES.boolean)
         {
-            err(`${p}.${RECURRING_FIELD}`, GRAMMAR_MESSAGES.recurringBoolean);
+            err(`${p}.${FIELDS.recurring}`, msg('recurringBoolean'));
         }
         if (
-            eff.op === EXHAUST_OP
-            && eff[SELF_FIELD] !== undefined
-            && typeof eff[SELF_FIELD] !== BOOLEAN_TYPE
+            eff.op === OPS.exhaust
+            && eff[FIELDS.self] !== undefined
+            && typeof eff[FIELDS.self] !== TYPES.boolean
         )
         {
-            err(`${p}.${SELF_FIELD}`, GRAMMAR_MESSAGES.exhaustSelfBoolean);
+            err(`${p}.${FIELDS.self}`, msg('exhaustSelfBoolean'));
         }
         // A fixed-price grade states the part of its restore that pays its own price (`funded`).
         if (eff.funded !== undefined)
@@ -263,75 +308,51 @@ export function validateEffects(effects, path, vctx)
         }
         // restoreMana restores BY an amount or TO a floor (plan phase 7) — one
         // selector, never neither (nothing to restore) nor both (one ignored).
-        if (eff.op === 'restoreMana')
+        if (eff.op === OPS.restoreMana)
         {
             const by = eff.amount !== undefined;
             const to = eff.toFloorPct !== undefined;
             if (by === to)
             {
-                err(p, `Opcode 'restoreMana' takes exactly one of 'amount' or 'toFloorPct'`);
+                err(p, msg('restoreManaSelector'));
             }
         }
         // enterStance enters a named stance OR offers a choice (Warrior's Vow,
         // model/cardChoices.js) — one selector, never neither nor both.
-        // BOUNDARY: this check does not know which context the effect list is
-        // in, so it also accepts `choose` in a stance onEnter, a status hook or an
-        // enemy move, where no play intent supplies a pick. No shipped row does
-        // that (only a card's own effects carry `choose`); such a row throws
-        // when it resolves (engine/actions.js enterStance;
-        // tests/warriors-vow.test.mjs pins the throw).
-        if (eff.op === 'enterStance')
+        if (eff.op === OPS.enterStance)
         {
             const named = eff.stance !== undefined || eff.maneuver !== undefined;
-            if (
-                eff.maneuver !== undefined
-                && !['attack', 'smash', 'defend', 'sweep', 'counter', 'casting'].includes(
-                    eff.maneuver,
-                )
-            )
+            if (eff.maneuver !== undefined && !ENTER_STANCE_MANEUVERS.includes(eff.maneuver))
             {
-                err(`${p}.maneuver`, 'Unknown maneuver');
+                err(`${p}.maneuver`, msg('unknownManeuver'));
             }
             const chosen = eff.choose !== undefined;
             if (named === chosen)
             {
-                err(p, `Opcode 'enterStance' takes exactly one of 'stance' or 'choose'`);
+                err(p, msg('enterStanceSelector'));
             }
             else if (chosen && !STANCE_CHOICE_SELECTORS.includes(eff.choose))
             {
                 err(
                     `${p}.choose`,
-                    `Opcode 'enterStance' choose must be one of: ${
-                        STANCE_CHOICE_SELECTORS.join(', ')
-                    }`,
+                    msg('enterStanceChoose', {
+                        allowed: STANCE_CHOICE_SELECTORS.join(LIST_JOIN),
+                    }),
                 );
             }
         }
         // arcaneBuildup pours BY an amount or a percent OF the target's threshold
         // (plan phase 8) — one selector, never neither nor both.
-        if (eff.op === 'arcaneBuildup')
+        if (eff.op === OPS.arcaneBuildup)
         {
             const by = eff.amount !== undefined;
             const pct = eff.pct !== undefined;
             if (by === pct)
             {
-                err(p, `Opcode 'arcaneBuildup' takes exactly one of 'amount' or 'pct'`);
+                err(p, msg('arcaneBuildupSelector'));
             }
         }
-        for (
-            const numeric of [
-                'amount',
-                'stacks',
-                'hits',
-                'pct',
-                'count',
-                'repeat',
-                'toFloorPct',
-                'breakBlock',
-                'breakPoise',
-                'blockBreak',
-            ]
-        )
+        for (const numeric of NUMERIC_EFFECT_FIELDS)
         {
             if (eff[numeric] !== undefined)
             {
@@ -345,16 +366,16 @@ export function validateEffects(effects, path, vctx)
         for (const [field, reg] of Object.entries(spec.refs))
         {
             const v = eff[field];
-            if (typeof v === 'string' && !vctx.ids[reg].has(v))
+            if (typeof v === TYPES.string && !vctx.ids[reg].has(v))
             {
-                err(`${p}.${field}`, `Dangling reference: unknown ${reg} id '${v}'`);
+                err(`${p}.${field}`, msg('danglingRef', { reg, value: v }));
             }
         }
-        if (['damage', 'applyStatus'].includes(eff.op) && eff.tags !== undefined)
+        if (TAGGED_EFFECT_OPS.includes(eff.op) && eff.tags !== undefined)
         {
             if (!Array.isArray(eff.tags) || !eff.tags.length)
             {
-                err(`${p}.tags`, `${eff.op} tags must be a non-empty array of effect-tag ids`);
+                err(`${p}.tags`, msg('tagsNonEmptyArray', { op: eff.op }));
             }
             else
             {
@@ -364,68 +385,55 @@ export function validateEffects(effects, path, vctx)
                     {
                         err(
                             `${p}.tags`,
-                            `unknown effect tag '${tag}' (legal: ${[...vctx.tagIds].join(', ')})`,
+                            msg('unknownEffectTag', {
+                                tag,
+                                legal: [...vctx.tagIds].join(LIST_JOIN),
+                            }),
                         );
                     }
                 }
             }
         }
-        if (eff.op === 'stagger' && ['self', 'player', 'owner', 'ally'].includes(eff.target))
+        if (eff.op === OPS.stagger && STAGGER_FORBIDDEN_TARGETS.includes(eff.target))
         {
-            err(`${p}.target`, `stagger targets enemies only, got '${eff.target}'`);
+            err(`${p}.target`, msg('staggerTarget', { target: eff.target }));
         }
-        if (eff.op === 'addFlaskCapacity')
+        if (eff.op === OPS.addFlaskCapacity)
         {
-            if (!['hp', 'mana'].includes(eff.kind))
+            if (!FLASK_CAPACITY_KINDS.includes(eff.kind))
             {
-                err(`${p}.kind`, `must be 'hp' or 'mana'`);
+                err(`${p}.kind`, msg('flaskKind'));
             }
-            if (!Number.isInteger(eff.amount) || eff.amount <= 0)
+            if (!Number.isInteger(eff.amount) || eff.amount < BOUNDS.minPositiveInt)
             {
-                err(`${p}.amount`, 'must be a positive integer');
+                err(`${p}.amount`, msg('positiveInteger'));
             }
         }
-        if (eff.op === 'addCard')
+        if (eff.op === OPS.addCard)
         {
-            // PILES / PILE_POSITIONS, not the same words typed again. Both sets were
-            // declared closed in schemas.js and read by NOBODY, while these two lines
-            // re-typed them as literals and did the actual refusing — the vocabulary
-            // an author would edit was decoration, the copy nobody would think to edit
-            // was the law. The legal values in the message come off the set too, so a
-            // new pile cannot be legal and unmentioned.
             if (eff.pile !== undefined && !PILES.includes(eff.pile))
             {
-                err(`${p}.pile`, `Unknown pile '${eff.pile}' (legal: ${PILES.join(', ')})`);
+                err(
+                    `${p}.pile`,
+                    msg('unknownPile', {
+                        pile: eff.pile,
+                        legal: PILES.join(LIST_JOIN),
+                    }),
+                );
             }
             if (eff.position !== undefined && !PILE_POSITIONS.includes(eff.position))
             {
                 err(
                     `${p}.position`,
-                    `Unknown position '${eff.position}' (legal: ${PILE_POSITIONS.join(', ')})`,
+                    msg('unknownPosition', {
+                        position: eff.position,
+                        legal: PILE_POSITIONS.join(LIST_JOIN),
+                    }),
                 );
             }
         }
     });
 }
-
-const POSITIVE_LIMIT_FIELDS = Object.freeze([
-    'limitPerAction',
-    'limitPerCombat',
-]);
-const POSITIVE_INT_ERR = 'must be positive integer';
-
-const TRIGGER_FIELDS = new Set([
-    'on',
-    'if',
-    'do',
-    'once',
-    'limitPerTurn',
-    ...POSITIVE_LIMIT_FIELDS,
-    'chance',
-    'rollScope',
-    'priority',
-    'allowSecondary',
-]);
 
 function refuseChoiceEffects(effects, path, vctx)
 {
@@ -436,7 +444,10 @@ function refuseChoiceEffects(effects, path, vctx)
         {
             vctx.err(
                 `${path}[${index}]`,
-                `'${rule.op}' with '${rule.field}' asks the player to choose, which only a played card can; a trigger cannot use it`,
+                msg('triggerChoiceRefused', {
+                    op: rule.op,
+                    field: rule.field,
+                }),
             );
         }
     });
@@ -447,7 +458,7 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
     const { err } = vctx;
     if (!Array.isArray(triggers))
     {
-        err(path, `Expected triggers array, got ${describe(triggers)}`);
+        err(path, msg('expectedTriggersArray', { got: describe(triggers) }));
         return;
     }
     triggers.forEach((trig, i) =>
@@ -455,63 +466,65 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
         const p = `${path}[${i}]`;
         if (!isPlainObject(trig))
         {
-            err(p, `Trigger must be an object, got ${describe(trig)}`);
+            err(p, msg('triggerMustBeObject', { got: describe(trig) }));
             return;
         }
         for (const key of Object.keys(trig))
         {
             if (!TRIGGER_FIELDS.has(key))
             {
-                err(`${p}.${key}`, `Unknown trigger field '${key}'`);
+                err(`${p}.${key}`, msg('unknownTriggerField', { key }));
             }
         }
         if (!TRIGGER_EVENTS.includes(trig.on))
         {
-            err(`${p}.on`, `Unknown trigger event '${trig.on}' (closed set, SPEC §3.10)`);
+            err(`${p}.on`, msg('unknownTriggerEvent', { event: trig.on }));
         }
         if (excludeEvents.includes(trig.on))
         {
-            err(`${p}.on`, `Trigger event '${trig.on}' is not available here (it never fires)`);
+            err(`${p}.on`, msg('excludedTriggerEvent', { event: trig.on }));
         }
         if (trig.if !== undefined)
         {
             validatePredicate(trig.if, `${p}.if`, vctx);
         }
-        if (trig.once !== undefined && typeof trig.once !== 'boolean')
+        if (trig.once !== undefined && typeof trig.once !== TYPES.boolean)
         {
-            err(`${p}.once`, 'once must be boolean');
+            err(`${p}.once`, msg('onceBoolean'));
         }
         if (
             trig.chance !== undefined
-            && (!Number.isFinite(trig.chance) || trig.chance < 0 || trig.chance > 1)
+            && (!Number.isFinite(trig.chance)
+                || trig.chance < BOUNDS.chanceMin
+                || trig.chance > BOUNDS.chanceMax)
         )
         {
-            err(`${p}.chance`, 'chance must be between 0 and 1');
+            err(`${p}.chance`, msg('chanceRange'));
         }
-        if (trig.rollScope !== undefined && !['play', 'target', 'hit'].includes(trig.rollScope))
+        if (trig.rollScope !== undefined && !ROLL_SCOPES.includes(trig.rollScope))
         {
-            err(`${p}.rollScope`, 'invalid roll scope');
+            err(`${p}.rollScope`, msg('invalidRollScope'));
         }
         const doPath = `${p}.do`;
         for (const field of POSITIVE_LIMIT_FIELDS)
         {
             const limitVal = trig[field];
-            if (limitVal !== undefined && (!Number.isInteger(limitVal) || limitVal < 1))
+            if (limitVal !== undefined && (!Number.isInteger(limitVal) || limitVal < BOUNDS.minPositiveInt))
             {
-                err(`${p}.${field}`, POSITIVE_INT_ERR);
+                err(`${p}.${field}`, msg('positiveIntShort'));
             }
         }
         if (trig.priority !== undefined && !Number.isInteger(trig.priority))
         {
-            err(`${p}.priority`, 'must be integer');
+            err(`${p}.priority`, msg('mustBeInteger'));
         }
-        if (trig.allowSecondary !== undefined && typeof trig.allowSecondary !== 'boolean')
+        if (trig.allowSecondary !== undefined && typeof trig.allowSecondary !== TYPES.boolean)
         {
-            err(`${p}.allowSecondary`, 'must be boolean');
+            err(`${p}.allowSecondary`, msg('mustBeBooleanShort'));
         }
         if (trig.limitPerTurn !== undefined && !Number.isInteger(trig.limitPerTurn))
         {
-            err(`${p}.limitPerTurn`, 'limitPerTurn must be an integer');
+            err(`${p}.limitPerTurn`, msg('limitPerTurnInteger'));
         }
         validateEffects(trig.do, doPath, vctx);
         if (refuseChoices)
@@ -521,32 +534,30 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
     });
 }
 
-const FIELDS_KEY = 'fields';
-
 // The parameters each condition accepts, from the conditions vocabulary.
 const PREDICATE_FIELDS = Object.fromEntries(
-    VocabEntries(VOCAB_KINDS.conditions).map((entry) => [entry.id, entry[FIELDS_KEY] ?? []]),
+    VocabEntries(VOCAB_KINDS.conditions).map((entry) => [entry.id, entry[FIELDS.fields] ?? []]),
 );
 
 export function validatePredicate(pred, path, vctx)
 {
     const { err } = vctx;
-    if (!isPlainObject(pred) || typeof pred.p !== 'string')
+    if (!isPlainObject(pred) || typeof pred.p !== TYPES.string)
     {
-        err(path, `Predicate must be an object with a 'p' field, got ${describe(pred)}`);
+        err(path, msg('predicateShape', { got: describe(pred) }));
         return;
     }
     if (!PREDICATES.includes(pred.p))
     {
-        err(path, `Unknown predicate '${pred.p}' (closed set, SPEC §3.6)`);
+        err(path, msg('unknownPredicate', { pred: pred.p }));
         return;
     }
-    const allowed = new Set(['p', ...PREDICATE_FIELDS[pred.p]]);
+    const allowed = new Set([FIELDS.predicateKey, ...PREDICATE_FIELDS[pred.p]]);
     for (const key of Object.keys(pred))
     {
         if (!allowed.has(key))
         {
-            err(`${path}.${key}`, `Unknown field '${key}' on predicate '${pred.p}'`);
+            err(`${path}.${key}`, msg('unknownPredicateField', { key, pred: pred.p }));
         }
     }
     const conditionEntry = VocabEntry(VOCAB_KINDS.conditions, pred.p);
@@ -555,206 +566,192 @@ export function validatePredicate(pred, path, vctx)
         err(path, problem);
     }
     const PRED_OF = VocabEntry(VOCAB_KINDS.conditions, pred.p)?.of ?? [
-        'self',
-        'owner',
-        'player',
-        'enemy',
-        'target',
-        ...(pred.p === 'hasStatus' ? ['allEnemies'] : []),
+        ...DEFAULT_PREDICATE_OF,
+        ...(pred.p === PRED_IDS.hasStatus ? HAS_STATUS_EXTRA_OF : []),
     ];
-    if (
-        pred.snapshot !== undefined
-        && !(pred.p === 'turnMetric' ? ['beforePlay', 'current'] : ['beforePlay', 'beforeEvent'])
-            .includes(pred.snapshot)
-    )
+    const allowedSnapshots = pred.p === PRED_IDS.turnMetric
+        ? TURN_METRIC_SNAPSHOTS
+        : DEFAULT_SNAPSHOTS;
+    if (pred.snapshot !== undefined && !allowedSnapshots.includes(pred.snapshot))
     {
-        err(`${path}.snapshot`, 'unknown predicate snapshot');
+        err(`${path}.snapshot`, msg('unknownSnapshot'));
     }
     if (pred.of !== undefined && !PRED_OF.includes(pred.of))
     {
-        err(`${path}.of`, `Unknown entity ref '${pred.of}' (allowed: ${PRED_OF.join(', ')})`);
+        err(
+            `${path}.of`,
+            msg('unknownEntityRef', {
+                of: pred.of,
+                allowed: PRED_OF.join(LIST_JOIN),
+            }),
+        );
     }
     switch (pred.p)
     {
-        case 'turnMetric':
+        case PRED_IDS.turnMetric:
             if (!ABILITY_TURN_METRICS.includes(pred.metric))
             {
-                err(`${path}.metric`, 'unknown ability turn metric');
+                err(`${path}.metric`, msg('unknownTurnMetric'));
             }
-            if (
-                ['tagPlays', 'distinctTagPlays'].includes(pred.metric)
-                && !vctx.nodeIds.has(pred.tag)
-            )
+            if (TAG_PLAY_METRICS.includes(pred.metric) && !vctx.nodeIds.has(pred.tag))
             {
-                err(`${path}.tag`, 'must name a card tag');
+                err(`${path}.tag`, msg('mustNameCardTag'));
             }
             if (
-                pred.metric === 'sameCardPlays' && pred.cardId !== 'event'
+                pred.metric === FIELDS.sameCardPlays
+                && pred.cardId !== FIELDS.eventCardId
                 && !vctx.ids.cards.has(pred.cardId)
             )
             {
-                err(`${path}.cardId`, 'must name a card or event');
+                err(`${path}.cardId`, msg('mustNameCardOrEvent'));
             }
             if (pred.atLeast === undefined && pred.atMost === undefined)
             {
-                err(path, 'turn metric requires a bound');
+                err(path, msg('turnMetricBoundRequired'));
             }
-            for (const key of ['atLeast', 'atMost'])
+            for (const key of BOUND_FIELDS)
             {
-                if (pred[key] !== undefined && (!Number.isFinite(pred[key]) || pred[key] < 0))
+                if (
+                    pred[key] !== undefined
+                    && (!Number.isFinite(pred[key]) || pred[key] < BOUNDS.minNonNegative)
+                )
                 {
-                    err(`${path}.${key}`, 'must be a finite non-negative bound');
+                    err(`${path}.${key}`, msg('finiteNonNegativeBound'));
                 }
             }
             if (
-                pred.atLeast !== undefined && pred.atMost !== undefined
+                pred.atLeast !== undefined
+                && pred.atMost !== undefined
                 && pred.atLeast > pred.atMost
             )
             {
-                err(path, 'turn metric bounds are reversed');
+                err(path, msg('turnMetricBoundsReversed'));
             }
             break;
-        case 'inStance':
+        case PRED_IDS.inStance:
             if (
-                typeof pred.stance !== 'string'
-                || !vctx.ids.stances.has(pred.stance)
-                    && ![
-                        'attack',
-                        'smash',
-                        'defend',
-                        'defense',
-                        'counter',
-                        'sweep',
-                        'casting',
-                        'prepared',
-                        'staggered',
-                        'idle',
-                    ].includes(pred.stance)
+                typeof pred.stance !== TYPES.string
+                || (!vctx.ids.stances.has(pred.stance) && !BUILTIN_STANCES.includes(pred.stance))
             )
             {
-                err(`${path}.stance`, `Dangling reference: unknown stance id '${pred.stance}'`);
+                err(`${path}.stance`, msg('danglingStance', { stance: pred.stance }));
             }
             break;
-        case 'atRange':
+        case PRED_IDS.atRange:
             if (!RANGES.includes(pred.range))
             {
                 err(
                     `${path}.range`,
-                    `Unknown range '${pred.range}' (allowed: ${RANGES.join(', ')})`,
+                    msg('unknownRange', {
+                        range: pred.range,
+                        allowed: RANGES.join(LIST_JOIN),
+                    }),
                 );
             }
             break;
-        case 'hasStatus':
-        case 'eventStatusIs':
-        case 'enemyKilledWithStatus':
-            if (typeof pred.status !== 'string' || !vctx.ids.statuses.has(pred.status))
+        case PRED_IDS.hasStatus:
+        case PRED_IDS.eventStatusIs:
+        case PRED_IDS.enemyKilledWithStatus:
+            if (typeof pred.status !== TYPES.string || !vctx.ids.statuses.has(pred.status))
             {
-                err(`${path}.status`, `Dangling reference: unknown status id '${pred.status}'`);
+                err(`${path}.status`, msg('danglingStatus', { status: pred.status }));
             }
             break;
-        case 'chargeAvailable':
-        case 'eventChargeConsumed':
-            if (typeof pred.key !== 'string' || !pred.key.trim())
+        case PRED_IDS.chargeAvailable:
+        case PRED_IDS.eventChargeConsumed:
+            if (typeof pred.key !== TYPES.string || !pred.key.trim())
             {
-                err(`${path}.key`, 'must be a nonempty charge key');
+                err(`${path}.key`, msg('nonemptyChargeKey'));
             }
             break;
-        case 'cardAbilityKindIs':
-            if (!['spell', 'maneuver'].includes(pred.kind))
+        case PRED_IDS.cardAbilityKindIs:
+            if (!ABILITY_KINDS.includes(pred.kind))
             {
-                err(`${path}.kind`, 'must be spell or maneuver');
+                err(`${path}.kind`, msg('abilityKind'));
             }
             break;
-        case 'enemyNegativeStatusNew':
+        case PRED_IDS.enemyNegativeStatusNew:
             if (
                 !Array.isArray(pred.statuses) || !pred.statuses.length
                 || pred.statuses.some(id => !vctx.ids.statuses.has(id))
             )
             {
-                err(`${path}.statuses`, 'must name negative statuses');
+                err(`${path}.statuses`, msg('mustNameNegativeStatuses'));
             }
             break;
-        case 'cardTypeIs':
+        case PRED_IDS.cardTypeIs:
             if (!CARD_TYPES.includes(pred.type))
             {
-                err(`${path}.type`, `Unknown card type '${pred.type}'`);
+                err(`${path}.type`, msg('unknownPredicateCardType', { type: pred.type }));
             }
             break;
-        case 'entityTagIs':
-        case 'cardTagIs':
-            // Any node of the tree may be asked about: a card's authored tags and
-            // the grip's derived framework tags (equipment.dualWield) alike.
-            if (typeof pred.tag !== 'string' || !vctx.nodeIds || !vctx.nodeIds.has(pred.tag))
+        case PRED_IDS.entityTagIs:
+        case PRED_IDS.cardTagIs:
+            if (typeof pred.tag !== TYPES.string || !vctx.nodeIds || !vctx.nodeIds.has(pred.tag))
             {
-                err(
-                    `${path}.tag`,
-                    `Unknown tag '${pred.tag}' — not a node in content/source/nodes.csv`,
-                );
+                err(`${path}.tag`, msg('unknownNodeTag', { tag: pred.tag }));
             }
             break;
-        case 'everyNthCardThisCombat':
-            if (!Number.isInteger(pred.n) || pred.n < 1)
+        case PRED_IDS.everyNthCardThisCombat:
+            if (!Number.isInteger(pred.n) || pred.n < BOUNDS.minPositiveInt)
             {
-                err(`${path}.n`, 'n must be a positive integer');
+                err(`${path}.n`, msg('nPositiveInt'));
             }
             break;
-        case 'random':
-            if (typeof pred.pct !== 'number')
+        case PRED_IDS.random:
+            if (typeof pred.pct !== TYPES.number)
             {
-                err(`${path}.pct`, 'pct must be a number');
+                err(`${path}.pct`, msg('pctNumber'));
             }
             break;
-        // The skill id is one of the derived tracks (model/skills.js): a gate on
-        // a name the ledger never holds would be false forever, silently.
-        case 'skillLevelAtLeast':
-            if (typeof pred.skill !== 'string' || !pred.skill)
+        case PRED_IDS.skillLevelAtLeast:
+            if (typeof pred.skill !== TYPES.string || !pred.skill)
             {
-                err(
-                    `${path}.skill`,
-                    `skillLevelAtLeast names a skill track id, got ${describe(pred.skill)}`,
-                );
+                err(`${path}.skill`, msg('skillTrackGot', { got: describe(pred.skill) }));
             }
             else if (vctx.skillIds && !vctx.skillIds.has(pred.skill))
             {
                 err(
                     `${path}.skill`,
-                    `Unknown skill track '${pred.skill}' — the tracks are ${
-                        [...vctx.skillIds].join(', ')
-                    }`,
+                    msg('unknownSkillTrack', {
+                        skill: pred.skill,
+                        tracks: [...vctx.skillIds].join(LIST_JOIN),
+                    }),
                 );
             }
-            if (!Number.isInteger(pred.level) || pred.level < 1)
+            if (!Number.isInteger(pred.level) || pred.level < BOUNDS.minPositiveInt)
             {
-                err(`${path}.level`, 'level must be a positive integer');
+                err(`${path}.level`, msg('levelPositiveInt'));
             }
             break;
-        case 'classLevelAtLeast':
-            if (!Number.isInteger(pred.level) || pred.level < 1)
+        case PRED_IDS.classLevelAtLeast:
+            if (!Number.isInteger(pred.level) || pred.level < BOUNDS.minPositiveInt)
             {
-                err(`${path}.level`, 'level must be a positive integer');
+                err(`${path}.level`, msg('levelPositiveInt'));
             }
             break;
-        case 'resourcePaid':
+        case PRED_IDS.resourcePaid:
             if (
-                !['mana', 'stamina'].includes(pred.resource)
-                || !Number.isSafeInteger(pred.amount ?? 1) || (pred.amount ?? 1) < 0
+                !PAID_RESOURCES.includes(pred.resource)
+                || !Number.isSafeInteger(pred.amount ?? BOUNDS.minPositiveInt)
+                || (pred.amount ?? BOUNDS.minPositiveInt) < BOUNDS.minNonNegative
             )
             {
-                err(path, 'resourcePaid requires mana/stamina and nonnegative amount');
+                err(path, msg('resourcePaid'));
             }
             break;
-        case 'all':
-        case 'any':
+        case PRED_IDS.all:
+        case PRED_IDS.any:
             if (!Array.isArray(pred.preds))
             {
-                err(`${path}.preds`, `'${pred.p}' requires a preds array`);
+                err(`${path}.preds`, msg('predsArrayRequired', { pred: pred.p }));
             }
             else
             {
                 pred.preds.forEach((sub, i) => validatePredicate(sub, `${path}.preds[${i}]`, vctx));
             }
             break;
-        case 'not':
+        case PRED_IDS.not:
             validatePredicate(pred.pred, `${path}.pred`, vctx);
             break;
         default:
@@ -763,59 +760,50 @@ export function validatePredicate(pred, path, vctx)
     }
 }
 
-const FORMULA_FIELDS = {
-    add: ['args', 'min', 'max'], // evaluateRaw clamps any node; a graded sum (Reclamation) caps the total
-    mul: ['args', 'min', 'max'],
-    percentMaxHp: ['of', 'pct', 'min', 'max'],
-    missingHp: ['of', 'min', 'max'],
-    missingMana: ['of', 'min', 'max'],
-    stacks: ['status', 'of', 'per', 'min', 'max'],
-    energySpent: ['per', 'min', 'max'],
-    blockOf: ['of', 'min', 'max'],
-    hpOf: ['of', 'min', 'max'],
-    cardsPlayedThisTurn: ['per', 'min', 'max'],
-    metric: ['metric', 'statuses', 'of', 'per', 'min', 'max'],
-    traitBonus: ['base', 'pct', 'min', 'max'],
-};
-
 export function validateFormula(value, path, vctx)
 {
     const { err } = vctx;
-    if (typeof value === 'number')
+    if (typeof value === TYPES.number)
     {
         if (Number.isNaN(value))
         {
-            err(path, 'Formula literal is NaN');
+            err(path, msg('formulaNaN'));
         }
         return;
     }
     if (!isFormula(value))
     {
-        err(path, `Expected number or formula object, got ${describe(value)}`);
+        err(path, msg('formulaShape', { got: describe(value) }));
         return;
     }
     if (!FORMULA_OPS.includes(value.f))
     {
-        err(path, `Unknown formula op '${value.f}' (closed set, SPEC §3.5)`);
+        err(path, msg('unknownFormulaOp', { op: value.f }));
         return;
     }
-    const allowed = new Set(['f', ...FORMULA_FIELDS[value.f]]);
+    const allowed = new Set([FIELDS.formulaKey, ...FORMULA_FIELDS[value.f]]);
     for (const key of Object.keys(value))
     {
         if (!allowed.has(key))
         {
-            err(`${path}.${key}`, `Unknown field '${key}' on formula '${value.f}'`);
+            err(`${path}.${key}`, msg('unknownFormulaField', { key, op: value.f }));
         }
     }
     if (value.of !== undefined && !FORMULA_OF.includes(value.of))
     {
-        err(`${path}.of`, `Unknown entity ref '${value.of}' (allowed: ${FORMULA_OF.join(', ')})`);
+        err(
+            `${path}.of`,
+            msg('unknownEntityRef', {
+                of: value.of,
+                allowed: FORMULA_OF.join(LIST_JOIN),
+            }),
+        );
     }
-    if (value.f === 'add' || value.f === 'mul')
+    if (FORMULA_ARGS_OPS.includes(value.f))
     {
         if (!Array.isArray(value.args))
         {
-            err(`${path}.args`, `'${value.f}' requires an args array`);
+            err(`${path}.args`, msg('formulaArgsArray', { op: value.f }));
         }
         else
         {
@@ -823,66 +811,49 @@ export function validateFormula(value, path, vctx)
         }
     }
     if (
-        value.f === 'metric' && value.statuses !== undefined
+        value.f === FORMULA_OP_IDS.metric && value.statuses !== undefined
         && (!Array.isArray(value.statuses) || value.statuses.some(id => !vctx.ids.statuses.has(id)))
     )
     {
-        err(`${path}.statuses`, 'Unknown metric status reference');
+        err(`${path}.statuses`, msg('unknownMetricStatus'));
     }
-    if (
-        value.f === 'metric'
-        && ![
-            'weaponDamage',
-            'negativeStatusTypes',
-            'negativeStatusStacks',
-            'damageTakenThisTurn',
-            'sameCardPlays',
-            'cardsPlayed',
-            'distinctTypes',
-            'manaSpent',
-            'staminaSpent',
-            'evadeStackGain',
-        ].includes(value.metric)
-    )
+    if (value.f === FORMULA_OP_IDS.metric && !FORMULA_METRICS.includes(value.metric))
     {
-        err(`${path}.metric`, 'Unknown combat metric');
+        err(`${path}.metric`, msg('unknownCombatMetric'));
     }
-    if (value.f === 'stacks')
+    if (value.f === FORMULA_OP_IDS.stacks)
     {
-        if (typeof value.status !== 'string' || !vctx.ids.statuses.has(value.status))
+        if (typeof value.status !== TYPES.string || !vctx.ids.statuses.has(value.status))
         {
-            err(`${path}.status`, `Dangling reference: unknown status id '${value.status}'`);
+            err(`${path}.status`, msg('danglingStatus', { status: value.status }));
         }
         if (value.of === undefined)
         {
-            err(`${path}.of`, "'stacks' requires 'of'");
+            err(`${path}.of`, msg('formulaRequiresOf', { op: value.f }));
         }
     }
-    if (
-        ['percentMaxHp', 'missingHp', 'missingMana', 'blockOf', 'hpOf'].includes(value.f)
-        && value.of === undefined
-    )
+    if (FORMULA_OF_REQUIRED_OPS.includes(value.f) && value.of === undefined)
     {
-        err(`${path}.of`, `'${value.f}' requires 'of'`);
+        err(`${path}.of`, msg('formulaRequiresOf', { op: value.f }));
     }
-    if (value.f === 'traitBonus')
+    if (value.f === FORMULA_OP_IDS.traitBonus)
     {
         if (value.base === undefined)
         {
-            err(`${path}.base`, "'traitBonus' requires a base");
+            err(`${path}.base`, msg('traitBonusBase'));
         }
         else
         {
             validateFormula(value.base, `${path}.base`, vctx);
         }
-        if (typeof value.pct !== 'number')
+        if (typeof value.pct !== TYPES.number)
         {
-            err(`${path}.pct`, "'traitBonus' requires a numeric pct");
+            err(`${path}.pct`, msg('traitBonusPct'));
         }
     }
-    if (value.f === 'percentMaxHp' && typeof value.pct !== 'number')
+    if (value.f === FORMULA_OP_IDS.percentMaxHp && typeof value.pct !== TYPES.number)
     {
-        err(`${path}.pct`, "'percentMaxHp' requires a numeric pct");
+        err(`${path}.pct`, msg('percentMaxHpPct'));
     }
 }
 

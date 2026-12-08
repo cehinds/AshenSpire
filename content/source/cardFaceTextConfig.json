@@ -1,8 +1,266 @@
 {
-  "$note": "Data-driven labels, prefixes, and group keys for card face text rendering (src/model/cardFaceText.js).",
+  "$note": "Data-driven tables, labels, prefixes, and phrase templates for card face text rendering (src/model/cardFaceText.js).",
+  "lineOrder": [
+    "cost",
+    "damage",
+    "status",
+    "condition",
+    "consume",
+    "gain",
+    "bonus",
+    "detail"
+  ],
+  "keywords": [
+    "unplayable",
+    "exhaust",
+    "retain",
+    "ethereal",
+    "innate"
+  ],
+  "enemyTargets": [
+    "enemy",
+    "allEnemies",
+    "randomEnemy",
+    "otherEnemy"
+  ],
+  "statusNeverPhrased": [
+    "invulnerability",
+    "decoy",
+    "grounded",
+    "sleep"
+  ],
+  "mechanicStatuses": [
+    "concealed",
+    "bulwarkEcho",
+    "stoneskin",
+    "entombed"
+  ],
+  "authoredDamageRiderCards": [
+    "aspDart",
+    "mindSpike",
+    "stoneSling",
+    "rockfall"
+  ],
+  "cardChangeWords": {
+    "maneuver": "stance",
+    "range": "range"
+  },
+  "attributeAbbreviations": {
+    "strength": "STR",
+    "dexterity": "DEX",
+    "constitution": "CON",
+    "wisdom": "WIS",
+    "intelligence": "INT"
+  },
+  "costGrowthPools": [
+    {
+      "key": "stamina",
+      "unit": "SP"
+    },
+    {
+      "key": "mana",
+      "unit": "MP"
+    }
+  ],
+  "uncappedDisplayThreshold": 100,
+  "chanceBounds": {
+    "min": 0,
+    "max": 100
+  },
+  "counterModes": {
+    "melee": "Melee",
+    "ranged": "Ranged",
+    "spell": "Spell"
+  },
+  "counterPayloadRows": [
+    {
+      "key": "hp",
+      "label": "damage",
+      "op": "damage"
+    },
+    {
+      "key": "poise",
+      "label": "Poise",
+      "op": "poiseDamage"
+    },
+    {
+      "key": "ward",
+      "label": "Ward",
+      "op": "wardDamage"
+    }
+  ],
+  "breakFields": [
+    {
+      "key": "breakBlock",
+      "label": "Block"
+    },
+    {
+      "key": "breakPoise",
+      "label": "Poise"
+    }
+  ],
+  "chargeBonusLabels": {
+    "damage": "damage",
+    "block": "Block",
+    "heal": "healing",
+    "break": "Poise",
+    "buildup": "buildup",
+    "manaDiscount": "Mana discount"
+  },
+  "entryFallbackWords": {
+    "precision": "Precision",
+    "evade": "Evade",
+    "block": "Block"
+  },
+  "areaSuffixByTarget": {
+    "allEnemies": " to all enemies",
+    "randomEnemy": " to a random enemy",
+    "otherEnemy": " to another enemy"
+  },
+  "removeStatusSuffixByTarget": {
+    "enemy": " from target",
+    "ally": " from an ally"
+  },
+  "moveEngagement": {
+    "targets": [
+      "enemy",
+      "pendingAttacker",
+      "self"
+    ],
+    "bands": [
+      -1,
+      1
+    ],
+    "allowedKeys": [
+      "op",
+      "target",
+      "bands",
+      "if"
+    ]
+  },
+  "tagRiderSegmentKinds": [
+    "damage",
+    "bonus"
+  ],
+  "defaultEntryLabel": "Entry",
+  "coreCounterStringId": "card.counter.face.core",
+  "valClass": {
+    "base": "val",
+    "up": " up",
+    "down": " down"
+  },
   "exhaustSelfText": "Exhaust this card",
   "recurringPrefix": "Every turn: ",
   "recurringConditionalPrefix": "Every turn, ",
   "recurringKeyPrefix": "recurring:",
-  "recurringGroupKey": "__recurring__"
+  "recurringGroupKey": "__recurring__",
+  "phrases": {
+    "wither": "Wither {count}",
+    "evadeOnly": "Gain {stacks} Evade.",
+    "ramp": "+{per} {stat} per play this {scope}",
+    "rampStatBlock": "Block",
+    "rampStatDamage": "damage",
+    "rampScopeRun": "run",
+    "rampScopeCombat": "combat",
+    "costGrowthEveryNCard": "every {perUse} times you play this card",
+    "costGrowthEachCard": "each time you play this card",
+    "costGrowthEveryNPlay": "every {perUse} plays",
+    "costGrowthEachPlay": "each play",
+    "costGrowthCap": " (max {caps})",
+    "costGrowthStep": "+{amount} {unit}",
+    "costGrowthLine": "{step} {timing} this fight{cap}",
+    "durationTurns": " ({turns} turns)",
+    "damageWord": "damage",
+    "poiseWord": "Poise",
+    "wardWord": "Ward",
+    "blockWord": "Block",
+    "poiseGuardWord": "Poise guard",
+    "manaWord": "Mana",
+    "reflectWord": "Reflect",
+    "counterWord": "Counter",
+    "staminaWord": "Stamina",
+    "precisionWord": "Precision",
+    "allyGainsPrefix": "Ally gains ",
+    "oncePerCombatSuffix": " once per combat",
+    "oncePerTurnFamilySuffix": " once per turn per family",
+    "thisTurn": "this turn",
+    "forTheFight": "for the fight",
+    "heal": "Heal {ally}{amount} HP",
+    "healAllyPrefix": "an ally for ",
+    "applyStatusToAlly": "Apply {name} to an ally{duration}",
+    "applyStatusOther": "Apply {name}{duration}{area}",
+    "removeStatusAll": "all",
+    "swapRows": "Swap rows with nearest foe",
+    "pullEnemy": "Pull Retreat",
+    "moveAdvance": "Advance",
+    "moveRetreatFoes": "Retreat foes",
+    "moveInflictRetreat": "Inflict Retreat",
+    "moveBands": "{verb} {bands} band {dir} {target}",
+    "moveCloseVerb": "Close",
+    "moveRetreatVerb": "Retreat",
+    "moveTowardDir": "toward",
+    "moveAwayDir": "away from",
+    "moveAttackerTarget": "attacker",
+    "moveEnemyTarget": "target",
+    "draw": "Draw {amount}",
+    "discard": "{verb} {amount}{random}",
+    "discardChooseVerb": "Choose and discard",
+    "discardVerb": "Discard",
+    "discardRandomSuffix": " random",
+    "retain": "Retain {amount}",
+    "grantRollMode": "Next {roll}: {mode}",
+    "advantage": "Advantage",
+    "disadvantage": "Disadvantage",
+    "enterStanceChoose": "Choose a stance",
+    "enterStanceNamed": "Enter {stance}",
+    "addCardCopyDiscard": "Add a copy to your discard pile",
+    "exhaustOther": "Exhaust {amount}{random}",
+    "exhaustRandomSuffix": " at random",
+    "shuffleDiscardIntoDraw": "Shuffle your discard pile into your draw pile",
+    "modifyCards": "Change {count} {whose} {field} to {to} this combat",
+    "cardSingularPossessive": "card's",
+    "cardPluralPossessive": "cards'",
+    "chargeManaDiscount": "{amount} less Mana (min 0)",
+    "chargeFallbackMatch": "matching card",
+    "grantCardCharge": "Next {match} this turn: {bonuses}; cannot stack with itself",
+    "segmentBreak": "Break {items}",
+    "segmentDeal": "Deal {items}",
+    "segmentInflict": "Inflict ",
+    "segmentRemove": "Remove {items}",
+    "segmentGain": "Gain {items}",
+    "segmentRestore": "Restore {items}",
+    "prepareCounter": "Prepare Counter",
+    "counterConciseVerb": "Counter",
+    "counterReturnVerb": "Return",
+    "counterPrepareTemplate": "Prepare {mode} Counter: return",
+    "counterReturnTrimSuffix": ": return",
+    "damageDefaultVerb": "Inflict",
+    "conditionIfTargetHas": "If {subject} {at}+ {name}: ",
+    "conditionAnyEnemy": "an enemy has",
+    "conditionSingleTarget": "the target has",
+    "conditionNoStatus": "No {status}: ",
+    "conditionIf": "If {text}{before}: ",
+    "conditionBeforeCard": " before this card",
+    "choiceModesJoin": " or ",
+    "counterBlockBonus": "+{amount} Block against it",
+    "counterStacks": "{amount} Counter stack{plural}",
+    "counterSmashPoise": "+{amount} Poise against Smash",
+    "runAttributeBonus": "+{amount} {attr} for the run while in your deck",
+    "pronePoiseBonus": "+{amount} Poise while Prone",
+    "defendRestore": "Restore {amount} Poise/Ward",
+    "evadeWhilePrefix": "While {status}: ",
+    "evadePrepare": "Prepare one Evade{advantage}",
+    "evadeAdvantageSuffix": " with Advantage",
+    "sleepNoWakeSuffix": " (does not wake it)",
+    "chanceDetail": "{names}: {chance}% chance",
+    "usableWhile": "Usable through {statuses}",
+    "unequalHitsTotal": "{parts} {word} ({total} total across {count} hits)",
+    "hitsMultiplier": " ×{hits}",
+    "pluralS": "s",
+    "listJoin": ", ",
+    "sentenceJoin": ". ",
+    "sumJoin": " + ",
+    "damageLabelSeparator": " · ",
+    "damageSuffix": " damage"
+  }
 }
