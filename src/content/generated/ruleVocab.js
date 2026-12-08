@@ -1936,7 +1936,8 @@ export const ruleVocab = {
       "handler": "exhaust",
       "spec": {
         "allowed": [
-          "random"
+          "random",
+          "self"
         ],
         "required": [],
         "refs": {}

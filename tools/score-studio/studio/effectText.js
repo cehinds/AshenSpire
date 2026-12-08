@@ -117,7 +117,7 @@ function changeAttributeClause(effect)
     ) || fallbackClause(effect);
 }
 
-function effectClause(effect, area)
+function effectClauseBody(effect, area)
 {
     if (effect.op === APPLY_STATUS_OP)
     {
@@ -126,6 +126,11 @@ function effectClause(effect, area)
     if (effect.op === effectConfig.changeAttributeOp)
     {
         return changeAttributeClause(effect);
+    }
+    if (effect.op === effectConfig.exhaustOp && effect.self === true)
+    {
+        return optionalText(OP_CLAUSES_PREFIX, effectConfig.exhaustSelfClause)
+            || fallbackClause(effect);
     }
     const amount = typeof effect.amount === NUMBER_TYPE
         ? effect.amount
@@ -159,6 +164,16 @@ function effectClause(effect, area)
     return rendered !== null
         ? rendered
         : fallbackClause(effect);
+}
+
+function effectClause(effect, area)
+{
+    const body = effectClauseBody(effect, area);
+    if (effect.recurring === true)
+    {
+        return clauseText.recurringTemplate({ clause: body });
+    }
+    return body;
 }
 
 // Number repeated tokens ({damage}, {damage.2}) to match playingCard.js bindings.

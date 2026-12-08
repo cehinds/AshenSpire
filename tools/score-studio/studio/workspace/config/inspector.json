@@ -401,8 +401,15 @@
     "classes": {
       "alwaysVisible": "always-visible",
       "durationToggle": "effect-duration-toggle",
+      "recurringToggle": "effect-recurring-toggle",
+      "exhaustModePick": "effect-exhaust-mode",
       "attrPick": "effect-attr-pick",
-      "unifiedRow": "is-unified-effect"
+      "unifiedRow": "is-unified-effect",
+      "triggeredGroup": "effects-triggered-group",
+      "triggeredHead": "effects-triggered-head",
+      "triggeredRow": "line-row effect-row effect-triggered-row",
+      "triggeredBadge": "effect-trigger-badge",
+      "triggeredPulse": "is-trigger-pulse"
     },
     "effectAddPrefix": "effect:",
     "kindSeparator": ":",
@@ -445,7 +452,13 @@
       "formula": "formula",
       "shared": "shared",
       "sharedTip": "sharedTip",
-      "perStack": "perStack"
+      "perStack": "perStack",
+      "recurringOn": "recurringOn",
+      "recurringOff": "recurringOff",
+      "recurringTip": "recurringTip",
+      "recurringChanged": "recurringChanged",
+      "triggeredHead": "triggeredHead",
+      "triggeredTip": "triggeredTip"
     },
     "noCardText": "workspaceInspector.basics.noCard",
     "fields": {
@@ -455,6 +468,8 @@
       "card": "card",
       "pile": "pile",
       "random": "random",
+      "self": "self",
+      "recurring": "recurring",
       "thisTurn": "thisTurn",
       "count": "count",
       "bands": "bands",
@@ -474,10 +489,12 @@
       "enterStance": "enterStance",
       "moveEngagement": "moveEngagement",
       "damage": "damage",
+      "exhaust": "exhaust",
+      "exhaustSelfKey": "exhaustSelf",
       "statusParam": ["removeStatus", "buildup"],
       "cardRef": ["addCard", "addBurden", "castLinkedSpell"],
       "cardCount": ["addCard", "addBurden"],
-      "randomFlag": ["discard", "exhaust"],
+      "randomFlag": ["discard"],
       "unscaled": [
         "changeAttribute",
         "addCard",
@@ -491,6 +508,17 @@
         "restoreStamina",
         "gainEnergy"
       ]
+    },
+    "exhaustModes": {
+      "hand": "hand",
+      "random": "random",
+      "self": "self"
+    },
+    "triggerPulseMs": 900,
+    "triggerBlockSelector": ".trigger-block",
+    "triggerScrollOptions": {
+      "behavior": "smooth",
+      "block": "nearest"
     },
     "stepper": {
       "$note": "Inline numeric stepper glyphs, classes, and input attributes shared by Effects and Triggers.",
@@ -517,6 +545,14 @@
     "combatScopeValue": "combat",
     "effectGroupsPath": "effectGroups",
     "internalHiddenOps": ["completeCombatAction"],
+    "presetEffects": [
+      {
+        "value": "effect:exhaustSelf",
+        "groupId": "cards",
+        "labelKey": "editorDock.addFeature.effects.exhaustSelf",
+        "tipKey": "workspaceInspector.triggers.exhaustSelfTip"
+      }
+    ],
     "ranges": {
       "$note": "What a typed trigger amount takes, by the effect's count field.",
       "stacks": { "min": 1, "max": 99, "whole": true },
@@ -556,7 +592,7 @@
       },
       {
         "id": "cards",
-        "ops": ["draw", "discard", "exhaust", "retain", "addCard", "addBurden", "shuffleDiscardIntoDraw", "grantCardCharge", "castLinkedSpell"]
+        "ops": ["draw", "discard", "exhaust", "exhaustSelf", "retain", "addCard", "addBurden", "shuffleDiscardIntoDraw", "grantCardCharge", "castLinkedSpell"]
       },
       {
         "id": "stances",
@@ -646,6 +682,12 @@
       "durationSwitchTip": "durationSwitchTip",
       "randomOn": "randomOn",
       "randomOff": "randomOff",
+      "exhaustModeTip": "exhaustModeTip",
+      "searchExhaustMode": "searchExhaustMode",
+      "exhaustModeHand": "exhaustModeHand",
+      "exhaustModeRandom": "exhaustModeRandom",
+      "exhaustModeSelf": "exhaustModeSelf",
+      "exhaustSelfTip": "exhaustSelfTip",
       "hitsFormat": "hitsFormat",
       "add": "add",
       "addTip": "addTip",
@@ -765,6 +807,7 @@
     "filterKindWordIds": { "card": "filterKindCard", "target": "filterKindTarget" },
     "$note_filterKindWordIds": "The Triggers word each tag filter kind (cardTagIs, entityTagIs) is listed by.",
     "filterLabelJoin": ": ",
+    "summaryListJoin": ", ",
     "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" },
     "glyphs": {
       "moveUp": "↑",
@@ -932,7 +975,8 @@
       "effectParams": "trigger-effect-params",
       "effectPick": "trigger-effect-pick",
       "attrPick": "trigger-attr-pick",
-      "targetPick": "trigger-target-pick"
+      "targetPick": "trigger-target-pick",
+      "exhaustModePick": "trigger-exhaust-mode"
     }
   },
   "tagsSection": {
