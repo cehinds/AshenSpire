@@ -5,6 +5,10 @@
   "rowClass": "import-export-row",
   "actionsClass": "import-export-actions",
   "smallButtonClass": "s-btn s-btn-sm",
+  "contentSectionMethods": {
+    "import": "import",
+    "export": "export"
+  },
   "rows": [
     {
       "id": "bundle",
@@ -142,6 +146,44 @@
           "click": [
             "btn-replays-export-json"
           ]
+        }
+      ]
+    },
+    {
+      "id": "stances",
+      "actions": [
+        {
+          "textKey": "import",
+          "contentSection": {
+            "id": "stances",
+            "method": "import"
+          }
+        },
+        {
+          "textKey": "download",
+          "contentSection": {
+            "id": "stances",
+            "method": "export"
+          }
+        }
+      ]
+    },
+    {
+      "id": "customTags",
+      "actions": [
+        {
+          "textKey": "import",
+          "contentSection": {
+            "id": "customTags",
+            "method": "import"
+          }
+        },
+        {
+          "textKey": "download",
+          "contentSection": {
+            "id": "customTags",
+            "method": "export"
+          }
         }
       ]
     }

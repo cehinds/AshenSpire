@@ -369,3 +369,95 @@ test('TriggerTemplateChoices & AddTriggerTemplateTo stamp dynamic 1-click recipe
     assert.equal(edits.AddTriggerTemplateTo(card, 'blockCounter'), true);
     assert.equal(card.triggers[1].do[0].target, 'randomEnemy');
 });
+
+test('inStance condition choices list live in-game combat stances and update dynamically', async () =>
+{
+    const {
+        CombatStanceChoices,
+        CombatStanceLabel,
+        StanceChoices,
+    } = await import('../tools/score-studio/studio/dynamicChoices.js');
+    const { ApprovedStanceList } = await import('../tools/score-studio/studio/stanceTags.js');
+    const {
+        ApplyStudioStanceOverrides,
+    } = await import('../tools/score-studio/studio/studioCore.js');
+    const { state } = await import('../tools/score-studio/studio/studioState.js');
+    const { TriggerFilterWords } = await import('../tools/score-studio/studio/triggerWords.js');
+
+    const shippedStanceIds = ApprovedStanceList()
+        .filter(entry => entry.kind !== 'tag' && entry.enabled !== false)
+        .map(entry => entry.id);
+    const initial = CombatStanceChoices();
+    const initialIds = initial.map(choice => choice.value);
+    assert.deepEqual(initialIds, shippedStanceIds);
+    assert.ok(!initialIds.includes('bulwark'));
+    assert.ok(!initialIds.includes('gorefire'));
+    assert.ok(!initialIds.includes('counter'));
+    assert.ok(StanceChoices().some(choice => choice.value === 'gorefire'));
+    assert.equal(CombatStanceLabel('gorefire'), 'Gorefire Stance');
+
+    const prevGameContent = state.gameContent;
+    try
+    {
+        ApplyStudioStanceOverrides([
+            { id: 'attack', kind: 'stance', enabled: true, name: 'Attack' },
+            { id: 'guardStance', kind: 'stance', enabled: true, name: 'Defense' },
+            { id: 'smash', kind: 'stance', enabled: false, name: 'Smash' },
+            { id: 'skill', kind: 'stance', enabled: true, name: 'Skill' },
+            { id: 'parry', kind: 'stance', enabled: true, name: 'Parry' },
+            { id: 'rebuttal', kind: 'tag', enabled: true, name: 'Rebuttal', maneuver: 'rebuttal' },
+        ]);
+        const live = CombatStanceChoices();
+        assert.deepEqual(live.map(choice => choice.value), ['attack', 'guardStance', 'skill', 'parry']);
+        assert.deepEqual(
+            live.map(choice => choice.label),
+            ['Attack', 'Defense', 'Skill', 'Parry'],
+        );
+
+        const card = cardWithTrigger();
+        edits.AddConditionPredicate(card, 0, { p: 'inStance', of: 'owner', stance: 'parry' });
+        const [row] = model.TriggerRows(card);
+        assert.equal(row.conditions[1].label, 'In Parry stance');
+        assert.match(TriggerFilterWords(card.triggers[0]), /you are in Parry stance/);
+
+        ApplyStudioStanceOverrides(null);
+        state.gameContent = {
+            ...(prevGameContent || {}),
+            'games/ashenspire/bundles/core/bundle.json': JSON.stringify({
+                modules: {
+                    stances: {
+                        settings: {
+                            triangle: {
+                                stances: [
+                                    { id: 'attack', kind: 'stance', enabled: true, name: 'Attack' },
+                                    { id: 'lungeStance', kind: 'stance', enabled: true, name: 'Lunge' },
+                                ],
+                            },
+                        },
+                    },
+                },
+            }),
+        };
+        assert.deepEqual(
+            CombatStanceChoices().map(choice => choice.value),
+            ['attack', 'lungeStance'],
+        );
+        assert.equal(CombatStanceLabel('lungeStance'), 'Lunge');
+
+        state.gameContent = {
+            ...(prevGameContent || {}),
+            'games/ashenspire/bundles/core/bundle.json': JSON.stringify({
+                modules: { progression: { settings: { cardRanks: true } } },
+            }),
+        };
+        assert.deepEqual(
+            CombatStanceChoices().map(choice => choice.value),
+            shippedStanceIds,
+        );
+    }
+    finally
+    {
+        ApplyStudioStanceOverrides(null);
+        state.gameContent = prevGameContent;
+    }
+});
