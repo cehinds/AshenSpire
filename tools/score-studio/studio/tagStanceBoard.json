@@ -19,6 +19,10 @@
   "commaSpace": ", ",
   "countPrefix": "×",
   "arrowPrefix": "→ ",
+  "percentSuffix": "%",
+  "slashSep": "/",
+  "defaultPresetId": "default",
+  "fullPercent": 100,
   "leadingGlyph": "★",
   "normalGlyph": "☆",
   "menuGlyph": "⋯",
@@ -40,7 +44,8 @@
     "button": "button",
     "checkbox": "checkbox",
     "search": "search",
-    "text": "text"
+    "text": "text",
+    "number": "number"
   },
   "types": {
     "function": "function"
@@ -89,6 +94,13 @@
     "jsonDrawer": "gen-tag-json-drawer",
     "jsonText": "gen-tag-json-text",
     "jsonActions": "gen-tag-json-actions",
+    "splitDrawer": "gen-tag-split-drawer",
+    "splitTitle": "gen-tag-split-title",
+    "splitGrid": "gen-tag-split-grid",
+    "splitField": "gen-tag-split-field",
+    "splitInput": "gen-tag-split-input",
+    "splitActions": "gen-tag-split-actions",
+    "presetSelect": "gen-tag-preset-select",
     "contextMenu": "gen-tag-ctx-menu",
     "contextTitle": "gen-tag-ctx-title",
     "contextGroup": "gen-tag-ctx-group",
@@ -107,7 +119,8 @@
     "menuAction": "data-ctx-action",
     "menuValue": "data-ctx-value",
     "menuTag": "data-ctx-tag",
-    "menuStance": "data-ctx-stance"
+    "menuStance": "data-ctx-stance",
+    "splitType": "data-split-type"
   },
   "actions": {
     "toggleEnabled": "toggleEnabled",
@@ -119,6 +132,13 @@
     "copyJson": "copyJson",
     "saveJson": "saveJson",
     "resetDefaults": "resetDefaults",
+    "inferFromCards": "inferFromCards",
+    "selectPreset": "selectPreset",
+    "openSplitEditor": "openSplitEditor",
+    "applySplit": "applySplit",
+    "normaliseSplit": "normaliseSplit",
+    "clearSplit": "clearSplit",
+    "closeSplit": "closeSplit",
     "toggleLeading": "toggleLeading",
     "openChipMenu": "openChipMenu",
     "moveToTop": "moveToTop",

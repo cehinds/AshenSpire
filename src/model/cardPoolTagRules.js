@@ -16,6 +16,7 @@ const {
     tagPrefixes: TAG_PREFIXES,
     tagFamilies: TAG_FAMILIES,
     defaultRules: SHIPPED_DEFAULT_RULES,
+    classPresets: CLASS_PRESETS,
     configPath: TAG_TYPE_CONFIG_PATH,
 } = cardPoolTagTypeDefaults;
 
@@ -203,6 +204,118 @@ export function DefaultTagTypeRules()
     return NormalizeTagTypeRules(SHIPPED_DEFAULT_RULES);
 }
 
+export function AvailableClassPresets()
+{
+    return Object.keys(CLASS_PRESETS || {});
+}
+
+export function ClassPresetRules(classId)
+{
+    const base = DefaultTagTypeRules();
+    const overrides = CLASS_PRESETS?.[classId];
+    if (!Array.isArray(overrides) || !overrides.length)
+    {
+        return base;
+    }
+    const overrideMap = new Map(
+        NormalizeTagTypeRules(overrides).map(rule => [rule.tag, rule]),
+    );
+    const merged = base.map(rule => (
+        overrideMap.has(rule.tag)
+            ? overrideMap.get(rule.tag)
+            : rule
+    ));
+    for (const [tag, rule] of overrideMap.entries())
+    {
+        if (!base.some(entry => entry.tag === tag))
+        {
+            merged.unshift(rule);
+        }
+    }
+    return merged;
+}
+
+function cardStanceInActiveSet(card, activeStanceIds)
+{
+    const tags = card?.tags || [];
+    const maneuverTag = tags.find(tag => tag.startsWith(TAG_PREFIXES.maneuver));
+    if (maneuverTag)
+    {
+        const maneuver = maneuverTag.slice(TAG_PREFIXES.maneuver.length);
+        if (activeStanceIds.has(maneuver))
+        {
+            return maneuver;
+        }
+    }
+    if (card?.type && activeStanceIds.has(card.type))
+    {
+        return card.type;
+    }
+    return '';
+}
+
+/**
+ * Scans `cards` and assigns each observed tag to the active stance it appears with most often,
+ * preserving existing leading flags and unseen tags.
+ */
+export function InferTagRulesFromCards(cards, existingRules = DefaultTagTypeRules(), activeStances = ActiveGameStances())
+{
+    const activeIds = new Set(activeStances.map(entry => entry.id));
+    const tallies = new Map();
+    for (const card of cards || [])
+    {
+        const stance = cardStanceInActiveSet(card, activeIds);
+        if (!stance)
+        {
+            continue;
+        }
+        for (const tag of card?.tags || [])
+        {
+            if (!tag || tag.startsWith(TAG_PREFIXES.maneuver))
+            {
+                continue;
+            }
+            if (!tallies.has(tag))
+            {
+                tallies.set(tag, new Map());
+            }
+            const counts = tallies.get(tag);
+            counts.set(stance, (counts.get(stance) || 0) + 1);
+        }
+    }
+    const winningStance = new Map();
+    for (const [tag, counts] of tallies.entries())
+    {
+        const best = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+        if (best)
+        {
+            winningStance.set(tag, best[0]);
+        }
+    }
+    const base = NormalizeTagTypeRules(existingRules);
+    let updatedCount = 0;
+    const next = base.map(rule =>
+    {
+        const inferred = winningStance.get(rule.tag);
+        if (!inferred)
+        {
+            return rule;
+        }
+        if (rule.stance !== inferred)
+        {
+            updatedCount += 1;
+        }
+        return {
+            ...rule,
+            stance: inferred,
+        };
+    });
+    return {
+        rules: next,
+        updatedCount,
+    };
+}
+
 export function TagFamilyOf(tagId)
 {
     const id = String(tagId || '');
@@ -374,6 +487,7 @@ export function ApplyTagTypeDefaultsToPool(slots, rawRules, { rand, activeStance
     const weightedBuckets = new Map();
     const tagMatches = {};
     const stanceCounts = {};
+    const conflictMap = new Map();
 
     for (const index of indices)
     {
@@ -391,6 +505,29 @@ export function ApplyTagTypeDefaultsToPool(slots, rawRules, { rand, activeStance
         if (resolved.stance)
         {
             stanceCounts[resolved.stance] = (stanceCounts[resolved.stance] || 0) + 1;
+        }
+        if (resolved.conflicts.length)
+        {
+            const key = `${resolved.rule.tag}|${resolved.cardType || resolved.stance}`;
+            if (!conflictMap.has(key))
+            {
+                conflictMap.set(key, CloneRuleTemplate(TEMPLATES.conflictEntry, {
+                    winnerTag: resolved.rule.tag,
+                    stance: resolved.stance,
+                    cardType: resolved.cardType || resolved.stance,
+                    overriddenTags: [...resolved.conflicts],
+                    count: 0,
+                }));
+            }
+            const entry = conflictMap.get(key);
+            entry.count += 1;
+            for (const other of resolved.conflicts)
+            {
+                if (!entry.overriddenTags.includes(other))
+                {
+                    entry.overriddenTags.push(other);
+                }
+            }
         }
         if (resolved.weights)
         {
@@ -424,6 +561,7 @@ export function ApplyTagTypeDefaultsToPool(slots, rawRules, { rand, activeStance
     return {
         tagMatches,
         stanceCounts,
+        conflictSummary: [...conflictMap.values()],
     };
 }
 

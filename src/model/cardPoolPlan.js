@@ -118,6 +118,7 @@ export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring, gam
   const customStances = idx.map(() => '');
   let tagMatches = {};
   let stanceCounts = {};
+  let conflictSummary = [];
   if (o.useTagTypeDefaults !== false && Array.isArray(o.tagTypeDefaults) && o.tagTypeDefaults.length)
   {
     const activeStances = ActiveGameStances(gameProfile);
@@ -128,6 +129,7 @@ export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring, gam
     );
     tagMatches = applied.tagMatches;
     stanceCounts = applied.stanceCounts;
+    conflictSummary = applied.conflictSummary;
   }
   const sps = deal(o.sp, n, COSTS, rand).map(Number);
   const effects = deal(o.effects, n, EFFECT_COUNTS, rand).map(Number);
@@ -156,7 +158,7 @@ export function PlanCardPoolInputs(options = {}, { scoring = shippedScoring, gam
     ...(keyed.has(i) ? { keyword: keywordList[Math.floor(rand() * keywordList.length)] } : {}),
     drawback: drawn.has(i), area: areas.has(i), seed: `${seed}.${i + 1}`,
   }));
-  return { count: n, inputs, martialToMagic, tagMatches, stanceCounts };
+  return { count: n, inputs, martialToMagic, tagMatches, stanceCounts, conflictSummary };
 }
 
 /** Counts of a planned pool by rarity, rank, school, camp and type (for the preview). */
@@ -170,7 +172,7 @@ export function PoolCounts(inputs) {
  * cards, the combat power each card was built to (targets[i] for cards[i]) and how many could not reach it (marked _cpMiss).
  */
 export function PlanCardPool(options = {}, { scoring = shippedScoring, spellExposureBuildup, gameProfile = null } = {}) {
-  const { count, inputs, martialToMagic, tagMatches, stanceCounts } = PlanCardPoolInputs(options, { scoring, gameProfile });
+  const { count, inputs, martialToMagic, tagMatches, stanceCounts, conflictSummary } = PlanCardPoolInputs(options, { scoring, gameProfile });
   const built = inputs.map((t) => GenerateCardWithTarget(t, { scoring, ...(spellExposureBuildup !== undefined ? { spellExposureBuildup } : {}) }));
   return {
     count,
@@ -181,6 +183,7 @@ export function PlanCardPool(options = {}, { scoring = shippedScoring, spellExpo
     martialToMagic,
     tagMatches,
     stanceCounts,
+    conflictSummary,
     counts: PoolCounts(inputs),
   };
 }

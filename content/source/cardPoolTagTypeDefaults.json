@@ -25,7 +25,109 @@
       "weights": null,
       "reason": "",
       "conflicts": []
+    },
+    "conflictEntry": {
+      "winnerTag": "",
+      "stance": "",
+      "cardType": "",
+      "overriddenTags": [],
+      "count": 0
     }
+  },
+  "classPresets": {
+    "reaver": [
+      {
+        "tag": "theme:blood",
+        "stance": "attack",
+        "leading": true
+      },
+      {
+        "tag": "fx:heavy",
+        "stance": "smash",
+        "leading": true
+      },
+      {
+        "tag": "fx:gorefire",
+        "stance": "smash",
+        "leading": true
+      },
+      {
+        "tag": "fx:bulwark",
+        "stance": "defend",
+        "leading": true
+      }
+    ],
+    "starseer": [
+      {
+        "tag": "theme:astral",
+        "stance": "skill",
+        "leading": true
+      },
+      {
+        "tag": "school:force",
+        "stance": "attack",
+        "leading": true,
+        "types": {
+          "attack": 60,
+          "sweep": 25,
+          "skill": 15
+        }
+      },
+      {
+        "tag": "school:alteration",
+        "stance": "skill",
+        "leading": true
+      }
+    ],
+    "rogue": [
+      {
+        "tag": "technique:precision",
+        "stance": "attack",
+        "leading": true
+      },
+      {
+        "tag": "fx:guile",
+        "stance": "skill",
+        "leading": true
+      },
+      {
+        "tag": "fx:dodge",
+        "stance": "defend",
+        "leading": true
+      },
+      {
+        "tag": "fx:venom",
+        "stance": "attack",
+        "leading": true
+      }
+    ],
+    "herald": [
+      {
+        "tag": "school:divine",
+        "stance": "skill",
+        "leading": true,
+        "types": {
+          "skill": 65,
+          "defend": 25,
+          "attack": 10
+        }
+      },
+      {
+        "tag": "theme:oath",
+        "stance": "defend",
+        "leading": true
+      },
+      {
+        "tag": "fx:ward",
+        "stance": "defend",
+        "leading": true
+      },
+      {
+        "tag": "fx:heal",
+        "stance": "skill",
+        "leading": true
+      }
+    ]
   },
   "unassignedColumnId": "unassigned",
   "reasons": {

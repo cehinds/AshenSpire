@@ -125,6 +125,29 @@ export function SetTagsOverrideType(rules, tagIds, overrideType)
     ));
 }
 
+export function SetTagsTypeWeights(rules, tagIds, rawWeights)
+{
+    const targetSet = new Set(tagIds);
+    const clean = {};
+    for (const [key, value] of Object.entries(rawWeights || {}))
+    {
+        const weight = Math.max(0, Math.round(Number(value) || 0));
+        if (VALID_CARD_TYPES.has(key) && weight > 0)
+        {
+            clean[key] = weight;
+        }
+    }
+    return rules.map(rule => (
+        targetSet.has(rule.tag)
+            ? {
+                ...rule,
+                overrideType: '',
+                types: { ...clean },
+            }
+            : rule
+    ));
+}
+
 export function SetTagPoolCount(rules, tagIds, rawCount)
 {
     const targetSet = new Set(tagIds);

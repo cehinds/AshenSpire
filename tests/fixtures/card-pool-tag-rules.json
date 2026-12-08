@@ -1,0 +1,72 @@
+{
+  "$note": "Test fixtures for tests/card-pool-tag-rules.test.mjs.",
+  "customProfile": {
+    "modules": {
+      "stances": {
+        "ruleset": "triangle",
+        "triangle": {
+          "stances": [
+            { "id": "attack", "kind": "stance", "enabled": true, "name": "Strike" },
+            { "id": "smash", "kind": "stance", "enabled": false, "name": "Smash" },
+            { "id": "defend", "kind": "stance", "enabled": true, "name": "Guard" },
+            { "id": "parry", "kind": "stance", "enabled": true, "name": "Parry" },
+            { "id": "counter", "kind": "tag", "enabled": true, "name": "Counter", "maneuver": "counter" }
+          ]
+        }
+      }
+    }
+  },
+  "expectedCustomStanceIds": ["attack", "defend", "parry"],
+  "wardenProfile": {
+    "modules": {
+      "stances": {
+        "ruleset": "triangle",
+        "triangle": {
+          "stances": [
+            { "id": "attack", "kind": "stance", "enabled": true, "name": "Attack" },
+            { "id": "warden", "kind": "stance", "enabled": true, "name": "Warden" }
+          ]
+        }
+      }
+    }
+  },
+  "wardenRules": [
+    { "tag": "school:earth", "stance": "warden", "leading": true }
+  ],
+  "tags": {
+    "heavy": "technique:heavy",
+    "fire": "school:fire",
+    "divine": "school:divine",
+    "earth": "school:earth",
+    "spell": "camp:spell",
+    "arcane": "tradition:arcane",
+    "sacred": "damage:sacred",
+    "blood": "theme:blood",
+    "oath": "theme:oath",
+    "custom": "custom:testTag"
+  },
+  "stances": {
+    "attack": "attack",
+    "smash": "smash",
+    "defend": "defend",
+    "skill": "skill",
+    "sweep": "sweep",
+    "counter": "counter",
+    "warden": "maneuver:warden"
+  },
+  "splitWeights": {
+    "attack": 60,
+    "sweep": 40
+  },
+  "presets": {
+    "reaver": "reaver",
+    "starseer": "starseer",
+    "herald": "herald"
+  },
+  "inferSampleCards": [
+    { "type": "attack", "tags": ["maneuver:smash", "school:fire"] },
+    { "type": "attack", "tags": ["maneuver:smash", "school:fire"] },
+    { "type": "skill", "tags": ["maneuver:defend", "school:divine"] },
+    { "type": "skill", "tags": ["maneuver:defend", "school:divine"] }
+  ]
+}

@@ -3,9 +3,14 @@
 // multi-select, right-click context menus, search/family filters, raw JSON edit, and disk save.
 import { tags as catalogTags } from '../../../src/content/generated/tags.js';
 import { CARD_TYPES } from '../../../src/model/cardGenerator.js';
+import { NormalisePercent } from '../../../src/model/cardPoolPlan.js';
 import {
     ActiveGameStances,
+    AvailableClassPresets,
+    ClassPresetRules,
     DefaultTagTypeRules,
+    HasExplicitWeights,
+    InferTagRulesFromCards,
     NormalizeTagTypeRules,
     TAG_FAMILIES,
     TAG_TYPE_CONFIG_PATH,
@@ -30,6 +35,7 @@ import {
     SetTagPoolCount,
     SetTagsLeading,
     SetTagsOverrideType,
+    SetTagsTypeWeights,
     SortStanceColumn,
     UpdateStanceColumn,
     UpsertTagRule,
@@ -106,15 +112,17 @@ function clampMenuPosition(x, y, width, height)
     };
 }
 
-export function CreateTagStanceBoard({ onChange = null } = {})
+export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 {
     const boardState = {
         enabled: true,
         rules: DefaultTagTypeRules(),
         query: boardConfig.autoTypeValue,
         family: boardConfig.allFamilyId,
+        preset: boardConfig.defaultPresetId,
         selected: new Set(),
         jsonOpen: false,
+        splitTargets: [],
         dragTags: [],
         host: null,
         menuEl: null,
@@ -205,11 +213,12 @@ export function CreateTagStanceBoard({ onChange = null } = {})
 
     function buildChip(rule)
     {
+        const hasWeights = HasExplicitWeights(rule);
         const chipCls = joinClasses(
             CLS.chip,
             rule.leading ? CLS.chipLeading : boardConfig.autoTypeValue,
             boardState.selected.has(rule.tag) ? CLS.chipSelected : boardConfig.autoTypeValue,
-            rule.overrideType ? CLS.chipOverwritten : boardConfig.autoTypeValue,
+            rule.overrideType || hasWeights ? CLS.chipOverwritten : boardConfig.autoTypeValue,
         );
         const chip = El(TAG.div, chipCls);
         chip.setAttribute(DOM.draggable, DOM.trueStr);
@@ -231,6 +240,11 @@ export function CreateTagStanceBoard({ onChange = null } = {})
         if (rule.overrideType)
         {
             metaParts.push(`${boardConfig.arrowPrefix}${cap(rule.overrideType)}`);
+        }
+        else if (hasWeights)
+        {
+            const vals = Object.values(rule.types).join(boardConfig.slashSep);
+            metaParts.push(`${vals}${boardConfig.percentSuffix}`);
         }
         if (rule.count > boardConfig.minPoolCount)
         {
@@ -308,6 +322,59 @@ export function CreateTagStanceBoard({ onChange = null } = {})
         return drawer;
     }
 
+    function buildSplitDrawer()
+    {
+        const targetTag = boardState.splitTargets[0];
+        const rule = boardState.rules.find(entry => entry.tag === targetTag);
+        const weights = rule?.types || {};
+        const drawer = El(TAG.div, CLS.splitDrawer);
+        drawer.appendChild(El(TAG.div, CLS.splitTitle, boardText.splitTitle({ tag: targetTag })));
+
+        const grid = El(TAG.div, CLS.splitGrid);
+        for (const typeId of CARD_TYPES)
+        {
+            const field = El(TAG.label, CLS.splitField);
+            field.appendChild(El(TAG.span, undefined, cap(typeId)));
+            const input = El(TAG.input, CLS.splitInput);
+            input.type = INPUT_TYPE.number;
+            input.min = String(boardConfig.minPoolCount);
+            input.max = String(boardConfig.fullPercent);
+            input.value = String(weights[typeId] ?? boardConfig.minPoolCount);
+            input.setAttribute(ATTR.splitType, typeId);
+            field.appendChild(input);
+            grid.appendChild(field);
+        }
+
+        const actions = El(TAG.div, CLS.splitActions);
+        actions.append(
+            makeButton(CLS.btnSmall, boardText.splitNormalise(), { [ATTR.action]: ACT.normaliseSplit }),
+            makeButton(CLS.btnSmall, boardText.splitApply(), { [ATTR.action]: ACT.applySplit }),
+            makeButton(CLS.btnSmall, boardText.splitClear(), { [ATTR.action]: ACT.clearSplit }),
+            makeButton(CLS.btnSmall, boardText.splitCancel(), { [ATTR.action]: ACT.closeSplit }),
+        );
+        drawer.append(grid, actions);
+        return drawer;
+    }
+
+    function buildPresetSelect()
+    {
+        const select = El(TAG.select, CLS.presetSelect);
+        select.setAttribute(ATTR.action, ACT.selectPreset);
+        select.setAttribute(DOM.ariaLabel, boardText.presetLabel());
+        const defOpt = El(TAG.option, undefined, boardText.presetDefault());
+        defOpt.value = boardConfig.defaultPresetId;
+        defOpt.selected = boardState.preset === boardConfig.defaultPresetId;
+        select.appendChild(defOpt);
+        for (const presetId of AvailableClassPresets())
+        {
+            const opt = El(TAG.option, undefined, boardText.presetNamed({ name: cap(presetId) }));
+            opt.value = presetId;
+            opt.selected = boardState.preset === presetId;
+            select.appendChild(opt);
+        }
+        return select;
+    }
+
     function buildToolbar(stances)
     {
         const toolbar = El(TAG.div, CLS.toolbar);
@@ -331,11 +398,17 @@ export function CreateTagStanceBoard({ onChange = null } = {})
         row.append(
             toggleLabel,
             search,
+            buildPresetSelect(),
+            makeButton(CLS.btnSmall, boardText.inferButton(), { [ATTR.action]: ACT.inferFromCards }, boardText.inferTip()),
             makeButton(CLS.btnSmall, boardText.jsonButton(), { [ATTR.action]: ACT.toggleJson }, boardText.jsonTip()),
             makeButton(CLS.btnSmall, boardText.saveJsonButton(), { [ATTR.action]: ACT.saveJson }, boardText.saveJsonTip()),
             makeButton(CLS.btnSmall, boardText.resetButton(), { [ATTR.action]: ACT.resetDefaults }, boardText.resetTip()),
         );
         toolbar.append(row, buildFamilyPills(), buildAddRow(stances));
+        if (boardState.splitTargets.length)
+        {
+            toolbar.appendChild(buildSplitDrawer());
+        }
         if (boardState.jsonOpen)
         {
             toolbar.appendChild(buildJsonDrawer());
@@ -452,6 +525,11 @@ export function CreateTagStanceBoard({ onChange = null } = {})
                 { [ATTR.menuAction]: ACT.overrideType, [ATTR.menuTag]: tagId, [ATTR.menuValue]: typeId },
                 rule.overrideType === typeId,
             )),
+            menuItem(
+                boardText.ctxCustomSplit(),
+                { [ATTR.menuAction]: ACT.openSplitEditor, [ATTR.menuTag]: tagId },
+                HasExplicitWeights(rule),
+            ),
             El(TAG.div, CLS.contextDivider),
             menuItem(boardText.ctxResetTag(), { [ATTR.menuAction]: ACT.resetTag, [ATTR.menuTag]: tagId }),
             menuItem(boardText.ctxRemoveTag(), { [ATTR.menuAction]: ACT.removeTag, [ATTR.menuTag]: tagId }),
@@ -519,7 +597,13 @@ export function CreateTagStanceBoard({ onChange = null } = {})
         }
         else if (action === ACT.overrideType && targets.length)
         {
+            boardState.splitTargets = [];
             applyRulesUpdate(SetTagsOverrideType(boardState.rules, targets, value));
+        }
+        else if (action === ACT.openSplitEditor && targets.length)
+        {
+            boardState.splitTargets = targets;
+            render();
         }
         else if (action === ACT.setCount && targets.length)
         {
@@ -652,7 +736,61 @@ export function CreateTagStanceBoard({ onChange = null } = {})
             if (action === ACT.resetDefaults)
             {
                 boardState.selected.clear();
+                boardState.splitTargets = [];
+                boardState.preset = boardConfig.defaultPresetId;
                 applyRulesUpdate(DefaultTagTypeRules());
+                return;
+            }
+            if (action === ACT.inferFromCards)
+            {
+                const cards = typeof getCards === TYPE.function ? getCards() : [];
+                const { rules: inferred, updatedCount } = InferTagRulesFromCards(
+                    cards,
+                    boardState.rules,
+                    activeStances(),
+                );
+                applyRulesUpdate(inferred);
+                Notify(boardText.toastInferred, { count: updatedCount });
+                return;
+            }
+            if (action === ACT.normaliseSplit)
+            {
+                const inputs = [...boardState.host.querySelectorAll(attrSelector(ATTR.splitType))];
+                const raw = Object.fromEntries(inputs.map(el => [
+                    el.getAttribute(ATTR.splitType),
+                    Number(el.value) || 0,
+                ]));
+                const scaled = NormalisePercent(raw, CARD_TYPES);
+                for (const el of inputs)
+                {
+                    el.value = String(scaled[el.getAttribute(ATTR.splitType)] ?? 0);
+                }
+                return;
+            }
+            if (action === ACT.applySplit)
+            {
+                const inputs = [...boardState.host.querySelectorAll(attrSelector(ATTR.splitType))];
+                const weights = Object.fromEntries(inputs.map(el => [
+                    el.getAttribute(ATTR.splitType),
+                    Number(el.value) || 0,
+                ]));
+                const targets = [...boardState.splitTargets];
+                boardState.splitTargets = [];
+                applyRulesUpdate(SetTagsTypeWeights(boardState.rules, targets, weights));
+                Notify(boardText.toastSplitApplied, { tag: targets[0] });
+                return;
+            }
+            if (action === ACT.clearSplit)
+            {
+                const targets = [...boardState.splitTargets];
+                boardState.splitTargets = [];
+                applyRulesUpdate(SetTagsTypeWeights(boardState.rules, targets, {}));
+                return;
+            }
+            if (action === ACT.closeSplit)
+            {
+                boardState.splitTargets = [];
+                render();
                 return;
             }
             if (action === ACT.toggleLeading)
@@ -717,6 +855,17 @@ export function CreateTagStanceBoard({ onChange = null } = {})
         {
             boardState.enabled = Boolean(target.checked);
             notifyChange();
+        }
+        else if (action === ACT.selectPreset)
+        {
+            const presetId = target.value || boardConfig.defaultPresetId;
+            boardState.preset = presetId;
+            boardState.splitTargets = [];
+            const next = presetId === boardConfig.defaultPresetId
+                ? DefaultTagTypeRules()
+                : ClassPresetRules(presetId);
+            applyRulesUpdate(next);
+            Notify(boardText.toastPresetApplied, { name: cap(presetId) });
         }
     }
 

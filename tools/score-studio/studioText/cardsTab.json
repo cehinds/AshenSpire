@@ -300,6 +300,8 @@
     "school": "School:",
     "cardType": "Type:",
     "tagDefaults": "Tag defaults:",
+    "tagPrecedence": "Leading tag overrides:",
+    "precedenceEntry": "{winner} → {target} (over {overridden} ×{count})",
     "noSchool": "no school",
     "countEntry": "{key} {count}",
     "countSeparator": ", ",

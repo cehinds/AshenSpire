@@ -34,7 +34,9 @@ import generatorTable from './poolGenerator.json' with { type: 'json' };
 import boardConfig from './tagStanceBoard.json' with { type: 'json' };
 import { CreateTagStanceBoard } from './tagStanceBoard.js';
 
-const tagStanceBoard = CreateTagStanceBoard();
+const tagStanceBoard = CreateTagStanceBoard({
+    getCards: () => state.cards || BuildCardList(),
+});
 
 const GENERATOR_CLASSES = Object.freeze([
     ...generatorTable.extraClasses,
@@ -162,13 +164,18 @@ function schoolLabel(key)
         : key;
 }
 
+function previewRowHtml(labelText, text)
+{
+    return `<div><strong>${labelText}</strong> ${EscapeHtml(text)}</div>`;
+}
+
 function previewCountHtml(
     labelText,
     counts,
     keyLabel,
 )
 {
-    return `<div><strong>${labelText}</strong> ${EscapeHtml(countsLine(counts, keyLabel))}</div>`;
+    return previewRowHtml(labelText, countsLine(counts, keyLabel));
 }
 
 // One preview note for `count` cards, with the one-card or many-card wording; none for zero.
@@ -247,6 +254,25 @@ function tagDefaultsPreviewHtml(plan)
     );
 }
 
+function tagPrecedencePreviewHtml(plan)
+{
+    const conflicts = plan.conflictSummary || [];
+    if (!conflicts.length)
+    {
+        return '';
+    }
+    const items = conflicts
+        .sort((first, second) => second.count - first.count)
+        .map(entry => poolText.precedenceEntry({
+            winner: entry.winnerTag,
+            target: entry.cardType || entry.stance,
+            overridden: entry.overriddenTags.join(poolText.countSeparator()),
+            count: entry.count,
+        }))
+        .join(poolText.countSeparator());
+    return previewRowHtml(poolText.tagPrecedence(), items);
+}
+
 function previewHtml(plan)
 {
     return [
@@ -272,6 +298,7 @@ function previewHtml(plan)
             key => key,
         ),
         tagDefaultsPreviewHtml(plan),
+        tagPrecedencePreviewHtml(plan),
         martialToMagicNote(plan),
         costRaisedNote(plan),
         missesNote(plan),
