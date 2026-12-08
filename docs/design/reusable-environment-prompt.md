@@ -12,7 +12,19 @@ Inspect the existing background art, map locations, authored presentation profil
 
 Treat the supplied painting as the composition to reproduce. Keep its camera position, perspective, horizon, proportions, silhouette of the landmarks, distant tower position, light direction, palette and brushwork. Preserve the visible architecture and the proportions of its openings. Choose a few registration landmarks and record them in pixels. For example, record a tower tip, the base of an arch, the point where a parapet meets the road and the break in the clouds admitting sunlight. Keep those points steady whenever the layers are reassembled.
 
-Work through one location completely before starting the next. Present the individual components first. Use a side-by-side of the source painting and the layered assembly for the composition check.
+Build a substantial library from the missing locations and the distinct reusable features each one needs. Count unique painted components separately from their placements; reusing one tree several times still produces one tree asset. Work through one location completely before starting the next. Present the individual components first. Use a side-by-side of the source painting and the layered assembly for the composition check.
+
+### Clean, detailed painting
+
+For AshenSpire, use the owner's approved moonlit Starwatch painting as the rendering reference. The art checkout holds its local copy at `art/map-battlefield-drafts/starwatch-clean-components/approved-reference.png` and the individual examples in the adjacent `assets/` directory. Inspect both at native size. Keep the local scene painting as the geometric reference. Use Starwatch to judge how clearly distinct materials are drawn, including in regions with a different palette. The broken rafters remain straight as they cross the roof, individual plants have stems and leaf attachments, and reflected moonlight follows the water. Carry that standard of drawing into each region's own palette, weather and masonry.
+
+Build each surface from its observed forms. Turn broad volumes gradually from light into shadow. Reserve hard edges for breaks, contacts, seams and nearby silhouettes. Let recessed edges, soft vegetation, clouds and distance lose contrast where the light warrants it. Vary the size, direction, spacing and sharpness of the marks with the material and its distance from the viewer.
+
+- **Plants and meadow.** Follow the branching of the plant. Vary stem thickness, leaf shape and attachment, blades, flower heads and seed clusters. Let clumps overlap the unbroken ground plane. Space the marks farther apart on nearby stalks and gather distant growth into quieter masses.
+- **Sky and sea.** Draw large cloud bodies with rounded, softly modeled interiors and a mix of dissolving and sharply lit edges. Let waves recede into smaller, flatter bands at the horizon. Break a reflection along the actual wave crests beneath its light source.
+- **Stone, wood and metal.** Draw the planes of each stone and the thickness of the mortar joints, arch stones, sills and roof tiles. Give timber a clear grain direction and a discernible join at each support. On equipment or armor present in the source, retain the plate curvature, seams and reflected highlights that describe how it is made.
+
+At 100% zoom, compare crops showing grass or leaves, cloud, water and masonry or metal wherever they occur. A repeated family of jagged, mottled, scalloped, polygonal or scale-like marks across unrelated materials is a defect, even when the individual shapes differ. Repaint the affected source component from observed forms and check the same crop again. Preserve fine botanical and construction detail throughout the repair. Reject blur, detail removal and generic canvas-grain or painterly filters as fixes. If targeted attempts keep repeating the same defect, establish a fresh clean source reference for the affected work, retaining the approved composition and registration, and derive the layers from that clean source. Carry the successful result and its native-size comparison crops into the following scenes.
 
 ## 2. Plan the editable stack
 
@@ -54,12 +66,43 @@ Generate or restore the entire visible-and-occluded form. Use the reference as a
 
 Use a shared oversize canvas for scene-wide elements. The visible field is [1672 × 941] pixels. Specify the master dimensions, field rectangle, positive X/Y direction, and allowed pan distances. Reserve real painted scenery on each side for that movement. Choose a master deep enough for both the reference framing and the ground-heavy combat crop. Scale the composition uniformly. Record the safe movement of individual layers separately from camera movement.
 
-Write lossless RGBA PNGs with an actual alpha channel. For standalone props, record native pixel dimensions, visible bounds, local anchor, scene anchor and default position. For scene-wide layers record their top-left position, order, opacity, blend method and whether the layer tiles. Each asset should be usable directly in an image editor. Keep checkerboards, labels and outlines confined to review sheets.
+Write lossless RGBA PNGs with an actual alpha channel. Set solid material interiors to full opacity and pixels outside a cutout or in a physical opening to zero alpha. Preserve dark recesses, shaded stone and the backs of doorways as painted surfaces wherever the reference shows solid material. Use intermediate alpha for antialiased silhouettes, fog, airborne particles and soft shadows. Place opaque objects over a contrasting ground or sky and check that the scenery shows through only at genuine openings. For standalone props, record native pixel dimensions, visible bounds, local anchor, scene anchor and default position. For scene-wide layers record their top-left position, order, opacity, blend method and whether the layer tiles. Each asset should be usable directly in an image editor. Keep checkerboards, labels and outlines confined to review sheets.
 
 Place each location in its own folder. Include the original-framing preview, the combat-framing preview, a component sheet and placement metadata. Put shared weather and lighting assets in one shared folder. If possible, include an offline viewer opening on isolated components, followed by an assembled view with visibility, position and opacity controls. Let the artist mix compatible skies, water, ground and props from different scenes.
 
-## 5. Acceptance pass
+## 5. Copyable briefs
 
+Use one scene brief to establish the reference, followed by a layer brief for each item in its stack. Fill the brackets with observations from the actual painting. Attach the complete composition to every layer brief and attach the most relevant clean component example.
+
+### Scene brief
+
+```text
+Paint [location and scene name] for [game]. Use existing region [ID], setting/profile [IDs] and [regional lore and reason this view fills a gap]. Attach [composition painting] and [approved clean-rendering example]. Deliver one complete editable environment package.
+
+Match the source in its original frame. Keep the player-height view, horizon [Y], vanishing point [X,Y], ground orientation, landmark silhouettes and the illuminated faces visible in [anchors and pixel coordinates]. Express this place through [geology or vegetation], [architecture and materials] and [a sign of use or repair grounded in its history]. Match [light direction, atmospheric depth and palette]. Reserve the central fighting area and retain [identifying landmark] in the phone crop.
+
+The major movable pieces are [named buildings, trees, ridges, paths, walls or equivalent local forms]. For each, identify what is hidden behind it and which shadow moves with it. List the sky, water, terrain, structures, ground, props and effects actually present in paint order. Assign a local anchor and a default position to each movable piece. Mark small secondary items and condition overlays as optional where appropriate.
+
+For [two or more pictured materials], preserve [specific botanical, structural or surface details] and model their volumes with distinct edge transitions and mark sizes. Compare those details at 100% with the attached clean reference. Repaint recurring texture defects at the source.
+
+Use a painted overscan master of [width × height]. Record the reference crop and the combat crop. For AshenSpire, the standard combat field is 1672 × 941 with the rear ground boundary near 20% of the field height. Preserve the source composition as its own preset. Supply separate full RGBA PNGs, both assembled previews, a component sheet, the stack manifest and native-size material comparisons. Finish and inspect this package before continuing the collection.
+```
+
+### Individual layer brief
+
+```text
+Create [named layer and role] for [scene], using [original composition] for registration and [clean standalone example] for rendering. Isolate [complete object, material or field]. Include [occluded surfaces, rear edges, supports, slopes, shore, or continuations] wherever the other scene elements conceal them. Identify the areas that must become transparent, including [arches, branch gaps, above the waterline or ground boundary].
+
+Retain [landmark coordinates, scale, camera and material structure] and light from [direction]. At native size, show [observed detail], the transition from [hard edge] to [soft edge], and the change from [broad modeled plane] to [smaller marks specific to this material]. Follow [constraint such as timber grain, wave direction or leaf attachment]. Match the existing light on the form and include [attached shadow or paired shadow filename].
+
+Deliver [filename] as a lossless RGBA PNG. For a sky, paint the entire standalone sky edge to edge. For water, paint the continuous sea from its natural horizon through the near edge. For terrain, reconstruct the hill or valley behind the structures. For a foreground landmark, paint its complete silhouette with transparent padding. Preserve complete standalone artwork even when the assembled field shows only a narrow portion. If a registered plate and a cropped asset are both supplied, record the transform between them.
+
+Record [native and master dimensions], [local anchor], [master position], [stack position relative to named layers], [default visibility and opacity], [safe movement] and [tiling]. Inspect the isolated PNG over light, dark and checkerboard backgrounds, compare a 100% detail crop with the source, then toggle and move it in the assembly. Verify that the exposed surfaces, silhouette edges, contact points and lighting remain convincing.
+```
+
+## 6. Acceptance checklist
+
+- Present the actual isolated PNGs before the assembled scene. Include same-scale, unsharpened 100% crops from the reference and export for several different materials. Check continuous silhouettes, distinct surface treatment and the survival of fine detail.
 - Open every PNG alone at 100% on light, dark and checkerboard backgrounds. Look for colored halos, jagged masonry, clipped tips, fake transparency, rectangular bands, repeated pixels and lost translucency.
 - Rebuild the scene from the saved PNGs in the documented order using their anchors and opacities. Compare that result with the supplied painting at the recorded landmarks. Inspect every arch and the sky visible through it.
 - Hide each component in turn. Remove the bridge to expose complete hills and tower. Remove a building to expose finished land or ocean. Remove fog to reveal clean painted scenery. Remove a prop to reveal the floor without a residual shadow.
