@@ -1,0 +1,607 @@
+// Unified Design Studio controller and panel for the Card Icon Rail (balanceCardIconRail.json):
+// shares live preview with the Design canvas, adds Undo/Redo, and uses searchable dropdowns
+// for tag patterns, tag assignments, and PNG icon assets.
+import designCfg from '../config/designStudio.json' with { type: 'json' };
+import inspector from '../config/inspector.json' with { type: 'json' };
+import viewTable from '../../cardIconsView.json' with { type: 'json' };
+import {
+    AddTagPattern,
+    AssignedTags,
+    CanDeleteTemplate,
+    MoveItem,
+    MoveTagPattern,
+    RemoveTagPattern,
+    SetAssignedTags,
+    SetAtPath,
+    SetIconHidden,
+    SetIconOverride,
+} from '../../cardIconsModel.js';
+import { RailTagCatalog, TagsByBuiltInIcon } from '../../cardIconsCatalog.js';
+import {
+    GlyphElement,
+    Make,
+    MakeDraggable,
+    MakeDropTarget,
+    SettingRow,
+} from '../../cardIconsParts.js';
+import { BuiltInIcons, IconIdFor, IconMarkup } from '../../../../../src/ui/components/cardIconGlyphs.js';
+import { MatchesTagPattern } from '../../../../../src/model/cardIconRailConfig.js';
+import { ConfirmDeckChange } from '../../../deckConfirm.js';
+import {
+    DialogValues,
+    RenderActions,
+    RenderButton,
+    RenderDialog,
+    RenderHeading,
+    RenderNameField,
+    ShowDialog,
+} from '../../../dialogKit.js';
+import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
+import { TextGroup } from '../../kit/text.js';
+import { El } from '../kit/el.js';
+import { ValuePicker } from '../kit/valuePicker.js';
+import { SharedIconRailController } from './designIconRailController.js';
+import { OverlayAssetChoices, OverlayAssetThumbUrl } from './designOverlayModel.js';
+
+export { DesignIconRailController, SharedIconRailController } from './designIconRailController.js';
+
+const { tags, studioSections } = inspector;
+const { inputTypes } = studioSections.art;
+const { classes, glyphs, textKeys: Keys, textPrefix } = designCfg;
+const iconText = TextGroup('cardIcons');
+const iconKeys = viewTable.iconOverrideKeys;
+const SUB_TABS = Object.freeze({
+    layout: 'layout',
+    groups: 'groups',
+    icons: 'icons',
+});
+const KIND_GROUP = 'design-icon-group';
+const KIND_CHIP = 'design-icon-chip';
+const MAX_HISTORY = 50;
+
+function textOf(key, tokens)
+{
+    return StudioText(`${textPrefix}.${Keys[key]}`, tokens);
+}
+
+async function promptSaveAsTemplate(controller)
+{
+    const dialog = RenderDialog([
+        RenderHeading(iconText.dialogs.saveAsHeading()),
+        RenderNameField({
+            name: viewTable.dialogFields.name,
+            label: iconText.dialogs.nameLabel(),
+            placeholder: iconText.dialogs.namePlaceholder(),
+        }),
+        RenderActions([
+            RenderButton({
+                label: iconText.dialogs.cancel(),
+                value: DialogValues.cancel,
+                validates: false,
+            }),
+            RenderButton({
+                label: iconText.dialogs.saveAsConfirm(),
+                value: DialogValues.create,
+                primary: true,
+            }),
+        ]),
+    ]);
+    const answer = await ShowDialog(dialog);
+    const name = String(answer.formData.get(viewTable.dialogFields.name) || '').trim();
+    if (answer.value === DialogValues.create && name)
+    {
+        await controller.AddNamedTemplate(name);
+    }
+}
+
+async function promptDeleteTemplate(controller)
+{
+    const id = controller.templateId;
+    if (!CanDeleteTemplate(controller.railDocument, id))
+    {
+        return;
+    }
+    const name = controller.railDocument.templates[id].name;
+    const confirmed = await ConfirmDeckChange(document, {
+        heading: iconText.dialogs.deleteHeading(),
+        note: iconText.dialogs.deleteNote({ name }),
+        confirmText: iconText.dialogs.deleteConfirm(),
+        cancelText: iconText.dialogs.cancel(),
+    });
+    if (confirmed)
+    {
+        await controller.DeleteActiveTemplateConfirmed();
+    }
+}
+
+function tagPatternChoices()
+{
+    const tagsList = RailTagCatalog();
+    const families = [...new Set(
+        tagsList
+            .map((tag) => tag.id.split(':')[0])
+            .filter(Boolean),
+    )];
+    const familyChoices = families.map((family) => ({
+        value: `${family}:*`,
+        label: `${family}:*`,
+        hint: 'Wildcard family',
+        group: 'Tag families',
+    }));
+    const exactChoices = tagsList.map((tag) => ({
+        value: tag.id,
+        label: tag.label ? `${tag.id} (${tag.label})` : tag.id,
+        hint: tag.id,
+        group: tag.id.includes(':') ? `Tag · ${tag.id.split(':')[0]}` : 'Other',
+    }));
+    return [...familyChoices, ...exactChoices];
+}
+
+function railTagChoices()
+{
+    return RailTagCatalog().map((tag) => ({
+        value: tag.id,
+        label: tag.label ? `${tag.id} — ${tag.label}` : tag.id,
+        hint: tag.id,
+        group: tag.id.includes(':') ? `Tag · ${tag.id.split(':')[0]}` : 'Other',
+    }));
+}
+
+function buildTemplateBar(controller)
+{
+    const bar = El(tags.div, classes.iconTemplateBar);
+    const templates = Object.entries(controller.railDocument.templates || {});
+    const templateChoices = templates.map(([id, tpl]) => ({
+        value: id,
+        label: id === viewTable.baseTemplateId
+            ? iconText.template.baseTag({ name: tpl.name })
+            : tpl.name,
+    }));
+    const editBtn = El(tags.button, classes.overlayPickerBtn);
+    editBtn.type = inputTypes.button;
+    editBtn.title = StudioText('cardIcons.template.selectLabel');
+    editBtn.append(
+        El(tags.span, classes.inlineAssetLabel, `${iconText.template.label()}: ${controller.TemplateName()}`),
+        El(tags.span, inspector.classes.caret, glyphs.dropdown),
+    );
+    editBtn.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        ValuePicker(
+            editBtn,
+            templateChoices,
+            controller.templateId,
+            (nextId) => controller.SelectTemplate(nextId),
+            { searchable: false },
+        );
+    });
+
+    const activeName = controller.railDocument.templates?.[controller.activeDraft]?.name
+        || controller.activeDraft;
+    const gameBtn = El(tags.button, classes.overlayPickerBtn);
+    gameBtn.type = inputTypes.button;
+    gameBtn.title = StudioText('cardIcons.template.gameUsesTip');
+    gameBtn.append(
+        El(tags.span, classes.inlineAssetLabel, `${iconText.template.gameUses()}: ${activeName}`),
+        El(tags.span, inspector.classes.caret, glyphs.dropdown),
+    );
+    gameBtn.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        ValuePicker(
+            gameBtn,
+            templateChoices,
+            controller.activeDraft,
+            (nextId) => controller.SetGameUsesTemplate(nextId),
+            { searchable: false },
+        );
+    });
+
+    const saveAsBtn = El(tags.button, inspector.classes.toolButton, StudioText('cardIcons.template.saveAs'));
+    saveAsBtn.type = inputTypes.button;
+    saveAsBtn.title = StudioText('cardIcons.template.saveAsTip');
+    saveAsBtn.addEventListener(DomEvent.Click, () => promptSaveAsTemplate(controller));
+
+    bar.append(editBtn, gameBtn, saveAsBtn);
+    if (CanDeleteTemplate(controller.railDocument, controller.templateId))
+    {
+        const delBtn = El(tags.button, inspector.classes.toolButton, StudioText('cardIcons.template.delete'));
+        delBtn.type = inputTypes.button;
+        delBtn.title = StudioText('cardIcons.template.deleteTip');
+        delBtn.addEventListener(DomEvent.Click, () => promptDeleteTemplate(controller));
+        bar.append(delBtn);
+    }
+    return bar;
+}
+
+function buildLayoutTab(controller)
+{
+    const grid = Make('div', viewTable.classes.settings);
+    for (const spec of viewTable.settings)
+    {
+        const value = spec.path.split('.').reduce((node, key) => node?.[key], controller.working);
+        grid.append(SettingRow(spec, value, (next) =>
+        {
+            controller.Edit((settings) => SetAtPath(settings, spec.path, next));
+        }));
+    }
+    return grid;
+}
+
+function buildGroupsTab(controller)
+{
+    const wrap = El(tags.div, '');
+    const groups = controller.working.groups || [];
+    groups.forEach((group, groupIndex) =>
+    {
+        const card = El(tags.div, classes.iconGroupCard);
+        const head = El(tags.div, classes.iconCardHead);
+        const handle = El(tags.span, viewTable.classes.handle, '≡');
+        handle.title = StudioText('cardIcons.groups.handleTip');
+        const label = El(tags.span, '', group.label || group.id);
+        const maxInput = Make('input', viewTable.classes.maxInput, {
+            type: 'number',
+            min: 0,
+            max: 10,
+            value: group.max,
+            title: StudioText('cardIcons.groups.maxTip'),
+        });
+        maxInput.addEventListener(DomEvent.Input, () =>
+        {
+            if (maxInput.value !== '' && Number.isFinite(maxInput.valueAsNumber))
+            {
+                controller.Edit((settings) =>
+                {
+                    settings.groups[groupIndex].max = maxInput.valueAsNumber;
+                });
+            }
+        });
+        const addBtn = El(tags.button, inspector.classes.toolButton, textOf('iconRailAddPattern'));
+        addBtn.type = inputTypes.button;
+        addBtn.addEventListener(DomEvent.Click, (event) =>
+        {
+            event.stopPropagation();
+            ValuePicker(
+                addBtn,
+                tagPatternChoices(),
+                '',
+                (pattern) =>
+                {
+                    if (pattern)
+                    {
+                        controller.Edit((settings) => AddTagPattern(settings, groupIndex, pattern));
+                    }
+                },
+                {
+                    searchable: true,
+                    grouped: true,
+                    allowCustom: true,
+                    placeholder: textOf('iconRailAddPatternSearch'),
+                },
+            );
+        });
+        head.append(handle, label, maxInput, addBtn);
+
+        const chips = El(tags.div, classes.iconTagChips);
+        (group.tags || []).forEach((pattern, patternIndex) =>
+        {
+            const chip = El(tags.span, classes.iconTagChip);
+            const sample = RailTagCatalog().find((tag) => MatchesTagPattern(pattern, tag.id));
+            if (sample)
+            {
+                chip.append(GlyphElement(IconMarkup(IconIdFor(sample))));
+            }
+            chip.append(El(tags.span, '', pattern));
+            const removeBtn = El(tags.button, viewTable.classes.chipRemove, glyphs.close);
+            removeBtn.type = inputTypes.button;
+            removeBtn.title = StudioText('cardIcons.groups.removeTip', { pattern });
+            removeBtn.addEventListener(DomEvent.Click, () =>
+            {
+                controller.Edit((settings) => RemoveTagPattern(settings, groupIndex, patternIndex));
+            });
+            chip.append(removeBtn);
+            MakeDraggable(chip, { kind: KIND_CHIP, groupIndex, patternIndex });
+            MakeDropTarget(chip, KIND_CHIP, (payload) =>
+            {
+                const same = payload.groupIndex === groupIndex;
+                const down = same && payload.patternIndex < patternIndex;
+                controller.Edit((settings) => MoveTagPattern(settings, {
+                    fromGroup: payload.groupIndex,
+                    fromIndex: payload.patternIndex,
+                    toGroup: groupIndex,
+                    toIndex: down ? patternIndex - 1 : patternIndex,
+                }));
+            });
+            chips.append(chip);
+        });
+        MakeDropTarget(chips, KIND_CHIP, (payload) =>
+        {
+            const same = payload.groupIndex === groupIndex;
+            controller.Edit((settings) => MoveTagPattern(settings, {
+                fromGroup: payload.groupIndex,
+                fromIndex: payload.patternIndex,
+                toGroup: groupIndex,
+                toIndex: same ? group.tags.length - 1 : group.tags.length,
+            }));
+        });
+        MakeDraggable(card, { kind: KIND_GROUP, index: groupIndex });
+        MakeDropTarget(card, KIND_GROUP, (payload) =>
+        {
+            controller.Edit((settings) =>
+            {
+                settings.groups = MoveItem(settings.groups, payload.index, groupIndex);
+            });
+        });
+
+        card.append(head, chips);
+        wrap.append(card);
+    });
+    return wrap;
+}
+
+function allIconIds(working)
+{
+    const builtIn = [...TagsByBuiltInIcon().keys()];
+    const custom = [
+        ...Object.keys(working.icons || {}),
+        ...(working.assign || []).map((entry) => entry.icon),
+    ].filter((id) => !builtIn.includes(id));
+    return [...new Set([...builtIn, ...custom])];
+}
+
+function buildIconsTab(controller, uiState)
+{
+    const wrap = El(tags.div, '');
+    const search = El(tags.input, classes.iconSearchInput);
+    search.type = inputTypes.search;
+    search.placeholder = textOf('iconRailSearchIcons');
+    search.value = uiState.iconQuery || '';
+    const listHost = El(tags.div, '');
+
+    function drawIconsList()
+    {
+        listHost.replaceChildren();
+        const query = (uiState.iconQuery || '').trim().toLowerCase();
+        const working = controller.working;
+        const builtInTags = TagsByBuiltInIcon();
+        const glyphChoices = BuiltInIcons().map((id) => ({ value: id, label: id }));
+        const ids = allIconIds(working);
+
+        for (const iconId of ids)
+        {
+            const assigned = AssignedTags(working, iconId, builtInTags);
+            const override = working.icons?.[iconId] || {};
+            const haystack = `${iconId} ${override.label || ''} ${override.asset || ''} ${assigned.join(' ')}`.toLowerCase();
+            if (query && !haystack.includes(query))
+            {
+                continue;
+            }
+            const card = El(tags.div, classes.iconCard);
+            card.dataset.iconCardId = iconId;
+            if (uiState.focusedIconId === iconId)
+            {
+                card.classList.add(classes.iconCardActive);
+            }
+            const head = El(tags.div, classes.iconCardHead);
+            const glyphMarkup = IconMarkup(override.glyph || iconId);
+            const glyphNode = override.asset
+                ? Object.assign(El(tags.image, classes.inlineAssetThumb), {
+                    src: OverlayAssetThumbUrl(override.asset),
+                    alt: '',
+                })
+                : GlyphElement(glyphMarkup);
+            const title = El(tags.span, '', override.label ? `${iconId} (${override.label})` : iconId);
+            const hideLabel = El('label', 'studio-check');
+            const hideBox = El(tags.input);
+            hideBox.type = 'checkbox';
+            hideBox.checked = (working.hide?.icons || []).includes(iconId);
+            hideBox.addEventListener(DomEvent.Change, () =>
+            {
+                controller.Edit((settings) => SetIconHidden(settings, iconId, hideBox.checked));
+            });
+            hideLabel.append(hideBox, ` ${StudioText('cardIcons.icons.hide')}`);
+            head.append(glyphNode, title, hideLabel);
+
+            // Assigned tags with searchable + Tag picker
+            const tagRow = El(tags.div, classes.iconTagChips);
+            for (const tagId of assigned)
+            {
+                const chip = El(tags.span, classes.iconTagChip, tagId);
+                const rem = El(tags.button, viewTable.classes.chipRemove, glyphs.close);
+                rem.type = inputTypes.button;
+                rem.addEventListener(DomEvent.Click, () =>
+                {
+                    controller.Edit((settings) => SetAssignedTags(
+                        settings,
+                        iconId,
+                        assigned.filter((entry) => entry !== tagId),
+                        builtInTags,
+                    ));
+                });
+                chip.append(rem);
+                tagRow.append(chip);
+            }
+            const addTagBtn = El(tags.button, inspector.classes.toolButton, textOf('iconRailAddTag'));
+            addTagBtn.type = inputTypes.button;
+            addTagBtn.addEventListener(DomEvent.Click, (event) =>
+            {
+                event.stopPropagation();
+                ValuePicker(
+                    addTagBtn,
+                    railTagChoices(),
+                    '',
+                    (nextTag) =>
+                    {
+                        if (nextTag && !assigned.includes(nextTag))
+                        {
+                            controller.Edit((settings) => SetAssignedTags(
+                                settings,
+                                iconId,
+                                [...assigned, nextTag],
+                                builtInTags,
+                            ));
+                        }
+                    },
+                    {
+                        searchable: true,
+                        grouped: true,
+                        allowCustom: true,
+                        placeholder: textOf('iconRailAddTagSearch'),
+                    },
+                );
+            });
+            tagRow.append(addTagBtn);
+
+            // Compact override controls: Glyph picker, Searchable PNG Asset picker, Color, Label
+            const body = El(tags.div, classes.iconCardBody);
+            const glyphBtn = El(tags.button, classes.overlayPickerBtn);
+            glyphBtn.type = inputTypes.button;
+            glyphBtn.append(
+                El(tags.span, classes.inlineAssetLabel, override.glyph || `Glyph: ${iconId}`),
+                El(tags.span, inspector.classes.caret, glyphs.dropdown),
+            );
+            glyphBtn.addEventListener(DomEvent.Click, (event) =>
+            {
+                event.stopPropagation();
+                ValuePicker(
+                    glyphBtn,
+                    [{ value: '', label: StudioText('cardIcons.icons.glyphSame') }, ...glyphChoices],
+                    override.glyph || '',
+                    (val) => controller.Edit((settings) => SetIconOverride(settings, iconId, iconKeys.glyph, val)),
+                    { searchable: true, placeholder: StudioText('cardIcons.icons.glyph') },
+                );
+            });
+
+            const assetBtn = El(tags.button, classes.overlayPickerBtn);
+            assetBtn.type = inputTypes.button;
+            if (override.asset)
+            {
+                const img = El(tags.image, classes.inlineAssetThumb);
+                img.alt = '';
+                img.addEventListener('error', () =>
+                {
+                    img.hidden = true;
+                });
+                img.src = OverlayAssetThumbUrl(override.asset);
+                assetBtn.append(img);
+            }
+            assetBtn.append(
+                El(tags.span, classes.inlineAssetLabel, override.asset || textOf('iconRailPickAsset')),
+                El(tags.span, inspector.classes.caret, glyphs.dropdown),
+            );
+            assetBtn.addEventListener(DomEvent.Click, (event) =>
+            {
+                event.stopPropagation();
+                const choices = [
+                    { value: '', label: textOf('iconRailClearAsset'), hint: '' },
+                    ...OverlayAssetChoices(),
+                ];
+                ValuePicker(
+                    assetBtn,
+                    choices,
+                    override.asset || '',
+                    (val) => controller.Edit((settings) => SetIconOverride(settings, iconId, iconKeys.asset, val)),
+                    {
+                        searchable: true,
+                        grouped: true,
+                        showThumbs: true,
+                        allowCustom: true,
+                        placeholder: textOf('iconRailPickAssetSearch'),
+                    },
+                );
+            });
+
+            const colorInput = El(tags.input, inspector.classes.ctl);
+            colorInput.type = 'color';
+            colorInput.value = override.color || working.baseColor || '#ffffff';
+            colorInput.title = StudioText('cardIcons.icons.colorTip');
+            colorInput.addEventListener(DomEvent.Input, () =>
+            {
+                controller.Edit((settings) => SetIconOverride(settings, iconId, iconKeys.color, colorInput.value));
+            });
+
+            const labelInput = El(tags.input, inspector.classes.ctl);
+            labelInput.type = 'text';
+            labelInput.value = override.label || '';
+            labelInput.placeholder = StudioText('cardIcons.icons.label');
+            labelInput.addEventListener(DomEvent.Change, () =>
+            {
+                controller.Edit((settings) => SetIconOverride(settings, iconId, iconKeys.label, labelInput.value));
+            });
+
+            body.append(glyphBtn, assetBtn, colorInput, labelInput);
+            card.append(head, tagRow, body);
+            listHost.append(card);
+        }
+        if (uiState.focusedIconId)
+        {
+            const focused = listHost.querySelector(`[data-icon-card-id="${uiState.focusedIconId}"]`);
+            focused?.scrollIntoView?.({ block: 'nearest' });
+        }
+    }
+
+    search.addEventListener(DomEvent.Input, () =>
+    {
+        uiState.iconQuery = search.value;
+        drawIconsList();
+    });
+    drawIconsList();
+    wrap.append(search, listHost);
+    return wrap;
+}
+
+/** Builds the Card Icon Rail editor inside the unified Design Studio right inspector. */
+export function BuildIconRailPanel(controller, uiState, onRedraw)
+{
+    const panel = El(tags.div, classes.iconPanel);
+    const banner = El(tags.div, classes.globalBanner);
+    banner.append(El(tags.span, '', `${glyphs.global} ${textOf('globalIconRailBanner')}`));
+    panel.append(banner);
+
+    if (!controller.railDocument || !controller.working)
+    {
+        panel.append(El(tags.div, inspector.classes.muted, iconText.status.loading()));
+        controller.EnsureLoaded().then(() => onRedraw?.());
+        return panel;
+    }
+
+    panel.append(buildTemplateBar(controller));
+
+    const activeSubTab = uiState.iconSubTab || SUB_TABS.icons;
+    const subTabs = El(tags.div, classes.iconSubTabs);
+    const tabSpecs = [
+        [SUB_TABS.layout, textOf('iconRailTabLayout')],
+        [SUB_TABS.groups, textOf('iconRailTabGroups')],
+        [SUB_TABS.icons, textOf('iconRailTabIcons')],
+    ];
+    for (const [id, label] of tabSpecs)
+    {
+        const btn = El(tags.button, classes.iconSubTab, label);
+        btn.type = inputTypes.button;
+        btn.classList.toggle('is-active', activeSubTab === id);
+        btn.addEventListener(DomEvent.Click, () =>
+        {
+            uiState.iconSubTab = id;
+            onRedraw?.();
+        });
+        subTabs.append(btn);
+    }
+    panel.append(subTabs);
+
+    if (activeSubTab === SUB_TABS.layout)
+    {
+        panel.append(buildLayoutTab(controller));
+    }
+    else if (activeSubTab === SUB_TABS.groups)
+    {
+        panel.append(buildGroupsTab(controller));
+    }
+    else
+    {
+        panel.append(buildIconsTab(controller, uiState));
+    }
+    return panel;
+}
+
+export const IconRailSubTabs = SUB_TABS;

@@ -151,8 +151,7 @@
       {
         "id": "design",
         "icon": "◐",
-        "mount": { "selector": "#tab-art" },
-        "start": "renderArt",
+        "openPane": "X:design",
         "pane": "X:design"
       },
       {
@@ -161,12 +160,6 @@
         "mount": { "selector": "#tab-weights" },
         "start": "renderWeights",
         "pane": "X:weights"
-      },
-      {
-        "id": "icons",
-        "icon": "◇",
-        "mount": { "handle": "cardIconsUi" },
-        "start": "showIcons"
       },
       {
         "id": "rules",

@@ -2,7 +2,7 @@
 // edits, each one undoable, with a toast that says what changed, plus the expanded Customize modal.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { OpenArtCustomizeModal } from './artCustomizeModal.js';
+import { OpenDesignStudio } from './designStudioSurface.js';
 import {
     ArtCustomizeHeaderButton,
     ArtLayerNodes,
@@ -61,7 +61,7 @@ function handlersFor(card)
             StudioEdits.artLayerReset(card.id, row.layerId);
             ToastWithUndo(StudioText(Keys.resetLayerDone, { name: row.label }));
         },
-        customize: (layerId) => OpenArtCustomizeModal(card, layerId),
+        customize: (layerId) => OpenDesignStudio({ layerId }),
         step: (row, step) =>
         {
             if (StudioEdits.artStep(card.id, row.layerId, step))
@@ -80,7 +80,7 @@ function handlersFor(card)
 /** The Customize… button placed in the Art layers section header. */
 export function ArtHeaderTools(card)
 {
-    return [ArtCustomizeHeaderButton(() => OpenArtCustomizeModal(card))];
+    return [ArtCustomizeHeaderButton(() => OpenDesignStudio({ layerId: null }))];
 }
 
 /** The Art layers section's nodes for the card (after its label). */
