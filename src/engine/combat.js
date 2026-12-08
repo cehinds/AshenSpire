@@ -1,4 +1,5 @@
 import { OwnCardRank } from '../model/cardRank.js';
+import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 // The weapon-Poise preview reads the same defence identity as the receipt (a tag under the triangle).
 import { RowBenefitStance } from '../model/stanceTriangle.js';
 import { GearManaCost, GearTypeEffectsEnabled, GearRuleTriggered } from '../model/gearEffects.js';
@@ -1396,15 +1397,23 @@ function startPlayerTurn(combat)
 
     // playerTurnStart triggers + owner-relative status/stance hooks.
     combat.emit('playerTurnStart', { turn: combat.turn });
+    const { targets: lifecycleTargets } = effectLifecycleConfig;
     for (const recurring of p.recurringBuffs || [])
     {
         for (const eff of recurring.effects || [])
         {
+            const needsEnemy = eff.target
+                && eff.target !== lifecycleTargets.self
+                && eff.target !== lifecycleTargets.owner;
+            const fallbackEnemy = (combat.enemies || []).find((enemy) => enemy.alive);
+            const resolvedTarget = needsEnemy
+                ? (fallbackEnemy || p)
+                : p;
             combat.enqueue({
                 effect: eff,
                 source: p,
                 owner: p,
-                target: p,
+                target: resolvedTarget,
                 meta: { recurring: true, cardId: recurring.cardId },
             });
         }
@@ -4077,23 +4086,41 @@ function doPlayCard(
         ...(cardRef.tags || []),
         ...(cardRef.authoredTags || []),
     ];
-    if (allCardTags.includes('trait:recurring'))
+    const {
+        ops: lifecycleOps,
+        tags: lifecycleTags,
+        targets: recurringTargets,
+        recurringExcludedDebuffs,
+    } = effectLifecycleConfig;
+    const hasRecurringTag = allCardTags.includes(lifecycleTags.recurring);
+    const recurringEffects = (tacticalEffects || []).filter((eff) =>
     {
-        const recurringEffects = (tacticalEffects || []).filter((eff) =>
-            eff && eff.target === 'self'
-            && (eff.op === 'changeAttribute'
-                || (eff.op === 'applyStatus'
-                    && !['weak', 'frail', 'vulnerable', 'bleed', 'burn'].includes(eff.status)))
-        );
-        if (recurringEffects.length)
+        if (!eff)
         {
-            p.recurringBuffs ||= [];
-            p.recurringBuffs.push({
-                cardId: inst.cardId,
-                name: def.name,
-                effects: structuredClone(recurringEffects),
-            });
+            return false;
         }
+        if (eff.recurring === true)
+        {
+            return true;
+        }
+        return hasRecurringTag
+            && eff.target === recurringTargets.self
+            && (eff.op === lifecycleOps.changeAttribute
+                || (eff.op === lifecycleOps.applyStatus
+                    && !recurringExcludedDebuffs.includes(eff.status)));
+    });
+    if (recurringEffects.length)
+    {
+        p.recurringBuffs ||= [];
+        p.recurringBuffs.push({
+            cardId: inst.cardId,
+            name: def.name,
+            effects: structuredClone(recurringEffects).map((eff) =>
+            {
+                delete eff.recurring;
+                return eff;
+            }),
+        });
     }
     drainQueue(combat);
     // An enemy reaction window on this card's own root: it resolves when the root resumes.
@@ -4185,15 +4212,23 @@ function finishAbilityPlay(combat)
     if (!combat.result)
     {
         // Wither N (content/source/mechanics/useLimit.json): the copy's Nth play this fight exhausts it. Exhaust keeps precedence.
-        const exhausts = def.keywords?.includes('exhaust');
+        const {
+            keywords: lifecycleKeywords,
+            destinations: lifecycleDestinations,
+            cardTypes: lifecycleCardTypes,
+        } = effectLifecycleConfig;
+        const exhausts = def.keywords?.includes(lifecycleKeywords.exhaust)
+            || play.exhaustSelf === true;
         const withered = !exhausts && Withered(combat.player, inst, def, combat);
         const destination = configuredCombat(combat)
             ? (exhausts || withered
-                ? 'EXHAUST_PILE'
-                : def.type === 'power'
-                ? 'REMOVED_FROM_PLAY'
-                : 'DISCARD_PILE')
-            : combat.registries.framework.afterPlayDestination(def, { withered });
+                ? lifecycleDestinations.exhaust
+                : def.type === lifecycleCardTypes.power
+                ? lifecycleDestinations.removed
+                : lifecycleDestinations.discard)
+            : (play.exhaustSelf === true
+                ? lifecycleDestinations.exhaust
+                : combat.registries.framework.afterPlayDestination(def, { withered }));
         if (destination === 'EXHAUST_PILE')
         {
             combat.piles.exhaust.push(inst);

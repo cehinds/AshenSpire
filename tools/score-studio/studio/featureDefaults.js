@@ -54,6 +54,11 @@ function dynamicExtrasFor(op)
 
 export function NewEffect(def, op)
 {
+    const preset = newFeature.presetEffects?.[op];
+    if (preset)
+    {
+        return structuredClone(preset);
+    }
     const effect = { op };
     if (!IsTargetlessOp(op))
     {

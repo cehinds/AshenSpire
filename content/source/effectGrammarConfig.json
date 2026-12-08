@@ -1,0 +1,709 @@
+{
+  "$note": "Declarative field allowlists, validation rules, closed sets, and error templates for src/model/validate/effectGrammar.js.",
+  "commonEffectFields": [
+    "op",
+    "target",
+    "amount",
+    "if",
+    "repeat",
+    "oncePerTurn",
+    "mode",
+    "recurring"
+  ],
+  "zoneEffectOps": [
+    "moveCards",
+    "modifyCards"
+  ],
+  "booleanFieldRules": [
+    {
+      "field": "nonlethal",
+      "messageKey": "mustBeBoolean"
+    },
+    {
+      "field": "offering",
+      "messageKey": "mustBeBoolean"
+    },
+    {
+      "field": "choose",
+      "ops": [
+        "discard"
+      ],
+      "messageKey": "mustBeBoolean"
+    },
+    {
+      "field": "recurring",
+      "messageKey": "recurringBoolean"
+    },
+    {
+      "field": "self",
+      "ops": [
+        "exhaust"
+      ],
+      "messageKey": "exhaustSelfBoolean"
+    }
+  ],
+  "enumFieldRules": [
+    {
+      "op": "addBurden",
+      "field": "pile",
+      "values": [
+        "draw",
+        "hand"
+      ],
+      "messageKey": "burdenPile"
+    },
+    {
+      "op": "grantCardCharge",
+      "field": "cardType",
+      "source": "cardTypes",
+      "messageKey": "unknownCardType"
+    },
+    {
+      "op": "grantCardCharge",
+      "field": "abilityKind",
+      "values": [
+        "spell",
+        "maneuver"
+      ],
+      "messageKey": "abilityKind"
+    },
+    {
+      "op": "grantCardCharge",
+      "field": "damageScope",
+      "values": [
+        "effect",
+        "hit"
+      ],
+      "messageKey": "damageScope"
+    },
+    {
+      "op": "enterStance",
+      "field": "maneuver",
+      "values": [
+        "attack",
+        "smash",
+        "defend",
+        "sweep",
+        "counter",
+        "casting"
+      ],
+      "messageKey": "unknownManeuver"
+    },
+    {
+      "op": "addFlaskCapacity",
+      "field": "kind",
+      "values": [
+        "hp",
+        "mana"
+      ],
+      "required": true,
+      "messageKey": "flaskKind"
+    },
+    {
+      "op": "addCard",
+      "field": "pile",
+      "source": "piles",
+      "messageKey": "unknownPile",
+      "valueToken": "pile",
+      "allowedToken": "legal"
+    },
+    {
+      "op": "addCard",
+      "field": "position",
+      "source": "pilePositions",
+      "messageKey": "unknownPosition",
+      "valueToken": "position",
+      "allowedToken": "legal"
+    }
+  ],
+  "exclusiveSelectorRules": [
+    {
+      "op": "swapClass",
+      "leftFields": [
+        "classId"
+      ],
+      "rightFields": [
+        "random"
+      ],
+      "rightMustBeTrue": "random",
+      "rightTrueMessageKey": "swapClassRandom",
+      "leftStringField": "classId",
+      "leftStringMessageKey": "swapClassId",
+      "messageKey": "swapClassSelector"
+    },
+    {
+      "op": "restoreMana",
+      "leftFields": [
+        "amount"
+      ],
+      "rightFields": [
+        "toFloorPct"
+      ],
+      "messageKey": "restoreManaSelector"
+    },
+    {
+      "op": "enterStance",
+      "leftFields": [
+        "stance",
+        "maneuver"
+      ],
+      "rightFields": [
+        "choose"
+      ],
+      "rightEnumField": "choose",
+      "rightEnumSource": "stanceChoiceSelectors",
+      "rightEnumMessageKey": "enterStanceChoose",
+      "messageKey": "enterStanceSelector"
+    },
+    {
+      "op": "arcaneBuildup",
+      "leftFields": [
+        "amount"
+      ],
+      "rightFields": [
+        "pct"
+      ],
+      "messageKey": "arcaneBuildupSelector"
+    }
+  ],
+  "forbiddenTargetRules": [
+    {
+      "op": "stagger",
+      "forbidden": [
+        "self",
+        "player",
+        "owner",
+        "ally"
+      ],
+      "messageKey": "staggerTarget"
+    }
+  ],
+  "chargeFields": [
+    "damage",
+    "manaDiscount",
+    "block",
+    "heal",
+    "break",
+    "buildup"
+  ],
+  "moveEngagementTargets": [
+    "enemy",
+    "pendingAttacker",
+    "self"
+  ],
+  "moveEngagementBands": [
+    -1,
+    1
+  ],
+  "numericEffectFields": [
+    "amount",
+    "stacks",
+    "hits",
+    "pct",
+    "count",
+    "repeat",
+    "toFloorPct",
+    "breakBlock",
+    "breakPoise",
+    "blockBreak"
+  ],
+  "taggedEffectOps": [
+    "damage",
+    "applyStatus"
+  ],
+  "triggerFields": [
+    "on",
+    "if",
+    "do",
+    "once",
+    "limitPerTurn",
+    "limitPerAction",
+    "limitPerCombat",
+    "chance",
+    "rollScope",
+    "priority",
+    "allowSecondary"
+  ],
+  "triggerFieldRules": [
+    {
+      "field": "once",
+      "kind": "boolean",
+      "messageKey": "onceBoolean"
+    },
+    {
+      "field": "chance",
+      "kind": "range",
+      "min": 0,
+      "max": 1,
+      "messageKey": "chanceRange"
+    },
+    {
+      "field": "rollScope",
+      "kind": "enum",
+      "values": [
+        "play",
+        "target",
+        "hit"
+      ],
+      "messageKey": "invalidRollScope"
+    },
+    {
+      "field": "limitPerAction",
+      "kind": "positiveInt",
+      "messageKey": "positiveIntShort"
+    },
+    {
+      "field": "limitPerCombat",
+      "kind": "positiveInt",
+      "messageKey": "positiveIntShort"
+    },
+    {
+      "field": "priority",
+      "kind": "integer",
+      "messageKey": "mustBeInteger"
+    },
+    {
+      "field": "allowSecondary",
+      "kind": "boolean",
+      "messageKey": "mustBeBooleanShort"
+    },
+    {
+      "field": "limitPerTurn",
+      "kind": "integer",
+      "messageKey": "limitPerTurnInteger"
+    }
+  ],
+  "defaultPredicateOf": [
+    "self",
+    "owner",
+    "player",
+    "enemy",
+    "target"
+  ],
+  "hasStatusExtraOf": [
+    "allEnemies"
+  ],
+  "turnMetricSnapshots": [
+    "beforePlay",
+    "current"
+  ],
+  "defaultSnapshots": [
+    "beforePlay",
+    "beforeEvent"
+  ],
+  "tagPlayMetrics": [
+    "tagPlays",
+    "distinctTagPlays"
+  ],
+  "boundFields": [
+    "atLeast",
+    "atMost"
+  ],
+  "builtinStances": [
+    "attack",
+    "smash",
+    "defend",
+    "defense",
+    "counter",
+    "sweep",
+    "casting",
+    "prepared",
+    "staggered",
+    "idle"
+  ],
+  "paidResources": [
+    "mana",
+    "stamina"
+  ],
+  "predicateRules": {
+    "inStance": [
+      {
+        "field": "stance",
+        "kind": "registryOrList",
+        "registry": "stances",
+        "list": "builtinStances",
+        "messageKey": "danglingStance",
+        "valueToken": "stance"
+      }
+    ],
+    "atRange": [
+      {
+        "field": "range",
+        "kind": "sourceEnum",
+        "source": "ranges",
+        "messageKey": "unknownRange",
+        "valueToken": "range",
+        "allowedToken": "allowed"
+      }
+    ],
+    "hasStatus": [
+      {
+        "field": "status",
+        "kind": "registry",
+        "registry": "statuses",
+        "messageKey": "danglingStatus",
+        "valueToken": "status"
+      }
+    ],
+    "eventStatusIs": [
+      {
+        "field": "status",
+        "kind": "registry",
+        "registry": "statuses",
+        "messageKey": "danglingStatus",
+        "valueToken": "status"
+      }
+    ],
+    "enemyKilledWithStatus": [
+      {
+        "field": "status",
+        "kind": "registry",
+        "registry": "statuses",
+        "messageKey": "danglingStatus",
+        "valueToken": "status"
+      }
+    ],
+    "chargeAvailable": [
+      {
+        "field": "key",
+        "kind": "nonEmptyString",
+        "messageKey": "nonemptyChargeKey"
+      }
+    ],
+    "eventChargeConsumed": [
+      {
+        "field": "key",
+        "kind": "nonEmptyString",
+        "messageKey": "nonemptyChargeKey"
+      }
+    ],
+    "cardAbilityKindIs": [
+      {
+        "field": "kind",
+        "kind": "enum",
+        "values": [
+          "spell",
+          "maneuver"
+        ],
+        "messageKey": "abilityKind"
+      }
+    ],
+    "enemyNegativeStatusNew": [
+      {
+        "field": "statuses",
+        "kind": "registryArray",
+        "registry": "statuses",
+        "messageKey": "mustNameNegativeStatuses"
+      }
+    ],
+    "cardTypeIs": [
+      {
+        "field": "type",
+        "kind": "sourceEnum",
+        "source": "cardTypes",
+        "messageKey": "unknownPredicateCardType",
+        "valueToken": "type"
+      }
+    ],
+    "entityTagIs": [
+      {
+        "field": "tag",
+        "kind": "nodeTag",
+        "messageKey": "unknownNodeTag",
+        "valueToken": "tag"
+      }
+    ],
+    "cardTagIs": [
+      {
+        "field": "tag",
+        "kind": "nodeTag",
+        "messageKey": "unknownNodeTag",
+        "valueToken": "tag"
+      }
+    ],
+    "everyNthCardThisCombat": [
+      {
+        "field": "n",
+        "kind": "positiveInt",
+        "messageKey": "nPositiveInt"
+      }
+    ],
+    "random": [
+      {
+        "field": "pct",
+        "kind": "number",
+        "messageKey": "pctNumber"
+      }
+    ],
+    "skillLevelAtLeast": [
+      {
+        "field": "skill",
+        "kind": "skillTrack"
+      },
+      {
+        "field": "level",
+        "kind": "positiveInt",
+        "messageKey": "levelPositiveInt"
+      }
+    ],
+    "classLevelAtLeast": [
+      {
+        "field": "level",
+        "kind": "positiveInt",
+        "messageKey": "levelPositiveInt"
+      }
+    ],
+    "all": [
+      {
+        "field": "preds",
+        "kind": "predicateArray",
+        "messageKey": "predsArrayRequired"
+      }
+    ],
+    "any": [
+      {
+        "field": "preds",
+        "kind": "predicateArray",
+        "messageKey": "predsArrayRequired"
+      }
+    ],
+    "not": [
+      {
+        "field": "pred",
+        "kind": "predicateChild"
+      }
+    ]
+  },
+  "formulaFields": {
+    "add": [
+      "args",
+      "min",
+      "max"
+    ],
+    "mul": [
+      "args",
+      "min",
+      "max"
+    ],
+    "percentMaxHp": [
+      "of",
+      "pct",
+      "min",
+      "max"
+    ],
+    "missingHp": [
+      "of",
+      "min",
+      "max"
+    ],
+    "missingMana": [
+      "of",
+      "min",
+      "max"
+    ],
+    "stacks": [
+      "status",
+      "of",
+      "per",
+      "min",
+      "max"
+    ],
+    "energySpent": [
+      "per",
+      "min",
+      "max"
+    ],
+    "blockOf": [
+      "of",
+      "min",
+      "max"
+    ],
+    "hpOf": [
+      "of",
+      "min",
+      "max"
+    ],
+    "cardsPlayedThisTurn": [
+      "per",
+      "min",
+      "max"
+    ],
+    "metric": [
+      "metric",
+      "statuses",
+      "of",
+      "per",
+      "min",
+      "max"
+    ],
+    "traitBonus": [
+      "base",
+      "pct",
+      "min",
+      "max"
+    ]
+  },
+  "formulaMetrics": [
+    "weaponDamage",
+    "negativeStatusTypes",
+    "negativeStatusStacks",
+    "damageTakenThisTurn",
+    "sameCardPlays",
+    "cardsPlayed",
+    "distinctTypes",
+    "manaSpent",
+    "staminaSpent",
+    "evadeStackGain"
+  ],
+  "formulaOfRequiredOps": [
+    "percentMaxHp",
+    "missingHp",
+    "missingMana",
+    "blockOf",
+    "hpOf",
+    "stacks"
+  ],
+  "formulaArgsOps": [
+    "add",
+    "mul"
+  ],
+  "formulaNumberFieldRules": [
+    {
+      "op": "traitBonus",
+      "field": "pct",
+      "messageKey": "traitBonusPct"
+    },
+    {
+      "op": "percentMaxHp",
+      "field": "pct",
+      "messageKey": "percentMaxHpPct"
+    }
+  ],
+  "types": {
+    "boolean": "boolean",
+    "string": "string",
+    "number": "number",
+    "object": "object"
+  },
+  "ops": {
+    "modifyCards": "modifyCards",
+    "discard": "discard",
+    "grantCardCharge": "grantCardCharge",
+    "moveEngagement": "moveEngagement",
+    "addFlaskCapacity": "addFlaskCapacity"
+  },
+  "fields": {
+    "fields": "fields",
+    "predicateKey": "p",
+    "formulaKey": "f",
+    "pendingAttacker": "pendingAttacker",
+    "eventCardId": "event",
+    "sameCardPlays": "sameCardPlays"
+  },
+  "formulaOps": {
+    "metric": "metric",
+    "stacks": "stacks",
+    "traitBonus": "traitBonus"
+  },
+  "predicates": {
+    "hasStatus": "hasStatus",
+    "turnMetric": "turnMetric",
+    "resourcePaid": "resourcePaid"
+  },
+  "bounds": {
+    "minPositiveInt": 1,
+    "minNonNegative": 0
+  },
+  "listJoin": ", ",
+  "messages": {
+    "fundedPart": "must be a non-negative integer no larger than a numeric amount",
+    "expectedEffectsArray": "Expected effects array, got {got}",
+    "effectMustBeObject": "Effect must be an object, got {got}",
+    "danglingScript": "Dangling reference: unknown script '{script}'",
+    "effectMissingOp": "Effect missing op",
+    "unknownOpcode": "Unknown opcode '{op}' (closed set, SPEC §3.4)",
+    "oncePerTurnMarker": "must be a non-empty family marker",
+    "mustBeBoolean": "must be a boolean",
+    "burdenPile": "Enemy burden pile must be draw or hand",
+    "discardChooseRandom": "chosen discard cannot also be random",
+    "chargeKey": "must be a non-empty charge key",
+    "unknownCardType": "unknown card type",
+    "unknownCardTag": "unknown card tag",
+    "abilityKind": "must be spell or maneuver",
+    "chargeBonusRequired": "charge must grant a numeric bonus",
+    "nonNegativeInt": "must be a non-negative integer",
+    "buildupStatus": "must name a status",
+    "damageScope": "must be effect or hit",
+    "unknownEffectField": "Unknown field '{key}' on opcode '{op}'",
+    "missingRequiredField": "Opcode '{op}' missing required field '{req}'",
+    "unknownTarget": "Unknown target '{target}' (closed set: {allowed})",
+    "moveEngagement": "moveEngagement requires enemy or pendingAttacker and bands -1 or 1 (self: bands 1 steps back out of the Advance, bands -1 steps in)",
+    "swapClassRandom": "'random' must be true on opcode 'swapClass' (omit it for a named swap)",
+    "swapClassSelector": "Opcode 'swapClass' takes exactly one of 'classId' or 'random: true'",
+    "swapClassId": "'classId' must be a class id",
+    "recurringBoolean": "'recurring' must be a boolean",
+    "exhaustSelfBoolean": "'self' must be a boolean on opcode 'exhaust'",
+    "restoreManaSelector": "Opcode 'restoreMana' takes exactly one of 'amount' or 'toFloorPct'",
+    "unknownManeuver": "Unknown maneuver",
+    "enterStanceSelector": "Opcode 'enterStance' takes exactly one of 'stance' or 'choose'",
+    "enterStanceChoose": "Opcode 'enterStance' choose must be one of: {allowed}",
+    "arcaneBuildupSelector": "Opcode 'arcaneBuildup' takes exactly one of 'amount' or 'pct'",
+    "danglingRef": "Dangling reference: unknown {reg} id '{value}'",
+    "tagsNonEmptyArray": "{op} tags must be a non-empty array of effect-tag ids",
+    "unknownEffectTag": "unknown effect tag '{tag}' (legal: {legal})",
+    "staggerTarget": "stagger targets enemies only, got '{target}'",
+    "flaskKind": "must be 'hp' or 'mana'",
+    "positiveInteger": "must be a positive integer",
+    "unknownPile": "Unknown pile '{pile}' (legal: {legal})",
+    "unknownPosition": "Unknown position '{position}' (legal: {legal})",
+    "positiveIntShort": "must be positive integer",
+    "triggerChoiceRefused": "'{op}' with '{field}' asks the player to choose, which only a played card can; a trigger cannot use it",
+    "expectedTriggersArray": "Expected triggers array, got {got}",
+    "triggerMustBeObject": "Trigger must be an object, got {got}",
+    "unknownTriggerField": "Unknown trigger field '{key}'",
+    "unknownTriggerEvent": "Unknown trigger event '{event}' (closed set, SPEC §3.10)",
+    "excludedTriggerEvent": "Trigger event '{event}' is not available here (it never fires)",
+    "onceBoolean": "once must be boolean",
+    "chanceRange": "chance must be between 0 and 1",
+    "invalidRollScope": "invalid roll scope",
+    "mustBeInteger": "must be integer",
+    "mustBeBooleanShort": "must be boolean",
+    "limitPerTurnInteger": "limitPerTurn must be an integer",
+    "predicateShape": "Predicate must be an object with a 'p' field, got {got}",
+    "unknownPredicate": "Unknown predicate '{pred}' (closed set, SPEC §3.6)",
+    "unknownPredicateField": "Unknown field '{key}' on predicate '{pred}'",
+    "unknownSnapshot": "unknown predicate snapshot",
+    "unknownEntityRef": "Unknown entity ref '{of}' (allowed: {allowed})",
+    "unknownTurnMetric": "unknown ability turn metric",
+    "mustNameCardTag": "must name a card tag",
+    "mustNameCardOrEvent": "must name a card or event",
+    "turnMetricBoundRequired": "turn metric requires a bound",
+    "finiteNonNegativeBound": "must be a finite non-negative bound",
+    "turnMetricBoundsReversed": "turn metric bounds are reversed",
+    "danglingStance": "Dangling reference: unknown stance id '{stance}'",
+    "unknownRange": "Unknown range '{range}' (allowed: {allowed})",
+    "danglingStatus": "Dangling reference: unknown status id '{status}'",
+    "nonemptyChargeKey": "must be a nonempty charge key",
+    "mustNameNegativeStatuses": "must name negative statuses",
+    "unknownPredicateCardType": "Unknown card type '{type}'",
+    "unknownNodeTag": "Unknown tag '{tag}' — not a node in content/source/nodes.csv",
+    "nPositiveInt": "n must be a positive integer",
+    "pctNumber": "pct must be a number",
+    "skillTrackGot": "skillLevelAtLeast names a skill track id, got {got}",
+    "unknownSkillTrack": "Unknown skill track '{skill}' — the tracks are {tracks}",
+    "levelPositiveInt": "level must be a positive integer",
+    "resourcePaid": "resourcePaid requires mana/stamina and nonnegative amount",
+    "predsArrayRequired": "'{pred}' requires a preds array",
+    "formulaNaN": "Formula literal is NaN",
+    "formulaShape": "Expected number or formula object, got {got}",
+    "unknownFormulaOp": "Unknown formula op '{op}' (closed set, SPEC §3.5)",
+    "unknownFormulaField": "Unknown field '{key}' on formula '{op}'",
+    "formulaArgsArray": "'{op}' requires an args array",
+    "unknownMetricStatus": "Unknown metric status reference",
+    "unknownCombatMetric": "Unknown combat metric",
+    "formulaRequiresOf": "'{op}' requires 'of'",
+    "traitBonusBase": "'traitBonus' requires a base",
+    "traitBonusPct": "'traitBonus' requires a numeric pct",
+    "percentMaxHpPct": "'percentMaxHp' requires a numeric pct"
+  }
+}

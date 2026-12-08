@@ -77,6 +77,16 @@
       "$note": "Start-of-turn MP gain trigger recipe.",
       "label": "Start of turn → Gain 1 MP (Once/combat)",
       "tip": "When your turn starts: Gain 1 MP. Once per combat."
+    },
+    "turnStartBlockRecurring": {
+      "$note": "Recurring every-turn Block trigger recipe.",
+      "label": "Start of turn → Gain 1 Block (Every turn)",
+      "tip": "When your turn starts: Gain 1 Block."
+    },
+    "turnEndBlockExhaust": {
+      "$note": "End-of-turn Block and Exhaust Self trigger recipe.",
+      "label": "End of turn → Gain 1 Block & Exhaust Self",
+      "tip": "When your turn ends: Gain 1 Block. Exhaust this card."
     }
   }
 }
