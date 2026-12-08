@@ -5,10 +5,12 @@ import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { ArtLayerColorPresets } from '../../cardArtRows.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { BuildArtColorControl, CloseArtColorPopover } from './artColorPicker.js';
 import { BuildArtNumericSlider } from './artNumericSlider.js';
 import { PickRowValue, RowFrame } from './choiceRows.js';
 import { ExplainWhenDisabled } from './disabledFeedback.js';
@@ -146,6 +148,78 @@ function tintButton(row, handlers)
     return button;
 }
 
+function colorSwatchesForLayer()
+{
+    const textPrefix = [
+        studioSections.textPath,
+        art.tintPresetPrefix,
+    ].join(studioSections.pathSeparator);
+    return ArtLayerColorPresets().map((preset) =>
+    {
+        const key = textPrefix + preset.id;
+        const resolved = StudioText(key);
+        return {
+            value: preset.color,
+            label: resolved === key
+                ? preset.id
+                : resolved,
+        };
+    });
+}
+
+function colorControlNode(row, handlers)
+{
+    if (row.isBackground && row.backgroundTint)
+    {
+        const tint = row.backgroundTint;
+        const hexSwatches = tint.choices
+            .filter((choice) => typeof choice.value === art.stringType && choice.value !== art.tintNoneValue)
+            .map((choice) => (
+                {
+                    value: choice.value,
+                    label: choice.label,
+                }
+            ));
+        return BuildArtColorControl({
+            label: StudioText(Keys.color),
+            value: tint.value,
+            displayColor: tint.effectiveColor || tint.defaultColor || art.tintAutoFallbackColor,
+            defaultLabel: StudioText(Keys.tintAuto),
+            resetValue: undefined,
+            extraOptions: [
+                {
+                    value: undefined,
+                    label: StudioText(Keys.tintAuto),
+                    tip: StudioText(Keys.tintAutoFull),
+                    swatch: tint.defaultColor || art.tintAutoFallbackColor,
+                },
+                {
+                    value: art.tintNoneValue,
+                    label: StudioText(Keys.tintNone),
+                    tip: StudioText(Keys.tintNoneFull),
+                    isNone: true,
+                },
+            ],
+            swatches: hexSwatches,
+            onLive: (val) => handlers.tintLive?.(row, val),
+            onCommit: (val) => (handlers.tintCommit
+                ? handlers.tintCommit(row, val)
+                : handlers.tint(row, val)),
+        }).rowEl;
+    }
+    return BuildArtColorControl({
+        label: StudioText(Keys.color),
+        value: row.transform.tintColor ?? null,
+        defaultLabel: StudioText(Keys.colorDefault),
+        resetValue: null,
+        swatches: colorSwatchesForLayer(),
+        onLive: (val) => handlers.transformLive?.(row, { tintColor: val }),
+        onCommit: (val) => (handlers.colorCommit
+            ? handlers.colorCommit(row, val)
+            : handlers.transform(row, { tintColor: val })),
+    }).rowEl;
+}
+
 function tunePanelNode(row, handlers)
 {
     const { limits } = art;
@@ -165,6 +239,7 @@ function tunePanelNode(row, handlers)
                 (row.defaultOpacity ?? art.defaultTransform.opacity) * art.percentScale,
             ),
             unit: art.percentUnit,
+            onLive: (val) => handlers.transformLive?.(row, { opacity: val / art.percentScale }),
             onCommit: (val) => handlers.transform(row, { opacity: val / art.percentScale }),
         }).rowEl,
         BuildArtNumericSlider({
@@ -176,6 +251,7 @@ function tunePanelNode(row, handlers)
             value: Math.round(transform.rotation),
             resetValue: art.defaultTransform.rotation,
             unit: art.degreeUnit,
+            onLive: (val) => handlers.transformLive?.(row, { rotation: val }),
             onCommit: (val) => handlers.transform(row, { rotation: val }),
         }).rowEl,
         BuildArtNumericSlider({
@@ -187,8 +263,10 @@ function tunePanelNode(row, handlers)
             value: scalePct,
             resetValue: art.percentScale,
             unit: art.percentUnit,
+            onLive: (val) => handlers.transformLive?.(row, { scale: val / art.percentScale }),
             onCommit: (val) => handlers.transform(row, { scale: val / art.percentScale }),
         }).rowEl,
+        colorControlNode(row, handlers),
     );
     const actions = El(tags.div, art.tuneActionsClass);
     const resetBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.resetLayer));
@@ -265,6 +343,7 @@ function layerNode(row, layout, handlers)
     const activeSelector = art.selectorDot + art.tuneActiveClass;
     const toggleBtn = tuneButton(row, () =>
     {
+        CloseArtColorPopover();
         if (state.openTuneLayer === row.layerId)
         {
             state.openTuneLayer = null;

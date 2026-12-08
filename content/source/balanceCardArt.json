@@ -43,6 +43,21 @@
     "secondaryObject": {},
     "foreground": {}
   },
+  "etherealElementColors": {
+    "fire": "#ff4a28",
+    "frost": "#72d4ff",
+    "lightning": "#ffe24a",
+    "divine": "#ffe05c",
+    "force": "#e03c2c",
+    "blood": "#d92b2b",
+    "necrotic": "#b874d9",
+    "psychic": "#d978eb",
+    "alteration": "#52cf82",
+    "earth": "#d9a259",
+    "wind": "#8ee6db"
+  },
+  "etherealElementScale": 1.35,
+  "etherealElementOpacity": 0.85,
   "statusSymbols": {
     "status:starstoneCharge": "symbol.stone",
     "status:vulnerable": "symbol.heart",
@@ -266,7 +281,63 @@
       "contrastMax": 300,
       "glowRadiusMin": 0,
       "glowRadiusMax": 30
+    },
+    "types": {
+      "string": "string",
+      "number": "number",
+      "object": "object"
+    },
+    "regexFlags": "i",
+    "customSource": {
+      "slash": "/",
+      "dataImagePrefix": "data:image/",
+      "pastedLabel": "Pasted image"
+    },
+    "css": {
+      "space": " ",
+      "commaSpace": ", ",
+      "closeParen": ")",
+      "degEnd": "deg)",
+      "pxSpace": "px ",
+      "scalePrefix": "scale(",
+      "rotatePrefix": "rotate(",
+      "translatePrefix": "translate(",
+      "hueRotatePrefix": "hue-rotate(",
+      "saturatePrefix": "saturate(",
+      "brightnessPrefix": "brightness(",
+      "contrastPrefix": "contrast(",
+      "dropShadowPrefix": "drop-shadow(0 0 "
     }
+  },
+  "tintFilters": {
+    "etherealDefinitionsId": "card-ethereal-tint-definitions",
+    "etherealFilterPrefix": "card-ethereal-tint-",
+    "layerDefinitionsId": "card-layer-tint-definitions",
+    "layerFilterPrefix": "card-layer-tint-",
+    "dash": "-",
+    "hash": "#",
+    "space": " ",
+    "defsTag": "defs",
+    "insertAfterBegin": "afterbegin",
+    "insertBeforeEnd": "beforeend",
+    "urlPrefix": "url(#",
+    "urlSuffix": ")",
+    "tintAttrPrefix": " data-art-tint=\"",
+    "tintAttrSuffix": "\"",
+    "stringType": "string",
+    "svgOpenPrefix": "<svg id=\"",
+    "svgOpenSuffix": "\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\" style=\"position:absolute;pointer-events:none\"><defs></defs></svg>",
+    "filterOpenPrefix": "<filter id=\"",
+    "filterMatrixPrefix": "\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"",
+    "filterClose": "\"/></filter>",
+    "luminanceWeights": [0.2126, 0.7152, 0.0722],
+    "matrixDecimals": 6,
+    "hexRadix": 16,
+    "rgbMax": 255,
+    "shortHexLen": 3,
+    "fullHexLen": 6,
+    "channelShift": 2,
+    "blueOffset": 4
   },
   "$note": {
     "fixedLayer": "The layer that always draws first and is never restacked or hidden.",
@@ -275,6 +346,9 @@
     "layers.{layer}.assetKind": "The kind of art the {layer} layer takes.",
     "layers.{layer}.canHide": "Whether a card can hide the {layer} layer.",
     "tagArt.{layer}.{artTag}": "The asset id the {layer} layer shows for a card that carries {artTag}.",
+    "etherealElementColors.{element}": "Hex color applied to ethereal magic weapon and shield silhouettes for {element}.",
+    "etherealElementScale": "Luminance multiplier for the ethereal element color matrix.",
+    "etherealElementOpacity": "Base opacity for element-colored ethereal magic weapon and shield silhouettes before rank scaling.",
     "statusSymbols.{status}": "The symbol art a card shows for {status}.",
     "statusSymbolLayout.width": "Width of the status symbol in the 512 by 640 card art space.",
     "statusSymbolLayout.height": "Height of the status symbol in the card art space.",
@@ -313,6 +387,14 @@
     "layerOverrides.limits.contrastMin": "Minimum contrast filter percent.",
     "layerOverrides.limits.contrastMax": "Maximum contrast filter percent.",
     "layerOverrides.limits.glowRadiusMin": "Minimum drop-shadow glow blur radius, in pixels.",
-    "layerOverrides.limits.glowRadiusMax": "Maximum drop-shadow glow blur radius, in pixels."
+    "layerOverrides.limits.glowRadiusMax": "Maximum drop-shadow glow blur radius, in pixels.",
+    "tintFilters.luminanceWeights.{index}": "sRGB luminance weight for one RGB channel (red, green, blue) in card art tint color matrices.",
+    "tintFilters.matrixDecimals": "Decimal places formatted for SVG color-matrix filter entries.",
+    "tintFilters.hexRadix": "Numeric base used when parsing hex RGB channels for tint filters.",
+    "tintFilters.rgbMax": "Maximum 8-bit RGB channel value for tint normalization.",
+    "tintFilters.shortHexLen": "Character count of shorthand RGB hex color codes.",
+    "tintFilters.fullHexLen": "Character count of standard 6-digit RGB hex color codes.",
+    "tintFilters.channelShift": "Hex character offset between consecutive RGB channels.",
+    "tintFilters.blueOffset": "Hex character offset where the blue channel starts."
   }
 }

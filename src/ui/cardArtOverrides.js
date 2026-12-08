@@ -24,9 +24,16 @@ function fixedLayerOf(registries)
     return layerConfig(registries)?.fixedLayer ?? balance.cardArt.fixedLayer;
 }
 
+const DEFAULT_OVERRIDE_CFG = balance.cardArt.layerOverrides;
+const DEFAULT_TYPES = DEFAULT_OVERRIDE_CFG.types;
+const DEFAULT_CUSTOM_SRC = DEFAULT_OVERRIDE_CFG.customSource;
+const CUSTOM_URL_RE = /^(?:https?:|data:image\/|\/)/i;
+const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|gif|svg|avif)(?:[?#].*)?$/i;
+const PATH_SPLIT_RE = /[/?#]/;
+
 function isCustomImageSource(value)
 {
-    if (typeof value !== 'string')
+    if (typeof value !== DEFAULT_TYPES.string)
     {
         return false;
     }
@@ -35,8 +42,8 @@ function isCustomImageSource(value)
     {
         return false;
     }
-    return /^(?:https?:|data:image\/|\/)/i.test(trimmed)
-        || (trimmed.includes('/') && /\.(?:png|jpe?g|webp|gif|svg|avif)(?:[?#].*)?$/i.test(trimmed));
+    return CUSTOM_URL_RE.test(trimmed)
+        || (trimmed.includes(DEFAULT_CUSTOM_SRC.slash) && IMAGE_EXT_RE.test(trimmed));
 }
 
 function lookupAsset(assetId)
@@ -56,9 +63,9 @@ function lookupAsset(assetId)
     if (isCustomImageSource(assetId))
     {
         const clean = assetId.trim();
-        const name = clean.startsWith('data:image/')
-            ? 'Pasted image'
-            : clean.split(/[/?#]/).filter(Boolean).pop() || clean;
+        const name = clean.startsWith(DEFAULT_CUSTOM_SRC.dataImagePrefix)
+            ? DEFAULT_CUSTOM_SRC.pastedLabel
+            : clean.split(PATH_SPLIT_RE).filter(Boolean).pop() || clean;
         return { path: clean, name };
     }
     return null;
@@ -66,7 +73,7 @@ function lookupAsset(assetId)
 
 function clampNumber(value, min, max)
 {
-    if (typeof value !== 'number' || !Number.isFinite(value))
+    if (typeof value !== DEFAULT_TYPES.number || !Number.isFinite(value))
     {
         return null;
     }
@@ -75,12 +82,12 @@ function clampNumber(value, min, max)
 
 function validHex(value, cfg)
 {
-    if (typeof value !== 'string')
+    if (typeof value !== cfg.types.string)
     {
         return null;
     }
     const trimmed = value.trim();
-    const pattern = new RegExp(cfg.hexColorPattern, 'i');
+    const pattern = new RegExp(cfg.hexColorPattern, cfg.regexFlags);
     return pattern.test(trimmed)
         ? trimmed
         : null;
@@ -88,7 +95,7 @@ function validHex(value, cfg)
 
 function shiftPercent(current, delta, cfg)
 {
-    if (delta === null || delta === cfg.zeroOffset || typeof current !== 'string')
+    if (delta === null || delta === cfg.zeroOffset || typeof current !== cfg.types.string)
     {
         return null;
     }
@@ -126,6 +133,7 @@ function readClampedTransform(transform, cfg)
         contrast: clampNumber(transform.contrast, limits.contrastMin, limits.contrastMax),
         glowRadius: clampNumber(transform.glowRadius, limits.glowRadiusMin, limits.glowRadiusMax),
         glowColor: validHex(transform.glowColor, cfg),
+        tintColor: validHex(transform.tintColor, cfg),
     };
 }
 
@@ -143,43 +151,46 @@ function scaleExpression(parsed, cfg)
     {
         return null;
     }
+    const { css } = cfg;
     return finalX === finalY
-        ? `scale(${finalX})`
-        : `scale(${finalX}, ${finalY})`;
+        ? `${css.scalePrefix}${finalX}${css.closeParen}`
+        : `${css.scalePrefix}${finalX}${css.commaSpace}${finalY}${css.closeParen}`;
 }
 
 function filterExpression(parsed, cfg)
 {
+    const { css } = cfg;
     const parts = [];
     if (parsed.hue !== null && parsed.hue !== cfg.zeroOffset)
     {
-        parts.push(`hue-rotate(${parsed.hue}deg)`);
+        parts.push(`${css.hueRotatePrefix}${parsed.hue}${css.degEnd}`);
     }
     if (parsed.saturate !== null && parsed.saturate !== cfg.defaultPercent)
     {
-        parts.push(`saturate(${parsed.saturate}${cfg.percentSuffix})`);
+        parts.push(`${css.saturatePrefix}${parsed.saturate}${cfg.percentSuffix}${css.closeParen}`);
     }
     if (parsed.brightness !== null && parsed.brightness !== cfg.defaultPercent)
     {
-        parts.push(`brightness(${parsed.brightness}${cfg.percentSuffix})`);
+        parts.push(`${css.brightnessPrefix}${parsed.brightness}${cfg.percentSuffix}${css.closeParen}`);
     }
     if (parsed.contrast !== null && parsed.contrast !== cfg.defaultPercent)
     {
-        parts.push(`contrast(${parsed.contrast}${cfg.percentSuffix})`);
+        parts.push(`${css.contrastPrefix}${parsed.contrast}${cfg.percentSuffix}${css.closeParen}`);
     }
     if (parsed.glowRadius !== null && parsed.glowRadius > cfg.zeroOffset && parsed.glowColor)
     {
-        parts.push(`drop-shadow(0 0 ${parsed.glowRadius}px ${parsed.glowColor})`);
+        parts.push(`${css.dropShadowPrefix}${parsed.glowRadius}${css.pxSpace}${parsed.glowColor}${css.closeParen}`);
     }
-    return parts.join(' ');
+    return parts.join(css.space);
 }
 
-function withTransform(sprite, transform, cfg)
+function withTransform(sprite, transform, cfg, tintScale)
 {
-    if (!transform || typeof transform !== 'object')
+    if (!transform || typeof transform !== cfg.types.object)
     {
         return sprite;
     }
+    const { css } = cfg;
     const parsed = readClampedTransform(transform, cfg);
     const nextCss = { ...sprite.css };
     let changed = false;
@@ -203,7 +214,7 @@ function withTransform(sprite, transform, cfg)
     const extras = [];
     if (parsed.rotation !== null && parsed.rotation !== cfg.zeroOffset)
     {
-        extras.push(`rotate(${parsed.rotation}deg)`);
+        extras.push(`${css.rotatePrefix}${parsed.rotation}${css.degEnd}`);
     }
     const scalePart = scaleExpression(parsed, cfg);
     if (scalePart)
@@ -213,7 +224,7 @@ function withTransform(sprite, transform, cfg)
     if (extras.length)
     {
         const baseTransform = sprite.css?.transform || cfg.defaultTransform;
-        nextCss.transform = `${baseTransform} ${extras.join(' ')}`;
+        nextCss.transform = `${baseTransform}${css.space}${extras.join(css.space)}`;
         changed = true;
     }
     if (parsed.blendMode && parsed.blendMode !== (sprite.css?.mixBlendMode || cfg.defaultBlendMode))
@@ -228,21 +239,39 @@ function withTransform(sprite, transform, cfg)
             ? sprite.css.filter
             : '';
         nextCss.filter = baseFilter
-            ? `${baseFilter} ${filterPart}`
+            ? `${baseFilter}${css.space}${filterPart}`
             : filterPart;
         changed = true;
     }
-    return changed
-        ? { ...sprite, css: nextCss }
-        : sprite;
+    let layerTint = null;
+    if (parsed.tintColor)
+    {
+        layerTint = {
+            color: parsed.tintColor,
+            scale: tintScale,
+        };
+        changed = true;
+    }
+    if (!changed)
+    {
+        return sprite;
+    }
+    const updated = { ...sprite, css: nextCss };
+    if (layerTint)
+    {
+        updated.layerTint = layerTint;
+        delete updated.etherealTint;
+    }
+    return updated;
 }
 
 function backgroundStyleFor(transform, cfg)
 {
-    if (!transform || typeof transform !== 'object')
+    if (!transform || typeof transform !== cfg.types.object)
     {
         return null;
     }
+    const { css } = cfg;
     const parsed = readClampedTransform(transform, cfg);
     const parts = [];
     const movedX = parsed.offsetX !== null && parsed.offsetX !== cfg.zeroOffset;
@@ -251,11 +280,13 @@ function backgroundStyleFor(transform, cfg)
     {
         const shiftX = parsed.offsetX ?? cfg.zeroOffset;
         const shiftY = parsed.offsetY ?? cfg.zeroOffset;
-        parts.push(`translate(${shiftX}${cfg.percentSuffix}, ${shiftY}${cfg.percentSuffix})`);
+        parts.push(
+            `${css.translatePrefix}${shiftX}${cfg.percentSuffix}${css.commaSpace}${shiftY}${cfg.percentSuffix}${css.closeParen}`,
+        );
     }
     if (parsed.rotation !== null && parsed.rotation !== cfg.zeroOffset)
     {
-        parts.push(`rotate(${parsed.rotation}deg)`);
+        parts.push(`${css.rotatePrefix}${parsed.rotation}${css.degEnd}`);
     }
     const scalePart = scaleExpression(parsed, cfg);
     if (scalePart)
@@ -270,7 +301,7 @@ function backgroundStyleFor(transform, cfg)
     }
     return {
         ...(hasOpacity && { opacity: String(parsed.opacity) }),
-        ...(parts.length && { transform: parts.join(' ') }),
+        ...(parts.length && { transform: parts.join(css.space) }),
         ...(filterPart && { filter: filterPart }),
     };
 }
@@ -379,7 +410,7 @@ function hasTagArt(config)
 function appliedStatuses(effects, applyStatusOp)
 {
     return (effects || [])
-        .filter((effect) => effect?.op === applyStatusOp && typeof effect.status === 'string')
+        .filter((effect) => effect?.op === applyStatusOp && typeof effect.status === DEFAULT_TYPES.string)
         .map((effect) => effect.status);
 }
 
@@ -516,6 +547,7 @@ export function ApplyCardArtOverrides(
         config?.matchPrefixes || NO_PREFIXES,
         cfg.applyStatusOp,
     );
+    const tintScale = config?.etherealElementScale ?? balance.cardArt.etherealElementScale;
     let sprites = baseSprites.map((sprite) =>
     {
         const assetId = assetFor(
@@ -525,7 +557,7 @@ export function ApplyCardArtOverrides(
             matching,
         );
         const swapped = withAsset(sprite, assetId);
-        return withTransform(swapped, cardLayers?.transforms?.[sprite.id], cfg);
+        return withTransform(swapped, cardLayers?.transforms?.[sprite.id], cfg, tintScale);
     });
     if (cardLayers?.order?.length)
     {

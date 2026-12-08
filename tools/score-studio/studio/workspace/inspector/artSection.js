@@ -51,10 +51,38 @@ function handlersFor(card)
                 value: labelOfChoice(row.backgroundTint.choices, value),
             }));
         },
+        tintLive: (row, value) =>
+        {
+            StudioEdits.artBackgroundColor(card.id, value, { live: true });
+            StudioEdits.artLiveRefresh();
+        },
+        tintCommit: (row, value) =>
+        {
+            StudioEdits.artBackgroundColor(card.id, value, { live: true });
+            StudioEdits.artCommitTransform();
+            ToastWithUndo(StudioText(Keys.tintChanged, {
+                value: labelOfChoice(row.backgroundTint.choices, value),
+            }));
+        },
+        transformLive: (row, patch) =>
+        {
+            StudioEdits.artTransform(card.id, row.layerId, patch, { live: true });
+            StudioEdits.artLiveRefresh();
+        },
         transform: (row, patch) =>
         {
-            StudioEdits.artTransform(card.id, row.layerId, patch);
+            StudioEdits.artTransform(card.id, row.layerId, patch, { live: true });
+            StudioEdits.artCommitTransform();
             ToastWithUndo(StudioText(Keys.transformChanged, { name: row.label }));
+        },
+        colorCommit: (row, value) =>
+        {
+            StudioEdits.artTransform(card.id, row.layerId, { tintColor: value }, { live: true });
+            StudioEdits.artCommitTransform();
+            ToastWithUndo(StudioText(Keys.colorChanged, {
+                name: row.label,
+                value: value || StudioText(Keys.colorDefault),
+            }));
         },
         resetLayer: (row) =>
         {

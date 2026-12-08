@@ -204,3 +204,25 @@ test('AllCardArtAssets spans every configured visual asset category across both 
         assert.ok(kinds.has(expected), expected);
     }
 });
+
+test('per-layer tintColor override attaches layerTint and emits data-art-tint HTML', () =>
+{
+    const art = simpleCardArt({
+        ...cardFixture.card,
+        art: {
+            layers: {
+                transforms: {
+                    [cases.objectLayer]: {
+                        tintColor: cases.customTintHex,
+                    },
+                },
+            },
+        },
+    });
+    const sprite = spriteOf(art, cases.objectLayer);
+    assert.ok(sprite.layerTint);
+    assert.equal(sprite.layerTint.color, cases.customTintHex);
+    assert.equal(sprite.etherealTint, undefined);
+    const html = cardArtLayersHtml(art);
+    assert.ok(html.includes(fillValue(cases.tintAttrTemplate, cases.customTintHex)));
+});
