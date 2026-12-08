@@ -135,10 +135,13 @@ function fakeDialog()
 test('the config uses classes the ported mockup CSS defines', () =>
 {
   const css = read('studio/workspace/css/72-overlays-tiles.css');
+  const controlsCss = read('studio/workspace/css/10-frame-controls.css');
   assert.ok(css.includes(`.${config.backdropClasses[0]} `));
   assert.ok(css.includes(`.${config.boxClasses[0]} `));
   assert.equal(kit.modal.classes.backdrop, config.backdropClasses[0]);
   assert.ok(config.mappedClasses.list.some((mapping) => mapping.add.includes('primary')));
+  assert.ok(controlsCss.includes('.ctl:disabled'));
+  assert.ok(controlsCss.includes('button.ctl.primary:hover:not(:disabled)'));
 });
 
 test('a modal dialog is framed, and closing puts its classes and style back', () =>

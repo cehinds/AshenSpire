@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-08
+
+- **Fix Score Studio multi-card Rebalance Apply changes and disabled button styling** ([#3389](https://github.com/cehinds/AshenSpire/pull/3389), `0.7.5.638`). Multi-card rebalance batches now let you apply valid staged cards while leaving infeasible entries unchanged, and run with frame-budgeted UI yielding instead of 25ms sleeps. Disabled workspace dialog buttons now render visibly dimmed and ignore hover highlights.
+
 ## 2026-12-07
 
 - **Score Studio custom stance rulesets, searchable pickers, triggers, and JSON export** ([#3387](https://github.com/cehinds/AshenSpire/pull/3387), `0.7.5.638`). Adds saveable custom stance rulesets, hover edit pencils, editable IDs with live Stance/Tag conversion, searchable Bonus row/Related tags/Effects pickers, embedded card-constructor Triggers, and Export/Import JSON across Game rules and File menus. Extracts reusable JSON-driven dynamic entry hooks (`dynamicEntryHooks.json`) so stance and future dynamic effects/triggers run cleanly in combat.
