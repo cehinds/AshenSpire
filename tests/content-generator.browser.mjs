@@ -145,7 +145,10 @@ function buildWorkflows(server, pageErrors)
                 assert.ok(afterGen.tags >= 5, 'custom tags created');
                 assert.ok(afterGen.weapons >= 6, 'weapons created');
 
-                await page.locator('#btn-undo').click({ force: true });
+                await page.locator(`${MENU_BUTTON}:text-is("Edit")`).click();
+                metrics.OpenMenu('Edit');
+                await page.locator(MENU_ITEM, { hasText: 'Undo' }).first().click();
+                metrics.Click('Edit > Undo');
                 const afterUndoWeapons = await page.evaluate(async () =>
                 {
                     const { state } = await import('/tools/score-studio/studio/studioState.js');
@@ -164,15 +167,24 @@ function buildWorkflows(server, pageErrors)
     ];
 }
 
-const server = await StartIsolatedStudioServer(REPO_ROOT);
+const server = await StartIsolatedStudioServer(REPO_ROOT, [
+    'games/ashenspire/packs/core',
+    'content/source',
+]);
 const browser = await LaunchBrowser();
 try
 {
-    const pageErrors = [];
-    const results = await RunWorkflowSuite(browser, buildWorkflows(server, pageErrors), {
-        onPageError: error => pageErrors.push(error.message),
+    const page = await browser.newPage({
+        viewport: {
+            width: 1280,
+            height: 800,
+        },
     });
-    console.log(FormatWorkflowReport(results));
+    page.setDefaultTimeout(15000);
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    const results = await RunWorkflowSuite(page, buildWorkflows(server, pageErrors));
+    console.log(`\n${FormatWorkflowReport(results)}\n`);
     if (results.some(row => !row.passed))
     {
         process.exitCode = 1;
@@ -181,5 +193,5 @@ try
 finally
 {
     await browser.close();
-    await server.close();
+    server.Close();
 }

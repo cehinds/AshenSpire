@@ -4200,7 +4200,20 @@
         "card pool plan: today's Core pool shape is measured as the defaults": true,
         "card pool plan: counts match the totals exactly; per-school counts win over total": true,
         "card pool plan: every planned card lands on its target and the plan is deterministic by seed": true,
-        "card pool plan: schools go only to magic and hybrid cards; extra school counts turn martial cards magic": true
+        "card pool plan: schools go only to magic and hybrid cards; extra school counts turn martial cards magic": true,
+        "card pool plan: SP and MP percentages stay exact on low-rank mixed pools without raising costs": true
+      }
+    },
+    "tests/card-pool-tag-rules.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "ActiveGameStances dynamically reflects enabled, disabled, and custom game stances": true,
+        "leading tag sets default card type and explicit overwrites win over leading tags": true,
+        "PlanCardPool applies Tag -> Stance defaults, custom tag counts, and custom game stances": true,
+        "tagStanceBoardModel supports drag/drop move, reorder, right-click edits, column ops, and JSON round-trip": true,
+        "per-tag % splits, conflict precedence summary, class presets, and infer-from-cards work end-to-end": true
       }
     },
     "tests/card-presentation-levels.test.mjs": {
@@ -5370,8 +5383,8 @@
       "on": true,
       "tests": {
         "latency sample candidates use immediate hostile payload rather than Attack card class": true,
-        "hostile area/random payloads qualify, while self and support effects do not": true,
-        "expanded Shield Bash samples immediate protection, never its deferred Counter reply": true
+        "hostile area/random payloads qualify, while self and non-damage effects do not": true,
+        "expanded counter-block cards sample immediate protection, never deferred Counter reply": true
       }
     },
     "tests/click-impact-rounds.test.mjs": {
@@ -8734,6 +8747,20 @@
       "$note": "Step 12: an art path ships when art-manifest.json lists it, not when a tree",
       "on": true,
       "tests": {}
+    },
+    "tests/content-generator.test.mjs": {
+      "category": "content",
+      "$note": "Unit tests for the procedural Content Generator (decks, loadouts, classes, enemies, tags,",
+      "on": true,
+      "tests": {
+        "GenerateDecks is deterministic and fills missing cards when configured": true,
+        "GenerateLoadouts composes requested weapon, armor, and relic counts": true,
+        "GenerateClasses builds custom classes and linked starter decks and loadouts": true,
+        "GenerateEnemies builds enemy rosters with attributes, gear, and AI moves": true,
+        "GenerateTags creates valid custom tags and merges without overwriting existing tags": true,
+        "GenerateEquipment produces typed weapons, armors, and relics": true,
+        "Tools menu maps every content generator command and all dialog text keys resolve": true
+      }
     },
     "tests/content-template-readers.test.mjs": {
       "category": "content",
@@ -19866,6 +19893,7 @@
         "ValidateManifest: ${testCase.name}": true,
         "FetchManifest returns an error result when the request fails": true,
         "FetchManifest returns the manifest when it is valid": true,
+        "FetchManifest retry: ${testCase.name}": true,
         "PrepareSnapshot reuses the installed snapshot instead of deleting it": true,
         "PrepareSnapshot leaves an incomplete installed snapshot in place": true,
         "DownloadAsset times out when the body stalls after the headers": true,
@@ -20177,7 +20205,8 @@
         "invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview": true,
         "short changes describe projected mechanical numbers, conditional payloads and next-card charges": true,
         "compact navigation omits empty groups and retains version history after reverting to Original": true,
-        "only completed explicit mobile previews reveal results, respecting reduced motion and leaving focus intact": true
+        "only completed explicit mobile previews reveal results, respecting reduced motion and leaving focus intact": true,
+        "multi-card batch with some infeasible cards enables Apply for valid entries and leaves infeasible cards unchanged": true
       }
     },
     "tests/score-studio-focused-rebalance.test.mjs": {
@@ -20200,7 +20229,7 @@
         "items reuse the existing item tuner without changing identity or source entries": true,
         "existing status preferences materialize exact Bleed/Venom riders and reject unknown or locked statuses": true,
         "effect and stance palettes choose seeded subsets while blank count keeps the current number": true,
-        "legacy Core Force card reports its requested-tier cause without an expensive futile search": true,
+        "real Core Force card reports its requested-tier cause without an expensive futile search": true,
         "bounded coarse search visits later cost pairs before refining a legal magnitude": true,
         "asynchronous tuning matches sync results and yields repeatedly to a live heartbeat": true,
         "asynchronous cancellation stops remaining candidates and never mutates an original": true
@@ -20779,6 +20808,7 @@
         "Apply rejects external edits and missing scope IDs before creating an undo point": true,
         "item previews apply by stable item key without changing cards or generating/trimming items": true,
         "an infeasible active preview blocks the entire Apply before undo or state writes": true,
+        "revertInvalid resets only infeasible cards so multi-card batches can apply valid changes": true,
         "async tuner receives a cancellation predicate and stale aborts stop quietly without adding history": true
       }
     },
@@ -22136,6 +22166,7 @@
         "sorting by name, class, combat power and type, and descending": true,
         "the input rows are never reordered": true,
         "the More group narrows by rank and by a moved rank": true,
+        "sorting and filtering by SP and MP cost order cards and honour 3+ buckets": true,
         "kind counts count every row of a kind": true,
         "the shared state filters its entries source and tells its listeners": true,
         "a class the vocabulary adds is ticked and an unticked one stays unticked": true,
@@ -24735,6 +24766,16 @@
         "without the server, one file is downloaded and the draft stays": true
       }
     },
+    "tests/studio-master-tags-sync.test.mjs": {
+      "category": "general",
+      "$note": "Master tags active/inactive state and live propagation across generators, pool form,",
+      "on": true,
+      "tests": {
+        "MasterTagCatalog lists active and inactive built-in, status, effect, and custom tags": true,
+        "ExpandCustomTags ignores inactive custom tags and respects disabledTags": true,
+        "toggling tags off updates Generate cards form, pickers, Inspector, and planned pools": true
+      }
+    },
     "tests/studio-mockup-parity.test.mjs": {
       "category": "general",
       "$note": "tools/studio-mockup-parity.mjs and its helpers.",
@@ -25010,6 +25051,20 @@
       "tests": {
         "clicking a tag chip stages the weight until Apply recomputes CP": true,
         "in-place tag weight edit preserves other staged weights and Escape cancels cleanly": true
+      }
+    },
+    "tests/studio-unified-design.test.mjs": {
+      "category": "general",
+      "$note": "System tests for the unified Design Studio — 100% driven by real game JSON",
+      "on": true,
+      "tests": {
+        "every designStudio.json textKey resolves in StudioText": true,
+        "Inspector view menu routes Design to X:design and removes standalone Card icons entry": true,
+        "OverlayMatchChoices derives accurate searchable choices and counts from real cards.json": true,
+        "OverlayMatchChoices derives accurate searchable item choices from real shipped equipment JSON": true,
+        "OverlayAssetChoices returns searchable PNG choices with thumbnails": true,
+        "OverlayRuleRows & presets map real JSON rules, active match status, and canvas coordinates": true,
+        "DesignIconRailController supports edits, dirty tracking, Undo/Redo, and SaveIfDirty": true
       }
     },
     "tests/studio-upgrade-edit.test.mjs": {

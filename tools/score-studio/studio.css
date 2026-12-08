@@ -2024,9 +2024,16 @@ body.studio-body .publish-pr-link {
 }
 
 .content-generator-tab.is-active {
+  background: var(--accent-soft, rgba(122, 162, 247, 0.18));
   border-color: var(--st-accent, #7aa2f7);
-  color: var(--st-accent, #7aa2f7);
+  color: #c9d8ff;
   font-weight: 600;
+}
+
+.content-generator-checks .studio-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .content-generator-field {

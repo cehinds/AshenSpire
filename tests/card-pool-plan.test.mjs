@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { PlanCardPool, PlanCardPoolInputs, Apportion, NormalisePercent, MeasurePoolShape, PoolCounts } from '../src/model/cardPoolPlan.js';
 import { ScoreCard, CombatPower } from '../src/model/combatPower.js';
-import { GenerateFace } from '../src/model/cardGenerator.js';
+import { CARD_TYPES, GenerateFace } from '../src/model/cardGenerator.js';
 import { cardCombatPower } from '../src/content/generated/combatPower.js';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
@@ -77,6 +77,8 @@ test('card pool plan: schools go only to magic and hybrid cards; extra school co
 });
 
 test('card pool plan: SP and MP percentages stay exact on low-rank mixed pools without raising costs', () => {
+  const typeShares = [20, 25, 20, 0, 0, 35];
+  const typeWeights = Object.fromEntries(CARD_TYPES.map((kind, index) => [kind, typeShares[index] ?? 0]));
   const plan = PlanCardPool({
     cls: 'colorless',
     seed: '1',
@@ -86,7 +88,7 @@ test('card pool plan: SP and MP percentages stay exact on low-rank mixed pools w
     rank: { 0: 90, 1: 10, 2: 0, 3: 0, 4: 0, 5: 0 },
     sp: { 0: 10, 1: 70, 2: 10, 3: 10 },
     mp: { 0: 50, 1: 40, 2: 9, 3: 1 },
-    type: { attack: 20, skill: 25, smash: 20, sweep: 0, counter: 0, defend: 35 },
+    type: typeWeights,
     range: { melee: 70, reach: 30 },
     effects: { 1: 70, 2: 20, 3: 10 },
     keywordOdds: 10,

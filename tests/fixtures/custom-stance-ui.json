@@ -389,7 +389,7 @@
         "patch": {
           "include": [
             "attack",
-            "defend",
+            "guard",
             "smash",
             "skill",
             "bulwark"
