@@ -17,6 +17,11 @@ import {
 } from './dialogKit.js';
 import { StudioText } from './studioText.js';
 import { StudioUi } from './studio/studioState.js';
+import { ShowGameRulesSection } from './studio/gameRulesHost.js';
+import {
+    ExportCurrentContentJson,
+    ImportCurrentContentJson,
+} from './contentEditor/contentEditor.js';
 
 function text(key)
 {
@@ -93,6 +98,11 @@ export class ImportExportUi
             StudioUi[action.studioUi.ui]?.[action.studioUi.method]();
             return;
         }
+        if (action.contentSection)
+        {
+            this.#runContentSection(action.contentSection);
+            return;
+        }
         for (const id of action.click)
         {
             document.getElementById(id)?.click();
@@ -100,6 +110,21 @@ export class ImportExportUi
         if (action.focus)
         {
             document.getElementById(action.focus)?.focus();
+        }
+    }
+
+    async #runContentSection({ id, method })
+    {
+        await ShowGameRulesSection(id);
+        const methods = exportTable.contentSectionMethods;
+        if (method === methods.export)
+        {
+            ExportCurrentContentJson();
+            return;
+        }
+        if (method === methods.import)
+        {
+            ImportCurrentContentJson();
         }
     }
 

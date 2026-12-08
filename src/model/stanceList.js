@@ -233,3 +233,288 @@ export function StanceRulesProblems(triangle)
     ...referenceProblems(triangle),
   ];
 }
+
+const PAIR_SEPARATOR = '>';
+
+function replaceIdInList(items, oldId, newId)
+{
+  if (!Array.isArray(items))
+  {
+    return items;
+  }
+  return [...new Set(items.map(item => item === oldId
+    ? newId
+    : item))];
+}
+
+function replaceIdInMapValues(record, oldId, newId)
+{
+  if (!record || typeof record !== 'object')
+  {
+    return record;
+  }
+  const updated = {};
+  for (const [key, value] of Object.entries(record))
+  {
+    updated[key] = value === oldId
+      ? newId
+      : value;
+  }
+  return updated;
+}
+
+function renameOutcomeMap(record, oldId, newId)
+{
+  if (!record || typeof record !== 'object')
+  {
+    return record;
+  }
+  const updated = {};
+  for (const [pair, value] of Object.entries(record))
+  {
+    const [winner, loser] = pair.split(PAIR_SEPARATOR);
+    const nextPair = loser === undefined
+      ? pair
+      : `${winner === oldId ? newId : winner}${PAIR_SEPARATOR}${loser === oldId ? newId : loser}`;
+    updated[nextPair] = value;
+  }
+  return updated;
+}
+
+function renameOutcomes(outcomes, oldId, newId)
+{
+  if (!outcomes || typeof outcomes !== 'object')
+  {
+    return outcomes;
+  }
+  const updated = {};
+  for (const [key, value] of Object.entries(outcomes))
+  {
+    updated[key] = renameOutcomeMap(value, oldId, newId);
+  }
+  return updated;
+}
+
+function renamePredictions(predictions, oldId, newId)
+{
+  if (!predictions || typeof predictions !== 'object')
+  {
+    return predictions;
+  }
+  const updated = {};
+  for (const [category, row] of Object.entries(predictions))
+  {
+    if (!row || typeof row !== 'object')
+    {
+      updated[category] = row;
+      continue;
+    }
+    updated[category] = {
+      ...row,
+      ...(row.stance === oldId ? { stance: newId } : {}),
+      ...(row.tag === oldId ? { tag: newId } : {}),
+    };
+  }
+  return updated;
+}
+
+/**
+ * Switches one entry between `stance` and `tag`, cleaning stale kind-specific fields and
+ * pruning any beats reference to an entry that became a tag.
+ */
+export function SwitchStanceKind(list, id, nextKind)
+{
+  return (list || []).map(entry =>
+  {
+    if (entry.id !== id)
+    {
+      return nextKind === KIND_TAG && Array.isArray(entry.beats)
+        ? {
+          ...entry,
+          beats: entry.beats.filter(target => target !== id),
+        }
+        : entry;
+    }
+    const copy = structuredClone(entry);
+    copy.kind = nextKind;
+    if (nextKind === KIND_TAG)
+    {
+      delete copy.neutral;
+      delete copy.beats;
+      copy.maneuver = copy.maneuver || copy.id;
+    }
+    else
+    {
+      delete copy.maneuver;
+      copy.neutral = Boolean(copy.neutral);
+      copy.beats = Array.isArray(copy.beats)
+        ? copy.beats
+        : [];
+    }
+    return copy;
+  });
+}
+
+/**
+ * Renames one stance/tag id across the entire triangle block (stances, beats, outcomes,
+ * reads, predictions, map, overrides, defensiveFamily, noManeuver, byEffect).
+ */
+export function RenameStanceId(triangle, oldId, newId)
+{
+  const copy = structuredClone(triangle || {});
+  if (!oldId || !newId || oldId === newId)
+  {
+    return copy;
+  }
+  if (Array.isArray(copy.stances))
+  {
+    copy.stances = copy.stances.map(entry => ({
+      ...entry,
+      id: entry.id === oldId
+        ? newId
+        : entry.id,
+      ...(Array.isArray(entry.beats)
+        ? { beats: replaceIdInList(entry.beats, oldId, newId) }
+        : {}),
+    }));
+  }
+  if (copy.map)
+  {
+    copy.map = replaceIdInMapValues(copy.map, oldId, newId);
+  }
+  if (copy.overrides)
+  {
+    copy.overrides = replaceIdInMapValues(copy.overrides, oldId, newId);
+  }
+  if (copy.noManeuver === oldId)
+  {
+    copy.noManeuver = newId;
+  }
+  if (copy.byEffect)
+  {
+    if (copy.byEffect.fallback === oldId)
+    {
+      copy.byEffect.fallback = newId;
+    }
+    if (Array.isArray(copy.byEffect.rules))
+    {
+      copy.byEffect.rules = copy.byEffect.rules.map(rule => ({
+        ...rule,
+        stance: rule.stance === oldId
+          ? newId
+          : rule.stance,
+      }));
+    }
+  }
+  if (copy.defensiveFamily)
+  {
+    if (copy.defensiveFamily.held === oldId)
+    {
+      copy.defensiveFamily.held = newId;
+    }
+    copy.defensiveFamily.members = replaceIdInList(
+      copy.defensiveFamily.members,
+      oldId,
+      newId,
+    );
+  }
+  if (copy.blockBonus?.stances)
+  {
+    copy.blockBonus.stances = replaceIdInList(copy.blockBonus.stances, oldId, newId);
+  }
+  if (copy.reads)
+  {
+    copy.reads = replaceIdInMapValues(copy.reads, oldId, newId);
+  }
+  if (copy.predictionStances)
+  {
+    copy.predictionStances = renamePredictions(copy.predictionStances, oldId, newId);
+  }
+  if (copy.outcomes)
+  {
+    copy.outcomes = renameOutcomes(copy.outcomes, oldId, newId);
+  }
+  if (Array.isArray(copy.stances))
+  {
+    Object.assign(copy, StanceListEngineKeys(copy.stances));
+  }
+  return copy;
+}
+
+/** Captures a saveable stance ruleset preset snapshot (without nested presets). */
+export function StancePresetSnapshot(settings, name, fallbackTriangle = null)
+{
+  const triangle = structuredClone(settings?.triangle || fallbackTriangle || {});
+  if (Array.isArray(triangle.stances))
+  {
+    Object.assign(triangle, StanceListEngineKeys(triangle.stances));
+  }
+  return {
+    name,
+    ruleset: settings?.ruleset || 'triangle',
+    builtInBenefits: settings?.builtInBenefits ?? true,
+    sameStanceDiscount: settings?.sameStanceDiscount ?? true,
+    triangle,
+  };
+}
+
+/** Applies a named preset onto stance settings and re-derives engine keys. */
+export function ApplyStancePreset(settings, presetId)
+{
+  const preset = settings?.presets?.[presetId];
+  if (!preset)
+  {
+    return settings;
+  }
+  const triangle = structuredClone(preset.triangle || {});
+  if (Array.isArray(triangle.stances))
+  {
+    Object.assign(triangle, StanceListEngineKeys(triangle.stances));
+  }
+  return {
+    ...settings,
+    activePreset: presetId,
+    ruleset: preset.ruleset || 'triangle',
+    builtInBenefits: preset.builtInBenefits ?? true,
+    sameStanceDiscount: preset.sameStanceDiscount ?? true,
+    triangle,
+  };
+}
+
+/**
+ * Enabled entries in `triangle.stances` matching an entity's held `combatStance`
+ * (its stance maneuver id, plus its optional carried stance tag id).
+ */
+export function ActiveStanceEntriesFor(triangle, combatStance)
+{
+  const list = triangle?.stances;
+  if (!Array.isArray(list) || !combatStance)
+  {
+    return [];
+  }
+  const wanted = [];
+  if (combatStance.maneuver)
+  {
+    wanted.push(combatStance.maneuver);
+  }
+  if (combatStance.tag && combatStance.tag !== combatStance.maneuver)
+  {
+    wanted.push(combatStance.tag);
+  }
+  if (!wanted.length)
+  {
+    return [];
+  }
+  return list.filter(entry => isEnabled(entry) && wanted.includes(entry.id));
+}
+
+/** Structured combat effect objects (`{ op, ... }`) on a stance entry, skipping plain-text notes. */
+export function StanceEntryEffects(entry)
+{
+  if (!Array.isArray(entry?.effects))
+  {
+    return [];
+  }
+  return entry.effects.filter(effect =>
+    effect !== null && typeof effect === 'object' && typeof effect.op === 'string' && effect.op);
+}

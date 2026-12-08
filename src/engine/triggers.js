@@ -23,6 +23,10 @@ import { ConditionValueVocab, ValueSourceHandlers } from './valueSources.js';
 import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 import * as Causes from './causeTracking.js';
 import { HasAttributeTriggersForEvent, ScanAttributeTriggers } from './attributeTriggers.js';
+import {
+  DynamicEntryTriggers,
+  HasDynamicEntryTriggers,
+} from './dynamicEntryHooks.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -152,6 +156,7 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
     for (const entity of [...players, ...(ctx.enemies || [])]) {
       if (!entity || !entity.statuses || typeof entity.statuses !== 'object') return true;
       for (const id of Object.keys(entity.statuses)) if (listens(ctx.registries.statuses.get(id).hooks)) return true;
+      if (HasDynamicEntryTriggers(ctx, entity, listens)) return true;
     }
     for (const enemy of ctx.enemies || []) if (listens(ctx.registries.enemies.get(enemy.enemyId).phases)) return true;
     if (CardTriggersListen(ctx, type)) return true;
@@ -168,6 +173,13 @@ export function rangeHookSources(ctx, owner, additionalStatuses = []) {
   const rows=[], key=ownerKeyFor(ctx,owner);
   if (owner?.kind === 'player') {
     if (owner.stanceId) (ctx.registries.stances.get(owner.stanceId).hooks || []).forEach((trigger,i)=>rows.push({key:`stance:${key}:${owner.stanceId}:${i}`,trigger}));
+    for (const row of DynamicEntryTriggers(ctx, owner, key))
+    {
+      rows.push({
+        key: row.key,
+        trigger: row.trigger,
+      });
+    }
     for (const sourceKey of Object.keys(ctx.propertyMounts?.[key] || {}).sort()) {
       let index=0;
       for (const rule of ctx.propertyMounts[key][sourceKey].rules || []) for (const trigger of rule.triggers || []) rows.push({key:`property:${key}:${sourceKey}:${index++}`,trigger});
@@ -262,6 +274,14 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
         schedule(`status:${ownerKeyFor(ctx, entity)}:${statusId}:${i}`, trig, entity, undefined, { kind: 'status', id: statusId });
       });
     }
+    for (const row of DynamicEntryTriggers(ctx, entity, ownerKeyFor(ctx, entity)))
+    {
+      if (row.trigger.on !== event.type)
+      {
+        continue;
+      }
+      schedule(row.key, row.trigger, entity, undefined, row.origin);
+    }
   }
 
   // A card's own triggers, live while it sits in a configured zone (cardTriggers.js).
@@ -318,6 +338,14 @@ export function fireOwnerHooks(ctx, entity, hookName) {
       if (trig.on !== hookName) return;
       maybeFire(ctx, `stance:${oKey}:${entity.stanceId}:${i}:${hookName}`, trig, entity, syntheticEvent, { kind: 'stance', id: entity.stanceId });
     });
+  }
+  for (const row of DynamicEntryTriggers(ctx, entity, oKey, hookName))
+  {
+    if (row.trigger.on !== hookName)
+    {
+      continue;
+    }
+    maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin);
   }
   for (const row of CardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
     maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin, null, row.card);

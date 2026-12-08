@@ -34,6 +34,7 @@ import { UsersSummary } from './whereUsedPanel.js';
 const CHECKBOX_TYPE = 'checkbox';
 const FILE_INPUT_TYPE = 'file';
 const JSON_ACCEPT = '.json,application/json';
+const NON_FILE_CHARS = /[^a-zA-Z0-9_-]+/g;
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
 const OBJECT_TYPE = 'object';
@@ -474,6 +475,7 @@ export class ContentSection
             () => fileInput.click(),
             loadJsonTitle,
         );
+        this.loadJsonInput = fileInput;
         return CreateElement(
             'span',
             {},
@@ -481,6 +483,62 @@ export class ContentSection
                 loadButton,
                 fileInput,
             ],
+        );
+    }
+
+    ExportFileName(entry)
+    {
+        const { separator, extension } = this.ui.exportJsonFile;
+        const parts = [
+            this.config.id,
+            entry.key,
+        ]
+            .filter(Boolean)
+            .map(part => String(part).replace(NON_FILE_CHARS, separator).replace(/^-|-$/g, ''))
+            .filter(Boolean);
+        return `${parts.join(separator) || this.config.id}${extension}`;
+    }
+
+    ExportJson(entry = this.selected)
+    {
+        if (!entry)
+        {
+            return;
+        }
+        const payload = CloneJson(WithoutLockedKeys(entry.Read(), entry.lockedKeys));
+        const text = `${JSON.stringify(payload, null, this.ui.sizes.jsonIndent)}\n`;
+        const fileName = this.ExportFileName(entry);
+        const blob = new Blob([text], { type: this.ui.exportJsonFile.mime });
+        const url = URL.createObjectURL(blob);
+        const link = CreateElement('a', {
+            attributes: {
+                href: url,
+                download: fileName,
+            },
+        });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        this.setStatus?.(FillTemplate(this.ui.text.exportedJson, { file: fileName }));
+    }
+
+    ImportJson()
+    {
+        this.loadJsonInput?.click();
+    }
+
+    ExportJsonButton(entry)
+    {
+        const {
+            exportJson,
+            exportJsonTitle,
+        } = this.ui.text;
+        return Button(
+            exportJson,
+            this.classes.loadJson,
+            () => this.ExportJson(entry),
+            exportJsonTitle,
         );
     }
 
@@ -521,6 +579,7 @@ export class ContentSection
                     this.ActionContext(entry),
                 ),
                 this.LoadJsonButton(entry),
+                this.ExportJsonButton(entry),
                 this.JsonToggle(),
                 this.DeleteButton(entry),
             ],

@@ -1,5 +1,39 @@
 {
-  "$note": "Every stance setting Studio edits, in one place so the Game content Stances section and the Stance rules view read the same words. fields: the settings read by the Game content section (sections/stances.json includes this file); each has path, label, hint, type, options, optionWords as the form kit defines them (tools/score-studio/contentEditor/README.md). The stance list itself (triangle.stances) is edited in Customize > Game rules > Stance rules; the engine keys it feeds (include, beats, neutral, icons, labels, tags, tagIcons, tagLabels) are derived on Save, so they are not listed here. stanceEntry.fields: the fields of one list entry, shown by the stance modal; a field's kinds names the entry kinds that show it, none means all.",
+  "$note": "Shared stance settings and stance-entry modal fields for Score Studio.",
+  "optionSources": {
+    "$note": "Reusable stance option sources; reads the legacy persisted `triangle` block.",
+    "activeStances": {
+      "any": [
+        {
+          "entry": "triangle.include"
+        },
+        {
+          "file": "engine/modules/stances/defaults.json",
+          "path": "triangle.include"
+        }
+      ]
+    },
+    "activeStancesOrByEffect": {
+      "any": [
+        {
+          "sourceRef": "activeStances"
+        },
+        {
+          "options": [
+            "byEffect"
+          ]
+        }
+      ]
+    },
+    "activeStancePairs": {
+      "pairs": {
+        "from": {
+          "sourceRef": "activeStances"
+        },
+        "separator": ">"
+      }
+    }
+  },
   "fields": [
     {
       "path": "ruleset",
@@ -10,14 +44,14 @@
         "triangle"
       ],
       "optionWords": {
-        "maneuvers": "6 maneuvers (old)",
-        "triangle": "Triangle: attack, defend, smash, skill"
+        "maneuvers": "6 maneuvers (legacy)",
+        "triangle": "Custom stances & matchups"
       },
       "defaultFrom": {
         "file": "engine/modules/stances/defaults.json",
         "path": "ruleset"
       },
-      "hint": "Which stance rules the game plays. Triangle: attack beats smash, smash beats defend, defend beats attack."
+      "hint": "Which stance ruleset the game plays: custom configurable stances & matchups, or the 6 legacy maneuvers."
     },
     {
       "path": "builtInBenefits",
@@ -41,7 +75,7 @@
         "file": "engine/modules/stances/defaults.json",
         "path": "triangle.winnerMultiplier"
       },
-      "hint": "Triangle only. The winner's damage or Block is multiplied by this; the loser is unchanged."
+      "hint": "Custom stances only. Default multiplier on the winner's damage or Block; the loser is unchanged."
     },
     {
       "path": "triangle.outcomes.bonusType",
@@ -56,22 +90,9 @@
         ]
       },
       "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+        "sourceRef": "activeStancePairs"
       },
-      "hint": "Triangle only. Per pair \"winner>loser\": what the winner gets. multiplier or flat changes its damage or Block; stacks gives it a status. No row: multiplier by Winner multiplier."
+      "hint": "Custom stances only. Per pair \"winner>loser\": what the winner gets (multiplier, flat, or status stacks)."
     },
     {
       "path": "triangle.outcomes.bonusAmount",
@@ -79,22 +100,9 @@
       "type": "map",
       "valueType": "number",
       "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+        "sourceRef": "activeStancePairs"
       },
-      "hint": "Triangle only. The multiplier, the flat amount (negative takes away) or the stacks, per pair."
+      "hint": "Custom stances only. The multiplier, flat amount (negative subtracts), or stack count per pair."
     },
     {
       "path": "triangle.outcomes.bonusStatus",
@@ -105,22 +113,9 @@
         "file": "content/source/statuses.json"
       },
       "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+        "sourceRef": "activeStancePairs"
       },
-      "hint": "Triangle only. The status a stacks bonus gives, per pair."
+      "hint": "Custom stances only. The status granted when winner bonus type is stacks."
     },
     {
       "path": "triangle.outcomes.penaltyType",
@@ -135,22 +130,9 @@
         ]
       },
       "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+        "sourceRef": "activeStancePairs"
       },
-      "hint": "Triangle only. Per pair \"winner>loser\": what the loser gets. multiplier or flat changes its damage or Block; stacks gives it a status. No row: nothing."
+      "hint": "Custom stances only. Per pair \"winner>loser\": optional penalty on the loser (multiplier, flat, or stacks)."
     },
     {
       "path": "triangle.outcomes.penaltyAmount",
@@ -158,22 +140,9 @@
       "type": "map",
       "valueType": "number",
       "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+        "sourceRef": "activeStancePairs"
       },
-      "hint": "Triangle only. The multiplier, the flat amount (negative takes away) or the stacks, per pair."
+      "hint": "Custom stances only. The multiplier, flat amount (negative subtracts), or stack count per pair."
     },
     {
       "path": "triangle.outcomes.penaltyStatus",
@@ -184,22 +153,9 @@
         "file": "content/source/statuses.json"
       },
       "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+        "sourceRef": "activeStancePairs"
       },
-      "hint": "Triangle only. The status a stacks penalty gives, per pair."
+      "hint": "Custom stances only. The status granted when loser penalty type is stacks."
     },
     {
       "path": "triangle.map",
@@ -207,24 +163,7 @@
       "type": "map",
       "valueType": "select",
       "from": {
-        "any": [
-          {
-            "any": [
-              {
-                "entry": "triangle.include"
-              },
-              {
-                "file": "engine/modules/stances/defaults.json",
-                "path": "triangle.include"
-              }
-            ]
-          },
-          {
-            "options": [
-              "byEffect"
-            ]
-          }
-        ]
+        "sourceRef": "activeStancesOrByEffect"
       },
       "keySuggest": {
         "file": "engine/modules/stances/defaults.json",
@@ -234,7 +173,7 @@
         "file": "engine/modules/stances/defaults.json",
         "path": "triangle.map"
       },
-      "hint": "Triangle only. The stance each old maneuver plays. byEffect reads the card's effects. A removed row falls back to the default, so pick another stance instead."
+      "hint": "Custom stances only. Maps each legacy maneuver to an active stance, or byEffect to inspect card effects."
     },
     {
       "path": "triangle.overrides",
@@ -242,15 +181,7 @@
       "type": "map",
       "valueType": "select",
       "from": {
-        "any": [
-          {
-            "entry": "triangle.include"
-          },
-          {
-            "file": "engine/modules/stances/defaults.json",
-            "path": "triangle.include"
-          }
-        ]
+        "sourceRef": "activeStances"
       },
       "keySuggest": {
         "section": "cards"
@@ -259,58 +190,33 @@
         "file": "engine/modules/stances/defaults.json",
         "path": "triangle.overrides"
       },
-      "hint": "Triangle only. The stance one card plays, whatever its maneuver or effects."
+      "hint": "Custom stances only. Pins a specific card id to a stance regardless of its maneuver or effects."
     },
     {
       "path": "triangle.noManeuver",
       "label": "No maneuver",
       "type": "select",
       "from": {
-        "any": [
-          {
-            "any": [
-              {
-                "entry": "triangle.include"
-              },
-              {
-                "file": "engine/modules/stances/defaults.json",
-                "path": "triangle.include"
-              }
-            ]
-          },
-          {
-            "options": [
-              "byEffect"
-            ]
-          }
-        ]
+        "sourceRef": "activeStancesOrByEffect"
       },
       "defaultFrom": {
         "file": "engine/modules/stances/defaults.json",
         "path": "triangle.noManeuver"
       },
-      "hint": "Triangle only. The stance a card with no maneuver plays. byEffect reads its effects."
+      "hint": "Custom stances only. Stance played by a card with no maneuver; byEffect inspects its effects."
     },
     {
       "path": "triangle.byEffect.fallback",
       "label": "By effect fallback",
       "type": "select",
       "from": {
-        "any": [
-          {
-            "entry": "triangle.include"
-          },
-          {
-            "file": "engine/modules/stances/defaults.json",
-            "path": "triangle.include"
-          }
-        ]
+        "sourceRef": "activeStances"
       },
       "defaultFrom": {
         "file": "engine/modules/stances/defaults.json",
         "path": "triangle.byEffect.fallback"
       },
-      "hint": "Triangle only. The stance a byEffect card plays when it deals no damage and gives no Block."
+      "hint": "Custom stances only. Fallback stance when a byEffect card matches no effect rule."
     },
     {
       "path": "triangle.defensiveFamily.members",
@@ -335,25 +241,17 @@
           }
         ]
       },
-      "hint": "Triangle only. The old maneuvers that count as one defensive family."
+      "hint": "Custom stances only. Maneuvers grouped together as one defensive family for Adept discounts."
     },
     {
       "path": "triangle.defensiveFamily.held",
       "label": "Family stance",
       "type": "select",
       "from": {
-        "any": [
-          {
-            "entry": "triangle.include"
-          },
-          {
-            "file": "engine/modules/stances/defaults.json",
-            "path": "triangle.include"
-          }
-        ]
+        "sourceRef": "activeStances"
       },
       "allowEmpty": true,
-      "hint": "Triangle only. The stance a defensive family card plays. Blank removes the key."
+      "hint": "Custom stances only. Stance held to trigger the defensive family cut. Blank removes the key."
     },
     {
       "path": "triangle.reads",
@@ -361,15 +259,7 @@
       "type": "map",
       "valueType": "select",
       "from": {
-        "any": [
-          {
-            "entry": "triangle.include"
-          },
-          {
-            "file": "engine/modules/stances/defaults.json",
-            "path": "triangle.include"
-          }
-        ]
+        "sourceRef": "activeStances"
       },
       "keySuggest": {
         "options": [
@@ -379,8 +269,8 @@
           "preparing"
         ]
       },
-      "hint": "Presentation only. The stance whose word each read family shows. A family left out keeps its old word.",
-      "$note": "reads: read family to triangle stance id."
+      "hint": "Presentation only. Stance whose label each read family displays.",
+      "$note": "Read family to active stance id."
     },
     {
       "path": "triangle.predictionStances",
@@ -397,12 +287,12 @@
           "Counter"
         ]
       },
-      "hint": "Presentation only. Each prediction category to { \"stance\": id, \"tag\": optional tag id }. Spell, Casting and Preparing stay out.",
-      "$note": "predictionStances: category to { stance, tag }; stance ids and tags must be in triangle.stances."
+      "hint": "Presentation only. Maps each prediction category to { \"stance\": id, \"tag\": optional tag id }.",
+      "$note": "Prediction category to { stance, tag }; ids must exist in the stance list."
     }
   ],
   "stanceEntry": {
-    "$note": "One entry of triangle.stances. id: the stance or tag id (new ids are lowercase letters and digits). kind: stance (a card or move can play it) or tag (a mark a stance card carries). enabled: false keeps it listed but out of the game. name, icon: the word and action sigil it shows. neutral, beats: triangle matchups. maneuver: the old maneuver id that gives a card this tag. bonusKey: the row of content/source/fixCoreMechanics.json stanceBenefits that holds its bonus numbers (its weights). relatedTags, effects: Studio notes (tags related to it, lines saying what it does). The list is in `list`; every other field belongs to the entry.",
+    "$note": "Fields of one stance or stance-tag entry in the modal; `kinds` restricts a field to stance or tag.",
     "list": "triangle.stances",
     "idPattern": "^[a-z][a-zA-Z0-9]*$",
     "bonusesFile": "content/source/fixCoreMechanics.json",
@@ -421,8 +311,7 @@
         "path": "id",
         "label": "Id",
         "type": "text",
-        "readOnly": true,
-        "hint": "What the game files call it. Fixed once saved."
+        "hint": "Keyword/id used in game files (lowercase letter followed by letters or digits)."
       },
       {
         "path": "kind",
@@ -453,7 +342,7 @@
           "power"
         ],
         "allowEmpty": true,
-        "hint": "The action sigil it shows on cards, intents and the stance badge."
+        "hint": "The action sigil shown on cards, intents, and the stance badge."
       },
       {
         "path": "neutral",
@@ -483,28 +372,31 @@
         "kinds": [
           "tag"
         ],
-        "hint": "The old maneuver id that gives a card this tag."
+        "hint": "The maneuver keyword that links cards to this tag."
       },
       {
         "path": "bonusKey",
         "label": "Bonus row",
-        "type": "text",
-        "readOnly": true,
-        "hint": "The fixed stanceBenefits row that holds this stance's bonus numbers. Blank: no bonus row."
+        "type": "bonusRow",
+        "hint": "The stanceBenefits row holding this entry's bonus numbers. Blank: none."
       },
       {
         "path": "relatedTags",
         "label": "Related tags",
-        "type": "list",
-        "itemType": "text",
-        "hint": "Card tags that go with it (maneuver:smash)."
+        "type": "tagChips",
+        "hint": "Card tags associated with this stance or tag (e.g. maneuver:smash)."
       },
       {
         "path": "effects",
         "label": "Effects",
-        "type": "list",
-        "itemType": "text",
-        "hint": "Short lines saying what it does."
+        "type": "combatEffects",
+        "hint": "Combat effects applied when entering this stance or playing this tag."
+      },
+      {
+        "path": "triggers",
+        "label": "Triggers",
+        "type": "triggers",
+        "hint": "Card-constructor triggers active while holding this stance or tag."
       }
     ]
   }

@@ -1,11 +1,13 @@
 // Dynamic choices read from live Studio content and registries (attributes, stances, cards)
 // so effects and auto-text never hardcode attribute or stance ids.
 import dynamicConfig from './dynamicChoices.json' with { type: 'json' };
+import { ApprovedStanceList } from './stanceTags.js';
 import { Capitalise, studioRegistries } from './studioCore.js';
 import { state } from './studioState.js';
 
 const ATTRIBUTES_FILE = dynamicConfig.attributesFile;
 const FALLBACK_ORDER = dynamicConfig.fallbackOrder;
+const STANCE_TAG_KIND = dynamicConfig.stanceTagKind;
 const STRING_TYPE = dynamicConfig.stringType;
 
 function sortByOrder(entries)
@@ -98,6 +100,50 @@ export function StanceLabel(stanceId)
     }
     const found = StanceEntries().find((entry) => entry.id === stanceId);
     return found?.name || Capitalise(stanceId);
+}
+
+/** Live enabled combat stances from the game's approved stance list, in list order. */
+export function CombatStanceEntries(overrideEntries = null)
+{
+    const live = Array.isArray(overrideEntries)
+        ? overrideEntries
+        : ApprovedStanceList();
+    return live.filter(
+        (entry) => entry
+            && typeof entry.id === STRING_TYPE
+            && entry.kind !== STANCE_TAG_KIND
+            && entry.enabled !== false,
+    );
+}
+
+/** Picker choices for in-game combat stances: { value, label, hint } in stance-list order. */
+export function CombatStanceChoices(overrideEntries = null)
+{
+    return CombatStanceEntries(overrideEntries).map((entry) => (
+        {
+            value: entry.id,
+            label: entry.name || Capitalise(entry.id),
+            hint: entry.id,
+        }
+    ));
+}
+
+/** Display label of a combat stance id from the live stance list, falling back to registry or id. */
+export function CombatStanceLabel(stanceId, overrideEntries = null)
+{
+    if (!stanceId)
+    {
+        return '';
+    }
+    const list = Array.isArray(overrideEntries)
+        ? overrideEntries
+        : ApprovedStanceList();
+    const found = list.find((entry) => entry && entry.id === stanceId);
+    if (found)
+    {
+        return found.name || Capitalise(found.id);
+    }
+    return StanceLabel(stanceId);
 }
 
 /** Picker choices for cards (addCard, addBurden, castLinkedSpell): { value, label, hint }. */

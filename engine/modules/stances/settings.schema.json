@@ -193,9 +193,41 @@
               "effects": {
                 "type": "array",
                 "items": {
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "op"
+                      ],
+                      "properties": {
+                        "op": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
                 },
-                "description": "Short lines saying what it does."
+                "description": "Combat effects applied on entering this stance, or short note lines."
+              },
+              "triggers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "on"
+                  ],
+                  "properties": {
+                    "on": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "description": "Combat triggers active while an entity holds this stance or stance tag."
               }
             },
             "required": [
@@ -504,6 +536,41 @@
         "blockBonus"
       ],
       "additionalProperties": false
+    },
+    "activePreset": {
+      "type": "string",
+      "description": "Optional id of the currently applied custom stance ruleset preset."
+    },
+    "presets": {
+      "type": "object",
+      "description": "Named custom stance ruleset presets saved from Score Studio.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ruleset": {
+            "enum": [
+              "maneuvers",
+              "triangle"
+            ]
+          },
+          "builtInBenefits": {
+            "type": "boolean"
+          },
+          "sameStanceDiscount": {
+            "type": "boolean"
+          },
+          "triangle": {
+            "type": "object"
+          }
+        }
+      }
     }
   },
   "required": [

@@ -1,25 +1,69 @@
 // The stances a card can take as tags, read from the approved stance list the game plays
 // (stances.triangle.stances). A disabled entry offers no tag and no Card Type.
+import stancesSectionConfig from '../contentEditor/sections/stances.json' with { type: 'json' };
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import stanceConfig from './stanceTags.json' with { type: 'json' };
-import { studioRegistries } from './studioCore.js';
+import { studioRegistries, studioSystemOverrides } from './studioCore.js';
+import { state } from './studioState.js';
 import { balance } from '../../../src/content/balance.js';
 import { TextGroup } from './kit/text.js';
 import { FillSelect } from './kit/optionList.js';
 
 const CARD_TYPE_ROWS = balance.cardTypes.types;
+const BUNDLE_FILE = stancesSectionConfig.file;
+const MODULES_FIELD = stanceConfig.modulesField;
+const SETTINGS_FIELD = stanceConfig.settingsField;
 const STANCES_MODULE = stanceConfig.stancesModule;
 const TRIANGLE_FIELD = stanceConfig.triangleField;
 const DISABLED = stanceConfig.disabledFlag;
 const NO_STANCES = Object.freeze([]);
 const LIST_FIELD = stanceConfig.listField;
+const STRING_TYPE = stanceConfig.stringType;
 const addFeatureText = TextGroup(stanceConfig.textGroup);
 
 const isOff = entry => entry.enabled === DISABLED;
 
+function draftStanceList()
+{
+    const raw = state.gameContent?.[BUNDLE_FILE];
+    if (!raw)
+    {
+        return null;
+    }
+    let parsed = raw;
+    if (typeof raw === STRING_TYPE)
+    {
+        try
+        {
+            parsed = JSON.parse(raw);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+    const settings = parsed?.[MODULES_FIELD]?.[STANCES_MODULE]?.[SETTINGS_FIELD];
+    const list = settings?.[TRIANGLE_FIELD]?.[LIST_FIELD];
+    return Array.isArray(list)
+        ? list
+        : null;
+}
+
 /** The approved stance list the game plays, or [] when the game plays no list. */
 export function ApprovedStanceList(registries = studioRegistries)
 {
+    if (registries === studioRegistries)
+    {
+        if (Array.isArray(studioSystemOverrides.stances))
+        {
+            return studioSystemOverrides.stances;
+        }
+        const drafted = draftStanceList();
+        if (drafted)
+        {
+            return drafted;
+        }
+    }
     const settings = registries?.gameProfile?.modules?.[STANCES_MODULE];
     const triangle = settings?.[TRIANGLE_FIELD];
     return triangle?.[LIST_FIELD] ?? NO_STANCES;
