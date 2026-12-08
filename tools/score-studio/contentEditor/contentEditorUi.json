@@ -27,6 +27,9 @@
     "loadJsonTitle": "Replace this entry from a JSON file",
     "loadedJson": "Loaded {file} into {name}. Save to keep it.",
     "loadJsonError": "Could not load JSON: {error}",
+    "exportJson": "Export JSON",
+    "exportJsonTitle": "Download this entry as a JSON file",
+    "exportedJson": "Exported {file}.",
     "listLoadJson": "Load JSON",
     "listLoadJsonTitle": "Replace this list from a JSON file",
     "listClear": "Clear",
@@ -119,6 +122,11 @@
   "sizes": {
     "jsonIndent": 2,
     "maxTextRows": 24
+  },
+  "exportJsonFile": {
+    "mime": "application/json",
+    "extension": ".json",
+    "separator": "-"
   },
   "formKit": {
     "$note": "Words and class names of the shared form kit (formKit/): dropdowns, tokens and field problems.",

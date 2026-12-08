@@ -8,6 +8,7 @@ import {
     AttributeEntries,
     AttributeLabel,
     CardLabel,
+    CombatStanceLabel,
     StanceEntries,
     StanceLabel,
 } from '../../dynamicChoices.js';
@@ -266,7 +267,10 @@ function conditionLabel(predicate)
     }
     if (predicate.p === conditionPredicates.inStance && predicate.stance)
     {
-        return chipLabelWord(chipLabelIds.inStance, { stance: StanceLabel(predicate.stance) });
+        return chipLabelWord(
+            chipLabelIds.inStance,
+            { stance: CombatStanceLabel(predicate.stance) },
+        );
     }
     if (predicate.p === conditionPredicates.hpBelowPct && Number.isFinite(predicate.pct))
     {

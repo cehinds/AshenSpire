@@ -369,3 +369,92 @@ test('TriggerTemplateChoices & AddTriggerTemplateTo stamp dynamic 1-click recipe
     assert.equal(edits.AddTriggerTemplateTo(card, 'blockCounter'), true);
     assert.equal(card.triggers[1].do[0].target, 'randomEnemy');
 });
+
+test('inStance condition choices list live in-game combat stances and update dynamically', async () =>
+{
+    const {
+        CombatStanceChoices,
+        CombatStanceLabel,
+        StanceChoices,
+    } = await import('../tools/score-studio/studio/dynamicChoices.js');
+    const {
+        ApplyStudioStanceOverrides,
+    } = await import('../tools/score-studio/studio/studioCore.js');
+    const { state } = await import('../tools/score-studio/studio/studioState.js');
+    const { TriggerFilterWords } = await import('../tools/score-studio/studio/triggerWords.js');
+
+    const initial = CombatStanceChoices();
+    const initialIds = initial.map(choice => choice.value);
+    assert.deepEqual(initialIds, ['attack', 'defend', 'smash', 'skill']);
+    assert.ok(!initialIds.includes('brace'));
+    assert.ok(!initialIds.includes('bulwark'));
+    assert.ok(!initialIds.includes('gorefire'));
+    assert.ok(!initialIds.includes('counter'));
+    assert.ok(StanceChoices().some(choice => choice.value === 'gorefire'));
+    assert.equal(CombatStanceLabel('gorefire'), 'Gorefire Stance');
+
+    const prevGameContent = state.gameContent;
+    try
+    {
+        ApplyStudioStanceOverrides([
+            { id: 'attack', kind: 'stance', enabled: true, name: 'Attack' },
+            { id: 'defend', kind: 'stance', enabled: true, name: 'Defense' },
+            { id: 'smash', kind: 'stance', enabled: false, name: 'Smash' },
+            { id: 'skill', kind: 'stance', enabled: true, name: 'Skill' },
+            { id: 'parry', kind: 'stance', enabled: true, name: 'Parry' },
+            { id: 'riposte', kind: 'tag', enabled: true, name: 'Riposte', maneuver: 'riposte' },
+        ]);
+        const live = CombatStanceChoices();
+        assert.deepEqual(live.map(choice => choice.value), ['attack', 'defend', 'skill', 'parry']);
+        assert.deepEqual(
+            live.map(choice => choice.label),
+            ['Attack', 'Defense', 'Skill', 'Parry'],
+        );
+
+        const card = cardWithTrigger();
+        edits.AddConditionPredicate(card, 0, { p: 'inStance', of: 'owner', stance: 'parry' });
+        const [row] = model.TriggerRows(card);
+        assert.equal(row.conditions[1].label, 'In Parry stance');
+        assert.match(TriggerFilterWords(card.triggers[0]), /you are in Parry stance/);
+
+        ApplyStudioStanceOverrides(null);
+        state.gameContent = {
+            ...(prevGameContent || {}),
+            'games/ashenspire/bundles/core/bundle.json': JSON.stringify({
+                modules: {
+                    stances: {
+                        settings: {
+                            triangle: {
+                                stances: [
+                                    { id: 'attack', kind: 'stance', enabled: true, name: 'Attack' },
+                                    { id: 'feint', kind: 'stance', enabled: true, name: 'Feint' },
+                                ],
+                            },
+                        },
+                    },
+                },
+            }),
+        };
+        assert.deepEqual(
+            CombatStanceChoices().map(choice => choice.value),
+            ['attack', 'feint'],
+        );
+        assert.equal(CombatStanceLabel('feint'), 'Feint');
+
+        state.gameContent = {
+            ...(prevGameContent || {}),
+            'games/ashenspire/bundles/core/bundle.json': JSON.stringify({
+                modules: { progression: { settings: { cardRanks: true } } },
+            }),
+        };
+        assert.deepEqual(
+            CombatStanceChoices().map(choice => choice.value),
+            ['attack', 'defend', 'smash', 'skill'],
+        );
+    }
+    finally
+    {
+        ApplyStudioStanceOverrides(null);
+        state.gameContent = prevGameContent;
+    }
+});

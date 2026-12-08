@@ -1,0 +1,115 @@
+{
+  "$note": "Fixture cases for tests/stance-rules-editor.test.mjs covering stance/tag conversion, id rename, named presets, dynamic matchup pair suggestions, and stance combat triggers.",
+  "bundleSource": "games/ashenspire/bundles/core/bundle.json",
+  "defaultsFile": "engine/modules/stances/defaults.json",
+  "bonusesFile": "content/source/fixCoreMechanics.json",
+  "schemaFile": "engine/modules/stances/settings.schema.json",
+  "rulesConfigFile": "tools/score-studio/contentEditor/stanceRules.json",
+  "list": [
+    {
+      "id": "attack",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Attack",
+      "icon": "attack",
+      "neutral": false,
+      "beats": ["smash"],
+      "bonusKey": "attack",
+      "relatedTags": ["maneuver:attack"],
+      "effects": []
+    },
+    {
+      "id": "defend",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Defend",
+      "icon": "defense",
+      "neutral": false,
+      "beats": ["attack"],
+      "bonusKey": "defend",
+      "relatedTags": ["maneuver:defend"],
+      "effects": []
+    },
+    {
+      "id": "smash",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Smash",
+      "icon": "smash",
+      "neutral": false,
+      "beats": ["defend"],
+      "bonusKey": "smash",
+      "relatedTags": ["maneuver:smash"],
+      "effects": []
+    },
+    {
+      "id": "counter",
+      "kind": "tag",
+      "enabled": true,
+      "name": "Counter",
+      "icon": "counter",
+      "maneuver": "counter",
+      "bonusKey": "counter",
+      "relatedTags": ["maneuver:counter"],
+      "effects": []
+    }
+  ],
+  "rename": {
+    "oldId": "smash",
+    "newId": "crush",
+    "triangle": {
+      "map": { "smash": "smash", "attack": "attack" },
+      "overrides": { "core.heavy": "smash" },
+      "noManeuver": "smash",
+      "byEffect": {
+        "rules": [{ "stance": "smash", "ops": ["poiseDamage"] }],
+        "fallback": "smash"
+      },
+      "defensiveFamily": { "members": ["defend", "smash"], "held": "defend" },
+      "reads": { "attacking": "smash" },
+      "predictionStances": {
+        "Smash": { "stance": "smash" }
+      },
+      "outcomes": {
+        "bonusType": { "smash>defend": "flat", "attack>smash": "multiplier" },
+        "bonusAmount": { "smash>defend": 4, "attack>smash": 1.5 }
+      }
+    }
+  },
+  "preset": {
+    "name": "Four Way Custom",
+    "newEntry": {
+      "id": "flank",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Flank",
+      "icon": "attack",
+      "neutral": false,
+      "beats": ["defend"],
+      "bonusKey": "attack",
+      "relatedTags": ["maneuver:flank"],
+      "effects": [
+        { "op": "block", "target": "self", "amount": 2 }
+      ],
+      "triggers": [
+        {
+          "on": "ownerTurnEnd",
+          "do": [
+            { "op": "block", "target": "self", "amount": 3 }
+          ]
+        }
+      ]
+    }
+  },
+  "pairsCase": {
+    "stances": ["attack", "defend", "flank"],
+    "expected": [
+      "attack>defend",
+      "attack>flank",
+      "defend>attack",
+      "defend>flank",
+      "flank>attack",
+      "flank>defend"
+    ]
+  }
+}

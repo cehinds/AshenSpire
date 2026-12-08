@@ -13,7 +13,7 @@ import {
     VocabWords,
 } from '../../../src/model/ruleVocab.js';
 import { StudioText } from '../studioText.js';
-import { StanceLabel } from './dynamicChoices.js';
+import { CombatStanceLabel } from './dynamicChoices.js';
 import { StatusLabel } from './statusLabels.js';
 import { Capitalise } from './studioCore.js';
 
@@ -175,7 +175,7 @@ function nonTagConditionPhrase(inner, negated)
     if (inner.p === predicates.inStance && inner.stance)
     {
         return conditionWord(polarityKey(conditionWords.stance, negated), {
-            [tokens.stance]: StanceLabel(inner.stance),
+            [tokens.stance]: CombatStanceLabel(inner.stance),
         });
     }
     if (inner.p === predicates.hpBelowPct && Number.isFinite(inner.pct))

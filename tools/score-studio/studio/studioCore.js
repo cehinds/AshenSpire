@@ -72,6 +72,7 @@ export const studioSystemOverrides = {
     attributeRules: null,
     rewards: null,
     progression: null,
+    stances: null,
 };
 
 export function ApplyStudioAttributeOverrides({ attributes, derivedStatRules, attributeRules } = {})
@@ -98,6 +99,13 @@ export function ApplyStudioRewardOverrides(rewardsConfig)
 export function ApplyStudioProgressionOverrides(progressionConfig)
 {
     studioSystemOverrides.progression = progressionConfig ? structuredClone(progressionConfig) : null;
+}
+
+export function ApplyStudioStanceOverrides(stances)
+{
+    studioSystemOverrides.stances = Array.isArray(stances)
+        ? structuredClone(stances)
+        : null;
 }
 
 export const studioRegistries = {

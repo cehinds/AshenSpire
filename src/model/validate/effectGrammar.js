@@ -1,6 +1,7 @@
 // src/model/validate/effectGrammar.js — the effect / trigger / predicate / formula grammar checks (SPEC §3.4–§3.6).
 // Split out of validate.js; validate.js re-exports the four exported validators, so importers are unchanged.
 
+import { gameProfileCatalog } from '../../content/generated/gameProfiles.js';
 import { validateZoneEffect } from '../../engine/cardZones.js';
 import { validateAttack } from '../combatRules.js';
 import {
@@ -24,6 +25,60 @@ import { RefusedChoiceEffect } from './triggerChoices.js';
 import { ValidateConditionTree } from './conditionTrees.js';
 
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
+const BUILTIN_COMBAT_STANCES = [
+    'attack',
+    'smash',
+    'defend',
+    'defense',
+    'skill',
+    'counter',
+    'sweep',
+    'casting',
+    'prepared',
+    'staggered',
+    'idle',
+];
+
+function collectTriangleStanceIds(triangle, out)
+{
+    for (const entry of triangle?.stances || [])
+    {
+        if (typeof entry?.id === 'string' && entry.id)
+        {
+            out.add(entry.id);
+        }
+    }
+    for (const stanceId of triangle?.include || [])
+    {
+        if (typeof stanceId === 'string' && stanceId)
+        {
+            out.add(stanceId);
+        }
+    }
+}
+
+function configuredCombatStanceIds()
+{
+    const ids = new Set(BUILTIN_COMBAT_STANCES);
+    collectTriangleStanceIds(gameProfileCatalog?.modules?.stances?.defaults?.triangle, ids);
+    for (const bundle of Object.values(gameProfileCatalog?.bundles || {}))
+    {
+        collectTriangleStanceIds(bundle?.manifest?.modules?.stances?.settings?.triangle, ids);
+    }
+    return ids;
+}
+
+const KNOWN_COMBAT_STANCES = configuredCombatStanceIds();
+
+function isKnownInStanceId(stance, vctx)
+{
+    return typeof stance === 'string'
+        && (
+            vctx.ids.stances.has(stance)
+            || KNOWN_COMBAT_STANCES.has(stance)
+            || Boolean(vctx.combatStanceIds?.has(stance))
+        );
+}
 
 // The funded part is a whole number no larger than the restore it comes out of.
 function validateFundedPart(effect, path, reportError)
@@ -597,22 +652,7 @@ export function validatePredicate(pred, path, vctx)
             }
             break;
         case 'inStance':
-            if (
-                typeof pred.stance !== 'string'
-                || !vctx.ids.stances.has(pred.stance)
-                    && ![
-                        'attack',
-                        'smash',
-                        'defend',
-                        'defense',
-                        'counter',
-                        'sweep',
-                        'casting',
-                        'prepared',
-                        'staggered',
-                        'idle',
-                    ].includes(pred.stance)
-            )
+            if (!isKnownInStanceId(pred.stance, vctx))
             {
                 err(`${path}.stance`, `Dangling reference: unknown stance id '${pred.stance}'`);
             }

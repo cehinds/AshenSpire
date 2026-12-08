@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:89daecba6d98908533e187f25adaf74ec2913321485ec7e128fe3a091bc2b088",
+      "hash": "sha256:38e10780fb19abaa2a9b23f847d3b62c6bf55e90c617158c52f0f645cd37896a",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -538,7 +538,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:1ae1a581844bee7263d70bce9a890961bda52971caf5e899eff7b5ac12cc6af8"
+          "hash": "sha256:f2ca29eb205806e7c68dc966bc009ff716533d79e977915dc630c15aef8d41af"
         },
         {
           "path": "engine/modules/stats/defaults.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:52add5e3edc0d358339fabde3259babcc49a85ecf58eedddff98c1c03fb52794"
     },
     "core": {
-      "hash": "sha256:89daecba6d98908533e187f25adaf74ec2913321485ec7e128fe3a091bc2b088",
+      "hash": "sha256:38e10780fb19abaa2a9b23f847d3b62c6bf55e90c617158c52f0f645cd37896a",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1268,7 +1268,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:1ae1a581844bee7263d70bce9a890961bda52971caf5e899eff7b5ac12cc6af8"
+          "hash": "sha256:f2ca29eb205806e7c68dc966bc009ff716533d79e977915dc630c15aef8d41af"
         },
         {
           "path": "engine/modules/stats/defaults.json",

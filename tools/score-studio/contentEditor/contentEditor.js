@@ -484,6 +484,7 @@ class ContentEditor
             this.text.nothingToSave,
             saved,
         ));
+        this.SyncSectionsForFiles(saved);
         this.AnnounceScoringSave(saved);
         if (rebuildErrors.length > 0)
         {
@@ -506,12 +507,24 @@ class ContentEditor
         }));
     }
 
+    SyncSectionsForFiles(paths)
+    {
+        for (const section of this.sections.values())
+        {
+            if (section.config?.file && paths.includes(section.config.file))
+            {
+                section.SyncRuntime?.();
+            }
+        }
+    }
+
     Revert()
     {
         return this.Run(async () =>
         {
             const reverted = await this.store.RevertAll();
             this.problems.ClearAll();
+            this.SyncSectionsForFiles(reverted);
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
             this.SetStatus(this.FilesMessage(
@@ -632,6 +645,18 @@ export async function ContentEditorStore()
 {
     await openingEditor;
     return openEditor?.store ?? null;
+}
+
+/** Exports the currently shown Game rules entry as a JSON file. */
+export function ExportCurrentContentJson()
+{
+    openEditor?.current?.ExportJson?.();
+}
+
+/** Triggers the file picker to import JSON into the currently shown Game rules entry. */
+export function ImportCurrentContentJson()
+{
+    openEditor?.current?.ImportJson?.();
 }
 
 /** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
