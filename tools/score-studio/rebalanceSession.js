@@ -226,14 +226,15 @@ export class RebalanceSession
             return !variant.original && variant.revision !== this.revision;
         });
     }
+    isInvalidId(id)
+    {
+        const variant = this.currentVariant(id);
+        const report = variant.report;
+        return Boolean(!variant.original && report && isInvalidReport(report));
+    }
     get invalidCandidates()
     {
-        return this.ids.filter(id =>
-        {
-            const variant = this.currentVariant(id);
-            const report = variant.report;
-            return !variant.original && report && isInvalidReport(report);
-        });
+        return this.ids.filter(id => this.isInvalidId(id));
     }
     get canApply()
     {
@@ -243,6 +244,15 @@ export class RebalanceSession
             return false;
         }
         return !this.invalidCandidates.length && this.changedEntries().length > 0;
+    }
+    get canApplyValid()
+    {
+        const idle = !this.closed && !this.busy;
+        if (!idle || !this.previewReady || this.stale)
+        {
+            return false;
+        }
+        return this.validChangedEntries().length > 0;
     }
     currentVariant(id = this.currentId)
     {
@@ -289,6 +299,16 @@ export class RebalanceSession
         this.cursors.set(this.currentId, ORIGINAL_CURSOR);
         return this.view();
     }
+    revertInvalid()
+    {
+        this.cancel();
+        const invalidIds = this.invalidCandidates;
+        for (const id of invalidIds)
+        {
+            this.cursors.set(id, ORIGINAL_CURSOR);
+        }
+        return invalidIds.length;
+    }
     revertAll()
     {
         this.cancel();
@@ -302,6 +322,20 @@ export class RebalanceSession
     {
         return this.ids.flatMap(id =>
         {
+            const entry = this.currentVariant(id).entry;
+            return sameValue(entry, this.originals.get(id))
+                ? []
+                : [cloneValue(entry)];
+        });
+    }
+    validChangedEntries()
+    {
+        return this.ids.flatMap(id =>
+        {
+            if (this.isInvalidId(id))
+            {
+                return [];
+            }
             const entry = this.currentVariant(id).entry;
             return sameValue(entry, this.originals.get(id))
                 ? []

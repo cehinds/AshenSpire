@@ -110,6 +110,7 @@ const DEFAULT_CHANGE_VALUE = 0;
 const EDITED_FLAG = '_edited';
 const FIRST_POSITION = 1;
 const UI_PAUSE_MS = 25;
+const FRAME_BUDGET_MS = 16;
 const POOL_LOCKED_SCOPES = Object.freeze(
     [
         'selected',
@@ -295,6 +296,33 @@ function cloneValue(value)
 function pause()
 {
     return new Promise(resolve => setTimeout(resolve, UI_PAUSE_MS));
+}
+
+function nextTick()
+{
+    return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function createBatchYield()
+{
+    const controller = {
+        lastYield: 0,
+        yieldToUi: () =>
+        {
+            const now = Date.now();
+            if (controller.lastYield && now - controller.lastYield < FRAME_BUDGET_MS)
+            {
+                return Promise.resolve();
+            }
+            controller.lastYield = now;
+            return nextTick();
+        },
+        reset: () =>
+        {
+            controller.lastYield = 0;
+        },
+    };
+    return controller;
 }
 
 function sameValue(first, second)
@@ -550,6 +578,16 @@ function previewStatusText(view, session)
     }
     if (session?.invalidCandidates.length)
     {
+        if (session.canApplyValid)
+        {
+            return StudioText(
+                'rebalance.workspace.partialStaged',
+                {
+                    count: session.validChangedEntries().length,
+                    skipped: session.invalidCandidates.length,
+                },
+            );
+        }
         return StudioText(
             'rebalance.workspace.invalid',
             { count: session.invalidCandidates.length },
@@ -764,7 +802,7 @@ function applyBlocked(
 {
     if (!pool)
     {
-        return !session?.canApply;
+        return !session?.canApplyValid;
     }
     const noEntries = !scopedEntries().length;
     return noEntries && !elementById(ElementId.generateShortage)?.checked;
@@ -821,11 +859,25 @@ function renderButtons(
     }
 }
 
-function renderActionLabels(pool)
+function applyButtonLabel(pool, session)
 {
-    const applyText = pool
-        ? StudioText('dialogs.rebalance.applyPool')
-        : StudioText('dialogs.rebalance.apply');
+    if (pool)
+    {
+        return StudioText('dialogs.rebalance.applyPool');
+    }
+    if (session?.canApplyValid && session.invalidCandidates.length)
+    {
+        return StudioText(
+            'rebalance.workspace.applyValid',
+            { count: session.validChangedEntries().length },
+        );
+    }
+    return StudioText('dialogs.rebalance.apply');
+}
+
+function renderActionLabels(pool, session)
+{
+    const applyText = applyButtonLabel(pool, session);
     const previewText = pool
         ? StudioText('dialogs.rebalance.previewPool')
         : StudioText('dialogs.rebalance.preview');
@@ -1177,6 +1229,7 @@ class RebalanceWorkspace
         this.returnFocus = null;
         this.renderedKey = EMPTY_TEXT;
         this.statusMessage = EMPTY_TEXT;
+        this.batchYield = createBatchYield();
     }
     target()
     {
@@ -1247,7 +1300,7 @@ class RebalanceWorkspace
             entries,
             target,
             settings: readSettings(target),
-            yieldToUi: pause,
+            yieldToUi: this.batchYield.yieldToUi,
             tune: (
                 entry,
                 settings,
@@ -1320,7 +1373,7 @@ class RebalanceWorkspace
             !busy,
         );
         this.dialog?.setAttribute(Attribute.ariaBusy, String(busy));
-        renderActionLabels(pool);
+        renderActionLabels(pool, this.session);
         renderPositions(view, target);
         this.renderStatus(
             view,
@@ -1482,6 +1535,7 @@ class RebalanceWorkspace
             || launcher === elementById(ElementId.reroll);
         this.session.setSettings(readSettings(this.target()));
         this.statusMessage = EMPTY_TEXT;
+        this.batchYield.reset();
         const active = this.session;
         const result = await this.runSession(active, currentOnly);
         if (this.session !== active || active.closed)
@@ -1565,6 +1619,9 @@ class RebalanceWorkspace
     commit()
     {
         const context = this.context;
+        const skipped = this.session?.canApplyValid
+            ? this.session.revertInvalid()
+            : 0;
         const result = ApplyRebalanceSession(
             this.session,
             context.state,
@@ -1581,8 +1638,12 @@ class RebalanceWorkspace
         const tokens = {
             count: result.count,
             target: this.target(),
+            skipped,
         };
-        context.toast(StudioText('rebalance.workspace.applied', tokens));
+        const toastKey = skipped
+            ? 'rebalance.workspace.appliedPartial'
+            : 'rebalance.workspace.applied';
+        context.toast(StudioText(toastKey, tokens));
     }
     apply()
     {
