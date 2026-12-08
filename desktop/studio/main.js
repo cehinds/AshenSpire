@@ -268,12 +268,27 @@ function IsOurs(url)
     }
 }
 
+function UsesNativeMenu()
+{
+    return config.desktop.nativeMenu.enabled !== false;
+}
+
+function HideWindowMenu(window)
+{
+    if (!UsesNativeMenu())
+    {
+        window.setMenuBarVisibility(false);
+        window.removeMenu();
+    }
+}
+
 // Studio pages such as the effects preview open in a plain window: no bridge, sandboxed.
 function OpenStudioPage(url)
 {
     const pageWindow = new BrowserWindow({
         width: config.desktop.window.width,
         height: config.desktop.window.height,
+        autoHideMenuBar: !UsesNativeMenu(),
         webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,
@@ -281,6 +296,7 @@ function OpenStudioPage(url)
             partition: StablePartition(),
         },
     });
+    HideWindowMenu(pageWindow);
     GuardNavigation(pageWindow);
     pageWindows.add(pageWindow);
     pageWindow.on('closed', () => pageWindows.delete(pageWindow));
@@ -328,6 +344,7 @@ async function OpenWindow(url)
         width: config.desktop.window.width,
         height: config.desktop.window.height,
         title: WindowTitle(config, session.settings),
+        autoHideMenuBar: !UsesNativeMenu(),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
@@ -337,6 +354,7 @@ async function OpenWindow(url)
         },
     });
     const window = mainWindow;
+    HideWindowMenu(window);
     GuardNavigation(window);
     KeepConfiguredTitle(window);
     window.on('closed', () =>
@@ -381,6 +399,11 @@ function ReadMenuSources(root)
 
 function RefreshMenu()
 {
+    if (!UsesNativeMenu())
+    {
+        Menu.setApplicationMenu(null);
+        return;
+    }
     if (config.desktop.nativeMenu.showDefault)
     {
         return;
@@ -421,10 +444,10 @@ function RegisterHandlers()
     });
 }
 
-// Until the Studio's table-built menu replaces it, no default bar shows (RefreshMenu sets it).
+// Until the Studio's table-built menu replaces it (when enabled), no default bar shows.
 function ApplyNativeMenu()
 {
-    if (!config.desktop.nativeMenu.showDefault)
+    if (!UsesNativeMenu() || !config.desktop.nativeMenu.showDefault)
     {
         Menu.setApplicationMenu(null);
     }
