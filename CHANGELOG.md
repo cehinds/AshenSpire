@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-08
 
+- **Score Studio dynamic Tag -> Stance customization board for Generate Card Pool** ([#3390](https://github.com/cehinds/AshenSpire/pull/3390), `0.7.5.640`). Adds JSON-configurable Tag -> Stance default rules (`cardPoolTagTypeDefaults.json`) with pre-organized tag families, class presets, dynamic active-stance discovery, leading-tag precedence with per-tag type overrides and custom `%` splits, infer-from-cards auto-organization, drag-and-drop columns with multi-select, right-click context menus, live precedence preview, and disk JSON save inside `Tools -> Generate card pool`.
 - **Fix Score Studio multi-card Rebalance Apply changes and disabled button styling** ([#3389](https://github.com/cehinds/AshenSpire/pull/3389), `0.7.5.640`). Multi-card rebalance batches now let you apply valid staged cards while leaving infeasible entries unchanged, and run with frame-budgeted UI yielding instead of 25ms sleeps. Disabled workspace dialog buttons now render visibly dimmed and ignore hover highlights.
 
 ## 2026-12-07
