@@ -13,6 +13,9 @@ async function openRule(link)
     await OpenGameRules(link.section, link.entry);
 }
 
+/** The picker ids the trigger pickers use. */
+export const RulePickerIds = ruleLinks.ids;
+
 /** ValuePicker options holding the Edit this rule row, or none when the picker has no rule. */
 export function RuleActionOptions(pickerId, value)
 {

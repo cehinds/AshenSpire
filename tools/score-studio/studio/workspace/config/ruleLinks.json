@@ -3,6 +3,13 @@
   "textKey": "workspaceKit.picker.editRule",
   "valueToken": "{value}",
   "targetTagPrefix": "targeting.",
+  "ids": {
+    "$note": "Picker ids the code names: the trigger pickers (the card Properties ids are its field ids).",
+    "tag": "tag",
+    "status": "status",
+    "stance": "stance",
+    "attribute": "attribute"
+  },
   "pickers": {
     "type": { "section": "cardTypes", "entry": "{value}" },
     "rarity": { "section": "rarities", "entry": "{value}" },
