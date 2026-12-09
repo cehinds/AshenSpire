@@ -16,7 +16,6 @@ import { MoveToolbar, TopEndTarget } from './toolbarsModel.js';
 
 const { toolbars } = rowB;
 const { drag, attributes } = toolbars;
-const { events } = kit;
 let session = null;
 
 function isPhone()
@@ -54,11 +53,11 @@ const CANCEL_EVENTS = [
 function stop()
 {
     session.handle.releasePointerCapture?.(session.pointerId);
-    document.removeEventListener(events.pointerMove, onMove);
-    document.removeEventListener(events.pointerUp, onUp);
+    document.removeEventListener(DomEvent.PointerMove, onMove);
+    document.removeEventListener(DomEvent.PointerUp, onUp);
     document.removeEventListener(DomEvent.KeyDown, onKey);
     CANCEL_EVENTS.forEach(name => document.removeEventListener(name, cancel, true));
-    window.removeEventListener(drag.events.scroll, measure, true);
+    window.removeEventListener(DomEvent.Scroll, measure, true);
     window.removeEventListener(drag.events.resize, measure);
     if (session.view)
     {
@@ -79,7 +78,7 @@ function begin(event)
 {
     session.view = ShowDragView(session.name);
     measure();
-    window.addEventListener(drag.events.scroll, measure, true);
+    window.addEventListener(DomEvent.Scroll, measure, true);
     window.addEventListener(drag.events.resize, measure);
     onMove(event);
 }
@@ -166,8 +165,8 @@ function onPointerDown(event)
         },
     };
     handle.setPointerCapture?.(event.pointerId);
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp);
+    document.addEventListener(DomEvent.PointerMove, onMove);
+    document.addEventListener(DomEvent.PointerUp, onUp);
     document.addEventListener(DomEvent.KeyDown, onKey);
     CANCEL_EVENTS.forEach(name => document.addEventListener(name, cancel, true));
 }
@@ -190,6 +189,6 @@ function onDoubleClick(event)
 /** Lets toolbars be dragged by their grips and float titles. */
 export function InstallToolbarDrag()
 {
-    document.addEventListener(events.pointerDown, onPointerDown);
+    document.addEventListener(DomEvent.PointerDown, onPointerDown);
     document.addEventListener(DomEvent.DoubleClick, onDoubleClick);
 }
