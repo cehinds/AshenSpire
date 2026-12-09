@@ -1,11 +1,15 @@
 // Small render helpers for the entries of a VsMenu: heading, item, separator and check row.
 import menuConfig from './vsMenu.json' with { type: 'json' };
 import { Render } from '../../dialogKit.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './dom.js';
 
 const {
-    tags: Tags,
     classes: Classes,
-    attributes: Attribute,
     roles: Roles,
     values: Values,
 } = menuConfig;
@@ -13,7 +17,7 @@ const {
 export function RenderMenuHead(label)
 {
     return Render({
-        tag: Tags.head,
+        tag: DomTag.Div,
         className: Classes.head,
         textContent: label,
     });
@@ -22,7 +26,7 @@ export function RenderMenuHead(label)
 export function RenderMenuSeparator()
 {
     return Render({
-        tag: Tags.separator,
+        tag: DomTag.Div,
         className: Classes.separator,
     });
 }
@@ -43,25 +47,25 @@ export function RenderMenuItem({
         classNames.push(Classes.selected);
     }
     const item = Render({
-        tag: Tags.item,
-        type: Values.buttonType,
+        tag: DomTag.Button,
+        type: InputType.button,
         className: classNames.join(Values.classSeparator),
         disabled,
         title,
     });
-    item.setAttribute(Attribute.role, Roles.item);
+    item.setAttribute(DomAttr.role, Roles.item);
     item.append(
         Render({
-            tag: Tags.span,
+            tag: DomTag.Span,
             textContent: label,
         }),
         Render({
-            tag: Tags.span,
+            tag: DomTag.Span,
             className: Classes.muted,
             textContent: hint,
         }),
     );
-    item.addEventListener(menuConfig.events.click, onPick);
+    item.addEventListener(DomEvent.Click, onPick);
     return item;
 }
 
@@ -73,27 +77,27 @@ export function RenderMenuCheck({
 })
 {
     const input = Render({
-        tag: Tags.input,
-        type: Values.checkboxType,
+        tag: DomTag.Input,
+        type: InputType.checkbox,
         checked,
     });
     input.addEventListener(
-        menuConfig.events.change,
+        DomEvent.Change,
         () => onChange(input.checked),
     );
     const row = Render(
         {
-            tag: Tags.check,
+            tag: DomTag.Label,
             className: Classes.check,
         },
         [
             input,
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 textContent: label,
             }),
         ],
     );
-    row.setAttribute(Attribute.role, Roles.check);
+    row.setAttribute(DomAttr.role, Roles.check);
     return row;
 }
