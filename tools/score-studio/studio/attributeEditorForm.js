@@ -9,14 +9,12 @@ import {
     SystemsTextGroup,
 } from './kit/systemsText.js';
 import {
-    CodeInlineHtml,
     DivHtml,
     FieldHtml,
     InputHtml,
     JoinHtml,
     ButtonHtml,
     SpanHtml,
-    StrongHtml,
     TextareaHtml,
 } from './kit/components/index.js';
 import { DomEvent } from './kit/dom.js';
@@ -124,40 +122,22 @@ function fieldHtml(attribute, field)
     });
 }
 
-function titleHtml(attribute)
+// The row above names the attribute, so the editor shows only its code toggle, in its corner.
+function codeCornerHtml()
 {
-    const tokens = FORM.titleTokens;
-    return DivHtml({
-        className: FORM.classes.title,
-        content: [
-            StrongHtml({
-                text: SystemsText(
-                    [FORM.textPath, FORM.titleText].join(FORM.pathJoin),
-                    {
-                        [tokens.label]: attribute.label,
-                        [tokens.short]: attribute.shortLabel,
-                    },
-                ),
-            }),
-            SpanHtml({
-                className: FORM.classes.idChip,
-                content: CodeInlineHtml(attribute.id),
-            }),
-            SpanHtml({
-                className: FORM.classes.titleActions,
-                content: CodeToggleHtml(DEFAULTS.codeSectionIds.editor),
-            }),
-        ],
+    return SpanHtml({
+        className: FORM.classes.titleActions,
+        content: CodeToggleHtml(DEFAULTS.codeSectionIds.editor),
     });
 }
 
-/** The editor's html for one attribute: its title and id chip, its fields, the Governs host. */
+/** The editor's html for one attribute: its code toggle, its fields, the Governs host. */
 export function EditorFormHtml(attribute)
 {
     return DivHtml({
         className: FORM.classes.editor,
         content: [
-            titleHtml(attribute),
+            codeCornerHtml(),
             DivHtml({
                 className: FORM.classes.fields,
                 content: JoinHtml([

@@ -645,8 +645,6 @@
       "$note": "The attribute editor that opens under a list row (attributeEditorForm.js). Each field names its input (inputIdPrefix + name), its words (attributes.editor.<text>) and its type; wide fields take a whole line. Fields are read and written by name.",
       "classes": {
         "editor": "sys-attr-editor",
-        "title": "sys-attr-title",
-        "idChip": "sys-attr-idchip",
         "fields": "sys-attr-fields",
         "titleActions": "sys-attr-title-actions"
       },
@@ -706,11 +704,6 @@
       "selectorPrefix": "#",
       "selectors": {
         "editor": ".sys-attr-editor"
-      },
-      "titleText": "title",
-      "titleTokens": {
-        "label": "label",
-        "short": "short"
       },
       "textareaType": "textarea"
     },

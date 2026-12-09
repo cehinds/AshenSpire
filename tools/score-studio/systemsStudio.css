@@ -1409,28 +1409,12 @@ body.studio-body .sys-attr-row .sys-icon-btn.is-open {
 body.studio-body .sys-attr-editor {
     --sys-attr-control-height: 24px;
     container-type: inline-size;
+    position: relative;
     margin-top: var(--sys-attr-inset);
-    padding: 6px 8px;
+    padding: 6px 32px 6px 8px;
     border: 1px solid var(--line, #2a3140);
     border-radius: 6px;
     background: var(--panel, #161a22);
-}
-
-body.studio-body .sys-attr-title {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 4px;
-    font-size: 0.86rem;
-}
-
-body.studio-body .sys-attr-idchip code {
-    padding: 0 4px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--muted, #9aa4b2);
-    font-family: ui-monospace, Consolas, monospace;
-    font-size: 0.72rem;
 }
 
 body.studio-body .sys-attr-fields {
@@ -1561,7 +1545,9 @@ body.studio-body .sys-code-error:empty {
 }
 
 body.studio-body .sys-attr-title-actions {
-    margin-left: auto;
+    position: absolute;
+    top: 4px;
+    right: 4px;
 }
 
 /* The saved / unsaved status: a dot, green when saved and amber when there are unsaved changes */

@@ -90,7 +90,6 @@
       "governs": "Governs",
       "formulasHeading": "Passive Stat & Formula Bindings (derivedStatRules.json)",
       "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)",
-      "title": "{label} ({short})",
       "senseAutoGlyph": "✦",
       "senseAutoTip": "Write the sense from the stats this attribute governs",
       "senseUndoGlyph": "↶",
