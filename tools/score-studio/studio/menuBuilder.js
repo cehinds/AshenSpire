@@ -21,6 +21,7 @@ import { SetFiltersOpen } from './filterPanel.js';
 import {
     DomAttr,
     DomEvent,
+    DomTag,
     KeyName,
 } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
@@ -44,11 +45,6 @@ const MOVED_BUTTON_CLASSES = Object.freeze([
 ]);
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
-const ElementTag = Object.freeze({
-    div: 'div',
-    label: 'label',
-    link: 'a',
-});
 const ACTIVATE_KEYS = Object.freeze([
     KeyName.Enter,
     KeyName.Space,
@@ -236,7 +232,7 @@ function moveIntoMenu(panel, entry)
     }
     node.classList.add(MenuMarkup.itemClass);
     node.classList.remove(...MOVED_BUTTON_CLASSES);
-    node.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.itemRole);
+    node.setAttribute(DomAttr.role, MenuMarkup.itemRole);
     node.textContent = StudioText(entry.labelKey);
     panel.append(node);
 }
@@ -244,14 +240,14 @@ function moveIntoMenu(panel, entry)
 function moveLabelIntoMenu(panel, entry)
 {
     const input = document.getElementById(entry.inputId);
-    const label = input?.closest(ElementTag.label);
+    const label = input?.closest(DomTag.Label);
     if (!label)
     {
         return;
     }
     label.classList.add(MenuMarkup.itemClass);
     label.tabIndex = 0;
-    label.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.itemRole);
+    label.setAttribute(DomAttr.role, MenuMarkup.itemRole);
     panel.append(label);
     label.addEventListener(DomEvent.KeyDown, event =>
     {
@@ -267,9 +263,9 @@ function moveLabelIntoMenu(panel, entry)
 
 function addSeparator(panel)
 {
-    const rule = document.createElement(ElementTag.div);
+    const rule = document.createElement(DomTag.Div);
     rule.className = menuTable.separator.className;
-    rule.setAttribute(MenuMarkup.roleAttribute, menuTable.separator.role);
+    rule.setAttribute(DomAttr.role, menuTable.separator.role);
     panel.append(rule);
 }
 
@@ -277,16 +273,16 @@ function addSeparator(panel)
 function addNestedMenu(panel, entry)
 {
     const markup = menuTable.nestedMenu;
-    const wrapper = document.createElement(ElementTag.div);
+    const wrapper = document.createElement(DomTag.Div);
     wrapper.className = MenuMarkup.menuClass;
     const button = MenuItemButton(entry.id, StudioText(entry.labelKey));
-    button.setAttribute(markup.popupAttribute, markup.popupValue);
-    button.setAttribute(markup.expandedAttribute, markup.expandedValue);
-    button.setAttribute(markup.controlsAttribute, entry.panelId);
-    const nested = document.createElement(ElementTag.div);
+    button.setAttribute(DomAttr.ariaHasPopup, markup.popupValue);
+    button.setAttribute(DomAttr.ariaExpanded, markup.expandedValue);
+    button.setAttribute(DomAttr.ariaControls, entry.panelId);
+    const nested = document.createElement(DomTag.Div);
     nested.id = entry.panelId;
     nested.className = markup.panelClass;
-    nested.setAttribute(MenuMarkup.roleAttribute, markup.panelRole);
+    nested.setAttribute(DomAttr.role, markup.panelRole);
     nested.hidden = true;
     wrapper.append(button, nested);
     panel.append(wrapper);
@@ -295,7 +291,7 @@ function addNestedMenu(panel, entry)
 
 function addGroupLabel(panel, entry)
 {
-    const heading = document.createElement(ElementTag.div);
+    const heading = document.createElement(DomTag.Div);
     heading.className = GROUP_LABEL_CLASS;
     heading.textContent = StudioText(entry.labelKey);
     panel.append(heading);
@@ -320,10 +316,10 @@ function moveSubmenu(panel, entry)
 
 function addLink(panel, entry)
 {
-    const link = document.createElement(ElementTag.link);
+    const link = document.createElement(DomTag.Anchor);
     link.id = entry.id;
     link.className = MenuMarkup.itemClass;
-    link.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.itemRole);
+    link.setAttribute(DomAttr.role, MenuMarkup.itemRole);
     link.textContent = StudioText(entry.labelKey);
     link.href = entry.href;
     link.target = LINK_TARGET;
@@ -353,7 +349,7 @@ function showVersion(version)
 // An empty hidden container that another module fills (the dock workspace's Panes list).
 function addHost(panel, entry)
 {
-    const host = document.createElement(ElementTag.div);
+    const host = document.createElement(DomTag.Div);
     host.setAttribute(entry.hostAttribute, '');
     host.hidden = true;
     panel.append(host);
@@ -469,7 +465,7 @@ function entryNode(entry)
 {
     if (entry.inputId)
     {
-        return document.getElementById(entry.inputId)?.closest(ElementTag.label);
+        return document.getElementById(entry.inputId)?.closest(DomTag.Label);
     }
     if (entry.buttonId)
     {
