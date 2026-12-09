@@ -8,9 +8,16 @@ import { upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { ItemFamily } from './itemPicks.js';
 import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
 import { AttributeIdsOf } from './attributeIds.js';
+import { MigrateRetiredAllocation, MigrateRetiredRuleRows } from './attributes.js';
+import { attributeRules } from '../content/generated/attributeRules.js';
 import { CombatRatingsEnabled, CONTENT_KEYS, POISE_RATING_ID } from './simpleCombatFlags.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
-export const gameProfileAttributes = (subject, classId) => gameContent(subject, 'classAttributes')?.[classId];
+// A profile pinned before the four-attribute change carries its class allocations on retired seats.
+export function gameProfileAttributes(subject, classId)
+{
+  const authored = gameContent(subject, 'classAttributes')?.[classId];
+  return MigrateRetiredAllocation(authored, { attributeRules });
+}
 
 function isExplicitlyDisabled(flag) {
   return flag !== undefined && !flag;
@@ -112,6 +119,8 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
       ...(rows[aliases[name] || name] || {}), [attribute]: amount,
     };
   }
+  // A profile pinned before the four-attribute change names retired seats: carry them to heirs.
+  MigrateRetiredRuleRows(rows, { attributeRules });
   // Select only this run's authored class base. A base-only byClass row
   // would replace (not merge) all attribute weights and erase WIS growth.
   for (const [id, base] of Object.entries(stats.poolBasesByClass?.[classId] || {})) rows[id] = {
@@ -142,6 +151,8 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
     ...(rows[id] || {}), base: stats.handBase, ...(handAttr ? { [handAttr]: 1 } : {}), attributeBaseline: 0, pointsPerIncrease: Math.max(1, stats.handPointsPerIncrease || 1),
     byClass: {},
   };
+  // The hand attribute a pinned profile names may be retired too.
+  MigrateRetiredRuleRows(rows, { attributeRules });
   // Every class's pool base and per-level growth (owner, 2026-11-17: HP = 30 + 5 x (CON + level) is base 35, CON 5 and 5 per level
   // after the first). A run layer, not the explicit override, so a relic's flat bonus still adds to the base.
   const pools = {};

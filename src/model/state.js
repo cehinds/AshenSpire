@@ -46,7 +46,13 @@ import * as Loadout from './loadout.js';
 import { ResolveDeployedStartingCardIds } from './loadout/deployedStartingDeck.js';
 import { chargeKindForFlask, createFlaskCharges, flaskCapacity } from './gracerefill.js';
 import { syncFlaskGrowth } from './flaskgrowth.js';
-import { classAttributePreset, creationModeSnapshot, defaultCreationModeId, normalizeRunAttributes } from './attributes.js';
+import {
+  classAttributePreset,
+  creationModeSnapshot,
+  defaultCreationModeId,
+  normalizeRunAttributes,
+  TakeAttributeMigration,
+} from './attributes.js';
 import {
   createDerivedStatRuleSnapshot,
   restoreDerivedStatRuleSnapshot,
@@ -609,7 +615,18 @@ function derivedStatContext(run, registries, snapshot, derivedStatOptions) {
   const existingIsCurrent = existing && existing.rulesetVersion >= 3 && existing.rulesetVersion <= currentRuleset;
   let restoredExisting = null;
   if (existing) restoredExisting = restoreDerivedStatRuleSnapshot(existing, derivedOptions(registries, effectiveDerivedStatOptions));
-  return { effectiveAttributes, blightStaminaPenalty, effectiveDerivedStatOptions, existingIsCurrent, restoredExisting, classDef, liveEquipmentMods };
+  // Pools priced on seats a migration just moved are re-derived under the run's own rules.
+  const persistedPoolsStale = TakeAttributeMigration(run);
+  return {
+    effectiveAttributes,
+    blightStaminaPenalty,
+    effectiveDerivedStatOptions,
+    existingIsCurrent,
+    persistedPoolsStale,
+    restoredExisting,
+    classDef,
+    liveEquipmentMods,
+  };
 }
 
 /** Phase: equipment pool bonuses and deficits, inferred once for saves that predate them. */
@@ -702,7 +719,7 @@ function inferMaxHpAdjustment(run, ctx, hpEquipmentBonus) {
 /** Phase: persisted pools checked against the run's own derived-stat snapshot. */
 function validateDerivedSnapshot(run, ctx, hpEquipmentBonus) {
   const { effectiveAttributes, blightStaminaPenalty, existingIsCurrent, restoredExisting, classDef } = ctx;
-  if (existingIsCurrent && run.derivedStatRuleSnapshot) {
+  if (existingIsCurrent && run.derivedStatRuleSnapshot && !ctx.persistedPoolsStale) {
     const restored = restoredExisting;
     const expectedByKey = [
       ['maxMana', 'mana'],
@@ -874,7 +891,7 @@ export function initializeRunDerivedStats(run, registries, {
   inferMaxHpAdjustment(run, ctx, hpEquipmentBonus);
 
   validateDerivedSnapshot(run, ctx, hpEquipmentBonus);
-  if (existingIsCurrent && run.derivedStatRuleSnapshot
+  if (existingIsCurrent && !ctx.persistedPoolsStale && run.derivedStatRuleSnapshot
     && run.maxHp !== undefined && run.hp !== undefined
     && run.maxMana !== undefined && run.mana !== undefined
     && run.maxStamina !== undefined && run.stamina !== undefined
