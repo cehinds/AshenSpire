@@ -110,6 +110,9 @@
     "tools/score-studio/studio/attributeFormulaMenus.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeFormulaOrder.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeFormulaRows.js": {
       "max": 0
     },

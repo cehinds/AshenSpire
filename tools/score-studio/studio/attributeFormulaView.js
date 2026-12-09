@@ -32,7 +32,15 @@ import {
     BuildGroupMenu,
     BuildHeaderMenu,
 } from './attributeFormulaMenus.js';
+import {
+    EmptyOrderPrefs,
+    OrderGroupEntries,
+    WithGroupMoved,
+    WithStatMoved,
+} from './attributeFormulaOrder.js';
 import { OpenDeployPopover } from './deployPopover.js';
+import kitConfig from './workspace/config/kit.json' with { type: 'json' };
+import { MakeReorderable } from './workspace/kit/reorder.js';
 import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
@@ -71,6 +79,7 @@ const {
 const RESIZER = resizerConfig;
 const BOUNDS = ATTRIBUTE_DEFAULTS.inputBounds;
 const KEYS = ATTRIBUTE_DEFAULTS.derivedFieldKeys;
+const ORDER = VIEW.order;
 const GOVERNS = ATTRIBUTE_DEFAULTS.governs;
 
 const openState = new Map();
@@ -78,7 +87,9 @@ let pendingFocus = null;
 let activePicker = null;
 let outsideBound = false;
 let columnPrefs = null;
+let orderPrefs = null;
 let lastRender = null;
+const orderBoundHosts = new WeakSet();
 
 function viewText(name, tokens)
 {
@@ -131,11 +142,14 @@ export function GroupedHtml({
     bodyHtml,
 })
 {
-    const groups = GroupRuleIds({
-        ruleIds,
-        groups: VIEW.groups,
-        otherGroup: VIEW.otherGroup,
-    });
+    const groups = OrderGroupEntries(
+        GroupRuleIds({
+            ruleIds,
+            groups: VIEW.groups,
+            otherGroup: VIEW.otherGroup,
+        }),
+        currentOrder(),
+    );
     return JoinHtml(groups.map(group => DetailsHtml({
         className: CLS.group,
         data: {
@@ -845,6 +859,58 @@ function bindHeadMenu(host)
     }), { alignRight: true }));
 }
 
+function currentOrder()
+{
+    orderPrefs ??= {
+        ...EmptyOrderPrefs(),
+        ...ReadStoredJson(StorageKey(ORDER.storageKey), EmptyOrderPrefs()),
+    };
+    return orderPrefs;
+}
+
+function saveOrder(next)
+{
+    orderPrefs = next;
+    WriteStoredJson(StorageKey(ORDER.storageKey), next);
+    RenderFormulaGroups(lastRender);
+}
+
+function idsOf(nodes, key)
+{
+    return [...nodes].map(node => node.dataset[key]);
+}
+
+// Groups are dragged by their heading, stats by their row; both orders are saved in this browser.
+function bindOrderDrag(host)
+{
+    if (!orderBoundHosts.has(host))
+    {
+        orderBoundHosts.add(host);
+        MakeReorderable(host, {
+            itemSelector: ORDER.groupSelector,
+            handle: ORDER.groupHandle,
+            axis: kitConfig.reorder.verticalAxis,
+            onMove: (from, to) => saveOrder(WithGroupMoved(
+                currentOrder(),
+                idsOf(host.querySelectorAll(ORDER.groupSelector), DATA.group),
+                from,
+                to,
+            )),
+        });
+    }
+    host.querySelectorAll(ORDER.listSelector).forEach(list => MakeReorderable(list, {
+        itemSelector: ORDER.rowSelector,
+        axis: kitConfig.reorder.verticalAxis,
+        onMove: (from, to) => saveOrder(WithStatMoved(
+            currentOrder(),
+            list.closest(SELECTORS.group).dataset[DATA.group],
+            idsOf(list.querySelectorAll(ORDER.rowSelector), DATA.stat),
+            from,
+            to,
+        )),
+    }));
+}
+
 function loadColumnPrefs()
 {
     const stored = ReadStoredJson(StorageKey(VIEW.storageKey), EmptyColumnPrefs());
@@ -969,6 +1035,7 @@ export function RenderFormulaGroups({
         guideHeight: () => host.getBoundingClientRect().height,
     });
     BindGroupToggles(host);
+    bindOrderDrag(host);
     bindHeadMenu(host);
     bindRowEvents(host, context);
     applyPendingFocus(host);

@@ -1,0 +1,231 @@
+{
+  "$note": "Cases for the saved order of formula groups and the stats inside them.",
+  "entries": [
+    {
+      "id": "combat",
+      "isOther": false,
+      "ruleIds": [
+        "ar",
+        "pr",
+        "dr"
+      ]
+    },
+    {
+      "id": "resources",
+      "isOther": false,
+      "ruleIds": [
+        "hp",
+        "mana"
+      ]
+    },
+    {
+      "id": "hand",
+      "isOther": false,
+      "ruleIds": [
+        "draw"
+      ]
+    },
+    {
+      "id": "other",
+      "isOther": true,
+      "ruleIds": [
+        "luck",
+        "gold"
+      ]
+    }
+  ],
+  "orderIdCases": [
+    {
+      "name": "no saved order keeps the order",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "saved": [],
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "saved ids come first in the saved order",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "saved": [
+        "c",
+        "a"
+      ],
+      "expected": [
+        "c",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "a saved id that is not shown is ignored",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "saved": [
+        "z",
+        "b"
+      ],
+      "expected": [
+        "b",
+        "a"
+      ]
+    }
+  ],
+  "orderEntryCases": [
+    {
+      "name": "no prefs leave config order",
+      "prefs": {
+        "groupOrder": [],
+        "statOrder": {}
+      },
+      "expectedGroups": [
+        "combat",
+        "resources",
+        "hand",
+        "other"
+      ],
+      "expectedStats": {
+        "combat": [
+          "ar",
+          "pr",
+          "dr"
+        ],
+        "other": [
+          "luck",
+          "gold"
+        ]
+      }
+    },
+    {
+      "name": "a saved group order moves groups but the other group stays last",
+      "prefs": {
+        "groupOrder": [
+          "other",
+          "hand",
+          "combat"
+        ],
+        "statOrder": {}
+      },
+      "expectedGroups": [
+        "hand",
+        "combat",
+        "resources",
+        "other"
+      ],
+      "expectedStats": {
+        "combat": [
+          "ar",
+          "pr",
+          "dr"
+        ]
+      }
+    },
+    {
+      "name": "a saved stat order applies to its group only",
+      "prefs": {
+        "groupOrder": [],
+        "statOrder": {
+          "combat": [
+            "dr",
+            "ar"
+          ],
+          "other": [
+            "gold"
+          ]
+        }
+      },
+      "expectedGroups": [
+        "combat",
+        "resources",
+        "hand",
+        "other"
+      ],
+      "expectedStats": {
+        "combat": [
+          "dr",
+          "ar",
+          "pr"
+        ],
+        "resources": [
+          "hp",
+          "mana"
+        ],
+        "other": [
+          "gold",
+          "luck"
+        ]
+      }
+    }
+  ],
+  "groupMoveCases": [
+    {
+      "name": "moving a group saves the shown order",
+      "shown": [
+        "combat",
+        "resources",
+        "hand"
+      ],
+      "from": 2,
+      "to": 0,
+      "expected": {
+        "groupOrder": [
+          "hand",
+          "combat",
+          "resources"
+        ],
+        "statOrder": {}
+      }
+    }
+  ],
+  "statMoveCases": [
+    {
+      "name": "moving a stat saves its group's order and keeps the others",
+      "groupId": "combat",
+      "shown": [
+        "ar",
+        "pr",
+        "dr"
+      ],
+      "from": 0,
+      "to": 1,
+      "prefs": {
+        "groupOrder": [
+          "hand"
+        ],
+        "statOrder": {
+          "resources": [
+            "mana",
+            "hp"
+          ]
+        }
+      },
+      "expected": {
+        "groupOrder": [
+          "hand"
+        ],
+        "statOrder": {
+          "resources": [
+            "mana",
+            "hp"
+          ],
+          "combat": [
+            "pr",
+            "ar",
+            "dr"
+          ]
+        }
+      }
+    }
+  ]
+}

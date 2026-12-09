@@ -520,6 +520,22 @@
         "resetColumns": "menuResetColumns",
         "collapseOthers": "menuCollapseOthers",
         "expandGroups": "menuExpandGroups"
+      },
+      "order": {
+        "$note": "The user's order of the formula groups and of the stats in each group, kept in this browser (storage key orderStorageKey). A group or stat not in the saved order follows those that are, in config order; the other group always stays last.",
+        "storageKey": "attributeFormulaOrder",
+        "empty": {
+          "groupOrder": [],
+          "statOrder": {}
+        },
+        "keys": {
+          "groups": "groupOrder",
+          "stats": "statOrder"
+        },
+        "groupHandle": "summary",
+        "listSelector": ".sys-formula-list",
+        "rowSelector": ".sys-formula-row",
+        "groupSelector": "details[data-group]"
       }
     },
     "calcControls": {
