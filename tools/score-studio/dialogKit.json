@@ -17,10 +17,6 @@
     "labelDirty": "is-dirty",
     "select": "project-select"
   },
-  "inputTypes": {
-    "search": "search",
-    "radio": "radio"
-  },
   "values": {
     "create": "create",
     "cancel": "cancel",

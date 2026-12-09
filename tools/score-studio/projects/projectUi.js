@@ -16,10 +16,7 @@ import { SwitchChoice } from './projectSession.js';
 import {
     CloseDialogOf,
     DialogClasses,
-    DialogEvents,
-    DialogInputTypes,
     DialogSelectors,
-    DialogTags,
     DialogValues,
     Render,
     RenderActions,
@@ -31,6 +28,11 @@ import {
     RenderRadioChoice,
     ShowDialog,
 } from '../dialogKit.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../studio/kit/dom.js';
 import { StudioText } from '../studioText.js';
 
 const { ids, fields } = uiTable;
@@ -57,11 +59,11 @@ function renderNameField(initialName = '')
 function renderTemplates()
 {
     const legend = Render({
-        tag: DialogTags.legend,
+        tag: DomTag.Legend,
         textContent: text('newDialog.templateLegend'),
     });
     return Render({
-        tag: DialogTags.fieldset,
+        tag: DomTag.FieldSet,
         className: DialogClasses.templates,
     }, [
         legend,
@@ -136,20 +138,20 @@ function rowHover(summary)
 function renderRow(summary, isCurrent)
 {
     const name = Render({
-        tag: DialogTags.span,
+        tag: DomTag.Span,
         className: DialogClasses.rowName,
         textContent: summary.name,
     });
     const meta = Render({
-        tag: DialogTags.span,
+        tag: DomTag.Span,
         className: DialogClasses.rowMeta,
         textContent: isCurrent
             ? text('loadDialog.current')
             : '',
     });
     const row = Render({
-        tag: DialogTags.button,
-        type: DialogInputTypes.button,
+        tag: DomTag.Button,
+        type: InputType.button,
         className: isCurrent
             ? `${DialogClasses.row} ${DialogClasses.rowCurrent}`
             : DialogClasses.row,
@@ -165,7 +167,7 @@ function renderRow(summary, isCurrent)
 function renderRows(summaries, currentId)
 {
     const list = Render({
-        tag: DialogTags.div,
+        tag: DomTag.Div,
         className: DialogClasses.list,
     });
     if (!summaries.length)
@@ -294,7 +296,7 @@ export class ProjectUi
         this.#isLocalServer = isLocalServer;
         this.#computeChanges = computeChanges;
         document.getElementById(ids.fileMenuButton)?.addEventListener(
-            DialogEvents.click,
+            DomEvent.Click,
             () => this.RefreshRecentMenu(),
         );
     }
@@ -451,7 +453,7 @@ export class ProjectUi
         const button = MenuItemButton('', `${summary.name}${suffix}`);
         button.title = rowHover(summary);
         button.dataset[uiTable.dataKey] = summary.id;
-        button.addEventListener(DialogEvents.click, () =>
+        button.addEventListener(DomEvent.Click, () =>
         {
             CloseMenus();
             if (!isCurrent)
@@ -556,20 +558,20 @@ export class ProjectUi
     #renderLoadDialog(summaries)
     {
         const list = renderRows(summaries, this.#session.Id);
-        list.addEventListener(DialogEvents.click, (event) => this.#onRowClick(event));
+        list.addEventListener(DomEvent.Click, (event) => this.#onRowClick(event));
         const importInput = Render({
-            tag: DialogTags.input,
-            type: DialogInputTypes.file,
+            tag: DomTag.Input,
+            type: InputType.file,
             accept: uiTable.importAccept,
             hidden: true,
         });
-        importInput.addEventListener(DialogEvents.change, () => this.#onImport(importInput));
+        importInput.addEventListener(DomEvent.Change, () => this.#onImport(importInput));
         const importButton = RenderButton({
             label: text('loadDialog.importButton'),
             value: '',
         });
-        importButton.type = DialogInputTypes.button;
-        importButton.addEventListener(DialogEvents.click, () => importInput.click());
+        importButton.type = InputType.button;
+        importButton.addEventListener(DomEvent.Click, () => importInput.click());
         return RenderDialog([
             RenderHeading(text('loadDialog.heading')),
             list,

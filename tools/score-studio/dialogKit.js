@@ -11,44 +11,12 @@ import {
 
 const {
     classes,
-    inputTypes,
     values,
     selectors,
 } = kitTable;
 
-// Callers of the dialog kit keep these lowercase keys; the names come from the shared kit.
-export const DialogTags = Object.freeze({
-    button: DomTag.Button,
-    div: DomTag.Div,
-    span: DomTag.Span,
-    p: DomTag.Paragraph,
-    h3: DomTag.Heading3,
-    dialog: DomTag.Dialog,
-    form: DomTag.Form,
-    input: DomTag.Input,
-    label: DomTag.Label,
-    fieldset: DomTag.FieldSet,
-    legend: DomTag.Legend,
-    select: DomTag.Select,
-    option: DomTag.Option,
-});
-const events = Object.freeze({
-    close: DomEvent.Close,
-    change: DomEvent.Change,
-    input: DomEvent.Input,
-    keydown: DomEvent.KeyDown,
-    click: DomEvent.Click,
-});
-
 export const DialogClasses = Object.freeze({ ...classes });
 export const DialogValues = Object.freeze({ ...values });
-export const DialogInputTypes = Object.freeze({
-    text: InputType.text,
-    file: InputType.file,
-    button: InputType.button,
-    checkbox: InputType.checkbox,
-    ...inputTypes,
-});
 export const DialogSelectors = Object.freeze({ ...selectors });
 export const DialogNameMaxLength = kitTable.nameMaxLength;
 
@@ -134,7 +102,7 @@ export function RenderNameField({
 {
     const input = Render({
         tag: DomTag.Input,
-        type: inputTypes.text,
+        type: InputType.text,
         name,
         required: true,
         maxLength: kitTable.nameMaxLength,
@@ -164,7 +132,7 @@ export function RenderSearchField({
 {
     const input = Render({
         tag: DomTag.Input,
-        type: inputTypes.search,
+        type: InputType.search,
         placeholder,
         autocomplete: kitTable.autocomplete,
     });
@@ -234,7 +202,7 @@ export function RenderRadioChoice({
 {
     const radio = Render({
         tag: DomTag.Input,
-        type: inputTypes.radio,
+        type: InputType.radio,
         name,
         value,
         checked,
@@ -281,5 +249,3 @@ export function CloseDialogOf(control)
 {
     control.closest(DomTag.Dialog)?.close();
 }
-
-export const DialogEvents = events;
