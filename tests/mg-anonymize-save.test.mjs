@@ -1,4 +1,4 @@
-// tests/mg-anonymize-save.test.mjs - the save anonymizer strips personal text and keeps saves loading.
+// tests/mg-anonymize-save.test.mjs - the anonymizer strips personal text; saves still load.
 // Every value is data in tools/mg/anonymizeConfig.json and tests/fixtures/saves/anonymize/.
 
 import test from 'node:test';
@@ -10,10 +10,7 @@ import config from '../tools/mg/anonymizeConfig.json' with { type: 'json' };
 import planted from './fixtures/saves/anonymize/planted.json' with { type: 'json' };
 import expectations from './fixtures/saves/anonymize/expectations.json' with { type: 'json' };
 import { FillMessage } from '../tools/mg/mgQueue.js';
-import {
-    AnonymizeEnvelope,
-    FindPersonalText,
-} from '../tools/mg/anonymize.js';
+import { AnonymizeEnvelope, FindPersonalText } from '../tools/mg/anonymize.js';
 import { CreateSaveTransfer } from '../src/engine/saveTransfer.js';
 import { createMemoryStorage } from '../src/engine/save.js';
 import { contentBundle } from '../src/content/index.js';
@@ -90,7 +87,11 @@ test(config.testName.gameplayIdentical, () =>
     expectations.gameplayFields.forEach((field) =>
     {
         assert.ok(Object.hasOwn(before, field), field);
-        assert.equal(JSON.stringify(after[field]), JSON.stringify(before[field]), field);
+        assert.equal(
+            JSON.stringify(after[field]),
+            JSON.stringify(before[field]),
+            field,
+        );
     });
 });
 

@@ -25,25 +25,44 @@ function isConfiguredKey(key)
     return Object.hasOwn(REPLACEMENT_BY_KEY, key);
 }
 
-function mapTree(node, path, transform)
+function mapTree(
+    node,
+    path,
+    transform,
+)
 {
     if (Array.isArray(node))
     {
         return node.map((child, index) =>
         {
-            return mapTree(child, [...path, index], transform);
+            return mapTree(
+                child,
+                [...path, index],
+                transform,
+            );
         });
     }
     if (!isPlainObject(node))
     {
         return node;
     }
-    return Object.fromEntries(Object.entries(node).map(([key, child]) =>
-    {
-        const childPath = [...path, key];
-        const replaced = transform(key, child, childPath);
-        return [key, mapTree(replaced, childPath, transform)];
-    }));
+    return Object.fromEntries(
+        Object.entries(node).map(([key, child]) =>
+        {
+            const childPath = [...path, key];
+            const replaced = transform(
+                key,
+                child,
+                childPath,
+            );
+            const mapped = mapTree(
+                replaced,
+                childPath,
+                transform,
+            );
+            return [key, mapped];
+        }),
+    );
 }
 
 function redactValue(key, value)
@@ -104,7 +123,12 @@ function mapEntry(entryText, transform)
     {
         return entryText;
     }
-    return JSON.stringify(mapTree(parsed.value, [], transform));
+    const mapped = mapTree(
+        parsed.value,
+        [],
+        transform,
+    );
+    return JSON.stringify(mapped);
 }
 
 /**
@@ -115,10 +139,12 @@ function mapEntry(entryText, transform)
 export function AnonymizeEnvelope(envelope)
 {
     const entries = readEntries(envelope);
-    const redactedEntries = Object.fromEntries(Object.entries(entries).map(([entryKey, text]) =>
-    {
-        return [entryKey, mapEntry(text, redactValue)];
-    }));
+    const redactedEntries = Object.fromEntries(
+        Object.entries(entries).map(([entryKey, text]) =>
+        {
+            return [entryKey, mapEntry(text, redactValue)];
+        }),
+    );
     return { ...envelope, entries: redactedEntries };
 }
 
@@ -132,7 +158,11 @@ export function FindPersonalText(envelope)
     const found = [];
     Object.entries(readEntries(envelope)).forEach(([entryKey, text]) =>
     {
-        mapEntry(text, (key, value, path) =>
+        mapEntry(text, (
+            key,
+            value,
+            path,
+        ) =>
         {
             if (holdsPersonalText(key, value))
             {
