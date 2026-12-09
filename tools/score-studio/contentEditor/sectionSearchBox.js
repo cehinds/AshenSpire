@@ -1,6 +1,12 @@
 // Unified Google/YouTube-style searchable dropdown combobox for Game Rules:
 // replaces the separate section <select> and entry Search <input> with one live autocomplete field.
 import config from './sectionSearchBox.json' with { type: 'json' };
+import searchConfig from './rulesSearchIndex.json' with { type: 'json' };
+import {
+    Normalized as normalized,
+    ScoreMatch as scoreMatch,
+    TextPreview,
+} from './searchScoring.js';
 import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 
@@ -12,39 +18,8 @@ const {
     classes,
     text: words,
     attributes: attrs,
+    scrollOptions,
 } = config;
-
-function normalized(value)
-{
-    return String(value ?? '').trim().toLowerCase();
-}
-
-function scoreMatch(label, meta, query)
-{
-    if (!query)
-    {
-        return scores.prefix;
-    }
-    const lowerLabel = normalized(label);
-    if (lowerLabel.startsWith(query))
-    {
-        return scores.prefix;
-    }
-    const wordStart = lowerLabel.split(/[\s/_-]+/).some((part) => part.startsWith(query));
-    if (wordStart)
-    {
-        return scores.wordStart;
-    }
-    if (lowerLabel.includes(query))
-    {
-        return scores.labelContains;
-    }
-    if (normalized(meta).includes(query))
-    {
-        return scores.metaContains;
-    }
-    return scores.none;
-}
 
 /**
  * Splits `label` into plain and matched spans for live autocomplete bold highlighting.
@@ -73,6 +48,16 @@ export function HighlightParts(label, query)
         parts.push({ text: text.slice(index + needle.length), match: false });
     }
     return parts;
+}
+
+function entryMeta(entry, query)
+{
+    const preview = TextPreview(entry.text, query);
+    if (preview)
+    {
+        return preview;
+    }
+    return entry.key !== entry.label ? entry.key : '';
 }
 
 /**
@@ -117,7 +102,7 @@ export function FilterSuggestions(sections, entries, rawQuery, { showAllSections
         .map((entry, index) => ({
             entry,
             index,
-            score: scoreMatch(entry.label || entry.key, entry.key, query),
+            score: scoreMatch(entry.label || entry.key, entry.key, query, entry.text),
         }))
         .filter((row) => row.score !== scores.none)
         .sort((a, b) => (a.score - b.score) || (a.index - b.index))
@@ -126,7 +111,7 @@ export function FilterSuggestions(sections, entries, rawQuery, { showAllSections
             kind: itemKinds.entry,
             key: entry.key,
             label: entry.label || entry.key,
-            meta: entry.key !== entry.label ? entry.key : '',
+            meta: entryMeta(entry, query),
         }));
 
     return {
@@ -160,6 +145,8 @@ export class SectionSearchBox
         onFilter,
         getEntries = () => [],
         onSelectEntry = () => {},
+        searchEverywhere = null,
+        onSelectGlobal = () => {},
     })
     {
         this.sections = sections;
@@ -167,6 +154,9 @@ export class SectionSearchBox
         this.onFilter = onFilter;
         this.getEntries = getEntries;
         this.onSelectEntry = onSelectEntry;
+        this.searchEverywhere = searchEverywhere;
+        this.onSelectGlobal = onSelectGlobal;
+        this.global = null;
         this.currentSectionId = sections[numbers.zero]?.id ?? '';
         this.isOpen = false;
         this.isFiltering = false;
@@ -373,59 +363,135 @@ export class SectionSearchBox
             query,
             { showAllSections: this.showAll },
         );
+        const globalRows = this.GlobalRows(query);
         const flat = [];
         const nodes = [];
-
-        if (sections.length > numbers.zero)
+        const headText = query
+            ? words.sectionsHead
+            : words.allSectionsHead;
+        this.AddGroup(nodes, flat, headText, sections, query);
+        const entriesHead = words.entriesHead.replace(words.sectionToken, this.CurrentLabel());
+        this.AddGroup(nodes, flat, entriesHead, entries, query);
+        this.AddGlobalGroup(nodes, flat, globalRows, query);
+        if (flat.length === numbers.zero && globalRows !== null)
         {
-            const headText = query
-                ? words.sectionsHead
-                : words.allSectionsHead;
-            nodes.push(El(DomTag.Div, { className: classes.groupHead, text: headText }));
-            for (const item of sections)
-            {
-                const index = flat.length;
-                flat.push(item);
-                nodes.push(this.BuildItemNode(item, index, query));
-            }
+            const emptyText = words.empty.replace(words.queryToken, query.trim());
+            nodes.push(El(DomTag.Div, { className: classes.empty, text: emptyText }));
         }
-
-        if (entries.length > numbers.zero)
-        {
-            const headText = words.entriesHead.replace('{section}', this.CurrentLabel());
-            nodes.push(El(DomTag.Div, { className: classes.groupHead, text: headText }));
-            for (const item of entries)
-            {
-                const index = flat.length;
-                flat.push(item);
-                nodes.push(this.BuildItemNode(item, index, query));
-            }
-        }
-
-        if (flat.length === numbers.zero)
-        {
-            nodes.push(El(DomTag.Div, { className: classes.empty, text: words.empty }));
-        }
-
         this.items = flat;
         this.menu.replaceChildren(...nodes);
+        this.ActivateDefault(query, flat);
+    }
 
-        if (flat.length > numbers.zero)
+    AddGroup(nodes, flat, headText, items, query)
+    {
+        if (items.length === numbers.zero)
         {
-            const defaultIndex = query
-                ? numbers.zero
-                : Math.max(
-                    numbers.zero,
-                    flat.findIndex(
-                        (item) => item.kind === itemKinds.section && item.id === this.currentSectionId,
-                    ),
-                );
-            this.SetActiveIndex(defaultIndex, false);
+            return;
         }
-        else
+        nodes.push(El(DomTag.Div, { className: classes.groupHead, text: headText }));
+        for (const item of items)
+        {
+            const index = flat.length;
+            flat.push(item);
+            nodes.push(this.BuildItemNode(item, index, query));
+        }
+    }
+
+    AddGlobalGroup(nodes, flat, globalRows, query)
+    {
+        if (globalRows === null)
+        {
+            nodes.push(El(DomTag.Div, {
+                className: classes.empty,
+                text: words.searching,
+            }));
+            return;
+        }
+        this.AddGroup(nodes, flat, words.everywhereHead, globalRows, query);
+    }
+
+    ActivateDefault(query, flat)
+    {
+        if (flat.length === numbers.zero)
         {
             this.activeIndex = numbers.none;
+            return;
         }
+        const currentIndex = flat.findIndex(
+            (item) => item.kind === itemKinds.section && item.id === this.currentSectionId,
+        );
+        const defaultIndex = query
+            ? numbers.zero
+            : Math.max(numbers.zero, currentIndex);
+        this.SetActiveIndex(defaultIndex, false);
+    }
+
+    /** Rows from every other section for `query`; null while the search is still running. */
+    GlobalRows(query)
+    {
+        const needle = normalized(query);
+        const isActive = this.searchEverywhere
+            && !this.showAll
+            && needle.length >= searchConfig.minQueryLength;
+        if (!isActive)
+        {
+            return [];
+        }
+        if (!this.HasGlobalFor(needle))
+        {
+            this.StartGlobalSearch(needle);
+        }
+        return this.global.rows;
+    }
+
+    // Cached rows hold for one query and the section they left out, which changes on a switch.
+    HasGlobalFor(needle)
+    {
+        return this.global?.query === needle
+            && this.global.sectionId === this.currentSectionId;
+    }
+
+    StartGlobalSearch(needle)
+    {
+        const pending = {
+            query: needle,
+            sectionId: this.currentSectionId,
+            rows: null,
+        };
+        this.global = pending;
+        this.searchEverywhere(needle, this.currentSectionId)
+            .catch(() => [])
+            .then((rows) =>
+            {
+                if (this.global !== pending)
+                {
+                    return;
+                }
+                pending.rows = rows.map((row) => ({ kind: itemKinds.global, ...row }));
+                this.RefreshAfterGlobal(needle);
+            });
+    }
+
+    RefreshAfterGlobal(needle)
+    {
+        const stillTyping = normalized(this.input.value) === needle;
+        if (!this.isOpen || this.showAll || !stillTyping)
+        {
+            return;
+        }
+        const previous = this.activeIndex;
+        this.RenderMenu();
+        if (previous > numbers.zero)
+        {
+            this.SetActiveIndex(previous, false);
+        }
+    }
+
+    /** Forgets cached all-rules results, such as after an edit, so the next render re-searches. */
+    ResetGlobal()
+    {
+        this.global = null;
     }
 
     BuildItemNode(item, index, query)
@@ -434,9 +500,10 @@ export class SectionSearchBox
         const className = isCurrent
             ? `${classes.item} ${classes.itemCurrent}`
             : classes.item;
+        const hasMeta = item.kind === itemKinds.entry || item.kind === itemKinds.global;
         const metaText = isCurrent
             ? words.currentBadge
-            : (item.kind === itemKinds.entry ? item.meta : '');
+            : (hasMeta ? item.meta : '');
         const children = [renderHighlighted(item.label, query)];
         if (metaText)
         {
@@ -478,7 +545,7 @@ export class SectionSearchBox
         });
         if (scroll)
         {
-            nodes[bounded]?.scrollIntoView?.({ block: 'nearest' });
+            nodes[bounded]?.scrollIntoView?.(scrollOptions);
         }
     }
 
@@ -495,16 +562,30 @@ export class SectionSearchBox
             this.Close();
             if (item.id === this.currentSectionId)
             {
-                this.input.value = this.CurrentLabel();
-                this.SyncClearButton();
-                this.onFilter?.('');
+                this.ClearFilter();
                 return;
             }
             this.onSection(item.id);
             return;
         }
         this.Close();
+        if (item.kind === itemKinds.global)
+        {
+            this.isFiltering = false;
+            this.onSelectGlobal?.(item.sectionId, item.key);
+            return;
+        }
+        // The list filter does not search entry text, so a text match would stay hidden.
+        this.ClearFilter();
         this.onSelectEntry?.(item.key);
+    }
+
+    ClearFilter()
+    {
+        this.isFiltering = false;
+        this.input.value = this.CurrentLabel();
+        this.SyncClearButton();
+        this.onFilter?.('');
     }
 
     OnKeyDown(event)

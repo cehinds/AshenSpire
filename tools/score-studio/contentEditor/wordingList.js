@@ -57,9 +57,12 @@ export class WordingList
         this.entryClasses = ui.classes;
         this.classes = config.classes;
         this.text = config.text;
+        this.revealScroll = config.revealScroll;
         this.onSelect = onSelect;
         this.openGroups = new Set();
         this.query = '';
+        this.revealId = null;
+        this.revealRow = null;
     }
 
     get filterText()
@@ -93,6 +96,16 @@ export class WordingList
         );
         this.host.replaceChildren(list);
         this.host.scrollTop = scrollTop;
+        this.ScrollToRevealed();
+    }
+
+    // A row opened by Reveal is scrolled into sight once, after the render that draws it.
+    ScrollToRevealed()
+    {
+        const row = this.revealRow;
+        this.revealId = null;
+        this.revealRow = null;
+        row?.scrollIntoView?.(this.revealScroll);
     }
 
     Filter(text)
@@ -105,6 +118,7 @@ export class WordingList
     Reveal(table, id)
     {
         this.openGroups.add(table.Group(id));
+        this.revealId = id;
     }
 
     IsOpen(group)
@@ -207,6 +221,10 @@ export class WordingList
         row.classList.toggle(this.entryClasses.selected, id === selectedId);
         row.classList.toggle(this.classes.flagged, flagged.has(id));
         row.classList.toggle(this.classes.edited, edited.has(id));
+        if (id === this.revealId && group !== FLAGGED_GROUP)
+        {
+            this.revealRow = row;
+        }
         return selectable(row, () => this.onSelect(id));
     }
 }

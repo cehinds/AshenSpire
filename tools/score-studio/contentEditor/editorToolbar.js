@@ -14,6 +14,8 @@ export class EditorToolbar
         onFilter,
         getEntries,
         onSelectEntry,
+        searchEverywhere,
+        onSelectGlobal,
         onAction,
     })
     {
@@ -33,6 +35,8 @@ export class EditorToolbar
             onFilter,
             getEntries,
             onSelectEntry,
+            searchEverywhere,
+            onSelectGlobal,
         });
         this.sectionSelect = this.sectionSearch.input;
         const pairs = ui.buttons.map((spec) => [spec.action, this.ActionButton(spec, onAction)]);
