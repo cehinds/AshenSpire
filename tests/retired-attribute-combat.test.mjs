@@ -8,6 +8,7 @@ import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../s
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIdentity.js';
+import { playerWeightClass } from '../src/model/combatWeight.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
@@ -174,4 +175,26 @@ test('an authored retired attribute id reads its heir through ElementAttribute',
   const heir = AttributeHeir(RETIRED_MIND_ID, registries);
   player.attributes = { [heir]: RAISED_VALUE };
   assert.equal(ElementAttribute(combat, player, RETIRED_MIND_ID), RAISED_VALUE);
+});
+
+const capacityOf = (attributes) => registries.framework.weightClass({
+  attributes: { constitution: 0, ...attributes },
+  weights: {},
+}).capacity;
+
+test('weight capacity grows with the heir of Strength and ignores the retired key', () =>
+{
+  const heir = AttributeHeir('strength', registries);
+  assert.equal(capacityOf({ ...staleSheet(), [heir]: 0 }), capacityOf({ [heir]: 0 }));
+  assert.ok(capacityOf({ [heir]: RAISED_VALUE }) > capacityOf({ [heir]: 0 }));
+});
+
+test('a fight with no loadout carries the default capacity score on the heir', () =>
+{
+  const { combat } = liveFight();
+  combat.attributes = {};
+  combat.loadout = null;
+  const empty = playerWeightClass(combat).capacity;
+  combat.attributes = { [AttributeHeir('strength', registries)]: 0 };
+  assert.ok(empty > playerWeightClass(combat).capacity);
 });
