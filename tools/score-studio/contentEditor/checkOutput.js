@@ -1,5 +1,6 @@
 // The Check result panel: one line per build or check step, FAIL lines in red.
 import { El } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 export class CheckOutput
 {
@@ -7,7 +8,7 @@ export class CheckOutput
     {
         this.ui = ui;
         this.classes = ui.classes;
-        this.element = El('div', { className: this.classes.check });
+        this.element = El(DomTag.Div, { className: this.classes.check });
         this.element.hidden = true;
     }
 
@@ -28,7 +29,7 @@ export class CheckOutput
     {
         const lines = result.lines.filter(Boolean).map((line) =>
         {
-            return El('div', { className: this.LineClass(line), text: line });
+            return El(DomTag.Div, { className: this.LineClass(line), text: line });
         });
         this.element.replaceChildren(...lines);
         this.element.hidden = false;

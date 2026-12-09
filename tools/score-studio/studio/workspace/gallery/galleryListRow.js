@@ -1,6 +1,6 @@
 // The List view: a head row and one dense row per entry, with the columns config gives each kind.
 // A row has no art; its check box and menu button show on hover as on the other tiles.
-import gallery from '../config/galleryConfig.js';
+import { DomTag } from '../../kit/dom.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El, Highlight } from '../kit/el.js';
@@ -11,7 +11,6 @@ import { BoxArtFrame } from '../../boxArt/boxArtView.js';
 
 const THUMB_PLACE = 'thumb';
 
-const { tags } = gallery;
 const { list } = galleryViews;
 const LAZY_COLUMNS = new Set(list.lazyColumns);
 const NUMERIC_COLUMNS = new Set(list.numeric);
@@ -33,18 +32,18 @@ export function ListTracks(columns)
 /** The head row of the columns. */
 export function ListHead(columns)
 {
-    const head = El(tags.div, list.classes.head);
+    const head = El(DomTag.Div, list.classes.head);
     columns.forEach(column =>
     {
         const text = StudioText(`workspaceGallery.listHead.${column}`);
-        head.append(El(tags.span, columnClasses(column, ''), text));
+        head.append(El(DomTag.Span, columnClasses(column, ''), text));
     });
     return head;
 }
 
 function cellNode(entry, column, view)
 {
-    const node = El(tags.span, columnClasses(column, list.classes.cell));
+    const node = El(DomTag.Span, columnClasses(column, list.classes.cell));
     node.dataset.column = column;
     if (column === list.nameColumn)
     {

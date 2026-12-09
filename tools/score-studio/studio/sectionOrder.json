@@ -67,15 +67,6 @@
   "titleSelector": "h3",
   "interactiveSelector": "button, input, select, textarea, a, [contenteditable]",
   "tearOffEvent": "studio-section-tearoff",
-  "dragEvents": {
-    "start": "dragstart",
-    "end": "dragend",
-    "over": "dragover",
-    "drop": "drop",
-    "pointerDown": "pointerdown",
-    "click": "click",
-    "keyDown": "keydown"
-  },
   "noDropEffect": "none",
   "directions": {
     "up": -1,
@@ -98,10 +89,6 @@
       "role": "separator",
       "orientation": "horizontal",
       "tipKey": "cardsTab.sectionResize.tip"
-    },
-    "events": {
-      "pointerDown": "pointerdown",
-      "doubleClick": "dblclick"
     }
   }
 }

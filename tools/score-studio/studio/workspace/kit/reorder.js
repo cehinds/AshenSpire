@@ -1,7 +1,7 @@
 // One drag-to-reorder behaviour for everything with an order; a glowing line shows where it
 // lands. A drop outside the container can hand the piece to another place through `external`.
 import kit from '../config/kit.json' with { type: 'json' };
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { DragStartPx } from './components.js';
 import { El, Pixels } from './el.js';
 import {
@@ -11,7 +11,7 @@ import {
     SuppressNextClick,
 } from './kitHost.js';
 
-const { reorder, tags, events } = kit;
+const { reorder } = kit;
 const { classes, lineGap } = reorder;
 const state = { guardInstalled: false };
 
@@ -183,7 +183,7 @@ function trackExternal(session, event)
 
 function startLine(session)
 {
-    session.line = El(tags.div, classes.line);
+    session.line = El(DomTag.Div, classes.line);
     document.body.append(session.line);
     document.body.classList.add(classes.dragActive);
     session.item.classList.add(classes.dragging);
@@ -276,12 +276,12 @@ function beginDrag(container, options, item, startEvent)
     const move = event => onPointerMove(session, event);
     const up = () =>
     {
-        document.removeEventListener(events.pointerMove, move);
-        document.removeEventListener(events.pointerUp, up);
+        document.removeEventListener(DomEvent.PointerMove, move);
+        document.removeEventListener(DomEvent.PointerUp, up);
         finishDrag(session);
     };
-    document.addEventListener(events.pointerMove, move);
-    document.addEventListener(events.pointerUp, up);
+    document.addEventListener(DomEvent.PointerMove, move);
+    document.addEventListener(DomEvent.PointerUp, up);
 }
 
 /**
@@ -291,7 +291,7 @@ function beginDrag(container, options, item, startEvent)
 export function MakeReorderable(container, options)
 {
     installClickGuard();
-    container.addEventListener(events.pointerDown, event =>
+    container.addEventListener(DomEvent.PointerDown, event =>
     {
         const item = grabbedItem(container, options, event);
         if (item)

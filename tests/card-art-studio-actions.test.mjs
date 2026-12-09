@@ -193,3 +193,45 @@ test('card frame components support transform, hide, lock, reset, and illustrate
     compApi.ResetCardComponent(compId);
     assert.equal(card.art, undefined);
 });
+
+test('color picker helpers normalize hex, round-trip HSV, and art layer transforms store tintColor', async () =>
+{
+    installDomStubs();
+    const {
+        HexToHsv,
+        HsvToHex,
+        NormalizeHex,
+    } = await import('../tools/score-studio/studio/workspace/inspector/artColorPicker.js');
+    const { state } = await import('../tools/score-studio/studio/studioState.js');
+    const rowsApi = await import('../tools/score-studio/studio/cardArtRows.js');
+
+    const colorCase = fixture.colorPickerCase;
+    assert.equal(NormalizeHex(colorCase.shortHexInput), colorCase.shortHexExpected);
+    assert.equal(NormalizeHex(colorCase.bareHexInput), colorCase.bareHexExpected);
+    assert.equal(NormalizeHex(colorCase.invalidHexInput), null);
+
+    const sampleHex = colorCase.roundTripHex;
+    const hsv = HexToHsv(sampleHex);
+    assert.equal(HsvToHex(hsv.h, hsv.s, hsv.v), sampleHex);
+
+    const presets = rowsApi.ArtLayerColorPresets();
+    assert.ok(presets.length > 0);
+    assert.ok(presets.every((entry) => Boolean(NormalizeHex(entry.color))));
+
+    const coreCards = readJson(colorCase.coreCardsPath);
+    const card = structuredClone(coreCards.find((entry) => rowsApi.ArtLayerList(entry).length > 1));
+    assert.ok(card);
+    state.cards = [card];
+    state.selectedCardId = card.id;
+
+    const layerId = rowsApi.ArtLayerList(card).find((entry) => !entry.isBackground)?.id;
+    assert.ok(layerId);
+
+    rowsApi.SetArtLayerTransform(layerId, { tintColor: sampleHex });
+    assert.equal(card.art.layers.transforms[layerId].tintColor, sampleHex);
+    const tintedRow = rowsApi.ArtLayerList(card).find((entry) => entry.id === layerId);
+    assert.equal(tintedRow.transform.tintColor, sampleHex);
+
+    rowsApi.SetArtLayerTransform(layerId, { tintColor: null });
+    assert.equal(card.art?.layers?.transforms?.[layerId]?.tintColor, undefined);
+});

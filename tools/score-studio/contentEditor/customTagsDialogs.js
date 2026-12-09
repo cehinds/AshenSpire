@@ -13,9 +13,13 @@ import {
     RelatedTagsEditor,
 } from './stanceEntryEditors.js';
 import { Button, El } from './dom.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from '../studio/kit/dom.js';
 
 const NON_ALNUM = /[^a-zA-Z0-9]+/g;
-const CHECKBOX_TYPE = 'checkbox';
 
 function slugOf(name)
 {
@@ -45,11 +49,11 @@ export class CustomTagsDialogs
     Open(children)
     {
         const dialog = El(
-            'dialog',
+            DomTag.Dialog,
             { className: this.classes.dialog },
             children,
         );
-        dialog.addEventListener('close', () => dialog.remove());
+        dialog.addEventListener(DomEvent.Close, () => dialog.remove());
         document.body.append(dialog);
         dialog.showModal();
         return dialog;
@@ -58,13 +62,13 @@ export class CustomTagsDialogs
     Field(label, control, hint = '')
     {
         return El(
-            'label',
+            DomTag.Label,
             {
                 className: this.classes.field,
                 title: hint,
             },
             [
-                El('span', { className: this.classes.fieldLabel, text: label }),
+                El(DomTag.Span, { className: this.classes.fieldLabel, text: label }),
                 control,
             ],
         );
@@ -73,7 +77,7 @@ export class CustomTagsDialogs
     Actions(buttons)
     {
         return El(
-            'div',
+            DomTag.Div,
             { className: this.classes.dialogActions },
             buttons,
         );
@@ -115,8 +119,8 @@ export class CustomTagsDialogs
     })
     {
         const dialog = this.Open([
-            El('h3', { text: title }),
-            El('p', { text: body }),
+            El(DomTag.Heading3, { text: title }),
+            El(DomTag.Paragraph, { text: body }),
         ]);
         const cancel = Button(
             this.text.cancel,
@@ -161,13 +165,13 @@ export class CustomTagsDialogs
         draft.triggers = Array.isArray(draft.triggers)
             ? draft.triggers
             : [];
-        const problem = El('div', { className: this.classes.problem });
+        const problem = El(DomTag.Div, { className: this.classes.problem });
         const controls = this.HeaderControls(draft, { isNew, isBuiltIn });
         const title = isNew
             ? this.text.newTitle
             : FillTemplate(this.text.editTitle, { name: entry.name || entry.id });
         const headerFields = [
-            El('h3', { text: title }),
+            El(DomTag.Heading3, { text: title }),
             this.Field(this.text.activeLabel, controls.activeBox, this.text.activeHint),
         ];
         if (controls.prefixSelect)
@@ -266,7 +270,7 @@ export class CustomTagsDialogs
         { readOnly = false } = {},
     )
     {
-        const input = El('input', {
+        const input = El(DomTag.Input, {
             className: this.classes.control,
             attributes: {
                 type: 'text',
@@ -282,12 +286,12 @@ export class CustomTagsDialogs
     PrefixSelect()
     {
         const prefixes = this.settings.idPrefixes || [];
-        const options = prefixes.map(entry => El('option', {
+        const options = prefixes.map(entry => El(DomTag.Option, {
             text: entry.label,
             attributes: { value: entry.value },
         }));
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.classes.select,
                 attributes: { 'data-ct-field': 'prefix' },
@@ -301,10 +305,10 @@ export class CustomTagsDialogs
     HeaderControls(draft, { isNew, isBuiltIn })
     {
         let idTouched = !isNew;
-        const activeBox = El('input', {
+        const activeBox = El(DomTag.Input, {
             className: this.classes.check,
             attributes: {
-                type: CHECKBOX_TYPE,
+                type: InputType.checkbox,
                 'data-ct-field': 'enabled',
             },
         });
@@ -342,9 +346,9 @@ export class CustomTagsDialogs
                 ? `${prefix}${slug}`
                 : '';
         };
-        nameInput.addEventListener('input', updateSlug);
-        prefixSelect?.addEventListener('change', updateSlug);
-        idInput.addEventListener('input', () =>
+        nameInput.addEventListener(DomEvent.Input, updateSlug);
+        prefixSelect?.addEventListener(DomEvent.Change, updateSlug);
+        idInput.addEventListener(DomEvent.Input, () =>
         {
             idTouched = true;
         });
@@ -360,12 +364,12 @@ export class CustomTagsDialogs
 
     IconSelect(current)
     {
-        const options = this.settings.icons.map(icon => El('option', {
+        const options = this.settings.icons.map(icon => El(DomTag.Option, {
             text: icon || this.text.iconNone,
             attributes: { value: icon },
         }));
         const select = El(
-            'select',
+            DomTag.Select,
             { className: this.classes.select },
             options,
         );
@@ -400,7 +404,7 @@ export class CustomTagsDialogs
     // The same WHEN/IF/LIMIT/THEN Triggers editor a card's Triggers section draws.
     TriggersEditor(draft)
     {
-        const host = El('div', { className: this.classes.triggersList });
+        const host = El(DomTag.Div, { className: this.classes.triggersList });
         const render = () =>
         {
             const binding = {
@@ -417,10 +421,16 @@ export class CustomTagsDialogs
         };
         render();
         return El(
-            'div',
+            DomTag.Div,
             {},
             [
-                El('h4', { className: this.classes.sectionTitle, text: this.text.triggersTitle }),
+                El(
+                    DomTag.Heading4,
+                    {
+                        className: this.classes.sectionTitle,
+                        text: this.text.triggersTitle,
+                    },
+                ),
                 host,
             ],
         );

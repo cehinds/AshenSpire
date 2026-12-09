@@ -2,6 +2,7 @@
 // line, and configured action buttons.
 import { Button, El } from './dom.js';
 import { SectionSearchBox } from './sectionSearchBox.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 export class EditorToolbar
 {
@@ -17,8 +18,14 @@ export class EditorToolbar
     })
     {
         this.classes = ui.classes;
-        this.status = El('span', { className: this.classes.status });
-        this.dirtyPill = El('span', { className: this.classes.dirtyPill, text: ui.text.notSaved });
+        this.status = El(DomTag.Span, { className: this.classes.status });
+        this.dirtyPill = El(
+            DomTag.Span,
+            {
+                className: this.classes.dirtyPill,
+                text: ui.text.notSaved,
+            },
+        );
         this.dirtyPill.hidden = true;
         this.sectionSearch = new SectionSearchBox({
             sections,
@@ -31,7 +38,7 @@ export class EditorToolbar
         const pairs = ui.buttons.map((spec) => [spec.action, this.ActionButton(spec, onAction)]);
         this.ui = ui;
         this.buttons = new Map(pairs);
-        this.element = El('div', { className: this.classes.toolbar }, [
+        this.element = El(DomTag.Div, { className: this.classes.toolbar }, [
             this.sectionSearch.element,
             this.dirtyPill,
             this.status,

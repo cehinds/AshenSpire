@@ -2,14 +2,14 @@
 // The words for the types, classes and sorts come from the caller's vocabulary.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { ResolveComponent } from './components.js';
 import { El } from './el.js';
 import { FoldMenuHeads } from './fold.js';
 import { AnchorMenu, CheckRow, CloseMenu, OpenMenuAnchor, PlaceMenu } from './menu.js';
 import { MakeReorderable, ReorderSubset } from './reorder.js';
 
-const { filter: filterConfig, tags } = kit;
+const { filter: filterConfig } = kit;
 const { classes, textKeys, glyphs } = filterConfig;
 const ALL_SELECTED = true;
 const NONE_SELECTED = false;
@@ -55,10 +55,10 @@ export function FilterChanges(filter, vocabulary)
 
 function buildTypesHead()
 {
-    const head = El(tags.div, kit.menu.classes.head);
+    const head = El(DomTag.Div, kit.menu.classes.head);
     head.append(
-        El(tags.span, '', StudioText(textKeys.show)),
-        El(tags.span, '', StudioText(textKeys.order)),
+        El(DomTag.Span, '', StudioText(textKeys.show)),
+        El(DomTag.Span, '', StudioText(textKeys.order)),
     );
     return head;
 }
@@ -75,7 +75,7 @@ function setMembership(set, value, on)
 
 function buildMoveButton(glyph, tipKey, disabled)
 {
-    const button = El(tags.button, '', glyph);
+    const button = El(DomTag.Button, '', glyph);
     button.title = StudioText(tipKey);
     button.disabled = disabled;
     return button;
@@ -84,7 +84,7 @@ function buildMoveButton(glyph, tipKey, disabled)
 function buildOrderButtons(context, index)
 {
     const { filter } = context;
-    const order = El(tags.span, classes.order);
+    const order = El(DomTag.Span, classes.order);
     const up = buildMoveButton(glyphs.up, textKeys.moveUp, index === 0);
     const isLast = index === filter.order.length - 1;
     const down = buildMoveButton(glyphs.down, textKeys.moveDown, isLast);
@@ -111,7 +111,7 @@ function buildKindRow(context, kind, index)
         setMembership(filter.shown, kind, on);
         context.change();
     }, buildOrderButtons(context, index), tip);
-    const grip = El(tags.span, classes.grip, glyphs.grip);
+    const grip = El(DomTag.Span, classes.grip, glyphs.grip);
     grip.title = StudioText(textKeys.dragToReorder);
     grip.addEventListener(DomEvent.Click, event => event.preventDefault());
     row.prepend(grip);
@@ -159,8 +159,8 @@ function buildClassRows(context)
     const { filter, vocabulary } = context;
     const allClasses = AllState(filter.classes, vocabulary.classes);
     const rows = [
-        El(tags.hr),
-        El(tags.div, kit.menu.classes.head, StudioText(textKeys.class)),
+        El(DomTag.HorizontalRule),
+        El(DomTag.Div, kit.menu.classes.head, StudioText(textKeys.class)),
         CheckRow(StudioText(textKeys.allClasses), allClasses, on =>
         {
             vocabulary.classes.forEach(name => setMembership(filter.classes, name, on));
@@ -174,11 +174,11 @@ function buildClassRows(context)
 function buildSortSelect(context)
 {
     const { filter, vocabulary } = context;
-    const select = El(tags.select, classes.control);
+    const select = El(DomTag.Select, classes.control);
     select.setAttribute(filterConfig.ariaLabelAttribute, StudioText(textKeys.sortBy));
     for (const [value, label] of vocabulary.sorts)
     {
-        const option = El(tags.option, '', label);
+        const option = El(DomTag.Option, '', label);
         option.value = value;
         option.title = vocabulary.sortTips[value];
         option.selected = filter.sort === value;
@@ -201,7 +201,7 @@ function buildDirectionButton(context)
     const tipKey = filter.descending
         ? textKeys.descending
         : textKeys.ascending;
-    const button = El(tags.button, classes.directionButton, glyph);
+    const button = El(DomTag.Button, classes.directionButton, glyph);
     button.title = StudioText(tipKey);
     button.addEventListener(DomEvent.Click, event =>
     {
@@ -214,11 +214,11 @@ function buildDirectionButton(context)
 
 function buildSortRows(context)
 {
-    const line = El(tags.div, classes.sortLine);
+    const line = El(DomTag.Div, classes.sortLine);
     line.append(buildSortSelect(context), buildDirectionButton(context));
     const rows = [
-        El(tags.hr),
-        El(tags.div, kit.menu.classes.head, StudioText(textKeys.sort)),
+        El(DomTag.HorizontalRule),
+        El(DomTag.Div, kit.menu.classes.head, StudioText(textKeys.sort)),
         line,
     ];
     if (context.options.deployedToggle)
@@ -235,7 +235,7 @@ function buildSortRows(context)
 function buildClearRow(context)
 {
     const { filter, vocabulary } = context;
-    const clear = El(tags.div, classes.clear, StudioText(textKeys.clear));
+    const clear = El(DomTag.Div, classes.clear, StudioText(textKeys.clear));
     clear.title = StudioText(textKeys.clearTip);
     clear.addEventListener(DomEvent.Click, () =>
     {
@@ -246,7 +246,7 @@ function buildClearRow(context)
         context.options.onClear?.();
         context.change();
     });
-    return [El(tags.hr), clear];
+    return [El(DomTag.HorizontalRule), clear];
 }
 
 function rebuildMenu(context)
@@ -272,7 +272,7 @@ function rebuildMenu(context)
 export function FilterPopover(filter, counts, refresh, options)
 {
     const context = {
-        menuNode: El(tags.div, kit.menu.classes.menu),
+        menuNode: El(DomTag.Div, kit.menu.classes.menu),
         filter,
         counts,
         refresh,

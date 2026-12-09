@@ -45,6 +45,9 @@
     },
     {
       "$include": "checker-cases/generatedFilesCurrent.json"
+    },
+    {
+      "$include": "checker-cases/literalRatchet.json"
     }
   ],
   "runner": {

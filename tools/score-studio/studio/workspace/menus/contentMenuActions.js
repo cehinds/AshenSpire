@@ -27,8 +27,7 @@ const {
     sectionPrefix,
     sectionSelector,
     idToken,
-    scroll,
-} = config;
+    scroll } = config;
 
 function ensureGalleryOpen()
 {

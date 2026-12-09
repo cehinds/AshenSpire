@@ -8,31 +8,12 @@
   "valueMin": 0,
   "valueMax": 99,
   "statusOp": "applyStatus",
-  "inputType": "number",
-  "tags": {
-    "row": "div",
-    "label": "span",
-    "name": "strong",
-    "controls": "div",
-    "input": "input",
-    "select": "select",
-    "remove": "button"
-  },
   "classes": {
     "row": "feature-row",
     "label": "feature-label",
     "controls": "feature-controls",
     "targetSelect": "s-select s-select-sm",
     "remove": "s-btn s-btn-sm"
-  },
-  "attributes": {
-    "type": "type",
-    "min": "min",
-    "max": "max",
-    "value": "value",
-    "title": "title",
-    "buttonType": "type",
-    "label": "aria-label"
   },
   "dataset": {
     "index": "upgIndex",
@@ -52,7 +33,6 @@
     "remove": "cardsTab.upgradeRows.remove"
   },
   "removeGlyph": "×",
-  "buttonType": "button",
   "bindings": [
     {
       "$note": "Wired in order on the upgrade list when it exists: focus ends the edit burst, typing applies live, a change commits. idPath and eventPath are paths into this file.",

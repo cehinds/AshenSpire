@@ -3,6 +3,7 @@
 // can drag tabs anywhere, split panes, tear them out into floating windows, or save layouts.
 import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 import { StudioText } from '../../../studioText.js';
 import { SelectedCardDef } from '../../cardEdit.js';
 import { CardArtGroups, CardComponentRows } from '../../cardComponentRows.js';
@@ -28,7 +29,7 @@ import { ToastWithUndo } from './inspectorUi.js';
 import { StudioEdits } from './studioEdits.js';
 import { ArtRows } from './studioViewModel.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
 const { modal: artModal } = art;
 const {
@@ -60,6 +61,7 @@ const session = {
 const mountedPanes = new Map();
 let activeCanvasRef = null;
 let installed = false;
+let liveControlsEditing = false;
 
 function currentCard()
 {
@@ -393,7 +395,7 @@ function renderCanvasPane(body, card, rows)
 function renderLayersPane(body, card, rows)
 {
     body.classList.add(classes.paneHost);
-    const list = El(tags.div, artModal.layersListClass);
+    const list = El(DomTag.Div, artModal.layersListClass);
     const artRows = rows.filter((row) => !row.isComponent);
     const compRows = rows.filter((row) => row.isComponent);
     const visibleComps = compRows.filter((row) =>
@@ -483,7 +485,7 @@ function renderLayersPane(body, card, rows)
     if (visibleComps.length)
     {
         nodes.push(
-            El(tags.div, classes.componentsHead, StudioText(Keys.componentsHead)),
+            El(DomTag.Div, classes.componentsHead, StudioText(Keys.componentsHead)),
             ...visibleComps.map((row) => BuildLayerItem(row, session, actions)),
         );
     }
@@ -508,13 +510,29 @@ function renderControlsPane(body, card, rows, selected)
     const handlers = {
         live: (patch) =>
         {
-            ApplyRowTransform(card.id, selected.layerId, patch, { live: true });
-            redrawAllMountedPanes();
+            liveControlsEditing = true;
+            try
+            {
+                ApplyRowTransform(card.id, selected.layerId, patch, { live: true });
+                redrawAllMountedPanes(null, { skipControls: true });
+            }
+            finally
+            {
+                liveControlsEditing = false;
+            }
         },
         commit: () =>
         {
-            CommitRowTransform(selected.layerId);
-            redrawAllMountedPanes();
+            liveControlsEditing = true;
+            try
+            {
+                CommitRowTransform(selected.layerId);
+                redrawAllMountedPanes(null, { skipControls: true });
+            }
+            finally
+            {
+                liveControlsEditing = false;
+            }
         },
         instant: (patch) =>
         {
@@ -553,11 +571,36 @@ function renderControlsPane(body, card, rows, selected)
     const pieces = [panel.node];
     if (selected.backgroundTint)
     {
-        pieces.push(BuildTintSection(selected.backgroundTint, (value) =>
-        {
-            StudioEdits.artBackgroundColor(card.id, value);
-            redrawAllMountedPanes();
-        }));
+        pieces.push(BuildTintSection(
+            selected.backgroundTint,
+            (value) =>
+            {
+                liveControlsEditing = true;
+                try
+                {
+                    StudioEdits.artBackgroundColor(card.id, value, { live: true });
+                    StudioEdits.artCommitTransform();
+                    redrawAllMountedPanes(null, { skipControls: true });
+                }
+                finally
+                {
+                    liveControlsEditing = false;
+                }
+            },
+            (value) =>
+            {
+                liveControlsEditing = true;
+                try
+                {
+                    StudioEdits.artBackgroundColor(card.id, value, { live: true });
+                    redrawAllMountedPanes(null, { skipControls: true });
+                }
+                finally
+                {
+                    liveControlsEditing = false;
+                }
+            },
+        ));
     }
     pieces.push(BuildAppearanceSection(selected, handlers));
     body.replaceChildren(...pieces);
@@ -590,7 +633,7 @@ function renderAssetsPane(body, card, selected)
     }));
 }
 
-function redrawAllMountedPanes(justMountedId = null)
+function redrawAllMountedPanes(justMountedId = null, { skipControls = false } = {})
 {
     for (const [id, body] of [...mountedPanes.entries()])
     {
@@ -616,6 +659,7 @@ function redrawAllMountedPanes(justMountedId = null)
         session.selectedIds = session.selectedLayerId ? [session.selectedLayerId] : [];
     }
     const selected = rows.find((row) => row.layerId === session.selectedLayerId);
+    const keepControls = skipControls || liveControlsEditing;
     for (const [id, body] of mountedPanes.entries())
     {
         if (id === PANES.canvas)
@@ -626,7 +670,7 @@ function redrawAllMountedPanes(justMountedId = null)
         {
             renderLayersPane(body, card, rows);
         }
-        else if (id === PANES.controls)
+        else if (id === PANES.controls && !keepControls)
         {
             renderControlsPane(body, card, rows, selected);
         }

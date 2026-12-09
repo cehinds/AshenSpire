@@ -13,24 +13,10 @@
     "enabled": true,
     "delayMs": 300
   },
-  "tags": {
-    "block": "div",
-    "span": "span",
-    "label": "label",
-    "input": "input",
-    "button": "button"
-  },
   "input": {
-    "searchType": "search",
-    "checkboxType": "checkbox",
-    "buttonType": "button",
     "autocompleteOff": "off"
   },
   "aria": {
-    "role": "role",
-    "expanded": "aria-expanded",
-    "disabled": "aria-disabled",
-    "label": "aria-label",
     "listboxRole": "listbox",
     "optionRole": "option",
     "flagOn": "true",
@@ -38,11 +24,7 @@
     "scrollNearest": "nearest"
   },
   "dom": {
-    "$note": "Pointer event names and the chip-overflow tooltip separator the code uses; not meant to be overridden.",
-    "events": {
-      "enter": "pointerenter",
-      "leave": "pointerleave"
-    },
+    "$note": "The chip-overflow tooltip separator the code uses; not meant to be overridden.",
     "chipOverflowSeparator": "\n"
   },
   "glyphs": {

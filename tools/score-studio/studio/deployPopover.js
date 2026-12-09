@@ -3,11 +3,11 @@
 import popoverConfig from './deployPopover.json' with { type: 'json' };
 import menuConfig from './kit/vsMenu.json' with { type: 'json' };
 import { Render } from '../dialogKit.js';
+import { DomEvent } from './kit/dom.js';
 
 const {
     attributes: Attribute,
     classes: Classes,
-    events: Events,
     keys: Keys,
     values: Values,
 } = popoverConfig;
@@ -104,14 +104,14 @@ export function OpenDeployPopover(anchor, build, {
         menu.remove();
         anchor.classList.remove(Classes.open);
         anchor.setAttribute(Attribute.ariaExpanded, Values.false);
-        document.removeEventListener(Events.pointerDown, onPointerDown, true);
-        document.removeEventListener(Events.keyDown, onKeyDown, true);
-        window.removeEventListener(Events.resize, close);
+        document.removeEventListener(DomEvent.PointerDown, onPointerDown, true);
+        document.removeEventListener(DomEvent.KeyDown, onKeyDown, true);
+        window.removeEventListener(DomEvent.Resize, close);
         onClose?.();
     }
-    document.addEventListener(Events.pointerDown, onPointerDown, true);
-    document.addEventListener(Events.keyDown, onKeyDown, true);
-    window.addEventListener(Events.resize, close);
+    document.addEventListener(DomEvent.PointerDown, onPointerDown, true);
+    document.addEventListener(DomEvent.KeyDown, onKeyDown, true);
+    window.addEventListener(DomEvent.Resize, close);
     openPopover = {
         menu,
         close,

@@ -1,6 +1,12 @@
 // Gallery selection is independent of the inspector and survives filtering.
 import { createCustomDeck } from './customDecks.js';
 import { StudioText } from './studioText.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 // Page ids the selection toolbar creates or finds.
 const SelectionId = Object.freeze(
@@ -295,10 +301,10 @@ export function initCardSelectionUi(ctx)
     {
         throw new Error('Card selection requires #cards-grid.');
     }
-    const toolbar = document.createElement('section');
+    const toolbar = document.createElement(DomTag.Section);
     toolbar.id = SelectionId.Toolbar;
     toolbar.className = SelectionClass.Toolbar;
-    toolbar.setAttribute('aria-label', StudioText('gallery.selection.toolbarLabel'));
+    toolbar.setAttribute(DomAttr.ariaLabel, StudioText('gallery.selection.toolbarLabel'));
     toolbar.innerHTML =
         `<div class="filter-row"><label class="card-selection-mode-control"><input type="checkbox" id="card-selection-mode" aria-label="${
             StudioText('gallery.selection.select')
@@ -340,7 +346,7 @@ export function initCardSelectionUi(ctx)
     const el = selector => toolbar.querySelector(selector);
     const modeInput = el(SelectionSelector.Mode);
     const countOutput = el(SelectionSelector.Count);
-    const countSlot = document.createElement('span');
+    const countSlot = document.createElement(DomTag.Span);
     countSlot.className = SelectionClass.CountSlot;
     countSlot.append(countOutput);
     modeInput.closest('label').append(countSlot);
@@ -400,7 +406,7 @@ export function initCardSelectionUi(ctx)
         }
         countOutput.textContent = String(ids.length);
         countOutput.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             StudioText('gallery.selection.countLabel', { count: ids.length }),
         );
         countOutput.title = scopeText(ids);
@@ -431,14 +437,14 @@ export function initCardSelectionUi(ctx)
             )
         )
         {
-            const option = document.createElement('option');
+            const option = document.createElement(DomTag.Option);
             option.value = deck.id;
             option.textContent = deck.name;
             deckSelect.append(option);
         }
         if (!deckSelect.options.length)
         {
-            const option = document.createElement('option');
+            const option = document.createElement(DomTag.Option);
             option.value = '';
             option.textContent = StudioText('gallery.selection.noDecks');
             deckSelect.append(option);
@@ -460,10 +466,10 @@ export function initCardSelectionUi(ctx)
     }
     function makeDialog(title, body, buttonText, apply, ids = [])
     {
-        const dialog = document.createElement('dialog');
+        const dialog = document.createElement(DomTag.Dialog);
         dialog.className = SelectionClass.Dialog;
         const titleId = `${DIALOG_TITLE_ID_PREFIX}${++dialogNumber}`;
-        dialog.setAttribute('aria-labelledby', titleId);
+        dialog.setAttribute(DomAttr.ariaLabelledBy, titleId);
         dialog.innerHTML =
             `<form><h3 id="${titleId}"></h3><p class="studio-muted" data-dialog-scope></p><div data-dialog-body></div><div class="filter-row"><button type="button" class="s-btn" data-dialog-cancel>${
                 StudioText('gallery.dialog.cancel')
@@ -475,10 +481,10 @@ export function initCardSelectionUi(ctx)
         dialog.querySelector(SelectionSelector.DialogBody).innerHTML = body;
         dialog.querySelector(SelectionSelector.DialogApply).textContent = buttonText;
         dialog.querySelector(SelectionSelector.DialogCancel).addEventListener(
-            'click',
+            DomEvent.Click,
             () => dialog.close(),
         );
-        dialog.querySelector('form').addEventListener('submit', event =>
+        dialog.querySelector('form').addEventListener(DomEvent.Submit, event =>
         {
             event.preventDefault();
             try
@@ -491,7 +497,7 @@ export function initCardSelectionUi(ctx)
                 toast?.(error.message);
             }
         });
-        dialog.addEventListener('close', () => dialog.remove());
+        dialog.addEventListener(DomEvent.Close, () => dialog.remove());
         document.body.append(dialog);
         dialog.showModal();
         return dialog;
@@ -577,7 +583,7 @@ export function initCardSelectionUi(ctx)
         );
         const auto = dialog.querySelector(SelectionSelector.GeneratedNames);
         auto.disabled = !ctx.applyAutoNames;
-        auto.addEventListener('click', () =>
+        auto.addEventListener(DomEvent.Click, () =>
         {
             dialog.close();
             ctx.applyAutoNames?.([...ids]);
@@ -651,7 +657,7 @@ export function initCardSelectionUi(ctx)
         }
         return action(ids);
     }
-    toolbar.addEventListener('click', event =>
+    toolbar.addEventListener(DomEvent.Click, event =>
     {
         const action = event.target.closest(SelectionSelector.Action)?.dataset.selectionAction;
         if (!action)
@@ -715,7 +721,7 @@ export function initCardSelectionUi(ctx)
             toast?.(error.message);
         }
     });
-    modeInput.addEventListener('change', event =>
+    modeInput.addEventListener(DomEvent.Change, event =>
     {
         mode.setEnabled(event.target.checked);
         selectionChanged();
@@ -738,24 +744,24 @@ export function initCardSelectionUi(ctx)
         {
             return;
         }
-        const label = document.createElement('label');
+        const label = document.createElement(DomTag.Label);
         label.className = SelectionClass.Control;
         label.hidden = !mode.enabled;
         label.title = StudioText('gallery.selection.selectCard', { name: def.name });
-        const box = document.createElement('input');
-        box.type = 'checkbox';
+        const box = document.createElement(DomTag.Input);
+        box.type = InputType.checkbox;
         box.dataset.cardSelection = def.id;
         box.checked = mode.enabled && selected.has(def.id);
         box.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             StudioText('gallery.selection.selectCard', { name: def.name }),
         );
-        const text = document.createElement('span');
+        const text = document.createElement(DomTag.Span);
         text.textContent = StudioText('gallery.selection.select');
         label.append(box, text);
-        label.addEventListener('click', event => event.stopPropagation());
-        label.addEventListener('keydown', event => event.stopPropagation());
-        box.addEventListener('change', () =>
+        label.addEventListener(DomEvent.Click, event => event.stopPropagation());
+        label.addEventListener(DomEvent.KeyDown, event => event.stopPropagation());
+        box.addEventListener(DomEvent.Change, () =>
         {
             mode.toggle(def.id, box.checked);
             selectionChanged();

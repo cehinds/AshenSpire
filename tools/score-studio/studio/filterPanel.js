@@ -12,10 +12,9 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
-import { ById } from './kit/dom.js';
+import { ById, DomAttr } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 
-const ARIA_EXPANDED = 'aria-expanded';
 const EXPANDED_FALSE = 'false';
 const cardFilters = filterTable.cardFilters;
 const rankBadges = filterTable.rankBadges;
@@ -26,7 +25,7 @@ const FilterActions = Object.freeze({
     },
     markFiltersClosed: () =>
     {
-        ById(cardFilters.buttonId).setAttribute(ARIA_EXPANDED, EXPANDED_FALSE);
+        ById(cardFilters.buttonId).setAttribute(DomAttr.ariaExpanded, EXPANDED_FALSE);
     },
     openFilters: () =>
     {
@@ -108,7 +107,7 @@ export function SetFiltersOpen(open)
     {
         dialog.close();
     }
-    document.getElementById(cardFilters.buttonId).setAttribute(ARIA_EXPANDED, String(open));
+    document.getElementById(cardFilters.buttonId).setAttribute(DomAttr.ariaExpanded, String(open));
 }
 
 /** The rank badge toggle, then the Cards filters dialog, its button and Reset, from the JSON. */

@@ -2,6 +2,7 @@
 // menu button, name and subtitle. Cards and equipment hold a real face and take the card shape.
 // The Boxes and List views build their own tiles.
 import gallery from '../config/galleryConfig.js';
+import { DomTag } from '../../kit/dom.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { HasStaleText } from '../../cardText.js';
@@ -17,7 +18,7 @@ import {
     ActiveBadge,
 } from './galleryTileParts.js';
 
-const { classes, tags, kinds } = gallery;
+const { classes, kinds } = gallery;
 const { views } = galleryViews;
 const CARD_SIZED_KINDS = new Set(gallery.cardSizedKinds.kinds);
 
@@ -28,11 +29,11 @@ function metaNode(entry)
     const text = entry.metaOnly
         ? entry.meta
         : `${entry.cls}${separator}${entry.meta}`;
-    const meta = El(tags.div, classes.meta, text);
+    const meta = El(DomTag.Div, classes.meta, text);
     meta.title = text;
     if (entry.kind === kinds.card && HasStaleText(entry.def))
     {
-        const chip = El(tags.span, classes.staleChip, StudioText('cardsTab.textWarnings.chip'));
+        const chip = El(DomTag.Span, classes.staleChip, StudioText('cardsTab.textWarnings.chip'));
         chip.title = StudioText('cardsTab.textWarnings.chipTip');
         meta.append(chip);
     }
@@ -41,7 +42,7 @@ function metaNode(entry)
 
 function captionNodes(entry, view)
 {
-    const name = El(tags.div, classes.name);
+    const name = El(DomTag.Div, classes.name);
     name.append(Highlight(entry.name, view.query));
     return [
         name,

@@ -43,14 +43,6 @@
   "divTag": "div",
   "checkedAttribute": "checked",
   "lineBreak": "\n",
-  "events": {
-    "focusIn": "focusin",
-    "input": "input",
-    "pointerDown": "pointerdown",
-    "pointerUp": "pointerup",
-    "change": "change",
-    "click": "click"
-  },
   "centerScroll": {
     "block": "center"
   },

@@ -26,7 +26,10 @@ import {
 } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
 import {
+    DomAttr,
     DomEvent,
+    DomTag,
+    InputType,
     KeyName,
     MaybeById,
 } from './kit/dom.js';
@@ -38,8 +41,6 @@ const Cls = rowConfig.classes;
 const Sel = rowConfig.selectors;
 const LAYER_KEY = rowConfig.dataKeys.layer;
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
-const DragEvent = rowConfig.dragEvents;
-const Tag = rowConfig.tags;
 const Text = rowConfig.strings;
 const Types = rowConfig.types;
 const TransformCfg = rowConfig.transforms;
@@ -343,6 +344,10 @@ function cleanTransformEntry(entry, defaultOpacity)
     {
         cleaned.glowColor = entry.glowColor;
     }
+    if (typeof entry.tintColor === Types.string && entry.tintColor.trim())
+    {
+        cleaned.tintColor = entry.tintColor.trim();
+    }
     return cleaned;
 }
 
@@ -494,19 +499,32 @@ function setLocked(layerId, locked)
     });
 }
 
-function setBackgroundColor(color)
+function applyBackgroundColor(layers, color)
 {
-    editLayers((layers) =>
+    if (color === undefined || color === null || color === rowConfig.noText)
     {
-        if (color === undefined || color === null || color === rowConfig.noText)
+        delete layers.backgroundColor;
+    }
+    else
+    {
+        layers.backgroundColor = color;
+    }
+}
+
+function setBackgroundColor(color, { live = false } = {})
+{
+    if (live)
+    {
+        ApplyLiveCardEdit(liveTransformBurst(), (def) =>
         {
-            delete layers.backgroundColor;
-        }
-        else
-        {
-            layers.backgroundColor = color;
-        }
-    });
+            def.art ||= {};
+            def.art.layers ||= {};
+            applyBackgroundColor(def.art.layers, color);
+            tidyArt(def);
+        });
+        return;
+    }
+    editLayers((layers) => applyBackgroundColor(layers, color));
 }
 
 function resetSingleLayer(layerId)
@@ -677,9 +695,9 @@ function assetIdsOf(layerId, effectiveAsset)
 
 function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
 {
-    const select = document.createElement(Tag.select);
+    const select = document.createElement(DomTag.Select);
     select.className = Cls.asset;
-    select.setAttribute(Text.ariaLabel, layerLabel(layerId, sprite));
+    select.setAttribute(DomAttr.ariaLabel, layerLabel(layerId, sprite));
     const options = [...assetIdsOf(layerId, effectiveAsset)].map(assetId => ({
         value: assetId,
         label: assetName(assetId),
@@ -723,7 +741,7 @@ function thumbnailUrl(assetId, sprite)
 
 function thumbnail(assetId, sprite)
 {
-    const image = document.createElement(Tag.image);
+    const image = document.createElement(DomTag.Image);
     image.className = Cls.thumb;
     image.alt = rowConfig.noText;
     const url = thumbnailUrl(assetId, sprite);
@@ -736,8 +754,8 @@ function thumbnail(assetId, sprite)
 
 function visibilityToggle(layerId, shown)
 {
-    const box = document.createElement(Tag.input);
-    box.type = Tag.checkbox;
+    const box = document.createElement(DomTag.Input);
+    box.type = InputType.checkbox;
     box.className = Cls.visible;
     box.checked = shown;
     const locked = !CanHideCardArtLayer(layerId, studioRegistries);
@@ -745,15 +763,15 @@ function visibilityToggle(layerId, shown)
     box.title = StudioText(locked
         ? rowConfig.text.lockedTip
         : rowConfig.text.visibleTip);
-    box.setAttribute(Text.ariaLabel, box.title);
+    box.setAttribute(DomAttr.ariaLabel, box.title);
     box.addEventListener(DomEvent.Change, () => setVisible(layerId, box.checked));
     return box;
 }
 
 function gripButton(layerId)
 {
-    const grip = document.createElement(Tag.button);
-    grip.type = Tag.button;
+    const grip = document.createElement(DomTag.Button);
+    grip.type = InputType.button;
     grip.className = Cls.grip;
     grip.textContent = Text.gripGlyph;
     const fixed = layerId === BACKGROUND_LAYER;
@@ -781,15 +799,15 @@ function wireDrag(row, layerId)
         return;
     }
     row.draggable = true;
-    row.addEventListener(DragEvent.start, (event) =>
+    row.addEventListener(DomEvent.DragStart, (event) =>
     {
         draggedLayer = layerId;
         event.dataTransfer.setData(Text.dragData, layerId);
         row.classList.add(Cls.dragging);
     });
-    row.addEventListener(DragEvent.end, () => row.classList.remove(Cls.dragging));
-    row.addEventListener(DragEvent.over, (event) => event.preventDefault());
-    row.addEventListener(DragEvent.drop, (event) =>
+    row.addEventListener(DomEvent.DragEnd, () => row.classList.remove(Cls.dragging));
+    row.addEventListener(DomEvent.DragOver, (event) => event.preventDefault());
+    row.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         dropLayer(draggedLayer, layerId);
@@ -799,11 +817,11 @@ function wireDrag(row, layerId)
 function layerRow(layerId, sprite, def)
 {
     const own = ownLayers(def);
-    const row = document.createElement(Tag.row);
+    const row = document.createElement(DomTag.Div);
     row.className = Cls.row;
     row.dataset[LAYER_KEY] = layerId;
     const effective = own.assets?.[layerId] || sprite.assetId;
-    const label = document.createElement(Tag.label);
+    const label = document.createElement(DomTag.Span);
     label.className = Cls.label;
     label.textContent = layerLabel(layerId, sprite);
     const shown = !(own.hidden || []).includes(layerId);
@@ -820,7 +838,7 @@ function layerRow(layerId, sprite, def)
 
 function emptyNote()
 {
-    const note = document.createElement(Tag.note);
+    const note = document.createElement(DomTag.Paragraph);
     note.className = Cls.empty;
     note.textContent = StudioText(rowConfig.text.empty);
     return note;
@@ -872,6 +890,7 @@ function layerTransformFacts(own, sprite, layerId)
             contrast: ownTransform.contrast ?? TransformCfg.defaultPercent,
             glowColor: ownTransform.glowColor ?? TransformCfg.defaultGlowColor,
             glowRadius: ownTransform.glowRadius ?? TransformCfg.defaultGlowRadius,
+            tintColor: ownTransform.tintColor ?? null,
         },
     };
 }
@@ -993,6 +1012,33 @@ export function ArtBackgroundTintPresets()
     const seen = new Set();
     return presets.filter((entry) =>
     {
+        const key = entry.color.toLowerCase();
+        if (seen.has(key))
+        {
+            return false;
+        }
+        seen.add(key);
+        return true;
+    });
+}
+
+/** Vibrant color swatches for per-layer tinting, derived from ethereal element and background palettes. */
+export function ArtLayerColorPresets()
+{
+    const ethereal = Object.entries(balance.cardArt.etherealElementColors || {}).map(([id, color]) => (
+        {
+            id,
+            color,
+        }
+    ));
+    const combined = [...ethereal, ...ArtBackgroundTintPresets()];
+    const seen = new Set();
+    return combined.filter((entry) =>
+    {
+        if (!entry?.color)
+        {
+            return false;
+        }
         const key = entry.color.toLowerCase();
         if (seen.has(key))
         {
@@ -1167,9 +1213,9 @@ export function HasCopiedArtStyle()
 }
 
 /** Sets or clears the background tint color ('none', '#rrggbb', or undefined for default). */
-export function SetArtBackgroundColor(color)
+export function SetArtBackgroundColor(color, options = {})
 {
-    setBackgroundColor(color);
+    setBackgroundColor(color, options);
 }
 
 /** Resets one art layer's asset, visibility, transform and (if background) tint back to default. */
@@ -1269,13 +1315,13 @@ function showMenu(event)
 {
     event.preventDefault();
     closeMenu();
-    const menu = document.createElement(Tag.row);
+    const menu = document.createElement(DomTag.Div);
     menu.id = Id.menu;
     menu.className = Cls.menu;
     menu.style.left = event.clientX + Text.pixel;
     menu.style.top = event.clientY + Text.pixel;
-    const item = document.createElement(Tag.button);
-    item.type = Tag.button;
+    const item = document.createElement(DomTag.Button);
+    item.type = InputType.button;
     item.className = Cls.menuItem;
     item.textContent = StudioText(Text.changeArtText);
     item.addEventListener(DomEvent.Click, () =>

@@ -5,9 +5,9 @@ import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { PathRange } from './codeJsonPath.js';
 import { LineHeightAt, LineTopOffset } from './codeWrap.js';
+import { DomTag } from '../../kit/dom.js';
 
 const { follow, classes } = navigation;
-const DIV = 'div';
 const PIXELS = 'px';
 const MILLISECONDS = 'ms';
 const ANIMATION_DELAY = 'animationDelay';
@@ -68,7 +68,7 @@ function flashElapsed(path)
 /** The band element for the file: it carries the flash class while the flash is still running. */
 export function BuildRangeBand(path)
 {
-    const band = El(DIV, classes.rangeBand);
+    const band = El(DomTag.Div, classes.rangeBand);
     const elapsed = flashElapsed(path);
     if (elapsed < follow.highlightMs)
     {

@@ -22,22 +22,9 @@
     "$note": "Visible error card rendered inside the workspace well (or gallery) when boot fails.",
     "wellId": "well",
     "galleryId": "gallery",
-    "roleAttr": "role",
     "alertRole": "alert",
-    "typeAttr": "type",
-    "buttonType": "button",
-    "clickEvent": "click",
     "lineBreak": "\n",
     "copiedResetMs": 1500,
-    "tags": {
-      "wrap": "div",
-      "card": "div",
-      "title": "div",
-      "message": "pre",
-      "hint": "div",
-      "actions": "div",
-      "button": "button"
-    },
     "classes": {
       "wrap": "studio-boot-state is-error",
       "card": "studio-boot-error-card",

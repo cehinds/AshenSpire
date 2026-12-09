@@ -4,7 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { EffectRowNode } from './effectRow.js';
@@ -15,7 +15,7 @@ import { DecorateSectionLabel } from './sectionChrome.js';
 import { CardEffectChoices } from './triggerEffectChoices.js';
 import { TriggeredEffectRows } from './triggersModel.js';
 
-const { classes, tags, attributes, effects, triggersSection } = inspector;
+const { classes, attributes, effects, triggersSection } = inspector;
 const { wordIds: effectWordIds } = effects;
 const EFFECTS_TEXT = effects.textPath;
 const NO_CARD_TEXT = effects.noCardText;
@@ -67,7 +67,7 @@ function focusTriggerBlock(triggerIndex)
 
 function triggeredEffectRowNode(row)
 {
-    const line = El(tags.div, effects.classes.triggeredRow);
+    const line = El(DomTag.Div, effects.classes.triggeredRow);
     line.dataset[attributes.trigger] = String(row.triggerIndex);
     line.title = effectsWords(effectWordIds.triggeredTip, { preview: row.previewText });
     const summaryParts = [row.name];
@@ -80,9 +80,9 @@ function triggeredEffectRowNode(row)
         ? [summary, effects.separator, row.targetText].join(effects.stepper.space)
         : summary;
     line.append(
-        El(tags.span, '', labelText),
-        El(tags.span, classes.grow),
-        El(tags.span, effects.classes.triggeredBadge, row.conditionText),
+        El(DomTag.Span, '', labelText),
+        El(DomTag.Span, classes.grow),
+        El(DomTag.Span, effects.classes.triggeredBadge, row.conditionText),
     );
     line.addEventListener(DomEvent.Click, () => focusTriggerBlock(row.triggerIndex));
     return line;
@@ -90,9 +90,9 @@ function triggeredEffectRowNode(row)
 
 function triggeredEffectsGroup(triggered)
 {
-    const group = El(tags.div, effects.classes.triggeredGroup);
+    const group = El(DomTag.Div, effects.classes.triggeredGroup);
     group.append(
-        El(tags.div, effects.classes.triggeredHead, effectsWords(effectWordIds.triggeredHead)),
+        El(DomTag.Div, effects.classes.triggeredHead, effectsWords(effectWordIds.triggeredHead)),
         ...triggered.map(triggeredEffectRowNode),
     );
     return group;

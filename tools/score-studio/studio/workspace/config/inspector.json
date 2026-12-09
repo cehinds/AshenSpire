@@ -2,14 +2,6 @@
   "$note": "The inspector's classes, ids, glyphs, views and card basics fields (studio/workspace/inspector/*.js). Words are in studioText/workspaceInspector.json.",
   "storageKey": "scoreStudio.workspace.inspector",
   "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
-  "tags": {
-    "div": "div",
-    "section": "section",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "image": "img"
-  },
   "classes": {
     "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
     "dHead": "d-head",
@@ -71,8 +63,6 @@
   },
   "attributes": {
     "$note": "Data and aria attributes the inspector sets.",
-    "ariaLabel": "aria-label",
-    "ariaPressed": "aria-pressed",
     "menu": "menu",
     "menuValue": "1",
     "field": "field",
@@ -1258,6 +1248,10 @@
         "tintAuto": "workspaceInspector.studio.art.tintAuto",
         "tintAutoFull": "workspaceInspector.studio.art.tintAutoFull",
         "tintNone": "workspaceInspector.studio.art.tintNone",
+        "color": "workspaceInspector.studio.art.color",
+        "colorDefault": "workspaceInspector.studio.art.colorDefault",
+        "colorTip": "workspaceInspector.studio.art.colorTip",
+        "colorChanged": "workspaceInspector.studio.art.colorChanged",
         "tintNoneFull": "workspaceInspector.studio.art.tintNoneFull",
         "tintTip": "workspaceInspector.studio.art.tintTip",
         "transformChanged": "workspaceInspector.studio.art.transformChanged",
@@ -1282,14 +1276,6 @@
       "stepUp": -1,
       "stepDown": 1,
       "defaultCustomHex": "#427ec7",
-      "inputTypes": {
-        "range": "range",
-        "button": "button",
-        "color": "color",
-        "file": "file",
-        "search": "search",
-        "text": "text"
-      },
       "defaultTransform": {
         "opacity": 1,
         "rotation": 0,

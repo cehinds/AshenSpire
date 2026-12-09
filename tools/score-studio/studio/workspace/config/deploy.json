@@ -9,12 +9,6 @@
     "deployPlay": "btn-deploy-play",
     "deployCaret": "btn-deploy-caret"
   },
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "input": "input",
-    "button": "button"
-  },
   "classes": {
     "$note": "Classes of the mockup's markup for F, G and H.",
     "tools": "f-tools",
@@ -43,17 +37,8 @@
     "file": "file",
     "empty": "mt"
   },
-  "types": {
-    "checkbox": "checkbox"
-  },
   "attributes": {
-    "ariaLabel": "aria-label",
     "keyData": "key"
-  },
-  "events": {
-    "click": "click",
-    "input": "input",
-    "change": "change"
   },
   "interactiveSelector": "button, input, select, label, a",
   "rowSelector": ".list-row",
@@ -65,7 +50,12 @@
   "headCustomSelector": ".custom",
   "sortFields": {
     "$note": "The sorts the Filter offers for lists, in order; the words are in workspaceDeploy.filter.sorts.",
-    "ids": ["custom", "name", "class", "kind"],
+    "ids": [
+      "custom",
+      "name",
+      "class",
+      "kind"
+    ],
     "default": "custom"
   },
   "filterDefaults": {
@@ -75,18 +65,29 @@
   },
   "kinds": {
     "$note": "The list kinds in the order the pane groups them: Studio's loadouts, then decks.",
-    "order": ["loadout", "deck"],
+    "order": [
+      "loadout",
+      "deck"
+    ],
     "deck": "deck",
     "loadout": "loadout"
   },
   "defaultModes": {
     "$note": "Deploy modes the mode picker offers until the server's route table names its own.",
-    "ids": ["replaceStarting", "addToPool", "overrideRewards"],
+    "ids": [
+      "replaceStarting",
+      "addToPool",
+      "overrideRewards"
+    ],
     "default": "replaceStarting"
   },
   "defaultStrategies": {
     "$note": "Merge strategies the deploy menu offers until the server's route table names its own.",
-    "ids": ["lastWins", "orderedStack", "singleReplace"]
+    "ids": [
+      "lastWins",
+      "orderedStack",
+      "singleReplace"
+    ]
   },
   "step": {
     "$note": "How far a row moves in the deploy order.",

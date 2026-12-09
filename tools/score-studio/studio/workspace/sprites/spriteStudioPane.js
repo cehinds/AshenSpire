@@ -8,7 +8,12 @@
 //   Pre-Save Contract Check, Code links, and Live JSON.
 import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { RevealPane } from '../hosted/revealPane.js';
@@ -68,9 +73,6 @@ const {
     shortcuts,
     diff: diffCfg,
     dragMime,
-    events,
-    tags,
-    inputTypes,
     attributes,
     classes,
     glyphs,
@@ -113,8 +115,8 @@ function actorsOf()
 
 function btn(label, className, onClick, title = strings.empty)
 {
-    const node = El(tags.button, className, label);
-    node.type = inputTypes.button;
+    const node = El(DomTag.Button, className, label);
+    node.type = InputType.button;
     if (title)
     {
         node.title = title;
@@ -161,37 +163,37 @@ function schedulePlayback(state, frames)
 function openDiffDialog(actorId)
 {
     const rows = SpriteStudioDiff();
-    const dlg = El(tags.dialog, classes.diffDialog);
-    const head = El(tags.div, classes.panelHead);
+    const dlg = El(DomTag.Dialog, classes.diffDialog);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(dKeys.title)),
+        El(DomTag.Span, classes.panelTitle, textOf(dKeys.title)),
         btn(textOf(dKeys.close), classes.btn, () =>
         {
             dlg.close();
             dlg.remove();
         }),
     );
-    const list = El(tags.div, classes.diffList);
+    const list = El(DomTag.Div, classes.diffList);
     if (!rows.length)
     {
-        list.append(El(tags.div, classes.muted, textOf(dKeys.empty)));
+        list.append(El(DomTag.Div, classes.muted, textOf(dKeys.empty)));
     }
     else
     {
         for (const row of rows)
         {
-            const line = El(tags.div, classes.diffRow);
+            const line = El(DomTag.Div, classes.diffRow);
             line.classList.toggle(classes.diffAdded, row.kind === diffCfg.added);
             line.classList.toggle(classes.diffRemoved, row.kind === diffCfg.removed);
             line.classList.toggle(classes.diffChanged, row.kind === diffCfg.changed);
             line.append(
-                El(tags.span, classes.badgeAccent, row.kind),
-                El(tags.span, classes.galleryName, row.path),
+                El(DomTag.Span, classes.badgeAccent, row.kind),
+                El(DomTag.Span, classes.galleryName, row.path),
             );
             list.append(line);
         }
     }
-    const foot = El(tags.div, classes.toolbarGroup);
+    const foot = El(DomTag.Div, classes.toolbarGroup);
     foot.append(
         btn(textOf(dKeys.saveNow), classes.primaryBtn, async () =>
         {
@@ -217,7 +219,7 @@ function openDiffDialog(actorId)
 
 function buildToolbar(state, actorInfo)
 {
-    const bar = El(tags.div, classes.toolbar);
+    const bar = El(DomTag.Div, classes.toolbar);
     const picker = SearchablePicker({
         placeholder: textOf(tbKeys.actorPlaceholder),
         ariaLabel: textOf(tbKeys.actorLabel),
@@ -235,7 +237,7 @@ function buildToolbar(state, actorInfo)
             }
         },
     });
-    const viewPills = El(tags.div, classes.pills);
+    const viewPills = El(DomTag.Div, classes.pills);
     const stageBtn = btn(textOf(tbKeys.stageView), classes.pillBtn, () =>
     {
         PatchSpriteUi({ viewMode: viewModes.stage });
@@ -250,19 +252,19 @@ function buildToolbar(state, actorInfo)
     lineupBtn.classList.toggle(classes.active, state.viewMode === viewModes.lineup);
     viewPills.append(stageBtn, lineupBtn);
 
-    const toggleWrap = El(tags.label, classes.toggleLabel);
+    const toggleWrap = El(DomTag.Label, classes.toggleLabel);
     toggleWrap.title = textOf(tbKeys.paintedTip);
-    const check = El(tags.input, strings.empty);
-    check.type = inputTypes.checkbox;
+    const check = El(DomTag.Input, strings.empty);
+    check.type = InputType.checkbox;
     check.checked = Boolean(state.usePaintedEquipment);
     check.addEventListener(DomEvent.Change, () =>
     {
         PatchSpriteUi({ usePaintedEquipment: check.checked });
         PushSpriteRigLive();
     });
-    toggleWrap.append(check, El(tags.span, strings.empty, textOf(tbKeys.paintedToggle)));
+    toggleWrap.append(check, El(DomTag.Span, strings.empty, textOf(tbKeys.paintedToggle)));
 
-    const tools = El(tags.div, classes.toolbarGroup);
+    const tools = El(DomTag.Div, classes.toolbarGroup);
     const diffCount = SpriteStudioDiff().length;
     if (diffCount > ZERO)
     {
@@ -336,12 +338,12 @@ function buildToolbar(state, actorInfo)
 
 function buildGalleryCard(item)
 {
-    const card = El(tags.div, classes.galleryCard);
+    const card = El(DomTag.Div, classes.galleryCard);
     if (item.file)
     {
         card.dataset[attributes.spriteFile] = item.file;
         card.draggable = true;
-        card.addEventListener(events.dragStart, (event) =>
+        card.addEventListener(DomEvent.DragStart, (event) =>
         {
             event.dataTransfer?.setData(dragMime.sprite, JSON.stringify({
                 file: item.file,
@@ -359,49 +361,49 @@ function buildGalleryCard(item)
             SelectSpriteActor(item.actorId, item.groupId || strings.empty);
         }
     });
-    const thumb = El(tags.div, classes.galleryThumb);
+    const thumb = El(DomTag.Div, classes.galleryThumb);
     if (item.file)
     {
-        const img = El(tags.img, strings.empty);
+        const img = El(DomTag.Image, strings.empty);
         img.src = item.file;
         img.alt = item.label;
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = true;
         });
         thumb.append(img);
     }
-    const badges = El(tags.div, classes.galleryBadges);
-    badges.append(El(tags.span, classes.badgeAccent, textOf(gKeys.badges[item.kind])));
+    const badges = El(DomTag.Div, classes.galleryBadges);
+    badges.append(El(DomTag.Span, classes.badgeAccent, textOf(gKeys.badges[item.kind])));
     if (item.classId)
     {
-        badges.append(El(tags.span, classes.badge, item.classId));
+        badges.append(El(DomTag.Span, classes.badge, item.classId));
     }
     if (item.count)
     {
         const key = item.kind === galleryKinds.triggers
             ? gKeys.badges.actorsCount
             : gKeys.badges.framesCount;
-        badges.append(El(tags.span, classes.badge, textOf(key, { count: item.count })));
+        badges.append(El(DomTag.Span, classes.badge, textOf(key, { count: item.count })));
     }
-    card.append(thumb, El(tags.div, classes.galleryName, item.label), badges);
+    card.append(thumb, El(DomTag.Div, classes.galleryName, item.label), badges);
     return card;
 }
 
 function buildGalleryColumn(state)
 {
-    const col = El(tags.div, classes.colLeft);
+    const col = El(DomTag.Div, classes.colLeft);
     const items = FilterSpriteCatalog(catalogOf(), {
         mode: state.galleryMode,
         classId: state.galleryClass,
         query: state.galleryQuery,
     });
-    const head = El(tags.div, classes.panelHead);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(gKeys.title)),
-        El(tags.span, classes.panelMeta, textOf(gKeys.count, { count: items.length })),
+        El(DomTag.Span, classes.panelTitle, textOf(gKeys.title)),
+        El(DomTag.Span, classes.panelMeta, textOf(gKeys.count, { count: items.length })),
     );
-    const pills = El(tags.div, classes.pills);
+    const pills = El(DomTag.Div, classes.pills);
     for (const mode of galleryModes)
     {
         const pBtn = btn(textOf(gKeys.modes[mode]), classes.pillBtn, () =>
@@ -412,13 +414,13 @@ function buildGalleryColumn(state)
         pBtn.classList.toggle(classes.active, state.galleryMode === mode);
         pills.append(pBtn);
     }
-    const searchRow = El(tags.div, classes.searchRow);
-    const search = El(tags.input, classes.input);
-    search.type = inputTypes.text;
+    const searchRow = El(DomTag.Div, classes.searchRow);
+    const search = El(DomTag.Input, classes.input);
+    search.type = InputType.text;
     search.placeholder = textOf(gKeys.searchPlaceholder);
     search.value = state.galleryQuery;
     search.addEventListener(DomEvent.Input, () => PatchSpriteUi({ galleryQuery: search.value }));
-    const clsSelect = El(tags.select, classes.select);
+    const clsSelect = El(DomTag.Select, classes.select);
     const clsOpts = [
         { value: strings.empty, label: textOf(gKeys.allClasses) },
         ...(classesData ?? []).map((cls) => ({ value: cls.id, label: cls.name || cls.id })),
@@ -426,29 +428,33 @@ function buildGalleryColumn(state)
     ];
     for (const optItem of clsOpts)
     {
-        const opt = El(tags.option, strings.empty, optItem.label);
+        const opt = El(DomTag.Option, strings.empty, optItem.label);
         opt.value = optItem.value;
         opt.selected = optItem.value === state.galleryClass;
         clsSelect.append(opt);
     }
-    clsSelect.addEventListener(DomEvent.Change, () => PatchSpriteUi({ galleryClass: clsSelect.value }));
+    clsSelect.addEventListener(
+        DomEvent.Change,
+        () => PatchSpriteUi({ galleryClass: clsSelect.value }),
+    );
     searchRow.append(search, clsSelect);
-    const grid = El(tags.div, classes.galleryGrid);
+    const grid = El(DomTag.Div, classes.galleryGrid);
     if (!items.length)
     {
-        grid.append(El(tags.div, classes.muted, textOf(gKeys.empty)));
+        grid.append(El(DomTag.Div, classes.muted, textOf(gKeys.empty)));
     }
     else
     {
         items.forEach((item) => grid.append(buildGalleryCard(item)));
     }
-    col.append(head, pills, searchRow, El(tags.div, classes.panelMeta, textOf(gKeys.dragHint)), grid);
+    const dragHint = El(DomTag.Div, classes.panelMeta, textOf(gKeys.dragHint));
+    col.append(head, pills, searchRow, dragHint, grid);
     return col;
 }
 
 function buildStageColumn(state, actorInfo, rig, groupId, group)
 {
-    const col = El(tags.div, classes.colCenter);
+    const col = El(DomTag.Div, classes.colCenter);
     if (state.viewMode === viewModes.lineup)
     {
         stopPlayback();
@@ -496,19 +502,23 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         textOf(stKeys.totalMsReadout, { ms: totalMs }),
     ].join(separators.comma);
 
-    const metaEl = El(tags.span, classes.panelMeta, formatMeta(rig.anchorX, rig.anchorY, poseRatio));
-    const caliperBadge = El(tags.span, classes.badgeGood, textOf(stKeys.caliperMatch, {
+    const metaEl = El(
+        DomTag.Span,
+        classes.panelMeta,
+        formatMeta(rig.anchorX, rig.anchorY, poseRatio),
+    );
+    const caliperBadge = El(DomTag.Span, classes.badgeGood, textOf(stKeys.caliperMatch, {
         ratio: ONE.toFixed(limits.scaleDecimals),
     }));
-    const head = El(tags.div, classes.panelHead);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(stKeys.title)),
+        El(DomTag.Span, classes.panelTitle, textOf(stKeys.title)),
         caliperBadge,
         metaEl,
     );
     const opponentActor = actorsOf().find((item) => item.id === strings.defaultOpponentId)
         ?? actorsOf().find((item) => item.isEnemy && item.id !== state.actorId);
-    const stageWrap = El(tags.div, classes.stageWrap);
+    const stageWrap = El(DomTag.Div, classes.stageWrap);
     const canvasStage = CreateSpriteStudioCanvas({
         missingLabel: textOf(stKeys.missingFrame),
         onAnchorPreview: (nextX, nextY) =>
@@ -565,9 +575,9 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
     });
     stageWrap.append(
         canvasStage.node,
-        El(tags.div, classes.stageHud, textOf(stKeys.dragAnchorHint)),
+        El(DomTag.Div, classes.stageHud, textOf(stKeys.dragAnchorHint)),
     );
-    const layerBar = El(tags.div, classes.layerBar);
+    const layerBar = El(DomTag.Div, classes.layerBar);
     for (const key of layerKeys)
     {
         const lBtn = btn(textOf(stKeys.layers[key]), classes.pillBtn, () =>
@@ -583,7 +593,7 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         lBtn.classList.toggle(classes.active, Boolean(state.layers[key]));
         layerBar.append(lBtn);
     }
-    const controls = El(tags.div, classes.stageControls);
+    const controls = El(DomTag.Div, classes.stageControls);
     const playBtn = btn(
         state.playing
             ? glyphs.pause
@@ -636,11 +646,11 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
         },
         textOf(stKeys.autoGroundTip),
     );
-    const readout = El(tags.span, classes.panelMeta, textOf(stKeys.frameReadout, {
+    const readout = El(DomTag.Span, classes.panelMeta, textOf(stKeys.frameReadout, {
         current: frames.length ? state.frameIndex + ONE : ZERO,
         total: frames.length,
     }));
-    const speedPills = El(tags.div, classes.pills);
+    const speedPills = El(DomTag.Div, classes.pills);
     for (const spd of playbackSpeeds)
     {
         const sBtn = btn([spd, strings.xSuffix].join(strings.empty), classes.pillBtn, () =>
@@ -665,21 +675,21 @@ function buildStageColumn(state, actorInfo, rig, groupId, group)
 
 function buildRangeControl(labelText, value, min, max, step, onChange)
 {
-    const wrap = El(tags.div, classes.field);
-    const row = El(tags.div, classes.rangeRow);
-    const slider = El(tags.input, strings.empty);
-    slider.type = inputTypes.range;
+    const wrap = El(DomTag.Div, classes.field);
+    const row = El(DomTag.Div, classes.rangeRow);
+    const slider = El(DomTag.Input, strings.empty);
+    slider.type = InputType.range;
     slider.min = String(min);
     slider.max = String(max);
     slider.step = String(step);
     slider.value = String(value);
-    const num = El(tags.input, classes.input);
-    num.type = inputTypes.number;
+    const num = El(DomTag.Input, classes.input);
+    num.type = InputType.number;
     num.min = String(min);
     num.max = String(max);
     num.step = String(step);
     num.value = String(value);
-    num.setAttribute(attributes.ariaLabel, labelText);
+    num.setAttribute(DomAttr.ariaLabel, labelText);
     const commit = (raw) =>
     {
         const parsed = Number(raw);
@@ -691,16 +701,16 @@ function buildRangeControl(labelText, value, min, max, step, onChange)
     slider.addEventListener(DomEvent.Input, () => commit(slider.value));
     num.addEventListener(DomEvent.Change, () => commit(num.value));
     row.append(slider, num);
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), row);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), row);
     return wrap;
 }
 
 function buildGroupsBlock(state, actorInfo, rig, groupId, group)
 {
-    const block = El(tags.div, classes.inspectorBlock);
-    const head = El(tags.div, classes.panelHead);
+    const block = El(DomTag.Div, classes.inspectorBlock);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(iKeys.groupsTitle)),
+        El(DomTag.Span, classes.panelTitle, textOf(iKeys.groupsTitle)),
         btn(textOf(iKeys.newGroup), classes.btn, () =>
         {
             const count = Object.keys(rig.groups ?? {}).length + ONE;
@@ -734,7 +744,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
             });
         }),
     );
-    const list = El(tags.div, classes.groupList);
+    const list = El(DomTag.Div, classes.groupList);
     for (const [id, entry] of Object.entries(rig.groups ?? {}))
     {
         const gBtn = btn(entry.label || id, classes.groupRow, () =>
@@ -752,9 +762,9 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
     block.append(head, list);
     if (group)
     {
-        const nameField = El(tags.div, classes.field);
-        const nameInput = El(tags.input, classes.input);
-        nameInput.type = inputTypes.text;
+        const nameField = El(DomTag.Div, classes.field);
+        const nameInput = El(DomTag.Input, classes.input);
+        nameInput.type = InputType.text;
         nameInput.value = group.label || groupId;
         nameInput.addEventListener(DomEvent.Change, () =>
         {
@@ -766,9 +776,10 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 }
             });
         });
-        nameField.append(El(tags.label, classes.fieldLabel, textOf(iKeys.groupNameLabel)), nameInput);
+        const nameLabel = El(DomTag.Label, classes.fieldLabel, textOf(iKeys.groupNameLabel));
+        nameField.append(nameLabel, nameInput);
 
-        const poseGrid = El(tags.div, classes.presetGrid);
+        const poseGrid = El(DomTag.Div, classes.presetGrid);
         for (const preset of posePresets)
         {
             const pBtn = btn(
@@ -793,10 +804,10 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
             poseGrid.append(pBtn);
         }
 
-        const lockWrap = El(tags.label, classes.toggleLabel);
+        const lockWrap = El(DomTag.Label, classes.toggleLabel);
         lockWrap.title = textOf(iKeys.lockIdlePixelTip);
-        const lockCheck = El(tags.input, strings.empty);
-        lockCheck.type = inputTypes.checkbox;
+        const lockCheck = El(DomTag.Input, strings.empty);
+        lockCheck.type = InputType.checkbox;
         lockCheck.checked = Boolean(group.lockIdlePixelScale);
         lockCheck.addEventListener(DomEvent.Change, () =>
         {
@@ -808,9 +819,9 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 }
             });
         });
-        lockWrap.append(lockCheck, El(tags.span, strings.empty, textOf(iKeys.lockIdlePixel)));
+        lockWrap.append(lockCheck, El(DomTag.Span, strings.empty, textOf(iKeys.lockIdlePixel)));
 
-        const trigWrap = El(tags.div, classes.triggerGrid);
+        const trigWrap = El(DomTag.Div, classes.triggerGrid);
         for (const trig of triggers)
         {
             const on = (group.triggers ?? []).includes(trig);
@@ -845,7 +856,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
         }
         block.append(
             nameField,
-            El(tags.div, classes.fieldLabel, textOf(iKeys.poseTitle)),
+            El(DomTag.Div, classes.fieldLabel, textOf(iKeys.poseTitle)),
             poseGrid,
             buildRangeControl(
                 textOf(iKeys.poseScale),
@@ -865,7 +876,7 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
                 },
             ),
             lockWrap,
-            El(tags.div, classes.fieldLabel, textOf(iKeys.triggersTitle)),
+            El(DomTag.Div, classes.fieldLabel, textOf(iKeys.triggersTitle)),
             trigWrap,
         );
     }
@@ -874,14 +885,14 @@ function buildGroupsBlock(state, actorInfo, rig, groupId, group)
 
 function buildInspectorColumn(state, actorInfo, rig, groupId, group)
 {
-    const col = El(tags.div, classes.colRight);
+    const col = El(DomTag.Div, classes.colRight);
     const inheritInfo = ActorInheritanceInfo(state.actorId, actorInfo?.classId);
-    const rigBlock = El(tags.div, classes.inspectorBlock);
-    const rigHead = El(tags.div, classes.panelHead);
+    const rigBlock = El(DomTag.Div, classes.inspectorBlock);
+    const rigHead = El(DomTag.Div, classes.panelHead);
     rigHead.append(
-        El(tags.span, classes.panelTitle, textOf(iKeys.rigTitle)),
+        El(DomTag.Span, classes.panelTitle, textOf(iKeys.rigTitle)),
         El(
-            tags.span,
+            DomTag.Span,
             inheritInfo.hasClassDefault && !inheritInfo.hasActorOverride
                 ? classes.badgeAccent
                 : classes.badge,
@@ -952,9 +963,9 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
     const activeFrame = group?.frames?.[state.frameIndex] ?? null;
     if (activeFrame)
     {
-        const frameBlock = El(tags.div, classes.inspectorBlock);
+        const frameBlock = El(DomTag.Div, classes.inspectorBlock);
         frameBlock.append(
-            El(tags.div, classes.panelTitle, textOf(iKeys.frameAdjustTitle)),
+            El(DomTag.Div, classes.panelTitle, textOf(iKeys.frameAdjustTitle)),
             buildRangeControl(
                 textOf(iKeys.frameScale),
                 Number(activeFrame.scale) || defaults.frameScale,
@@ -1017,13 +1028,13 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
         col.append(buildGroupsBlock(state, actorInfo, rig, groupId, group), rigBlock);
     }
 
-    const valBlock = El(tags.div, classes.inspectorBlock);
-    valBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.validationTitle)));
+    const valBlock = El(DomTag.Div, classes.inspectorBlock);
+    valBlock.append(El(DomTag.Div, classes.panelTitle, textOf(iKeys.validationTitle)));
     const issues = SpriteStudioValidationIssues();
-    const valList = El(tags.div, classes.validationList);
+    const valList = El(DomTag.Div, classes.validationList);
     if (!issues.length)
     {
-        valList.append(El(tags.span, classes.badgeGood, textOf(iKeys.validationClean)));
+        valList.append(El(DomTag.Span, classes.badgeGood, textOf(iKeys.validationClean)));
     }
     else
     {
@@ -1035,14 +1046,14 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
                 group: issue.groupId || strings.empty,
                 value: issue.value ?? ZERO,
             });
-            valList.append(El(tags.span, classes.badgeWarn, msg));
+            valList.append(El(DomTag.Span, classes.badgeWarn, msg));
         }
     }
     valBlock.append(valList);
 
-    const linksBlock = El(tags.div, classes.inspectorBlock);
-    linksBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.sourceLinksTitle)));
-    const linkRow = El(tags.div, classes.pills);
+    const linksBlock = El(DomTag.Div, classes.inspectorBlock);
+    linksBlock.append(El(DomTag.Div, classes.panelTitle, textOf(iKeys.sourceLinksTitle)));
+    const linkRow = El(DomTag.Div, classes.pills);
     linkRow.append(
         btn(textOf(iKeys.openOverrides), classes.btn, () => OpenCodeLocation({ file: codeFiles.overrides })),
         btn(textOf(iKeys.openRules), classes.btn, () => OpenCodeLocation({ file: codeFiles.rules })),
@@ -1051,11 +1062,11 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
         btn(textOf(iKeys.openDefeated), classes.btn, () => OpenCodeLocation({ file: codeFiles.defeatedArt })),
     );
     linksBlock.append(linkRow);
-    const jsonBlock = El(tags.div, classes.inspectorBlock);
+    const jsonBlock = El(DomTag.Div, classes.inspectorBlock);
     jsonBlock.append(
-        El(tags.div, classes.panelTitle, textOf(iKeys.liveJsonTitle)),
+        El(DomTag.Div, classes.panelTitle, textOf(iKeys.liveJsonTitle)),
         El(
-            tags.pre,
+            DomTag.Pre,
             classes.jsonPre,
             JSON.stringify(CurrentSpriteRigTable(), null, limits.jsonIndent),
         ),
@@ -1066,8 +1077,8 @@ function buildInspectorColumn(state, actorInfo, rig, groupId, group)
 
 function wireKeyboardShortcuts(root, state, frames)
 {
-    root.setAttribute(attributes.tabIndex, strings.zeroTabIndex);
-    root.addEventListener(events.keyDown, (event) =>
+    root.setAttribute(DomAttr.tabIndex, strings.zeroTabIndex);
+    root.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (shortcuts.ignoreTags.includes(event.target?.tagName))
         {
@@ -1137,8 +1148,8 @@ function redraw()
     const state = SpriteStudioState();
     const actorInfo = actorsOf().find((item) => item.id === state.actorId) ?? actorsOf()[ZERO];
     const { rig, groupId, group } = ActiveSpriteGroup(actorInfo?.classId);
-    const root = El(tags.div, classes.root);
-    const workspace = El(tags.div, classes.workspace);
+    const root = El(DomTag.Div, classes.root);
+    const workspace = El(DomTag.Div, classes.workspace);
     workspace.append(
         buildGalleryColumn(state),
         buildStageColumn(state, actorInfo, rig, groupId, group),

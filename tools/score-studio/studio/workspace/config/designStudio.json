@@ -65,21 +65,6 @@
     "matchValue": "matchValue",
     "assetId": "assetId"
   },
-  "tags": {
-    "div": "div",
-    "input": "input",
-    "label": "label"
-  },
-  "inputTypes": {
-    "button": "button",
-    "checkbox": "checkbox",
-    "text": "text",
-    "color": "color",
-    "number": "number"
-  },
-  "domEvents": {
-    "error": "error"
-  },
   "cssValues": {
     "absolute": "absolute",
     "contain": "contain",

@@ -2,7 +2,10 @@
 import setupConfig from './playSetup.json' with { type: 'json' };
 import studioConfig from './fightSetupStudio.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+} from './kit/dom.js';
 import { RefreshKnownSetups } from './fightSetupStore.js';
 import { WireFightSetupImportExport } from './fightSetupImportExport.js';
 import { OpenGameRules } from './gameRulesHost.js';
@@ -12,12 +15,12 @@ import {
     KnownSetups,
 } from './playSetup.js';
 
-const { words: wordKeys, tags, textRoot } = studioConfig;
+const { words: wordKeys, textRoot } = studioConfig;
 const NO_SETUPS = [];
 
 function option(value, label)
 {
-    const element = document.createElement(tags.option);
+    const element = document.createElement(DomTag.Option);
     element.value = value;
     element.textContent = label;
     return element;

@@ -2,14 +2,13 @@
 // message, repeat count, Copy), and a long stack folded under it until the row is pressed.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { LineMemberText, LineText } from './outputLog.js';
 import { CopyToClipboard } from './outputClipboard.js';
 import { OpenCauseMenu, ShowCauseChain } from '../../playDebug/playDebugCauses.js';
 
 const { output, classes } = hosted;
-const { tags } = output;
 const TEXT_ROOT = 'workspaceHosted.output';
 const FIRST_COUNT = 1;
 const FIRST_LINE = 0;
@@ -33,7 +32,7 @@ function stampOf(line)
 
 function copyButton(line)
 {
-    const button = El(tags.button, classes.ctlGhost, words('copyLine'));
+    const button = El(DomTag.Button, classes.ctlGhost, words('copyLine'));
     button.title = words('copyLineTip');
     button.addEventListener(DomEvent.Click, async (event) =>
     {
@@ -53,7 +52,7 @@ function foldedStack(line, unfolded)
     const shown = unfolded
         ? stackLines
         : stackLines.slice(FIRST_LINE, output.stack.foldLines);
-    const stack = El(tags.pre, output.classes.stack, shown.join(output.stack.lineBreak));
+    const stack = El(DomTag.Pre, output.classes.stack, shown.join(output.stack.lineBreak));
     applyStyle(stack, output.stackStyle);
     return stack;
 }
@@ -73,7 +72,7 @@ function isGroup(line)
 function foldButton(line, unfolded, toggle)
 {
     const button = El(
-        tags.button,
+        DomTag.Button,
         classes.ctlGhost,
         unfolded
             ? output.glyphs.unfolded
@@ -88,7 +87,7 @@ function foldButton(line, unfolded, toggle)
 
 function causeButton(cause)
 {
-    const button = El(tags.button, `${classes.ctlGhost} ${output.classes.cause}`, cause.text);
+    const button = El(DomTag.Button, `${classes.ctlGhost} ${output.classes.cause}`, cause.text);
     button.title = words('causeTip');
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -101,18 +100,18 @@ function causeButton(cause)
 function rowFor(line, unfolded, toggle)
 {
     const levelClass = output.levelClass[line.level] ?? line.level;
-    const row = El(tags.div, `${output.classes.line} ${classes.levelPrefix}${levelClass}`);
+    const row = El(DomTag.Div, `${output.classes.line} ${classes.levelPrefix}${levelClass}`);
     row.dataset[output.dataLineId] = line.id;
-    const message = El(tags.span, classes.resultText, line.message);
+    const message = El(DomTag.Span, classes.resultText, line.message);
     message.title = line.message;
     row.append(
-        El(tags.span, classes.resultFile, stampOf(line)),
-        El(tags.span, classes.resultFile, words(`sources.${line.source}`)),
+        El(DomTag.Span, classes.resultFile, stampOf(line)),
+        El(DomTag.Span, classes.resultFile, words(`sources.${line.source}`)),
         message,
     );
     if (line.count > FIRST_COUNT)
     {
-        row.append(El(tags.span, classes.resultFile, words('copyFormat.repeat', line)));
+        row.append(El(DomTag.Span, classes.resultFile, words('copyFormat.repeat', line)));
     }
     if (line.cause?.parentLine)
     {
@@ -133,7 +132,7 @@ function rowFor(line, unfolded, toggle)
 function membersNode(line)
 {
     const names = line.members.map((member) => LineMemberText(member));
-    const list = El(tags.pre, output.classes.stack, names.join(output.stack.lineBreak));
+    const list = El(DomTag.Pre, output.classes.stack, names.join(output.stack.lineBreak));
     applyStyle(list, output.stackStyle);
     return list;
 }
@@ -144,7 +143,7 @@ export function LineNodes(line, unfolded, toggle)
     const nodes = [rowFor(line, unfolded, toggle)];
     if (line.detail && unfolded)
     {
-        const detail = El(tags.pre, output.classes.stack, line.detail);
+        const detail = El(DomTag.Pre, output.classes.stack, line.detail);
         applyStyle(detail, output.stackStyle);
         nodes.push(detail);
     }

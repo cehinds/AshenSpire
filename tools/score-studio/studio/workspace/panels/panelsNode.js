@@ -2,7 +2,7 @@
 // stacks, splits and tab groups. Draws from the panels; never changes them.
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ToggleNodeFold } from './panelsActions.js';
 import {
@@ -31,12 +31,10 @@ import { DocTabs } from './panelsTabs.js';
 
 const {
     classes,
-    tags,
     dataKeys,
     selectors,
     glyphs,
-    ids,
-} = render;
+    ids } = render;
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
 const SCROLL_AS_ONE = new Set(PaneConfig.scrollAsOneStacks);
 const HEADLESS = new Set(render.headless);
@@ -82,7 +80,7 @@ export function BindPaneTitle(title, id)
     {
         title.append(PanePin(id));
     }
-    title.addEventListener(render.events.contextMenu, (event) =>
+    title.addEventListener(DomEvent.ContextMenu, (event) =>
     {
         if (event.target.closest(selectors.editable))
         {
@@ -96,24 +94,24 @@ export function BindPaneTitle(title, id)
 
 function nodeHeadParts(panels, id)
 {
-    const lead = El(tags.span, classes.group);
-    const title = El(tags.span, classes.nodeTitle, TitleOf(panels, id));
-    lead.append(El(tags.span, classes.grip, glyphs.grip), title);
+    const lead = El(DomTag.Span, classes.group);
+    const title = El(DomTag.Span, classes.nodeTitle, TitleOf(panels, id));
+    lead.append(El(DomTag.Span, classes.grip, glyphs.grip), title);
     if (id === render.propsId)
     {
         title.hidden = true;
     }
-    const custom = El(tags.div, classes.custom);
+    const custom = El(DomTag.Div, classes.custom);
     if (KindOfSection(id))
     {
-        custom.append(El(tags.span, classes.countMuted, EMPTY_COUNT));
+        custom.append(El(DomTag.Span, classes.countMuted, EMPTY_COUNT));
     }
     return { lead, custom };
 }
 
 function renderNodeHead(panels, id)
 {
-    const head = El(tags.div, classes.nodeHead);
+    const head = El(DomTag.Div, classes.nodeHead);
     head.title = tip('nodeHead');
     const { lead, custom } = nodeHeadParts(panels, id);
     head.append(lead, custom);
@@ -160,13 +158,13 @@ function stackBody(panels, body, id)
     AppendNodes(body, children);
     if (!children.length)
     {
-        body.append(El(tags.div, classes.emptyDrop, StudioText(EMPTY_DROP_KEY)));
+        body.append(El(DomTag.Div, classes.emptyDrop, StudioText(EMPTY_DROP_KEY)));
     }
 }
 
 function paneBody(panels, id, folded)
 {
-    const body = El(tags.div, classes.nodeBody);
+    const body = El(DomTag.Div, classes.nodeBody);
     body.hidden = folded;
     if (panels.tree[id])
     {
@@ -186,7 +184,7 @@ function flexStyle(panels, id, folded)
 
 function renderPaneNode(panels, id)
 {
-    const node = El(tags.section, classes.node);
+    const node = El(DomTag.Section, classes.node);
     node.dataset[dataKeys.node] = id;
     const folded = IsNodeFolded(id);
     const head = HEADLESS.has(id)
@@ -206,7 +204,7 @@ function renderSplit(panels, id)
 {
     const axis = SplitAxis(panels, id);
     const splitClasses = [classes.node, classes.splitNode, `${classes.axisPrefix}${axis}`];
-    const node = El(tags.section, splitClasses.join(' '));
+    const node = El(DomTag.Section, splitClasses.join(' '));
     node.dataset[dataKeys.node] = id;
     AppendNodes(node, MembersOf(panels, id));
     node.style.flex = `${FlexOf(panels, id)}${render.flexShareSuffix}`;
@@ -216,7 +214,7 @@ function renderSplit(panels, id)
 
 function renderTabGroup(panels, group)
 {
-    const node = El(tags.section, `${classes.node} ${classes.tabGroupNode}`);
+    const node = El(DomTag.Section, `${classes.node} ${classes.tabGroupNode}`);
     node.dataset[dataKeys.node] = group;
     const inner = RenderNode(ActiveTabOf(panels, group));
     if (inner)
@@ -232,11 +230,11 @@ function renderTabGroup(panels, group)
 
 function renderCardSection(panels, id)
 {
-    const node = El(tags.section, `${classes.node} ${classes.eSection}`);
+    const node = El(DomTag.Section, `${classes.node} ${classes.eSection}`);
     node.dataset[dataKeys.node] = id;
-    const rows = El(tags.div, classes.sectionRows);
-    const label = El(tags.div, classes.sectionLabel);
-    label.append(El(tags.span, '', TitleOf(panels, id)));
+    const rows = El(DomTag.Div, classes.sectionRows);
+    const label = El(DomTag.Div, classes.sectionLabel);
+    label.append(El(DomTag.Span, '', TitleOf(panels, id)));
     label.title = tip('sectionLabel');
     BindPaneTitle(label, id);
     rows.append(label);

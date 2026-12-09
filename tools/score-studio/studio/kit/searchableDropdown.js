@@ -1,13 +1,16 @@
 // Reusable searchable dropdown kit: supports single or multi-select, Outlook-style hover
 // checkboxes, Select all, removable chips with overflow count, and a configurable hover tooltip.
 import defaultConfig from './searchableDropdown.json' with { type: 'json' };
-import { DomEvent, KeyName } from './dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from './dom.js';
 import { CreateHoverTooltip } from './hoverTooltip.js';
 
-const {
-    events: PointerEventName,
-    chipOverflowSeparator: CHIP_OVERFLOW_SEPARATOR,
-} = defaultConfig.dom;
+const { chipOverflowSeparator: CHIP_OVERFLOW_SEPARATOR } = defaultConfig.dom;
 const NO_ACTIVE_INDEX = -1;
 const NEXT_STEP = 1;
 const PREVIOUS_STEP = -1;
@@ -72,17 +75,17 @@ function buildSelectAllRow(
     onToggleAll,
 )
 {
-    const { tags, input, classes } = config;
-    const row = makeNode(doc, tags.label, classes.selectAll);
-    const checkbox = doc.createElement(tags.input);
-    checkbox.type = input.checkboxType;
+    const { classes } = config;
+    const row = makeNode(doc, DomTag.Label, classes.selectAll);
+    const checkbox = doc.createElement(DomTag.Input);
+    checkbox.type = InputType.checkbox;
     const checkedCount = enabledMatches.filter(item => selectedIds.has(item.id)).length;
     checkbox.checked = checkedCount === enabledMatches.length;
     checkbox.indeterminate = checkedCount > 0 && checkedCount < enabledMatches.length;
     checkbox.addEventListener(DomEvent.Change, () => onToggleAll(checkbox.checked));
     row.append(
         checkbox,
-        makeNode(doc, tags.span, '', texts.selectAll || ''),
+        makeNode(doc, DomTag.Span, '', texts.selectAll || ''),
     );
     return row;
 }
@@ -95,7 +98,7 @@ function markDisabled(option, config)
         option.disabled = true;
         return;
     }
-    option.setAttribute(aria.disabled, aria.flagOn);
+    option.setAttribute(DomAttr.ariaDisabled, aria.flagOn);
 }
 
 function buildOptionName(
@@ -105,21 +108,21 @@ function buildOptionName(
     selected,
 )
 {
-    const { tags, input, behavior, classes } = config;
-    const nameWrap = makeNode(doc, tags.span, classes.optionName);
+    const { behavior, classes } = config;
+    const nameWrap = makeNode(doc, DomTag.Span, classes.optionName);
     if (behavior.multiSelect)
     {
-        const checkbox = doc.createElement(tags.input);
-        checkbox.type = input.checkboxType;
+        const checkbox = doc.createElement(DomTag.Input);
+        checkbox.type = InputType.checkbox;
         checkbox.className = classes.check;
         checkbox.checked = selected;
         checkbox.tabIndex = NO_ACTIVE_INDEX;
         nameWrap.append(checkbox);
     }
-    nameWrap.append(makeNode(doc, tags.span, '', item.label));
+    nameWrap.append(makeNode(doc, DomTag.Span, '', item.label));
     if (item.badge)
     {
-        nameWrap.append(makeNode(doc, tags.span, classes.badge, item.badge));
+        nameWrap.append(makeNode(doc, DomTag.Span, classes.badge, item.badge));
     }
     return nameWrap;
 }
@@ -130,8 +133,8 @@ function bindOption(
     handlers,
 )
 {
-    option.addEventListener(PointerEventName.enter, () => handlers.onHover(item, option));
-    option.addEventListener(PointerEventName.leave, handlers.onLeave);
+    option.addEventListener(DomEvent.PointerEnter, () => handlers.onHover(item, option));
+    option.addEventListener(DomEvent.PointerLeave, handlers.onLeave);
     option.addEventListener(DomEvent.Focus, () => handlers.onHover(item, option));
     option.addEventListener(DomEvent.Click, () => handlers.onPick(item));
 }
@@ -144,10 +147,10 @@ function buildOptionNode(
     handlers,
 )
 {
-    const { tags, input, aria, classes } = config;
-    const option = makeNode(doc, tags.button, classes.option);
-    option.type = input.buttonType;
-    option.setAttribute(aria.role, aria.optionRole);
+    const { aria, classes } = config;
+    const option = makeNode(doc, DomTag.Button, classes.option);
+    option.type = InputType.button;
+    option.setAttribute(DomAttr.role, aria.optionRole);
     if (item.disabled)
     {
         markDisabled(option, config);
@@ -162,7 +165,7 @@ function buildOptionNode(
     ));
     if (item.meta)
     {
-        option.append(makeNode(doc, tags.span, classes.optionMeta, item.meta));
+        option.append(makeNode(doc, DomTag.Span, classes.optionMeta, item.meta));
     }
     bindOption(option, item, handlers);
     return option;
@@ -177,23 +180,20 @@ function buildChip(
 )
 {
     const {
-        tags,
-        input,
-        aria,
         glyphs,
         classes,
     } = config;
-    const chip = makeNode(doc, tags.span, classes.chip);
-    const remove = makeNode(doc, tags.button, classes.chipRemove, glyphs.remove);
-    remove.type = input.buttonType;
+    const chip = makeNode(doc, DomTag.Span, classes.chip);
+    const remove = makeNode(doc, DomTag.Button, classes.chipRemove, glyphs.remove);
+    remove.type = InputType.button;
     const removeLabel = texts.formatRemove
         ? texts.formatRemove(item.label)
         : item.label;
     remove.title = removeLabel;
-    remove.setAttribute(aria.label, removeLabel);
+    remove.setAttribute(DomAttr.ariaLabel, removeLabel);
     remove.addEventListener(DomEvent.Click, () => onRemove(item.id));
     chip.append(
-        makeNode(doc, tags.span, '', item.label),
+        makeNode(doc, DomTag.Span, '', item.label),
         remove,
     );
     return chip;
@@ -211,7 +211,7 @@ function buildOverflowChip(
         : String(hiddenItems.length);
     const overflow = makeNode(
         doc,
-        config.tags.span,
+        DomTag.Span,
         config.classes.overflow,
         overflowLabel,
     );
@@ -337,25 +337,24 @@ class SearchableDropdown
     {
         const { doc, config } = this;
         const {
-            tags,
             input,
             aria,
             glyphs,
             classes,
         } = config;
-        this.picker = makeNode(doc, tags.block, classes.picker);
-        this.combo = makeNode(doc, tags.block, classes.combo);
-        this.searchInput = makeNode(doc, tags.input, classes.search);
-        this.searchInput.type = input.searchType;
+        this.picker = makeNode(doc, DomTag.Div, classes.picker);
+        this.combo = makeNode(doc, DomTag.Div, classes.combo);
+        this.searchInput = makeNode(doc, DomTag.Input, classes.search);
+        this.searchInput.type = InputType.search;
         this.searchInput.placeholder = this.texts.searchPlaceholder || '';
         this.searchInput.autocomplete = input.autocompleteOff;
-        this.caret = makeNode(doc, tags.button, classes.caret, glyphs.caret);
-        this.caret.type = input.buttonType;
-        this.caret.setAttribute(aria.expanded, aria.flagOff);
-        this.list = makeNode(doc, tags.block, classes.list);
-        this.list.setAttribute(aria.role, aria.listboxRole);
+        this.caret = makeNode(doc, DomTag.Button, classes.caret, glyphs.caret);
+        this.caret.type = InputType.button;
+        this.caret.setAttribute(DomAttr.ariaExpanded, aria.flagOff);
+        this.list = makeNode(doc, DomTag.Div, classes.list);
+        this.list.setAttribute(DomAttr.role, aria.listboxRole);
         this.list.hidden = true;
-        this.chips = makeNode(doc, tags.block, classes.chips);
+        this.chips = makeNode(doc, DomTag.Div, classes.chips);
         this.chips.hidden = true;
         this.tooltip = CreateHoverTooltip({
             doc,
@@ -480,7 +479,7 @@ class SearchableDropdown
         this.open = next;
         this.list.hidden = !next;
         this.caret.setAttribute(
-            aria.expanded,
+            DomAttr.ariaExpanded,
             next
                 ? aria.flagOn
                 : aria.flagOff,
@@ -523,10 +522,10 @@ class SearchableDropdown
 
     renderEmpty()
     {
-        const { tags, classes } = this.config;
+        const { classes } = this.config;
         this.list.append(makeNode(
             this.doc,
-            tags.block,
+            DomTag.Div,
             classes.empty,
             this.texts.emptyText || '',
         ));

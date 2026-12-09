@@ -25,10 +25,6 @@
     "encounter": "saveFightSetupAsEncounter",
     "code": "openFightSetupInCode"
   },
-  "tags": {
-    "link": "a",
-    "option": "option"
-  },
   "srcAttribute": "src",
   "empty": ""
 }

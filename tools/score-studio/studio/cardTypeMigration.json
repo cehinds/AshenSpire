@@ -33,23 +33,6 @@
     "summaryId": "card-type-migration-summary",
     "applyId": "card-type-migration-apply",
     "cancelId": "card-type-migration-cancel",
-    "pointerDownEvent": "pointerdown",
-    "tags": {
-      "dialog": "dialog",
-      "div": "div",
-      "h3": "h3",
-      "p": "p",
-      "label": "label",
-      "select": "select",
-      "option": "option",
-      "input": "input",
-      "button": "button",
-      "ul": "ul",
-      "li": "li",
-      "span": "span"
-    },
-    "inputTypeCheckbox": "checkbox",
-    "buttonType": "button",
     "classes": {
       "dialog": "studio-modal card-type-migration-modal",
       "body": "card-type-migration-body",

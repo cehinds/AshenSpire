@@ -9,14 +9,16 @@ import { DomIds } from './kit/studioConfig.js';
 import { StudioText } from '../studioText.js';
 import { TextGroup } from './kit/text.js';
 import { BindControls } from './kit/controlBinder.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 
 const EDIT_ACTION = hoverTable.editAction;
 const GROUP_ROLE = hoverTable.groupRole;
-const BUTTON_TYPE = hoverTable.buttonType;
-const Tag = Object.freeze(hoverTable.tags);
-const Attr = Object.freeze(hoverTable.attributes);
 const hoverText = TextGroup(hoverTable.textGroup);
-const HoverEvent = Object.freeze(hoverTable.events);
 
 function cardFor(tile)
 {
@@ -65,14 +67,14 @@ function paintButton(
         enabled,
     );
     button.title = title;
-    button.setAttribute(Attr.ariaLabel, title);
+    button.setAttribute(DomAttr.ariaLabel, title);
     button.disabled = !enabled;
 }
 
 function buildButton(spec)
 {
-    const button = document.createElement(Tag.button);
-    button.type = BUTTON_TYPE;
+    const button = document.createElement(DomTag.Button);
+    button.type = InputType.button;
     button.className = hoverTable.buttonClass;
     button.dataset.tileAction = spec.id;
     button.textContent = spec.glyph;
@@ -81,14 +83,14 @@ function buildButton(spec)
 
 function buildColumn(tile)
 {
-    const column = document.createElement(Tag.div);
+    const column = document.createElement(DomTag.Div);
     column.className = hoverTable.columnClass;
-    column.setAttribute(Attr.role, GROUP_ROLE);
-    column.setAttribute(Attr.ariaLabel, hoverText.group());
+    column.setAttribute(DomAttr.role, GROUP_ROLE);
+    column.setAttribute(DomAttr.ariaLabel, hoverText.group());
     for (const spec of hoverTable.buttons)
     {
         const button = buildButton(spec);
-        button.addEventListener(HoverEvent.click, event =>
+        button.addEventListener(DomEvent.Click, event =>
         {
             event.stopPropagation();
             runButton(spec, cardFor(tile));

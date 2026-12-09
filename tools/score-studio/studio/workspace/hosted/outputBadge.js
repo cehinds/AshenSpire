@@ -1,6 +1,7 @@
 // The error count on Output's edge tab, so a problem shows without opening the pane.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { OutputLog } from './outputLog.js';
@@ -37,7 +38,7 @@ function addBadge(tab, id)
     {
         return;
     }
-    const badge = El(output.tags.span, output.classes.badge);
+    const badge = El(DomTag.Span, output.classes.badge);
     Object.entries(output.badgeStyle).forEach(([name, value]) =>
     {
         badge.style.setProperty(name, value);

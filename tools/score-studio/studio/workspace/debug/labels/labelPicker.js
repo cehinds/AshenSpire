@@ -10,9 +10,10 @@ import {
     LabelPath,
 } from '../labelModel.js';
 import { CopyReference } from './labelCopy.js';
+import { DomEvent, DomTag } from '../../../kit/dom.js';
 
 const { picker } = debug;
-const { classes, tags, events } = picker;
+const { classes } = picker;
 const TEXT_ROOT = 'workspaceDebug.labels.pick';
 const TOGGLE_ID = 'pickLabel';
 const CAPTURE = true;
@@ -57,11 +58,11 @@ function placeTip(event, entry)
     const frameBox = KitFrame().getBoundingClientRect();
     const zoom = KitZoom();
     state.tip.replaceChildren(
-        El(tags.tip, '', StudioText(`${TEXT_ROOT}.tip`, {
+        El(DomTag.Div, '', StudioText(`${TEXT_ROOT}.tip`, {
             code: entry.code,
             name: entry.name,
         })),
-        El(tags.tip, '', LabelPath(entry)),
+        El(DomTag.Div, '', LabelPath(entry)),
     );
     state.tip.style.left = Pixels((event.clientX - frameBox.left) / zoom + picker.tipOffsetPx);
     state.tip.style.top = Pixels((event.clientY - frameBox.top) / zoom + picker.tipOffsetPx);
@@ -106,8 +107,8 @@ function onKey(event)
 
 function build()
 {
-    state.box = El(tags.box, classes.box);
-    state.tip = El(tags.tip, classes.tip);
+    state.box = El(DomTag.Div, classes.box);
+    state.tip = El(DomTag.Div, classes.tip);
     state.box.hidden = true;
     state.tip.hidden = true;
     KitFrame().append(state.box, state.tip);
@@ -124,9 +125,9 @@ export function SetPicker(on)
     const action = on
         ? 'addEventListener'
         : 'removeEventListener';
-    document[action](events.move, onMove, CAPTURE);
-    document[action](events.click, onClick, CAPTURE);
-    document[action](events.key, onKey, CAPTURE);
+    document[action](DomEvent.MouseMove, onMove, CAPTURE);
+    document[action](DomEvent.Click, onClick, CAPTURE);
+    document[action](DomEvent.KeyDown, onKey, CAPTURE);
     if (on)
     {
         build();

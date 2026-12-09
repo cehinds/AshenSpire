@@ -8,23 +8,13 @@
   "bottomReservePx": 120,
   "preferredSide": "right",
   "showTitle": true,
-  "tags": {
-    "block": "div",
-    "span": "span"
-  },
   "classes": {
     "root": "pane-deck-detail",
     "title": "pane-deck-detail-title",
     "meta": "pane-deck-detail-meta"
   },
   "dom": {
-    "$note": "Event names, side names and the length unit the tooltip code uses; not meant to be overridden.",
-    "events": {
-      "focus": "focus",
-      "blur": "blur",
-      "pointerEnter": "pointerenter",
-      "pointerLeave": "pointerleave"
-    },
+    "$note": "Side names and the length unit the tooltip code uses; not meant to be overridden.",
     "sides": {
       "left": "left",
       "right": "right"

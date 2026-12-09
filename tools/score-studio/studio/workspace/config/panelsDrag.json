@@ -55,17 +55,6 @@
     "stripOrFlyout": ".tab-strip, .flyout",
     "wellSplit": ".well-split"
   },
-  "events": {
-    "$note": "DOM event names the drag listens for.",
-    "pointerDown": "pointerdown",
-    "pointerMove": "pointermove",
-    "pointerUp": "pointerup",
-    "pointerCancel": "pointercancel",
-    "keyDown": "keydown",
-    "doubleClick": "dblclick",
-    "click": "click",
-    "escape": "Escape"
-  },
   "primaryButton": 0,
   "headlessPanes": [
     "E"

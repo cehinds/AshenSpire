@@ -1,0 +1,24 @@
+{
+  "$note": "Allowlist for the literalRatchet checker cases with no unlistedMax, like the Score Studio one: a file with no entry is still capped at none.",
+  "scan": {
+    "roots": [
+      "tests/fixtures/checkers/literals/listed"
+    ],
+    "extraFiles": [],
+    "extension": [
+      ".mjs"
+    ],
+    "ignoredNumbers": [
+      0,
+      1,
+      -1
+    ],
+    "countEmptyStrings": false,
+    "exclude": []
+  },
+  "files": {
+    "tests/fixtures/checkers/literals/listed/held.mjs": {
+      "max": 3
+    }
+  }
+}

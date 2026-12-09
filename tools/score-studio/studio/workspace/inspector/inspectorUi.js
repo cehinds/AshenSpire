@@ -3,7 +3,11 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { UndoLast } from '../../history.js';
 import { ApplyFieldValue } from './cardFieldEdits.js';
 import { El } from '../kit/el.js';
@@ -12,7 +16,7 @@ import { MakeComponent } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 
-const { classes, tags, attributes, glyphs } = inspector;
+const { classes, attributes, glyphs } = inspector;
 const UNDO_TEXT = 'workspaceInspector.section.undo';
 const SEARCH_TEXT = 'workspaceInspector.header.searchField';
 const CHANGED_TEXT = 'workspaceInspector.basics.changed';
@@ -24,7 +28,7 @@ export function ValueButton(text, title, open, withCaret = false)
     button.textContent = text;
     if (withCaret)
     {
-        button.append(El(tags.span, classes.caret, glyphs.view));
+        button.append(El(DomTag.Span, classes.caret, glyphs.view));
     }
     button.title = title;
     button.dataset[attributes.menu] = attributes.menuValue;
@@ -39,7 +43,7 @@ export function ValueButton(text, title, open, withCaret = false)
 /** The header's CP chip; a click on it does not fold the Inspector. */
 export function CpChip(text)
 {
-    const chip = El(tags.span, classes.cp, text);
+    const chip = El(DomTag.Span, classes.cp, text);
     chip.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     return chip;
 }
@@ -58,7 +62,7 @@ export function LockedButton(text, tip, why = null)
     button.disabled = true;
     if (why)
     {
-        button.setAttribute(attributes.ariaLabel, why.name);
+        button.setAttribute(DomAttr.ariaLabel, why.name);
         button.dataset[kit.notWired.reasonDataKey] = why.reason;
     }
     return button;
@@ -67,7 +71,7 @@ export function LockedButton(text, tip, why = null)
 /** The + Add link of a section label; the click calls open(link). */
 export function AddLink(text, title, open)
 {
-    const add = El(tags.span, classes.addLink, text);
+    const add = El(DomTag.Span, classes.addLink, text);
     add.dataset[attributes.menu] = attributes.menuValue;
     add.title = title;
     MakeActivatable(add, title);
@@ -107,13 +111,13 @@ export function PickField(anchor, row, onPick)
 /** The one-line empty state inside a section. */
 export function EmptyLine(text)
 {
-    return El(tags.div, classes.empty, text);
+    return El(DomTag.Div, classes.empty, text);
 }
 
 /** A muted line of help inside a section. */
 export function MutedLine(text)
 {
-    return El(tags.div, classes.muted, text);
+    return El(DomTag.Div, classes.muted, text);
 }
 
 function wordsOfValue(row, value)

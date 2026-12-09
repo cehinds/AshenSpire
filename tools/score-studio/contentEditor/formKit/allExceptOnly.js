@@ -1,11 +1,15 @@
 // `allExceptOnly`: an All checkbox, then one dense checkbox line per option of `from`.
 // With All on, unticked options go to `except`; with All off, the ticked options are `only`.
 import { El } from '../dom.js';
-import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
+import { FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
 import { OptionGroups } from './optionGroups.js';
+import {
+    DomTag,
+    InputType,
+    DomAttr,
+} from '../../studio/kit/dom.js';
 
-const CHECKBOX_TYPE = 'checkbox';
 const EXCEPT_LIST = 'except';
 const ONLY_LIST = 'only';
 const CLASS_SEPARATOR = ' ';
@@ -135,7 +139,7 @@ export class AllExceptOnlyRenderer extends FieldRenderer
         {
             return this.GroupLines(group, shared);
         });
-        return El('div', { className: this.ui.mechanics.classes.lines }, [
+        return El(DomTag.Div, { className: this.ui.mechanics.classes.lines }, [
             allLine,
             ...groupLines,
         ]);
@@ -195,24 +199,24 @@ export class AllExceptOnlyRenderer extends FieldRenderer
             classes.line,
             extraClass,
         ].filter(Boolean).join(CLASS_SEPARATOR);
-        const box = El('input', {
+        const box = El(DomTag.Input, {
             className: this.classes.control,
             title: hint,
             attributes: {
-                type: CHECKBOX_TYPE,
+                type: InputType.checkbox,
             },
             on: {
                 change: () => onTick(box.checked),
             },
         });
         box.checked = isTicked;
-        box.setAttribute(ARIA_LABEL, text);
-        const label = El('span', {
+        box.setAttribute(DomAttr.ariaLabel, text);
+        const label = El(DomTag.Span, {
             className: classes.lineLabel,
             text,
             title: hint,
         });
-        return El('div', { className: lineClass, title: hint }, [
+        return El(DomTag.Div, { className: lineClass, title: hint }, [
             label,
             box,
         ]);

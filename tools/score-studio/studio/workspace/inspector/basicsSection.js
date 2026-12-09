@@ -3,7 +3,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -14,7 +14,7 @@ import { DecorateSectionLabel } from './sectionChrome.js';
 import { AddLink, PickAndApply } from './inspectorUi.js';
 import { SectionSettings, SetShownFieldIds, ShownFieldIds } from './inspectorState.js';
 
-const { classes, tags, attributes, glyphs, basics } = inspector;
+const { classes, attributes, glyphs, basics } = inspector;
 const BASICS_TEXT = 'workspaceInspector.basics';
 const FIELD_TEXT = 'workspaceInspector.fields';
 const FIRST_COLUMN = 1;
@@ -34,10 +34,10 @@ function removeField(fieldId, label)
 
 function fieldDropdown(card, row)
 {
-    const button = El(tags.button, classes.ctl);
-    const value = El(tags.span, '', row.text);
+    const button = El(DomTag.Button, classes.ctl);
+    const value = El(DomTag.Span, '', row.text);
     Object.assign(value.style, basics.valueText.style);
-    button.append(value, El(tags.span, classes.caret, glyphs.view));
+    button.append(value, El(DomTag.Span, classes.caret, glyphs.view));
     button.dataset[attributes.menu] = attributes.menuValue;
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -55,7 +55,7 @@ function sourceTip(row)
 
 function sourceDot(cell, changed)
 {
-    const dot = El(tags.span, classes.sourceDot);
+    const dot = El(DomTag.Span, classes.sourceDot);
     dot.title = cell.title;
     if (changed)
     {
@@ -70,14 +70,14 @@ function weightColumn(row)
 {
     const chip = row.weight
         ? FieldWeightChip(row)
-        : El(tags.span, classes.weight);
+        : El(DomTag.Span, classes.weight);
     Object.assign(chip.style, basics.weightColumn.style);
     return chip;
 }
 
 function fieldCell(card, row, changed)
 {
-    const cell = El(tags.span, classes.fieldCell);
+    const cell = El(DomTag.Span, classes.fieldCell);
     cell.dataset[attributes.field] = row.id;
     cell.dataset[attributes.source] = basics.sourceSlugs[row.source];
     if (row.source === basics.defaultSource)
@@ -85,7 +85,7 @@ function fieldCell(card, row, changed)
         cell.classList.add(classes.inherited);
     }
     cell.title = sourceTip(row);
-    const remove = El(tags.button, classes.remove, glyphs.remove);
+    const remove = El(DomTag.Button, classes.remove, glyphs.remove);
     remove.title = basicsText('removeTip', { field: row.label });
     remove.addEventListener(DomEvent.Click, (event) =>
     {
@@ -110,12 +110,12 @@ function layoutOf()
 
 function rowOf(chunk, card, layout, changed)
 {
-    const line = El(tags.div, classes.row);
+    const line = El(DomTag.Div, classes.row);
     line.style.setProperty(attributes.fieldCols, String(layout.columns));
     line.style.setProperty(attributes.fieldLabel, `${layout.labelWidth}${PIXELS}`);
     chunk.forEach((row) =>
     {
-        const key = El(tags.span, classes.key, row.label);
+        const key = El(DomTag.Span, classes.key, row.label);
         key.title = row.tip;
         line.append(key, fieldCell(card, row, changed.has(row.id)));
     });
@@ -191,7 +191,7 @@ export function FillBasicsSection(rows, label, card)
 {
     if (!card)
     {
-        rows.append(El(tags.div, classes.empty, basicsText('noCard')));
+        rows.append(El(DomTag.Div, classes.empty, basicsText('noCard')));
         return;
     }
     DecorateSectionLabel(label, inspector.ids.basics, card, [addLink(card)]);
@@ -203,6 +203,6 @@ export function FillBasicsSection(rows, label, card)
     );
     if (!shown.length)
     {
-        rows.append(El(tags.div, classes.muted, basicsText('none')));
+        rows.append(El(DomTag.Div, classes.muted, basicsText('none')));
     }
 }

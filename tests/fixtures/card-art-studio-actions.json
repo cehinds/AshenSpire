@@ -96,5 +96,14 @@
       "range": null
     },
     "renderRules": "3 Force damage to all."
+  },
+  "colorPickerCase": {
+    "shortHexInput": "#F0a",
+    "shortHexExpected": "#ff00aa",
+    "bareHexInput": "5b8cff",
+    "bareHexExpected": "#5b8cff",
+    "invalidHexInput": "not-a-color",
+    "roundTripHex": "#ff4a28",
+    "coreCardsPath": "../games/ashenspire/packs/core/cards.json"
   }
 }

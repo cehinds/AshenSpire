@@ -18,6 +18,10 @@ import { TextGroup } from './kit/text.js';
 import { FillSelect } from './kit/optionList.js';
 import itemConfig from './itemInspector.json' with { type: 'json' };
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import {
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const RELIC = itemConfig.kinds.relic;
 const WEAPON = itemConfig.kinds.weapon;
@@ -27,10 +31,6 @@ const HIDDEN_CLASS = itemConfig.hiddenClass;
 const ItemId = Object.freeze(itemConfig.ids);
 const ItemClass = Object.freeze(itemConfig.classes);
 const ScoreClass = Object.freeze(itemConfig.scoreClasses);
-const ROW_TAG = itemConfig.tags.row;
-const SPAN_TAG = itemConfig.tags.span;
-const BUTTON_TAG = itemConfig.tags.button;
-const BUTTON_TYPE = itemConfig.buttonType;
 const SELECTED_ATTRIBUTE = itemConfig.selectedAttribute;
 const DEFAULT_RARITY = itemConfig.defaults.rarity;
 const DEFAULT_RANGE = itemConfig.defaults.range;
@@ -129,8 +129,8 @@ function fillQuickTraits(quickElement)
     }
     for (const quickTrait of ITEM_QUICK_TRAITS)
     {
-        const button = document.createElement(BUTTON_TAG);
-        button.type = BUTTON_TYPE;
+        const button = document.createElement(DomTag.Button);
+        button.type = InputType.button;
         button.className = ItemClass.quickChip;
         button.dataset.itemQuickTrait = quickTrait.mod;
         button.textContent = quickTrait.label;
@@ -318,12 +318,12 @@ function renderItemBaseTraits(entry)
     if (entry.kind === RELIC)
     {
         const props = (entry.props || []).map(propertyChip).join('');
-        baseList.innerHTML = props || mutedHtml(SPAN_TAG, itemRowText.passiveRelic);
+        baseList.innerHTML = props || mutedHtml(DomTag.Span, itemRowText.passiveRelic);
         return;
     }
     baseList.innerHTML = baseMods.length
         ? baseMods.map(baseTraitChip).join('')
-        : mutedHtml(SPAN_TAG, itemRowText.noBaseTraits);
+        : mutedHtml(DomTag.Span, itemRowText.noBaseTraits);
 }
 
 function traitRowHtml(info, index)
@@ -350,7 +350,7 @@ function renderItemTraits(entry)
     (entry.mods || []).forEach((raw, index) =>
     {
         const info = describeItemMod(raw, state.scoring);
-        const row = document.createElement(ROW_TAG);
+        const row = document.createElement(DomTag.Div);
         row.className = ItemClass.featureChip;
         row.innerHTML = traitRowHtml(info, index);
         activeTraits.appendChild(row);
@@ -389,7 +389,7 @@ function renderItemScoreParts(score)
     const entries = Object.entries(score.parts || {});
     partsElement.innerHTML = entries.length
         ? entries.map(scorePartRowHtml).join('')
-        : mutedHtml(ROW_TAG, itemRowText.noParts);
+        : mutedHtml(DomTag.Div, itemRowText.noParts);
 }
 
 // options.sync marks a render of every view at once, which must not change what is inspected.

@@ -27,34 +27,14 @@
   "normalGlyph": "☆",
   "menuGlyph": "⋯",
   "invalidJsonRulesError": "Expected a JSON array of rules or an object with defaultRules.",
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "datalist": "datalist",
-    "label": "label",
-    "fieldset": "fieldset",
-    "legend": "legend",
-    "textarea": "textarea"
-  },
   "inputTypes": {
-    "button": "button",
-    "checkbox": "checkbox",
-    "search": "search",
-    "text": "text",
-    "number": "number"
+    "search": "search"
   },
   "types": {
     "function": "function"
   },
   "domAttrs": {
-    "type": "type",
     "list": "list",
-    "ariaLabel": "aria-label",
-    "draggable": "draggable",
     "trueStr": "true",
     "openBracket": "[",
     "closeBracket": "]",
@@ -151,20 +131,6 @@
     "markColumnLeading": "markColumnLeading",
     "clearColumnOverrides": "clearColumnOverrides",
     "unassignColumn": "unassignColumn"
-  },
-  "keys": {
-    "escape": "Escape"
-  },
-  "events": {
-    "click": "click",
-    "input": "input",
-    "change": "change",
-    "keydown": "keydown",
-    "contextmenu": "contextmenu",
-    "dragstart": "dragstart",
-    "dragover": "dragover",
-    "drop": "drop",
-    "dragend": "dragend"
   },
   "dropEffect": "move"
 }

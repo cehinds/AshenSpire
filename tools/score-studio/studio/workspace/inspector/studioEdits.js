@@ -3,7 +3,7 @@
 // Studio's own functions, so history, the draft, the tile and the score stay in step.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { state } from '../../studioState.js';
-import { MutateSelectedCard } from '../../cardEdit.js';
+import { CommitLiveCardEdit, MutateSelectedCard } from '../../cardEdit.js';
 import { SetStarterCopies } from '../../cardAppearances.js';
 import {
     AddArtLayer,
@@ -163,6 +163,7 @@ export const StudioEdits = Object.freeze({
         cardId,
         () => SetArtLayerTransform(layerId, patch, options),
     ),
+    artLiveRefresh: () => CommitLiveCardEdit(),
     artCommitTransform: () => CommitArtLayerTransform(),
     artAddLayer: (cardId, assetId, initialTransform) =>
     {
@@ -221,9 +222,9 @@ export const StudioEdits = Object.freeze({
         return pasted;
     },
     artHasCopiedStyle: HasCopiedArtStyle,
-    artBackgroundColor: (cardId, color) => WithCardSelected(
+    artBackgroundColor: (cardId, color, options) => WithCardSelected(
         cardId,
-        () => SetArtBackgroundColor(color),
+        () => SetArtBackgroundColor(color, options),
     ),
     componentShown: (cardId, componentId, shown) => WithCardSelected(
         cardId,

@@ -14,25 +14,26 @@ import { IsTabGroup } from './panelsQueries.js';
 import { KindOfSection } from './panelsShared.js';
 import { GetPanels } from './panelsStore.js';
 import { DocTabs } from './panelsTabs.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { classes, tags, dataKeys, foldKeys } = render;
+const { classes, dataKeys, foldKeys } = render;
 const EMPTY_COUNT = '0';
 
 function sectionHead(title)
 {
-    const head = El(tags.div, `${classes.sectionHead} ${classes.cHead}`);
-    head.append(El(tags.span, '', title), El(tags.span, classes.count, EMPTY_COUNT));
+    const head = El(DomTag.Div, `${classes.sectionHead} ${classes.cHead}`);
+    head.append(El(DomTag.Span, '', title), El(DomTag.Span, classes.count, EMPTY_COUNT));
     head.title = StudioText('workspacePanels.tips.sectionHead');
     return head;
 }
 
 function sectionNode(panels, id)
 {
-    const node = El(tags.section, `${classes.node} ${classes.cSection}`);
+    const node = El(DomTag.Section, `${classes.node} ${classes.cSection}`);
     node.dataset[dataKeys.node] = id;
     const title = TitleOf(panels, id);
     const head = sectionHead(title);
-    const tiles = El(tags.div, `${classes.tiles} ${classes.tilesMode}`);
+    const tiles = El(DomTag.Div, `${classes.tiles} ${classes.tilesMode}`);
     node.append(head, tiles);
     BindFold(head, [tiles], `${foldKeys.gridPrefix}${title}`);
     FillSectionHost(node, KindOfSection(id));
@@ -42,7 +43,7 @@ function sectionNode(panels, id)
 
 function centerGroup(panels, id)
 {
-    const node = El(tags.section, `${classes.node} ${classes.tabGroupNode}`);
+    const node = El(DomTag.Section, `${classes.node} ${classes.tabGroupNode}`);
     node.dataset[dataKeys.node] = id;
     const inner = centerItem(panels, ActiveTabOf(panels, id));
     if (inner)

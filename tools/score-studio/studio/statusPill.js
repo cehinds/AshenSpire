@@ -1,7 +1,6 @@
 // The topbar's live status pill: "Stock build" or "Local deploy: N lists (strategy)", read from the
 // shared deploy status. Clicking it opens the Deploy & Lists pane.
 import topbarConfig from './deployTopbar.json' with { type: 'json' };
-import menuConfig from './kit/vsMenu.json' with { type: 'json' };
 import {
     DeployStatus,
     OnDeployStatusChanged,
@@ -13,11 +12,15 @@ import {
 } from './deployText.js';
 import { RevealDeployPane } from './deployPaneRegistry.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
     classes: Classes,
     ids: Ids,
-    tags: Tags,
     values: Values,
 } = topbarConfig;
 
@@ -41,14 +44,14 @@ export class StatusPill
     constructor()
     {
         this.dot = Render({
-            tag: Tags.span,
+            tag: DomTag.Span,
             className: Classes.pillDot,
         });
-        this.label = Render({ tag: Tags.span });
+        this.label = Render({ tag: DomTag.Span });
         this.root = Render(
             {
-                tag: Tags.button,
-                type: Values.buttonType,
+                tag: DomTag.Button,
+                type: InputType.button,
                 id: Ids.pill,
                 className: Classes.pill,
                 title: DeployText(Words.topbar.statusTip),
@@ -58,7 +61,7 @@ export class StatusPill
                 this.label,
             ],
         );
-        this.root.addEventListener(menuConfig.events.click, RevealDeployPane);
+        this.root.addEventListener(DomEvent.Click, RevealDeployPane);
         OnDeployStatusChanged(status => this.#paint(status));
         this.#paint(DeployStatus());
     }

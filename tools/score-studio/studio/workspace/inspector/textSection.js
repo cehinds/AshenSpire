@@ -6,7 +6,7 @@ import { FaceTextFor } from '../../cardFaceBuild.js';
 import { TextWarningLines } from '../../cardText.js';
 import { CreateEditBurst } from '../../cardEdit.js';
 import { UndoLast } from '../../history.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
@@ -14,7 +14,7 @@ import { IsAutoText, SetAutoText, SetCardText } from './cardFieldEdits.js';
 import { ShownParts } from './inspectorState.js';
 import { MutedLine } from './inspectorUi.js';
 
-const { classes, tags, text: TEXT_CFG } = inspector;
+const { classes, text: TEXT_CFG } = inspector;
 const {
     flags: FLAGS,
     inlineClasses: TEXT_CLASSES,
@@ -67,7 +67,7 @@ function modeButton(card, auto)
     const label = auto
         ? textWords(TEXT_KEYS.auto)
         : textWords(TEXT_KEYS.custom);
-    const btn = El(tags.button, TEXT_CLASSES.modeBtn, label);
+    const btn = El(DomTag.Button, TEXT_CLASSES.modeBtn, label);
     btn.type = EDITOR_CFG.buttonType;
     btn.classList.toggle(TEXT_CLASSES.modeActive, !auto);
     btn.title = auto
@@ -79,7 +79,7 @@ function modeButton(card, auto)
 
 function warningLine(sentence)
 {
-    const line = El(tags.div, WARNING_CLASSES, sentence);
+    const line = El(DomTag.Div, WARNING_CLASSES, sentence);
     line.style.color = WARNING_COLOR;
     return line;
 }
@@ -141,7 +141,7 @@ export function FillTextSection(rows, label, card)
 {
     if (!card)
     {
-        rows.append(El(tags.div, classes.empty, StudioText(BASICS_NO_CARD)));
+        rows.append(El(DomTag.Div, classes.empty, StudioText(BASICS_NO_CARD)));
         return;
     }
     DecorateSectionLabel(label, inspector.ids.text, card);
@@ -149,10 +149,10 @@ export function FillTextSection(rows, label, card)
     const auto = IsAutoText(card);
     const printed = FaceTextFor(card);
 
-    const box = El(tags.div, TEXT_CLASSES.box);
+    const box = El(DomTag.Div, TEXT_CLASSES.box);
     if (shown.includes(PART.mode))
     {
-        const head = El(tags.div, TEXT_CLASSES.head);
+        const head = El(DomTag.Div, TEXT_CLASSES.head);
         head.append(modeButton(card, auto));
         box.append(head);
     }

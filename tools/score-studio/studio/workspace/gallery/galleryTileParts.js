@@ -2,7 +2,13 @@
 // menu hooks, the check box, the three-dot button, the kind chip and a face or preview.
 import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { MarkTile } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { MenuButton } from '../kit/components.js';
@@ -19,7 +25,7 @@ import {
 
 const CARDS_PLACE = 'cards';
 
-const { classes, tags, attributes, selectors, limits, faceKinds, textKeys } = gallery;
+const { classes, attributes, selectors, limits, faceKinds, textKeys } = gallery;
 const FACE_KINDS = new Set(faceKinds);
 const SELECT_KEYS = new Set([KeyName.Enter, KeyName.Space]);
 const TAB_STOP = 0;
@@ -68,7 +74,7 @@ function bindSelect(tile, entry)
  */
 export function TileShell(entry, view, extraClasses = [])
 {
-    const tile = El(tags.div, tileClassNames(entry, view, extraClasses));
+    const tile = El(DomTag.Div, tileClassNames(entry, view, extraClasses));
     tile.tabIndex = TAB_STOP;
     tile.dataset[attributes.key] = entry.id;
     tile.title = StudioText('workspaceGallery.tile.tip');
@@ -89,11 +95,11 @@ export function TileShell(entry, view, extraClasses = [])
 /** The select box of a tile, ticked as the selection has it. */
 export function CheckBox(entry, view)
 {
-    const check = El(tags.input, classes.check);
-    check.type = attributes.checkboxType;
+    const check = El(DomTag.Input, classes.check);
+    check.type = InputType.checkbox;
     check.checked = view.isChecked(entry);
     check.setAttribute(
-        attributes.ariaLabel,
+        DomAttr.ariaLabel,
         StudioText('workspaceGallery.tile.selectLabel', { name: entry.name }),
     );
     check.addEventListener(DomEvent.Change, () =>
@@ -108,7 +114,7 @@ export function MoreButton(entry, tile)
 {
     const more = MenuButton(classes.more);
     more.setAttribute(
-        attributes.ariaLabel,
+        DomAttr.ariaLabel,
         StudioText('workspaceGallery.tile.actionsLabel', { name: entry.name }),
     );
     BindMenu(more, () => TileMenuEntries(entry, tile));
@@ -119,7 +125,8 @@ export function MoreButton(entry, tile)
 export function KindBadge(entry)
 {
     const badge = [classes.badge, entry.kind, entry.badgeClass].filter(Boolean).join(' ');
-    return El(tags.span, badge, entry.badgeText ?? StudioText(`workspaceGallery.badge.${entry.kind}`));
+    const word = entry.badgeText ?? StudioText(`workspaceGallery.badge.${entry.kind}`);
+    return El(DomTag.Span, badge, word);
 }
 
 /** The chip of a tile whose record is the active one (the deck list in use), else null. */
@@ -130,7 +137,7 @@ export function ActiveBadge(entry)
         return null;
     }
     const chip = El(
-        tags.span,
+        DomTag.Span,
         `${classes.badge} ${classes.activeBadge}`,
         StudioText(textKeys.activeBadge),
     );
@@ -145,13 +152,13 @@ function capitalised(text)
 
 function previewNode(entry)
 {
-    const preview = El(tags.div, classes.preview);
+    const preview = El(DomTag.Div, classes.preview);
     const emptyKey = `${textKeys.previewEmptyPrefix}${capitalised(entry.kind)}`;
     const lines = entry.items.length
         ? entry.items
         : [StudioText(emptyKey)];
     lines.slice(0, limits.previewLines)
-        .forEach(line => preview.append(El(tags.span, '', line)));
+        .forEach(line => preview.append(El(DomTag.Span, '', line)));
     return preview;
 }
 

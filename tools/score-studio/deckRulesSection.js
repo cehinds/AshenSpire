@@ -24,6 +24,10 @@ import {
     SetRuleField,
 } from './deckRulesModel.js';
 import { ProblemText, RenderRuleChips } from './deckRulesUi.js';
+import {
+    DomEvent,
+    DomTag,
+} from './studio/kit/dom.js';
 
 const DATASET_UPPER = /[A-Z]/g;
 const DATA_PREFIX = 'data-';
@@ -38,14 +42,6 @@ const {
     classes,
     fields,
 } = rulesTable;
-const ElementTag = Object.freeze({
-    details: 'details',
-    summary: 'summary',
-    div: 'div',
-    paragraph: 'p',
-});
-const CHANGE_EVENT = 'change';
-const CLICK_EVENT = 'click';
 const BLANK = '';
 const SUMMARY_WARN = 'gallery.deckRules.summaryWarn';
 const SUMMARY_OK = 'gallery.deckRules.summaryOk';
@@ -113,17 +109,17 @@ class DeckRulesSection
     #build()
     {
         const node = (tag, className) => RuleNode(this.#documentRef, tag, className);
-        this.element = node(ElementTag.details, classes.section);
-        this.#summary = node(ElementTag.summary, classes.summary);
-        this.#deckChips = node(ElementTag.div, classes.chips);
-        this.#problemLine = node(ElementTag.paragraph, classes.problem);
-        this.#classBox = node(ElementTag.div, classes.field);
-        const grid = node(ElementTag.div, classes.grid);
+        this.element = node(DomTag.Details, classes.section);
+        this.#summary = node(DomTag.Summary, classes.summary);
+        this.#deckChips = node(DomTag.Div, classes.chips);
+        this.#problemLine = node(DomTag.Paragraph, classes.problem);
+        this.#classBox = node(DomTag.Div, classes.field);
+        const grid = node(DomTag.Div, classes.grid);
         grid.append(...this.#rows.map(row => row.label), this.#classBox);
         this.element.append(this.#summary, this.#deckChips, grid, this.#problemLine);
         this.#problemLine.hidden = true;
-        grid.addEventListener(CHANGE_EVENT, event => this.#attempt(this.#edited(event.target)));
-        grid.addEventListener(CLICK_EVENT, event => this.#onClick(event));
+        grid.addEventListener(DomEvent.Change, event => this.#attempt(this.#edited(event.target)));
+        grid.addEventListener(DomEvent.Click, event => this.#onClick(event));
     }
 
     #rowOf(field, rarity)

@@ -3,17 +3,21 @@
 import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { inputTypes } = art;
+
 const {
     canvas: cfg,
     classes,
-    events,
     textKeys: Keys,
 } = artStudio;
 
@@ -62,8 +66,8 @@ function readFileAsDataUrl(file)
     return new Promise((resolveRead, rejectRead) =>
     {
         const reader = new FileReader();
-        reader.addEventListener(events.load, () => resolveRead(reader.result));
-        reader.addEventListener(events.error, () => rejectRead(reader.error));
+        reader.addEventListener(DomEvent.Load, () => resolveRead(reader.result));
+        reader.addEventListener(DomEvent.Error, () => rejectRead(reader.error));
         reader.readAsDataURL(file);
     });
 }
@@ -125,12 +129,16 @@ export function BuildArtSourceBar({
     onUploadError,
 })
 {
-    const bar = El(tags.div, classes.sourceBar);
-    const headRow = El(tags.div, classes.layersHead);
-    headRow.append(El(tags.div, inspector.classes.sectionHead, StudioText(Keys.artSourceHead)));
+    const bar = El(DomTag.Div, classes.sourceBar);
+    const headRow = El(DomTag.Div, classes.layersHead);
+    headRow.append(El(DomTag.Div, inspector.classes.sectionHead, StudioText(Keys.artSourceHead)));
 
-    const recentBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.artSourceRecent));
-    recentBtn.type = inputTypes.button;
+    const recentBtn = El(
+        DomTag.Button,
+        inspector.classes.toolButton,
+        StudioText(Keys.artSourceRecent),
+    );
+    recentBtn.type = InputType.button;
     recentBtn.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -157,10 +165,14 @@ export function BuildArtSourceBar({
         );
     });
 
-    const browseBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.artSourceBrowse));
-    browseBtn.type = inputTypes.button;
-    const fileInput = El(tags.input);
-    fileInput.type = inputTypes.file;
+    const browseBtn = El(
+        DomTag.Button,
+        inspector.classes.toolButton,
+        StudioText(Keys.artSourceBrowse),
+    );
+    browseBtn.type = InputType.button;
+    const fileInput = El(DomTag.Input);
+    fileInput.type = InputType.file;
     fileInput.accept = cfg.imageFileAccept;
     fileInput.hidden = true;
 
@@ -185,20 +197,20 @@ export function BuildArtSourceBar({
     }
 
     browseBtn.addEventListener(DomEvent.Click, () => fileInput.click());
-    fileInput.addEventListener(events.change, () =>
+    fileInput.addEventListener(DomEvent.Change, () =>
     {
         const file = fileInput.files?.[cfg.zero];
         fileInput.value = '';
         handleFile(file);
     });
 
-    const actions = El(tags.div, classes.sourceActions);
+    const actions = El(DomTag.Div, classes.sourceActions);
     actions.append(browseBtn, recentBtn);
     headRow.append(actions);
 
-    const inputRow = El(tags.div, classes.sourceInputRow);
-    const input = El(tags.input, classes.sourceInput);
-    input.type = inputTypes.text;
+    const inputRow = El(DomTag.Div, classes.sourceInputRow);
+    const input = El(DomTag.Input, classes.sourceInput);
+    input.type = InputType.text;
     input.placeholder = StudioText(Keys.artSourcePlaceholder);
     input.value = currentSource || '';
 
@@ -222,7 +234,7 @@ export function BuildArtSourceBar({
             commitInput();
         }
     });
-    input.addEventListener(events.paste, (event) =>
+    input.addEventListener(DomEvent.Paste, (event) =>
     {
         const imgFile = ClipboardImageFile(event.clipboardData);
         if (imgFile)
@@ -232,20 +244,24 @@ export function BuildArtSourceBar({
         }
     });
 
-    const applyBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.artSourceApply));
-    applyBtn.type = inputTypes.button;
+    const applyBtn = El(
+        DomTag.Button,
+        inspector.classes.toolButton,
+        StudioText(Keys.artSourceApply),
+    );
+    applyBtn.type = InputType.button;
     applyBtn.addEventListener(DomEvent.Click, commitInput);
 
     inputRow.append(input, applyBtn, fileInput);
     bar.append(headRow, inputRow);
 
-    bar.addEventListener(events.dragOver, (event) =>
+    bar.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         bar.classList.add(classes.sourceDropZone);
     });
-    bar.addEventListener(events.dragLeave, () => bar.classList.remove(classes.sourceDropZone));
-    bar.addEventListener(events.drop, (event) =>
+    bar.addEventListener(DomEvent.DragLeave, () => bar.classList.remove(classes.sourceDropZone));
+    bar.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         bar.classList.remove(classes.sourceDropZone);

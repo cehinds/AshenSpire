@@ -4,7 +4,12 @@ import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { ActiveAttributes } from '../../../../../src/model/attributeCatalog.js';
 import { resolvedRuleRow, ruleWeights } from '../../../../../src/model/derivedStats.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { studioRegistries } from '../../studioCore.js';
 import { RevealPane } from '../hosted/revealPane.js';
@@ -16,8 +21,6 @@ import { ActionButton, SectionCard, TextOf } from './characterUiHelpers.js';
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
-    inputTypes,
     attributes,
     classes,
     glyphs,
@@ -52,20 +55,20 @@ function formulaLine(entry)
 
 function buildLevelControls(character)
 {
-    const grid = El(tags.div, classes.fieldGrid);
+    const grid = El(DomTag.Div, classes.fieldGrid);
     const addNum = (labelText, value, onChange) =>
     {
-        const wrap = El(tags.div, classes.field);
-        const input = El(tags.input, classes.input);
-        input.type = inputTypes.number;
+        const wrap = El(DomTag.Div, classes.field);
+        const input = El(DomTag.Input, classes.input);
+        input.type = InputType.number;
         input.min = String(defaults.minLevel);
         input.max = String(defaults.maxLevel);
         input.value = String(value);
-        input.setAttribute(attributes.ariaLabel, labelText);
+        input.setAttribute(DomAttr.ariaLabel, labelText);
         input.addEventListener(DomEvent.Change, () => onChange(
             clamp(input.value, defaults.minLevel, defaults.maxLevel),
         ));
-        wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
+        wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), input);
         return wrap;
     };
     grid.append(addNum(TextOf(sKeys.level), character.level, (nextLevel) =>
@@ -114,20 +117,20 @@ function buildAttributeCell(character, attrMeta)
         || attrMeta.shortLabel
         || (shortKey ? TextOf(sKeys[shortKey]) : attrKey);
     const current = Number(character.attributes?.[attrKey]) || ciNums.zero;
-    const cell = El(tags.div, classes.attrCell);
+    const cell = El(DomTag.Div, classes.attrCell);
     cell.dataset[attributes.attrData] = attrKey;
     if (attrMeta.sense)
     {
         cell.title = `${attrMeta.label || displayLabel}: ${attrMeta.sense}`;
     }
-    const label = El(tags.span, classes.fieldLabel, displayLabel);
-    const stepper = El(tags.div, classes.attrStepper);
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.number;
+    const label = El(DomTag.Span, classes.fieldLabel, displayLabel);
+    const stepper = El(DomTag.Div, classes.attrStepper);
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.number;
     input.min = String(defaults.attrMin);
     input.max = String(defaults.attrMax);
     input.value = String(current);
-    input.setAttribute(attributes.ariaLabel, attrMeta.label || displayLabel);
+    input.setAttribute(DomAttr.ariaLabel, attrMeta.label || displayLabel);
     const commit = (val) => PatchCharacter(character.id, (draft) =>
     {
         draft.attributes[attrKey] = clamp(val, defaults.attrMin, defaults.attrMax);
@@ -142,13 +145,13 @@ function buildAttributeCell(character, attrMeta)
 
 function buildAttributesBlock(character, pointTotal)
 {
-    const block = El(tags.div, classes.statGroup);
-    const head = El(tags.div, classes.statGroupHead);
+    const block = El(DomTag.Div, classes.statGroup);
+    const head = El(DomTag.Div, classes.statGroupHead);
     head.append(
-        El(tags.span, classes.fieldLabel, TextOf(sKeys.attributesTitle)),
-        El(tags.span, classes.muted, TextOf(sKeys.budget, { total: pointTotal })),
+        El(DomTag.Span, classes.fieldLabel, TextOf(sKeys.attributesTitle)),
+        El(DomTag.Span, classes.muted, TextOf(sKeys.budget, { total: pointTotal })),
     );
-    const grid = El(tags.div, classes.attrGrid);
+    const grid = El(DomTag.Div, classes.attrGrid);
     const activeAttrs = ActiveAttributes(studioRegistries);
     const attrList = activeAttrs.length
         ? activeAttrs
@@ -189,14 +192,14 @@ function buildStatCard(
     prefixPlus,
 )
 {
-    const card = El(tags.div, classes.statCard);
+    const card = El(DomTag.Div, classes.statCard);
     card.dataset[attributes.statData] = statId;
     card.title = formulaLine(entry);
     const shown = prefixPlus && entry.total >= ciNums.zero
         ? [strings.plusSign, entry.total].join(strings.empty)
         : String(entry.total);
-    const valRow = El(tags.div, classes.statValueRow);
-    valRow.append(El(tags.span, classes.statValue, shown));
+    const valRow = El(DomTag.Div, classes.statValueRow);
+    valRow.append(El(DomTag.Span, classes.statValue, shown));
     const delta = stockEntry
         ? entry.total - stockEntry.total
         : ciNums.zero;
@@ -206,7 +209,7 @@ function buildStatCard(
             ? strings.plusSign
             : strings.empty;
         const deltaEl = El(
-            tags.span,
+            DomTag.Span,
             [
                 classes.statDelta,
                 delta > ciNums.zero
@@ -218,7 +221,7 @@ function buildStatCard(
         deltaEl.dataset[attributes.deltaData] = String(delta);
         valRow.append(deltaEl);
     }
-    card.append(El(tags.span, classes.statLabel, dynamicStatLabel(statId)), valRow);
+    card.append(El(DomTag.Span, classes.statLabel, dynamicStatLabel(statId)), valRow);
     return card;
 }
 
@@ -230,9 +233,9 @@ function buildStatGroup({
     prefixPlus = ciFlags.no,
 })
 {
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
-    const cards = El(tags.div, classes.statCards);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(titleKey)));
+    const cards = El(DomTag.Div, classes.statCards);
     for (const id of statIds)
     {
         cards.append(buildStatCard(
@@ -250,11 +253,11 @@ function buildLevelPreviewBar(character, activeLevel)
 {
     const isPreviewing = previewLevelByCharacter.has(character.id)
         && activeLevel !== character.level;
-    const bar = El(tags.div, classes.levelPreview);
+    const bar = El(DomTag.Div, classes.levelPreview);
     bar.dataset[attributes.previewLevelData] = String(activeLevel);
-    const head = El(tags.div, classes.statGroupHead);
+    const head = El(DomTag.Div, classes.statGroupHead);
     const levelLabel = TextOf(sKeys.previewLevel, { level: activeLevel });
-    head.append(El(tags.span, classes.fieldLabel, levelLabel));
+    head.append(El(DomTag.Span, classes.fieldLabel, levelLabel));
     if (isPreviewing)
     {
         head.append(ActionButton(TextOf(sKeys.previewReset), classes.ctlBtn, () =>
@@ -263,12 +266,12 @@ function buildLevelPreviewBar(character, activeLevel)
             RedrawInspector();
         }));
     }
-    const slider = El(tags.input, classes.levelRange);
-    slider.type = inputTypes.range;
+    const slider = El(DomTag.Input, classes.levelRange);
+    slider.type = InputType.range;
     slider.min = String(defaults.minLevel);
     slider.max = String(defaults.maxLevel);
     slider.value = String(activeLevel);
-    slider.setAttribute(attributes.ariaLabel, TextOf(sKeys.previewLevel, { level: activeLevel }));
+    slider.setAttribute(DomAttr.ariaLabel, TextOf(sKeys.previewLevel, { level: activeLevel }));
     slider.addEventListener(DomEvent.Input, () =>
     {
         const nextLevel = clamp(slider.value, defaults.minLevel, defaults.maxLevel);
@@ -288,15 +291,15 @@ function buildLevelPreviewBar(character, activeLevel)
 
 function buildBreakdownDrawer(byId)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    const box = El(tags.div, classes.breakdownBox);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    const box = El(DomTag.Div, classes.breakdownBox);
     box.hidden = !breakdownOpen;
     for (const [statId, entry] of Object.entries(byId))
     {
-        const row = El(tags.div, classes.breakdownRow);
+        const row = El(DomTag.Div, classes.breakdownRow);
         row.append(
-            El(tags.span, classes.statLabel, dynamicStatLabel(statId)),
-            El(tags.span, classes.muted, formulaLine(entry)),
+            El(DomTag.Span, classes.statLabel, dynamicStatLabel(statId)),
+            El(DomTag.Span, classes.muted, formulaLine(entry)),
         );
         box.append(row);
     }
@@ -332,8 +335,8 @@ function buildAttributeTriggersBlock()
             }
         }
     }
-    const card = El(tags.div, classes.liveCard);
-    const head = El(tags.div, classes.liveCardHead);
+    const card = El(DomTag.Div, classes.liveCard);
+    const head = El(DomTag.Div, classes.liveCardHead);
     const triggersTitle = TextOf(sKeys.triggeredRulesTitle, { count: rules.length });
     const editBtn = ActionButton(
         TextOf(sKeys.editInAttributes),
@@ -341,25 +344,25 @@ function buildAttributeTriggersBlock()
         () => RevealPane(panes.attributes),
     );
     head.append(
-        El(tags.span, classes.fieldLabel, triggersTitle),
+        El(DomTag.Span, classes.fieldLabel, triggersTitle),
         editBtn,
     );
     card.append(head);
     if (!rules.length)
     {
-        card.append(El(tags.span, classes.muted, TextOf(sKeys.noTriggeredRules)));
+        card.append(El(DomTag.Span, classes.muted, TextOf(sKeys.noTriggeredRules)));
         return card;
     }
     for (const { attr, rule } of rules)
     {
-        const row = El(tags.div, classes.ruleRow);
+        const row = El(DomTag.Div, classes.ruleRow);
         const label = attr.label || attr.shortLabel || attr.id;
         const summary = TextOf(sKeys.ruleSummary, {
             attr: label,
             name: rule.name || rule.id || TextOf(sKeys.defaultRuleName),
             when: rule.when || glyphs.missing,
         });
-        row.append(El(tags.span, strings.empty, summary));
+        row.append(El(DomTag.Span, strings.empty, summary));
         card.append(row);
     }
     return card;

@@ -76,9 +76,6 @@
     "classless": "workspaceRowB.classTips.classless",
     "classTip": "workspaceRowB.classTips.class"
   },
-  "events": {
-    "mouseDown": "mousedown"
-  },
   "roles": {
     "menuItemRadio": "menuitemradio",
     "ariaChecked": "aria-checked"
@@ -190,12 +187,6 @@
       "frameSelector": "#frame",
       "statusBarId": "status-bar",
       "bodyId": "body",
-      "events": {
-        "scroll": "scroll",
-        "resize": "resize",
-        "pointerCancel": "pointercancel",
-        "lostCapture": "lostpointercapture"
-      },
       "markKinds": {
         "insert": "insert",
         "line": "line",

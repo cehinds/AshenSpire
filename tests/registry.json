@@ -614,6 +614,19 @@
         }
       }
     },
+    "literalRatchet": {
+      "$note": "No file holds more literals than its allowlist max: Score Studio, the game (src, engine) and the tools and tests. Each config is one allowlist; move values to JSON instead of raising a max.",
+      "check": "literalRatchet",
+      "category": "tooling",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "studio": "tests/fixtures/score-studio-literal-allowlist.json",
+        "game": "tests/fixtures/game-literal-allowlist.json",
+        "tools": "tests/fixtures/tools-literal-allowlist.json"
+      },
+      "criteria": {}
+    },
     "toolsIndexed": {
       "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
       "check": "toolsIndexed",
@@ -3512,7 +3525,8 @@
         "user-added custom layers appear in rendered sprites and can be hidden cleanly": true,
         "backgroundColor override removes procedural tint with none or applies a custom hex color": true,
         "background layer transforms emit backgroundStyle with opacity, transform and filter": true,
-        "AllCardArtAssets spans every configured visual asset category across both catalogs": true
+        "AllCardArtAssets spans every configured visual asset category across both catalogs": true,
+        "per-layer tintColor override attaches layerTint and emits data-art-tint HTML": true
       }
     },
     "tests/card-art-overrides.test.mjs": {
@@ -3577,7 +3591,8 @@
       "tests": {
         "every artStudio and inspector art text key, preset list, and category fallback SVG resolves": true,
         "custom art layers support add, rename, lock, copy/paste style, remove, and restore": true,
-        "card frame components support transform, hide, lock, reset, and illustratedCard rendering": true
+        "card frame components support transform, hide, lock, reset, and illustratedCard rendering": true,
+        "color picker helpers normalize hex, round-trip HSV, and art layer transforms store tintColor": true
       }
     },
     "tests/card-art-style.test.mjs": {
@@ -16658,6 +16673,12 @@
         "a changed pose, offset, flash or flag paints again": true,
         "the stage gates paint() before it clears and never resizes its canvas": true
       }
+    },
+    "tests/pair-grid.test.mjs": {
+      "category": "general",
+      "$note": "Pair grid and its stance matchup adapter. Cases come from tests/fixtures/pair-grid-cases.json",
+      "on": true,
+      "tests": {}
     },
     "tests/pending-entry-checkpoint.test.mjs": {
       "category": "general",

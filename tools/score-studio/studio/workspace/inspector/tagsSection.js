@@ -3,7 +3,11 @@
 // removes go to Studio as undoable edits, a weight stages like an edit in the Weights view.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -16,7 +20,7 @@ import { WarningChip } from './warningChip.js';
 import { OpenTagPicker } from './tagPicker.js';
 import { SignedWeight, TagCandidates, TagChips } from './tagsViewModel.js';
 
-const { classes, tags, attributes, glyphs, tagsSection } = inspector;
+const { classes, attributes, glyphs, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
 const NO_CARD_TEXT = 'workspaceInspector.basics.noCard';
 const KEYWORD_KIND = 'keyword';
@@ -78,14 +82,14 @@ function setWeight(chip, value)
 
 function weightSpan(chip)
 {
-    const weight = El(tags.span, classes.weight, chip.weightText);
+    const weight = El(DomTag.Span, classes.weight, chip.weightText);
     if (!chip.editable)
     {
         return weight;
     }
     weight.title = tagsWords('weightTip', { weight: chip.weightText });
     Object.assign(weight.style, tagsSection.weightStyle);
-    weight.append(El(tags.span, classes.caret, glyphs.view));
+    weight.append(El(DomTag.Span, classes.caret, glyphs.view));
     MakeActivatable(weight, weight.title);
     weight.addEventListener(DomEvent.Click, (event) =>
     {
@@ -103,15 +107,15 @@ function weightSpan(chip)
 
 function removeButton(card, chip)
 {
-    const remove = El(tags.button, classes.remove, glyphs.remove);
-    remove.setAttribute(attributes.ariaLabel, tagsWords('removeLabel', { name: chip.id }));
+    const remove = El(DomTag.Button, classes.remove, glyphs.remove);
+    remove.setAttribute(DomAttr.ariaLabel, tagsWords('removeLabel', { name: chip.id }));
     remove.addEventListener(DomEvent.Click, () => removeChip(card, chip));
     return remove;
 }
 
 function chipNode(card, chip)
 {
-    const node = El(tags.span, classes.chip);
+    const node = El(DomTag.Span, classes.chip);
     node.dataset[attributes.tag] = chip.id;
     node.title = chip.tip;
     node.append(chip.id);
@@ -147,7 +151,7 @@ export function FillTagsSection(rows, label, card)
         rows.append(MutedLine(tagsWords('none')));
         return;
     }
-    const holder = El(tags.div, classes.chips);
+    const holder = El(DomTag.Div, classes.chips);
     chips.forEach((chip) => holder.append(chipNode(card, chip)));
     rows.append(holder);
 }

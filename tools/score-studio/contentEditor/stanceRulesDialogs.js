@@ -13,12 +13,12 @@ import {
     Button,
     El,
 } from './dom.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from '../studio/kit/dom.js';
 
-const DIALOG_TAG = 'dialog';
-const CLOSE_EVENT = 'close';
-const CHECKBOX_TYPE = 'checkbox';
-const NUMBER_TYPE = 'number';
-const TEXT_TYPE = 'text';
 const LINE_BREAK = '\n';
 const NAME_SEPARATOR = ', ';
 const LIST_FIELD_TYPE = 'list';
@@ -79,11 +79,11 @@ export class StanceRulesDialogs
     Open(children)
     {
         const dialog = El(
-            DIALOG_TAG,
+            DomTag.Dialog,
             { className: this.classes.dialog },
             children,
         );
-        dialog.addEventListener(CLOSE_EVENT, () => dialog.remove());
+        dialog.addEventListener(DomEvent.Close, () => dialog.remove());
         document.body.append(dialog);
         dialog.showModal();
         return dialog;
@@ -91,13 +91,13 @@ export class StanceRulesDialogs
 
     Actions(buttons)
     {
-        return El('div', { className: this.classes.dialogActions }, buttons);
+        return El(DomTag.Div, { className: this.classes.dialogActions }, buttons);
     }
 
     Field(label, control, hint = '')
     {
-        return El('label', { className: this.classes.field, title: hint }, [
-            El('span', {
+        return El(DomTag.Label, { className: this.classes.field, title: hint }, [
+            El(DomTag.Span, {
                 className: this.classes.fieldLabel,
                 text: label,
             }),
@@ -117,8 +117,8 @@ export class StanceRulesDialogs
     {
         const body = FillTemplate(this.text.deleteBody, { names: this.NamesOf(list, ids) });
         const dialog = this.Open([
-            El('h3', { text: this.text.deleteTitle }),
-            El('p', { text: body }),
+            El(DomTag.Heading3, { text: this.text.deleteTitle }),
+            El(DomTag.Paragraph, { text: body }),
         ]);
         const confirm = Button(this.text.deleteConfirm, this.classes.button, () =>
         {
@@ -142,17 +142,17 @@ export class StanceRulesDialogs
             : FillTemplate(this.text.presetDefaultName, {
                 count: Object.keys(presets).length + 1,
             });
-        const nameInput = El('input', {
+        const nameInput = El(DomTag.Input, {
             className: this.classes.control,
             attributes: {
-                type: TEXT_TYPE,
+                type: InputType.text,
                 placeholder: this.text.presetNamePlaceholder,
             },
         });
         nameInput.value = defaultName;
-        const problem = El('div', { className: this.classes.problem });
+        const problem = El(DomTag.Div, { className: this.classes.problem });
         const dialog = this.Open([
-            El('h3', { text: this.text.presetTitle }),
+            El(DomTag.Heading3, { text: this.text.presetTitle }),
             this.Field(this.text.presetName, nameInput),
             problem,
         ]);
@@ -182,8 +182,8 @@ export class StanceRulesDialogs
     {
         const body = FillTemplate(this.text.presetDeleteBody, { name: presetName });
         const dialog = this.Open([
-            El('h3', { text: this.text.presetDeleteTitle }),
-            El('p', { text: body }),
+            El(DomTag.Heading3, { text: this.text.presetDeleteTitle }),
+            El(DomTag.Paragraph, { text: body }),
         ]);
         const confirm = Button(this.text.deleteConfirm, this.classes.button, () =>
         {
@@ -208,9 +208,9 @@ export class StanceRulesDialogs
         }
         const chosen = list.filter(entry => ids.includes(entry.id));
         const sourceSelect = El(
-            'select',
+            DomTag.Select,
             { className: this.classes.select },
-            chosen.map(entry => El('option', {
+            chosen.map(entry => El(DomTag.Option, {
                 text: entry.name || entry.id,
                 attributes: { value: entry.id },
             })),
@@ -218,12 +218,12 @@ export class StanceRulesDialogs
         const targetBoxes = new Map();
         const targetRows = chosen.map(entry => this.TargetRow(entry, targetBoxes));
         const dialog = this.Open([
-            El('h3', { text: this.text.copyTitle }),
+            El(DomTag.Heading3, { text: this.text.copyTitle }),
             this.Field(this.text.copySource, sourceSelect),
-            El('div', { className: this.classes.radioGroup }, targetRows),
+            El(DomTag.Div, { className: this.classes.radioGroup }, targetRows),
         ]);
         const refresh = () => this.SyncTargets(sourceSelect.value, targetBoxes);
-        sourceSelect.addEventListener('change', refresh);
+        sourceSelect.addEventListener(DomEvent.Change, refresh);
         refresh();
         const apply = Button(this.text.copyApply, this.classes.button, () =>
         {
@@ -241,15 +241,15 @@ export class StanceRulesDialogs
 
     TargetRow(entry, targetBoxes)
     {
-        const box = El('input', {
+        const box = El(DomTag.Input, {
             className: this.classes.check,
-            attributes: { type: CHECKBOX_TYPE },
+            attributes: { type: InputType.checkbox },
         });
         box.checked = true;
         targetBoxes.set(entry.id, box);
-        return El('label', { className: this.classes.toggle }, [
+        return El(DomTag.Label, { className: this.classes.toggle }, [
             box,
-            El('span', { text: entry.name || entry.id }),
+            El(DomTag.Span, { text: entry.name || entry.id }),
         ]);
     }
 
@@ -266,7 +266,7 @@ export class StanceRulesDialogs
 
     Notice(message)
     {
-        const dialog = this.Open([El('p', { text: message })]);
+        const dialog = this.Open([El(DomTag.Paragraph, { text: message })]);
         dialog.append(this.Actions([
             Button(this.text.close, this.classes.button, () => dialog.close()),
         ]));
@@ -304,13 +304,13 @@ export class StanceRulesDialogs
 
     SaveTemplate(list, ids)
     {
-        const nameInput = El('input', {
+        const nameInput = El(DomTag.Input, {
             className: this.classes.control,
-            attributes: { type: TEXT_TYPE },
+            attributes: { type: InputType.text },
         });
         nameInput.value = `${this.settings.template.namePrefix} ${this.TemplateNames().length + 1}`;
         const dialog = this.Open([
-            El('h3', { text: this.text.templateTitle }),
+            El(DomTag.Heading3, { text: this.text.templateTitle }),
             this.Field(this.text.templateName, nameInput),
         ]);
         const save = Button(this.text.templateSave, this.classes.button, () =>
@@ -404,9 +404,9 @@ export class StanceRulesDialogs
     {
         const baseReaders = [];
         let kindReaders = [];
-        const kindHost = El('div', { className: this.classes.kindHost });
-        const bonusesHost = El('div', { className: this.classes.bonusesHost });
-        const problem = El('div', { className: this.classes.problem });
+        const kindHost = El(DomTag.Div, { className: this.classes.kindHost });
+        const bonusesHost = El(DomTag.Div, { className: this.classes.bonusesHost });
+        const problem = El(DomTag.Div, { className: this.classes.problem });
         const controlsByPath = new Map();
         const refreshKindFields = () =>
         {
@@ -466,7 +466,7 @@ export class StanceRulesDialogs
             ? this.text.newModalTitle
             : (draft.name || draft.id);
         const dialog = this.Open([
-            El('h3', { text: heading }),
+            El(DomTag.Heading3, { text: heading }),
             ...headerNodes,
             kindHost,
             bonusesHost,
@@ -512,11 +512,11 @@ export class StanceRulesDialogs
             return;
         }
         let idTouched = false;
-        idInput.addEventListener('input', () =>
+        idInput.addEventListener(DomEvent.Input, () =>
         {
             idTouched = true;
         });
-        nameInput.addEventListener('input', () =>
+        nameInput.addEventListener(DomEvent.Input, () =>
         {
             if (idTouched)
             {
@@ -664,9 +664,9 @@ export class StanceRulesDialogs
         }
         if (field.type === BOOLEAN_FIELD_TYPE)
         {
-            const box = El('input', {
+            const box = El(DomTag.Input, {
                 className: this.classes.check,
-                attributes: { type: CHECKBOX_TYPE },
+                attributes: { type: InputType.checkbox },
             });
             box.checked = Boolean(value ?? field.default);
             readers.push(() =>
@@ -674,7 +674,7 @@ export class StanceRulesDialogs
                 draft[field.path] = box.checked;
             });
             return El(
-                'label',
+                DomTag.Label,
                 { className: this.classes.toggle },
                 [box],
             );
@@ -694,20 +694,20 @@ export class StanceRulesDialogs
     {
         const words = field.optionWords || {};
         const blank = field.allowEmpty
-            ? [El('option', { attributes: { value: EMPTY_OPTION } })]
+            ? [El(DomTag.Option, { attributes: { value: EMPTY_OPTION } })]
             : [];
-        const options = field.options.map(option => El('option', {
+        const options = field.options.map(option => El(DomTag.Option, {
             text: words[option] ?? option,
             attributes: { value: option },
         }));
-        const select = El('select', { className: this.classes.select }, [
+        const select = El(DomTag.Select, { className: this.classes.select }, [
             ...blank,
             ...options,
         ]);
         select.value = draft[field.path] ?? EMPTY_OPTION;
         if (field.path === KIND_PATH)
         {
-            select.addEventListener('change', () =>
+            select.addEventListener(DomEvent.Change, () =>
             {
                 draft.kind = select.value;
                 if (draft.kind === KIND_TAG && !draft.maneuver)
@@ -731,17 +731,17 @@ export class StanceRulesDialogs
         const others = list.filter(other => other.kind !== KIND_TAG && other.id !== draft.id);
         const boxes = others.map(other =>
         {
-            const box = El('input', {
+            const box = El(DomTag.Input, {
                 className: this.classes.check,
-                attributes: { type: CHECKBOX_TYPE },
+                attributes: { type: InputType.checkbox },
             });
             box.checked = chosen.has(other.id);
             return [
                 other.id,
                 box,
-                El('label', { className: this.classes.toggle }, [
+                El(DomTag.Label, { className: this.classes.toggle }, [
                     box,
-                    El('span', { text: other.name || other.id }),
+                    El(DomTag.Span, { text: other.name || other.id }),
                 ]),
             ];
         });
@@ -749,7 +749,13 @@ export class StanceRulesDialogs
         {
             draft[field.path] = boxes.filter(([, box]) => box.checked).map(([otherId]) => otherId);
         });
-        return El('span', { className: this.classes.radioGroup }, boxes.map(([, , row]) => row));
+        return El(
+            DomTag.Span,
+            {
+                className: this.classes.radioGroup,
+            },
+            boxes.map(([, , row]) => row),
+        );
     }
 
     TextControl(field, draft, readers, controlsByPath)
@@ -759,7 +765,7 @@ export class StanceRulesDialogs
             className: this.classes.control,
             attributes: isList
                 ? { rows: 2 }
-                : { type: TEXT_TYPE },
+                : { type: InputType.text },
         });
         const value = draft[field.path];
         input.value = isList
@@ -769,7 +775,7 @@ export class StanceRulesDialogs
         if (field.path === MANEUVER_PATH)
         {
             input.placeholder = this.text.maneuverHint;
-            input.addEventListener('input', () =>
+            input.addEventListener(DomEvent.Input, () =>
             {
                 input.dataset.touched = 'true';
             });
@@ -792,7 +798,7 @@ export class StanceRulesDialogs
         const skip = this.fields.bonusesSkipKeys || [];
         if (!row)
         {
-            return [El('p', {
+            return [El(DomTag.Paragraph, {
                 className: this.classes.empty,
                 text: this.text.bonusesNone,
             })];
@@ -801,10 +807,10 @@ export class StanceRulesDialogs
             .filter(([key]) => !skip.includes(key))
             .map(([key, value]) =>
             {
-                const input = El('input', {
+                const input = El(DomTag.Input, {
                     className: this.classes.control,
                     attributes: {
-                        type: NUMBER_TYPE,
+                        type: InputType.number,
                         step: 'any',
                     },
                 });
@@ -813,7 +819,13 @@ export class StanceRulesDialogs
                 return this.Field(key, input);
             });
         return [
-            El('h4', { className: this.classes.sectionTitle, text: this.text.bonusesTitle }),
+            El(
+                DomTag.Heading4,
+                {
+                    className: this.classes.sectionTitle,
+                    text: this.text.bonusesTitle,
+                },
+            ),
             ...rows,
         ];
     }
