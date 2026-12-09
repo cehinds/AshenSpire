@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { contentBundle } from '../src/content/index.js';
+import { attributeRules } from '../src/content/generated/attributeRules.js';
+import { createRegistries } from '../src/model/registries.js';
+import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
+import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
+import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
+import { createRunState } from '../src/model/state.js';
+import { createRng } from '../src/engine/rng.js';
+import { createRunCombat } from '../src/engine/runCombat.js';
+import { legacyRolls } from './legacyHitRules.mjs';
+
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
+const registries = bindGameProfileRegistries(
+  createRegistries(applyGameProfileToContent(contentBundle, profile)),
+  profile,
+);
+const CLASS_ID = 'reaver';
+const ENEMY_ID = 'wanderingSoldier';
+const SEED = 511;
+const UNLOCKS = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
+const RETIRED_IDS = attributeRules.migrations.flatMap((migration) => migration.from);
+const PHYSICAL_CHANNEL = 'ar';
+const FINESSE_CHANNEL = 'dr';
+const MAGIC_CHANNEL = 'pr';
+const RETIRED_MIND_ID = attributeRules.migrations.find((migration) => migration.from.length > 1).from[0];
+const STALE_VALUE = 50;
+const RAISED_VALUE = 60;
+
+const roleAttribute = (channel) => PrimaryChannelAttribute(channel, registries);
+const staleSheet = () => Object.fromEntries(RETIRED_IDS.map((id) => [id, STALE_VALUE]));
+
+function liveFight()
+{
+  const run = createRunState({ registries, classId: CLASS_ID, seed: SEED, profileMeta: UNLOCKS });
+  const combat = legacyRolls(createRunCombat({
+    registries,
+    run,
+    rng: createRng(SEED),
+    enemyIds: [ENEMY_ID],
+  }));
+  return { combat, player: combat.player };
+}
+
+function withAttributes(attributes)
+{
+  const { combat, player } = liveFight();
+  Object.assign(player, { attributes, statuses: {} });
+  return { combat, player };
+}
+
+const mix = (attributes) =>
+{
+  const { combat, player } = withAttributes(attributes);
+  return precisionStatMix(combat, player);
+};
+
+const evasion = (attributes) =>
+{
+  const { combat, player } = withAttributes(attributes);
+  return effectiveEvasion(combat, player);
+};
+
+test('retired attribute ids stay retired in the active list', () =>
+{
+  const active = ActiveAttributeIds(registries);
+  for (const id of RETIRED_IDS)
+  {
+    assert.equal(active.includes(id), false, id);
+  }
+});
+
+test('precision stat mix ignores stale retired keys', () =>
+{
+  assert.equal(mix(staleSheet()), mix({}));
+});
+
+test('precision stat mix rises with the role attributes', () =>
+{
+  for (const channel of [PHYSICAL_CHANNEL, FINESSE_CHANNEL])
+  {
+    assert.ok(mix({ [roleAttribute(channel)]: RAISED_VALUE }) > mix({}), channel);
+  }
+  assert.ok(mix({ [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE }) > mix({}));
+});
+
+test('effective evasion ignores a stale retired finesse key', () =>
+{
+  assert.equal(evasion(staleSheet()), evasion({}));
+});

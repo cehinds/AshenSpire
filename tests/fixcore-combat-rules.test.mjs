@@ -11,9 +11,11 @@ import { sourceRatingValue } from '../src/model/combatRatings.js';
 import { stanceStaminaCost, stanceManaCost, stanceEffectiveness } from '../src/model/stanceRules.js';
 import { attackHitPreview, resolveAttackHit, effectiveEvasion, evadeStackGain, precisionStatMix, precisionEntryGrant } from '../src/engine/stanceHit.js';
 import { rollKnowledgeRead } from '../src/model/enemyIntentKnowledge.js';
+import { PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
 import { legacyRules } from './legacyHitRules.mjs';
 import { FixCoreFactorRules } from './helpers/mech-a.mjs';
+const DEX = PrimaryChannelAttribute('dr');
 
 function setup() {
  const ctx=createCombat({registries:createRegistries(contentBundle),rng:createRng(123),combatExpansionVersion:2,enemyIds:['wanderingSoldier'],
@@ -21,7 +23,7 @@ function setup() {
  // These suites price the d20 and the perception check, so their fights carry the rules of one saved before the 2026-11-14 ruling (tests/core-attacks-hit.test.mjs and core-intents-exact cover the shipped rules).
  ctx.fixCoreRules=legacyRules(fixCoreRules(ctx));
  ctx.player.ratings={ar:8,dr:5,pr:2,ward:0,poise:0};ctx.player.statuses={};delete ctx.player.combatStance;
- const enemy=ctx.enemies[0];enemy.statuses={};enemy.attributes={dexterity:4};enemy.block=0;enemy.combatStance={maneuver:'attack',camp:'physical',range:'melee'};
+ const enemy=ctx.enemies[0];enemy.statuses={};enemy.attributes={[DEX]:4};enemy.block=0;enemy.combatStance={maneuver:'attack',camp:'physical',range:'melee'};
  return {ctx,enemy};
 }
 test('equipped totals affect sourced cards and Weak scales AR only',()=>{
@@ -68,7 +70,7 @@ test('enemy-turn same-stance reaction discounts SP once regardless of the MP lan
 });
 test('fixed Evasion preview matches every attacker outcome and uses no defender RNG',()=>{
  const {ctx,enemy}=setup();const carrier={combatProfile:{camp:'physical',maneuver:'smash',range:'melee'}};
- ctx.player.attributes={dexterity:2,strength:0,wisdom:0,intelligence:0};ctx.player.level=2;ctx.player.statuses.precision={stacks:2};
+ ctx.player.attributes={[DEX]:2};ctx.player.level=2;ctx.player.statuses.precision={stacks:2};
  enemy.statuses.evade={stacks:3};
  for (const mode of ['normal','advantage','disadvantage']) {
   const source={...ctx.player,accuracyAdvantage:mode==='advantage',accuracyDisadvantage:mode==='disadvantage'};
@@ -91,13 +93,13 @@ test('fixed Evasion preview matches every attacker outcome and uses no defender 
   assert.equal(preview.hitChance,Math.floor(100*hits/outcomes));
  }
  // Natural limits still apply when the threshold is otherwise impossible or trivial.
- enemy.attributes.dexterity=1000;ctx.rng={int:()=>20};assert.equal(resolveAttackHit(ctx,ctx.player,enemy,carrier).hit,true);
- enemy.attributes.dexterity=0;ctx.rng={int:()=>1};assert.equal(resolveAttackHit(ctx,ctx.player,enemy,carrier).hit,false);
+ enemy.attributes[DEX]=1000;ctx.rng={int:()=>20};assert.equal(resolveAttackHit(ctx,ctx.player,enemy,carrier).hit,true);
+ enemy.attributes[DEX]=0;ctx.rng={int:()=>1};assert.equal(resolveAttackHit(ctx,ctx.player,enemy,carrier).hit,false);
  const disadvantaged={...ctx.player,accuracyDisadvantage:true};const queue=[20,1];ctx.rng={int:()=>queue.shift()};
  assert.equal(resolveAttackHit(ctx,disadvantaged,enemy,carrier).hit,false,'disadvantage uses the selected die, including naturals');
 });
 test('fixed Evasion retains DEX at zero stacks and applies gear once',()=>{
- const {ctx}=setup();const defender={...ctx.enemies[0],attributes:{dexterity:2},statuses:{}};
+ const {ctx}=setup();const defender={...ctx.enemies[0],attributes:{[DEX]:2},statuses:{}};
  const evasion=stacks=>{defender.statuses={evade:{stacks}};return effectiveEvasion(ctx,defender);};
  // Rule (owner, 2026-10-31): Evasion = 8 + DEX + gear + 2 x Evade stacks + prepared bonus.
  assert.equal(evasion(0),10);assert.equal(evasion(1),12);assert.equal(evasion(2),14);
@@ -112,22 +114,22 @@ test('fixed Evasion retains DEX at zero stacks and applies gear once',()=>{
 test('legacy Evade grants exactly three stacks for every DEX value (owner, 2026-10-25); the shipped rules grant one (2026-11-14)',()=>{
  const {ctx}=setup();
  for(const dexterity of [0,2,17,100]) {
-  ctx.player.attributes={dexterity};assert.equal(evadeStackGain(ctx,ctx.player),3);
+  ctx.player.attributes={[DEX]:dexterity};assert.equal(evadeStackGain(ctx,ctx.player),3);
  }
  const shipped=structuredClone(fixCoreRules({combatExpansionVersion:2}));
  for(const dexterity of [0,2,17,100]) {
-  ctx.player.attributes={dexterity};ctx.fixCoreRules=shipped;assert.equal(evadeStackGain(ctx,ctx.player),1);
+  ctx.player.attributes={[DEX]:dexterity};ctx.fixCoreRules=shipped;assert.equal(evadeStackGain(ctx,ctx.player),1);
  }
 });
 test('Precision entry grants exactly 1 stack; DEX 2, level 1 gives mix 2 and Precision 1 + 2 + 1 = 4 (owner, 2026-10-31)',()=>{
- const {ctx,enemy}=setup();ctx.player.attributes={dexterity:2,strength:0,wisdom:0,intelligence:0};ctx.player.level=1;
+ const {ctx,enemy}=setup();ctx.player.attributes={[DEX]:2};ctx.player.level=1;
  assert.equal(precisionStatMix(ctx,ctx.player),2);
  const grant=precisionEntryGrant(ctx,ctx.player,1);assert.equal(grant,1);assert.equal(precisionEntryGrant(ctx,ctx.player,0),0);
  ctx.player.statuses.precision={stacks:grant};
  assert.equal(attackHitPreview(ctx,ctx.player,enemy,{combatProfile:{camp:'physical',maneuver:'attack',range:'melee'}}).accuracy,1+2+1);
 });
 test('a card-scoped precisionWeights override changes the stat mix, grant and Precision',()=>{
- const {ctx,enemy}=setup();ctx.player.attributes={dexterity:2,strength:0,wisdom:0,intelligence:0};ctx.player.level=1;
+ const {ctx,enemy}=setup();ctx.player.attributes={[DEX]:2};ctx.player.level=1;
  const carrier={combatProfile:{camp:'physical',maneuver:'attack',range:'melee'},instanceId:'scoped',mechanicTags:['combat:accuracy'],
   mechanicBindings:[{tag:'combat:accuracy',parameters:{precisionWeights:{dex:1,str:0,wis:0,int:0,level:0}}}]};
  assert.equal(precisionStatMix(ctx,ctx.player),2);assert.equal(precisionStatMix(ctx,ctx.player,carrier),2);
@@ -136,7 +138,7 @@ test('a card-scoped precisionWeights override changes the stat mix, grant and Pr
  assert.equal(attackHitPreview(ctx,ctx.player,enemy,carrier).accuracy,1+4);
 });
 test('an enemy without a level profile counts as level 0 in the Precision mix; one with a profile uses its level',()=>{
- const {ctx}=setup();const enemy=ctx.enemies[0];enemy.attributes={dexterity:2,strength:0,wisdom:0,intelligence:0};enemy.level=1;
+ const {ctx}=setup();const enemy=ctx.enemies[0];enemy.attributes={[DEX]:2};enemy.level=1;
  const real=ctx.registries.enemies.get(enemy.enemyId);
  const withProfile=profile=>{ctx.registries={...ctx.registries,enemies:{...ctx.registries.enemies,has:()=>true,get:()=>({...real,levelProfile:profile})}};};
  withProfile(undefined);assert.equal(precisionStatMix(ctx,enemy),1); // floor(.5 x 2 + 0), no level
