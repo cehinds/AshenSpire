@@ -9,6 +9,7 @@
     "custom.shield"
   ],
   "config": {
+    "termToken": "term",
     "rowTemplates": [
       "combat.protection.{term}",
       "combat.status.applied.{term}",
@@ -25,6 +26,7 @@
       "token": "\\{(?<token>[\\w.-]+)\\}",
       "word": "(?<word>[A-Za-z]+)",
       "flags": "g",
+      "separator": "|",
       "groups": {
         "token": "token",
         "word": "word"

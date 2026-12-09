@@ -3,12 +3,10 @@
 import cardTextLinks from '../config/cardTextLinks.json' with { type: 'json' };
 import { FillTemplate } from '../../../../../src/model/textTemplate.js';
 
-const TERM_KEY = 'term';
-
 function termPattern(links)
 {
-    const { token, word, flags } = links.patterns;
-    return new RegExp(`${token}|${word}`, flags);
+    const { token, word, flags, separator } = links.patterns;
+    return new RegExp([token, word].join(separator), flags);
 }
 
 function termOf(match, links)
@@ -31,7 +29,7 @@ function rowFor(term, rowIds, links)
     }
     const candidates = links.rowTemplates.map((template) =>
     {
-        return FillTemplate(template, { [TERM_KEY]: term });
+        return FillTemplate(template, { [links.termToken]: term });
     });
     return candidates.find((candidate) => rowIds.has(candidate)) ?? null;
 }
