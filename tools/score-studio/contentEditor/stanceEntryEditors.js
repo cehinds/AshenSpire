@@ -3,6 +3,7 @@
 import { RankFeatureChoices } from '../studio/addFeatureSearch.js';
 import { NewEffect, NewStatusEffect } from '../studio/featureDefaults.js';
 import { state } from '../studio/studioState.js';
+import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import { ValuePicker } from '../studio/workspace/kit/valuePicker.js';
 import {
     EffectName,
@@ -153,6 +154,21 @@ function renderTagChips(chipsHost, draft, text, classes, editor)
     )));
 }
 
+let suggestionCounter = 0;
+
+// The known tag ids offered as the box's suggestions, so one box both types and picks.
+function tagSuggestions(input)
+{
+    suggestionCounter += 1;
+    const list = El(DomTag.DataList, { attributes: { id: `ct-tag-suggestions-${suggestionCounter}` } });
+    list.append(...TagChoices().map((choice) => El(DomTag.Option, {
+        attributes: { value: choice.value },
+        text: choice.label,
+    })));
+    input.setAttribute('list', list.id);
+    return list;
+}
+
 /** Removable chips + searchable card-constructor TagChoices picker + custom tag input. */
 export function RelatedTagsEditor({
     draft,
@@ -212,18 +228,21 @@ export function RelatedTagsEditor({
     renderTagChips(chipsHost, draft, text, classes, editor);
     if (bare)
     {
-        const typed = Button(text.addTypedGlyph, classes.button, () =>
-        {
-            addTag(customInput.value);
-            customInput.value = '';
-        }, text.addTypedTip);
+        // One add control, in the header: it opens the block and focuses the box; Enter adds.
+        const suggestions = tagSuggestions(customInput);
+        const focusAdd = ExpandingAddButton({
+            glyph: text.addGlyph,
+            word: text.addWord,
+            tip: text.addMemberTip,
+            onClick: () => queueMicrotask(() => customInput.focus()),
+        });
         return {
-            actions: [pickButton],
+            actions: [focusAdd],
             body: [
                 chipsHost,
                 El(DomTag.Div, { className: classes.addRow }, [
                     customInput,
-                    typed,
+                    suggestions,
                 ]),
             ],
         };
@@ -420,11 +439,10 @@ export function CombatEffectsEditor({
         ? text.addShort
         : text.addEffectLabel;
     const addButton = Button(addLabel, classes.button, null, text.addEffectTip);
-    addButton.addEventListener(DomEvent.Click, (event) =>
+    const openPicker = (anchor) =>
     {
-        event.stopPropagation();
         ValuePicker(
-            addButton,
+            anchor,
             CardEffectChoices(),
             null,
             (picked) =>
@@ -438,12 +456,23 @@ export function CombatEffectsEditor({
                 rank: RankFeatureChoices,
             },
         );
+    };
+    addButton.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        openPicker(addButton);
     });
     renderEffectsList(listHost, draft, text, classes, editor);
     if (bare)
     {
+        const expanding = ExpandingAddButton({
+            glyph: text.addGlyph,
+            word: text.addWord,
+            tip: text.addEffectTip,
+            onClick: openPicker,
+        });
         return {
-            actions: [addButton],
+            actions: [expanding],
             body: [listHost],
         };
     }

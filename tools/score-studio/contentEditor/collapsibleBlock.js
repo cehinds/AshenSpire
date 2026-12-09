@@ -74,6 +74,7 @@ export function CollapsibleBlock({
             : glyphs.closed;
     };
     head.addEventListener(DomEvent.Click, () => setOpen(bodyHost.hidden));
+    actionBar.addEventListener(DomEvent.Click, () => setOpen(true));
     head.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (TOGGLE_KEYS.includes(event.key))

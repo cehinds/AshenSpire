@@ -87,7 +87,16 @@
 .sr-dialog .ct-auto-btn:hover, .sr-dialog .ct-step-btn:hover { opacity: 1; background: color-mix(in srgb, var(--st-accent, #6ea8fe) 20%, transparent); border-radius: 3px; }
 .sr-dialog .ct-step-btn[hidden] { display: none; }
 .sr-dialog .ct-step-btn:disabled { opacity: 0.25; cursor: default; background: none; }
-body.studio-body .sr-dialog textarea.ct-wrap-area { min-height: 0; resize: vertical; line-height: 1.4; font: inherit; overflow-x: hidden; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.studio-body .sr-dialog textarea.ct-wrap-area { min-height: 0; padding: 4px 8px; resize: vertical; font: inherit; font-size: 13px; line-height: 18px; overflow-x: hidden; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ct-block-body .ct-add-row { flex-wrap: nowrap; }
 .sr-dialog .s-btn.is-busy { opacity: 0.7; cursor: progress; }
 .sr-dialog .s-btn.is-success { border-color: var(--st-good, #6c6); color: var(--st-good, #8c8); }
+
+/* One look for every box and menu in the tag dialog. */
+.sr-dialog .ce-control, .sr-dialog select, .sr-dialog input[type="text"], .sr-dialog textarea, .sr-dialog .sr-picker-btn, .sr-dialog .ct-block-actions .ctl {
+  box-sizing: border-box; min-height: 28px; padding: 4px 8px; font: inherit; font-size: 13px; line-height: 18px;
+  border: 1px solid var(--st-border, #444); border-radius: 4px; background: var(--st-input-bg, #12151f); color: inherit;
+}
+.sr-dialog .ct-block-actions .ctl { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; }
+body.studio-body .sr-dialog textarea.ct-wrap-area[data-ct-field="name"] { resize: none; }
+.ct-block-body .ct-add-row input { width: 100%; }

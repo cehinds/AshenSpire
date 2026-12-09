@@ -6,13 +6,14 @@ import { Capitalise } from '../studio/studioCore.js';
 import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
 import {
     TriggerRowNodes,
-    TriggersAddLink,
+    TriggersAddAction,
     TriggersTemplatesButton,
 } from '../studio/workspace/inspector/triggersEditor.js';
 import {
     CombatEffectsEditor,
     RelatedTagsEditor,
 } from './stanceEntryEditors.js';
+import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import { AutoField } from './autoField.js';
 import { CandidateSource, TagTokens } from './autoCandidates.js';
 import { CollapsibleBlock } from './collapsibleBlock.js';
@@ -643,6 +644,17 @@ export class CustomTagsDialogs
         });
     }
 
+    TriggersAdd(binding)
+    {
+        const { tip, run } = TriggersAddAction(binding);
+        return ExpandingAddButton({
+            glyph: this.text.addGlyph,
+            word: this.text.addWord,
+            tip,
+            onClick: run,
+        });
+    }
+
     // The same WHEN/IF/LIMIT/THEN Triggers editor a card's Triggers section draws; its Add and
     // Templates buttons sit in the block header.
     TriggersBlock(draft)
@@ -669,7 +681,7 @@ export class CustomTagsDialogs
             getCount: () => (draft.triggers ?? []).length,
             parts: {
                 actions: [
-                    TriggersAddLink(binding),
+                    this.TriggersAdd(binding),
                     TriggersTemplatesButton(binding),
                 ],
                 body: [host],

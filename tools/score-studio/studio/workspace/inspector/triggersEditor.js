@@ -1360,6 +1360,15 @@ export function TriggersAddLink(binding)
     );
 }
 
+/** The hover text and the action of the add-trigger control, for a header with its own button. */
+export function TriggersAddAction(binding)
+{
+    return {
+        tip: triggerWords(wordIds.addTip),
+        run: (anchor) => openAddTriggerPicker(anchor, binding),
+    };
+}
+
 /** The Templates picker button, for a header that holds Add and Templates itself. */
 export function TriggersTemplatesButton(binding)
 {
