@@ -1,0 +1,179 @@
+{
+  "$note": "Data for score-studio-column-grid.test.mjs: columns, rows, filters and saved-grid keys.",
+  "columns": [
+    {
+      "key": "name",
+      "label": "Name",
+      "width": 200,
+      "min": 80,
+      "filter": "text"
+    },
+    {
+      "key": "type",
+      "label": "Type",
+      "width": 80,
+      "min": 50,
+      "filter": "values"
+    },
+    {
+      "key": "status",
+      "label": "Status",
+      "width": 120,
+      "min": 60,
+      "filter": "values",
+      "hidden": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "Bravo",
+      "type": "ability",
+      "status": [
+        "Active",
+        "Custom"
+      ]
+    },
+    {
+      "name": "alpha",
+      "type": "targeting",
+      "status": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Charlie",
+      "type": "ability",
+      "status": [
+        "Active"
+      ]
+    }
+  ],
+  "view": {
+    "pickedType": [
+      "ability"
+    ],
+    "containsName": "ar",
+    "pickedStatus": [
+      "Custom"
+    ]
+  },
+  "sortKey": "name",
+  "expect": {
+    "ascending": [
+      "alpha",
+      "Bravo",
+      "Charlie"
+    ],
+    "descending": [
+      "Charlie",
+      "Bravo",
+      "alpha"
+    ],
+    "pickedType": [
+      "Bravo",
+      "Charlie"
+    ],
+    "containsName": [
+      "Charlie"
+    ],
+    "pickedStatus": [
+      "Bravo"
+    ],
+    "typeCounts": [
+      {
+        "value": "ability",
+        "count": 2
+      },
+      {
+        "value": "targeting",
+        "count": 1
+      }
+    ],
+    "statusCounts": 3,
+    "hiddenDefault": [
+      "status"
+    ],
+    "clampLow": 50,
+    "clampHigh": 300
+  },
+  "clamp": {
+    "low": 5,
+    "high": 900,
+    "largest": 300
+  },
+  "saved": {
+    "key": "grids",
+    "gridId": "tags",
+    "value": {
+      "widths": {
+        "name": 250
+      },
+      "hidden": [
+        "type"
+      ]
+    }
+  },
+  "titles": {
+    "withNoSortOrFilterTheRowsKeepTheirOrder": "with no sort or filter the rows keep their order",
+    "sortingRunsBothWaysFromAClick": "sorting runs both ways from a click",
+    "aPickedValueListAContainsBoxAndAMultival": "a picked value list, a contains box and a multi-value status each filter",
+    "distinctValuesCountEachRowAndEachStatusV": "distinct values count each row and each status value",
+    "widthsStayBetweenTheColumnMinimumAndTheL": "widths stay between the column minimum and the largest allowed",
+    "columnsMarkedHiddenStartHidden": "columns marked hidden start hidden",
+    "aSavedLayoutReadsBackByGridId": "a saved layout reads back by grid id",
+    "theGridReportsTheVisibleRowsAfterAFilter": "the grid reports the visible rows after a filter, not while the table is first drawn",
+    "theAllBoxFollowsSingleValueChangesAllMix": "the (All) box follows single value changes: all, mixed after one unticked, all again on click",
+    "columnsDropInTheConfiguredOrderUntilTheM": "columns drop in the configured order until the minimums fit, and return as it widens"
+  },
+  "keys": {
+    "type": "type",
+    "status": "status",
+    "head": "head"
+  },
+  "dropCases": {
+    "columns": [
+      {
+        "key": "name",
+        "min": 100
+      },
+      {
+        "key": "type",
+        "min": 50
+      },
+      {
+        "key": "status",
+        "min": 70
+      }
+    ],
+    "dropOrder": [
+      "type",
+      "status"
+    ],
+    "cases": [
+      {
+        "available": 220,
+        "dropped": []
+      },
+      {
+        "available": 200,
+        "dropped": [
+          "type"
+        ]
+      },
+      {
+        "available": 120,
+        "dropped": [
+          "type",
+          "status"
+        ]
+      },
+      {
+        "available": 50,
+        "dropped": [
+          "type",
+          "status"
+        ]
+      }
+    ]
+  }
+}

@@ -42,12 +42,57 @@ export class EditorToolbar
         const pairs = ui.buttons.map((spec) => [spec.action, this.ActionButton(spec, onAction)]);
         this.ui = ui;
         this.buttons = new Map(pairs);
+        this.hostSettings = ui.headerHost;
+        this.isHosted = false;
         this.element = El(DomTag.Div, { className: this.classes.toolbar }, [
             this.sectionSearch.element,
             this.dirtyPill,
             this.status,
             ...this.buttons.values(),
         ]);
+        this.ShowUnsaved([]);
+    }
+
+    DirtyButtons()
+    {
+        return this.hostSettings.dirtyActions.map((action) => this.buttons.get(action));
+    }
+
+    /**
+     * Moves the section picker and the Save and Revert buttons into a section header's slots;
+     * the toolbar row then shows only an error status.
+     */
+    Attach({ title, actions })
+    {
+        title.replaceChildren(this.sectionSearch.element);
+        actions.replaceChildren(...this.DirtyButtons());
+        this.isHosted = true;
+        this.element.classList.add(this.classes.toolbarMerged);
+    }
+
+    /** Puts the picker and the buttons back into the toolbar row. */
+    Detach()
+    {
+        if (!this.isHosted)
+        {
+            return;
+        }
+        const [save, ...rest] = this.DirtyButtons();
+        this.element.prepend(this.sectionSearch.element);
+        this.status.after(save, ...rest);
+        this.isHosted = false;
+        this.element.classList.remove(this.classes.toolbarMerged);
+    }
+
+    /** Menu rows for the header's ⋮: the buttons that fold away from the header. */
+    MenuEntries()
+    {
+        const selector = this.hostSettings.menuButtonSelector;
+        return [...this.element.querySelectorAll(selector)].map((button) => ({
+            label: button.textContent,
+            tip: button.title,
+            run: () => button.click(),
+        }));
     }
 
     ActionButton(spec, onAction)
@@ -89,8 +134,13 @@ export class EditorToolbar
     /** Shows the pill while `files` is not empty; its hover lists them. */
     ShowUnsaved(files)
     {
-        this.dirtyPill.hidden = files.length === 0;
+        const isClean = files.length === 0;
+        this.dirtyPill.hidden = isClean;
         this.dirtyPill.title = files;
+        for (const button of this.DirtyButtons())
+        {
+            button.hidden = isClean;
+        }
     }
 
     SetDisabled(actions, isDisabled)

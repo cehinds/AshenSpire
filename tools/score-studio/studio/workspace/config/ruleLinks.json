@@ -1,0 +1,53 @@
+{
+  "$note": "Which Game rules section and entry define the options of each rules-driven picker, read by ruleLinks.js. entry is a template ({value} is the picked option); entryFrom names a resolver; neither means the section only.",
+  "textKey": "workspaceKit.picker.editRule",
+  "navigationModule": "../../fieldMenuNavigation.js",
+  "valueToken": "{value}",
+  "targetTagPrefix": "targeting.",
+  "ids": {
+    "$note": "Picker ids the code names: the trigger pickers (the card Properties ids are its field ids).",
+    "tag": "tag",
+    "status": "status",
+    "stance": "stance",
+    "attribute": "attribute"
+  },
+  "pickers": {
+    "type": {
+      "section": "cardTypes",
+      "entry": "{value}"
+    },
+    "rarity": {
+      "section": "rarities",
+      "entry": "{value}"
+    },
+    "target": {
+      "section": "customTags",
+      "entryFrom": "targetTag"
+    },
+    "school": {
+      "section": "combatRules"
+    },
+    "tag": {
+      "section": "customTags",
+      "entry": "{value}"
+    },
+    "status": {
+      "section": "statuses",
+      "entry": "{value}"
+    },
+    "attribute": {
+      "section": "attributes",
+      "entry": "{value}"
+    },
+    "stance": {
+      "section": "stances"
+    }
+  },
+  "aliases": {
+    "$note": "Field-menu list ids that share a picker's rule.",
+    "cardTypes": "type",
+    "rarities": "rarity",
+    "targets": "target",
+    "schools": "school"
+  }
+}

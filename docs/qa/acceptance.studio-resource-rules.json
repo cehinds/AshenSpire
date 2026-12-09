@@ -65,7 +65,7 @@
           }
         },
         {
-          "click": ".ce-toolbar .s-btn-primary"
+          "click": ".content-editor .s-btn-primary:text-is(\"Save\")"
         },
         {
           "wait": {

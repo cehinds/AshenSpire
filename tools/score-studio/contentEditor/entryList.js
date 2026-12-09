@@ -1,9 +1,10 @@
 // The collapsible single-column entry list: each entry renders as a full-width accordion card
 // whose header shows a chevron, title, and right-aligned value, and expands its form inline.
+import listConfig from './entryList.json' with { type: 'json' };
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ListTemplateValues } from './listValues.js';
-import { DomTag, DomAttr } from '../studio/kit/dom.js';
+import { DomEvent, DomTag, DomAttr } from '../studio/kit/dom.js';
 
 const OPTION_ROLE = 'option';
 const BLANK_MISSING = {
@@ -20,7 +21,11 @@ const CHEVRON_CLASS = 'ce-accordion-chevron';
 const BODY_CLASS = 'ce-accordion-body';
 const CHEVRON_OPEN = '▾';
 const CHEVRON_CLOSED = '▸';
+const ACTIONS_CLASS = listConfig.classes.actions;
+const KEY_CLASS = listConfig.classes.key;
 const TOGGLE_KEYS = ['Enter', ' '];
+const ACTION_EVENTS = [DomEvent.Click, DomEvent.KeyDown];
+const LONE_ENTRY = 1;
 
 export class EntryList
 {
@@ -30,8 +35,11 @@ export class EntryList
         section,
         ui,
         onSelect,
+        headerHost = null,
     })
     {
+        this.headerHost = headerHost;
+        this.isHosting = false;
         this.host = host;
         this.section = section;
         this.classes = ui.classes;
@@ -112,10 +120,42 @@ export class EntryList
 
     Header(entry, isOpen)
     {
-        const detail = this.Fill(this.section.listDetail, entry);
         const chevron = this.Chevron(isOpen);
         const name = this.Span(this.classes.entryName, entry.Label());
+        const hostActions = this.ActionsSpan(this.classes.hostActions);
         const value = this.Span(this.classes.entryValue, this.Value(entry));
+        const key = this.KeySpan(entry);
+        const actions = this.ActionsSpan();
+        const children = [
+            chevron,
+            name,
+            key,
+            hostActions,
+            actions,
+            value,
+        ];
+        const header = this.HeaderRow({
+            entry,
+            isOpen,
+            children,
+        });
+        return {
+            header,
+            chevron,
+            name,
+            hostActions,
+            actions,
+            value,
+        };
+    }
+
+    HeaderRow({
+        entry,
+        isOpen,
+        children,
+    })
+    {
+        const detail = this.Fill(this.section.listDetail, entry);
         const header = El(
             DomTag.Div,
             {
@@ -131,19 +171,76 @@ export class EntryList
                     keydown: (event) => this.OnHeaderKey(event, entry),
                 },
             },
-            [
-                chevron,
-                name,
-                value,
-            ],
+            children,
         );
         header.classList.toggle(this.classes.selected, isOpen);
-        return {
-            header,
-            chevron,
-            name,
-            value,
+        return header;
+    }
+
+    // A key that only repeats the title is left out; any other key shows muted after the title.
+    KeySpan(entry)
+    {
+        if (entry.key === entry.Label())
+        {
+            return null;
+        }
+        const span = this.Span(KEY_CLASS, entry.key);
+        span.title = entry.key;
+        return span;
+    }
+
+    // Where an open entry's icon buttons sit; a press on them must not fold the entry.
+    ActionsSpan(className = ACTIONS_CLASS)
+    {
+        const actions = this.Span(className, '');
+        this.StopEvents(actions);
+        return actions;
+    }
+
+    // Typing Enter or Space in the picker, or clicking it, must not fold the entry.
+    StopToggleEvents(node)
+    {
+        node.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
+        node.addEventListener(DomEvent.KeyDown, (event) =>
+        {
+            if (TOGGLE_KEYS.includes(event.key))
+            {
+                event.stopPropagation();
+            }
+        });
+    }
+
+    StopEvents(node)
+    {
+        for (const eventName of ACTION_EVENTS)
+        {
+            node.addEventListener(eventName, (event) => event.stopPropagation());
+        }
+    }
+
+    /** The header slot of an entry's card, for the entry's icon buttons; null when not shown. */
+    ActionsSlot(entry)
+    {
+        return this.cards.get(entry)?.actions ?? null;
+    }
+
+    /** Keeps the open entry's icon buttons in its header, also after the headers are rebuilt. */
+    SetActions(entry, nodes)
+    {
+        this.actionNodes = {
+            entry,
+            nodes,
         };
+        this.ActionsSlot(entry)?.replaceChildren(...nodes);
+    }
+
+    RestoreActions()
+    {
+        const { entry, nodes } = this.actionNodes ?? {};
+        if (entry === this.selected)
+        {
+            this.ActionsSlot(entry)?.replaceChildren(...(nodes ?? []));
+        }
     }
 
     OnHeaderKey(event, entry)
@@ -192,7 +289,11 @@ export class EntryList
         this.rows.clear();
         this.cards.clear();
         this.selected = selected;
-        const shown = entries.filter((entry) => this.Matches(entry));
+        // A header that holds the section picker stays, whatever the picker's text filters.
+        const isLone = Boolean(this.headerHost) && entries.length === LONE_ENTRY;
+        const shown = isLone
+            ? entries
+            : entries.filter((entry) => this.Matches(entry));
         this.shownEntries = shown;
         const elements = shown.map((entry) =>
         {
@@ -202,6 +303,34 @@ export class EntryList
             return parts.card;
         });
         this.host.replaceChildren(...elements);
+        this.RestoreActions();
+        this.SyncHeaderHost(
+            isLone && shown.length > 0
+                ? this.cards.get(shown[0])
+                : null,
+        );
+    }
+
+    // A section's only entry shows the section picker as its title; else the toolbar keeps it.
+    SyncHeaderHost(parts)
+    {
+        this.isHosting = Boolean(parts);
+        if (!this.headerHost)
+        {
+            return;
+        }
+        if (!parts)
+        {
+            this.headerHost.Detach();
+            return;
+        }
+        parts.chevron.hidden = true;
+        parts.name.classList.add(this.classes.titleHost);
+        this.StopToggleEvents(parts.name);
+        this.headerHost.Attach({
+            title: parts.name,
+            actions: parts.hostActions,
+        });
     }
 
     Filter(
@@ -271,7 +400,10 @@ export class EntryList
         }
         const detail = this.Fill(this.section.listDetail, entry);
         parts.header.title = detail || entry.key;
-        parts.name.textContent = entry.Label();
+        if (!this.isHosting)
+        {
+            parts.name.textContent = entry.Label();
+        }
         parts.value.textContent = this.Value(entry);
     }
 }

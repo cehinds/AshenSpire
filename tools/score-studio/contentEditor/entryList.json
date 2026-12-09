@@ -1,0 +1,7 @@
+{
+  "$note": "Classes of the entry list's header slots (entryList.js).",
+  "classes": {
+    "actions": "ce-entry-actions",
+    "key": "ce-entry-key"
+  }
+}

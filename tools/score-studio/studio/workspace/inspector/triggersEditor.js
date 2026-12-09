@@ -19,6 +19,7 @@ import { StatusChoices } from './effectsViewModel.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { AddLink, MutedLine, ValueButton } from './inspectorUi.js';
 import { IsAutoText, SetAutoText } from './cardFieldEdits.js';
+import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
@@ -449,6 +450,7 @@ function pickFilterTag(anchor, binding, row, kind)
         null,
         (tag) => binding.edit((def) => AddTagFilter(def, row.index, kind, tag)),
         wordIds.searchTag,
+        RuleActionOptions(RulePickerIds.tag, null),
     );
 }
 
@@ -501,6 +503,7 @@ function handleConditionBuilder(anchor, binding, row, builderId)
                 status,
             })),
             wordIds.searchStatus,
+            RuleActionOptions(RulePickerIds.status, null),
         );
         return;
     }
@@ -516,6 +519,7 @@ function handleConditionBuilder(anchor, binding, row, builderId)
                 of: spec.of,
             })),
             wordIds.searchStance,
+            RuleActionOptions(RulePickerIds.stance, null),
         );
         return;
     }
@@ -604,6 +608,7 @@ function chipBodyNodes(binding, row, item)
                     (def) => UpdateIfPredicateField(def, row.index, item.position, { tag }),
                 ),
                 wordIds.searchTag,
+                RuleActionOptions(RulePickerIds.tag, item.tag),
             )),
         ];
     }
@@ -628,6 +633,7 @@ function chipBodyNodes(binding, row, item)
                     (def) => UpdateIfPredicateField(def, row.index, item.position, { status }),
                 ),
                 wordIds.searchStatus,
+                RuleActionOptions(RulePickerIds.status, inner.status),
             )),
             chipParamButton(
                 triggerWords(wordIds.stackMinCompact, { n: minVal }),
@@ -669,6 +675,7 @@ function chipBodyNodes(binding, row, item)
                         (def) => UpdateIfPredicateField(def, row.index, item.position, { stance }),
                     ),
                     wordIds.searchStance,
+                    RuleActionOptions(RulePickerIds.stance, inner.stance),
                 ),
             ),
         ];
@@ -1353,16 +1360,43 @@ export function TriggersAddLink(binding)
     );
 }
 
-/** Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. */
-export function TriggerRowNodes(binding)
+/** The hover text and the action of the add-trigger control, for a header with its own button. */
+export function TriggersAddAction(binding)
+{
+    return {
+        tip: triggerWords(wordIds.addTip),
+        run: (anchor) => openAddTriggerPicker(anchor, binding),
+    };
+}
+
+/** The Templates picker button, for a header that holds Add and Templates itself. */
+export function TriggersTemplatesButton(binding)
+{
+    const button = ValueButton(
+        triggerWords(wordIds.templatesLabel),
+        triggerWords(wordIds.templatesTip),
+        (anchor) => openTemplatesPicker(anchor, binding),
+        true,
+    );
+    button.classList.add(triggerClasses.ctl, triggerClasses.templatesBtn);
+    return button;
+}
+
+/**
+ * Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. `footer: false`
+ * leaves out the empty line and the Add / Templates bar, for a header that holds them.
+ */
+export function TriggerRowNodes(binding, { footer = true } = {})
 {
     const list = TriggerRows(binding.record);
     if (!list.length)
     {
-        return [
-            MutedLine(triggerWords(wordIds.none)),
-            footerAddBar(binding),
-        ];
+        return footer
+            ? [
+                MutedLine(triggerWords(wordIds.none)),
+                footerAddBar(binding),
+            ]
+            : [];
     }
     const notice = customTextSyncNotice(binding);
     const nodes = list.map((row) => triggerBlock(binding, row, list.length));
@@ -1370,6 +1404,9 @@ export function TriggerRowNodes(binding)
     {
         nodes.push(notice);
     }
-    nodes.push(footerAddBar(binding));
+    if (footer)
+    {
+        nodes.push(footerAddBar(binding));
+    }
     return nodes;
 }
