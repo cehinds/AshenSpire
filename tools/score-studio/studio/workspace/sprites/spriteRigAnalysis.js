@@ -1,13 +1,13 @@
 // Alpha-bounds & foot-centroid scanner, pose/padding anomaly detector, and stock-vs-live JSON
 // diff builder for Score Studio Sprite Studio V2. Every threshold and string comes from JSON.
 import config from './spriteStudioConfig.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 
 const {
     analysis,
     diff: diffCfg,
     limits,
     stage: stageCfg,
-    tags,
     separators,
     strings,
 } = config;
@@ -30,7 +30,7 @@ export function MeasureImageAlphaBounds(img)
     {
         const w = img.naturalWidth;
         const h = img.naturalHeight;
-        const canvas = globalThis.document.createElement(tags.canvas);
+        const canvas = globalThis.document.createElement(DomTag.Canvas);
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext(stageCfg.twoD);

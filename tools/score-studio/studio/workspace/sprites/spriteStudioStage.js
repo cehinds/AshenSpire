@@ -9,14 +9,17 @@
 import { COMBAT_BODY_LANDMARKS } from '../../../../../src/content/combatBodyLandmarks.js';
 import { LAYERED_SCENES } from '../../../../../src/content/layeredEnvironments.js';
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { AnalyzeFrameAnomalies, MeasureImageAlphaBounds } from './spriteRigAnalysis.js';
 import config from './spriteStudioConfig.json' with { type: 'json' };
 import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
 
 const {
-    tags,
     classes,
     events,
     stage: cfg,
@@ -60,7 +63,7 @@ function loadImage(src, onReady)
         boundsCache.set(src, MeasureImageAlphaBounds(entry.img));
         onReady?.();
     });
-    entry.img.addEventListener(events.error, () =>
+    entry.img.addEventListener(DomEvent.Error, () =>
     {
         entry.failed = true;
         onReady?.();
@@ -272,7 +275,7 @@ export function CreateSpriteStudioCanvas({
     missingLabel,
 })
 {
-    const canvas = El(tags.canvas, classes.stageCanvas);
+    const canvas = El(DomTag.Canvas, classes.stageCanvas);
     canvas.width = cfg.width;
     canvas.height = cfg.height;
     const ctx = canvas.getContext(cfg.twoD);
@@ -461,8 +464,8 @@ export function CreateSpriteStudioCanvas({
 
     const onUp = () =>
     {
-        globalThis.window?.removeEventListener(events.pointerMove, onMove);
-        globalThis.window?.removeEventListener(events.pointerUp, onUp);
+        globalThis.window?.removeEventListener(DomEvent.PointerMove, onMove);
+        globalThis.window?.removeEventListener(DomEvent.PointerUp, onUp);
         if (!dragState)
         {
             return;
@@ -487,7 +490,7 @@ export function CreateSpriteStudioCanvas({
         }
     };
 
-    canvas.addEventListener(events.pointerDown, (event) =>
+    canvas.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (!current)
         {
@@ -514,8 +517,8 @@ export function CreateSpriteStudioCanvas({
             baseY: Number(current.rig.anchorY) || ZERO,
             basePoseScale: Number(current.group?.poseScale) || defaults.poseScale,
         };
-        globalThis.window?.addEventListener(events.pointerMove, onMove);
-        globalThis.window?.addEventListener(events.pointerUp, onUp);
+        globalThis.window?.addEventListener(DomEvent.PointerMove, onMove);
+        globalThis.window?.addEventListener(DomEvent.PointerUp, onUp);
         paint();
     });
 
@@ -538,50 +541,58 @@ export function BuildSpriteLineupView({
     onApplyPreset,
 })
 {
-    const wrap = El(tags.div, classes.lineupWrap);
-    const head = El(tags.div, classes.panelHead);
+    const wrap = El(DomTag.Div, classes.lineupWrap);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(stKeys.lineupTitle)),
-        El(tags.span, classes.panelMeta, textOf(stKeys.lineupHint)),
+        El(DomTag.Span, classes.panelTitle, textOf(stKeys.lineupTitle)),
+        El(DomTag.Span, classes.panelMeta, textOf(stKeys.lineupHint)),
     );
-    const ruler = El(tags.div, classes.lineupRuler);
+    const ruler = El(DomTag.Div, classes.lineupRuler);
     for (const tick of cfg.rulerTicks)
     {
-        ruler.append(El(tags.span, classes.badge, [tick, strings.pctSuffix].join(strings.empty)));
+        ruler.append(El(DomTag.Span, classes.badge, [tick, strings.pctSuffix].join(strings.empty)));
     }
-    const strip = El(tags.div, classes.lineupStrip);
+    const strip = El(DomTag.Div, classes.lineupStrip);
     const idleBounds = CachedSpriteBounds(idleFile);
     for (const [groupId, group] of Object.entries(rig.groups ?? {}))
     {
-        const card = El(tags.div, classes.lineupCard);
+        const card = El(DomTag.Div, classes.lineupCard);
         card.dataset[config.attributes.groupId] = groupId;
         card.classList.toggle(classes.active, groupId === activeGroupId);
         card.addEventListener(DomEvent.Click, () => onSelectGroup(groupId));
-        const stage = El(tags.div, classes.lineupStage);
+        const stage = El(DomTag.Div, classes.lineupStage);
         const firstFrame = group?.frames?.[ZERO];
         const poseScale = Number(group?.poseScale) || defaults.poseScale;
         if (firstFrame?.file)
         {
-            const img = El(tags.img, classes.lineupImg);
+            const img = El(DomTag.Image, classes.lineupImg);
             img.src = firstFrame.file;
             img.alt = group.label || groupId;
             img.style.height = [Math.round(poseScale * limits.percentScale), strings.pctSuffix].join(strings.empty);
             stage.append(img);
         }
         const report = AnalyzeFrameAnomalies(CachedSpriteBounds(firstFrame?.file), idleBounds, poseScale);
-        const meta = El(tags.div, classes.galleryBadges);
+        const meta = El(DomTag.Div, classes.galleryBadges);
         meta.append(
-            El(tags.span, classes.badgeAccent, [poseScale.toFixed(limits.scaleDecimals), strings.xSuffix].join(strings.empty)),
+            El(
+                DomTag.Span,
+                classes.badgeAccent,
+                [poseScale.toFixed(limits.scaleDecimals), strings.xSuffix].join(strings.empty),
+            ),
         );
         for (const anom of report.anomalies)
         {
-            meta.append(El(tags.span, classes.badgeWarn, textOf(anKeys[anom.kind], anom)));
+            meta.append(El(DomTag.Span, classes.badgeWarn, textOf(anKeys[anom.kind], anom)));
         }
-        const quickRow = El(tags.div, classes.pills);
+        const quickRow = El(DomTag.Div, classes.pills);
         for (const preset of config.posePresets)
         {
-            const pBtn = El(tags.button, classes.pillBtn, textOf([textKeys.inspector.posePresetsPrefix, preset.id].join(separators.dot)));
-            pBtn.type = config.inputTypes.button;
+            const pBtn = El(
+                DomTag.Button,
+                classes.pillBtn,
+                textOf([textKeys.inspector.posePresetsPrefix, preset.id].join(separators.dot)),
+            );
+            pBtn.type = InputType.button;
             pBtn.classList.toggle(classes.active, (group?.poseType || defaults.poseType) === preset.id);
             pBtn.addEventListener(DomEvent.Click, (event) =>
             {
@@ -592,7 +603,7 @@ export function BuildSpriteLineupView({
         }
         card.append(
             stage,
-            El(tags.div, classes.galleryName, group?.label || groupId),
+            El(DomTag.Div, classes.galleryName, group?.label || groupId),
             meta,
             quickRow,
         );

@@ -2,7 +2,12 @@
 // frame, Contact toggle, drag-to-reorder frames, drop gallery sprite or OS image file to replace
 // or append frames, plus duplicate and remove controls.
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { UploadCharacterArt } from '../character/characterArtUpload.js';
@@ -12,10 +17,7 @@ import config from './spriteStudioConfig.json' with { type: 'json' };
 import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
 
 const {
-    tags,
-    inputTypes,
     attributes,
-    events,
     dragMime,
     classes,
     glyphs,
@@ -32,8 +34,8 @@ function textOf(subKey, tokens)
 
 function btn(label, className, onClick, title = strings.empty)
 {
-    const node = El(tags.button, className, label);
-    node.type = inputTypes.button;
+    const node = El(DomTag.Button, className, label);
+    node.type = InputType.button;
     if (title)
     {
         node.title = title;
@@ -95,13 +97,17 @@ async function resolveDroppedImage(dataTransfer, actorId, slot)
 
 function buildDurationBar(frames, activeIndex)
 {
-    const bar = El(tags.div, classes.timelineBar);
+    const bar = El(DomTag.Div, classes.timelineBar);
     const total = frames.reduce((acc, f) => acc + (Number(f.durationMs) || limits.defaultFrameMs), 0) || 1;
     frames.forEach((frame, idx) =>
     {
         const ms = Number(frame.durationMs) || limits.defaultFrameMs;
-        const seg = El(tags.button, classes.timelineSeg, [ms, strings.msSuffix].join(strings.empty));
-        seg.type = inputTypes.button;
+        const seg = El(
+            DomTag.Button,
+            classes.timelineSeg,
+            [ms, strings.msSuffix].join(strings.empty),
+        );
+        seg.type = InputType.button;
         seg.style.flexGrow = String(ms);
         seg.title = [idx + 1, Math.round((ms / total) * limits.maxFrameMs)].join(separators.colon);
         seg.classList.toggle(classes.active, idx === activeIndex);
@@ -118,17 +124,17 @@ function buildDurationBar(frames, activeIndex)
 function wireFrameDragDrop(card, actorId, groupId, index)
 {
     card.draggable = true;
-    card.addEventListener(events.dragStart, (event) =>
+    card.addEventListener(DomEvent.DragStart, (event) =>
     {
         event.dataTransfer?.setData(dragMime.frameIndex, String(index));
     });
-    card.addEventListener(events.dragOver, (event) =>
+    card.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         card.classList.add(classes.dropHover);
     });
-    card.addEventListener(events.dragLeave, () => card.classList.remove(classes.dropHover));
-    card.addEventListener(events.drop, async (event) =>
+    card.addEventListener(DomEvent.DragLeave, () => card.classList.remove(classes.dropHover));
+    card.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
         card.classList.remove(classes.dropHover);
@@ -179,7 +185,7 @@ function wireFrameDragDrop(card, actorId, groupId, index)
 
 function buildFrameCard(actorId, groupId, frame, index, activeIndex)
 {
-    const card = El(tags.div, classes.frameCard);
+    const card = El(DomTag.Div, classes.frameCard);
     card.dataset[attributes.frameIndex] = String(index);
     card.classList.toggle(classes.active, index === activeIndex);
     card.classList.toggle(classes.frameContact, Boolean(frame.isContact));
@@ -187,16 +193,16 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
         frameIndex: index,
         playing: false,
     }));
-    const img = El(tags.img, classes.frameImg);
+    const img = El(DomTag.Image, classes.frameImg);
     img.src = frame.file;
     img.alt = String(index + 1);
-    const msInput = El(tags.input, classes.input);
-    msInput.type = inputTypes.number;
+    const msInput = El(DomTag.Input, classes.input);
+    msInput.type = InputType.number;
     msInput.min = String(limits.minFrameMs);
     msInput.max = String(limits.maxFrameMs);
     msInput.step = String(limits.frameStepMs);
     msInput.value = String(Number(frame.durationMs) || limits.defaultFrameMs);
-    msInput.setAttribute(attributes.ariaLabel, textOf(tKeys.durationLabel));
+    msInput.setAttribute(DomAttr.ariaLabel, textOf(tKeys.durationLabel));
     msInput.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     msInput.addEventListener(DomEvent.Change, () =>
     {
@@ -213,7 +219,7 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
             }
         });
     });
-    const tools = El(tags.div, classes.frameTools);
+    const tools = El(DomTag.Div, classes.frameTools);
     const contactBtn = btn(glyphs.contact, classes.iconBtn, () =>
     {
         MutateActorRig((rig) =>
@@ -257,23 +263,23 @@ function buildFrameCard(actorId, groupId, frame, index, activeIndex)
 /** Builds the complete interactive Drag-and-Drop Timeline for the active animation group. */
 export function BuildSpriteTimeline(actorId, groupId, group, activeIndex)
 {
-    const wrap = El(tags.div, classes.timelineWrap);
-    const head = El(tags.div, classes.panelHead);
-    head.append(El(tags.span, classes.panelTitle, textOf(tKeys.title)));
+    const wrap = El(DomTag.Div, classes.timelineWrap);
+    const head = El(DomTag.Div, classes.panelHead);
+    head.append(El(DomTag.Span, classes.panelTitle, textOf(tKeys.title)));
     const frames = group?.frames ?? [];
-    const strip = El(tags.div, classes.timelineStrip);
+    const strip = El(DomTag.Div, classes.timelineStrip);
     frames.forEach((frame, idx) =>
     {
         strip.append(buildFrameCard(actorId, groupId, frame, idx, activeIndex));
     });
-    const addZone = El(tags.div, classes.frameDropZone, textOf(tKeys.dropAdd));
-    addZone.addEventListener(events.dragOver, (event) =>
+    const addZone = El(DomTag.Div, classes.frameDropZone, textOf(tKeys.dropAdd));
+    addZone.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         addZone.classList.add(classes.dropHover);
     });
-    addZone.addEventListener(events.dragLeave, () => addZone.classList.remove(classes.dropHover));
-    addZone.addEventListener(events.drop, async (event) =>
+    addZone.addEventListener(DomEvent.DragLeave, () => addZone.classList.remove(classes.dropHover));
+    addZone.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
         addZone.classList.remove(classes.dropHover);
