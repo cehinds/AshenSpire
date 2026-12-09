@@ -20,20 +20,6 @@ function gitText(args, folder)
     );
 }
 
-function gitLines(args, folder)
-{
-    return gitText(args, folder)
-        .split(config.lineBreak)
-        .map((line) =>
-        {
-            return line.trim();
-        })
-        .filter((line) =>
-        {
-            return line.length > 0;
-        });
-}
-
 function gitPaths(args, folder)
 {
     return gitText(args, folder)
@@ -166,7 +152,7 @@ function isRemovable(
 
 function listWorktrees(root, settings)
 {
-    return parseWorktrees(gitLines(config.gitWorktreeListArgs, root))
+    return parseWorktrees(gitPaths(config.gitWorktreeListArgs, root))
         .slice(1)
         .filter((entry) =>
         {
