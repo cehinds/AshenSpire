@@ -2,7 +2,12 @@
 // actions. The name renames it; the kind is shown but cannot change.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { TileMenuEntries } from '../gallery/galleryTileMenu.js';
 import { EditRecordField } from '../kinds/kindActions.js';
 import { KindOf } from '../kinds/kindRegistry.js';
@@ -13,7 +18,7 @@ import { MenuButton } from '../kit/components.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { InspectedRecord } from './inspectorState.js';
 
-const { classes, tags, attributes, menu, record: layout } = inspector;
+const { classes, attributes, menu, record: layout } = inspector;
 const HEADER_TEXT = 'workspaceInspector.record.header';
 const KIND_LABEL = menu.tightLabels.class;
 
@@ -35,11 +40,11 @@ function renameTo(target, record, name)
 
 function nameInput(target, record)
 {
-    const input = El(tags.input, classes.nameEdit);
+    const input = El(DomTag.Input, classes.nameEdit);
     input.value = record.name;
     input.disabled = Boolean(record.builtin);
     input.title = headerWords('nameTip');
-    input.setAttribute(attributes.ariaLabel, headerWords('nameLabel'));
+    input.setAttribute(DomAttr.ariaLabel, headerWords('nameLabel'));
     input.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (event.key === KeyName.Enter)
@@ -59,7 +64,7 @@ function nameInput(target, record)
 
 function kindLabel(target)
 {
-    const label = El(tags.span, layout.kindLabelClasses);
+    const label = El(DomTag.Span, layout.kindLabelClasses);
     label.textContent = StudioText(`workspaceGallery.badge.${target.kind}`);
     label.title = headerWords('kindTip');
     label.dataset[attributes.dataLabel] = KIND_LABEL;
@@ -82,8 +87,8 @@ export function RecordHeaderParts()
 {
     const target = InspectedRecord();
     const record = target && FindRecord(target.kind, target.id);
-    const identity = El(tags.div, classes.dCard);
-    const right = El(tags.div, classes.dRight);
+    const identity = El(DomTag.Div, classes.dCard);
+    const right = El(DomTag.Div, classes.dRight);
     if (!record)
     {
         return {

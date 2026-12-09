@@ -4,15 +4,18 @@ import artStudio from '../config/artStudio.json' with { type: 'json' };
 import designCfg from '../config/designStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { FormatMatchCount } from './designOverlayModel.js';
 
-const { tags, studioSections } = inspector;
-const { inputTypes, modal: artModal } = studioSections.art;
+const { studioSections } = inspector;
+const { modal: artModal } = studioSections.art;
 const {
     classes,
-    domEvents,
     externalTextKeys: ExtKeys,
     glyphs,
     matchKinds,
@@ -29,8 +32,8 @@ function joinClasses(...parts)
 
 function smallSvgButton(svgMarkup, title, onClick, active = false)
 {
-    const btn = El(tags.button, inspector.classes.toolButton);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, inspector.classes.toolButton);
+    btn.type = InputType.button;
     btn.innerHTML = svgMarkup;
     btn.title = title;
     btn.classList.toggle(artClasses.chipActive, active);
@@ -45,20 +48,20 @@ function smallSvgButton(svgMarkup, title, onClick, active = false)
 /** Builds a middle-column section header with a clear THIS CARD or GLOBAL scope badge. */
 export function BuildSectionHeader(title, scopeKind, actionNodes = [])
 {
-    const head = El(tags.div, classes.sectionHead);
-    const left = El(tags.div, artClasses.inlineRow);
-    left.append(El(tags.span, artModal.panelHeadClass, title));
+    const head = El(DomTag.Div, classes.sectionHead);
+    const left = El(DomTag.Div, artClasses.inlineRow);
+    left.append(El(DomTag.Span, artModal.panelHeadClass, title));
     if (scopeKind)
     {
         const isGlobal = scopeKind === scopes.global;
         const badge = El(
-            tags.span,
+            DomTag.Span,
             joinClasses(classes.scopeTag, isGlobal ? classes.scopeGlobal : classes.scopeCard),
             StudioText(isGlobal ? Keys.scopeGlobal : Keys.scopeThisCard),
         );
         left.append(badge);
     }
-    const right = El(tags.div, classes.sectionActions);
+    const right = El(DomTag.Div, classes.sectionActions);
     right.append(...actionNodes);
     head.append(left, right);
     return head;
@@ -67,18 +70,18 @@ export function BuildSectionHeader(title, scopeKind, actionNodes = [])
 /** Builds one Global Overlay Rule row with thumbnail, match pill, eye/reorder/duplicate/delete, and asset drop. */
 export function BuildOverlayRuleItem(row, isSelected, actions)
 {
-    const item = El(tags.div, joinClasses(artModal.layerItemClass, classes.overlayRuleRow));
+    const item = El(DomTag.Div, joinClasses(artModal.layerItemClass, classes.overlayRuleRow));
     item.dataset.overlayLayerId = row.layerId;
     item.classList.toggle(artModal.layerSelectedClass, isSelected);
     item.classList.toggle(artModal.layerHiddenClass, !row.value);
     item.classList.toggle(classes.overlayRuleUnmatched, !row.matchesActive);
 
-    const thumbWrap = El(tags.div, artModal.layerThumbWrapClass);
+    const thumbWrap = El(DomTag.Div, artModal.layerThumbWrapClass);
     if (row.asset?.thumbUrl)
     {
-        const img = El(tags.image, artModal.layerThumbClass);
+        const img = El(DomTag.Image, artModal.layerThumbClass);
         img.alt = '';
-        img.addEventListener(domEvents.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.remove();
             thumbWrap.innerHTML = artGlyphs.categoryFallbackSvgs.effect;
@@ -91,11 +94,11 @@ export function BuildOverlayRuleItem(row, isSelected, actions)
         thumbWrap.innerHTML = artGlyphs.categoryFallbackSvgs.effect;
     }
 
-    const meta = El(tags.div, artModal.layerMetaClass);
-    const titleRow = El(tags.div, artModal.layerTitleRowClass);
-    titleRow.append(El(tags.span, artClasses.layerName, row.label));
+    const meta = El(DomTag.Div, artModal.layerMetaClass);
+    const titleRow = El(DomTag.Div, artModal.layerTitleRowClass);
+    titleRow.append(El(DomTag.Span, artClasses.layerName, row.label));
     const countPill = El(
-        tags.span,
+        DomTag.Span,
         row.matchCount
             ? classes.matchBadge
             : joinClasses(classes.matchBadge, classes.matchZero),
@@ -115,9 +118,9 @@ export function BuildOverlayRuleItem(row, isSelected, actions)
             row.rule.matchKind,
             row.rule.matchValue || punctuation.emDash,
         ].join(punctuation.colonSpace);
-    const sub = El(tags.div, artModal.layerSubClass, matchDesc);
+    const sub = El(DomTag.Div, artModal.layerSubClass, matchDesc);
 
-    const controls = El(tags.div, artModal.layerActionsClass);
+    const controls = El(DomTag.Div, artModal.layerActionsClass);
     const eyeBtn = smallSvgButton(
         row.value ? artGlyphs.eyeOpenSvg : artGlyphs.eyeClosedSvg,
         StudioText(ExtKeys.layerOn),
@@ -177,20 +180,20 @@ export function BuildOverlayRuleItem(row, isSelected, actions)
 /** Builds the clickable Global Card Icon Rail row in the unified Design Studio tree. */
 export function BuildIconRailTreeItem(controller, isSelected, onSelect)
 {
-    const item = El(tags.div, joinClasses(artModal.layerItemClass, classes.iconRailRow));
+    const item = El(DomTag.Div, joinClasses(artModal.layerItemClass, classes.iconRailRow));
     item.dataset.designNode = designCfg.prefixes.iconRail;
     item.classList.toggle(artModal.layerSelectedClass, isSelected);
 
-    const iconWrap = El(tags.div, artModal.layerThumbWrapClass, glyphs.iconRail);
-    const meta = El(tags.div, artModal.layerMetaClass);
-    const titleRow = El(tags.div, artModal.layerTitleRowClass);
-    titleRow.append(El(tags.span, artClasses.layerName, StudioText(Keys.iconRailRowTitle)));
+    const iconWrap = El(DomTag.Div, artModal.layerThumbWrapClass, glyphs.iconRail);
+    const meta = El(DomTag.Div, artModal.layerMetaClass);
+    const titleRow = El(DomTag.Div, artModal.layerTitleRowClass);
+    titleRow.append(El(DomTag.Span, artClasses.layerName, StudioText(Keys.iconRailRowTitle)));
     if (controller.IsDirty())
     {
-        titleRow.append(El(tags.span, classes.dirtyBadge, punctuation.bullet));
+        titleRow.append(El(DomTag.Span, classes.dirtyBadge, punctuation.bullet));
     }
     const sub = El(
-        tags.div,
+        DomTag.Div,
         artModal.layerSubClass,
         StudioText(Keys.iconRailRowSub, { template: controller.TemplateName() }),
     );

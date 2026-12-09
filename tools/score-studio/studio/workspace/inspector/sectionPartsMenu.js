@@ -4,7 +4,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import {
     AnchorMenu,
@@ -19,7 +19,7 @@ import { ResetShownParts, SetShownParts, ShownParts } from './inspectorState.js'
 import { SectionName } from './sectionName.js';
 import { MovePart, PartRows, PartsAreOrdered, TogglePart } from './sectionParts.js';
 
-const { tags } = kit;
+
 const { classes: menuClasses } = kit.menu;
 const MENU_ROW_SELECTOR = `.${menuClasses.item}`;
 const SECTION_TEXT = 'workspaceInspector.section';
@@ -40,7 +40,7 @@ function partLabel(sectionId, card, partId)
 
 function moveButton(glyph, tip, run)
 {
-    const button = El(tags.button, tools.menu.moveClass, glyph);
+    const button = El(DomTag.Button, tools.menu.moveClass, glyph);
     button.title = tip;
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -53,7 +53,7 @@ function moveButton(glyph, tip, run)
 
 function moveButtons(sectionId, row, shown, refill)
 {
-    const holder = El(tags.span, '');
+    const holder = El(DomTag.Span, '');
     const move = (delta) =>
     {
         SetShownParts(sectionId, MovePart(shown, row.id, delta));
@@ -100,7 +100,7 @@ function partRow(context, row, shown)
 
 function footerItem(label, tip, run)
 {
-    const item = El(tags.div, menuClasses.item, label);
+    const item = El(DomTag.Div, menuClasses.item, label);
     item.title = tip;
     item.addEventListener(DomEvent.Click, (event) =>
     {
@@ -116,9 +116,9 @@ function fillMenu(node, context)
     const { sectionId, onLayout } = context;
     const name = SectionName(sectionId);
     const shown = ShownParts(sectionId);
-    node.replaceChildren(El(tags.div, menuClasses.head, words('partsHead', { name })));
+    node.replaceChildren(El(DomTag.Div, menuClasses.head, words('partsHead', { name })));
     PartRows(sectionId, shown).forEach((row) => node.append(partRow(context, row, shown)));
-    node.append(El(tags.hr));
+    node.append(El(DomTag.HorizontalRule));
     if (onLayout)
     {
         node.append(footerItem(words('layout'), words('layoutTip'), onLayout));
@@ -152,7 +152,7 @@ export function TogglePartsMenu(anchor, sectionId, card, onLayout)
         return;
     }
     CloseMenu();
-    const node = El(tags.div, menuClasses.menu);
+    const node = El(DomTag.Div, menuClasses.menu);
     const context = {
         sectionId,
         card,

@@ -77,32 +77,7 @@
     "defaultCostSource": "stance",
     "jsonIndent": 2
   },
-  "tags": {
-    "div": "div",
-    "section": "section",
-    "header": "header",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "textarea": "textarea",
-    "select": "select",
-    "option": "option",
-    "label": "label",
-    "img": "img",
-    "canvas": "canvas"
-  },
-  "inputTypes": {
-    "text": "text",
-    "number": "number",
-    "color": "color",
-    "range": "range",
-    "file": "file",
-    "button": "button"
-  },
   "attributes": {
-    "ariaLabel": "aria-label",
-    "ariaExpanded": "aria-expanded",
-    "ariaPressed": "aria-pressed",
     "accept": "accept",
     "imageAccept": "image/*",
     "sectionData": "ciSection",
@@ -121,12 +96,6 @@
     "jumpData": "ciJump"
   },
   "events": {
-    "dragStart": "dragstart",
-    "dragEnd": "dragend",
-    "dragOver": "dragover",
-    "dragLeave": "dragleave",
-    "drop": "drop",
-    "error": "error",
     "load": "load"
   },
   "dragKindMimes": {

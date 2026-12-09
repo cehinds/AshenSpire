@@ -4,14 +4,19 @@ import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { modal: artModal, inputTypes, defaultTransform } = art;
+const { modal: artModal, defaultTransform } = art;
 const {
     canvas: canvasCfg,
     classes,
@@ -63,8 +68,8 @@ function layerSummaryText(row)
 
 function smallSvgButton(svgMarkup, title, onClick, active = false)
 {
-    const btn = El(tags.button, inspector.classes.toolButton);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, inspector.classes.toolButton);
+    btn.type = InputType.button;
     btn.innerHTML = svgMarkup;
     btn.title = title;
     btn.setAttribute(kit.menu.ariaLabelAttribute, title);
@@ -79,8 +84,8 @@ function smallSvgButton(svgMarkup, title, onClick, active = false)
 
 function startInlineRename(nameEl, row, onRename)
 {
-    const input = El(tags.input, classes.layerNameInput);
-    input.type = inputTypes.text;
+    const input = El(DomTag.Input, classes.layerNameInput);
+    input.type = InputType.text;
     input.value = row.label;
     input.setAttribute(kit.menu.ariaLabelAttribute, StudioText(Keys.renameTip));
     let finished = false;
@@ -128,7 +133,7 @@ function buildNameNode(row, actions)
     const nameClass = row.isCustom
         ? [classes.layerName, classes.layerNameEditable].join(kit.classSeparator)
         : classes.layerName;
-    const nameEl = El(tags.span, nameClass, row.label);
+    const nameEl = El(DomTag.Span, nameClass, row.label);
     if (row.isCustom)
     {
         nameEl.title = StudioText(Keys.renameTip);
@@ -144,7 +149,7 @@ function buildNameNode(row, actions)
 /** Builds one layer stack item with monochrome SVG icons, drag grip, drop target & inline rename. */
 export function BuildLayerItem(row, modalState, actions)
 {
-    const item = El(tags.div, artModal.layerItemClass);
+    const item = El(DomTag.Div, artModal.layerItemClass);
     const isPrimary = row.layerId === modalState.selectedLayerId;
     const isMulti = !isPrimary && Boolean(modalState.selectedIds?.includes(row.layerId));
     item.classList.toggle(artModal.layerSelectedClass, isPrimary);
@@ -185,14 +190,14 @@ export function BuildLayerItem(row, modalState, actions)
         });
     }
 
-    const grip = El(tags.span, classes.layerGrip);
+    const grip = El(DomTag.Span, classes.layerGrip);
     if (!row.fixed)
     {
         grip.innerHTML = glyphs.gripSvg;
         grip.title = StudioText(Keys.reorderTip);
     }
 
-    const thumb = El(tags.image, art.thumbClass);
+    const thumb = El(DomTag.Image, art.thumbClass);
     thumb.alt = art.thumbAlt;
     thumb.addEventListener(events.error, () =>
     {
@@ -212,17 +217,17 @@ export function BuildLayerItem(row, modalState, actions)
         thumb.style.visibility = canvasCfg.visibilityHidden;
     }
 
-    const meta = El(tags.div, artModal.layerMetaClass);
-    const titleRow = El(tags.div, classes.inlineRow);
+    const meta = El(DomTag.Div, artModal.layerMetaClass);
+    const titleRow = El(DomTag.Div, classes.inlineRow);
     if (row.hasChildren)
     {
         const collapsed = Boolean(modalState.collapsedParents?.has(row.layerId));
         const toggle = El(
-            tags.button,
+            DomTag.Button,
             classes.treeToggle,
             collapsed ? glyphs.chevronRight : glyphs.chevronOpen,
         );
-        toggle.type = inputTypes.button;
+        toggle.type = InputType.button;
         toggle.addEventListener(DomEvent.Click, (event) =>
         {
             event.stopPropagation();
@@ -234,7 +239,7 @@ export function BuildLayerItem(row, modalState, actions)
     const groupInfo = actions.groupOf?.(row.layerId);
     if (groupInfo)
     {
-        titleRow.append(El(tags.span, classes.layerGroupTag, groupInfo.name));
+        titleRow.append(El(DomTag.Span, classes.layerGroupTag, groupInfo.name));
     }
     if (row.sourceLabel)
     {
@@ -242,7 +247,7 @@ export function BuildLayerItem(row, modalState, actions)
             classes.sourceBadge,
             canvasCfg.statePrefix + row.source,
         ].join(kit.classSeparator);
-        const badge = El(tags.span, badgeClass, row.sourceLabel);
+        const badge = El(DomTag.Span, badgeClass, row.sourceLabel);
         badge.title = row.sourceTip || '';
         titleRow.append(badge);
     }
@@ -250,10 +255,10 @@ export function BuildLayerItem(row, modalState, actions)
     const summary = layerSummaryText(row);
     if (summary)
     {
-        meta.append(El(tags.span, inspector.classes.muted, summary));
+        meta.append(El(DomTag.Span, inspector.classes.muted, summary));
     }
 
-    const controls = El(tags.div, artModal.layerControlsClass);
+    const controls = El(DomTag.Div, artModal.layerControlsClass);
     if (!row.locked)
     {
         controls.append(smallSvgButton(
@@ -338,30 +343,30 @@ export function BindModalLayerReorder(container, onOrder)
 /** Builds a Chrome-style single-row tab strip with a searchable overflow dropdown & + button. */
 export function BuildLayerStrip(rows, modalState, onSelect, onAdd)
 {
-    const bar = El(tags.div, classes.chromeTabBar);
-    const overflowBtn = El(tags.button, classes.chromeOverflowBtn, glyphs.chevronDown);
-    overflowBtn.type = inputTypes.button;
+    const bar = El(DomTag.Div, classes.chromeTabBar);
+    const overflowBtn = El(DomTag.Button, classes.chromeOverflowBtn, glyphs.chevronDown);
+    overflowBtn.type = InputType.button;
     overflowBtn.title = StudioText(Keys.tabOverflowTip, { count: rows.length });
     overflowBtn.setAttribute(kit.menu.ariaLabelAttribute, overflowBtn.title);
 
-    const list = El(tags.div, classes.chromeTabList);
+    const list = El(DomTag.Div, classes.chromeTabList);
     const tabNodes = [];
     for (const row of rows)
     {
-        const tab = El(tags.button, classes.chromeTab);
-        tab.type = inputTypes.button;
+        const tab = El(DomTag.Button, classes.chromeTab);
+        tab.type = InputType.button;
         tab.title = row.label;
         tab.classList.toggle(classes.chipActive, row.layerId === modalState.selectedLayerId);
         tab.classList.toggle(artModal.layerHiddenClass, !row.value);
-        tab.append(El(tags.span, classes.chromeTabLabel, row.label));
+        tab.append(El(DomTag.Span, classes.chromeTabLabel, row.label));
         tab.addEventListener(DomEvent.Click, (event) =>
             onSelect(row.layerId, { shiftKey: Boolean(event.shiftKey || event.ctrlKey) }));
         list.append(tab);
         tabNodes.push({ tab, row });
     }
 
-    const addBtn = El(tags.button, classes.chromeAddBtn, glyphs.add);
-    addBtn.type = inputTypes.button;
+    const addBtn = El(DomTag.Button, classes.chromeAddBtn, glyphs.add);
+    addBtn.type = InputType.button;
     addBtn.title = StudioText(Keys.addLayerTip);
     addBtn.setAttribute(kit.menu.ariaLabelAttribute, addBtn.title);
     addBtn.addEventListener(DomEvent.Click, onAdd);

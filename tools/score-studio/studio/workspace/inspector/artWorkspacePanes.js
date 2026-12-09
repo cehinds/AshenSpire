@@ -3,6 +3,7 @@
 // can drag tabs anywhere, split panes, tear them out into floating windows, or save layouts.
 import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 import { StudioText } from '../../../studioText.js';
 import { SelectedCardDef } from '../../cardEdit.js';
 import { CardArtGroups, CardComponentRows } from '../../cardComponentRows.js';
@@ -28,7 +29,7 @@ import { ToastWithUndo } from './inspectorUi.js';
 import { StudioEdits } from './studioEdits.js';
 import { ArtRows } from './studioViewModel.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
 const { modal: artModal } = art;
 const {
@@ -394,7 +395,7 @@ function renderCanvasPane(body, card, rows)
 function renderLayersPane(body, card, rows)
 {
     body.classList.add(classes.paneHost);
-    const list = El(tags.div, artModal.layersListClass);
+    const list = El(DomTag.Div, artModal.layersListClass);
     const artRows = rows.filter((row) => !row.isComponent);
     const compRows = rows.filter((row) => row.isComponent);
     const visibleComps = compRows.filter((row) =>
@@ -484,7 +485,7 @@ function renderLayersPane(body, card, rows)
     if (visibleComps.length)
     {
         nodes.push(
-            El(tags.div, classes.componentsHead, StudioText(Keys.componentsHead)),
+            El(DomTag.Div, classes.componentsHead, StudioText(Keys.componentsHead)),
             ...visibleComps.map((row) => BuildLayerItem(row, session, actions)),
         );
     }

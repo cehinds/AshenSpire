@@ -37,7 +37,11 @@ import {
     ShowDialog,
 } from '../../../dialogKit.js';
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { TextGroup } from '../../kit/text.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -45,21 +49,18 @@ import { OverlayAssetChoices, OverlayAssetThumbUrl } from './designOverlayModel.
 
 export { DesignIconRailController, SharedIconRailController } from './designIconRailController.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { inputTypes } = studioSections.art;
 const {
     classes,
     cssValues,
     defaults,
-    domEvents,
     dragKinds,
     externalTextKeys: ExtKeys,
     glyphs,
     iconFallback,
     iconSubTabs: SUB_TABS,
-    inputTypes: designInputTypes,
     punctuation,
-    tags: designTags,
     textKeys: Keys,
 } = designCfg;
 const iconText = TextGroup(defaults.cardIconsGroup);
@@ -163,7 +164,7 @@ function railTagChoices()
 
 function buildTemplateBar(controller)
 {
-    const bar = El(tags.div, classes.iconTemplateBar);
+    const bar = El(DomTag.Div, classes.iconTemplateBar);
     const templates = Object.entries(controller.railDocument.templates || {});
     const templateChoices = templates.map(([id, tpl]) => ({
         value: id,
@@ -171,16 +172,16 @@ function buildTemplateBar(controller)
             ? iconText.template.baseTag({ name: tpl.name })
             : tpl.name,
     }));
-    const editBtn = El(tags.button, classes.overlayPickerBtn);
-    editBtn.type = inputTypes.button;
+    const editBtn = El(DomTag.Button, classes.overlayPickerBtn);
+    editBtn.type = InputType.button;
     editBtn.title = StudioText(ExtKeys.iconTemplateSelectLabel);
     editBtn.append(
         El(
-            tags.span,
+            DomTag.Span,
             classes.inlineAssetLabel,
             [iconText.template.label(), controller.TemplateName()].join(punctuation.colonSpace),
         ),
-        El(tags.span, inspector.classes.caret, glyphs.dropdown),
+        El(DomTag.Span, inspector.classes.caret, glyphs.dropdown),
     );
     editBtn.addEventListener(DomEvent.Click, (event) =>
     {
@@ -196,16 +197,16 @@ function buildTemplateBar(controller)
 
     const activeName = controller.railDocument.templates?.[controller.activeDraft]?.name
         || controller.activeDraft;
-    const gameBtn = El(tags.button, classes.overlayPickerBtn);
-    gameBtn.type = inputTypes.button;
+    const gameBtn = El(DomTag.Button, classes.overlayPickerBtn);
+    gameBtn.type = InputType.button;
     gameBtn.title = StudioText(ExtKeys.iconTemplateGameUsesTip);
     gameBtn.append(
         El(
-            tags.span,
+            DomTag.Span,
             classes.inlineAssetLabel,
             [iconText.template.gameUses(), activeName].join(punctuation.colonSpace),
         ),
-        El(tags.span, inspector.classes.caret, glyphs.dropdown),
+        El(DomTag.Span, inspector.classes.caret, glyphs.dropdown),
     );
     gameBtn.addEventListener(DomEvent.Click, (event) =>
     {
@@ -220,11 +221,11 @@ function buildTemplateBar(controller)
     });
 
     const saveAsBtn = El(
-        tags.button,
+        DomTag.Button,
         inspector.classes.toolButton,
         StudioText(ExtKeys.iconTemplateSaveAs),
     );
-    saveAsBtn.type = inputTypes.button;
+    saveAsBtn.type = InputType.button;
     saveAsBtn.title = StudioText(ExtKeys.iconTemplateSaveAsTip);
     saveAsBtn.addEventListener(DomEvent.Click, () => promptSaveAsTemplate(controller));
 
@@ -232,11 +233,11 @@ function buildTemplateBar(controller)
     if (CanDeleteTemplate(controller.railDocument, controller.templateId))
     {
         const delBtn = El(
-            tags.button,
+            DomTag.Button,
             inspector.classes.toolButton,
             StudioText(ExtKeys.iconTemplateDelete),
         );
-        delBtn.type = inputTypes.button;
+        delBtn.type = InputType.button;
         delBtn.title = StudioText(ExtKeys.iconTemplateDeleteTip);
         delBtn.addEventListener(DomEvent.Click, () => promptDeleteTemplate(controller));
         bar.append(delBtn);
@@ -246,7 +247,7 @@ function buildTemplateBar(controller)
 
 function buildLayoutTab(controller)
 {
-    const grid = Make(designTags.div, viewTable.classes.settings);
+    const grid = Make(DomTag.Div, viewTable.classes.settings);
     for (const spec of viewTable.settings)
     {
         const value = spec.path
@@ -262,17 +263,17 @@ function buildLayoutTab(controller)
 
 function buildGroupsTab(controller)
 {
-    const wrap = El(tags.div, '');
+    const wrap = El(DomTag.Div, '');
     const groups = controller.working.groups || [];
     groups.forEach((group, groupIndex) =>
     {
-        const card = El(tags.div, classes.iconGroupCard);
-        const head = El(tags.div, classes.iconCardHead);
-        const handle = El(tags.span, viewTable.classes.handle, punctuation.handle);
+        const card = El(DomTag.Div, classes.iconGroupCard);
+        const head = El(DomTag.Div, classes.iconCardHead);
+        const handle = El(DomTag.Span, viewTable.classes.handle, punctuation.handle);
         handle.title = StudioText(ExtKeys.iconGroupsHandleTip);
-        const label = El(tags.span, '', group.label || group.id);
-        const maxInput = Make(designTags.input, viewTable.classes.maxInput, {
-            type: designInputTypes.number,
+        const label = El(DomTag.Span, '', group.label || group.id);
+        const maxInput = Make(DomTag.Input, viewTable.classes.maxInput, {
+            type: InputType.number,
             min: defaults.zero,
             max: defaults.maxGroupCount,
             value: group.max,
@@ -288,8 +289,12 @@ function buildGroupsTab(controller)
                 });
             }
         });
-        const addBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.iconRailAddPattern));
-        addBtn.type = inputTypes.button;
+        const addBtn = El(
+            DomTag.Button,
+            inspector.classes.toolButton,
+            StudioText(Keys.iconRailAddPattern),
+        );
+        addBtn.type = InputType.button;
         addBtn.addEventListener(DomEvent.Click, (event) =>
         {
             event.stopPropagation();
@@ -314,18 +319,18 @@ function buildGroupsTab(controller)
         });
         head.append(handle, label, maxInput, addBtn);
 
-        const chips = El(tags.div, classes.iconTagChips);
+        const chips = El(DomTag.Div, classes.iconTagChips);
         (group.tags || []).forEach((pattern, patternIndex) =>
         {
-            const chip = El(tags.span, classes.iconTagChip);
+            const chip = El(DomTag.Span, classes.iconTagChip);
             const sample = RailTagCatalog().find((tag) => MatchesTagPattern(pattern, tag.id));
             if (sample)
             {
                 chip.append(GlyphElement(IconMarkup(IconIdFor(sample))));
             }
-            chip.append(El(tags.span, '', pattern));
-            const removeBtn = El(tags.button, viewTable.classes.chipRemove, glyphs.close);
-            removeBtn.type = inputTypes.button;
+            chip.append(El(DomTag.Span, '', pattern));
+            const removeBtn = El(DomTag.Button, viewTable.classes.chipRemove, glyphs.close);
+            removeBtn.type = InputType.button;
             removeBtn.title = StudioText(ExtKeys.iconGroupsRemoveTip, { pattern });
             removeBtn.addEventListener(DomEvent.Click, () =>
             {
@@ -383,12 +388,12 @@ function allIconIds(working)
 
 function buildIconsTab(controller, uiState)
 {
-    const wrap = El(tags.div, '');
-    const search = El(tags.input, classes.iconSearchInput);
+    const wrap = El(DomTag.Div, '');
+    const search = El(DomTag.Input, classes.iconSearchInput);
     search.type = inputTypes.search;
     search.placeholder = StudioText(Keys.iconRailSearchIcons);
     search.value = uiState.iconQuery || '';
-    const listHost = El(tags.div, '');
+    const listHost = El(DomTag.Div, '');
 
     function drawIconsList()
     {
@@ -413,16 +418,16 @@ function buildIconsTab(controller, uiState)
             {
                 continue;
             }
-            const card = El(tags.div, classes.iconCard);
+            const card = El(DomTag.Div, classes.iconCard);
             card.dataset.iconCardId = iconId;
             if (uiState.focusedIconId === iconId)
             {
                 card.classList.add(classes.iconCardActive);
             }
-            const head = El(tags.div, classes.iconCardHead);
+            const head = El(DomTag.Div, classes.iconCardHead);
             const glyphMarkup = IconMarkup(override.glyph || iconId);
             const glyphNode = override.asset
-                ? Object.assign(El(tags.image, classes.inlineAssetThumb), {
+                ? Object.assign(El(DomTag.Image, classes.inlineAssetThumb), {
                     src: OverlayAssetThumbUrl(override.asset),
                     alt: '',
                 })
@@ -430,10 +435,10 @@ function buildIconsTab(controller, uiState)
             const titleText = override.label
                 ? `${iconId}${punctuation.openParen}${override.label}${punctuation.closeParen}`
                 : iconId;
-            const title = El(tags.span, '', titleText);
-            const hideLabel = El(designTags.label, classes.studioCheck);
-            const hideBox = El(tags.input);
-            hideBox.type = designInputTypes.checkbox;
+            const title = El(DomTag.Span, '', titleText);
+            const hideLabel = El(DomTag.Label, classes.studioCheck);
+            const hideBox = El(DomTag.Input);
+            hideBox.type = InputType.checkbox;
             hideBox.checked = (working.hide?.icons || []).includes(iconId);
             hideBox.addEventListener(DomEvent.Change, () =>
             {
@@ -443,12 +448,12 @@ function buildIconsTab(controller, uiState)
             head.append(glyphNode, title, hideLabel);
 
             // Assigned tags with searchable + Tag picker
-            const tagRow = El(tags.div, classes.iconTagChips);
+            const tagRow = El(DomTag.Div, classes.iconTagChips);
             for (const tagId of assigned)
             {
-                const chip = El(tags.span, classes.iconTagChip, tagId);
-                const rem = El(tags.button, viewTable.classes.chipRemove, glyphs.close);
-                rem.type = inputTypes.button;
+                const chip = El(DomTag.Span, classes.iconTagChip, tagId);
+                const rem = El(DomTag.Button, viewTable.classes.chipRemove, glyphs.close);
+                rem.type = InputType.button;
                 rem.addEventListener(DomEvent.Click, () =>
                 {
                     controller.Edit((settings) => SetAssignedTags(
@@ -461,8 +466,12 @@ function buildIconsTab(controller, uiState)
                 chip.append(rem);
                 tagRow.append(chip);
             }
-            const addTagBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.iconRailAddTag));
-            addTagBtn.type = inputTypes.button;
+            const addTagBtn = El(
+                DomTag.Button,
+                inspector.classes.toolButton,
+                StudioText(Keys.iconRailAddTag),
+            );
+            addTagBtn.type = InputType.button;
             addTagBtn.addEventListener(DomEvent.Click, (event) =>
             {
                 event.stopPropagation();
@@ -493,16 +502,16 @@ function buildIconsTab(controller, uiState)
             tagRow.append(addTagBtn);
 
             // Compact override controls: Glyph picker, Searchable PNG Asset picker, Color, Label
-            const body = El(tags.div, classes.iconCardBody);
-            const glyphBtn = El(tags.button, classes.overlayPickerBtn);
-            glyphBtn.type = inputTypes.button;
+            const body = El(DomTag.Div, classes.iconCardBody);
+            const glyphBtn = El(DomTag.Button, classes.overlayPickerBtn);
+            glyphBtn.type = InputType.button;
             glyphBtn.append(
                 El(
-                    tags.span,
+                    DomTag.Span,
                     classes.inlineAssetLabel,
                     override.glyph || `${punctuation.glyphPrefix}${iconId}`,
                 ),
-                El(tags.span, inspector.classes.caret, glyphs.dropdown),
+                El(DomTag.Span, inspector.classes.caret, glyphs.dropdown),
             );
             glyphBtn.addEventListener(DomEvent.Click, (event) =>
             {
@@ -516,13 +525,13 @@ function buildIconsTab(controller, uiState)
                 );
             });
 
-            const assetBtn = El(tags.button, classes.overlayPickerBtn);
-            assetBtn.type = inputTypes.button;
+            const assetBtn = El(DomTag.Button, classes.overlayPickerBtn);
+            assetBtn.type = InputType.button;
             if (override.asset)
             {
-                const img = El(tags.image, classes.inlineAssetThumb);
+                const img = El(DomTag.Image, classes.inlineAssetThumb);
                 img.alt = '';
-                img.addEventListener(domEvents.error, () =>
+                img.addEventListener(DomEvent.Error, () =>
                 {
                     img.hidden = true;
                 });
@@ -531,11 +540,11 @@ function buildIconsTab(controller, uiState)
             }
             assetBtn.append(
                 El(
-                    tags.span,
+                    DomTag.Span,
                     classes.inlineAssetLabel,
                     override.asset || StudioText(Keys.iconRailPickAsset),
                 ),
-                El(tags.span, inspector.classes.caret, glyphs.dropdown),
+                El(DomTag.Span, inspector.classes.caret, glyphs.dropdown),
             );
             assetBtn.addEventListener(DomEvent.Click, (event) =>
             {
@@ -559,8 +568,8 @@ function buildIconsTab(controller, uiState)
                 );
             });
 
-            const colorInput = El(tags.input, inspector.classes.ctl);
-            colorInput.type = designInputTypes.color;
+            const colorInput = El(DomTag.Input, inspector.classes.ctl);
+            colorInput.type = InputType.color;
             colorInput.value = override.color || working.baseColor || defaults.defaultWhite;
             colorInput.title = StudioText(ExtKeys.iconColorTip);
             colorInput.addEventListener(DomEvent.Input, () =>
@@ -568,8 +577,8 @@ function buildIconsTab(controller, uiState)
                 controller.Edit((settings) => SetIconOverride(settings, iconId, iconKeys.color, colorInput.value));
             });
 
-            const labelInput = El(tags.input, inspector.classes.ctl);
-            labelInput.type = designInputTypes.text;
+            const labelInput = El(DomTag.Input, inspector.classes.ctl);
+            labelInput.type = InputType.text;
             labelInput.value = override.label || '';
             labelInput.placeholder = StudioText(ExtKeys.iconLabel);
             labelInput.addEventListener(DomEvent.Change, () =>
@@ -606,16 +615,20 @@ function buildIconsTab(controller, uiState)
 /** Builds the Card Icon Rail editor inside the unified Design Studio right inspector. */
 export function BuildIconRailPanel(controller, uiState, onRedraw)
 {
-    const panel = El(tags.div, classes.iconPanel);
-    const banner = El(tags.div, classes.globalBanner);
+    const panel = El(DomTag.Div, classes.iconPanel);
+    const banner = El(DomTag.Div, classes.globalBanner);
     banner.append(
-        El(tags.span, '', [glyphs.global, StudioText(Keys.globalIconRailBanner)].join(punctuation.space)),
+        El(
+            DomTag.Span,
+            '',
+            [glyphs.global, StudioText(Keys.globalIconRailBanner)].join(punctuation.space),
+        ),
     );
     panel.append(banner);
 
     if (!controller.railDocument || !controller.working)
     {
-        panel.append(El(tags.div, inspector.classes.muted, iconText.status.loading()));
+        panel.append(El(DomTag.Div, inspector.classes.muted, iconText.status.loading()));
         controller.EnsureLoaded().then(() => onRedraw?.());
         return panel;
     }
@@ -623,7 +636,7 @@ export function BuildIconRailPanel(controller, uiState, onRedraw)
     panel.append(buildTemplateBar(controller));
 
     const activeSubTab = uiState.iconSubTab || SUB_TABS.icons;
-    const subTabs = El(tags.div, classes.iconSubTabs);
+    const subTabs = El(DomTag.Div, classes.iconSubTabs);
     const tabSpecs = [
         [SUB_TABS.layout, StudioText(Keys.iconRailTabLayout)],
         [SUB_TABS.groups, StudioText(Keys.iconRailTabGroups)],
@@ -631,8 +644,8 @@ export function BuildIconRailPanel(controller, uiState, onRedraw)
     ];
     for (const [id, label] of tabSpecs)
     {
-        const btn = El(tags.button, classes.iconSubTab, label);
-        btn.type = inputTypes.button;
+        const btn = El(DomTag.Button, classes.iconSubTab, label);
+        btn.type = InputType.button;
         btn.classList.toggle(classes.isActive, activeSubTab === id);
         btn.addEventListener(DomEvent.Click, () =>
         {

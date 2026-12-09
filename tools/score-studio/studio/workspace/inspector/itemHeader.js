@@ -4,7 +4,12 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { RenameSelectedItem } from '../../itemEdits.js';
 import { TileMenuEntries } from '../gallery/galleryTileMenu.js';
 import { El } from '../kit/el.js';
@@ -21,7 +26,7 @@ import {
     ValueButton,
 } from './inspectorUi.js';
 
-const { classes, tags, attributes, glyphs, menu, item } = inspector;
+const { classes, attributes, glyphs, menu, item } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
 const KIND_LABEL = menu.tightLabels.class;
 const TYPE_LABEL = menu.tightLabels.type;
@@ -46,10 +51,10 @@ function renameTo(entry, name)
 
 function nameInput(entry)
 {
-    const input = El(tags.input, classes.nameEdit);
+    const input = El(DomTag.Input, classes.nameEdit);
     input.value = entry.name;
     input.title = headerWords('nameTip');
-    input.setAttribute(attributes.ariaLabel, headerWords('nameLabel'));
+    input.setAttribute(DomAttr.ariaLabel, headerWords('nameLabel'));
     input.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (event.key === KeyName.Enter)
@@ -70,7 +75,7 @@ function nameInput(entry)
 // The kind cannot change, so it is plain text with its tip, not a button that does nothing.
 function kindLabel(view)
 {
-    const label = El(tags.span, item.kindLabelClasses);
+    const label = El(DomTag.Span, item.kindLabelClasses);
     label.textContent = view.kindText;
     label.title = headerWords('kindTip', { kind: view.kindText });
     label.dataset[attributes.dataLabel] = KIND_LABEL;
@@ -107,7 +112,7 @@ function typeButton(row)
 // A click on the CP reads like a value, so it says what it is instead of folding the Inspector.
 function cpChip(view)
 {
-    const cp = El(tags.span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
+    const cp = El(DomTag.Span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
     cp.title = headerWords('cpTip');
     cp.addEventListener(DomEvent.Click, (event) =>
     {
@@ -120,11 +125,11 @@ function cpChip(view)
 function identityOf(entry)
 {
     const view = ItemHeader(entry);
-    const identity = El(tags.div, classes.dCard);
+    const identity = El(DomTag.Div, classes.dCard);
     identity.append(nameInput(entry), kindLabel(view));
     if (view.typeRow)
     {
-        identity.append(El(tags.span, classes.dSep, glyphs.separator), typeButton(view.typeRow));
+        identity.append(El(DomTag.Span, classes.dSep, glyphs.separator), typeButton(view.typeRow));
     }
     identity.append(cpChip(view));
     return identity;
@@ -179,7 +184,7 @@ function moreButton(entry, head)
 export function ItemHeaderParts(head)
 {
     const entry = InspectedItem();
-    const right = El(tags.div, classes.dRight);
+    const right = El(DomTag.Div, classes.dRight);
     if (entry)
     {
         right.append(moreButton(entry, head));
@@ -187,7 +192,7 @@ export function ItemHeaderParts(head)
     return {
         identity: entry
             ? identityOf(entry)
-            : El(tags.div, classes.dCard),
+            : El(DomTag.Div, classes.dCard),
         right,
     };
 }

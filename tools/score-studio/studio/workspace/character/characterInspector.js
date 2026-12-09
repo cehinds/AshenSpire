@@ -2,6 +2,7 @@
 // for both Player characters and Enemies, preserving scroll position across live edits.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 import { ComputeEnemyCR } from '../../../../../src/model/enemyCR.js';
 import { studioRegistries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
@@ -25,7 +26,6 @@ import {
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
     attributes,
     classes,
     kindId,
@@ -75,9 +75,9 @@ function buildStickyNav({
     focusMode,
 })
 {
-    const nav = El(tags.div, classes.stickyNav);
-    const summary = El(tags.div, classes.stickySummary);
-    const stats = El(tags.div, classes.stickyStats);
+    const nav = El(DomTag.Div, classes.stickyNav);
+    const summary = El(DomTag.Div, classes.stickySummary);
+    const stats = El(DomTag.Div, classes.stickyStats);
     const derived = ComputeCharacterDerivedStats(character, studioRegistries);
     const { hp, sp, mp } = derived.byId;
     const enemyCr = buildEnemyCrSummary(character, hp.total);
@@ -88,17 +88,17 @@ function buildStickyNav({
         ? enemyCr.effectiveHp
         : hp.total;
     stats.append(
-        El(tags.span, classes.statPill, TextOf(navKeys.hpPill, { value: displayHp })),
-        El(tags.span, classes.statPill, TextOf(navKeys.spPill, { value: sp.total })),
-        El(tags.span, classes.statPill, TextOf(navKeys.mpPill, { value: mp.total })),
+        El(DomTag.Span, classes.statPill, TextOf(navKeys.hpPill, { value: displayHp })),
+        El(DomTag.Span, classes.statPill, TextOf(navKeys.spPill, { value: sp.total })),
+        El(DomTag.Span, classes.statPill, TextOf(navKeys.mpPill, { value: mp.total })),
     );
     if (enemyCr)
     {
         const crPillText = TextOf(navKeys.crPill, { value: enemyCr.cr });
-        stats.append(El(tags.span, classes.statPillCr, crPillText));
+        stats.append(El(DomTag.Span, classes.statPillCr, crPillText));
     }
     const allIds = sectionDefs.map((item) => item.id);
-    const foldBtns = El(tags.div, classes.stickyStats);
+    const foldBtns = El(DomTag.Div, classes.stickyStats);
     foldBtns.hidden = focusMode;
     foldBtns.append(
         ActionButton(
@@ -128,7 +128,7 @@ function buildStickyNav({
     );
     summary.append(stats, foldBtns);
 
-    const jumpRow = El(tags.div, classes.jumpRow);
+    const jumpRow = El(DomTag.Div, classes.jumpRow);
     const allBtn = ActionButton(TextOf(navKeys.all), classes.jumpPill, () =>
     {
         focusModeByCharacter.set(character.id, ciFlags.no);
@@ -243,8 +243,8 @@ export function DrawCharacterInspector(body)
         focusModeByCharacter.set(character.id, ciFlags.no);
     }
     const focusMode = Boolean(focusModeByCharacter.get(character.id)) && activeTab !== ALL_TAB;
-    const root = El(tags.div, classes.root);
-    const stickyTop = El(tags.div, classes.stickyChrome);
+    const root = El(DomTag.Div, classes.root);
+    const stickyTop = El(DomTag.Div, classes.stickyChrome);
     stickyTop.append(
         CharacterActionToolbar(character),
         buildStickyNav({

@@ -2,12 +2,17 @@
 // the recent ones first and then one folding heading per family, each with its weight.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { FoldMenuHeads } from '../kit/fold.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from '../kit/menu.js';
 
-const { classes, tags, attributes, selectors, tagsSection } = inspector;
+const { classes, attributes, selectors, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
 const SCROLL_OPTIONS = { block: 'nearest' };
 const FIRST_ROW = 0;
@@ -29,12 +34,12 @@ function matches(candidate, query)
 
 function rowOf(candidate, pick)
 {
-    const item = El(tags.div, classes.menuItem);
+    const item = El(DomTag.Div, classes.menuItem);
     item.title = candidate.tip;
     item.dataset[attributes.tag] = candidate.value;
     item.append(
-        El(tags.span, '', candidate.id),
-        El(tags.span, classes.hint, candidate.weightText),
+        El(DomTag.Span, '', candidate.id),
+        El(DomTag.Span, classes.hint, candidate.weightText),
     );
     item.addEventListener(DomEvent.Click, (event) =>
     {
@@ -57,19 +62,19 @@ function drawList(view)
     view.list.replaceChildren();
     if (recent.length)
     {
-        view.list.append(El(tags.div, classes.head, tagsWords('recent')));
+        view.list.append(El(DomTag.Div, classes.head, tagsWords('recent')));
         recent.forEach((candidate) => view.list.append(rowOf(candidate, view.pick)));
     }
     familiesOf(open).forEach((family) =>
     {
-        view.list.append(El(tags.div, classes.head, family));
+        view.list.append(El(DomTag.Div, classes.head, family));
         open
             .filter((candidate) => candidate.family === family)
             .forEach((candidate) => view.list.append(rowOf(candidate, view.pick)));
     });
     if (!open.length)
     {
-        view.list.append(El(tags.div, classes.empty, tagsWords('noMatch')));
+        view.list.append(El(DomTag.Div, classes.empty, tagsWords('noMatch')));
     }
     FoldMenuHeads(view.list, tagsSection.foldScope);
     if (query)
@@ -149,13 +154,13 @@ export function OpenTagPicker(anchor, candidates, onPick)
         return;
     }
     CloseMenu();
-    const search = El(tags.input, classes.searchInput);
+    const search = El(DomTag.Input, classes.searchInput);
     search.placeholder = tagsWords('search');
-    search.setAttribute(attributes.ariaLabel, tagsWords('search'));
+    search.setAttribute(DomAttr.ariaLabel, tagsWords('search'));
     const view = {
         candidates,
         search,
-        list: El(tags.div, classes.tagList),
+        list: El(DomTag.Div, classes.tagList),
         active: FIRST_ROW,
         pick: (value) =>
         {
@@ -163,7 +168,7 @@ export function OpenTagPicker(anchor, candidates, onPick)
             onPick(value);
         },
     };
-    const menuNode = El(tags.div, classes.tagPicker);
+    const menuNode = El(DomTag.Div, classes.tagPicker);
     menuNode.append(search, view.list);
     search.addEventListener(DomEvent.Input, () => drawList(view));
     search.addEventListener(DomEvent.KeyDown, (event) => onKey(view, event));

@@ -6,7 +6,12 @@ import { FillTemplate } from '../../../../../src/model/textTemplate.js';
 import { armamentIconAsset } from '../../../../../src/model/equipmentArt.js';
 import { armourMenuAsset } from '../../../../../src/model/paintedOutfitArt.js';
 import { relicArtAsset } from '../../../../../src/model/relicArt.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { SelectStudioCard, SelectStudioItem } from '../../cardGallery.js';
 import { registries } from '../../studioCore.js';
 import { state } from '../../studioState.js';
@@ -29,10 +34,7 @@ import {
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
-    inputTypes,
     attributes,
-    events,
     dragMime,
     classes,
     glyphs,
@@ -149,7 +151,7 @@ function readDroppedItemId(event)
 
 function bindSlotDrop(cardNode, slotLabel, onAssign)
 {
-    cardNode.addEventListener(events.dragOver, (event) =>
+    cardNode.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         if (event.dataTransfer)
@@ -158,8 +160,8 @@ function bindSlotDrop(cardNode, slotLabel, onAssign)
         }
         cardNode.classList.add(classes.dropHover);
     });
-    cardNode.addEventListener(events.dragLeave, () => cardNode.classList.remove(classes.dropHover));
-    cardNode.addEventListener(events.drop, (event) =>
+    cardNode.addEventListener(DomEvent.DragLeave, () => cardNode.classList.remove(classes.dropHover));
+    cardNode.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         cardNode.classList.remove(classes.dropHover);
@@ -181,13 +183,13 @@ function buildThumbNode(src, altText)
 {
     if (!src)
     {
-        return El(tags.div, classes.slotThumbEmpty, glyphs.missing);
+        return El(DomTag.Div, classes.slotThumbEmpty, glyphs.missing);
     }
-    const wrap = El(tags.div, classes.slotThumb);
-    const img = El(tags.img, strings.empty);
+    const wrap = El(DomTag.Div, classes.slotThumb);
+    const img = El(DomTag.Image, strings.empty);
     img.src = src;
     img.alt = altText;
-    img.addEventListener(events.error, () =>
+    img.addEventListener(DomEvent.Error, () =>
     {
         wrap.className = classes.slotThumbEmpty;
         wrap.replaceChildren(glyphs.missing);
@@ -234,11 +236,11 @@ function summaryLinesFor(kind, piece)
 
 function buildSlotDetailNode(kind, piece, expanded)
 {
-    const detail = El(tags.div, classes.slotDetail);
+    const detail = El(DomTag.Div, classes.slotDetail);
     detail.hidden = !expanded;
     for (const line of summaryLinesFor(kind, piece))
     {
-        detail.append(El(tags.div, classes.muted, line));
+        detail.append(El(DomTag.Div, classes.muted, line));
     }
     return detail;
 }
@@ -253,7 +255,7 @@ function buildSlotActions({
     pickerRow,
 })
 {
-    const actions = El(tags.div, classes.slotActions);
+    const actions = El(DomTag.Div, classes.slotActions);
     const expandBtn = ActionButton(
         expandedSlots.has(slotKey)
             ? glyphs.open
@@ -339,16 +341,16 @@ function buildEquipmentSlotCard({
     onClear,
 })
 {
-    const card = El(tags.div, classes.slotCard);
+    const card = El(DomTag.Div, classes.slotCard);
     card.dataset[attributes.slotData] = slotKey;
     card.classList.toggle(classes.slotDisabled, Boolean(disabled));
     card.classList.toggle(classes.slotEmpty, !piece);
-    const head = El(tags.div, classes.slotHeader);
+    const head = El(DomTag.Div, classes.slotHeader);
     const thumb = buildThumbNode(itemThumbnailFor(kind, piece, classId), piece?.name || slotLabel);
-    const info = El(tags.div, classes.slotInfo);
+    const info = El(DomTag.Div, classes.slotInfo);
     info.append(
-        El(tags.span, classes.slotBadge, slotLabel),
-        El(tags.span, classes.slotName, piece?.name || piece?.id || TextOf(lKeys.emptySlot)),
+        El(DomTag.Span, classes.slotBadge, slotLabel),
+        El(DomTag.Span, classes.slotName, piece?.name || piece?.id || TextOf(lKeys.emptySlot)),
     );
     head.append(thumb, info);
     const detail = piece
@@ -357,7 +359,7 @@ function buildEquipmentSlotCard({
     let pickerRow = null;
     if (!(disabled && disabledNote))
     {
-        pickerRow = El(tags.div, classes.slotPickerRow);
+        pickerRow = El(DomTag.Div, classes.slotPickerRow);
         pickerRow.append(SearchablePicker({
             placeholder: TextOf(lKeys.pickPlaceholder),
             ariaLabel: slotLabel,
@@ -390,7 +392,7 @@ function buildEquipmentSlotCard({
     card.append(head);
     if (disabled && disabledNote)
     {
-        card.append(El(tags.div, classes.noteBanner, disabledNote));
+        card.append(El(DomTag.Div, classes.noteBanner, disabledNote));
     }
     else if (pickerRow)
     {
@@ -453,8 +455,8 @@ function relicChoices()
 
 function buildRelicsBlock(character, choices)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(lKeys.relicsTitle)));
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(lKeys.relicsTitle)));
     const fixed = [
         {
             key: lKeys.startingRelic,
@@ -541,18 +543,18 @@ function buildFlaskInput(
     current,
 )
 {
-    const wrap = El(tags.div, classes.field);
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.number;
+    const wrap = El(DomTag.Div, classes.field);
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.number;
     input.min = strings.zeroText;
     input.value = String(current ?? ciNums.zero);
-    input.setAttribute(attributes.ariaLabel, labelText);
+    input.setAttribute(DomAttr.ariaLabel, labelText);
     input.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (draft) =>
     {
         const rawVal = Math.round(Number(input.value) || ciNums.zero);
         draft.loadout.flasks[fieldKey] = Math.max(ciNums.zero, rawVal);
     }));
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), input);
     return wrap;
 }
 
@@ -563,9 +565,9 @@ function buildCardSlotRow(
     onPick,
 )
 {
-    const wrap = El(tags.div, classes.fieldFull);
-    wrap.append(El(tags.label, classes.fieldLabel, labelText));
-    const row = El(tags.div, classes.inlineAdd);
+    const wrap = El(DomTag.Div, classes.fieldFull);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText));
+    const row = El(DomTag.Div, classes.inlineAdd);
     row.append(SearchablePicker({
         placeholder: TextOf(lKeys.pickCardPlaceholder),
         ariaLabel: labelText,
@@ -590,9 +592,9 @@ function buildCardSlotRow(
 
 function buildPlayerExtrasBlock(character)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(lKeys.playerExtras)));
-    const grid = El(tags.div, classes.fieldGrid);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(lKeys.playerExtras)));
+    const grid = El(DomTag.Div, classes.fieldGrid);
     const cardItems = state.cards.map((card) => ({
         id: card.id,
         label: card.name || card.id,
@@ -636,12 +638,12 @@ function buildPlayerExtrasBlock(character)
             },
         ),
     );
-    const featWrap = El(tags.div, classes.fieldFull);
-    featWrap.append(El(tags.label, classes.fieldLabel, TextOf(lKeys.skillFeats)));
-    const chips = El(tags.div, classes.chipList);
+    const featWrap = El(DomTag.Div, classes.fieldFull);
+    featWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(lKeys.skillFeats)));
+    const chips = El(DomTag.Div, classes.chipList);
     for (const featId of character.loadout.skillFeats ?? [])
     {
-        const chip = El(tags.span, classes.chip, featId);
+        const chip = El(DomTag.Span, classes.chip, featId);
         const rmFeat = ActionButton(
             glyphs.remove,
             classes.chipRemove,
@@ -771,7 +773,7 @@ export function BuildLoadoutSection(character)
     const syncInfo = LastCharacterSyncInfo(character.id);
     if (syncInfo)
     {
-        nodes.unshift(El(tags.div, classes.syncBadge, TextOf(lKeys.syncUpdated, {
+        nodes.unshift(El(DomTag.Div, classes.syncBadge, TextOf(lKeys.syncUpdated, {
             cards: syncInfo.cards,
         })));
     }

@@ -4,7 +4,12 @@ import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import classesData from '../../../../../content/source/classes.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { CreateSearchableDropdown } from '../../kit/searchableDropdown.js';
 import { El } from '../kit/el.js';
 import { CustomModal } from '../kit/modal.js';
@@ -12,8 +17,6 @@ import { CustomModal } from '../kit/modal.js';
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
-    inputTypes,
     attributes,
     events,
     dragMime,
@@ -66,8 +69,8 @@ export function ActionButton(
     title = strings.empty,
 )
 {
-    const btn = El(tags.button, className, label);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, className, label);
+    btn.type = InputType.button;
     if (title)
     {
         btn.title = title;
@@ -89,25 +92,25 @@ export function SectionCard(
 )
 {
     const isOpen = !collapsedSections.has(sectionId);
-    const section = El(tags.section, classes.section);
+    const section = El(DomTag.Section, classes.section);
     section.dataset[attributes.sectionData] = sectionId;
     section.classList.toggle(classes.sectionOpen, isOpen);
     const chevron = El(
-        tags.span,
+        DomTag.Span,
         classes.sectionChevron,
         isOpen
             ? glyphs.open
             : glyphs.closed,
     );
-    const head = El(tags.button, classes.sectionHead);
-    head.type = inputTypes.button;
-    head.setAttribute(attributes.ariaExpanded, String(isOpen));
-    head.append(chevron, El(tags.span, classes.sectionTitle, title));
+    const head = El(DomTag.Button, classes.sectionHead);
+    head.type = InputType.button;
+    head.setAttribute(DomAttr.ariaExpanded, String(isOpen));
+    head.append(chevron, El(DomTag.Span, classes.sectionTitle, title));
     if (metaText)
     {
-        head.append(El(tags.span, classes.sectionMeta, metaText));
+        head.append(El(DomTag.Span, classes.sectionMeta, metaText));
     }
-    const body = El(tags.div, classes.sectionBody);
+    const body = El(DomTag.Div, classes.sectionBody);
     body.hidden = !isOpen;
     body.append(...bodyNodes);
     head.addEventListener(DomEvent.Click, () =>
@@ -122,7 +125,7 @@ export function SectionCard(
             collapsedSections.add(sectionId);
         }
         section.classList.toggle(classes.sectionOpen, nextOpen);
-        head.setAttribute(attributes.ariaExpanded, String(nextOpen));
+        head.setAttribute(DomAttr.ariaExpanded, String(nextOpen));
         chevron.textContent = nextOpen
             ? glyphs.open
             : glyphs.closed;
@@ -145,7 +148,7 @@ export function ExpandSection(sectionId, sectionEl)
     const body = sectionEl.lastElementChild;
     if (head)
     {
-        head.setAttribute(attributes.ariaExpanded, String(ciFlags.yes));
+        head.setAttribute(DomAttr.ariaExpanded, String(ciFlags.yes));
         if (head.firstElementChild)
         {
             head.firstElementChild.textContent = glyphs.open;
@@ -166,7 +169,7 @@ export function SearchablePicker({
     ariaLabel,
 })
 {
-    const host = El(tags.div, strings.empty);
+    const host = El(DomTag.Div, strings.empty);
     const api = CreateSearchableDropdown({
         doc: document,
         items,
@@ -203,7 +206,7 @@ export function ReadImageFileAsDataUrl(file)
     {
         const reader = new FileReader();
         reader.addEventListener(events.load, () => resolve(String(reader.result || strings.empty)));
-        reader.addEventListener(events.error, () => reject(reader.error));
+        reader.addEventListener(DomEvent.Error, () => reject(reader.error));
         reader.readAsDataURL(file);
     });
 }
@@ -261,8 +264,8 @@ function handlePickedFiles(files, onImage, onInvalid)
 /** Wires drag-and-drop AND click-to-pick image file handling onto a dropzone element. */
 export function BindImageDropzone(zone, onImage, onInvalid)
 {
-    const picker = El(tags.input, classes.hiddenInput);
-    picker.type = inputTypes.file;
+    const picker = El(DomTag.Input, classes.hiddenInput);
+    picker.type = InputType.file;
     picker.setAttribute(attributes.accept, attributes.imageAccept);
     picker.addEventListener(DomEvent.Change, () =>
     {
@@ -272,13 +275,13 @@ export function BindImageDropzone(zone, onImage, onInvalid)
     zone.append(picker);
     zone.addEventListener(DomEvent.Click, (event) =>
     {
-        if (event.target.closest?.(tags.button))
+        if (event.target.closest?.(DomTag.Button))
         {
             return;
         }
         picker.click();
     });
-    zone.addEventListener(events.dragOver, (event) =>
+    zone.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         if (event.dataTransfer)
@@ -287,8 +290,8 @@ export function BindImageDropzone(zone, onImage, onInvalid)
         }
         zone.classList.add(classes.dropHover);
     });
-    zone.addEventListener(events.dragLeave, () => zone.classList.remove(classes.dropHover));
-    zone.addEventListener(events.drop, (event) =>
+    zone.addEventListener(DomEvent.DragLeave, () => zone.classList.remove(classes.dropHover));
+    zone.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         zone.classList.remove(classes.dropHover);
@@ -304,11 +307,11 @@ export function OpenSpriteViewerModal({
     sourceLabel,
 })
 {
-    const wrap = El(tags.div, classes.viewerWrap);
-    const dims = El(tags.div, classes.muted, strings.empty);
+    const wrap = El(DomTag.Div, classes.viewerWrap);
+    const dims = El(DomTag.Div, classes.muted, strings.empty);
     if (src)
     {
-        const img = El(tags.img, classes.viewerImg);
+        const img = El(DomTag.Image, classes.viewerImg);
         img.src = src;
         img.alt = label;
         img.addEventListener(events.load, () =>
@@ -320,13 +323,13 @@ export function OpenSpriteViewerModal({
         });
         wrap.append(img);
     }
-    const meta = El(tags.div, classes.viewerMeta);
+    const meta = El(DomTag.Div, classes.viewerMeta);
     meta.append(
-        El(tags.div, strings.empty, [
+        El(DomTag.Div, strings.empty, [
             TextOf(textKeys.sprites.spritePathLabel),
             file || src || TextOf(textKeys.sprites.missingSprite),
         ].join(separators.colon + separators.space)),
-        El(tags.div, strings.empty, [
+        El(DomTag.Div, strings.empty, [
             TextOf(textKeys.sprites.spriteSourceLabel),
             sourceLabel || strings.empty,
         ].join(separators.colon + separators.space)),
@@ -358,7 +361,7 @@ export function BindTileDragPayload(tile, entry)
     }
     const bodyClass = dragActiveBodyClasses[entry.kind];
     tile.draggable = ciFlags.yes;
-    tile.addEventListener(events.dragStart, (event) =>
+    tile.addEventListener(DomEvent.DragStart, (event) =>
     {
         if (bodyClass)
         {
@@ -371,7 +374,7 @@ export function BindTileDragPayload(tile, entry)
         event.dataTransfer.setData(mime, entry.id);
         event.dataTransfer.setData(dragMime.text, entry.id);
     });
-    tile.addEventListener(events.dragEnd, () =>
+    tile.addEventListener(DomEvent.DragEnd, () =>
     {
         if (bodyClass)
         {
@@ -412,7 +415,7 @@ function tintOf(entry)
 /** Builds a tinted glyph/monogram fallback emblem node for a Character tile or portrait box. */
 export function BuildCharacterEmblemNode(entry)
 {
-    const emblem = El(tags.div, classes.glyphFallback);
+    const emblem = El(DomTag.Div, classes.glyphFallback);
     emblem.style.setProperty(fallbackAvatar.tintVar, tintOf(entry));
     const subLabel = entry.cls
         || classById.get(entry.classId)?.name
@@ -420,8 +423,8 @@ export function BuildCharacterEmblemNode(entry)
         || entry.kind
         || strings.empty;
     emblem.append(
-        El(tags.span, classes.glyphFallbackMark, monogramOf(entry)),
-        El(tags.span, classes.glyphFallbackSub, subLabel),
+        El(DomTag.Span, classes.glyphFallbackMark, monogramOf(entry)),
+        El(DomTag.Span, classes.glyphFallbackSub, subLabel),
     );
     return emblem;
 }

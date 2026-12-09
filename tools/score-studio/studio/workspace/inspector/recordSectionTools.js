@@ -3,7 +3,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { EditRecordFields } from '../kinds/kindActions.js';
@@ -13,7 +13,7 @@ import { RedrawInspector } from './inspectorRedraw.js';
 import { FlashAction, FlashMark, FlashOf, StartFlash } from './sectionFlash.js';
 import { AccentStyle, ToolButton } from './toolButton.js';
 
-const { classes, tags, glyphs } = inspector;
+const { classes, glyphs } = inspector;
 const { recordTools } = tools;
 const { textKeys } = recordTools;
 const staged = new Map();
@@ -235,7 +235,7 @@ export function RecordSectionTools(kindId, record, section)
     const entry = staged.get(sectionKey(kindId, recordId, sectionId));
     const changed = Boolean(entry?.pending.size);
     const flash = FlashOf(sectionId, target);
-    const holder = El(tags.span, classes.sectionTools);
+    const holder = El(DomTag.Span, classes.sectionTools);
     if (changed || flash === FlashAction.Undo)
     {
         holder.append(buildToolButton({

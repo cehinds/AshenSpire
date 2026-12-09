@@ -6,7 +6,12 @@ import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
 import { CombatStanceChoices, CombatStanceLabel } from '../../dynamicChoices.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -42,7 +47,6 @@ import { TriggerEventChoices, TriggerRows } from './triggersModel.js';
 import { UnwrapPredicate } from '../../triggerWords.js';
 
 const {
-    tags,
     glyphs,
     attributes,
     effects,
@@ -220,12 +224,12 @@ function openAddTriggerPicker(anchor, binding)
 
 function badge(labelId, toneClass)
 {
-    return El(tags.span, joinClasses(triggerClasses.badge, toneClass), triggerWords(labelId));
+    return El(DomTag.Span, joinClasses(triggerClasses.badge, toneClass), triggerWords(labelId));
 }
 
 function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
 {
-    const button = El(tags.button, joinClasses(triggerClasses.iconBtn, extraClass), glyph);
+    const button = El(DomTag.Button, joinClasses(triggerClasses.iconBtn, extraClass), glyph);
     button.type = effects.buttonType;
     button.title = title;
     button.disabled = disabled;
@@ -275,7 +279,7 @@ function cpBadge(row)
         sign,
         cp: row.cpDelta,
     });
-    const node = El(tags.span, triggerClasses.cpBadge, text);
+    const node = El(DomTag.Span, triggerClasses.cpBadge, text);
     node.title = triggerWords(wordIds.cpBadgeTip);
     return node;
 }
@@ -310,7 +314,7 @@ function eventButton(binding, row)
 
 function triggerHeaderActions(binding, row, totalTriggers)
 {
-    const actions = El(tags.div, triggerClasses.rowActions);
+    const actions = El(DomTag.Div, triggerClasses.rowActions);
     const cp = cpBadge(row);
     if (cp)
     {
@@ -378,8 +382,8 @@ function triggerHeaderActions(binding, row, totalTriggers)
 
 function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
 {
-    const section = El(tags.div, triggerClasses.sectionWhen);
-    const leftGroup = El(tags.div, triggerClasses.whenLead);
+    const section = El(DomTag.Div, triggerClasses.sectionWhen);
+    const leftGroup = El(DomTag.Div, triggerClasses.whenLead);
     const collapseBtn = actionIconButton(
         isCollapsed
             ? COLLAPSED_GLYPH
@@ -391,7 +395,7 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
         triggerClasses.collapseBtn,
     );
     leftGroup.append(collapseBtn, badge(wordIds.whenLabel, triggerClasses.toneWhen));
-    const center = El(tags.div, triggerClasses.whenMain);
+    const center = El(DomTag.Div, triggerClasses.whenMain);
     center.append(eventButton(binding, row));
     if (isCollapsed)
     {
@@ -417,7 +421,7 @@ function whenSection(binding, row, totalTriggers, isCollapsed, toggleCollapse)
         }
         metaParts.push(limitSummaryText(row));
         const sep = triggerWords(wordIds.summarySeparator);
-        center.append(El(tags.span, triggerClasses.collapsedMeta, metaParts.join(sep)));
+        center.append(El(DomTag.Span, triggerClasses.collapsedMeta, metaParts.join(sep)));
     }
     section.append(
         leftGroup,
@@ -565,7 +569,7 @@ function handleConditionBuilder(anchor, binding, row, builderId)
 
 function chipParamButton(text, title, onOpen)
 {
-    const btn = El(tags.button, triggerClasses.chipParam, text);
+    const btn = El(DomTag.Button, triggerClasses.chipParam, text);
     btn.type = effects.buttonType;
     btn.title = title;
     btn.addEventListener(DomEvent.Click, (event) =>
@@ -588,7 +592,7 @@ function chipBodyNodes(binding, row, item)
     {
         return [
             El(
-                tags.span,
+                DomTag.Span,
                 triggerClasses.chipPrefix,
                 `${triggerWords(filterKindWordIds[item.kind])}${filterLabelJoin}`,
             ),
@@ -615,7 +619,7 @@ function chipBodyNodes(binding, row, item)
             ? inner.atLeast
             : minRange.default;
         return [
-            El(tags.span, triggerClasses.chipPrefix, subject),
+            El(DomTag.Span, triggerClasses.chipPrefix, subject),
             chipParamButton(statusText, chipWord(chipUiIds.changeStatusTip), (anchor) => pick(
                 anchor,
                 statusChoices,
@@ -653,7 +657,7 @@ function chipBodyNodes(binding, row, item)
     if (inner?.p === conditionPredicates.inStance && inner.stance)
     {
         return [
-            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.inPrefix)),
+            El(DomTag.Span, triggerClasses.chipPrefix, chipWord(chipUiIds.inPrefix)),
             chipParamButton(
                 CombatStanceLabel(inner.stance),
                 chipWord(chipUiIds.changeStanceTip),
@@ -676,7 +680,7 @@ function chipBodyNodes(binding, row, item)
             ? chipWord(chipUiIds.targetHpPrefix)
             : chipWord(chipUiIds.yourHpPrefix);
         return [
-            El(tags.span, triggerClasses.chipPrefix, subject),
+            El(DomTag.Span, triggerClasses.chipPrefix, subject),
             chipParamButton(
                 triggerWords(wordIds.pctLabel, { pct: inner.pct }),
                 chipWord(chipUiIds.changeHpPctTip),
@@ -707,7 +711,7 @@ function chipBodyNodes(binding, row, item)
     {
         const range = conditionRanges.everyNth;
         return [
-            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.everyPrefix)),
+            El(DomTag.Span, triggerClasses.chipPrefix, chipWord(chipUiIds.everyPrefix)),
             chipParamButton(
                 `${inner.n}`,
                 chipWord(chipUiIds.changeIntervalTip),
@@ -730,13 +734,13 @@ function chipBodyNodes(binding, row, item)
                     ),
                 },
             )),
-            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.cardsSuffix)),
+            El(DomTag.Span, triggerClasses.chipPrefix, chipWord(chipUiIds.cardsSuffix)),
         ];
     }
     if (inner?.p === conditionPredicates.cardTypeIs && inner.type)
     {
         return [
-            El(tags.span, triggerClasses.chipPrefix, chipWord(chipUiIds.cardIsPrefix)),
+            El(DomTag.Span, triggerClasses.chipPrefix, chipWord(chipUiIds.cardIsPrefix)),
             chipParamButton(
                 labelOf(CARD_TYPE_CHOICES, inner.type),
                 chipWord(chipUiIds.changeCardTypeTip),
@@ -753,7 +757,7 @@ function chipBodyNodes(binding, row, item)
             ),
         ];
     }
-    return [El(tags.span, triggerClasses.chipLabel, item.label)];
+    return [El(DomTag.Span, triggerClasses.chipLabel, item.label)];
 }
 
 function conditionChip(binding, row, item)
@@ -761,11 +765,11 @@ function conditionChip(binding, row, item)
     const chipClass = item.negated
         ? joinClasses(triggerClasses.chip, triggerClasses.chipNegated)
         : triggerClasses.chip;
-    const chip = El(tags.span, chipClass);
+    const chip = El(DomTag.Span, chipClass);
     const notClass = item.negated
         ? joinClasses(triggerClasses.chipNot, onClass)
         : triggerClasses.chipNot;
-    const notBtn = El(tags.button, notClass, chipWord(chipUiIds.notLabel));
+    const notBtn = El(DomTag.Button, notClass, chipWord(chipUiIds.notLabel));
     notBtn.type = effects.buttonType;
     notBtn.title = item.negated
         ? chipWord(chipUiIds.notOnTip)
@@ -776,7 +780,7 @@ function conditionChip(binding, row, item)
         binding.edit((def) => ToggleIfPredicateNegation(def, row.index, item.position));
     });
     chip.append(notBtn, ...chipBodyNodes(binding, row, item));
-    const remove = El(tags.button, triggerClasses.chipRemove, glyphs.remove);
+    const remove = El(DomTag.Button, triggerClasses.chipRemove, glyphs.remove);
     remove.type = effects.buttonType;
     remove.title = item.isTagFilter
         ? triggerWords(wordIds.removeFilterTip)
@@ -866,8 +870,8 @@ function combinatorToggleButton(binding, row)
 
 function ifSection(binding, row)
 {
-    const section = El(tags.div, triggerClasses.sectionIf);
-    const items = El(tags.div, triggerClasses.chipList);
+    const section = El(DomTag.Div, triggerClasses.sectionIf);
+    const items = El(DomTag.Div, triggerClasses.chipList);
     if (row.conditions.length >= combinatorMinConditions)
     {
         items.append(combinatorToggleButton(binding, row));
@@ -896,8 +900,8 @@ function cadenceChoices()
 
 function limitNumberControl(binding, row, field, currentValue, prefixId, suffixId, ariaId)
 {
-    const wrap = El(tags.span, triggerClasses.limitField);
-    const input = El(tags.input, triggerClasses.limitInput);
+    const wrap = El(DomTag.Span, triggerClasses.limitField);
+    const input = El(DomTag.Input, triggerClasses.limitInput);
     const limitRange = triggersSection.ranges[limitInput.rangeKey];
     input.type = limitInput.type;
     input.min = String(limitRange.min);
@@ -905,7 +909,7 @@ function limitNumberControl(binding, row, field, currentValue, prefixId, suffixI
     input.step = limitInput.step;
     input.value = String(currentValue);
     input.dataset[limitInput.dataField] = field;
-    input.setAttribute(attributes.ariaLabel, triggerWords(ariaId));
+    input.setAttribute(DomAttr.ariaLabel, triggerWords(ariaId));
     let committed = false;
     const commit = () =>
     {
@@ -937,9 +941,9 @@ function limitNumberControl(binding, row, field, currentValue, prefixId, suffixI
         }
     });
     wrap.append(
-        El(tags.span, triggerClasses.limitText, triggerWords(prefixId)),
+        El(DomTag.Span, triggerClasses.limitText, triggerWords(prefixId)),
         input,
-        El(tags.span, triggerClasses.limitText, triggerWords(suffixId)),
+        El(DomTag.Span, triggerClasses.limitText, triggerWords(suffixId)),
     );
     return wrap;
 }
@@ -951,15 +955,15 @@ function advWord(id)
 
 function advancedDrawer(binding, row)
 {
-    const drawer = El(tags.div, triggerClasses.advancedDrawer);
+    const drawer = El(DomTag.Div, triggerClasses.advancedDrawer);
     const {
         chance,
         limitPerAction,
         priority,
     } = advancedControls;
-    const chanceField = El(tags.span, triggerClasses.advField);
+    const chanceField = El(DomTag.Span, triggerClasses.advField);
     chanceField.append(
-        El(tags.span, triggerClasses.limitText, advWord(advancedUiIds.chanceLabel)),
+        El(DomTag.Span, triggerClasses.limitText, advWord(advancedUiIds.chanceLabel)),
         InlineNumberStepper({
             value: row.advanced.chancePct,
             range: { min: chance.min, max: chance.max },
@@ -970,9 +974,9 @@ function advancedDrawer(binding, row)
             ),
         }),
     );
-    const perActionField = El(tags.span, triggerClasses.advField);
+    const perActionField = El(DomTag.Span, triggerClasses.advField);
     perActionField.append(
-        El(tags.span, triggerClasses.limitText, advWord(advancedUiIds.perActionLabel)),
+        El(DomTag.Span, triggerClasses.limitText, advWord(advancedUiIds.perActionLabel)),
         InlineNumberStepper({
             value: row.advanced.limitPerAction ?? limitPerAction.default,
             range: { min: limitPerAction.min, max: limitPerAction.max },
@@ -983,9 +987,9 @@ function advancedDrawer(binding, row)
             ),
         }),
     );
-    const priorityField = El(tags.span, triggerClasses.advField);
+    const priorityField = El(DomTag.Span, triggerClasses.advField);
     priorityField.append(
-        El(tags.span, triggerClasses.limitText, advWord(advancedUiIds.priorityLabel)),
+        El(DomTag.Span, triggerClasses.limitText, advWord(advancedUiIds.priorityLabel)),
         InlineNumberStepper({
             value: row.advanced.priority,
             range: { min: priority.min, max: priority.max },
@@ -1003,7 +1007,7 @@ function advancedDrawer(binding, row)
 
 function limitSection(binding, row, advOpen, toggleAdv)
 {
-    const section = El(tags.div, triggerClasses.sectionLimit);
+    const section = El(DomTag.Div, triggerClasses.sectionLimit);
     const choices = cadenceChoices();
     const {
         mode,
@@ -1033,7 +1037,7 @@ function limitSection(binding, row, advOpen, toggleAdv)
         true,
     );
     cadenceBtn.classList.add(triggerClasses.ctl, triggerClasses.cadencePick);
-    const controls = El(tags.div, triggerClasses.limitControls);
+    const controls = El(DomTag.Div, triggerClasses.limitControls);
     controls.append(cadenceBtn);
     if (perTurn !== null)
     {
@@ -1076,7 +1080,7 @@ function limitSection(binding, row, advOpen, toggleAdv)
         advBtn.classList.add(onClass);
     }
     controls.append(advBtn);
-    const body = El(tags.div, triggerClasses.limitBody);
+    const body = El(DomTag.Div, triggerClasses.limitBody);
     body.append(controls);
     if (advOpen)
     {
@@ -1122,13 +1126,13 @@ function addEffectButton(binding, row)
 
 function doSection(binding, row)
 {
-    const section = El(tags.div, triggerClasses.sectionDo);
-    const header = El(tags.div, triggerClasses.doHead);
+    const section = El(DomTag.Div, triggerClasses.sectionDo);
+    const header = El(DomTag.Div, triggerClasses.doHead);
     header.append(
         badge(wordIds.doLabel, triggerClasses.toneDo),
         addEffectButton(binding, row),
     );
-    const list = El(tags.div, triggerClasses.effectsList);
+    const list = El(DomTag.Div, triggerClasses.effectsList);
     if (row.effects.length)
     {
         list.append(...row.effects.map(
@@ -1178,15 +1182,15 @@ function warningsBanner(binding, row)
     {
         return null;
     }
-    const wrap = El(tags.div, triggerClasses.warnings);
+    const wrap = El(DomTag.Div, triggerClasses.warnings);
     for (const warning of row.warnings)
     {
-        const line = El(tags.div, triggerClasses.warningRow);
+        const line = El(DomTag.Div, triggerClasses.warningRow);
         const warnText = joinClasses(WARNING_GLYPH, warning.message);
-        line.append(El(tags.span, triggerClasses.warningText, warnText));
+        line.append(El(DomTag.Span, triggerClasses.warningText, warnText));
         if (warning.fixLabel && warning.fix)
         {
-            const fixBtn = El(tags.button, triggerClasses.warningFix, warning.fixLabel);
+            const fixBtn = El(DomTag.Button, triggerClasses.warningFix, warning.fixLabel);
             fixBtn.type = effects.buttonType;
             fixBtn.addEventListener(DomEvent.Click, (event) =>
             {
@@ -1206,14 +1210,14 @@ function previewFooter(row)
     {
         return null;
     }
-    const footer = El(tags.div, triggerClasses.previewLine, row.previewText);
+    const footer = El(DomTag.Div, triggerClasses.previewLine, row.previewText);
     footer.title = triggerWords(wordIds.previewFooterTip);
     return footer;
 }
 
 function triggerBlock(binding, row, totalTriggers)
 {
-    const block = El(tags.div, triggerClasses.block);
+    const block = El(DomTag.Div, triggerClasses.block);
     block.dataset[attributes.trigger] = String(row.index);
     const key = triggerUiKey(binding, row.index);
     const renderInside = () =>
@@ -1300,9 +1304,13 @@ function customTextSyncNotice(binding)
     {
         return null;
     }
-    const bar = El(tags.div, triggerClasses.customTextNotice);
-    bar.append(El(tags.span, triggerClasses.customTextMsg, triggerWords(wordIds.customTextNotice)));
-    const btn = El(tags.button, triggerClasses.customTextBtn, triggerWords(wordIds.switchToAuto));
+    const bar = El(DomTag.Div, triggerClasses.customTextNotice);
+    bar.append(El(
+        DomTag.Span,
+        triggerClasses.customTextMsg,
+        triggerWords(wordIds.customTextNotice),
+    ));
+    const btn = El(DomTag.Button, triggerClasses.customTextBtn, triggerWords(wordIds.switchToAuto));
     btn.type = effects.buttonType;
     btn.title = triggerWords(wordIds.switchToAutoTip);
     btn.addEventListener(DomEvent.Click, (event) =>
@@ -1317,7 +1325,7 @@ function customTextSyncNotice(binding)
 
 function footerAddBar(binding)
 {
-    const bar = El(tags.div, triggerClasses.footerBar);
+    const bar = El(DomTag.Div, triggerClasses.footerBar);
     const addBtn = ValueButton(
         triggerWords(wordIds.add),
         triggerWords(wordIds.addTip),

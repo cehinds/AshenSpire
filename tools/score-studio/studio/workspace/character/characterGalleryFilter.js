@@ -2,7 +2,12 @@
 // Create Character button) integrated directly with galleryGrid.js.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
 import { state } from '../../studioState.js';
 import { El } from '../kit/el.js';
@@ -17,8 +22,6 @@ import { CreateCharacterFromTemplate } from './characterModel.js';
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
 const {
-    tags,
-    inputTypes,
     attributes,
     classes,
     characterKinds,
@@ -86,7 +89,7 @@ export function MatchesCharacterGalleryFilter(entry)
 
 function buildKindPills()
 {
-    const wrap = El(tags.div, classes.galleryPills);
+    const wrap = El(DomTag.Div, classes.galleryPills);
     const items = [
         {
             value: characterKinds.all,
@@ -110,7 +113,7 @@ function buildKindPills()
         });
         btn.dataset[attributes.kindFilterData] = item.value;
         btn.classList.toggle(classes.segActive, active);
-        btn.setAttribute(attributes.ariaPressed, String(active));
+        btn.setAttribute(DomAttr.ariaPressed, String(active));
         wrap.append(btn);
     }
     return wrap;
@@ -118,15 +121,15 @@ function buildKindPills()
 
 function buildFilterSelect(labelText, allLabel, options, current, onChange)
 {
-    const select = El(tags.select, classes.gallerySelect);
-    select.setAttribute(attributes.ariaLabel, labelText);
-    const allOpt = El(tags.option, strings.empty, allLabel);
+    const select = El(DomTag.Select, classes.gallerySelect);
+    select.setAttribute(DomAttr.ariaLabel, labelText);
+    const allOpt = El(DomTag.Option, strings.empty, allLabel);
     allOpt.value = strings.empty;
     allOpt.selected = !current;
     select.append(allOpt);
     for (const optItem of options)
     {
-        const opt = El(tags.option, strings.empty, optItem.label);
+        const opt = El(DomTag.Option, strings.empty, optItem.label);
         opt.value = optItem.value;
         opt.selected = optItem.value === current;
         select.append(opt);
@@ -163,11 +166,11 @@ async function openCreateCharacterModal()
         cancel: TextOf(hKeys.cancel),
         fill: (box) =>
         {
-            const form = El(tags.div, classes.modalForm);
-            const nameInput = El(tags.input, classes.input);
-            nameInput.type = inputTypes.text;
+            const form = El(DomTag.Div, classes.modalForm);
+            const nameInput = El(DomTag.Input, classes.input);
+            nameInput.type = InputType.text;
             nameInput.placeholder = TextOf(gKeys.createNamePlaceholder);
-            const kindSeg = El(tags.div, classes.segmented);
+            const kindSeg = El(DomTag.Div, classes.segmented);
             const playerBtn = ActionButton(TextOf(gKeys.player), classes.segBtn, () =>
             {
                 selectedEnemy = false;
@@ -190,12 +193,12 @@ async function openCreateCharacterModal()
                 strings.empty,
                 () => {},
             );
-            const nameWrap = El(tags.div, classes.field);
-            nameWrap.append(El(tags.label, classes.fieldLabel, TextOf(gKeys.createNameLabel)), nameInput);
-            const kindWrap = El(tags.div, classes.field);
-            kindWrap.append(El(tags.label, classes.fieldLabel, TextOf(gKeys.createKindLabel)), kindSeg);
-            const tplWrap = El(tags.div, classes.field);
-            tplWrap.append(El(tags.label, classes.fieldLabel, TextOf(gKeys.createTemplateLabel)), templateSelect);
+            const nameWrap = El(DomTag.Div, classes.field);
+            nameWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createNameLabel)), nameInput);
+            const kindWrap = El(DomTag.Div, classes.field);
+            kindWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createKindLabel)), kindSeg);
+            const tplWrap = El(DomTag.Div, classes.field);
+            tplWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createTemplateLabel)), templateSelect);
             form.append(nameWrap, kindWrap, tplWrap);
             box.append(form);
             return {
@@ -222,7 +225,7 @@ async function openCreateCharacterModal()
 /** Builds the Character Gallery filter bar (All/Player/Enemy, Class, Tier, + Character). */
 export function CharacterGalleryFilterBar()
 {
-    const bar = El(tags.div, classes.galleryBar);
+    const bar = El(DomTag.Div, classes.galleryBar);
     const classOpts = (registries.classes?.all?.() ?? []).map((cls) => ({
         value: cls.id,
         label: cls.name || cls.id,
