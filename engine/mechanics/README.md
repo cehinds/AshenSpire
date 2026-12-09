@@ -2,7 +2,11 @@
 
 One folder per behaviour tag and per status. The contract is
 `docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md`; the rules the folders are written in are
-`engine/runtime/SPEC.md`. Counts below come from `index.json` (248 mechanics): 8 portable, 165 legacy, 75 data.
+`engine/runtime/SPEC.md`.
+
+<!-- counts:start -->
+Counts below come from `index.json` (281 mechanics): 15 portable, 193 legacy, 73 data.
+<!-- counts:end -->
 
 ## Files
 

@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "name": "current attributes first, then retired ids, then draft ids, de-duplicated",
+      "attributes": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" }
+      ],
+      "migrations": [
+        { "from": ["strength"] },
+        { "from": ["wisdom", "mind"] }
+      ],
+      "mappings": [
+        { "from": ["custom", "might"] }
+      ],
+      "expected": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" },
+        { "id": "strength", "label": "strength" },
+        { "id": "wisdom", "label": "wisdom" },
+        { "id": "custom", "label": "custom" }
+      ]
+    },
+    {
+      "name": "a label-less attribute and rows without from fall back to the id",
+      "attributes": [
+        { "id": "luck" }
+      ],
+      "migrations": [
+        {}
+      ],
+      "mappings": [
+        {}
+      ],
+      "expected": [
+        { "id": "luck", "label": "luck" }
+      ]
+    },
+    {
+      "name": "empty inputs give an empty list",
+      "attributes": [],
+      "migrations": [],
+      "mappings": [],
+      "expected": []
+    }
+  ]
+}

@@ -115,6 +115,27 @@
       "restoredToastKey": "panels.uiLayout.restoredToast"
     }
   },
+  "migrationWizard": {
+    "$note": "The attribute migration wizard: the source picker mount, preview area id and dropdown settings.",
+    "sourceHostAttr": "mig-from-host",
+    "sourceHostKey": "migFromHost",
+    "sourceHostSelector": "[data-mig-from-host]",
+    "previewAreaId": "mig-preview-area",
+    "applyButtonSelector": "#mig-apply",
+    "dropdown": {
+      "$note": "Overrides for studio/kit/searchableDropdown.js: a multi-select with chips that stays open while picking.",
+      "behavior": {
+        "multiSelect": true,
+        "showSelectAll": false,
+        "showChips": true,
+        "maxVisibleChips": 12,
+        "closeOnSelect": false
+      },
+      "tooltip": {
+        "enabled": false
+      }
+    }
+  },
   "attributeDefaults": {
     "planName": "custom-n-to-m",
     "defaultPolicy": "max",
@@ -165,7 +186,6 @@
     "defaultSwatchColor": "#d9b25f",
     "derivedRulesetVersion": 9,
     "defaultRuleMode": "lean",
-    "diffEntryPreviewLimit": 6,
     "ruleMaxCount": 99,
     "ruleMinFlat": -99,
     "ruleMaxScale": 20,

@@ -9,6 +9,7 @@ import { AuditStyle } from './style.mjs';
 import { FixStyle } from './style-fix.mjs';
 
 const STYLE_CASES = JSON.parse(readFileSync(new URL('style-cases.json', import.meta.url), 'utf8'));
+const DEFAULT_CASE_PATH = 'case.js';
 
 function fixtures(t, source)
 {
@@ -199,9 +200,9 @@ test('invalid formatter configuration is refused by the pinned plugin', () =>
 
 test('each style rule reports its bad case', () =>
 {
-    for (const { rule, source } of STYLE_CASES.bad)
+    for (const { rule, source, path = DEFAULT_CASE_PATH } of STYLE_CASES.bad)
     {
-        const problems = AuditStyle('case.js', source);
+        const problems = AuditStyle(path, source);
         assert.ok(
             problems.some(problem => problem.includes(`: ${rule}: `)),
             `${rule}: ${problems.join(' | ')}`,
@@ -211,9 +212,9 @@ test('each style rule reports its bad case', () =>
 
 test('style-compliant sources report nothing', () =>
 {
-    for (const source of STYLE_CASES.good)
+    for (const { source, path = DEFAULT_CASE_PATH } of STYLE_CASES.good)
     {
-        assert.deepEqual(AuditStyle('case.js', source), []);
+        assert.deepEqual(AuditStyle(path, source), [], path);
     }
 });
 
@@ -221,7 +222,7 @@ test('the style fixer splits lists, nested objects and ternaries', () =>
 {
     for (const { before, after } of STYLE_CASES.fix)
     {
-        assert.equal(FixStyle('case.js', before), after);
-        assert.deepEqual(AuditStyle('case.js', after), []);
+        assert.equal(FixStyle(DEFAULT_CASE_PATH, before), after);
+        assert.deepEqual(AuditStyle(DEFAULT_CASE_PATH, after), []);
     }
 });

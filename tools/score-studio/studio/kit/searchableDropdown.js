@@ -319,11 +319,12 @@ class SearchableDropdown
         this.bindEvents();
     }
 
-    // A single-choice picker shows its starting choice in the box, as a later pick does.
+    // A picker shows its starting choice as a later pick does: chips, or the box text.
     showInitialChoice()
     {
         if (this.config.behavior.multiSelect)
         {
+            this.renderChips();
             return;
         }
         const chosen = this.items.find(item => this.selectedIds.has(item.id));
@@ -415,7 +416,7 @@ class SearchableDropdown
             : 0;
     }
 
-    notify()
+    renderChips()
     {
         renderChipTray(
             this.doc,
@@ -425,6 +426,11 @@ class SearchableDropdown
             this.selectedItems(),
             itemId => this.removeItem(itemId),
         );
+    }
+
+    notify()
+    {
+        this.renderChips();
         if (this.open)
         {
             this.renderList();

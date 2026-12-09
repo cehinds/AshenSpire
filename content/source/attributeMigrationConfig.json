@@ -125,7 +125,12 @@
     "pointValuesLabel": "pointValues & bonus weights",
     "gearTraitsLabel": "items.gearTraits",
     "itemAttrsLabel": "items.attributes",
-    "changeAttrEffectsLabel": "effects.changeAttribute"
+    "changeAttrEffectsLabel": "effects.changeAttribute",
+    "actionCostsRowLabel": "actionCosts.ENEMY_SP_ROW",
+    "actionCostsShiftLabel": "actionCosts.ENEMY_BLIGHT_SHIFT",
+    "studioDeckRequirementsLabel": "studioDecks requirements.attributes",
+    "studioDeckModsLabel": "studioDecks mods",
+    "abbreviationsLabel": "cardFaceText attributeAbbreviations"
   },
   "patterns": {
     "selfStatMod": "^self\\.(stat[A-Z][A-Za-z0-9]*)=([+-]?\\d+)$",
@@ -216,7 +221,47 @@
     "packCardGroup": "packCardFiles",
     "charSheetFoldersGroup": "characterSheetFolders",
     "jsonExt": "json",
-    "csvExt": "csv"
+    "csvExt": "csv",
+    "actionCosts": "actionCosts",
+    "studioDecks": "studioDecks",
+    "progressionCardFamilies": "progressionCardFamilies",
+    "cardFaceTextConfig": "cardFaceTextConfig"
+  },
+  "leftovers": {
+    "$note": "Keys, suffixes and separators for the leftover-attribute handlers in src/model/attributeMigrationLeftovers.js.",
+    "stringType": "string",
+    "labelSeparator": ".",
+    "actionCosts": {
+      "rowKey": "ENEMY_SP_ROW",
+      "shiftKey": "ENEMY_BLIGHT_SHIFT"
+    },
+    "studioDecks": {
+      "itemsKey": "items",
+      "rawKey": "raw",
+      "requirementsKey": "requirements",
+      "attributesKey": "attributes"
+    },
+    "progression": {
+      "gradesKey": "grades",
+      "effectsKey": "effects"
+    },
+    "abbreviationsKey": "attributeAbbreviations",
+    "itemProperties": {
+      "groupKeys": [
+        "statOptions",
+        "statOptionsBeforeStatPoints"
+      ],
+      "listKeys": [
+        "attrs",
+        "fallback"
+      ],
+      "byCategoryKey": "byCategory"
+    },
+    "fixElements": {
+      "elementsKey": "elements",
+      "stringSuffix": "Attribute",
+      "listSuffix": "Attributes"
+    }
   },
   "precisionScale": 10000,
   "defaultWeight": 1,
@@ -290,8 +335,6 @@
   "minMappingRows": 1,
   "spliceDeleteCount": 1,
   "idSanitizePattern": "[^A-Za-z0-9_]",
-  "sourceSplitPattern": "[,+]",
-  "sourceJoinSeparator": ", ",
   "senseTemplate": "Dynamic attribute {id}.",
   "senseIdToken": "{id}",
   "newRowIdPrefix": "stat",
