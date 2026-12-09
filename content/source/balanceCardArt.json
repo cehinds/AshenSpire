@@ -43,6 +43,21 @@
     "secondaryObject": {},
     "foreground": {}
   },
+  "etherealElementColors": {
+    "fire": "#ff4a28",
+    "frost": "#72d4ff",
+    "lightning": "#ffe24a",
+    "divine": "#ffe05c",
+    "force": "#e03c2c",
+    "blood": "#d92b2b",
+    "necrotic": "#b874d9",
+    "psychic": "#d978eb",
+    "alteration": "#52cf82",
+    "earth": "#d9a259",
+    "wind": "#8ee6db"
+  },
+  "etherealElementScale": 1.35,
+  "etherealElementOpacity": 0.85,
   "statusSymbols": {
     "status:starstoneCharge": "symbol.stone",
     "status:vulnerable": "symbol.heart",
@@ -275,6 +290,9 @@
     "layers.{layer}.assetKind": "The kind of art the {layer} layer takes.",
     "layers.{layer}.canHide": "Whether a card can hide the {layer} layer.",
     "tagArt.{layer}.{artTag}": "The asset id the {layer} layer shows for a card that carries {artTag}.",
+    "etherealElementColors.{element}": "Hex color applied to ethereal magic weapon and shield silhouettes for {element}.",
+    "etherealElementScale": "Luminance multiplier for the ethereal element color matrix.",
+    "etherealElementOpacity": "Base opacity for element-colored ethereal magic weapon and shield silhouettes before rank scaling.",
     "statusSymbols.{status}": "The symbol art a card shows for {status}.",
     "statusSymbolLayout.width": "Width of the status symbol in the 512 by 640 card art space.",
     "statusSymbolLayout.height": "Height of the status symbol in the card art space.",

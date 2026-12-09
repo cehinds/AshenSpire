@@ -1,11 +1,14 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { PlanCardPool, PlanCardPoolInputs, Apportion, NormalisePercent, MeasurePoolShape, PoolCounts } from '../src/model/cardPoolPlan.js';
-import { ScoreCard, CombatPower } from '../src/model/combatPower.js';
+import { PlanCardPool, PlanCardPoolInputs, Apportion, NormalisePercent, MeasurePoolShape, PoolCounts, CardMechanicalSignature } from '../src/model/cardPoolPlan.js';
+import { ScoreCard, CombatPower, CardName } from '../src/model/combatPower.js';
+import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import { CARD_TYPES, GenerateFace } from '../src/model/cardGenerator.js';
 import { cardCombatPower } from '../src/content/generated/combatPower.js';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
+import { RenderPoolForm, ReadPoolForm, UpdatePoolSums } from '../tools/score-studio/cardPoolForm.js';
+import { withModalDom } from './helpers/dom.mjs';
 
 const coreCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const coreShape = () => MeasurePoolShape(coreCards, { rankOf: (c) => cardCombatPower[c.id]?.rank ?? 0 });
@@ -105,3 +108,118 @@ test('card pool plan: SP and MP percentages stay exact on low-rank mixed pools w
   assert.deepEqual(countBy(casterCards, (c) => c.manaCost), { 0: 50, 1: 40, 2: 9, 3: 1 });
   assert.equal(plan.misses, 0);
 });
+
+test('card pool plan: maxSameName and avoidCostDuplicates prevent duplicate names and cost-only clones', () => {
+  const plan = PlanCardPool({
+    cls: 'colorless',
+    seed: '1',
+    perSchool: { fire: 25, divine: 15 },
+    perCamp: { magic: 40 },
+    rarity: { common: 100 },
+    rank: { 0: 90, 1: 10 },
+    sp: { 0: 25, 1: 50, 2: 25 },
+    mp: { 0: 50, 1: 50 },
+    type: { attack: 60, skill: 40 },
+    range: { melee: 70, reach: 30 },
+    effects: { 1: 80, 2: 20 },
+    allowedEffects: ['block', 'draw', 'heal', 'poise'],
+    allowedStatuses: ['burn', 'ward', 'vulnerable'],
+    allowedKeywords: ['exhaust', 'ethereal'],
+    areaOdds: 15,
+    maxSameName: 1,
+    avoidCostDuplicates: true,
+  });
+  assert.ok(plan.cards.length > 0);
+  const nameCounts = new Map();
+  const signatures = new Set();
+  for (const card of plan.cards) {
+    const key = card.name.trim().toLowerCase();
+    nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
+    const sig = CardMechanicalSignature(card);
+    assert.equal(signatures.has(sig), false, `duplicate mechanical card (cost-only clone): ${card.name} (${sig})`);
+    signatures.add(sig);
+  }
+  assert.ok((nameCounts.get('flame touch') || 0) <= 1, 'at most one Flame Touch');
+  for (const [name, count] of nameCounts.entries()) {
+    assert.equal(count, 1, `duplicate card name found: ${name} (${count})`);
+  }
+  assert.equal(plan.cards.length + plan.skippedDuplicates, plan.requestedCount);
+});
+
+test('card naming conventions support elementFirst, descriptive, costTier, and custom templates', () => {
+  const face = {
+    rarity: 'rare',
+    camp: 'spell',
+    type: 'attack',
+    sp: 2,
+    mp: 1,
+    dmg: 10,
+    hits: 1,
+    blk: 0,
+    poise: 0,
+    statuses: [['burn', 2, 'enemy']],
+    kw: [],
+    tags: ['camp:spell', 'maneuver:casting', 'school:fire', 'damage:fire', 'range:melee'],
+    draw: 0,
+    heal: 0,
+    loseHp: 0,
+    discard: 0,
+    restoreSp: 0,
+    restoreMp: 0,
+    cleanse: 0,
+    counter: 0,
+    reflect: 0,
+    pull: 0,
+    move: 0,
+    holdOne: 0,
+    boost: 0,
+    cull: 0,
+    shuffle: 0,
+    copy: 0,
+  };
+  const withConvention = (convention, template) => {
+    const s = structuredClone(shippedScoring);
+    delete s.naming.card.limit;
+    s.naming.card.convention = convention;
+    if (template) s.naming.card.template = template;
+    return s;
+  };
+  assert.match(CardName(face, 0, withConvention('standard')), /^Greater Searing Flame Touch/);
+  assert.match(CardName(face, 0, withConvention('elementFirst')), /^Greater Flame Searing Touch/);
+  assert.match(CardName(face, 0, withConvention('descriptive')), /^Greater Flame Touch of Searing/);
+  assert.match(CardName(face, 0, withConvention('costTier')), /^Grand Greater Searing Flame Touch/);
+  assert.match(CardName(face, 0, withConvention('custom', '{cost} {element} {base}')), /^Grand Flame Touch$/);
+});
+
+test('cardPoolForm renders and round-trips naming convention and duplicate limits', () => withModalDom(() => {
+  const root = document.createElement('div');
+  const defaults = {
+    ...coreShape(),
+    mode: 'replaceGenerated',
+    maxSameName: 1,
+    avoidCostDuplicates: true,
+    namingConvention: 'standard',
+    namingTemplate: '',
+  };
+  const ctx = { maxRank: 5, classes: ['colorless', 'reaver'], statuses: ['burn', 'ward'] };
+  root.innerHTML = RenderPoolForm(defaults, ctx);
+  document.body.append(root);
+  UpdatePoolSums(root, 5, ctx);
+  assert.equal(root.querySelector('#gen-naming-template-wrap').hidden, true);
+  let read = ReadPoolForm(root, 5, ctx);
+  assert.equal(read.maxSameName, 1);
+  assert.equal(read.avoidCostDuplicates, true);
+  assert.equal(read.namingConvention, 'standard');
+
+  root.querySelector('#gen-max-same-name').value = '2';
+  root.querySelector('#gen-avoid-cost-duplicates').checked = false;
+  root.querySelector('#gen-naming-convention').value = 'custom';
+  root.querySelector('#gen-naming-template').value = '{element} {base} of {effect}';
+  UpdatePoolSums(root, 5, ctx);
+  assert.equal(root.querySelector('#gen-naming-template-wrap').hidden, false);
+  read = ReadPoolForm(root, 5, ctx);
+  assert.equal(read.maxSameName, 2);
+  assert.equal(read.avoidCostDuplicates, false);
+  assert.equal(read.namingConvention, 'custom');
+  assert.equal(read.namingTemplate, '{element} {base} of {effect}');
+}));

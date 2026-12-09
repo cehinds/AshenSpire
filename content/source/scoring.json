@@ -4788,6 +4788,23 @@
       "fallback": {
         "damage": "Keen"
       },
+      "convention": "standard",
+      "conventions": {
+        "standard": "{rarity} {effect} {element} {base} {rank}",
+        "elementFirst": "{rarity} {element} {effect} {base} {rank}",
+        "descriptive": "{rarity} {element} {base} of {effect} {rank}",
+        "costTier": "{cost} {rarity} {effect} {element} {base} {rank}"
+      },
+      "costWords": {
+        "0": "Quick",
+        "1": "",
+        "2": "Heavy",
+        "3": "Grand"
+      },
+      "rangeWords": {
+        "melee": "Close",
+        "reach": "Far"
+      },
       "limit": {
         "maxChars": 24,
         "keep": [

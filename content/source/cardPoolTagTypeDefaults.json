@@ -259,7 +259,8 @@
       "id": "targeting",
       "label": "Targeting",
       "prefixes": [
-        "targeting."
+        "targeting.",
+        "targeting:"
       ]
     },
     {
@@ -670,6 +671,12 @@
     },
     {
       "tag": "targeting.allEnemies",
+      "stance": "attack",
+      "leading": false,
+      "overrideType": "sweep"
+    },
+    {
+      "tag": "targeting:area",
       "stance": "attack",
       "leading": false,
       "overrideType": "sweep"

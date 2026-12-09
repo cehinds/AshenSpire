@@ -101,8 +101,11 @@ export function proceduralDefinitionArt(def, { ref, registries } = {}) {
   const config = StatusSymbolConfig(registries);
   const configuredStatuses = facts.tags.filter((tag) => tag.startsWith('status:')
       && ConfiguredStatusSymbol(config, tag.slice('status:'.length)));
+  const blockTags = facts.tags.includes('effect:block')
+      ? ['effect:block']
+      : [];
   const effectTags = explicit
-      ? [...facts.modifiers, ...configuredStatuses]
+      ? [...facts.modifiers, ...configuredStatuses, ...blockTags]
       : facts.tags;
   const art = proceduralCardArt({
       type: def.type,
