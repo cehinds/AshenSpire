@@ -38,19 +38,6 @@ function valueAtPath(source, path)
     }, source) ?? null;
 }
 
-function fieldValue(source, field)
-{
-    const value = valueAtPath(source, field.path);
-    if (!field.each || !Array.isArray(value))
-    {
-        return value;
-    }
-    return value.map((entry) =>
-    {
-        return entry?.[field.each] ?? null;
-    });
-}
-
 function defaultInputs(parityConfig)
 {
     return {
@@ -127,7 +114,7 @@ export function ParityRuns(parityConfig, classIds)
 /**
  * Picks the configured fields of a finished run into one snapshot record.
  * @param {object} finished The stats record, final run and RNG counters of a run.
- * @param {object[]} fields The snapshot fields: name, path and optional each.
+ * @param {object[]} fields The snapshot fields: name and path.
  * @returns {object} The snapshot keyed by field name.
  */
 export function FinalStateSnapshot(finished, fields)
@@ -135,7 +122,7 @@ export function FinalStateSnapshot(finished, fields)
     return Object.fromEntries(
         fields.map((field) =>
         {
-            return [field.name, fieldValue(finished, field)];
+            return [field.name, valueAtPath(finished, field.path)];
         }),
     );
 }

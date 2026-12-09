@@ -9,7 +9,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "08bd96c780195aa03c171c714b19b20544e871370430e2b5de0a39d1d007f199"
+      "finalStateHash": "23efd4ad904c5c4196e40132f830368a09fdbd8bcd357ce15920c695b585f552"
     },
     {
       "classId": "rogue",
@@ -18,7 +18,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "909263bfc6c46ed032bfbc7f04dc33299a7231be242cedb4ff4989fc4a820cf7"
+      "finalStateHash": "c8dd77ac21648beee55e7990ebee3bf72356e7150b89d55d84807886ed81c829"
     }
   ]
 }

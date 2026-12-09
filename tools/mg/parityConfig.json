@@ -10,7 +10,7 @@
     "acts": 1,
     "policy": "greedy",
     "finalState": {
-        "$note": "Which parts of a finished run the parity hash covers: each field reads a path from the stats record, the final run or the RNG counters; 'each' keeps one key of every list entry.",
+        "$note": "Which parts of a finished run the parity hash covers: each field reads a path from the stats record, the final run or the RNG counters. The deck is hashed whole, so upgrade steps and rank or rarity overrides count.",
         "fields": [
             {
                 "name": "record",
@@ -26,20 +26,11 @@
                 ]
             },
             {
-                "name": "deckCardIds",
+                "name": "deck",
                 "path": [
                     "run",
                     "deck"
-                ],
-                "each": "cardId"
-            },
-            {
-                "name": "deckUpgraded",
-                "path": [
-                    "run",
-                    "deck"
-                ],
-                "each": "upgraded"
+                ]
             },
             {
                 "name": "relicIds",
