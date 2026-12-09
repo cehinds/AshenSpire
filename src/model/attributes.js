@@ -175,43 +175,81 @@ function combineMergedValues(values, policy, weights, defaultValue) {
   return Math.max(...values.map((item) => item.value));
 }
 
-function migrateRuleRowByPolicy(row, fromIds, toId, policy, weights) {
+function mergedRuleWeight(numeric, policy, weights)
+{
+  const values = numeric.map((item) => item.value);
+  const total = values.reduce((acc, value) => acc + value, 0);
+  if (policy === 'sum')
+  {
+    return total;
+  }
+  if (policy === 'average')
+  {
+    return total / numeric.length;
+  }
+  if (policy !== 'weighted' || !plainObject(weights))
+  {
+    return Math.max(...values);
+  }
+  let sum = 0;
+  let totalWeight = 0;
+  for (const item of numeric)
+  {
+    const weight = Number(weights[item.id]);
+    const safeWeight = Number.isFinite(weight) && weight >= 0
+      ? weight
+      : 1;
+    sum += item.value * safeWeight;
+    totalWeight += safeWeight;
+  }
+  return totalWeight > 0
+    ? sum / totalWeight
+    : Math.max(...values);
+}
+
+// A row's attribute references outside its weights: `sourceStat` and the `maxOf` list.
+function migrateRuleReferences(row, fromIds, toId)
+{
+  let changed = false;
+  if (row.sourceStat && fromIds.includes(row.sourceStat))
+  {
+    row.sourceStat = toId;
+    changed = true;
+  }
+  if (!Array.isArray(row.maxOf) || !row.maxOf.some((id) => fromIds.includes(id)))
+  {
+    return changed;
+  }
+  const mapped = [...new Set(row.maxOf.map((id) => (fromIds.includes(id)
+    ? toId
+    : id)))];
+  if (mapped.length > 1)
+  {
+    row.maxOf = mapped;
+  }
+  else
+  {
+    delete row.maxOf;
+  }
+  return true;
+}
+
+function migrateRuleRowByPolicy(row, fromIds, toId, policy, weights)
+{
   const present = fromIds.filter((id) => Object.hasOwn(row, id));
-  if (!present.length) {
-    if (row.sourceStat && fromIds.includes(row.sourceStat)) {
-      row.sourceStat = toId;
-      return true;
-    }
-    return false;
+  const referencesChanged = migrateRuleReferences(row, fromIds, toId);
+  if (!present.length)
+  {
+    return referencesChanged;
   }
   const numeric = present.map((id) => ({ id, value: Number(row[id]) || 0 }));
-  for (const id of present) delete row[id];
-  if (!Object.hasOwn(row, toId)) {
-    if (policy === 'sum') {
-      row[toId] = numeric.reduce((acc, item) => acc + item.value, 0);
-    } else if (policy === 'average') {
-      row[toId] = numeric.reduce((acc, item) => acc + item.value, 0) / numeric.length;
-    } else if (policy === 'weighted' && plainObject(weights)) {
-      let sum = 0;
-      let totalWeight = 0;
-      for (const item of numeric) {
-        const w = Number(weights[item.id]);
-        const safeW = Number.isFinite(w) && w >= 0 ? w : 1;
-        sum += item.value * safeW;
-        totalWeight += safeW;
-      }
-      row[toId] = totalWeight > 0 ? sum / totalWeight : Math.max(...numeric.map((item) => item.value));
-    } else {
-      row[toId] = Math.max(...numeric.map((item) => item.value));
-    }
+  for (const id of present)
+  {
+    delete row[id];
   }
-  if (row.sourceStat && fromIds.includes(row.sourceStat)) {
-    row.sourceStat = toId;
-  }
-  if (Array.isArray(row.maxOf)) {
-    const mapped = [...new Set(row.maxOf.map((id) => (fromIds.includes(id) ? toId : id)))];
-    if (mapped.length > 1) row.maxOf = mapped;
-    else delete row.maxOf;
+  if (!Object.hasOwn(row, toId))
+  {
+    row[toId] = mergedRuleWeight(numeric, policy, weights);
   }
   return true;
 }

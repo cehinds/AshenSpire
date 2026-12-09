@@ -877,11 +877,15 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
     });
     run.hp = run.maxHp;
   }
-  if (preserveDeficits && Number.isFinite(oldManaMax) && oldManaMax > 0 && Number.isFinite(oldMana)) {
+  const migratedPools = ctx.persistedPoolsStale && preserveDeficits;
+  if (migratedPools) {
+    run.mana = poolWithDeficit(run.maxMana, oldManaMax, oldMana);
+  } else if (preserveDeficits && Number.isFinite(oldManaMax) && oldManaMax > 0
+    && Number.isFinite(oldMana)) {
     const legacyRatio = Math.max(0, Math.min(1, oldMana / oldManaMax));
     run.mana = Math.max(0, Math.min(run.maxMana, Math.round(legacyRatio * run.maxMana)));
   } else run.mana = run.maxMana;
-  run.stamina = ctx.persistedPoolsStale && preserveDeficits
+  run.stamina = migratedPools
     ? poolWithDeficit(run.maxStamina, oldStaminaMax, oldStamina)
     : run.maxStamina;
   if (equipmentDeficitsAbsent) {

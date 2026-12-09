@@ -142,15 +142,24 @@ for (const { schema, entry, label } of CAPTURES) {
   });
 }
 
-// A save on retired attribute ids re-derives its pools on load; spent Stamina stays spent, as HP does.
-test('a migrated save keeps its spent Stamina', () => {
-  const saved = JSON.parse(SaveFixtureBytes(RUN_SCHEMA_VERSION));
-  const spent = Math.ceil(saved.maxStamina / 2);
-  const tired = { ...saved, stamina: saved.maxStamina - spent };
+// A save on retired attribute ids re-derives its pools on load; spent pools stay spent, as HP does.
+test('a migrated save keeps its spent Stamina and Mana', () => {
+  // The oldest capture with base rules: merging WIS and INT into Mind moves its maximum Mana.
+  const saved = SaveFixtureEntries()
+    .map((entry) => JSON.parse(entry.bytes))
+    .find((save) => save.derivedStatRuleSnapshot?.baseRules);
+  const spentStamina = Math.ceil(saved.maxStamina / 2);
+  const spentMana = Math.ceil(saved.maxMana / 2);
+  const tired = {
+    ...saved,
+    stamina: saved.maxStamina - spentStamina,
+    mana: saved.maxMana - spentMana,
+  };
   const { saves } = managerHolding(JSON.stringify(tired));
   const run = saves.loadRun(REG);
   assert.ok(run, saves.runStatus().reason);
-  assert.equal(run.maxStamina - run.stamina, spent);
+  assert.equal(run.maxStamina - run.stamina, spentStamina);
+  assert.equal(run.maxMana - run.mana, spentMana);
 });
 
 test('a save from a newer schema is refused, and the stored save is left untouched', () => {

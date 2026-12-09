@@ -14036,7 +14036,8 @@
         "Smith tier bonuses share UI combat preview and real damage/block, and disappear on swapping gear": true,
         "configured Smith tiers follow the Core 2 tier steps per hand and honor JSON coefficients": true,
         "all unlocked Core classes instantiate authored kits and decks, construct combat and load actual saves": true,
-        "legacy duplicate equipped-armament validation and normalization remain in force": true
+        "legacy duplicate equipped-armament validation and normalization remain in force": true,
+        "a pinned profile maxOf of retired seats migrates even with no retired weight left": true
       }
     },
     "tests/game-profile-selector.test.mjs": {
@@ -19247,7 +19248,7 @@
         "the corpus holds one real save for every run schema from v1 to the current one": true,
         "the mid-run captures are mid-run: a later floor, a map graph, levels bought": true,
         "${label} (written at ${entry.ref}) loads and migrates to schema ${RUN_SCHEMA_VERSION}": true,
-        "a migrated save keeps its spent Stamina": true,
+        "a migrated save keeps its spent Stamina and Mana": true,
         "a save from a newer schema is refused, and the stored save is left untouched": true,
         "the slot picker flags a newer-build save, and its facts say why it will not open": true,
         "an old profile with the retired class-mastery keys loads, and its next save drops them": true

@@ -18,6 +18,8 @@ import { createSaveManager,createMemoryStorage,runKey } from '../src/engine/save
 import { SmithProbeAuthor } from '../tools/lib/smith-shot-fixture.mjs';
 import { gameProfileCatalog } from '../src/content/generated/gameProfiles.js';
 import { resolveGameAuthor } from '../engine/kernel/gameConfig.js';
+import { MigrateRetiredRuleRows } from '../src/model/attributes.js';
+import { attributeRules } from '../src/content/generated/attributeRules.js';
 const profile=resolveGameProfile('core');
 const reg=bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle,profile)),profile);
 const fresh=(registries=reg)=>createRunState({seed:73,classId:'reaver',registries,runId:'unique-run'});
@@ -382,4 +384,12 @@ test('legacy duplicate equipped-armament validation and normalization remain in 
  const legacy=createRegistries(contentBundle),run=createRunState({seed:17,classId:'rogue',registries:legacy});run.loadout.sets.rightHand[0]='dagger';run.loadout.sets.leftHand[0]='dagger';
  assert.throws(()=>buildEquippedWeaponCardPlan(legacy,run.loadout,run.class),/distinct equipment-instance identity/);
  normalizeArmamentLocations(legacy,run.loadout);assert.equal(run.loadout.sets.leftHand[0],null);
+});
+
+// A pinned profile row can already hold the heir's weight while its maxOf still names the retired seats.
+test('a pinned profile maxOf of retired seats migrates even with no retired weight left',()=>{
+ const merge=attributeRules.migrations.reduce((wide,spec)=>spec.from.length>wide.from.length?spec:wide);
+ const rows={mana:{[merge.to]:merge.from.length,maxOf:[...merge.from]}};
+ MigrateRetiredRuleRows(rows,{attributeRules});
+ assert.equal(rows.mana.maxOf,undefined);
 });
