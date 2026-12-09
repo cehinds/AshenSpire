@@ -34,6 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **Score Studio adds layered card effects** ([#3422](https://github.com/cehinds/AshenSpire/pull/3422), `0.7.5.682`). Choose from 110 effect layers and eleven starter compositions, rename and search effects by name, ID or tag, and save the layers with your cards.
+
 - **The code style guide now holds the multi-game rules** ([#3417](https://github.com/cehinds/AshenSpire/pull/3417), `0.7.5.682`). It adds 4-space indent, JSDoc on exported functions, rule tables in JSON and the module shape. Nothing in the game changes.
 - **Enemies, items and decks use the new four stats** ([#3415](https://github.com/cehinds/AshenSpire/pull/3415), `0.7.5.680`). Enemy stamina, blight shifts, item rolls and deck requirements read Might, Agility and Mind, and card faces show MGT, AGI and MND. Score Studio's Migrate wizard opens again.
 - **Score Studio Game rules search finds rules by their text** ([#3413](https://github.com/cehinds/AshenSpire/pull/3413), `0.7.5.678`). Typing a word such as lose lists matching wording and rules from every section, and picking one opens it. Nothing in the game changes.
