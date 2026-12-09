@@ -6,6 +6,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
+import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -88,4 +89,17 @@ test('precision stat mix rises with the role attributes', () =>
 test('effective evasion ignores a stale retired finesse key', () =>
 {
   assert.equal(evasion(staleSheet()), evasion({}));
+});
+
+const evadeBonus = (attributes) =>
+{
+  const entity = { id: 'player', attributes, combatEvade: { charges: 1 } };
+  return evadeRollPreview({ registries }, entity, {}, 0).bonus;
+};
+
+test('evade roll bonus follows the finesse and mind heirs, not retired or magic-channel keys', () =>
+{
+  assert.equal(evadeBonus(staleSheet()), evadeBonus({}));
+  assert.ok(evadeBonus({ [roleAttribute(FINESSE_CHANNEL)]: RAISED_VALUE }) > evadeBonus({}));
+  assert.ok(evadeBonus({ [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE }) > evadeBonus({}));
 });

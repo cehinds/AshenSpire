@@ -1,9 +1,10 @@
 // Chance calculations are pure; only resolveAvoidance owns a committed draw.
 import { combatExpansionMatchups } from '../content/combatMatchups.js';
-import { PrimaryChannelAttribute } from '../model/attributeCatalog.js';
+import { AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import * as Statuses from './statuses.js';
 import { rollD20Check } from './d20Chance.js';
 
+const RETIRED_MIND_ATTRIBUTE = 'wisdom';
 const finite = value => Number.isFinite(value) ? value : 0;
 export function chanceMode({ advantage = false, disadvantage = false } = {}) {
   return Boolean(advantage) === Boolean(disadvantage) ? 'normal' : advantage ? 'advantage' : 'disadvantage';
@@ -46,11 +47,11 @@ export function evadeRollPreview(ctx, entity, profile, incomingDamage, { evadeBo
   const armorClass = entity?.armorClass || entity?.combatArmorClass || ctx?.armorClassForEntity?.(entity) || 'light';
   const penalty = cfg.armorPenalty[armorClass] ?? cfg.armorPenalty.light;
   const drAttr = PrimaryChannelAttribute('dr', ctx?.registries);
-  const prAttr = PrimaryChannelAttribute('pr', ctx?.registries);
-  const agilityVal = finite(attrs[drAttr] ?? attrs.dexterity);
-  const mindVal = finite(attrs[prAttr] ?? attrs.wisdom ?? attrs.intelligence);
+  const mindAttr = AttributeHeir(RETIRED_MIND_ATTRIBUTE, ctx?.registries);
+  const agilityVal = finite(attrs[drAttr]);
+  const mindVal = finite(attrs[mindAttr]);
   const bonus = agilityVal + Math.floor(mindVal / 5)
-    + Math.floor(finite(attrs.intelligence ?? mindVal) / 10) + finite(prepared?.bonus) + finite(entity?.evadeBonus)
+    + Math.floor(mindVal / 10) + finite(prepared?.bonus) + finite(entity?.evadeBonus)
     + finite(evadeBonus) - penalty;
   const difficulty = cfg.baseDC + Math.max(0, finite(incomingDamage)) + finite(profile?.difficultyBonus)
     + (profile?.targeting === 'area' ? cfg.areaDifficulty[profile.range] || 0 : 0);
