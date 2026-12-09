@@ -121,6 +121,35 @@ export function NextSort(current, key)
     };
 }
 
+/** The picked list after one value is ticked or unticked; null means every value is picked. */
+export function TogglePickedList(picked, value, checked, all)
+{
+    const current = new Set(picked ?? all);
+    if (checked)
+    {
+        current.add(value);
+    }
+    else
+    {
+        current.delete(value);
+    }
+    return current.size === all.length
+        ? null
+        : [...current];
+}
+
+/** The (All) box: true when every value is picked, false when none, null (mixed) between. */
+export function AllCheckState(picked, all)
+{
+    if (!picked || picked.length >= all.length)
+    {
+        return true;
+    }
+    return picked.length === NONE
+        ? false
+        : null;
+}
+
 /** A width kept between a column's minimum and the largest allowed. */
 export function ClampWidth(width, column, largest)
 {

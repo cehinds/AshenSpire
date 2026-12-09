@@ -17,6 +17,7 @@ import {
     NextSort,
     ReadSavedGrid,
     SortDirection,
+    TogglePickedList,
     VisibleColumns,
     WriteSavedGrid,
 } from './columnGridModel.js';
@@ -408,18 +409,7 @@ export class ColumnGrid
 
     TogglePicked(key, value, checked, all)
     {
-        const current = new Set(this.view.picked[key] ?? all);
-        if (checked)
-        {
-            current.add(value);
-        }
-        else
-        {
-            current.delete(value);
-        }
-        this.SetPicked(key, current.size === all.length
-            ? null
-            : [...current]);
+        this.SetPicked(key, TogglePickedList(this.view.picked[key], value, checked, all));
     }
 
     SetContains(key, text)

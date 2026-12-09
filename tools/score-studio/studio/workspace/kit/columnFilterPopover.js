@@ -4,7 +4,7 @@ import config from './columnGrid.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { FillTemplate } from '../../../../../src/model/textTemplate.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
-import { SortDirection } from './columnGridModel.js';
+import { AllCheckState, SortDirection } from './columnGridModel.js';
 import { El } from './el.js';
 import { AnchorMenu, CheckRow, CloseMenu, PlaceMenu } from './menu.js';
 
@@ -36,7 +36,7 @@ function shownValue(value)
     return value || words.blankLabel;
 }
 
-function valueRows(grid, column, values, needle)
+function valueRows(grid, column, values, needle, onChange)
 {
     const keep = (value) => shownValue(value).toLowerCase().includes(needle);
     const all = values.map((entry) => entry.value);
@@ -50,6 +50,7 @@ function valueRows(grid, column, values, needle)
         return CheckRow(label, !picked || picked.includes(entry.value), (checked) =>
         {
             grid.TogglePicked(column.key, entry.value, checked, all);
+            onChange();
         });
     });
 }
@@ -61,14 +62,15 @@ function valueSection(grid, column, menuNode)
     const fill = (needle) =>
     {
         const picked = grid.view.picked[column.key];
-        const allRow = CheckRow(words.allLabel, !picked, (checked) =>
+        const everyValue = values.map((entry) => entry.value);
+        const allRow = CheckRow(words.allLabel, AllCheckState(picked, everyValue), (checked) =>
         {
             grid.SetPicked(column.key, checked
                 ? null
                 : []);
             fill(needle);
         });
-        list.replaceChildren(allRow, ...valueRows(grid, column, values, needle));
+        list.replaceChildren(allRow, ...valueRows(grid, column, values, needle, () => fill(needle)));
     };
     fill('');
     menuNode.append(searchBox(words.valueSearch, fill), list);

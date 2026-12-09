@@ -12,6 +12,8 @@ import {
     NextSort,
     ReadSavedGrid,
     SortDirection,
+    TogglePickedList,
+    AllCheckState,
     WriteSavedGrid,
 } from '../tools/score-studio/studio/workspace/kit/columnGridModel.js';
 
@@ -123,4 +125,20 @@ test('the grid reports the visible rows after a filter, not while the table is f
     {
         restore();
     }
+});
+
+test('the (All) box follows single value changes: all, mixed after one unticked, all again on click', () =>
+{
+    const all = DistinctValues(rows, columnOf('type'), valueOf).map((entry) => entry.value);
+    let picked = null;
+    assert.equal(AllCheckState(picked, all), true);
+    picked = TogglePickedList(picked, all[0], false, all);
+    assert.equal(AllCheckState(picked, all), null);
+    assert.equal(picked.length, all.length - 1);
+    picked = TogglePickedList(picked, all[1], false, all);
+    assert.equal(AllCheckState(picked, all), false);
+    picked = null;
+    const state = NewViewState();
+    state.picked.type = picked;
+    assert.deepEqual(names(state), rows.map((row) => row.name));
 });
