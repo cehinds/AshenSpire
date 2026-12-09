@@ -1,5 +1,6 @@
 // A small confirmation modal for deck changes; the answer is true only for the confirm button.
 import { DomTag, DomEvent } from './studio/kit/dom.js';
+
 const DIALOG_CLASS = 'studio-modal';
 const NOTE_CLASS = 'studio-muted';
 const ACTIONS_CLASS = 'modal-actions';
