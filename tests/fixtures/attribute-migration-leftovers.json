@@ -1,0 +1,102 @@
+{
+  "$note": "Cases for tests/attribute-migration-leftovers.test.mjs (new test files carry no literals). pathChecks name where a retired attribute id may sit: path walks the parsed file ('*' fans out over arrays and objects), mode says what to read at the end.",
+  "names": {
+    "changedFiles": "the default plan changes exactly the six files that hold leftover attribute ids",
+    "retiredFound": "every checked path holds a retired attribute id before the plan",
+    "retiredGone": "no retired attribute id remains at any checked path after the plan",
+    "statusUses": "status uses of the retired ids stay byte-identical",
+    "idempotent": "planning the plan's own output changes nothing",
+    "noDangling": "no dangling retired key is left after the plan"
+  },
+  "retiredIds": ["strength", "dexterity", "wisdom", "intelligence"],
+  "changedPaths": [
+    "content/source/actionCosts.json",
+    "content/source/studioDecks.json",
+    "content/source/progressionCardFamilies.json",
+    "content/source/cardFaceTextConfig.json",
+    "content/source/itemProperties.json",
+    "content/source/fixCoreMechanics.json"
+  ],
+  "unchangedPaths": [
+    "content/source/statuses.json",
+    "content/source/nodeEffects.json",
+    "content/source/balancePowers.json",
+    "content/source/scoring.json"
+  ],
+  "modes": {
+    "keys": "keys",
+    "field": "field",
+    "fieldSuffix": "fieldSuffix",
+    "allValues": "allValues"
+  },
+  "wildcard": "*",
+  "pathChecks": [
+    {
+      "file": "content/source/actionCosts.json",
+      "path": ["ENEMY_SP_ROW"],
+      "mode": "keys"
+    },
+    {
+      "file": "content/source/actionCosts.json",
+      "path": ["ENEMY_BLIGHT_SHIFT"],
+      "mode": "keys"
+    },
+    {
+      "file": "content/source/studioDecks.json",
+      "path": ["items", "*", "raw", "requirements", "attributes"],
+      "mode": "keys"
+    },
+    {
+      "file": "content/source/progressionCardFamilies.json",
+      "path": ["*", "grades", "*", "effects", "*"],
+      "mode": "field",
+      "field": "attribute",
+      "where": { "key": "op", "value": "changeAttribute" }
+    },
+    {
+      "file": "content/source/cardFaceTextConfig.json",
+      "path": ["attributeAbbreviations"],
+      "mode": "keys"
+    },
+    {
+      "file": "content/source/itemProperties.json",
+      "path": ["statOptions", "*", "*"],
+      "mode": "field",
+      "field": "attrs"
+    },
+    {
+      "file": "content/source/itemProperties.json",
+      "path": ["statOptions", "*", "*"],
+      "mode": "field",
+      "field": "fallback"
+    },
+    {
+      "file": "content/source/itemProperties.json",
+      "path": ["statOptions", "*", "*", "byCategory"],
+      "mode": "allValues"
+    },
+    {
+      "file": "content/source/itemProperties.json",
+      "path": ["statOptionsBeforeStatPoints", "*", "*"],
+      "mode": "field",
+      "field": "attrs"
+    },
+    {
+      "file": "content/source/itemProperties.json",
+      "path": ["statOptionsBeforeStatPoints", "*", "*"],
+      "mode": "field",
+      "field": "fallback"
+    },
+    {
+      "file": "content/source/itemProperties.json",
+      "path": ["statOptionsBeforeStatPoints", "*", "*", "byCategory"],
+      "mode": "allValues"
+    },
+    {
+      "file": "content/source/fixCoreMechanics.json",
+      "path": ["elements", "*"],
+      "mode": "fieldSuffix",
+      "suffixes": ["Attribute", "Attributes"]
+    }
+  ]
+}
