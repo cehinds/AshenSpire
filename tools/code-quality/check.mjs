@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { WithAutoEnrolled } from './enrollment.mjs';
 import { AuditNames, CreateProgram, IsAuthoredSource } from './naming.mjs';
 import { FormatSource } from './format.mjs';
 import { AuditStyle } from './style.mjs';
@@ -228,7 +229,7 @@ function main(mode)
         throw new Error(`Use one of: ${MODES.join(', ')}`);
     }
     const files = findSource();
-    const policy = readJson('policy.json');
+    const policy = WithAutoEnrolled(readJson('policy.json'), root);
     validatePolicy(policy, files);
     if (mode === 'format --write')
     {
