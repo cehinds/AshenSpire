@@ -47,6 +47,11 @@
     "exitCode": {
         "failure": 1
     },
+    "flagPrefix": "--",
+    "valueOffset": 1,
+    "mkdirOptions": {
+        "recursive": true
+    },
     "flag": {
         "out": "--out",
         "force": "--force"
