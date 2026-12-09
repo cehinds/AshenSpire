@@ -4,7 +4,7 @@ import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { FoldMenuHeads } from '../kit/fold.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -18,7 +18,6 @@ import {
 } from './galleryFilterState.js';
 import { ViewOf } from './galleryViews.js';
 
-const { tags } = kit;
 const { classes, glyphs, ids, roles, textKeys, views } = rowB;
 const SINGLE_ITEM = 1;
 const NO_LABEL = '';
@@ -94,14 +93,14 @@ function buildPickerItem(choice, picked, onPick)
     const activeClass = picked
         ? ` ${classes.active}`
         : NO_LABEL;
-    const item = El(tags.div, classes.menuItem + activeClass);
+    const item = El(DomTag.Div, classes.menuItem + activeClass);
     item.title = pickerTip(choice);
     item.setAttribute('role', roles.menuItemRadio);
     item.setAttribute(roles.ariaChecked, String(picked));
     item.append(
-        El(tags.span, classes.icon, choice.icon),
-        El(tags.span, NO_LABEL, choice.label),
-        El(tags.span, classes.hint, picked
+        El(DomTag.Span, classes.icon, choice.icon),
+        El(DomTag.Span, NO_LABEL, choice.label),
+        El(DomTag.Span, classes.hint, picked
             ? glyphs.check
             : NO_LABEL),
     );
@@ -117,11 +116,11 @@ function buildPickerEntry(choice, current, onPick)
 {
     if (choice === SEPARATOR_ENTRY)
     {
-        return El(tags.hr);
+        return El(DomTag.HorizontalRule);
     }
     if (choice.head)
     {
-        return El(tags.div, kit.menu.classes.head, choice.head);
+        return El(DomTag.Div, kit.menu.classes.head, choice.head);
     }
     return buildPickerItem(choice, current.includes(choice.id), onPick);
 }
@@ -135,7 +134,7 @@ export function IconPicker(anchor, choices, current, onPick)
         return;
     }
     CloseMenu();
-    const menu = El(tags.div, classes.iconPicker);
+    const menu = El(DomTag.Div, classes.iconPicker);
     menu.append(...choices.map(choice => buildPickerEntry(choice, current, onPick)));
     FoldMenuHeads(menu, `picker:${anchor.id}`);
     PlaceMenu(menu, anchor);
@@ -175,13 +174,13 @@ export function GroupAndDisplayButton()
     const displays = DisplayChoices();
     const mode = DisplayOf(ViewKey());
     const display = displays.find(choice => choice.id === ViewOf(mode)) || displays[0];
-    const button = El(tags.button, classes.viewButton);
+    const button = El(DomTag.Button, classes.viewButton);
     const shownChoice = lastPicked === PICKED_GROUP
         ? grouping
         : display;
     button.append(
-        El(tags.span, classes.icon, shownChoice.icon),
-        El(tags.span, classes.caret, glyphs.caret),
+        El(DomTag.Span, classes.icon, shownChoice.icon),
+        El(DomTag.Span, classes.caret, glyphs.caret),
     );
     button.title = StudioText(textKeys.viewTip, {
         group: grouping.label,

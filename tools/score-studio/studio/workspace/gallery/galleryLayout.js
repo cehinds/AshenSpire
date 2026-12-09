@@ -9,8 +9,9 @@ import { KindOfSection } from '../panels/panelsShared.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { GalleryFilterState } from './galleryFilterState.js';
 import { FillTiles } from './galleryGrid.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { selectors, tags, layout } = gallery;
+const { selectors, layout } = gallery;
 // A center tab group whose tabs are all hidden sections hides its frame and tabs too.
 const TAB_GROUP_SELECTOR = `.${render.classes.tabGroupNode}`;
 
@@ -37,8 +38,8 @@ function combinedHolder(grid)
     {
         return found;
     }
-    const holder = El(tags.div, layout.combinedClass);
-    holder.append(El(tags.div, layout.tilesClass));
+    const holder = El(DomTag.Div, layout.combinedClass);
+    holder.append(El(DomTag.Div, layout.tilesClass));
     grid.prepend(holder);
     return holder;
 }

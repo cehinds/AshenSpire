@@ -3,11 +3,11 @@
 import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { NewActions } from './galleryActions.js';
 
-const { classes, tags, attributes, newTiles } = gallery;
+const { classes, attributes, newTiles } = gallery;
 const DISABLED_VALUE = true;
 
 function newText(kind, part)
@@ -45,7 +45,7 @@ function buttonTip(kind)
 
 function newButton(kind, single)
 {
-    const button = El(tags.button, classes.newButton, buttonLabel(kind, single));
+    const button = El(DomTag.Button, classes.newButton, buttonLabel(kind, single));
     button.type = attributes.buttonType;
     button.title = buttonTip(kind);
     const run = NewRunnerOf(kind);
@@ -66,8 +66,8 @@ function newButton(kind, single)
 /** The New tile for the kinds a section makes; one kind reads "+ New deck", several "+ Deck". */
 export function NewTile(kindList)
 {
-    const tile = El(tags.div, classes.newTile);
-    const stack = El(tags.div, classes.newStack);
+    const tile = El(DomTag.Div, classes.newTile);
+    const stack = El(DomTag.Div, classes.newStack);
     const single = kindList.length === 1;
     kindList.forEach(kind => stack.append(newButton(kind, single)));
     tile.append(stack);

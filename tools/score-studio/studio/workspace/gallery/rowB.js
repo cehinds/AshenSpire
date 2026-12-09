@@ -228,7 +228,7 @@ function bindToolbarPeek()
     handle.addEventListener(DomEvent.Click, () => setPeek(true));
     [handle, toolbar].forEach(node => node.addEventListener(kit.events.pointerLeave, closePeekLater));
     toolbar.addEventListener(kit.events.pointerEnter, () => clearTimeout(ui.peekTimer));
-    document.addEventListener(kit.events.pointerDown, event =>
+    document.addEventListener(DomEvent.PointerDown, event =>
     {
         const row = byId(ids.row);
         if (!row.classList.contains(classes.peek) || OpenMenuAnchor())
