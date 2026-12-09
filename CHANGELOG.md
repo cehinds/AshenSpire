@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **The full test run is green again** ([#3434](https://github.com/cehinds/AshenSpire/pull/3434), `0.7.5.698`). Eleven broken test files were fixed and the rest switched off, each with an owner and a reason. Nothing in the game changes.
 - **Edit wording and rules from where Score Studio uses them** ([#3420](https://github.com/cehinds/AshenSpire/pull/3420), `0.7.5.698`). Game words in a card's text link to their wording, which you can edit in place, and pickers offer Edit this rule. Nothing in the game changes.
 - **The attribute point preview test checks the four new stats** ([#3423](https://github.com/cehinds/AshenSpire/pull/3423), `0.7.5.696`). It reads Might, Agility, Constitution and Mind gains from the live rules. Nothing in the game changes.
 - **Recorded test runs guard the game's behaviour** ([#3428](https://github.com/cehinds/AshenSpire/pull/3428), `0.7.5.694`). Eight seeded runs, two per class, are replayed by a test that checks each ends in the same state. Nothing in the game changes.
