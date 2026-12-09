@@ -391,3 +391,120 @@ export function ReplaceFormula({
         }
         : withTerms;
 }
+
+function isNameChar(char)
+{
+    return /[A-Za-z0-9_]/.test(char);
+}
+
+function wordAround(text, caret)
+{
+    let start = caret;
+    while (start > 0 && isNameChar(text[start - 1]))
+    {
+        start -= 1;
+    }
+    let end = caret;
+    while (end < text.length && isNameChar(text[end]))
+    {
+        end += 1;
+    }
+    return {
+        word: text.slice(start, end),
+        start,
+        end,
+    };
+}
+
+function suggestionCandidates(vocab, atExpressionStart)
+{
+    const { kinds } = vocab.suggest;
+    const attributes = vocab.attributes.map(attribute => (
+        {
+            kind: kinds.attribute,
+            key: attribute.id,
+            insert: attribute.label,
+            label: attribute.label,
+            name: attribute.name,
+            matches: [attribute.label, attribute.id, attribute.name],
+        }
+    ));
+    const level = {
+        kind: kinds.level,
+        key: vocab.perLevelKey,
+        insert: vocab.syntax.levelLabel,
+        label: vocab.syntax.levelLabel,
+        matches: [...vocab.syntax.levelWords, vocab.syntax.levelLabel],
+    };
+    const wrappers = atExpressionStart
+        ? vocab.roundWords.map(word => (
+            {
+                kind: kinds.round,
+                key: word,
+                insert: word + vocab.syntax.wrapOpen,
+                label: word + vocab.syntax.wrapOpen,
+                matches: [word],
+            }
+        ))
+        : [];
+    return [...wrappers, ...attributes, level];
+}
+
+// 0 for a prefix match, 1 for a contains match, null for none; the best of the spellings wins.
+function matchRank(candidate, lowered)
+{
+    const ranks = candidate.matches
+        .filter(spelling => spelling)
+        .map(spelling => spelling.toLowerCase().indexOf(lowered))
+        .filter(index => index >= 0)
+        .map(index => (
+            index === 0
+                ? 0
+                : 1
+        ));
+    return ranks.length > 0
+        ? Math.min(...ranks)
+        : null;
+}
+
+/**
+ * The word under the caret and what could complete it: attribute labels and ids, the level word,
+ * and the rounding wrappers where an expression starts. Prefix matches rank before contains
+ * matches; an empty word lists everything only when `force` is set (Ctrl+Space).
+ */
+export function SuggestFormulaTokens(
+    text,
+    caret,
+    vocab,
+    force = false,
+)
+{
+    const found = wordAround(text, caret);
+    const startsWithDigit = /^\d/.test(found.word);
+    const wantsList = found.word !== vocab.syntax.empty || force;
+    if (startsWithDigit || !wantsList)
+    {
+        return {
+            ...found,
+            items: [],
+        };
+    }
+    const atExpressionStart = text.slice(0, found.start).trim() === vocab.syntax.empty;
+    const lowered = found.word.toLowerCase();
+    const ranked = suggestionCandidates(vocab, atExpressionStart)
+        .map(candidate => (
+            {
+                candidate,
+                rank: matchRank(candidate, lowered),
+            }
+        ))
+        .filter(entry => entry.rank !== null);
+    const ordered = [
+        ...ranked.filter(entry => entry.rank === 0),
+        ...ranked.filter(entry => entry.rank === 1),
+    ];
+    return {
+        ...found,
+        items: ordered.map(entry => entry.candidate),
+    };
+}

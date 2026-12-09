@@ -12,6 +12,7 @@ import {
     RangeEntries,
     ReplaceFormula,
     SetFormulaTerm,
+    SuggestFormulaTokens,
     UnusedTermKeys,
 } from '../tools/score-studio/studio/attributeFormulaRows.js';
 
@@ -148,5 +149,31 @@ for (const replaceCase of fixture.replaceCases)
         });
         assert.equal(JSON.stringify(next), JSON.stringify(replaceCase.expected));
         assert.deepEqual(row, before);
+    });
+}
+
+for (const suggestCase of fixture.suggestCases)
+{
+    test(suggestCase.name, () =>
+    {
+        const found = SuggestFormulaTokens(
+            suggestCase.text,
+            suggestCase.caret,
+            fixture.vocab,
+            suggestCase.force,
+        );
+        const shown = {
+            word: found.word,
+            start: found.start,
+            end: found.end,
+            items: found.items.map(({ kind, key, insert }) => (
+                {
+                    kind,
+                    key,
+                    insert,
+                }
+            )),
+        };
+        assert.deepEqual(shown, suggestCase.expected);
     });
 }
