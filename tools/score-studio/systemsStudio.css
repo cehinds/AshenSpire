@@ -710,3 +710,129 @@ body.studio-body .uil-tok-input {
     color: inherit;
     font: 0.76rem monospace;
 }
+
+/* Migration wizard: dense rows, inputs fill their columns, the diff takes the free height. */
+body.studio-body #attr-migration-modal > .modal {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+body.studio-body #attr-migration-modal .sys-table {
+    table-layout: fixed;
+}
+
+body.studio-body #attr-migration-modal .sys-table th,
+body.studio-body #attr-migration-modal .sys-table td {
+    padding: 2px 3px;
+}
+
+body.studio-body #attr-migration-modal .sys-table th:nth-child(1) {
+    width: 32%;
+}
+
+body.studio-body #attr-migration-modal .sys-table th:nth-child(2) {
+    width: 22px;
+}
+
+body.studio-body #attr-migration-modal .sys-table th:nth-child(3) {
+    width: 17%;
+}
+
+body.studio-body #attr-migration-modal .sys-table th:nth-child(4) {
+    width: 20%;
+}
+
+body.studio-body #attr-migration-modal .sys-table th:nth-child(5) {
+    width: 9%;
+}
+
+body.studio-body #attr-migration-modal .sys-table th:nth-child(7) {
+    width: 24px;
+}
+
+body.studio-body #attr-migration-modal .sys-table input,
+body.studio-body #attr-migration-modal .sys-table select {
+    width: 100%;
+    box-sizing: border-box;
+    height: 24px;
+}
+
+body.studio-body #attr-migration-modal .modal > div:has(> .sys-diff-list) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 6px;
+    margin-top: 0 !important;
+}
+
+body.studio-body #attr-migration-modal .sys-diff-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding: 4px 8px;
+}
+
+body.studio-body #attr-migration-modal .sys-diff-file {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+}
+
+body.studio-body #attr-migration-modal .sys-diff-entry {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+    margin-left: 6px;
+}
+
+body.studio-body #attr-migration-modal .sys-diff-file > summary {
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+body.studio-body #attr-migration-modal .sys-table td:has(.pane-deck-picker)
+{
+    white-space: normal;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-list
+{
+    position: static;
+    max-height: 160px;
+    margin-top: 2px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-combo
+{
+    min-height: 24px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-search
+{
+    height: 22px;
+    padding: 0 6px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-caret
+{
+    height: 22px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-chips
+{
+    gap: 3px;
+    margin-top: 3px;
+    padding-left: 0;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-chip
+{
+    max-width: 100%;
+}
+
+body.studio-body #attr-migration-modal .sys-table .pane-deck-check
+{
+    width: auto;
+    height: auto;
+}

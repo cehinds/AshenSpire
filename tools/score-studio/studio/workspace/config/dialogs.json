@@ -27,6 +27,13 @@
     "$note": "Dialogs whose content needs more room than the mockup's 400px panel; the first selector that matches wins. Values are CSS lengths.",
     "list": [
       {
+        "$note": "The attribute migration wizard: its mapping table and diff list fit without a sideways scroll.",
+        "selector": "#attr-migration-modal",
+        "style": {
+          "width": "min(680px, 96%)"
+        }
+      },
+      {
         "selector": "#rebalance-modal",
         "style": {
           "width": "min(980px, 96%)",

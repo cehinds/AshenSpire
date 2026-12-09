@@ -139,7 +139,7 @@
   "migrationWizard": {
     "title": "Retroactive Attribute Migration Wizard (N -> M)",
     "intro": "Maps any combination of source attributes into target attributes with explicit merge policies and an automatic backup for one-click Undo.",
-    "emptyPreview": "Configure any N -> M mapping (rename, merge via comma-separated sources, or split into multiple rows), then click <strong>Preview Diff</strong> before applying.",
+    "emptyPreview": "Configure any N -> M mapping (rename, merge by picking several sources, or split into multiple rows), then click Preview Diff before applying.",
     "presetFiveToFour": "Preset: 5 -> 4",
     "presetFromCurrent": "From Current",
     "addMapping": "+ Mapping",
@@ -149,15 +149,18 @@
     "undoLastMigration": "Undo Last Migration",
     "removeGlyph": "×",
     "recommendedSuffix": " (rec)",
+    "sourcePicker": {
+      "searchPlaceholder": "Search attributes",
+      "emptyText": "No matching attribute"
+    },
     "columns": {
-      "sources": "Source(s) (comma-sep)",
+      "sources": "Sources",
       "targetId": "Target ID",
       "name": "Name",
       "short": "Short",
       "policy": "Merge Policy"
     },
     "placeholders": {
-      "sources": "e.g. wisdom, intelligence",
       "targetId": "targetId",
       "name": "Display Name",
       "short": "SHORT"
