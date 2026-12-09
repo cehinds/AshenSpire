@@ -45,6 +45,7 @@
     "check": "pane-deck-check",
     "chips": "pane-deck-chips",
     "chip": "pane-deck-chip",
+    "chipDetail": "pane-deck-chip-detail studio-muted",
     "chipRemove": "pane-deck-chip-remove",
     "overflow": "pane-deck-overflow studio-muted",
     "detail": "pane-deck-detail",

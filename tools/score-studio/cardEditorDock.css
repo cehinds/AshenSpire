@@ -749,6 +749,13 @@ body.studio-body .pane-deck-chip > span
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+body.studio-body .pane-deck-chip > .pane-deck-chip-detail
+{
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
 body.studio-body .pane-deck-chip-remove
 {
     display: inline-flex;

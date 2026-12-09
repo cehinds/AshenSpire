@@ -177,12 +177,14 @@ function buildChip(
     texts,
     item,
     onRemove,
+    chipContent,
 )
 {
     const {
         glyphs,
         classes,
     } = config;
+    const content = chipContent?.(item);
     const chip = makeNode(doc, DomTag.Span, classes.chip);
     const remove = makeNode(doc, DomTag.Button, classes.chipRemove, glyphs.remove);
     remove.type = InputType.button;
@@ -192,10 +194,16 @@ function buildChip(
     remove.title = removeLabel;
     remove.setAttribute(DomAttr.ariaLabel, removeLabel);
     remove.addEventListener(DomEvent.Click, () => onRemove(item.id));
-    chip.append(
-        makeNode(doc, DomTag.Span, '', item.label),
-        remove,
-    );
+    chip.append(makeNode(doc, DomTag.Span, '', content?.label ?? item.label));
+    if (content?.detail)
+    {
+        chip.append(makeNode(doc, DomTag.Span, classes.chipDetail, content.detail));
+    }
+    if (content?.title)
+    {
+        chip.title = content.title;
+    }
+    chip.append(remove);
     return chip;
 }
 
@@ -228,6 +236,7 @@ function renderChipTray(
     chipsNode,
     pickedItems,
     onRemove,
+    chipContent,
 )
 {
     const { behavior } = config;
@@ -246,6 +255,7 @@ function renderChipTray(
             texts,
             item,
             onRemove,
+            chipContent,
         ));
     }
     const hiddenItems = pickedItems.slice(behavior.maxVisibleChips);
@@ -298,9 +308,11 @@ class SearchableDropdown
         config,
         initialIds,
         onSelectionChange,
+        chipContent,
     })
     {
         this.doc = doc;
+        this.chipContent = chipContent;
         this.items = items;
         this.texts = texts;
         this.config = mergeConfig(config);
@@ -425,6 +437,7 @@ class SearchableDropdown
             this.chips,
             this.selectedItems(),
             itemId => this.removeItem(itemId),
+            this.chipContent,
         );
     }
 
@@ -715,7 +728,11 @@ class SearchableDropdown
     }
 }
 
-/** Creates a configurable searchable dropdown (single or multi-select) with chips and tooltip. */
+/**
+ * Creates a configurable searchable dropdown (single or multi-select) with chips and tooltip.
+ * `chipContent(item)` may return `{ label, detail, title }` to restyle a chip; `refreshChips()`
+ * redraws the chips after the data behind them changed.
+ */
 export function CreateSearchableDropdown({
     doc,
     items,
@@ -723,6 +740,7 @@ export function CreateSearchableDropdown({
     config = {},
     initialIds = [],
     onSelectionChange = () => undefined,
+    chipContent = null,
 })
 {
     const dropdown = new SearchableDropdown({
@@ -732,12 +750,14 @@ export function CreateSearchableDropdown({
         config,
         initialIds,
         onSelectionChange,
+        chipContent,
     });
     return {
         node: dropdown.picker,
         chips: dropdown.chips,
         input: dropdown.searchInput,
         getValues: () => [...dropdown.selectedIds],
+        refreshChips: () => dropdown.renderChips(),
         closeIfOutside: target => dropdown.closeIfOutside(target),
     };
 }
