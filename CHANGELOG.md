@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **Measured starting numbers for the multi-game plan** ([#3425](https://github.com/cehinds/AshenSpire/pull/3425), `0.7.5.678`). A baseline page records test results, Studio checks, guard totals and CI jobs as they stand today. Nothing in the game changes.
 - **Score Studio Game rules search finds rules by their text** ([#3413](https://github.com/cehinds/AshenSpire/pull/3413), `0.7.5.678`). Typing a word such as lose lists matching wording and rules from every section, and picking one opens it. Nothing in the game changes.
 - **The multi-game plan tool now tidies up after a session** ([#3414](https://github.com/cehinds/AshenSpire/pull/3414), `0.7.5.676`). It lists leftover scratch files and finished work folders and removes only those, never unknown files. Nothing in the game changes.
 - **The multi-game plan tool now records finished steps** ([#3412](https://github.com/cehinds/AshenSpire/pull/3412), `0.7.5.674`). It refuses until the hand-off note is rewritten, then unlocks the steps that were waiting. Nothing in the game changes.
