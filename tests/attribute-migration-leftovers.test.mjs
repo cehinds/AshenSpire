@@ -59,8 +59,21 @@ function idsAt(files, check)
         .filter(Boolean);
 }
 
-const before = ReadMigrationFileSet();
+const live = ReadMigrationFileSet();
+const legacyFiles = Object.fromEntries(fixture.changedPaths
+    .map(path => [path, JSON.stringify(fixture.legacyFiles[path])]));
+const before = {
+    ...live,
+    ...legacyFiles,
+};
 const result = PlanAttributeMigration(before);
+
+test(names.liveClean, () =>
+{
+    const plan = PlanAttributeMigration(live);
+    assert.deepEqual(plan.changes.map(change => change.path), []);
+    assert.deepEqual(plan.danglingLegacy, []);
+});
 
 test(names.changedFiles, () =>
 {

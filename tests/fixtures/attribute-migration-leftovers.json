@@ -6,9 +6,15 @@
     "retiredGone": "no retired attribute id remains at any checked path after the plan",
     "statusUses": "status uses of the retired ids stay byte-identical",
     "idempotent": "planning the plan's own output changes nothing",
-    "noDangling": "no dangling retired key is left after the plan"
+    "noDangling": "no dangling retired key is left after the plan",
+    "liveClean": "the shipped content holds no retired attribute id the plan would rewrite"
   },
-  "retiredIds": ["strength", "dexterity", "wisdom", "intelligence"],
+  "retiredIds": [
+    "strength",
+    "dexterity",
+    "wisdom",
+    "intelligence"
+  ],
   "changedPaths": [
     "content/source/actionCosts.json",
     "content/source/studioDecks.json",
@@ -33,70 +39,272 @@
   "pathChecks": [
     {
       "file": "content/source/actionCosts.json",
-      "path": ["ENEMY_SP_ROW"],
+      "path": [
+        "ENEMY_SP_ROW"
+      ],
       "mode": "keys"
     },
     {
       "file": "content/source/actionCosts.json",
-      "path": ["ENEMY_BLIGHT_SHIFT"],
+      "path": [
+        "ENEMY_BLIGHT_SHIFT"
+      ],
       "mode": "keys"
     },
     {
       "file": "content/source/studioDecks.json",
-      "path": ["items", "*", "raw", "requirements", "attributes"],
+      "path": [
+        "items",
+        "*",
+        "raw",
+        "requirements",
+        "attributes"
+      ],
       "mode": "keys"
     },
     {
       "file": "content/source/progressionCardFamilies.json",
-      "path": ["*", "grades", "*", "effects", "*"],
+      "path": [
+        "*",
+        "grades",
+        "*",
+        "effects",
+        "*"
+      ],
       "mode": "field",
       "field": "attribute",
-      "where": { "key": "op", "value": "changeAttribute" }
+      "where": {
+        "key": "op",
+        "value": "changeAttribute"
+      }
     },
     {
       "file": "content/source/cardFaceTextConfig.json",
-      "path": ["attributeAbbreviations"],
+      "path": [
+        "attributeAbbreviations"
+      ],
       "mode": "keys"
     },
     {
       "file": "content/source/itemProperties.json",
-      "path": ["statOptions", "*", "*"],
+      "path": [
+        "statOptions",
+        "*",
+        "*"
+      ],
       "mode": "field",
       "field": "attrs"
     },
     {
       "file": "content/source/itemProperties.json",
-      "path": ["statOptions", "*", "*"],
+      "path": [
+        "statOptions",
+        "*",
+        "*"
+      ],
       "mode": "field",
       "field": "fallback"
     },
     {
       "file": "content/source/itemProperties.json",
-      "path": ["statOptions", "*", "*", "byCategory"],
+      "path": [
+        "statOptions",
+        "*",
+        "*",
+        "byCategory"
+      ],
       "mode": "allValues"
     },
     {
       "file": "content/source/itemProperties.json",
-      "path": ["statOptionsBeforeStatPoints", "*", "*"],
+      "path": [
+        "statOptionsBeforeStatPoints",
+        "*",
+        "*"
+      ],
       "mode": "field",
       "field": "attrs"
     },
     {
       "file": "content/source/itemProperties.json",
-      "path": ["statOptionsBeforeStatPoints", "*", "*"],
+      "path": [
+        "statOptionsBeforeStatPoints",
+        "*",
+        "*"
+      ],
       "mode": "field",
       "field": "fallback"
     },
     {
       "file": "content/source/itemProperties.json",
-      "path": ["statOptionsBeforeStatPoints", "*", "*", "byCategory"],
+      "path": [
+        "statOptionsBeforeStatPoints",
+        "*",
+        "*",
+        "byCategory"
+      ],
       "mode": "allValues"
     },
     {
       "file": "content/source/fixCoreMechanics.json",
-      "path": ["elements", "*"],
+      "path": [
+        "elements",
+        "*"
+      ],
       "mode": "fieldSuffix",
-      "suffixes": ["Attribute", "Attributes"]
+      "suffixes": [
+        "Attribute",
+        "Attributes"
+      ]
     }
-  ]
+  ],
+  "legacyFiles": {
+    "$note": "Small stand-ins for the six files as they were before the leftover migration; they replace the real files in the plan's input.",
+    "content/source/actionCosts.json": {
+      "ENEMY_SP_ROW": {
+        "base": 1,
+        "dexterity": 0.25,
+        "constitution": 0.25,
+        "wisdom": 0.2,
+        "intelligence": 0.2
+      },
+      "ENEMY_BLIGHT_SHIFT": {
+        "intelligence": -2,
+        "wisdom": -2,
+        "dexterity": -2,
+        "strength": 2,
+        "constitution": 2
+      }
+    },
+    "content/source/studioDecks.json": {
+      "items": [
+        {
+          "id": "gutterLeathers",
+          "mods": [
+            "self.statDex=+1"
+          ],
+          "raw": {
+            "mods": [
+              "self.statDex=+1"
+            ],
+            "requirements": {
+              "attributes": {
+                "dexterity": 3
+              }
+            }
+          }
+        }
+      ]
+    },
+    "content/source/progressionCardFamilies.json": [
+      {
+        "id": "progression-nightstep",
+        "grades": [
+          {
+            "effects": [
+              {
+                "op": "changeAttribute",
+                "target": "self",
+                "attribute": "intelligence",
+                "amount": 1,
+                "thisTurn": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "content/source/cardFaceTextConfig.json": {
+      "attributeAbbreviations": {
+        "strength": "STR",
+        "dexterity": "DEX",
+        "constitution": "CON",
+        "wisdom": "WIS",
+        "intelligence": "INT"
+      }
+    },
+    "content/source/itemProperties.json": {
+      "statOptions": {
+        "martial": [
+          {
+            "id": "attr",
+            "n": 1,
+            "weight": 6,
+            "byCategory": {
+              "sword": [
+                "strength",
+                "dexterity"
+              ]
+            },
+            "fallback": [
+              "strength"
+            ]
+          }
+        ],
+        "magic": [
+          {
+            "id": "attr",
+            "n": 1,
+            "weight": 6,
+            "attrs": [
+              "intelligence",
+              "wisdom",
+              "mp"
+            ]
+          }
+        ]
+      },
+      "statOptionsBeforeStatPoints": {
+        "martial": [
+          {
+            "id": "attr",
+            "n": 1,
+            "weight": 6,
+            "byCategory": {
+              "dagger": [
+                "dexterity"
+              ]
+            },
+            "fallback": [
+              "strength"
+            ]
+          }
+        ],
+        "magic": [
+          {
+            "id": "attr",
+            "n": 1,
+            "weight": 6,
+            "attrs": [
+              "wisdom"
+            ]
+          }
+        ]
+      }
+    },
+    "content/source/fixCoreMechanics.json": {
+      "elements": {
+        "fire": {
+          "burnAttribute": "intelligence",
+          "poiseIgnoreAttributes": [
+            "wisdom",
+            "intelligence"
+          ]
+        },
+        "lightning": {
+          "shockAttributes": [
+            "intelligence",
+            "wisdom"
+          ]
+        },
+        "divine": {
+          "healAttribute": "wisdom",
+          "cleanseAttribute": "wisdom"
+        },
+        "necrotic": {
+          "buildupAttribute": "intelligence"
+        }
+      }
+    }
+  }
 }
