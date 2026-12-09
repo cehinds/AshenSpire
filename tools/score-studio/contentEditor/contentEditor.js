@@ -20,6 +20,8 @@ import './formKit/saveUpgradesCheck.js';
 import './formKit/suiteRulesCheck.js';
 import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
+import { RulesSearchIndex } from './rulesSearchIndex.js';
+import { StringLeavesText, WordingRowText } from './searchScoring.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
@@ -101,6 +103,11 @@ class ContentEditor
             config.folderFilters,
             config.templates,
         );
+        this.rulesIndex = new RulesSearchIndex({
+            sections: config.sections,
+            fieldSets: config.fieldSets,
+            store: this.store,
+        });
         this.toolbar = new EditorToolbar({
             ui: this.ui,
             sections: config.sections,
@@ -108,6 +115,8 @@ class ContentEditor
             onFilter: (text) => this.current?.Filter(text),
             getEntries: () => this.CurrentEntries(),
             onSelectEntry: (key) => this.SelectCurrentEntry(key),
+            searchEverywhere: (query, excludeId) => this.SearchEverywhere(query, excludeId),
+            onSelectGlobal: (sectionId, key) => this.OpenSectionEntry(sectionId, key),
             onAction: (action) => this[action](),
         });
         this.search = this.toolbar.sectionSearch.input;
@@ -283,6 +292,7 @@ class ContentEditor
 
     ShowDirty()
     {
+        this.InvalidateSearch();
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
         this.impact.Schedule();
         if (this.current?.config?.id)
@@ -349,13 +359,9 @@ class ContentEditor
                 templateSource: this.TemplateSource(),
                 whereUsed: this.config.whereUsed.panel,
                 setStatus: (text, isError) => this.SetStatus(text, isError),
-                onOpenSection: async (targetSectionId, entryKey) =>
+                onOpenSection: (targetSectionId, entryKey) =>
                 {
-                    await this.ShowSection(targetSectionId);
-                    if (entryKey)
-                    {
-                        this.SectionFor(targetSectionId).SelectKey?.(entryKey);
-                    }
+                    return this.OpenSectionEntry(targetSectionId, entryKey);
                 },
                 problems: this.problems,
                 sections: this.config.sections,
@@ -363,6 +369,28 @@ class ContentEditor
             this.sections.set(sectionId, section);
         }
         return this.sections.get(sectionId);
+    }
+
+    async OpenSectionEntry(sectionId, entryKey)
+    {
+        await this.ShowSection(sectionId);
+        if (entryKey)
+        {
+            this.SectionFor(sectionId).SelectKey?.(entryKey);
+        }
+    }
+
+    async SearchEverywhere(query, excludeSectionId)
+    {
+        await this.rulesIndex.Build();
+        return this.rulesIndex.Search(query, { excludeSectionId });
+    }
+
+    // Edits and saves change the text the all-rules search reads, so its cache is dropped.
+    InvalidateSearch()
+    {
+        this.rulesIndex?.Invalidate();
+        this.toolbar?.sectionSearch.ResetGlobal();
     }
 
     // The section that edits `file`, by its file or the folder holding it.
@@ -391,13 +419,16 @@ class ContentEditor
                 label: typeof entry.Label === 'function'
                     ? entry.Label()
                     : (entry.label || entry.key),
+                text: StringLeavesText(entry.Read?.()),
             }));
         }
         if (typeof this.current?.table?.Ids === 'function')
         {
-            return this.current.table.Ids().map((id) => ({
+            const { table } = this.current;
+            return table.Ids().map((id) => ({
                 key: id,
                 label: id,
+                text: WordingRowText(table, id),
             }));
         }
         return [];
@@ -502,6 +533,7 @@ class ContentEditor
             this.SetStatus(refused.join(this.text.messageSeparator), true);
             return;
         }
+        this.InvalidateSearch();
         this.SetStatus(this.FilesMessage(
             this.text.saved,
             this.text.nothingToSave,
@@ -548,6 +580,7 @@ class ContentEditor
             const reverted = await this.store.RevertAll();
             this.problems.ClearAll();
             this.SyncSectionsForFiles(reverted);
+            this.InvalidateSearch();
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
             this.SetStatus(this.FilesMessage(

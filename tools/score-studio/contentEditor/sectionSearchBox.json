@@ -40,8 +40,7 @@
     "itemLabel": "ce-combo-item-label",
     "itemMeta": "ce-combo-item-meta",
     "mark": "ce-combo-mark",
-    "empty": "ce-combo-empty",
-    "muted": "ce-combo-muted"
+    "empty": "ce-combo-empty"
   },
   "text": {
     "placeholder": "Search rules, wording and sections…",
