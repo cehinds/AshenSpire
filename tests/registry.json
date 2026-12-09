@@ -15988,6 +15988,12 @@
         "merchant and shrine panels size to content and keep the status on the title line": true
       }
     },
+    "tests/mg-anonymize-save.test.mjs": {
+      "category": "general",
+      "$note": "the save anonymizer strips personal text and keeps saves loading.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mg-tools.test.mjs": {
       "category": "general",
       "$note": "the MG slice queue and its next and done tools.",
