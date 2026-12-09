@@ -3,10 +3,14 @@
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { El, Option, TextInput } from '../dom.js';
 import { FormatFieldInput, GetFieldValue, ParseFieldInput } from '../fieldPaths.js';
-import { ARIA_LABEL, FieldRenderer, NUMBER_TYPE } from '../fieldRenderer.js';
+import { FieldRenderer, NUMBER_TYPE } from '../fieldRenderer.js';
 import { TextRenderer } from '../scalarRenderers.js';
 import { KitText } from './fieldChecks.js';
-import { DomEvent } from '../../studio/kit/dom.js';
+import {
+    DomTag,
+    DomEvent,
+    DomAttr,
+} from '../../studio/kit/dom.js';
 
 const TOKEN_PATTERN = /\{[^{}]+\}/g;
 const EMPTY_VALUE = '';
@@ -86,7 +90,7 @@ export function TokenPicker({
         onInsert();
     };
     const picker = El(
-        'select',
+        DomTag.Select,
         {
             className: `${controlClass} ${kit.classes.tokenPicker}`,
             title,
@@ -96,7 +100,7 @@ export function TokenPicker({
         },
         options,
     );
-    picker.setAttribute(ARIA_LABEL, title);
+    picker.setAttribute(DomAttr.ariaLabel, title);
     return picker;
 }
 
@@ -171,12 +175,12 @@ export class WordingRenderer extends TextRenderer
     {
         const kit = context.kit;
         const editor = super.Control(field, value, context);
-        editor.setAttribute(ARIA_LABEL, field.label);
+        editor.setAttribute(DomAttr.ariaLabel, field.label);
         const parts = {
             field,
             editor,
             tokens: tokensOf(field, context),
-            filled: El('span', { className: kit.classes.previewText }),
+            filled: El(DomTag.Span, { className: kit.classes.previewText }),
             context,
         };
         editor.addEventListener(DomEvent.Input, () => this.AfterText(parts));
@@ -187,7 +191,7 @@ export class WordingRenderer extends TextRenderer
             this.Preview(parts),
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: kit.classes.wording },
             children,
         );
@@ -225,7 +229,7 @@ export class WordingRenderer extends TextRenderer
             return null;
         }
         const kit = context.kit;
-        const label = El('span', {
+        const label = El(DomTag.Span, {
             className: kit.classes.previewLabel,
             text: KitText(kit, 'previewLabel'),
         });
@@ -234,7 +238,7 @@ export class WordingRenderer extends TextRenderer
             filled,
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: kit.classes.preview },
             children,
         );

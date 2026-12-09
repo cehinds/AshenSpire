@@ -2,9 +2,10 @@
 // from methods.json and gets one input per setting, typed by `paramInputs` in config.
 import { El, Option } from '../dom.js';
 import { GetFieldValue } from '../fieldPaths.js';
-import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
+import { FieldRenderer } from '../fieldRenderer.js';
 import { ChildPath } from '../formKit/fieldProblems.js';
 import { Choices, METHOD_KEY, ParamInputs, StepFor } from './featureForm.js';
+import { DomTag, DomAttr } from '../../studio/kit/dom.js';
 
 const EVENT_KEY = 'on';
 const STEPS_KEY = 'do';
@@ -89,7 +90,7 @@ export class FeatureRulesRenderer extends FieldRenderer
             eventSelect,
             this.Steps(rule, lists, context),
         ];
-        return El('div', { className: classes.rule }, children);
+        return El(DomTag.Div, { className: classes.rule }, children);
     }
 
     Steps(rule, lists, context)
@@ -165,7 +166,7 @@ export class FeatureRulesRenderer extends FieldRenderer
         const renderer = this.registry[paramField.type];
         const control = renderer.Control(paramField, step[param.name], paramContext);
         control.title = param.name;
-        control.setAttribute(ARIA_LABEL, param.name);
+        control.setAttribute(DomAttr.ariaLabel, param.name);
         context.slots.Add({
             path: paramContext.path,
             control,
@@ -179,7 +180,7 @@ export class FeatureRulesRenderer extends FieldRenderer
         const shown = withStored(choices, current);
         const options = shown.map((choice) => Option(choice.text, choice.value));
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.classes.control,
                 on: {

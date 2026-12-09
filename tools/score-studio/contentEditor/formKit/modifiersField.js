@@ -1,6 +1,7 @@
 // Structured passive & conditional modifier editor for Equipment & Relics (no raw JSON typing).
 import { El, Option } from '../dom.js';
-import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from '../fieldRenderer.js';
+import { FieldRenderer } from '../fieldRenderer.js';
+import { DomTag, InputType } from '../../studio/kit/dom.js';
 import config from './modifiersField.json' with { type: 'json' };
 
 function buildTargetChoices(field, context)
@@ -27,7 +28,7 @@ function makeSelect(choices, current, className, onChange)
     const list = known || !current
         ? choices
         : [{ value: current, label: current }, ...choices];
-    const select = El('select', {
+    const select = El(DomTag.Select, {
         className,
         on: { change: () => onChange(select.value) },
     }, list.map((c) => Option(c.label, c.value)));
@@ -89,10 +90,10 @@ function writeDelta(mod, raw)
 function buildConditionControls(classes, mod, emit)
 {
     const kind = conditionKindOf(mod);
-    const argInput = El('input', {
+    const argInput = El(DomTag.Input, {
         className: `${classes.control} ${config.classes.condValue}`,
         attributes: {
-            type: TEXT_TYPE,
+            type: InputType.text,
             placeholder: config.text.conditionPlaceholder,
         },
         on: {
@@ -149,9 +150,9 @@ function buildModifierInputs(classes, targets, mod, emit)
             emit();
         },
     );
-    const deltaInput = El('input', {
+    const deltaInput = El(DomTag.Input, {
         className: `${classes.control} ${config.classes.delta}`,
-        attributes: { type: NUMBER_TYPE, step: 'any' },
+        attributes: { type: InputType.number, step: 'any' },
         on: {
             input: () =>
             {
