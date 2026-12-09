@@ -66,7 +66,7 @@
         "hidden": []
       },
       "narrow": false,
-      "expected": "80px 56px minmax(100px, 400px) minmax(0, 1fr)"
+      "expected": "minmax(40px, 80px) minmax(30px, 56px) minmax(100px, 400px) minmax(0, 1fr)"
     },
     {
       "name": "a stored width wins",
@@ -77,7 +77,7 @@
         "hidden": []
       },
       "narrow": false,
-      "expected": "80px 90px minmax(100px, 400px) minmax(0, 1fr)"
+      "expected": "minmax(40px, 80px) minmax(30px, 90px) minmax(100px, 400px) minmax(0, 1fr)"
     },
     {
       "name": "a hidden column has no track",
@@ -88,7 +88,7 @@
         ]
       },
       "narrow": false,
-      "expected": "80px minmax(100px, 400px) minmax(0, 1fr)"
+      "expected": "minmax(40px, 80px) minmax(100px, 400px) minmax(0, 1fr)"
     },
     {
       "name": "narrow uses the narrow track",
@@ -97,7 +97,7 @@
         "hidden": []
       },
       "narrow": true,
-      "expected": "80px 56px max-content minmax(0, 1fr)"
+      "expected": "minmax(40px, 80px) minmax(30px, 56px) max-content minmax(0, 1fr)"
     }
   ],
   "prefsCases": [

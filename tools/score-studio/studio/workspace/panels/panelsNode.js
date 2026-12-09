@@ -107,6 +107,14 @@ function showsTitle(panels, id)
     });
 }
 
+// A well pane's tab already names, drags and folds it; a head with nothing else to show hides.
+function isBareHead(panels, id, custom)
+{
+    return InWell(panels, id)
+        && !showsTitle(panels, id)
+        && custom.childElementCount === 0;
+}
+
 function nodeHeadParts(panels, id)
 {
     const lead = El(DomTag.Span, classes.group);
@@ -130,6 +138,7 @@ function renderNodeHead(panels, id)
     head.title = tip('nodeHead');
     const { lead, custom } = nodeHeadParts(panels, id);
     head.append(lead, custom);
+    head.classList.toggle(classes.bareHead, isBareHead(panels, id, custom));
     head.addEventListener(DomEvent.Click, (event) =>
     {
         if (event.target.closest(selectors.headControls))

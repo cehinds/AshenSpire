@@ -1,5 +1,5 @@
 {
-  "$note": "Config for the shared column resizer (columnResizer.js): a grid header whose cell edges drag to size a column, double-click to reset. Data names mark the header cells and their dividers; guideHeightVar is the CSS variable holding the drag line's height; thresholdPx is how far a press moves before it is a drag.",
+  "$note": "Config for the shared column resizer (columnResizer.js): a grid header whose cell edges drag to size a column, double-click to reset. Data names mark the header cells and their dividers; guideHeightVar is the CSS variable holding the drag line's height; thresholdPx is how far a press moves before it is a drag. shrinkTrack is the CSS track of a pixel-width column, letting it shrink to minPx when the pane is narrow.",
   "classes": {
     "cell": "sys-col-head",
     "divider": "sys-col-resizer",
@@ -17,6 +17,11 @@
   "guideHeightVar": "--sys-col-guide-height",
   "thresholdPx": 2,
   "trackJoin": " ",
+  "shrinkTrack": "minmax({min}, {max})",
+  "shrinkTokens": {
+    "min": "{min}",
+    "max": "{max}"
+  },
   "pixelUnit": "px",
   "emptyPrefs": {
     "widths": {},

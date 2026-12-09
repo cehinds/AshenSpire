@@ -40,19 +40,27 @@ export function VisibleColumns({
     return columns.filter(column => !prefs.hidden.includes(column.id));
 }
 
+// A pixel width may shrink to the column's minimum, so the row never grows past its pane.
+function shrinkableTrack(column, width)
+{
+    return config.shrinkTrack
+        .replace(config.shrinkTokens.min, column.minPx + UNIT)
+        .replace(config.shrinkTokens.max, width + UNIT);
+}
+
 function trackOf(column, prefs, narrow)
 {
     const stored = prefs.widths[column.id];
     if (stored !== undefined)
     {
-        return stored + UNIT;
+        return shrinkableTrack(column, stored);
     }
     if (narrow && column.narrowTrack)
     {
         return column.narrowTrack;
     }
     return column.track
-        ?? column.defaultPx + UNIT;
+        ?? shrinkableTrack(column, column.defaultPx);
 }
 
 /** The grid-template-columns value: one track per visible column, then the trailing spacer. */
