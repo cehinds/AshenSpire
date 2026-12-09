@@ -1,0 +1,27 @@
+{
+    "$note": "Inputs for tests/mechanics-readme-counts.test.mjs.",
+    "staleBody": "stale",
+    "freshBody": "fresh",
+    "outside": [
+        "before",
+        "after"
+    ],
+    "unknownPortability": "unheard-of",
+    "sentenceTotal": "(6 mechanics)",
+    "orderedParts": [
+        "1 portable",
+        "2 legacy",
+        "3 data"
+    ],
+    "checkPasses": "current",
+    "name": {
+        "countsEveryMechanic": "counts every mechanic once, by portability",
+        "unknownPortability": "an unknown portability is an error, not a silent drop",
+        "sentenceOrder": "the sentence names the total and each portability in order",
+        "replacesBlock": "only the text between the markers is replaced, keeping the line break",
+        "missingMarkers": "a README without markers is an error",
+        "checkPasses": "--check passes on the committed README",
+        "checkDrift": "CheckReadme reports drift as a FAIL line without writing"
+    },
+    "tempPrefix": "mechanics-readme-counts-"
+}
