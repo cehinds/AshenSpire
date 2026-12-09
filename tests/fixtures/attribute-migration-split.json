@@ -1,0 +1,63 @@
+{
+  "$note": "A split plan: one old attribute maps to two new ones. Paths are keys of the path registry.",
+  "pathKeys": {
+    "derived": "derivedStatRules",
+    "fix": "fixCoreMechanics"
+  },
+  "plan": {
+    "name": "split-dexterity",
+    "targetAttributes": [
+      {
+        "id": "agility",
+        "label": "Agility",
+        "shortLabel": "AGI",
+        "order": 1
+      },
+      {
+        "id": "might",
+        "label": "Might",
+        "shortLabel": "MIG",
+        "order": 2
+      }
+    ],
+    "mappings": [
+      {
+        "from": [
+          "dexterity"
+        ],
+        "to": ["agility", "might"],
+        "policy": "max"
+      }
+    ]
+  },
+  "files": {
+    "derived": {
+      "rules": {
+        "energy": {
+          "dexterity": 3
+        }
+      }
+    },
+    "fix": {
+      "ratings": {
+        "prAttributes": [
+          "dexterity"
+        ]
+      },
+      "elements": {
+        "fire": {
+          "burnAttribute": "dexterity"
+        }
+      }
+    }
+  },
+  "expected": {
+    "record": {
+      "agility": 3,
+      "might": 3
+    },
+    "idList": ["agility", "might"],
+    "singleId": "agility",
+    "firstLabel": "Nimble"
+  }
+}
