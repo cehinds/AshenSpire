@@ -1,4 +1,5 @@
 // Unit tests for the all-rules text search: ranking, snippets, exclusion, limits and caching.
+// Every case, name and expected value lives in tests/fixtures/rules-search-index-cases.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RankRows, RulesSearchIndex } from '../tools/score-studio/contentEditor/rulesSearchIndex.js';
@@ -7,115 +8,79 @@ import {
     SnippetAround,
     StringLeavesText,
 } from '../tools/score-studio/contentEditor/searchScoring.js';
+import cases from './fixtures/rules-search-index-cases.json' with { type: 'json' };
 import searchConfig from '../tools/score-studio/contentEditor/rulesSearchIndex.json' with { type: 'json' };
 
-const NEEDLE = 'drain';
-const LABEL_HIT = 'Drain strike';
-const KEY_HIT = 'drainKey';
-const TEXT_HIT = 'Gain {x} guard and then drain the foe';
-const LONG_PADDING = 'word '.repeat(30);
+const { names, rows, needle } = cases;
+const keysOf = (list) => list.map((row) => row.key);
+const FIRST = 0;
+const SECOND = 1;
 
-const ROWS = [
-    {
-        sectionId: 'alpha',
-        sectionLabel: 'Alpha',
-        key: 'textOnly',
-        label: 'Plain',
-        text: TEXT_HIT,
-    },
-    {
-        sectionId: 'alpha',
-        sectionLabel: 'Alpha',
-        key: 'labelRow',
-        label: LABEL_HIT,
-        text: '',
-    },
-    {
-        sectionId: 'beta',
-        sectionLabel: 'Beta',
-        key: KEY_HIT,
-        label: 'Other',
-        text: '',
-    },
-    {
-        sectionId: 'beta',
-        sectionLabel: 'Beta',
-        key: 'miss',
-        label: 'Nothing',
-        text: 'unrelated',
-    },
-];
-
-test('RankRows ranks label and key matches before text matches', () =>
+test(names.rankOrder, () =>
 {
-    const ranked = RankRows(ROWS, NEEDLE).map((row) => row.key);
-    assert.deepEqual(ranked, ['labelRow', KEY_HIT, 'textOnly']);
+    assert.deepEqual(keysOf(RankRows(rows, needle)), cases.rankOrder);
 });
 
-test('RankRows shows a snippet centred on a text match and the key for a key match', () =>
+test(names.metaKinds, () =>
 {
-    const ranked = RankRows(ROWS, NEEDLE);
-    const textRow = ranked.find((row) => row.key === 'textOnly');
-    const keyRow = ranked.find((row) => row.key === KEY_HIT);
-    assert.ok(textRow.meta.startsWith('Alpha'));
-    assert.ok(textRow.meta.includes(NEEDLE));
-    assert.ok(keyRow.meta.includes(KEY_HIT));
+    const ranked = RankRows(rows, needle);
+    const textRow = ranked.find((row) => row.key === cases.textRowKey);
+    const keyRow = ranked.find((row) => row.key === cases.keyRowKey);
+    assert.ok(textRow.meta.startsWith(textRow.sectionLabel));
+    assert.ok(textRow.meta.includes(needle));
+    assert.ok(keyRow.meta.includes(cases.keyRowKey));
 });
 
-test('RankRows leaves out the excluded section', () =>
+test(names.exclude, () =>
 {
-    const ranked = RankRows(ROWS, NEEDLE, { excludeSectionId: 'alpha' });
+    const ranked = RankRows(rows, needle, { excludeSectionId: cases.excludedSectionId });
     assert.ok(ranked.length > 0);
-    assert.ok(ranked.every((row) => row.sectionId !== 'alpha'));
+    assert.ok(ranked.every((row) => row.sectionId !== cases.excludedSectionId));
 });
 
-test('RankRows ignores queries shorter than the minimum', () =>
+test(names.minLength, () =>
 {
-    const shortQuery = NEEDLE.slice(0, searchConfig.minQueryLength - 1);
-    assert.deepEqual(RankRows(ROWS, shortQuery), []);
+    const shortQuery = needle.slice(FIRST, searchConfig.minQueryLength - 1);
+    assert.deepEqual(RankRows(rows, shortQuery), []);
 });
 
-test('RankRows caps the result count', () =>
+test(names.cap, () =>
 {
-    const many = Array.from({ length: searchConfig.maxResults + 5 }, (_, index) => ({
-        sectionId: 'beta',
-        sectionLabel: 'Beta',
-        key: `row${index}`,
-        label: `${NEEDLE} ${index}`,
-        text: '',
+    const { generated } = cases;
+    const many = Array.from({ length: searchConfig.maxResults + generated.extra }, (_, index) => ({
+        sectionId: generated.sectionId,
+        sectionLabel: generated.sectionLabel,
+        key: String(index),
+        label: `${needle}${generated.labelSuffix}`,
+        text: cases.emptyText,
     }));
-    assert.equal(RankRows(many, NEEDLE).length, searchConfig.maxResults);
+    assert.equal(RankRows(many, needle).length, searchConfig.maxResults);
 });
 
-test('SnippetAround centres on the match, collapses whitespace and adds ellipses', () =>
+test(names.snippet, () =>
 {
-    const text = `${LONG_PADDING}\n  ${NEEDLE}   here ${LONG_PADDING}`;
-    const snippet = SnippetAround(text, NEEDLE);
-    assert.ok(snippet.includes(`${NEEDLE} here`));
-    assert.ok(!snippet.includes('\n'));
-    assert.ok(snippet.startsWith(searchConfig.snippet.ellipsis));
-    assert.ok(snippet.endsWith(searchConfig.snippet.ellipsis));
-    assert.equal(SnippetAround('short', 'zzz'), '');
+    const { snippet } = cases;
+    const found = SnippetAround(snippet.text, needle);
+    assert.ok(found.includes(snippet.expectedPart));
+    assert.ok(!/\s{2}|\n/.test(found));
+    assert.ok(found.startsWith(searchConfig.snippet.ellipsis));
+    assert.ok(found.endsWith(searchConfig.snippet.ellipsis));
+    assert.equal(SnippetAround(snippet.noMatchText, snippet.noMatchQuery), cases.emptyText);
 });
 
-test('StringLeavesText joins nested strings and skips numbers', () =>
+test(names.leaves, () =>
 {
-    const text = StringLeavesText({ a: 'one', b: [{ c: 'two' }, 7], d: { e: 'three' } });
-    assert.equal(text, 'one two three');
+    assert.equal(StringLeavesText(cases.leaves.value), cases.leaves.expected);
 });
 
-test('FilterSuggestions matches entry text after key and label matches', () =>
+test(names.filter, () =>
 {
-    const entries = [
-        { key: 'a', label: 'Plain', text: TEXT_HIT },
-        { key: 'b', label: LABEL_HIT, text: '' },
-    ];
-    const result = FilterSuggestions([], entries, NEEDLE);
-    assert.deepEqual(result.entries.map((item) => item.key), ['b', 'a']);
-    assert.ok(result.entries[1].meta.includes(NEEDLE));
+    const result = FilterSuggestions([], cases.filterEntries, needle);
+    assert.deepEqual(keysOf(result.entries), cases.filterOrder);
+    assert.ok(result.entries[SECOND].meta.includes(needle));
 });
 
-function fakeStore(files)
+function fakeStore(files, errorText)
 {
     let loads = 0;
     return {
@@ -125,51 +90,49 @@ function fakeStore(files)
             loads += 1;
             if (!(path in files))
             {
-                throw new Error('missing');
+                throw new Error(errorText);
             }
             return files[path];
         },
     };
 }
 
-test('RulesSearchIndex builds once, skips broken sections, and rebuilds after Invalidate', async () =>
+test(names.index, async () =>
 {
-    const files = { 'a.json': { Gain: { text: TEXT_HIT } } };
-    const store = fakeStore(files);
-    const sections = [
-        { id: 'broken', label: 'Broken', file: 'missing.json' },
-        { id: 'skipped', kind: searchConfig.skipKinds[0], file: 'a.json' },
-    ];
+    const store = fakeStore(cases.indexFiles, cases.indexError);
+    const skipKind = searchConfig.skipKinds[FIRST];
+    const sections = cases.indexSections.map(({ kindFromSkipList, ...section }) =>
+    {
+        return kindFromSkipList
+            ? { ...section, kind: skipKind }
+            : section;
+    });
     const index = new RulesSearchIndex({ sections, fieldSets: {}, store });
     await index.Build();
     await index.Build();
-    assert.deepEqual(index.Search(NEEDLE), []);
-    assert.equal(store.loadCount(), 1);
+    assert.deepEqual(index.Search(needle), []);
+    assert.equal(store.loadCount(), cases.expectedLoadsAfterBuild);
     index.Invalidate();
     await index.Build();
-    assert.equal(store.loadCount(), 2);
+    assert.equal(store.loadCount(), cases.expectedLoadsAfterInvalidate);
 });
 
-test('RankRows ranks a dotted and camelCase word start above a plain contains match', () =>
+test(names.dotted, () =>
 {
-    const rows = ['reward.close', 'combat.reaction.loseHp'].map((key) => ({
-        sectionId: 'beta',
-        sectionLabel: 'Beta',
+    const { dotted } = cases;
+    const dottedRows = dotted.keys.map((key) => ({
+        sectionId: dotted.sectionId,
+        sectionLabel: dotted.sectionLabel,
         key,
         label: key,
-        text: '',
+        text: cases.emptyText,
     }));
-    const ranked = RankRows(rows, 'lose').map((row) => row.key);
-    assert.deepEqual(ranked, ['combat.reaction.loseHp', 'reward.close']);
+    assert.deepEqual(keysOf(RankRows(dottedRows, dotted.query)), dotted.expected);
 });
 
-test('RankRows meta shows the text start when it does not match, else the key', () =>
+test(names.metaText, () =>
 {
-    const rows = [
-        { sectionId: 'beta', sectionLabel: 'Beta', key: 'k.one', label: 'k.one', text: 'Lose 3 HP' },
-        { sectionId: 'beta', sectionLabel: 'Beta', key: 'k.two', label: 'Other', text: '' },
-    ];
-    const [first, second] = RankRows(rows, 'k.');
-    assert.equal(first.meta, 'Beta · Lose 3 HP');
-    assert.equal(second.meta, 'Beta · k.two');
+    const { metaText } = cases;
+    const metas = RankRows(metaText.rows, metaText.query).map((row) => row.meta);
+    assert.deepEqual(metas, metaText.expected);
 });

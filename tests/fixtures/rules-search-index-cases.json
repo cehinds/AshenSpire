@@ -1,0 +1,157 @@
+{
+  "$note": "Fixture data for content-editor-rules-search-index.test.mjs: rows, queries, expected keys and test names.",
+  "names": {
+    "rankOrder": "RankRows ranks label and key matches before text matches",
+    "metaKinds": "RankRows shows a text snippet for a text match and the key for a key match",
+    "exclude": "RankRows leaves out the excluded section",
+    "minLength": "RankRows ignores queries shorter than the minimum",
+    "cap": "RankRows caps the result count",
+    "snippet": "SnippetAround centres on the match, collapses whitespace and adds ellipses",
+    "leaves": "StringLeavesText joins nested strings and skips numbers",
+    "filter": "FilterSuggestions matches entry text after key and label matches",
+    "index": "RulesSearchIndex builds once, skips broken sections, and rebuilds after Invalidate",
+    "dotted": "RankRows ranks a dotted and camelCase word start above a plain contains match",
+    "metaText": "RankRows meta shows the text start when it does not match, else the key"
+  },
+  "needle": "drain",
+  "rows": [
+    {
+      "sectionId": "alpha",
+      "sectionLabel": "Alpha",
+      "key": "textOnly",
+      "label": "Plain",
+      "text": "Gain {x} guard and then drain the foe"
+    },
+    {
+      "sectionId": "alpha",
+      "sectionLabel": "Alpha",
+      "key": "labelRow",
+      "label": "Drain strike",
+      "text": ""
+    },
+    {
+      "sectionId": "beta",
+      "sectionLabel": "Beta",
+      "key": "drainKey",
+      "label": "Other",
+      "text": ""
+    },
+    {
+      "sectionId": "beta",
+      "sectionLabel": "Beta",
+      "key": "miss",
+      "label": "Nothing",
+      "text": "unrelated"
+    }
+  ],
+  "rankOrder": [
+    "labelRow",
+    "drainKey",
+    "textOnly"
+  ],
+  "textRowKey": "textOnly",
+  "keyRowKey": "drainKey",
+  "excludedSectionId": "alpha",
+  "generated": {
+    "sectionId": "beta",
+    "sectionLabel": "Beta",
+    "labelSuffix": " strike",
+    "extra": 5
+  },
+  "snippet": {
+    "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n  drain   here word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ",
+    "expectedPart": "drain here",
+    "noMatchText": "short",
+    "noMatchQuery": "zzz"
+  },
+  "leaves": {
+    "value": {
+      "a": "one",
+      "b": [
+        {
+          "c": "two"
+        },
+        7
+      ],
+      "d": {
+        "e": "three"
+      }
+    },
+    "expected": "one two three"
+  },
+  "filterEntries": [
+    {
+      "key": "a",
+      "label": "Plain",
+      "text": "Gain {x} guard and then drain the foe"
+    },
+    {
+      "key": "b",
+      "label": "Drain strike",
+      "text": ""
+    }
+  ],
+  "filterOrder": [
+    "b",
+    "a"
+  ],
+  "indexFiles": {
+    "a.json": {
+      "Gain": {
+        "text": "Gain {x} guard and then drain the foe"
+      }
+    }
+  },
+  "indexSections": [
+    {
+      "id": "broken",
+      "label": "Broken",
+      "file": "missing.json"
+    },
+    {
+      "id": "skipped",
+      "kindFromSkipList": true,
+      "file": "a.json"
+    }
+  ],
+  "indexError": "missing",
+  "expectedLoadsAfterBuild": 1,
+  "expectedLoadsAfterInvalidate": 2,
+  "dotted": {
+    "sectionId": "beta",
+    "sectionLabel": "Beta",
+    "keys": [
+      "reward.close",
+      "combat.reaction.loseHp"
+    ],
+    "query": "lose",
+    "expected": [
+      "combat.reaction.loseHp",
+      "reward.close"
+    ]
+  },
+  "metaText": {
+    "query": "k.",
+    "rows": [
+      {
+        "sectionId": "beta",
+        "sectionLabel": "Beta",
+        "key": "k.one",
+        "label": "k.one",
+        "text": "Lose 3 HP"
+      },
+      {
+        "sectionId": "beta",
+        "sectionLabel": "Beta",
+        "key": "k.two",
+        "label": "Other",
+        "text": ""
+      }
+    ],
+    "expected": [
+      "Beta · Lose 3 HP",
+      "Beta · k.two"
+    ]
+  },
+  "emptyText": ""
+}
