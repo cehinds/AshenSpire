@@ -1,7 +1,7 @@
 // The New button above the entry list and its inline row: template, new id, Create and Cancel.
 import { Button, El, TextInput } from './dom.js';
+import { DomAttr } from '../studio/kit/dom.js';
 
-const ARIA_LABEL = 'aria-label';
 const CREATE_KEY = 'Enter';
 const CANCEL_KEY = 'Escape';
 
@@ -42,7 +42,7 @@ export class TemplatePicker
             });
         });
         const select = El('select', { className: this.classes.templateSelect }, options);
-        select.setAttribute(ARIA_LABEL, this.text.pickerLabel);
+        select.setAttribute(DomAttr.ariaLabel, this.text.pickerLabel);
         return select;
     }
 
@@ -50,7 +50,7 @@ export class TemplatePicker
     {
         const input = TextInput('', () => {}, { className: this.classes.newId });
         input.placeholder = this.text.idPlaceholder;
-        input.setAttribute(ARIA_LABEL, this.text.idPlaceholder);
+        input.setAttribute(DomAttr.ariaLabel, this.text.idPlaceholder);
         input.addEventListener('keydown', onKey);
         return input;
     }

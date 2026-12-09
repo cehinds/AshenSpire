@@ -7,11 +7,11 @@ import { MasterTagCatalog } from '../studio/activeTags.js';
 import { ContentSection } from './contentSection.js';
 import { CustomTagsDialogs } from './customTagsDialogs.js';
 import { Button, El } from './dom.js';
+import { InputType } from '../studio/kit/dom.js';
 
 const STYLESHEET_REL = 'stylesheet';
 const CONFIG_FILE = 'customTags.json';
 const REMOVE_MARK = '×';
-const CHECKBOX_TYPE = 'checkbox';
 const ALL_VALUE = 'all';
 
 async function fetchJson(fileName)
@@ -429,7 +429,7 @@ export class CustomTagsSection extends ContentSection
             className: this.tagClasses.check,
             title,
             attributes: {
-                type: CHECKBOX_TYPE,
+                type: InputType.checkbox,
                 [attr]: 'true',
             },
         });

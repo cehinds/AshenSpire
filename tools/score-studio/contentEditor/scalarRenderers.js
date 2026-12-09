@@ -2,8 +2,8 @@
 import { El, TextInput } from './dom.js';
 import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
+import { InputType } from '../studio/kit/dom.js';
 
-const CHECKBOX_TYPE = 'checkbox';
 const BLANK_KEY = 'blankIs';
 
 export class ScalarRenderer extends FieldRenderer
@@ -90,7 +90,7 @@ export class BooleanRenderer extends FieldRenderer
     {
         const box = El('input', {
             attributes: {
-                type: CHECKBOX_TYPE,
+                type: InputType.checkbox,
             },
             on: {
                 change: () => context.onChange(box.checked),

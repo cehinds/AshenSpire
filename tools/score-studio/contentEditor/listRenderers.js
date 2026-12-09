@@ -7,9 +7,9 @@ import {
 } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { InputType } from '../studio/kit/dom.js';
 
 const JSON_ACCEPT = '.json,application/json';
-const FILE_INPUT_TYPE = 'file';
 const CARDS_ARRAY_KEY = 'cards';
 const CARD_ID_KEY = 'id';
 
@@ -47,7 +47,7 @@ function createListLoadButton(
     } = renderer.ui.text;
     const fileInput = CreateElement('input', {
         attributes: {
-            type: FILE_INPUT_TYPE,
+            type: InputType.file,
             accept: JSON_ACCEPT,
             hidden: '',
         },

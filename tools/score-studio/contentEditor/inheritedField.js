@@ -3,8 +3,8 @@
 import { El } from './dom.js';
 import { RenderField } from './fieldRenderers.js';
 import { InheritedFieldState } from './inheritedValue.js';
+import { InputType } from '../studio/kit/dom.js';
 
-const CHECKBOX_TYPE = 'checkbox';
 const CONTROL_SELECTOR = 'input, select, textarea, button';
 
 function lockControls(control)
@@ -22,7 +22,7 @@ function lockControls(control)
 function overrideBox(ui, own, onOverride)
 {
     const checkbox = El('input', {
-        attributes: { type: CHECKBOX_TYPE },
+        attributes: { type: InputType.checkbox },
         on: {
             change: () => onOverride(checkbox.checked),
         },

@@ -30,9 +30,8 @@ import { SectionActionButtons } from './sectionActions.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
+import { InputType } from '../studio/kit/dom.js';
 
-const CHECKBOX_TYPE = 'checkbox';
-const FILE_INPUT_TYPE = 'file';
 const JSON_ACCEPT = '.json,application/json';
 const NON_FILE_CHARS = /[^a-zA-Z0-9_-]+/g;
 const SCOPE_JOIN = '|';
@@ -402,7 +401,7 @@ export class ContentSection
     JsonToggle()
     {
         const checkbox = CreateElement('input', {
-            attributes: { type: CHECKBOX_TYPE },
+            attributes: { type: InputType.checkbox },
             on: {
                 change: () =>
                 {
@@ -436,7 +435,7 @@ export class ContentSection
         } = this.ui.text;
         const fileInput = CreateElement('input', {
             attributes: {
-                type: FILE_INPUT_TYPE,
+                type: InputType.file,
                 accept: JSON_ACCEPT,
                 hidden: '',
             },

@@ -13,9 +13,9 @@ import {
     RelatedTagsEditor,
 } from './stanceEntryEditors.js';
 import { Button, El } from './dom.js';
+import { InputType } from '../studio/kit/dom.js';
 
 const NON_ALNUM = /[^a-zA-Z0-9]+/g;
-const CHECKBOX_TYPE = 'checkbox';
 
 function slugOf(name)
 {
@@ -304,7 +304,7 @@ export class CustomTagsDialogs
         const activeBox = El('input', {
             className: this.classes.check,
             attributes: {
-                type: CHECKBOX_TYPE,
+                type: InputType.checkbox,
                 'data-ct-field': 'enabled',
             },
         });
