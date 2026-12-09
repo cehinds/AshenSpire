@@ -1,0 +1,288 @@
+{
+  "$note": "Rule rows and cases for the formula row helpers (tools/score-studio/studio/attributeFormulaRows.js).",
+  "attributeIds": [
+    "might",
+    "agility",
+    "mind"
+  ],
+  "perLevelKey": "perLevel",
+  "keepAtZero": [
+    "perLevel"
+  ],
+  "rangeKeys": [
+    "min",
+    "max"
+  ],
+  "rows": {
+    "draw": {
+      "base": 3,
+      "min": 2,
+      "max": 10,
+      "mind": 1,
+      "might": 0,
+      "perLevel": 0
+    },
+    "hand": {
+      "base": 3,
+      "byClass": {
+        "reaver": {
+          "base": 3,
+          "mind": 1
+        }
+      },
+      "attributeBaseline": 4,
+      "mind": 2,
+      "perLevel": 0.5
+    },
+    "bare": {
+      "base": 0
+    }
+  },
+  "termCases": [
+    {
+      "name": "a zero weight is hidden, and min and max are not terms",
+      "row": "draw",
+      "expected": [
+        {
+          "key": "mind",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "byClass and other keys are never terms; per level follows the attributes",
+      "row": "hand",
+      "expected": [
+        {
+          "key": "mind",
+          "weight": 2
+        },
+        {
+          "key": "perLevel",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "name": "a row with only a base has no terms",
+      "row": "bare",
+      "expected": []
+    }
+  ],
+  "unusedCases": [
+    {
+      "name": "a row lists the keys it does not use, zero weights included",
+      "row": "draw",
+      "expected": [
+        "might",
+        "agility",
+        "perLevel"
+      ]
+    },
+    {
+      "name": "a bare row lists every term key",
+      "row": "bare",
+      "expected": [
+        "might",
+        "agility",
+        "mind",
+        "perLevel"
+      ]
+    }
+  ],
+  "setCases": [
+    {
+      "name": "adding a term keeps every other key",
+      "row": "draw",
+      "key": "agility",
+      "weight": 1,
+      "expected": {
+        "base": 3,
+        "min": 2,
+        "max": 10,
+        "mind": 1,
+        "might": 0,
+        "perLevel": 0,
+        "agility": 1
+      }
+    },
+    {
+      "name": "changing a term keeps its place",
+      "row": "hand",
+      "key": "mind",
+      "weight": 3,
+      "expected": {
+        "base": 3,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "mind": 3,
+        "perLevel": 0.5
+      }
+    },
+    {
+      "name": "a zero attribute weight removes the key",
+      "row": "hand",
+      "key": "mind",
+      "weight": 0,
+      "expected": {
+        "base": 3,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "perLevel": 0.5
+      }
+    },
+    {
+      "name": "a zero per-level weight stays as a zero",
+      "row": "hand",
+      "key": "perLevel",
+      "weight": 0,
+      "expected": {
+        "base": 3,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "mind": 2,
+        "perLevel": 0
+      }
+    },
+    {
+      "name": "a missing row becomes a row with the one term",
+      "row": "missing",
+      "key": "might",
+      "weight": 1,
+      "expected": {
+        "might": 1
+      }
+    }
+  ],
+  "rangeCases": [
+    {
+      "name": "min and max show in range-key order",
+      "row": "draw",
+      "expected": [
+        {
+          "key": "min",
+          "value": 2
+        },
+        {
+          "key": "max",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "name": "a row without bounds has no entries",
+      "row": "bare",
+      "expected": []
+    }
+  ],
+  "groups": [
+    {
+      "id": "one",
+      "labelKey": "g.one",
+      "open": true,
+      "ruleIds": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "two",
+      "labelKey": "g.two",
+      "open": true,
+      "ruleIds": [
+        "c",
+        "d"
+      ]
+    },
+    {
+      "id": "empty",
+      "labelKey": "g.empty",
+      "open": true,
+      "ruleIds": [
+        "z"
+      ]
+    }
+  ],
+  "otherGroup": {
+    "id": "other",
+    "labelKey": "g.other",
+    "open": false
+  },
+  "groupCases": [
+    {
+      "name": "ids split by group in the group's own order, empty groups left out",
+      "ruleIds": [
+        "d",
+        "b",
+        "a"
+      ],
+      "expected": [
+        {
+          "id": "one",
+          "ids": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "two",
+          "ids": [
+            "d"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an unlisted id falls into the other group, which closes by default",
+      "ruleIds": [
+        "a",
+        "q",
+        "c",
+        "r"
+      ],
+      "expected": [
+        {
+          "id": "one",
+          "ids": [
+            "a"
+          ]
+        },
+        {
+          "id": "two",
+          "ids": [
+            "c"
+          ]
+        },
+        {
+          "id": "other",
+          "ids": [
+            "q",
+            "r"
+          ],
+          "isOther": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "name": "no ids give no groups",
+      "ruleIds": [],
+      "expected": []
+    }
+  ]
+}

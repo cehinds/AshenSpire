@@ -2443,6 +2443,12 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-formula-rows.test.mjs": {
+      "category": "general",
+      "$note": "The formula rows: terms read from a rule row, term edits, and grouping of stat ids.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-governed-stats.test.mjs": {
       "category": "general",
       "$note": "The Governs field reads and writes which stat rows carry an attribute's weight.",
