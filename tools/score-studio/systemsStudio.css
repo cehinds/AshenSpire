@@ -1582,3 +1582,20 @@ body.studio-body .sys-badge.sys-sync-dot.is-warn {
     background: #e0a43a;
 }
 
+/* The add-term button ends the Terms cell like one more chip, muted until hover */
+body.studio-body .sys-formula-terms .sys-formula-btn {
+    padding: 0 6px;
+    border-color: transparent;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    opacity: 0.6;
+}
+
+body.studio-body .sys-formula-terms .sys-formula-btn:hover,
+body.studio-body .sys-formula-terms .sys-formula-btn:focus-visible {
+    opacity: 1;
+}
+
+body.studio-body .sys-formula-terms .sys-formula-picker {
+    position: relative;
+}

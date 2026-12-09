@@ -114,16 +114,22 @@ export function WithColumnToggled({
     };
 }
 
+// dataset keys are camelCased by the browser, so read the attribute by its written name.
+function dataValue(element, key)
+{
+    return element.getAttribute(config.attributePrefix + key);
+}
+
 function currentWidth(header, columnId)
 {
     const cells = [...header.querySelectorAll(SELECTORS.cell)];
-    const cell = cells.find(item => item.dataset[DATA_KEYS.column] === columnId);
+    const cell = cells.find(item => dataValue(item, DATA_KEYS.column) === columnId);
     return cell.getBoundingClientRect().width;
 }
 
 function dragDivider(event, divider, context)
 {
-    const column = context.columns.find(item => item.id === divider.dataset[DATA_KEYS.divider]);
+    const column = context.columns.find(item => item.id === dataValue(divider, DATA_KEYS.divider));
     const startWidth = currentWidth(context.header, column.id);
     const startX = event.clientX;
     event.preventDefault();
@@ -173,7 +179,7 @@ export function BindColumnResizers({
         });
         divider.addEventListener(DomEvent.DoubleClick, () =>
         {
-            const column = columns.find(item => item.id === divider.dataset[DATA_KEYS.divider]);
+            const column = columns.find(item => item.id === dataValue(divider, DATA_KEYS.divider));
             apply(column, null);
         });
     });

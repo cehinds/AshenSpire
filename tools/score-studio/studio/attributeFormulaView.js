@@ -325,22 +325,26 @@ function roundSelectHtml(statId, row)
     });
 }
 
+function addTermHtml(statId)
+{
+    return ButtonHtml({
+        className: CLS.add,
+        variant: VIEW.buttonVariant,
+        label: viewText(TEXT_NAMES.addGlyph),
+        title: viewText(TEXT_NAMES.addTip),
+        data: {
+            [DATA.stat]: statId,
+            [DATA.action]: ACTIONS.add,
+        },
+    });
+}
+
 function actionsHtml(statId, row)
 {
     return SpanHtml({
         className: CLS.tail,
         content: [
             rangeNoteHtml(row),
-            ButtonHtml({
-                className: CLS.add,
-                variant: VIEW.buttonVariant,
-                label: viewText(TEXT_NAMES.addGlyph),
-                title: viewText(TEXT_NAMES.addTip),
-                data: {
-                    [DATA.stat]: statId,
-                    [DATA.action]: ACTIONS.add,
-                },
-            }),
             ButtonHtml({
                 className: CLS.copy,
                 variant: VIEW.buttonVariant,
@@ -411,7 +415,11 @@ function termsCellHtml(statId, row, context)
     });
     return SpanHtml({
         className: CLS.terms,
-        content: terms.map(term => chipHtml(statId, term, context)),
+        content: [
+            ...terms.map(term => chipHtml(statId, term, context)),
+            addTermHtml(statId),
+            SpanHtml({ className: CLS.picker }),
+        ],
     });
 }
 

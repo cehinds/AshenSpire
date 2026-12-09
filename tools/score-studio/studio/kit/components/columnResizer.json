@@ -13,6 +13,7 @@
     "divider": "[data-col-resizer]",
     "cell": "[data-col]"
   },
+  "attributePrefix": "data-",
   "guideHeightVar": "--sys-col-guide-height",
   "thresholdPx": 2,
   "trackJoin": " ",
