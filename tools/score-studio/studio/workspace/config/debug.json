@@ -82,12 +82,6 @@
   "overlay": {
     "$note": "The layer over the frame that draws labels and boxes. Sizes are px.",
     "layerId": "debug-layer",
-    "tags": {
-      "layer": "div",
-      "box": "div",
-      "tag": "span",
-      "label": "button"
-    },
     "classes": {
       "layer": "dbg-layer",
       "region": "lbl main",

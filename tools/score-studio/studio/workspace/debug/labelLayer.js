@@ -3,6 +3,7 @@
 // move, and only the labels take clicks.
 import debug from '../config/debug.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { DomTag } from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { KitFrame, KitZoom } from '../kit/kitHost.js';
 import { BindStateMenu } from '../topbar/stateMenu.js';
@@ -14,7 +15,7 @@ import {
 import { PopoverRows } from './labelPopover.js';
 
 const { overlay } = debug;
-const { classes, tags } = overlay;
+const { classes } = overlay;
 const labelButtons = new Map();
 let layerNode = null;
 
@@ -40,7 +41,7 @@ function ensureLayer(frame)
 {
     if (!layerNode?.isConnected)
     {
-        layerNode = El(tags.layer, classes.layer);
+        layerNode = El(DomTag.Div, classes.layer);
         layerNode.id = overlay.layerId;
         frame.append(layerNode);
     }
@@ -90,7 +91,7 @@ function labelButton(entry)
         const className = isTopLevel(entry)
             ? classes.region
             : classes.part;
-        button = El(tags.label, className, entry.code);
+        button = El(DomTag.Button, className, entry.code);
         BindStateMenu(button, () => PopoverRows(button.entry, button.labelNode));
         labelButtons.set(entry.key, button);
     }
@@ -131,14 +132,14 @@ function drawLabels(layer, frameBox, zoom)
 
 function drawBox(layer, spot)
 {
-    const box = El(tags.box, `${classes.box} ${spot.className}`);
+    const box = El(DomTag.Div, `${classes.box} ${spot.className}`);
     box.style.left = Pixels(spot.left);
     box.style.top = Pixels(spot.top);
     box.style.width = Pixels(spot.width);
     box.style.height = Pixels(spot.height);
     if (spot.text)
     {
-        box.append(El(tags.tag, classes.boxTag, spot.text));
+        box.append(El(DomTag.Span, classes.boxTag, spot.text));
     }
     layer.append(box);
 }
