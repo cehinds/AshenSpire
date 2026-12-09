@@ -9,6 +9,7 @@
   ],
   "suite.cardLimitsRespected": [],
   "suite.toolsIndexed": [],
+  "suite.literalRatchet": [],
   "suite.contentFilesValid": [
     {
       "path": "criteria.parseConfigs",

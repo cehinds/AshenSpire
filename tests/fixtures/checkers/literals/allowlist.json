@@ -1,0 +1,25 @@
+{
+  "$note": "Allowlist for the literalRatchet checker cases: held.mjs sits at its max; added.mjs is outside the roots until a case plants it.",
+  "scan": {
+    "roots": [
+      "tests/fixtures/checkers/literals/listed"
+    ],
+    "extraFiles": [],
+    "extension": [
+      ".mjs"
+    ],
+    "ignoredNumbers": [
+      0,
+      1,
+      -1
+    ],
+    "countEmptyStrings": false,
+    "unlistedMax": 0,
+    "exclude": []
+  },
+  "files": {
+    "tests/fixtures/checkers/literals/listed/held.mjs": {
+      "max": 3
+    }
+  }
+}

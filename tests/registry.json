@@ -614,6 +614,19 @@
         }
       }
     },
+    "literalRatchet": {
+      "$note": "No file holds more literals than its allowlist max: Score Studio, the game (src, engine) and the tools and tests. Each config is one allowlist; move values to JSON instead of raising a max.",
+      "check": "literalRatchet",
+      "category": "tooling",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "studio": "tests/fixtures/score-studio-literal-allowlist.json",
+        "game": "tests/fixtures/game-literal-allowlist.json",
+        "tools": "tests/fixtures/tools-literal-allowlist.json"
+      },
+      "criteria": {}
+    },
     "toolsIndexed": {
       "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
       "check": "toolsIndexed",

@@ -1,0 +1,51 @@
+[
+  {
+    "name": "literalRatchet passes a file at its max",
+    "check": "literalRatchet",
+    "configs": {
+      "allowlist": "tests/fixtures/checkers/literals/allowlist.json"
+    },
+    "criteria": {},
+    "failing": []
+  },
+  {
+    "name": "literalRatchet reports a file that gains a literal over its max",
+    "check": "literalRatchet",
+    "configs": {
+      "allowlist": "tests/fixtures/checkers/literals/allowlist.json"
+    },
+    "patches": {
+      "allowlist": {
+        "files": {
+          "tests/fixtures/checkers/literals/listed/held.mjs": {
+            "max": 2
+          }
+        }
+      }
+    },
+    "criteria": {},
+    "failing": [
+      "tests/fixtures/checkers/literals/listed/held.mjs: 3 > 2"
+    ]
+  },
+  {
+    "name": "literalRatchet reports a new file with literals and no entry",
+    "check": "literalRatchet",
+    "configs": {
+      "allowlist": "tests/fixtures/checkers/literals/allowlist.json"
+    },
+    "patches": {
+      "allowlist": {
+        "scan": {
+          "extraFiles": [
+            "tests/fixtures/checkers/literals/new/added.mjs"
+          ]
+        }
+      }
+    },
+    "criteria": {},
+    "failing": [
+      "tests/fixtures/checkers/literals/new/added.mjs: 2 > 0"
+    ]
+  }
+]

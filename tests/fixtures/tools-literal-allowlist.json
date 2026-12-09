@@ -1,0 +1,7574 @@
+{
+  "$note": "Literal count caps for the tools and the tests (the literalRatchet suite in tests/registry.json, core lane). A shrink-only baseline: a file may hold no more literals than its max, and a new file may hold none. Move values and words to JSON; never raise. Regenerate with: npm run literals:register-tools.",
+  "scan": {
+    "$note": "Same counting rules as the game allowlist. Score Studio's own folder is held by tests/fixtures/score-studio-literal-allowlist.json, so it is excluded here. `exclude` also drops installed packages, scratch output and the frozen attic.",
+    "roots": [
+      "tools",
+      "tests"
+    ],
+    "extraFiles": [],
+    "extension": [
+      ".js",
+      ".mjs",
+      ".cjs"
+    ],
+    "ignoredNumbers": [
+      0,
+      1,
+      -1
+    ],
+    "countEmptyStrings": false,
+    "unlistedMax": 0,
+    "exclude": [
+      "tools/score-studio/studio/**",
+      "tools/score-studio/studio.js",
+      "tools/attic/**",
+      "**/node_modules/**",
+      "**/scratch/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/*.generated.js"
+    ]
+  },
+  "files": {
+    "tests/a3-lean-retune.test.mjs": {
+      "max": 56
+    },
+    "tests/a4-hand-rules.test.mjs": {
+      "max": 70
+    },
+    "tests/ability-card-identity.test.mjs": {
+      "max": 71
+    },
+    "tests/ability-combat-entry.test.mjs": {
+      "max": 20
+    },
+    "tests/ability-riders.test.mjs": {
+      "max": 282
+    },
+    "tests/accuracy-fixture.test.mjs": {
+      "max": 27
+    },
+    "tests/accuracyFixture.mjs": {
+      "max": 8
+    },
+    "tests/act-change-flask-refill.test.mjs": {
+      "max": 20
+    },
+    "tests/act-route.test.mjs": {
+      "max": 50
+    },
+    "tests/action-costs-cards.test.mjs": {
+      "max": 104
+    },
+    "tests/action-costs-formula.test.mjs": {
+      "max": 414
+    },
+    "tests/action-costs-table.test.mjs": {
+      "max": 72
+    },
+    "tests/action-costs-weights-doc.test.mjs": {
+      "max": 80
+    },
+    "tests/action-timeline.test.mjs": {
+      "max": 288
+    },
+    "tests/actionAnimation.test.mjs": {
+      "max": 68
+    },
+    "tests/actionTimeline.recoverybound.test.mjs": {
+      "max": 112
+    },
+    "tests/advanced-config.test.mjs": {
+      "max": 605
+    },
+    "tests/advanced-settings-groups.test.mjs": {
+      "max": 219
+    },
+    "tests/alternative-art-retry.test.mjs": {
+      "max": 147
+    },
+    "tests/alternative-art.test.mjs": {
+      "max": 120
+    },
+    "tests/alternative-aura-renderer.test.mjs": {
+      "max": 246
+    },
+    "tests/alternative-backdrop-floor.test.mjs": {
+      "max": 53
+    },
+    "tests/alternative-backdrop-zoom.test.mjs": {
+      "max": 70
+    },
+    "tests/alternative-branches.test.mjs": {
+      "max": 408
+    },
+    "tests/alternative-card-animation.test.mjs": {
+      "max": 134
+    },
+    "tests/alternative-card-stage.test.mjs": {
+      "max": 315
+    },
+    "tests/alternative-composition.test.mjs": {
+      "max": 421
+    },
+    "tests/alternative-formation.test.mjs": {
+      "max": 612
+    },
+    "tests/alternative-scene-quality.test.mjs": {
+      "max": 75
+    },
+    "tests/alternative-selected-stances.test.mjs": {
+      "max": 77
+    },
+    "tests/alternative-stance-stage.test.mjs": {
+      "max": 51
+    },
+    "tests/alternative-stances.test.mjs": {
+      "max": 117
+    },
+    "tests/animation-pace-cap.test.mjs": {
+      "max": 27
+    },
+    "tests/armament-combat-kits.test.mjs": {
+      "max": 75
+    },
+    "tests/armament-reward.test.mjs": {
+      "max": 119
+    },
+    "tests/armament-roll-once.test.mjs": {
+      "max": 13
+    },
+    "tests/armamentTrading.test.mjs": {
+      "max": 22
+    },
+    "tests/armour-card-text.test.mjs": {
+      "max": 24
+    },
+    "tests/armoury-character-spacing.test.mjs": {
+      "max": 17
+    },
+    "tests/armoury-class-card.test.mjs": {
+      "max": 24
+    },
+    "tests/armoury-compact-compare.browser.mjs": {
+      "max": 207
+    },
+    "tests/armoury-compact-layout.test.mjs": {
+      "max": 22
+    },
+    "tests/armoury-deck-tab-rest-only.test.mjs": {
+      "max": 47
+    },
+    "tests/armoury-equip-back.test.mjs": {
+      "max": 54
+    },
+    "tests/armoury-inventory-model.test.mjs": {
+      "max": 28
+    },
+    "tests/armoury-memory.test.mjs": {
+      "max": 52
+    },
+    "tests/armoury-modal-flows.browser.mjs": {
+      "max": 182
+    },
+    "tests/armoury-stats-model.test.mjs": {
+      "max": 22
+    },
+    "tests/art-authoring.test.mjs": {
+      "max": 71
+    },
+    "tests/art-bounds.test.mjs": {
+      "max": 24
+    },
+    "tests/art-discovery-workflow.test.mjs": {
+      "max": 55
+    },
+    "tests/art-intake.test.mjs": {
+      "max": 150
+    },
+    "tests/art-manifest.test.mjs": {
+      "max": 240
+    },
+    "tests/art-migrate-trigger.test.mjs": {
+      "max": 380
+    },
+    "tests/art-relocation-regressions.test.mjs": {
+      "max": 98
+    },
+    "tests/art-resolution-policy.test.mjs": {
+      "max": 104
+    },
+    "tests/art-restore.test.mjs": {
+      "max": 50
+    },
+    "tests/art-source.test.mjs": {
+      "max": 239
+    },
+    "tests/art-tier.test.mjs": {
+      "max": 174
+    },
+    "tests/ashen-blight.test.mjs": {
+      "max": 183
+    },
+    "tests/asset-catalog.test.mjs": {
+      "max": 45
+    },
+    "tests/asset-css.test.mjs": {
+      "max": 61
+    },
+    "tests/asset-pack.test.mjs": {
+      "max": 427
+    },
+    "tests/asset-packs.test.mjs": {
+      "max": 563
+    },
+    "tests/assetmap-tiers.test.mjs": {
+      "max": 20
+    },
+    "tests/attack-card-damage.test.mjs": {
+      "max": 120
+    },
+    "tests/attack-sources.test.mjs": {
+      "max": 58
+    },
+    "tests/attribute-point-preview.test.mjs": {
+      "max": 204
+    },
+    "tests/authored-map.test.mjs": {
+      "max": 8
+    },
+    "tests/auto-balance-generator.test.mjs": {
+      "max": 308
+    },
+    "tests/auto-combat-policy.test.mjs": {
+      "max": 105
+    },
+    "tests/auto-reaction-policy.test.mjs": {
+      "max": 136
+    },
+    "tests/auto-reaction-stack-intent.test.mjs": {
+      "max": 82
+    },
+    "tests/automatic-counter-forecast.test.mjs": {
+      "max": 58
+    },
+    "tests/backdrop-floor-match.test.mjs": {
+      "max": 36
+    },
+    "tests/backdrop-horizon.test.mjs": {
+      "max": 64
+    },
+    "tests/balance-doc.test.mjs": {
+      "max": 12
+    },
+    "tests/balance-intent.test.mjs": {
+      "max": 27
+    },
+    "tests/balance-runs-check.test.mjs": {
+      "max": 40
+    },
+    "tests/balance-stats-2026-11-17.test.mjs": {
+      "max": 305
+    },
+    "tests/bands-force.test.mjs": {
+      "max": 34
+    },
+    "tests/bands-formation.test.mjs": {
+      "max": 48
+    },
+    "tests/bands-intent-honest.test.mjs": {
+      "max": 112
+    },
+    "tests/bands-push-keeps-advance.test.mjs": {
+      "max": 23
+    },
+    "tests/bands-push-row.test.mjs": {
+      "max": 12
+    },
+    "tests/bands-retreat-hold.test.mjs": {
+      "max": 148
+    },
+    "tests/bands-retreat-rows.test.mjs": {
+      "max": 29
+    },
+    "tests/bands-retreat.test.mjs": {
+      "max": 79
+    },
+    "tests/bands-rows.test.mjs": {
+      "max": 167
+    },
+    "tests/bands-rules.test.mjs": {
+      "max": 7
+    },
+    "tests/bands-save.test.mjs": {
+      "max": 21
+    },
+    "tests/bands-spells.test.mjs": {
+      "max": 46
+    },
+    "tests/bands-swap.test.mjs": {
+      "max": 46
+    },
+    "tests/barrier-bonus-snapshot.test.mjs": {
+      "max": 34
+    },
+    "tests/base-card-pack-source.test.mjs": {
+      "max": 27
+    },
+    "tests/base-card-pack.test.mjs": {
+      "max": 156
+    },
+    "tests/base-status-integration.test.mjs": {
+      "max": 108
+    },
+    "tests/battlefield-hud-track-settle.test.mjs": {
+      "max": 34
+    },
+    "tests/battlefield-layout.browser.mjs": {
+      "max": 133
+    },
+    "tests/battlefield-resting-stance.test.mjs": {
+      "max": 92
+    },
+    "tests/battlefield-selection-geometry.test.mjs": {
+      "max": 59
+    },
+    "tests/battlefield-stage-threads.test.mjs": {
+      "max": 17
+    },
+    "tests/beat-order-sound.test.mjs": {
+      "max": 66
+    },
+    "tests/beat-order.test.mjs": {
+      "max": 512
+    },
+    "tests/blacksmith-in-place.test.mjs": {
+      "max": 32
+    },
+    "tests/blacksmith-strings.test.mjs": {
+      "max": 43
+    },
+    "tests/blacksmith-visit-prices.test.mjs": {
+      "max": 10
+    },
+    "tests/blacksmith-what-changed.test.mjs": {
+      "max": 44
+    },
+    "tests/block-per-card-retune.test.mjs": {
+      "max": 126
+    },
+    "tests/block-presentation.test.mjs": {
+      "max": 36
+    },
+    "tests/blur-shadow-switches.test.mjs": {
+      "max": 51
+    },
+    "tests/book-art.test.mjs": {
+      "max": 16
+    },
+    "tests/book-learning.test.mjs": {
+      "max": 111
+    },
+    "tests/boot-art.test.mjs": {
+      "max": 460
+    },
+    "tests/boot-splash.test.mjs": {
+      "max": 21
+    },
+    "tests/boss-relic-choice.test.mjs": {
+      "max": 167
+    },
+    "tests/boss-tiers.test.mjs": {
+      "max": 107
+    },
+    "tests/bossDestinationLabels.test.mjs": {
+      "max": 21
+    },
+    "tests/bow-animation.test.mjs": {
+      "max": 40
+    },
+    "tests/branchingBosses.test.mjs": {
+      "max": 67
+    },
+    "tests/broken-plan-forecast.test.mjs": {
+      "max": 41
+    },
+    "tests/browser-launch-floor.test.mjs": {
+      "max": 51
+    },
+    "tests/browser-serve.test.mjs": {
+      "max": 45
+    },
+    "tests/buff-feedback.test.mjs": {
+      "max": 187
+    },
+    "tests/build-game.test.mjs": {
+      "max": 275
+    },
+    "tests/build-identity.test.mjs": {
+      "max": 11
+    },
+    "tests/build-lock.test.mjs": {
+      "max": 361
+    },
+    "tests/build-source-literal.test.mjs": {
+      "max": 6
+    },
+    "tests/build-stamp.test.mjs": {
+      "max": 575
+    },
+    "tests/build-steps.test.mjs": {
+      "max": 48
+    },
+    "tests/buildversion-schema-versions.test.mjs": {
+      "max": 122
+    },
+    "tests/buildversion-shard.test.mjs": {
+      "max": 22
+    },
+    "tests/bundle-dynamic-import.test.mjs": {
+      "max": 207
+    },
+    "tests/bundled-model-entrypoints.test.mjs": {
+      "max": 26
+    },
+    "tests/candidate-state-shared-profile.test.mjs": {
+      "max": 15
+    },
+    "tests/cantrip-basic-no-mana.test.mjs": {
+      "max": 30
+    },
+    "tests/capture-config-baseline.mjs": {
+      "max": 354
+    },
+    "tests/card-actions.test.mjs": {
+      "max": 56
+    },
+    "tests/card-animation-parity.test.mjs": {
+      "max": 83
+    },
+    "tests/card-appearance.test.mjs": {
+      "max": 22
+    },
+    "tests/card-appearances.test.mjs": {
+      "max": 14
+    },
+    "tests/card-art-builder.test.mjs": {
+      "max": 188
+    },
+    "tests/card-art-composition.test.mjs": {
+      "max": 198
+    },
+    "tests/card-art-layer-transforms.test.mjs": {
+      "max": 16
+    },
+    "tests/card-art-overrides.test.mjs": {
+      "max": 45
+    },
+    "tests/card-art-rendering.test.mjs": {
+      "max": 73
+    },
+    "tests/card-art-review-url.test.mjs": {
+      "max": 30
+    },
+    "tests/card-art-shipped-unchanged.test.mjs": {
+      "max": 9
+    },
+    "tests/card-art-studio-actions.test.mjs": {
+      "max": 16
+    },
+    "tests/card-art-style.test.mjs": {
+      "max": 18
+    },
+    "tests/card-artwork.test.mjs": {
+      "max": 76
+    },
+    "tests/card-blight-bloom.test.mjs": {
+      "max": 42
+    },
+    "tests/card-bonus-tags.test.mjs": {
+      "max": 194
+    },
+    "tests/card-choice-mode-cost-ui.test.mjs": {
+      "max": 69
+    },
+    "tests/card-classification.test.mjs": {
+      "max": 79
+    },
+    "tests/card-copy-pick-opens.test.mjs": {
+      "max": 11
+    },
+    "tests/card-copy-rank-price.test.mjs": {
+      "max": 74
+    },
+    "tests/card-core-status-details.test.mjs": {
+      "max": 170
+    },
+    "tests/card-cost-balance.test.mjs": {
+      "max": 103
+    },
+    "tests/card-cost-fastpath.test.mjs": {
+      "max": 87
+    },
+    "tests/card-definition-parity.test.mjs": {
+      "max": 24
+    },
+    "tests/card-door-stack.test.mjs": {
+      "max": 48
+    },
+    "tests/card-drawbacks.test.mjs": {
+      "max": 104
+    },
+    "tests/card-face-colours-2026-11-18.test.mjs": {
+      "max": 407
+    },
+    "tests/card-face-fitter.test.mjs": {
+      "max": 93
+    },
+    "tests/card-face-ink-contrast.test.mjs": {
+      "max": 34
+    },
+    "tests/card-face-lines.browser.mjs": {
+      "max": 73
+    },
+    "tests/card-face-observer.test.mjs": {
+      "max": 7
+    },
+    "tests/card-face-projection.test.mjs": {
+      "max": 251
+    },
+    "tests/card-face-roomy.browser.mjs": {
+      "max": 91
+    },
+    "tests/card-face-summaries.browser.mjs": {
+      "max": 48
+    },
+    "tests/card-face-summaries.test.mjs": {
+      "max": 262
+    },
+    "tests/card-face-takeover.test.mjs": {
+      "max": 53
+    },
+    "tests/card-face-text.test.mjs": {
+      "max": 168
+    },
+    "tests/card-face-trait-symbols.test.mjs": {
+      "max": 10
+    },
+    "tests/card-face-wiring.test.mjs": {
+      "max": 68
+    },
+    "tests/card-gain-status-name.test.mjs": {
+      "max": 22
+    },
+    "tests/card-generator.test.mjs": {
+      "max": 250
+    },
+    "tests/card-hold-read-after-card-hold.test.mjs": {
+      "max": 56
+    },
+    "tests/card-hotkeys.test.mjs": {
+      "max": 78
+    },
+    "tests/card-icon-rail.test.mjs": {
+      "max": 51
+    },
+    "tests/card-icons-studio-model.test.mjs": {
+      "max": 21
+    },
+    "tests/card-inspection-context-actions.test.mjs": {
+      "max": 28
+    },
+    "tests/card-inspection-rebuild.test.mjs": {
+      "max": 23
+    },
+    "tests/card-layout-document.test.mjs": {
+      "max": 56
+    },
+    "tests/card-limits-keywords.test.mjs": {
+      "max": 8
+    },
+    "tests/card-limits.test.mjs": {
+      "max": 22
+    },
+    "tests/card-lore.test.mjs": {
+      "max": 43
+    },
+    "tests/card-mana-policy.test.mjs": {
+      "max": 35
+    },
+    "tests/card-mechanical-projection.test.mjs": {
+      "max": 74
+    },
+    "tests/card-modal-fit.browser.mjs": {
+      "max": 37
+    },
+    "tests/card-modal-tags.test.mjs": {
+      "max": 62
+    },
+    "tests/card-no-inspect-text.test.mjs": {
+      "max": 41
+    },
+    "tests/card-object-ids.test.mjs": {
+      "max": 23
+    },
+    "tests/card-option-summary.test.mjs": {
+      "max": 375
+    },
+    "tests/card-plain-text.test.mjs": {
+      "max": 13
+    },
+    "tests/card-pool-plan.test.mjs": {
+      "max": 231
+    },
+    "tests/card-pool-tag-rules.test.mjs": {
+      "max": 8
+    },
+    "tests/card-presentation-levels.test.mjs": {
+      "max": 119
+    },
+    "tests/card-projection-speed-parity.test.mjs": {
+      "max": 23
+    },
+    "tests/card-rank-up.test.mjs": {
+      "max": 89
+    },
+    "tests/card-rank.test.mjs": {
+      "max": 249
+    },
+    "tests/card-rarity-costs.test.mjs": {
+      "max": 68
+    },
+    "tests/card-rating-values-schema.test.mjs": {
+      "max": 38
+    },
+    "tests/card-removal-flick.test.mjs": {
+      "max": 34
+    },
+    "tests/card-removal-to-relic.test.mjs": {
+      "max": 38
+    },
+    "tests/card-reward-schedule.test.mjs": {
+      "max": 252
+    },
+    "tests/card-rules-fit-box.test.mjs": {
+      "max": 35
+    },
+    "tests/card-sale-value.test.mjs": {
+      "max": 64
+    },
+    "tests/card-selection-face-reuse.test.mjs": {
+      "max": 65
+    },
+    "tests/card-selection-store.test.mjs": {
+      "max": 76
+    },
+    "tests/card-shelf.test.mjs": {
+      "max": 128
+    },
+    "tests/card-size-tuning.test.mjs": {
+      "max": 105
+    },
+    "tests/card-stat-modifiers.test.mjs": {
+      "max": 205
+    },
+    "tests/card-status-details.test.mjs": {
+      "max": 42
+    },
+    "tests/card-status-symbols.test.mjs": {
+      "max": 126
+    },
+    "tests/card-studio-parity.test.mjs": {
+      "max": 18
+    },
+    "tests/card-surface-consistency.test.mjs": {
+      "max": 23
+    },
+    "tests/card-tag-explanation.test.mjs": {
+      "max": 13
+    },
+    "tests/card-tag-rail.test.mjs": {
+      "max": 205
+    },
+    "tests/card-target-preview-cost.test.mjs": {
+      "max": 76
+    },
+    "tests/card-tooltip-every-card.test.mjs": {
+      "max": 3
+    },
+    "tests/card-tooltip-inert-css.test.mjs": {
+      "max": 18
+    },
+    "tests/card-trigger-face.test.mjs": {
+      "max": 30
+    },
+    "tests/card-trigger-range-envelope.test.mjs": {
+      "max": 58
+    },
+    "tests/card-triggers-engine.test.mjs": {
+      "max": 125
+    },
+    "tests/card-triggers-score.test.mjs": {
+      "max": 25
+    },
+    "tests/card-triggers-text.test.mjs": {
+      "max": 13
+    },
+    "tests/card-triggers-validate.test.mjs": {
+      "max": 67
+    },
+    "tests/card-two-beats.test.mjs": {
+      "max": 42
+    },
+    "tests/card-type-footer.test.mjs": {
+      "max": 5
+    },
+    "tests/card-type-migration.test.mjs": {
+      "max": 16
+    },
+    "tests/card-upgrade-batch-operation.test.mjs": {
+      "max": 71
+    },
+    "tests/card-upgrade-choice-cap.test.mjs": {
+      "max": 8
+    },
+    "tests/card-upgrade-intrinsic-damage.test.mjs": {
+      "max": 86
+    },
+    "tests/card-upgrade-mechanical-ceilings.test.mjs": {
+      "max": 65
+    },
+    "tests/card-upgrade-mechanics-offers.test.mjs": {
+      "max": 16
+    },
+    "tests/card-upgrade-picker-look.test.mjs": {
+      "max": 40
+    },
+    "tests/card-upgrade-picker-model.test.mjs": {
+      "max": 401
+    },
+    "tests/card-upgrade-plan-preparation.test.mjs": {
+      "max": 208
+    },
+    "tests/card-upgrade-probe.test.mjs": {
+      "max": 109
+    },
+    "tests/card-upgrade-ramp-compare.test.mjs": {
+      "max": 27
+    },
+    "tests/card-upgrade-rarity-options.test.mjs": {
+      "max": 334
+    },
+    "tests/card-upgrade-rows-owned.test.mjs": {
+      "max": 14
+    },
+    "tests/card-value-tag-index.test.mjs": {
+      "max": 115
+    },
+    "tests/card-zones.test.mjs": {
+      "max": 288
+    },
+    "tests/caster-reward-rarity.test.mjs": {
+      "max": 96
+    },
+    "tests/catalog-json.test.mjs": {
+      "max": 63
+    },
+    "tests/cause-tracking-combat.test.mjs": {
+      "max": 76
+    },
+    "tests/cause-tracking-determinism.test.mjs": {
+      "max": 19
+    },
+    "tests/cause-tracking-reaction.test.mjs": {
+      "max": 9
+    },
+    "tests/cause-tracking-records.test.mjs": {
+      "max": 35
+    },
+    "tests/channel-weight-legacy.test.mjs": {
+      "max": 12
+    },
+    "tests/character-progression.test.mjs": {
+      "max": 78
+    },
+    "tests/character-replay-coverage.test.mjs": {
+      "max": 15
+    },
+    "tests/character-replay.test.mjs": {
+      "max": 2
+    },
+    "tests/character-sheet.test.mjs": {
+      "max": 121
+    },
+    "tests/character-sheets.test.mjs": {
+      "max": 193
+    },
+    "tests/charged-cost-equivalence.test.mjs": {
+      "max": 7
+    },
+    "tests/charged-cost-field.test.mjs": {
+      "max": 35
+    },
+    "tests/charged-targeting.test.mjs": {
+      "max": 11
+    },
+    "tests/charging-intent.test.mjs": {
+      "max": 86
+    },
+    "tests/check-feature-pages.test.mjs": {
+      "max": 211
+    },
+    "tests/check-order-pending.test.mjs": {
+      "max": 58
+    },
+    "tests/checker-parity.test.mjs": {
+      "max": 4
+    },
+    "tests/checker-runner.test.mjs": {
+      "max": 16
+    },
+    "tests/checker-templates.test.mjs": {
+      "max": 12
+    },
+    "tests/checkers/cardLimitsRespected.mjs": {
+      "max": 4
+    },
+    "tests/checkers/cardsMatchJson.mjs": {
+      "max": 8
+    },
+    "tests/checkers/contentFilesValid.mjs": {
+      "max": 9
+    },
+    "tests/checkers/enemiesMatchJson.mjs": {
+      "max": 13
+    },
+    "tests/checkers/enemyFight.mjs": {
+      "max": 1
+    },
+    "tests/checkers/enemyJsonNumbers.mjs": {
+      "max": 4
+    },
+    "tests/checkers/enemySheetRow.mjs": {
+      "max": 6
+    },
+    "tests/checkers/fightsFinish.mjs": {
+      "max": 25
+    },
+    "tests/checkers/generatedFilesCurrent.mjs": {
+      "max": 3
+    },
+    "tests/checkers/headlessFight.mjs": {
+      "max": 6
+    },
+    "tests/checkers/load.mjs": {
+      "max": 13
+    },
+    "tests/checkers/mapsRespectRoutes.mjs": {
+      "max": 39
+    },
+    "tests/checkers/probes/derive.mjs": {
+      "max": 3
+    },
+    "tests/checkers/probes/index.mjs": {
+      "max": 4
+    },
+    "tests/checkers/probes/json.mjs": {
+      "max": 7
+    },
+    "tests/checkers/rewardsRespectPools.mjs": {
+      "max": 26
+    },
+    "tests/checkers/settingsDefaultsMatchJson.mjs": {
+      "max": 8
+    },
+    "tests/checkers/shadows.mjs": {
+      "max": 5
+    },
+    "tests/checkers/startingDecksMatchJson.mjs": {
+      "max": 16
+    },
+    "tests/checkers/statusesMatchJson.mjs": {
+      "max": 21
+    },
+    "tests/checkers/studioCostsMatchFight.mjs": {
+      "max": 11
+    },
+    "tests/checkers/suiteRules.mjs": {
+      "max": 14
+    },
+    "tests/checkers/suites.mjs": {
+      "max": 34
+    },
+    "tests/checkers/templateRules.mjs": {
+      "max": 18
+    },
+    "tests/checkers/templates/commandSucceeds.mjs": {
+      "max": 2
+    },
+    "tests/checkers/templates/everyHas.mjs": {
+      "max": 6
+    },
+    "tests/checkers/templates/itemsObeyRule.mjs": {
+      "max": 4
+    },
+    "tests/checkers/templates/runEndsWithin.mjs": {
+      "max": 7
+    },
+    "tests/checkers/templates/templateKit.mjs": {
+      "max": 11
+    },
+    "tests/checkers/templates/valuesMatch.mjs": {
+      "max": 11
+    },
+    "tests/checkers/testsNameNoCards.mjs": {
+      "max": 23
+    },
+    "tests/checkers/textKeysResolve.mjs": {
+      "max": 26
+    },
+    "tests/checkers/toolsIndexed.mjs": {
+      "max": 25
+    },
+    "tests/choice-modal.test.mjs": {
+      "max": 93
+    },
+    "tests/choice-mode-cost-growth.test.mjs": {
+      "max": 146
+    },
+    "tests/ci-stage-placement.test.mjs": {
+      "max": 33
+    },
+    "tests/class-book-rewards.test.mjs": {
+      "max": 50
+    },
+    "tests/class-level-bonus.test.mjs": {
+      "max": 136
+    },
+    "tests/class-pools-and-branching.test.mjs": {
+      "max": 20
+    },
+    "tests/class-smash-animations.test.mjs": {
+      "max": 76
+    },
+    "tests/class-smash-export.test.mjs": {
+      "max": 26
+    },
+    "tests/class-smash-qa-notices.test.mjs": {
+      "max": 26
+    },
+    "tests/class-sprite-combat-presentation.test.mjs": {
+      "max": 50
+    },
+    "tests/class-tree-breadth.test.mjs": {
+      "max": 55
+    },
+    "tests/click-impact-card.test.mjs": {
+      "max": 31
+    },
+    "tests/click-impact-rounds.test.mjs": {
+      "max": 92
+    },
+    "tests/click-impact-stages.test.mjs": {
+      "max": 93
+    },
+    "tests/click-impact.test.mjs": {
+      "max": 69
+    },
+    "tests/closedsets.test.mjs": {
+      "max": 36
+    },
+    "tests/code-index.test.mjs": {
+      "max": 145
+    },
+    "tests/codex-equipment-mana-compat.test.mjs": {
+      "max": 7
+    },
+    "tests/codex-smash-pricing.test.mjs": {
+      "max": 40
+    },
+    "tests/collect-feature-previews.test.mjs": {
+      "max": 106
+    },
+    "tests/combat-action-identity.test.mjs": {
+      "max": 88
+    },
+    "tests/combat-always-on.test.mjs": {
+      "max": 103
+    },
+    "tests/combat-armed-target-quote.test.mjs": {
+      "max": 5
+    },
+    "tests/combat-attached-hand-envelope.test.mjs": {
+      "max": 344
+    },
+    "tests/combat-audit-card-condition-contracts.test.mjs": {
+      "max": 85
+    },
+    "tests/combat-audit-card-effect-contracts.test.mjs": {
+      "max": 39
+    },
+    "tests/combat-audit-cards.test.mjs": {
+      "max": 110
+    },
+    "tests/combat-audit-conditional-family-contracts.test.mjs": {
+      "max": 58
+    },
+    "tests/combat-audit-configuration-boundary.test.mjs": {
+      "max": 62
+    },
+    "tests/combat-audit-hosted-preview.test.mjs": {
+      "max": 64
+    },
+    "tests/combat-audit-relic-enemy.test.mjs": {
+      "max": 147
+    },
+    "tests/combat-audit-runtime.test.mjs": {
+      "max": 44
+    },
+    "tests/combat-auto-toggle.browser.mjs": {
+      "max": 62
+    },
+    "tests/combat-backdrop-fixed.browser.mjs": {
+      "max": 119
+    },
+    "tests/combat-backdrop-fixed.test.mjs": {
+      "max": 154
+    },
+    "tests/combat-beat-repaint-coalesce.test.mjs": {
+      "max": 44
+    },
+    "tests/combat-body-model.test.mjs": {
+      "max": 76
+    },
+    "tests/combat-body-mutation.test.mjs": {
+      "max": 47
+    },
+    "tests/combat-break-interrupt.test.mjs": {
+      "max": 72
+    },
+    "tests/combat-bundled-enemy-reactions.test.mjs": {
+      "max": 60
+    },
+    "tests/combat-bundled-trait-guard.test.mjs": {
+      "max": 86
+    },
+    "tests/combat-busy-diagnostic.test.mjs": {
+      "max": 27
+    },
+    "tests/combat-callouts.test.mjs": {
+      "max": 428
+    },
+    "tests/combat-canvas-units.test.mjs": {
+      "max": 102
+    },
+    "tests/combat-card-damage-labels.test.mjs": {
+      "max": 94
+    },
+    "tests/combat-card-equipment-ui.test.mjs": {
+      "max": 148
+    },
+    "tests/combat-card-hit-preview.test.mjs": {
+      "max": 56
+    },
+    "tests/combat-card-hold-targeting.test.mjs": {
+      "max": 27
+    },
+    "tests/combat-card-leaves-hand-first.test.mjs": {
+      "max": 81
+    },
+    "tests/combat-card-presentation.test.mjs": {
+      "max": 101
+    },
+    "tests/combat-card-profile.test.mjs": {
+      "max": 168
+    },
+    "tests/combat-card-targets.test.mjs": {
+      "max": 123
+    },
+    "tests/combat-card-trait-math.test.mjs": {
+      "max": 35
+    },
+    "tests/combat-card-traits.test.mjs": {
+      "max": 78
+    },
+    "tests/combat-composition.test.mjs": {
+      "max": 161
+    },
+    "tests/combat-contact-sequence.test.mjs": {
+      "max": 362
+    },
+    "tests/combat-context-label.test.mjs": {
+      "max": 46
+    },
+    "tests/combat-counter-animation.test.mjs": {
+      "max": 90
+    },
+    "tests/combat-counter-defense.test.mjs": {
+      "max": 43
+    },
+    "tests/combat-counter-queue.test.mjs": {
+      "max": 88
+    },
+    "tests/combat-counter-targeting.test.mjs": {
+      "max": 46
+    },
+    "tests/combat-counterstrike.test.mjs": {
+      "max": 163
+    },
+    "tests/combat-damage-split.test.mjs": {
+      "max": 718
+    },
+    "tests/combat-deck-host.test.mjs": {
+      "max": 18
+    },
+    "tests/combat-default-weapons.test.mjs": {
+      "max": 93
+    },
+    "tests/combat-desktop-bands.test.mjs": {
+      "max": 89
+    },
+    "tests/combat-desktop-header.test.mjs": {
+      "max": 29
+    },
+    "tests/combat-desktop-hud.test.mjs": {
+      "max": 72
+    },
+    "tests/combat-desktop-proportions.test.mjs": {
+      "max": 53
+    },
+    "tests/combat-disarms-when-selection-clears.test.mjs": {
+      "max": 70
+    },
+    "tests/combat-display-receipts.test.mjs": {
+      "max": 36
+    },
+    "tests/combat-draw-keeps-hand.test.mjs": {
+      "max": 54
+    },
+    "tests/combat-enemy-reaction-playback.test.mjs": {
+      "max": 17
+    },
+    "tests/combat-enemy-reactions.test.mjs": {
+      "max": 385
+    },
+    "tests/combat-enemy-slot-key-intent.test.mjs": {
+      "max": 12
+    },
+    "tests/combat-engagement.test.mjs": {
+      "max": 54
+    },
+    "tests/combat-expansion-actions.test.mjs": {
+      "max": 484
+    },
+    "tests/combat-expansion-blight-gauges.test.mjs": {
+      "max": 91
+    },
+    "tests/combat-expansion-bot.test.mjs": {
+      "max": 3
+    },
+    "tests/combat-expansion-charges.test.mjs": {
+      "max": 64
+    },
+    "tests/combat-expansion-conditions.test.mjs": {
+      "max": 43
+    },
+    "tests/combat-expansion-counter-save.test.mjs": {
+      "max": 17
+    },
+    "tests/combat-expansion-entry-reload.test.mjs": {
+      "max": 61
+    },
+    "tests/combat-expansion-equipment.test.mjs": {
+      "max": 67
+    },
+    "tests/combat-expansion-martial.test.mjs": {
+      "max": 246
+    },
+    "tests/combat-expansion-protection.test.mjs": {
+      "max": 65
+    },
+    "tests/combat-expansion-reach.test.mjs": {
+      "max": 80
+    },
+    "tests/combat-expansion-save.test.mjs": {
+      "max": 130
+    },
+    "tests/combat-expansion-spells.test.mjs": {
+      "max": 91
+    },
+    "tests/combat-expansion-tactics.test.mjs": {
+      "max": 343
+    },
+    "tests/combat-expansion-targeting.test.mjs": {
+      "max": 76
+    },
+    "tests/combat-fade-order.test.mjs": {
+      "max": 70
+    },
+    "tests/combat-feel.test.mjs": {
+      "max": 435
+    },
+    "tests/combat-feet-in-cell.browser.mjs": {
+      "max": 107
+    },
+    "tests/combat-finish-render-fields.browser.mjs": {
+      "max": 79
+    },
+    "tests/combat-floor-shadow-width.test.mjs": {
+      "max": 34
+    },
+    "tests/combat-formation.test.mjs": {
+      "max": 105
+    },
+    "tests/combat-frame-action-retention.test.mjs": {
+      "max": 54
+    },
+    "tests/combat-frame-reach.test.mjs": {
+      "max": 9
+    },
+    "tests/combat-geometry-batch.test.mjs": {
+      "max": 22
+    },
+    "tests/combat-header-row.test.mjs": {
+      "max": 35
+    },
+    "tests/combat-health-badge-order.test.mjs": {
+      "max": 134
+    },
+    "tests/combat-health-badges-below-bar.test.mjs": {
+      "max": 9
+    },
+    "tests/combat-health-guard.test.mjs": {
+      "max": 59
+    },
+    "tests/combat-health-stance.test.mjs": {
+      "max": 27
+    },
+    "tests/combat-health.test.mjs": {
+      "max": 196
+    },
+    "tests/combat-held-kind-intent.test.mjs": {
+      "max": 156
+    },
+    "tests/combat-hit-chance-refresh.test.mjs": {
+      "max": 140
+    },
+    "tests/combat-hud-band.test.mjs": {
+      "max": 34
+    },
+    "tests/combat-hud-hitbox.browser.mjs": {
+      "max": 93
+    },
+    "tests/combat-hud-rack-layer.browser.mjs": {
+      "max": 44
+    },
+    "tests/combat-hud-static.browser.mjs": {
+      "max": 281
+    },
+    "tests/combat-idle-background.test.mjs": {
+      "max": 33
+    },
+    "tests/combat-idle-core-ownership.test.mjs": {
+      "max": 196
+    },
+    "tests/combat-impact-flux.test.mjs": {
+      "max": 237
+    },
+    "tests/combat-inspect-placement.test.mjs": {
+      "max": 10
+    },
+    "tests/combat-inspect-visibility.test.mjs": {
+      "max": 64
+    },
+    "tests/combat-inspection-unavailable-reason.test.mjs": {
+      "max": 142
+    },
+    "tests/combat-intent-catalog.test.mjs": {
+      "max": 38
+    },
+    "tests/combat-intent-hit-preview.test.mjs": {
+      "max": 72
+    },
+    "tests/combat-intent-overlap-fixture.test.mjs": {
+      "max": 49
+    },
+    "tests/combat-intent-presentation.test.mjs": {
+      "max": 24
+    },
+    "tests/combat-intent-projection.test.mjs": {
+      "max": 61
+    },
+    "tests/combat-intent-style.test.mjs": {
+      "max": 179
+    },
+    "tests/combat-intent-visibility.test.mjs": {
+      "max": 44
+    },
+    "tests/combat-layout-form-factor.test.mjs": {
+      "max": 57
+    },
+    "tests/combat-layout-freeze.test.mjs": {
+      "max": 56
+    },
+    "tests/combat-log-modal.test.mjs": {
+      "max": 126
+    },
+    "tests/combat-log-palette.test.mjs": {
+      "max": 50
+    },
+    "tests/combat-log-sources.test.mjs": {
+      "max": 374
+    },
+    "tests/combat-matchups-live.test.mjs": {
+      "max": 352
+    },
+    "tests/combat-matchups.test.mjs": {
+      "max": 233
+    },
+    "tests/combat-mechanics-guard-interaction.test.mjs": {
+      "max": 120
+    },
+    "tests/combat-mechanics-inheritance.test.mjs": {
+      "max": 248
+    },
+    "tests/combat-mechanics-protection.test.mjs": {
+      "max": 37
+    },
+    "tests/combat-mini-hud-layout.test.mjs": {
+      "max": 198
+    },
+    "tests/combat-multi-action.test.mjs": {
+      "max": 115
+    },
+    "tests/combat-native-refused-input.test.mjs": {
+      "max": 55
+    },
+    "tests/combat-one-tap-play.browser.mjs": {
+      "max": 135
+    },
+    "tests/combat-outcome-words.test.mjs": {
+      "max": 107
+    },
+    "tests/combat-overhead-anchor.test.mjs": {
+      "max": 1143
+    },
+    "tests/combat-phone-bands.test.mjs": {
+      "max": 36
+    },
+    "tests/combat-phone-geometry.test.mjs": {
+      "max": 42
+    },
+    "tests/combat-play-pays-first.test.mjs": {
+      "max": 83
+    },
+    "tests/combat-playback-owner.test.mjs": {
+      "max": 57
+    },
+    "tests/combat-player-hud-right.browser.mjs": {
+      "max": 39
+    },
+    "tests/combat-player-proxy-anchor.test.mjs": {
+      "max": 253
+    },
+    "tests/combat-power-lifecycle.test.mjs": {
+      "max": 35
+    },
+    "tests/combat-power.test.mjs": {
+      "max": 385
+    },
+    "tests/combat-preview-stance-parity.test.mjs": {
+      "max": 102
+    },
+    "tests/combat-range-action.test.mjs": {
+      "max": 113
+    },
+    "tests/combat-range-rank-playback.test.mjs": {
+      "max": 54
+    },
+    "tests/combat-range-rank.test.mjs": {
+      "max": 222
+    },
+    "tests/combat-ranges.test.mjs": {
+      "max": 145
+    },
+    "tests/combat-ratings.test.mjs": {
+      "max": 280
+    },
+    "tests/combat-reaction-feedback.test.mjs": {
+      "max": 327
+    },
+    "tests/combat-reaction-pending-preview-reuse.test.mjs": {
+      "max": 67
+    },
+    "tests/combat-reaction-rules-v2.test.mjs": {
+      "max": 51
+    },
+    "tests/combat-reaction-stack.test.mjs": {
+      "max": 312
+    },
+    "tests/combat-reactions.test.mjs": {
+      "max": 206
+    },
+    "tests/combat-readout-layer.test.mjs": {
+      "max": 45
+    },
+    "tests/combat-refused-play-reason.test.mjs": {
+      "max": 61
+    },
+    "tests/combat-render-geometry-order.test.mjs": {
+      "max": 168
+    },
+    "tests/combat-render-log-scaling.test.mjs": {
+      "max": 36
+    },
+    "tests/combat-restore-card-prices.test.mjs": {
+      "max": 56
+    },
+    "tests/combat-rounds-rng.test.mjs": {
+      "max": 46
+    },
+    "tests/combat-selected-action-intent.test.mjs": {
+      "max": 35
+    },
+    "tests/combat-selected-hud-reconciliation.test.mjs": {
+      "max": 47
+    },
+    "tests/combat-sigils.test.mjs": {
+      "max": 228
+    },
+    "tests/combat-smash-counter-order.test.mjs": {
+      "max": 69
+    },
+    "tests/combat-snapshot-malformed.test.mjs": {
+      "max": 87
+    },
+    "tests/combat-sprite-scale.test.mjs": {
+      "max": 292
+    },
+    "tests/combat-status-control.test.mjs": {
+      "max": 264
+    },
+    "tests/combat-status-presentation.test.mjs": {
+      "max": 50
+    },
+    "tests/combat-tactics-display.test.mjs": {
+      "max": 46
+    },
+    "tests/combat-tactics-snapshot.test.mjs": {
+      "max": 71
+    },
+    "tests/combat-tap-drag-cleanup.test.mjs": {
+      "max": 36
+    },
+    "tests/combat-target-hit-spacing.test.mjs": {
+      "max": 95
+    },
+    "tests/combat-target-layers.test.mjs": {
+      "max": 166
+    },
+    "tests/combat-targeting-model.test.mjs": {
+      "max": 48
+    },
+    "tests/combat-tool-options.test.mjs": {
+      "max": 16
+    },
+    "tests/combat-tools-corners.test.mjs": {
+      "max": 6
+    },
+    "tests/combat-tools-measure-cache.test.mjs": {
+      "max": 23
+    },
+    "tests/combat-tools.test.mjs": {
+      "max": 385
+    },
+    "tests/combat-touch-controls.test.mjs": {
+      "max": 57
+    },
+    "tests/combat-touch-inspect.test.mjs": {
+      "max": 21
+    },
+    "tests/combat-transaction-log-share.test.mjs": {
+      "max": 42
+    },
+    "tests/combat-upcast-cost-parity.test.mjs": {
+      "max": 143
+    },
+    "tests/combat-upcast-toggle-unlocks-on-refresh.test.mjs": {
+      "max": 15
+    },
+    "tests/combat-victory-hud-layout.test.mjs": {
+      "max": 19
+    },
+    "tests/combat-viewport-size.test.mjs": {
+      "max": 207
+    },
+    "tests/combat-ward-strip-badge.test.mjs": {
+      "max": 44
+    },
+    "tests/combatAnimation.test.mjs": {
+      "max": 169
+    },
+    "tests/combatAura.test.mjs": {
+      "max": 39
+    },
+    "tests/combatEffectIntegration.test.mjs": {
+      "max": 213
+    },
+    "tests/combatEffects.test.mjs": {
+      "max": 209
+    },
+    "tests/combatPose.test.mjs": {
+      "max": 98
+    },
+    "tests/combatant-slot-update.test.mjs": {
+      "max": 127
+    },
+    "tests/combatant-stat-rows.test.mjs": {
+      "max": 88
+    },
+    "tests/con-poise.test.mjs": {
+      "max": 95
+    },
+    "tests/conditional-card-play.test.mjs": {
+      "max": 238
+    },
+    "tests/conditional-cards.test.mjs": {
+      "max": 148
+    },
+    "tests/config-lifetimes.test.mjs": {
+      "max": 92
+    },
+    "tests/config-migration.test.mjs": {
+      "max": 73
+    },
+    "tests/configured-core-card-membership.test.mjs": {
+      "max": 31
+    },
+    "tests/configured-shop-transactions.test.mjs": {
+      "max": 136
+    },
+    "tests/confirm-only-destructive.test.mjs": {
+      "max": 85
+    },
+    "tests/confirmation-modal.test.mjs": {
+      "max": 91
+    },
+    "tests/console-log.test.mjs": {
+      "max": 96
+    },
+    "tests/console-viewer.test.mjs": {
+      "max": 24
+    },
+    "tests/content-authority.test.mjs": {
+      "max": 306
+    },
+    "tests/content-editor-accordion-layout.browser.mjs": {
+      "max": 55
+    },
+    "tests/content-editor-balance-impact.test.mjs": {
+      "max": 14
+    },
+    "tests/content-editor-card-limits.test.mjs": {
+      "max": 6
+    },
+    "tests/content-editor-check-worker.test.mjs": {
+      "max": 17
+    },
+    "tests/content-editor-config.test.mjs": {
+      "max": 23
+    },
+    "tests/content-editor-cost-rules.test.mjs": {
+      "max": 6
+    },
+    "tests/content-editor-counter-answers.test.mjs": {
+      "max": 16
+    },
+    "tests/content-editor-create.test.mjs": {
+      "max": 24
+    },
+    "tests/content-editor-design-choices.test.mjs": {
+      "max": 5
+    },
+    "tests/content-editor-fields.test.mjs": {
+      "max": 131
+    },
+    "tests/content-editor-folder-filter.test.mjs": {
+      "max": 69
+    },
+    "tests/content-editor-form-kit.test.mjs": {
+      "max": 35
+    },
+    "tests/content-editor-gate.test.mjs": {
+      "max": 17
+    },
+    "tests/content-editor-identity-conflicts.test.mjs": {
+      "max": 7
+    },
+    "tests/content-editor-inherited-field.test.mjs": {
+      "max": 22
+    },
+    "tests/content-editor-latest-load.test.mjs": {
+      "max": 2
+    },
+    "tests/content-editor-map-parity.test.mjs": {
+      "max": 7
+    },
+    "tests/content-editor-mechanics.test.mjs": {
+      "max": 126
+    },
+    "tests/content-editor-new-file.test.mjs": {
+      "max": 11
+    },
+    "tests/content-editor-one-cost.test.mjs": {
+      "max": 11
+    },
+    "tests/content-editor-path-lock.test.mjs": {
+      "max": 17
+    },
+    "tests/content-editor-rebuild-report.test.mjs": {
+      "max": 8
+    },
+    "tests/content-editor-rebuild.test.mjs": {
+      "max": 25
+    },
+    "tests/content-editor-save-policy.test.mjs": {
+      "max": 27
+    },
+    "tests/content-editor-save-steps.test.mjs": {
+      "max": 62
+    },
+    "tests/content-editor-save.test.mjs": {
+      "max": 81
+    },
+    "tests/content-editor-section-search-box.browser.mjs": {
+      "max": 62
+    },
+    "tests/content-editor-section-search-box.test.mjs": {
+      "max": 45
+    },
+    "tests/content-editor-sections.browser.mjs": {
+      "max": 33
+    },
+    "tests/content-editor-ship.test.mjs": {
+      "max": 79
+    },
+    "tests/content-editor-source-card-fields.test.mjs": {
+      "max": 11
+    },
+    "tests/content-editor-source-card-price.test.mjs": {
+      "max": 17
+    },
+    "tests/content-editor-source-cards.test.mjs": {
+      "max": 17
+    },
+    "tests/content-editor-status-sections.test.mjs": {
+      "max": 11
+    },
+    "tests/content-editor-store.test.mjs": {
+      "max": 41
+    },
+    "tests/content-editor-string-usage.test.mjs": {
+      "max": 6
+    },
+    "tests/content-editor-studio-words.test.mjs": {
+      "max": 10
+    },
+    "tests/content-editor-templates.test.mjs": {
+      "max": 52
+    },
+    "tests/content-editor-unused-key.test.mjs": {
+      "max": 5
+    },
+    "tests/content-editor-usage.test.mjs": {
+      "max": 12
+    },
+    "tests/content-editor-wording.test.mjs": {
+      "max": 17
+    },
+    "tests/content-entries.test.mjs": {
+      "max": 5
+    },
+    "tests/content-expansion-equipment.test.mjs": {
+      "max": 135
+    },
+    "tests/content-generator.browser.mjs": {
+      "max": 89
+    },
+    "tests/content-generator.test.mjs": {
+      "max": 69
+    },
+    "tests/content-template-readers.test.mjs": {
+      "max": 8
+    },
+    "tests/content-templates.test.mjs": {
+      "max": 28
+    },
+    "tests/content-validation-cache.test.mjs": {
+      "max": 46
+    },
+    "tests/content-validators.test.mjs": {
+      "max": 15
+    },
+    "tests/contentreach.test.mjs": {
+      "max": 41
+    },
+    "tests/contest.test.mjs": {
+      "max": 146
+    },
+    "tests/contrast-title-continue.test.mjs": {
+      "max": 14
+    },
+    "tests/core-armament-tiers.test.mjs": {
+      "max": 60
+    },
+    "tests/core-attacks-hit.test.mjs": {
+      "max": 97
+    },
+    "tests/core-attribute-allocation.test.mjs": {
+      "max": 13
+    },
+    "tests/core-blacksmith-card-upgrade.test.mjs": {
+      "max": 92
+    },
+    "tests/core-blacksmith-economy.test.mjs": {
+      "max": 185
+    },
+    "tests/core-blacksmith-offerings.test.mjs": {
+      "max": 53
+    },
+    "tests/core-block-magic.test.mjs": {
+      "max": 36
+    },
+    "tests/core-card-face-after-poise.test.mjs": {
+      "max": 104
+    },
+    "tests/core-card-ranks-draft.test.mjs": {
+      "max": 38
+    },
+    "tests/core-card-ranks-face.test.mjs": {
+      "max": 72
+    },
+    "tests/core-card-ranks-picker.test.mjs": {
+      "max": 108
+    },
+    "tests/core-card-ranks-queue.test.mjs": {
+      "max": 51
+    },
+    "tests/core-card-upgrade-cantrip-no-mana.test.mjs": {
+      "max": 61
+    },
+    "tests/core-card-upgrade-choices-tags.test.mjs": {
+      "max": 217
+    },
+    "tests/core-card-upgrade-combat.test.mjs": {
+      "max": 45
+    },
+    "tests/core-card-upgrade-event.test.mjs": {
+      "max": 19
+    },
+    "tests/core-card-upgrade-invariants.test.mjs": {
+      "max": 49
+    },
+    "tests/core-card-upgrade-limits.test.mjs": {
+      "max": 108
+    },
+    "tests/core-card-upgrade-play-cost.test.mjs": {
+      "max": 28
+    },
+    "tests/core-card-upgrade-reset.test.mjs": {
+      "max": 22
+    },
+    "tests/core-card-upgrade-resolve.test.mjs": {
+      "max": 32
+    },
+    "tests/core-card-upgrade-service.test.mjs": {
+      "max": 116
+    },
+    "tests/core-card-upgrade-steps-apply.test.mjs": {
+      "max": 160
+    },
+    "tests/core-card-upgrade-steps-generator.test.mjs": {
+      "max": 549
+    },
+    "tests/core-card-upgrade-track-level.test.mjs": {
+      "max": 70
+    },
+    "tests/core-collected-cards.test.mjs": {
+      "max": 104
+    },
+    "tests/core-contact-save.test.mjs": {
+      "max": 39
+    },
+    "tests/core-deck-edit-at-rest.test.mjs": {
+      "max": 34
+    },
+    "tests/core-driving-thrust-range.test.mjs": {
+      "max": 58
+    },
+    "tests/core-elite-smithing-stone.test.mjs": {
+      "max": 29
+    },
+    "tests/core-entry-fixture.test.mjs": {
+      "max": 6
+    },
+    "tests/core-evaded-credit.test.mjs": {
+      "max": 22
+    },
+    "tests/core-flask-relic.test.mjs": {
+      "max": 36
+    },
+    "tests/core-gear-grants.test.mjs": {
+      "max": 56
+    },
+    "tests/core-intents-exact.test.mjs": {
+      "max": 44
+    },
+    "tests/core-invulnerability.test.mjs": {
+      "max": 35
+    },
+    "tests/core-mana-policy.test.mjs": {
+      "max": 114
+    },
+    "tests/core-mana-surge.test.mjs": {
+      "max": 209
+    },
+    "tests/core-map-legacy-golden.test.mjs": {
+      "max": 57
+    },
+    "tests/core-map-shape.test.mjs": {
+      "max": 73
+    },
+    "tests/core-new-basic-cantrips.test.mjs": {
+      "max": 43
+    },
+    "tests/core-new-mana-mixed.test.mjs": {
+      "max": 86
+    },
+    "tests/core-new-maneuvers.test.mjs": {
+      "max": 80
+    },
+    "tests/core-new-spells.test.mjs": {
+      "max": 41
+    },
+    "tests/core-noncombat-editing.browser.mjs": {
+      "max": 53
+    },
+    "tests/core-noncombat-editing.test.mjs": {
+      "max": 16
+    },
+    "tests/core-pierce-block.test.mjs": {
+      "max": 219
+    },
+    "tests/core-prevention-rules.test.mjs": {
+      "max": 29
+    },
+    "tests/core-rest-one-pick.test.mjs": {
+      "max": 91
+    },
+    "tests/core-rest-sites.test.mjs": {
+      "max": 46
+    },
+    "tests/core-rest-upgrade-card.test.mjs": {
+      "max": 26
+    },
+    "tests/core-reward-mix.test.mjs": {
+      "max": 160
+    },
+    "tests/core-reward-stakes.test.mjs": {
+      "max": 103
+    },
+    "tests/core-reward-weapons.test.mjs": {
+      "max": 31
+    },
+    "tests/core-run-versions.test.mjs": {
+      "max": 16
+    },
+    "tests/core-shop-prices.test.mjs": {
+      "max": 62
+    },
+    "tests/core-shown-equals-dealt.test.mjs": {
+      "max": 712
+    },
+    "tests/core-skill-progression.test.mjs": {
+      "max": 472
+    },
+    "tests/core-smith-receipts.test.mjs": {
+      "max": 197
+    },
+    "tests/core-smith-services.test.mjs": {
+      "max": 49
+    },
+    "tests/core-snapshot-overrides.test.mjs": {
+      "max": 31
+    },
+    "tests/core-starting-decks.test.mjs": {
+      "max": 264
+    },
+    "tests/core-tiny-target.test.mjs": {
+      "max": 57
+    },
+    "tests/core-upgraded-cards.test.mjs": {
+      "max": 27
+    },
+    "tests/core-weapon-arts.test.mjs": {
+      "max": 96
+    },
+    "tests/core2-action-policy.test.mjs": {
+      "max": 15
+    },
+    "tests/core2-action-rules-version.test.mjs": {
+      "max": 34
+    },
+    "tests/core2-card-contracts.test.mjs": {
+      "max": 34
+    },
+    "tests/core2-cleanup-baseline.test.mjs": {
+      "max": 224
+    },
+    "tests/core2-closing-eligibility.test.mjs": {
+      "max": 52
+    },
+    "tests/core2-enemy-budget-bundled.test.mjs": {
+      "max": 53
+    },
+    "tests/core2-enemy-budget.test.mjs": {
+      "max": 272
+    },
+    "tests/core2-helper.test.mjs": {
+      "max": 12
+    },
+    "tests/coreLegacyRoutes.mjs": {
+      "max": 22
+    },
+    "tests/coresim.test.mjs": {
+      "max": 57
+    },
+    "tests/cost-growth-scope.test.mjs": {
+      "max": 44
+    },
+    "tests/counter-attack-tags.test.mjs": {
+      "max": 81
+    },
+    "tests/counter-badge-end-turn.test.mjs": {
+      "max": 61
+    },
+    "tests/counter-card-stacks.test.mjs": {
+      "max": 202
+    },
+    "tests/counter-decay-clock.test.mjs": {
+      "max": 64
+    },
+    "tests/counter-exchange-timing.test.mjs": {
+      "max": 109
+    },
+    "tests/counter-return-range.test.mjs": {
+      "max": 96
+    },
+    "tests/counter-stacks-by-tag.test.mjs": {
+      "max": 5
+    },
+    "tests/counter-stacks.test.mjs": {
+      "max": 204
+    },
+    "tests/crafting-drops.test.mjs": {
+      "max": 239
+    },
+    "tests/creation-catalog-links.test.mjs": {
+      "max": 25
+    },
+    "tests/creation-catalog-specimens.test.mjs": {
+      "max": 28
+    },
+    "tests/creation-class-blurb.test.mjs": {
+      "max": 14
+    },
+    "tests/creation-continue-stacking.test.mjs": {
+      "max": 8
+    },
+    "tests/creation-deck-edit-run-again.test.mjs": {
+      "max": 23
+    },
+    "tests/creation-edit-deck-gate.test.mjs": {
+      "max": 8
+    },
+    "tests/creation-feat-art.test.mjs": {
+      "max": 14
+    },
+    "tests/creation-feat-browser-model.test.mjs": {
+      "max": 34
+    },
+    "tests/creation-flow.test.mjs": {
+      "max": 41
+    },
+    "tests/creation-preview-details.test.mjs": {
+      "max": 63
+    },
+    "tests/creation-primary-benefits.test.mjs": {
+      "max": 194
+    },
+    "tests/creation-review-double-tap.browser.mjs": {
+      "max": 35
+    },
+    "tests/creation-review-not-skipped.test.mjs": {
+      "max": 20
+    },
+    "tests/custom-stance-ui.test.mjs": {
+      "max": 28
+    },
+    "tests/custom-tag-nodes.test.mjs": {
+      "max": 17
+    },
+    "tests/custom-tags.test.mjs": {
+      "max": 66
+    },
+    "tests/d20-chance.test.mjs": {
+      "max": 188
+    },
+    "tests/dagger-animation.test.mjs": {
+      "max": 72
+    },
+    "tests/damage-preview-raw-hit.test.mjs": {
+      "max": 87
+    },
+    "tests/damage-receipt-ui.test.mjs": {
+      "max": 217
+    },
+    "tests/damage-split.test.mjs": {
+      "max": 220
+    },
+    "tests/damage-tooltip-input.test.mjs": {
+      "max": 38
+    },
+    "tests/damage-types.test.mjs": {
+      "max": 104
+    },
+    "tests/debug-actions-meter-status.test.mjs": {
+      "max": 26
+    },
+    "tests/debug-actions-ranks.test.mjs": {
+      "max": 20
+    },
+    "tests/debug-actions.test.mjs": {
+      "max": 162
+    },
+    "tests/debug-banner.test.mjs": {
+      "max": 56
+    },
+    "tests/debug-console.test.mjs": {
+      "max": 42
+    },
+    "tests/deck-card-animation-preview.test.mjs": {
+      "max": 128
+    },
+    "tests/deck-editing-off-card-removal.test.mjs": {
+      "max": 47
+    },
+    "tests/deck-editor-collection-rows.test.mjs": {
+      "max": 12
+    },
+    "tests/deck-editor-costs.test.mjs": {
+      "max": 81
+    },
+    "tests/deck-editor-in-place.test.mjs": {
+      "max": 9
+    },
+    "tests/deck-editor-model.test.mjs": {
+      "max": 35
+    },
+    "tests/deck-editor.test.mjs": {
+      "max": 1220
+    },
+    "tests/deck-minimum-progression.test.mjs": {
+      "max": 91
+    },
+    "tests/deck-rules.test.mjs": {
+      "max": 302
+    },
+    "tests/deck-view-damage-parity.test.mjs": {
+      "max": 30
+    },
+    "tests/default-combat-perspective.test.mjs": {
+      "max": 28
+    },
+    "tests/defensive-stance-family-discount.test.mjs": {
+      "max": 71
+    },
+    "tests/deploy-overlay.test.mjs": {
+      "max": 53
+    },
+    "tests/deployed-combat-grants.test.mjs": {
+      "max": 17
+    },
+    "tests/deployed-run-state.test.mjs": {
+      "max": 16
+    },
+    "tests/deployed-starting-deck.test.mjs": {
+      "max": 3
+    },
+    "tests/derived-tables.test.mjs": {
+      "max": 9
+    },
+    "tests/design-choice-deck-view.test.mjs": {
+      "max": 6
+    },
+    "tests/design-choice-reward-confirm.test.mjs": {
+      "max": 8
+    },
+    "tests/desktop-combat-footer.test.mjs": {
+      "max": 51
+    },
+    "tests/desktop-density.browser.mjs": {
+      "max": 54
+    },
+    "tests/desktop-forwarded-headers.test.mjs": {
+      "max": 5
+    },
+    "tests/dev-sweep-fixes.test.mjs": {
+      "max": 41
+    },
+    "tests/dexterity-status-block.test.mjs": {
+      "max": 59
+    },
+    "tests/disabled-lists.test.mjs": {
+      "max": 15
+    },
+    "tests/disabled-reason.test.mjs": {
+      "max": 67
+    },
+    "tests/dispatch-observer-screen.test.mjs": {
+      "max": 5
+    },
+    "tests/dispatch-observer.test.mjs": {
+      "max": 19
+    },
+    "tests/display-appearance.test.mjs": {
+      "max": 20
+    },
+    "tests/display-art-cache.test.mjs": {
+      "max": 182
+    },
+    "tests/display-settings-effects-hook.test.mjs": {
+      "max": 13
+    },
+    "tests/divine-smite-face.test.mjs": {
+      "max": 10
+    },
+    "tests/dodge-flat-defense.test.mjs": {
+      "max": 81
+    },
+    "tests/dodge-mode.test.mjs": {
+      "max": 50
+    },
+    "tests/dom-write-morph.test.mjs": {
+      "max": 146
+    },
+    "tests/doorplant-shard.test.mjs": {
+      "max": 175
+    },
+    "tests/doorplant-source-roots.test.mjs": {
+      "max": 16
+    },
+    "tests/drag-plan-reads-before-ghost-write.test.mjs": {
+      "max": 23
+    },
+    "tests/draw-before-reshuffle.test.mjs": {
+      "max": 41
+    },
+    "tests/drawback-count-cp.test.mjs": {
+      "max": 12
+    },
+    "tests/dynamic-attributes.test.mjs": {
+      "max": 117
+    },
+    "tests/dynamic-stat-system.test.mjs": {
+      "max": 117
+    },
+    "tests/dynamic-systems-studio.browser.mjs": {
+      "max": 120
+    },
+    "tests/editable-classes-and-roster.test.mjs": {
+      "max": 64
+    },
+    "tests/effect-count-keywords.test.mjs": {
+      "max": 6
+    },
+    "tests/effect-scales-neutral.test.mjs": {
+      "max": 6
+    },
+    "tests/effects-fx-guards.test.mjs": {
+      "max": 111
+    },
+    "tests/effects-modal-settings.test.mjs": {
+      "max": 60
+    },
+    "tests/effects-off-action-keyframes.test.mjs": {
+      "max": 41
+    },
+    "tests/effects-off-infinite-animations.test.mjs": {
+      "max": 26
+    },
+    "tests/element-cards.test.mjs": {
+      "max": 146
+    },
+    "tests/element-divine.test.mjs": {
+      "max": 53
+    },
+    "tests/element-fire.test.mjs": {
+      "max": 156
+    },
+    "tests/element-force.test.mjs": {
+      "max": 34
+    },
+    "tests/element-frost.test.mjs": {
+      "max": 177
+    },
+    "tests/element-lightning-identity.test.mjs": {
+      "max": 107
+    },
+    "tests/element-lightning.test.mjs": {
+      "max": 316
+    },
+    "tests/element-necrotic.test.mjs": {
+      "max": 78
+    },
+    "tests/element-offers.test.mjs": {
+      "max": 31
+    },
+    "tests/element-packet-channels.test.mjs": {
+      "max": 161
+    },
+    "tests/element-save-compat.test.mjs": {
+      "max": 14
+    },
+    "tests/elementFixture.mjs": {
+      "max": 18
+    },
+    "tests/elemental-cantrip-families.test.mjs": {
+      "max": 67
+    },
+    "tests/enemies-module.test.mjs": {
+      "max": 238
+    },
+    "tests/enemy-action-pool.test.mjs": {
+      "max": 106
+    },
+    "tests/enemy-action-preview.test.mjs": {
+      "max": 128
+    },
+    "tests/enemy-advance-no-attack-roll.test.mjs": {
+      "max": 40
+    },
+    "tests/enemy-badge-row-align.test.mjs": {
+      "max": 5
+    },
+    "tests/enemy-budget-save-compatibility.test.mjs": {
+      "max": 51
+    },
+    "tests/enemy-burden-ui.test.mjs": {
+      "max": 37
+    },
+    "tests/enemy-cast-effect.test.mjs": {
+      "max": 26
+    },
+    "tests/enemy-counter-snapshot-ui.test.mjs": {
+      "max": 39
+    },
+    "tests/enemy-deck-inspection.test.mjs": {
+      "max": 115
+    },
+    "tests/enemy-elemental-resist.test.mjs": {
+      "max": 91
+    },
+    "tests/enemy-expansion.test.mjs": {
+      "max": 107
+    },
+    "tests/enemy-hp-override.test.mjs": {
+      "max": 30
+    },
+    "tests/enemy-intent-commit.test.mjs": {
+      "max": 137
+    },
+    "tests/enemy-intent-holds-through-turn.test.mjs": {
+      "max": 69
+    },
+    "tests/enemy-intent-read.test.mjs": {
+      "max": 71
+    },
+    "tests/enemy-intent-receipts.test.mjs": {
+      "max": 105
+    },
+    "tests/enemy-knowledge-authority.test.mjs": {
+      "max": 125
+    },
+    "tests/enemy-knowledge-browser-save.test.mjs": {
+      "max": 33
+    },
+    "tests/enemy-knowledge-checkpoint-owner.test.mjs": {
+      "max": 34
+    },
+    "tests/enemy-knowledge-disclosure.test.mjs": {
+      "max": 56
+    },
+    "tests/enemy-knowledge-integration.test.mjs": {
+      "max": 131
+    },
+    "tests/enemy-knowledge-model.test.mjs": {
+      "max": 117
+    },
+    "tests/enemy-knowledge-run.test.mjs": {
+      "max": 61
+    },
+    "tests/enemy-knowledge-save.test.mjs": {
+      "max": 26
+    },
+    "tests/enemy-level-budget.browser.mjs": {
+      "max": 107
+    },
+    "tests/enemy-level-budget.test.mjs": {
+      "max": 62
+    },
+    "tests/enemy-level-cards-wiring.test.mjs": {
+      "max": 93
+    },
+    "tests/enemy-level-cards.test.mjs": {
+      "max": 69
+    },
+    "tests/enemy-level-range.test.mjs": {
+      "max": 16
+    },
+    "tests/enemy-level-scaling.test.mjs": {
+      "max": 208
+    },
+    "tests/enemy-longpress-inspect.test.mjs": {
+      "max": 10
+    },
+    "tests/enemy-move-sources.test.mjs": {
+      "max": 61
+    },
+    "tests/enemy-planned-same-stance-numbers.test.mjs": {
+      "max": 68
+    },
+    "tests/enemy-poise-core-registry.test.mjs": {
+      "max": 11
+    },
+    "tests/enemy-progression-cr.test.mjs": {
+      "max": 60
+    },
+    "tests/enemy-projection.test.mjs": {
+      "max": 77
+    },
+    "tests/enemy-random-preview.test.mjs": {
+      "max": 71
+    },
+    "tests/enemy-reaction-data.test.mjs": {
+      "max": 134
+    },
+    "tests/enemy-retreat.test.mjs": {
+      "max": 61
+    },
+    "tests/enemy-stance-sprites.test.mjs": {
+      "max": 75
+    },
+    "tests/enemy-status-always-shown.test.mjs": {
+      "max": 44
+    },
+    "tests/enemy-target-grid.test.mjs": {
+      "max": 272
+    },
+    "tests/enemy-target-picker-threads.test.mjs": {
+      "max": 7
+    },
+    "tests/enemy-target-threads-batch.test.mjs": {
+      "max": 41
+    },
+    "tests/enemy-turn-order.test.mjs": {
+      "max": 68
+    },
+    "tests/enemy-turn-skip-hint.test.mjs": {
+      "max": 8
+    },
+    "tests/enemy-weakness-chips.test.mjs": {
+      "max": 84
+    },
+    "tests/enemy-weaknesses.test.mjs": {
+      "max": 351
+    },
+    "tests/enemyMoveCards.test.mjs": {
+      "max": 18
+    },
+    "tests/engine-export.test.mjs": {
+      "max": 358
+    },
+    "tests/engine-transaction-determinism.test.mjs": {
+      "max": 303
+    },
+    "tests/engine.test.js": {
+      "max": 8690
+    },
+    "tests/enter-stance-card.test.mjs": {
+      "max": 207
+    },
+    "tests/environment-art.test.mjs": {
+      "max": 162
+    },
+    "tests/equip-picker-table.test.mjs": {
+      "max": 102
+    },
+    "tests/equipment-animation.test.mjs": {
+      "max": 151
+    },
+    "tests/equipment-compare.test.mjs": {
+      "max": 55
+    },
+    "tests/equipment-rework-studio.test.mjs": {
+      "max": 149
+    },
+    "tests/equipmentCard.test.mjs": {
+      "max": 85
+    },
+    "tests/escape-back.test.mjs": {
+      "max": 216
+    },
+    "tests/evade-cards-modes.test.mjs": {
+      "max": 46
+    },
+    "tests/evade-cards-quickstep-counter.test.mjs": {
+      "max": 67
+    },
+    "tests/evade-cards.test.mjs": {
+      "max": 88
+    },
+    "tests/evade-defend-discount-engine.test.mjs": {
+      "max": 21
+    },
+    "tests/evade-defend-discount-live.browser.mjs": {
+      "max": 40
+    },
+    "tests/evade-is-defense.test.mjs": {
+      "max": 21
+    },
+    "tests/evade-stance-save-migration.test.mjs": {
+      "max": 101
+    },
+    "tests/evade-tag-face-agree.test.mjs": {
+      "max": 25
+    },
+    "tests/event-header-refresh.test.mjs": {
+      "max": 24
+    },
+    "tests/event-received-items.test.mjs": {
+      "max": 21
+    },
+    "tests/event-what-changed.test.mjs": {
+      "max": 26
+    },
+    "tests/expandedRoster.test.mjs": {
+      "max": 142
+    },
+    "tests/exposure-tag-damage.test.mjs": {
+      "max": 98
+    },
+    "tests/extended-card-artwork.test.mjs": {
+      "max": 182
+    },
+    "tests/external-play-network.test.mjs": {
+      "max": 52
+    },
+    "tests/face-cost-effective.test.mjs": {
+      "max": 83
+    },
+    "tests/feature-buildup.test.mjs": {
+      "max": 12
+    },
+    "tests/feature-catalog.test.mjs": {
+      "max": 53
+    },
+    "tests/feature-class-buffs.test.mjs": {
+      "max": 22
+    },
+    "tests/feature-control.test.mjs": {
+      "max": 10
+    },
+    "tests/feature-damage-over-time.test.mjs": {
+      "max": 36
+    },
+    "tests/feature-mechanic-folders.test.mjs": {
+      "max": 14
+    },
+    "tests/feature-modifiers.test.mjs": {
+      "max": 45
+    },
+    "tests/feature-modules.test.mjs": {
+      "max": 54
+    },
+    "tests/feature-preview.test.mjs": {
+      "max": 9
+    },
+    "tests/feature-reconciler.test.mjs": {
+      "max": 178
+    },
+    "tests/feature-runner.test.mjs": {
+      "max": 32
+    },
+    "tests/feature-switches.test.mjs": {
+      "max": 26
+    },
+    "tests/featureLossCatalog.mjs": {
+      "max": 2
+    },
+    "tests/feint-grade-prepare.test.mjs": {
+      "max": 57
+    },
+    "tests/fetch-art.test.mjs": {
+      "max": 902
+    },
+    "tests/fight-setup-enemy-statuses.test.mjs": {
+      "max": 86
+    },
+    "tests/fight-setup-status-sweep.test.mjs": {
+      "max": 14
+    },
+    "tests/fight-setup-studio.test.mjs": {
+      "max": 56
+    },
+    "tests/fight-setup.test.mjs": {
+      "max": 64
+    },
+    "tests/final-wave-ui.browser.mjs": {
+      "max": 161
+    },
+    "tests/finesse-face-weight-2026-11-18.test.mjs": {
+      "max": 8
+    },
+    "tests/finesse.test.mjs": {
+      "max": 42
+    },
+    "tests/finish-dnumbers.test.mjs": {
+      "max": 20
+    },
+    "tests/fixcore-adept-costs.test.mjs": {
+      "max": 162
+    },
+    "tests/fixcore-card-text-polish.test.mjs": {
+      "max": 12
+    },
+    "tests/fixcore-caster-range.test.mjs": {
+      "max": 77
+    },
+    "tests/fixcore-combat-rules.test.mjs": {
+      "max": 219
+    },
+    "tests/fixcore-combat-ui.browser.mjs": {
+      "max": 129
+    },
+    "tests/fixcore-compact-evade-text.test.mjs": {
+      "max": 25
+    },
+    "tests/fixcore-counter-return.test.mjs": {
+      "max": 733
+    },
+    "tests/fixcore-deck-policy.test.mjs": {
+      "max": 34
+    },
+    "tests/fixcore-defend-counter-block.test.mjs": {
+      "max": 17
+    },
+    "tests/fixcore-evasion-save-compatibility.test.mjs": {
+      "max": 293
+    },
+    "tests/fixcore-flask-acquisition.test.mjs": {
+      "max": 35
+    },
+    "tests/fixcore-floor.test.mjs": {
+      "max": 142
+    },
+    "tests/fixcore-gear-live.test.mjs": {
+      "max": 116
+    },
+    "tests/fixcore-knowledge-resume.test.mjs": {
+      "max": 18
+    },
+    "tests/fixcore-live-combat.test.mjs": {
+      "max": 283
+    },
+    "tests/fixcore-map-travel.test.mjs": {
+      "max": 31
+    },
+    "tests/fixcore-precision-lifetime.test.mjs": {
+      "max": 114
+    },
+    "tests/fixcore-preview-poise-break.test.mjs": {
+      "max": 49
+    },
+    "tests/fixcore-protection.test.mjs": {
+      "max": 89
+    },
+    "tests/fixcore-ratings-apply.test.mjs": {
+      "max": 211
+    },
+    "tests/fixcore-reaction-cost.test.mjs": {
+      "max": 96
+    },
+    "tests/fixcore-reward-policy.test.mjs": {
+      "max": 70
+    },
+    "tests/fixcore-rules-cache.test.mjs": {
+      "max": 75
+    },
+    "tests/fixcore-scepter-cantrip-hit.test.mjs": {
+      "max": 35
+    },
+    "tests/fixcore-scepter-cantrips.test.mjs": {
+      "max": 216
+    },
+    "tests/fixcore-smash-text.test.mjs": {
+      "max": 143
+    },
+    "tests/fixcore-smash-vs-defensive.test.mjs": {
+      "max": 216
+    },
+    "tests/fixcore-staggered-predicate.test.mjs": {
+      "max": 89
+    },
+    "tests/fixcore-staggered.test.mjs": {
+      "max": 238
+    },
+    "tests/fixcore-stance-block.test.mjs": {
+      "max": 29
+    },
+    "tests/fixcore-ward-card-text.test.mjs": {
+      "max": 76
+    },
+    "tests/fixcore-ward-redirect.test.mjs": {
+      "max": 40
+    },
+    "tests/fixcore-ward-toggle.test.mjs": {
+      "max": 118
+    },
+    "tests/fixcore-wardoff-template-validation.test.mjs": {
+      "max": 7
+    },
+    "tests/fixed-combat-canvas.test.mjs": {
+      "max": 39
+    },
+    "tests/fixtures/checkers/cardIds/names-a-card.mjs": {
+      "max": 1
+    },
+    "tests/fixtures/checkers/cardIds/names-no-card.mjs": {
+      "max": 1
+    },
+    "tests/fixtures/checkers/literals/listed/held.mjs": {
+      "max": 3
+    },
+    "tests/fixtures/checkers/literals/new/added.mjs": {
+      "max": 2
+    },
+    "tests/fixtures/checkers/textKeys/bad/aliasedScreen.js": {
+      "max": 2
+    },
+    "tests/fixtures/checkers/textKeys/bad/screen.js": {
+      "max": 2
+    },
+    "tests/fixtures/checkers/textKeys/good/aliasedScreen.js": {
+      "max": 1
+    },
+    "tests/fixtures/checkers/textKeys/good/screen.js": {
+      "max": 1
+    },
+    "tests/fixtures/urlpath/handrolled_path.mjs": {
+      "max": 3
+    },
+    "tests/fixtures/urlpath/handrolled_url.mjs": {
+      "max": 2
+    },
+    "tests/fixtures/verdict/vacuous_green.mjs": {
+      "max": 1
+    },
+    "tests/fixtures/w4-scene-layouts.mjs": {
+      "max": 90
+    },
+    "tests/fixtures/zoomunits/bad_mixed_writes_same_line.js": {
+      "max": 5
+    },
+    "tests/fixtures/zoomunits/bad_taint_through_let.js": {
+      "max": 10
+    },
+    "tests/fixtures/zoomunits/bad_tutorial_40c5b21.js": {
+      "max": 46
+    },
+    "tests/fixtures/zoomunits/good_divided_by_zoom.js": {
+      "max": 3
+    },
+    "tests/fixtures/zoomunits/good_local_box_property_collision.js": {
+      "max": 2
+    },
+    "tests/fixtures/zoomunits/good_no_px_write.js": {
+      "max": 2
+    },
+    "tests/fixtures/zoomunits/good_tutorial_3a0def9.js": {
+      "max": 47
+    },
+    "tests/floater-column.test.mjs": {
+      "max": 249
+    },
+    "tests/floater-policy.test.mjs": {
+      "max": 199
+    },
+    "tests/floater-stack.test.mjs": {
+      "max": 256
+    },
+    "tests/flowing-transition-stance.test.mjs": {
+      "max": 47
+    },
+    "tests/focus-mana-discount.test.mjs": {
+      "max": 147
+    },
+    "tests/focus-mana-reaction-snapshot.test.mjs": {
+      "max": 34
+    },
+    "tests/follow-up-player-turn-snapshot.test.mjs": {
+      "max": 65
+    },
+    "tests/footer-art-threads.test.mjs": {
+      "max": 29
+    },
+    "tests/footer-layout.test.mjs": {
+      "max": 108
+    },
+    "tests/footer-paint.test.mjs": {
+      "max": 24
+    },
+    "tests/footer-pile-art-aspect.test.mjs": {
+      "max": 45
+    },
+    "tests/force-colour-green.test.mjs": {
+      "max": 10
+    },
+    "tests/force-legacy-fight.test.mjs": {
+      "max": 37
+    },
+    "tests/force-physical-block-first.test.mjs": {
+      "max": 37
+    },
+    "tests/force-poise-split.test.mjs": {
+      "max": 41
+    },
+    "tests/formation-grid-display.test.mjs": {
+      "max": 25
+    },
+    "tests/formation-grid.browser.mjs": {
+      "max": 133
+    },
+    "tests/formation-groups.test.mjs": {
+      "max": 108
+    },
+    "tests/formation-layout.test.mjs": {
+      "max": 178
+    },
+    "tests/formation-movement.test.mjs": {
+      "max": 16
+    },
+    "tests/formation-policy.test.mjs": {
+      "max": 20
+    },
+    "tests/formation-positioning-presets.test.mjs": {
+      "max": 15
+    },
+    "tests/formula-trait-bonus.test.mjs": {
+      "max": 43
+    },
+    "tests/four-stat-redesign-e2e.test.mjs": {
+      "max": 145
+    },
+    "tests/framework-import-identity.test.mjs": {
+      "max": 16
+    },
+    "tests/framework-term-ids.test.mjs": {
+      "max": 11
+    },
+    "tests/framework.test.mjs": {
+      "max": 1260
+    },
+    "tests/fresh-armour-ownership.browser.mjs": {
+      "max": 68
+    },
+    "tests/fresh-armour-ownership.test.mjs": {
+      "max": 82
+    },
+    "tests/full-run-probe.test.mjs": {
+      "max": 5
+    },
+    "tests/funded-restore-validation.test.mjs": {
+      "max": 4
+    },
+    "tests/fx-lifecycle.test.mjs": {
+      "max": 86
+    },
+    "tests/gale-push-tags.test.mjs": {
+      "max": 21
+    },
+    "tests/game-animation-module.browser.mjs": {
+      "max": 195
+    },
+    "tests/game-animation-playback.test.mjs": {
+      "max": 160
+    },
+    "tests/game-animation-policy.test.mjs": {
+      "max": 25
+    },
+    "tests/game-profile-cli.test.mjs": {
+      "max": 47
+    },
+    "tests/game-profile-clone-sharing.test.mjs": {
+      "max": 29
+    },
+    "tests/game-profile-combat.test.mjs": {
+      "max": 40
+    },
+    "tests/game-profile-map.test.mjs": {
+      "max": 290
+    },
+    "tests/game-profile-rest-ui-model.test.mjs": {
+      "max": 87
+    },
+    "tests/game-profile-roster-pins.test.mjs": {
+      "max": 40
+    },
+    "tests/game-profile-run-rewards.test.mjs": {
+      "max": 70
+    },
+    "tests/game-profile-run.test.mjs": {
+      "max": 279
+    },
+    "tests/game-profile-selector.test.mjs": {
+      "max": 38
+    },
+    "tests/game-profile-ui-title.test.mjs": {
+      "max": 35
+    },
+    "tests/game-profile-ui.browser.mjs": {
+      "max": 254
+    },
+    "tests/game-profile.test.mjs": {
+      "max": 79
+    },
+    "tests/gameover-cause.test.mjs": {
+      "max": 33
+    },
+    "tests/gameover-overflow.browser.mjs": {
+      "max": 36
+    },
+    "tests/gameover-run-again.test.mjs": {
+      "max": 26
+    },
+    "tests/gameplay-economy-bugfixes.test.mjs": {
+      "max": 433
+    },
+    "tests/gear-counter-gain-bonus.test.mjs": {
+      "max": 60
+    },
+    "tests/gear-initiate.test.mjs": {
+      "max": 90
+    },
+    "tests/gear-module.test.mjs": {
+      "max": 97
+    },
+    "tests/gear-pass-codex-types.test.mjs": {
+      "max": 161
+    },
+    "tests/gear-pass-deferred-strength.test.mjs": {
+      "max": 80
+    },
+    "tests/gear-pass-earth-block.test.mjs": {
+      "max": 66
+    },
+    "tests/gear-pass-effect-variants.test.mjs": {
+      "max": 183
+    },
+    "tests/gear-pass-mechanics.test.mjs": {
+      "max": 647
+    },
+    "tests/gear-pass-reach-decay.test.mjs": {
+      "max": 113
+    },
+    "tests/gear-pass-save-compatibility.test.mjs": {
+      "max": 172
+    },
+    "tests/gear-pass-start-armour.test.mjs": {
+      "max": 24
+    },
+    "tests/gear-pass-stone-skin.test.mjs": {
+      "max": 107
+    },
+    "tests/gear-pass-themed-picks.test.mjs": {
+      "max": 36
+    },
+    "tests/gear-pass-thorns-preview.test.mjs": {
+      "max": 33
+    },
+    "tests/gear-pool-no-double-count.test.mjs": {
+      "max": 78
+    },
+    "tests/gear-range-identity.test.mjs": {
+      "max": 60
+    },
+    "tests/gear-signature-mods.test.mjs": {
+      "max": 115
+    },
+    "tests/gear-spell-category.test.mjs": {
+      "max": 98
+    },
+    "tests/generated-writer-locks.test.mjs": {
+      "max": 50
+    },
+    "tests/guard-bypass-live-plan.test.mjs": {
+      "max": 57
+    },
+    "tests/guilt.test.mjs": {
+      "max": 79
+    },
+    "tests/hand-controls-fit.test.mjs": {
+      "max": 244
+    },
+    "tests/hand-desktop-fan.test.mjs": {
+      "max": 89
+    },
+    "tests/hand-forwards-surface.test.mjs": {
+      "max": 32
+    },
+    "tests/hand-info-badge.test.mjs": {
+      "max": 59
+    },
+    "tests/hand-keeps-cards-on-refresh.test.mjs": {
+      "max": 124
+    },
+    "tests/hand-keeps-cards-on-slot-change.test.mjs": {
+      "max": 26
+    },
+    "tests/hand-layout-invalidation.test.mjs": {
+      "max": 52
+    },
+    "tests/hand-layout-single-pass.test.mjs": {
+      "max": 31
+    },
+    "tests/hand-mobile-fill.test.mjs": {
+      "max": 58
+    },
+    "tests/hand-phone-headroom.test.mjs": {
+      "max": 93
+    },
+    "tests/hand-play-keeps-positions.test.mjs": {
+      "max": 70
+    },
+    "tests/hand-presentation-context.test.mjs": {
+      "max": 81
+    },
+    "tests/hand-range-chip.test.mjs": {
+      "max": 38
+    },
+    "tests/hand-refresh.test.mjs": {
+      "max": 121
+    },
+    "tests/hand-rules.test.mjs": {
+      "max": 292
+    },
+    "tests/hand-select-colour.test.mjs": {
+      "max": 22
+    },
+    "tests/hand-single-set-save.test.mjs": {
+      "max": 35
+    },
+    "tests/hand-sp-mp-per-four-2026-11-18.test.mjs": {
+      "max": 80
+    },
+    "tests/hand-upcast-visibility.test.mjs": {
+      "max": 266
+    },
+    "tests/haptics.test.mjs": {
+      "max": 206
+    },
+    "tests/helpers/animation-fixture-aliases.mjs": {
+      "max": 6
+    },
+    "tests/helpers/bands-fight.mjs": {
+      "max": 14
+    },
+    "tests/helpers/card-picks.mjs": {
+      "max": 4
+    },
+    "tests/helpers/card-value-index-cases.mjs": {
+      "max": 56
+    },
+    "tests/helpers/cause-tracking-fight.mjs": {
+      "max": 19
+    },
+    "tests/helpers/checker-case-lane.mjs": {
+      "max": 3
+    },
+    "tests/helpers/checker-cases.mjs": {
+      "max": 8
+    },
+    "tests/helpers/combat-layout-plan.mjs": {
+      "max": 26
+    },
+    "tests/helpers/combat-tools-on.mjs": {
+      "max": 2
+    },
+    "tests/helpers/config-lifetime-probe.mjs": {
+      "max": 28
+    },
+    "tests/helpers/content-editor-browser.mjs": {
+      "max": 5
+    },
+    "tests/helpers/content-editor-config.mjs": {
+      "max": 3
+    },
+    "tests/helpers/content-editor-map-fields.mjs": {
+      "max": 3
+    },
+    "tests/helpers/content-editor-map-render.mjs": {
+      "max": 7
+    },
+    "tests/helpers/content-editor-requests.mjs": {
+      "max": 10
+    },
+    "tests/helpers/core2.mjs": {
+      "max": 3
+    },
+    "tests/helpers/data-driven-lane.mjs": {
+      "max": 4
+    },
+    "tests/helpers/dom.mjs": {
+      "max": 132
+    },
+    "tests/helpers/drawback-contract.mjs": {
+      "max": 111
+    },
+    "tests/helpers/feature-entries.mjs": {
+      "max": 2
+    },
+    "tests/helpers/featureFamily.mjs": {
+      "max": 6
+    },
+    "tests/helpers/fixcore-combat-rules.mjs": {
+      "max": 17
+    },
+    "tests/helpers/legacy-core-profile.mjs": {
+      "max": 5
+    },
+    "tests/helpers/legacy-core-rests.mjs": {
+      "max": 9
+    },
+    "tests/helpers/legacy-core-rewards.mjs": {
+      "max": 5
+    },
+    "tests/helpers/legacy-crawling-shot.mjs": {
+      "max": 7
+    },
+    "tests/helpers/legacy-dodge-cards.mjs": {
+      "max": 37
+    },
+    "tests/helpers/maneuvers-on.mjs": {
+      "max": 2
+    },
+    "tests/helpers/matchup-contract.mjs": {
+      "max": 182
+    },
+    "tests/helpers/mech-b.mjs": {
+      "max": 5
+    },
+    "tests/helpers/mech-factors.mjs": {
+      "max": 10
+    },
+    "tests/helpers/mock-raf.mjs": {
+      "max": 8
+    },
+    "tests/helpers/option-modal-dom.mjs": {
+      "max": 8
+    },
+    "tests/helpers/pending-reward-checkpoint.mjs": {
+      "max": 1
+    },
+    "tests/helpers/poise-on.mjs": {
+      "max": 2
+    },
+    "tests/helpers/production-bundle.mjs": {
+      "max": 44
+    },
+    "tests/helpers/rank-up-ready.mjs": {
+      "max": 4
+    },
+    "tests/helpers/reaction-carriers.mjs": {
+      "max": 2
+    },
+    "tests/helpers/read-source.mjs": {
+      "max": 2
+    },
+    "tests/helpers/read-source.test.mjs": {
+      "max": 11
+    },
+    "tests/helpers/real-cards.mjs": {
+      "max": 20
+    },
+    "tests/helpers/reward-contract.mjs": {
+      "max": 48
+    },
+    "tests/helpers/run-node-fixtures.mjs": {
+      "max": 11
+    },
+    "tests/helpers/saveFixtures.mjs": {
+      "max": 12
+    },
+    "tests/helpers/score-studio-route-patch.mjs": {
+      "max": 12
+    },
+    "tests/helpers/score-studio-source.mjs": {
+      "max": 12
+    },
+    "tests/helpers/score-studio-workflow-harness.mjs": {
+      "max": 69
+    },
+    "tests/helpers/score-studio-workspace-driver.mjs": {
+      "max": 36
+    },
+    "tests/helpers/scoring-contract.mjs": {
+      "max": 151
+    },
+    "tests/helpers/simple-combat.mjs": {
+      "max": 5
+    },
+    "tests/helpers/smith-tier-profile.mjs": {
+      "max": 3
+    },
+    "tests/helpers/spellCostRules.mjs": {
+      "max": 6
+    },
+    "tests/helpers/starter-strikes.mjs": {
+      "max": 4
+    },
+    "tests/helpers/studio-playtest-driver.mjs": {
+      "max": 66
+    },
+    "tests/helpers/studioDebugFake.mjs": {
+      "max": 5
+    },
+    "tests/helpers/studioStorage.mjs": {
+      "max": 3
+    },
+    "tests/helpers/test-fixture.mjs": {
+      "max": 3
+    },
+    "tests/helpers/test-registry-file.mjs": {
+      "max": 7
+    },
+    "tests/helpers/test-registry.mjs": {
+      "max": 45
+    },
+    "tests/helpers/test-shards.mjs": {
+      "max": 17
+    },
+    "tests/helpers/testFixture.mjs": {
+      "max": 5
+    },
+    "tests/helpers/triangle-stances.mjs": {
+      "max": 2
+    },
+    "tests/helpers/uncapped-range.mjs": {
+      "max": 2
+    },
+    "tests/helpers/upgrade-probe.mjs": {
+      "max": 24
+    },
+    "tests/helpers/w25-rules-contract.mjs": {
+      "max": 126
+    },
+    "tests/herald-mana.test.mjs": {
+      "max": 40
+    },
+    "tests/high-res-art.test.mjs": {
+      "max": 205
+    },
+    "tests/historical-ui-icons.test.mjs": {
+      "max": 121
+    },
+    "tests/hit-badge-gate.test.mjs": {
+      "max": 41
+    },
+    "tests/hit-badge-stance-blind.test.mjs": {
+      "max": 82
+    },
+    "tests/hit-tables.test.mjs": {
+      "max": 45
+    },
+    "tests/holdconfirm-none-form.test.mjs": {
+      "max": 42
+    },
+    "tests/holdconfirm-release-click.test.mjs": {
+      "max": 81
+    },
+    "tests/hud-icon-aspect.browser.mjs": {
+      "max": 45
+    },
+    "tests/hud-icon-aspect.test.mjs": {
+      "max": 20
+    },
+    "tests/hud-layout-css.test.mjs": {
+      "max": 626
+    },
+    "tests/hud-visibility.test.mjs": {
+      "max": 8
+    },
+    "tests/hybrid-input-commit-plant.test.mjs": {
+      "max": 48
+    },
+    "tests/icon-node-slots.test.mjs": {
+      "max": 78
+    },
+    "tests/icon-tray-refresh.test.mjs": {
+      "max": 38
+    },
+    "tests/illustrated-card-fit.test.mjs": {
+      "max": 128
+    },
+    "tests/input-focus-memory.test.mjs": {
+      "max": 54
+    },
+    "tests/input-inert-targets.test.mjs": {
+      "max": 21
+    },
+    "tests/input-switch-keys.test.mjs": {
+      "max": 28
+    },
+    "tests/insanity-stagger-status.test.mjs": {
+      "max": 45
+    },
+    "tests/instant-read-only-skip.test.mjs": {
+      "max": 76
+    },
+    "tests/intent-badge-ui.browser.mjs": {
+      "max": 60
+    },
+    "tests/intent-damage-layout.test.mjs": {
+      "max": 54
+    },
+    "tests/intent-followup-unknown.test.mjs": {
+      "max": 242
+    },
+    "tests/intent-hold-until-resolution.test.mjs": {
+      "max": 66
+    },
+    "tests/intent-poise.test.mjs": {
+      "max": 199
+    },
+    "tests/intent-reads-exact.test.mjs": {
+      "max": 7
+    },
+    "tests/intent-row-fit.test.mjs": {
+      "max": 40
+    },
+    "tests/intent-shift.test.mjs": {
+      "max": 145
+    },
+    "tests/inventory-card-equipped-label.test.mjs": {
+      "max": 10
+    },
+    "tests/ios15-compat-js.test.mjs": {
+      "max": 72
+    },
+    "tests/ios15-container-shim.test.mjs": {
+      "max": 169
+    },
+    "tests/ios15-legacy-browser.test.mjs": {
+      "max": 33
+    },
+    "tests/ios15-legacy-css.test.mjs": {
+      "max": 260
+    },
+    "tests/ios15-popover.test.mjs": {
+      "max": 48
+    },
+    "tests/item-event-art.test.mjs": {
+      "max": 11
+    },
+    "tests/jev.test.mjs": {
+      "max": 955
+    },
+    "tests/js-preamble.test.mjs": {
+      "max": 78
+    },
+    "tests/json-contracts.test.mjs": {
+      "max": 88
+    },
+    "tests/json-includes.test.mjs": {
+      "max": 5
+    },
+    "tests/knowledge-door.test.mjs": {
+      "max": 73
+    },
+    "tests/lastLanternQuest.test.mjs": {
+      "max": 52
+    },
+    "tests/latest-stat-allocation-rules.test.mjs": {
+      "max": 180
+    },
+    "tests/layered-art-pack.test.mjs": {
+      "max": 56
+    },
+    "tests/layered-card-art.test.mjs": {
+      "max": 113
+    },
+    "tests/layered-environment-build.test.mjs": {
+      "max": 71
+    },
+    "tests/layered-environment.browser.mjs": {
+      "max": 97
+    },
+    "tests/layered-environment.test.mjs": {
+      "max": 177
+    },
+    "tests/layered-environments.test.mjs": {
+      "max": 89
+    },
+    "tests/layering.test.mjs": {
+      "max": 189
+    },
+    "tests/layout-metrics.test.mjs": {
+      "max": 69
+    },
+    "tests/legacy-coop-save.test.mjs": {
+      "max": 16
+    },
+    "tests/legacy-smash-rules.test.mjs": {
+      "max": 21
+    },
+    "tests/legacyBossReferences.test.mjs": {
+      "max": 26
+    },
+    "tests/legacyHitRules.mjs": {
+      "max": 37
+    },
+    "tests/legacyStanceRules.mjs": {
+      "max": 10
+    },
+    "tests/legendary-sigils.test.mjs": {
+      "max": 205
+    },
+    "tests/less-redraw.test.mjs": {
+      "max": 109
+    },
+    "tests/level-lists.test.mjs": {
+      "max": 51
+    },
+    "tests/level-pace-sim.test.mjs": {
+      "max": 48
+    },
+    "tests/level-pace.test.mjs": {
+      "max": 100
+    },
+    "tests/linkcheck-batch-sharing.test.mjs": {
+      "max": 57
+    },
+    "tests/literal-asset-references.test.mjs": {
+      "max": 73
+    },
+    "tests/loadout-split.test.mjs": {
+      "max": 27
+    },
+    "tests/local-checks-snapshot.test.mjs": {
+      "max": 245
+    },
+    "tests/local-light-art.test.mjs": {
+      "max": 14
+    },
+    "tests/location-presentation.test.mjs": {
+      "max": 26
+    },
+    "tests/magic-poise-first.test.mjs": {
+      "max": 120
+    },
+    "tests/main-run-ownership.test.mjs": {
+      "max": 75
+    },
+    "tests/map-all-routes.test.mjs": {
+      "max": 25
+    },
+    "tests/map-deck-close-modal-tooltip.browser.mjs": {
+      "max": 30
+    },
+    "tests/map-detail.test.mjs": {
+      "max": 55
+    },
+    "tests/map-fog-light-clip.test.mjs": {
+      "max": 24
+    },
+    "tests/map-fog-rests.test.mjs": {
+      "max": 34
+    },
+    "tests/map-presentation.test.mjs": {
+      "max": 12
+    },
+    "tests/map-route-spread.test.mjs": {
+      "max": 100
+    },
+    "tests/map-select-keeps-node.test.mjs": {
+      "max": 40
+    },
+    "tests/map-tap-main-thread.test.mjs": {
+      "max": 29
+    },
+    "tests/map-terrain.test.mjs": {
+      "max": 224
+    },
+    "tests/map-tray-overlap.test.mjs": {
+      "max": 184
+    },
+    "tests/map-two-axis-pan-scale.test.mjs": {
+      "max": 26
+    },
+    "tests/mapboard-refit.test.mjs": {
+      "max": 60
+    },
+    "tests/maps-json.test.mjs": {
+      "max": 57
+    },
+    "tests/max-three-enemies.test.mjs": {
+      "max": 29
+    },
+    "tests/mechanics-authoring.test.mjs": {
+      "max": 36
+    },
+    "tests/mechanics-bindings.test.mjs": {
+      "max": 125
+    },
+    "tests/mechanics-build-validation.test.mjs": {
+      "max": 21
+    },
+    "tests/mechanics-reader-delegates.test.mjs": {
+      "max": 130
+    },
+    "tests/mechanics-runtime-compatibility.test.mjs": {
+      "max": 85
+    },
+    "tests/mechanics-runtime.test.mjs": {
+      "max": 20
+    },
+    "tests/mechanics.test.mjs": {
+      "max": 117
+    },
+    "tests/menu-context.browser.mjs": {
+      "max": 146
+    },
+    "tests/menu-overlay-page-lock.test.mjs": {
+      "max": 23
+    },
+    "tests/menu-slot-availability.test.mjs": {
+      "max": 12
+    },
+    "tests/merchant-artwork.test.mjs": {
+      "max": 122
+    },
+    "tests/merchant-shrine-spacing.test.mjs": {
+      "max": 41
+    },
+    "tests/midcombat-reload.test.mjs": {
+      "max": 93
+    },
+    "tests/mobile-art-distinct.test.mjs": {
+      "max": 23
+    },
+    "tests/mobile-centered-formation.browser.mjs": {
+      "max": 32
+    },
+    "tests/mobile-floor.test.mjs": {
+      "max": 43
+    },
+    "tests/mobile-performance.test.mjs": {
+      "max": 101
+    },
+    "tests/modal-controller.test.mjs": {
+      "max": 40
+    },
+    "tests/modal-lift-deferral.test.mjs": {
+      "max": 35
+    },
+    "tests/modal-manager.test.mjs": {
+      "max": 273
+    },
+    "tests/modal-model.test.mjs": {
+      "max": 99
+    },
+    "tests/modal-return.test.mjs": {
+      "max": 81
+    },
+    "tests/modal-state.test.mjs": {
+      "max": 82
+    },
+    "tests/modal-wasted-space.test.mjs": {
+      "max": 6
+    },
+    "tests/motion-probe-alternative.test.mjs": {
+      "max": 164
+    },
+    "tests/motion-probe-boundary.test.mjs": {
+      "max": 12
+    },
+    "tests/motion-probe-fixed-rest.test.mjs": {
+      "max": 62
+    },
+    "tests/motion-probe-painted-script.test.mjs": {
+      "max": 30
+    },
+    "tests/mount-service-icons.test.mjs": {
+      "max": 108
+    },
+    "tests/movement-card-copy.test.mjs": {
+      "max": 34
+    },
+    "tests/music-folder-race.test.mjs": {
+      "max": 16
+    },
+    "tests/music-region.test.mjs": {
+      "max": 39
+    },
+    "tests/music-score.test.mjs": {
+      "max": 72
+    },
+    "tests/music-tiles-index.test.mjs": {
+      "max": 211
+    },
+    "tests/named-icon-surfaces.test.mjs": {
+      "max": 71
+    },
+    "tests/new-game-profile-settings.browser.mjs": {
+      "max": 74
+    },
+    "tests/new-game-profile-settings.test.mjs": {
+      "max": 30
+    },
+    "tests/no-page-reload.test.mjs": {
+      "max": 58
+    },
+    "tests/no-ratings-2026-11-18.test.mjs": {
+      "max": 154
+    },
+    "tests/oath-rule.test.mjs": {
+      "max": 47
+    },
+    "tests/offline-play.test.mjs": {
+      "max": 82
+    },
+    "tests/offline-zip.test.mjs": {
+      "max": 433
+    },
+    "tests/one-word-one-thing.test.mjs": {
+      "max": 97
+    },
+    "tests/opcode-handlers.test.mjs": {
+      "max": 18
+    },
+    "tests/openrouter.test.mjs": {
+      "max": 70
+    },
+    "tests/option-choice-modals.test.mjs": {
+      "max": 90
+    },
+    "tests/overhead-intent-scope.test.mjs": {
+      "max": 47
+    },
+    "tests/overlay-edit-lock-rows.test.mjs": {
+      "max": 34
+    },
+    "tests/owned-game-profile.test.mjs": {
+      "max": 80
+    },
+    "tests/owner-core-defaults.test.mjs": {
+      "max": 17
+    },
+    "tests/owner-process-timeout.test.mjs": {
+      "max": 15
+    },
+    "tests/owner-rebuild-queue.test.mjs": {
+      "max": 10
+    },
+    "tests/owner-tools.test.mjs": {
+      "max": 93
+    },
+    "tests/pacing-settings.test.mjs": {
+      "max": 75
+    },
+    "tests/pacing-speed-rows.test.mjs": {
+      "max": 55
+    },
+    "tests/page-lock-without-inert.test.mjs": {
+      "max": 56
+    },
+    "tests/pages-artifact-size.test.mjs": {
+      "max": 177
+    },
+    "tests/pages-offline-entry.test.mjs": {
+      "max": 28
+    },
+    "tests/pages-site-branches.test.mjs": {
+      "max": 117
+    },
+    "tests/pages-site-changes.test.mjs": {
+      "max": 80
+    },
+    "tests/pages-site-stamp.test.mjs": {
+      "max": 28
+    },
+    "tests/pages-site-studio-loadouts.test.mjs": {
+      "max": 12
+    },
+    "tests/pages-studio.test.mjs": {
+      "max": 70
+    },
+    "tests/pages-sw.test.mjs": {
+      "max": 425
+    },
+    "tests/paint-signature.test.mjs": {
+      "max": 20
+    },
+    "tests/pending-entry-checkpoint.test.mjs": {
+      "max": 29
+    },
+    "tests/perception-toggle.test.mjs": {
+      "max": 31
+    },
+    "tests/perf-lite-css.test.mjs": {
+      "max": 55
+    },
+    "tests/perf-tools.test.mjs": {
+      "max": 233
+    },
+    "tests/phone-map-bar.test.mjs": {
+      "max": 13
+    },
+    "tests/physical-damage-scale-2026-11-18.test.mjs": {
+      "max": 118
+    },
+    "tests/pierce-block-ignored.test.mjs": {
+      "max": 100
+    },
+    "tests/player-action-glyph-reuse.test.mjs": {
+      "max": 62
+    },
+    "tests/player-attack-sprites.test.mjs": {
+      "max": 80
+    },
+    "tests/player-counter-sweep.test.mjs": {
+      "max": 53
+    },
+    "tests/player-details-placement.test.mjs": {
+      "max": 192
+    },
+    "tests/player-hud-fixed-right.test.mjs": {
+      "max": 15
+    },
+    "tests/player-hud-mini-only.test.mjs": {
+      "max": 55
+    },
+    "tests/player-hud-right-of-player.browser.mjs": {
+      "max": 45
+    },
+    "tests/player-hurt-registration-paths.test.mjs": {
+      "max": 17
+    },
+    "tests/player-text-dashes.test.mjs": {
+      "max": 71
+    },
+    "tests/playing-card-model.test.mjs": {
+      "max": 44
+    },
+    "tests/plays-ever.test.mjs": {
+      "max": 25
+    },
+    "tests/pointer-target.test.mjs": {
+      "max": 162
+    },
+    "tests/poise-bonus-hud.test.mjs": {
+      "max": 86
+    },
+    "tests/poise-break-statuses.test.mjs": {
+      "max": 123
+    },
+    "tests/poise-broken.test.mjs": {
+      "max": 152
+    },
+    "tests/poise-overflow-block.test.mjs": {
+      "max": 50
+    },
+    "tests/poise-restamp.test.mjs": {
+      "max": 77
+    },
+    "tests/pool-deck-reload.test.mjs": {
+      "max": 298
+    },
+    "tests/pose-invariant-body-size.test.mjs": {
+      "max": 30
+    },
+    "tests/position-window-coordinates.test.mjs": {
+      "max": 26
+    },
+    "tests/pr-restamp.test.mjs": {
+      "max": 185
+    },
+    "tests/precision-stacks.test.mjs": {
+      "max": 173
+    },
+    "tests/prepare-card-identity.test.mjs": {
+      "max": 84
+    },
+    "tests/pressable.test.mjs": {
+      "max": 75
+    },
+    "tests/preview-candidate-log.test.mjs": {
+      "max": 33
+    },
+    "tests/preview-memo-live-state.test.mjs": {
+      "max": 40
+    },
+    "tests/preview-memo-prewarm.test.mjs": {
+      "max": 38
+    },
+    "tests/preview-memo.test.mjs": {
+      "max": 91
+    },
+    "tests/preview-restamp-recovery.test.mjs": {
+      "max": 80
+    },
+    "tests/procedural-card-art.test.mjs": {
+      "max": 1093
+    },
+    "tests/procedural-effect-layers.test.mjs": {
+      "max": 59
+    },
+    "tests/profile-class-choice.test.mjs": {
+      "max": 12
+    },
+    "tests/profile-storage-owner.test.mjs": {
+      "max": 26
+    },
+    "tests/progression-card-content.test.mjs": {
+      "max": 211
+    },
+    "tests/progression-expansion-core.test.mjs": {
+      "max": 59
+    },
+    "tests/progression-inspection.test.mjs": {
+      "max": 20
+    },
+    "tests/progression-modal.test.mjs": {
+      "max": 58
+    },
+    "tests/progression-modularity.test.mjs": {
+      "max": 39
+    },
+    "tests/progression-relic-content.test.mjs": {
+      "max": 225
+    },
+    "tests/prologue-editor-defaults.test.mjs": {
+      "max": 45
+    },
+    "tests/prologue.test.mjs": {
+      "max": 817
+    },
+    "tests/property-mount.test.mjs": {
+      "max": 140
+    },
+    "tests/proposal-status-rules.test.mjs": {
+      "max": 250
+    },
+    "tests/purchase-confirm.test.mjs": {
+      "max": 96
+    },
+    "tests/qa-evidence-size.test.mjs": {
+      "max": 158
+    },
+    "tests/qa-sandbox.test.mjs": {
+      "max": 204
+    },
+    "tests/quest-dialogue.test.mjs": {
+      "max": 327
+    },
+    "tests/quick-start-tutorial-input.test.mjs": {
+      "max": 30
+    },
+    "tests/quick-start.test.mjs": {
+      "max": 36
+    },
+    "tests/quicknav-above-lock.test.mjs": {
+      "max": 32
+    },
+    "tests/quicknav-console-row.test.mjs": {
+      "max": 35
+    },
+    "tests/quit-game.test.mjs": {
+      "max": 10
+    },
+    "tests/range-action-ui.browser.mjs": {
+      "max": 123
+    },
+    "tests/range-authored-runtime.test.mjs": {
+      "max": 118
+    },
+    "tests/range-cap-reach.test.mjs": {
+      "max": 128
+    },
+    "tests/range-card-availability.test.mjs": {
+      "max": 32
+    },
+    "tests/range-content.test.mjs": {
+      "max": 118
+    },
+    "tests/range-counter-save.test.mjs": {
+      "max": 93
+    },
+    "tests/range-hit-badge-placement.test.mjs": {
+      "max": 21
+    },
+    "tests/range-lineage-save.test.mjs": {
+      "max": 211
+    },
+    "tests/range-lineage.test.mjs": {
+      "max": 189
+    },
+    "tests/range-mixed-source.test.mjs": {
+      "max": 76
+    },
+    "tests/range-runtime.test.mjs": {
+      "max": 174
+    },
+    "tests/range-save-boundary.test.mjs": {
+      "max": 115
+    },
+    "tests/range-settings-ui.browser.mjs": {
+      "max": 58
+    },
+    "tests/range-settings.test.mjs": {
+      "max": 30
+    },
+    "tests/range-trigger-envelope-death-chain.test.mjs": {
+      "max": 58
+    },
+    "tests/range-ui-engine-transition.test.mjs": {
+      "max": 35
+    },
+    "tests/rank-one-variants.test.mjs": {
+      "max": 31
+    },
+    "tests/rank-up-bonus.test.mjs": {
+      "max": 88
+    },
+    "tests/rank-up-full-rule.test.mjs": {
+      "max": 21
+    },
+    "tests/rank-up-shot-pose.test.mjs": {
+      "max": 15
+    },
+    "tests/ratings-poise-staggered.test.mjs": {
+      "max": 20
+    },
+    "tests/reaction-after-hit.test.mjs": {
+      "max": 161
+    },
+    "tests/reaction-choice-modal-stack.test.mjs": {
+      "max": 322
+    },
+    "tests/reaction-note.test.mjs": {
+      "max": 128
+    },
+    "tests/reaction-stance-block.test.mjs": {
+      "max": 27
+    },
+    "tests/readme-sync.test.mjs": {
+      "max": 35
+    },
+    "tests/rear-combat-art.test.mjs": {
+      "max": 110
+    },
+    "tests/receipt-reaction-pacing.test.mjs": {
+      "max": 11
+    },
+    "tests/receipts-pr.test.mjs": {
+      "max": 140
+    },
+    "tests/receipts-root.test.mjs": {
+      "max": 34
+    },
+    "tests/receipts-window.test.mjs": {
+      "max": 144
+    },
+    "tests/recipient-caster-preview.browser.mjs": {
+      "max": 134
+    },
+    "tests/recipient-effect-events.test.mjs": {
+      "max": 707
+    },
+    "tests/recipient-effect-sprites.test.mjs": {
+      "max": 707
+    },
+    "tests/recipient-effect-timing-editor.browser.mjs": {
+      "max": 179
+    },
+    "tests/recipient-effects-save.test.mjs": {
+      "max": 78
+    },
+    "tests/recipient-effects.browser.mjs": {
+      "max": 336
+    },
+    "tests/recipient-effects.test.mjs": {
+      "max": 187
+    },
+    "tests/recovery-rules.test.mjs": {
+      "max": 42
+    },
+    "tests/reduced-motion-card-draw.test.mjs": {
+      "max": 9
+    },
+    "tests/reflect-stacks.test.mjs": {
+      "max": 299
+    },
+    "tests/registry-rebuild-cache.test.mjs": {
+      "max": 101
+    },
+    "tests/relayout-gate.test.mjs": {
+      "max": 92
+    },
+    "tests/release-checklist.test.mjs": {
+      "max": 127
+    },
+    "tests/relic-art.test.mjs": {
+      "max": 10
+    },
+    "tests/relic-effect-fit.test.mjs": {
+      "max": 26
+    },
+    "tests/relic-max-mana-grant-paths.test.mjs": {
+      "max": 44
+    },
+    "tests/relic-properties.test.mjs": {
+      "max": 54
+    },
+    "tests/replay-baselines-before-fight.test.mjs": {
+      "max": 21
+    },
+    "tests/resolve-cache-cap.test.mjs": {
+      "max": 14
+    },
+    "tests/responsive-hand-fan.test.mjs": {
+      "max": 51
+    },
+    "tests/rest-in-place.test.mjs": {
+      "max": 50
+    },
+    "tests/rest-order-revisit.test.mjs": {
+      "max": 52
+    },
+    "tests/rest-revisit.test.mjs": {
+      "max": 29
+    },
+    "tests/rest-ui.browser.mjs": {
+      "max": 134
+    },
+    "tests/rest-what-changed.test.mjs": {
+      "max": 26
+    },
+    "tests/restore-published-main.test.mjs": {
+      "max": 248
+    },
+    "tests/retired-feat-save-heal.test.mjs": {
+      "max": 52
+    },
+    "tests/retired-legacy-settings-import.test.mjs": {
+      "max": 98
+    },
+    "tests/retired-profile-save.test.mjs": {
+      "max": 17
+    },
+    "tests/retired-profile.test.mjs": {
+      "max": 14
+    },
+    "tests/retreat-card-cost.test.mjs": {
+      "max": 49
+    },
+    "tests/retreat-counter-return-spend.test.mjs": {
+      "max": 42
+    },
+    "tests/retreat-drawback-content.test.mjs": {
+      "max": 86
+    },
+    "tests/retreat-either-side.test.mjs": {
+      "max": 72
+    },
+    "tests/retreat-gale-pull.test.mjs": {
+      "max": 38
+    },
+    "tests/retreat-legacy-fight.test.mjs": {
+      "max": 24
+    },
+    "tests/retreat-plan-model.test.mjs": {
+      "max": 36
+    },
+    "tests/retreat-rising-cost.test.mjs": {
+      "max": 41
+    },
+    "tests/retreat-self-and-all.test.mjs": {
+      "max": 32
+    },
+    "tests/retreat-spend-equals-paid.test.mjs": {
+      "max": 62
+    },
+    "tests/retreat-status-only-reach.test.mjs": {
+      "max": 28
+    },
+    "tests/retreat-version-compatibility.test.mjs": {
+      "max": 133
+    },
+    "tests/reviewed-card-art.test.mjs": {
+      "max": 47
+    },
+    "tests/reward-add-to-deck.test.mjs": {
+      "max": 116
+    },
+    "tests/reward-armament-equip.test.mjs": {
+      "max": 34
+    },
+    "tests/reward-card-inspect-badge.test.mjs": {
+      "max": 116
+    },
+    "tests/reward-card-weights.test.mjs": {
+      "max": 61
+    },
+    "tests/reward-claim-status.test.mjs": {
+      "max": 54
+    },
+    "tests/reward-door-size-mix.test.mjs": {
+      "max": 57
+    },
+    "tests/reward-door-title.test.mjs": {
+      "max": 8
+    },
+    "tests/reward-header-cinders.test.mjs": {
+      "max": 20
+    },
+    "tests/reward-inspection.test.mjs": {
+      "max": 220
+    },
+    "tests/reward-note-armoury.test.mjs": {
+      "max": 44
+    },
+    "tests/reward-note-relic-door.test.mjs": {
+      "max": 17
+    },
+    "tests/reward-offer-variety.test.mjs": {
+      "max": 107
+    },
+    "tests/reward-potion-weights.test.mjs": {
+      "max": 66
+    },
+    "tests/reward-progress.test.mjs": {
+      "max": 265
+    },
+    "tests/reward-rank-band.test.mjs": {
+      "max": 74
+    },
+    "tests/reward-rankup-pick-accounting.test.mjs": {
+      "max": 25
+    },
+    "tests/reward-rankup-step.test.mjs": {
+      "max": 69
+    },
+    "tests/reward-review.test.mjs": {
+      "max": 118
+    },
+    "tests/reward-select-in-place.test.mjs": {
+      "max": 55
+    },
+    "tests/reward-uniqueness-card-copy.test.mjs": {
+      "max": 74
+    },
+    "tests/rewards-designer.test.mjs": {
+      "max": 112
+    },
+    "tests/roll-log.test.mjs": {
+      "max": 390
+    },
+    "tests/route-floor-types.test.mjs": {
+      "max": 98
+    },
+    "tests/rule-vocab-behaviour.test.mjs": {
+      "max": 25
+    },
+    "tests/rule-vocab-condition-validate.test.mjs": {
+      "max": 146
+    },
+    "tests/rule-vocab-conditions.test.mjs": {
+      "max": 347
+    },
+    "tests/rule-vocab-context-levels.test.mjs": {
+      "max": 111
+    },
+    "tests/rule-vocab-engine.test.mjs": {
+      "max": 40
+    },
+    "tests/rule-vocab-loader.test.mjs": {
+      "max": 83
+    },
+    "tests/rule-vocab-macros.test.mjs": {
+      "max": 104
+    },
+    "tests/rule-vocab-operators.test.mjs": {
+      "max": 47
+    },
+    "tests/rule-vocab-schema.test.mjs": {
+      "max": 38
+    },
+    "tests/run-change-receipt.test.mjs": {
+      "max": 106
+    },
+    "tests/run-clone.test.mjs": {
+      "max": 37
+    },
+    "tests/run-hud-refresh.test.mjs": {
+      "max": 17
+    },
+    "tests/run-node-lanes.mjs": {
+      "max": 69
+    },
+    "tests/run-node-lanes.test.mjs": {
+      "max": 473
+    },
+    "tests/run-node.mjs": {
+      "max": 602
+    },
+    "tests/run-start-failure-notice.test.mjs": {
+      "max": 5
+    },
+    "tests/run-start.test.mjs": {
+      "max": 8
+    },
+    "tests/run-storage.test.mjs": {
+      "max": 73
+    },
+    "tests/runsim-report-flags.test.mjs": {
+      "max": 77
+    },
+    "tests/runsim-selftest-completion.test.mjs": {
+      "max": 15
+    },
+    "tests/runtime-history.test.mjs": {
+      "max": 41
+    },
+    "tests/runtime-interpreter.test.mjs": {
+      "max": 690
+    },
+    "tests/sandboxed-run-start.test.mjs": {
+      "max": 7
+    },
+    "tests/save-epoch-wipe.test.mjs": {
+      "max": 39
+    },
+    "tests/save-feature-migrations.test.mjs": {
+      "max": 38
+    },
+    "tests/save-fixtures.test.mjs": {
+      "max": 13
+    },
+    "tests/save-migration.test.mjs": {
+      "max": 101
+    },
+    "tests/save-quota-long-fight.test.mjs": {
+      "max": 83
+    },
+    "tests/save-quota.test.mjs": {
+      "max": 297
+    },
+    "tests/save-repin-run.test.mjs": {
+      "max": 71
+    },
+    "tests/save-transfer-context.test.mjs": {
+      "max": 76
+    },
+    "tests/save-transfer-epoch.test.mjs": {
+      "max": 9
+    },
+    "tests/save-upgrade-policy.test.mjs": {
+      "max": 38
+    },
+    "tests/save-wipe.test.mjs": {
+      "max": 40
+    },
+    "tests/saved-run-live-prices.test.mjs": {
+      "max": 31
+    },
+    "tests/score-studio-approved-extras.test.mjs": {
+      "max": 78
+    },
+    "tests/score-studio-backdrop-studio.browser.mjs": {
+      "max": 159
+    },
+    "tests/score-studio-backdrop-studio.test.mjs": {
+      "max": 155
+    },
+    "tests/score-studio-blank-card-auto-text.test.mjs": {
+      "max": 28
+    },
+    "tests/score-studio-box-art-records.test.mjs": {
+      "max": 46
+    },
+    "tests/score-studio-box-art.test.mjs": {
+      "max": 312
+    },
+    "tests/score-studio-branch-filter.test.mjs": {
+      "max": 19
+    },
+    "tests/score-studio-branch-switch.test.mjs": {
+      "max": 81
+    },
+    "tests/score-studio-card-templates.test.mjs": {
+      "max": 185
+    },
+    "tests/score-studio-character-inspector.browser.mjs": {
+      "max": 262
+    },
+    "tests/score-studio-character-inspector.test.mjs": {
+      "max": 268
+    },
+    "tests/score-studio-character-kind.test.mjs": {
+      "max": 143
+    },
+    "tests/score-studio-class-kind.browser.mjs": {
+      "max": 90
+    },
+    "tests/score-studio-coalesced-render.test.mjs": {
+      "max": 9
+    },
+    "tests/score-studio-code-follow.browser.mjs": {
+      "max": 84
+    },
+    "tests/score-studio-comparison.browser.mjs": {
+      "max": 38
+    },
+    "tests/score-studio-content-ids.test.mjs": {
+      "max": 26
+    },
+    "tests/score-studio-context-menu.test.mjs": {
+      "max": 151
+    },
+    "tests/score-studio-control-binder.test.mjs": {
+      "max": 51
+    },
+    "tests/score-studio-coverage.test.mjs": {
+      "max": 26
+    },
+    "tests/score-studio-deck-catalog.test.mjs": {
+      "max": 165
+    },
+    "tests/score-studio-deck-file.test.mjs": {
+      "max": 33
+    },
+    "tests/score-studio-deck-item-migration.test.mjs": {
+      "max": 28
+    },
+    "tests/score-studio-deck-pane.test.mjs": {
+      "max": 42
+    },
+    "tests/score-studio-deck-rules-edit.test.mjs": {
+      "max": 40
+    },
+    "tests/score-studio-deck-workspace.test.mjs": {
+      "max": 38
+    },
+    "tests/score-studio-decks-save.test.mjs": {
+      "max": 14
+    },
+    "tests/score-studio-deploy-client.test.mjs": {
+      "max": 36
+    },
+    "tests/score-studio-deploy-list-copies.test.mjs": {
+      "max": 9
+    },
+    "tests/score-studio-deploy-manifest.test.mjs": {
+      "max": 68
+    },
+    "tests/score-studio-deploy-promote-flow.test.mjs": {
+      "max": 18
+    },
+    "tests/score-studio-desktop-adapter.test.mjs": {
+      "max": 23
+    },
+    "tests/score-studio-desktop-bridge.test.mjs": {
+      "max": 70
+    },
+    "tests/score-studio-desktop-latest.test.mjs": {
+      "max": 33
+    },
+    "tests/score-studio-desktop-menu.test.mjs": {
+      "max": 103
+    },
+    "tests/score-studio-desktop-settings.test.mjs": {
+      "max": 14
+    },
+    "tests/score-studio-desktop-snapshot.test.mjs": {
+      "max": 59
+    },
+    "tests/score-studio-desktop-title.test.mjs": {
+      "max": 15
+    },
+    "tests/score-studio-desktop-update-modal.test.mjs": {
+      "max": 10
+    },
+    "tests/score-studio-desktop-update.test.mjs": {
+      "max": 14
+    },
+    "tests/score-studio-desktop-updater.test.mjs": {
+      "max": 126
+    },
+    "tests/score-studio-desktop-version.test.mjs": {
+      "max": 38
+    },
+    "tests/score-studio-desktop-web.test.mjs": {
+      "max": 51
+    },
+    "tests/score-studio-desktop-workspace.test.mjs": {
+      "max": 245
+    },
+    "tests/score-studio-dock-workflow.browser.mjs": {
+      "max": 90
+    },
+    "tests/score-studio-editor-dock.test.mjs": {
+      "max": 624
+    },
+    "tests/score-studio-effect-text.test.mjs": {
+      "max": 40
+    },
+    "tests/score-studio-entity-editor.test.mjs": {
+      "max": 64
+    },
+    "tests/score-studio-events.test.mjs": {
+      "max": 19
+    },
+    "tests/score-studio-explorer-actions.test.mjs": {
+      "max": 163
+    },
+    "tests/score-studio-face-amount.test.mjs": {
+      "max": 25
+    },
+    "tests/score-studio-face-parity.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-feature-deploy-run.test.mjs": {
+      "max": 25
+    },
+    "tests/score-studio-feature-settings.test.mjs": {
+      "max": 139
+    },
+    "tests/score-studio-feature-views.test.mjs": {
+      "max": 67
+    },
+    "tests/score-studio-features-kit.test.mjs": {
+      "max": 30
+    },
+    "tests/score-studio-features.test.mjs": {
+      "max": 182
+    },
+    "tests/score-studio-field-menus.test.mjs": {
+      "max": 18
+    },
+    "tests/score-studio-float-layer.test.mjs": {
+      "max": 7
+    },
+    "tests/score-studio-focused-controller.test.mjs": {
+      "max": 212
+    },
+    "tests/score-studio-focused-rebalance.test.mjs": {
+      "max": 188
+    },
+    "tests/score-studio-gallery-all-sync.test.mjs": {
+      "max": 18
+    },
+    "tests/score-studio-gallery-fact-cache.test.mjs": {
+      "max": 22
+    },
+    "tests/score-studio-gallery-info.test.mjs": {
+      "max": 138
+    },
+    "tests/score-studio-gallery-row-front.test.mjs": {
+      "max": 25
+    },
+    "tests/score-studio-gallery-search-share.test.mjs": {
+      "max": 9
+    },
+    "tests/score-studio-gallery-toolbar-model.test.mjs": {
+      "max": 125
+    },
+    "tests/score-studio-gallery-views.test.mjs": {
+      "max": 63
+    },
+    "tests/score-studio-gallery-zoom.test.mjs": {
+      "max": 134
+    },
+    "tests/score-studio-game-literals.test.mjs": {
+      "max": 36
+    },
+    "tests/score-studio-game-write-buttons.test.mjs": {
+      "max": 21
+    },
+    "tests/score-studio-git-list.test.mjs": {
+      "max": 27
+    },
+    "tests/score-studio-git-pane.test.mjs": {
+      "max": 40
+    },
+    "tests/score-studio-git-refresher.test.mjs": {
+      "max": 26
+    },
+    "tests/score-studio-history-list.test.mjs": {
+      "max": 29
+    },
+    "tests/score-studio-history-stacks.test.mjs": {
+      "max": 44
+    },
+    "tests/score-studio-history-timeline.test.mjs": {
+      "max": 37
+    },
+    "tests/score-studio-history-view.test.mjs": {
+      "max": 21
+    },
+    "tests/score-studio-import-names.test.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-json-rollback.browser.mjs": {
+      "max": 79
+    },
+    "tests/score-studio-kind-actions.test.mjs": {
+      "max": 112
+    },
+    "tests/score-studio-kind-records.test.mjs": {
+      "max": 88
+    },
+    "tests/score-studio-kind-registry.test.mjs": {
+      "max": 92
+    },
+    "tests/score-studio-lazy-render.test.mjs": {
+      "max": 13
+    },
+    "tests/score-studio-legacy-hooks.test.mjs": {
+      "max": 20
+    },
+    "tests/score-studio-loadout-store.test.mjs": {
+      "max": 50
+    },
+    "tests/score-studio-loadouts-save.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-naming-pools.test.mjs": {
+      "max": 24
+    },
+    "tests/score-studio-new-branch.test.mjs": {
+      "max": 22
+    },
+    "tests/score-studio-no-literals.test.mjs": {
+      "max": 20
+    },
+    "tests/score-studio-number-field.test.mjs": {
+      "max": 22
+    },
+    "tests/score-studio-option-list.test.mjs": {
+      "max": 54
+    },
+    "tests/score-studio-output-wrap.test.mjs": {
+      "max": 16
+    },
+    "tests/score-studio-pack-card-changes.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-pack-cards.test.mjs": {
+      "max": 16
+    },
+    "tests/score-studio-pane-actions.test.mjs": {
+      "max": 73
+    },
+    "tests/score-studio-play-fight.test.mjs": {
+      "max": 20
+    },
+    "tests/score-studio-play-fit.test.mjs": {
+      "max": 30
+    },
+    "tests/score-studio-playtest-act.browser.mjs": {
+      "max": 67
+    },
+    "tests/score-studio-playtest-boss.browser.mjs": {
+      "max": 76
+    },
+    "tests/score-studio-playtest-cause-fight.browser.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-playtest-journal.browser.mjs": {
+      "max": 329
+    },
+    "tests/score-studio-playtest-keep.browser.mjs": {
+      "max": 30
+    },
+    "tests/score-studio-playtest-live-edits.browser.mjs": {
+      "max": 38
+    },
+    "tests/score-studio-playtest-rewind-hand.browser.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-playtest-rewind-quiet.browser.mjs": {
+      "max": 13
+    },
+    "tests/score-studio-playtest-rewind.browser.mjs": {
+      "max": 47
+    },
+    "tests/score-studio-playtest-sandbox-merge.browser.mjs": {
+      "max": 74
+    },
+    "tests/score-studio-playtest-sandbox-merge.test.mjs": {
+      "max": 52
+    },
+    "tests/score-studio-playtest-selection.browser.mjs": {
+      "max": 14
+    },
+    "tests/score-studio-project-indexeddb.test.mjs": {
+      "max": 9
+    },
+    "tests/score-studio-project-session.test.mjs": {
+      "max": 169
+    },
+    "tests/score-studio-projects.test.mjs": {
+      "max": 75
+    },
+    "tests/score-studio-rebalance-session.test.mjs": {
+      "max": 89
+    },
+    "tests/score-studio-save-controller.test.mjs": {
+      "max": 109
+    },
+    "tests/score-studio-scoring-rules.test.mjs": {
+      "max": 33
+    },
+    "tests/score-studio-section-order.test.mjs": {
+      "max": 133
+    },
+    "tests/score-studio-section-resize.test.mjs": {
+      "max": 70
+    },
+    "tests/score-studio-selection.test.mjs": {
+      "max": 271
+    },
+    "tests/score-studio-shared-context.test.mjs": {
+      "max": 65
+    },
+    "tests/score-studio-source-contracts.test.mjs": {
+      "max": 45
+    },
+    "tests/score-studio-sprite-studio.browser.mjs": {
+      "max": 155
+    },
+    "tests/score-studio-sprite-studio.test.mjs": {
+      "max": 137
+    },
+    "tests/score-studio-stances-section.test.mjs": {
+      "max": 7
+    },
+    "tests/score-studio-status-bar.test.mjs": {
+      "max": 69
+    },
+    "tests/score-studio-status-kinds.test.mjs": {
+      "max": 34
+    },
+    "tests/score-studio-status-labels.test.mjs": {
+      "max": 27
+    },
+    "tests/score-studio-storage.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-studio-save.test.mjs": {
+      "max": 105
+    },
+    "tests/score-studio-tab-strip-overflow.test.mjs": {
+      "max": 57
+    },
+    "tests/score-studio-template-boundaries.browser.mjs": {
+      "max": 80
+    },
+    "tests/score-studio-text-kit.test.mjs": {
+      "max": 36
+    },
+    "tests/score-studio-text-source.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-theme-layers.test.mjs": {
+      "max": 18
+    },
+    "tests/score-studio-tile-actions.test.mjs": {
+      "max": 62
+    },
+    "tests/score-studio-toast.test.mjs": {
+      "max": 40
+    },
+    "tests/score-studio-topbar-chrome.test.mjs": {
+      "max": 27
+    },
+    "tests/score-studio-ui-text.test.mjs": {
+      "max": 27
+    },
+    "tests/score-studio-view-menu.test.mjs": {
+      "max": 40
+    },
+    "tests/score-studio-weight-settings.test.mjs": {
+      "max": 14
+    },
+    "tests/score-studio-weight-usage.test.mjs": {
+      "max": 35
+    },
+    "tests/score-studio-weights-save.test.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-workflows.browser.mjs": {
+      "max": 245
+    },
+    "tests/score-studio-workspace-card-menu.test.mjs": {
+      "max": 30
+    },
+    "tests/score-studio-workspace-code-breadcrumbs.test.mjs": {
+      "max": 37
+    },
+    "tests/score-studio-workspace-code-drafts.test.mjs": {
+      "max": 6
+    },
+    "tests/score-studio-workspace-code-editor-model.test.mjs": {
+      "max": 26
+    },
+    "tests/score-studio-workspace-code-json-path.test.mjs": {
+      "max": 42
+    },
+    "tests/score-studio-workspace-code-preview.test.mjs": {
+      "max": 51
+    },
+    "tests/score-studio-workspace-code-range.test.mjs": {
+      "max": 18
+    },
+    "tests/score-studio-workspace-code-related.test.mjs": {
+      "max": 26
+    },
+    "tests/score-studio-workspace-code-shared-draft.test.mjs": {
+      "max": 14
+    },
+    "tests/score-studio-workspace-css.test.mjs": {
+      "max": 21
+    },
+    "tests/score-studio-workspace-debug.test.mjs": {
+      "max": 73
+    },
+    "tests/score-studio-workspace-deploy.test.mjs": {
+      "max": 136
+    },
+    "tests/score-studio-workspace-dialogs.test.mjs": {
+      "max": 78
+    },
+    "tests/score-studio-workspace-explorer.test.mjs": {
+      "max": 134
+    },
+    "tests/score-studio-workspace-gallery-layout.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-workspace-gallery.test.mjs": {
+      "max": 105
+    },
+    "tests/score-studio-workspace-hosted.test.mjs": {
+      "max": 70
+    },
+    "tests/score-studio-workspace-inspector-effects.test.mjs": {
+      "max": 132
+    },
+    "tests/score-studio-workspace-inspector-studio.test.mjs": {
+      "max": 230
+    },
+    "tests/score-studio-workspace-inspector-sync.test.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-workspace-inspector-tags.test.mjs": {
+      "max": 85
+    },
+    "tests/score-studio-workspace-inspector-triggers.test.mjs": {
+      "max": 265
+    },
+    "tests/score-studio-workspace-inspector.test.mjs": {
+      "max": 124
+    },
+    "tests/score-studio-workspace-item-inspector.test.mjs": {
+      "max": 128
+    },
+    "tests/score-studio-workspace-keep-fight.browser.mjs": {
+      "max": 22
+    },
+    "tests/score-studio-workspace-keep-frame.browser.mjs": {
+      "max": 23
+    },
+    "tests/score-studio-workspace-keys-inspected.test.mjs": {
+      "max": 29
+    },
+    "tests/score-studio-workspace-keys.test.mjs": {
+      "max": 65
+    },
+    "tests/score-studio-workspace-kit.test.mjs": {
+      "max": 479
+    },
+    "tests/score-studio-workspace-label-keys.test.mjs": {
+      "max": 30
+    },
+    "tests/score-studio-workspace-label-parents-sync.test.mjs": {
+      "max": 110
+    },
+    "tests/score-studio-workspace-label-registry.test.mjs": {
+      "max": 192
+    },
+    "tests/score-studio-workspace-label-scan-gate.test.mjs": {
+      "max": 10
+    },
+    "tests/score-studio-workspace-labels-pane-shown.test.mjs": {
+      "max": 13
+    },
+    "tests/score-studio-workspace-layout-library.test.mjs": {
+      "max": 246
+    },
+    "tests/score-studio-workspace-layout-persist.test.mjs": {
+      "max": 78
+    },
+    "tests/score-studio-workspace-manifest.test.mjs": {
+      "max": 7
+    },
+    "tests/score-studio-workspace-menu-keys.test.mjs": {
+      "max": 38
+    },
+    "tests/score-studio-workspace-nav-data.test.mjs": {
+      "max": 132
+    },
+    "tests/score-studio-workspace-nav-popup.test.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-workspace-output.test.mjs": {
+      "max": 174
+    },
+    "tests/score-studio-workspace-pane-dock-back.test.mjs": {
+      "max": 70
+    },
+    "tests/score-studio-workspace-pane-pins.test.mjs": {
+      "max": 9
+    },
+    "tests/score-studio-workspace-panels-drag.test.mjs": {
+      "max": 962
+    },
+    "tests/score-studio-workspace-panels-model.test.mjs": {
+      "max": 446
+    },
+    "tests/score-studio-workspace-panels-persist.test.mjs": {
+      "max": 25
+    },
+    "tests/score-studio-workspace-panels-sections.test.mjs": {
+      "max": 136
+    },
+    "tests/score-studio-workspace-peek-apply.test.mjs": {
+      "max": 17
+    },
+    "tests/score-studio-workspace-phone.test.mjs": {
+      "max": 11
+    },
+    "tests/score-studio-workspace-playtesting-layout.test.mjs": {
+      "max": 8
+    },
+    "tests/score-studio-workspace-problem-open.test.mjs": {
+      "max": 17
+    },
+    "tests/score-studio-workspace-record-file.test.mjs": {
+      "max": 17
+    },
+    "tests/score-studio-workspace-related-code.test.mjs": {
+      "max": 22
+    },
+    "tests/score-studio-workspace-related-late.test.mjs": {
+      "max": 21
+    },
+    "tests/score-studio-workspace-reveal.test.mjs": {
+      "max": 13
+    },
+    "tests/score-studio-workspace-rowb-customize.test.mjs": {
+      "max": 19
+    },
+    "tests/score-studio-workspace-rowb-history-steps.test.mjs": {
+      "max": 30
+    },
+    "tests/score-studio-workspace-rowb-status.test.mjs": {
+      "max": 168
+    },
+    "tests/score-studio-workspace-run-game.test.mjs": {
+      "max": 6
+    },
+    "tests/score-studio-workspace-section-code.test.mjs": {
+      "max": 28
+    },
+    "tests/score-studio-workspace-section-memory.test.mjs": {
+      "max": 49
+    },
+    "tests/score-studio-workspace-section-parts.test.mjs": {
+      "max": 63
+    },
+    "tests/score-studio-workspace-section-restore.test.mjs": {
+      "max": 39
+    },
+    "tests/score-studio-workspace-toolbars-drop.test.mjs": {
+      "max": 334
+    },
+    "tests/score-studio-workspace-toolbars-model.test.mjs": {
+      "max": 141
+    },
+    "tests/score-studio-workspace-tooltip.test.mjs": {
+      "max": 51
+    },
+    "tests/score-studio-workspace-topbar.test.mjs": {
+      "max": 122
+    },
+    "tests/score-studio-workspace-view-memory.test.mjs": {
+      "max": 38
+    },
+    "tests/score-studio-workspace-well-new-tab.test.mjs": {
+      "max": 22
+    },
+    "tests/score-studio.browser.mjs": {
+      "max": 424
+    },
+    "tests/score-studio.test.mjs": {
+      "max": 515
+    },
+    "tests/scoring-cost-per.test.mjs": {
+      "max": 20
+    },
+    "tests/scoring-layers.test.mjs": {
+      "max": 34
+    },
+    "tests/scoring-multiplier-form.test.mjs": {
+      "max": 189
+    },
+    "tests/screen-style-invalidation.test.mjs": {
+      "max": 19
+    },
+    "tests/screenreach-overlap-fixture.test.mjs": {
+      "max": 148
+    },
+    "tests/screenreach-shards.test.mjs": {
+      "max": 27
+    },
+    "tests/screenshot-fixture-path.test.mjs": {
+      "max": 16
+    },
+    "tests/seats.test.mjs": {
+      "max": 194
+    },
+    "tests/secondbeat-endturn.test.mjs": {
+      "max": 33
+    },
+    "tests/seed-driven-schedule-and-perf.test.mjs": {
+      "max": 312
+    },
+    "tests/seeded-mechanical-upgrade-integration.test.mjs": {
+      "max": 98
+    },
+    "tests/selected-weapon-defense-receipts.test.mjs": {
+      "max": 106
+    },
+    "tests/selected-weapon-sequences.test.mjs": {
+      "max": 88
+    },
+    "tests/selected-weapon-stances.test.mjs": {
+      "max": 520
+    },
+    "tests/selection-clears-on-mount.test.mjs": {
+      "max": 46
+    },
+    "tests/separation-guard.test.mjs": {
+      "max": 45
+    },
+    "tests/serve-watch.test.mjs": {
+      "max": 534
+    },
+    "tests/service-portrait-placement.browser.mjs": {
+      "max": 40
+    },
+    "tests/setting-overrides.test.mjs": {
+      "max": 50
+    },
+    "tests/settings-capabilities.test.mjs": {
+      "max": 92
+    },
+    "tests/settings-choice-persistence.browser.mjs": {
+      "max": 43
+    },
+    "tests/settings-compact-rows.test.mjs": {
+      "max": 55
+    },
+    "tests/settings-default-choice.test.mjs": {
+      "max": 52
+    },
+    "tests/settings-draft-model.test.mjs": {
+      "max": 230
+    },
+    "tests/settings-inline-chrome.test.mjs": {
+      "max": 81
+    },
+    "tests/settings-keeps-view.test.mjs": {
+      "max": 23
+    },
+    "tests/settings-persist-failure.test.mjs": {
+      "max": 16
+    },
+    "tests/settings-preview.test.mjs": {
+      "max": 66
+    },
+    "tests/settings-regroup.test.mjs": {
+      "max": 112
+    },
+    "tests/settings-reset-all.test.mjs": {
+      "max": 29
+    },
+    "tests/settings-retired-rows.test.mjs": {
+      "max": 44
+    },
+    "tests/settings-revamp.test.mjs": {
+      "max": 1009
+    },
+    "tests/settings-rows-model.test.mjs": {
+      "max": 20
+    },
+    "tests/settings-stepper-disabled.test.mjs": {
+      "max": 57
+    },
+    "tests/settings-sync-profiles.test.mjs": {
+      "max": 119
+    },
+    "tests/sfx-voices.test.mjs": {
+      "max": 129
+    },
+    "tests/shared-armor.test.mjs": {
+      "max": 65
+    },
+    "tests/shared-run-hud-chrome.test.mjs": {
+      "max": 11
+    },
+    "tests/shop-buy-destination.test.mjs": {
+      "max": 29
+    },
+    "tests/shop-card-text-resolved.test.mjs": {
+      "max": 36
+    },
+    "tests/shop-chest-card-inspect.test.mjs": {
+      "max": 33
+    },
+    "tests/shop-in-place.test.mjs": {
+      "max": 84
+    },
+    "tests/shop-kinds.test.mjs": {
+      "max": 229
+    },
+    "tests/shop-ranked-offers.test.mjs": {
+      "max": 39
+    },
+    "tests/shot-match.test.mjs": {
+      "max": 23
+    },
+    "tests/shot-ready.test.mjs": {
+      "max": 85
+    },
+    "tests/shot-render-drops-preview-memo.test.mjs": {
+      "max": 11
+    },
+    "tests/shrine-one-choice.test.mjs": {
+      "max": 40
+    },
+    "tests/side-damage-scale-2026-11-18.test.mjs": {
+      "max": 206
+    },
+    "tests/silenced-force.test.mjs": {
+      "max": 200
+    },
+    "tests/silenced-sp.test.mjs": {
+      "max": 66
+    },
+    "tests/sim-parity.test.mjs": {
+      "max": 45
+    },
+    "tests/simbot-card-choices.test.mjs": {
+      "max": 41
+    },
+    "tests/simbot-decisions.test.mjs": {
+      "max": 58
+    },
+    "tests/simbot-first-affordable.test.mjs": {
+      "max": 30
+    },
+    "tests/simbot-play-conditions.test.mjs": {
+      "max": 51
+    },
+    "tests/simple-combat-enemy-turn-actions.test.mjs": {
+      "max": 10
+    },
+    "tests/simple-combat-matchup-outcomes.test.mjs": {
+      "max": 12
+    },
+    "tests/simple-combat-poise-flag.test.mjs": {
+      "max": 41
+    },
+    "tests/simple-combat-prepared-spell-cost.test.mjs": {
+      "max": 7
+    },
+    "tests/simple-combat-stance-flags.test.mjs": {
+      "max": 20
+    },
+    "tests/simple-combat-stance-tags.test.mjs": {
+      "max": 38
+    },
+    "tests/simple-combat-stance-triangle.test.mjs": {
+      "max": 27
+    },
+    "tests/simple-combat-upgrade-mode.test.mjs": {
+      "max": 11
+    },
+    "tests/simrun-loop.test.mjs": {
+      "max": 40
+    },
+    "tests/single-break-meter.test.mjs": {
+      "max": 55
+    },
+    "tests/site-revisit.test.mjs": {
+      "max": 50
+    },
+    "tests/skill-draft-depth.test.mjs": {
+      "max": 17
+    },
+    "tests/skill-flat.test.mjs": {
+      "max": 67
+    },
+    "tests/slot-load-focus.test.mjs": {
+      "max": 49
+    },
+    "tests/slot-load-readiness.test.mjs": {
+      "max": 22
+    },
+    "tests/smash-break.test.mjs": {
+      "max": 103
+    },
+    "tests/smash-hammer-icon.test.mjs": {
+      "max": 3
+    },
+    "tests/smash-stance-save-compatibility.test.mjs": {
+      "max": 35
+    },
+    "tests/smith-confirm-fit.browser.mjs": {
+      "max": 37
+    },
+    "tests/smith-confirm-fit.test.mjs": {
+      "max": 27
+    },
+    "tests/smith-list-upgradeable.test.mjs": {
+      "max": 42
+    },
+    "tests/smith-options-modal.test.mjs": {
+      "max": 74
+    },
+    "tests/smith-upgrade-repeat.test.mjs": {
+      "max": 11
+    },
+    "tests/smithing-kit-basics.test.mjs": {
+      "max": 29
+    },
+    "tests/solo-hand-display.test.mjs": {
+      "max": 86
+    },
+    "tests/sound-tiers.test.mjs": {
+      "max": 159
+    },
+    "tests/source-literals.mjs": {
+      "max": 34
+    },
+    "tests/spell-category.test.mjs": {
+      "max": 48
+    },
+    "tests/spell-costs-flux.test.mjs": {
+      "max": 218
+    },
+    "tests/spell-damage-dealt-mult.test.mjs": {
+      "max": 93
+    },
+    "tests/spell-defense-ranges.test.mjs": {
+      "max": 56
+    },
+    "tests/spell-defense.test.mjs": {
+      "max": 103
+    },
+    "tests/spell-reward-policy.test.mjs": {
+      "max": 117
+    },
+    "tests/spell-tradition-card-ui.test.mjs": {
+      "max": 125
+    },
+    "tests/spell-tradition-combat.test.mjs": {
+      "max": 254
+    },
+    "tests/spell-tradition-pools.test.mjs": {
+      "max": 120
+    },
+    "tests/sprite-frame-hold.test.mjs": {
+      "max": 74
+    },
+    "tests/stack-pool.test.mjs": {
+      "max": 23
+    },
+    "tests/stage-extent.test.mjs": {
+      "max": 49
+    },
+    "tests/stage-redraw-only-changed.test.mjs": {
+      "max": 51
+    },
+    "tests/stale-docs.test.mjs": {
+      "max": 30
+    },
+    "tests/stamina-entry.test.mjs": {
+      "max": 56
+    },
+    "tests/stamina-orb.test.mjs": {
+      "max": 48
+    },
+    "tests/stance-attribute-channel.test.mjs": {
+      "max": 49
+    },
+    "tests/stance-benefits.test.mjs": {
+      "max": 350
+    },
+    "tests/stance-breaks.test.mjs": {
+      "max": 168
+    },
+    "tests/stance-coverage-rewards.test.mjs": {
+      "max": 78
+    },
+    "tests/stance-defense-mitigation.test.mjs": {
+      "max": 105
+    },
+    "tests/stance-enemy-pressure.test.mjs": {
+      "max": 237
+    },
+    "tests/stance-evade-matchup.test.mjs": {
+      "max": 96
+    },
+    "tests/stance-evade-mode.test.mjs": {
+      "max": 113
+    },
+    "tests/stance-first.test.mjs": {
+      "max": 147
+    },
+    "tests/stance-held-glyph.test.mjs": {
+      "max": 19
+    },
+    "tests/stance-hit.test.mjs": {
+      "max": 358
+    },
+    "tests/stance-hostile-spell.test.mjs": {
+      "max": 43
+    },
+    "tests/stance-hud.test.mjs": {
+      "max": 29
+    },
+    "tests/stance-hybrid-counter.test.mjs": {
+      "max": 54
+    },
+    "tests/stance-lifecycle.test.mjs": {
+      "max": 126
+    },
+    "tests/stance-list.test.mjs": {
+      "max": 21
+    },
+    "tests/stance-paced-hud.test.mjs": {
+      "max": 43
+    },
+    "tests/stance-protection.test.mjs": {
+      "max": 46
+    },
+    "tests/stance-rules-editor.test.mjs": {
+      "max": 69
+    },
+    "tests/stance-status-rules.test.mjs": {
+      "max": 375
+    },
+    "tests/stance-sweep-matchup.test.mjs": {
+      "max": 19
+    },
+    "tests/stance-weakness-chip.test.mjs": {
+      "max": 78
+    },
+    "tests/starseer-authored-starter.test.mjs": {
+      "max": 66
+    },
+    "tests/starseer-playtest-bugs.test.mjs": {
+      "max": 28
+    },
+    "tests/starseer-readability.test.mjs": {
+      "max": 7
+    },
+    "tests/start-node-entry-checkpoint.test.mjs": {
+      "max": 50
+    },
+    "tests/starting-abilities.test.mjs": {
+      "max": 112
+    },
+    "tests/starting-cards-focus.browser.mjs": {
+      "max": 31
+    },
+    "tests/starting-deck-choice.test.mjs": {
+      "max": 30
+    },
+    "tests/starting-stat-config.test.mjs": {
+      "max": 495
+    },
+    "tests/startup-registry-flow.test.mjs": {
+      "max": 208
+    },
+    "tests/stat-buff-exhaust.test.mjs": {
+      "max": 84
+    },
+    "tests/stat-projection-pools.test.mjs": {
+      "max": 68
+    },
+    "tests/stat-rows.test.mjs": {
+      "max": 194
+    },
+    "tests/static-card-formulas.test.mjs": {
+      "max": 127
+    },
+    "tests/static-face-attributes-2026-11-18.test.mjs": {
+      "max": 93
+    },
+    "tests/static-face-damage-scale.test.mjs": {
+      "max": 27
+    },
+    "tests/status-caps-none.test.mjs": {
+      "max": 45
+    },
+    "tests/status-gain-receipts.test.mjs": {
+      "max": 38
+    },
+    "tests/status-lifecycle.test.mjs": {
+      "max": 78
+    },
+    "tests/status-presentation-cache.test.mjs": {
+      "max": 120
+    },
+    "tests/status-total-reads.test.mjs": {
+      "max": 8
+    },
+    "tests/statusreach-expansion.test.mjs": {
+      "max": 41
+    },
+    "tests/statusreach-stance.test.mjs": {
+      "max": 24
+    },
+    "tests/studio-add-feature-search.test.mjs": {
+      "max": 5
+    },
+    "tests/studio-add-feature-tags.test.mjs": {
+      "max": 9
+    },
+    "tests/studio-card-options.test.mjs": {
+      "max": 7
+    },
+    "tests/studio-checker-panel.test.mjs": {
+      "max": 22
+    },
+    "tests/studio-code-diff-git.test.mjs": {
+      "max": 83
+    },
+    "tests/studio-code-toolbar-and-undo.test.mjs": {
+      "max": 67
+    },
+    "tests/studio-cost-pins.test.mjs": {
+      "max": 11
+    },
+    "tests/studio-counter-stacks-feature.test.mjs": {
+      "max": 9
+    },
+    "tests/studio-debug-act.test.mjs": {
+      "max": 31
+    },
+    "tests/studio-debug-boss.test.mjs": {
+      "max": 50
+    },
+    "tests/studio-debug-bridge.test.mjs": {
+      "max": 46
+    },
+    "tests/studio-debug-cause-tree.test.mjs": {
+      "max": 21
+    },
+    "tests/studio-debug-causes-model.test.mjs": {
+      "max": 58
+    },
+    "tests/studio-debug-hello.test.mjs": {
+      "max": 5
+    },
+    "tests/studio-debug-inspect-model.test.mjs": {
+      "max": 48
+    },
+    "tests/studio-debug-inspect.test.mjs": {
+      "max": 73
+    },
+    "tests/studio-debug-inspector.test.mjs": {
+      "max": 50
+    },
+    "tests/studio-debug-patch-choice.test.mjs": {
+      "max": 30
+    },
+    "tests/studio-debug-patch-deferred.test.mjs": {
+      "max": 58
+    },
+    "tests/studio-debug-patch-profile.test.mjs": {
+      "max": 25
+    },
+    "tests/studio-debug-patch.test.mjs": {
+      "max": 48
+    },
+    "tests/studio-debug-selection.test.mjs": {
+      "max": 46
+    },
+    "tests/studio-debug-watch-bridge.test.mjs": {
+      "max": 58
+    },
+    "tests/studio-debug-watch.test.mjs": {
+      "max": 24
+    },
+    "tests/studio-draft-conflicts.test.mjs": {
+      "max": 23
+    },
+    "tests/studio-exhaust-recurring-trigger.test.mjs": {
+      "max": 80
+    },
+    "tests/studio-face-text.test.mjs": {
+      "max": 14
+    },
+    "tests/studio-feature-audit.test.mjs": {
+      "max": 71
+    },
+    "tests/studio-feature-blocks.test.mjs": {
+      "max": 42
+    },
+    "tests/studio-feature-deploy.test.mjs": {
+      "max": 100
+    },
+    "tests/studio-game-content-drafts.test.mjs": {
+      "max": 14
+    },
+    "tests/studio-game-content-export.test.mjs": {
+      "max": 9
+    },
+    "tests/studio-master-tags-sync.test.mjs": {
+      "max": 118
+    },
+    "tests/studio-mockup-parity.test.mjs": {
+      "max": 143
+    },
+    "tests/studio-play-actions-model.test.mjs": {
+      "max": 80
+    },
+    "tests/studio-play-boss.test.mjs": {
+      "max": 76
+    },
+    "tests/studio-play-breakpoints.test.mjs": {
+      "max": 114
+    },
+    "tests/studio-play-live-model.test.mjs": {
+      "max": 66
+    },
+    "tests/studio-play-replay.test.mjs": {
+      "max": 102
+    },
+    "tests/studio-play-rewind.test.mjs": {
+      "max": 139
+    },
+    "tests/studio-play-save-setup.test.mjs": {
+      "max": 129
+    },
+    "tests/studio-play-selection.test.mjs": {
+      "max": 17
+    },
+    "tests/studio-play-session-replay.test.mjs": {
+      "max": 15
+    },
+    "tests/studio-play-watch.test.mjs": {
+      "max": 83
+    },
+    "tests/studio-pose-hand.test.mjs": {
+      "max": 18
+    },
+    "tests/studio-price-rule.test.mjs": {
+      "max": 13
+    },
+    "tests/studio-publish.test.mjs": {
+      "max": 111
+    },
+    "tests/studio-quick-chips.test.mjs": {
+      "max": 5
+    },
+    "tests/studio-replay-watchdog.test.mjs": {
+      "max": 9
+    },
+    "tests/studio-score-parts-split.test.mjs": {
+      "max": 10
+    },
+    "tests/studio-stance-tags.test.mjs": {
+      "max": 136
+    },
+    "tests/studio-status-symbols.test.mjs": {
+      "max": 9
+    },
+    "tests/studio-tag-weight-edit.test.mjs": {
+      "max": 34
+    },
+    "tests/studio-unified-design.test.mjs": {
+      "max": 53
+    },
+    "tests/studio-upgrade-edit.test.mjs": {
+      "max": 75
+    },
+    "tests/studio-x-cost-save.test.mjs": {
+      "max": 6
+    },
+    "tests/style-lint.test.mjs": {
+      "max": 118
+    },
+    "tests/subclass-card-generator.test.mjs": {
+      "max": 127
+    },
+    "tests/subclass-catalog-export.test.mjs": {
+      "max": 147
+    },
+    "tests/subclass-studio-ui.test.mjs": {
+      "max": 78
+    },
+    "tests/sweep-targeting.test.mjs": {
+      "max": 88
+    },
+    "tests/systems-text-guard.test.mjs": {
+      "max": 5
+    },
+    "tests/tag-triggers-engine.test.mjs": {
+      "max": 56
+    },
+    "tests/tag-triggers-text-score.test.mjs": {
+      "max": 8
+    },
+    "tests/tags-any-card-type.test.mjs": {
+      "max": 18
+    },
+    "tests/target-body-hud-alignment.browser.mjs": {
+      "max": 60
+    },
+    "tests/target-body-hud-alignment.test.mjs": {
+      "max": 228
+    },
+    "tests/target-cell-assignment.test.mjs": {
+      "max": 33
+    },
+    "tests/target-hud-gesture.test.mjs": {
+      "max": 151
+    },
+    "tests/target-hud-inspection-gesture.test.mjs": {
+      "max": 175
+    },
+    "tests/target-hud-interaction.browser.mjs": {
+      "max": 46
+    },
+    "tests/target-hud-model.test.mjs": {
+      "max": 140
+    },
+    "tests/target-hud-native-targeting.browser.mjs": {
+      "max": 127
+    },
+    "tests/target-hud-reading-while-armed.browser.mjs": {
+      "max": 59
+    },
+    "tests/target-hud.browser.mjs": {
+      "max": 52
+    },
+    "tests/target-overhead-placement.test.mjs": {
+      "max": 44
+    },
+    "tests/target-quotes.test.mjs": {
+      "max": 145
+    },
+    "tests/technique-tag-riders.test.mjs": {
+      "max": 96
+    },
+    "tests/test-registry.test.mjs": {
+      "max": 31
+    },
+    "tests/tier-unlocks-and-upgrade-tags.test.mjs": {
+      "max": 419
+    },
+    "tests/title-menu-exit.test.mjs": {
+      "max": 18
+    },
+    "tests/title-modal-layer.test.mjs": {
+      "max": 31
+    },
+    "tests/title-narrow-centered.test.mjs": {
+      "max": 7
+    },
+    "tests/toast.test.mjs": {
+      "max": 27
+    },
+    "tests/tokens-css.test.mjs": {
+      "max": 153
+    },
+    "tests/tools-reachability.test.mjs": {
+      "max": 31
+    },
+    "tests/tools-readme.test.mjs": {
+      "max": 49
+    },
+    "tests/tooltip-added-node-scan.test.mjs": {
+      "max": 39
+    },
+    "tests/tooltip-hand-keyword-gate.test.mjs": {
+      "max": 106
+    },
+    "tests/tooltip-held-triggers-noop.test.mjs": {
+      "max": 18
+    },
+    "tests/tooltip-placement-bands.test.mjs": {
+      "max": 23
+    },
+    "tests/tooltip-selection-lifecycle.test.mjs": {
+      "max": 120
+    },
+    "tests/tooltip-settings.test.mjs": {
+      "max": 37
+    },
+    "tests/trader-variety.test.mjs": {
+      "max": 63
+    },
+    "tests/tree-equivalence.test.mjs": {
+      "max": 358
+    },
+    "tests/triangle-hidden-intents.test.mjs": {
+      "max": 32
+    },
+    "tests/triangle-snapshot-stances.test.mjs": {
+      "max": 3
+    },
+    "tests/turn-banner-hold.test.mjs": {
+      "max": 28
+    },
+    "tests/turn-stamina.test.mjs": {
+      "max": 117
+    },
+    "tests/turn-start-hand-refresh.test.mjs": {
+      "max": 77
+    },
+    "tests/tutorial-card-selection-hold.test.mjs": {
+      "max": 40
+    },
+    "tests/tutorial-escape.test.mjs": {
+      "max": 55
+    },
+    "tests/tutorial-play-cards-text.test.mjs": {
+      "max": 7
+    },
+    "tests/tutorial-reach-fixture.test.mjs": {
+      "max": 35
+    },
+    "tests/tutorial-reach-stability.test.mjs": {
+      "max": 30
+    },
+    "tests/twin-sword-animation.test.mjs": {
+      "max": 88
+    },
+    "tests/ui-component-catalogs.test.mjs": {
+      "max": 344
+    },
+    "tests/ui-component-ids.test.mjs": {
+      "max": 24
+    },
+    "tests/ui-components-hud-imports.test.mjs": {
+      "max": 21
+    },
+    "tests/ui-config.test.mjs": {
+      "max": 420
+    },
+    "tests/ui-icon-consumers.test.mjs": {
+      "max": 26
+    },
+    "tests/ui-icons.test.mjs": {
+      "max": 68
+    },
+    "tests/ui-json.test.mjs": {
+      "max": 141
+    },
+    "tests/ui-layout-studio.test.mjs": {
+      "max": 97
+    },
+    "tests/ui-presentation-tuning.test.mjs": {
+      "max": 63
+    },
+    "tests/ui-selection.test.mjs": {
+      "max": 66
+    },
+    "tests/ui-strings.test.mjs": {
+      "max": 55
+    },
+    "tests/uistrings-first-render.test.mjs": {
+      "max": 154
+    },
+    "tests/uistrings-no-shadow-literals.test.mjs": {
+      "max": 536
+    },
+    "tests/uistrings-stable-ids.test.mjs": {
+      "max": 72
+    },
+    "tests/unarmed-animation.test.mjs": {
+      "max": 117
+    },
+    "tests/unarmed-magic.test.mjs": {
+      "max": 32
+    },
+    "tests/unified-equipment-modifiers.test.mjs": {
+      "max": 196
+    },
+    "tests/upcast-area-no-target.test.mjs": {
+      "max": 36
+    },
+    "tests/upcasting-disabled.test.mjs": {
+      "max": 14
+    },
+    "tests/upgrade-authored-families.test.mjs": {
+      "max": 35
+    },
+    "tests/upgrade-change-lines.test.mjs": {
+      "max": 44
+    },
+    "tests/upgrade-desk.test.mjs": {
+      "max": 223
+    },
+    "tests/upgrade-ease-signed.test.mjs": {
+      "max": 111
+    },
+    "tests/upgrade-offer-key.test.mjs": {
+      "max": 54
+    },
+    "tests/upgrade-option-families.test.mjs": {
+      "max": 33
+    },
+    "tests/upgrade-rarity.test.mjs": {
+      "max": 171
+    },
+    "tests/upgrade-roll-distribution.test.mjs": {
+      "max": 80
+    },
+    "tests/upgrade-tags-and-perf.test.mjs": {
+      "max": 242
+    },
+    "tests/vendor-stock-and-selling.test.mjs": {
+      "max": 125
+    },
+    "tests/verified-profiles.test.mjs": {
+      "max": 48
+    },
+    "tests/version-advance.test.mjs": {
+      "max": 669
+    },
+    "tests/victory-one-screen.test.mjs": {
+      "max": 109
+    },
+    "tests/view-presets.browser.mjs": {
+      "max": 134
+    },
+    "tests/view-viewport.test.mjs": {
+      "max": 112
+    },
+    "tests/viewport-basis.test.mjs": {
+      "max": 38
+    },
+    "tests/visibility-resume.test.mjs": {
+      "max": 653
+    },
+    "tests/vulnerable-multiplier-preview.test.mjs": {
+      "max": 31
+    },
+    "tests/w25-cantrips-bows.test.mjs": {
+      "max": 165
+    },
+    "tests/w25-core-content.test.mjs": {
+      "max": 101
+    },
+    "tests/w25-equipment-properties.test.mjs": {
+      "max": 57
+    },
+    "tests/w25-gain-restore-vocabulary.test.mjs": {
+      "max": 61
+    },
+    "tests/w25-item-properties.test.mjs": {
+      "max": 149
+    },
+    "tests/w25-live-stats-boost.test.mjs": {
+      "max": 117
+    },
+    "tests/w25-live-stats-pr.test.mjs": {
+      "max": 22
+    },
+    "tests/w25-live-stats-run-bonus.test.mjs": {
+      "max": 62
+    },
+    "tests/w25-live-stats.test.mjs": {
+      "max": 194
+    },
+    "tests/w25-mana-only-spells.test.mjs": {
+      "max": 65
+    },
+    "tests/w25-no-barrier-word.test.mjs": {
+      "max": 44
+    },
+    "tests/w25-ranged-removed.test.mjs": {
+      "max": 14
+    },
+    "tests/w25-rankup-event.test.mjs": {
+      "max": 39
+    },
+    "tests/w25-rankup-reward.test.mjs": {
+      "max": 76
+    },
+    "tests/w25-rankup-service.test.mjs": {
+      "max": 199
+    },
+    "tests/w25-rankup-shop.test.mjs": {
+      "max": 87
+    },
+    "tests/w25-reaction-upgrade.test.mjs": {
+      "max": 58
+    },
+    "tests/w25-smith-category.test.mjs": {
+      "max": 103
+    },
+    "tests/w25-smith-upgrades.test.mjs": {
+      "max": 125
+    },
+    "tests/w25-upgrade-counter.test.mjs": {
+      "max": 34
+    },
+    "tests/w25-upgrade-menu.test.mjs": {
+      "max": 378
+    },
+    "tests/w25-upgrade-no-ops.test.mjs": {
+      "max": 201
+    },
+    "tests/w25-upgrade-slots.test.mjs": {
+      "max": 101
+    },
+    "tests/ward-barrier-log.test.mjs": {
+      "max": 77
+    },
+    "tests/ward-barrier-status.test.mjs": {
+      "max": 78
+    },
+    "tests/ward-health-bar-hud.test.mjs": {
+      "max": 76
+    },
+    "tests/ward-missing-restore.test.mjs": {
+      "max": 53
+    },
+    "tests/ward-poise-rules.test.mjs": {
+      "max": 106
+    },
+    "tests/warriors-vow.test.mjs": {
+      "max": 90
+    },
+    "tests/way-in-fresh-profile.test.mjs": {
+      "max": 56
+    },
+    "tests/weapon-damage-types.test.mjs": {
+      "max": 226
+    },
+    "tests/weapon-learnable-arts.test.mjs": {
+      "max": 195
+    },
+    "tests/weapon-range.test.mjs": {
+      "max": 32
+    },
+    "tests/web-meta.test.mjs": {
+      "max": 39
+    },
+    "tests/whatchanged-modal.test.mjs": {
+      "max": 51
+    },
+    "tests/wide-combat-layout.test.mjs": {
+      "max": 46
+    },
+    "tests/wireframe-armoury.test.mjs": {
+      "max": 91
+    },
+    "tests/wireframe-button-sizes.test.mjs": {
+      "max": 118
+    },
+    "tests/wireframe-card.test.mjs": {
+      "max": 28
+    },
+    "tests/wireframe-category-nav.test.mjs": {
+      "max": 139
+    },
+    "tests/wireframe-choice-body.test.mjs": {
+      "max": 46
+    },
+    "tests/wireframe-choices.test.mjs": {
+      "max": 173
+    },
+    "tests/wireframe-combat-landscape.test.mjs": {
+      "max": 163
+    },
+    "tests/wireframe-combat-layout.test.mjs": {
+      "max": 128
+    },
+    "tests/wireframe-combat-overlay.test.mjs": {
+      "max": 46
+    },
+    "tests/wireframe-combatant-inspector.test.mjs": {
+      "max": 134
+    },
+    "tests/wireframe-combatant-meters.test.mjs": {
+      "max": 28
+    },
+    "tests/wireframe-combatant-stack.test.mjs": {
+      "max": 95
+    },
+    "tests/wireframe-compendium-profile.test.mjs": {
+      "max": 116
+    },
+    "tests/wireframe-confirmation.test.mjs": {
+      "max": 102
+    },
+    "tests/wireframe-control-appearance.test.mjs": {
+      "max": 72
+    },
+    "tests/wireframe-creation.test.mjs": {
+      "max": 63
+    },
+    "tests/wireframe-dialogue-frame.test.mjs": {
+      "max": 433
+    },
+    "tests/wireframe-hand.test.mjs": {
+      "max": 67
+    },
+    "tests/wireframe-hud-fold.test.mjs": {
+      "max": 67
+    },
+    "tests/wireframe-identity.test.mjs": {
+      "max": 37
+    },
+    "tests/wireframe-inspect-control.test.mjs": {
+      "max": 12
+    },
+    "tests/wireframe-map-header.test.mjs": {
+      "max": 72
+    },
+    "tests/wireframe-map-selection.test.mjs": {
+      "max": 51
+    },
+    "tests/wireframe-map-tray.test.mjs": {
+      "max": 38
+    },
+    "tests/wireframe-pile-viewer.test.mjs": {
+      "max": 25
+    },
+    "tests/wireframe-possession-variants.test.mjs": {
+      "max": 167
+    },
+    "tests/wireframe-potion-inspection.test.mjs": {
+      "max": 13
+    },
+    "tests/wireframe-run-hud.test.mjs": {
+      "max": 110
+    },
+    "tests/wireframe-save-flow.test.mjs": {
+      "max": 89
+    },
+    "tests/wireframe-scene-layers.test.mjs": {
+      "max": 127
+    },
+    "tests/wireframe-selection-effect.test.mjs": {
+      "max": 6
+    },
+    "tests/wireframe-settings-workspace.test.mjs": {
+      "max": 102
+    },
+    "tests/wireframe-shop.test.mjs": {
+      "max": 27
+    },
+    "tests/wireframe-smith-workspace.test.mjs": {
+      "max": 93
+    },
+    "tests/wireframe-tooltip.test.mjs": {
+      "max": 126
+    },
+    "tests/withWeaponRack.mjs": {
+      "max": 34
+    },
+    "tests/wither.test.mjs": {
+      "max": 46
+    },
+    "tests/working-tree-text.test.mjs": {
+      "max": 11
+    },
+    "tests/write-atomic.test.mjs": {
+      "max": 35
+    },
+    "tests/write-if-changed.test.mjs": {
+      "max": 7
+    },
+    "tests/xp-rates.test.mjs": {
+      "max": 158
+    },
+    "tests/xp-snapshot-compatibility.test.mjs": {
+      "max": 46
+    },
+    "tests/xp-tier-multiplier.test.mjs": {
+      "max": 44
+    },
+    "tests/zero-cost-ramp.test.mjs": {
+      "max": 127
+    },
+    "tools/about-changelog.mjs": {
+      "max": 1320
+    },
+    "tools/actionreach.mjs": {
+      "max": 174
+    },
+    "tools/advanced-config-preview.mjs": {
+      "max": 263
+    },
+    "tools/ai-disclosure.mjs": {
+      "max": 58
+    },
+    "tools/alternative-branches.mjs": {
+      "max": 13
+    },
+    "tools/armoury-arrival-figure.mjs": {
+      "max": 52
+    },
+    "tools/art-authoring.mjs": {
+      "max": 35
+    },
+    "tools/art-export-plan.mjs": {
+      "max": 18
+    },
+    "tools/art-intake.mjs": {
+      "max": 165
+    },
+    "tools/art-manifest.mjs": {
+      "max": 227
+    },
+    "tools/art-source.mjs": {
+      "max": 94
+    },
+    "tools/artifact-provenance.mjs": {
+      "max": 66
+    },
+    "tools/asset-catalog.mjs": {
+      "max": 89
+    },
+    "tools/asset-css.mjs": {
+      "max": 30
+    },
+    "tools/asset-data.mjs": {
+      "max": 6
+    },
+    "tools/asset-pack.mjs": {
+      "max": 324
+    },
+    "tools/assetmime.mjs": {
+      "max": 24
+    },
+    "tools/attack-source-audit.mjs": {
+      "max": 62
+    },
+    "tools/attribute-migrate.mjs": {
+      "max": 3
+    },
+    "tools/axisfit.mjs": {
+      "max": 494
+    },
+    "tools/balance-intent.mjs": {
+      "max": 2
+    },
+    "tools/balance-runs-check.mjs": {
+      "max": 76
+    },
+    "tools/balance.mjs": {
+      "max": 181
+    },
+    "tools/base-cards.mjs": {
+      "max": 62
+    },
+    "tools/browser.mjs": {
+      "max": 561
+    },
+    "tools/build-game.mjs": {
+      "max": 473
+    },
+    "tools/build-stamp.mjs": {
+      "max": 506
+    },
+    "tools/buildstamp-shot-selftest.mjs": {
+      "max": 97
+    },
+    "tools/buildstamp-shot.mjs": {
+      "max": 216
+    },
+    "tools/buildversion-selftest.mjs": {
+      "max": 656
+    },
+    "tools/buildversion.mjs": {
+      "max": 640
+    },
+    "tools/bundle-cycles.mjs": {
+      "max": 26
+    },
+    "tools/bundle.mjs": {
+      "max": 456
+    },
+    "tools/bundle.test.mjs": {
+      "max": 635
+    },
+    "tools/card-art/layer-math.js": {
+      "max": 39
+    },
+    "tools/card-budget-report.mjs": {
+      "max": 171
+    },
+    "tools/card-components.mjs": {
+      "max": 123
+    },
+    "tools/card-components.test.mjs": {
+      "max": 102
+    },
+    "tools/card-cutout-assets.mjs": {
+      "max": 9
+    },
+    "tools/card-drag-targeting.mjs": {
+      "max": 570
+    },
+    "tools/card-layers/editor.js": {
+      "max": 244
+    },
+    "tools/card-layers/explorer.js": {
+      "max": 261
+    },
+    "tools/card-layers/layout-math.js": {
+      "max": 19
+    },
+    "tools/card-layout-save.mjs": {
+      "max": 38
+    },
+    "tools/card-limits.mjs": {
+      "max": 3
+    },
+    "tools/card-one-shape.mjs": {
+      "max": 108
+    },
+    "tools/card-value-index-oracle.mjs": {
+      "max": 28
+    },
+    "tools/catalog-json.mjs": {
+      "max": 6
+    },
+    "tools/character-creation-check.mjs": {
+      "max": 171
+    },
+    "tools/character-replay.mjs": {
+      "max": 31
+    },
+    "tools/character-sheets.mjs": {
+      "max": 280
+    },
+    "tools/characters-convert.mjs": {
+      "max": 79
+    },
+    "tools/check-feature-pages.mjs": {
+      "max": 169
+    },
+    "tools/class-loadouts.mjs": {
+      "max": 220
+    },
+    "tools/click-impact-card.mjs": {
+      "max": 13
+    },
+    "tools/click-impact-probe.mjs": {
+      "max": 281
+    },
+    "tools/click-impact-rounds.mjs": {
+      "max": 49
+    },
+    "tools/click-impact-stages.mjs": {
+      "max": 77
+    },
+    "tools/closedsets.mjs": {
+      "max": 151
+    },
+    "tools/code-index.mjs": {
+      "max": 15
+    },
+    "tools/code-index/buildIndex.js": {
+      "max": 6
+    },
+    "tools/code-index/checkIndex.js": {
+      "max": 5
+    },
+    "tools/code-index/resolveLine.js": {
+      "max": 7
+    },
+    "tools/code-index/scanSource.js": {
+      "max": 20
+    },
+    "tools/code-index/sources.js": {
+      "max": 18
+    },
+    "tools/code-index/tokens.js": {
+      "max": 44
+    },
+    "tools/code-quality/check.mjs": {
+      "max": 71
+    },
+    "tools/code-quality/format-files.mjs": {
+      "max": 7
+    },
+    "tools/code-quality/format.mjs": {
+      "max": 9
+    },
+    "tools/code-quality/naming.mjs": {
+      "max": 25
+    },
+    "tools/code-quality/selftest.mjs": {
+      "max": 129
+    },
+    "tools/code-quality/style-fix.mjs": {
+      "max": 2
+    },
+    "tools/code-quality/style.mjs": {
+      "max": 41
+    },
+    "tools/code-quality/type-tests/save-boundaries.js": {
+      "max": 5
+    },
+    "tools/code-quality/type-tests/ui-contracts.js": {
+      "max": 8
+    },
+    "tools/collect-feature-previews.mjs": {
+      "max": 63
+    },
+    "tools/combat-audit/browser-combat.mjs": {
+      "max": 650
+    },
+    "tools/combat-audit/browser-combat.test.mjs": {
+      "max": 59
+    },
+    "tools/combat-audit/card-condition-contracts.mjs": {
+      "max": 86
+    },
+    "tools/combat-audit/card-effect-contracts.mjs": {
+      "max": 201
+    },
+    "tools/combat-audit/card-value-benchmark.mjs": {
+      "max": 14
+    },
+    "tools/combat-audit/cards.mjs": {
+      "max": 297
+    },
+    "tools/combat-audit/conditional-family-contracts.mjs": {
+      "max": 90
+    },
+    "tools/combat-audit/fixtures.mjs": {
+      "max": 122
+    },
+    "tools/combat-audit/hosted-preview.mjs": {
+      "max": 102
+    },
+    "tools/combat-audit/inventory.mjs": {
+      "max": 8
+    },
+    "tools/combat-audit/menu-qa.mjs": {
+      "max": 117
+    },
+    "tools/combat-audit/relic-enemy.mjs": {
+      "max": 665
+    },
+    "tools/combat-audit/runtime.mjs": {
+      "max": 62
+    },
+    "tools/combat-audit/stances.mjs": {
+      "max": 450
+    },
+    "tools/combat-canvas-qa.mjs": {
+      "max": 323
+    },
+    "tools/combat-expansion-smoke.mjs": {
+      "max": 18
+    },
+    "tools/combat-formation-extra-qa.cjs": {
+      "max": 61
+    },
+    "tools/combat-layer-contract.mjs": {
+      "max": 14
+    },
+    "tools/combat-layer-qa.mjs": {
+      "max": 98
+    },
+    "tools/combat-log-touch-qa.mjs": {
+      "max": 101
+    },
+    "tools/combat-mobile-touch-qa.mjs": {
+      "max": 177
+    },
+    "tools/combat-power-report.mjs": {
+      "max": 68
+    },
+    "tools/concept-cutout.mjs": {
+      "max": 296
+    },
+    "tools/config-build.mjs": {
+      "max": 531
+    },
+    "tools/confirmation-modal.mjs": {
+      "max": 569
+    },
+    "tools/conhp.mjs": {
+      "max": 261
+    },
+    "tools/content-build.mjs": {
+      "max": 1008
+    },
+    "tools/content-editor-build.mjs": {
+      "max": 6
+    },
+    "tools/content-editor-changes.mjs": {
+      "max": 5
+    },
+    "tools/content-editor-check.mjs": {
+      "max": 7
+    },
+    "tools/content-editor-config.mjs": {
+      "max": 2
+    },
+    "tools/content-editor-error.mjs": {
+      "max": 7
+    },
+    "tools/content-editor-files.mjs": {
+      "max": 16
+    },
+    "tools/content-editor-hash.mjs": {
+      "max": 2
+    },
+    "tools/content-editor-request.mjs": {
+      "max": 14
+    },
+    "tools/content-editor-save.mjs": {
+      "max": 24
+    },
+    "tools/content-editor-ship.mjs": {
+      "max": 15
+    },
+    "tools/content-editor-source-scan.mjs": {
+      "max": 14
+    },
+    "tools/content-editor-string-usage.mjs": {
+      "max": 9
+    },
+    "tools/content-editor-usage-scan.mjs": {
+      "max": 3
+    },
+    "tools/content-editor-usage.mjs": {
+      "max": 7
+    },
+    "tools/content-editor-validate.mjs": {
+      "max": 2
+    },
+    "tools/contentreach.mjs": {
+      "max": 411
+    },
+    "tools/contrast-audit.mjs": {
+      "max": 460
+    },
+    "tools/core-entry-fixture.mjs": {
+      "max": 2
+    },
+    "tools/coresim.mjs": {
+      "max": 292
+    },
+    "tools/creationbrief.mjs": {
+      "max": 823
+    },
+    "tools/credits-check.mjs": {
+      "max": 206
+    },
+    "tools/css-strip.mjs": {
+      "max": 8
+    },
+    "tools/custom-tag-nodes.mjs": {
+      "max": 2
+    },
+    "tools/debug-config.mjs": {
+      "max": 12
+    },
+    "tools/deploy-lists-io.mjs": {
+      "max": 6
+    },
+    "tools/deploy-lists-migrate.mjs": {
+      "max": 6
+    },
+    "tools/deploy-overlay.mjs": {
+      "max": 32
+    },
+    "tools/derived-tables.mjs": {
+      "max": 41
+    },
+    "tools/dirorder.mjs": {
+      "max": 184
+    },
+    "tools/disabled-reason.mjs": {
+      "max": 80
+    },
+    "tools/display-art-library.mjs": {
+      "max": 71
+    },
+    "tools/displayfirst.mjs": {
+      "max": 797
+    },
+    "tools/doorplant.mjs": {
+      "max": 206
+    },
+    "tools/doublescroll.mjs": {
+      "max": 197
+    },
+    "tools/dynamic-imports.mjs": {
+      "max": 103
+    },
+    "tools/enemy-decks-convert.mjs": {
+      "max": 231
+    },
+    "tools/enemy-level-cards.mjs": {
+      "max": 133
+    },
+    "tools/enemy-level-content.mjs": {
+      "max": 102
+    },
+    "tools/enemy-roster-table.mjs": {
+      "max": 141
+    },
+    "tools/enemy-sheets.mjs": {
+      "max": 1
+    },
+    "tools/enemy-turn-probe.mjs": {
+      "max": 152
+    },
+    "tools/engine-export.mjs": {
+      "max": 262
+    },
+    "tools/escape-back.mjs": {
+      "max": 289
+    },
+    "tools/export-extended-card-art.mjs": {
+      "max": 213
+    },
+    "tools/export-reviewed-card-art.mjs": {
+      "max": 127
+    },
+    "tools/external-play-art-state.mjs": {
+      "max": 2
+    },
+    "tools/external-play.mjs": {
+      "max": 464
+    },
+    "tools/feature-parity.mjs": {
+      "max": 13
+    },
+    "tools/feature-preview.mjs": {
+      "max": 16
+    },
+    "tools/fetch-art.mjs": {
+      "max": 367
+    },
+    "tools/flask-action-contract.mjs": {
+      "max": 107
+    },
+    "tools/flask-menu-cancel.mjs": {
+      "max": 97
+    },
+    "tools/flask-menu-probe.mjs": {
+      "max": 412
+    },
+    "tools/flask-reallocation.mjs": {
+      "max": 67
+    },
+    "tools/flaskbox.mjs": {
+      "max": 377
+    },
+    "tools/flaskpresentation.mjs": {
+      "max": 40
+    },
+    "tools/footer-paint.mjs": {
+      "max": 12
+    },
+    "tools/framework-data-build.mjs": {
+      "max": 34
+    },
+    "tools/framework-gate.mjs": {
+      "max": 31
+    },
+    "tools/full-run-probe.mjs": {
+      "max": 607
+    },
+    "tools/fullscreen-control.mjs": {
+      "max": 42
+    },
+    "tools/game-config.mjs": {
+      "max": 138
+    },
+    "tools/gate-scenario.mjs": {
+      "max": 18
+    },
+    "tools/gatelist.mjs": {
+      "max": 366
+    },
+    "tools/generate-cards.mjs": {
+      "max": 18
+    },
+    "tools/gesture-cancel.mjs": {
+      "max": 196
+    },
+    "tools/git-artifact.mjs": {
+      "max": 17
+    },
+    "tools/git-artifact.test.mjs": {
+      "max": 10
+    },
+    "tools/gracerefill.mjs": {
+      "max": 206
+    },
+    "tools/hand-resize-probe.mjs": {
+      "max": 48
+    },
+    "tools/hand-side-probe.mjs": {
+      "max": 234
+    },
+    "tools/handlayout.mjs": {
+      "max": 196
+    },
+    "tools/head-meta.mjs": {
+      "max": 8
+    },
+    "tools/hintstrip.mjs": {
+      "max": 681
+    },
+    "tools/holdconfirm.mjs": {
+      "max": 1173
+    },
+    "tools/hud-component-studio/bundle-library.mjs": {
+      "max": 73
+    },
+    "tools/hud-component-studio/bundle-project.mjs": {
+      "max": 87
+    },
+    "tools/hud-component-studio/css-export.js": {
+      "max": 167
+    },
+    "tools/hud-component-studio/library-model.js": {
+      "max": 40
+    },
+    "tools/hud-component-studio/library.js": {
+      "max": 217
+    },
+    "tools/hud-component-studio/project.js": {
+      "max": 23
+    },
+    "tools/hud-component-studio/projects/character-creation/prepare-assets.mjs": {
+      "max": 32
+    },
+    "tools/hud-component-studio/projects/character-creation/render-components.mjs": {
+      "max": 167
+    },
+    "tools/hud-component-studio/projects/character-creation/render-overview.mjs": {
+      "max": 18
+    },
+    "tools/hud-component-studio/projects/character-creation/render.mjs": {
+      "max": 93
+    },
+    "tools/hud-component-studio/projects/character-creation/verify-studio-render.mjs": {
+      "max": 52
+    },
+    "tools/hud-component-studio/qa/bundle-smoke.mjs": {
+      "max": 103
+    },
+    "tools/hud-component-studio/qa/bundle.test.mjs": {
+      "max": 18
+    },
+    "tools/hud-component-studio/qa/library-model.test.mjs": {
+      "max": 109
+    },
+    "tools/hud-component-studio/qa/library-smoke.mjs": {
+      "max": 136
+    },
+    "tools/hud-component-studio/qa/project-smoke.mjs": {
+      "max": 194
+    },
+    "tools/hud-component-studio/qa/project.test.mjs": {
+      "max": 49
+    },
+    "tools/hud-component-studio/qa/smoke.mjs": {
+      "max": 430
+    },
+    "tools/hud-component-studio/qa/verify.mjs": {
+      "max": 163
+    },
+    "tools/hud-component-studio/studio.js": {
+      "max": 1390
+    },
+    "tools/hud-layout-css.mjs": {
+      "max": 72
+    },
+    "tools/hud-layout-tokens.mjs": {
+      "max": 196
+    },
+    "tools/hybrid-input-parity.mjs": {
+      "max": 915
+    },
+    "tools/import-subclass-catalog.mjs": {
+      "max": 10
+    },
+    "tools/inspecthold.mjs": {
+      "max": 440
+    },
+    "tools/jev.mjs": {
+      "max": 396
+    },
+    "tools/js-preamble.mjs": {
+      "max": 10
+    },
+    "tools/launch.mjs": {
+      "max": 86
+    },
+    "tools/layered-art.mjs": {
+      "max": 17
+    },
+    "tools/layered-environment-build.mjs": {
+      "max": 84
+    },
+    "tools/level-lists.mjs": {
+      "max": 31
+    },
+    "tools/level-pace-sim.mjs": {
+      "max": 68
+    },
+    "tools/lib/acceptanceSpecIncludes.mjs": {
+      "max": 10
+    },
+    "tools/lib/build-lock.mjs": {
+      "max": 69
+    },
+    "tools/lib/build-steps.mjs": {
+      "max": 12
+    },
+    "tools/lib/cardBudgetMeasure.mjs": {
+      "max": 145
+    },
+    "tools/lib/class-smash-qa-notices.mjs": {
+      "max": 15
+    },
+    "tools/lib/content-templates.mjs": {
+      "max": 7
+    },
+    "tools/lib/core-range-content.mjs": {
+      "max": 46
+    },
+    "tools/lib/featureMechanicFolders.mjs": {
+      "max": 24
+    },
+    "tools/lib/featureSources.mjs": {
+      "max": 13
+    },
+    "tools/lib/gear-range-metadata.mjs": {
+      "max": 12
+    },
+    "tools/lib/mechanics-readers.mjs": {
+      "max": 163
+    },
+    "tools/lib/openrouter.mjs": {
+      "max": 20
+    },
+    "tools/lib/player-sheets.mjs": {
+      "max": 65
+    },
+    "tools/lib/process-tree.mjs": {
+      "max": 45
+    },
+    "tools/lib/runtimeHistory.mjs": {
+      "max": 43
+    },
+    "tools/lib/smith-shot-fixture.mjs": {
+      "max": 8
+    },
+    "tools/lib/write-atomic.mjs": {
+      "max": 5
+    },
+    "tools/lib/writeIfChanged.mjs": {
+      "max": 4
+    },
+    "tools/linkcheck.mjs": {
+      "max": 129
+    },
+    "tools/literal-asset-references.mjs": {
+      "max": 24
+    },
+    "tools/local-checks.mjs": {
+      "max": 131
+    },
+    "tools/map-camera-persistence.mjs": {
+      "max": 521
+    },
+    "tools/map-tap-latency.mjs": {
+      "max": 149
+    },
+    "tools/map-two-axis-pan.mjs": {
+      "max": 112
+    },
+    "tools/mapfog.mjs": {
+      "max": 309
+    },
+    "tools/mapplan.mjs": {
+      "max": 787
+    },
+    "tools/maps-validate.mjs": {
+      "max": 164
+    },
+    "tools/markhome.mjs": {
+      "max": 69
+    },
+    "tools/measure-classes.mjs": {
+      "max": 756
+    },
+    "tools/measure.mjs": {
+      "max": 203
+    },
+    "tools/mechanics-browser.mjs": {
+      "max": 15
+    },
+    "tools/mechanics-generate.mjs": {
+      "max": 199
+    },
+    "tools/menufit.mjs": {
+      "max": 209
+    },
+    "tools/mobileart-policy.mjs": {
+      "max": 80
+    },
+    "tools/mobilefit.mjs": {
+      "max": 349
+    },
+    "tools/modal-shell-contract.mjs": {
+      "max": 156
+    },
+    "tools/motion-probe.mjs": {
+      "max": 396
+    },
+    "tools/music-silence-probe.mjs": {
+      "max": 55
+    },
+    "tools/music-toggle-parity.mjs": {
+      "max": 171
+    },
+    "tools/og-image.mjs": {
+      "max": 3
+    },
+    "tools/onevocab.mjs": {
+      "max": 370
+    },
+    "tools/openrouter.mjs": {
+      "max": 14
+    },
+    "tools/owner/contentDiff.mjs": {
+      "max": 19
+    },
+    "tools/owner/contentWalk.mjs": {
+      "max": 8
+    },
+    "tools/owner/ownerConfig.mjs": {
+      "max": 6
+    },
+    "tools/owner/ownerGit.mjs": {
+      "max": 34
+    },
+    "tools/owner/ownerPaths.mjs": {
+      "max": 2
+    },
+    "tools/owner/ownerProcess.mjs": {
+      "max": 11
+    },
+    "tools/owner/play.mjs": {
+      "max": 3
+    },
+    "tools/owner/ship.mjs": {
+      "max": 25
+    },
+    "tools/owner/shipCarry.mjs": {
+      "max": 8
+    },
+    "tools/owner/shipPublish.mjs": {
+      "max": 18
+    },
+    "tools/owner/shipRefs.mjs": {
+      "max": 19
+    },
+    "tools/owner/shipText.mjs": {
+      "max": 3
+    },
+    "tools/owner/sync.mjs": {
+      "max": 16
+    },
+    "tools/pages-offline.mjs": {
+      "max": 306
+    },
+    "tools/pages-site.mjs": {
+      "max": 1479
+    },
+    "tools/pages-store.mjs": {
+      "max": 109
+    },
+    "tools/pages-studio.mjs": {
+      "max": 18
+    },
+    "tools/pages-sw.mjs": {
+      "max": 38
+    },
+    "tools/parchment.mjs": {
+      "max": 64
+    },
+    "tools/placement.mjs": {
+      "max": 417
+    },
+    "tools/plantsites.mjs": {
+      "max": 147
+    },
+    "tools/player-hud-clearance-qa.mjs": {
+      "max": 197
+    },
+    "tools/pointer-target.mjs": {
+      "max": 29
+    },
+    "tools/pose-cutout.mjs": {
+      "max": 201
+    },
+    "tools/pose-ship.mjs": {
+      "max": 97
+    },
+    "tools/pose-sprites.mjs": {
+      "max": 75
+    },
+    "tools/pr-restamp.mjs": {
+      "max": 341
+    },
+    "tools/profile-durability-probe.mjs": {
+      "max": 279
+    },
+    "tools/profile-first-run.mjs": {
+      "max": 109
+    },
+    "tools/progression-studio-save.mjs": {
+      "max": 2
+    },
+    "tools/prologue-editor-save.mjs": {
+      "max": 24
+    },
+    "tools/qa-sandbox.mjs": {
+      "max": 303
+    },
+    "tools/quick-start-inputs.mjs": {
+      "max": 197
+    },
+    "tools/ratchet-max.mjs": {
+      "max": 7
+    },
+    "tools/readme-sync.mjs": {
+      "max": 61
+    },
+    "tools/rear-qa-runtime.mjs": {
+      "max": 12
+    },
+    "tools/rebuild-matches.mjs": {
+      "max": 89
+    },
+    "tools/receipts.mjs": {
+      "max": 239
+    },
+    "tools/recipient-effects-runtime-preview.mjs": {
+      "max": 377
+    },
+    "tools/recipient-effects-save.mjs": {
+      "max": 55
+    },
+    "tools/redraw-probe.mjs": {
+      "max": 126
+    },
+    "tools/release-series.mjs": {
+      "max": 33
+    },
+    "tools/release-shots-selftest.mjs": {
+      "max": 116
+    },
+    "tools/release-shots.mjs": {
+      "max": 512
+    },
+    "tools/restore-published-main.mjs": {
+      "max": 163
+    },
+    "tools/reward-map-layout-qa.mjs": {
+      "max": 104
+    },
+    "tools/rewards-studio-save.mjs": {
+      "max": 2
+    },
+    "tools/rogue-parity.mjs": {
+      "max": 142
+    },
+    "tools/rule-vocab.mjs": {
+      "max": 16
+    },
+    "tools/runcreation.mjs": {
+      "max": 238
+    },
+    "tools/runsim-selftest-policy.mjs": {
+      "max": 7
+    },
+    "tools/runsim.mjs": {
+      "max": 460
+    },
+    "tools/saveroundtrip.mjs": {
+      "max": 313
+    },
+    "tools/score-studio-literal-baseline.mjs": {
+      "max": 77
+    },
+    "tools/score-studio-pack-cards.mjs": {
+      "max": 7
+    },
+    "tools/score-studio-projects.mjs": {
+      "max": 14
+    },
+    "tools/score-studio-save.mjs": {
+      "max": 224
+    },
+    "tools/score-studio-text-dump.mjs": {
+      "max": 35
+    },
+    "tools/score-studio/addCardTile.js": {
+      "max": 25
+    },
+    "tools/score-studio/advancedSettings.js": {
+      "max": 35
+    },
+    "tools/score-studio/advancedSettingsModel.js": {
+      "max": 10
+    },
+    "tools/score-studio/bootReload.js": {
+      "max": 2
+    },
+    "tools/score-studio/cardEditorDock.js": {
+      "max": 392
+    },
+    "tools/score-studio/cardPoolForm.js": {
+      "max": 330
+    },
+    "tools/score-studio/cardSelection.js": {
+      "max": 177
+    },
+    "tools/score-studio/cardTemplates.js": {
+      "max": 60
+    },
+    "tools/score-studio/cardTemplatesUi.js": {
+      "max": 162
+    },
+    "tools/score-studio/contentEditor/adoptDrafts.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/cardLimitsBadge.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/changeList.js": {
+      "max": 17
+    },
+    "tools/score-studio/contentEditor/chargedCostField.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/checkOutput.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/conflictDialog.js": {
+      "max": 8
+    },
+    "tools/score-studio/contentEditor/contentApi.js": {
+      "max": 10
+    },
+    "tools/score-studio/contentEditor/contentConfig.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/contentEditor.js": {
+      "max": 26
+    },
+    "tools/score-studio/contentEditor/contentEntries.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/contentSection.js": {
+      "max": 18
+    },
+    "tools/score-studio/contentEditor/contentStore.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/copyLint.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/csvText.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/customTagsDialogs.js": {
+      "max": 31
+    },
+    "tools/score-studio/contentEditor/customTagsSection.js": {
+      "max": 62
+    },
+    "tools/score-studio/contentEditor/dom.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/editorToolbar.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/entryFilter.js": {
+      "max": 3
+    },
+    "tools/score-studio/contentEditor/entryList.js": {
+      "max": 24
+    },
+    "tools/score-studio/contentEditor/entryTemplates.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/fieldPaths.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/fieldRenderer.js": {
+      "max": 8
+    },
+    "tools/score-studio/contentEditor/fieldRenderers.js": {
+      "max": 5
+    },
+    "tools/score-studio/contentEditor/fileCodecs.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/fileSections.js": {
+      "max": 5
+    },
+    "tools/score-studio/contentEditor/formKit/allExceptOnly.js": {
+      "max": 10
+    },
+    "tools/score-studio/contentEditor/formKit/choiceLines.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/formKit/featureLinkCheck.js": {
+      "max": 5
+    },
+    "tools/score-studio/contentEditor/formKit/fieldChecks.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/formKit/fieldProblems.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/formKit/fightSetupCheck.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/formKit/modifiersField.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/formKit/moduleSource.js": {
+      "max": 3
+    },
+    "tools/score-studio/contentEditor/formKit/optionSource.js": {
+      "max": 11
+    },
+    "tools/score-studio/contentEditor/formKit/saveUpgradesCheck.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/formKit/sourceSelect.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/formKit/suiteRulesCheck.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/formKit/tagArt.js": {
+      "max": 11
+    },
+    "tools/score-studio/contentEditor/formKit/tokenInputs.js": {
+      "max": 14
+    },
+    "tools/score-studio/contentEditor/formKit/triggersField.js": {
+      "max": 3
+    },
+    "tools/score-studio/contentEditor/formulaPrice.js": {
+      "max": 8
+    },
+    "tools/score-studio/contentEditor/impactCompare.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/impactPanel.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/impactSubjects.js": {
+      "max": 7
+    },
+    "tools/score-studio/contentEditor/impactView.js": {
+      "max": 20
+    },
+    "tools/score-studio/contentEditor/impactWorker.js": {
+      "max": 3
+    },
+    "tools/score-studio/contentEditor/inheritedField.js": {
+      "max": 6
+    },
+    "tools/score-studio/contentEditor/inheritedValue.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/jsonIncludes.js": {
+      "max": 7
+    },
+    "tools/score-studio/contentEditor/jsonRenderer.js": {
+      "max": 3
+    },
+    "tools/score-studio/contentEditor/jsonScan.js": {
+      "max": 8
+    },
+    "tools/score-studio/contentEditor/jsonText.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/listRenderers.js": {
+      "max": 7
+    },
+    "tools/score-studio/contentEditor/lockedKeys.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/mapRenderer.js": {
+      "max": 7
+    },
+    "tools/score-studio/contentEditor/mechanics/featureCatalogCheck.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/mechanics/featureForm.js": {
+      "max": 13
+    },
+    "tools/score-studio/contentEditor/mechanics/featureLineRenderers.js": {
+      "max": 5
+    },
+    "tools/score-studio/contentEditor/mechanics/featurePanelData.js": {
+      "max": 11
+    },
+    "tools/score-studio/contentEditor/mechanics/featurePanels.js": {
+      "max": 34
+    },
+    "tools/score-studio/contentEditor/mechanics/featureRulesRenderer.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/mechanics/modelChange.js": {
+      "max": 29
+    },
+    "tools/score-studio/contentEditor/mechanics/saveStepCheck.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/mechanics/savesPanel.js": {
+      "max": 21
+    },
+    "tools/score-studio/contentEditor/mechanics/writtenSteps.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/newEntry.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/offlineContentApi.js": {
+      "max": 5
+    },
+    "tools/score-studio/contentEditor/scalarRenderers.js": {
+      "max": 5
+    },
+    "tools/score-studio/contentEditor/sectionSearchBox.js": {
+      "max": 19
+    },
+    "tools/score-studio/contentEditor/shipPanel.js": {
+      "max": 6
+    },
+    "tools/score-studio/contentEditor/splitter.js": {
+      "max": 6
+    },
+    "tools/score-studio/contentEditor/stanceEntryEditors.js": {
+      "max": 36
+    },
+    "tools/score-studio/contentEditor/stanceRulesDialogs.js": {
+      "max": 69
+    },
+    "tools/score-studio/contentEditor/stanceRulesSection.js": {
+      "max": 34
+    },
+    "tools/score-studio/contentEditor/suggestionLists.js": {
+      "max": 9
+    },
+    "tools/score-studio/contentEditor/templateHead.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/templatePicker.js": {
+      "max": 8
+    },
+    "tools/score-studio/contentEditor/textHash.js": {
+      "max": 3
+    },
+    "tools/score-studio/contentEditor/tokenPreview.js": {
+      "max": 4
+    },
+    "tools/score-studio/contentEditor/unusedKey.js": {
+      "max": 1
+    },
+    "tools/score-studio/contentEditor/whereUsedPanel.js": {
+      "max": 13
+    },
+    "tools/score-studio/contentEditor/wordingForm.js": {
+      "max": 24
+    },
+    "tools/score-studio/contentEditor/wordingList.js": {
+      "max": 18
+    },
+    "tools/score-studio/contentEditor/wordingModel.js": {
+      "max": 2
+    },
+    "tools/score-studio/contentEditor/wordingSection.js": {
+      "max": 4
+    },
+    "tools/score-studio/customDecks.js": {
+      "max": 29
+    },
+    "tools/score-studio/deckActions.js": {
+      "max": 10
+    },
+    "tools/score-studio/deckCatalog.js": {
+      "max": 22
+    },
+    "tools/score-studio/deckConfirm.js": {
+      "max": 15
+    },
+    "tools/score-studio/deckFileUi.js": {
+      "max": 53
+    },
+    "tools/score-studio/deckHeader.js": {
+      "max": 24
+    },
+    "tools/score-studio/deckItemMigration.js": {
+      "max": 3
+    },
+    "tools/score-studio/deckListPanel.js": {
+      "max": 157
+    },
+    "tools/score-studio/deckRulesDefaults.js": {
+      "max": 17
+    },
+    "tools/score-studio/deckRulesFields.js": {
+      "max": 16
+    },
+    "tools/score-studio/deckRulesModel.js": {
+      "max": 9
+    },
+    "tools/score-studio/deckRulesSection.js": {
+      "max": 17
+    },
+    "tools/score-studio/deckRulesUi.js": {
+      "max": 1
+    },
+    "tools/score-studio/deckSelectionBar.js": {
+      "max": 9
+    },
+    "tools/score-studio/deckSelectionHandlers.js": {
+      "max": 6
+    },
+    "tools/score-studio/deckSort.js": {
+      "max": 12
+    },
+    "tools/score-studio/deckTileMenu.js": {
+      "max": 18
+    },
+    "tools/score-studio/deckTileMenuEntries.js": {
+      "max": 3
+    },
+    "tools/score-studio/deckTileReorder.js": {
+      "max": 9
+    },
+    "tools/score-studio/deckTiles.js": {
+      "max": 11
+    },
+    "tools/score-studio/deckWorkspace.js": {
+      "max": 62
+    },
+    "tools/score-studio/desktopBridge.js": {
+      "max": 19
+    },
+    "tools/score-studio/desktopDialogs.js": {
+      "max": 25
+    },
+    "tools/score-studio/desktopUpdateModal.js": {
+      "max": 20
+    },
+    "tools/score-studio/desktopUpdateModel.js": {
+      "max": 56
+    },
+    "tools/score-studio/documentTitle.js": {
+      "max": 2
+    },
+    "tools/score-studio/faceAmount.js": {
+      "max": 3
+    },
+    "tools/score-studio/focusedRebalance.js": {
+      "max": 119
+    },
+    "tools/score-studio/focusedRebalanceUi.js": {
+      "max": 189
+    },
+    "tools/score-studio/galleryZoom.js": {
+      "max": 36
+    },
+    "tools/score-studio/importExportUi.js": {
+      "max": 11
+    },
+    "tools/score-studio/itemStudio.js": {
+      "max": 130
+    },
+    "tools/score-studio/launch.mjs": {
+      "max": 27
+    },
+    "tools/score-studio/loadingState.js": {
+      "max": 9
+    },
+    "tools/score-studio/loadoutStore.js": {
+      "max": 2
+    },
+    "tools/score-studio/nameSets.js": {
+      "max": 24
+    },
+    "tools/score-studio/namingPoolEdits.js": {
+      "max": 2
+    },
+    "tools/score-studio/nativeMenuLink.js": {
+      "max": 1
+    },
+    "tools/score-studio/projects/projectBackends.js": {
+      "max": 20
+    },
+    "tools/score-studio/projects/projectChanges.js": {
+      "max": 2
+    },
+    "tools/score-studio/projects/projectFormat.js": {
+      "max": 8
+    },
+    "tools/score-studio/projects/projectPage.js": {
+      "max": 2
+    },
+    "tools/score-studio/projects/projectSession.js": {
+      "max": 25
+    },
+    "tools/score-studio/projects/projectStore.js": {
+      "max": 4
+    },
+    "tools/score-studio/projects/projectUi.js": {
+      "max": 61
+    },
+    "tools/score-studio/rebalanceSession.js": {
+      "max": 19
+    },
+    "tools/score-studio/studioBundleUi.js": {
+      "max": 18
+    },
+    "tools/score-studio/studioSave.js": {
+      "max": 63
+    },
+    "tools/score-studio/studioSaveFiles.js": {
+      "max": 47
+    },
+    "tools/score-studio/studioSaveUi.js": {
+      "max": 16
+    },
+    "tools/score-studio/studioText.js": {
+      "max": 11
+    },
+    "tools/score-studio/studioToolsModal.js": {
+      "max": 212
+    },
+    "tools/score-studio/studioVersion.js": {
+      "max": 5
+    },
+    "tools/score-studio/subclassCatalog.js": {
+      "max": 170
+    },
+    "tools/score-studio/weightExamples.js": {
+      "max": 236
+    },
+    "tools/score-studio/weightsStaging.js": {
+      "max": 16
+    },
+    "tools/score-studio/workingContext.js": {
+      "max": 21
+    },
+    "tools/score/alt.mjs": {
+      "max": 35
+    },
+    "tools/score/compose.mjs": {
+      "max": 56
+    },
+    "tools/score/render.mjs": {
+      "max": 49
+    },
+    "tools/score/synth.mjs": {
+      "max": 402
+    },
+    "tools/screen-census.mjs": {
+      "max": 230
+    },
+    "tools/screenreach.mjs": {
+      "max": 239
+    },
+    "tools/screenshot.mjs": {
+      "max": 195
+    },
+    "tools/seedrefuses.mjs": {
+      "max": 150
+    },
+    "tools/selected-weapon-profile-export.mjs": {
+      "max": 141
+    },
+    "tools/separation-guard.mjs": {
+      "max": 51
+    },
+    "tools/serve.mjs": {
+      "max": 491
+    },
+    "tools/settingsreach.mjs": {
+      "max": 253
+    },
+    "tools/sfx-filename-convention.mjs": {
+      "max": 375
+    },
+    "tools/sfx-gain-probe.mjs": {
+      "max": 138
+    },
+    "tools/short-landscape-support.mjs": {
+      "max": 229
+    },
+    "tools/shotReady.mjs": {
+      "max": 15
+    },
+    "tools/shotguard-probe.mjs": {
+      "max": 218
+    },
+    "tools/simbot.mjs": {
+      "max": 38
+    },
+    "tools/simrun.mjs": {
+      "max": 46
+    },
+    "tools/size-budget.mjs": {
+      "max": 62
+    },
+    "tools/slot-load-door.mjs": {
+      "max": 371
+    },
+    "tools/source-display-art.mjs": {
+      "max": 35
+    },
+    "tools/startup-gate.mjs": {
+      "max": 554
+    },
+    "tools/statusreach.mjs": {
+      "max": 343
+    },
+    "tools/studio-coverage.mjs": {
+      "max": 73
+    },
+    "tools/studio-deploy-routes.mjs": {
+      "max": 38
+    },
+    "tools/studio-feature-deploy.mjs": {
+      "max": 19
+    },
+    "tools/studio-git.mjs": {
+      "max": 92
+    },
+    "tools/studio-mockup-parity.mjs": {
+      "max": 7
+    },
+    "tools/studio-mockup-parity/args.mjs": {
+      "max": 16
+    },
+    "tools/studio-mockup-parity/browser.mjs": {
+      "max": 4
+    },
+    "tools/studio-mockup-parity/compare.mjs": {
+      "max": 2
+    },
+    "tools/studio-mockup-parity/config.mjs": {
+      "max": 35
+    },
+    "tools/studio-mockup-parity/pageReaders.mjs": {
+      "max": 6
+    },
+    "tools/studio-mockup-parity/pixelDiff.mjs": {
+      "max": 2
+    },
+    "tools/studio-mockup-parity/report.mjs": {
+      "max": 7
+    },
+    "tools/studio-mockup-parity/run.mjs": {
+      "max": 10
+    },
+    "tools/studio-partials-build.mjs": {
+      "max": 3
+    },
+    "tools/studio-publish.mjs": {
+      "max": 67
+    },
+    "tools/style-lint.mjs": {
+      "max": 79
+    },
+    "tools/surfaces.mjs": {
+      "max": 101
+    },
+    "tools/sync-alternatives.mjs": {
+      "max": 127
+    },
+    "tools/systems-text-check.mjs": {
+      "max": 32
+    },
+    "tools/tapsize.mjs": {
+      "max": 257
+    },
+    "tools/test-matrix.mjs": {
+      "max": 26
+    },
+    "tools/test-registry.mjs": {
+      "max": 33
+    },
+    "tools/testnumbers.mjs": {
+      "max": 162
+    },
+    "tools/text-size-probe.mjs": {
+      "max": 156
+    },
+    "tools/textfit.mjs": {
+      "max": 100
+    },
+    "tools/tokens-css.mjs": {
+      "max": 173
+    },
+    "tools/tutorial-reach.mjs": {
+      "max": 560
+    },
+    "tools/ui-components.mjs": {
+      "max": 834
+    },
+    "tools/ui-layout-studio-save.mjs": {
+      "max": 11
+    },
+    "tools/ui-validate.mjs": {
+      "max": 100
+    },
+    "tools/uistrings.mjs": {
+      "max": 132
+    },
+    "tools/unarmed-animation-import.mjs": {
+      "max": 55
+    },
+    "tools/update-architecture.mjs": {
+      "max": 151
+    },
+    "tools/uprightgate.mjs": {
+      "max": 727
+    },
+    "tools/urlpath-conversions.mjs": {
+      "max": 1568
+    },
+    "tools/veil-owns-input.mjs": {
+      "max": 173
+    },
+    "tools/verdict.mjs": {
+      "max": 343
+    },
+    "tools/verify-external.mjs": {
+      "max": 242
+    },
+    "tools/verify-shipped.mjs": {
+      "max": 522
+    },
+    "tools/version-advance.mjs": {
+      "max": 149
+    },
+    "tools/watched-selftest.mjs": {
+      "max": 306
+    },
+    "tools/watched.mjs": {
+      "max": 481
+    },
+    "tools/weapon-card-packages.mjs": {
+      "max": 330
+    },
+    "tools/webaudio-stub.mjs": {
+      "max": 10
+    },
+    "tools/workflow-lint.mjs": {
+      "max": 236
+    },
+    "tools/working-tree-text.mjs": {
+      "max": 1
+    },
+    "tools/workspace-dev/shared.mjs": {
+      "max": 15
+    },
+    "tools/workspace-dev/ws-check.mjs": {
+      "max": 24
+    },
+    "tools/workspace-dev/ws-labels.mjs": {
+      "max": 24
+    },
+    "tools/workspace-dev/ws-merge.mjs": {
+      "max": 50
+    },
+    "tools/workspace-dev/ws-register.mjs": {
+      "max": 2
+    },
+    "tools/workspace-dev/ws-screenshot.mjs": {
+      "max": 3
+    },
+    "tools/workspace-dev/ws-test.mjs": {
+      "max": 12
+    },
+    "tools/zip.mjs": {
+      "max": 111
+    },
+    "tools/zoomplace.mjs": {
+      "max": 315
+    },
+    "tools/zoomunits.mjs": {
+      "max": 241
+    }
+  }
+}
