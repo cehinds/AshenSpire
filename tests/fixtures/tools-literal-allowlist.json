@@ -6155,7 +6155,7 @@
       "max": 25
     },
     "tools/code-quality/selftest.mjs": {
-      "max": 129
+      "max": 126
     },
     "tools/code-quality/style-fix.mjs": {
       "max": 2
@@ -6251,7 +6251,7 @@
       "max": 261
     },
     "tools/content-build.mjs": {
-      "max": 1008
+      "max": 1005
     },
     "tools/content-editor-build.mjs": {
       "max": 6
@@ -7103,7 +7103,7 @@
       "max": 1
     },
     "tools/score-studio/contentEditor/sectionSearchBox.js": {
-      "max": 6
+      "max": 4
     },
     "tools/score-studio/contentEditor/splitter.js": {
       "max": 5
