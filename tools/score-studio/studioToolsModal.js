@@ -611,7 +611,7 @@ function knownTarget(target)
 export function downloadJsonFile(filename, data)
 {
     const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: JSON_CONTENT_TYPE });
-    const a = document.createElement('a');
+    const a = document.createElement(DomTag.Anchor);
     a.href = URL.createObjectURL(blob);
     a.download = filename;
     a.click();
@@ -1652,31 +1652,31 @@ export function initStudioToolsModals(ctx)
         applyPool: applyPoolRebalance,
     });
     document.getElementById(ElementId.btnAutoBalanceCards)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => openRebalanceModal(Target.cards),
     );
     document.getElementById(ElementId.btnAutoBalanceItems)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => openRebalanceModal(Target.items),
     );
     document.getElementById(ElementId.rebalTargetCards)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => setRebalanceTarget(Target.cards),
     );
     document.getElementById(ElementId.rebalTargetItems)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => setRebalanceTarget(Target.items),
     );
-    document.getElementById(ElementId.btnRebalDefaults)?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnRebalDefaults)?.addEventListener(DomEvent.Click, () =>
     {
         loadRebalanceDefaults();
         focusedRebalanceUi.reset({ defaults: true });
     });
     document.getElementById(ElementId.btnRebalApply)?.addEventListener(
-        'click',
+        DomEvent.Click,
         focusedRebalanceUi.apply,
     );
-    document.getElementById(ElementId.btnRebalExportJson)?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnRebalExportJson)?.addEventListener(DomEvent.Click, () =>
     {
         const entries = scopedEntriesForRebalance();
         const bundle = buildStudioBundle({
@@ -1700,7 +1700,7 @@ export function initStudioToolsModals(ctx)
     });
     wireFileLoadInput(ElementId.inputRebalLoadJson);
     document.getElementById(ElementId.btnRebalSaveRepo)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () =>
             saveBundleToRepo(
                 currentStudioBundle(
@@ -1739,7 +1739,7 @@ export function initStudioToolsModals(ctx)
         {
             continue;
         }
-        el.addEventListener('input', () =>
+        el.addEventListener(DomEvent.Input, () =>
         {
             if (id === ElementId.rebalScope)
             {
@@ -1751,7 +1751,7 @@ export function initStudioToolsModals(ctx)
             }
             updateRebalancePreview();
         });
-        el.addEventListener('change', () =>
+        el.addEventListener(DomEvent.Change, () =>
         {
             if (id === ElementId.rebalScope)
             {
@@ -1766,22 +1766,25 @@ export function initStudioToolsModals(ctx)
     }
 
     document.getElementById(ElementId.btnBatchGenerateCards)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => openGenerateModal(Target.cards),
     );
     document.getElementById(ElementId.btnBatchGenerateItems)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => openGenerateModal(Target.items),
     );
     document.getElementById(ElementId.genTargetCards)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => setGeneratorTarget(Target.cards),
     );
     document.getElementById(ElementId.genTargetItems)?.addEventListener(
-        'click',
+        DomEvent.Click,
         () => setGeneratorTarget(Target.items),
     );
-    document.getElementById(ElementId.btnGenRun)?.addEventListener('click', runBatchGenerate);
+    document.getElementById(ElementId.btnGenRun)?.addEventListener(
+        DomEvent.Click,
+        runBatchGenerate,
+    );
 
     for (
         const [id, context] of [
@@ -1791,14 +1794,14 @@ export function initStudioToolsModals(ctx)
     )
     {
         const select = document.getElementById(id);
-        select?.addEventListener('focus', () =>
+        select?.addEventListener(DomEvent.Focus, () =>
         {
             if (select.value !== MANAGE_DECKS_VALUE)
             {
                 select.dataset.previousDeckValue = select.value;
             }
         });
-        select?.addEventListener('change', () =>
+        select?.addEventListener(DomEvent.Change, () =>
         {
             if (select.value === MANAGE_DECKS_VALUE)
             {

@@ -105,7 +105,7 @@ export function RenderTileMenuButton(documentRef, name)
         { name },
     );
     button.title = label;
-    button.setAttribute('aria-label', label);
+    button.setAttribute(DomAttr.ariaLabel, label);
     button.setAttribute(DomAttr.ariaHasPopup, MENU_POPUP);
     return button;
 }

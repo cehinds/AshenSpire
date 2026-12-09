@@ -13,6 +13,7 @@ import { ScoreCard, CombatPower, RankOf } from '../../src/model/combatPower.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import { SelectionOptions } from './workingContext.js';
 import { StudioText } from './studioText.js';
+import { DomTag, DomEvent } from './studio/kit/dom.js';
 
 const clone = value => structuredClone(value);
 const esc = value =>
@@ -424,7 +425,7 @@ function downloadCatalog(catalog)
     const url = URL.createObjectURL(
         new Blob([SerializeSubclassCatalog(catalog)], { type: JSON_CONTENT_TYPE }),
     );
-    const a = Object.assign(document.createElement('a'), {
+    const a = Object.assign(document.createElement(DomTag.Anchor), {
         href: url,
         download: CATALOG_DOWNLOAD_NAME,
     });
@@ -879,7 +880,7 @@ export function initSubclassCatalogUi(ctx)
         dialog.close();
     }
 
-    el(ElementId.openButton).addEventListener('click', () =>
+    el(ElementId.openButton).addEventListener(DomEvent.Click, () =>
     {
         preview = null;
         populateStyles();
@@ -889,7 +890,7 @@ export function initSubclassCatalogUi(ctx)
     });
     for (const id of CHOICE_IDS)
     {
-        el(id).addEventListener('change', () =>
+        el(id).addEventListener(DomEvent.Change, () =>
         {
             preview = null;
             if (id === ElementId.classSelect)
@@ -899,20 +900,23 @@ export function initSubclassCatalogUi(ctx)
             render();
         });
     }
-    el(ElementId.previewButton).addEventListener('click', event => run(event.currentTarget, () =>
-    {
-        preview = generate();
-        status(StudioText(
-            'toolsDialogs.subclassCatalog.previewReady',
-            { count: preview.cards.length },
-        ));
-    }));
+    el(ElementId.previewButton).addEventListener(
+        DomEvent.Click,
+        event => run(event.currentTarget, () =>
+        {
+            preview = generate();
+            status(StudioText(
+                'toolsDialogs.subclassCatalog.previewReady',
+                { count: preview.cards.length },
+            ));
+        }),
+    );
     el(ElementId.generateButton).addEventListener(
-        'click',
+        DomEvent.Click,
         event => run(event.currentTarget, () => apply(preview || generate())),
     );
-    el(ElementId.downloadButton).addEventListener('click', downloadSelected);
-    el(ElementId.importInput).addEventListener('change', async event =>
+    el(ElementId.downloadButton).addEventListener(DomEvent.Click, downloadSelected);
+    el(ElementId.importInput).addEventListener(DomEvent.Change, async event =>
     {
         const file = event.target.files?.[0];
         event.target.value = '';
@@ -928,10 +932,10 @@ export function initSubclassCatalogUi(ctx)
     });
     el(ElementId.exportButton).hidden = !isLocalServer;
     el(ElementId.exportButton).addEventListener(
-        'click',
+        DomEvent.Click,
         event => run(event.currentTarget, exportIntoGame),
     );
-    el(ElementId.preview).addEventListener('click', openListInGallery);
+    el(ElementId.preview).addEventListener(DomEvent.Click, openListInGallery);
     populateStyles();
     return {
         refresh()

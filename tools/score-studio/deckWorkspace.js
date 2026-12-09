@@ -37,6 +37,7 @@ import { OpenDeckTileMenu } from './deckTileMenu.js';
 import { DeckMenuEntries } from './deckTileMenuEntries.js';
 import { StudioText } from './studioText.js';
 import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
+import { DomAttr } from './studio/kit/dom.js';
 
 const {
     classes,
@@ -325,7 +326,7 @@ class DeckWorkspace
             classes.list,
         );
         list.id = ids.list;
-        list.setAttribute('aria-label', StudioText(TextKey.listLabel));
+        list.setAttribute(DomAttr.ariaLabel, StudioText(TextKey.listLabel));
         return list;
     }
 
@@ -335,7 +336,7 @@ class DeckWorkspace
         input.id = ids.name;
         input.className = classes.nameInput;
         input.maxLength = workspaceTable.nameMaxLength;
-        input.setAttribute('aria-label', StudioText(TextKey.nameLabel));
+        input.setAttribute(DomAttr.ariaLabel, StudioText(TextKey.nameLabel));
         input.title = StudioText(TextKey.nameLabel);
         input.addEventListener(DomEventName.change, () => this.#rename(input.value));
         return input;
@@ -875,7 +876,7 @@ class DeckWorkspace
             { deck: deck.name },
         );
         toggle.title = title;
-        toggle.setAttribute('aria-label', title);
+        toggle.setAttribute(DomAttr.ariaLabel, title);
     }
 
     #wireDragSource(tile, card)
