@@ -20,6 +20,7 @@ import {
     PlaceBoxArt,
 } from './boxArtView.js';
 import { SetBoxArt } from './boxArtActions.js';
+import { DomAttr } from '../kit/dom.js';
 
 const { modal } = viewConfig;
 const { tags, classes, events, values } = modal;
@@ -27,7 +28,6 @@ const MODAL_PLACE = 'modal';
 const cardCrop = galleryViews.box.artCrop.card;
 const CARD_CROP_ASPECT = cardCrop.w / (cardCrop.h * boxArtConfig.faceFraction.heightOverWidth);
 const ZOOM_KEY = boxArtConfig.keys.zoom;
-const ARIA_LABEL = 'aria-label';
 
 function say(key, tokens)
 {
@@ -132,7 +132,7 @@ function bindControls({ preview, zoomNode, slider, working })
 function buildBody(working)
 {
     const preview = BoxArtFrame(working.art, MODAL_PLACE);
-    preview.setAttribute(ARIA_LABEL, say('modal.previewLabel'));
+    preview.setAttribute(DomAttr.ariaLabel, say('modal.previewLabel'));
     const zoomNode = preview.firstElementChild;
     const slider = makeSlider(working.art[ZOOM_KEY]);
     const row = document.createElement(tags.label);

@@ -6,14 +6,13 @@ import {
     DomSelectors,
     FillConfigTemplate,
 } from './kit/studioConfig.js';
-import { DomEvent } from './kit/dom.js';
+import { DomEvent, DomTag } from './kit/dom.js';
 
 const WEIGHTS_VIEW = 'weights';
 const WEIGHTS_TAB = 'weights';
 const CONTENT_TAB = 'content';
 const GROUP_FILTER_ID = 'weights-group-filter';
 const ROW_SELECTOR_TEMPLATE = '.weight-row[data-weight-key="{key}"]';
-const INPUT_SELECTOR = 'input';
 const SCROLL_OPTIONS = Object.freeze({ block: 'center' });
 
 function showTab(tab)
@@ -28,7 +27,7 @@ export function OpenWeightRow(weightKey)
     const selector = FillConfigTemplate(ROW_SELECTOR_TEMPLATE, { key: weightKey });
     const row = document.querySelector(selector);
     row?.scrollIntoView?.(SCROLL_OPTIONS);
-    row?.querySelector(INPUT_SELECTOR)?.focus();
+    row?.querySelector(DomTag.Input)?.focus();
 }
 
 /** Shows the Weights tab with only the naming group (word pools and name limit). */

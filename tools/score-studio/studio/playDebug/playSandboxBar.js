@@ -4,7 +4,11 @@ import config from './playActions.json' with { type: 'json' };
 import scenarioConfig from './playSandboxScenario.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { ReadStoredJson, WriteStoredJson } from '../studioEnv.js';
-import { DomEvent } from '../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    InputType,
+} from '../kit/dom.js';
 import { StartPlayFight } from '../playView.js';
 import { El } from '../workspace/kit/el.js';
 import { PlayDebugState, SubscribePlayDebug } from './playDebugChannel.js';
@@ -18,9 +22,6 @@ const { sandbox } = config;
 const { classes, tags, glyphs } = sandbox;
 const TEXT_ROOT = 'workspaceHosted.act.sandbox';
 const STORAGE_KEY = ScopedKey(sandbox.storageKey);
-const NUMBER_TYPE = 'number';
-const ARIA_EXPANDED = 'aria-expanded';
-const ARIA_LABEL = 'aria-label';
 
 function words(key, tokens)
 {
@@ -38,11 +39,11 @@ function isOpen()
 function inputFor(control)
 {
     const input = El(tags.input, classes.input);
-    input.type = NUMBER_TYPE;
+    input.type = InputType.number;
     input.min = String(control.input.min);
     input.max = String(control.input.max);
     input.value = String(control.input.value);
-    input.setAttribute(ARIA_LABEL, words(`${control.action}.input`));
+    input.setAttribute(DomAttr.ariaLabel, words(`${control.action}.input`));
     return input;
 }
 
@@ -124,7 +125,7 @@ export function CreateSandboxBar()
             ? glyphs.open
             : glyphs.closed;
         head.textContent = `${glyph} ${words('title')}`;
-        head.setAttribute(ARIA_EXPANDED, String(open));
+        head.setAttribute(DomAttr.ariaExpanded, String(open));
         body.hidden = !open;
         paintReady(actionsRow);
     };

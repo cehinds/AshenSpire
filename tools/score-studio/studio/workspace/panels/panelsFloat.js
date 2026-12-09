@@ -12,6 +12,7 @@ import {
     MutatePanels,
     SetFloatMax,
 } from './panelsStore.js';
+import { DomTag } from '../../kit/dom.js';
 
 const {
     classes,
@@ -22,8 +23,6 @@ const {
 } = dragConfig;
 const TEXT_PREFIX = 'workspacePanels.interaction.';
 const PIN_COMPONENT = 'pin';
-const TAG_SPAN = 'span';
-const TAG_BUTTON = 'button';
 const ORDER_PROPERTY = '--float-order';
 const ZERO = 0;
 const ONE = 1;
@@ -53,7 +52,7 @@ function fullScreenButton(id)
 {
     const maximized = GetFloatMax() === id;
     const button = El(
-        TAG_BUTTON,
+        DomTag.Button,
         classes.floatButton,
         maximized
             ? glyphs.restore
@@ -91,7 +90,7 @@ function dockBackButton(id)
 /** The Full screen and Dock buttons of a floating window's head. */
 export function FloatControls(id)
 {
-    const group = El(TAG_SPAN, classes.floatControls);
+    const group = El(DomTag.Span, classes.floatControls);
     group.append(fullScreenButton(id), dockBackButton(id));
     return group;
 }

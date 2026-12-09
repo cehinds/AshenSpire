@@ -19,7 +19,9 @@ import { RememberSection } from './sections.js';
 import { StudioText } from '../studioText.js';
 import {
     Delegate,
+    DomAttr,
     DomEvent,
+    DomTag,
     KeyName,
 } from './kit/dom.js';
 import poolsConfig from './namingPools.json' with { type: 'json' };
@@ -28,13 +30,9 @@ const TEXT_PREFIX = 'cardsTab.namingPools.';
 const PoolClass = Object.freeze(poolsConfig.classes);
 const POOL_TABLES = Object.freeze(poolsConfig.tables);
 const KEY_SOURCE_FIELDS = Object.freeze(poolsConfig.keySources.cardFields);
-const GROUP_TAG = 'details';
 const NOTE_KEY_PREFIX = '$';
 const NAMES_IN_HOVER = 5;
-const READONLY_ATTRIBUTE = 'readonly';
-const OPEN_ATTRIBUTE = 'open';
 const MIN_CHIP_SIZE = 2;
-const INPUT_SELECTOR = 'input';
 // Which table sections stay open across a redraw, by table index.
 const openTables = new Set();
 
@@ -109,7 +107,7 @@ function chipHtml(word, index)
     return `<span class="${PoolClass.chip}" data-index="${index}" `
         + `title="${EscapeHtml(chipHover(word))}">`
         + `<input class="${PoolClass.chipInput}" value="${value}" size="${size}" `
-        + `${READONLY_ATTRIBUTE} aria-label="${value}" />`
+        + `${DomAttr.readOnly} aria-label="${value}" />`
         + `<button type="button" class="${PoolClass.chipRemove}" aria-label="${removeLabel}">`
         + `${poolText('removeWordIcon')}</button></span>`;
 }
@@ -178,7 +176,7 @@ function tableHtml(spec, index, query)
     }
     const label = StudioText(spec.textKey);
     const open = query || openTables.has(index)
-        ? OPEN_ATTRIBUTE
+        ? DomAttr.open
         : '';
     const count = poolText('tableCount', { count: rows.length });
     return `<details class="${PoolClass.table}" data-table="${index}" ${open}>`
@@ -266,7 +264,7 @@ function focusAfterRedraw(group, context, selector)
 function commitChip(input, redraw)
 {
     const context = rowContext(input);
-    input.setAttribute(READONLY_ATTRIBUTE, '');
+    input.setAttribute(DomAttr.readOnly, '');
     stageTableEdit(
         context.spec,
         context.key,
@@ -284,13 +282,13 @@ function commitChip(input, redraw)
 function startChipEdit(input)
 {
     input.dataset.original = input.value;
-    input.removeAttribute(READONLY_ATTRIBUTE);
+    input.removeAttribute(DomAttr.readOnly);
     input.select();
 }
 
 function chipKeyDown(event, input, redraw)
 {
-    if (input.hasAttribute(READONLY_ATTRIBUTE))
+    if (input.hasAttribute(DomAttr.readOnly))
     {
         if (event.key === KeyName.Enter)
         {
@@ -301,7 +299,7 @@ function chipKeyDown(event, input, redraw)
     if (event.key === KeyName.Escape)
     {
         input.value = input.dataset.original;
-        input.setAttribute(READONLY_ATTRIBUTE, '');
+        input.setAttribute(DomAttr.readOnly, '');
         return;
     }
     if (event.key === KeyName.Enter)
@@ -421,7 +419,7 @@ function wireGroup(group, redraw)
     Delegate(
         group,
         DomEvent.KeyDown,
-        INPUT_SELECTOR,
+        DomTag.Input,
         (event, input) =>
             inputKeyDown(
                 event,
@@ -434,7 +432,7 @@ function wireGroup(group, redraw)
     {
         const input = event.target;
         const editing = input.classList?.contains(PoolClass.chipInput)
-            && !input.hasAttribute(READONLY_ATTRIBUTE);
+            && !input.hasAttribute(DomAttr.readOnly);
         if (editing)
         {
             commitChip(input, redraw);
@@ -452,7 +450,7 @@ function wireGroup(group, redraw)
 export function RenderNamingPoolsGroup(container, query)
 {
     const search = (query || '').toLowerCase();
-    const group = document.createElement(GROUP_TAG);
+    const group = document.createElement(DomTag.Details);
     group.className = PoolClass.group;
     group.dataset.section = poolsConfig.sectionId;
     group.open = true;

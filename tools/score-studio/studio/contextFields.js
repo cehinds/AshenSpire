@@ -19,12 +19,12 @@ import {
 import { TextGroup } from './kit/text.js';
 import contextTable from './contextFields.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
+import { DomTag } from './kit/dom.js';
 
 const ALL_DECKS_KIND = 'all';
 const CUSTOM_DECK_KIND = 'custom';
 const LIST_CLASS = 'deck-context-list';
 const REMOVE_SELECTOR = '[data-deck-remove]';
-const LIST_TAG = 'div';
 const ContextView = Object.freeze({
     weights: 'weights',
     design: 'design',
@@ -188,7 +188,7 @@ function renderCardDeckFields(container, def)
         holding: allDecks.filter(deck => deck.cardIds.includes(def.id)),
         addable: allDecks.filter(deck => isAddableDeck(deck, def)),
     };
-    const list = document.createElement(LIST_TAG);
+    const list = document.createElement(DomTag.Div);
     list.className = LIST_CLASS;
     const rows = decks.holding.map(deck => deckRowHtml(def, deck)).join('');
     list.innerHTML = `${rows || emptyHtml()}${LIST_LINE_BREAK}${addSelectHtml(def, decks.addable)}`;

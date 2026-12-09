@@ -2,13 +2,14 @@
 // kept as a class on the body so the CSS can show either look without redrawing a tile.
 import viewConfig from './galleryViewMode.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
-const BUTTON_TAG = 'button';
-const BUTTON_TYPE = 'button';
 const CLASS_SEPARATOR = ' ';
-const TITLE_ATTRIBUTE = 'title';
-const ARIA_LABEL = 'aria-label';
 const { modes, order } = viewConfig;
 const buttons = new Set();
 let currentMode = viewConfig.default;
@@ -29,8 +30,8 @@ function syncButton(button)
     const upcoming = nextMode();
     button.textContent = modes[currentMode].glyph;
     const title = StudioText(modes[upcoming].titleKey);
-    button.setAttribute(TITLE_ATTRIBUTE, title);
-    button.setAttribute(ARIA_LABEL, title);
+    button.setAttribute(DomAttr.title, title);
+    button.setAttribute(DomAttr.ariaLabel, title);
 }
 
 function applyMode()
@@ -51,8 +52,8 @@ export function GalleryViewMode()
 /** A toolbar button that switches between the two looks. */
 export function BuildViewToggle()
 {
-    const button = document.createElement(BUTTON_TAG);
-    button.type = BUTTON_TYPE;
+    const button = document.createElement(DomTag.Button);
+    button.type = InputType.button;
     button.classList.add(...viewConfig.buttonClass.split(CLASS_SEPARATOR));
     button.addEventListener(DomEvent.Click, () =>
     {
