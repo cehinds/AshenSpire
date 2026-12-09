@@ -12,6 +12,7 @@ import {
     StudioSaveDocument,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
+import { DomEvent } from './studio/kit/dom.js';
 
 export const StudioSaveStatus = Object.freeze({
     None: 'none',
@@ -55,7 +56,6 @@ const noStore = 'no-store';
 const httpOk = 200;
 const httpConflict = 409;
 const lineBreak = '\n';
-const closeEvent = 'close';
 const dialogFormMethod = 'dialog';
 const elementTag = Object.freeze({
     dialog: 'dialog',
@@ -617,7 +617,7 @@ export function ChooseDraftOrSavedFile(documentRef = document)
     documentRef.body.append(dialog);
     return new Promise((resolveChoice) =>
     {
-        dialog.addEventListener(closeEvent, () =>
+        dialog.addEventListener(DomEvent.Close, () =>
         {
             const choice = dialog.returnValue === StudioSaveChoice.UseSaved
                 ? StudioSaveChoice.UseSaved

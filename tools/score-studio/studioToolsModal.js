@@ -14,6 +14,11 @@ import {
 } from '../../src/model/cardGenerator.js';
 import { GenerateItemBatch } from '../../src/model/itemGenerator.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from './studio/kit/dom.js';
 
 export {
     GEAR_TYPES,
@@ -126,10 +131,7 @@ const RANK_INPUT_PREFIX = 'rebal-rank-';
 const CHECKED_STANCES_SELECTOR = '#gen-card-stances input:checked';
 const CHECKED_KEYWORDS_SELECTOR = '#gen-card-keywords input:checked';
 const CHECKED_INPUT_SELECTOR = 'input:checked';
-const STANCE_LABEL_TAG = 'label';
-const STANCE_INPUT_TAG = 'input';
 const STANCE_CHECK_CLASS = 'studio-check';
-const CHECKBOX_TYPE = 'checkbox';
 const STANCE_LABEL_SPACE = ' ';
 const Target = Object.freeze(
     {
@@ -194,7 +196,6 @@ function targetNoun(target)
         : StudioText('toolsDialogs.toolsModal.cardsNoun');
 }
 
-const CHANGE_EVENT = 'change';
 const FIRST_FILE_INDEX = 0;
 
 function allDecksLabel(selectId)
@@ -436,7 +437,7 @@ export function FillDeckFilter(id, state)
     select.dataset.previousDeckValue = select.value;
     if (previous && previous !== select.value)
     {
-        select.dispatchEvent(new Event(CHANGE_EVENT));
+        select.dispatchEvent(new Event(DomEvent.Change));
     }
 }
 
@@ -748,10 +749,10 @@ export function initStudioToolsModals(ctx)
             kwHost.replaceChildren();
             for (const option of ActiveKeywordChoices())
             {
-                const label = document.createElement(STANCE_LABEL_TAG);
+                const label = document.createElement(DomTag.Label);
                 label.className = STANCE_CHECK_CLASS;
-                const input = document.createElement(STANCE_INPUT_TAG);
-                input.type = CHECKBOX_TYPE;
+                const input = document.createElement(DomTag.Input);
+                input.type = InputType.checkbox;
                 input.value = option.id;
                 input.checked = checked.has(option.id);
                 label.append(
@@ -778,10 +779,10 @@ export function initStudioToolsModals(ctx)
         host.replaceChildren();
         for (const option of currentStanceChoices())
         {
-            const label = document.createElement(STANCE_LABEL_TAG);
+            const label = document.createElement(DomTag.Label);
             label.className = STANCE_CHECK_CLASS;
-            const input = document.createElement(STANCE_INPUT_TAG);
-            input.type = CHECKBOX_TYPE;
+            const input = document.createElement(DomTag.Input);
+            input.type = InputType.checkbox;
             input.value = option.value;
             input.checked = checked.has(option.value);
             label.append(
@@ -864,7 +865,7 @@ export function initStudioToolsModals(ctx)
     function wireFileLoadInput(inputId)
     {
         const input = document.getElementById(inputId);
-        input?.addEventListener(CHANGE_EVENT, async () =>
+        input?.addEventListener(DomEvent.Change, async () =>
         {
             const file = input.files?.[FIRST_FILE_INDEX];
             input.value = EMPTY_OPTION_VALUE;
