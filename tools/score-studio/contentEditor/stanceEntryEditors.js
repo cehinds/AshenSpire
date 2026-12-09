@@ -18,7 +18,11 @@ import {
 } from '../studio/workspace/inspector/triggersEditor.js';
 import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
 import { Button, El } from './dom.js';
-import { InputType } from '../studio/kit/dom.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from '../studio/kit/dom.js';
 
 const ENTER_KEY = 'Enter';
 const NO_CARD = Object.freeze({});
@@ -88,7 +92,7 @@ export function BonusRowPicker({
         button.textContent = draft.bonusKey || text.bonusNone;
     };
     syncLabel();
-    button.addEventListener('click', (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         const rows = model.BonusRows();
@@ -124,17 +128,17 @@ function renderTagChips(chipsHost, draft, text, classes, editor)
     const tags = draft.relatedTags || [];
     if (!tags.length)
     {
-        chipsHost.replaceChildren(El('span', {
+        chipsHost.replaceChildren(El(DomTag.Span, {
             className: classes.empty,
             text: text.relatedTagsEmpty,
         }));
         return;
     }
     chipsHost.replaceChildren(...tags.map(tagId => El(
-        'span',
+        DomTag.Span,
         { className: classes.chip },
         [
-            El('span', { text: tagId }),
+            El(DomTag.Span, { text: tagId }),
             Button(editor.removeMark, classes.chipRemove, () =>
             {
                 draft.relatedTags = draft.relatedTags.filter(id => id !== tagId);
@@ -156,7 +160,7 @@ export function RelatedTagsEditor({
     draft.relatedTags = Array.isArray(draft.relatedTags)
         ? draft.relatedTags
         : [];
-    const chipsHost = El('div', { className: classes.chips });
+    const chipsHost = El(DomTag.Div, { className: classes.chips });
     const addTag = (tagId) =>
     {
         const clean = String(tagId || '').trim();
@@ -168,7 +172,7 @@ export function RelatedTagsEditor({
         renderTagChips(chipsHost, draft, text, classes, editor);
     };
     const pickButton = Button(text.addTagLabel, classes.button, null, text.addTagTip);
-    pickButton.addEventListener('click', (event) =>
+    pickButton.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         ValuePicker(
@@ -179,14 +183,14 @@ export function RelatedTagsEditor({
             { placeholder: text.searchTag },
         );
     });
-    const customInput = El('input', {
+    const customInput = El(DomTag.Input, {
         className: classes.control,
         attributes: {
             type: InputType.text,
             placeholder: text.customTagPlaceholder,
         },
     });
-    customInput.addEventListener('keydown', (event) =>
+    customInput.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (event.key !== ENTER_KEY)
         {
@@ -197,10 +201,10 @@ export function RelatedTagsEditor({
         customInput.value = '';
     });
     renderTagChips(chipsHost, draft, text, classes, editor);
-    return El('div', {}, [
-        El('h4', { className: classes.sectionTitle, text: label }),
+    return El(DomTag.Div, {}, [
+        El(DomTag.Heading4, { className: classes.sectionTitle, text: label }),
         chipsHost,
-        El('div', { className: classes.addRow }, [
+        El(DomTag.Div, { className: classes.addRow }, [
             pickButton,
             customInput,
         ]),
@@ -209,12 +213,12 @@ export function RelatedTagsEditor({
 
 function legacyNoteRow(draft, index, text, classes, editor, redraw)
 {
-    const input = El('input', {
+    const input = El(DomTag.Input, {
         className: classes.control,
         attributes: { type: InputType.text },
     });
     input.value = draft.effects[index];
-    input.addEventListener('input', () =>
+    input.addEventListener(DomEvent.Input, () =>
     {
         draft.effects[index] = input.value;
     });
@@ -223,8 +227,8 @@ function legacyNoteRow(draft, index, text, classes, editor, redraw)
         draft.effects.splice(index, 1);
         redraw();
     });
-    return El('div', { className: classes.effectRow }, [
-        El('span', { className: classes.meta, text: text.legacyNoteLabel }),
+    return El(DomTag.Div, { className: classes.effectRow }, [
+        El(DomTag.Span, { className: classes.meta, text: text.legacyNoteLabel }),
         input,
         remove,
     ]);
@@ -239,7 +243,7 @@ function statusParamButton(effect, text, classes, redraw)
         null,
         text.effectStatusTip,
     );
-    button.addEventListener('click', (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         ValuePicker(
@@ -265,7 +269,7 @@ function targetPickerButton(effect, text, classes, redraw)
         null,
         text.effectTargetTip,
     );
-    button.addEventListener('click', (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         ValuePicker(
@@ -291,7 +295,7 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
         null,
         text.addEffectTip,
     );
-    swapButton.addEventListener('click', (event) =>
+    swapButton.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         ValuePicker(
@@ -318,7 +322,7 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
     const countKey = countFieldOf(effect, editor);
     if (countKey)
     {
-        const input = El('input', {
+        const input = El(DomTag.Input, {
             className: classes.effectAmount,
             title: text.effectAmountTip,
             attributes: {
@@ -327,7 +331,7 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
             },
         });
         input.value = String(effect[countKey] ?? editor.defaultCount);
-        input.addEventListener('change', () =>
+        input.addEventListener(DomEvent.Change, () =>
         {
             const parsed = Number(input.value);
             if (Number.isFinite(parsed))
@@ -346,7 +350,7 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
         draft.effects.splice(index, 1);
         redraw();
     }));
-    return El('div', { className: classes.effectRow }, parts);
+    return El(DomTag.Div, { className: classes.effectRow }, parts);
 }
 
 function renderEffectsList(listHost, draft, text, classes, editor)
@@ -354,7 +358,7 @@ function renderEffectsList(listHost, draft, text, classes, editor)
     const effects = draft.effects || [];
     if (!effects.length)
     {
-        listHost.replaceChildren(El('span', {
+        listHost.replaceChildren(El(DomTag.Span, {
             className: classes.empty,
             text: text.effectsEmpty,
         }));
@@ -378,9 +382,9 @@ export function CombatEffectsEditor({
     draft.effects = Array.isArray(draft.effects)
         ? draft.effects
         : [];
-    const listHost = El('div', { className: classes.effectsList });
+    const listHost = El(DomTag.Div, { className: classes.effectsList });
     const addButton = Button(text.addEffectLabel, classes.button, null, text.addEffectTip);
-    addButton.addEventListener('click', (event) =>
+    addButton.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         ValuePicker(
@@ -400,10 +404,10 @@ export function CombatEffectsEditor({
         );
     });
     renderEffectsList(listHost, draft, text, classes, editor);
-    return El('div', {}, [
-        El('h4', { className: classes.sectionTitle, text: label }),
+    return El(DomTag.Div, {}, [
+        El(DomTag.Heading4, { className: classes.sectionTitle, text: label }),
         listHost,
-        El('div', { className: classes.addRow }, [addButton]),
+        El(DomTag.Div, { className: classes.addRow }, [addButton]),
     ]);
 }
 
@@ -417,7 +421,7 @@ export function StanceTriggersEditor({
     draft.triggers = Array.isArray(draft.triggers)
         ? draft.triggers
         : [];
-    const host = El('div', { className: classes.triggersList });
+    const host = El(DomTag.Div, { className: classes.triggersList });
     const render = () =>
     {
         const binding = {
@@ -433,8 +437,8 @@ export function StanceTriggersEditor({
         host.replaceChildren(TriggersAddLink(binding), ...TriggerRowNodes(binding));
     };
     render();
-    return El('div', {}, [
-        El('h4', { className: classes.sectionTitle, text: text.triggersTitle }),
+    return El(DomTag.Div, {}, [
+        El(DomTag.Heading4, { className: classes.sectionTitle, text: text.triggersTitle }),
         host,
     ]);
 }

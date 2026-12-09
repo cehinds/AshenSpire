@@ -2,6 +2,11 @@
 // the rows that need a look. Search opens every group and keeps only matching rows.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
+import {
+    DomTag,
+    DomEvent,
+    DomAttr,
+} from '../studio/kit/dom.js';
 
 const OPTION_ROLE = 'option';
 const FOCUSABLE = '0';
@@ -28,10 +33,10 @@ function groupedIds(table, ids)
 
 function selectable(element, onSelect)
 {
-    element.setAttribute('role', OPTION_ROLE);
-    element.setAttribute('tabindex', FOCUSABLE);
-    element.addEventListener('click', onSelect);
-    element.addEventListener('keydown', (event) =>
+    element.setAttribute(DomAttr.role, OPTION_ROLE);
+    element.setAttribute(DomAttr.tabIndex, FOCUSABLE);
+    element.addEventListener(DomEvent.Click, onSelect);
+    element.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (SELECT_KEYS.includes(event.key))
         {
@@ -78,7 +83,7 @@ export class WordingList
             ? [[FLAGGED_GROUP, flagged], ...groups]
             : [...groups];
         const rows = sections.flatMap(([group, groupIds]) => this.GroupRows(group, groupIds));
-        const empty = El('div', {
+        const empty = El(DomTag.Div, {
             className: this.classes.empty,
             text: this.text.noMatches,
         });
@@ -86,7 +91,7 @@ export class WordingList
             ? rows
             : [empty];
         const list = El(
-            'div',
+            DomTag.Div,
             { className: this.classes.list },
             children,
         );
@@ -138,17 +143,17 @@ export class WordingList
             ? `${FillTemplate(this.text.flaggedCount, { count: flaggedHere })} ${ids.length}`
             : String(ids.length);
         const header = El(
-            'div',
+            DomTag.Div,
             {
                 className: this.classes.group,
                 title,
             },
             [
-                El('span', {
+                El(DomTag.Span, {
                     className: this.entryClasses.entryName,
                     text: name,
                 }),
-                El('span', {
+                El(DomTag.Span, {
                     className: this.entryClasses.entryValue,
                     text: count,
                 }),
@@ -187,17 +192,17 @@ export class WordingList
         const firstForm = table.config.forms[0].column;
         const words = table.Resolved(id, firstForm).text;
         const row = El(
-            'div',
+            DomTag.Div,
             {
                 className: this.classes.row,
                 title: id,
             },
             [
-                El('span', {
+                El(DomTag.Span, {
                     className: this.entryClasses.entryName,
                     text: name,
                 }),
-                El('span', {
+                El(DomTag.Span, {
                     className: this.entryClasses.entryValue,
                     text: words,
                 }),

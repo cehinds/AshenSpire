@@ -1,6 +1,10 @@
 // The New button above the entry list and its inline row: template, new id, Create and Cancel.
 import { Button, El, TextInput } from './dom.js';
-import { DomAttr } from '../studio/kit/dom.js';
+import {
+    DomTag,
+    DomEvent,
+    DomAttr,
+} from '../studio/kit/dom.js';
 
 const CREATE_KEY = 'Enter';
 const CANCEL_KEY = 'Escape';
@@ -35,13 +39,13 @@ export class TemplatePicker
     {
         const options = this.templates.TemplateIds().map((templateId) =>
         {
-            return El('option', {
+            return El(DomTag.Option, {
                 text: templateId,
                 title: this.templates.Note(templateId),
                 attributes: { value: templateId },
             });
         });
-        const select = El('select', { className: this.classes.templateSelect }, options);
+        const select = El(DomTag.Select, { className: this.classes.templateSelect }, options);
         select.setAttribute(DomAttr.ariaLabel, this.text.pickerLabel);
         return select;
     }
@@ -51,7 +55,7 @@ export class TemplatePicker
         const input = TextInput('', () => {}, { className: this.classes.newId });
         input.placeholder = this.text.idPlaceholder;
         input.setAttribute(DomAttr.ariaLabel, this.text.idPlaceholder);
-        input.addEventListener('keydown', onKey);
+        input.addEventListener(DomEvent.KeyDown, onKey);
         return input;
     }
 
@@ -74,8 +78,8 @@ export class TemplatePicker
             createTitle,
             cancel: cancelText,
         } = this.text;
-        this.host.replaceChildren(El('div', { className: this.classes.newRow }, [
-            El('label', { className: this.classes.templateLabel, text: pickerLabel }),
+        this.host.replaceChildren(El(DomTag.Div, { className: this.classes.newRow }, [
+            El(DomTag.Label, { className: this.classes.templateLabel, text: pickerLabel }),
             select,
             input,
             Button(createText, this.classes.primaryButton, create, createTitle),

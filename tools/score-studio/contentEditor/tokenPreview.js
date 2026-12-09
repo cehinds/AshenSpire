@@ -2,6 +2,7 @@
 // Any Studio text with tokens can use it: uiStrings rows now, feature wording later.
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const GLOBAL_FLAG = 'g';
 
@@ -77,14 +78,14 @@ export function RenderTokenPreview(text, options)
         const title = part.sampled
             ? part.token
             : FillTemplate(noSampleText, { token: part.token });
-        return El('span', {
+        return El(DomTag.Span, {
             className,
             title,
             text: part.text,
         });
     });
     return El(
-        'span',
+        DomTag.Span,
         { className: classes.preview },
         children,
     );
