@@ -894,10 +894,11 @@ body.studio-body .sys-formula-group {
 
 body.studio-body .sys-formula-group > summary {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
+    box-sizing: border-box;
     min-height: var(--sys-formula-row-height);
-    padding: 2px 2px;
+    padding: var(--sys-formula-pad, 4px);
     border-bottom: 1px solid var(--line, #2a3140);
     font-size: 0.8rem;
     font-weight: 700;
@@ -911,6 +912,7 @@ body.studio-body .sys-formula-count {
 }
 
 body.studio-body .sys-formula-host {
+    --sys-formula-row-height: 24px;
     container-type: inline-size;
 }
 
