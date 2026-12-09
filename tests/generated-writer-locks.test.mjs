@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { tryAcquire, lockEnv, lockPath, TOKEN_ENV } from '../tools/lib/build-lock.mjs';
+import { CONFIG_RELATIVE_PATH as RULE_VOCAB_CONFIG_PATH } from '../tools/rule-vocab.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = mkdtempSync(join(tmpdir(), 'ashen-generated-writers-'));
@@ -22,7 +23,7 @@ const SANDBOX_PATHS = [
   'tools/catalog-json.mjs',
   'tools/lib',
   'tools/dirorder.mjs',
-  'tools/rule-vocab.config.json',
+  RULE_VOCAB_CONFIG_PATH,
 ];
 for (const name of SANDBOX_PATHS) {
   const out = join(fixture, name); mkdirSync(dirname(out), { recursive: true });

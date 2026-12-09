@@ -39,7 +39,8 @@ test('the fresh Studio list includes configured custom cards once and restores a
   const legacy = { id: 'legacy.unrelated', name: 'Unrelated legacy card', class: 'starseer' };
   const authoring = { id: placeholder, name: 'Authoring-only placeholder', class: 'starseer' };
   const studioRegistries = { cards: { all: () => [...registries.cards.all(), legacy, authoring] } };
-  const cards = new Function('registries', 'configuredCustomCardIds', 'Clone', 'coreConfig', buildCardListSource + '\nreturn BuildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone, coreConfig);
+  const scope = { registries: studioRegistries, configuredCustomCardIds, Clone: structuredClone, coreConfig };
+  const cards = new Function(...Object.keys(scope), buildCardListSource + '\nreturn BuildCardList();')(...Object.values(scope));
   assert.equal(cards.filter(card => card.id === smash).length, 1);
   assert.equal(cards.some(card => card.id === placeholder || card.id === legacy.id || card.id === excludedLegacy), false);
   const state = { cards };

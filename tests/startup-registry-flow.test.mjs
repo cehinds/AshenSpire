@@ -40,7 +40,7 @@ function boot(options = {}) {
   const raw = Object.freeze({ kind: 'raw', classes: [{ id: 'raw', glyph: 'raw' }] });
   Object.assign(context, {
     DEBUG_CHROME_READY: true,
-    FightSetupParamName: () => 'fightSetup', // main.js reads it before the boot prefix; only its name matters
+    FightSetupParamName: () => undefined, // main.js reads it before the boot prefix; no fight setup here
     InitUiLayoutRuntime: () => {},
     StudioDebugRequested: () => false,
     document: { getElementById: () => ({}) },
