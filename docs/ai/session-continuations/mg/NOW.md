@@ -9,6 +9,8 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Commit: b2dbb76006c (+ fixes) on feature/mg-f0-7-4-clean (PR into dev)
 - Evidence: `node --test tests/mg-tools.test.mjs` 42/42, incl. the never-delete-untracked test
 - Ratchet: mg-done ran the shrink-only ratchet writes (see the PR)
+- Parallel: MG-F1.3.1 — `node tools/mechanics-readme-counts.mjs` writes the README counts block;
+  `--check` gates `npm test`. Story MG-F1.3 is complete (PR #3419)
 
 ## Next
 - Slice: MG-MAINT-5 — session 5 is a maintenance session (no feature slice)
