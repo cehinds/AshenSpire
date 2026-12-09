@@ -27,11 +27,11 @@ Fixed-step loop:
 /**
  * Runs the game at a fixed step regardless of frame rate.
  * @param {Runtime} runtime The game runtime.
- * @param {number} stepMs Milliseconds per tick.
+ * @param {{ stepMs: number, maxCatchUpTicks: number }} timing Tick length and catch-up cap from settings.
  * @param {(state: object) => void} onFrame Render callback.
  * @returns {{ Stop: () => void }} Loop handle.
  */
-export function StartFixedLoop(runtime, stepMs, onFrame)
+export function StartFixedLoop(runtime, timing, onFrame)
 {
     let leftoverMs = 0;
     let lastFrameAt = performance.now();
@@ -47,8 +47,16 @@ export function StartFixedLoop(runtime, stepMs, onFrame)
         leftoverMs += frameAt - lastFrameAt;
         lastFrameAt = frameAt;
 
-        const steps = Math.floor(leftoverMs / stepMs);
-        leftoverMs -= steps * stepMs;
+        const dueSteps = Math.floor(leftoverMs / timing.stepMs);
+        const steps = Math.min(
+            dueSteps,
+            timing.maxCatchUpTicks,
+        );
+        const isBehind = dueSteps > steps;
+
+        leftoverMs = isBehind
+            ? 0
+            : leftoverMs - steps * timing.stepMs;
 
         runtime.Advance(steps);
         onFrame(runtime.State());
@@ -64,9 +72,15 @@ export function StartFixedLoop(runtime, stepMs, onFrame)
 
 (`performance.now` is allowed here: this file is on the `rules-purity` adapter list.)
 
+Suspension: a gap longer than `maxCatchUpTicks` (host settings) is dropped, not replayed, so a tab
+that wakes after an hour runs at most that many ticks. The host also pauses the loop on
+`visibilitychange` to hidden, and restarts it with a fresh `lastFrameAt` when visible.
+Real-time games enter a pause scene when hidden, so nothing plays on unattended.
+
 ### Steps
 
-1. `clock.mjs` + test with a fake rAF.
+1. `clock.mjs` + test with a fake rAF, including a one-hour gap: it advances at most
+   `maxCatchUpTicks` ticks and keeps no leftover.
 2. `storage.mjs`: wrap `localStorage`; keys namespaced by game. List AshenSpire's current keys
    (`git grep -n "localStorage" src`) and map them in `games/ashenspire/storageKeys.json` so old saves are found.
 3. `render-canvas.mjs`: draws a grid view model `{ cells, palette, cellSize }` and sprite list. Enough for Brick Break and Block Drop.
