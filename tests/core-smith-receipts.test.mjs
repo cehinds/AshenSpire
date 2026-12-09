@@ -12,7 +12,7 @@ import { createRunState, createCardInstance } from '../src/model/state.js';
 import { beginGameProfileRest, commitGameProfileRest } from '../src/model/gameProfileRest.js';
 import { gameProfileEquipmentReceipt } from '../src/model/gameProfileRun.js';
 import { smithingPlan } from '../src/model/smithing.js';
-import { coreCardSimulationCount } from '../src/model/smithingCore.js';
+import { coreCardSimulationCount, coreSmithingPreviewRows } from '../src/model/smithingCore.js';
 import { stampCombatPlaysEver } from '../src/model/playsEver.js';
 import { smithSelectionModel } from '../src/ui/models/SmithSelectionModel.js';
 import { CloseConfirmationModal } from '../src/ui/components/confirmationModal.js';
@@ -23,6 +23,9 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { withoutStanceBenefits } from './legacyStanceRules.mjs';
 import { previewCard, dispatch } from '../src/engine/combat.js';
+import { DynamicChannelLabel, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
+const PHYSICAL_CHANNEL = 'ar';
+const DEFENCE_CHANNEL = 'dr';
 
 // These suites measure what a smithed tier adds to a card's printed face. The Core player side scale (x0.7, floored; owner, 2026-11-18) hides a +1 tier behind
 // its rounding on most cards, so the author is pinned to 1 here, as the other suites that pin other rules' arithmetic do.
@@ -34,7 +37,7 @@ const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent
 // Smash card's smithed face, so the fixture adds one copy as a reward pick would.
 const { hash: _profileHash, ...roundingSnapshot } = structuredClone(profile);
 // The damage-rounding scenarios use the original three-STR Greatsword.
-roundingSnapshot.content.gear.find(item => item.source?.id === 'greatsword').points = { strength: 3 };
+roundingSnapshot.content.gear.find(item => item.source?.id === 'greatsword').points = { [PrimaryChannelAttribute(PHYSICAL_CHANNEL)]: 3 };
 const roundingProfile = resolveGameProfile({ ...roundingSnapshot, hash: gameDigest(roundingSnapshot) });
 const roundingReg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, roundingProfile)), roundingProfile);
 const fresh = ({ archivedSword = false } = {}) => {
@@ -73,13 +76,15 @@ test('Core weapon tier: receipt names the attribute and each card it changes, an
   const run = pastFirstTier(fresh({ archivedSword: true })); visit(run);
   const candidate = smithingPlan(reg, run).candidates.find((row) => row.itemRef === 'armament/greatsword');
   assert.ok(candidate.core);
-  assert.deepEqual(candidate.changes.map((row) => [row.label, row.after - row.before]), [['STR', 1]]);
+  assert.deepEqual(candidate.changes.map((row) => [row.label, row.after - row.before]), [[DynamicChannelLabel(PHYSICAL_CHANNEL), 1]]);
   const receipt = commitGameProfileRest(reg, run, 'smith', { itemRef: 'armament/greatsword' });
   const smith = receipt.smith || receipt;
   const saved = run.lastSmithingReceipt;
-  assert.equal(saved.changes[0].label, 'STR');
+  assert.equal(saved.changes[0].label, DynamicChannelLabel(PHYSICAL_CHANNEL));
   const cards = saved.changes.filter((row) => row.kind === 'card' && row.op === 'damage');
   assert.ok(cards.length, 'at least one deck card changes damage');
+  const ratingLabels = coreSmithingPreviewRows('', [], cards).map((row) => row.rating.label);
+  assert.ok(ratingLabels.every((label) => label === DynamicChannelLabel(PHYSICAL_CHANNEL)), ratingLabels.join());
   assert.ok(cards.some(row => reg.cards.get(row.cardId)?.tags.includes('maneuver:smash')), 'the receipt includes a Greatsword Smash');
   for (const row of cards) {
     const smash = reg.cards.get(row.cardId)?.tags.includes('maneuver:smash');
@@ -142,7 +147,7 @@ test('Smith item summaries expose actual tier deltas for weapons, shields and ar
   }
   // Owner, 2026-11-17 (gear `statPoints`): the armour's tier is an attribute point (CON here), never DR.
   const vigil = model.properties.candidates.find(row => row.itemRef === 'armor/reaver/vigil').intrinsicChanges;
-  assert.ok(vigil.some(row => ['CON', 'DEX'].includes(row.label)) && !vigil.some(row => row.label === 'DR'), JSON.stringify(vigil));
+  assert.ok(vigil.some(row => ['CON', DynamicChannelLabel(DEFENCE_CHANNEL)].includes(row.label)) && !vigil.some(row => row.label === 'DR'), JSON.stringify(vigil));
 });
 
 test('the item\'s upgrade modal lists the calculated item and card deltas, as before and after', () => withKitDom(dom => {
@@ -273,7 +278,7 @@ test('an armor tier that adds DEX raises DR, and Defend block preview equals the
   const was = defendBlock(withoutStanceBenefits(fight(run)));
   const candidate = smithingPlan(reg, run).candidates.find((row) => row.itemRef === NIGHTVEIL);
   assert.deepEqual(candidate.changes.filter((row) => row.label === 'DR'), [], 'the item itself grants no DR');
-  assert.deepEqual(candidate.changes.filter((row) => row.label === 'DEX').map((row) => row.after - row.before), [1]);
+  assert.deepEqual(candidate.changes.filter((row) => row.label === DynamicChannelLabel(DEFENCE_CHANNEL)).map((row) => row.after - row.before), [1]);
   commitGameProfileRest(reg, run, 'smith', { itemRef: NIGHTVEIL });
   const after = gameProfileRatingReceipt(reg, run).totals.dr;
   assert.equal(after, dr + 1);
@@ -286,7 +291,7 @@ test('an armor tier that adds DEX raises DR, and Defend block preview equals the
 test('Core receipts keep the authored requirement and Poise threshold deltas a tier still applies', () => {
   const run = fresh(); run.loadout.sets.rightHand[0] = 'straightSword'; run.loadout.sets.armor[0] = 'vigil';
   // Core ships no equipment requirements; a legacy-gated override still gets its authored tier delta.
-  const gated = { ...reg, equipment: { ...reg.equipment, armaments: reg.equipment.armaments.map((piece) => piece.id === 'straightSword' ? { ...piece, requirements: { attributes: { strength: 8 } } } : piece) } };
+  const gated = { ...reg, equipment: { ...reg.equipment, armaments: reg.equipment.armaments.map((piece) => piece.id === 'straightSword' ? { ...piece, requirements: { attributes: { [PrimaryChannelAttribute(PHYSICAL_CHANNEL)]: 8 } } } : piece) } };
   const plan = smithingPlan(gated, run);
   const sword = plan.candidates.find((row) => row.itemRef === 'armament/straightSword');
   assert.ok(sword.requirements.some((row) => row.change !== 0), 'the fixture tier changes a requirement');
