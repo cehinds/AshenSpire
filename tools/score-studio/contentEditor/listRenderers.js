@@ -287,11 +287,13 @@ export class ObjectsRenderer extends FieldRenderer
                 items,
                 index,
             );
-            return this.Row(
+            const row = this.Row(
                 inputs,
                 remove,
                 JSON.stringify(item),
             );
+            row.classList.add(this.classes.objectRow);
+            return row;
         });
         return this.RowList(
             rows,
@@ -369,6 +371,19 @@ export class ObjectsRenderer extends FieldRenderer
             path: subContext.path,
             control,
         });
-        return control;
+        const cellClass = subField.type === NUMBER_TYPE
+            ? this.classes.subcellNumber
+            : this.classes.subcell;
+        return CreateElement(
+            this.classes.tags.div,
+            { className: cellClass },
+            [
+                CreateElement(this.classes.tags.span, {
+                    className: this.classes.sublabel,
+                    text: subField.label,
+                }),
+                control,
+            ],
+        );
     }
 }
