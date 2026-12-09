@@ -6,6 +6,8 @@
       "tools/score-studio/studio"
     ],
     "extraFiles": [
+      "tools/score-studio/contentEditor/formKit/pairGrid.js",
+      "tools/score-studio/contentEditor/formKit/pairGridAdapters.js",
       "tools/score-studio/studio.js"
     ],
     "extension": ".js",
@@ -69,6 +71,12 @@
     }
   ],
   "files": {
+    "tools/score-studio/contentEditor/formKit/pairGrid.js": {
+      "max": 0
+    },
+    "tools/score-studio/contentEditor/formKit/pairGridAdapters.js": {
+      "max": 0
+    },
     "tools/score-studio/studio.js": {
       "max": 0
     },

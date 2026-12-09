@@ -34,6 +34,7 @@
 @import url("../../../../tools/score-studio/galleryZoom.css") layer(game);
 @import url("../../../../tools/score-studio/cardArtRows.css") layer(game);
 @import url("../../../../tools/score-studio/contentEditor/tagArt.css") layer(game);
+@import url("../../../../tools/score-studio/contentEditor/matchupGrid.css") layer(game);
 @import url("../../../../tools/score-studio/desktopDialogs.css") layer(game);
 @import url("../../../../tools/score-studio/projects/projects.css") layer(game);
 

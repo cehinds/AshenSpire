@@ -1,5 +1,18 @@
 {
-  "$note": "DOM event names, keyboard key names and error prefix read by studio/kit/dom.js.",
+  "$note": "DOM event names, keyboard key names, element tag names and error prefix read by studio/kit/dom.js.",
+  "tags": {
+    "Button": "button",
+    "Div": "div",
+    "Input": "input",
+    "Label": "label",
+    "Select": "select",
+    "Table": "table",
+    "TableBody": "tbody",
+    "TableCell": "td",
+    "TableHead": "thead",
+    "TableHeaderCell": "th",
+    "TableRow": "tr"
+  },
   "missingElementPrefix": "Score Studio element is missing: #",
   "events": {
     "Blur": "blur",
