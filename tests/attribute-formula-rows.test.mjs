@@ -110,11 +110,11 @@ for (const parseCase of fixture.parseCases)
     });
 }
 
-for (const rowName of fixture.roundTripRows)
+for (const roundTrip of fixture.roundTripRows)
 {
-    test(`formatting then parsing ${rowName} gives its own formula back`, () =>
+    test(roundTrip.name, () =>
     {
-        const row = fixture.rows[rowName];
+        const row = fixture.rows[roundTrip.row];
         const parsed = ParseStatFormula(FormatStatFormula(row, fixture.vocab), fixture.vocab);
         const { ok, ...formula } = parsed;
         assert.equal(ok, true);

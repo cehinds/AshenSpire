@@ -502,10 +502,22 @@
     }
   ],
   "roundTripRows": [
-    "hp",
-    "neg",
-    "bare",
-    "hand"
+    {
+      "name": "round trip: hp",
+      "row": "hp"
+    },
+    {
+      "name": "round trip: neg",
+      "row": "neg"
+    },
+    {
+      "name": "round trip: bare",
+      "row": "bare"
+    },
+    {
+      "name": "round trip: hand",
+      "row": "hand"
+    }
   ],
   "replaceCases": [
     {
