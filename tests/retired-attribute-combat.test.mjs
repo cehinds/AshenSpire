@@ -7,6 +7,7 @@ import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistrie
 import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
+import { ApplyElementReceipt } from '../src/engine/elementIdentity.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -102,4 +103,26 @@ test('evade roll bonus follows the finesse and mind heirs, not retired or magic-
   assert.equal(evadeBonus(staleSheet()), evadeBonus({}));
   assert.ok(evadeBonus({ [roleAttribute(FINESSE_CHANNEL)]: RAISED_VALUE }) > evadeBonus({}));
   assert.ok(evadeBonus({ [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE }) > evadeBonus({}));
+});
+
+const FROST_CARRIER = {
+  combatProfile: { camp: 'spell', maneuver: 'casting', range: 'reach', school: 'frost' },
+  tags: ['camp:spell', 'school:frost'],
+};
+
+function frostChill(attributes)
+{
+  const { combat, player } = liveFight();
+  const target = combat.enemies[0];
+  combat.fixCoreRules = { ...combat.fixCoreRules, spellTraditionsVersion: 0 };
+  Object.assign(combat.attributes, attributes);
+  Object.assign(player.attributes || {}, attributes);
+  ApplyElementReceipt(combat, player, target, { amount: 1 }, FROST_CARRIER);
+  return target.statuses.chill?.stacks || 0;
+}
+
+test('frost chill grows with the mind heir of Intelligence', () =>
+{
+  const raised = { [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE * 5 };
+  assert.ok(frostChill(raised) > frostChill({}));
 });
