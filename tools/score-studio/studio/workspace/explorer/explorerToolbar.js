@@ -14,7 +14,6 @@ import { OpenNewMenu } from './explorerMenu.js';
 
 const { classes, glyphs } = explorer;
 const TEXT_ROOT = 'workspaceExplorer';
-const PRESSED = 'aria-pressed';
 const TIP_SEPARATOR = ' · ';
 
 function words(name)
@@ -42,7 +41,7 @@ function filterButton(spec, filters, change)
     const button = iconButton(spec.glyph, words(spec.tipKey));
     const isOn = Boolean(filters[spec.id]);
     button.classList.toggle(classes.on, isOn);
-    button.setAttribute(PRESSED, String(isOn));
+    button.setAttribute(DomAttr.ariaPressed, String(isOn));
     button.addEventListener(DomEvent.Click, () => change(spec.id, !isOn));
     return button;
 }

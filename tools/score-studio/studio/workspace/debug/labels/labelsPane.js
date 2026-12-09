@@ -25,13 +25,12 @@ import {
     TopLevelDrop,
 } from './labelsTreeView.js';
 import { EveryChoice } from './labelTree.js';
-import { DomTag } from '../../../kit/dom.js';
+import { DomTag, InputType } from '../../../kit/dom.js';
 
 const { labelsModal } = debug;
 const { classes } = labelsModal;
 const TEXT_ROOT = 'workspaceDebug.labels.modal';
 const NO_PARENT = null;
-const BUTTON_TYPE = 'button';
 
 function words(key, tokens)
 {
@@ -41,7 +40,7 @@ function words(key, tokens)
 function toolButton(label, run)
 {
     const button = El(DomTag.Button, classes.tool, label);
-    button.type = BUTTON_TYPE;
+    button.type = InputType.button;
     button.addEventListener(labelsModal.click, run);
     return button;
 }
