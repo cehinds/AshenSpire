@@ -25,12 +25,26 @@ import { ShowMenu } from './menu.js';
 import { EnsureStyles } from './styleLink.js';
 
 const { classes, glyphs, words } = config;
-const PIXEL = 'px';
-const SPACER_TRACK = 'minmax(0, 1fr)';
+const { syntax } = config;
 
 function asPixels(value)
 {
-    return `${value}${PIXEL}`;
+    return value + syntax.pixelUnit;
+}
+
+function widthVarName(key)
+{
+    return config.widthVarPrefix + key;
+}
+
+function classSelector(name)
+{
+    return FillTemplate(syntax.classSelector, { name });
+}
+
+function columnAttributeSelector()
+{
+    return FillTemplate(syntax.attributeSelector, { attribute: config.colAttribute });
 }
 
 function withDefaults(column)
@@ -49,6 +63,7 @@ export class ColumnGrid
         valueOf,
         narrow = null,
         onLayoutChange = () => undefined,
+        onRowsChange = null,
         storage = globalThis.localStorage,
     })
     {
@@ -58,6 +73,7 @@ export class ColumnGrid
         this.valueOf = valueOf;
         this.narrow = narrow;
         this.onLayoutChange = onLayoutChange;
+        this.onRowsChange = onRowsChange;
         this.storage = storage;
         this.view = NewViewState();
         this.loadSaved();
@@ -115,10 +131,12 @@ export class ColumnGrid
 
     template(shown)
     {
-        const widthOf = (column) => `var(${config.widthVarPrefix}${column.key})`;
+        const widthOf = (column) => FillTemplate(syntax.varReference, {
+            name: widthVarName(column.key),
+        });
         const free = shown.filter((column) => !column.pinned).map(widthOf);
         const pinned = shown.filter((column) => column.pinned).map(widthOf);
-        return [...free, SPACER_TRACK, ...pinned].join(' ');
+        return [...free, syntax.spacerTrack, ...pinned].join(syntax.trackSeparator);
     }
 
     applyVars(gridNode, shown)
@@ -128,7 +146,7 @@ export class ColumnGrid
         {
             const width = this.widths[column.key];
             total += width;
-            gridNode.style.setProperty(`${config.widthVarPrefix}${column.key}`, asPixels(width));
+            gridNode.style.setProperty(widthVarName(column.key), asPixels(width));
         }
         gridNode.style.setProperty(config.templateVar, this.template(shown));
         gridNode.style.setProperty(config.totalVar, asPixels(total));
@@ -145,6 +163,7 @@ export class ColumnGrid
     })
     {
         this.allRows = rows;
+        this.drawn = false;
         this.draw = {
             renderCell,
             rowClass,
@@ -164,6 +183,7 @@ export class ColumnGrid
         this.gridNode.append(this.headerNode, this.body);
         this.applyVars(this.gridNode, this.shown);
         this.Refresh();
+        this.drawn = true;
         const scroll = El(DomTag.Div, classes.scroll);
         scroll.append(this.gridNode);
         return scroll;
@@ -221,7 +241,7 @@ export class ColumnGrid
     funnelOf(column)
     {
         const funnel = El(DomTag.Button, classes.funnel, glyphs.funnel);
-        funnel.type = 'button';
+        funnel.type = syntax.buttonType;
         funnel.addEventListener(DomEvent.Click, (event) =>
         {
             event.stopPropagation();
@@ -271,7 +291,10 @@ export class ColumnGrid
     /** Widens or narrows a column to its widest cell. */
     Fit(column)
     {
-        const selector = `[${config.colAttribute}="${column.key}"]`;
+        const selector = FillTemplate(syntax.columnSelector, {
+            attribute: config.colAttribute,
+            key: column.key,
+        });
         let widest = 0;
         for (const cell of this.gridNode.querySelectorAll(selector))
         {
@@ -284,7 +307,8 @@ export class ColumnGrid
 
     rowNode(row)
     {
-        const node = El(DomTag.Div, `${classes.row} ${this.draw.rowClass?.(row) ?? ''}`.trim());
+        const rowClasses = [classes.row, this.draw.rowClass?.(row)].filter(Boolean);
+        const node = El(DomTag.Div, rowClasses.join(syntax.classSeparator));
         for (const [name, value] of Object.entries(this.draw.rowData?.(row) ?? {}))
         {
             node.setAttribute(name, value);
@@ -318,21 +342,24 @@ export class ColumnGrid
             ? nodes
             : [this.draw.empty].filter(Boolean)));
         this.syncHeader();
-        this.onRows?.(shownRows);
+        if (this.drawn)
+        {
+            this.onRowsChange?.(shownRows);
+        }
     }
 
     syncHeader()
     {
-        for (const cell of this.headerNode.querySelectorAll(`[${config.colAttribute}]`))
+        for (const cell of this.headerNode.querySelectorAll(columnAttributeSelector()))
         {
             const key = cell.getAttribute(config.colAttribute);
             const column = this.columns.find((candidate) => candidate.key === key);
-            const mark = cell.querySelector(`.${classes.sortMark}`);
+            const mark = cell.querySelector(classSelector(classes.sortMark));
             if (mark)
             {
                 mark.textContent = this.markOf(key);
             }
-            cell.querySelector(`.${classes.funnel}`)?.classList.toggle(
+            cell.querySelector(classSelector(classes.funnel))?.classList.toggle(
                 classes.funnelOn,
                 IsFiltered(this.view, column.key),
             );

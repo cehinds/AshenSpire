@@ -10,6 +10,23 @@
   "widthVarPrefix": "--cg-w-",
   "colAttribute": "data-cg-col",
   "pinnedKey": "pinned",
+  "syntax": {
+    "$note": "The small strings the grid code builds selectors, tracks and class lists from.",
+    "pixelUnit": "px",
+    "spacerTrack": "minmax(0, 1fr)",
+    "trackSeparator": " ",
+    "classSeparator": " ",
+    "varReference": "var({name})",
+    "columnSelector": "[{attribute}=\"{key}\"]",
+    "attributeSelector": "[{attribute}]",
+    "classSelector": ".{name}",
+    "buttonType": "button",
+    "searchType": "search",
+    "inputSelector": "input",
+    "valuesFilter": "values",
+    "ascending": "asc",
+    "descending": "desc"
+  },
   "glyphs": {
     "funnel": "⧩",
     "asc": "▲",

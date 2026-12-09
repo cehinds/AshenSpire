@@ -93,3 +93,34 @@ test('a saved layout reads back by grid id', () =>
     WriteSavedGrid(storage, key, gridId, value);
     assert.deepEqual(ReadSavedGrid(storage, key, gridId), value);
 });
+
+test('the grid reports the visible rows after a filter, not while the table is first drawn', async () =>
+{
+    const { installDom, rewardDom } = await import('./helpers/dom.mjs');
+    const dom = rewardDom();
+    dom.document.head = dom.document.createElement('head');
+    const restore = installDom(dom);
+    try
+    {
+        const { ColumnGrid } = await import('../tools/score-studio/studio/workspace/kit/columnGrid.js');
+        const reported = [];
+        const grid = new ColumnGrid({
+            id: fixture.saved.gridId,
+            columns,
+            valueOf,
+            storage: null,
+            onRowsChange: (visible) => reported.push(visible.map((row) => row.name)),
+        });
+        grid.Table({
+            rows,
+            renderCell: () => null,
+        });
+        assert.deepEqual(reported, []);
+        grid.SetPicked('type', fixture.view.pickedType);
+        assert.deepEqual(reported, [expect.pickedType]);
+    }
+    finally
+    {
+        restore();
+    }
+});

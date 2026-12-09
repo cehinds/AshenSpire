@@ -263,9 +263,25 @@ export class CustomTagsSection extends ContentSection
                 narrow,
                 valueOf: (entry, key) => this.CellValue(entry, key),
                 onLayoutChange: () => this.RenderForm(),
+                onRowsChange: rows => this.SyncSelection(rows),
             });
         }
         return this.grid;
+    }
+
+    // A column filter hides rows without a full render: drop their ticks and redraw the bulk bar.
+    SyncSelection(rows)
+    {
+        const visibleIds = new Set(rows.map(entry => entry.id));
+        this.pickedIds = new Set([...this.pickedIds].filter(id => visibleIds.has(id)));
+        const freshBar = this.SelectedBar();
+        this.selectedBar?.replaceWith(freshBar);
+        this.selectedBar = freshBar;
+        const selectAll = this.panes?.form?.querySelector('[data-ct-select-all]');
+        if (selectAll)
+        {
+            selectAll.checked = rows.length > 0 && rows.every(entry => this.pickedIds.has(entry.id));
+        }
     }
 
     ListBlock()
@@ -288,9 +304,10 @@ export class CustomTagsSection extends ContentSection
                 text: this.words.empty,
             }),
         });
+        this.selectedBar = this.SelectedBar();
         return El(DomTag.Div, { className: this.tagClasses.root }, [
             this.FilterBar(catalog),
-            this.SelectedBar(),
+            this.selectedBar,
             table,
         ]);
     }
