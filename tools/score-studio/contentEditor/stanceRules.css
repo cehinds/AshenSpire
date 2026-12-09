@@ -73,10 +73,11 @@
 .ct-pair-field select { min-width: 0; }
 .ct-block { margin: 6px 0 0; border-top: 1px solid var(--st-border, #333); }
 .ct-block-head { display: flex; align-items: center; gap: 6px; padding: 4px 0; cursor: pointer; user-select: none; }
-.ct-block-caret { flex: none; width: 12px; font-size: 11px; color: var(--st-muted, #aaa); }
+/* The whole header folds the block, so the caret glyph is not drawn and the body sits flush. */
+.ct-block-caret { display: none; }
 .ct-block-title { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; color: var(--st-muted, #aaa); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-block-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.ct-block-body { padding: 2px 0 4px 18px; }
+.ct-block-body { padding: 0; }
 .ct-block-body[hidden] { display: none; }
 .ct-add-row .s-btn { flex: none; }
 .ct-stack-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; }
