@@ -375,13 +375,12 @@ export class CustomTagsDialogs
         sections.refresh();
     }
 
-    // What onSave receives: the draft with the editor-only list folded back into `members`.
+    // What onSave receives: a deep copy of the draft with the editor-only list folded back into
+    // `members`, so edits made after Save (the dialog stays open) never reach the stored tag.
     PayloadOf(draft)
     {
-        const payload = {
-            ...draft,
-            members: [...(draft.relatedTags ?? [])],
-        };
+        const payload = structuredClone(draft);
+        payload.members = [...(draft.relatedTags ?? [])];
         delete payload.relatedTags;
         for (const key of this.settings.save.dropWhenEmpty)
         {
