@@ -62,6 +62,10 @@ import {
     SectionHtml,
 } from './attributeFormulaView.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
+import {
+    BindSectionFold,
+    SectionFoldIds,
+} from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
@@ -487,6 +491,7 @@ function renderListPane(host)
         handlers: listHandlers,
     });
     host.querySelector('#attr-btn-add').addEventListener('click', addAttribute);
+    BindSectionFold(host, SectionFoldIds.list);
     focusRow(host);
     const openAttribute = attrState.attributes.find(item => item.id === attrState.openId);
     if (openAttribute)
@@ -606,6 +611,7 @@ function renderEditorPane(host)
     ]);
 
     BindGroupToggles(host);
+    BindSectionFold(host, SectionFoldIds.formulas);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
     RenderRuleBuilder({
         doc: document,
@@ -925,6 +931,7 @@ function renderCalculatorPane(host)
         RenderAttributesStudio();
     });
     BindNumberSteppers(host, applyCalcChange);
+    BindSectionFold(host, SectionFoldIds.calculator);
     restoreCalcFocus(host);
 }
 

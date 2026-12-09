@@ -174,6 +174,22 @@ body.studio-body .sys-pane-head {
     border-bottom: 1px solid var(--line, #2a3140);
 }
 
+body.studio-body .sys-pane-head .sys-fold-glyph {
+    display: inline-block;
+    width: 1em;
+    margin-right: 2px;
+    color: var(--muted, #8b95a8);
+    cursor: pointer;
+}
+
+body.studio-body .sys-pane-head.is-folded ~ :not(details) {
+    display: none;
+}
+
+body.studio-body .sys-attr-row {
+    user-select: none;
+}
+
 body.studio-body .sys-pane-head h3 {
     margin: 0;
     font-size: 0.86rem;

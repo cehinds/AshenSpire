@@ -620,6 +620,12 @@
     "tools/score-studio/studio/kit/components/chart.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/sectionFold.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/sectionFoldModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/components/colorField.js": {
       "max": 0
     },

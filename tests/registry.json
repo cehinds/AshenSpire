@@ -22701,6 +22701,12 @@
         "the End Turn beat is card-only: a control-recovery action does not count as a playable card": true
       }
     },
+    "tests/section-fold.test.mjs": {
+      "category": "general",
+      "$note": "The section fold helpers: flipping one fold without touching the others, and the glyph.",
+      "on": true,
+      "tests": {}
+    },
     "tests/seed-driven-schedule-and-perf.test.mjs": {
       "category": "run",
       "$note": "",

@@ -1,0 +1,20 @@
+{
+  "$note": "Config for section folding (kit/sectionFold.js): double-click a pane head to fold or unfold what follows it. The fold state is kept under the sectionFolds storage key. sections names each foldable section.",
+  "storageKey": "sectionFolds",
+  "headSelector": ".sys-pane-head",
+  "headingSelector": "h3",
+  "interactiveSelector": "button, a, input, select, textarea, label",
+  "classes": {
+    "folded": "is-folded",
+    "glyph": "sys-fold-glyph"
+  },
+  "glyphs": {
+    "open": "▾",
+    "folded": "▸"
+  },
+  "sections": {
+    "list": "list",
+    "formulas": "formulas",
+    "calculator": "calculator"
+  }
+}
