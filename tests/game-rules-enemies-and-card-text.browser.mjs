@@ -70,8 +70,10 @@ try
     await textArea.fill(CARD_TEXT.sample);
     await Pause(NUMS.pauseInputMs);
     assert.equal(await textArea.inputValue(), CARD_TEXT.sample, MSG.cardTextEditable);
+    const modeBox = page.locator(SEL.cardTextModeBox).first();
     const modeLabel = await page.locator(SEL.cardTextMode).first().innerText();
     assert.equal(modeLabel.trim(), EXPECTED_CUSTOM_MODE, MSG.cardTextModeCustom);
+    assert.equal(await modeBox.isChecked(), true, MSG.cardTextModeCustom);
     if (SCREENSHOT_DIR)
     {
         await Pause(NUMS.pauseShortMs);

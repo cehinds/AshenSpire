@@ -64,19 +64,19 @@ function switchAuto(card, auto)
     });
 }
 
-function modeButton(card, auto)
+// A checkbox beside the text box, so the Auto/Custom switch takes no row of its own.
+function modeCheckbox(card, auto)
 {
-    const label = auto
-        ? textWords(TEXT_KEYS.auto)
-        : textWords(TEXT_KEYS.custom);
-    const btn = El(DomTag.Button, TEXT_CLASSES.modeBtn, label);
-    btn.type = EDITOR_CFG.buttonType;
-    btn.classList.toggle(TEXT_CLASSES.modeActive, !auto);
-    btn.title = auto
+    const label = El(DomTag.Label, TEXT_CLASSES.modeCheck);
+    const box = El(DomTag.Input);
+    box.type = EDITOR_CFG.checkboxType;
+    box.checked = !auto;
+    label.title = auto
         ? textWords(TEXT_KEYS.autoTip)
         : textWords(TEXT_KEYS.customTip);
-    btn.addEventListener(DomEvent.Click, () => switchAuto(card, auto));
-    return btn;
+    box.addEventListener(DomEvent.Change, () => switchAuto(card, auto));
+    label.append(box, El(DomTag.Span, '', textWords(TEXT_KEYS.custom)));
+    return label;
 }
 
 function warningLine(sentence)
@@ -162,13 +162,11 @@ export function FillTextSection(rows, label, card)
     const printed = FaceTextFor(card);
 
     const box = El(DomTag.Div, TEXT_CLASSES.box);
+    box.append(buildTextArea(card, auto, printed));
     if (shown.includes(PART.mode))
     {
-        const head = El(DomTag.Div, TEXT_CLASSES.head);
-        head.append(modeButton(card, auto));
-        box.append(head);
+        box.append(modeCheckbox(card, auto));
     }
-    box.append(buildTextArea(card, auto, printed));
     rows.append(
         box,
         BuildLinkedLine(shownText(card, auto, printed)),

@@ -42,9 +42,17 @@
   .chip:hover .x { opacity: 1; }
   .chip .w { font-family: var(--mono); color: var(--muted); font-size: 11px; }
   .boxed-rows .line-row { height: 44px; border: 1px solid var(--line); }
-  .card-text-box { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
-  .card-text-head { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-  .card-text-mode.is-active { border-color: var(--accent, #5b8cff); color: #9db9ff; }
+  .card-text-box { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; }
+  .card-text-box .card-text-area { flex: 1 1 auto; min-width: 0; }
+  .card-text-mode {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding-top: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
   .card-text-area {
     box-sizing: border-box;
     width: 100%;

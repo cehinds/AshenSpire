@@ -1413,16 +1413,14 @@
     },
     "inlineClasses": {
       "box": "card-text-box",
-      "head": "card-text-head",
-      "modeBtn": "ctl mini card-text-mode",
-      "modeActive": "is-active",
+      "modeCheck": "card-text-mode",
       "area": "card-text-area"
     },
     "inlineEditor": {
       "textareaTag": "textarea",
       "minRows": 1,
       "maxRows": 8,
-      "buttonType": "button",
+      "checkboxType": "checkbox",
       "ariaLabelAttr": "aria-label",
       "empty": "",
       "dot": "."

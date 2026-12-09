@@ -45,6 +45,7 @@
     "searchCombo": ".content-editor .ce-search-combo",
     "cardTextArea": "textarea.card-text-area",
     "cardTextMode": ".card-text-mode",
+    "cardTextModeBox": ".card-text-mode input[type=checkbox]",
     "enemiesRoot": ".ce-en-root",
     "impact": ".ce-impact",
     "body": ".ce-body",
