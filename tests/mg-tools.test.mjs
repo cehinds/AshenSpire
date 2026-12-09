@@ -4,7 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +21,7 @@ import epic from '../docs/architecture/epic-mg.json' with { type: 'json' };
 import fixture from './fixtures/mg-tools.json' with { type: 'json' };
 import { FillMessage, ReadQueue, SeedQueue, WriteQueue } from '../tools/mg/mgQueue.js';
 import { DescribeSlice, PickNextSlice } from '../tools/mg/mgNext.js';
+import { ApplyCleanup, FormatListing, ListCleanup } from '../tools/mg/mgClean.js';
 import { CheckHandoff, CheckRatchetCommands, MarkDone, ParseDoneArgs } from '../tools/mg/mgDone.js';
 
 const ROOT = resolve(
@@ -600,4 +609,291 @@ test(fixture.name.doneBadSession, () =>
             return error.message.includes(String(Number(badSession)));
         });
     });
+});
+
+const cleanFixture = fixture.clean;
+
+function gitOutput(folder, args)
+{
+    return execFileSync(
+        config.gitCommand,
+        args,
+        {
+            cwd: folder,
+            encoding: config.encoding,
+        },
+    );
+}
+
+function writeRepoFile(
+    root,
+    relativePath,
+    text,
+)
+{
+    const filePath = resolve(root, relativePath);
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(
+        filePath,
+        text,
+        config.encoding,
+    );
+}
+
+function commitAll(folder)
+{
+    runGit(folder, [...fixture.git.identity, ...fixture.git.add]);
+    runGit(folder, [...fixture.git.identity, ...fixture.git.commit]);
+}
+
+function addWorktree(root, branch)
+{
+    const worktreePath = root + cleanFixture.worktreeSuffix + branch;
+    runGit(
+        root,
+        [
+            ...cleanFixture.worktreeAddArgs,
+            branch,
+            worktreePath,
+        ],
+    );
+    return worktreePath;
+}
+
+function withCleanRepo(action)
+{
+    withTempRoot((root) =>
+    {
+        runGit(root, cleanFixture.initArgs);
+        writeRepoFile(
+            root,
+            cleanFixture.gitignore,
+            cleanFixture.gitignoreText,
+        );
+        writeRepoFile(
+            root,
+            cleanFixture.seedFile,
+            cleanFixture.seedText,
+        );
+        commitAll(root);
+        try
+        {
+            action(root);
+        }
+        finally
+        {
+            [
+                cleanFixture.mergedBranch,
+                cleanFixture.dirtyBranch,
+                cleanFixture.unmergedBranch,
+            ].forEach((branch) =>
+            {
+                rmSync(
+                    root + cleanFixture.worktreeSuffix + branch,
+                    {
+                        recursive: true,
+                        force: true,
+                    },
+                );
+            });
+        }
+    });
+}
+
+function cleanOptions(minWorktreeAgeHours)
+{
+    return {
+        baseRef: cleanFixture.branch,
+        minWorktreeAgeHours,
+    };
+}
+
+function isSamePath(first, second)
+{
+    return realpathSync.native(first) === realpathSync.native(second);
+}
+
+function listsWorktree(listing, worktreePath)
+{
+    return listing.worktrees.some((item) =>
+    {
+        return isSamePath(item.path, worktreePath);
+    });
+}
+
+function branchNames(root)
+{
+    return gitOutput(root, cleanFixture.branchListArgs);
+}
+
+test(fixture.name.cleanNeverDeletes, () =>
+{
+    withCleanRepo((root) =>
+    {
+        writeRepoFile(
+            root,
+            cleanFixture.untrackedFile,
+            cleanFixture.untrackedText,
+        );
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+
+        assert.ok(listing.unknownUntracked.includes(cleanFixture.untrackedFile));
+        assert.ok(
+            !listing.scratch.some((item) =>
+            {
+                return item.path === cleanFixture.untrackedFile;
+            }),
+        );
+        ApplyCleanup(root, listing);
+        assert.ok(existsSync(resolve(root, cleanFixture.untrackedFile)));
+    });
+});
+
+test(fixture.name.cleanScratch, () =>
+{
+    withCleanRepo((root) =>
+    {
+        writeRepoFile(
+            root,
+            cleanFixture.scratchFile,
+            cleanFixture.scratchText,
+        );
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+        const result = ApplyCleanup(root, listing);
+
+        assert.deepEqual(
+            listing.scratch.map((item) =>
+            {
+                return item.path;
+            }),
+            [cleanFixture.scratchFile],
+        );
+        assert.deepEqual(result.removedFiles, [cleanFixture.scratchFile]);
+        assert.ok(!existsSync(resolve(root, cleanFixture.scratchFile)));
+    });
+});
+
+test(fixture.name.cleanScratchAge, () =>
+{
+    withCleanRepo((root) =>
+    {
+        writeRepoFile(
+            root,
+            cleanFixture.youngScratchFile,
+            cleanFixture.scratchText,
+        );
+        const young = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+        const old = ListCleanup(
+            root,
+            {
+                ...cleanOptions(cleanFixture.noAgeHours),
+                now: cleanFixture.farFutureMs,
+            },
+        );
+
+        assert.equal(young.scratch.length, 0);
+        assert.equal(old.scratch.length, 1);
+    });
+});
+
+test(fixture.name.cleanWorktree, () =>
+{
+    withCleanRepo((root) =>
+    {
+        const worktreePath = addWorktree(root, cleanFixture.mergedBranch);
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+
+        assert.ok(listsWorktree(listing, worktreePath));
+        const result = ApplyCleanup(root, listing);
+
+        assert.deepEqual(result.deletedBranches, [cleanFixture.mergedBranch]);
+        assert.equal(result.failures.length, 0);
+        assert.ok(!existsSync(worktreePath));
+        assert.ok(!branchNames(root).includes(cleanFixture.mergedBranch));
+    });
+});
+
+test(fixture.name.cleanWorktreeYoung, () =>
+{
+    withCleanRepo((root) =>
+    {
+        const worktreePath = addWorktree(root, cleanFixture.mergedBranch);
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.hugeAgeHours));
+
+        assert.ok(!listsWorktree(listing, worktreePath));
+    });
+});
+
+test(fixture.name.cleanWorktreeDirty, () =>
+{
+    withCleanRepo((root) =>
+    {
+        const worktreePath = addWorktree(root, cleanFixture.dirtyBranch);
+        writeRepoFile(
+            worktreePath,
+            cleanFixture.seedFile,
+            cleanFixture.changedText,
+        );
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+
+        assert.ok(!listsWorktree(listing, worktreePath));
+    });
+});
+
+test(fixture.name.cleanWorktreeUnmerged, () =>
+{
+    withCleanRepo((root) =>
+    {
+        const worktreePath = addWorktree(root, cleanFixture.unmergedBranch);
+        runGit(worktreePath, [...fixture.git.identity, ...cleanFixture.emptyCommitArgs]);
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+
+        assert.ok(!listsWorktree(listing, worktreePath));
+    });
+});
+
+test(fixture.name.cleanListingGuard, () =>
+{
+    withCleanRepo((root) =>
+    {
+        writeRepoFile(
+            root,
+            cleanFixture.untrackedFile,
+            cleanFixture.untrackedText,
+        );
+        const result = ApplyCleanup(
+            root,
+            {
+                scratch: [
+                    {
+                        path: cleanFixture.untrackedFile,
+                        glob: cleanFixture.untrackedFile,
+                    },
+                    {
+                        path: cleanFixture.seedFile,
+                        glob: cleanFixture.seedFile,
+                    },
+                ],
+                worktrees: [],
+            },
+        );
+
+        assert.equal(result.removedFiles.length, 0);
+        assert.ok(existsSync(resolve(root, cleanFixture.untrackedFile)));
+        assert.ok(existsSync(resolve(root, cleanFixture.seedFile)));
+    });
+});
+
+test(fixture.name.cleanFormat, () =>
+{
+    const lines = FormatListing({
+        scratch: [],
+        worktrees: [],
+        unknownUntracked: [cleanFixture.untrackedFile],
+    });
+
+    assert.ok(lines.some((line) =>
+    {
+        return line.includes(cleanFixture.flagLabel);
+    }));
 });
