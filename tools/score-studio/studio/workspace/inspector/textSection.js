@@ -5,7 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { FaceTextFor } from '../../cardFaceBuild.js';
 import { TextWarningLines } from '../../cardText.js';
 import { UndoLast } from '../../history.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
@@ -14,7 +14,7 @@ import { ShownParts } from './inspectorState.js';
 import { MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { EditWordsModal } from './textModal.js';
 
-const { classes, tags } = inspector;
+const { classes } = inspector;
 const {
     activateKeys,
     buttonRole,
@@ -102,14 +102,14 @@ function wordsSpan(card, auto, printed)
     const shown = auto
         ? printed
         : card.textTemplate;
-    const words = El(tags.span, '', shown || textWords('empty'));
+    const words = El(DomTag.Span, '', shown || textWords('empty'));
     return pressable(words, textWords('editTip'), () => editText(card));
 }
 
 function autoMark(card, auto)
 {
     const mark = El(
-        tags.span,
+        DomTag.Span,
         classes.lineValue,
         auto
             ? textWords('auto')
@@ -123,7 +123,7 @@ function autoMark(card, auto)
 
 function warningLine(sentence)
 {
-    const line = El(tags.div, inspector.text.warningClasses, sentence);
+    const line = El(DomTag.Div, inspector.text.warningClasses, sentence);
     line.style.color = inspector.text.warningColor;
     return line;
 }
@@ -141,14 +141,14 @@ export function FillTextSection(rows, label, card)
 {
     if (!card)
     {
-        rows.append(El(tags.div, classes.empty, StudioText(BASICS_NO_CARD)));
+        rows.append(El(DomTag.Div, classes.empty, StudioText(BASICS_NO_CARD)));
         return;
     }
     DecorateSectionLabel(label, inspector.ids.text, card);
     const shown = ShownParts(inspector.ids.text);
     const auto = IsAutoText(card);
     const printed = FaceTextFor(card);
-    const line = El(tags.div, classes.lineRow);
+    const line = El(DomTag.Div, classes.lineRow);
     line.append(wordsSpan(card, auto, printed));
     if (shown.includes(PART.mode))
     {

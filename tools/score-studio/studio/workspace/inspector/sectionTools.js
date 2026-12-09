@@ -4,7 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { CardCanSave } from '../../cardSaveButton.js';
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { HistoryRevision } from '../../history.js';
@@ -25,7 +25,7 @@ import { SectionName } from './sectionName.js';
 import { WriteSlice } from './sectionSliceEdit.js';
 import { AccentStyle, ToolButton } from './toolButton.js';
 
-const { classes, tags, glyphs } = inspector;
+const { classes, glyphs } = inspector;
 const SECTION_TEXT = 'workspaceInspector.section';
 
 function words(key, tokens)
@@ -203,7 +203,7 @@ function applyButton(sectionId, card, flashing)
 /** The tools: Undo and Apply while the section has changes, and the button that flashes. */
 export function SectionTools(sectionId, card)
 {
-    const holder = El(tags.span, classes.sectionTools);
+    const holder = El(DomTag.Span, classes.sectionTools);
     const changed = SectionChanged(MemoryFor(sectionId, card));
     const flash = FlashOf(sectionId, card.id);
     if (changed || flash === FlashAction.Undo)

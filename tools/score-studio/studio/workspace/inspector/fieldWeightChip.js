@@ -2,14 +2,14 @@
 // A click opens Studio's weight popover; while it is open the chip follows each edit.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { FieldWeightPopover } from '../../fieldWeightPopover.js';
 import { ShownWeightEntry } from '../../fieldWeightEdit.js';
 import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { WeightChipText } from './cardViewModel.js';
 
-const { classes, tags } = inspector;
+const { classes } = inspector;
 const WEIGHT_TIP_TEXT = 'workspaceInspector.basics.weightTip';
 const popover = new FieldWeightPopover();
 
@@ -34,7 +34,7 @@ function refreshWhileOpen(chip, weightKey)
 /** The chip for one Card basics row: row.weight is { key, text }. */
 export function FieldWeightChip(row)
 {
-    const chip = El(tags.span, classes.weight, row.weight.text);
+    const chip = El(DomTag.Span, classes.weight, row.weight.text);
     chip.title = StudioText(WEIGHT_TIP_TEXT, {
         field: row.label,
         weight: row.weight.text,

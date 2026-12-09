@@ -3,7 +3,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import editConfig from '../../upgradeEdit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { state } from '../../studioState.js';
 import { TokenLabel } from '../../cardText.js';
 import { BuildCardFace, FaceTextFor } from '../../cardFaceBuild.js';
@@ -19,7 +19,6 @@ import { StudioEdits } from './studioEdits.js';
 import { EditWordsModal } from './textModal.js';
 
 const {
-    tags,
     classes,
     glyphs,
     studioSections,
@@ -195,7 +194,7 @@ export function UpgradeAddLink(card)
 /** The × of an effect row: removes that upgraded effect as one undoable edit. */
 export function UpgradeRemoveButton(card, row)
 {
-    const button = El(tags.button, classes.remove, glyphs.remove);
+    const button = El(DomTag.Button, classes.remove, glyphs.remove);
     button.title = words(wordIds.removeTip, { name: row.label });
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -239,9 +238,9 @@ export function UpgradeFaceNode(card, deps = DefaultUpgradeDeps)
     {
         return null;
     }
-    const host = El(tags.div, upgradeExtras.classes.faceHost);
+    const host = El(DomTag.Div, upgradeExtras.classes.faceHost);
     Object.assign(host.style, upgradeExtras.faceStyle);
-    const frame = El(tags.div, upgradeExtras.classes.faceFrame);
+    const frame = El(DomTag.Div, upgradeExtras.classes.faceFrame);
     frame.append(face);
     host.append(frame);
     return host;

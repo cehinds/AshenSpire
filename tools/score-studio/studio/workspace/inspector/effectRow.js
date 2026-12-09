@@ -5,7 +5,11 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import { AttributeChoices, CardChoices, StanceChoices } from '../../dynamicChoices.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -19,7 +23,6 @@ import { CardEffectChoices } from './triggerEffectChoices.js';
 
 const {
     classes,
-    tags,
     glyphs,
     attributes,
     effects,
@@ -214,13 +217,13 @@ function recurringToggleButton(card, row)
         ? effectsWords(effectWordIds.recurringOff)
         : effectsWords(effectWordIds.recurringOn);
     const button = El(
-        tags.button,
+        DomTag.Button,
         joinClasses(classes.ctl, classes.val, effects.classes.recurringToggle),
         label,
     );
     button.type = effects.buttonType;
     button.title = effectsWords(effectWordIds.recurringTip);
-    button.setAttribute(attributes.ariaPressed, String(active));
+    button.setAttribute(DomAttr.ariaPressed, String(active));
     button.classList.toggle(triggersSection.onClass, active);
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -244,7 +247,7 @@ function durationToggleButton(card, row)
         ? triggerWords(triggerWordIds.durationCombat)
         : triggerWords(triggerWordIds.durationTurn);
     const button = El(
-        tags.button,
+        DomTag.Button,
         joinClasses(classes.ctl, classes.val, effects.classes.durationToggle),
         label,
     );
@@ -480,7 +483,7 @@ function pointsButton(row)
 
 function removeButton(card, row)
 {
-    const remove = El(tags.button, classes.remove, glyphs.remove);
+    const remove = El(DomTag.Button, classes.remove, glyphs.remove);
     remove.title = effectsWords(effectWordIds.removeTip);
     remove.addEventListener(DomEvent.Click, (event) =>
     {
@@ -493,7 +496,7 @@ function removeButton(card, row)
 
 function summaryLine(card, row, picker)
 {
-    const line = El(tags.div, joinClasses(classes.effectRow, effects.classes.unifiedRow));
+    const line = El(DomTag.Div, joinClasses(classes.effectRow, effects.classes.unifiedRow));
     line.dataset[attributes.effect] = String(row.index);
     line.title = row.tip;
     line.append(nameButton(row, picker));
@@ -509,7 +512,7 @@ function summaryLine(card, row, picker)
     if (row.target !== null && shown.includes(PART.target))
     {
         line.append(
-            El(tags.span, classes.caret, effects.separator),
+            El(DomTag.Span, classes.caret, effects.separator),
             valueButton(row.targetText, effectsWords(effectWordIds.targetTip), picker.target),
         );
     }
@@ -517,7 +520,7 @@ function summaryLine(card, row, picker)
     {
         line.append(WarningChip(row.warning));
     }
-    line.append(El(tags.span, classes.grow));
+    line.append(El(DomTag.Span, classes.grow));
     if (shown.includes(PART.multiplier))
     {
         line.append(multiplierButton(row));
@@ -532,8 +535,8 @@ function summaryLine(card, row, picker)
 
 function detailField(label, button)
 {
-    const field = El(tags.div, classes.effectField);
-    field.append(El(tags.span, classes.key, label), button);
+    const field = El(DomTag.Div, classes.effectField);
+    field.append(El(DomTag.Span, classes.key, label), button);
     return field;
 }
 
@@ -555,7 +558,7 @@ function fixedFields(row)
 
 function detailsOf(card, row, picker)
 {
-    const box = El(tags.div, classes.effectDetails);
+    const box = El(DomTag.Div, classes.effectDetails);
     const label = (key) => effectsSubWord(effectSubPaths.details, key);
     const kindKey = row.kind === effects.kinds.status
         ? effects.kinds.status
@@ -608,7 +611,7 @@ function detailsOf(card, row, picker)
         detailField(label(PART.multiplier), multiplierButton(row)),
         detailField(label(PART.points), pointsButton(row)),
         ...fixedFields(row),
-        El(tags.div, classes.effectMath, row.points.tip),
+        El(DomTag.Div, classes.effectMath, row.points.tip),
     );
     return box;
 }
@@ -638,7 +641,7 @@ export function EffectRowNode(card, row)
     {
         return line;
     }
-    const wrap = El(tags.div, classes.effectWrap);
+    const wrap = El(DomTag.Div, classes.effectWrap);
     wrap.append(line, detailsOf(card, row, picker));
     return wrap;
 }
