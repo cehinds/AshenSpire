@@ -3,7 +3,11 @@
 import headerTable from './deckHeader.json' with { type: 'json' };
 import { deckCatalogOptions } from './deckCatalog.js';
 import { StudioText } from './studioText.js';
-import { DomEvent, InputType } from './studio/kit/dom.js';
+import {
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 const {
     ids,
@@ -91,7 +95,7 @@ export class DeckHeader
         this.#classSelect = renderNode(this.#document, Tag.select, classes.field);
         this.#classSelect.id = ids.class;
         this.#classSelect.title = StudioText(TextKey.classLabel);
-        this.#classSelect.setAttribute('aria-label', StudioText(TextKey.classLabel));
+        this.#classSelect.setAttribute(DomAttr.ariaLabel, StudioText(TextKey.classLabel));
         this.#classSelect.addEventListener(DomEvent.Change, () => this.#assignClass());
         const activeLabel = renderNode(this.#document, Tag.label, classes.field);
         activeLabel.title = StudioText(TextKey.activeTip);

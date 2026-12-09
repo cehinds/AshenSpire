@@ -31,7 +31,11 @@ import {
     ResolvedFeatures,
     SetFeatureEnabled,
 } from './studio/features/featureRegistry.js';
-import { DomEvent } from './studio/kit/dom.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from './studio/kit/dom.js';
 
 const CssClass = Object.freeze(
     {
@@ -56,10 +60,10 @@ function pageControl(row)
 
 function createRow(row, valueNodes)
 {
-    const line = CreateElement('div', CssClass.row);
-    const value = CreateElement('div', CssClass.value);
+    const line = CreateElement(DomTag.Div, CssClass.row);
+    const value = CreateElement(DomTag.Div, CssClass.value);
     value.append(...valueNodes);
-    line.append(CreateElement('span', CssClass.label, RowLabel(row)), value);
+    line.append(CreateElement(DomTag.Span, CssClass.label, RowLabel(row)), value);
     line.title = RowHint(row);
     return line;
 }
@@ -67,8 +71,8 @@ function createRow(row, valueNodes)
 function toggleRow(row)
 {
     const control = pageControl(row);
-    const box = document.createElement('input');
-    box.type = 'checkbox';
+    const box = document.createElement(DomTag.Input);
+    box.type = InputType.checkbox;
     box.id = `${FIELD_ID_PREFIX}${row.id}`;
     box.checked = Boolean(control?.checked);
     box.disabled = !control;
@@ -82,15 +86,15 @@ function toggleRow(row)
 
 function readoutRow(row)
 {
-    const text = CreateElement('span', CssClass.path, pageControl(row)?.textContent ?? '');
+    const text = CreateElement(DomTag.Span, CssClass.path, pageControl(row)?.textContent ?? '');
     return createRow(row, [text]);
 }
 
 function textRow(row)
 {
     const control = pageControl(row);
-    const input = document.createElement('input');
-    input.type = 'text';
+    const input = document.createElement(DomTag.Input);
+    input.type = InputType.text;
     input.id = `${FIELD_ID_PREFIX}${row.id}`;
     input.className = CssClass.input;
     input.spellcheck = false;
@@ -197,9 +201,9 @@ export function CreateAdvancedSettings({
 })
 {
     let info = null;
-    const dialog = CreateElement('dialog', `${DialogClass.modal} ${CssClass.panel}`);
+    const dialog = CreateElement(DomTag.Dialog, `${DialogClass.modal} ${CssClass.panel}`);
     dialog.id = AdvancedConfig.dialogId;
-    const body = CreateElement('div', '');
+    const body = CreateElement(DomTag.Div, '');
     body.id = AdvancedConfig.bodyId;
 
     async function run(task)
@@ -296,7 +300,7 @@ export function CreateAdvancedSettings({
 
     function pathRow(row)
     {
-        const text = CreateElement('span', CssClass.path, PathText(row, info));
+        const text = CreateElement(DomTag.Span, CssClass.path, PathText(row, info));
         text.title = info[row.setting] || '';
         const button = CreateButton(
             StudioText(row.buttonKey),
@@ -329,19 +333,19 @@ export function CreateAdvancedSettings({
 
     function build()
     {
-        const form = document.createElement('form');
+        const form = document.createElement(DomTag.Form);
         form.method = DIALOG_FORM_METHOD;
-        const heading = document.createElement('h3');
+        const heading = document.createElement(DomTag.Heading3);
         heading.textContent = StudioText('advancedSettings.heading');
-        const actions = CreateElement('div', DialogClass.actions);
+        const actions = CreateElement(DomTag.Div, DialogClass.actions);
         const closeLabel = StudioText('advancedSettings.close');
-        const closeButton = CreateElement('button', DialogClass.button, closeLabel);
+        const closeButton = CreateElement(DomTag.Button, DialogClass.button, closeLabel);
         // Close takes the first focus, so no field's hover tip opens with the dialog.
         closeButton.setAttribute(FOCUS_ATTRIBUTE, '');
         actions.append(closeButton);
         form.append(heading, body, actions);
         dialog.append(form);
-        dialog.addEventListener('close', () => body.replaceChildren());
+        dialog.addEventListener(DomEvent.Close, () => body.replaceChildren());
     }
 
     async function open()

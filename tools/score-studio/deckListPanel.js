@@ -26,6 +26,12 @@ import { RenderRuleChips } from './deckRulesUi.js';
 import { DeckSelectionHandlers } from './deckSelectionHandlers.js';
 import { StudioText } from './studioText.js';
 import { RemoveItemsFromLoadout } from './loadoutStore.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 const RESET_TIP_KEY = 'gallery.deckRules.resetTip';
 
@@ -291,9 +297,9 @@ export function initDeckListPanel(ctx)
 {
     const { state } = ctx;
     const document = ctx.document || globalThis.document;
-    const element = document.createElement('section');
+    const element = document.createElement(DomTag.Section);
     element.className = DeckListClass.Panel;
-    element.setAttribute('aria-label', StudioText('gallery.deckList.label'));
+    element.setAttribute(DomAttr.ariaLabel, StudioText('gallery.deckList.label'));
     element.innerHTML = `<div class="deck-list-heading"><h3>${
         StudioText('gallery.deckList.heading')
     }</h3><button type="button" class="s-btn s-btn-sm" data-deck-manage>${
@@ -320,12 +326,12 @@ export function initDeckListPanel(ctx)
     const sortSelect = el(DeckListSelector.Sort);
     sortSelect.replaceChildren(...sortTable.modes.map((mode) =>
     {
-        const option = document.createElement('option');
+        const option = document.createElement(DomTag.Option);
         option.value = mode.id;
         option.textContent = StudioText(mode.textKey);
         return option;
     }));
-    sortSelect.addEventListener('change', () => refresh());
+    sortSelect.addEventListener(DomEvent.Change, () => refresh());
     const groups = el(DeckListSelector.Groups);
     let activeDeckId = null, previousContext = null;
     let expandedCardId = null, lastSignature = null, expandedBody = null;
@@ -392,7 +398,7 @@ export function initDeckListPanel(ctx)
     }
     function renderThumb(card)
     {
-        const thumb = document.createElement('span');
+        const thumb = document.createElement(DomTag.Span);
         thumb.className = DeckListClass.MemberThumb;
         const signature = JSON.stringify(card);
         const cached = thumbCache.get(card.id);
@@ -421,22 +427,22 @@ export function initDeckListPanel(ctx)
     }
     function renderMemberHead(card)
     {
-        const head = document.createElement('button');
-        head.type = 'button';
+        const head = document.createElement(DomTag.Button);
+        head.type = InputType.button;
         head.className = DeckListClass.MemberHead;
-        const name = document.createElement('span');
+        const name = document.createElement(DomTag.Span);
         name.className = DeckListClass.MemberName;
-        const effect = document.createElement('span');
+        const effect = document.createElement(DomTag.Span);
         effect.className = DeckListClass.MemberEffect;
-        const cost = document.createElement('span');
+        const cost = document.createElement(DomTag.Span);
         cost.className = DeckListClass.MemberCost;
-        const thumb = document.createElement('span');
+        const thumb = document.createElement(DomTag.Span);
         thumb.className = DeckListClass.MemberThumb;
         head.append(thumb, name, effect, cost);
         paintMemberHead(head, card);
         head.title = StudioText('gallery.deckList.expand', { name: card.name });
-        head.setAttribute('aria-expanded', String(card.id === expandedCardId));
-        head.addEventListener('click', () => toggleExpanded(card.id));
+        head.setAttribute(DomAttr.ariaExpanded, String(card.id === expandedCardId));
+        head.addEventListener(DomEvent.Click, () => toggleExpanded(card.id));
         return head;
     }
     function toggleExpanded(cardId)
@@ -453,12 +459,15 @@ export function initDeckListPanel(ctx)
     }
     function renderCheck(card)
     {
-        const box = document.createElement('input');
-        box.type = 'checkbox';
+        const box = document.createElement(DomTag.Input);
+        box.type = InputType.checkbox;
         box.className = barTable.classes.check;
         box.checked = checked.has(card.id);
-        box.setAttribute('aria-label', StudioText('gallery.deckBar.checkCard', { name: card.name }));
-        box.addEventListener('change', () =>
+        box.setAttribute(
+            DomAttr.ariaLabel,
+            StudioText('gallery.deckBar.checkCard', { name: card.name }),
+        );
+        box.addEventListener(DomEvent.Change, () =>
         {
             if (box.checked)
             {
@@ -474,7 +483,7 @@ export function initDeckListPanel(ctx)
     }
     function renderCopies(count)
     {
-        const mark = document.createElement('span');
+        const mark = document.createElement(DomTag.Span);
         mark.className = DeckListClass.Copies;
         mark.textContent = StudioText('gallery.deckBar.copiesMark', { count });
         return mark;
@@ -501,7 +510,7 @@ export function initDeckListPanel(ctx)
     }
     function renderMember(card, deck)
     {
-        const row = document.createElement('div');
+        const row = document.createElement(DomTag.Div);
         row.className = `${DeckListClass.Row} ${DeckListClass.Member}`;
         row.dataset.deckCardId = card.id;
         const isExpanded = card.id === expandedCardId;
@@ -524,7 +533,7 @@ export function initDeckListPanel(ctx)
         }
         if (isExpanded)
         {
-            expandedBody = document.createElement('div');
+            expandedBody = document.createElement(DomTag.Div);
             expandedBody.className = DeckListClass.MemberBody;
             row.append(expandedBody);
         }
@@ -532,15 +541,15 @@ export function initDeckListPanel(ctx)
     }
     function renderRemove(card, deck)
     {
-        const remove = document.createElement('button');
-        remove.type = 'button';
+        const remove = document.createElement(DomTag.Button);
+        remove.type = InputType.button;
         remove.className = DeckListClass.Remove;
         remove.textContent = StudioText('gallery.deckList.remove');
         remove.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             StudioText('gallery.deckList.removeLabel', { card: card.name, deck: deck.name }),
         );
-        remove.addEventListener('click', () =>
+        remove.addEventListener(DomEvent.Click, () =>
         {
             const editedId = ctx.mutateDeck?.(
                 deck.id,
@@ -600,7 +609,7 @@ export function initDeckListPanel(ctx)
             return renderMember(card, deck);
         }
         const isItem = mode === 'items', id = isItem ? card.key : card.id;
-        const row = document.createElement('div');
+        const row = document.createElement(DomTag.Div);
         row.className = DeckListClass.Row;
         if (isItem)
         {
@@ -610,13 +619,13 @@ export function initDeckListPanel(ctx)
         {
             row.dataset.deckCardId = id;
         }
-        const main = document.createElement('button');
-        main.type = 'button';
+        const main = document.createElement(DomTag.Button);
+        main.type = InputType.button;
         main.className = DeckListClass.CardMain;
-        const name = document.createElement('span');
+        const name = document.createElement(DomTag.Span);
         name.className = DeckListClass.CardName;
         name.textContent = card.name;
-        const details = document.createElement('span');
+        const details = document.createElement(DomTag.Span);
         details.className = DeckListClass.CardDetails;
         const rarity = label(card.rarity || DeckDefault.Rarity);
         details.textContent = isItem
@@ -637,7 +646,7 @@ export function initDeckListPanel(ctx)
             main.setAttribute('aria-current', 'true');
         }
         // A row opens the properties it promises, not just a selection.
-        main.addEventListener('click', () =>
+        main.addEventListener(DomEvent.Click, () =>
         {
             if (isItem)
             {
@@ -653,15 +662,15 @@ export function initDeckListPanel(ctx)
         row.append(main);
         if (!readonly)
         {
-            const remove = document.createElement('button');
-            remove.type = 'button';
+            const remove = document.createElement(DomTag.Button);
+            remove.type = InputType.button;
             remove.className = DeckListClass.Remove;
             remove.textContent = StudioText('gallery.deckList.remove');
             remove.setAttribute(
-                'aria-label',
+                DomAttr.ariaLabel,
                 StudioText('gallery.deckList.removeLabel', { card: card.name, deck: deck.name }),
             );
-            remove.addEventListener('click', () =>
+            remove.addEventListener(DomEvent.Click, () =>
             {
                 try
                 {
@@ -751,10 +760,10 @@ export function initDeckListPanel(ctx)
         groups.replaceChildren();
         for (const group of view.groups)
         {
-            const section = document.createElement('section');
+            const section = document.createElement(DomTag.Section);
             section.className = DeckListClass.Group;
             const members = isItem ? group.items : group.cards;
-            const heading = document.createElement('h4');
+            const heading = document.createElement(DomTag.Heading4);
             heading.textContent = groupHeading(group, members.length, isItem);
             section.append(heading);
             for (const card of members)
@@ -765,14 +774,14 @@ export function initDeckListPanel(ctx)
         }
         if (!view.groups.length)
         {
-            const empty = document.createElement('p');
+            const empty = document.createElement(DomTag.Paragraph);
             empty.className = DeckListClass.Muted;
             empty.textContent = emptyText(view, noun);
             groups.append(empty);
         }
         if (missing.length)
         {
-            const note = document.createElement('p');
+            const note = document.createElement(DomTag.Paragraph);
             note.className = DeckListClass.Muted;
             const list = missing.join(StudioText('gallery.deckList.listSeparator'));
             note.textContent = isItem
@@ -782,12 +791,12 @@ export function initDeckListPanel(ctx)
         }
         ctx.hostEntity?.(expandedBody);
     }
-    search.addEventListener('input', () =>
+    search.addEventListener(DomEvent.Input, () =>
     {
         refresh();
         ctx.onViewStateChange?.();
     });
-    el(DeckListSelector.SelectShown).addEventListener('click', () =>
+    el(DeckListSelector.SelectShown).addEventListener(DomEvent.Click, () =>
     {
         const ids = groupedDeckCards(state, activeDeckId, search.value, sortSelect.value).groups.flatMap(group =>
             group.cards.map(card => card.id)
@@ -796,7 +805,7 @@ export function initDeckListPanel(ctx)
         refresh();
     });
     el(DeckListSelector.Manage).addEventListener(
-        'click',
+        DomEvent.Click,
         () => ctx.openDeckManager?.(),
     );
     refresh();

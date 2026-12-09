@@ -17,7 +17,7 @@ import { DefaultsFileText, RulesOver } from './deckRulesModel.js';
 import { CreateDeckRulesSection } from './deckRulesSection.js';
 import { StudioText } from './studioText.js';
 import { isLocalServer } from './studio/studioEnv.js';
-import { DomEvent } from './studio/kit/dom.js';
+import { DomEvent, InputType } from './studio/kit/dom.js';
 
 const { save } = rulesTable;
 const TEXT_ROOT = 'gallery.deckRules';
@@ -105,7 +105,7 @@ class DefaultsDialog
             value: DialogValues.save,
             primary: true,
         });
-        this.#saveButton.type = 'button';
+        this.#saveButton.type = InputType.button;
         const cancel = RenderButton({
             label: words('defaultsCancel'),
             value: DialogValues.cancel,

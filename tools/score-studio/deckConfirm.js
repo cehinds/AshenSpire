@@ -1,4 +1,4 @@
-import { DomEvent } from './studio/kit/dom.js';
+import { DomTag, DomEvent } from './studio/kit/dom.js';
 // A small confirmation modal for deck changes; the answer is true only for the confirm button.
 const DIALOG_CLASS = 'studio-modal';
 const NOTE_CLASS = 'studio-muted';
@@ -11,7 +11,7 @@ const FORM_METHOD = 'dialog';
 
 function renderButton(documentRef, value, text, className)
 {
-    const button = documentRef.createElement('button');
+    const button = documentRef.createElement(DomTag.Button);
     button.value = value;
     button.className = className;
     button.textContent = text;
@@ -20,14 +20,14 @@ function renderButton(documentRef, value, text, className)
 
 function renderForm(documentRef, { heading, note, confirmText, cancelText })
 {
-    const form = documentRef.createElement('form');
+    const form = documentRef.createElement(DomTag.Form);
     form.method = FORM_METHOD;
-    const title = documentRef.createElement('h3');
+    const title = documentRef.createElement(DomTag.Heading3);
     title.textContent = heading;
-    const paragraph = documentRef.createElement('p');
+    const paragraph = documentRef.createElement(DomTag.Paragraph);
     paragraph.className = NOTE_CLASS;
     paragraph.textContent = note;
-    const actions = documentRef.createElement('div');
+    const actions = documentRef.createElement(DomTag.Div);
     actions.className = ACTIONS_CLASS;
     actions.append(
         renderButton(documentRef, CANCEL_VALUE, cancelText, BUTTON_CLASS),
@@ -42,7 +42,7 @@ export function ConfirmDeckChange(documentRef, texts)
 {
     return new Promise((resolve) =>
     {
-        const dialog = documentRef.createElement('dialog');
+        const dialog = documentRef.createElement(DomTag.Dialog);
         dialog.className = DIALOG_CLASS;
         dialog.append(renderForm(documentRef, texts));
         dialog.addEventListener(DomEvent.Close, () =>
