@@ -17,7 +17,7 @@ function fileName(path)
 }
 
 /** A small icon button: the glyph shows, the word names it for hover and screen readers. */
-export function IconButton(className, glyph, word, onClick, title = word)
+export function IconButton(className, glyph, word, onClick = NO_ACTION, title = word)
 {
     const button = Button(
         glyph,
