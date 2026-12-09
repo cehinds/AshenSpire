@@ -1,8 +1,10 @@
 // The values a field has held while a tag is being made: the first one, every Auto result and
 // every hand edit. Stepping back and forward moves through them; a new value drops what lay ahead.
+import config from './autoField.json' with { type: 'json' };
+
 const FIRST_INDEX = 0;
 const STEP = 1;
-const MINIMUM_FOR_STEPPING = 2;
+const MINIMUM_FOR_STEPPING = config.minimumForStepping;
 
 export class FieldHistory
 {

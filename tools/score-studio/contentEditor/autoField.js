@@ -1,13 +1,15 @@
 // The Auto button and back / forward arrows of a field, over its value history. The arrows
 // show once the field holds two values; Alt+Left and Alt+Right step while it has focus.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
+import config from './autoField.json' with { type: 'json' };
 import { Button, El } from './dom.js';
 import { FieldHistory } from './autoFieldHistory.js';
 import { DomEvent, DomTag } from '../studio/kit/dom.js';
 
-const ARIA_LABEL = 'aria-label';
-const KEY_BACK = 'ArrowLeft';
-const KEY_FORWARD = 'ArrowRight';
+const ARIA_LABEL = config.ariaLabel;
+const KEY_BACK = config.keyBack;
+const KEY_FORWARD = config.keyForward;
+const NEXT_POSITION = 1;
 
 function iconButton(className, glyph, tip, onClick)
 {
@@ -50,7 +52,7 @@ export function AutoField({
         back.disabled = !history.canBack;
         forward.disabled = !history.canForward;
         const position = {
-            position: history.index + 1,
+            position: history.index + NEXT_POSITION,
             count: history.count,
         };
         back.title = FillTemplate(words.back, position);

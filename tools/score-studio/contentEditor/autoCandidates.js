@@ -1,20 +1,21 @@
 // Candidate names and descriptions for a tag, built from its own content through templates in
 // config. Each call gives a value not given before; once they run out the cycle starts over.
+import config from './autoField.json' with { type: 'json' };
 import { NamingSeed, PickNamingWord } from '../../../src/model/namingPools.js';
 
 const TOKEN_PATTERN = /\{([a-zA-Z0-9]+)\}/g;
 const ID_SPLIT = /[:.]/;
 const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
-const WORD_GAP = ' ';
+const WORD_GAP = config.wordGap;
 const REPEATED_WORD = /\b(\w+) \1\b/i;
 const FIRST_MEMBER = 0;
 const SECOND_MEMBER = 1;
-const POOL_KEY = 'word';
-const SECOND_POOL_KEY = 'word2';
+const POOL_KEY = config.poolKey;
+const SECOND_POOL_KEY = config.secondPoolKey;
 
 function capitalised(word)
 {
-    return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+    return word.charAt(FIRST_MEMBER).toUpperCase() + word.slice(SECOND_MEMBER);
 }
 
 /** A readable word group from a tag id or effect id: "maneuver:defendNow" gives "Defend Now". */
@@ -22,7 +23,7 @@ export function HumanizeId(id)
 {
     const tail = String(id ?? '').split(ID_SPLIT).filter(Boolean).at(-1) ?? '';
     return tail
-        .replace(CAMEL_BOUNDARY, `$1${WORD_GAP}$2`)
+        .replace(CAMEL_BOUNDARY, (match, before, after) => before + WORD_GAP + after)
         .split(WORD_GAP)
         .filter(Boolean)
         .map(capitalised)
@@ -31,7 +32,7 @@ export function HumanizeId(id)
 
 function effectWord(effect)
 {
-    if (typeof effect === 'string')
+    if (String(effect) === effect)
     {
         return effect;
     }
