@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
-- **Combat redraws again after Retry, and the model stays DOM-free** ([#3401](https://github.com/cehinds/AshenSpire/pull/3401), `0.7.5.658`). A player card stage no longer throws when it is replaced, so Retry from Settings redraws the fight, and the live Studio overlays read the browser through a UI adapter.
+- **Saved climbs load again, and combat redraws after Retry** ([#3401](https://github.com/cehinds/AshenSpire/pull/3401), `0.7.5.658`). A climb started since the four-stat change was refused by Load Game, and now loads. Retry from Settings redraws the fight again, and the live Studio overlays reach the browser through a UI adapter.
 - **Score Studio reads every DOM name from one kit** ([#3399](https://github.com/cehinds/AshenSpire/pull/3399), `0.7.5.658`). Tag, event, input-type and attribute names come from the Studio kit, and 34 per-module tag tables are gone. Nothing looks different.
 - **Literal ratchet now guards tools, tests and every PR into dev** ([#3398](https://github.com/cehinds/AshenSpire/pull/3398), `0.7.5.656`). A core `literalRatchet` suite caps each Studio, game, tool and test file's literal count, and a new file may hold none.
 
