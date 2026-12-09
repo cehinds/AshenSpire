@@ -3,12 +3,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { WithAutoEnrolled } from './enrollment.mjs';
 import { CreateSourceFormatter, FormatSource } from './format.mjs';
 import { AuditNames, CreateProgram, IsAuthoredSource } from './naming.mjs';
 import { AuditStyle } from './style.mjs';
 import { FixStyle } from './style-fix.mjs';
 
 const STYLE_CASES = JSON.parse(readFileSync(new URL('style-cases.json', import.meta.url), 'utf8'));
+const DEFAULT_CASE_PATH = 'case.js';
 
 function fixtures(t, source)
 {
@@ -22,7 +24,7 @@ function fixtures(t, source)
         writeFileSync(absolute, text);
         files.set(path, absolute);
     }
-    return { files, program: CreateProgram([...files.values()]) };
+    return { root, files, program: CreateProgram([...files.values()]) };
 }
 
 test('new callable exports are checked even outside enrolled modules', t =>
@@ -199,9 +201,9 @@ test('invalid formatter configuration is refused by the pinned plugin', () =>
 
 test('each style rule reports its bad case', () =>
 {
-    for (const { rule, source } of STYLE_CASES.bad)
+    for (const { rule, source, path = DEFAULT_CASE_PATH } of STYLE_CASES.bad)
     {
-        const problems = AuditStyle('case.js', source);
+        const problems = AuditStyle(path, source);
         assert.ok(
             problems.some(problem => problem.includes(`: ${rule}: `)),
             `${rule}: ${problems.join(' | ')}`,
@@ -211,9 +213,9 @@ test('each style rule reports its bad case', () =>
 
 test('style-compliant sources report nothing', () =>
 {
-    for (const source of STYLE_CASES.good)
+    for (const { source, path = DEFAULT_CASE_PATH } of STYLE_CASES.good)
     {
-        assert.deepEqual(AuditStyle('case.js', source), []);
+        assert.deepEqual(AuditStyle(path, source), [], path);
     }
 });
 
@@ -221,7 +223,15 @@ test('the style fixer splits lists, nested objects and ternaries', () =>
 {
     for (const { before, after } of STYLE_CASES.fix)
     {
-        assert.equal(FixStyle('case.js', before), after);
-        assert.deepEqual(AuditStyle('case.js', after), []);
+        assert.equal(FixStyle(DEFAULT_CASE_PATH, before), after);
+        assert.deepEqual(AuditStyle(DEFAULT_CASE_PATH, after), []);
     }
+});
+
+test(STYLE_CASES.autoEnroll.title, t =>
+{
+    const enrollCase = STYLE_CASES.autoEnroll;
+    const { root } = fixtures(t, enrollCase.files);
+    const policy = WithAutoEnrolled(enrollCase.policy, root);
+    assert.deepEqual(policy.styleEnrolled, enrollCase.expected);
 });

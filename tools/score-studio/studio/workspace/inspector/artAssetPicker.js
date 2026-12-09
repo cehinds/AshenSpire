@@ -2,9 +2,15 @@
 // displays active target layer + current asset, filters by All/Background/Object/Effect/Symbol/Cue,
 // paginates smoothly, previews on hover, supports drag-and-drop, and offers Reload / Fetch art.
 import artStudio from '../config/artStudio.json' with { type: 'json' };
+import effectComponents from '../../../../../src/content/cardEffectComponents.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
+import nameConfig from './effectAssetNames.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ArtAssetCatalog } from '../../cardArtRows.js';
+import { state as studioState } from '../../studioState.js';
+import { PushHistory } from '../../history.js';
+import { SaveDraft } from '../../draft.js';
+import { EffectAssetMatches, EffectNameTaken, GenerateEffectName } from './effectAssetNames.js';
 import {
     DomEvent,
     DomTag,
@@ -153,8 +159,63 @@ export function BuildVisualAssetPicker({
     search.value = state.query;
     const grid = El(DomTag.Div, artModal.artGridClass);
     const footer = El(DomTag.Div);
+    const effectCategory = El(DomTag.Select);
+    effectCategory.ariaLabel = effectComponents.categoryLabel;
+    const allEffects = El(DomTag.Option, '', effectComponents.categoryPlaceholder);
+    allEffects.value = '';
+    effectCategory.append(allEffects);
+    for (const preset of effectComponents.presets)
+    {
+        const option = El(DomTag.Option, '', preset.label);
+        option.value = preset.id;
+        effectCategory.append(option);
+    }
 
-    const catalog = ArtAssetCatalog();
+    let catalog = ArtAssetCatalog();
+    const nameEditor = El(DomTag.Div, nameConfig.classes.editor);
+    nameEditor.hidden = true;
+
+    function editName(entry)
+    {
+        nameEditor.replaceChildren();
+        nameEditor.hidden = false;
+        const input = El(DomTag.Input);
+        input.type = InputType.text;
+        input.ariaLabel = nameConfig.actions.label;
+        input.value = studioState.artLayers?.assetNames?.[entry.id] || entry.baseName;
+        const message = El(DomTag.Div, nameConfig.classes.message, nameConfig.actions.source);
+        const generate = El(DomTag.Button, inspector.classes.toolButton, nameConfig.actions.generate);
+        const save = El(DomTag.Button, inspector.classes.toolButton, nameConfig.actions.save);
+        const cancel = El(DomTag.Button, inspector.classes.toolButton, nameConfig.actions.cancel);
+        for (const button of [generate, save, cancel])
+        {
+            button.type = InputType.button;
+        }
+        generate.addEventListener(DomEvent.Click, () =>
+        {
+            input.value = GenerateEffectName(entry, catalog, studioState.artLayers.assetNames);
+            message.textContent = nameConfig.actions.source;
+        });
+        save.addEventListener(DomEvent.Click, () =>
+        {
+            const value = input.value.trim();
+            if (!value || EffectNameTaken(value, entry.id, catalog, studioState.artLayers.assetNames))
+            {
+                message.textContent = value ? nameConfig.actions.duplicate : nameConfig.actions.empty;
+                return;
+            }
+            PushHistory();
+            studioState.artLayers.assetNames ||= {};
+            studioState.artLayers.assetNames[entry.id] = value;
+            SaveDraft({ autoName: false });
+            catalog = ArtAssetCatalog();
+            nameEditor.hidden = true;
+            drawGrid();
+        });
+        cancel.addEventListener(DomEvent.Click, () => { nameEditor.hidden = true; });
+        nameEditor.append(input, generate, save, cancel, message);
+        input.focus();
+    }
 
     function drawCategories()
     {
@@ -179,17 +240,17 @@ export function BuildVisualAssetPicker({
     {
         const term = search.value.trim().toLowerCase();
         state.query = search.value;
-        const base = state.category === ALL_CATEGORY
+        const kindEntries = state.category === ALL_CATEGORY
             ? catalog
             : catalog.filter((entry) => entry.kind === state.category);
+        const base = effectCategory.value
+            ? kindEntries.filter((entry) => entry.category === effectCategory.value)
+            : kindEntries;
         if (!term)
         {
             return base;
         }
-        return base.filter((entry) =>
-            entry.name.toLowerCase().includes(term)
-            || entry.id.toLowerCase().includes(term)
-            || entry.kind.toLowerCase().includes(term));
+        return base.filter((entry) => EffectAssetMatches(entry, term, studioState.artLayers.assetNames));
     }
 
     function isChoiceActive(choice, effectiveVisible)
@@ -275,13 +336,27 @@ export function BuildVisualAssetPicker({
         }
         for (const entry of visible)
         {
-            grid.append(buildTile({
+            const tile = buildTile({
                 value: entry.id,
                 label: entry.name,
                 kind: entry.kind,
                 hint: [entry.id, entry.kind].join(units.hintJoin),
                 thumbUrl: entry.thumbUrl,
-            }, effectiveVisible));
+            }, effectiveVisible);
+            if (entry.kind === nameConfig.effectKind)
+            {
+                const wrap = El(DomTag.Div, nameConfig.classes.tile);
+                const rename = El(DomTag.Button, nameConfig.classes.edit, nameConfig.actions.edit);
+                rename.type = InputType.button;
+                rename.ariaLabel = nameConfig.actions.editTip + entry.name;
+                rename.addEventListener(DomEvent.Click, () => editName(entry));
+                wrap.append(tile, rename);
+                grid.append(wrap);
+            }
+            else
+            {
+                grid.append(tile);
+            }
         }
         const remaining = matches.length - visible.length;
         if (remaining > canvasCfg.zero)
@@ -306,8 +381,24 @@ export function BuildVisualAssetPicker({
         state.limit = artStudio.pickerPageSize;
         drawGrid();
     });
+    effectCategory.addEventListener(DomEvent.Change, () =>
+    {
+        state.limit = artStudio.pickerPageSize;
+        drawGrid();
+    });
     drawCategories();
     drawGrid();
-    container.append(targetBar, sourceBar, hint, missingNotice, catRow, search, grid, footer);
+    container.append(
+        targetBar,
+        sourceBar,
+        hint,
+        missingNotice,
+        catRow,
+        effectCategory,
+        search,
+        nameEditor,
+        grid,
+        footer,
+    );
     return container;
 }

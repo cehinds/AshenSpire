@@ -1,5 +1,5 @@
 {
-  "$note": "Selftest cases for style.mjs and style-fix.mjs. Each bad case must report its rule; each good case must report nothing; each fix case must format to after.",
+  "$note": "Selftest cases for style.mjs and style-fix.mjs. Each bad case must report its rule; each good case must report nothing; each fix case must format to after. path defaults to case.js. autoEnroll plants files and expects the style-enrolled list.",
   "bad": [
     {
       "rule": "lineLength",
@@ -40,16 +40,96 @@
     {
       "rule": "nestedObject",
       "source": "const outer = {\n    inner: { value: 1 },\n};\n"
+    },
+    {
+      "rule": "jsdocOnFunctions",
+      "source": "export function OpenThing()\n{\n}\n"
+    },
+    {
+      "rule": "jsdocOnFunctions",
+      "source": "/**\n * Opens the thing.\n */\nexport function OpenThing(first)\n{\n}\n"
+    },
+    {
+      "rule": "jsdocOnFunctions",
+      "source": "/**\n * Opens the thing.\n * @param {number} first The first value.\n */\nexport const OpenThing = first =>\n    first;\n"
+    },
+    {
+      "rule": "moduleInterface",
+      "path": "engine/modules/grid-board/grid-board.js",
+      "source": "export const OtherModule = {};\n"
+    },
+    {
+      "rule": "moduleInterface",
+      "path": "engine/modules/grid-board/grid-board.js",
+      "source": "export const GridBoardModule = {\n    Id: 'grid-board',\n};\n"
     }
   ],
   "good": [
-    "export function OpenThing(\n    first,\n    second,\n    third,\n)\n{\n    return first\n        ? second\n            ? third\n            : first\n        : second;\n}\n",
-    "if (ready)\n{\n    Start();\n}\nelse if (late)\n{\n    if (warned)\n    {\n        for (const item of items)\n        {\n            Stop(item);\n        }\n    }\n}\n"
+    {
+      "source": "/**\n * Picks one of three values.\n * @param {boolean} first The first value.\n * @param {boolean} second The second value.\n * @param {boolean} third The third value.\n * @returns {boolean} The value picked.\n */\nexport function OpenThing(\n    first,\n    second,\n    third,\n)\n{\n    return first\n        ? second\n            ? third\n            : first\n        : second;\n}\n"
+    },
+    {
+      "source": "if (ready)\n{\n    Start();\n}\nelse if (late)\n{\n    if (warned)\n    {\n        for (const item of items)\n        {\n            Stop(item);\n        }\n    }\n}\n"
+    },
+    {
+      "source": "function helper(first)\n{\n    return first;\n}\n\n/**\n * Starts the thing.\n * @param {object} options The start options.\n */\nexport function Start(options)\n{\n    const read = () =>\n    {\n        return options;\n    };\n    read();\n}\n"
+    },
+    {
+      "path": "engine/modules/grid-board/grid-board.js",
+      "source": "export const GridBoardModule = {\n    Id: 'grid-board',\n    Requires: [],\n    Install,\n    Commands: {},\n    Queries: {},\n};\n"
+    },
+    {
+      "path": "engine/modules/grid-board/helpers.js",
+      "source": "export const Value = 1;\n"
+    }
   ],
   "fix": [
     {
       "before": "Call(first, second, third);\nconst pick = first ? second : third;\nconst outer = { inner: { value: 1 } };\n",
       "after": "Call(\n    first,\n    second,\n    third,\n);\nconst pick = first\n    ? second\n    : third;\nconst outer = {\n    inner: {\n        value: 1,\n    },\n};\n"
     }
-  ]
+  ],
+  "autoEnroll": {
+    "title": "new files under the auto-enroll folders are style-enrolled",
+    "policy": {
+      "styleEnrolled": [
+        "tools/mg/listed.js"
+      ],
+      "formatProtected": [],
+      "autoEnroll": {
+        "folders": [
+          "engine",
+          "games",
+          "tools/score-studio/plugins",
+          "tools/mg"
+        ],
+        "patterns": [
+          "^engine/.*\\.m?js$",
+          "^games/[^/]+/modules/.*\\.m?js$",
+          "^tools/score-studio/plugins/.*\\.m?js$",
+          "^tools/mg/.*\\.m?js$"
+        ],
+        "pathSeparator": "/",
+        "exceptFiles": [
+          "engine/kernel/old.js"
+        ]
+      }
+    },
+    "files": {
+      "engine/modules/grid/grid.js": "export const Value = 1;\n",
+      "engine/kernel/old.js": "export const Value = 1;\n",
+      "engine/notes.md": "# Notes\n",
+      "games/demo/modules/dice/dice.mjs": "export const Value = 1;\n",
+      "games/demo/rules.js": "export const Value = 1;\n",
+      "tools/mg/listed.js": "export const Value = 1;\n",
+      "tools/mg/new.js": "export const Value = 1;\n",
+      "src/other.js": "export const Value = 1;\n"
+    },
+    "expected": [
+      "tools/mg/listed.js",
+      "engine/modules/grid/grid.js",
+      "games/demo/modules/dice/dice.mjs",
+      "tools/mg/new.js"
+    ]
+  }
 }

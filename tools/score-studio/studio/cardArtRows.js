@@ -3,6 +3,7 @@
 import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
+import effectComponents from '../../../src/content/cardEffectComponents.json' with { type: 'json' };
 import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
 import {
     AllCardArtAssets,
@@ -17,6 +18,7 @@ import {
 } from '../../../src/ui/cardArtOverrides.js';
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
 import { Capitalise, studioRegistries } from './studioCore.js';
+import { state } from './studioState.js';
 import {
     ApplyLiveCardEdit,
     CommitLiveCardEdit,
@@ -150,6 +152,7 @@ function lookupAsset(assetId)
 {
     const catalogHit = layeredCardArtCatalog.assets?.[assetId]
         ?? reviewedCardArtCatalog.assets?.[assetId]
+        ?? effectComponents.assets?.[assetId]
         ?? null;
     if (catalogHit)
     {
@@ -662,6 +665,11 @@ function layerLabel(layerId, sprite = null)
 
 function assetDisplayName(assetId)
 {
+    const customName = state.artLayers?.assetNames?.[assetId];
+    if (customName)
+    {
+        return customName;
+    }
     if (!assetId)
     {
         return rowConfig.noText;
@@ -1055,6 +1063,8 @@ export function ArtAssetCatalog()
     return AllCardArtAssets().map((entry) => (
         {
             ...entry,
+            baseName: entry.name,
+            name: state.artLayers?.assetNames?.[entry.id] || entry.name,
             thumbUrl: entry.path
                 ? cardCutoutUrl(entry.path)
                 : null,

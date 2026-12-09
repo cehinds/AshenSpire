@@ -1,0 +1,24 @@
+{
+  "$note": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
+  "classId": "rogue",
+  "runs": [
+    {
+      "classId": "rogue",
+      "seed": 4301,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "634245fd227af1ec9715921860bdc27f92259f98f17e88cdb8d298ffaa2dea61"
+    },
+    {
+      "classId": "rogue",
+      "seed": 4302,
+      "inputs": {
+        "policy": "greedy",
+        "acts": 1
+      },
+      "finalStateHash": "e048cf76d92bf23d972af72c939bcc0db63ba542d7c04b7606f2ccc87b4fb0e5"
+    }
+  ]
+}
