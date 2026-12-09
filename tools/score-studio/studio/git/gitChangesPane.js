@@ -12,11 +12,13 @@ import {
     PostGitPush,
 } from '../deployClient.js';
 import { NotifyError, NotifySuccess } from '../deployNotify.js';
-import { DomEvent } from '../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../kit/dom.js';
 
 const {
-    tags,
-    types,
     classes,
     text,
     diffPrefixes,
@@ -43,8 +45,8 @@ function el(tag, className = '', content = '')
 
 function makeBtn(label, className, disabled, onClick)
 {
-    const btn = el(tags.button, className, label);
-    btn.type = types.button;
+    const btn = el(DomTag.Button, className, label);
+    btn.type = InputType.button;
     btn.disabled = disabled;
     btn.addEventListener(DomEvent.Click, onClick);
     return btn;
@@ -69,24 +71,24 @@ function diffLineClass(line)
 
 function buildDiffView(state, onClose)
 {
-    const box = el(tags.div, classes.diffBox);
-    const head = el(tags.div, classes.diffHead);
+    const box = el(DomTag.Div, classes.diffBox);
+    const head = el(DomTag.Div, classes.diffHead);
     head.append(
-        el(tags.span, classes.path, StudioText(text.diffTitle, { path: state.diffPath })),
-        el(tags.span, classes.grow),
+        el(DomTag.Span, classes.path, StudioText(text.diffTitle, { path: state.diffPath })),
+        el(DomTag.Span, classes.grow),
         makeBtn(StudioText(text.closeDiff), classes.button, false, onClose),
     );
-    const pre = el(tags.div, classes.diffPre);
+    const pre = el(DomTag.Div, classes.diffPre);
     const raw = state.diffText || '';
     if (!raw)
     {
-        pre.append(el(tags.div, classes.note, StudioText(text.diffEmpty)));
+        pre.append(el(DomTag.Div, classes.note, StudioText(text.diffEmpty)));
     }
     else
     {
         for (const line of raw.split(lineBreak))
         {
-            const row = el(tags.div, classes.diffLine, line);
+            const row = el(DomTag.Div, classes.diffLine, line);
             const tone = diffLineClass(line);
             if (tone)
             {
@@ -96,7 +98,7 @@ function buildDiffView(state, onClose)
         }
         if (state.diffTruncated)
         {
-            pre.append(el(tags.div, classes.note, StudioText(text.diffTruncated)));
+            pre.append(el(DomTag.Div, classes.note, StudioText(text.diffTruncated)));
         }
     }
     box.append(head, pre);
@@ -105,16 +107,16 @@ function buildDiffView(state, onClose)
 
 function buildHead(state, actions)
 {
-    const head = el(tags.div, classes.head);
+    const head = el(DomTag.Div, classes.head);
     const branchName = state.branch || StudioText(text.detached);
-    head.append(el(tags.span, classes.branch, branchName));
+    head.append(el(DomTag.Span, classes.branch, branchName));
     if (state.ahead > zero || state.behind > zero)
     {
         const sync = StudioText(text.aheadBehind, { ahead: state.ahead, behind: state.behind });
-        head.append(el(tags.span, classes.sync, sync));
+        head.append(el(DomTag.Span, classes.sync, sync));
     }
     head.append(
-        el(tags.span, classes.grow),
+        el(DomTag.Span, classes.grow),
         makeBtn(StudioText(text.newBranch), classes.button, state.busy, actions.toggleNewBranch),
         makeBtn(StudioText(text.refresh), classes.button, state.busy, actions.refresh),
     );
@@ -123,9 +125,9 @@ function buildHead(state, actions)
 
 function buildNewBranchBar(state, actions)
 {
-    const bar = el(tags.div, classes.branchBar);
-    const input = el(tags.input, classes.input);
-    input.type = types.text;
+    const bar = el(DomTag.Div, classes.branchBar);
+    const input = el(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.placeholder = StudioText(text.newBranchPlaceholder);
     input.value = state.newBranchName;
     input.addEventListener(DomEvent.Input, () =>
@@ -141,19 +143,19 @@ function buildNewBranchBar(state, actions)
 
 function buildPrBox(state, actions)
 {
-    const box = el(tags.div, classes.prBox);
-    const titleInput = el(tags.input, classes.input);
-    titleInput.type = types.text;
+    const box = el(DomTag.Div, classes.prBox);
+    const titleInput = el(DomTag.Input, classes.input);
+    titleInput.type = InputType.text;
     titleInput.placeholder = StudioText(text.prTitlePlaceholder);
     titleInput.value = state.prTitle;
     titleInput.addEventListener(DomEvent.Input, () =>
     {
         state.prTitle = titleInput.value;
     });
-    const baseSelect = el(tags.select, classes.button);
+    const baseSelect = el(DomTag.Select, classes.button);
     for (const base of prBases)
     {
-        const opt = el(tags.option, '', base);
+        const opt = el(DomTag.Option, '', base);
         opt.value = base;
         baseSelect.append(opt);
     }
@@ -162,7 +164,7 @@ function buildPrBox(state, actions)
     {
         state.prBase = baseSelect.value;
     });
-    const row = el(tags.div, classes.prRow);
+    const row = el(DomTag.Div, classes.prRow);
     row.append(
         baseSelect,
         makeBtn(StudioText(text.prSubmit), classes.primary, state.busy, actions.submitPr),
@@ -174,20 +176,20 @@ function buildPrBox(state, actions)
 
 function buildFileRow(file, state, actions)
 {
-    const row = el(tags.div, classes.row);
+    const row = el(DomTag.Div, classes.row);
     if (state.diffPath === file.path)
     {
         row.classList.add(classes.rowSelected);
     }
-    const check = el(tags.input);
-    check.type = types.checkbox;
+    const check = el(DomTag.Input);
+    check.type = InputType.checkbox;
     check.checked = state.selectedFiles.has(file.path);
     check.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     check.addEventListener(DomEvent.Change, () => actions.toggleFile(file.path, check.checked));
     row.append(
         check,
-        el(tags.span, classes.status, file.code),
-        el(tags.span, classes.path, file.path),
+        el(DomTag.Span, classes.status, file.code),
+        el(DomTag.Span, classes.path, file.path),
     );
     row.addEventListener(DomEvent.Click, () => actions.openDiff(file.path));
     return row;
@@ -195,15 +197,15 @@ function buildFileRow(file, state, actions)
 
 function buildCommitControls(state, actions)
 {
-    const wrap = el(tags.div, classes.commitBox);
-    const msg = el(tags.textarea, classes.message);
+    const wrap = el(DomTag.Div, classes.commitBox);
+    const msg = el(DomTag.TextArea, classes.message);
     msg.placeholder = StudioText(text.commitPlaceholder);
     msg.value = state.message;
     msg.addEventListener(DomEvent.Input, () =>
     {
         state.message = msg.value;
     });
-    const buttons = el(tags.div, classes.actions);
+    const buttons = el(DomTag.Div, classes.actions);
     const noSelection = state.selectedFiles.size === zero;
     const commitBtn = makeBtn(
         StudioText(text.commit),
@@ -227,7 +229,7 @@ function renderPane(root, state, actions)
     root.replaceChildren();
     if (state.unavailable)
     {
-        root.append(el(tags.div, classes.note, StudioText(text.unavailable)));
+        root.append(el(DomTag.Div, classes.note, StudioText(text.unavailable)));
         return;
     }
     root.append(buildHead(state, actions));
@@ -240,18 +242,18 @@ function renderPane(root, state, actions)
         root.append(buildPrBox(state, actions));
     }
     root.append(buildCommitControls(state, actions));
-    const list = el(tags.div, classes.list);
+    const list = el(DomTag.Div, classes.list);
     if (!state.loaded)
     {
-        list.append(el(tags.div, classes.note, StudioText(text.loading)));
+        list.append(el(DomTag.Div, classes.note, StudioText(text.loading)));
     }
     else if (state.files.length === zero)
     {
-        list.append(el(tags.div, classes.note, StudioText(text.noChanges)));
+        list.append(el(DomTag.Div, classes.note, StudioText(text.noChanges)));
     }
     else
     {
-        list.append(el(tags.div, classes.note, StudioText(text.changesCount, {
+        list.append(el(DomTag.Div, classes.note, StudioText(text.changesCount, {
             count: state.files.length,
         })));
         state.files.forEach((file) => list.append(buildFileRow(file, state, actions)));
@@ -447,7 +449,7 @@ function createActions(state, paint, refresh, runAction)
 /** Creates the Git Changes view with status, inline diffs, commit, push, PR and branch create. */
 export function CreateGitChangesPane(onCountChange)
 {
-    const root = el(tags.div, classes.root);
+    const root = el(DomTag.Div, classes.root);
     const state = createInitialState();
     let actions = null;
     const paint = () => renderPane(root, state, actions);
