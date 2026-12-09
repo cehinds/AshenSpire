@@ -14,11 +14,7 @@ import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { ClearWorkspaceToasts, WorkspaceToast } from './workspace/kit/toast.js';
 import { CopyToClipboard } from './workspace/hosted/outputClipboard.js';
 
-const {
-    classes,
-    events: ToastEvent,
-    attributes: Attribute,
-} = toastConfig;
+const { classes } = toastConfig;
 const NO_TIMER = 0;
 const NO_DURATION = 0;
 const NO_INSET = 0;
@@ -60,7 +56,7 @@ function placeContainer(container)
     container.style.gap = pixels(toastConfig.gapPx);
     container.className = toastConfig.containerClass;
     container.setAttribute(DomAttr.role, toastConfig.containerRole);
-    container.setAttribute(Attribute.ariaLive, toastConfig.liveRegion);
+    container.setAttribute(DomAttr.ariaLive, toastConfig.liveRegion);
 }
 
 // Reuses the page's #studio-toast, or builds one when the page has none.
@@ -167,7 +163,7 @@ function bindPause(record)
     node.addEventListener(DomEvent.PointerEnter, () => hold(record, HoverHold));
     node.addEventListener(DomEvent.PointerLeave, () => release(record, HoverHold));
     node.addEventListener(DomEvent.FocusIn, () => hold(record, FocusHold));
-    node.addEventListener(ToastEvent.focusOut, () => release(record, FocusHold));
+    node.addEventListener(DomEvent.FocusOut, () => release(record, FocusHold));
 }
 
 function buildItem(message, options, record)

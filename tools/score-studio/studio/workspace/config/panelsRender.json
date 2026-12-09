@@ -10,12 +10,6 @@
     "floats": "floats",
     "props": "props"
   },
-  "tags": {
-    "div": "div",
-    "section": "section",
-    "span": "span",
-    "button": "button"
-  },
   "cssVars": {
     "$note": "Custom properties the renderer sets: a dock's size, the edge strip's width, the flyout's size and where the body starts.",
     "zones": {
@@ -94,9 +88,7 @@
     "flyoutBoundValue": "1"
   },
   "attributes": {
-    "role": "role",
-    "tabRole": "tab",
-    "pressed": "aria-pressed"
+    "tabRole": "tab"
   },
   "selectors": {
     "headOrLabel": ".node-head, .section-label, .c-head",
@@ -221,12 +213,6 @@
     "groupTab": "tab.group",
     "edgeTab": "tab.edge",
     "pin": "pin"
-  },
-  "events": {
-    "contextMenu": "contextmenu",
-    "auxClick": "auxclick",
-    "pointerEnter": "pointerenter",
-    "pointerLeave": "pointerleave"
   },
   "mouseMiddle": 1,
   "mouseMain": 0,

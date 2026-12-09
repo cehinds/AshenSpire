@@ -1,6 +1,10 @@
 // The card tiles of the Cards gallery: their caption, rank shift marks and in-place update.
 // Split from cardGallery.js with no change in behaviour.
-import { DomTag, KeyName } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from './kit/dom.js';
 import {
     STALE_TEXT_CHIP,
 } from './cardText.js';
@@ -27,7 +31,6 @@ import {
 } from './cardGallery.js';
 import { Capitalise, EscapeHtml } from './studioCore.js';
 import { DecorateTile } from './kit/tileActions.js';
-import { DomEvent } from './kit/dom.js';
 import { GalleryClassName } from './galleryClasses.js';
 import { GalleryKind } from '../workingContext.js';
 import {

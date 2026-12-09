@@ -8,9 +8,6 @@
   "valueMin": 0,
   "valueMax": 99,
   "statusOp": "applyStatus",
-  "tags": {
-    "name": "strong"
-  },
   "classes": {
     "row": "feature-row",
     "label": "feature-label",

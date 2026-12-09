@@ -85,7 +85,7 @@ function effectName(effect)
 function upgradeLabel(effect)
 {
     const label = createElementOf(DomTag.Span, upgradeTable.classes.label);
-    const name = createElementOf(upgradeTable.tags.name);
+    const name = createElementOf(DomTag.Strong);
     name.textContent = effectName(effect);
     label.append(StudioText(upgradeTable.text.label), name);
     return label;

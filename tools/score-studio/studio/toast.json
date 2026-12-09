@@ -63,15 +63,5 @@
   "closeGlyph": "×",
   "closeLabelKey": "dialogs.toast.dismiss",
   "copyLabelKey": "dialogs.toast.copy",
-  "copiedLabelKey": "dialogs.toast.copied",
-  "events": {
-    "pointerEnter": "pointerenter",
-    "pointerLeave": "pointerleave",
-    "focusIn": "focusin",
-    "focusOut": "focusout"
-  },
-  "attributes": {
-    "role": "role",
-    "ariaLive": "aria-live"
-  }
+  "copiedLabelKey": "dialogs.toast.copied"
 }

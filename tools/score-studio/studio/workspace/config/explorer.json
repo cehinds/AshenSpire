@@ -30,13 +30,6 @@
     "endPattern": "end of JSON input",
     "lineBreak": "\n"
   },
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "textarea": "textarea"
-  },
   "ids": {
     "$note": "Element ids the mockup gives the two bodies.",
     "explorerView": "explorer-view",
@@ -118,7 +111,6 @@
     "folder": "folder",
     "wrapOff": "off",
     "wrapSoft": "soft",
-    "ariaLabel": "aria-label",
     "readOnly": "readOnly"
   },
   "selectors": {
