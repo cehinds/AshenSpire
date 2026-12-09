@@ -36,12 +36,12 @@ export function AutoField({
         onValue?.(value);
         sync();
     };
-    const back = iconButton(classes.stepButton, glyphs.back, words.back, () => show(history.Back()));
+    const back = iconButton(classes.stepButton, glyphs.back, words.back, () => show(history.BackFrom(control.value)));
     const forward = iconButton(
         classes.stepButton,
         glyphs.forward,
         words.forward,
-        () => show(history.Forward()),
+        () => show(history.ForwardFrom(control.value)),
     );
     const sync = () =>
     {
@@ -58,6 +58,7 @@ export function AutoField({
     };
     const auto = iconButton(classes.autoButton, glyphs.auto, words.auto, () =>
     {
+        history.Push(control.value);
         history.Push(next());
         show(history.value);
     });
@@ -74,8 +75,8 @@ export function AutoField({
         }
         event.preventDefault();
         show(event.key === KEY_BACK
-            ? history.Back()
-            : history.Forward());
+            ? history.BackFrom(control.value)
+            : history.ForwardFrom(control.value));
     });
     sync();
     return El(DomTag.Span, { className: classes.autoButtons }, [back, auto, forward]);

@@ -60,6 +60,16 @@ test('typing after stepping back drops the forward entries', () =>
     assert.equal(history.count, historyData.values.length - historyData.backSteps + 2);
 });
 
+test('an edit not yet recorded survives stepping back and forward', () =>
+{
+    const { typedFirst, auto, typedLast } = historyData.unblurred;
+    const history = new FieldHistory(historyData.initial);
+    history.Push(typedFirst);
+    history.Push(auto);
+    assert.equal(history.BackFrom(typedLast), auto);
+    assert.equal(history.ForwardFrom(auto), typedLast);
+});
+
 test('ids are turned into readable words', () =>
 {
     assert.equal(

@@ -4,7 +4,12 @@
     "initial": "first",
     "values": ["second", "third", "fourth"],
     "typedAfterBack": "typed",
-    "backSteps": 2
+    "backSteps": 2,
+    "unblurred": {
+      "typedFirst": "A",
+      "auto": "Auto name",
+      "typedLast": "B"
+    }
   },
   "candidates": {
     "settings": {

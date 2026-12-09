@@ -49,6 +49,19 @@ export class FieldHistory
         return true;
     }
 
+    /** Steps back from what the field shows now; an unrecorded edit is kept first. */
+    BackFrom(shown)
+    {
+        this.Push(shown);
+        return this.Back();
+    }
+
+    ForwardFrom(shown)
+    {
+        this.Push(shown);
+        return this.Forward();
+    }
+
     Back()
     {
         if (this.canBack)
