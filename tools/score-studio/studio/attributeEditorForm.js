@@ -137,10 +137,10 @@ export function EditorFormHtml(attribute)
     return DivHtml({
         className: FORM.classes.editor,
         content: [
-            codeCornerHtml(),
             DivHtml({
                 className: FORM.classes.fields,
                 content: JoinHtml([
+                    codeCornerHtml(),
                     ...FORM.fields.map(field => fieldHtml(attribute, field)),
                     FieldHtml({
                         labelHtml: [
