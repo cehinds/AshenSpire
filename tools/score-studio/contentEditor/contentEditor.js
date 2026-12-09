@@ -682,8 +682,8 @@ async function openEditorFor(
     }
 }
 
-/** Opens the Game rules editor if needed, then shows one section; false if section is absent. */
-export async function ShowContentSection(panel, sectionId)
+/** Opens the Game rules editor if needed, then shows one section (at an entry); false if absent. */
+export async function ShowContentSection(panel, sectionId, entryKey)
 {
     if (panel && !openingEditor)
     {
@@ -695,7 +695,7 @@ export async function ShowContentSection(panel, sectionId)
     {
         return false;
     }
-    await openEditor.ShowSection(sectionId);
+    await openEditor.OpenSectionEntry(sectionId, entryKey);
     return true;
 }
 

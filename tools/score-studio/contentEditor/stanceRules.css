@@ -9,6 +9,7 @@
 .sr-row { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 3px 8px; border-bottom: 1px solid var(--st-border, #333); transition: background-color 0.12s ease; }
 .sr-row:hover { background: color-mix(in srgb, var(--st-accent, #6aa) 12%, transparent); }
 .sr-row:last-child { border-bottom: 0; }
+.sr-row.is-revealed { background: color-mix(in srgb, var(--st-accent, #6aa) 28%, transparent); }
 .sr-row.is-off .sr-name { opacity: 0.5; }
 .sr-name { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-name:hover { text-decoration: underline; }

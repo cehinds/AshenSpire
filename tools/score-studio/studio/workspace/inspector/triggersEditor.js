@@ -19,6 +19,7 @@ import { StatusChoices } from './effectsViewModel.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { AddLink, MutedLine, ValueButton } from './inspectorUi.js';
 import { IsAutoText, SetAutoText } from './cardFieldEdits.js';
+import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import { TriggerEffectRowNode } from './triggerEffectRow.js';
 import {
@@ -449,6 +450,7 @@ function pickFilterTag(anchor, binding, row, kind)
         null,
         (tag) => binding.edit((def) => AddTagFilter(def, row.index, kind, tag)),
         wordIds.searchTag,
+        RuleActionOptions(RulePickerIds.tag, null),
     );
 }
 
@@ -501,6 +503,7 @@ function handleConditionBuilder(anchor, binding, row, builderId)
                 status,
             })),
             wordIds.searchStatus,
+            RuleActionOptions(RulePickerIds.status, null),
         );
         return;
     }
@@ -516,6 +519,7 @@ function handleConditionBuilder(anchor, binding, row, builderId)
                 of: spec.of,
             })),
             wordIds.searchStance,
+            RuleActionOptions(RulePickerIds.stance, null),
         );
         return;
     }
@@ -604,6 +608,7 @@ function chipBodyNodes(binding, row, item)
                     (def) => UpdateIfPredicateField(def, row.index, item.position, { tag }),
                 ),
                 wordIds.searchTag,
+                RuleActionOptions(RulePickerIds.tag, item.tag),
             )),
         ];
     }
@@ -628,6 +633,7 @@ function chipBodyNodes(binding, row, item)
                     (def) => UpdateIfPredicateField(def, row.index, item.position, { status }),
                 ),
                 wordIds.searchStatus,
+                RuleActionOptions(RulePickerIds.status, inner.status),
             )),
             chipParamButton(
                 triggerWords(wordIds.stackMinCompact, { n: minVal }),
@@ -669,6 +675,7 @@ function chipBodyNodes(binding, row, item)
                         (def) => UpdateIfPredicateField(def, row.index, item.position, { stance }),
                     ),
                     wordIds.searchStance,
+                    RuleActionOptions(RulePickerIds.stance, inner.stance),
                 ),
             ),
         ];

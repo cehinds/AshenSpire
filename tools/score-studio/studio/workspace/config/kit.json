@@ -259,6 +259,7 @@
       "previewLabel": "picker-preview-label",
       "previewId": "picker-preview-id",
       "active": "active",
+      "action": "picker-action",
       "empty": "empty"
     },
     "swatchNoneValue": "none",

@@ -188,6 +188,41 @@ export class CustomTagsSection extends ContentSection
         return MasterTagCatalog(this.Data());
     }
 
+    // A tag id is not an entry key: open the one entry with that tag as the only row shown.
+    SelectKey(key)
+    {
+        if (super.SelectKey(key))
+        {
+            return true;
+        }
+        const tagId = String(key);
+        const [masterEntry] = this.entries;
+        if (!masterEntry || !this.Catalog().some(entry => entry.id === tagId))
+        {
+            return false;
+        }
+        this.searchText = tagId;
+        this.statusFilter = ALL_VALUE;
+        this.domainFilter = ALL_VALUE;
+        super.SelectKey(masterEntry.key);
+        this.RenderForm();
+        this.FlashTagRow(tagId);
+        return true;
+    }
+
+    FlashTagRow(tagId)
+    {
+        const { rowAttribute, flashClass, flashMs, scroll } = this.tagsConfig.reveal;
+        const row = this.panes?.form?.querySelector(`[${rowAttribute}="${tagId}"]`);
+        if (!row)
+        {
+            return;
+        }
+        row.scrollIntoView?.(scroll);
+        row.classList.add(flashClass);
+        setTimeout(() => row.classList.remove(flashClass), flashMs);
+    }
+
     FilteredCatalog(catalog)
     {
         const query = this.searchText.trim().toLowerCase();
