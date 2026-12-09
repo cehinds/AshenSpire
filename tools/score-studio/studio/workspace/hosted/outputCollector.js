@@ -9,7 +9,7 @@ import { OnConsoleLine } from './toastLog.js';
 import { OutputLog } from './outputLog.js';
 
 const { output } = hosted;
-const { sources, events } = output;
+const { sources } = output;
 const levels = output.levelIds;
 const MESSAGES_ROOT = 'workspaceHosted.output.messages';
 const ABORT_ERROR = 'AbortError';
@@ -216,7 +216,7 @@ function listen(target, log)
 {
     const capture = true;
     target.addEventListener(DomEvent.Error, onError(log, target), capture);
-    target.addEventListener(events.rejection, onRejection(log));
+    target.addEventListener(DomEvent.UnhandledRejection, onRejection(log));
 }
 
 function copyToasts(log)

@@ -10,6 +10,7 @@ import {
     SetInlineStyle,
     SwapClasses,
 } from './dialogMarkup.js';
+import { DomEvent } from '../../kit/dom.js';
 
 const { events } = dialogs;
 const framed = new WeakMap();
@@ -208,6 +209,6 @@ export function InstallDialogFrame()
         attributes: true,
         attributeFilter: [events.openAttribute],
     });
-    document.addEventListener(events.click, onBackdropClick);
+    document.addEventListener(DomEvent.Click, onBackdropClick);
     return true;
 }

@@ -10,6 +10,7 @@ import {
     LabelPath,
 } from '../labelModel.js';
 import { CopyReference } from './labelCopy.js';
+import { DomEvent } from '../../../kit/dom.js';
 
 const { picker } = debug;
 const { classes, tags, events } = picker;
@@ -125,8 +126,8 @@ export function SetPicker(on)
         ? 'addEventListener'
         : 'removeEventListener';
     document[action](events.move, onMove, CAPTURE);
-    document[action](events.click, onClick, CAPTURE);
-    document[action](events.key, onKey, CAPTURE);
+    document[action](DomEvent.Click, onClick, CAPTURE);
+    document[action](DomEvent.KeyDown, onKey, CAPTURE);
     if (on)
     {
         build();

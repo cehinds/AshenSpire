@@ -113,8 +113,7 @@
   "events": {
     "$note": "DOM names the frame listens to.",
     "openAttribute": "open",
-    "modalPseudo": ":modal",
-    "click": "click"
+    "modalPseudo": ":modal"
   },
   "tagName": "DIALOG",
   "wrapperTag": "div"

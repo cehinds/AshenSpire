@@ -90,7 +90,7 @@ function watchLayout(frame)
         attributes: true,
         attributeFilter: overlay.watchedAttributes,
     });
-    window.addEventListener(overlay.events.resize, queueRefresh);
+    window.addEventListener(DomEvent.Resize, queueRefresh);
     frame.addEventListener(DomEvent.Scroll, queueRefresh, true);
 }
 
