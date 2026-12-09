@@ -37,6 +37,9 @@ import {
     GovernsChipContent,
     SetGovernedStats,
 } from './attributeGovernedStats.js';
+import stepperConfig from './kit/components/numberStepper.json' with { type: 'json' };
+import { BindNumberSteppers } from './kit/components/numberStepper.js';
+import { CalcControlsHtml } from './attributeCalcControls.js';
 import {
     BindGroupToggles,
     GroupedHtml,
@@ -68,7 +71,6 @@ import {
     DetailsHtml,
     DivHtml,
     FieldHtml,
-    FormGridHtml,
     InputHtml,
     JoinHtml,
     ListHtml,
@@ -120,6 +122,8 @@ const MIG_ID_SANITIZE_REGEX = new RegExp(
 const MIGRATION_UI = systemsConfig.migrationWizard;
 const GOVERNS_UI = ATTR_DEFAULTS.governs;
 const FORMULA_VIEW = ATTR_DEFAULTS.formulaView;
+const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
+const STEPPER_CONFIG = stepperConfig;
 
 const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
     id,
@@ -951,28 +955,37 @@ function renderFormulaTable(host)
     });
 }
 
+function applyCalcChange(control, value)
+{
+    const calcKey = control.dataset[CALC_CONTROLS.dataKeys.calcKey];
+    const focused = control.contains(document.activeElement)
+        && document.activeElement.matches(STEPPER_CONFIG.selectors.input);
+    attrState.calcFocusKey = focused
+        ? calcKey
+        : null;
+    if (calcKey === CALC_CONTROLS.levelKey)
+    {
+        attrState.calcLevel = value || SYS_NUMS.one;
+    }
+    else
+    {
+        attrState.calcAttrs[calcKey] = value || SYS_NUMS.zero;
+    }
+    RenderAttributesStudio();
+}
+
+function restoreCalcFocus(host)
+{
+    const wanted = attrState.calcFocusKey;
+    attrState.calcFocusKey = null;
+    const control = wanted && [...host.querySelectorAll(STEPPER_CONFIG.selectors.control)]
+        .find(node => node.dataset[CALC_CONTROLS.dataKeys.calcKey] === wanted);
+    control?.querySelector(STEPPER_CONFIG.selectors.input).focus();
+}
+
 function renderCalculatorPane(host)
 {
     ensureCalcAttrs();
-    const attrSliders = attrState.attributes.map(attr =>
-    {
-        const val = attrState.calcAttrs[attr.id] ?? SYS_NUMS.one;
-        return FieldHtml({
-            labelHtml: JoinHtml([
-                EscapeHtml(`${attr.label} (${attr.shortLabel}): `),
-                StrongHtml({ text: String(val) }),
-            ]),
-            control: InputHtml({
-                type: INPUT_TYPES.range,
-                min: ATTR_BOUNDS.calcAttrMin,
-                max: ATTR_BOUNDS.calcAttrMax,
-                step: ATTR_BOUNDS.calcAttrStep,
-                value: val,
-                data: { 'calc-attr': attr.id },
-            }),
-        });
-    });
-
     const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
     const cardById = new Map(statRuleIds().map(statId =>
     {
@@ -1049,38 +1062,16 @@ function renderCalculatorPane(host)
             style: 'margin:0;font-size:0.8rem',
         });
 
-    const calcFields = [
-        FieldHtml({
-            label: SystemsText('attributes.calculator.classLabel'),
-            control: SelectHtml({
-                id: 'attr-calc-class',
-                options: CLASS_IDS.map(cls => ({
-                    value: cls,
-                    label: cls,
-                    selected: cls === attrState.calcClass,
-                })),
-            }),
-        }),
-        FieldHtml({
-            labelHtml: JoinHtml([
-                EscapeHtml(SystemsText('attributes.calculator.levelLabel')),
-                ' ',
-                StrongHtml({ text: String(attrState.calcLevel) }),
-            ]),
-            control: InputHtml({
-                id: 'attr-calc-level',
-                type: INPUT_TYPES.range,
-                min: ATTR_BOUNDS.calcLevelMin,
-                max: ATTR_BOUNDS.calcLevelMax,
-                value: attrState.calcLevel,
-            }),
-        }),
-        ...attrSliders,
-    ];
-
     host.innerHTML = JoinHtml([
         PaneHeadHtml({ heading: SystemsText('attributes.calculator.heading') }),
-        FormGridHtml({ fields: calcFields }),
+        CalcControlsHtml({
+            classIds: CLASS_IDS,
+            calcClass: attrState.calcClass,
+            calcLevel: attrState.calcLevel,
+            attributes: attrState.attributes,
+            calcAttrs: attrState.calcAttrs,
+            fallbackValue: SYS_NUMS.one,
+        }),
         GroupedHtml({
             scope: FORMULA_VIEW.scopes.readout,
             ruleIds: statRuleIds(),
@@ -1098,19 +1089,8 @@ function renderCalculatorPane(host)
         attrState.calcClass = event.target.value;
         RenderAttributesStudio();
     });
-    host.querySelector('#attr-calc-level')?.addEventListener('input', event =>
-    {
-        attrState.calcLevel = Number(event.target.value) || SYS_NUMS.one;
-        RenderAttributesStudio();
-    });
-    host.querySelectorAll('[data-calc-attr]').forEach(slider =>
-    {
-        slider.addEventListener('input', () =>
-        {
-            attrState.calcAttrs[slider.dataset.calcAttr] = Number(slider.value) || SYS_NUMS.zero;
-            RenderAttributesStudio();
-        });
-    });
+    BindNumberSteppers(host, applyCalcChange);
+    restoreCalcFocus(host);
 }
 
 function buildCustomMigrationFromCurrent()

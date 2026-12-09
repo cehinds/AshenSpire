@@ -2,10 +2,10 @@
   "$note": "Config for the dense number stepper (numberStepper.js): [-][ value ][+] with a slider that stays in sync. Data keys mark the parts inside one control root; hold repeats a held button after delayMs every repeatMs; glyphs are the button words.",
   "dataKeys": {
     "control": "stepper",
-    "input": "stepperInput",
-    "range": "stepperRange",
-    "decrease": "stepperDec",
-    "increase": "stepperInc"
+    "input": "stepper-input",
+    "range": "stepper-range",
+    "decrease": "stepper-dec",
+    "increase": "stepper-inc"
   },
   "selectors": {
     "control": "[data-stepper]",
@@ -15,7 +15,7 @@
     "increase": "[data-stepper-inc]"
   },
   "glyphs": {
-    "decrease": "−",
+    "decrease": "\u2212",
     "increase": "+"
   },
   "classes": {

@@ -197,7 +197,8 @@
       "calcAttrMax": 20,
       "calcAttrStep": 1,
       "calcLevelMin": 1,
-      "calcLevelMax": 20
+      "calcLevelMax": 20,
+      "calcLevelStep": 1
     },
     "derivedRowIds": [
       "ar",
@@ -420,6 +421,30 @@
         "level": "level",
         "round": "round"
       }
+    },
+    "calcControls": {
+      "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row.",
+      "classes": {
+        "grid": "sys-calc-grid",
+        "lead": "sys-calc-lead",
+        "item": "sys-calc-item",
+        "select": "sys-calc-select",
+        "classLabel": "sys-stepper-label"
+      },
+      "ids": {
+        "class": "attr-calc-class"
+      },
+      "dataKeys": {
+        "calcKey": "calc-key"
+      },
+      "levelKey": "level",
+      "textKeys": {
+        "class": "attributes.calculator.classLabel",
+        "level": "attributes.calculator.levelLabel",
+        "decreaseTip": "attributes.calculator.decreaseTip",
+        "increaseTip": "attributes.calculator.increaseTip"
+      },
+      "classJoin": " "
     }
   },
   "rewardsUi": {
