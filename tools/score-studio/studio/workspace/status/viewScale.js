@@ -5,7 +5,7 @@ import kit from '../config/kit.json' with { type: 'json' };
 import view from '../config/view.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ConfigureKit } from '../kit/kitHost.js';
 import { CloseMenu } from '../kit/menu.js';
@@ -120,7 +120,7 @@ export function BuildTextScaleCss()
     let style = document.getElementById(ids.textScaleCss);
     if (!style)
     {
-        style = El(kit.tags.style);
+        style = El(DomTag.Style);
         style.id = ids.textScaleCss;
     }
     document.head.append(style);
@@ -147,7 +147,7 @@ export function ShowViewBadge(text)
     let badge = document.getElementById(ids.badge);
     if (!badge)
     {
-        badge = El(kit.tags.div, view.classes.badge);
+        badge = El(DomTag.Div, view.classes.badge);
         badge.id = ids.badge;
         document.body.append(badge);
     }
