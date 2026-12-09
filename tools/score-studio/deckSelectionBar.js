@@ -2,6 +2,7 @@
 import barTable from './deckSelectionBar.json' with { type: 'json' };
 import { OpenDeckTileMenu } from './deckTileMenu.js';
 import { StudioText } from './studioText.js';
+import { DomEvent, DomAttr } from './studio/kit/dom.js';
 
 const {
     actions,
@@ -12,8 +13,6 @@ const ElementTag = Object.freeze({
     button: 'button',
     span: 'span',
 });
-const CLICK_EVENT = 'click';
-const ARIA_LABEL = 'aria-label';
 const RARITY_SUBMENU = 'rarities';
 
 function titleCase(word)
@@ -30,7 +29,7 @@ export function CreateDeckSelectionBar(ctx)
     const documentRef = ctx.document;
     const element = documentRef.createElement(ElementTag.div);
     element.className = classes.bar;
-    element.setAttribute(ARIA_LABEL, StudioText('gallery.deckBar.label'));
+    element.setAttribute(DomAttr.ariaLabel, StudioText('gallery.deckBar.label'));
     const counter = documentRef.createElement(ElementTag.span);
     counter.className = classes.count;
     const buttons = new Map();
@@ -69,7 +68,7 @@ export function CreateDeckSelectionBar(ctx)
         button.className = classes.button;
         button.dataset[barTable.dataAction] = action.id;
         button.textContent = StudioText(action.textKey);
-        button.addEventListener(CLICK_EVENT, () =>
+        button.addEventListener(DomEvent.Click, () =>
         {
             if (!action.submenu)
             {
