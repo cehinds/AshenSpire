@@ -1,0 +1,84 @@
+{
+  "request": "Go ahead and add all 110 effects to Score Studio with labeled previews, customizable layers, and a default composition for each category. Verify they save and reload correctly. can we allow those effects to have customizable names that are searchable along side their id names. so I can look for z.effect.1, or say a more human readible descriptive name related to the associated tags, and an auto name generator that checks for uniqueness.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "effect-compositions",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "click": ".node[data-node=\"C:card\"] [data-tile-id=\"core.cantrip\"]"
+        },
+        {
+          "click": "button[title^=\"Open the unified Design Studio beside\"]"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": "body",
+            "top": 0
+          }
+        },
+        {
+          "click": "button:has-text(\"Layers\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Effect composition picker is available",
+          "selector": "select[aria-label=\"Effect composition\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Healing composition is listed",
+          "selector": "select[aria-label=\"Effect composition\"]",
+          "includes": "Healing"
+        },
+        {
+          "kind": "text",
+          "label": "Counter composition is listed",
+          "selector": "select[aria-label=\"Effect composition\"]",
+          "includes": "Counter"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No page errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "hidden",
+          "label": "Effect composition picker is absent",
+          "selector": "select[aria-label=\"Effect composition\"]"
+        }
+      ]
+    }
+  ]
+}
