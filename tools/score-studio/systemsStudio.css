@@ -1416,6 +1416,31 @@ body.studio-body .sys-attr-row .sys-icon-btn {
     visibility: hidden;
 }
 
+body.studio-body .sys-attr-row .sys-save-split {
+    display: inline-flex;
+    align-items: center;
+}
+
+body.studio-body .sys-attr-row .sys-save-split .sys-icon-btn,
+body.studio-body .sys-attr-row .sys-attr-revert {
+    height: var(--sys-attr-control-height, 24px);
+    padding: 0 var(--sys-attr-input-pad, 4px);
+}
+
+body.studio-body .sys-attr-row.is-dirty .sys-icon-btn {
+    visibility: visible;
+}
+
+body.studio-body .sys-attr-dirty-mark {
+    margin-left: 1px;
+}
+
+body.studio-body .sys-attr-saved-flash {
+    margin-left: 6px;
+    color: var(--ok, #5cb85c);
+    font-size: 0.7rem;
+}
+
 body.studio-body .sys-attr-row:hover .sys-icon-btn,
 body.studio-body .sys-attr-row:focus-within .sys-icon-btn,
 body.studio-body .sys-attr-row.is-selected .sys-icon-btn,

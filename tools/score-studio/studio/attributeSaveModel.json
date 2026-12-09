@@ -14,6 +14,17 @@
     "accept": ".json,application/json"
   },
   "savedFlashMs": 3000,
+  "texts": {
+    "$note": "Word names under attributes.list (menu entries, transfer toasts) the save controls read.",
+    "saveAsJson": "saveAsJson",
+    "exportAll": "exportAll",
+    "importFile": "importFile",
+    "load": "load",
+    "loadNone": "loadNone",
+    "imported": "imported",
+    "importFailed": "importFailed",
+    "savedOne": "savedOne"
+  },
   "problems": {
     "notJson": "notJson",
     "notObject": "notObject"

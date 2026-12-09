@@ -15,6 +15,10 @@ import {
     SpanHtml,
     StrongHtml,
 } from './kit/components/index.js';
+import {
+    OpenSaveSplitMenu,
+    SaveSplitButtonHtml,
+} from './kit/components/saveSplitButton.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { RenderMenuItem, RenderMenuSeparator } from './kit/vsMenuParts.js';
 import { CloseDeployPopover, OpenDeployPopover } from './deployPopover.js';
@@ -29,6 +33,7 @@ const CLS = LIST.classes;
 const DATA = LIST.dataKeys;
 const ACTIONS = LIST.actions;
 const SELECTORS = LIST.selectors;
+const SAVE_CLASSES = LIST.saveClasses;
 const MENU_IDS = LIST.menuIds;
 const NAMES = LIST.textNames;
 const DOUBLE_CLICK_DETAIL = LIST.doubleClickDetail;
@@ -79,24 +84,82 @@ function ruleBadgeHtml(attribute)
     });
 }
 
-function nameHtml(attribute)
+function markHtml(isDirty)
+{
+    return isDirty
+        ? MutedTextHtml({
+            text: listText(NAMES.dirtyMark),
+            inline: true,
+            className: SAVE_CLASSES.mark,
+        })
+        : '';
+}
+
+function savedFlashHtml(isSaved)
+{
+    return isSaved
+        ? SpanHtml({
+            className: SAVE_CLASSES.saved,
+            content: EscapeHtml(listText(NAMES.savedFlash)),
+        })
+        : '';
+}
+
+function nameHtml(attribute, flags)
 {
     return SpanHtml({
         className: CLS.name,
         content: [
             StrongHtml({ text: attribute.label }),
+            markHtml(flags.isDirty),
             MutedTextHtml({
                 text: listText(NAMES.shortLabel, { short: attribute.shortLabel }),
                 inline: true,
             }),
+            savedFlashHtml(flags.isSaved),
         ],
     });
 }
 
-function rowHtml(attribute, isSelected, isOpen)
+function revertHtml(isDirty)
 {
+    return isDirty
+        ? ButtonHtml({
+            variant: DEFAULTS.listView.iconVariant,
+            className: SAVE_CLASSES.revert,
+            label: listText(NAMES.revertGlyph),
+            title: listText(NAMES.revertTip),
+            data: { [DATA.action]: ACTIONS.revert },
+        })
+        : '';
+}
+
+function saveSplitHtml(isDirty)
+{
+    return SaveSplitButtonHtml({
+        label: listText(NAMES.saveLabel),
+        menuLabel: listText(NAMES.saveMenuGlyph),
+        saveTip: listText(NAMES.saveTip),
+        menuTip: listText(NAMES.saveMenuTip),
+        mainData: { [DATA.action]: ACTIONS.save },
+        menuData: { [DATA.action]: ACTIONS.saveMenu },
+        mainDisabled: !isDirty,
+        className: isDirty
+            ? SAVE_CLASSES.dirty
+            : null,
+    });
+}
+
+function rowHtml(attribute, flags)
+{
+    const { isSelected, isOpen, isDirty } = flags;
     return DivHtml({
-        className: classes(CLS.row, isSelected && CLS.selected, isOpen && CLS.open),
+        className: classes(
+            CLS.row,
+            isSelected && CLS.selected,
+            isOpen && CLS.open,
+            isDirty && SAVE_CLASSES.dirty,
+        ),
         content: [
             SpanHtml({
                 className: CLS.order,
@@ -107,11 +170,13 @@ function rowHtml(attribute, isSelected, isOpen)
                 style: LIST.swatchStylePrefix
                     + EscapeHtml(attribute.color || DEFAULTS.defaultSwatchColor),
             }),
-            nameHtml(attribute),
+            nameHtml(attribute, flags),
             SpanHtml({
                 className: CLS.tail,
                 content: [
                     ruleBadgeHtml(attribute),
+                    revertHtml(isDirty),
+                    saveSplitHtml(isDirty),
                     iconButtonHtml(ACTIONS.edit, NAMES.editGlyph, NAMES.editTip),
                     iconButtonHtml(ACTIONS.menu, NAMES.menuGlyph, NAMES.menuTip),
                 ],
@@ -126,13 +191,20 @@ export function AttributeItemHtml({
     isSelected,
     isOpen,
     editorHtml,
+    isDirty = false,
+    isSaved = false,
 })
 {
     return DivHtml({
         className: CLS.item,
         data: { [DATA.key]: attribute.id },
         content: JoinHtml([
-            rowHtml(attribute, isSelected, isOpen),
+            rowHtml(attribute, {
+                isSelected,
+                isOpen,
+                isDirty,
+                isSaved,
+            }),
             isOpen
                 ? editorHtml
                 : '',
@@ -195,9 +267,20 @@ function menuEntries(attributes, attribute, handlers)
 function runAction(button, attribute, context)
 {
     const { attributes, handlers } = context;
-    if (button.dataset[DATA.action] === ACTIONS.edit)
+    const action = button.dataset[DATA.action];
+    const direct = {
+        [ACTIONS.edit]: handlers.onEdit,
+        [ACTIONS.save]: handlers.onSave,
+        [ACTIONS.revert]: handlers.onRevert,
+    }[action];
+    if (direct)
     {
-        handlers.onEdit(attribute.id);
+        direct(attribute.id);
+        return;
+    }
+    if (action === ACTIONS.saveMenu)
+    {
+        OpenSaveSplitMenu(button, handlers.saveEntries(attribute));
         return;
     }
     OpenDeployPopover(

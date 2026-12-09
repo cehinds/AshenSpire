@@ -58,6 +58,28 @@
       "newTip": "New attribute",
       "editGlyph": "✎",
       "editTip": "Edit this attribute",
+      "dirtyMark": "*",
+      "savedFlash": "Saved",
+      "revertGlyph": "↶",
+      "revertTip": "Restore the saved version",
+      "saveLabel": "Save",
+      "saveTip": "Save only this attribute",
+      "saveMenuGlyph": "▾",
+      "saveMenuTip": "More ways to save",
+      "saveMenu": {
+        "saveAsJson": "Save as JSON…",
+        "exportAll": "Export",
+        "importFile": "Import…",
+        "load": "Load…",
+        "loadNone": "No saved presets yet"
+      },
+      "transfer": {
+        "imported": "Imported {id}.",
+        "importFailed": "Import failed: {message}",
+        "notJson": "The file is not JSON.",
+        "notObject": "The file does not hold an attribute.",
+        "savedOne": "Saved {id} ({count} files rebuilt)."
+      },
       "menuGlyph": "⋮",
       "menuTip": "More actions",
       "menu": {

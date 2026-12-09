@@ -47,6 +47,12 @@ import {
 import { MountAttributeCode } from './attributeCodeSections.js';
 import { CodeToggleHtml } from './kit/sectionCode.js';
 import { CreateListHandlers } from './attributeListActions.js';
+import { CreateSaveHandlers } from './attributeSaveUi.js';
+import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
+import {
+    DirtyAttributeIds,
+    SingleAttributeSave,
+} from './attributeSaveModel.js';
 import {
     BindMappingReorder,
     MappingGripCellHtml,
@@ -359,30 +365,115 @@ function syncCoreStatsAndDefaults()
     }
 }
 
+async function postAttributeConfig(body)
+{
+    const response = await fetch(SYS_ENDPOINTS.attributesConfig, {
+        method: SYS_HTTP.methodPost,
+        headers: JSON_HEADERS,
+        body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok)
+    {
+        throw new Error(data.error || `Save failed (${response.status})`);
+    }
+    return data;
+}
+
+const SAVE_ONE_TEXT = [
+    ATTR_DEFAULTS.listView.textPath,
+    ATTR_DEFAULTS.listView.transferTextName,
+    saveModelConfig.texts.savedOne,
+].join(ATTR_DEFAULTS.listView.pathJoin);
+
+function toastSaveFailed(error)
+{
+    Toast(
+        SystemsText('attributes.toasts.saveFailed', { message: error.message }),
+        TOAST_LEVELS.error,
+    );
+}
+
+let savedFlashId = null;
+let savedFlashTimer = null;
+
+function flashSaved(id)
+{
+    savedFlashId = id;
+    clearTimeout(savedFlashTimer);
+    savedFlashTimer = setTimeout(() =>
+    {
+        savedFlashId = null;
+        RenderAttributesStudio();
+    }, saveModelConfig.savedFlashMs);
+}
+
+// Only this attribute's entry changes in the saved copy; every other draft stays a draft.
+async function saveOneAttribute(id)
+{
+    const attribute = attrState.attributes.find(entry => entry.id === id);
+    const saved = attrState.baseline;
+    if (!attribute || !saved)
+    {
+        return;
+    }
+    const attributes = SingleAttributeSave(saved.attributes, Clone(attribute));
+    try
+    {
+        const data = await postAttributeConfig({
+            ...saved,
+            attributes,
+            derivedStatRules: {
+                ...saved.derivedStatRules,
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+            },
+        });
+        attrState.baseline = {
+            ...saved,
+            attributes,
+        };
+        flashSaved(id);
+        Toast(SystemsText(SAVE_ONE_TEXT, {
+            id,
+            count: data.written?.length || ZERO_COUNT,
+        }));
+        RenderAttributesStudio();
+    }
+    catch (error)
+    {
+        toastSaveFailed(error);
+    }
+}
+
+function restoreOneAttribute(id)
+{
+    const saved = attrState.baseline?.attributes?.find(entry => entry.id === id);
+    const index = attrState.attributes.findIndex(entry => entry.id === id);
+    if (!saved || index < ZERO_COUNT)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.attributes[index] = Clone(saved);
+    ensureCalcAttrs();
+    RenderAttributesStudio();
+}
+
 async function saveToRepo()
 {
     syncCoreStatsAndDefaults();
     try
     {
-        const response = await fetch(SYS_ENDPOINTS.attributesConfig, {
-            method: SYS_HTTP.methodPost,
-            headers: JSON_HEADERS,
-            body: JSON.stringify({
-                attributes: attrState.attributes,
-                derivedStatRules: {
-                    ...attrState.derivedStatRules,
-                    rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
-                },
-                attributeRules: attrState.attributeRules,
-                coreStats: attrState.coreStats,
-                charactersDefaults: attrState.charactersDefaults,
-            }),
+        const data = await postAttributeConfig({
+            attributes: attrState.attributes,
+            derivedStatRules: {
+                ...attrState.derivedStatRules,
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+            },
+            attributeRules: attrState.attributeRules,
+            coreStats: attrState.coreStats,
+            charactersDefaults: attrState.charactersDefaults,
         });
-        const data = await response.json();
-        if (!response.ok || !data.ok)
-        {
-            throw new Error(data.error || `Save failed (${response.status})`);
-        }
         attrState.baseline = snapshotAttrData();
         attrState.dirty = SYS_FLAGS.no;
         syncLiveOverrides();
@@ -396,19 +487,26 @@ async function saveToRepo()
     }
     catch (error)
     {
-        Toast(
-            SystemsText('attributes.toasts.saveFailed', { message: error.message }),
-            TOAST_LEVELS.error,
-        );
+        toastSaveFailed(error);
     }
 }
 
-const listHandlers = CreateListHandlers({
-    state: attrState,
-    pushUndo,
-    render: () => RenderAttributesStudio(),
-    afterChange: ensureCalcAttrs,
-});
+const listHandlers = {
+    ...CreateListHandlers({
+        state: attrState,
+        pushUndo,
+        render: () => RenderAttributesStudio(),
+        afterChange: ensureCalcAttrs,
+    }),
+    ...CreateSaveHandlers({
+        state: attrState,
+        pushUndo,
+        render: () => RenderAttributesStudio(),
+        afterChange: ensureCalcAttrs,
+        saveOne: saveOneAttribute,
+        restoreOne: restoreOneAttribute,
+    }),
+};
 
 const codeContext = {
     state: attrState,
@@ -457,6 +555,7 @@ function focusRow(host)
 
 function renderListPane(host)
 {
+    const dirtyIds = new Set(DirtyAttributeIds(attrState.baseline?.attributes, attrState.attributes));
     host.innerHTML = JoinHtml([
         PaneHeadHtml({
             heading: SystemsText(
@@ -480,6 +579,8 @@ function renderListPane(host)
                 attribute,
                 isSelected: attribute.id === attrState.selectedId,
                 isOpen: attribute.id === attrState.openId,
+                isDirty: attrState.baseline !== null && dirtyIds.has(attribute.id),
+                isSaved: attribute.id === savedFlashId,
                 editorHtml: attribute.id === attrState.openId
                     ? EditorFormHtml(attribute)
                     : '',

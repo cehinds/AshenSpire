@@ -21,6 +21,7 @@ export function SaveSplitButtonHtml({
     mainData,
     menuData,
     className = null,
+    mainDisabled = false,
 })
 {
     return SpanHtml({
@@ -31,6 +32,7 @@ export function SaveSplitButtonHtml({
                 className: CLASSES.main,
                 label,
                 title: saveTip,
+                disabled: mainDisabled,
                 data: mainData,
             }),
             ButtonHtml({
