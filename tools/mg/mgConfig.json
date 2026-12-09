@@ -309,5 +309,12 @@
             "key": "failures",
             "label": "failures"
         }
+    ],
+    "protectedBranches": [
+        "dev",
+        "review",
+        "test",
+        "release",
+        "main"
     ]
 }

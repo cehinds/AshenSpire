@@ -686,6 +686,7 @@ function withCleanRepo(action)
                 cleanFixture.mergedBranch,
                 cleanFixture.dirtyBranch,
                 cleanFixture.unmergedBranch,
+                cleanFixture.protectedBranch,
             ].forEach((branch) =>
             {
                 rmSync(
@@ -896,4 +897,16 @@ test(fixture.name.cleanFormat, () =>
     {
         return line.includes(cleanFixture.flagLabel);
     }));
+});
+
+test(fixture.name.cleanWorktreeProtected, () =>
+{
+    withCleanRepo((root) =>
+    {
+        const worktreePath = addWorktree(root, cleanFixture.protectedBranch);
+
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+
+        assert.equal(listsWorktree(listing, worktreePath), false);
+    });
 });

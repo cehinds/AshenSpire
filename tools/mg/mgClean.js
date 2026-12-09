@@ -144,7 +144,8 @@ function listWorktrees(root, settings)
         .slice(1)
         .filter((entry) =>
         {
-            return entry.branch !== null && !isSameFolder(entry.path, root);
+            const isProtected = config.protectedBranches.includes(entry.branch);
+            return entry.branch !== null && !isProtected && !isSameFolder(entry.path, root);
         })
         .filter((entry) =>
         {
