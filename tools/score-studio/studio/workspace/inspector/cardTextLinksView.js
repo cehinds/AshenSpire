@@ -63,8 +63,14 @@ function refreshTips(line, table)
     }
 }
 
-function openEditor(link, line, loaded)
+// A Revert or reload replaces the store's wording, so the popover reads it afresh each time.
+async function openEditor(link, line)
 {
+    const loaded = LoadedWording() ?? await LoadWording();
+    if (!loaded)
+    {
+        return;
+    }
     OpenWordingPopover(
         link,
         link.getAttribute(LINK.rowAttr),
@@ -96,7 +102,7 @@ function buildLink(segment, line, loaded)
         table: loaded.table,
         id: segment.rowId,
     };
-    const open = () => openEditor(link, line, loaded);
+    const open = () => openEditor(link, line);
     link.setAttribute(LINK.rowAttr, row.id);
     link.setAttribute(DomAttr.role, LINK.role);
     link.setAttribute(DomAttr.tabIndex, LINK.tabIndex);
