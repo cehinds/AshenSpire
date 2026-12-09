@@ -25,9 +25,10 @@ import {
     TopLevelDrop,
 } from './labelsTreeView.js';
 import { EveryChoice } from './labelTree.js';
+import { DomTag } from '../../../kit/dom.js';
 
 const { labelsModal } = debug;
-const { classes, tags } = labelsModal;
+const { classes } = labelsModal;
 const TEXT_ROOT = 'workspaceDebug.labels.modal';
 const NO_PARENT = null;
 const BUTTON_TYPE = 'button';
@@ -39,7 +40,7 @@ function words(key, tokens)
 
 function toolButton(label, run)
 {
-    const button = El(tags.tool, classes.tool, label);
+    const button = El(DomTag.Button, classes.tool, label);
     button.type = BUTTON_TYPE;
     button.addEventListener(labelsModal.click, run);
     return button;
@@ -47,7 +48,7 @@ function toolButton(label, run)
 
 function searchBox(view)
 {
-    const search = El(tags.search, classes.search);
+    const search = El(DomTag.Input, classes.search);
     search.type = labelsModal.searchType;
     search.placeholder = words('search');
     view.search = search;
@@ -61,7 +62,7 @@ function searchBox(view)
 
 function buildBar(view)
 {
-    const bar = El(tags.bar, classes.bar);
+    const bar = El(DomTag.Div, classes.bar);
     view.undo = toolButton(words('undo'), () => LabelStore.Undo());
     view.redo = toolButton(words('redo'), () => LabelStore.Redo());
     bar.append(
@@ -120,11 +121,11 @@ export function DrawLabelsBody(body)
     body.labelsStop = () => stops.forEach((end) => end());
     body.replaceChildren();
     body.classList.add(classes.box);
-    view.counts = El(tags.counts, classes.counts);
-    view.list = El(tags.tree, classes.tree);
+    view.counts = El(DomTag.Div, classes.counts);
+    view.list = El(DomTag.Div, classes.tree);
     view.refresh = () => refreshView(view);
     body.append(
-        El(tags.counts, classes.intro, words('intro')),
+        El(DomTag.Div, classes.intro, words('intro')),
         buildBar(view),
         view.counts,
         TopLevelDrop(view),
