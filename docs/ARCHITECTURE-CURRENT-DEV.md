@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `46e528c20cdebb19b55a24648d07ab86e28f3d1e`
+- Source commit: `1d8829ad6fd77808becc4d71f09278358be8ecf8`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -21,18 +21,18 @@
 
 | Area | Path | Tracked files |
 |---|---|---:|
-| Domain models and contracts | `src/model/` | 439 |
+| Domain models and contracts | `src/model/` | 440 |
 | Headless simulation/services | `src/engine/` | 101 |
 | Application lifecycle and action services | `src/services/` | 5 |
 | Screen presenters/hosts | `src/ui/screens/` | 26 |
 | Presentation projections | `src/ui/viewModels/` | 1 |
 | Component models and behavior records | `src/ui/models/` | 139 |
 | DOM components and observer adapters | `src/ui/components/` | 176 |
-| Code-side content adapters | `src/content/` | 338 |
+| Code-side content adapters | `src/content/` | 340 |
 | Authoritative JSON/CSV content | `content/source/` | 251 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 2353 |
-| Architecture/tooling | `tools/` | 2398 |
+| Tests | `tests/` | 2362 |
+| Architecture/tooling | `tools/` | 2407 |
 
 ## Current implementation signals
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **9514**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 120, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 63, `.js` 2399, `.json` 3293, `.md` 703, `.mjs` 2601, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **9536**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 120, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 64, `.js` 2404, `.json` 3301, `.md` 703, `.mjs` 2609, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the

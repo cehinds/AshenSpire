@@ -28,6 +28,7 @@ config, so the owner can change the game without reading code, and in time from 
 
 ## Layout
 
+- **Indent:** 4 spaces.
 - **Allman braces:** every `{` on its own line, and every block braced — never single-line `if (condition) statement;`.
 - **One thing per line:** one declaration or statement per line.
 - **Vertical lists:** a list of more than 2 items (arguments, properties, array elements) and every
@@ -39,22 +40,41 @@ config, so the owner can change the game without reading code, and in time from 
 - **File order:** imports, constants, private helpers, exports, with a blank line between groups.
 
 ```js
+/**
+ * Picks the score class a card definition reads from.
+ * @param {object} definition The card definition.
+ * @param {object} scoreReference The class lists from the score config.
+ * @returns {string} The class id.
+ */
 export function ReferenceClassId(definition, scoreReference)
 {
-  if (scoreReference.classes.includes(definition?.class))
-  {
-    return definition.class;
-  }
-  return isMagic(definition)
-    ? scoreReference.magicClass
-    : scoreReference.martialClass;
+    const definitionClass = definition?.class;
+
+    if (scoreReference.classes.includes(definitionClass))
+    {
+        return definitionClass;
+    }
+
+    return isMagic(definition)
+        ? scoreReference.magicClass
+        : scoreReference.martialClass;
 }
 ```
 
 ## Structure
 
+- **Reading order:** a function reads top to bottom like a story; its steps are sections separated
+  by blank lines.
 - **Small pieces:** functions about 40 lines at most and 3 levels of nesting; split longer ones into
   named helpers. One concern per module.
+- **When to extract:** extract a helper when the code is reused or the function passes about 40
+  lines. Don't extract a one-use 5-line step just to name it.
+- **Branching:** rule cases go in JSON tables that code looks up. No `switch` or `if / else if`
+  chains over game cases.
+- **State:** rules return new state and never mutate their input. Copying once inside a function
+  and editing the local copy is fine.
+- **Module shape:** a module exports one object that implements a JSDoc `@interface`
+  (`Install`, `Commands`, `Queries`, ...).
 - **Guard clauses:** return early instead of wrapping the body in if/else.
 - **Explaining variables:** break long expressions and `?.` chains into named steps.
 - **HTML as partials:** small named render helpers, not large `innerHTML` template strings.
@@ -63,8 +83,9 @@ export function ReferenceClassId(definition, scoreReference)
 
 ## Names and values
 
-- **Descriptive names:** never single letters; use descriptive nouns for every variable so the code
-  is easy to follow. PascalCase for public or exported names, camelCase for private ones.
+- **Descriptive names:** never single letters or vague words like `data`, `item` or `tmp`.
+  Use descriptive nouns for every variable so the code is easy to follow.
+  PascalCase for public or exported names, camelCase for private ones.
 - **No magic values:** ids, class names, storage keys, paths and status words become named constants
   or config; tuning numbers go to config.
 - **Literal ratchet:** CI's core `literalRatchet` suite (`tests/registry.json`) caps each code and
@@ -74,6 +95,8 @@ export function ReferenceClassId(definition, scoreReference)
 ## Comments and changelog
 
 - **Few comments, at most 2 lines each,** saying why, not what. Names explain the code.
+- **JSDoc on exported functions:** a summary line, one `@param` per parameter and `@returns`
+  when it returns a value. One short line per tag.
 - **One statement per line:** README text and comments stay short, one whole statement a line.
 - **No wrapped clauses:** never carry a clause onto the next line.
 - No history, dates, issue numbers or owner quotes, and no comments about code that no longer
