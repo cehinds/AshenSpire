@@ -17,6 +17,7 @@ import {
 } from './modelChange.js';
 import { RegisterSaveStepChecker } from './saveStepCheck.js';
 import { WrittenSteps } from './writtenSteps.js';
+import { DomTag, DomEvent } from '../../studio/kit/dom.js';
 
 // A list entry the panel can draw as a step; the Mistakes panel names any other.
 function isPlainStep(step)
@@ -125,7 +126,7 @@ export class SavesPanel
             return Option(this.words.choices[choice], choice);
         });
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.panels.ui.classes.control,
                 title: this.Words('pairTitle'),
@@ -133,7 +134,7 @@ export class SavesPanel
             options,
         );
         select.value = pair.choice;
-        select.addEventListener('change', () =>
+        select.addEventListener(DomEvent.Change, () =>
         {
             this.ChoicesFor(feature)[PairKey(pair.from, pair.to)] = select.value;
             // The choice changes the proposed ops, so the Save check reruns with the panels.
@@ -145,11 +146,11 @@ export class SavesPanel
     PairLine(feature, pair)
     {
         const children = [
-            El('span', { text: this.Words('pairLabel', pair) }),
+            El(DomTag.Span, { text: this.Words('pairLabel', pair) }),
             this.PairSelect(feature, pair),
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: this.panels.classes.panelLine },
             children,
         );
@@ -159,7 +160,7 @@ export class SavesPanel
     NoticeRow(step, action)
     {
         const children = [
-            El('span', {
+            El(DomTag.Span, {
                 className: this.panels.classes.warning,
                 text: this.Words(action.message),
                 title: this.OpsText(step.ops),
@@ -176,7 +177,7 @@ export class SavesPanel
             this.panels.classes.savesRow,
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: classNames.join(' ') },
             children,
         );

@@ -8,6 +8,7 @@ import {
 } from './focusedRebalance.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { StudioText } from './studioText.js';
+import { DomTag } from './studio/kit/dom.js';
 
 const ElementId = Object.freeze(
     {
@@ -285,7 +286,6 @@ const Property = Object.freeze(
         checked: 'checked',
     },
 );
-const LIST_ITEM_TAG = 'li';
 const EMPTY_TEXT = '';
 
 function cloneValue(value)
@@ -927,7 +927,7 @@ function clearPreview()
 
 function listItem(text)
 {
-    const item = document.createElement(LIST_ITEM_TAG);
+    const item = document.createElement(DomTag.ListItem);
     item.textContent = text;
     return item;
 }

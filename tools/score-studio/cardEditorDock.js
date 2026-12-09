@@ -7,6 +7,12 @@ import {
 } from './studio/features/features.js';
 import { ViewDescriptor } from './studio/features/featureViews.js';
 import { StorageKeys } from './studio/kit/storage.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
@@ -200,12 +206,12 @@ function paintPaneToggle(node, docked)
         : paneTable.dockToggle.dockGlyph;
     node.textContent = glyph;
     node.title = word;
-    node.setAttribute('aria-label', word);
+    node.setAttribute(DomAttr.ariaLabel, word);
 }
 
 function renderFilterNotePart(doc, text)
 {
-    const part = doc.createElement('span');
+    const part = doc.createElement(DomTag.Span);
     part.textContent = text;
     return part;
 }
@@ -217,7 +223,7 @@ function renderFilterNote(
     onClear,
 )
 {
-    const note = doc.createElement('p');
+    const note = doc.createElement(DomTag.Paragraph);
     note.id = FilterNoteId.Note;
     note.className = FilterNoteId.Note;
     note.hidden = true;
@@ -261,7 +267,7 @@ export function initCardEditorDock(ctx)
         {
             return;
         }
-        const placeholder = doc.createElement('span');
+        const placeholder = doc.createElement(DomTag.Span);
         placeholder.hidden = true;
         placeholder.setAttribute(DockData.Home, node.id || 'view');
         node.replaceWith(placeholder);
@@ -320,11 +326,11 @@ export function initCardEditorDock(ctx)
     }
     const button = (label, action, className = DockClass.Button) =>
     {
-        const node = doc.createElement('button');
-        node.type = 'button';
+        const node = doc.createElement(DomTag.Button);
+        node.type = InputType.button;
         node.className = className;
         node.textContent = label;
-        node.addEventListener('click', action);
+        node.addEventListener(DomEvent.Click, action);
         return node;
     };
     const selectedId = kind =>
@@ -354,47 +360,47 @@ export function initCardEditorDock(ctx)
     const pane = doc.createElement('aside');
     pane.id = DockId.Pane;
     pane.className = DockClass.Pane;
-    pane.setAttribute('aria-label', StudioText('editorDock.pane.label'));
-    const toolbar = doc.createElement('div');
+    pane.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.pane.label'));
+    const toolbar = doc.createElement(DomTag.Div);
     toolbar.className = DockClass.Toolbar;
-    const label = doc.createElement('label');
-    label.setAttribute('for', DockId.View);
+    const label = doc.createElement(DomTag.Label);
+    label.setAttribute(DomAttr.htmlFor, DockId.View);
     label.textContent = StudioText('editorDock.pane.customize');
-    const select = doc.createElement('select');
+    const select = doc.createElement(DomTag.Select);
     select.id = DockId.View;
-    select.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
+    select.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.pane.viewLabel'));
     const viewOption = entry =>
     {
-        const option = doc.createElement('option');
+        const option = doc.createElement(DomTag.Option);
         option.value = entry.id;
-        option.setAttribute('value', entry.id);
+        option.setAttribute(DomAttr.value, entry.id);
         option.textContent = entry.label;
         return option;
     };
     select.append(...viewList.map(viewOption));
     // One active entity for every view: its name, an honest scope line and the
     // one native preview, moved here from the inspector rather than cloned.
-    const entity = doc.createElement('section');
+    const entity = doc.createElement(DomTag.Section);
     entity.id = DockId.Entity;
     entity.className = DockClass.Entity;
-    entity.setAttribute('role', 'region');
-    entity.setAttribute('aria-label', StudioText('editorDock.entity.activeCard'));
+    entity.setAttribute(DomAttr.role, 'region');
+    entity.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.entity.activeCard'));
     // The name bar is the preview's disclosure button: click the card name to collapse or expand it.
     const entityHeading = doc.createElement('h2');
     entityHeading.className = DockClass.EntityHeading;
-    const entityName = doc.createElement('button');
-    entityName.type = 'button';
+    const entityName = doc.createElement(DomTag.Button);
+    entityName.type = InputType.button;
     entityName.id = DockId.EntityName;
     entityName.className = DockClass.EntityName;
     // Name on the left; the card's rank, rarity and CP sit on the right of the same banner.
-    const entityNameText = doc.createElement('span');
+    const entityNameText = doc.createElement(DomTag.Span);
     entityNameText.className = DockClass.EntityNameText;
     entityName.append(entityNameText);
     entityHeading.append(entityName);
-    const scope = doc.createElement('p');
+    const scope = doc.createElement(DomTag.Paragraph);
     scope.id = DockId.Scope;
     scope.className = DockClass.Scope;
-    const previewSlot = doc.createElement('div');
+    const previewSlot = doc.createElement(DomTag.Div);
     previewSlot.id = DockId.EntityPreview;
     previewSlot.className = DockClass.EntityPreview;
     const previews = {
@@ -432,7 +438,7 @@ export function initCardEditorDock(ctx)
             /* Optional persistence. */
         }
     };
-    const previewBody = doc.createElement('div');
+    const previewBody = doc.createElement(DomTag.Div);
     previewBody.className = DockClass.PreviewBody;
     previewBody.append(previewSlot);
     // The card is as tall as the fields beside it (2:3, never stretched), so the section needs no scroll bar.
@@ -463,12 +469,12 @@ export function initCardEditorDock(ctx)
         previewPrefs.collapsed = !!value;
         savePreviewPrefs();
         previewBody.hidden = previewPrefs.collapsed;
-        entityName.setAttribute('aria-expanded', String(!previewPrefs.collapsed));
+        entityName.setAttribute(DomAttr.ariaExpanded, String(!previewPrefs.collapsed));
         entity.dataset.previewCollapsed = String(previewPrefs.collapsed);
         placeQuickFields();
     }
-    entityName.setAttribute('aria-controls', previewSlot.id);
-    entityName.addEventListener('click', () => setPreviewCollapsed(!previewPrefs.collapsed));
+    entityName.setAttribute(DomAttr.ariaControls, previewSlot.id);
+    entityName.addEventListener(DomEvent.Click, () => setPreviewCollapsed(!previewPrefs.collapsed));
     // Card basics beside the card: the live Name, Card Type, Rarity, SP and MP fields move next to CP while the
     // preview is open in Properties, and go back to Card Basics otherwise. Moved, never cloned.
     const quickFields = QUICK_FIELD_IDS
@@ -479,17 +485,17 @@ export function initCardEditorDock(ctx)
     {
         rememberHome(node);
     }
-    const entityDetails = doc.createElement('div');
+    const entityDetails = doc.createElement(DomTag.Div);
     entityDetails.className = DockClass.EntityDetails;
-    const quick = doc.createElement('div');
+    const quick = doc.createElement(DomTag.Div);
     quick.className = DockClass.QuickFields;
     quick.hidden = true;
-    quick.setAttribute('role', 'group');
-    quick.setAttribute('aria-label', StudioText('editorDock.entity.basics'));
-    const contextFields = doc.createElement('div');
+    quick.setAttribute(DomAttr.role, 'group');
+    quick.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.entity.basics'));
+    const contextFields = doc.createElement(DomTag.Div);
     contextFields.className = DockClass.ContextFields;
     contextFields.hidden = true;
-    contextFields.setAttribute('role', 'group');
+    contextFields.setAttribute(DomAttr.role, 'group');
     const scoreSummary = previews.cards?.querySelector(DockSelector.ScoreSummary);
     if (scoreSummary)
     {
@@ -499,7 +505,7 @@ export function initCardEditorDock(ctx)
         entityName.append(scoreSummary);
     }
     // Card options: a vertical ellipsis at the top right of the fields. The composition root supplies the actions.
-    const cardMenuWrap = doc.createElement('div');
+    const cardMenuWrap = doc.createElement(DomTag.Div);
     cardMenuWrap.className = DockClass.CardMenuWrap;
     const cardMenuButton = button(
         StudioText('editorDock.entity.menuIcon'),
@@ -507,15 +513,15 @@ export function initCardEditorDock(ctx)
         DockClass.CardMenuButton,
     );
     cardMenuButton.id = DockId.CardMenuButton;
-    cardMenuButton.setAttribute('aria-label', StudioText('editorDock.entity.menuLabel'));
-    cardMenuButton.setAttribute('aria-haspopup', 'menu');
-    cardMenuButton.setAttribute('aria-expanded', 'false');
-    cardMenuButton.setAttribute('aria-controls', DockId.CardMenu);
-    const cardMenu = doc.createElement('div');
+    cardMenuButton.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.entity.menuLabel'));
+    cardMenuButton.setAttribute(DomAttr.ariaHasPopup, 'menu');
+    cardMenuButton.setAttribute(DomAttr.ariaExpanded, 'false');
+    cardMenuButton.setAttribute(DomAttr.ariaControls, DockId.CardMenu);
+    const cardMenu = doc.createElement(DomTag.Div);
     cardMenu.id = DockId.CardMenu;
     cardMenu.className = DockClass.CardMenu;
-    cardMenu.setAttribute('role', 'menu');
-    cardMenu.setAttribute('aria-label', StudioText('editorDock.entity.menuLabel'));
+    cardMenu.setAttribute(DomAttr.role, 'menu');
+    cardMenu.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.entity.menuLabel'));
     cardMenu.hidden = true;
     cardMenuWrap.append(cardMenuButton, cardMenu);
     const menuItems = () => [...cardMenu.querySelectorAll(DockSelector.EnabledMenuItem)];
@@ -529,16 +535,16 @@ export function initCardEditorDock(ctx)
                 closeCardMenu(false);
                 ctx.onMoreProperties(selectedId('cards'));
             }, DockClass.MenuItem);
-            more.setAttribute('role', 'menuitem');
+            more.setAttribute(DomAttr.role, 'menuitem');
             cardMenu.append(more);
         }
         for (const action of ctx.getCardActions?.() || [])
         {
             if (action.separator)
             {
-                const line = doc.createElement('div');
+                const line = doc.createElement(DomTag.Div);
                 line.className = DockClass.MenuSeparator;
-                line.setAttribute('role', 'separator');
+                line.setAttribute(DomAttr.role, 'separator');
                 cardMenu.append(line);
                 continue;
             }
@@ -547,7 +553,7 @@ export function initCardEditorDock(ctx)
                 closeCardMenu(false);
                 action.run();
             }, DockClass.MenuItem);
-            item.setAttribute('role', 'menuitem');
+            item.setAttribute(DomAttr.role, 'menuitem');
             item.disabled = action.enabled === false;
             if (action.hint)
             {
@@ -556,7 +562,7 @@ export function initCardEditorDock(ctx)
             cardMenu.append(item);
         }
         cardMenu.hidden = false;
-        cardMenuButton.setAttribute('aria-expanded', 'true');
+        cardMenuButton.setAttribute(DomAttr.ariaExpanded, 'true');
         menuItems()[0]?.focus?.();
     }
     function closeCardMenu(returnFocus)
@@ -566,13 +572,13 @@ export function initCardEditorDock(ctx)
             return;
         }
         cardMenu.hidden = true;
-        cardMenuButton.setAttribute('aria-expanded', 'false');
+        cardMenuButton.setAttribute(DomAttr.ariaExpanded, 'false');
         if (returnFocus)
         {
             cardMenuButton.focus?.();
         }
     }
-    cardMenu.addEventListener('keydown', event =>
+    cardMenu.addEventListener(DomEvent.KeyDown, event =>
     {
         const items = menuItems(), at = items.indexOf(doc.activeElement);
         if (event.key === 'Escape')
@@ -595,7 +601,7 @@ export function initCardEditorDock(ctx)
             closeCardMenu(false);
         }
     });
-    doc.addEventListener('pointerdown', event =>
+    doc.addEventListener(DomEvent.PointerDown, event =>
     {
         if (!cardMenu.hidden && !cardMenuWrap.contains(event.target))
         {
@@ -631,7 +637,7 @@ export function initCardEditorDock(ctx)
         }
         contextFields.dataset.contextView = view;
         contextFields.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             viewEntry(view)?.contextLabel || StudioText('editorDock.contextFields.fallback'),
         );
         contextFields
@@ -642,7 +648,7 @@ export function initCardEditorDock(ctx)
             contextFields.replaceChildren();
         }
     }
-    const entityHead = doc.createElement('div');
+    const entityHead = doc.createElement(DomTag.Div);
     entityHead.className = DockClass.EntityHead;
     entityHead.append(entityHeading, select, cardMenuWrap);
     // When filters hide the active entity, one line says so and offers to clear them.
@@ -663,18 +669,18 @@ export function initCardEditorDock(ctx)
         scope,
         previewBody,
     );
-    const content = doc.createElement('div');
+    const content = doc.createElement(DomTag.Div);
     content.id = DockId.Content;
     const createSlot = id =>
     {
-        const slot = doc.createElement('div');
+        const slot = doc.createElement(DomTag.Div);
         slot.className = DockClass.View;
         slot.dataset.customizationView = id;
         content.append(slot);
         return slot;
     };
     const slots = Object.fromEntries(viewIds().map(id => [id, createSlot(id)]));
-    const empty = doc.createElement('p');
+    const empty = doc.createElement(DomTag.Paragraph);
     empty.id = DockId.Empty;
     empty.className = DockClass.Empty;
     empty.hidden = true;
@@ -713,10 +719,10 @@ export function initCardEditorDock(ctx)
             attached.add(node);
         }
     }
-    const viewTabs = doc.createElement('div');
+    const viewTabs = doc.createElement(DomTag.Div);
     viewTabs.className = 'customization-view-tabs';
-    viewTabs.setAttribute('role', 'tablist');
-    viewTabs.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
+    viewTabs.setAttribute(DomAttr.role, 'tablist');
+    viewTabs.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.pane.viewLabel'));
     const viewTabButtons = new Map();
     const viewTab = entry =>
     {
@@ -726,7 +732,7 @@ export function initCardEditorDock(ctx)
             's-btn s-btn-sm customization-view-tab',
         );
         tabButton.dataset.viewTab = entry.id;
-        tabButton.setAttribute('role', 'tab');
+        tabButton.setAttribute(DomAttr.role, 'tab');
         viewTabButtons.set(entry.id, tabButton);
         return tabButton;
     };
@@ -754,7 +760,7 @@ export function initCardEditorDock(ctx)
     );
     backToDeck.id = DockId.BackToDeck;
     backToDeck.hidden = true;
-    const actionStrip = doc.createElement('div');
+    const actionStrip = doc.createElement(DomTag.Div);
     actionStrip.id = paneTable.strip.id;
     actionStrip.className = paneTable.strip.class;
     toolbar.append(
@@ -775,7 +781,7 @@ export function initCardEditorDock(ctx)
         }
     }
     // The Weights toolbar sits here, directly under the header row, while that view is shown.
-    const viewToolbar = doc.createElement('div');
+    const viewToolbar = doc.createElement(DomTag.Div);
     viewToolbar.id = paneTable.viewToolbar.id;
     viewToolbar.className = paneTable.viewToolbar.class;
     viewToolbar.hidden = true;
@@ -844,7 +850,7 @@ export function initCardEditorDock(ctx)
                 toggle();
             });
             node.id = key === 'cards' ? DockId.CardGalleryToggle : DockId.ItemGalleryToggle;
-            node.setAttribute('aria-controls', DockId.Pane);
+            node.setAttribute(DomAttr.ariaControls, DockId.Pane);
             row.append(node);
             toggles.push(node);
         }
@@ -868,7 +874,7 @@ export function initCardEditorDock(ctx)
             : DockId.ItemNarrowNav;
         nav.className = DockClass.NarrowNav;
         nav.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             key === 'cards'
                 ? StudioText('editorDock.narrow.cardWorkspace')
                 : StudioText('editorDock.narrow.itemWorkspace'),
@@ -881,23 +887,23 @@ export function initCardEditorDock(ctx)
         library.dataset.narrowPanel = 'library';
         const editor = button('', () => showEditor(key), DockClass.NavEditor);
         editor.dataset.narrowPanel = 'editor';
-        editor.setAttribute('aria-controls', DockId.Pane);
+        editor.setAttribute(DomAttr.ariaControls, DockId.Pane);
         nav.append(library, editor);
         layout.prepend(nav);
         navs.push({ key, library, editor });
     }
 
-    const dialog = doc.createElement('dialog');
+    const dialog = doc.createElement(DomTag.Dialog);
     dialog.id = DockId.Modal;
     dialog.className = DockClass.Modal;
-    dialog.setAttribute('aria-labelledby', DockId.ModalTitle);
-    const head = doc.createElement('header');
+    dialog.setAttribute(DomAttr.ariaLabelledBy, DockId.ModalTitle);
+    const head = doc.createElement(DomTag.Header);
     head.className = DockClass.ModalHead;
     const title = doc.createElement('h2');
     title.id = DockId.ModalTitle;
-    const titleBar = doc.createElement('div');
+    const titleBar = doc.createElement(DomTag.Div);
     titleBar.className = paneTable.modalHead.titleBarClass;
-    const actions = doc.createElement('div');
+    const actions = doc.createElement(DomTag.Div);
     actions.className = DockClass.ModalActions;
     const actOnSelection = (cardAction, itemAction) => () =>
     {
@@ -910,7 +916,7 @@ export function initCardEditorDock(ctx)
     {
         const node = button(glyph, action, className);
         node.title = word;
-        node.setAttribute('aria-label', word);
+        node.setAttribute(DomAttr.ariaLabel, word);
         return node;
     };
     const rename = iconButton(
@@ -945,7 +951,7 @@ export function initCardEditorDock(ctx)
     head.append(titleBar, actions);
     // The floating editor moves by its title bar.
     let dialogDrag = null;
-    head.addEventListener('pointerdown', event =>
+    head.addEventListener(DomEvent.PointerDown, event =>
     {
         if (event.target.closest?.(DockSelector.DragExempt))
         {
@@ -956,7 +962,7 @@ export function initCardEditorDock(ctx)
         head.setPointerCapture?.(event.pointerId);
         head.classList.add(DockClass.Dragging);
     });
-    head.addEventListener('pointermove', event =>
+    head.addEventListener(DomEvent.PointerMove, event =>
     {
         if (!dialogDrag)
         {
@@ -981,9 +987,9 @@ export function initCardEditorDock(ctx)
         dialogDrag = null;
         head.classList.remove(DockClass.Dragging);
     };
-    head.addEventListener('pointerup', endDialogDrag);
+    head.addEventListener(DomEvent.PointerUp, endDialogDrag);
     head.addEventListener('pointercancel', endDialogDrag);
-    const modalBody = doc.createElement('div');
+    const modalBody = doc.createElement(DomTag.Div);
     modalBody.className = DockClass.ModalBody;
     dialog.append(head, modalBody);
     doc.body.append(dialog);
@@ -1033,8 +1039,8 @@ export function initCardEditorDock(ctx)
         doc.body.classList.toggle(DockClass.PanelEditor, editing);
         for (const nav of navs)
         {
-            nav.library.setAttribute('aria-pressed', String(!editing));
-            nav.editor.setAttribute('aria-pressed', String(editing));
+            nav.library.setAttribute(DomAttr.ariaPressed, String(!editing));
+            nav.editor.setAttribute(DomAttr.ariaPressed, String(editing));
         }
     }
     function setPanel(value)
@@ -1328,14 +1334,14 @@ export function initCardEditorDock(ctx)
             edit(id, kind);
         }, DockClass.EditButton);
         node.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             StudioText('editorDock.editButton.label', { name: def.name || nounFor(kind) }),
         );
-        const pill = doc.createElement('span');
+        const pill = doc.createElement(DomTag.Span);
         pill.className = DockClass.EditPill;
         const pencil = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
         pencil.setAttribute('viewBox', '0 0 24 24');
-        pencil.setAttribute('aria-hidden', 'true');
+        pencil.setAttribute(DomAttr.ariaHidden, 'true');
         pencil.setAttribute('focusable', 'false');
         const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', 'M4 16 3 21 8 20 20 8 16 4 4 16ZM14 6 18 10');
@@ -1344,11 +1350,11 @@ export function initCardEditorDock(ctx)
         path.setAttribute('stroke-width', '1.8');
         path.setAttribute('stroke-linejoin', 'round');
         pencil.append(path);
-        const text = doc.createElement('span');
+        const text = doc.createElement(DomTag.Span);
         text.textContent = StudioText('editorDock.editButton.text');
         pill.append(pencil, text);
         node.append(pill);
-        node.addEventListener('keydown', event => event.stopPropagation());
+        node.addEventListener(DomEvent.KeyDown, event => event.stopPropagation());
         stage.append(node);
     }
     function renderEntity()
@@ -1359,7 +1365,7 @@ export function initCardEditorDock(ctx)
             ? selectedName() || selectedId(context)
             : StudioText('editorDock.entity.noneName');
         entity.setAttribute(
-            'aria-label',
+            DomAttr.ariaLabel,
             context === 'items'
                 ? StudioText('editorDock.entity.activeItem')
                 : StudioText('editorDock.entity.activeCard'),
@@ -1472,17 +1478,17 @@ export function initCardEditorDock(ctx)
         for (const node of toggles)
         {
             node.textContent = toggleText(node === paneToggle, docked);
-            node.setAttribute('aria-pressed', String(docked));
+            node.setAttribute(DomAttr.ariaPressed, String(docked));
         }
         paintPaneToggle(paneToggle, docked);
     }
-    select.addEventListener('change', () => setView(select.value));
-    dialog.addEventListener('cancel', event =>
+    select.addEventListener(DomEvent.Change, () => setView(select.value));
+    dialog.addEventListener(DomEvent.Cancel, event =>
     {
         event.preventDefault();
         close();
     });
-    dialog.addEventListener('close', () =>
+    dialog.addEventListener(DomEvent.Close, () =>
     {
         dialog.style.removeProperty('margin');
         dialog.style.removeProperty('left');
@@ -1491,7 +1497,7 @@ export function initCardEditorDock(ctx)
         doc.body.classList.remove(DockClass.ModalOpen);
         focusReturn();
     });
-    dialog.addEventListener('click', event =>
+    dialog.addEventListener(DomEvent.Click, event =>
     {
         if (event.target === dialog)
         {
@@ -1547,14 +1553,14 @@ export function initCardEditorDock(ctx)
         }
         let dragging = false;
         resizer.tabIndex = 0;
-        resizer.setAttribute('aria-label', StudioText('editorDock.resizer.label'));
-        resizer.setAttribute('role', 'separator');
+        resizer.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.resizer.label'));
+        resizer.setAttribute(DomAttr.role, 'separator');
         resizer.setAttribute('aria-orientation', 'vertical');
         resizer.setAttribute('aria-valuemin', String(MIN_WIDTH));
         resizer.setAttribute('aria-valuemax', String(MAX_WIDTH));
         resizer.title = StudioText('editorDock.resizer.title', { min: MIN_WIDTH, max: MAX_WIDTH });
-        resizer.setAttribute('aria-controls', DockId.Pane);
-        resizer.addEventListener('pointerdown', event =>
+        resizer.setAttribute(DomAttr.ariaControls, DockId.Pane);
+        resizer.addEventListener(DomEvent.PointerDown, event =>
         {
             if (!docked)
             {
@@ -1566,7 +1572,7 @@ export function initCardEditorDock(ctx)
             event.preventDefault();
             resizer.focus?.({ preventScroll: true });
         });
-        resizer.addEventListener('pointermove', event =>
+        resizer.addEventListener(DomEvent.PointerMove, event =>
         {
             if (!dragging)
             {
@@ -1582,7 +1588,7 @@ export function initCardEditorDock(ctx)
             dragging = false;
             resizer.classList.remove(DockClass.Dragging);
         };
-        resizer.addEventListener('pointerup', stop);
+        resizer.addEventListener(DomEvent.PointerUp, stop);
         resizer.addEventListener('pointercancel', stop);
         // The pane sits right of the separator: ArrowLeft widens it, Home and End jump to the limits.
         const keyWidths = {
@@ -1591,7 +1597,7 @@ export function initCardEditorDock(ctx)
             Home: () => MIN_WIDTH,
             End: () => MAX_WIDTH,
         };
-        resizer.addEventListener('keydown', event =>
+        resizer.addEventListener(DomEvent.KeyDown, event =>
         {
             if (!docked || !keyWidths[event.key])
             {

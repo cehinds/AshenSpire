@@ -3,6 +3,7 @@
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ChangeList } from './changeList.js';
 import { Button, El, TextInput } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 export class ShipPanel
 {
@@ -39,9 +40,9 @@ export class ShipPanel
             () => this.Ship(),
             this.text.shipTitle,
         );
-        this.status = El('div', { className: this.classes.status });
-        this.log = El('div', { className: this.classes.log });
-        this.link = El('a', {
+        this.status = El(DomTag.Div, { className: this.classes.status });
+        this.log = El(DomTag.Div, { className: this.classes.log });
+        this.link = El(DomTag.Anchor, {
             className: this.classes.link,
             attributes: {
                 target: this.ui.linkTarget,
@@ -49,11 +50,11 @@ export class ShipPanel
             },
         });
         this.link.hidden = true;
-        const shipBar = El('div', { className: this.classes.shipBar }, [
+        const shipBar = El(DomTag.Div, { className: this.classes.shipBar }, [
             this.title,
             this.shipButton,
         ]);
-        return El('div', { className: this.classes.panel }, [
+        return El(DomTag.Div, { className: this.classes.panel }, [
             this.changeList.element,
             shipBar,
             this.status,
@@ -117,7 +118,7 @@ export class ShipPanel
 
     AppendLines(lines)
     {
-        const shown = lines.map((line) => El('div', {
+        const shown = lines.map((line) => El(DomTag.Div, {
             className: this.LineClass(line),
             text: line,
         }));

@@ -3,6 +3,7 @@
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ListTemplateValues } from './listValues.js';
+import { DomTag, DomAttr } from '../studio/kit/dom.js';
 
 const OPTION_ROLE = 'option';
 const BLANK_MISSING = {
@@ -93,7 +94,7 @@ export class EntryList
 
     Chevron(isOpen)
     {
-        return El('span', {
+        return El(DomTag.Span, {
             className: CHEVRON_CLASS,
             text: isOpen
                 ? CHEVRON_OPEN
@@ -108,10 +109,16 @@ export class EntryList
     {
         const detail = this.Fill(this.section.listDetail, entry);
         const chevron = this.Chevron(isOpen);
-        const name = El('span', { className: this.classes.entryName, text: entry.Label() });
-        const value = El('span', { className: this.classes.entryValue, text: this.Value(entry) });
+        const name = El(DomTag.Span, { className: this.classes.entryName, text: entry.Label() });
+        const value = El(
+            DomTag.Span,
+            {
+                className: this.classes.entryValue,
+                text: this.Value(entry),
+            },
+        );
         const header = El(
-            'div',
+            DomTag.Div,
             {
                 className: this.classes.entry,
                 title: detail || entry.key,
@@ -153,12 +160,12 @@ export class EntryList
     {
         const isOpen = entry === selected;
         const headerParts = this.Header(entry, isOpen);
-        const body = El('div', {
+        const body = El(DomTag.Div, {
             className: BODY_CLASS,
         });
         body.hidden = !isOpen;
         const card = El(
-            'div',
+            DomTag.Div,
             {
                 className: CARD_CLASS,
             },
@@ -216,7 +223,7 @@ export class EntryList
             const isOpen = entry === selected;
             parts.card.classList.toggle(CARD_OPEN_CLASS, isOpen);
             parts.header.classList.toggle(this.classes.selected, isOpen);
-            parts.header.setAttribute('aria-expanded', String(isOpen));
+            parts.header.setAttribute(DomAttr.ariaExpanded, String(isOpen));
             parts.chevron.textContent = isOpen
                 ? CHEVRON_OPEN
                 : CHEVRON_CLOSED;

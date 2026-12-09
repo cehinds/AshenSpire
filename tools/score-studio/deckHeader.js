@@ -3,6 +3,11 @@
 import headerTable from './deckHeader.json' with { type: 'json' };
 import { deckCatalogOptions } from './deckCatalog.js';
 import { StudioText } from './studioText.js';
+import {
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 const {
     ids,
@@ -31,9 +36,6 @@ const Tag = Object.freeze({
     input: 'input',
     span: 'span',
 });
-const CHECKBOX_TYPE = 'checkbox';
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
 
 function renderNode(documentRef, tag, className = '')
 {
@@ -78,11 +80,11 @@ export class DeckHeader
             ids.save,
             `${classes.button} ${classes.save}`,
         );
-        this.#saveButton.addEventListener(CLICK_EVENT, () => this.#run());
+        this.#saveButton.addEventListener(DomEvent.Click, () => this.#run());
         this.#testButton = renderButton(this.#document, ids.test, classes.button);
         this.#testButton.textContent = StudioText(TextKey.test);
         this.#testButton.title = StudioText(TextKey.testTip);
-        this.#testButton.addEventListener(CLICK_EVENT, () => this.#ctx.testDeck(this.#deckId));
+        this.#testButton.addEventListener(DomEvent.Click, () => this.#ctx.testDeck(this.#deckId));
         row.append(this.#saveButton, this.#testButton);
         return row;
     }
@@ -93,14 +95,14 @@ export class DeckHeader
         this.#classSelect = renderNode(this.#document, Tag.select, classes.field);
         this.#classSelect.id = ids.class;
         this.#classSelect.title = StudioText(TextKey.classLabel);
-        this.#classSelect.setAttribute('aria-label', StudioText(TextKey.classLabel));
-        this.#classSelect.addEventListener(CHANGE_EVENT, () => this.#assignClass());
+        this.#classSelect.setAttribute(DomAttr.ariaLabel, StudioText(TextKey.classLabel));
+        this.#classSelect.addEventListener(DomEvent.Change, () => this.#assignClass());
         const activeLabel = renderNode(this.#document, Tag.label, classes.field);
         activeLabel.title = StudioText(TextKey.activeTip);
         this.#activeBox = this.#document.createElement(Tag.input);
-        this.#activeBox.type = CHECKBOX_TYPE;
+        this.#activeBox.type = InputType.checkbox;
         this.#activeBox.id = ids.active;
-        this.#activeBox.addEventListener(CHANGE_EVENT, () => this.#setActive());
+        this.#activeBox.addEventListener(DomEvent.Change, () => this.#setActive());
         const text = this.#document.createElement(Tag.span);
         text.textContent = StudioText(TextKey.active);
         activeLabel.append(this.#activeBox, text);

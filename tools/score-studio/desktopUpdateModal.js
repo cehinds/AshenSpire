@@ -14,6 +14,7 @@ import {
     UpdateView,
 } from './desktopUpdateModel.js';
 import { CreateButton, CreateElement, DialogClass, FailureMessage } from './desktopDialogs.js';
+import { DomTag, DomEvent } from './studio/kit/dom.js';
 
 const config = uiConfig.update;
 const PRIMARY_ACTIONS = Object.freeze(
@@ -40,11 +41,11 @@ const DATA_STATUS = 'data-status';
 
 function renderStages(state)
 {
-    const list = CreateElement('ul', CssClass.stages);
+    const list = CreateElement(DomTag.UnorderedList, CssClass.stages);
     list.id = config.stagesId;
     for (const row of StageRows(state))
     {
-        const item = CreateElement('li', CssClass.stage, row.label);
+        const item = CreateElement(DomTag.ListItem, CssClass.stage, row.label);
         item.classList.add(`${CssClass.stageStatusPrefix}${row.status}`);
         item.setAttribute(DATA_STAGE, row.id);
         item.setAttribute(DATA_STATUS, row.status);
@@ -65,9 +66,9 @@ function renderBar(state)
 
 function renderLines(lines)
 {
-    const box = CreateElement('div', CssClass.lines);
+    const box = CreateElement(DomTag.Div, CssClass.lines);
     box.id = config.statusId;
-    lines.forEach((line) => box.append(CreateElement('p', '', line)));
+    lines.forEach((line) => box.append(CreateElement(DomTag.Paragraph, '', line)));
     return box;
 }
 
@@ -82,10 +83,10 @@ export function CreateUpdateModal({ adapter, toast })
     let unsubscribe = () => undefined;
     // Each opening is a session; a check that resolves after its dialog closed is dropped.
     let session = 0;
-    const dialog = CreateElement('dialog', `${DialogClass.modal} ${CssClass.panel}`);
+    const dialog = CreateElement(DomTag.Dialog, `${DialogClass.modal} ${CssClass.panel}`);
     dialog.id = config.dialogId;
     // A running update cannot be dismissed with Escape.
-    dialog.addEventListener('cancel', (event) =>
+    dialog.addEventListener(DomEvent.Cancel, (event) =>
     {
         if (state.phase === Phase.progress)
         {
@@ -115,14 +116,14 @@ export function CreateUpdateModal({ adapter, toast })
     function render()
     {
         const view = UpdateView(state, info);
-        const heading = document.createElement('h3');
+        const heading = document.createElement(DomTag.Heading3);
         heading.textContent = view.heading;
         const parts = [heading, renderLines(view.lines)];
         if (state.phase === Phase.progress || state.phase === Phase.ready)
         {
             parts.push(renderBar(state), renderStages(state));
         }
-        const actions = CreateElement('div', DialogClass.actions);
+        const actions = CreateElement(DomTag.Div, DialogClass.actions);
         actions.append(...view.actions.map(actionButton));
         dialog.replaceChildren(...parts, actions);
     }
@@ -233,7 +234,7 @@ export function CreateUpdateModal({ adapter, toast })
         dispatch({ type: EventType.checked, result });
     }
 
-    dialog.addEventListener('close', () =>
+    dialog.addEventListener(DomEvent.Close, () =>
     {
         session += 1;
         unsubscribe();

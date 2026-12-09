@@ -1,6 +1,7 @@
 // A small popup menu for a deck tile. Entries are { label, run, danger, checked, children }; a
 // parent entry opens its children inline under it, so the menu works on a phone too.
 import menuTable from './deckTileMenu.json' with { type: 'json' };
+import { DomAttr } from './studio/kit/dom.js';
 
 const {
     classes,
@@ -20,8 +21,6 @@ const Key = Object.freeze({
     down: 'ArrowDown',
     up: 'ArrowUp',
 });
-const ROLE_ATTRIBUTE = 'role';
-const ARIA_EXPANDED = 'aria-expanded';
 const GAP_PX = 2;
 const EDGE_PX = 4;
 let openPopup = null;
@@ -32,7 +31,7 @@ function button(documentRef, label, className)
     const node = documentRef.createElement(ElementTag.button);
     node.type = ElementTag.button;
     node.className = className;
-    node.setAttribute(ROLE_ATTRIBUTE, role.item);
+    node.setAttribute(DomAttr.role, role.item);
     node.textContent = label;
     return node;
 }
@@ -70,11 +69,11 @@ function renderEntry(documentRef, entry, close)
     sub.className = classes.sub;
     sub.hidden = true;
     sub.append(...entry.children.map(child => renderEntry(documentRef, child, close)).flat());
-    item.setAttribute(ARIA_EXPANDED, String(false));
+    item.setAttribute(DomAttr.ariaExpanded, String(false));
     item.addEventListener(DomEvent.click, () =>
     {
         sub.hidden = !sub.hidden;
-        item.setAttribute(ARIA_EXPANDED, String(!sub.hidden));
+        item.setAttribute(DomAttr.ariaExpanded, String(!sub.hidden));
         item.classList.toggle(classes.expanded, !sub.hidden);
     });
     return [item, sub];
@@ -118,7 +117,7 @@ export function OpenDeckTileMenu(documentRef, anchor, entries)
     CloseDeckTileMenu();
     const popup = documentRef.createElement(ElementTag.div);
     popup.className = classes.popup;
-    popup.setAttribute(ROLE_ATTRIBUTE, role.menu);
+    popup.setAttribute(DomAttr.role, role.menu);
     const nodes = entries.map(entry => renderEntry(documentRef, entry, CloseDeckTileMenu));
     popup.append(...nodes.flat());
     documentRef.body.append(popup);

@@ -2,7 +2,7 @@
 // and words come from the entry (its `values` and its `fields` hints), never from code.
 import { El } from '../dom.js';
 import { GetFieldValue, SetFieldValue } from '../fieldPaths.js';
-import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
+import { FieldRenderer } from '../fieldRenderer.js';
 import { ChildPath } from '../formKit/fieldProblems.js';
 import {
     BlankValue,
@@ -10,6 +10,7 @@ import {
     PartLines,
     ValueLines,
 } from './featureForm.js';
+import { DomTag, DomAttr } from '../../studio/kit/dom.js';
 
 const UNIMPLEMENTED_LINES = 'FeatureLinesRenderer.Lines';
 
@@ -31,7 +32,7 @@ export class FeatureLinesRenderer extends FieldRenderer
         {
             return this.Line(spec, container, context);
         });
-        return El('div', { className: classes.lines }, lines);
+        return El(DomTag.Div, { className: classes.lines }, lines);
     }
 
     LineField(spec)
@@ -63,17 +64,17 @@ export class FeatureLinesRenderer extends FieldRenderer
         };
         const lineField = this.LineField(spec);
         const control = this.registry[spec.type].Control(lineField, spec.value, lineContext);
-        control.setAttribute(ARIA_LABEL, spec.label);
+        control.setAttribute(DomAttr.ariaLabel, spec.label);
         context.slots.Add({
             path: lineContext.path,
             control,
         });
-        const label = El('span', { className: classes.lineLabel, text: spec.label });
+        const label = El(DomTag.Span, { className: classes.lineLabel, text: spec.label });
         const children = [
             label,
             control,
         ];
-        return El('div', { className: classes.line, title: spec.hint }, children);
+        return El(DomTag.Div, { className: classes.line, title: spec.hint }, children);
     }
 }
 

@@ -1,15 +1,15 @@
 import { Button, CreateElement } from './dom.js';
 import { SetFieldValue } from './fieldPaths.js';
-import {
-    ARIA_LABEL,
-    FieldRenderer,
-    NUMBER_TYPE,
-} from './fieldRenderer.js';
+import { FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
+import {
+    DomTag,
+    InputType,
+    DomAttr,
+} from '../studio/kit/dom.js';
 
 const JSON_ACCEPT = '.json,application/json';
-const FILE_INPUT_TYPE = 'file';
 const CARDS_ARRAY_KEY = 'cards';
 const CARD_ID_KEY = 'id';
 
@@ -45,9 +45,9 @@ function createListLoadButton(
         listNotArray,
         loadJsonError,
     } = renderer.ui.text;
-    const fileInput = CreateElement('input', {
+    const fileInput = CreateElement(DomTag.Input, {
         attributes: {
-            type: FILE_INPUT_TYPE,
+            type: InputType.file,
             accept: JSON_ACCEPT,
             hidden: '',
         },
@@ -89,7 +89,7 @@ function createListLoadButton(
         listLoadJsonTitle,
     );
     return CreateElement(
-        'span',
+        DomTag.Span,
         {},
         [
             loadButton,
@@ -364,7 +364,7 @@ export class ObjectsRenderer extends FieldRenderer
             subContext,
         );
         control.title = subField.label;
-        control.setAttribute(ARIA_LABEL, subField.label);
+        control.setAttribute(DomAttr.ariaLabel, subField.label);
         context.slots.Add({
             path: subContext.path,
             control,

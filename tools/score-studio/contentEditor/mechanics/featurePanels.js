@@ -23,6 +23,7 @@ import {
     NewIdProblem,
 } from './featurePanelData.js';
 import { SavesPanel } from './savesPanel.js';
+import { DomTag } from '../../studio/kit/dom.js';
 
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
@@ -109,7 +110,7 @@ export class FeaturePanels
     // The empty panel host for the drawn form; Update fills it after every change.
     Render()
     {
-        this.host = El('div', { className: this.classes.panels });
+        this.host = El(DomTag.Div, { className: this.classes.panels });
         return this.host;
     }
 
@@ -150,13 +151,13 @@ export class FeaturePanels
         hint = EMPTY_TEXT,
     )
     {
-        const title = El('div', {
+        const title = El(DomTag.Div, {
             className: this.classes.panelTitle,
             text: titleText,
             title: hint,
         });
         return El(
-            'div',
+            DomTag.Div,
             { className: this.classes.panel },
             [
                 title,
@@ -175,7 +176,7 @@ export class FeaturePanels
             this.classes.panelLine,
             className,
         ];
-        return El('div', {
+        return El(DomTag.Div, {
             className: classNames.filter(Boolean).join(' '),
             text,
             title,
@@ -191,11 +192,11 @@ export class FeaturePanels
     {
         const valueText = asText(value);
         const children = [
-            El('span', { text: label }),
-            El('span', { className: this.classes.lineValue, text: valueText }),
+            El(DomTag.Span, { text: label }),
+            El(DomTag.Span, { className: this.classes.lineValue, text: valueText }),
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: this.classes.panelLine, title: hover },
             children,
         );
@@ -293,10 +294,10 @@ export class FeaturePanels
                 () => this.Remove(entry, feature).catch((error) => this.Say(error.message)),
                 this.Words('removeButtonTitle'),
             ),
-            El('span', { className: this.classes.message, text: this.message }),
+            El(DomTag.Span, { className: this.classes.message, text: this.message }),
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: this.classes.actions },
             children,
         );
@@ -308,7 +309,7 @@ export class FeaturePanels
         const names = Object.keys(templates).filter((name) => typeof templates[name] === 'object');
         const options = names.map((name) => Option(name, name));
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.ui.classes.control,
                 title: this.Words('templateTitle'),

@@ -3,6 +3,7 @@ import tileTable from './deckTiles.json' with { type: 'json' };
 import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { CopiesOf } from './deckCopies.js';
 import { StudioText } from './studioText.js';
+import { DomAttr } from './studio/kit/dom.js';
 
 const {
     classes,
@@ -19,7 +20,6 @@ const ElementTag = Object.freeze({
     span: 'span',
 });
 const PERCENT = 100;
-const ARIA_HASPOPUP = 'aria-haspopup';
 const MENU_POPUP = 'menu';
 
 function element(documentRef, tag, className, text = '')
@@ -105,8 +105,8 @@ export function RenderTileMenuButton(documentRef, name)
         { name },
     );
     button.title = label;
-    button.setAttribute('aria-label', label);
-    button.setAttribute(ARIA_HASPOPUP, MENU_POPUP);
+    button.setAttribute(DomAttr.ariaLabel, label);
+    button.setAttribute(DomAttr.ariaHasPopup, MENU_POPUP);
     return button;
 }
 

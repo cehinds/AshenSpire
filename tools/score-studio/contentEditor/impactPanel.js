@@ -4,6 +4,7 @@ import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
 import { ImpactSources } from './impactSources.js';
 import { ImpactBody, ImpactSummary } from './impactView.js';
+import { DomTag, DomEvent } from '../studio/kit/dom.js';
 
 const WORKER_OPTIONS = {
     type: 'module',
@@ -34,10 +35,10 @@ export class ImpactPanel
 
     Build()
     {
-        this.summary = El('summary', { className: this.classes.summary });
-        this.body = El('div', { className: this.classes.body });
-        const hint = El('div', { className: this.classes.hint, text: this.text.hint });
-        this.element = El('details', {
+        this.summary = El(DomTag.Summary, { className: this.classes.summary });
+        this.body = El(DomTag.Div, { className: this.classes.body });
+        const hint = El(DomTag.Div, { className: this.classes.hint, text: this.text.hint });
+        this.element = El(DomTag.Details, {
             className: this.classes.root,
         }, [
             this.summary,
@@ -52,8 +53,8 @@ export class ImpactPanel
         if (!this.worker)
         {
             this.worker = new Worker(this.workerUrl, WORKER_OPTIONS);
-            this.worker.addEventListener('message', (event) => this.OnMessage(event.data));
-            this.worker.addEventListener('error', (event) => this.OnWorkerError(event));
+            this.worker.addEventListener(DomEvent.Message, (event) => this.OnMessage(event.data));
+            this.worker.addEventListener(DomEvent.Error, (event) => this.OnWorkerError(event));
         }
         return this.worker;
     }

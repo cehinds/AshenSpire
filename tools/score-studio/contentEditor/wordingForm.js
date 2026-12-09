@@ -6,13 +6,14 @@ import { El } from './dom.js';
 import { TokenPicker } from './formKit/tokenInputs.js';
 import { RenderTokenPreview, TemplateTokens } from './tokenPreview.js';
 import { WORDING_FLAGS } from './wordingModel.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const SPELLCHECK_ON = 'true';
 const TEXT_ROWS = '1';
 
 function note(className, text)
 {
-    return El('div', { className, text });
+    return El(DomTag.Div, { className, text });
 }
 
 export class WordingForm
@@ -32,7 +33,7 @@ export class WordingForm
         this.view = view;
         this.onEdit = onEdit;
         this.blocks = config.forms.map((form) => this.Block(form));
-        this.code = El('div', { className: this.classes.formLine });
+        this.code = El(DomTag.Div, { className: this.classes.formLine });
     }
 
     // The head and body to put in the form pane.
@@ -40,7 +41,7 @@ export class WordingForm
     {
         const fields = this.blocks.map((block) => block.field);
         const body = El(
-            'div',
+            DomTag.Div,
             { className: `${this.ui.classes.formBody} ${this.classes.form}` },
             [
                 ...fields,
@@ -63,14 +64,14 @@ export class WordingForm
             ? FillTemplate(this.text.extends, { parent })
             : '';
         return El(
-            'div',
+            DomTag.Div,
             { className: classes.formHead },
             [
-                El('span', {
+                El(DomTag.Span, {
                     className: classes.formTitle,
                     text: id,
                 }),
-                El('span', {
+                El(DomTag.Span, {
                     className: classes.formKey,
                     text: extendsNote,
                 }),
@@ -81,10 +82,10 @@ export class WordingForm
     CodeField()
     {
         return El(
-            'div',
+            DomTag.Div,
             { className: this.ui.classes.field },
             [
-                El('span', {
+                El(DomTag.Span, {
                     className: this.classes.formLabel,
                     text: this.text.codeLabel,
                 }),
@@ -96,7 +97,7 @@ export class WordingForm
     TextBox(form)
     {
         const { table, id } = this.view;
-        const box = El('textarea', {
+        const box = El(DomTag.TextArea, {
             className: this.classes.text,
             attributes: {
                 rows: TEXT_ROWS,
@@ -136,7 +137,7 @@ export class WordingForm
             onInsert: () => this.onEdit(form.column, box.value),
         });
         return El(
-            'div',
+            DomTag.Div,
             { className: this.classes.editor },
             [
                 box,
@@ -148,22 +149,22 @@ export class WordingForm
     Block(form)
     {
         const box = this.TextBox(form);
-        const notes = El('div');
+        const notes = El(DomTag.Div);
         const line = El(
-            'div',
+            DomTag.Div,
             { className: this.classes.formLine },
             [
                 this.Editor(form, box),
                 notes,
             ],
         );
-        const label = El('span', {
+        const label = El(DomTag.Span, {
             className: this.classes.formLabel,
             text: form.label,
             title: form.hint,
         });
         const field = El(
-            'div',
+            DomTag.Div,
             { className: this.ui.classes.field },
             [
                 label,

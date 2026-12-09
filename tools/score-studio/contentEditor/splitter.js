@@ -1,6 +1,7 @@
 // The drag handle between the file list and the editor: width kept in this browser, within
 // the bounds in contentEditorUi.json; a double-click puts it back.
 import { El } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const POINTER_DOWN = 'pointerdown';
 const POINTER_MOVE = 'pointermove';
@@ -20,7 +21,7 @@ export class Splitter
         this.layout = layout;
         this.listPane = listPane;
         this.settings = ui.splitter;
-        this.element = El('div', {
+        this.element = El(DomTag.Div, {
             className: ui.classes.splitter,
             title: ui.text.splitterTip,
         });

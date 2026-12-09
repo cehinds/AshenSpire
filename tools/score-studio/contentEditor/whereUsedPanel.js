@@ -2,6 +2,7 @@
 // Words and class names come from whereUsed.json; clicking a use opens it when a section has it.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const OPTION_ROLE = 'option';
 const FOCUSABLE = '0';
@@ -42,8 +43,8 @@ export class WhereUsedPanel
         this.shownId = null;
         this.shownEntry = null;
         this.request = 0;
-        this.count = El('span', { className: this.classes.count });
-        this.rows = El('div', { className: this.classes.rows });
+        this.count = El(DomTag.Span, { className: this.classes.count });
+        this.rows = El(DomTag.Div, { className: this.classes.rows });
         const children = [
             this.Head(),
             this.rows,
@@ -57,13 +58,13 @@ export class WhereUsedPanel
 
     Head()
     {
-        const title = El('span', { className: this.classes.title, text: this.text.title });
+        const title = El(DomTag.Span, { className: this.classes.title, text: this.text.title });
         const options = {
             className: this.classes.head,
             title: this.text.titleTitle,
         };
         return El(
-            'div',
+            DomTag.Div,
             options,
             [
                 title,
@@ -124,7 +125,7 @@ export class WhereUsedPanel
     ShowMessage(message, count)
     {
         this.count.textContent = count;
-        this.rows.replaceChildren(El('div', { className: this.classes.empty, text: message }));
+        this.rows.replaceChildren(El(DomTag.Div, { className: this.classes.empty, text: message }));
     }
 
     ShowUses(uses)
@@ -183,11 +184,11 @@ export class WhereUsedPanel
     Row(use)
     {
         return El(
-            'div',
+            DomTag.Div,
             this.RowOptions(use),
             [
-                El('span', { className: this.classes.kind, text: use.kind }),
-                El('span', { className: this.classes.name, text: use.name }),
+                El(DomTag.Span, { className: this.classes.kind, text: use.kind }),
+                El(DomTag.Span, { className: this.classes.name, text: use.name }),
             ],
         );
     }

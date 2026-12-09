@@ -1,5 +1,10 @@
 // Small DOM helpers and the confirm modal shared by the desktop app's own dialogs.
 import { StudioText } from './studioText.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from './studio/kit/dom.js';
 
 const CssClass = Object.freeze(
     {
@@ -35,25 +40,25 @@ export function CreateButton(label, onClick, options = {})
     const classes = options.primary
         ? `${CssClass.button} ${CssClass.primary}`
         : CssClass.button;
-    const button = CreateElement('button', classes, label);
-    button.type = 'button';
+    const button = CreateElement(DomTag.Button, classes, label);
+    button.type = InputType.button;
     button.id = options.id ?? '';
     button.disabled = Boolean(options.disabled);
     button.title = options.title ?? '';
-    button.addEventListener('click', onClick);
+    button.addEventListener(DomEvent.Click, onClick);
     return button;
 }
 
 /** A select over {value, label, selected} options that calls onChange(value). */
 export function CreateSelect(id, options, onChange)
 {
-    const select = document.createElement('select');
+    const select = document.createElement(DomTag.Select);
     select.id = id;
     for (const option of options)
     {
         select.append(new Option(option.label, option.value, false, option.selected));
     }
-    select.addEventListener('change', () => onChange(select.value));
+    select.addEventListener(DomEvent.Change, () => onChange(select.value));
     return select;
 }
 
@@ -62,20 +67,24 @@ export function AskConfirm(question, yesLabel, cancelLabel)
 {
     return new Promise((resolve) =>
     {
-        const dialog = CreateElement('dialog', CssClass.modal);
+        const dialog = CreateElement(DomTag.Dialog, CssClass.modal);
         dialog.id = ElementId.confirm;
-        const form = document.createElement('form');
+        const form = document.createElement(DomTag.Form);
         form.method = DIALOG_FORM_METHOD;
-        const actions = CreateElement('div', CssClass.actions);
-        const cancel = CreateElement('button', CssClass.button, cancelLabel);
+        const actions = CreateElement(DomTag.Div, CssClass.actions);
+        const cancel = CreateElement(DomTag.Button, CssClass.button, cancelLabel);
         cancel.value = CANCEL_VALUE;
-        const yes = CreateElement('button', `${CssClass.button} ${CssClass.primary}`, yesLabel);
+        const yes = CreateElement(
+            DomTag.Button,
+            `${CssClass.button} ${CssClass.primary}`,
+            yesLabel,
+        );
         yes.value = CONFIRM_VALUE;
         yes.id = ElementId.confirmYes;
         actions.append(cancel, yes);
-        form.append(CreateElement('p', CssClass.question, question), actions);
+        form.append(CreateElement(DomTag.Paragraph, CssClass.question, question), actions);
         dialog.append(form);
-        dialog.addEventListener('close', () =>
+        dialog.addEventListener(DomEvent.Close, () =>
         {
             resolve(dialog.returnValue === CONFIRM_VALUE);
             dialog.remove();

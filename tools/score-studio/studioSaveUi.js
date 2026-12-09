@@ -27,6 +27,7 @@ import {
 import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 import { StudioText } from './studioText.js';
 import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
+import { DomTag } from './studio/kit/dom.js';
 
 export const StudioSaveMenuLabel = Object.freeze({
     Local: StudioText('toolsDialogs.studioSaveUi.menuLocal'),
@@ -40,7 +41,6 @@ const pillTextClass = Object.freeze({
     long: 'pill-long',
     short: 'pill-short',
 });
-const spanTag = 'span';
 const failedPillMs = 2500;
 // Saved cards are the game's cards, so only the art layers, decks and weights can differ from a
 // draft.
@@ -140,7 +140,7 @@ function arrayOr(value, fallback)
 
 function renderPillText(className, text)
 {
-    const span = document.createElement(spanTag);
+    const span = document.createElement(DomTag.Span);
     span.className = className;
     span.textContent = text;
     return span;

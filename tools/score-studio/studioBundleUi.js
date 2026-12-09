@@ -5,12 +5,14 @@ import { downloadJsonFile } from './studioToolsModal.js';
 import { ListLoadouts, MergeLoadouts } from './loadoutStore.js';
 import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 import { StudioText } from './studioText.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from './studio/kit/dom.js';
 
 const BUNDLE_FILE_NAME = 'ashenspire-studio-bundle.json';
 const FILE_ACCEPT = '.json,application/json';
-const FILE_INPUT_TYPE = 'file';
-const INPUT_TAG = 'input';
-const CHANGE_EVENT = 'change';
 const TEXT = 'toolsDialogs.toolsModal';
 const FIRST_FILE = 0;
 const NOT_FOUND = -1;
@@ -152,10 +154,10 @@ export function InitStudioBundleUi(ctx)
         /** Asks for a bundle file and merges it in. */
         Import()
         {
-            const input = document.createElement(INPUT_TAG);
-            input.type = FILE_INPUT_TYPE;
+            const input = document.createElement(DomTag.Input);
+            input.type = InputType.file;
             input.accept = FILE_ACCEPT;
-            input.addEventListener(CHANGE_EVENT, () => readChosenFile(input));
+            input.addEventListener(DomEvent.Change, () => readChosenFile(input));
             input.click();
         },
 
