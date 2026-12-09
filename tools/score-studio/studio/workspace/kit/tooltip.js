@@ -5,7 +5,7 @@
 // in the capture phase so it takes a title before the game's tooltip service adopts it, which
 // would show a second, differently placed tip.
 import tooltip from '../config/tooltip.json' with { type: 'json' };
-import { KeyName } from '../../kit/dom.js';
+import { KeyName, DomEvent } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { PlaceBesideMenu, PlaceTip } from './tooltipPlace.js';
 
@@ -244,12 +244,12 @@ export function InstallTooltip()
     }
     state.installed = true;
     window.addEventListener(events.pointerOver, onPointerOver, true);
-    window.addEventListener(events.focusIn, onFocusIn, true);
+    window.addEventListener(DomEvent.FocusIn, onFocusIn, true);
     document.addEventListener(events.pointerOut, onPointerOut);
     document.addEventListener(events.focusOut, endTip);
-    document.addEventListener(events.pointerDown, endTip, true);
-    document.addEventListener(events.scroll, endTip, true);
-    document.addEventListener(events.wheel, endTip, true);
-    document.addEventListener(events.keyDown, onKeyDown, true);
+    document.addEventListener(DomEvent.PointerDown, endTip, true);
+    document.addEventListener(DomEvent.Scroll, endTip, true);
+    document.addEventListener(DomEvent.Wheel, endTip, true);
+    document.addEventListener(DomEvent.KeyDown, onKeyDown, true);
     return true;
 }
