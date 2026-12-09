@@ -4015,7 +4015,8 @@
         "on every shipped card the default rail is the old icon list, deduped and ordered": true,
         "a merged icon keeps the tooltip of every tag it stands for": true,
         "rail rule: ${railCase.name}": true,
-        "a template holds only overrides: resolving it changes just those keys": true
+        "a template holds only overrides: resolving it changes just those keys": true,
+        "Wave / AOE cards carry a dedicated AOE icon on the card rail": true
       }
     },
     "tests/card-icons-studio-model.test.mjs": {
@@ -4201,7 +4202,10 @@
         "card pool plan: counts match the totals exactly; per-school counts win over total": true,
         "card pool plan: every planned card lands on its target and the plan is deterministic by seed": true,
         "card pool plan: schools go only to magic and hybrid cards; extra school counts turn martial cards magic": true,
-        "card pool plan: SP and MP percentages stay exact on low-rank mixed pools without raising costs": true
+        "card pool plan: SP and MP percentages stay exact on low-rank mixed pools without raising costs": true,
+        "card pool plan: maxSameName and avoidCostDuplicates prevent duplicate names and cost-only clones": true,
+        "card naming conventions support elementFirst, descriptive, costTier, and custom templates": true,
+        "cardPoolForm renders and round-trips naming convention and duplicate limits": true
       }
     },
     "tests/card-pool-tag-rules.test.mjs": {
@@ -17150,6 +17154,7 @@
         "generic physical Skills use the approved static object while spells and specialized utilities retain their objects": true,
         "physical weapon actions select spear for Reach and bow for Ranged before Reach": true,
         "weapon range participates in semantic caching while defensive, utility and magical icons stay fixed": true,
+        "Touch spells use element-colored ethereal sword, ranged spells use scepter projectile, and magic block uses element-colored ethereal shield": true,
         "magical Counter preserves the physical shield and hammer geometry beneath magical colors and cues": true,
         "element background takes precedence over magic and physical defaults, never status": true,
         "physical and magical procedural counters paint the hammer in front of the shield at every rank": true,

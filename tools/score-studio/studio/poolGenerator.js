@@ -4,8 +4,14 @@
 import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 import { contentBundle } from '../../../src/content/index.js';
 import { RankName } from '../../../src/model/combatPower.js';
-import { MeasurePoolShape, PlanCardPool } from '../../../src/model/cardPoolPlan.js';
+import {
+    CardMechanicalSignature,
+    MeasurePoolShape,
+    NormalizedCardName,
+    PlanCardPool,
+} from '../../../src/model/cardPoolPlan.js';
 import { GenerateCard } from '../../../src/model/cardGenerator.js';
+import { NamingScoring } from './naming.js';
 import {
     NormaliseSettings,
     ReadPoolForm,
@@ -89,10 +95,32 @@ function poolFormContext()
     };
 }
 
-function generationContext(ctx = poolFormContext())
+function scoringWithNaming(settings)
+{
+    const baseScoring = NamingScoring(state.scoring);
+    const convention = settings?.namingConvention || generatorTable.defaultNamingConvention;
+    const template = settings?.namingTemplate || generatorTable.emptyString;
+    const naming = Clone(baseScoring[generatorTable.namingKey]);
+    const cardNaming = naming[generatorTable.cardKey];
+    cardNaming[generatorTable.conventionKey] = convention;
+    if (convention === generatorTable.customNamingConvention && template)
+    {
+        cardNaming[generatorTable.templateKey] = template;
+    }
+    else
+    {
+        delete cardNaming[generatorTable.templateKey];
+    }
+    return {
+        ...baseScoring,
+        [generatorTable.namingKey]: naming,
+    };
+}
+
+function generationContext(ctx = poolFormContext(), settings = null, existingCards = null)
 {
     return {
-        scoring: state.scoring,
+        scoring: settings ? scoringWithNaming(settings) : state.scoring,
         spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup,
         allowedSchools: ctx.schools.map(entry => entry.id),
         allowedCamps: ctx.camps.map(entry => entry.id),
@@ -101,6 +129,9 @@ function generationContext(ctx = poolFormContext())
         allowedKeywords: ctx.keywords.map(entry => entry.id),
         allowArea: ctx.areaEnabled,
         gameProfile: studioRegistries?.gameProfile ?? null,
+        ...(Array.isArray(existingCards)
+            ? { existingCards }
+            : {}),
     };
 }
 
@@ -116,8 +147,16 @@ function generatorDefaults(ctx = poolFormContext())
         statuses: ctx.statuses.map(entry => entry.id),
         keywords: ctx.keywords.map(entry => entry.id),
     });
+    const cardNaming = NamingScoring(state.scoring)?.[generatorTable.namingKey]?.[
+        generatorTable.cardKey
+    ];
     return {
         mode: PoolMode.replaceGenerated,
+        maxSameName: generatorTable.defaultMaxSameName,
+        avoidCostDuplicates: generatorTable.defaultAvoidCostDuplicates,
+        namingConvention: cardNaming?.[generatorTable.conventionKey]
+            || generatorTable.defaultNamingConvention,
+        namingTemplate: cardNaming?.[generatorTable.templateKey] || generatorTable.emptyString,
         ...Clone(shape),
     };
 }
@@ -226,7 +265,8 @@ function readGeneratorSettings({ normalise = false } = {})
 function planGeneratedPool(settings)
 {
     const { mode, ...options } = settings;
-    return PlanCardPool(options, generationContext());
+    const existingCards = keptCardsFor(mode);
+    return PlanCardPool(options, generationContext(poolFormContext(), settings, existingCards));
 }
 
 // Cards the generator made dearer than the plan dealt them (it raises SP, then MP, before HP).
@@ -339,6 +379,15 @@ function missesNote(plan)
     );
 }
 
+function skippedDuplicatesNote(plan)
+{
+    return countNoteHtml(
+        plan.skippedDuplicates,
+        poolText.skippedDuplicatesOne,
+        poolText.skippedDuplicatesMany,
+    );
+}
+
 function positiveSetting(value, floor)
 {
     return Number.isFinite(value)
@@ -437,6 +486,7 @@ function previewHtml(plan)
         martialToMagicNote(plan),
         costRaisedNote(plan),
         missesNote(plan),
+        skippedDuplicatesNote(plan),
         `<h4>${poolText.sampleNames()}</h4>`,
         sampleNamesHtml(plan),
     ].join('');
@@ -615,12 +665,39 @@ function generatedCard(card, id)
     });
 }
 
+function collidesWithPool(card, tracker)
+{
+    const nameKey = NormalizedCardName(card?.name);
+    const overNameLimit = tracker.maxSameName > 0
+        && Boolean(nameKey)
+        && (tracker.nameCounts.get(nameKey) || 0) >= tracker.maxSameName;
+    const duplicateCost = tracker.avoidCostDuplicates
+        && tracker.seenSignatures.has(CardMechanicalSignature(card));
+    return overNameLimit || duplicateCost;
+}
+
+function recordInTracker(card, tracker)
+{
+    const nameKey = NormalizedCardName(card?.name);
+    if (nameKey)
+    {
+        tracker.nameCounts.set(nameKey, (tracker.nameCounts.get(nameKey) || 0) + 1);
+    }
+    if (tracker.avoidCostDuplicates)
+    {
+        tracker.seenSignatures.add(CardMechanicalSignature(card));
+    }
+}
+
 // Riders can still score too high at the smallest primary.
-// Then the one-effect card of the same target is fitted too and the closer of the two kept.
+// Then the one-effect card of the same target is fitted too and the closer of the two kept,
+// unless falling back to one effect would introduce a duplicate name or cost-only clone.
 function fitGeneratedCard(
     def,
     input,
     target,
+    settings,
+    tracker,
 )
 {
     const gap = fitCardToStudioCp(def, target);
@@ -635,8 +712,19 @@ function fitGeneratedCard(
     const plainInput = {
         ...input,
         effects: singleEffect,
+        riders: undefined,
     };
-    const plain = generatedCard(GenerateCard(plainInput, generationContext()), def.id);
+    const plain = generatedCard(
+        GenerateCard(plainInput, generationContext(poolFormContext(), settings)),
+        def.id,
+    );
+    if (collidesWithPool(plain, tracker))
+    {
+        return {
+            def,
+            gap,
+        };
+    }
     const plainGap = fitCardToStudioCp(plain, target);
     return plainGap < gap
         ? {
@@ -688,17 +776,45 @@ function uniqueCardId(baseId, keptIds)
     return id;
 }
 
-function fitPlannedCards(plan, keptIds)
+function createUniquenessTracker(kept, settings)
 {
+    const tracker = {
+        maxSameName: Number(settings?.maxSameName) > 0
+            ? Math.floor(Number(settings.maxSameName))
+            : 0,
+        avoidCostDuplicates: Boolean(settings?.avoidCostDuplicates),
+        nameCounts: new Map(),
+        seenSignatures: new Set(),
+    };
+    for (const card of kept)
+    {
+        recordInTracker(card, tracker);
+    }
+    return tracker;
+}
+
+function fitPlannedCards(plan, keptIds, kept, settings)
+{
+    const tracker = createUniquenessTracker(kept, settings);
     return plan.cards.map((card, index) =>
     {
         const id = uniqueCardId(card.id, keptIds);
-        return fitGeneratedCard(
+        const fitted = fitGeneratedCard(
             generatedCard(card, id),
             plan.inputs[index],
             plan.targets[index],
+            settings,
+            tracker,
         );
+        recordInTracker(fitted.def, tracker);
+        return fitted;
     });
+}
+
+function applyNamingConventionToState(settings)
+{
+    const nextScoring = scoringWithNaming(settings);
+    state.scoring[generatorTable.namingKey] = nextScoring[generatorTable.namingKey];
 }
 
 function applyGeneratedPool()
@@ -717,11 +833,12 @@ function applyGeneratedPool()
         return false;
     }
     PushHistory();
+    applyNamingConventionToState(settings);
     state.generatorSettings = Clone(settings);
     const kept = keptCardsFor(settings.mode);
     const keptIds = new Set(kept.map(card => card.id));
     dropRemovedCards(keptIds);
-    const fitted = fitPlannedCards(plan, keptIds);
+    const fitted = fitPlannedCards(plan, keptIds, kept, settings);
     const fresh = fitted.map(fit => fit.def);
     const exact = fitted.filter(fit => fit.gap === 0).length;
     state.cards = [

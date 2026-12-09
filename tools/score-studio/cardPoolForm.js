@@ -34,11 +34,38 @@ export const POOL_MODES = Object.freeze([
 const DEFAULT_MODE = 'replaceGenerated';
 const DEFAULT_CLASS = 'colorless';
 const DEFAULT_SEED = '1';
+const DEFAULT_MAX_SAME_NAME = 1;
+const DEFAULT_AVOID_COST_DUPLICATES = true;
+const DEFAULT_NAMING_CONVENTION = 'standard';
+const CUSTOM_NAMING_CONVENTION = 'custom';
+const NAMING_CONVENTIONS = Object.freeze([
+    {
+        id: 'standard',
+        label: StudioText('toolsDialogs.cardPoolForm.namingConventions.standard'),
+    },
+    {
+        id: 'elementFirst',
+        label: StudioText('toolsDialogs.cardPoolForm.namingConventions.elementFirst'),
+    },
+    {
+        id: 'descriptive',
+        label: StudioText('toolsDialogs.cardPoolForm.namingConventions.descriptive'),
+    },
+    {
+        id: 'costTier',
+        label: StudioText('toolsDialogs.cardPoolForm.namingConventions.costTier'),
+    },
+    {
+        id: 'custom',
+        label: StudioText('toolsDialogs.cardPoolForm.namingConventions.custom'),
+    },
+]);
 const NO_SCHOOL = 'none';
 const UNRANKED_KEY = '0';
 const SINGLE_EFFECT_KEY = '1';
 const FULL_PERCENT = 100;
 const COUNT_MAX = 999;
+const MAX_SAME_NAME_LIMIT = 99;
 const MODE_INPUT_NAME = 'gen-mode';
 const OFF_CLASS = 'is-off';
 const ElementId = Object.freeze(
@@ -48,6 +75,11 @@ const ElementId = Object.freeze(
         seed: 'gen-pool-seed',
         dice: 'btn-gen-dice',
         countNote: 'gen-count-note',
+        maxSameName: 'gen-max-same-name',
+        avoidCostDuplicates: 'gen-avoid-cost-duplicates',
+        namingConvention: 'gen-naming-convention',
+        namingTemplate: 'gen-naming-template',
+        namingTemplateWrap: 'gen-naming-template-wrap',
     },
 );
 const DataAttribute = Object.freeze(
@@ -542,6 +574,65 @@ function renderKeywordsFieldset(s, ctx)
     </fieldset>`;
 }
 
+function renderUniquenessFieldset(s)
+{
+    const maxSameNameValue = s.maxSameName !== undefined && s.maxSameName !== null
+        ? s.maxSameName
+        : DEFAULT_MAX_SAME_NAME;
+    const avoidCostDuplicates = s.avoidCostDuplicates !== undefined
+        ? Boolean(s.avoidCostDuplicates)
+        : DEFAULT_AVOID_COST_DUPLICATES;
+    const convention = s.namingConvention || DEFAULT_NAMING_CONVENTION;
+    const templateValue = typeof s.namingTemplate === 'string'
+        ? s.namingTemplate
+        : '';
+    const maxSameBox = numberBox(
+        DataAttribute.id,
+        ElementId.maxSameName,
+        StudioText('toolsDialogs.cardPoolForm.maxSameNameLabel'),
+        maxSameNameValue,
+        StudioText('toolsDialogs.cardPoolForm.maxSameNameTip'),
+        { min: 0, max: MAX_SAME_NAME_LIMIT },
+    );
+    const conventionLabel = esc(StudioText('toolsDialogs.cardPoolForm.namingConventionLabel'));
+    const conventionOptions = NAMING_CONVENTIONS.map(entry =>
+        `<option value="${esc(entry.id)}" ${convention === entry.id ? 'selected' : ''}>${
+            esc(entry.label)
+        }</option>`
+    ).join('');
+    const conventionField = `<label class="gen-field" title="${
+        esc(StudioText('toolsDialogs.cardPoolForm.namingConventionTip'))
+    }"><span>${conventionLabel}</span><select id="${
+        ElementId.namingConvention
+    }" aria-label="${conventionLabel}">${conventionOptions}</select></label>`;
+    const templateLabel = esc(StudioText('toolsDialogs.cardPoolForm.namingTemplateLabel'));
+    const templatePlaceholder = esc(
+        StudioText('toolsDialogs.cardPoolForm.namingTemplatePlaceholder'),
+    );
+    const templateHidden = convention === CUSTOM_NAMING_CONVENTION
+        ? ''
+        : ' hidden';
+    const templateField = `<label class="gen-field" id="${
+        ElementId.namingTemplateWrap
+    }" title="${esc(StudioText('toolsDialogs.cardPoolForm.namingTemplateTip'))}"${templateHidden}>`
+        + `<span>${templateLabel}</span><input id="${
+            ElementId.namingTemplate
+        }" type="text" maxlength="80" value="${esc(templateValue)}" placeholder="${
+            templatePlaceholder
+        }" aria-label="${templateLabel}" /></label>`;
+    const avoidCheck = `<label class="gen-check" title="${
+        esc(StudioText('toolsDialogs.cardPoolForm.avoidCostDuplicatesTip'))
+    }"><input id="${ElementId.avoidCostDuplicates}" type="checkbox" ${
+        avoidCostDuplicates ? 'checked' : ''
+    } /> <span>${esc(StudioText('toolsDialogs.cardPoolForm.avoidCostDuplicatesLabel'))}</span></label>`;
+    return fieldset(
+        StudioText('toolsDialogs.cardPoolForm.uniquenessTitle'),
+        StudioText('toolsDialogs.cardPoolForm.uniquenessLegend'),
+        `<div class="gen-grid">${maxSameBox}${conventionField}${templateField}</div>`
+            + `<div class="gen-checks">${avoidCheck}</div>`,
+    );
+}
+
 // The form's HTML. ctx = {maxRank, statuses, classes, schools?, camps?, types?, ranges?, effects?, keywords?, areaEnabled?}.
 export function RenderPoolForm(s, ctx)
 {
@@ -565,6 +656,7 @@ export function RenderPoolForm(s, ctx)
     return `
     ${modes}
     ${renderCardsFieldset(s, ctx)}
+    ${renderUniquenessFieldset(s)}
     ${schools}
     ${camps}
     ${renderPercentGroups(s, ctx.maxRank, ctx)}
@@ -576,21 +668,32 @@ export function RenderPoolForm(s, ctx)
 // Reads the form back into settings (percent groups as typed; NormaliseSettings scales them).
 export function ReadPoolForm(root, maxRank, typeChoices = null)
 {
+    const readValue = (el) => el?.value ?? el?.getAttribute?.('value') ?? '';
+    const readChecked = (el) => Boolean(el?.checked ?? el?.hasAttribute?.('checked'));
     const read = (attr) =>
         Object.fromEntries(
             [...root.querySelectorAll(`[${attr}]`)].map((
                 el,
-            ) => [el.getAttribute(attr), num(el.value)]),
+            ) => [el.getAttribute(attr), num(readValue(el))]),
         );
     const listOf = (list) =>
-        [...root.querySelectorAll(`[data-list="${list}"]`)].filter((el) => el.checked).map((el) =>
+        [...root.querySelectorAll(`[data-list="${list}"]`)].filter((el) => readChecked(el)).map((el) =>
             el.dataset.key
         );
+    const maxSameEl = root.querySelector(`#${ElementId.maxSameName}`);
+    const avoidCostEl = root.querySelector(`#${ElementId.avoidCostDuplicates}`);
+    const conventionEl = root.querySelector(`#${ElementId.namingConvention}`);
+    const templateEl = root.querySelector(`#${ElementId.namingTemplate}`);
+    const seedVal = String(readValue(root.querySelector(`#${ElementId.seed}`))).trim();
     const s = {
-        mode: root.querySelector(`input[name="${MODE_INPUT_NAME}"]:checked`)?.value || DEFAULT_MODE,
-        total: num(root.querySelector(`#${ElementId.total}`)?.value),
-        cls: root.querySelector(`#${ElementId.classSelect}`)?.value || DEFAULT_CLASS,
-        seed: root.querySelector(`#${ElementId.seed}`)?.value.trim() || DEFAULT_SEED,
+        mode: readValue(root.querySelector(`input[name="${MODE_INPUT_NAME}"]:checked`)) || DEFAULT_MODE,
+        total: num(readValue(root.querySelector(`#${ElementId.total}`))),
+        cls: readValue(root.querySelector(`#${ElementId.classSelect}`)) || DEFAULT_CLASS,
+        seed: seedVal || DEFAULT_SEED,
+        maxSameName: maxSameEl ? Math.max(0, Math.floor(num(readValue(maxSameEl)))) : DEFAULT_MAX_SAME_NAME,
+        avoidCostDuplicates: avoidCostEl ? readChecked(avoidCostEl) : DEFAULT_AVOID_COST_DUPLICATES,
+        namingConvention: readValue(conventionEl) || DEFAULT_NAMING_CONVENTION,
+        namingTemplate: templateEl ? String(readValue(templateEl)).trim() : '',
         perSchool: read(DataAttribute.countSchool),
         perCamp: read(DataAttribute.countCamp),
         allowedEffects: listOf(ListName.effects),
@@ -653,6 +756,11 @@ export function UpdatePoolSums(root, maxRank, typeChoices = null)
     root.querySelector(`[data-sum="${SumKey.perCamp}"]`).textContent = countSumText(camps);
     const total = root.querySelector(`#${ElementId.total}`);
     total.disabled = schools > 0;
+    const templateWrap = root.querySelector(`#${ElementId.namingTemplateWrap}`);
+    if (templateWrap)
+    {
+        templateWrap.hidden = s.namingConvention !== CUSTOM_NAMING_CONVENTION;
+    }
     root.querySelector(`#${ElementId.countNote}`).textContent = schools > 0
         ? StudioText(
             'toolsDialogs.cardPoolForm.countNoteSchools',

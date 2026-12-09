@@ -515,22 +515,66 @@ export const UpgradeMark = (ups) => (ups > 0 ? (ups === 1 ? '+' : `+${ups}`) : '
 // Words in name order; the upgrade mark is attached to the last word. These parts are never dropped by the length limit.
 const NAME_ORDER = ['rarity', 'effect', 'element', 'base', 'rank'];
 const NEVER_DROPPED = new Set(['base', 'rank', 'upgrade']);
-const joinName = (words, mark) => NAME_ORDER.map((k) => words[k]).filter(Boolean).join(' ') + mark;
+const DEFAULT_CONVENTIONS = Object.freeze({
+  standard: '{rarity} {effect} {element} {base} {rank}',
+  elementFirst: '{rarity} {element} {effect} {base} {rank}',
+  descriptive: '{rarity} {element} {base} of {effect} {rank}',
+  costTier: '{cost} {rarity} {effect} {element} {base} {rank}',
+});
+
+function resolveNameTemplate(cardNaming)
+{
+  const convention = cardNaming?.convention;
+  if (convention === 'custom' && typeof cardNaming?.template === 'string' && cardNaming.template.trim())
+  {
+    return cardNaming.template.trim();
+  }
+  if (convention && convention !== 'standard')
+  {
+    const conventions = cardNaming?.conventions || DEFAULT_CONVENTIONS;
+    if (typeof conventions[convention] === 'string' && conventions[convention].trim())
+    {
+      return conventions[convention].trim();
+    }
+    if (typeof DEFAULT_CONVENTIONS[convention] === 'string')
+    {
+      return DEFAULT_CONVENTIONS[convention];
+    }
+  }
+  return null;
+}
+
+function joinName(words, mark, template = null)
+{
+  if (!template)
+  {
+    return NAME_ORDER.map((k) => words[k]).filter(Boolean).join(' ') + mark;
+  }
+  let rendered = template.replace(/\b(of|with|by)\s+\{(\w+)\}/gi, (match, prep, key) =>
+  {
+    return words[key]
+      ? `${prep} ${words[key]}`
+      : '';
+  });
+  rendered = rendered.replace(/\{(\w+)\}/g, (_, key) => words[key] || '');
+  const collapsed = rendered.replace(/\s+/g, ' ').trim();
+  return (collapsed || NAME_ORDER.map((k) => words[k]).filter(Boolean).join(' ')) + mark;
+}
 
 /**
  * Apply naming.card.limit ({maxChars, keep}, keep = most important first): while the name is longer than maxChars, drop the
  * least important droppable part (from the end of keep). Base, rank and upgrade stay even when still too long. No limit = no trim.
  */
-function fitCardName(words, mark, limit) {
+function fitCardName(words, mark, limit, template = null) {
   const kept = { ...words }, dropped = [];
-  if (!limit || !Number.isFinite(limit.maxChars)) return { name: joinName(kept, mark), dropped };
+  if (!limit || !Number.isFinite(limit.maxChars)) return { name: joinName(kept, mark, template), dropped };
   const order = (Array.isArray(limit.keep) ? limit.keep : []).filter((k) => !NEVER_DROPPED.has(k) && k in kept).reverse();
   for (const k of order) {
-    if (joinName(kept, mark).length <= limit.maxChars) break;
+    if (joinName(kept, mark, template).length <= limit.maxChars) break;
     if (!kept[k]) continue;
     kept[k] = null; dropped.push(k);
   }
-  return { name: joinName(kept, mark), dropped };
+  return { name: joinName(kept, mark, template), dropped };
 }
 
 // Two words share a stem when their first STEM_LETTERS letters match, ignoring case.
@@ -624,8 +668,21 @@ export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c
   if (effect && [element, base].some((word) => sharesStem(effect, word))) effect = null;
   const rk = RankOf(CombatPower(s.raw, c.rarity, scoring), scoring);
   const rarityWord = pick(G.rarity, c.rarity);
-  const words = { rarity: rarityWord, effect, element, base, rank: numeral(N, rk) };
-  const { name, dropped } = fitCardName(words, UpgradeMark(ups), G.limit);
+  const totalCost = Math.max(0, Math.round((Number(c.sp) || 0) + (Number(c.mp) || 0)));
+  const costKey = String(Math.min(3, totalCost));
+  const costWord = pick(G.costWords, costKey);
+  const rangeWord = pick(G.rangeWords, range);
+  const template = resolveNameTemplate(G);
+  const words = {
+    rarity: rarityWord,
+    effect,
+    element,
+    base,
+    rank: numeral(N, rk),
+    cost: costWord,
+    range: rangeWord,
+  };
+  const { name, dropped } = fitCardName(words, UpgradeMark(ups), G.limit, template);
   return { name, rarityWord, effect, element, base, rank: rk, upgrades: ups, source, baseSource: baseKey, dropped };
 }
 /** A card's convention name after the length limit: "Greater Searing Frost Bolt II+" in full (30 characters) is "Searing Frost Bolt II+" at 24. */
