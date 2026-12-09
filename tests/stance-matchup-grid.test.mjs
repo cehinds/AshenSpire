@@ -181,6 +181,53 @@ test('partly filled outcome rows read with the same defaults the engine uses', (
     }
 });
 
+test('turning off an inherited stacks penalty keeps it off', () =>
+{
+    const cast = castFromDefaults();
+    const key = MatchupPairKey(cast.breaker, cast.guard);
+    const base = {
+        ...structuredClone(DEFAULTS.triangle),
+        outcomes: {
+            penaltyType: { [key]: EFFECT_STACKS },
+            penaltyAmount: { [key]: STACK_PENALTY_AMOUNT },
+            penaltyStatus: { [key]: STATUS_ID },
+        },
+    };
+    const before = ReadMatchupCell(base, cast.breaker, cast.guard, base);
+    assert.equal(before.hasPenalty, true);
+    const edited = ApplyMatchupCell(
+        {},
+        cast.breaker,
+        cast.guard,
+        {
+            ...before,
+            hasPenalty: false,
+        },
+        base,
+    );
+    assert.equal(edited.outcomes.penaltyStatus[key], '');
+    const merged = {
+        ...base,
+        ...edited,
+        outcomes: {
+            penaltyType: {
+                ...base.outcomes.penaltyType,
+                ...edited.outcomes.penaltyType,
+            },
+            penaltyAmount: {
+                ...base.outcomes.penaltyAmount,
+                ...edited.outcomes.penaltyAmount,
+            },
+            penaltyStatus: {
+                ...base.outcomes.penaltyStatus,
+                ...edited.outcomes.penaltyStatus,
+            },
+        },
+    };
+    assert.equal(ReadMatchupCell(edited, cast.breaker, cast.guard, base).hasPenalty, false);
+    assert.equal(ReadMatchupCell(merged, cast.breaker, cast.guard, base).hasPenalty, false);
+});
+
 test('the grid writes the same stances list the stance rules picker edits', () =>
 {
     const base = structuredClone(DEFAULTS.triangle);

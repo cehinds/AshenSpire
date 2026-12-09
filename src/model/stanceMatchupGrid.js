@@ -206,6 +206,15 @@ function ensureOutcomes(triangle)
 }
 
 // A pair the base bundle names is set to a neutral row, so a deep merge cannot bring it back.
+// A base status would come back through deep-merge, so an empty override blanks it.
+function blankBaseStatus(outcomes, baseTriangle, statusKey, pairKey)
+{
+  if (baseTriangle?.outcomes?.[statusKey]?.[pairKey] !== undefined)
+  {
+    outcomes[statusKey][pairKey] = NO_TEXT;
+  }
+}
+
 function clearSide(outcomes, baseTriangle, side, pairKey)
 {
   const keys = SIDE_KEYS[side];
@@ -220,6 +229,7 @@ function clearSide(outcomes, baseTriangle, side, pairKey)
   const neutralType = SIDE_DEFAULT_TYPE[side];
   outcomes[keys.type][pairKey] = neutralType;
   outcomes[keys.amount][pairKey] = NEUTRAL_AMOUNT[neutralType];
+  blankBaseStatus(outcomes, baseTriangle, keys.status, pairKey);
 }
 
 function writeSide(outcomes, baseTriangle, side, pairKey, values)
@@ -237,10 +247,7 @@ function writeSide(outcomes, baseTriangle, side, pairKey, values)
     return;
   }
   delete outcomes[keys.status][pairKey];
-  if (baseTriangle?.outcomes?.[keys.status]?.[pairKey] !== undefined)
-  {
-    outcomes[keys.status][pairKey] = NO_TEXT;
-  }
+  blankBaseStatus(outcomes, baseTriangle, keys.status, pairKey);
 }
 
 function pruneEmptyOutcomeMaps(triangle)
