@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **Score Studio's Attributes tab is denser and easier to edit** ([#3433](https://github.com/cehinds/AshenSpire/pull/3433), `0.7.5.696`). Attributes show their order and open an editor on the pencil, formulas sit in resizable columns, and the calculator uses one-line steppers. Every section can switch to its JSON, and rows drag to reorder.
 - **The attribute point preview test checks the four new stats** ([#3423](https://github.com/cehinds/AshenSpire/pull/3423), `0.7.5.696`). It reads Might, Agility, Constitution and Mind gains from the live rules. Nothing in the game changes.
 - **Recorded test runs guard the game's behaviour** ([#3428](https://github.com/cehinds/AshenSpire/pull/3428), `0.7.5.694`). Eight seeded runs, two per class, are replayed by a test that checks each ends in the same state. Nothing in the game changes.
 - **Measured starting numbers for the multi-game plan** ([#3425](https://github.com/cehinds/AshenSpire/pull/3425), `0.7.5.692`). A baseline page records test results, Studio checks, guard totals and CI jobs as they stand today. Nothing in the game changes.
