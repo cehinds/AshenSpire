@@ -123,6 +123,8 @@ export function DefaultMatchupCell(triangle, baseTriangle = null)
   };
 }
 
+// A side the maps already name resolves like the engine's outcomeSide (missing type is a
+// multiplier, missing amount is that type's neutral); an unnamed side takes the new-cell defaults.
 function sideValues(context, side, fallback)
 {
   const { triangle, baseTriangle, pairKey } = context;
@@ -130,10 +132,24 @@ function sideValues(context, side, fallback)
   const type = readMapValue(triangle, baseTriangle, keys.type, pairKey);
   const amount = readMapValue(triangle, baseTriangle, keys.amount, pairKey);
   const status = readMapValue(triangle, baseTriangle, keys.status, pairKey);
+  const present = type != null || amount != null || status != null;
+  if (!present)
+  {
+    return {
+      present,
+      type: fallback.type,
+      amount: fallback.amount,
+      status: NO_TEXT,
+    };
+  }
+  const kind = type || EFFECT_MULTIPLIER;
+  const neutral = kind === EFFECT_MULTIPLIER
+    ? fallback.presentMultiplier
+    : NEUTRAL_AMOUNT[kind];
   return {
-    present: type !== undefined || amount !== undefined || status !== undefined,
-    type: type || fallback.type,
-    amount: amount ?? fallback.amount,
+    present,
+    type: kind,
+    amount: amount ?? neutral,
     status: status || NO_TEXT,
   };
 }
@@ -159,10 +175,12 @@ export function ReadMatchupCell(triangle, winner, loser, baseTriangle = null)
   const bonus = sideValues(context, BONUS_SIDE, {
     type: defaults.bonusType,
     amount: defaults.bonusAmount,
+    presentMultiplier: winnerMultiplierOf(triangle, baseTriangle),
   });
   const penalty = sideValues(context, PENALTY_SIDE, {
     type: defaults.penaltyType,
     amount: defaults.penaltyAmount,
+    presentMultiplier: NEUTRAL_AMOUNT[EFFECT_MULTIPLIER],
   });
   const baseHadPenalty = baseHasSide(baseTriangle, PENALTY_SIDE, context.pairKey);
   return {

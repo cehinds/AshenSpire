@@ -153,6 +153,34 @@ test('grid cell writes flat winner>loser keys and round-trips through TriangleOu
     });
 });
 
+test('partly filled outcome rows read with the same defaults the engine uses', () =>
+{
+    const cast = castFromDefaults();
+    const key = MatchupPairKey(cast.breaker, cast.guard);
+    const partialRows = [
+        { penaltyAmount: { [key]: EDITED_AMOUNT } },
+        { penaltyType: { [key]: EFFECT_MULTIPLIER } },
+        { bonusType: { [key]: EFFECT_FLAT } },
+        { bonusAmount: { [key]: EDITED_AMOUNT } },
+    ];
+    for (const outcomes of partialRows)
+    {
+        const triangle = {
+            ...structuredClone(DEFAULTS.triangle),
+            outcomes,
+        };
+        const cell = ReadMatchupCell(triangle, cast.breaker, cast.guard, null);
+        const engine = TriangleOutcome(triangle, cast.breaker, cast.guard);
+        assert.equal(cell.bonusType, engine.bonus.type);
+        assert.equal(cell.bonusAmount, engine.bonus.amount);
+        if (engine.penalty)
+        {
+            assert.equal(cell.penaltyType, engine.penalty.type);
+            assert.equal(cell.penaltyAmount, engine.penalty.amount);
+        }
+    }
+});
+
 test('the grid writes the same stances list the stance rules picker edits', () =>
 {
     const base = structuredClone(DEFAULTS.triangle);
