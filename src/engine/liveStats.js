@@ -18,7 +18,7 @@ import { ChannelRowValue } from '../model/channelRowValue.js';
 import { SpellScalingValue, SpellTraditionsActive } from '../model/spellTraditions.js';
 import { turnStaminaAliasData } from '../model/turnStamina.js';
 import { handRow, scaledCards } from '../model/handRules.js';
-import { ActiveAttributeIds, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
+import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
 import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifiers.js';
@@ -232,8 +232,12 @@ export function LiveEquipmentPoolMaximum(ctx, entity, field, nextMax) {
  * ChangeAttribute(ctx, entity, id, amount, { thisTurn }) — add `amount` (negative lowers) to one attribute of `entity` for the rest of
  * the fight, or until the end of its turn with `thisTurn`, and re-derive everything that reads it at once. Stacks per call.
  */
-export function ChangeAttribute(ctx, entity, id, amount, { thisTurn = false } = {}) {
+export function ChangeAttribute(ctx, entity, authoredId, amount, { thisTurn = false } = {}) {
   const validIds = AttributeIdsOf(ctx);
+  // A card or save authored on a retired attribute raises the heir its migration names.
+  const id = validIds.includes(authoredId)
+    ? authoredId
+    : AttributeHeir(authoredId, ctx?.registries);
   if (!entity || !validIds.includes(id) || !Number.isFinite(amount) || amount === 0) return false;
   const live = ensure(ctx, entity);
   live.boosts[id] = (live.boosts[id] || 0) + amount;

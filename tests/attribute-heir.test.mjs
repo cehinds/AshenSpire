@@ -2,7 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/retired-attribute-heir.json' with { type: 'json' };
-import { ActiveAttributeIds, AttributeHeir } from '../src/model/attributeCatalog.js';
+import {
+    ActiveAttributeIds,
+    AttributeHeir,
+    RETIRED_INTELLIGENCE,
+} from '../src/model/attributeCatalog.js';
+import { ChangeAttribute, LiveAttribute } from '../src/engine/liveStats.js';
+import { fight } from './elementFixture.mjs';
 import { attributeRules } from '../src/content/generated/attributeRules.js';
 
 const { names } = fixture;
@@ -24,4 +30,13 @@ test(names.liveToSelf, () =>
     {
         assert.equal(AttributeHeir(id), id);
     }
+});
+
+test(names.retiredBoost, () =>
+{
+    const { combat, player } = fight();
+    const heir = AttributeHeir(RETIRED_INTELLIGENCE);
+    const before = LiveAttribute(player, heir, combat);
+    assert.equal(ChangeAttribute(combat, player, RETIRED_INTELLIGENCE, fixture.boost), true);
+    assert.equal(LiveAttribute(player, heir, combat), before + fixture.boost);
 });

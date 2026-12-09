@@ -3,6 +3,8 @@
   "names": {
     "retiredToHeir": "every retired attribute id resolves to its authored heir",
     "liveToSelf": "a live attribute id resolves to itself",
-    "contestsLive": "every attribute a contest or the Shocked roll sums is a live attribute"
-  }
+    "contestsLive": "every attribute a contest or the Shocked roll sums is a live attribute",
+    "retiredBoost": "a boost authored on a retired attribute raises its heir in combat"
+  },
+  "boost": 2
 }
