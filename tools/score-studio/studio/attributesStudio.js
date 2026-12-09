@@ -70,7 +70,9 @@ import {
     SystemsTextGroup,
 } from './kit/systemsText.js';
 import {
+    BindSystemsMenu,
     SystemsHistoryButtonsHtml,
+    SystemsMenuButtonHtml,
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
@@ -539,7 +541,6 @@ function refreshAttrChrome(root)
     );
     root.querySelector('#attr-undo').disabled = !attrState.undoStack.length;
     root.querySelector('#attr-redo').disabled = !attrState.redoStack.length;
-    root.querySelector('#attr-revert').disabled = !attrState.dirty;
 }
 
 // A pick redraws only what shows weights, so the open list keeps its scroll and focus.
@@ -1522,21 +1523,12 @@ export async function RenderAttributesStudio()
                 items: [
                     historyHtml,
                     ButtonHtml({
-                        id: 'attr-revert',
-                        label: SystemsText('common.revert'),
-                        disabled: !attrState.dirty,
-                    }),
-                    ButtonHtml({
-                        id: 'attr-open-wizard',
-                        label: SystemsText('attributes.migrateButton'),
-                        title: SystemsText('attributes.migrateTip'),
-                    }),
-                    ButtonHtml({
                         id: 'attr-save',
                         label: SystemsText('common.saveRebuild'),
                         variant: BTN_VARIANTS.primary,
                         disabled: !attrState.writable,
                     }),
+                    SystemsMenuButtonHtml('attr-menu'),
                 ],
             }),
         ],
@@ -1557,8 +1549,17 @@ export async function RenderAttributesStudio()
     });
     root.querySelector('#attr-undo').addEventListener('click', () => attrStore.undo());
     root.querySelector('#attr-redo').addEventListener('click', () => attrStore.redo());
-    root.querySelector('#attr-revert').addEventListener('click', () => attrStore.revert());
-    root.querySelector('#attr-open-wizard').addEventListener('click', openMigrationWizard);
+    BindSystemsMenu(root, 'attr-menu', () => [
+        {
+            label: SystemsText('common.revert'),
+            disabled: !attrState.dirty,
+            run: () => attrStore.revert(),
+        },
+        {
+            label: SystemsText('attributes.migrateButton'),
+            run: openMigrationWizard,
+        },
+    ]);
     root.querySelector('#attr-save').addEventListener('click', async () =>
     {
         await saveToRepo();

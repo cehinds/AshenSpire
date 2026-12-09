@@ -35,6 +35,8 @@ import {
     SystemsHistoryButtonsHtml,
     SystemsOptionHtml,
     SystemsSubtabsHtml,
+    BindSystemsMenu,
+    SystemsMenuButtonHtml,
     SystemsSyncBadgeHtml,
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
@@ -1109,16 +1111,12 @@ export async function RenderProgressionStudio()
                 items: [
                     historyHtml,
                     ButtonHtml({
-                        id: 'prog-revert',
-                        label: SystemsText('common.revert'),
-                        disabled: !progState.dirty,
-                    }),
-                    ButtonHtml({
                         id: 'prog-save',
                         label: SystemsText('common.saveRebuild'),
                         variant: BTN_VARIANTS.primary,
                         disabled: !progState.writable,
                     }),
+                    SystemsMenuButtonHtml('prog-menu'),
                 ],
             }),
         ],
@@ -1163,7 +1161,13 @@ export async function RenderProgressionStudio()
     }
     root.querySelector('#prog-undo').addEventListener('click', () => progStore.undo());
     root.querySelector('#prog-redo').addEventListener('click', () => progStore.redo());
-    root.querySelector('#prog-revert').addEventListener('click', () => progStore.revert());
+    BindSystemsMenu(root, 'prog-menu', () => [
+        {
+            label: SystemsText('common.revert'),
+            disabled: !progState.dirty,
+            run: () => progStore.revert(),
+        },
+    ]);
     root.querySelector('#prog-save').addEventListener('click', async () =>
     {
         await saveProgConfig();

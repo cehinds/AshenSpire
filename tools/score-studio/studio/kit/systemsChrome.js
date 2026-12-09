@@ -2,6 +2,12 @@
 // standalone MVC partial view components (`kit/components/*`) and `studioText/systemsStudio.json`.
 import systemsConfig from './systemsStudio.json' with { type: 'json' };
 import { SystemsText } from './systemsText.js';
+import { DomEvent } from './dom.js';
+import { RenderMenuItem } from './vsMenuParts.js';
+import {
+    CloseDeployPopover,
+    OpenDeployPopover,
+} from '../deployPopover.js';
 import {
     BadgeHtml,
     ButtonHtml,
@@ -12,21 +18,57 @@ import {
 } from './components/index.js';
 
 const { chrome } = systemsConfig;
+const COMMON_TEXT = chrome.syncDot.textGroup;
+const TEXT_JOIN = chrome.syncDot.pathJoin;
 
-/** Renders an Unsaved / Synced status badge via the standalone `_Badge.html` partial. */
+/** Renders the saved / unsaved status as a colored dot with a tooltip, via `_Badge.html`. */
 export function SystemsSyncBadgeHtml(dirty, id = null)
 {
     const tone = dirty
         ? chrome.badgeWarnClass
         : chrome.badgeOkClass;
-    const labelKey = dirty
-        ? 'common.unsaved'
-        : 'common.synced';
+    const tipName = dirty
+        ? chrome.syncDot.unsavedTip
+        : chrome.syncDot.savedTip;
     return BadgeHtml({
-        label: SystemsText(labelKey),
         tone,
         id,
+        className: chrome.syncDot.className,
+        title: SystemsText([COMMON_TEXT, tipName].join(TEXT_JOIN)),
     });
+}
+
+/** Renders the ⋮ button that opens a Systems toolbar's menu (see BindSystemsMenu). */
+export function SystemsMenuButtonHtml(id)
+{
+    return ButtonHtml({
+        id,
+        variant: chrome.toolbarMenu.variant,
+        label: SystemsText([COMMON_TEXT, chrome.toolbarMenu.glyph].join(TEXT_JOIN)),
+        title: SystemsText([COMMON_TEXT, chrome.toolbarMenu.tip].join(TEXT_JOIN)),
+    });
+}
+
+/**
+ * Opens the toolbar menu from its ⋮ button. entries() runs on every open and returns
+ * [{ label, disabled, run }], so each entry shows the tab's current state.
+ */
+export function BindSystemsMenu(root, id, entries)
+{
+    const button = root.querySelector(chrome.toolbarMenu.idSelectorPrefix + id);
+    button.addEventListener(DomEvent.Click, () => OpenDeployPopover(
+        button,
+        () => entries().map(entry => RenderMenuItem({
+            label: entry.label,
+            disabled: Boolean(entry.disabled),
+            onPick: () =>
+            {
+                CloseDeployPopover();
+                entry.run();
+            },
+        })),
+        { alignRight: true },
+    ));
 }
 
 /** Renders Undo and Redo toolbar icon buttons via the standalone `_Button.html` partial. */

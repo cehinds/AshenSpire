@@ -68,7 +68,22 @@
     "activeSubtabClass": " is-active",
     "attrDisabled": " disabled",
     "attrChecked": " checked",
-    "attrSelected": " selected"
+    "attrSelected": " selected",
+    "syncDot": {
+      "$note": "The saved/unsaved badge is a dot: its class, and the words of its tooltip (common.<name>).",
+      "className": "sys-sync-dot",
+      "savedTip": "savedTip",
+      "unsavedTip": "unsavedTip",
+      "textGroup": "common",
+      "pathJoin": "."
+    },
+    "toolbarMenu": {
+      "$note": "The ⋮ menu at the right of a Systems toolbar: its button's variant, words (common.<name>) and the id selector prefix.",
+      "variant": "icon",
+      "glyph": "menuGlyph",
+      "tip": "menuTip",
+      "idSelectorPrefix": "#"
+    }
   },
   "shortcuts": {
     "undoKey": "z",

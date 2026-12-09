@@ -1563,3 +1563,22 @@ body.studio-body .sys-code-error:empty {
 body.studio-body .sys-attr-title-actions {
     margin-left: auto;
 }
+
+/* The saved / unsaved status: a dot, green when saved and amber when there are unsaved changes */
+body.studio-body .sys-badge.sys-sync-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    font-size: 0;
+}
+
+body.studio-body .sys-badge.sys-sync-dot.is-ok {
+    background: #4fbf6a;
+}
+
+body.studio-body .sys-badge.sys-sync-dot.is-warn {
+    background: #e0a43a;
+}
+

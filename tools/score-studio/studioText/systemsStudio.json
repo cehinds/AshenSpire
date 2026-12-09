@@ -27,7 +27,11 @@
       "cancelGlyph": "✕",
       "cancelTip": "Back to the form",
       "badJson": "Not valid JSON: {detail}"
-    }
+    },
+    "savedTip": "Saved",
+    "unsavedTip": "Unsaved changes",
+    "menuGlyph": "⋮",
+    "menuTip": "More actions"
   },
   "panels": {
     "attributes": {

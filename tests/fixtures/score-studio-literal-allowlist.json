@@ -147,7 +147,7 @@
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 214
+      "max": 208
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -702,7 +702,7 @@
       "max": 4
     },
     "tools/score-studio/studio/kit/systemsChrome.js": {
-      "max": 8
+      "max": 6
     },
     "tools/score-studio/studio/kit/systemsDraft.js": {
       "max": 4
@@ -966,7 +966,7 @@
       "max": 17
     },
     "tools/score-studio/studio/progressionStudio.js": {
-      "max": 166
+      "max": 165
     },
     "tools/score-studio/studio/publishButton.js": {
       "max": 0
@@ -984,7 +984,7 @@
       "max": 2
     },
     "tools/score-studio/studio/rewardsStudio.js": {
-      "max": 318
+      "max": 317
     },
     "tools/score-studio/studio/runTargetMenu.js": {
       "max": 0
