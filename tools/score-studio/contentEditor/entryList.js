@@ -3,7 +3,7 @@
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ListTemplateValues } from './listValues.js';
-import { DomTag, DomAttr } from '../studio/kit/dom.js';
+import { DomEvent, DomTag, DomAttr } from '../studio/kit/dom.js';
 
 const OPTION_ROLE = 'option';
 const BLANK_MISSING = {
@@ -184,8 +184,8 @@ export class EntryList
     // Typing Enter or Space in the picker, or clicking it, must not fold the entry.
     StopToggleEvents(node)
     {
-        node.addEventListener('click', (event) => event.stopPropagation());
-        node.addEventListener('keydown', (event) =>
+        node.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
+        node.addEventListener(DomEvent.KeyDown, (event) =>
         {
             if (TOGGLE_KEYS.includes(event.key))
             {
@@ -381,7 +381,10 @@ export class EntryList
         }
         const detail = this.Fill(this.section.listDetail, entry);
         parts.header.title = detail || entry.key;
-        parts.name.textContent = entry.Label();
+        if (!this.isHosting)
+        {
+            parts.name.textContent = entry.Label();
+        }
         parts.value.textContent = this.Value(entry);
     }
 }
