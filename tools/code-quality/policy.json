@@ -100,6 +100,8 @@
     "tools/mg/mgDone.js",
     "tools/mg/mgNext.js",
     "tools/mg/mgQueue.js",
+    "tools/mg/parity.js",
+    "tests/mg-parity.test.mjs",
     "tests/mg-tools.test.mjs",
     "tools/mechanics-readme-counts.mjs",
     "tools/mechanics/readmeCounts.js",
