@@ -33,26 +33,70 @@ const OUTCOME_KEYS = SIDES.flatMap(side => Object.values(SIDE_KEYS[side]));
 /** Canonical flat-map key for a directed stance matchup ("winner>loser"). */
 export const MatchupPairKey = TrianglePairKey;
 
-// A triangle block without a stances list still describes one through its flat engine keys.
-function listFromFlatKeys(triangle, baseTriangle)
+const FLAT_RULE_KEYS = Object.freeze(Object.keys(StanceListEngineKeys([])));
+
+function isRecord(value)
 {
-  const rules = triangle?.include
-    ? triangle
-    : baseTriangle;
-  return StanceListFromRules(rules || {});
+  return value !== null && Object(value) === value && !Array.isArray(value);
 }
 
+function hasStances(triangle)
+{
+  return Array.isArray(triangle?.stances) && triangle.stances.length > 0;
+}
+
+function flatRulesOf(triangle)
+{
+  return hasStances(triangle)
+    ? StanceListEngineKeys(triangle.stances)
+    : triangle || {};
+}
+
+// The engine deep-merges a triangle over its base: records merge by key, anything else replaces.
+function mergedRule(baseValue, ownValue)
+{
+  if (ownValue === undefined)
+  {
+    return baseValue;
+  }
+  return isRecord(baseValue) && isRecord(ownValue)
+    ? {
+      ...baseValue,
+      ...ownValue,
+    }
+    : ownValue;
+}
+
+function mergedFlatRules(triangle, baseTriangle)
+{
+  const base = flatRulesOf(baseTriangle);
+  return Object.fromEntries(FLAT_RULE_KEYS.map(key => [
+    key,
+    mergedRule(base[key], triangle[key]),
+  ]));
+}
+
+function hasOwnFlatRules(triangle)
+{
+  return FLAT_RULE_KEYS.some(key => triangle?.[key] !== undefined);
+}
+
+// Own stances list, else own flat rules over the base's, else the base: what the engine reads.
 function effectiveStanceList(triangle, baseTriangle)
 {
-  if (Array.isArray(triangle?.stances) && triangle.stances.length)
+  if (hasStances(triangle))
   {
     return triangle.stances;
   }
-  if (Array.isArray(baseTriangle?.stances) && baseTriangle.stances.length)
+  if (hasOwnFlatRules(triangle))
+  {
+    return StanceListFromRules(mergedFlatRules(triangle, baseTriangle));
+  }
+  if (hasStances(baseTriangle))
   {
     return baseTriangle.stances;
   }
-  return listFromFlatKeys(triangle, baseTriangle);
+  return StanceListFromRules(baseTriangle || {});
 }
 
 /** Enabled stances shown as grid rows and columns, in list order (tags and disabled left out). */

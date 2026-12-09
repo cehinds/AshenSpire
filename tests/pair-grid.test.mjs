@@ -1,9 +1,12 @@
 // Pair grid and its stance matchup adapter. Cases come from tests/fixtures/pair-grid-cases.json
 // and the shipped stance rules; each test states a property over every pair, side and type.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { mergeGameSettings, validateGameSchema } from '../engine/kernel/gameConfig.js';
+import DEFAULTS from '../engine/modules/stances/defaults.json' with { type: 'json' };
+import FIELDS from '../engine/modules/stances/fields.json' with { type: 'json' };
+import SCHEMA from '../engine/modules/stances/settings.schema.json' with { type: 'json' };
+import STATUSES from '../content/source/statuses.json' with { type: 'json' };
 import { StanceListEngineKeys } from '../src/model/stanceList.js';
 import {
     ApplyMatchupCell,
@@ -24,33 +27,20 @@ import {
     TriangleOutcome,
 } from '../src/model/stanceTriangle.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
+import EDITOR_UI
+    from '../tools/score-studio/contentEditor/contentEditorUi.json' with { type: 'json' };
 import { PairGridRenderer } from '../tools/score-studio/contentEditor/formKit/pairGrid.js';
 import {
     ResolvePairGridAdapter,
 } from '../tools/score-studio/contentEditor/formKit/pairGridAdapters.js';
+import { DomEvent, DomTag } from '../tools/score-studio/studio/kit/dom.js';
+import CASES from './fixtures/pair-grid-cases.json' with { type: 'json' };
 import { withKitDom } from './helpers/dom.mjs';
 
 const SIDES = [BONUS_SIDE, PENALTY_SIDE];
-const CASES_PATH = './fixtures/pair-grid-cases.json';
-
-function readJsonAs(path, encoding)
-{
-    return JSON.parse(readFileSync(
-        new URL(path, import.meta.url),
-        encoding,
-    ));
-}
-
-const ENCODING = 'utf8';
-const CASES = readJsonAs(CASES_PATH, ENCODING);
-const { files, names, parts, selectors } = CASES;
+const { names, parts, selectors, titles } = CASES;
 const KIND_TAG = names.tagKind;
 const PAIR_GRID_TYPE = names.fieldType;
-const FIELDS = readJsonAs(files.fields, ENCODING);
-const EDITOR_UI = readJsonAs(files.editorUi, ENCODING);
-const DEFAULTS = readJsonAs(files.defaults, ENCODING);
-const SCHEMA = readJsonAs(files.schema, ENCODING);
-const STATUSES = readJsonAs(files.statuses, ENCODING);
 const STATUS_ID = Object.keys(STATUSES.statuses || STATUSES)[0];
 const FIELD = FIELDS.fields.find((item) => item.type === PAIR_GRID_TYPE);
 const ADAPTER = ResolvePairGridAdapter(FIELD.adapter);
@@ -134,7 +124,7 @@ function sideTypesOf(field)
     return field.bonusTypes;
 }
 
-test('GridStances lists only enabled stance entries (no tags, no disabled)', () =>
+test(titles.gridStances, () =>
 {
     const triangle = structuredClone(BASE);
     const disabled = triangle.stances.find((entry) => entry.neutral);
@@ -152,14 +142,14 @@ test('GridStances lists only enabled stance entries (no tags, no disabled)', () 
     }
 });
 
-test('a new cell takes the triangle winner multiplier, never a literal', () =>
+test(titles.defaultCell, () =>
 {
     assert.equal(DefaultMatchupCell(BASE).bonusAmount, BASE.winnerMultiplier);
     assert.equal(DefaultMatchupCell({}, BASE).bonusAmount, BASE.winnerMultiplier);
     assert.equal(DefaultMatchupCell({}).bonusAmount, NEUTRAL_AMOUNT[EFFECT_MULTIPLIER]);
 });
 
-test('every pair, bonus type and penalty type reads back what was applied', () =>
+test(titles.roundTrip, () =>
 {
     for (const [winner, loser] of orderedPairs(STANCES))
     {
@@ -180,7 +170,7 @@ test('every pair, bonus type and penalty type reads back what was applied', () =
     }
 });
 
-test('a partly filled outcome row reads with the same defaults the engine uses', () =>
+test(titles.partialRows, () =>
 {
     const [winner, loser] = orderedPairs(ACTIVE_STANCES)
         .find(([first, second]) => ReadMatchupCell(BASE, first, second, BASE).beats);
@@ -204,7 +194,7 @@ test('a partly filled outcome row reads with the same defaults the engine uses',
     }
 });
 
-test('turning a side off keeps it off after a deep-merge, whatever it inherited', () =>
+test(titles.sideOff, () =>
 {
     const [winner, loser] = orderedPairs(ACTIVE_STANCES)[0];
     const key = MatchupPairKey(winner, loser);
@@ -230,7 +220,7 @@ test('turning a side off keeps it off after a deep-merge, whatever it inherited'
     }
 });
 
-test('unchecking a base pair is neutral after a deep-merge, for every side and type', () =>
+test(titles.uncheckNeutral, () =>
 {
     const [winner, loser] = orderedPairs(ACTIVE_STANCES)
         .find(([first, second]) => ReadMatchupCell(BASE, first, second, BASE).beats);
@@ -249,7 +239,7 @@ test('unchecking a base pair is neutral after a deep-merge, for every side and t
     }
 });
 
-test('a cleared inherited status passes the stances schema and the engine reads none', () =>
+test(titles.clearedStatus, () =>
 {
     const [winner, loser] = orderedPairs(ACTIVE_STANCES)
         .find(([first, second]) => ReadMatchupCell(BASE, first, second, BASE).beats);
@@ -281,7 +271,7 @@ test('a cleared inherited status passes the stances schema and the engine reads 
     }
 });
 
-test('the grid writes the stances list the stance rules picker reads', () =>
+test(titles.picker, () =>
 {
     const [winner, loser] = orderedPairs(ACTIVE_STANCES)
         .find(([first, second]) => !ReadMatchupCell(BASE, first, second, BASE).beats);
@@ -301,7 +291,7 @@ test('the grid writes the stances list the stance rules picker reads', () =>
     assert.equal(checked.stances.length, BASE.stances.length);
 });
 
-test('checking a cell clears neutral on both stances', () =>
+test(titles.neutralClear, () =>
 {
     const idle = STANCES.find((stance) => stance.neutral);
     const other = ACTIVE_STANCES[0];
@@ -320,7 +310,7 @@ test('checking a cell clears neutral on both stances', () =>
     assert.equal(checked.neutral.includes(idle.id), false);
 });
 
-test('stances/fields.json declares one pair grid field and no flat outcomes map', () =>
+test(titles.fieldDeclared, () =>
 {
     assert.ok(FIELD);
     assert.ok(ADAPTER);
@@ -329,6 +319,64 @@ test('stances/fields.json declares one pair grid field and no flat outcomes map'
     const prefix = `${FIELD.path}${names.flatOutcomesSuffix}`;
     const flatMaps = FIELDS.fields.filter((item) => item.path.startsWith(prefix));
     assert.deepEqual(flatMaps, []);
+});
+
+function engineBeats(triangle, winner, loser)
+{
+    return Boolean(TriangleOutcome(deepMerge(BASE, triangle), winner, loser));
+}
+
+function beatsByPair(triangle)
+{
+    return orderedPairs(STANCES).map(([winner, loser]) => ({
+        winner,
+        loser,
+        beats: engineBeats(triangle, winner, loser),
+    }));
+}
+
+// A triangle that overrides one stance's flat beats and carries no stances list of its own.
+function flatOverride()
+{
+    const [winner, loser] = orderedPairs(ACTIVE_STANCES)
+        .find(([first, second]) => !ReadMatchupCell(BASE, first, second, BASE).beats);
+    return {
+        winner,
+        loser,
+        triangle: { beats: { [winner]: [loser] } },
+    };
+}
+
+test(titles.ownFlatRules, () =>
+{
+    const { triangle, winner, loser } = flatOverride();
+    assert.equal(engineBeats(triangle, winner, loser), true);
+    for (const pair of beatsByPair(triangle))
+    {
+        const cell = ReadMatchupCell(triangle, pair.winner, pair.loser, BASE);
+        assert.equal(cell.beats, pair.beats);
+    }
+});
+
+test(titles.editKeepsOthers, () =>
+{
+    const { triangle } = flatOverride();
+    const [edited] = orderedPairs(ACTIVE_STANCES);
+    const before = beatsByPair(triangle);
+    const cell = ReadMatchupCell(triangle, edited[0], edited[1], BASE);
+    const updated = ApplyMatchupCell(
+        triangle,
+        edited[0],
+        edited[1],
+        {
+            ...cell,
+            beats: !cell.beats,
+        },
+        BASE,
+    );
+    const after = beatsByPair(updated);
+    const untouched = (pair) => pair.winner !== edited[0] || pair.loser !== edited[1];
+    assert.deepEqual(after.filter(untouched), before.filter(untouched));
 });
 
 function withGrid(run)
@@ -347,7 +395,7 @@ function withGrid(run)
             },
             refresh: () => {},
         };
-        const host = dom.document.createElement('div');
+        const host = dom.document.createElement(DomTag.Div);
         const render = () => host.replaceChildren(renderer.Control(FIELD, state.current, context));
         render();
         run({
@@ -388,7 +436,7 @@ function change(grid, selector, value)
     const control = grid.host.querySelector(selector);
     assert.ok(control, selector);
     control.value = value;
-    control.dispatchEvent(new Event('change'));
+    control.dispatchEvent(new Event(DomEvent.Change));
     grid.render();
 }
 
@@ -396,11 +444,11 @@ function tickBox(grid, pairKey, checked)
 {
     const box = grid.host.querySelector(keyedSelector(FIELD.toggle.dataKey, pairKey));
     box.checked = checked;
-    box.dispatchEvent(new Event('change'));
+    box.dispatchEvent(new Event(DomEvent.Change));
     grid.render();
 }
 
-test('the grid draws one cell per pair and a disabled diagonal from the rows', () =>
+test(titles.structure, () =>
 {
     withGrid((grid) =>
     {
@@ -415,7 +463,7 @@ test('the grid draws one cell per pair and a disabled diagonal from the rows', (
     });
 });
 
-test('a ticked cell shows exactly the parts its schema allows', () =>
+test(titles.shownParts, () =>
 {
     withGrid((grid) =>
     {
@@ -439,7 +487,7 @@ test('a ticked cell shows exactly the parts its schema allows', () =>
     });
 });
 
-test('toggling and editing the controls writes what the adapter reads back', () =>
+test(titles.editing, () =>
 {
     withGrid((grid) =>
     {
