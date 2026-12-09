@@ -6,7 +6,9 @@ import { SetActiveCustomTags } from '../../../src/model/customTags.js';
 import { MasterTagCatalog } from '../studio/activeTags.js';
 import { ContentSection } from './contentSection.js';
 import { CustomTagsDialogs } from './customTagsDialogs.js';
+import { ColumnGrid } from '../studio/workspace/kit/columnGrid.js';
 import { Button, El } from './dom.js';
+import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import {
     DomTag,
     DomEvent,
@@ -16,7 +18,6 @@ import {
 const STYLESHEET_REL = 'stylesheet';
 const CONFIG_FILE = 'customTags.json';
 const REMOVE_MARK = '×';
-const ALL_VALUE = 'all';
 
 async function fetchJson(fileName)
 {
@@ -39,11 +40,6 @@ function loadStylesheet(fileName)
     }));
 }
 
-function uniqueSorted(values)
-{
-    return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
-}
-
 export class CustomTagsSection extends ContentSection
 {
     constructor(options)
@@ -52,8 +48,6 @@ export class CustomTagsSection extends ContentSection
         this.section = options.config;
         this.tagsConfig = null;
         this.searchText = '';
-        this.statusFilter = ALL_VALUE;
-        this.domainFilter = ALL_VALUE;
         this.pickedIds = new Set();
     }
 
@@ -68,6 +62,7 @@ export class CustomTagsSection extends ContentSection
         this.dialogs = new CustomTagsDialogs({
             settings: this.tagsConfig,
             onChange: () => this.NotifyChanged(),
+            onSaved: (tag) => this.RevealSavedTag(tag.id),
         });
         this.SyncRuntime();
         return loaded;
@@ -188,38 +183,64 @@ export class CustomTagsSection extends ContentSection
         return MasterTagCatalog(this.Data());
     }
 
+    // A tag id is not an entry key: open the one entry with that tag as the only row shown.
+    SelectKey(key)
+    {
+        if (super.SelectKey(key))
+        {
+            return true;
+        }
+        const tagId = String(key);
+        const [masterEntry] = this.entries;
+        if (!masterEntry || !this.Catalog().some(entry => entry.id === tagId))
+        {
+            return false;
+        }
+        this.searchText = tagId;
+        this.Grid().ClearAllFilters();
+        super.SelectKey(masterEntry.key);
+        this.RenderForm();
+        this.FlashTagRow(tagId);
+        return true;
+    }
+
+    // The saved tag's row scrolls into view and flashes; a filter that hides it is cleared.
+    RevealSavedTag(tagId)
+    {
+        const { rowSelector } = this.tagsConfig.reveal;
+        const hidden = !this.panes?.form?.querySelector(FillTemplate(rowSelector, { id: tagId }));
+        if (hidden)
+        {
+            this.searchText = tagId;
+            this.Grid().ClearAllFilters();
+            this.RenderForm();
+        }
+        this.FlashTagRow(tagId);
+    }
+
+    FlashTagRow(tagId)
+    {
+        const { rowSelector, flashClass, flashMs, scroll } = this.tagsConfig.reveal;
+        const row = this.panes?.form?.querySelector(FillTemplate(rowSelector, { id: tagId }));
+        if (!row)
+        {
+            return;
+        }
+        row.scrollIntoView?.(scroll);
+        row.classList.add(flashClass);
+        setTimeout(() => row.classList.remove(flashClass), flashMs);
+    }
+
+    // The search box narrows the list; the column filters in the grid header narrow it further.
     FilteredCatalog(catalog)
     {
         const query = this.searchText.trim().toLowerCase();
-        return catalog.filter(entry =>
+        if (!query)
         {
-            if (this.statusFilter === 'active' && !entry.active)
-            {
-                return false;
-            }
-            if (this.statusFilter === 'inactive' && entry.active)
-            {
-                return false;
-            }
-            if (this.statusFilter === 'customized' && !entry.isCustom && !entry.hasOverride)
-            {
-                return false;
-            }
-            if (this.statusFilter === 'triggers' && !(entry.triggers || []).length)
-            {
-                return false;
-            }
-            if (this.domainFilter !== ALL_VALUE && entry.domain !== this.domainFilter)
-            {
-                return false;
-            }
-            if (!query)
-            {
-                return true;
-            }
-            return [entry.id, entry.name, entry.domain, entry.blurb]
-                .some(value => String(value || '').toLowerCase().includes(query));
-        });
+            return catalog;
+        }
+        return catalog.filter(entry => [entry.id, entry.name, entry.domain, entry.blurb]
+            .some(value => String(value || '').toLowerCase().includes(query)));
     }
 
     FormFields(entry)
@@ -231,47 +252,165 @@ export class CustomTagsSection extends ContentSection
         return [this.ListBlock()];
     }
 
+    Grid()
+    {
+        if (!this.grid)
+        {
+            const { columns, dropOrder, id, maxHeight } = this.tagsConfig.grid;
+            this.grid = new ColumnGrid({
+                id,
+                columns,
+                dropOrder,
+                maxHeight,
+                valueOf: (entry, key) => this.CellValue(entry, key),
+                onRowsChange: rows => this.SyncSelection(rows),
+            });
+        }
+        return this.grid;
+    }
+
+    // A column filter hides rows without a full render: drop their ticks and redraw the bulk bar.
+    SyncSelection(rows)
+    {
+        const visibleIds = new Set(rows.map(entry => entry.id));
+        this.pickedIds = new Set([...this.pickedIds].filter(id => visibleIds.has(id)));
+        const freshBar = this.SelectedBar();
+        this.selectedBar?.replaceWith(freshBar);
+        this.selectedBar = freshBar;
+        const selectAll = this.panes?.form?.querySelector('[data-ct-select-all]');
+        if (selectAll)
+        {
+            selectAll.checked = rows.length > 0 && rows.every(entry => this.pickedIds.has(entry.id));
+        }
+    }
+
     ListBlock()
     {
         const catalog = this.Catalog();
         const shown = this.FilteredCatalog(catalog);
-        const visibleIds = new Set(shown.map(entry => entry.id));
+        const grid = this.Grid();
+        const visibleIds = new Set(grid.Rows(shown).map(entry => entry.id));
         this.pickedIds = new Set([...this.pickedIds].filter(id => visibleIds.has(id)));
+        const table = grid.Table({
+            rows: shown,
+            renderCell: (entry, key) => this.RenderCell(entry, key, catalog),
+            headerCell: key => this.HeaderCell(key),
+            rowClass: entry => entry.active
+                ? this.tagClasses.row
+                : this.tagClasses.rowOff,
+            rowData: entry => ({ 'data-ct-tag-id': entry.id }),
+            empty: El(DomTag.Paragraph, {
+                className: this.tagClasses.empty,
+                text: this.words.empty,
+            }),
+        });
+        this.selectedBar = this.SelectedBar();
         return El(DomTag.Div, { className: this.tagClasses.root }, [
-            this.Toolbar(catalog, shown),
             this.FilterBar(catalog),
-            this.SelectedBar(),
-            this.Rows(shown),
+            this.selectedBar,
+            table,
         ]);
     }
 
-    Toolbar(catalog, shown)
+    // The type is the id up to its first separator; the id column shows the rest.
+    SplitId(id)
     {
-        const activeCount = catalog.filter(entry => entry.active).length;
-        const inactiveCount = catalog.length - activeCount;
-        const customCount = catalog.filter(entry => entry.isCustom || entry.hasOverride).length;
-        const summary = El(DomTag.Span, {
-            className: this.tagClasses.summary,
-            text: FillTemplate(this.words.summary, {
-                active: activeCount,
-                inactive: inactiveCount,
-                custom: customCount,
-            }),
+        const at = [...this.tagsConfig.grid.idSeparators]
+            .map(mark => id.indexOf(mark))
+            .filter(index => index > 0)
+            .sort((first, second) => first - second)[0];
+        if (at === undefined)
+        {
+            return {
+                type: '',
+                rest: id,
+            };
+        }
+        return {
+            type: id.slice(0, at),
+            rest: id.slice(at + 1),
+        };
+    }
+
+    StatusValues(entry)
+    {
+        const names = this.words.statusValues;
+        return [
+            entry.active
+                ? names.active
+                : names.inactive,
+            entry.isCustom && names.custom,
+            !entry.isCustom && entry.hasOverride && names.edited,
+            entry.managedByStance && names.stance,
+            entry.triggers.length > 0 && names.triggers,
+        ].filter(Boolean);
+    }
+
+    CellValue(entry, key)
+    {
+        const values = {
+            active: () => this.StatusValues(entry)[0],
+            name: () => entry.name,
+            type: () => this.SplitId(entry.id).type || this.words.noType,
+            id: () => this.SplitId(entry.id).rest,
+            domain: () => entry.domain,
+            status: () => this.StatusValues(entry),
+            meta: () => this.RowMeta(entry),
+        };
+        return values[key]?.() ?? '';
+    }
+
+    // Ticks every row the filters show, or clears the ticks.
+    HeaderCell(key)
+    {
+        if (key !== this.tagsConfig.grid.selectKey)
+        {
+            return null;
+        }
+        const rows = () => this.Grid().visibleRows ?? [];
+        const allPicked = rows().length > 0 && rows().every(entry => this.pickedIds.has(entry.id));
+        return this.CheckBox(allPicked, this.words.selectAll, 'data-ct-select-all', checked =>
+        {
+            this.pickedIds = checked
+                ? new Set(rows().map(entry => entry.id))
+                : new Set();
+            this.RenderForm();
         });
-        return El(DomTag.Div, { className: this.tagClasses.toolbar }, [
-            Button(this.words.add, this.tagClasses.primaryButton, () => this.OpenAdd(catalog)),
-            Button(this.words.selectAll, this.tagClasses.button, () =>
+    }
+
+    AddButton(catalog)
+    {
+        return ExpandingAddButton({
+            glyph: this.words.addGlyph,
+            word: this.words.addWord,
+            tip: this.words.add,
+            onClick: () => this.OpenAdd(catalog),
+            extraClass: this.tagClasses.addExpanding,
+        });
+    }
+
+    MoreMenuEntries()
+    {
+        const shown = this.FilteredCatalog(this.Catalog());
+        return [
             {
-                this.pickedIds = new Set(shown.map(entry => entry.id));
-                this.RenderForm();
-            }),
-            Button(this.words.selectNone, this.tagClasses.button, () =>
+                label: this.words.selectAll,
+                run: () =>
+                {
+                    this.pickedIds = new Set(shown.map(entry => entry.id));
+                    this.RenderForm();
+                },
+            },
             {
-                this.pickedIds.clear();
-                this.RenderForm();
-            }),
-            summary,
-        ]);
+                label: this.words.selectNone,
+                run: () =>
+                {
+                    this.pickedIds.clear();
+                    this.RenderForm();
+                },
+            },
+            ...this.Grid().ColumnMenuEntries(),
+        ];
     }
 
     FilterBar(catalog)
@@ -298,79 +437,8 @@ export class CustomTagsSection extends ContentSection
         });
         return El(DomTag.Div, { className: this.tagClasses.filterBar }, [
             search,
-            this.StatusSelect(catalog),
-            this.DomainSelect(catalog),
+            this.AddButton(catalog),
         ]);
-    }
-
-    StatusSelect(catalog)
-    {
-        const counts = {
-            all: catalog.length,
-            active: catalog.filter(entry => entry.active).length,
-            inactive: catalog.filter(entry => !entry.active).length,
-            customized: catalog.filter(entry => entry.isCustom || entry.hasOverride).length,
-            triggers: catalog.filter(entry => (entry.triggers || []).length > 0).length,
-        };
-        const labelKeys = {
-            all: 'statusAll',
-            active: 'statusActive',
-            inactive: 'statusInactive',
-            customized: 'statusCustomized',
-            triggers: 'statusTriggers',
-        };
-        const select = El(
-            DomTag.Select,
-            {
-                className: this.tagClasses.select,
-                attributes: { 'data-ct-status-filter': 'true' },
-            },
-            (this.tagsConfig.statusFilters || [ALL_VALUE]).map(id => El(DomTag.Option, {
-                text: FillTemplate(this.words[labelKeys[id]], { count: counts[id] ?? 0 }),
-                attributes: { value: id },
-            })),
-        );
-        select.value = this.statusFilter;
-        select.addEventListener(DomEvent.Change, () =>
-        {
-            this.statusFilter = select.value;
-            this.RenderForm();
-        });
-        return select;
-    }
-
-    DomainSelect(catalog)
-    {
-        const domains = uniqueSorted(catalog.map(entry => entry.domain));
-        const options = [
-            El(DomTag.Option, {
-                text: FillTemplate(this.words.allDomains, { count: catalog.length }),
-                attributes: { value: ALL_VALUE },
-            }),
-            ...domains.map(domain =>
-            {
-                const count = catalog.filter(entry => entry.domain === domain).length;
-                return El(DomTag.Option, {
-                    text: `${domain} (${count})`,
-                    attributes: { value: domain },
-                });
-            }),
-        ];
-        const select = El(
-            DomTag.Select,
-            {
-                className: this.tagClasses.select,
-                attributes: { 'data-ct-domain-filter': 'true' },
-            },
-            options,
-        );
-        select.value = this.domainFilter;
-        select.addEventListener(DomEvent.Change, () =>
-        {
-            this.domainFilter = select.value;
-            this.RenderForm();
-        });
-        return select;
     }
 
     SelectedBar()
@@ -391,22 +459,6 @@ export class CustomTagsSection extends ContentSection
                 this.SetTagsActive(ids, false);
             }),
         ]);
-    }
-
-    Rows(catalog)
-    {
-        if (!catalog.length)
-        {
-            return El(DomTag.Paragraph, {
-                className: this.tagClasses.empty,
-                text: this.words.empty,
-            });
-        }
-        return El(
-            DomTag.Div,
-            { className: this.tagClasses.list },
-            catalog.map(entry => this.Row(entry, catalog)),
-        );
     }
 
     RowMeta(entry)
@@ -442,89 +494,47 @@ export class CustomTagsSection extends ContentSection
         return box;
     }
 
-    Row(entry, catalog)
+    StatusBadges(entry)
     {
-        const shownName = entry.glyph
-            ? `${entry.glyph} ${entry.name}`
-            : entry.name;
-        const editTip = FillTemplate(this.words.editTip, { name: entry.name });
-        const rowClass = entry.active
-            ? this.tagClasses.row
-            : this.tagClasses.rowOff;
-        const badges = [
-            El(DomTag.Span, { className: this.tagClasses.domainPill, text: entry.domain }),
-        ];
+        const badges = [];
+        const add = (className, text) => badges.push(El(DomTag.Span, {
+            className,
+            text,
+        }));
         if (!entry.active)
         {
-            badges.push(El(DomTag.Span, {
-                className: this.tagClasses.badgeOff,
-                text: this.words.badgeInactive,
-            }));
+            add(this.tagClasses.badgeOff, this.words.badgeInactive);
         }
         if (entry.isCustom)
         {
-            badges.push(El(DomTag.Span, {
-                className: this.tagClasses.badgeAccent,
-                text: this.words.badgeCustom,
-            }));
+            add(this.tagClasses.badgeAccent, this.words.badgeCustom);
         }
         else if (entry.hasOverride)
         {
-            badges.push(El(DomTag.Span, {
-                className: this.tagClasses.badgeAccent,
-                text: this.words.badgeEdited,
-            }));
+            add(this.tagClasses.badgeAccent, this.words.badgeEdited);
         }
         if (entry.managedByStance)
         {
-            badges.push(El(DomTag.Span, {
-                className: this.tagClasses.badge,
-                text: this.words.badgeStance,
-            }));
+            add(this.tagClasses.badge, this.words.badgeStance);
         }
-        const cells = [
-            this.CheckBox(
-                this.pickedIds.has(entry.id),
-                this.words.selectTip,
-                'data-ct-select',
-                checked =>
-                {
-                    if (checked)
-                    {
-                        this.pickedIds.add(entry.id);
-                    }
-                    else
-                    {
-                        this.pickedIds.delete(entry.id);
-                    }
-                    this.RenderForm();
-                },
-            ),
-            this.CheckBox(
-                entry.active,
-                this.words.enabledTip,
-                'data-ct-active',
-                checked => this.SetTagsActive([entry.id], checked),
-            ),
-            Button(
-                shownName,
-                this.tagClasses.name,
-                () => this.OpenEdit(entry, catalog),
-                editTip,
-            ),
-            El(DomTag.Span, { className: this.tagClasses.idPill, text: entry.id }),
-            ...badges,
-            El(DomTag.Span, { className: this.tagClasses.meta, text: this.RowMeta(entry) }),
-            Button(
-                this.words.editGlyph,
-                this.tagClasses.edit,
-                () => this.OpenEdit(entry, catalog),
-                editTip,
-            ),
-        ];
+        return El(DomTag.Span, {
+            className: this.tagClasses.badges,
+            title: this.StatusValues(entry).join(this.words.rowMetaSeparator),
+        }, badges);
+    }
+
+    ActionButtons(entry, catalog)
+    {
+        const editTip = FillTemplate(this.words.editTip, { name: entry.name });
+        const buttons = [Button(
+            this.words.editGlyph,
+            this.tagClasses.edit,
+            () => this.OpenEdit(entry, catalog),
+            editTip,
+        )];
         if (entry.isCustom)
         {
-            cells.push(Button(
+            buttons.push(Button(
                 REMOVE_MARK,
                 this.tagClasses.remove,
                 () => this.dialogs.ConfirmDelete(entry, () => this.RemoveTagOverride(entry.id)),
@@ -533,17 +543,87 @@ export class CustomTagsSection extends ContentSection
         }
         else if (entry.hasOverride)
         {
-            cells.push(Button(
+            buttons.push(Button(
                 this.words.resetGlyph,
                 this.tagClasses.remove,
                 () => this.dialogs.ConfirmReset(entry, () => this.RemoveTagOverride(entry.id)),
                 this.words.reset,
             ));
         }
-        return El(DomTag.Div, {
-            className: rowClass,
-            attributes: { 'data-ct-tag-id': entry.id },
-        }, cells);
+        return El(DomTag.Span, { className: this.tagClasses.actions }, buttons);
+    }
+
+    TextCell(className, text)
+    {
+        return El(DomTag.Span, {
+            className,
+            text,
+            title: text,
+        });
+    }
+
+    NameCell(entry, catalog)
+    {
+        const shownName = entry.glyph
+            ? `${entry.glyph} ${entry.name}`
+            : entry.name;
+        const editTip = FillTemplate(this.words.editTip, { name: entry.name });
+        return Button(
+            shownName,
+            this.tagClasses.name,
+            () => this.OpenEdit(entry, catalog),
+            `${editTip}\n${entry.id}`,
+        );
+    }
+
+    PickCell(entry)
+    {
+        return this.CheckBox(
+            this.pickedIds.has(entry.id),
+            this.words.selectTip,
+            'data-ct-select',
+            checked =>
+            {
+                if (checked)
+                {
+                    this.pickedIds.add(entry.id);
+                }
+                else
+                {
+                    this.pickedIds.delete(entry.id);
+                }
+                this.RenderForm();
+            },
+        );
+    }
+
+    RenderCell(entry, key, catalog)
+    {
+        const split = this.SplitId(entry.id);
+        const cells = {
+            select: () => this.PickCell(entry),
+            active: () => this.CheckBox(
+                entry.active,
+                this.words.enabledTip,
+                'data-ct-active',
+                checked => this.SetTagsActive([entry.id], checked),
+            ),
+            name: () => this.NameCell(entry, catalog),
+            type: () => this.TextCell(this.tagClasses.typeText, split.type || this.words.noType),
+            id: () => this.TextCell(this.tagClasses.idPill, split.rest),
+            domain: () => El(DomTag.Span, {
+                className: this.tagClasses.domainPill,
+                text: entry.domain,
+                title: entry.domain,
+            }),
+            status: () => this.StatusBadges(entry),
+            meta: () => El(DomTag.Span, {
+                className: this.tagClasses.meta,
+                text: this.RowMeta(entry),
+            }),
+            actions: () => this.ActionButtons(entry, catalog),
+        };
+        return cells[key]?.();
     }
 
     OpenAdd(catalog)

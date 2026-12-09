@@ -29,7 +29,7 @@ try
     await Pause(500);
 
     // Switch to Studio settings via the unified searchable dropdown.
-    const input = page.locator('.ce-toolbar input.ce-search');
+    const input = page.locator('.content-editor input.ce-search');
     await input.click();
     await input.fill('Studio settings');
     await Pause(200);

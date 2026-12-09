@@ -2,6 +2,12 @@
   "id": "rarities",
   "label": "Rarity rules",
   "file": "content/source/balanceRarities.json",
+  "code": [
+    {
+      "file": "src/model/schemas.js",
+      "find": "CARD_RARITIES"
+    }
+  ],
   "keyField": "id",
   "labelField": "name",
   "entries": [

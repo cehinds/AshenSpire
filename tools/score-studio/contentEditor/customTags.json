@@ -4,13 +4,34 @@
   "eventName": "studio-custom-tags-changed",
   "idPrefix": "custom:",
   "idPrefixes": [
-    { "value": "custom:", "label": "Custom (custom:)" },
-    { "value": "school:", "label": "Magic school (school:)" },
-    { "value": "camp:", "label": "Combat camp (camp:)" },
-    { "value": "maneuver:", "label": "Maneuver (maneuver:)" },
-    { "value": "range:", "label": "Range (range:)" },
-    { "value": "trait:", "label": "Trait (trait:)" },
-    { "value": "", "label": "Bare card tag (no prefix)" }
+    {
+      "value": "custom:",
+      "label": "Custom (custom:)"
+    },
+    {
+      "value": "school:",
+      "label": "Magic school (school:)"
+    },
+    {
+      "value": "camp:",
+      "label": "Combat camp (camp:)"
+    },
+    {
+      "value": "maneuver:",
+      "label": "Maneuver (maneuver:)"
+    },
+    {
+      "value": "range:",
+      "label": "Range (range:)"
+    },
+    {
+      "value": "trait:",
+      "label": "Trait (trait:)"
+    },
+    {
+      "value": "",
+      "label": "Bare card tag (no prefix)"
+    }
   ],
   "statusFilters": [
     "all",
@@ -51,7 +72,9 @@
   ],
   "text": {
     "title": "Master tags",
-    "add": "+ Add tag",
+    "add": "Add tag",
+    "addGlyph": "+",
+    "addWord": "Add",
     "selectAll": "Select shown",
     "selectNone": "Select none",
     "selected": "{count} selected",
@@ -96,24 +119,50 @@
     "iconLabel": "Icon",
     "iconNone": "(auto from member tags)",
     "membersTitle": "Member tags",
+    "membersTip": "Tags this tag stands for. Add one from the list, or type an id.",
+    "autoName": "Auto",
+    "autoNameTip": "Suggest a name from this tag's members, effects and category. Press again for another.",
+    "autoBlurbTip": "Suggest a description from this tag's content. Press again for another.",
+    "historyBack": "Previous value, {position} of {count} (Alt+Left)",
+    "historyForward": "Next value, {position} of {count} (Alt+Right)",
+    "saving": "Saving…",
+    "saved": "Saved ✓",
+    "saveFailed": "Could not save: {reason}",
+    "savedToast": "Tag ‘{name}’ saved",
+    "addShort": "+ Add",
+    "addTypedGlyph": "+",
+    "addTypedTip": "Add the typed tag id",
     "addTagLabel": "+ Add member tag",
+    "addMemberTip": "Add a member tag: type its id and press Enter, or pick a suggestion",
     "addTagTip": "Search and add a member tag",
     "searchTag": "Search tags…",
-    "customTagPlaceholder": "Or type tag id + Enter",
-    "relatedTagsEmpty": "No member tags yet.",
-    "effectsTitle": "Direct effects (appended when a card carries this tag)",
+    "customTagPlaceholder": "Type a tag id + Enter",
+    "effectsTitle": "Direct effects",
+    "effectsTip": "Appended when a card carries this tag.",
     "addEffectLabel": "+ Add effect",
     "addEffectTip": "Search combat effects and statuses",
     "searchEffect": "Search effects or statuses…",
-    "effectsEmpty": "No direct effects yet.",
     "effectTargetTip": "Pick effect target",
     "searchTarget": "Search targets…",
     "effectStatusTip": "Pick status",
     "searchStatus": "Search statuses…",
     "effectAmountTip": "Amount",
     "legacyNoteLabel": "Note",
-    "triggersTitle": "Triggers (WHEN / IF / LIMIT / THEN — cards carrying this tag react to events)",
+    "triggersTitle": "Triggers",
+    "triggersTip": "WHEN / IF / LIMIT / THEN: cards carrying this tag react to events.",
     "save": "Save",
+    "editFallback": "Edit tag",
+    "saveMore": "More ways to save",
+    "saveMoreGlyph": "▾",
+    "saveAsJson": "Save as JSON…",
+    "saveAsJsonTip": "Download this tag as a .json file",
+    "loadJson": "Load JSON…",
+    "loadJsonTip": "Fill this dialog from a tag .json file (you can also drop one here)",
+    "jsonUnreadable": "That file is not valid JSON: {reason}",
+    "jsonNotObject": "That file does not hold one tag object.",
+    "jsonMissing": "That tag file has no ‘{key}’.",
+    "jsonBadType": "‘{key}’ in that tag file has the wrong kind of value.",
+    "jsonLoaded": "Loaded ‘{name}’ from the file",
     "cancel": "Cancel",
     "deleteTitle": "Delete custom tag",
     "deleteBody": "Delete \"{name}\" ({id})? Cards carrying it will stop expanding its tags, effects, and triggers.",
@@ -122,7 +171,143 @@
     "resetBody": "Reset custom name, members, effects, and triggers on \"{name}\" ({id}) back to built-in defaults?",
     "resetConfirm": "Reset",
     "errorEmptyId": "Enter a tag id.",
-    "errorDuplicateId": "Another custom tag already uses \"{id}\"."
+    "errorDuplicateId": "Another custom tag already uses \"{id}\".",
+    "noType": "-",
+    "statusValues": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "custom": "Custom",
+      "edited": "Edited",
+      "stance": "Stance",
+      "triggers": "Has triggers"
+    }
+  },
+  "auto": {
+    "$note": "Auto name and description for the tag dialog: templates over the tag's own words, the pool of extra words, glyphs, classes and the description box's rows.",
+    "listSeparator": ", ",
+    "maxTries": 40,
+    "pool": [
+      "Ember",
+      "Veil",
+      "Anchor",
+      "Surge",
+      "Ward",
+      "Thorn",
+      "Echo",
+      "Tide",
+      "Cinder",
+      "Gale",
+      "Rune",
+      "Shade"
+    ],
+    "nameTemplates": [
+      "{member1} {member2}",
+      "{effect} {category}",
+      "{member1} {effect}",
+      "{word} {member1}",
+      "{word} {effect}",
+      "{category} {word}",
+      "{word} {word2}"
+    ],
+    "blurbTemplates": [
+      "Groups {members}.",
+      "Gives {effects} when a card carries this tag.",
+      "Reacts to {trigger}.",
+      "A {category} tag.",
+      "A {category} tag made of {word}."
+    ],
+    "nameRows": {
+      "min": 1,
+      "max": 3
+    },
+    "blurbRows": {
+      "min": 1,
+      "max": 6
+    },
+    "glyphs": {
+      "auto": "✨",
+      "back": "‹",
+      "forward": "›"
+    },
+    "classes": {
+      "autoButtons": "ct-auto-buttons",
+      "autoButton": "s-btn s-btn-sm ct-auto-btn",
+      "stepButton": "s-btn s-btn-sm ct-step-btn"
+    }
+  },
+  "title": {
+    "$note": "The dialog title: its classes, the events that re-check unsaved changes, what the observer watches, and how long Saved shows (ms).",
+    "savedMs": 2000,
+    "watchEvents": ["input", "change", "click"],
+    "observe": {
+      "childList": true,
+      "subtree": true
+    },
+    "classes": {
+      "titleRow": "ct-title",
+      "titleText": "ct-title-text",
+      "titleDirty": "ct-title-dirty",
+      "titleSaved": "ct-title-saved"
+    },
+    "words": {
+      "dirtyMark": "*",
+      "dirtyTip": "Unsaved changes",
+      "savedNote": "Saved ✓"
+    }
+  },
+  "json": {
+    "$note": "A tag as a .json file: the download's type and layout, the file picker, the keys a loaded file must hold and their kinds.",
+    "mime": "application/json",
+    "indent": 2,
+    "trailingNewline": "\n",
+    "anchorTag": "a",
+    "inputTag": "input",
+    "inputType": "file",
+    "accept": ".json,application/json",
+    "extension": ".json",
+    "fallbackStem": "tag",
+    "unsafeChars": "[^a-zA-Z0-9._-]+",
+    "stemJoin": "-",
+    "rules": {
+      "required": ["id"],
+      "texts": ["id", "name", "blurb", "icon"],
+      "lists": ["members", "effects", "triggers"]
+    }
+  },
+  "save": {    "$note": "How long the Saved state shows before the dialog closes, and the classes of the Save button states.",
+    "successMs": 900,
+    "closeOnSave": false,
+    "dropWhenEmpty": [
+      "triggers",
+      "blurb"
+    ],
+    "busyClass": "is-busy",
+    "successClass": "is-success"
+  },
+  "block": {
+    "$note": "The foldable sections of the tag dialog: title template, caret glyphs and classes.",
+    "titleTemplate": "{title} · {count}",
+    "glyphs": {
+      "open": "▾",
+      "closed": "▸"
+    },
+    "classes": {
+      "block": "ct-block",
+      "blockHead": "ct-block-head",
+      "blockCaret": "ct-block-caret",
+      "blockTitle": "ct-block-title",
+      "blockActions": "ct-block-actions",
+      "blockBody": "ct-block-body"
+    }
+  },
+  "reveal": {
+    "$note": "A tag row opened from another menu: the class that lights it and for how long, and the row attribute.",
+    "flashClass": "is-revealed",
+    "flashMs": 1600,
+    "rowSelector": "[data-ct-tag-id=\"{id}\"]",
+    "scroll": {
+      "block": "center"
+    }
   },
   "classes": {
     "root": "sr-root ct-root",
@@ -139,19 +324,38 @@
     "domainPill": "ct-domain-pill",
     "badge": "ct-badge",
     "badgeOff": "ct-badge is-off",
+    "switchOn": "ct-badge is-on ct-badge-switch",
+    "switchOff": "ct-badge is-off ct-badge-switch",
     "badgeAccent": "ct-badge is-accent",
     "meta": "sr-meta",
     "edit": "sr-edit",
     "remove": "sr-remove",
     "empty": "ct-empty",
     "button": "s-btn s-btn-sm",
+    "iconButton": "s-btn s-btn-sm ce-icon-btn",
+    "addExpanding": "ct-add-expanding",
+    "primaryIconButton": "s-btn s-btn-sm s-btn-primary ce-icon-btn",
     "primaryButton": "s-btn s-btn-sm s-btn-primary",
     "control": "ce-control",
     "select": "ce-control sr-select",
     "searchInput": "ce-control ct-search",
     "dialog": "sr-dialog ct-dialog",
     "dialogActions": "sr-dialog-actions",
+    "tagDialog": "sr-dialog ct-dialog ct-tag-dialog",
+    "dialogBody": "ct-dialog-body",
+    "dialogFoot": "ct-dialog-foot",
+    "split": "ct-split",
+    "splitCaret": "s-btn s-btn-sm s-btn-primary ct-split-caret",
+    "dropActive": "is-drop",
+    "loadProblem": "sr-problem ct-load-problem",
     "field": "sr-field",
+    "dialogHead": "ct-dialog-head",
+    "wrapArea": "ct-wrap-area",
+    "pairRow": "ct-pair-row",
+    "stackField": "ct-stack-field",
+    "stackHead": "ct-stack-head",
+    "pairField": "ct-pair-field",
+    "pairCaption": "ct-pair-caption",
     "fieldLabel": "sr-field-label",
     "pickerButton": "s-btn sr-picker-btn",
     "sectionTitle": "ct-section-title",
@@ -164,6 +368,91 @@
     "effectRow": "ct-effect-row sr-effect-row",
     "effectOp": "ct-effect-op",
     "effectAmount": "ce-control ct-effect-amount",
-    "problem": "sr-problem"
+    "problem": "sr-problem",
+    "badges": "ct-badges",
+    "actions": "ct-actions",
+    "typeText": "ct-type-text"
+  },
+  "grid": {
+    "$note": "The Master tags table: its id for remembered widths, where an id splits into type and rest, which columns drop away (in this order) when the pane is too narrow, each column's share of free width (weight, 0 = its width), and every column (width and minimum in px; filter is values or text; pinned columns sit at the far right).",
+    "id": "masterTags",
+    "idSeparators": ":.",
+    "selectKey": "select",
+    "maxHeight": "none",
+    "dropOrder": ["meta", "id", "type", "status"],
+    "columns": [
+      {
+        "key": "select",
+        "label": "",
+        "fixed": true,
+        "width": 28,
+        "min": 28,
+        "sortable": false
+      },
+      {
+        "key": "active",
+        "label": "On",
+        "tip": "Active in the game",
+        "fixed": true,
+        "width": 40,
+        "min": 40
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "weight": 4,
+        "width": 210,
+        "min": 80,
+        "filter": "text"
+      },
+      {
+        "key": "type",
+        "label": "Type",
+        "weight": 1,
+        "width": 88,
+        "min": 50,
+        "filter": "values"
+      },
+      {
+        "key": "id",
+        "label": "Id",
+        "weight": 2,
+        "width": 170,
+        "min": 60,
+        "filter": "text"
+      },
+      {
+        "key": "domain",
+        "label": "Domain",
+        "weight": 1,
+        "width": 110,
+        "min": 60,
+        "filter": "values"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "weight": 0,
+        "width": 100,
+        "min": 70,
+        "filter": "values"
+      },
+      {
+        "key": "meta",
+        "label": "Content",
+        "width": 130,
+        "min": 60,
+        "hidden": true
+      },
+      {
+        "key": "actions",
+        "label": "",
+        "fixed": true,
+        "pinned": true,
+        "width": 56,
+        "min": 56,
+        "sortable": false
+      }
+    ]
   }
 }
