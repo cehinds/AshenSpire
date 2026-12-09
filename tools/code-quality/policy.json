@@ -92,6 +92,7 @@
     "tests/tools-reachability.test.mjs",
     "tests/helpers/testFixture.mjs",
     "tools/mg-next.mjs",
+    "tools/mg/mgNext.js",
     "tools/mg/mgQueue.js",
     "tests/mg-tools.test.mjs"
   ],
