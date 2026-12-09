@@ -1,0 +1,17 @@
+{
+    "$note": "A save export with planted personal text. The run entry is tests/fixtures/saves/v28.json plus runPlants, joined by the test, so this file names no card.",
+    "format": "ashenspire-save-transfer",
+    "version": 1,
+    "epoch": 1,
+    "entries": {
+        "sote_meta_v1": "{\"schemaVersion\":4,\"settings\":{},\"results\":[],\"discoveredArmaments\":[],\"discoveryReceipts\":[],\"enemyKnowledge\":{\"version\":1,\"enemies\":{}},\"playerName\":\"Planted Player\",\"email\":\"planted@example.test\",\"notes\":[{\"note\":\"planted note\",\"savedAt\":\"2026-01-02T03:04:05.000Z\"}]}",
+        "sote_run_v1": null,
+        "sote_run_v1_s2": null,
+        "sote_run_v1_s3": null
+    },
+    "runPlants": {
+        "slotLabel": "Planted Label",
+        "author": "Planted Author",
+        "savedAt": "2026-02-03T04:05:06.000Z"
+    }
+}
