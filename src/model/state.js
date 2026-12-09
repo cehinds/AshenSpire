@@ -208,6 +208,23 @@ export function createDeck(cardIds, idGen = createIdGen('d')) {
 // Run state (SPEC §3.12 save shape)
 // ---------------------------------------------------------------------------
 
+const FIXED_ATTRIBUTE_FLOOR = 1;
+
+// A configured class's fixed spread is its own mode: every live attribute starts at the floor, so
+// the pool is whatever the spread adds above that.
+function fixedAttributeModeSnapshot(fixedAttributes, registries)
+{
+  const values = Object.values(fixedAttributes);
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const floorTotal = FIXED_ATTRIBUTE_FLOOR * registries.attributes.ids().length;
+  return {
+    baseline: FIXED_ATTRIBUTE_FLOOR,
+    bonusPool: total - floorTotal,
+    minimum: FIXED_ATTRIBUTE_FLOOR,
+    maximum: Math.max(...values),
+  };
+}
+
 /**
  * createRunState({ seed, classId, registries }) → new run at floor 0, act 1.
  * Starting deck/relic/HP come from the class def; cinders from
@@ -269,7 +286,7 @@ export function createRunState({
     ? classAttributePreset(registries, classId, selectedAttributeMode)
     : normalizeRunAttributes({ class: classId, attributeMode: selectedAttributeMode, attributes: requestedAttributes }, registries).attributes;
   const attributeModeSnapshot = creationModeSnapshot(registries, selectedAttributeMode);
-  if (fixedAttributes) Object.assign(attributeModeSnapshot, { baseline: 1, bonusPool: Object.values(fixedAttributes).reduce((a,b)=>a+b,0)-5, minimum: 1, maximum: Math.max(...Object.values(fixedAttributes)) });
+  if (fixedAttributes) Object.assign(attributeModeSnapshot, fixedAttributeModeSnapshot(fixedAttributes, registries));
   const idGen = createIdGen('rc');
   const baseStartingKit = resolveStartingKit(registries, classId, startingKitId, profileMeta);
   const hands = resolveCreationHands(registries, classId, configured ? undefined : startingHands, baseStartingKit, profileMeta);
