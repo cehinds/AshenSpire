@@ -4,8 +4,8 @@ import { El } from '../dom.js';
 import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
 import { OptionGroups } from './optionGroups.js';
+import { InputType } from '../../studio/kit/dom.js';
 
-const CHECKBOX_TYPE = 'checkbox';
 const EXCEPT_LIST = 'except';
 const ONLY_LIST = 'only';
 const CLASS_SEPARATOR = ' ';
@@ -199,7 +199,7 @@ export class AllExceptOnlyRenderer extends FieldRenderer
             className: this.classes.control,
             title: hint,
             attributes: {
-                type: CHECKBOX_TYPE,
+                type: InputType.checkbox,
             },
             on: {
                 change: () => onTick(box.checked),

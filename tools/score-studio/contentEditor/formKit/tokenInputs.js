@@ -6,10 +6,10 @@ import { FormatFieldInput, GetFieldValue, ParseFieldInput } from '../fieldPaths.
 import { ARIA_LABEL, FieldRenderer, NUMBER_TYPE } from '../fieldRenderer.js';
 import { TextRenderer } from '../scalarRenderers.js';
 import { KitText } from './fieldChecks.js';
+import { DomEvent } from '../../studio/kit/dom.js';
 
 const TOKEN_PATTERN = /\{[^{}]+\}/g;
 const EMPTY_VALUE = '';
-const INPUT_EVENT = 'input';
 
 function tokensOf(field, context)
 {
@@ -179,7 +179,7 @@ export class WordingRenderer extends TextRenderer
             filled: El('span', { className: kit.classes.previewText }),
             context,
         };
-        editor.addEventListener(INPUT_EVENT, () => this.AfterText(parts));
+        editor.addEventListener(DomEvent.Input, () => this.AfterText(parts));
         this.AfterText(parts);
         const children = [
             editor,

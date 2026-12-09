@@ -9,12 +9,12 @@ import {
 import { ContentSection } from './contentSection.js';
 import { StanceRulesModel } from './stanceRulesModel.js';
 import { StanceRulesDialogs } from './stanceRulesDialogs.js';
+import { InputType } from '../studio/kit/dom.js';
 
 const STYLESHEET_REL = 'stylesheet';
 const CONFIG_FILE = 'stanceRules.json';
 const REPO_ROOT_FROM_HERE = '../../../';
 const KIND_TAG = 'tag';
-const CHECKBOX_TYPE = 'checkbox';
 const REMOVE_MARK = '×';
 
 async function fetchJson(fileName)
@@ -394,7 +394,7 @@ export class StanceRulesSection extends ContentSection
         const box = El('input', {
             className: this.rulesClasses.check,
             title,
-            attributes: { type: CHECKBOX_TYPE },
+            attributes: { type: InputType.checkbox },
         });
         box.checked = checked;
         box.addEventListener('change', () => onChange(box.checked));

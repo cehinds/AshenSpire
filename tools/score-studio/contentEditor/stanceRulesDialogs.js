@@ -13,12 +13,12 @@ import {
     Button,
     El,
 } from './dom.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from '../studio/kit/dom.js';
 
-const DIALOG_TAG = 'dialog';
-const CLOSE_EVENT = 'close';
-const CHECKBOX_TYPE = 'checkbox';
-const NUMBER_TYPE = 'number';
-const TEXT_TYPE = 'text';
 const LINE_BREAK = '\n';
 const NAME_SEPARATOR = ', ';
 const LIST_FIELD_TYPE = 'list';
@@ -79,11 +79,11 @@ export class StanceRulesDialogs
     Open(children)
     {
         const dialog = El(
-            DIALOG_TAG,
+            DomTag.Dialog,
             { className: this.classes.dialog },
             children,
         );
-        dialog.addEventListener(CLOSE_EVENT, () => dialog.remove());
+        dialog.addEventListener(DomEvent.Close, () => dialog.remove());
         document.body.append(dialog);
         dialog.showModal();
         return dialog;
@@ -145,7 +145,7 @@ export class StanceRulesDialogs
         const nameInput = El('input', {
             className: this.classes.control,
             attributes: {
-                type: TEXT_TYPE,
+                type: InputType.text,
                 placeholder: this.text.presetNamePlaceholder,
             },
         });
@@ -243,7 +243,7 @@ export class StanceRulesDialogs
     {
         const box = El('input', {
             className: this.classes.check,
-            attributes: { type: CHECKBOX_TYPE },
+            attributes: { type: InputType.checkbox },
         });
         box.checked = true;
         targetBoxes.set(entry.id, box);
@@ -306,7 +306,7 @@ export class StanceRulesDialogs
     {
         const nameInput = El('input', {
             className: this.classes.control,
-            attributes: { type: TEXT_TYPE },
+            attributes: { type: InputType.text },
         });
         nameInput.value = `${this.settings.template.namePrefix} ${this.TemplateNames().length + 1}`;
         const dialog = this.Open([
@@ -666,7 +666,7 @@ export class StanceRulesDialogs
         {
             const box = El('input', {
                 className: this.classes.check,
-                attributes: { type: CHECKBOX_TYPE },
+                attributes: { type: InputType.checkbox },
             });
             box.checked = Boolean(value ?? field.default);
             readers.push(() =>
@@ -733,7 +733,7 @@ export class StanceRulesDialogs
         {
             const box = El('input', {
                 className: this.classes.check,
-                attributes: { type: CHECKBOX_TYPE },
+                attributes: { type: InputType.checkbox },
             });
             box.checked = chosen.has(other.id);
             return [
@@ -759,7 +759,7 @@ export class StanceRulesDialogs
             className: this.classes.control,
             attributes: isList
                 ? { rows: 2 }
-                : { type: TEXT_TYPE },
+                : { type: InputType.text },
         });
         const value = draft[field.path];
         input.value = isList
@@ -804,7 +804,7 @@ export class StanceRulesDialogs
                 const input = El('input', {
                     className: this.classes.control,
                     attributes: {
-                        type: NUMBER_TYPE,
+                        type: InputType.number,
                         step: 'any',
                     },
                 });

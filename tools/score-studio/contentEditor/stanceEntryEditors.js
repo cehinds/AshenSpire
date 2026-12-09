@@ -18,10 +18,9 @@ import {
 } from '../studio/workspace/inspector/triggersEditor.js';
 import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
 import { Button, El } from './dom.js';
+import { InputType } from '../studio/kit/dom.js';
 
 const ENTER_KEY = 'Enter';
-const NUMBER_TYPE = 'number';
-const TEXT_TYPE = 'text';
 const NO_CARD = Object.freeze({});
 
 function effectFromChoice(featureValue, editor)
@@ -183,7 +182,7 @@ export function RelatedTagsEditor({
     const customInput = El('input', {
         className: classes.control,
         attributes: {
-            type: TEXT_TYPE,
+            type: InputType.text,
             placeholder: text.customTagPlaceholder,
         },
     });
@@ -212,7 +211,7 @@ function legacyNoteRow(draft, index, text, classes, editor, redraw)
 {
     const input = El('input', {
         className: classes.control,
-        attributes: { type: TEXT_TYPE },
+        attributes: { type: InputType.text },
     });
     input.value = draft.effects[index];
     input.addEventListener('input', () =>
@@ -323,7 +322,7 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
             className: classes.effectAmount,
             title: text.effectAmountTip,
             attributes: {
-                type: NUMBER_TYPE,
+                type: InputType.number,
                 step: editor.numberStep,
             },
         });

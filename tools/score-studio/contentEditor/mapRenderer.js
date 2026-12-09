@@ -3,14 +3,12 @@ import { El } from './dom.js';
 import { FieldRenderer, TEXT_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { UnusedKey } from './unusedKey.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const LIST_ATTRIBUTE = 'list';
 const OBJECT_TYPE = 'object';
 const STRING_TYPE = 'string';
 const EMPTY_TEXT = '';
-const BOX_TAG = 'div';
-const NAME_TAG = 'span';
-const INPUT_TAG = 'input';
 
 function isObject(value)
 {
@@ -66,7 +64,7 @@ export class MapRenderer extends FieldRenderer
         if (field.fixedKeys)
         {
             return El(
-                BOX_TAG,
+                DomTag.Div,
                 {
                     className: this.classes.rows,
                 },
@@ -95,7 +93,7 @@ export class MapRenderer extends FieldRenderer
         {
             return null;
         }
-        return El(BOX_TAG, {
+        return El(DomTag.Div, {
             className: this.classes.mapNote,
             text: note,
         });
@@ -174,7 +172,7 @@ export class MapRenderer extends FieldRenderer
         valueInput,
     )
     {
-        const name = El(NAME_TAG, {
+        const name = El(DomTag.Span, {
             className: this.classes.fixedKey,
             text: key,
         });
@@ -186,7 +184,7 @@ export class MapRenderer extends FieldRenderer
             ? noteOf(field, current[key]) || key
             : key;
         return El(
-            BOX_TAG,
+            DomTag.Div,
             {
                 className,
                 title,
@@ -241,7 +239,7 @@ export class MapRenderer extends FieldRenderer
 
     KeyInput(key, onRename)
     {
-        const input = El(INPUT_TAG, {
+        const input = El(DomTag.Input, {
             className: `${this.classes.control} ${this.classes.key}`,
             attributes: {
                 type: TEXT_TYPE,

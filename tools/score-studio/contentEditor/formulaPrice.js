@@ -11,11 +11,11 @@ import {
     LastChargedCosts,
     ShownValue,
 } from './gamePrice.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
 const GRADED_FLAG = 'gradePriced';
-const PRICE_INPUT = 'input';
 const PRICE_CONTROLS = 'input, select';
 const SELECT_TAG = 'SELECT';
 
@@ -150,7 +150,7 @@ export function FormulaPriceControl(field, line)
     }
     return {
         field,
-        input: line.querySelector(PRICE_INPUT),
+        input: line.querySelector(DomTag.Input),
     };
 }
 
