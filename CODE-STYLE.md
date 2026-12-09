@@ -67,6 +67,9 @@ export function ReferenceClassId(definition, scoreReference)
   is easy to follow. PascalCase for public or exported names, camelCase for private ones.
 - **No magic values:** ids, class names, storage keys, paths and status words become named constants
   or config; tuning numbers go to config.
+- **Literal ratchet:** CI's core `literalRatchet` suite (`tests/registry.json`) caps each code and
+  test file's literal count at its `tests/fixtures/*-literal-allowlist.json` entry.
+  A new file may hold none; move values to JSON instead of raising a max.
 
 ## Comments and changelog
 
