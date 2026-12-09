@@ -35,6 +35,7 @@ import { StorageKey } from './kit/storage.js';
 
 const FieldId = Object.freeze(editTable.inspectorFieldIds);
 const ui = editTable.inspectorUi;
+const UI_FLAGS = ui.flags;
 const CARDS_LAYOUT_SELECTOR = ui.cardsLayoutSelector;
 const PREVIEW_CARD_SELECTOR = ui.previewCardSelector;
 const INSPECTOR_WIDTH_PROPERTY = ui.inspectorWidthProperty;
@@ -146,11 +147,12 @@ function typeText(event, textBurst)
     MutateSelectedCard(edited =>
     {
         edited.textTemplate = event.target.value;
+        edited.customFaceText = UI_FLAGS.yes;
         KeepOwnText(edited);
     }, {
-        recordHistory: false,
-        autoName: false,
-        autoText: false,
+        recordHistory: UI_FLAGS.no,
+        autoName: UI_FLAGS.no,
+        autoText: UI_FLAGS.no,
     });
     RenderCardTextView(SelectedCardDef());
 }
@@ -175,8 +177,9 @@ function toggleAutoText()
     {
         MutateSelectedCard(def =>
         {
-            def._autoText = true;
-        }, { autoName: false });
+            delete def.customFaceText;
+            def._autoText = UI_FLAGS.yes;
+        }, { autoName: UI_FLAGS.no });
     }
     RenderCardTextView(SelectedCardDef());
 }

@@ -280,13 +280,14 @@
           "click": "loadAction"
         },
         {
+          "$note": "A mouse caps the tap floor at 40 px (styles/density.css, --tap-cap); touch keeps 44.",
           "tapFloor": "A8.LOAD-SLOT-TARGETS-DESKTOP",
-          "label": "1200x730 Close and occupied-slot Delete each render at least 44x44",
+          "label": "1200x730 Close and occupied-slot Delete each render at least the 40x40 mouse floor",
           "fields": [
             "closeBox",
             "deleteBox"
           ],
-          "minPx": 44
+          "minPx": 40
         },
         {
           "$note": "A tap asks (2026-09-04): one activation highlights, with no timed hold and no bypass.",

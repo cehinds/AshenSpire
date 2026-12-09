@@ -4,6 +4,7 @@
 // instant live Studio Playtest visual refresh. Every default, bound, and string comes from JSON.
 import { combatBackdropOverrides as stockOverrides } from '../content/generated/combatBackdropOverrides.js';
 import { backdropRules as rules } from '../content/generated/backdropRules.js';
+import { NotifyLiveOverlayRefresh, ReadLiveOverlay } from './liveOverlayHost.js';
 
 export const LIVE_BACKDROP_STORAGE_KEY = rules.storageKey;
 export const BACKDROP_VISUAL_REFRESH_EVENT = rules.visualRefreshEvent;
@@ -28,40 +29,12 @@ let revision = ZERO;
 
 function dispatchVisualRefresh()
 {
-    try
-    {
-        if (typeof globalThis.window?.dispatchEvent === types.function
-            && typeof globalThis.CustomEvent === types.function)
-        {
-            globalThis.window.dispatchEvent(new globalThis.CustomEvent(BACKDROP_VISUAL_REFRESH_EVENT));
-        }
-    }
-    catch
-    {
-        // Ignore in non-DOM Node test environments.
-    }
+    NotifyLiveOverlayRefresh(BACKDROP_VISUAL_REFRESH_EVENT);
 }
 
 function readSessionOverlay()
 {
-    try
-    {
-        if (typeof window === types.undefined || !window.sessionStorage)
-        {
-            return null;
-        }
-        const search = String(window.location?.search || strings.empty);
-        if (!search.includes(rules.debugQueryFlag))
-        {
-            return null;
-        }
-        const raw = window.sessionStorage.getItem(LIVE_BACKDROP_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-    }
-    catch
-    {
-        return null;
-    }
+    return ReadLiveOverlay(LIVE_BACKDROP_STORAGE_KEY, rules.debugQueryFlag);
 }
 
 function clamp(value, min, max, fallback)
