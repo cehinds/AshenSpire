@@ -13,6 +13,7 @@ import {
     SetGrouped,
 } from '../gallery/galleryFilterState.js';
 import { RevealPane } from '../hosted/revealPane.js';
+import { RevealRulesPane } from './rulesPaneReveal.js';
 import { ShowInspectedRecord } from '../inspector/inspectorState.js';
 import { NodeFoldKey, TitleOf } from '../panels/panelsContext.js';
 import { AddToWell } from '../panels/panelsModelWell.js';
@@ -90,8 +91,7 @@ function revealOrDeployPane(paneId)
 
 function openRulesSection(sectionId)
 {
-    SetFolded(NodeFoldKey(panes.rules), false);
-    RevealPane(panes.rules);
+    RevealRulesPane();
     Promise.resolve(ShowGameRulesSection(sectionId)).catch(() => undefined);
 }
 

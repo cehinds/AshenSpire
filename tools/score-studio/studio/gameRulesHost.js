@@ -181,9 +181,9 @@ export function OpenGameRules()
     );
 }
 
-/** Opens Game rules with workspace drafts and layout, then shows one section. */
-export async function ShowGameRulesSection(sectionId)
+/** Opens Game rules with workspace drafts and layout, then shows one section and entry. */
+export async function ShowGameRulesSection(sectionId, entryKey)
 {
     await OpenGameRules();
-    return ShowContentSection(null, sectionId);
+    return ShowContentSection(null, sectionId, entryKey);
 }

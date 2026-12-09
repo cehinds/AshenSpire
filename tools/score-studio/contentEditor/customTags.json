@@ -124,6 +124,13 @@
     "errorEmptyId": "Enter a tag id.",
     "errorDuplicateId": "Another custom tag already uses \"{id}\"."
   },
+  "reveal": {
+    "$note": "A tag row opened from another menu: the class that lights it and for how long, and the row attribute.",
+    "flashClass": "is-revealed",
+    "flashMs": 1600,
+    "rowAttribute": "data-ct-tag-id",
+    "scroll": { "block": "center" }
+  },
   "classes": {
     "root": "sr-root ct-root",
     "toolbar": "sr-toolbar",
