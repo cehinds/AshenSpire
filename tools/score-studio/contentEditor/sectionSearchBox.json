@@ -53,10 +53,15 @@
     "everywhereHead": "Everywhere",
     "searching": "Searching all rules…",
     "currentBadge": "Current",
+    "sectionToken": "{section}",
+    "queryToken": "{query}",
     "empty": "Nothing matches “{query}” in any rule.",
     "searchGlyph": "⌕",
     "clearGlyph": "×",
     "caretGlyph": "▾"
+  },
+  "scrollOptions": {
+    "block": "nearest"
   },
   "attributes": {
     "type": "type",
