@@ -12,7 +12,11 @@ import {
 } from '../deckTileReorder.js';
 import { StudioText } from '../studioText.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 import { WireBoxArtFileDrop } from './boxArt/boxArtFileDrop.js';
 import boxArtConfig from './boxArt/boxArt.json' with { type: 'json' };
@@ -34,7 +38,6 @@ const {
     popover,
     modes,
     intents,
-    tag,
     actions,
 } = dragConfig;
 const { attributes } = tileConfig;
@@ -296,8 +299,8 @@ function closePopover()
 
 function popoverButton(doc, label, className, onPick)
 {
-    const button = doc.createElement(tag.button);
-    button.type = tag.buttonType;
+    const button = doc.createElement(DomTag.Button);
+    button.type = InputType.button;
     button.className = className;
     button.textContent = label;
     button.addEventListener(DomEvent.Click, () =>
@@ -330,10 +333,10 @@ function openChoicePopover(event, sourceTile, targetTile, apply)
 {
     closePopover();
     const doc = targetTile.ownerDocument;
-    popoverNode = doc.createElement(tag.div);
+    popoverNode = doc.createElement(DomTag.Div);
     popoverNode.id = popover.id;
     popoverNode.className = popover.className;
-    const title = doc.createElement(tag.span);
+    const title = doc.createElement(DomTag.Span);
     title.className = popover.titleClass;
     title.textContent = StudioText(
         popover.titleKey,
@@ -342,7 +345,7 @@ function openChoicePopover(event, sourceTile, targetTile, apply)
             target: targetTile.dataset[attributes.name],
         },
     );
-    const buttons = doc.createElement(tag.div);
+    const buttons = doc.createElement(DomTag.Div);
     buttons.className = popover.buttonsClass;
     buttons.append(
         popoverButton(

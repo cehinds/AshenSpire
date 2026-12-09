@@ -10,7 +10,11 @@ import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { Notify } from './kit/text.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     ApplyCardTypeMigration,
@@ -27,7 +31,7 @@ const {
     dropdown,
     text,
 } = config;
-const { tags, classes } = dom;
+const { classes } = dom;
 const FIRST_INDEX = 0;
 
 function makeNode(
@@ -55,16 +59,16 @@ function buildSelectField(
 )
 {
     const field = makeNode(
-        tags.label,
+        DomTag.Label,
         classes.field,
         StudioText(labelKey),
     );
-    const select = makeNode(tags.select);
+    const select = makeNode(DomTag.Select);
     select.id = selectId;
     for (const option of options)
     {
         const node = makeNode(
-            tags.option,
+            DomTag.Option,
             '',
             option.label,
         );
@@ -80,9 +84,9 @@ function buildSelectField(
 
 function buildTagPickerField(tagItems, onPick)
 {
-    const field = makeNode(tags.div, classes.field);
+    const field = makeNode(DomTag.Div, classes.field);
     const label = makeNode(
-        tags.label,
+        DomTag.Label,
         classes.fieldLabel,
         StudioText(text.tagLabel),
     );
@@ -115,9 +119,9 @@ function buildCheckbox(
     checked,
 )
 {
-    const label = makeNode(tags.label, classes.check);
-    const input = makeNode(tags.input);
-    input.type = dom.inputTypeCheckbox;
+    const label = makeNode(DomTag.Label, classes.check);
+    const input = makeNode(DomTag.Input);
+    input.type = InputType.checkbox;
     input.id = inputId;
     input.checked = checked;
     label.append(input, StudioText(labelKey));
@@ -178,22 +182,22 @@ function summaryTextFor(rows, targetCardType)
 function buildPreviewRow(row)
 {
     const item = makeNode(
-        tags.li,
+        DomTag.ListItem,
         row.changed
             ? classes.previewRowChanged
             : classes.previewRowSame,
     );
-    const name = makeNode(tags.span, classes.previewName, row.name);
-    const meta = makeNode(tags.span, classes.previewMeta);
+    const name = makeNode(DomTag.Span, classes.previewName, row.name);
+    const meta = makeNode(DomTag.Span, classes.previewMeta);
     const transitionText = row.changed
         ? StudioText(text.rowChanged, {
             before: row.beforeFooter,
             after: row.afterFooter,
         })
         : StudioText(text.rowSame, { before: row.beforeFooter });
-    const transition = makeNode(tags.span, classes.previewTransition, transitionText);
+    const transition = makeNode(DomTag.Span, classes.previewTransition, transitionText);
     const badge = makeNode(
-        tags.span,
+        DomTag.Span,
         row.changed
             ? classes.previewBadgeChanged
             : classes.previewBadgeSame,
@@ -259,20 +263,20 @@ function runMigration(controls, dialog)
 function buildActionRow()
 {
     const cancelButton = makeNode(
-        tags.button,
+        DomTag.Button,
         classes.button,
         StudioText(text.cancel),
     );
-    cancelButton.type = dom.buttonType;
+    cancelButton.type = InputType.button;
     cancelButton.id = dom.cancelId;
     const applyButton = makeNode(
-        tags.button,
+        DomTag.Button,
         classes.primary,
         StudioText(text.apply),
     );
-    applyButton.type = dom.buttonType;
+    applyButton.type = InputType.button;
     applyButton.id = dom.applyId;
-    const actions = makeNode(tags.div, classes.actions);
+    const actions = makeNode(DomTag.Div, classes.actions);
     actions.append(cancelButton, applyButton);
     return {
         actions,
@@ -329,24 +333,24 @@ function buildControls(dialog, onTagChange)
 {
     const cardTaggingIndex = BuildCardTaggingIndex(studioRegistries.tagging);
     const fields = buildFilterFields(cardTaggingIndex, onTagChange);
-    const summary = makeNode(tags.p, classes.summary);
+    const summary = makeNode(DomTag.Paragraph, classes.summary);
     summary.id = dom.summaryId;
-    const preview = makeNode(tags.ul, classes.preview);
+    const preview = makeNode(DomTag.UnorderedList, classes.preview);
     preview.id = dom.previewId;
     const {
         actions,
         cancelButton,
         applyButton,
     } = buildActionRow();
-    const body = makeNode(tags.div, classes.body);
+    const body = makeNode(DomTag.Div, classes.body);
     body.append(
         makeNode(
-            tags.h3,
+            DomTag.Heading3,
             '',
             StudioText(text.heading),
         ),
         makeNode(
-            tags.p,
+            DomTag.Paragraph,
             classes.summary,
             StudioText(text.intro),
         ),
@@ -376,7 +380,7 @@ export function OpenCardTypeMigrationDialog()
 {
     const existing = document.getElementById(dom.dialogId);
     existing?.remove();
-    const dialog = makeNode(tags.dialog, classes.dialog);
+    const dialog = makeNode(DomTag.Dialog, classes.dialog);
     dialog.id = dom.dialogId;
     let controls = null;
     const refresh = () =>
@@ -395,7 +399,7 @@ export function OpenCardTypeMigrationDialog()
         () => runMigration(controls, dialog),
     );
     dialog.addEventListener(
-        dom.pointerDownEvent,
+        DomEvent.PointerDown,
         event => controls.tagPicker.closeIfOutside(event.target),
     );
     dialog.addEventListener(DomEvent.Close, () => dialog.remove());

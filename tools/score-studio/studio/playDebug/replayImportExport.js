@@ -1,7 +1,7 @@
 // File > Import / export for replays: download them as JSON, or import a file of them. Hidden
 // controls carry each action, as the dialog's rows expect.
 import config from './playWatch.json' with { type: 'json' };
-import { DomEvent } from '../kit/dom.js';
+import { DomEvent, DomTag } from '../kit/dom.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
 import {
     ImportReplays,
@@ -14,7 +14,6 @@ const { replay } = config;
 const NO_ACTION = null;
 const NO_TEXT = '';
 const PROBLEM_JOIN = ' ';
-const LINK_TAG = 'a';
 const FIRST = 0;
 const NO_ITEMS = 0;
 
@@ -54,7 +53,7 @@ async function importFile(file)
 function downloadReplays()
 {
     const text = JSON.stringify(ReplaysDocument(Replays()), null, replay.indent);
-    const link = document.createElement(LINK_TAG);
+    const link = document.createElement(DomTag.Anchor);
     link.href = URL.createObjectURL(new Blob([text], { type: replay.mime }));
     link.download = replay.fileName;
     link.click();

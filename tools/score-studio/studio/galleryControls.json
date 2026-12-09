@@ -39,17 +39,7 @@
   "parkedRowSelector": ".cards-gallery-pane .names-row",
   "openDialogSelector": "dialog[open]",
   "dom": {
-    "buttonType": "button",
-    "ariaExpanded": "aria-expanded",
-    "ariaControls": "aria-controls",
-    "ariaLabel": "aria-label",
-    "ariaHasPopup": "aria-haspopup",
-    "expandedFalse": "false",
-    "tags": {
-      "button": "button",
-      "div": "div",
-      "label": "label"
-    }
+    "expandedFalse": "false"
   },
   "classes": {
     "deckField": "filter-list-field",

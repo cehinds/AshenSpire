@@ -1,31 +1,9 @@
 {
   "$note": "Configuration for the shared composable WHEN -> IF -> LIMIT/ODDS -> DO rule builder (ruleBuilder.js).",
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "label": "label",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "button": "button"
-  },
-  "inputTypes": {
-    "text": "text",
-    "number": "number",
-    "checkbox": "checkbox",
-    "button": "button"
-  },
   "fieldTypes": {
     "select": "select",
     "number": "number",
     "boolean": "boolean"
-  },
-  "events": {
-    "change": "change",
-    "click": "click"
-  },
-  "attributes": {
-    "ariaLabel": "aria-label"
   },
   "classes": {
     "list": "rb-list",

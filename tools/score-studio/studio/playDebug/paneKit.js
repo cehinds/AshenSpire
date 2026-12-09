@@ -1,23 +1,25 @@
 // The small builders the debugger's panes share: a pane root that tidies up after itself, a
 // button, a note, a one-line row and a text box with suggestions.
 import config from './playWatch.json' with { type: 'json' };
-import { DomEvent, KeyName } from '../kit/dom.js';
+import {
+    DomEvent,
+    KeyName,
+    DomTag,
+    InputType,
+    DomAttr,
+} from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 
-const { classes, tags } = config;
+const { classes } = config;
 const LIST_ATTRIBUTE = 'list';
-const TYPE_ATTRIBUTE = 'type';
-const NUMBER_TYPE = 'number';
-const TEXT_TYPE = 'text';
 const CLASS_JOIN = ' ';
-const ARIA_LABEL = 'aria-label';
 const LIST_ID_PREFIX = 'dbg-list-';
 let nextListNumber = 1;
 
 /** A pane root; `dispose()` runs when the pane closes (the host calls Dispose). */
 export function PaneRoot(dispose)
 {
-    const root = El(tags.div, classes.pane);
+    const root = El(DomTag.Div, classes.pane);
     root.Dispose = dispose;
     return root;
 }
@@ -25,10 +27,10 @@ export function PaneRoot(dispose)
 /** A button with a tip that runs `press` when clicked. */
 export function PaneButton(label, tip, press)
 {
-    const button = El(tags.button, classes.tool, label);
-    button.type = tags.button;
+    const button = El(DomTag.Button, classes.tool, label);
+    button.type = InputType.button;
     button.title = tip;
-    button.setAttribute(ARIA_LABEL, tip);
+    button.setAttribute(DomAttr.ariaLabel, tip);
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -48,28 +50,28 @@ export function Classes(...names)
 /** A line of quiet text. */
 export function PaneNote(text, extraClass)
 {
-    return El(tags.div, Classes(classes.note, extraClass), text);
+    return El(DomTag.Div, Classes(classes.note, extraClass), text);
 }
 
 /** A one-line row: a label on the left and a value on the right. */
 export function PaneRow(label, value, extraClass)
 {
-    const row = El(tags.div, Classes(classes.row, extraClass));
-    row.append(El(tags.span, classes.label, label), El(tags.span, classes.value, value));
+    const row = El(DomTag.Div, Classes(classes.row, extraClass));
+    row.append(El(DomTag.Span, classes.label, label), El(DomTag.Span, classes.value, value));
     return row;
 }
 
 /** A text box; with `suggestions` (a function) it offers those values as you type. */
 export function PaneInput(placeholder, suggestions)
 {
-    const input = El(tags.input, classes.input);
-    input.type = TEXT_TYPE;
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.placeholder = placeholder;
     if (!suggestions)
     {
         return input;
     }
-    const list = El(tags.datalist);
+    const list = El(DomTag.DataList);
     list.id = `${LIST_ID_PREFIX}${nextListNumber}`;
     nextListNumber += 1;
     input.setAttribute(LIST_ATTRIBUTE, list.id);
@@ -77,7 +79,7 @@ export function PaneInput(placeholder, suggestions)
     {
         list.replaceChildren(...suggestions().map((value) =>
         {
-            const option = El(tags.option);
+            const option = El(DomTag.Option);
             option.value = value;
             return option;
         }));
@@ -90,7 +92,7 @@ export function PaneInput(placeholder, suggestions)
 export function PaneNumber(placeholder)
 {
     const input = PaneInput(placeholder);
-    input.setAttribute(TYPE_ATTRIBUTE, NUMBER_TYPE);
+    input.setAttribute(DomAttr.type, InputType.number);
     return input;
 }
 

@@ -43,24 +43,6 @@
       "group": "generated"
     }
   ],
-  "tags": {
-    "$note": "HTML element tags and input types used by studio/publishUi.js.",
-    "dialog": "dialog",
-    "heading": "h3",
-    "groupHeading": "h4",
-    "div": "div",
-    "list": "ul",
-    "item": "li",
-    "label": "label",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "button": "button",
-    "paragraph": "p",
-    "link": "a",
-    "textType": "text",
-    "buttonType": "button"
-  },
   "textKeys": {
     "$note": "StudioText keys under studioText/fileMenu.json for the Publish modal.",
     "heading": "fileMenu.publish.heading",

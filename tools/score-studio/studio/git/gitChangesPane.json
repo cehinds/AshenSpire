@@ -10,21 +10,6 @@
     "fileOld": "---",
     "fileNew": "+++"
   },
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "textarea": "textarea",
-    "input": "input",
-    "label": "label",
-    "select": "select",
-    "option": "option"
-  },
-  "types": {
-    "button": "button",
-    "checkbox": "checkbox",
-    "text": "text"
-  },
   "prBases": [
     "dev",
     "review"

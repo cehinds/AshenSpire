@@ -2,13 +2,15 @@
 // rule builder used across Attributes, Rewards, and other dynamic Studio systems.
 import rbConfig from './ruleBuilder.json' with { type: 'json' };
 import { CreateSearchableDropdown } from './searchableDropdown.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './dom.js';
 
 const {
-    tags,
-    inputTypes,
     fieldTypes,
-    events,
-    attributes,
     classes,
     sizes,
     defaults,
@@ -43,20 +45,20 @@ function makeSelect(
     ariaLabel,
 )
 {
-    const select = makeElement(doc, tags.select, classes.inlineInput);
+    const select = makeElement(doc, DomTag.Select, classes.inlineInput);
     if (ariaLabel)
     {
-        select.setAttribute(attributes.ariaLabel, ariaLabel);
+        select.setAttribute(DomAttr.ariaLabel, ariaLabel);
     }
     for (const option of options)
     {
-        const optNode = doc.createElement(tags.option);
+        const optNode = doc.createElement(DomTag.Option);
         optNode.value = option.id;
         optNode.textContent = option.label;
         optNode.selected = option.id === value;
         select.append(optNode);
     }
-    select.addEventListener(events.change, () => onChange(select.value));
+    select.addEventListener(DomEvent.Change, () => onChange(select.value));
     return select;
 }
 
@@ -74,8 +76,8 @@ function makeNumber(
         placeholder = '',
         ariaLabel = '',
     } = opts;
-    const input = makeElement(doc, tags.input, classes.inlineInput);
-    input.type = inputTypes.number;
+    const input = makeElement(doc, DomTag.Input, classes.inlineInput);
+    input.type = InputType.number;
     input.style.width = sizes.numberWidth;
     if (min !== undefined)
     {
@@ -89,13 +91,13 @@ function makeNumber(
     input.placeholder = placeholder;
     if (ariaLabel)
     {
-        input.setAttribute(attributes.ariaLabel, ariaLabel);
+        input.setAttribute(DomAttr.ariaLabel, ariaLabel);
     }
     if (Number.isFinite(value))
     {
         input.value = String(value);
     }
-    input.addEventListener(events.change, () =>
+    input.addEventListener(DomEvent.Change, () =>
     {
         if (input.value === '')
         {
@@ -152,13 +154,13 @@ function buildRuleHead({
     mutate,
 })
 {
-    const head = makeElement(doc, tags.div, classes.cardHead);
+    const head = makeElement(doc, DomTag.Div, classes.cardHead);
     const defaultTitle = `${labels.rulePrefix}${index + defaults.one}`;
-    const titleInput = makeElement(doc, tags.input, classes.inlineInput);
-    titleInput.type = inputTypes.text;
+    const titleInput = makeElement(doc, DomTag.Input, classes.inlineInput);
+    titleInput.type = InputType.text;
     titleInput.value = rule.name || defaultTitle;
     titleInput.style.flex = sizes.titleFlex;
-    titleInput.addEventListener(events.change, () =>
+    titleInput.addEventListener(DomEvent.Change, () =>
     {
         mutate(draft =>
         {
@@ -166,11 +168,11 @@ function buildRuleHead({
         });
     });
 
-    const enabledWrap = makeElement(doc, tags.label, classes.checkLabel);
-    const enabledBox = doc.createElement(tags.input);
-    enabledBox.type = inputTypes.checkbox;
+    const enabledWrap = makeElement(doc, DomTag.Label, classes.checkLabel);
+    const enabledBox = doc.createElement(DomTag.Input);
+    enabledBox.type = InputType.checkbox;
     enabledBox.checked = rule.enabled !== flags.no;
-    enabledBox.addEventListener(events.change, () =>
+    enabledBox.addEventListener(DomEvent.Change, () =>
     {
         mutate(draft =>
         {
@@ -179,7 +181,7 @@ function buildRuleHead({
     });
     const enabledLabel = makeElement(
         doc,
-        tags.span,
+        DomTag.Span,
         '',
         labels.enabled,
     );
@@ -187,12 +189,12 @@ function buildRuleHead({
 
     const dupBtn = makeElement(
         doc,
-        tags.button,
+        DomTag.Button,
         classes.btn,
         labels.copy,
     );
-    dupBtn.type = inputTypes.button;
-    dupBtn.addEventListener(events.click, () =>
+    dupBtn.type = InputType.button;
+    dupBtn.addEventListener(DomEvent.Click, () =>
     {
         mutate(draft =>
         {
@@ -205,12 +207,12 @@ function buildRuleHead({
 
     const delBtn = makeElement(
         doc,
-        tags.button,
+        DomTag.Button,
         classes.btn,
         labels.remove,
     );
-    delBtn.type = inputTypes.button;
-    delBtn.addEventListener(events.click, () =>
+    delBtn.type = InputType.button;
+    delBtn.addEventListener(DomEvent.Click, () =>
     {
         mutate(draft =>
         {
@@ -235,10 +237,10 @@ function buildIfClause({
     mutate,
 })
 {
-    const ifRow = makeElement(doc, tags.div, classes.clauseRow);
+    const ifRow = makeElement(doc, DomTag.Div, classes.clauseRow);
     ifRow.append(makeElement(
         doc,
-        tags.span,
+        DomTag.Span,
         classes.pillIf,
         labels.if,
     ));
@@ -247,7 +249,7 @@ function buildIfClause({
         const currentVal = rule.if?.[condField.key];
         ifRow.append(makeElement(
             doc,
-            tags.span,
+            DomTag.Span,
             classes.muted,
             condField.label,
         ));
@@ -303,12 +305,12 @@ function buildIfClause({
         }
         else
         {
-            const textInput = makeElement(doc, tags.input, classes.inlineInput);
-            textInput.type = inputTypes.text;
+            const textInput = makeElement(doc, DomTag.Input, classes.inlineInput);
+            textInput.type = InputType.text;
             textInput.placeholder = condField.placeholder || labels.any;
             textInput.style.width = sizes.textWidth;
             textInput.value = currentVal || '';
-            textInput.addEventListener(events.change, () => mutate(draft =>
+            textInput.addEventListener(DomEvent.Change, () => mutate(draft =>
             {
                 draft[index].if ||= {};
                 const trimmed = textInput.value.trim();
@@ -335,16 +337,16 @@ function buildLimitClause({
     mutate,
 })
 {
-    const limitRow = makeElement(doc, tags.div, classes.clauseRow);
+    const limitRow = makeElement(doc, DomTag.Div, classes.clauseRow);
     limitRow.append(makeElement(
         doc,
-        tags.span,
+        DomTag.Span,
         classes.pillLimit,
         labels.limit,
     ));
     limitRow.append(makeElement(
         doc,
-        tags.span,
+        DomTag.Span,
         classes.muted,
         labels.chance,
     ));
@@ -367,7 +369,7 @@ function buildLimitClause({
     {
         limitRow.append(makeElement(
             doc,
-            tags.span,
+            DomTag.Span,
             classes.muted,
             limField.label,
         ));
@@ -405,10 +407,10 @@ function buildDoClause({
     mutate,
 })
 {
-    const doRow = makeElement(doc, tags.div, classes.clauseRow);
+    const doRow = makeElement(doc, DomTag.Div, classes.clauseRow);
     doRow.append(makeElement(
         doc,
-        tags.span,
+        DomTag.Span,
         classes.pillDo,
         schema.doLabel || labels.do,
     ));
@@ -430,17 +432,17 @@ function buildDoClause({
     {
         doRow.append(makeElement(
             doc,
-            tags.span,
+            DomTag.Span,
             classes.muted,
             actField.label,
         ));
         if (actField.type === fieldTypes.boolean)
         {
-            const box = doc.createElement(tags.input);
-            box.type = inputTypes.checkbox;
+            const box = doc.createElement(DomTag.Input);
+            box.type = InputType.checkbox;
             box.checked = action[actField.key] ?? actField.defaultValue ?? flags.no;
             box.addEventListener(
-                events.change,
+                DomEvent.Change,
                 () => updateActionField(actField.key, box.checked),
             );
             doRow.append(box);
@@ -474,13 +476,13 @@ function buildDoClause({
         }
         else
         {
-            const input = makeElement(doc, tags.input, classes.inlineInput);
-            input.type = inputTypes.text;
+            const input = makeElement(doc, DomTag.Input, classes.inlineInput);
+            input.type = InputType.text;
             input.style.width = sizes.textWidth;
             input.value = action[actField.key] ?? '';
             input.placeholder = actField.placeholder || '';
             input.addEventListener(
-                events.change,
+                DomEvent.Change,
                 () => updateActionField(actField.key, input.value.trim()),
             );
             doRow.append(input);
@@ -501,7 +503,7 @@ export function RenderRuleBuilder({
 })
 {
     container.replaceChildren();
-    const list = makeElement(doc, tags.div, classes.list);
+    const list = makeElement(doc, DomTag.Div, classes.list);
     const safeRules = Array.isArray(rules) ? rules : [];
 
     const mutate = updater =>
@@ -513,11 +515,11 @@ export function RenderRuleBuilder({
 
     safeRules.forEach((rule, index) =>
     {
-        const card = makeElement(doc, tags.div, classes.card);
-        const whenRow = makeElement(doc, tags.div, classes.clauseRow);
+        const card = makeElement(doc, DomTag.Div, classes.card);
+        const whenRow = makeElement(doc, DomTag.Div, classes.clauseRow);
         whenRow.append(makeElement(
             doc,
-            tags.span,
+            DomTag.Span,
             classes.pillWhen,
             labels.when,
         ));
@@ -548,15 +550,15 @@ export function RenderRuleBuilder({
         list.append(card);
     });
 
-    const footer = makeElement(doc, tags.div, classes.footer);
+    const footer = makeElement(doc, DomTag.Div, classes.footer);
     const addBtn = makeElement(
         doc,
-        tags.button,
+        DomTag.Button,
         classes.btnPrimary,
         schema.addLabel || labels.addRule,
     );
-    addBtn.type = inputTypes.button;
-    addBtn.addEventListener(events.click, () =>
+    addBtn.type = InputType.button;
+    addBtn.addEventListener(DomEvent.Click, () =>
     {
         mutate(draft =>
         {
@@ -568,12 +570,12 @@ export function RenderRuleBuilder({
     {
         const presetBtn = makeElement(
             doc,
-            tags.button,
+            DomTag.Button,
             classes.btn,
             preset.label,
         );
-        presetBtn.type = inputTypes.button;
-        presetBtn.addEventListener(events.click, () =>
+        presetBtn.type = InputType.button;
+        presetBtn.addEventListener(DomEvent.Click, () =>
         {
             mutate(draft =>
             {

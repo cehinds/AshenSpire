@@ -18,15 +18,6 @@
   "dom": {
     "sectionId": "card-appearances-section",
     "listId": "card-appearances-list",
-    "tags": {
-      "div": "div",
-      "h4": "h4",
-      "span": "span",
-      "button": "button",
-      "select": "select",
-      "option": "option"
-    },
-    "buttonType": "button",
     "classes": {
       "group": "appearances-group",
       "groupHead": "appearances-group-head",

@@ -19,15 +19,17 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 
 const ui = usageConfig.ui;
 const uiCfg = usageConfig.uiConfig;
 const usageText = TextGroup(uiCfg.usageTextGroup);
 const groupTitleText = TextGroup(uiCfg.groupTitleTextGroup);
-const Tag = Object.freeze(uiCfg.tags);
-const CLICK_EVENT = uiCfg.events.click;
-const CHANGE_EVENT = uiCfg.events.change;
-const BUTTON_TYPE = uiCfg.buttonType;
 const NAME_SEPARATOR = uiCfg.nameSeparator;
 const TITLE_SEPARATOR = uiCfg.titleSeparator;
 
@@ -128,12 +130,12 @@ async function confirmRemove(group, id)
 
 function removeButton(group, id)
 {
-    const button = element(Tag.button, ui.removeClass);
-    button.type = BUTTON_TYPE;
+    const button = element(DomTag.Button, ui.removeClass);
+    button.type = InputType.button;
     button.textContent = usageText.remove();
     button.title = usageText.removeTip({ key: id });
-    button.setAttribute('aria-label', usageText.removeAria({ key: id }));
-    button.addEventListener(CLICK_EVENT, () => confirmRemove(group, id));
+    button.setAttribute(DomAttr.ariaLabel, usageText.removeAria({ key: id }));
+    button.addEventListener(DomEvent.Click, () => confirmRemove(group, id));
     return button;
 }
 
@@ -174,7 +176,7 @@ function fillCandidates(list, group)
     );
     list.replaceChildren(...ids.map(id =>
     {
-        const option = element(Tag.option);
+        const option = element(DomTag.Option);
         option.value = id;
         return option;
     }));
@@ -182,40 +184,40 @@ function fillCandidates(list, group)
 
 function groupSelect(list)
 {
-    const select = element(Tag.select);
+    const select = element(DomTag.Select);
     select.id = ui.groupSelectId;
-    select.setAttribute('aria-label', usageText.addGroupAria());
+    select.setAttribute(DomAttr.ariaLabel, usageText.addGroupAria());
     for (const group of usageConfig.removableGroups)
     {
-        const option = element(Tag.option);
+        const option = element(DomTag.Option);
         option.value = group;
         option.textContent = groupTitleText(group);
         select.append(option);
     }
-    select.addEventListener(CHANGE_EVENT, () => fillCandidates(list, select.value));
+    select.addEventListener(DomEvent.Change, () => fillCandidates(list, select.value));
     return select;
 }
 
 /** The one dense row that adds a weight: a group, a key picker with free typing, and Add. */
 export function RenderAddWeightRow(container)
 {
-    const row = element(Tag.div, ui.addRowClass);
+    const row = element(DomTag.Div, ui.addRowClass);
     row.id = ui.addId;
-    const label = element(Tag.span, ui.addLabelClass);
+    const label = element(DomTag.Span, ui.addLabelClass);
     label.textContent = usageText.addLabel();
-    const list = element(Tag.datalist);
+    const list = element(DomTag.DataList);
     list.id = ui.listId;
     const select = groupSelect(list);
-    const input = element(Tag.input);
+    const input = element(DomTag.Input);
     input.id = ui.keyInputId;
     input.setAttribute('list', ui.listId);
     input.placeholder = usageText.addKeyPlaceholder();
-    input.setAttribute('aria-label', usageText.addKeyAria());
-    const add = element(Tag.button, ui.addButtonClass);
-    add.type = BUTTON_TYPE;
+    input.setAttribute(DomAttr.ariaLabel, usageText.addKeyAria());
+    const add = element(DomTag.Button, ui.addButtonClass);
+    add.type = InputType.button;
     add.textContent = usageText.addButton();
     add.title = usageText.addTip();
-    add.addEventListener(CLICK_EVENT, () => AddWeight(select.value, input.value));
+    add.addEventListener(DomEvent.Click, () => AddWeight(select.value, input.value));
     fillCandidates(list, select.value);
     row.append(label, select, input, add, list);
     container.append(row);

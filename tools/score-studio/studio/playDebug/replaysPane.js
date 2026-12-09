@@ -29,15 +29,15 @@ import {
     SubscribeReplays,
     UpdateReplay,
 } from './replayStore.js';
+import { DomTag, InputType } from '../kit/dom.js';
 
-const { classes, tags, glyphs } = config;
+const { classes, glyphs } = config;
 const NO_TEXT = '';
 const NO_ITEMS = 0;
 const TEXT_ROW = 'text';
 const AREA_ROW = 'textarea';
 const LINE_BREAK = '\n';
 const MIN_STEP = 1;
-const NUMBER_TYPE = 'number';
 const NO_ACTION = null;
 
 function toast(key, tokens)
@@ -155,8 +155,8 @@ function menuEntries(record)
 
 function stepBox(record)
 {
-    const box = El(tags.input, classes.input);
-    box.type = NUMBER_TYPE;
+    const box = El(DomTag.Input, classes.input);
+    box.type = InputType.number;
     box.min = String(MIN_STEP);
     box.max = String(record.commands.length);
     box.value = String(record.commands.length);
@@ -166,8 +166,8 @@ function stepBox(record)
 
 function replayRow(record)
 {
-    const row = El(tags.div, classes.row);
-    const label = El(tags.span, classes.label, record.name);
+    const row = El(DomTag.Div, classes.row);
+    const label = El(DomTag.Span, classes.label, record.name);
     row.title = [
         ReplayWords('summary', {
             count: record.commands.length,
@@ -181,7 +181,7 @@ function replayRow(record)
     row.append(
         label,
         step,
-        El(tags.span, classes.value, `${glyphs.of} ${record.commands.length}`),
+        El(DomTag.Span, classes.value, `${glyphs.of} ${record.commands.length}`),
         PaneButton(glyphs.play, ReplayWords('playTip'), () => PlayReplay(record, step.value)),
         menu,
     );
@@ -206,15 +206,15 @@ function drawStatus(status, save)
 /** The Replays pane's content. */
 export function CreateReplaysPane()
 {
-    const list = El(tags.div, classes.list);
-    const status = El(tags.span, classes.muted);
+    const list = El(DomTag.Div, classes.list);
+    const status = El(DomTag.Span, classes.muted);
     const save = PaneButton(ReplayWords('save'), ReplayWords('saveTip'), saveRecording);
     const forgets = [
         SubscribeReplays(() => drawList(list)),
         SubscribeRecording(() => drawStatus(status, save)),
     ];
     const root = PaneRoot(() => forgets.forEach((forget) => forget()));
-    const head = El(tags.div, classes.head);
+    const head = El(DomTag.Div, classes.head);
     head.append(save, status);
     root.append(head, list);
     drawList(list);

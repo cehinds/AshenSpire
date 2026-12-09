@@ -2,7 +2,11 @@
 // posts to /studio/publish (dev target), and shows the created PR link and review-to-test note.
 import publishConfig from './publish.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { isLocalServer } from './studioEnv.js';
 
 const {
@@ -10,7 +14,6 @@ const {
     baseBranch: BaseBranch,
     endpoints: Endpoints,
     maxTitleLength: MaxTitleLength,
-    tags: Tag,
     textKeys: Keys,
     ui: Ui,
 } = publishConfig;
@@ -38,16 +41,16 @@ function buildFileGroups(grouped)
         {
             continue;
         }
-        const section = el(Tag.div, Ui.groupClass);
+        const section = el(DomTag.Div, Ui.groupClass);
         section.append(el(
-            Tag.groupHeading,
+            DomTag.Heading4,
             Ui.groupHeadingClass,
             StudioText(`${Keys.groupPrefix}${group}`),
         ));
-        const list = el(Tag.list, Ui.fileListClass);
+        const list = el(DomTag.UnorderedList, Ui.fileListClass);
         for (const file of files)
         {
-            list.append(el(Tag.item, '', file));
+            list.append(el(DomTag.ListItem, '', file));
         }
         section.append(list);
         nodes.push(section);
@@ -57,10 +60,10 @@ function buildFileGroups(grouped)
 
 function buildTitleField()
 {
-    const label = el(Tag.label, Ui.fieldClass, StudioText(Keys.titleLabel));
-    const input = el(Tag.input, Ui.inputClass);
+    const label = el(DomTag.Label, Ui.fieldClass, StudioText(Keys.titleLabel));
+    const input = el(DomTag.Input, Ui.inputClass);
     input.id = Ui.titleInputId;
-    input.type = Tag.textType;
+    input.type = InputType.text;
     input.maxLength = MaxTitleLength;
     input.placeholder = StudioText(Keys.titlePlaceholder);
     input.value = StudioText(Keys.defaultTitle);
@@ -73,12 +76,12 @@ function buildTitleField()
 
 function buildTargetField()
 {
-    const label = el(Tag.label, Ui.fieldClass, StudioText(Keys.targetLabel));
-    const select = el(Tag.select, Ui.inputClass);
+    const label = el(DomTag.Label, Ui.fieldClass, StudioText(Keys.targetLabel));
+    const select = el(DomTag.Select, Ui.inputClass);
     select.id = Ui.targetSelectId;
     for (const target of AllowedTargets)
     {
-        const option = el(Tag.option, '', target);
+        const option = el(DomTag.Option, '', target);
         option.value = target;
         select.append(option);
     }
@@ -92,17 +95,17 @@ function buildTargetField()
 
 function buildResultBox(prUrl)
 {
-    const box = el(Tag.div, Ui.resultClass);
-    box.append(el(Tag.paragraph, '', StudioText(Keys.created)));
+    const box = el(DomTag.Div, Ui.resultClass);
+    box.append(el(DomTag.Paragraph, '', StudioText(Keys.created)));
     if (prUrl)
     {
-        const link = el(Tag.link, Ui.linkClass, prUrl);
+        const link = el(DomTag.Anchor, Ui.linkClass, prUrl);
         link.href = prUrl;
         link.target = Ui.linkTarget;
         link.rel = Ui.linkRel;
         box.append(link);
     }
-    box.append(el(Tag.paragraph, Ui.noticeClass, StudioText(Keys.testNote)));
+    box.append(el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.testNote)));
     return box;
 }
 
@@ -119,15 +122,15 @@ export class PublishUi
 
     async Open()
     {
-        const dialog = el(Tag.dialog, Ui.dialogClass);
-        const body = el(Tag.div, Ui.bodyClass);
-        const heading = el(Tag.heading, '', StudioText(Keys.heading));
-        const status = el(Tag.paragraph, Ui.noticeClass, StudioText(Keys.loading));
-        const closeButton = el(Tag.button, Ui.buttonClass, StudioText(Keys.close));
-        closeButton.type = Tag.buttonType;
+        const dialog = el(DomTag.Dialog, Ui.dialogClass);
+        const body = el(DomTag.Div, Ui.bodyClass);
+        const heading = el(DomTag.Heading3, '', StudioText(Keys.heading));
+        const status = el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.loading));
+        const closeButton = el(DomTag.Button, Ui.buttonClass, StudioText(Keys.close));
+        closeButton.type = InputType.button;
         closeButton.id = Ui.closeButtonId;
         closeButton.addEventListener(DomEvent.Click, () => dialog.close());
-        const actions = el(Tag.div, Ui.actionsClass);
+        const actions = el(DomTag.Div, Ui.actionsClass);
         actions.append(closeButton);
         dialog.append(heading, body, actions);
         body.append(status);
@@ -159,7 +162,7 @@ export class PublishUi
             if (!response.ok || !data.ok)
             {
                 body.replaceChildren(el(
-                    Tag.paragraph,
+                    DomTag.Paragraph,
                     Ui.errorClass,
                     data.error || StudioText(Keys.loadFailed),
                 ));
@@ -167,7 +170,7 @@ export class PublishUi
             }
             if (!data.writable)
             {
-                body.replaceChildren(el(Tag.paragraph, Ui.noticeClass, StudioText(Keys.needsWrite)));
+                body.replaceChildren(el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.needsWrite)));
                 return;
             }
             this.#renderReady({
@@ -180,7 +183,7 @@ export class PublishUi
         catch (error)
         {
             body.replaceChildren(el(
-                Tag.paragraph,
+                DomTag.Paragraph,
                 Ui.errorClass,
                 error.message || StudioText(Keys.loadFailed),
             ));
@@ -198,7 +201,7 @@ export class PublishUi
         if (data.unrelated?.length)
         {
             body.append(el(
-                Tag.paragraph,
+                DomTag.Paragraph,
                 Ui.errorClass,
                 StudioText(Keys.unrelated, {
                     files: data.unrelated.join(StudioText(Keys.listSeparator)),
@@ -208,15 +211,15 @@ export class PublishUi
         }
         if (!data.files?.length)
         {
-            body.append(el(Tag.paragraph, Ui.noticeClass, StudioText(Keys.noChanges)));
-            body.append(el(Tag.paragraph, Ui.noticeClass, StudioText(Keys.testNote)));
+            body.append(el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.noChanges)));
+            body.append(el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.testNote)));
             return;
         }
         const { label: titleLabel, input: titleInput } = buildTitleField();
         const { label: targetLabel, select: targetSelect } = buildTargetField();
-        const errorLine = el(Tag.paragraph, Ui.errorClass);
-        const submit = el(Tag.button, Ui.primaryButtonClass, StudioText(Keys.submit));
-        submit.type = Tag.buttonType;
+        const errorLine = el(DomTag.Paragraph, Ui.errorClass);
+        const submit = el(DomTag.Button, Ui.primaryButtonClass, StudioText(Keys.submit));
+        submit.type = InputType.button;
         submit.id = Ui.submitButtonId;
         submit.addEventListener(DomEvent.Click, () => this.#submit({
             body,
@@ -229,7 +232,7 @@ export class PublishUi
             titleLabel,
             targetLabel,
             ...buildFileGroups(data.grouped),
-            el(Tag.paragraph, Ui.noticeClass, StudioText(Keys.testNote)),
+            el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.testNote)),
             errorLine,
         );
         actions.replaceChildren(closeButton, submit);

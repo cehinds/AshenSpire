@@ -33,9 +33,6 @@
     "setReactions": "setReactions",
     "playCard": "playCard"
   },
-  "tags": {
-    "div": "div"
-  },
   "textGroups": {
     "panels": "sandboxTab.panels",
     "hand": "sandboxTab.hand",

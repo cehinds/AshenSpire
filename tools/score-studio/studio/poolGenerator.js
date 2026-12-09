@@ -43,7 +43,7 @@ import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { StudioText } from '../studioText.js';
-import { ById } from './kit/dom.js';
+import { ById, DomTag } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 import { StudioSettings } from './kit/studioConfig.js';
 import {
@@ -201,7 +201,7 @@ function renderGeneratorForm(settings)
     const ctx = poolFormContext();
     const pruned = pruneSettingsToContext(settings, ctx);
     body.innerHTML = RenderPoolForm(pruned, ctx);
-    const boardHost = document.createElement(boardConfig.tags.div);
+    const boardHost = document.createElement(DomTag.Div);
     boardHost.id = boardConfig.hostId;
     body.appendChild(boardHost);
     tagStanceBoard.mount(boardHost, {

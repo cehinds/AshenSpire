@@ -17,7 +17,12 @@ import {
     SetCardPoolCard,
     SetStarterDeckCopies,
 } from './cardAppearancesModel.js';
-import { DomEvent, MaybeById } from './kit/dom.js';
+import {
+    DomEvent,
+    MaybeById,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import config from './cardAppearances.json' with { type: 'json' };
 
 const {
@@ -30,7 +35,7 @@ const {
     dom,
     text,
 } = config;
-const { tags, classes } = dom;
+const { classes } = dom;
 const contentApi = new ContentApi(contentApiConfig);
 
 const fileState = {
@@ -180,10 +185,10 @@ function openCustomDeck(deckId)
 
 function buildGroup(titleKey)
 {
-    const group = makeNode(tags.div, classes.group);
+    const group = makeNode(DomTag.Div, classes.group);
     group.append(
         makeNode(
-            tags.h4,
+            DomTag.Heading4,
             classes.groupHead,
             StudioText(titleKey),
         ),
@@ -198,14 +203,14 @@ function renderDecksGroup(decks)
     {
         group.append(
             makeNode(
-                tags.span,
+                DomTag.Span,
                 classes.muted,
                 StudioText(text.noDecks),
             ),
         );
         return group;
     }
-    const wrap = makeNode(tags.div, classes.chips);
+    const wrap = makeNode(DomTag.Div, classes.chips);
     for (const deck of decks)
     {
         const label = deck.copies > 1
@@ -218,11 +223,11 @@ function renderDecksGroup(decks)
             )
             : deck.name;
         const button = makeNode(
-            tags.button,
+            DomTag.Button,
             classes.chipButton,
             label,
         );
-        button.type = dom.buttonType;
+        button.type = InputType.button;
         button.title = StudioText(
             text.openDeckTip,
             { name: deck.name },
@@ -245,11 +250,11 @@ function buildStepperButton(
 )
 {
     const button = makeNode(
-        tags.button,
+        DomTag.Button,
         classes.stepButton,
         glyph,
     );
-    button.type = dom.buttonType;
+    button.type = InputType.button;
     button.title = tip;
     button.disabled = disabled;
     button.addEventListener(DomEvent.Click, onClick);
@@ -258,10 +263,10 @@ function buildStepperButton(
 
 function renderStarterRow(def, entry)
 {
-    const row = makeNode(tags.div, classes.row);
+    const row = makeNode(DomTag.Div, classes.row);
     const labelText = formatStarterLabel(entry);
     const labelWrap = makeNode(
-        tags.span,
+        DomTag.Span,
         classes.rowLabel,
         labelText,
     );
@@ -269,13 +274,13 @@ function renderStarterRow(def, entry)
     {
         labelWrap.append(
             makeNode(
-                tags.span,
+                DomTag.Span,
                 classes.specialBadge,
                 StudioText(text.specialBadge),
             ),
         );
     }
-    const stepper = makeNode(tags.div, classes.stepper);
+    const stepper = makeNode(DomTag.Div, classes.stepper);
     const updateCopies = delta =>
     {
         fileState.starterDeck = SetStarterDeckCopies(
@@ -295,7 +300,7 @@ function renderStarterRow(def, entry)
             () => updateCopies(-1),
         ),
         makeNode(
-            tags.span,
+            DomTag.Span,
             classes.stepCount,
             String(entry.copies),
         ),
@@ -313,7 +318,7 @@ function renderStarterRow(def, entry)
 function renderStarterGroup(def, entries)
 {
     const group = buildGroup(text.starterGroup);
-    const list = makeNode(tags.div, classes.rows);
+    const list = makeNode(DomTag.Div, classes.rows);
     for (const entry of entries)
     {
         list.append(renderStarterRow(def, entry));
@@ -324,7 +329,7 @@ function renderStarterGroup(def, entries)
 
 function renderPoolChip(def, match)
 {
-    const chip = makeNode(tags.span, classes.chip);
+    const chip = makeNode(DomTag.Span, classes.chip);
     const detail = match.tagKey || match.scopeKey;
     const label = StudioText(text.poolChip, {
         pool: match.poolId,
@@ -333,17 +338,17 @@ function renderPoolChip(def, match)
     });
     chip.append(
         makeNode(
-            tags.span,
+            DomTag.Span,
             '',
             label,
         ),
     );
     const remove = makeNode(
-        tags.button,
+        DomTag.Button,
         classes.chipRemove,
         StudioText(text.removeGlyph),
     );
-    remove.type = dom.buttonType;
+    remove.type = InputType.button;
     remove.title = StudioText(
         text.removePoolTip,
         { pool: match.poolId },
@@ -366,10 +371,10 @@ function renderPoolChip(def, match)
 
 function renderPoolAdder(def, availablePools)
 {
-    const bar = makeNode(tags.div, classes.poolAdd);
-    const select = makeNode(tags.select, classes.poolSelect);
+    const bar = makeNode(DomTag.Div, classes.poolAdd);
+    const select = makeNode(DomTag.Select, classes.poolSelect);
     const prompt = makeNode(
-        tags.option,
+        DomTag.Option,
         '',
         StudioText(text.addPoolPrompt),
     );
@@ -378,7 +383,7 @@ function renderPoolAdder(def, availablePools)
     for (const poolId of availablePools)
     {
         const option = makeNode(
-            tags.option,
+            DomTag.Option,
             '',
             poolId,
         );
@@ -386,11 +391,11 @@ function renderPoolAdder(def, availablePools)
         select.append(option);
     }
     const addButton = makeNode(
-        tags.button,
+        DomTag.Button,
         classes.chipButton,
         StudioText(text.addPoolButton),
     );
-    addButton.type = dom.buttonType;
+    addButton.type = InputType.button;
     addButton.addEventListener(DomEvent.Click, () =>
     {
         if (!select.value)
@@ -420,7 +425,7 @@ function renderPoolsGroup(
     {
         group.append(
             makeNode(
-                tags.span,
+                DomTag.Span,
                 classes.muted,
                 StudioText(text.noPools),
             ),
@@ -428,7 +433,7 @@ function renderPoolsGroup(
     }
     else
     {
-        const wrap = makeNode(tags.div, classes.chips);
+        const wrap = makeNode(DomTag.Div, classes.chips);
         for (const match of matches)
         {
             wrap.append(renderPoolChip(def, match));

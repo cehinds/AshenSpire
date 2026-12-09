@@ -40,15 +40,19 @@ import {
     UpdateStanceColumn,
     UpsertTagRule,
 } from './tagStanceBoardModel.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+    KeyName,
+} from './kit/dom.js';
 
 const {
     classes: CLS,
     attrs: ATTR,
     domAttrs: DOM,
     actions: ACT,
-    events: EVT,
-    keys: KEY,
-    tags: TAG,
     inputTypes: INPUT_TYPE,
     types: TYPE,
 } = boardConfig;
@@ -88,8 +92,8 @@ function joinClasses(...names)
 
 function makeButton(className, text, attrs = {}, title = null)
 {
-    const btn = El(TAG.button, className, text);
-    btn.type = INPUT_TYPE.button;
+    const btn = El(DomTag.Button, className, text);
+    btn.type = InputType.button;
     if (title)
     {
         btn.title = title;
@@ -158,7 +162,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 
     function buildFamilyPills()
     {
-        const row = El(TAG.div, CLS.families);
+        const row = El(DomTag.Div, CLS.families);
         for (const family of TAG_FAMILIES)
         {
             const cls = joinClasses(
@@ -175,31 +179,31 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 
     function buildAddRow(stances)
     {
-        const row = El(TAG.div, CLS.addRow);
-        const input = El(TAG.input, CLS.addInput);
-        input.type = INPUT_TYPE.text;
+        const row = El(DomTag.Div, CLS.addRow);
+        const input = El(DomTag.Input, CLS.addInput);
+        input.type = InputType.text;
         input.setAttribute(DOM.list, boardConfig.datalistId);
         input.placeholder = boardText.addPlaceholder();
-        input.setAttribute(DOM.ariaLabel, boardText.addLabel());
+        input.setAttribute(DomAttr.ariaLabel, boardText.addLabel());
 
-        const datalist = El(TAG.datalist);
+        const datalist = El(DomTag.DataList);
         datalist.id = boardConfig.datalistId;
         for (const id of ALL_CATALOG_TAG_IDS)
         {
-            const opt = El(TAG.option);
+            const opt = El(DomTag.Option);
             opt.value = id;
             datalist.appendChild(opt);
         }
 
-        const select = El(TAG.select, CLS.addSelect);
-        select.setAttribute(DOM.ariaLabel, boardText.addStanceLabel());
+        const select = El(DomTag.Select, CLS.addSelect);
+        select.setAttribute(DomAttr.ariaLabel, boardText.addStanceLabel());
         const options = [
             ...stances.map(entry => ({ id: entry.id, name: entry.name })),
             { id: UNASSIGNED_COLUMN_ID, name: boardText.unassignedTitle() },
         ];
         for (const item of options)
         {
-            const opt = El(TAG.option, undefined, item.name);
+            const opt = El(DomTag.Option, undefined, item.name);
             opt.value = item.id;
             select.appendChild(opt);
         }
@@ -220,8 +224,8 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
             boardState.selected.has(rule.tag) ? CLS.chipSelected : boardConfig.autoTypeValue,
             rule.overrideType || hasWeights ? CLS.chipOverwritten : boardConfig.autoTypeValue,
         );
-        const chip = El(TAG.div, chipCls);
-        chip.setAttribute(DOM.draggable, DOM.trueStr);
+        const chip = El(DomTag.Div, chipCls);
+        chip.setAttribute(DomAttr.draggable, DOM.trueStr);
         chip.setAttribute(ATTR.tag, rule.tag);
 
         const starBtn = makeButton(
@@ -233,7 +237,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
             },
             rule.leading ? boardText.leadingTip() : boardText.notLeadingTip(),
         );
-        const label = El(TAG.span, CLS.chipLabel, rule.tag);
+        const label = El(DomTag.Span, CLS.chipLabel, rule.tag);
         chip.append(starBtn, label);
 
         const metaParts = [];
@@ -252,7 +256,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         }
         if (metaParts.length)
         {
-            chip.appendChild(El(TAG.span, CLS.chipMeta, metaParts.join(boardConfig.space)));
+            chip.appendChild(El(DomTag.Span, CLS.chipMeta, metaParts.join(boardConfig.space)));
         }
 
         const menuBtn = makeButton(
@@ -272,19 +276,19 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
     {
         const colRules = RulesForStance(allVisible, stanceEntry.id, stanceIds);
         const col = El(
-            TAG.div,
+            DomTag.Div,
             joinClasses(CLS.column, isUnassigned ? CLS.columnUnassigned : boardConfig.autoTypeValue),
         );
         col.setAttribute(ATTR.stance, stanceEntry.id);
 
-        const head = El(TAG.div, CLS.colHeader);
+        const head = El(DomTag.Div, CLS.colHeader);
         head.setAttribute(ATTR.stance, stanceEntry.id);
         head.append(
-            El(TAG.span, CLS.colTitle, stanceEntry.name),
-            El(TAG.span, CLS.colCount, String(colRules.length)),
+            El(DomTag.Span, CLS.colTitle, stanceEntry.name),
+            El(DomTag.Span, CLS.colCount, String(colRules.length)),
         );
 
-        const body = El(TAG.div, CLS.colBody);
+        const body = El(DomTag.Div, CLS.colBody);
         body.setAttribute(ATTR.stance, stanceEntry.id);
         if (colRules.length)
         {
@@ -295,7 +299,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         }
         else
         {
-            body.appendChild(El(TAG.div, CLS.emptyHint, boardText.emptyColumn()));
+            body.appendChild(El(DomTag.Div, CLS.emptyHint, boardText.emptyColumn()));
         }
         col.append(head, body);
         return col;
@@ -303,13 +307,13 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 
     function buildJsonDrawer()
     {
-        const drawer = El(TAG.div, CLS.jsonDrawer);
-        const area = El(TAG.textarea, CLS.jsonText);
+        const drawer = El(DomTag.Div, CLS.jsonDrawer);
+        const area = El(DomTag.TextArea, CLS.jsonText);
         area.rows = boardConfig.jsonRows;
         area.spellcheck = false;
         area.value = SerializeTagRulesJson(boardState.rules);
 
-        const actions = El(TAG.div, CLS.jsonActions);
+        const actions = El(DomTag.Div, CLS.jsonActions);
         actions.append(
             makeButton(CLS.btnSmall, boardText.applyJsonButton(), {
                 [ATTR.action]: ACT.applyJson,
@@ -327,16 +331,16 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         const targetTag = boardState.splitTargets[0];
         const rule = boardState.rules.find(entry => entry.tag === targetTag);
         const weights = rule?.types || {};
-        const drawer = El(TAG.div, CLS.splitDrawer);
-        drawer.appendChild(El(TAG.div, CLS.splitTitle, boardText.splitTitle({ tag: targetTag })));
+        const drawer = El(DomTag.Div, CLS.splitDrawer);
+        drawer.appendChild(El(DomTag.Div, CLS.splitTitle, boardText.splitTitle({ tag: targetTag })));
 
-        const grid = El(TAG.div, CLS.splitGrid);
+        const grid = El(DomTag.Div, CLS.splitGrid);
         for (const typeId of CARD_TYPES)
         {
-            const field = El(TAG.label, CLS.splitField);
-            field.appendChild(El(TAG.span, undefined, cap(typeId)));
-            const input = El(TAG.input, CLS.splitInput);
-            input.type = INPUT_TYPE.number;
+            const field = El(DomTag.Label, CLS.splitField);
+            field.appendChild(El(DomTag.Span, undefined, cap(typeId)));
+            const input = El(DomTag.Input, CLS.splitInput);
+            input.type = InputType.number;
             input.min = String(boardConfig.minPoolCount);
             input.max = String(boardConfig.fullPercent);
             input.value = String(weights[typeId] ?? boardConfig.minPoolCount);
@@ -345,7 +349,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
             grid.appendChild(field);
         }
 
-        const actions = El(TAG.div, CLS.splitActions);
+        const actions = El(DomTag.Div, CLS.splitActions);
         actions.append(
             makeButton(CLS.btnSmall, boardText.splitNormalise(), { [ATTR.action]: ACT.normaliseSplit }),
             makeButton(CLS.btnSmall, boardText.splitApply(), { [ATTR.action]: ACT.applySplit }),
@@ -358,16 +362,16 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 
     function buildPresetSelect()
     {
-        const select = El(TAG.select, CLS.presetSelect);
+        const select = El(DomTag.Select, CLS.presetSelect);
         select.setAttribute(ATTR.action, ACT.selectPreset);
-        select.setAttribute(DOM.ariaLabel, boardText.presetLabel());
-        const defOpt = El(TAG.option, undefined, boardText.presetDefault());
+        select.setAttribute(DomAttr.ariaLabel, boardText.presetLabel());
+        const defOpt = El(DomTag.Option, undefined, boardText.presetDefault());
         defOpt.value = boardConfig.defaultPresetId;
         defOpt.selected = boardState.preset === boardConfig.defaultPresetId;
         select.appendChild(defOpt);
         for (const presetId of AvailableClassPresets())
         {
-            const opt = El(TAG.option, undefined, boardText.presetNamed({ name: cap(presetId) }));
+            const opt = El(DomTag.Option, undefined, boardText.presetNamed({ name: cap(presetId) }));
             opt.value = presetId;
             opt.selected = boardState.preset === presetId;
             select.appendChild(opt);
@@ -377,23 +381,23 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 
     function buildToolbar(stances)
     {
-        const toolbar = El(TAG.div, CLS.toolbar);
-        const row = El(TAG.div, CLS.toolbarRow);
+        const toolbar = El(DomTag.Div, CLS.toolbar);
+        const row = El(DomTag.Div, CLS.toolbarRow);
 
-        const toggleLabel = El(TAG.label, CLS.toggle);
+        const toggleLabel = El(DomTag.Label, CLS.toggle);
         toggleLabel.title = boardText.enableTip();
-        const checkbox = El(TAG.input);
-        checkbox.type = INPUT_TYPE.checkbox;
+        const checkbox = El(DomTag.Input);
+        checkbox.type = InputType.checkbox;
         checkbox.checked = boardState.enabled;
         checkbox.setAttribute(ATTR.action, ACT.toggleEnabled);
-        toggleLabel.append(checkbox, El(TAG.span, undefined, boardText.enableLabel()));
+        toggleLabel.append(checkbox, El(DomTag.Span, undefined, boardText.enableLabel()));
 
-        const search = El(TAG.input, CLS.search);
+        const search = El(DomTag.Input, CLS.search);
         search.type = INPUT_TYPE.search;
         search.setAttribute(ATTR.action, ACT.search);
         search.value = boardState.query;
         search.placeholder = boardText.searchPlaceholder();
-        search.setAttribute(DOM.ariaLabel, boardText.searchLabel());
+        search.setAttribute(DomAttr.ariaLabel, boardText.searchLabel());
 
         row.append(
             toggleLabel,
@@ -428,11 +432,11 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
             query: boardState.query,
             family: boardState.family,
         });
-        const section = El(TAG.fieldset, CLS.section);
-        const legend = El(TAG.legend, undefined, boardText.legend());
+        const section = El(DomTag.FieldSet, CLS.section);
+        const legend = El(DomTag.Legend, undefined, boardText.legend());
         legend.title = boardText.legendTitle();
 
-        const columns = El(TAG.div, CLS.columns);
+        const columns = El(DomTag.Div, CLS.columns);
         for (const entry of stances)
         {
             columns.appendChild(buildColumn(entry, visible, stanceIds, false));
@@ -450,7 +454,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
     function openContextMenu(x, y, nodes)
     {
         closeContextMenu();
-        const menu = El(TAG.div, CLS.contextMenu);
+        const menu = El(DomTag.Div, CLS.contextMenu);
         menu.id = boardConfig.menuId;
         menu.append(...nodes);
         document.body.appendChild(menu);
@@ -458,7 +462,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         const pos = clampMenuPosition(x, y, rect.width, rect.height);
         menu.style.left = Pixels(pos.left);
         menu.style.top = Pixels(pos.top);
-        menu.addEventListener(EVT.click, handleContextMenuClick);
+        menu.addEventListener(DomEvent.Click, handleContextMenuClick);
         boardState.menuEl = menu;
     }
 
@@ -497,12 +501,12 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
             type: cap(currentStanceObj?.defaultCardType || boardConfig.autoTypeValue),
         });
         const nodes = [
-            El(TAG.div, CLS.contextTitle, header),
+            El(DomTag.Div, CLS.contextTitle, header),
             menuItem(leadLabel, { [ATTR.menuAction]: ACT.toggleLeading, [ATTR.menuTag]: tagId }),
             menuItem(boardText.ctxMoveTop(), { [ATTR.menuAction]: ACT.moveToTop, [ATTR.menuTag]: tagId }),
             menuItem(boardText.ctxSetCount(), { [ATTR.menuAction]: ACT.setCount, [ATTR.menuTag]: tagId }),
-            El(TAG.div, CLS.contextDivider),
-            El(TAG.div, CLS.contextGroup, boardText.ctxMoveToGroup()),
+            El(DomTag.Div, CLS.contextDivider),
+            El(DomTag.Div, CLS.contextGroup, boardText.ctxMoveToGroup()),
             ...stances.map(entry => menuItem(
                 entry.name,
                 { [ATTR.menuAction]: ACT.moveToStance, [ATTR.menuTag]: tagId, [ATTR.menuValue]: entry.id },
@@ -513,8 +517,8 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
                 { [ATTR.menuAction]: ACT.moveToStance, [ATTR.menuTag]: tagId, [ATTR.menuValue]: UNASSIGNED_COLUMN_ID },
                 !rule.stance,
             ),
-            El(TAG.div, CLS.contextDivider),
-            El(TAG.div, CLS.contextGroup, boardText.ctxOverrideGroup()),
+            El(DomTag.Div, CLS.contextDivider),
+            El(DomTag.Div, CLS.contextGroup, boardText.ctxOverrideGroup()),
             menuItem(
                 autoLabel,
                 { [ATTR.menuAction]: ACT.overrideType, [ATTR.menuTag]: tagId, [ATTR.menuValue]: boardConfig.autoTypeValue },
@@ -530,7 +534,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
                 { [ATTR.menuAction]: ACT.openSplitEditor, [ATTR.menuTag]: tagId },
                 HasExplicitWeights(rule),
             ),
-            El(TAG.div, CLS.contextDivider),
+            El(DomTag.Div, CLS.contextDivider),
             menuItem(boardText.ctxResetTag(), { [ATTR.menuAction]: ACT.resetTag, [ATTR.menuTag]: tagId }),
             menuItem(boardText.ctxRemoveTag(), { [ATTR.menuAction]: ACT.removeTag, [ATTR.menuTag]: tagId }),
         ];
@@ -543,7 +547,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         const found = stances.find(entry => entry.id === stanceId);
         const label = found ? found.name : boardText.unassignedTitle();
         const nodes = [
-            El(TAG.div, CLS.contextTitle, boardText.ctxColumnHeader({ stance: label })),
+            El(DomTag.Div, CLS.contextTitle, boardText.ctxColumnHeader({ stance: label })),
             menuItem(boardText.ctxSortColumn(), { [ATTR.menuAction]: ACT.sortColumn, [ATTR.menuStance]: stanceId }),
             menuItem(boardText.ctxMarkColumnLeading(), { [ATTR.menuAction]: ACT.markColumnLeading, [ATTR.menuStance]: stanceId }),
             menuItem(boardText.ctxClearColumnOverrides(), { [ATTR.menuAction]: ACT.clearColumnOverrides, [ATTR.menuStance]: stanceId }),
@@ -997,7 +1001,7 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
 
     function handleDocumentKeydown(event)
     {
-        if (event.key === KEY.escape)
+        if (event.key === KeyName.Escape)
         {
             closeContextMenu();
         }
@@ -1010,18 +1014,18 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
             return;
         }
         boardState.host = host;
-        host.addEventListener(EVT.click, handleClick);
-        host.addEventListener(EVT.input, handleInput);
-        host.addEventListener(EVT.change, handleInput);
-        host.addEventListener(EVT.contextmenu, handleContextMenu);
-        host.addEventListener(EVT.dragstart, handleDragStart);
-        host.addEventListener(EVT.dragover, handleDragOver);
-        host.addEventListener(EVT.drop, handleDrop);
-        host.addEventListener(EVT.dragend, handleDragEnd);
+        host.addEventListener(DomEvent.Click, handleClick);
+        host.addEventListener(DomEvent.Input, handleInput);
+        host.addEventListener(DomEvent.Change, handleInput);
+        host.addEventListener(DomEvent.ContextMenu, handleContextMenu);
+        host.addEventListener(DomEvent.DragStart, handleDragStart);
+        host.addEventListener(DomEvent.DragOver, handleDragOver);
+        host.addEventListener(DomEvent.Drop, handleDrop);
+        host.addEventListener(DomEvent.DragEnd, handleDragEnd);
         if (!boardState.docBound)
         {
-            document.addEventListener(EVT.click, handleDocumentDismiss);
-            document.addEventListener(EVT.keydown, handleDocumentKeydown);
+            document.addEventListener(DomEvent.Click, handleDocumentDismiss);
+            document.addEventListener(DomEvent.KeyDown, handleDocumentKeydown);
             boardState.docBound = true;
         }
     }

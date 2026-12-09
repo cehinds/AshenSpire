@@ -1,5 +1,5 @@
 {
-  "$note": "Tags, classes, values and limits for the Studio's small modal dialogs (dialogKit.js), shared by the project, deck and Import / export dialogs. Words live in each dialog's own studioText area.",
+  "$note": "Classes, values and limits for the Studio's small modal dialogs (dialogKit.js), shared by the project, deck and Import / export dialogs. Words live in each dialog's own studioText area.",
   "classes": {
     "dialog": "studio-modal project-dialog",
     "field": "project-field",
@@ -17,28 +17,9 @@
     "labelDirty": "is-dirty",
     "select": "project-select"
   },
-  "tags": {
-    "button": "button",
-    "div": "div",
-    "span": "span",
-    "p": "p",
-    "h3": "h3",
-    "dialog": "dialog",
-    "form": "form",
-    "input": "input",
-    "label": "label",
-    "fieldset": "fieldset",
-    "legend": "legend",
-    "select": "select",
-    "option": "option"
-  },
   "inputTypes": {
-    "text": "text",
     "search": "search",
-    "radio": "radio",
-    "file": "file",
-    "button": "button",
-    "checkbox": "checkbox"
+    "radio": "radio"
   },
   "values": {
     "create": "create",
@@ -53,15 +34,5 @@
   },
   "nameMaxLength": 80,
   "autocomplete": "off",
-  "events": {
-    "close": "close",
-    "change": "change",
-    "input": "input",
-    "keydown": "keydown",
-    "click": "click"
-  },
-  "keys": {
-    "enter": "Enter"
-  },
   "dialogMethod": "dialog"
 }

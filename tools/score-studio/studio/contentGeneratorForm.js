@@ -4,7 +4,11 @@ import { ListLoadouts } from '../loadoutStore.js';
 import { GEAR_TYPES } from '../studioToolsModal.js';
 import { state } from './studioState.js';
 import { registries } from './studioCore.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import modelConfig from './contentGeneratorModel.json' with { type: 'json' };
 import config from './contentGenerator.json' with { type: 'json' };
 
@@ -18,7 +22,7 @@ const {
     tabIds,
     text,
 } = config;
-const { classes, empty, tags } = dom;
+const { classes, empty } = dom;
 const AUTO_VALUE = defaults.auto;
 
 function makeNode(
@@ -47,9 +51,9 @@ function buildNumberField(
     onChange,
 )
 {
-    const label = makeNode(tags.label, classes.field, StudioText(labelKey));
-    const input = makeNode(tags.input);
-    input.type = dom.numberType;
+    const label = makeNode(DomTag.Label, classes.field, StudioText(labelKey));
+    const input = makeNode(DomTag.Input);
+    input.type = InputType.number;
     input.min = String(min);
     input.max = String(max);
     input.value = String(value);
@@ -64,14 +68,14 @@ function buildNumberField(
 
 function buildSeedField(initialSeed, onChange)
 {
-    const label = makeNode(tags.label, classes.field, StudioText(text.seedLabel));
-    const row = makeNode(tags.div, classes.seedRow);
-    const input = makeNode(tags.input);
-    input.type = dom.textType;
+    const label = makeNode(DomTag.Label, classes.field, StudioText(text.seedLabel));
+    const row = makeNode(DomTag.Div, classes.seedRow);
+    const input = makeNode(DomTag.Input);
+    input.type = InputType.text;
     input.value = String(initialSeed);
     input.addEventListener(DomEvent.Input, onChange);
-    const dice = makeNode(tags.button, classes.diceBtn, StudioText(text.diceIcon));
-    dice.type = dom.buttonType;
+    const dice = makeNode(DomTag.Button, classes.diceBtn, StudioText(text.diceIcon));
+    dice.type = InputType.button;
     dice.title = StudioText(text.diceTip);
     dice.addEventListener(DomEvent.Click, () =>
     {
@@ -94,12 +98,12 @@ function buildSelectField(
     onChange,
 )
 {
-    const label = makeNode(tags.label, classes.field, StudioText(labelKey));
-    const select = makeNode(tags.select);
+    const label = makeNode(DomTag.Label, classes.field, StudioText(labelKey));
+    const select = makeNode(DomTag.Select);
     for (const choice of choiceList)
     {
         const option = makeNode(
-            tags.option,
+            DomTag.Option,
             empty,
             choice.label ?? StudioText(choice.labelKey),
         );
@@ -120,9 +124,9 @@ function buildSelectField(
 
 function buildCheckField(labelKey, checked, onChange)
 {
-    const label = makeNode(tags.label, classes.check);
-    const input = makeNode(tags.input);
-    input.type = dom.checkboxType;
+    const label = makeNode(DomTag.Label, classes.check);
+    const input = makeNode(DomTag.Input);
+    input.type = InputType.checkbox;
     input.checked = Boolean(checked);
     input.addEventListener(DomEvent.Change, onChange);
     label.append(input, StudioText(labelKey));
@@ -181,7 +185,7 @@ function defaultCountFor(tabId)
 
 function appendGridAndChecks(container, fields, checks)
 {
-    const grid = makeNode(tags.div, classes.grid);
+    const grid = makeNode(DomTag.Div, classes.grid);
     for (const field of fields)
     {
         grid.append(field.node);
@@ -189,7 +193,7 @@ function appendGridAndChecks(container, fields, checks)
     container.append(grid);
     if (checks.length)
     {
-        const row = makeNode(tags.div, classes.checksRow);
+        const row = makeNode(DomTag.Div, classes.checksRow);
         for (const check of checks)
         {
             row.append(check.node);
