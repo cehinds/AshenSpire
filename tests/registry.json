@@ -10824,6 +10824,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/derived-stat-custom-run.test.mjs": {
+      "category": "general",
+      "$note": "Custom rows survive the resolver and the run door; a disabled row is held at its base.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-tables.test.mjs": {
       "category": "general",
       "$note": "Derived tables (owner 2026-10-17) must match the resolved Core profile.",

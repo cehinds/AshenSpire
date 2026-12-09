@@ -1,0 +1,42 @@
+{
+  "$note": "A ruleset-10 table with a custom row and disabled stats, run through the run door.",
+  "names": {
+    "runDoor": "a run born under a table with a custom row and a disabled stat restores and keeps both",
+    "heldAtBase": "a disabled row is held at its base at every level",
+    "heldRowShape": "a disabled row keeps only its base, bounds and marker",
+    "enabledStillGrows": "the same row grows when it is not disabled",
+    "relicFold": "a relic fold skips a disabled row and flat bonuses still add",
+    "legacyKeeps": "a ruleset-9 table resolves with no custom rows and no markers"
+  },
+  "classId": "reaver",
+  "authority": "host",
+  "seed": 4,
+  "tableVersion": 10,
+  "legacyVersion": 9,
+  "levels": [1, 5, 10],
+  "attributeBoost": 12,
+  "customId": "addedDamage",
+  "customRow": {
+    "base": 0,
+    "might": 1,
+    "perLevel": 0
+  },
+  "customPresentation": {
+    "label": "Added Damage",
+    "order": 20,
+    "disclosure": "reveal",
+    "sense": "Extra damage on every hit."
+  },
+  "disabledId": "stamina",
+  "heldRowId": "openingHand",
+  "heldRowKeys": ["base", "enabled", "max", "min"],
+  "relic": {
+    "flat": 2,
+    "sourceStat": "agility",
+    "pointsPerTier": 1,
+    "amountPerTier": 1,
+    "tier": 3,
+    "value": 3
+  },
+  "schools": []
+}
