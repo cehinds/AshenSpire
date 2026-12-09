@@ -4,11 +4,23 @@ import assert from 'node:assert/strict';
 import { attributeRules } from '../src/content/generated/attributeRules.js';
 import { ActiveAttributeIds, AttributeHeir } from '../src/model/attributeCatalog.js';
 import { ashenBlightBonuses } from '../src/model/ashenBlight.js';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { createRunState } from '../src/model/state.js';
+import { rollAbilityOffer } from '../src/model/abilityOffers.js';
+import { createRng } from '../src/engine/rng.js';
 
 const RETIRED_IDS = attributeRules.migrations.flatMap(migration => migration.from);
 const MARTIAL_SOURCE = attributeRules.migrations[0].from[0];
-const SPELL_SOURCE = attributeRules.migrations.at(-1).from.at(-1);
+const MIND_MIGRATION = attributeRules.migrations.at(-1);
+const WISDOM = MIND_MIGRATION.from[0];
+const INTELLIGENCE = MIND_MIGRATION.from[1];
+const SPELL_SOURCE = INTELLIGENCE;
 const MILESTONE_TIER = 2;
+const SEED = 3;
+const SNAPSHOT_VALUE = 20;
+const OFFER_SKILL = 'combatManeuvers';
+const OFFER_LEVEL = 4;
 
 const milestoneOwner = path => ({ ashenBlight: { milestones: [{ path, tier: MILESTONE_TIER }] } });
 
@@ -36,4 +48,17 @@ test('ashen blight milestones add to the live attributes of their role', () =>
   {
     assert.ok(ActiveAttributeIds().includes(id), id);
   }
+});
+
+test('the ability offer snapshot reads the heir of intelligence', () =>
+{
+  const registries = createRegistries(contentBundle);
+  const run = createRunState({ registries, classId: 'reaver', seed: SEED });
+  run.attributes[AttributeHeir(INTELLIGENCE)] = SNAPSHOT_VALUE;
+  const offer = rollAbilityOffer(registries, createRng(SEED), run, {
+    skillId: OFFER_SKILL,
+    level: OFFER_LEVEL,
+    offerId: 'retired-attribute',
+  });
+  assert.equal(offer.intelligenceSnapshot, SNAPSHOT_VALUE);
 });
