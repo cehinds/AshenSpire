@@ -39,8 +39,7 @@ const {
     dataKeys,
     selectors,
     cssVars,
-    ids,
-    events } = render;
+    ids } = render;
 const MENU_SELECTOR = '.menu';
 let flyoutTimer = null;
 
@@ -85,7 +84,7 @@ function edgeTabSpec(zone, id)
 function bindHoverOpen(tab, zone, id)
 {
     let hoverTimer = null;
-    tab.addEventListener(events.pointerEnter, () =>
+    tab.addEventListener(DomEvent.PointerEnter, () =>
     {
         if (IsTabDragging())
         {
@@ -93,7 +92,7 @@ function bindHoverOpen(tab, zone, id)
         }
         hoverTimer = setTimeout(() => SetEdgeFlyout(zone, id), GetZoneFit().hoverOpenMs);
     });
-    tab.addEventListener(events.pointerLeave, () => clearTimeout(hoverTimer));
+    tab.addEventListener(DomEvent.PointerLeave, () => clearTimeout(hoverTimer));
     tab.addEventListener(DomEvent.Click, () => clearTimeout(hoverTimer));
 }
 
@@ -213,8 +212,8 @@ export function BindZoneFlyout(host, zone)
         return;
     }
     host.dataset[dataKeys.flyoutBound] = dataKeys.flyoutBoundValue;
-    host.addEventListener(events.pointerEnter, () => clearTimeout(flyoutTimer));
-    host.addEventListener(events.pointerLeave, () =>
+    host.addEventListener(DomEvent.PointerEnter, () => clearTimeout(flyoutTimer));
+    host.addEventListener(DomEvent.PointerLeave, () =>
     {
         if (GetFlyout().zone === zone)
         {
