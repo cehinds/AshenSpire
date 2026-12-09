@@ -790,3 +790,49 @@ body.studio-body #attr-migration-modal .sys-diff-file > summary {
     cursor: pointer;
     padding: 2px 0;
 }
+
+body.studio-body #attr-migration-modal .sys-table td:has(.pane-deck-picker)
+{
+    white-space: normal;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-list
+{
+    position: static;
+    max-height: 160px;
+    margin-top: 2px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-combo
+{
+    min-height: 24px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-search
+{
+    height: 22px;
+    padding: 0 6px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-caret
+{
+    height: 22px;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-chips
+{
+    gap: 3px;
+    margin-top: 3px;
+    padding-left: 0;
+}
+
+body.studio-body #attr-migration-modal .pane-deck-chip
+{
+    max-width: 100%;
+}
+
+body.studio-body #attr-migration-modal .sys-table .pane-deck-check
+{
+    width: auto;
+    height: auto;
+}
