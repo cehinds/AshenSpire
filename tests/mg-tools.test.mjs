@@ -579,3 +579,25 @@ test(fixture.name.parseArgs, () =>
     assert.deepEqual(parsed.details, fixture.parse.details);
     assert.equal(parsed.skipRatchets, fixture.parse.skipRatchets);
 });
+
+test(fixture.name.doneBadSession, () =>
+{
+    fixture.badSessions.forEach((badSession) =>
+    {
+        assert.throws(() =>
+        {
+            MarkDone(
+                seededAtPreviousSession(),
+                epic,
+                storySliceIds(fixture.readyStory),
+                {
+                    ...fixture.doneDetails,
+                    session: Number(badSession),
+                },
+            );
+        }, (error) =>
+        {
+            return error.message.includes(String(Number(badSession)));
+        });
+    });
+});

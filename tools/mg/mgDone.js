@@ -107,6 +107,17 @@ function assertKnownIds(
     });
 }
 
+function assertValidSession(session)
+{
+    if (Number.isInteger(session) && session >= 0)
+    {
+        return;
+    }
+    throw new Error(
+        FillMessage(config.message.badSession, { [config.token.session]: String(session) }),
+    );
+}
+
 function slicesWithMarks(
     queue,
     sliceIds,
@@ -185,6 +196,7 @@ export function MarkDone(
 {
     const nextSession = queue.session + config.sessionStep;
     const session = details.session ?? nextSession;
+    assertValidSession(session);
     assertKnownIds(
         queue,
         sliceIds,

@@ -48,7 +48,8 @@
         "handoffMissing": "CheckHandoff refuses a missing hand-off",
         "ratchetForbidden": "CheckRatchetCommands refuses a command that raises a baseline",
         "ratchetConfigured": "the configured ratchet commands carry no raise flag",
-        "parseArgs": "ParseDoneArgs splits slice ids, details and the ratchet switch"
+        "parseArgs": "ParseDoneArgs splits slice ids, details and the ratchet switch",
+        "doneBadSession": "a session override that is not a whole number of 0 or more is refused"
     },
     "maintenanceSessions": [
         4,
@@ -169,5 +170,10 @@
         "tools/example.mjs",
         "--write"
     ],
-    "severalCount": 2
+    "severalCount": 2,
+    "badSessions": [
+        "oops",
+        -1,
+        2.5
+    ]
 }

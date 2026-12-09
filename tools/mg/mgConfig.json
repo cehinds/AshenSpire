@@ -71,7 +71,8 @@
         "unknownSlice": "Refused: {id} is not a queue slice or the next maintenance session.",
         "ratchetForbidden": "Refused: a ratchet command uses {flag}; ratchets only go down.",
         "ratchetResult": "{command} -> exit {code}",
-        "marked": "Marked done: {summary}"
+        "marked": "Marked done: {summary}",
+        "badSession": "Refused: --session must be a whole number of 0 or more, not {session}."
     },
     "$note": {
         "handoffMaxLines": "NOW.md may hold at most this many lines.",
