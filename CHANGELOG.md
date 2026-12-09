@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **Edit wording and rules from where Score Studio uses them** ([#3420](https://github.com/cehinds/AshenSpire/pull/3420), `0.7.5.676`). Game words in a card's text link to their wording, which you can edit in place, and pickers offer Edit this rule. Nothing in the game changes.
 - **Score Studio Game rules search finds rules by their text** ([#3413](https://github.com/cehinds/AshenSpire/pull/3413), `0.7.5.676`). Typing a word such as lose lists matching wording and rules from every section, and picking one opens it. Nothing in the game changes.
 - **The multi-game plan tool now tidies up after a session** ([#3414](https://github.com/cehinds/AshenSpire/pull/3414), `0.7.5.676`). It lists leftover scratch files and finished work folders and removes only those, never unknown files. Nothing in the game changes.
 - **The multi-game plan tool now records finished steps** ([#3412](https://github.com/cehinds/AshenSpire/pull/3412), `0.7.5.674`). It refuses until the hand-off note is rewritten, then unlocks the steps that were waiting. Nothing in the game changes.
