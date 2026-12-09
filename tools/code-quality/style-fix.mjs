@@ -15,6 +15,12 @@ function insertBreaks(text, positions)
     return result;
 }
 
+/**
+ * Formats a source file and applies the line-break style fixes.
+ * @param {string} path The file's repo-relative path.
+ * @param {string} text The file's source text.
+ * @returns {string} The fixed text.
+ */
 export function FixStyle(path, text)
 {
     let current = FormatSource(path, text);
