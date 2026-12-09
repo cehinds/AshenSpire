@@ -16,6 +16,13 @@ import {
     PrimaryChannelAttribute,
 } from '../src/model/attributeCatalog.js';
 import { attributeRules } from '../src/content/generated/attributeRules.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
+import {
+    rollUpgradeOptions,
+    UpgradeCategoryOf,
+    UpgradeKindFamily,
+    upgradeStepRng,
+} from '../src/model/cardUpgradeSteps.js';
 import { UpgradeEffectWords } from '../src/ui/models/CardUpgradeModel.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
 import { cardsHandAttribute } from '../src/model/creationBrief.js';
@@ -88,4 +95,50 @@ test('an upgrade boost saved on a retired id names its heir', () =>
     const card = { effects: [{ op: 'changeAttribute', attribute: retiredId, amount: 2 }] };
     const words = UpgradeEffectWords(registries, card);
     assert.ok(words.includes(AttributeShortLabel(migration.to, registries)));
+});
+
+const BOOST_KIND = 'fx:boost';
+const BOOST_FX = 'boost';
+const ROLL_COUNT = 400;
+const ROLL_SEED_LABEL = 'retired-attribute-cards';
+const SHARED_HEIR_MIGRATION = attributeRules.migrations.find(entry => entry.from.length > 1);
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
+const cardById = id => cards.find(card => card.id === id);
+
+function rolledBoosts(cardId)
+{
+    const card = cardById(cardId);
+    const boosts = [];
+    for (let seed = 0; seed < ROLL_COUNT; seed += 1)
+    {
+        const rng = upgradeStepRng(seed, ROLL_SEED_LABEL, 0);
+        boosts.push(...rollUpgradeOptions(card, [], 0, rng, {}, 1)
+            .filter(step => step.k === 'fx' && step.fx === BOOST_FX));
+    }
+    return boosts;
+}
+
+test('a rolled attribute boost names a live attribute', () =>
+{
+    const boosts = rolledBoosts(PHYSICAL_CARD);
+    assert.ok(boosts.length > 0);
+    const active = ActiveAttributeIds(registries);
+    assert.ok(boosts.every(step => active.includes(step.stat)));
+});
+
+test('a boost of the shared heir attribute is a magic upgrade', () =>
+{
+    const magic = UpgradeCategoryOf(BOOST_KIND, { stat: SHARED_HEIR_MIGRATION.to }, {});
+    const physicalStat = PrimaryChannelAttribute(PHYSICAL_CHANNEL, registries);
+    const physical = UpgradeCategoryOf(BOOST_KIND, { stat: physicalStat }, {});
+    assert.equal(magic, 'magic');
+    assert.equal(physical, 'physical');
+});
+
+test('a boost step with a defense side keeps its own family', () =>
+{
+    const stat = SHARED_HEIR_MIGRATION.to;
+    const damage = UpgradeKindFamily(BOOST_KIND, { stat, side: 'damage' });
+    const defense = UpgradeKindFamily(BOOST_KIND, { stat, side: 'defense' });
+    assert.notEqual(damage, defense);
 });
