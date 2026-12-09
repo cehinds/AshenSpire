@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import components from '../src/content/cardEffectComponents.json' with { type: 'json' };
+import { cardEffectComponents as generated } from '../src/content/cardEffectComponents.generated.js';
 import cases from './fixtures/score-studio-effect-components.json' with { type: 'json' };
 import { AllCardArtAssets, CardArtAssetsOfKind } from '../src/content/cardArtAssets.js';
 import { StudioCardChange } from '../tools/score-studio/packCardChanges.js';
@@ -41,6 +42,7 @@ function sampleArt()
 
 test(catalogTest, () =>
 {
+    assert.deepEqual(generated, components);
     const assets = Object.values(components.assets);
     assert.equal(assets.length, cases.assetCount);
     assert.equal(components.presets.length, cases.categoryCount);

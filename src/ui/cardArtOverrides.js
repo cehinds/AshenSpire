@@ -2,7 +2,7 @@
 // the maneuver default. Art only; no card text or rule is ever read from here.
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
 import { reviewedCardArtCatalog } from '../content/reviewedCardArt.generated.js';
-import effectComponents from '../content/cardEffectComponents.json' with { type: 'json' };
+import { cardEffectComponents as effectComponents } from '../content/cardEffectComponents.generated.js';
 import { balance } from '../content/balance.js';
 
 const NO_PREFIXES = Object.freeze({

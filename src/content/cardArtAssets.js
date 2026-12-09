@@ -1,7 +1,7 @@
 // The card art assets a layer can take, by kind, read from the generated card art catalogs.
 import { layeredCardArtCatalog } from './layeredCardArt.generated.js';
 import { reviewedCardArtCatalog } from './reviewedCardArt.generated.js';
-import effectComponents from './cardEffectComponents.json' with { type: 'json' };
+import { cardEffectComponents as effectComponents } from './cardEffectComponents.generated.js';
 
 const ASSET_KINDS = ['background', 'effect', 'object'];
 const EXTENDED_KINDS = ['background', 'effect', 'object', 'symbol', 'cue'];
