@@ -52,6 +52,84 @@ export const GENERATOR_STANCES = Object.freeze([...LISTS.generatorStances]);
 export const GENERATOR_CLASSES = Object.freeze([...LISTS.generatorClasses]);
 export const GENERATOR_RARITIES = Object.freeze([...LISTS.generatorRarities]);
 
+/** Canonical lowercase trimmed card name for duplicate-name comparisons. */
+export function NormalizedCardName(name)
+{
+    return String(name || TOKENS.empty).trim().toLowerCase();
+}
+
+function effectSignaturePart(effect)
+{
+    if (!effect || typeof effect !== 'object')
+    {
+        return TOKENS.empty;
+    }
+    const target = effect.target || TOKENS.empty;
+    if (effect.op === TOKENS.applyStatusOp)
+    {
+        return `${effect.op}:${effect.status || TOKENS.empty}:${target}`;
+    }
+    if (effect.op === RIDER_SPECS.cleanse.op)
+    {
+        return `${effect.op}:${effect.status || TOKENS.empty}:${target}`;
+    }
+    if (effect.op === RIDER_SPECS.move.op)
+    {
+        return `${effect.op}:${effect.bands ?? 0}:${target}`;
+    }
+    return `${effect.op || TOKENS.empty}:${target}`;
+}
+
+/**
+ * Cost-independent mechanical signature of a card: type, camp, maneuver, school, damage types,
+ * targeting/range, rider/status effect shapes, keywords, and stance trigger. Ignores SP/MP costs
+ * and scaled primary amounts so identical cards at different costs share one signature.
+ */
+export function CardMechanicalSignature(card)
+{
+    const tags = Array.isArray(card?.tags)
+        ? card.tags
+        : [];
+    const isSpell = tags.includes(TAGS.spellCamp);
+    const camp = isSpell
+        ? TOKENS.spell
+        : (Number(card?.magicShare) > 0
+            ? TOKENS.hybrid
+            : TOKENS.martial);
+    const maneuvers = tags.filter(tag => tag.startsWith(PREFIXES.maneuver)).sort();
+    const schools = tags.filter(tag => tag.startsWith(PREFIXES.school)).sort();
+    const damageTags = tags.filter(tag => tag.startsWith('damage:')).sort();
+    const isArea = tags.includes(TAGS.targetingArea)
+        || tags.includes(TAGS.targetingAllEnemies)
+        || (card?.effects || []).some(effect => effect?.target === TOKENS.allEnemies);
+    const ranges = isArea
+        ? []
+        : tags.filter(tag => tag.startsWith(PREFIXES.range)).sort();
+    const effectParts = (card?.effects || [])
+        .map(effectSignaturePart)
+        .filter(Boolean)
+        .sort();
+    const keywords = [...(card?.keywords || [])]
+        .map(keyword => String(keyword || TOKENS.empty).trim().toLowerCase())
+        .filter(Boolean)
+        .sort();
+    const triggerStance = card?.stanceTrigger?.stance || TOKENS.empty;
+    const sep = TOKENS.signatureSeparator;
+    const listSep = TOKENS.listSeparator;
+    return [
+        card?.type || TOKENS.empty,
+        camp,
+        maneuvers.join(listSep),
+        schools.join(listSep),
+        damageTags.join(listSep),
+        isArea ? TOKENS.area : TOKENS.single,
+        ranges.join(listSep),
+        effectParts.join(listSep),
+        keywords.join(listSep),
+        triggerStance,
+    ].join(sep);
+}
+
 function hashSeed(seed)
 {
     let hashValue = PRNG.fnvOffsetBasis;
@@ -1618,15 +1696,25 @@ export function GenerateCardWithTarget(
         });
     }
     const keywordSuffix = formatKeywordSuffix(keywords);
+    const cardId = `${idPrefix}${TOKENS.idSeparator}${seed}`;
+    const nameRoll = Number.isInteger(input.nameRoll) && input.nameRoll > 0
+        ? input.nameRoll
+        : 0;
+    const nameSeed = nameRoll
+        ? `${cardId}${TOKENS.seedSeparator}${nameRoll}`
+        : cardId;
     const computedName = applyNaming
-        ? CardName(face, TUNING.defaultNamingIndex, scoring)
+        ? CardName(face, TUNING.defaultNamingIndex, scoring, nameSeed)
         : FillTemplate(TEMPLATES.fallbackName, {
             kindTitle: MAPS.kindTitleByKind[kind],
             seed,
         });
     const card = {
-        id: `${idPrefix}${TOKENS.idSeparator}${seed}`,
+        id: cardId,
         name: computedName,
+        ...(nameRoll
+            ? { _nameRoll: nameRoll }
+            : {}),
         class: cls,
         rarity,
         cost: face.sp,
@@ -1760,117 +1848,174 @@ export function GenerateCardBatch(
         ? new Set(allowedKeywords)
         : null;
 
+    const maxSameName = Number.isFinite(Number(criteria.maxSameName))
+        && Number(criteria.maxSameName) > 0
+        ? Math.floor(Number(criteria.maxSameName))
+        : 0;
+    const avoidCostDuplicates = Boolean(criteria.avoidCostDuplicates);
+    const nameCounts = new Map();
+    const seenSignatures = new Set();
+    for (const existing of criteria.existingCards || [])
+    {
+        const key = NormalizedCardName(existing?.name);
+        if (key)
+        {
+            nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
+        }
+        if (avoidCostDuplicates)
+        {
+            seenSignatures.add(CardMechanicalSignature(existing));
+        }
+    }
+
     const cards = [];
+    let skippedDuplicates = 0;
+    const maxAttempts = (maxSameName > 0 || avoidCostDuplicates)
+        ? TUNING.batchDiversifyAttempts
+        : 1;
     for (let index = 0; index < count; index++)
     {
-        const cls = pickBatchValue(rand, criteria.cls, GENERATOR_CLASSES);
-        const rarity = pickBatchValue(rand, criteria.rarity, GENERATOR_RARITIES);
-        const defaultRanks = MAPS.defaultRanksByRarity[rarity]
-            || MAPS.defaultRanksByRarity.default;
-        let rank;
-        if (Number.isInteger(criteria.rank))
+        let acceptedCard = null;
+        for (let attempt = 0; attempt < maxAttempts; attempt++)
         {
-            rank = criteria.rank;
+            const cls = pickBatchValue(rand, criteria.cls, GENERATOR_CLASSES);
+            const rarity = pickBatchValue(rand, criteria.rarity, GENERATOR_RARITIES);
+            const defaultRanks = MAPS.defaultRanksByRarity[rarity]
+                || MAPS.defaultRanksByRarity.default;
+            let rank;
+            if (Number.isInteger(criteria.rank))
+            {
+                rank = criteria.rank;
+            }
+            else if (Array.isArray(criteria.rank) && criteria.rank.length)
+            {
+                rank = pickFrom(rand, criteria.rank);
+            }
+            else
+            {
+                rank = pickFrom(rand, defaultRanks);
+            }
+            const type = pickBatchValue(rand, criteria.type, typePool);
+            let school = null;
+            if (criteria.school && criteria.school !== TOKENS.auto)
+            {
+                school = Array.isArray(criteria.school)
+                    ? pickFrom(rand, criteria.school)
+                    : criteria.school;
+            }
+            else if (criteria.camp === TOKENS.spell && schoolPool.length)
+            {
+                school = pickFrom(rand, schoolPool);
+            }
+            const camp = resolveBatchCamp({
+                criteria,
+                school,
+                campPool,
+                cls,
+                rand,
+            });
+            const resolvedSchool = camp === TOKENS.spell
+                ? (school || (schoolPool.length ? pickFrom(rand, schoolPool) : null))
+                : null;
+            let stances = [];
+            if (Array.isArray(criteria.stances) && criteria.stances.length)
+            {
+                stances = criteria.stances;
+            }
+            else if (criteria.stance && criteria.stance !== TOKENS.auto)
+            {
+                stances = [criteria.stance];
+            }
+            const effectCount = Number.isInteger(criteria.effectCount)
+                ? criteria.effectCount
+                : TUNING.minBatchEffectCount + rollIndex(rand, TUNING.batchEffectCountChoices);
+            const targeting = criteria.targeting && criteria.targeting !== TOKENS.auto
+                ? criteria.targeting
+                : (allowArea && type === TOKENS.attack && rand() < TUNING.batchAreaChance
+                    ? TOKENS.area
+                    : TOKENS.single);
+            const rawKeywords = Array.isArray(criteria.keywords)
+                ? criteria.keywords
+                : [];
+            const keywords = keywordAllowSet
+                ? rawKeywords.filter(keyword => keywordAllowSet.has(keyword))
+                : rawKeywords;
+
+            const itemSeed = attempt === 0
+                ? `${seedBase}${TOKENS.batchIndexSeparator}${index + 1}`
+                : `${seedBase}${TOKENS.batchIndexSeparator}${index + 1}${TOKENS.batchIndexSeparator}${TOKENS.diversifySeedPrefix}${attempt}`;
+            const candidate = GenerateCard(
+                {
+                    rarity,
+                    rank,
+                    ...(Number.isFinite(criteria.combatPower)
+                        ? { combatPower: criteria.combatPower }
+                        : {}),
+                    aimMaxCp,
+                    cls,
+                    camp,
+                    type,
+                    school: resolvedSchool,
+                    stances,
+                    effectCount,
+                    targeting,
+                    keywords,
+                    ...(attempt > 0
+                        ? { nameRoll: attempt }
+                        : {}),
+                    ...(Array.isArray(allowedEffects)
+                        ? { allowedEffects }
+                        : {}),
+                    ...(Array.isArray(allowedStatuses)
+                        ? { allowedStatuses }
+                        : {}),
+                    ...(Number.isInteger(criteria.sp)
+                        ? { sp: criteria.sp }
+                        : {}),
+                    ...(Number.isInteger(criteria.mp)
+                        ? { mp: criteria.mp }
+                        : {}),
+                    ...(criteria.enforceTierUnlocks
+                        ? { enforceTierUnlocks: true }
+                        : {}),
+                    seed: itemSeed,
+                },
+                {
+                    scoring,
+                    spellExposureBuildup,
+                    idPrefix,
+                    applyNaming,
+                    allowedStances,
+                    stanceTags,
+                    allowedSchools,
+                },
+            );
+            const nameKey = NormalizedCardName(candidate.name);
+            const nameBlocked = maxSameName > 0 && (nameCounts.get(nameKey) || 0) >= maxSameName;
+            const signature = avoidCostDuplicates ? CardMechanicalSignature(candidate) : null;
+            const costBlocked = avoidCostDuplicates && seenSignatures.has(signature);
+            if (!nameBlocked && !costBlocked)
+            {
+                acceptedCard = candidate;
+                if (nameKey)
+                {
+                    nameCounts.set(nameKey, (nameCounts.get(nameKey) || 0) + 1);
+                }
+                if (signature)
+                {
+                    seenSignatures.add(signature);
+                }
+                break;
+            }
         }
-        else if (Array.isArray(criteria.rank) && criteria.rank.length)
+        if (acceptedCard)
         {
-            rank = pickFrom(rand, criteria.rank);
+            cards.push(acceptedCard);
         }
         else
         {
-            rank = pickFrom(rand, defaultRanks);
+            skippedDuplicates++;
         }
-        const type = pickBatchValue(rand, criteria.type, typePool);
-        let school = null;
-        if (criteria.school && criteria.school !== TOKENS.auto)
-        {
-            school = Array.isArray(criteria.school)
-                ? pickFrom(rand, criteria.school)
-                : criteria.school;
-        }
-        else if (criteria.camp === TOKENS.spell && schoolPool.length)
-        {
-            school = pickFrom(rand, schoolPool);
-        }
-        const camp = resolveBatchCamp({
-            criteria,
-            school,
-            campPool,
-            cls,
-            rand,
-        });
-        const resolvedSchool = camp === TOKENS.spell
-            ? (school || (schoolPool.length ? pickFrom(rand, schoolPool) : null))
-            : null;
-        let stances = [];
-        if (Array.isArray(criteria.stances) && criteria.stances.length)
-        {
-            stances = criteria.stances;
-        }
-        else if (criteria.stance && criteria.stance !== TOKENS.auto)
-        {
-            stances = [criteria.stance];
-        }
-        const effectCount = Number.isInteger(criteria.effectCount)
-            ? criteria.effectCount
-            : TUNING.minBatchEffectCount + rollIndex(rand, TUNING.batchEffectCountChoices);
-        const targeting = criteria.targeting && criteria.targeting !== TOKENS.auto
-            ? criteria.targeting
-            : (allowArea && type === TOKENS.attack && rand() < TUNING.batchAreaChance
-                ? TOKENS.area
-                : TOKENS.single);
-        const rawKeywords = Array.isArray(criteria.keywords)
-            ? criteria.keywords
-            : [];
-        const keywords = keywordAllowSet
-            ? rawKeywords.filter(keyword => keywordAllowSet.has(keyword))
-            : rawKeywords;
-
-        const itemSeed = `${seedBase}${TOKENS.batchIndexSeparator}${index + 1}`;
-        const card = GenerateCard(
-            {
-                rarity,
-                rank,
-                ...(Number.isFinite(criteria.combatPower)
-                    ? { combatPower: criteria.combatPower }
-                    : {}),
-                aimMaxCp,
-                cls,
-                camp,
-                type,
-                school: resolvedSchool,
-                stances,
-                effectCount,
-                targeting,
-                keywords,
-                ...(Array.isArray(allowedEffects)
-                    ? { allowedEffects }
-                    : {}),
-                ...(Array.isArray(allowedStatuses)
-                    ? { allowedStatuses }
-                    : {}),
-                ...(Number.isInteger(criteria.sp)
-                    ? { sp: criteria.sp }
-                    : {}),
-                ...(Number.isInteger(criteria.mp)
-                    ? { mp: criteria.mp }
-                    : {}),
-                ...(criteria.enforceTierUnlocks
-                    ? { enforceTierUnlocks: true }
-                    : {}),
-                seed: itemSeed,
-            },
-            {
-                scoring,
-                spellExposureBuildup,
-                idPrefix,
-                applyNaming,
-                allowedStances,
-                stanceTags,
-                allowedSchools,
-            },
-        );
-        cards.push(card);
     }
 
     return {
@@ -1878,6 +2023,9 @@ export function GenerateCardBatch(
         summary: {
             count: cards.length,
             seed: seedBase,
+            ...(skippedDuplicates > 0
+                ? { skippedDuplicates }
+                : {}),
         },
     };
 }

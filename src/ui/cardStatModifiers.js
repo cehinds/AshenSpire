@@ -68,6 +68,7 @@ export function CardEffectArtFacts(definition, registries, tags = []) {
     if (!Array.isArray(effects)) return tags;
     for (const effect of effects) {
       if (effect?.op === 'heal' && effectCanGrant(effect.amount)) tags.add('effect:heal');
+      if (effect?.op === 'block' && effectCanGrant(effect.amount)) tags.add('effect:block');
       if (effect?.op === 'shuffleDiscardIntoDraw' || (effect?.op === 'draw' && effectCanGrant(effect.amount, 1))) tags.add('effect:draw');
       if (effect?.op === 'removeStatus' && effect.target === 'self' && (effect.amount === undefined || effectCanGrant(effect.amount))) tags.add('effect:cleanse');
       switch (effect?.op) {

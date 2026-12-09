@@ -453,7 +453,12 @@
     "meleeRange": "melee",
     "reachRange": "reach",
     "statusCountPrefix": "s:",
-    "idSanitizePattern": "[^a-zA-Z0-9_-]"
+    "idSanitizePattern": "[^a-zA-Z0-9_-]",
+    "diversifySeedPrefix": "d",
+    "standardConvention": "standard",
+    "customConvention": "custom",
+    "signatureSeparator": "|",
+    "statusTagPrefix": "status:"
   },
   "prefixes": {
     "camp": "camp:",
@@ -522,7 +527,10 @@
     "statusHeavyStacks": 1,
     "statusNormalStackBase": 1,
     "statusNormalStackChoices": 2,
-    "poolCostMatchPasses": 3
+    "poolCostMatchPasses": 3,
+    "poolDiversifyAttempts": 16,
+    "batchDiversifyAttempts": 12,
+    "defaultMaxSameName": 1
   },
   "riderSpecs": {
     "poise": {
