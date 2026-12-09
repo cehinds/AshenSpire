@@ -357,13 +357,13 @@ body.studio-body .sys-stat-cards {
     --sys-stat-row-height: 22px;
     --sys-stat-column-min: 220px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--sys-stat-column-min), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--sys-stat-column-min), 100%), 1fr));
     column-gap: 14px;
 }
 
 body.studio-body .sys-stat-card {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 8px;
     min-height: var(--sys-stat-row-height);
@@ -372,12 +372,16 @@ body.studio-body .sys-stat-card {
 }
 
 body.studio-body .sys-stat-card .stat-label {
+    grid-row: 1;
     grid-column: 1;
+    overflow: hidden;
     font-size: 0.82rem;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 body.studio-body .sys-stat-card .stat-formula {
+    grid-row: 1;
     grid-column: 2;
     overflow: hidden;
     font-size: 0.7rem;
@@ -387,6 +391,7 @@ body.studio-body .sys-stat-card .stat-formula {
 }
 
 body.studio-body .sys-stat-card > :not(.stat-label):not(.stat-formula) {
+    grid-row: 1;
     grid-column: 3;
     justify-self: end;
     font-size: 0.82rem;
