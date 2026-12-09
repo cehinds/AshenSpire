@@ -4576,6 +4576,16 @@
         "real run fights retain every valid bot decision, save and RNG versus forced detached targeting": true
       }
     },
+    "tests/card-text-links.test.mjs": {
+      "category": "cards",
+      "$note": "Card text links: which terms of a card's text link to a Wording row, and that editing a linked",
+      "on": true,
+      "tests": {
+        "terms cut a text into linked and plain segments as the fixture says": true,
+        "HasLinks is true only when a segment links to a row": true,
+        "editing a linked row through the helper changes only that cell and marks the file": true
+      }
+    },
     "tests/card-tooltip-every-card.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -19528,6 +19538,12 @@
         "ComputeDeckStats counts copies, unique cards, avg CP, cost curve, types, and rarities": true
       }
     },
+    "tests/score-studio-auto-field.test.mjs": {
+      "category": "tooling",
+      "$note": "Auto name history and candidate builder for the Master tags dialog.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-backdrop-studio.test.mjs": {
       "category": "tooling",
       "$note": "Unit tests for Phase 2: combatBackdropOverrides runtime model (Unity viewport crop/zoom,",
@@ -19708,6 +19724,12 @@
         "a request made while drawing is ignored, so a render cannot loop": true,
         "a request after a draw draws again": true
       }
+    },
+    "tests/score-studio-column-grid.test.mjs": {
+      "category": "tooling",
+      "$note": "The column grid's rules: filters, sort, distinct values, widths and the saved layout.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-content-ids.test.mjs": {
       "category": "tooling",
@@ -20980,6 +21002,12 @@
         "revertInvalid resets only infeasible cards so multi-card batches can apply valid changes": true,
         "async tuner receives a cancellation predicate and stale aborts stop quietly without adding history": true
       }
+    },
+    "tests/score-studio-rule-links.test.mjs": {
+      "category": "tooling",
+      "$note": "A rules-driven picker finds the Game rules section and entry that define its option.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-save-controller.test.mjs": {
       "category": "tooling",

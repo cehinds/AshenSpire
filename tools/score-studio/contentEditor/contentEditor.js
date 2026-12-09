@@ -28,10 +28,7 @@ import { StanceRulesSection } from './stanceRulesSection.js';
 import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
 import { EnemiesSection } from './enemiesSection.js';
-import {
-    SCORING_FILE_PATH,
-    SCORING_FILE_SAVED_EVENT,
-} from '../studio/scoringFileEvent.js';
+import { SCORING_FILE_PATH, SCORING_FILE_SAVED_EVENT } from '../studio/scoringFileEvent.js';
 import { DomTag, DomEvent } from '../studio/kit/dom.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -158,12 +155,13 @@ class ContentEditor
         await AdoptDrafts({
             store: this.store,
             paths: drafts.Paths(),
-            onSkipped: (path, error, isMissing) => this.SetStatus(
-                isMissing
-                    ? FillTemplate(this.text.draftMissing, { path })
-                    : error.message,
-                true,
-            ),
+            onSkipped: (path, error, isMissing) =>
+                this.SetStatus(
+                    isMissing
+                        ? FillTemplate(this.text.draftMissing, { path })
+                        : error.message,
+                    true,
+                ),
         });
     }
 
@@ -211,6 +209,7 @@ class ContentEditor
             }),
             latestLoad: new LatestLoad(),
             whereUsed,
+            headerHost: this.toolbar,
         };
     }
 
@@ -287,7 +286,8 @@ class ContentEditor
         }
         const hiddenSections = this.config.impact.hiddenSections || [];
         const hasActivity = this.impact.hasChanges || this.impact.hasError;
-        const hidden = !hasActivity || (hiddenSections.includes(sectionId) && !this.impact.hasChanges);
+        const hidden = !hasActivity
+            || (hiddenSections.includes(sectionId) && !this.impact.hasChanges);
         this.impact.element.hidden = hidden;
     }
 
@@ -459,6 +459,8 @@ class ContentEditor
     ShowSection(sectionId)
     {
         this.current?.Leave();
+        // The picker and buttons return to the toolbar; a section with its own header takes them.
+        this.toolbar.Detach();
         this.current = this.SectionFor(sectionId);
         // Return the shared formRow to the fallback scroller before switching sections.
         this.panes.formRow.hidden = false;
@@ -682,8 +684,8 @@ async function openEditorFor(
     }
 }
 
-/** Opens the Game rules editor if needed, then shows one section; false if section is absent. */
-export async function ShowContentSection(panel, sectionId)
+/** Opens the Game rules editor if needed, then shows one section (at an entry); false if absent. */
+export async function ShowContentSection(panel, sectionId, entryKey)
 {
     if (panel && !openingEditor)
     {
@@ -695,8 +697,20 @@ export async function ShowContentSection(panel, sectionId)
     {
         return false;
     }
-    await openEditor.ShowSection(sectionId);
+    await openEditor.OpenSectionEntry(sectionId, entryKey);
     return true;
+}
+
+/** Redraws a section from its files when it is the one shown, as after an edit made elsewhere. */
+export function RedrawContentSection(sectionId)
+{
+    openEditor?.InvalidateSearch();
+    const section = openEditor?.sections.get(sectionId);
+    if (!section || section !== openEditor.current)
+    {
+        return null;
+    }
+    return section.Open();
 }
 
 /** Redraws the shown section from its files, as after an edit made outside its form. */
@@ -722,6 +736,17 @@ export function ExportCurrentContentJson()
 export function ImportCurrentContentJson()
 {
     openEditor?.current?.ImportJson?.();
+}
+
+/** Saves Game rules edits made while its panel was hidden (as from the card text popover). */
+export function SaveDirtyContentEditor()
+{
+    const dirty = openEditor?.store.DirtyPaths() ?? [];
+    if (dirty.length === 0)
+    {
+        return Promise.resolve();
+    }
+    return openEditor.Save();
 }
 
 /** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */

@@ -89,6 +89,7 @@ export function CardFieldFacts(hit)
         facts: {
             hasWeight,
             hasList: Boolean(target.list),
+            hasRulesSection: Boolean(menuData.lists[target.list]?.section),
             canReset: canResetField(def, target.reset),
             canGenerate: Boolean(target.generate),
         },

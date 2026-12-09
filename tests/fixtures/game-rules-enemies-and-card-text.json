@@ -41,10 +41,11 @@
   "selectors": {
     "menuButton": ".topbar [data-menu]",
     "menuItem": ".menu .mi",
-    "searchInput": ".ce-toolbar input.ce-search",
+    "searchInput": ".content-editor input.ce-search",
     "searchCombo": ".content-editor .ce-search-combo",
     "cardTextArea": "textarea.card-text-area",
     "cardTextMode": ".card-text-mode",
+    "cardTextModeBox": ".card-text-mode input[type=checkbox]",
     "enemiesRoot": ".ce-en-root",
     "impact": ".ce-impact",
     "body": ".ce-body",

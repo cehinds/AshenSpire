@@ -15,6 +15,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { StatusChoices, TargetChoices } from './effectsViewModel.js';
 import { InlineNumberStepper } from './inlineNumberStepper.js';
 import { ValueButton } from './inspectorUi.js';
+import { RuleActionOptions, RulePickerIds } from './ruleLinkAction.js';
 import { TriggerEffectChoices } from './triggerEffectChoices.js';
 import {
     ClampTriggerCount,
@@ -210,6 +211,7 @@ function attributeButton(binding, row, part)
                     ),
                 ),
                 wordIds.searchAttribute,
+                RuleActionOptions(RulePickerIds.attribute, part.attribute),
             );
         },
         triggerClasses.attrPick,
@@ -277,6 +279,7 @@ function statusParamButton(binding, row, part)
                 () => binding.edit((def) => SetTriggerStatus(def, row.index, part.doIndex, status)),
             ),
             wordIds.searchStatus,
+            RuleActionOptions(RulePickerIds.status, part.statusParam),
         ),
     );
 }
@@ -313,6 +316,7 @@ function stanceButton(binding, row, part)
                     ),
                 ),
                 wordIds.searchStance,
+                RuleActionOptions(RulePickerIds.stance, part.stance),
             );
         },
     );

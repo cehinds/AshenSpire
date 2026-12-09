@@ -218,3 +218,10 @@ body.studio-body [data-studio-hosted] .ce-splitter
 {
     display: none;
 }
+
+/* A pane shown as a document tab already has its name on the tab, which also drags it; its own
+   title bar only repeats that, so it is hidden unless it carries the pane's controls. */
+.well-pane > .node > .node-head:not(:has(.custom > *))
+{
+    display: none;
+}

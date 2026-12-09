@@ -7,12 +7,14 @@ import { TextWarningLines } from '../../cardText.js';
 import { CreateEditBurst } from '../../cardEdit.js';
 import { UndoLast } from '../../history.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
+import { AutosizeTextarea } from '../kit/autosize.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { IsAutoText, SetAutoText, SetCardText } from './cardFieldEdits.js';
 import { ShownParts } from './inspectorState.js';
 import { MutedLine } from './inspectorUi.js';
+import { BuildLinkedLine } from './cardTextLinksView.js';
 
 const { classes, text: TEXT_CFG } = inspector;
 const {
@@ -62,19 +64,19 @@ function switchAuto(card, auto)
     });
 }
 
-function modeButton(card, auto)
+// A checkbox beside the text box, so the Auto/Custom switch takes no row of its own.
+function modeCheckbox(card, auto)
 {
-    const label = auto
-        ? textWords(TEXT_KEYS.auto)
-        : textWords(TEXT_KEYS.custom);
-    const btn = El(DomTag.Button, TEXT_CLASSES.modeBtn, label);
-    btn.type = EDITOR_CFG.buttonType;
-    btn.classList.toggle(TEXT_CLASSES.modeActive, !auto);
-    btn.title = auto
+    const label = El(DomTag.Label, TEXT_CLASSES.modeCheck);
+    const box = El(DomTag.Input);
+    box.type = EDITOR_CFG.checkboxType;
+    box.checked = !auto;
+    label.title = auto
         ? textWords(TEXT_KEYS.autoTip)
         : textWords(TEXT_KEYS.customTip);
-    btn.addEventListener(DomEvent.Click, () => switchAuto(card, auto));
-    return btn;
+    box.addEventListener(DomEvent.Change, () => switchAuto(card, auto));
+    label.append(box, El(DomTag.Span, '', textWords(TEXT_KEYS.custom)));
+    return label;
 }
 
 function warningLine(sentence)
@@ -92,17 +94,27 @@ function facePrintLines(card, auto, printed)
         : [];
 }
 
+// What the box shows: Auto prints the face's words, Custom keeps the template as typed.
+function shownText(card, auto, printed)
+{
+    return auto
+        ? (printed || card.textTemplate || EDITOR_CFG.empty)
+        : (card.textTemplate || EDITOR_CFG.empty);
+}
+
 function buildTextArea(card, auto, printed)
 {
     const area = El(EDITOR_CFG.textareaTag, TEXT_CLASSES.area);
-    area.rows = EDITOR_CFG.rows;
+    area.rows = EDITOR_CFG.minRows;
     area.spellcheck = FLAGS.yes;
-    area.value = auto
-        ? (printed || card.textTemplate || EDITOR_CFG.empty)
-        : (card.textTemplate || EDITOR_CFG.empty);
+    area.value = shownText(card, auto, printed);
     area.placeholder = textWords(TEXT_KEYS.empty);
     area.title = textWords(TEXT_KEYS.editTip);
     area.setAttribute(EDITOR_CFG.ariaLabelAttr, textWords(TEXT_KEYS.editLabel));
+    AutosizeTextarea(area, {
+        minRows: EDITOR_CFG.minRows,
+        maxRows: EDITOR_CFG.maxRows,
+    });
     area.addEventListener(DomEvent.Input, () =>
     {
         textBurst.begin();
@@ -150,14 +162,16 @@ export function FillTextSection(rows, label, card)
     const printed = FaceTextFor(card);
 
     const box = El(DomTag.Div, TEXT_CLASSES.box);
+    box.append(buildTextArea(card, auto, printed));
     if (shown.includes(PART.mode))
     {
-        const head = El(DomTag.Div, TEXT_CLASSES.head);
-        head.append(modeButton(card, auto));
-        box.append(head);
+        box.append(modeCheckbox(card, auto));
     }
-    box.append(buildTextArea(card, auto, printed));
-    rows.append(box, ...facePrintLines(card, auto, printed));
+    rows.append(
+        box,
+        BuildLinkedLine(shownText(card, auto, printed)),
+        ...facePrintLines(card, auto, printed),
+    );
     if (shown.includes(PART.warnings))
     {
         rows.append(...TextWarningLines(card).map(warningLine));

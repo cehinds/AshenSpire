@@ -13,6 +13,7 @@
     "customizationView": "scoreStudioCustomizationView:v1",
     "entityPreview": "scoreStudioEntityPreview:v1",
     "inspectorWidth": "studioInspectorW",
+    "columnGrids": "scoreStudioColumnGrids:v1",
     "galleryZoomCards": "scoreStudioGalleryZoom:cards:v1",
     "galleryZoomItems": "scoreStudioGalleryZoom:items:v1",
     "attributeFormulaColumns": "scoreStudioAttributeFormulaColumns:v1",

@@ -6,11 +6,9 @@ import { ValueOrDefault } from './defaultFrom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
-import {
-    CloneJson,
-    FieldShown,
-    SetFieldWithMirrors,
-} from './fieldPaths.js';
+import { CodeMenuButton, IconButton } from './entryHead.js';
+import { BindMenu } from '../studio/workspace/kit/menu.js';
+import { CloneJson, FieldShown, SetFieldWithMirrors } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import {
     ApplyPriceRules,
@@ -124,6 +122,7 @@ export class ContentSection
             section: config,
             ui,
             onSelect: (entry) => this.Select(entry),
+            headerHost: panes.headerHost,
         });
         this.panels = config.featurePanels
             ? new FeaturePanels(this)
@@ -398,31 +397,10 @@ export class ContentSection
         this.panels?.Update();
     }
 
-    JsonToggle()
+    ToggleJson()
     {
-        const checkbox = CreateElement(DomTag.Input, {
-            attributes: { type: InputType.checkbox },
-            on: {
-                change: () =>
-                {
-                    this.showJson = checkbox.checked;
-                    this.RenderForm();
-                },
-            },
-        });
-        checkbox.checked = this.showJson;
-        const { jsonToggle, jsonToggleTitle } = this.ui.text;
-        return CreateElement(
-            DomTag.Label,
-            {
-                className: this.classes.jsonToggle,
-                title: jsonToggleTitle,
-            },
-            [
-                checkbox,
-                jsonToggle,
-            ],
-        );
+        this.showJson = !this.showJson;
+        this.RenderForm();
     }
 
     LoadJsonButton(entry)
@@ -468,9 +446,10 @@ export class ContentSection
                 },
             },
         });
-        const loadButton = Button(
+        const loadButton = IconButton(
+            this.classes.iconButton,
+            this.ui.glyphs.load,
             loadJson,
-            this.classes.loadJson,
             () => fileInput.click(),
             loadJsonTitle,
         );
@@ -533,9 +512,10 @@ export class ContentSection
             exportJson,
             exportJsonTitle,
         } = this.ui.text;
-        return Button(
+        return IconButton(
+            this.classes.iconButton,
+            this.ui.glyphs.export,
             exportJson,
-            this.classes.loadJson,
             () => this.ExportJson(entry),
             exportJsonTitle,
         );
@@ -553,35 +533,91 @@ export class ContentSection
         };
     }
 
+    CodeButton(entry)
+    {
+        return CodeMenuButton({
+            ui: this.ui,
+            config: this.config,
+            entry,
+            isJsonShown: () => this.showJson,
+            onToggleJson: () => this.ToggleJson(),
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
+        });
+    }
+
+    /** The rows of the ⋮ menu of the entry's header; a section with none shows no ⋮. */
+    MoreMenuEntries()
+    {
+        return [];
+    }
+
+    // The section's own rows, then the toolbar buttons its header took in (Check, Changes).
+    AllMoreEntries(entry)
+    {
+        const hosted = this.list.isHosting
+            ? this.panes.headerHost.MenuEntries()
+            : [];
+        return [
+            ...this.MoreMenuEntries(entry),
+            ...hosted,
+        ];
+    }
+
+    MoreButton(entry)
+    {
+        if (!this.AllMoreEntries(entry).length)
+        {
+            return null;
+        }
+        const button = IconButton(
+            this.classes.moreButton,
+            this.ui.text.moreMark,
+            this.ui.text.more,
+        );
+        BindMenu(button, () => this.AllMoreEntries(entry));
+        return button;
+    }
+
+    // The icons sit in the open entry's accordion header, right of its title.
+    HeaderIcons(entry)
+    {
+        return [
+            this.LoadJsonButton(entry),
+            this.ExportJsonButton(entry),
+            this.CodeButton(entry),
+            this.MoreButton(entry),
+        ].filter(Boolean);
+    }
+
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
             ? CreateElement(DomTag.Div, { className: this.classes.limitsHost })
             : null;
+        const icons = this.HeaderIcons(entry);
+        const slot = this.list.ActionsSlot(entry);
+        this.list.SetActions(entry, icons);
+        const rest = [
+            ...this.templates.HeadLines(entry),
+            this.limitsHost,
+            ...SectionActionButtons(
+                this.config.actions,
+                this.classes.loadJson,
+                this.ActionContext(entry),
+            ),
+            this.DeleteButton(entry),
+        ].filter(Boolean);
+        const inRow = slot
+            ? rest
+            : [...rest, ...icons];
+        if (!inRow.length)
+        {
+            return null;
+        }
         return CreateElement(
             DomTag.Div,
             { className: this.classes.formHead },
-            [
-                CreateElement(DomTag.Span, {
-                    className: this.classes.formTitle,
-                    text: entry.Label(),
-                }),
-                CreateElement(DomTag.Span, {
-                    className: this.classes.formKey,
-                    text: entry.key,
-                }),
-                ...this.templates.HeadLines(entry),
-                this.limitsHost,
-                ...SectionActionButtons(
-                    this.config.actions,
-                    this.classes.loadJson,
-                    this.ActionContext(entry),
-                ),
-                this.LoadJsonButton(entry),
-                this.ExportJsonButton(entry),
-                this.JsonToggle(),
-                this.DeleteButton(entry),
-            ],
+            inRow,
         );
     }
 

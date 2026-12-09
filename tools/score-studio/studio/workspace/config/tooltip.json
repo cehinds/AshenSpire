@@ -13,7 +13,8 @@
   },
   "selectors": {
     "target": "[title], [data-ws-tip]",
-    "menu": ".menu"
+    "menu": ".menu",
+    "modalHost": "dialog[open]"
   },
   "classes": {
     "tip": "ws-tip",

@@ -174,7 +174,11 @@ export class StanceRulesSection extends ContentSection
         select.value = activeId;
         select.addEventListener(DomEvent.Change, () => this.PickPreset(select.value));
         const buttons = [
-            this.ActionButton(this.words.savePreset, () => this.dialogs.SavePreset()),
+            this.ActionButton(
+                this.words.savePreset,
+                () => this.dialogs.SavePreset(),
+                this.words.savePresetTitle,
+            ),
         ];
         if (activeId)
         {
@@ -184,10 +188,6 @@ export class StanceRulesSection extends ContentSection
             ));
         }
         return El(DomTag.Div, { className: this.rulesClasses.presetBar }, [
-            El(DomTag.Span, {
-                className: this.rulesClasses.presetLabel,
-                text: this.words.presetsLabel,
-            }),
             select,
             ...buttons,
         ]);
@@ -248,10 +248,8 @@ export class StanceRulesSection extends ContentSection
             },
         );
         return El(DomTag.Div, { className: this.rulesClasses.toolbar }, [
-            this.ActionButton(this.words.selectAll, () => this.SelectAll(list)),
-            this.ActionButton(this.words.selectNone, () => this.SelectNone()),
-            this.ActionButton(this.words.add, () => this.AddStance()),
-            this.ActionButton(this.words.addTag, () => this.AddTag()),
+            this.ActionButton(this.words.add, () => this.AddStance(), this.words.addTitle),
+            this.ActionButton(this.words.addTag, () => this.AddTag(), this.words.addTagTitle),
             this.TemplateSelect(),
             El(DomTag.Span, {
                 className: this.rulesClasses.summary,
@@ -260,13 +258,28 @@ export class StanceRulesSection extends ContentSection
         ]);
     }
 
-    ActionButton(label, onClick)
+    ActionButton(label, onClick, title = '')
     {
         return Button(
             label,
             this.rulesClasses.button,
             onClick,
+            title,
         );
+    }
+
+    MoreMenuEntries()
+    {
+        return [
+            {
+                label: this.words.selectAll,
+                run: () => this.SelectAll(this.model.List()),
+            },
+            {
+                label: this.words.selectNone,
+                run: () => this.SelectNone(),
+            },
+        ];
     }
 
     // The contextual bar shows only while rows are selected.

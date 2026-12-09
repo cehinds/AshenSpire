@@ -49,3 +49,10 @@
 {
     display: inline-flex;
 }
+
+/* Until the first fit picks a stage, the run and branch groups would draw over the menus. */
+.topbar:not([data-fit]) .topbar-center,
+.topbar:not([data-fit]) .topbar-right
+{
+    visibility: hidden;
+}
