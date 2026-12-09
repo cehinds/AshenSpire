@@ -15,7 +15,7 @@ import {
     SpanHtml,
     StrongHtml,
 } from './kit/components/index.js';
-import { DomEvent } from './kit/dom.js';
+import { DomEvent, KeyName } from './kit/dom.js';
 import { RenderMenuItem, RenderMenuSeparator } from './kit/vsMenuParts.js';
 import { CloseDeployPopover, OpenDeployPopover } from './deployPopover.js';
 import { Modal } from './workspace/kit/modal.js';
@@ -204,9 +204,16 @@ function runAction(button, attribute, context)
     );
 }
 
-/** Clicks on a row select it; its ✎ and ⋮ buttons run their action. */
+/** Clicks on a row select it; its ✎ and ⋮ buttons run their action; Escape closes the editor. */
 export function BindAttributeList(host, context)
 {
+    host.addEventListener(DomEvent.KeyDown, (event) =>
+    {
+        if (event.key === KeyName.Escape)
+        {
+            context.handlers.onCloseEditor();
+        }
+    });
     host.addEventListener(DomEvent.Click, (event) =>
     {
         const item = event.target.closest(SELECTORS.item);

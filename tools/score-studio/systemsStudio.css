@@ -1399,3 +1399,19 @@ body.studio-body .sys-attr-row.is-selected .sys-icon-btn,
 body.studio-body .sys-attr-row .sys-icon-btn.is-open {
     visibility: visible;
 }
+
+/* The editor unfolds under its row */
+body.studio-body .sys-attr-editor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    margin-top: var(--sys-attr-inset);
+    padding: 6px 8px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--panel, #161a22);
+}
+
+body.studio-body .sys-attr-editor .is-wide {
+    grid-column: 1 / -1;
+}

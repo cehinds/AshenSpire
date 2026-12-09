@@ -595,6 +595,72 @@
         "menuTip": "menuTip",
         "copiedId": "copiedId"
       }
+    },
+    "editorForm": {
+      "$note": "The attribute editor that opens under a list row (attributeEditorForm.js). Each field names its input (inputIdPrefix + name), its words (attributes.editor.<text>) and its type; wide fields take a whole line. Fields are read and written by name.",
+      "classes": {
+        "editor": "sys-attr-editor",
+        "title": "sys-attr-title",
+        "idChip": "sys-attr-idchip",
+        "fields": "sys-attr-fields"
+      },
+      "inputIdPrefix": "attr-edit-",
+      "textPath": "attributes.editor",
+      "pathJoin": ".",
+      "names": {
+        "id": "id",
+        "label": "label",
+        "short": "short",
+        "start": "start",
+        "icon": "icon",
+        "color": "color",
+        "sense": "sense"
+      },
+      "fields": [
+        {
+          "name": "id",
+          "text": "attributeId",
+          "type": "text"
+        },
+        {
+          "name": "label",
+          "text": "displayName",
+          "type": "text"
+        },
+        {
+          "name": "short",
+          "text": "shortLabel",
+          "type": "text"
+        },
+        {
+          "name": "start",
+          "text": "startingValue",
+          "type": "number"
+        },
+        {
+          "name": "icon",
+          "text": "iconKey",
+          "type": "text",
+          "placeholderText": "iconPlaceholder"
+        },
+        {
+          "name": "color",
+          "text": "color",
+          "type": "color"
+        },
+        {
+          "name": "sense",
+          "text": "tooltipSense",
+          "type": "text",
+          "wide": true
+        }
+      ],
+      "governsText": "governs",
+      "numberType": "number",
+      "selectorPrefix": "#",
+      "selectors": {
+        "editor": ".sys-attr-editor"
+      }
     }
   },
   "rewardsUi": {

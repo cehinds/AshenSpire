@@ -35,6 +35,23 @@ export function CreateListHandlers(context)
         state.selectedId = id;
         render();
     };
+    const toggleEditor = (id) =>
+    {
+        state.selectedId = id;
+        state.openId = state.openId === id
+            ? null
+            : id;
+        render();
+    };
+    const closeEditor = () =>
+    {
+        if (state.openId === null)
+        {
+            return;
+        }
+        state.openId = null;
+        render();
+    };
     const duplicate = (id) =>
     {
         pushUndo();
@@ -68,6 +85,7 @@ export function CreateListHandlers(context)
         pushUndo();
         state.attributes = RenumberOrder(state.attributes.filter(attribute => attribute.id !== id));
         state.selectedId = state.attributes[FIRST_INDEX]?.id ?? null;
+        state.openId = null;
         render();
     };
     const copyId = async (id) =>
@@ -77,7 +95,8 @@ export function CreateListHandlers(context)
     };
     return {
         onSelect: select,
-        onEdit: select,
+        onEdit: toggleEditor,
+        onCloseEditor: closeEditor,
         onDuplicate: duplicate,
         onMove: move,
         onRemove: remove,

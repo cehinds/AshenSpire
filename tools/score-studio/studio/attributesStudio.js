@@ -40,6 +40,10 @@ import {
 import stepperConfig from './kit/components/numberStepper.json' with { type: 'json' };
 import { BindNumberSteppers } from './kit/components/numberStepper.js';
 import { CalcControlsHtml } from './attributeCalcControls.js';
+import {
+    BindEditorForm,
+    EditorFormHtml,
+} from './attributeEditorForm.js';
 import { CreateListHandlers } from './attributeListActions.js';
 import {
     AttributeItemHtml,
@@ -75,8 +79,6 @@ import {
     CodeInlineHtml,
     DetailsHtml,
     DivHtml,
-    FieldHtml,
-    FormGridHtml,
     InputHtml,
     JoinHtml,
     ListHtml,
@@ -128,6 +130,7 @@ const MIGRATION_UI = systemsConfig.migrationWizard;
 const GOVERNS_UI = ATTR_DEFAULTS.governs;
 const FORMULA_VIEW = ATTR_DEFAULTS.formulaView;
 const LIST_VIEW = ATTR_DEFAULTS.listView;
+const EDITOR_FORM = ATTR_DEFAULTS.editorForm;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
 
@@ -153,6 +156,7 @@ const attrState = {
     charactersDefaults: null,
     baseline: null,
     selectedId: null,
+    openId: null,
     undoStack: [],
     redoStack: [],
     lastBackupId: null,
@@ -392,6 +396,13 @@ const listHandlers = CreateListHandlers({
     afterChange: ensureCalcAttrs,
 });
 
+const editorContext = {
+    state: attrState,
+    pushUndo,
+    render: () => RenderAttributesStudio(),
+    mountGoverns: (container, attribute) => mountGovernsPicker(container, attribute),
+};
+
 function addAttribute()
 {
     pushUndo();
@@ -435,8 +446,10 @@ function renderListPane(host)
             content: attrState.attributes.map(attribute => AttributeItemHtml({
                 attribute,
                 isSelected: attribute.id === attrState.selectedId,
-                isOpen: false,
-                editorHtml: '',
+                isOpen: attribute.id === attrState.openId,
+                editorHtml: attribute.id === attrState.openId
+                    ? EditorFormHtml(attribute)
+                    : '',
             })),
         }),
     ]);
@@ -445,6 +458,11 @@ function renderListPane(host)
         handlers: listHandlers,
     });
     host.querySelector('#attr-btn-add').addEventListener('click', addAttribute);
+    const openAttribute = attrState.attributes.find(item => item.id === attrState.openId);
+    if (openAttribute)
+    {
+        BindEditorForm(host.querySelector(EDITOR_FORM.selectors.editor), openAttribute, editorContext);
+    }
 }
 
 let governsPicker = null;
@@ -502,7 +520,7 @@ function refreshGovernedViews()
     const root = document.getElementById(ATTR_PANEL.panelId);
     renderFormulaTable(root.querySelector('#attr-formulas-wrap'));
     renderCalculatorPane(root.querySelector('#attr-pane-calc'));
-    governsPicker.refreshChips();
+    governsPicker?.refreshChips();
     refreshAttrChrome(root);
 }
 
@@ -543,107 +561,8 @@ function renderEditorPane(host)
         host.innerHTML = MutedTextHtml({ text: SystemsText('attributes.editor.emptyState') });
         return;
     }
-    const idx = attrState.attributes.indexOf(selected);
-    const upDisabled = idx <= ZERO_COUNT;
-    const downDisabled = idx >= attrState.attributes.length - attributeMigrationConfig.orderStep;
-    const delDisabled = attrState.attributes.length <= attributeMigrationConfig.minMappingRows;
-    const startVal = selected.startingValue ?? attributeMigrationConfig.startingValue;
-    const defaultColor = attributeMigrationConfig.palette[attributeMigrationConfig.firstSliceIndex];
-    const editorFields = [
-        FieldHtml({
-            label: SystemsText('attributes.editor.attributeId'),
-            control: InputHtml({
-                id: 'attr-edit-id',
-                type: INPUT_TYPES.text,
-                value: selected.id,
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.displayName'),
-            control: InputHtml({
-                id: 'attr-edit-label',
-                type: INPUT_TYPES.text,
-                value: selected.label,
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.shortLabel'),
-            control: InputHtml({
-                id: 'attr-edit-short',
-                type: INPUT_TYPES.text,
-                value: selected.shortLabel,
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.startingValue'),
-            control: InputHtml({
-                id: 'attr-edit-start',
-                type: INPUT_TYPES.number,
-                min: ATTR_BOUNDS.startingMin,
-                max: ATTR_BOUNDS.startingMax,
-                value: startVal,
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.iconKey'),
-            control: InputHtml({
-                id: 'attr-edit-icon',
-                type: INPUT_TYPES.text,
-                value: selected.icon || SYS_TOKENS.empty,
-                placeholder: SystemsText('attributes.editor.iconPlaceholder'),
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.color'),
-            control: InputHtml({
-                id: 'attr-edit-color',
-                type: INPUT_TYPES.color,
-                value: selected.color || defaultColor,
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.tooltipSense'),
-            wide: SYS_FLAGS.yes,
-            control: InputHtml({
-                id: 'attr-edit-sense',
-                type: INPUT_TYPES.text,
-                value: selected.sense || SYS_TOKENS.empty,
-            }),
-        }),
-        FieldHtml({
-            label: SystemsText('attributes.editor.governs'),
-            wide: SYS_FLAGS.yes,
-            control: DivHtml({ id: GOVERNS_UI.hostId }),
-        }),
-    ];
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: `${selected.label} (${selected.shortLabel})`,
-            actions: ToolbarGroupHtml({
-                items: [
-                    ButtonHtml({
-                        id: 'attr-move-up',
-                        label: SystemsText('common.up'),
-                        disabled: upDisabled,
-                    }),
-                    ButtonHtml({
-                        id: 'attr-move-down',
-                        label: SystemsText('common.down'),
-                        disabled: downDisabled,
-                    }),
-                    ButtonHtml({
-                        id: 'attr-delete',
-                        label: SystemsText('common.remove'),
-                        disabled: delDisabled,
-                    }),
-                ],
-            }),
-        }),
-        FormGridHtml({ fields: editorFields }),
-        PaneHeadHtml({
-            heading: SystemsText('attributes.editor.formulasHeading'),
-            style: 'margin-top:8px',
-        }),
+        PaneHeadHtml({ heading: SystemsText('attributes.editor.formulasHeading') }),
         DivHtml({ id: 'attr-formulas-wrap' }),
         SectionHtml({
             scope: FORMULA_VIEW.scopes.triggers,
@@ -652,93 +571,6 @@ function renderEditorPane(host)
         }),
     ]);
 
-    host.querySelector('#attr-move-up')?.addEventListener('click', () =>
-    {
-        if (idx <= SYS_NUMS.zero)
-        {
-            return;
-        }
-        pushUndo();
-        const [item] = attrState.attributes.splice(idx, SYS_NUMS.one);
-        attrState.attributes.splice(idx - SYS_NUMS.one, SYS_NUMS.zero, item);
-        attrState.attributes.forEach((a, i) => { a.order = i + SYS_NUMS.one; });
-        RenderAttributesStudio();
-    });
-    host.querySelector('#attr-move-down')?.addEventListener('click', () =>
-    {
-        if (idx >= attrState.attributes.length - SYS_NUMS.one)
-        {
-            return;
-        }
-        pushUndo();
-        const [item] = attrState.attributes.splice(idx, SYS_NUMS.one);
-        attrState.attributes.splice(idx + SYS_NUMS.one, SYS_NUMS.zero, item);
-        attrState.attributes.forEach((a, i) => { a.order = i + SYS_NUMS.one; });
-        RenderAttributesStudio();
-    });
-    host.querySelector('#attr-delete')?.addEventListener('click', () =>
-    {
-        if (attrState.attributes.length <= SYS_NUMS.one)
-        {
-            return;
-        }
-        pushUndo();
-        attrState.attributes.splice(idx, SYS_NUMS.one);
-        attrState.attributes.forEach((a, i) => { a.order = i + SYS_NUMS.one; });
-        attrState.selectedId = attrState.attributes[SYS_NUMS.zero]?.id || null;
-        RenderAttributesStudio();
-    });
-
-    const bindField = (selector, setter) =>
-    {
-        host.querySelector(selector)?.addEventListener('change', event =>
-        {
-            pushUndo();
-            setter(event.target.value);
-            RenderAttributesStudio();
-        });
-    };
-    bindField('#attr-edit-id', val =>
-    {
-        const clean = val.trim().replace(/[^A-Za-z0-9_]/g, '');
-        if (!clean || clean === selected.id || attrState.attributes.some(a => a.id === clean))
-        {
-            return;
-        }
-        const oldId = selected.id;
-        selected.id = clean;
-        attrState.selectedId = clean;
-        for (const row of Object.values(attrState.derivedStatRules?.rules || {}))
-        {
-            if (Object.hasOwn(row, oldId))
-            {
-                row[clean] = row[oldId];
-                delete row[oldId];
-            }
-        }
-        attrState.calcAttrs[clean] = attrState.calcAttrs[oldId]
-            ?? selected.startingValue
-            ?? SYS_NUMS.one;
-        delete attrState.calcAttrs[oldId];
-    });
-    bindField('#attr-edit-label', val => { selected.label = val.trim() || selected.id; });
-    bindField('#attr-edit-short', val =>
-    {
-        const fallback = selected.id.slice(
-            SYS_NUMS.zero,
-            attributeMigrationConfig.shortLabelLength,
-        );
-        selected.shortLabel = (val.trim() || fallback).toUpperCase();
-    });
-    bindField('#attr-edit-start', val =>
-    {
-        selected.startingValue = Number(val) || SYS_NUMS.zero;
-    });
-    bindField('#attr-edit-icon', val => { selected.icon = val.trim(); });
-    bindField('#attr-edit-color', val => { selected.color = val; });
-    bindField('#attr-edit-sense', val => { selected.sense = val.trim(); });
-
-    mountGovernsPicker(host, selected);
     BindGroupToggles(host);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
     RenderRuleBuilder({

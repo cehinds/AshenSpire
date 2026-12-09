@@ -104,6 +104,9 @@
     "tools/score-studio/studio/attributeCalcControls.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeEditorForm.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeFormulaMenus.js": {
       "max": 0
     },
@@ -129,7 +132,7 @@
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 253
+      "max": 214
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
