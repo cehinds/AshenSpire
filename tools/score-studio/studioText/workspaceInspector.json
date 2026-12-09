@@ -157,6 +157,18 @@
     "autoOff": "Card text is as typed.",
     "facePrint": "Face prints: {text}"
   },
+  "cardTextLinks": {
+    "$note": "Card text links: the game terms in the text, linked to their Wording rows.",
+    "line": "Wording:",
+    "lineTip": "Game terms in this text. Hover one for its wording; click to edit it.",
+    "hoverRow": "{id}",
+    "hoverForm": "{label}: {text}",
+    "hoverInherited": "{label}: {text} (from {from})",
+    "hoverEmpty": "{label}: none",
+    "popoverTitle": "Wording: {id}",
+    "openInRules": "Open in Game rules",
+    "linkLabel": "Edit the wording of {id}"
+  },
   "section": {
     "$note": "A section's chrome: undo and apply, the code button, the pencil and the more menu; {name} is the section, {card} the card.",
     "undo": "Undo",

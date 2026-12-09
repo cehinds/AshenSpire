@@ -2,6 +2,7 @@
   "$note": "Card text links: which words and {tokens} in a card's text link to a Wording row (uiStrings.csv), and how the hover card and edit popover look. Edit freely; no code change needed.",
   "wordingSectionId": "wording",
   "wordingFile": "content/source/uiStrings.csv",
+  "rulesTab": "content",
   "rowTemplates": [
     "combat.protection.{term}",
     "combat.status.applied.{term}",
