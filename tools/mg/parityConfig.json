@@ -9,6 +9,100 @@
     ],
     "acts": 1,
     "policy": "greedy",
+    "finalState": {
+        "$note": "Which parts of a finished run the parity hash covers: each field reads a path from the stats record, the final run or the RNG counters; 'each' keeps one key of every list entry.",
+        "fields": [
+            {
+                "name": "record",
+                "path": [
+                    "record"
+                ]
+            },
+            {
+                "name": "cinders",
+                "path": [
+                    "run",
+                    "cinders"
+                ]
+            },
+            {
+                "name": "deckCardIds",
+                "path": [
+                    "run",
+                    "deck"
+                ],
+                "each": "cardId"
+            },
+            {
+                "name": "deckUpgraded",
+                "path": [
+                    "run",
+                    "deck"
+                ],
+                "each": "upgraded"
+            },
+            {
+                "name": "relicIds",
+                "path": [
+                    "run",
+                    "relics"
+                ]
+            },
+            {
+                "name": "loadout",
+                "path": [
+                    "run",
+                    "loadout"
+                ]
+            },
+            {
+                "name": "itemUpgradeLevels",
+                "path": [
+                    "run",
+                    "itemUpgradeLevels"
+                ]
+            },
+            {
+                "name": "hp",
+                "path": [
+                    "run",
+                    "hp"
+                ]
+            },
+            {
+                "name": "maxHp",
+                "path": [
+                    "run",
+                    "maxHp"
+                ]
+            },
+            {
+                "name": "level",
+                "path": [
+                    "run",
+                    "level"
+                ]
+            },
+            {
+                "name": "attributes",
+                "path": [
+                    "run",
+                    "attributes"
+                ]
+            },
+            {
+                "name": "rngCounters",
+                "path": [
+                    "rngCounters"
+                ]
+            }
+        ]
+    },
+    "cinderProbe": {
+        "$note": "The suite moves this combat pool's cinder reward range by shift and expects the replay hash to move with it.",
+        "pool": "normal",
+        "shift": 1
+    },
     "seeds": {
         "reaver": [
             4101,
@@ -81,6 +175,7 @@
         "replay": "replay {classId} seed {seed} to its recorded final state hash",
         "sortedKeys": "CanonicalJson hashes key order away",
         "canonicalText": "CanonicalJson writes sorted keys without whitespace",
-        "arrayOrder": "CanonicalJson keeps array order"
+        "arrayOrder": "CanonicalJson keeps array order",
+        "cinderReward": "a changed cinder reward changes the final state hash"
     }
 }

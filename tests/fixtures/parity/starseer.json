@@ -9,7 +9,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "df304f622fb2dce83b21f54c747ae708e5f2984a357797ebfd34672465209ec1"
+      "finalStateHash": "c06b37ce2ccd2dd0d98f18681e220dd38237e191a5b11b5d73e7e135b5aee095"
     },
     {
       "classId": "starseer",
@@ -18,7 +18,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "3aacaeb1ac47ac291f4df933959813ac84384d7fd4b8100e63ec4bb61f6e5bdb"
+      "finalStateHash": "76a4456f2c75a90b88b36bed884329b37edad7e32e2416ca2f47eb2c37c0b6a4"
     }
   ]
 }

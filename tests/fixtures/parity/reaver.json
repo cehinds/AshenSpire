@@ -9,7 +9,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "49423511ee4b6d3895151c697e0f75d9656709c8ffb933bf4470271ace3e0958"
+      "finalStateHash": "d88d370f5b951f6ddae4961d812b9ace85a31011ae22c67837dffc6389ca2a1c"
     },
     {
       "classId": "reaver",
@@ -18,7 +18,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "12c5bb0465ece388cc6f8ad493525968d27e7a9151af474140ffa15d97996a4d"
+      "finalStateHash": "2016eb14503562cdaf6e24a076910f4b01d1862c6a81e57a1670b3153b4a1e2d"
     }
   ]
 }
