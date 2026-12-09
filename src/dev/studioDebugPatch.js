@@ -11,6 +11,7 @@ import { SetLiveSpriteRigOverrides } from '../model/spriteRigOverrides.js';
 import { SetLiveBackdropOverrides } from '../model/combatBackdropOverrides.js';
 import { SetStudioPaintedEquipmentOverride } from '../model/combatWeaponPresentation.js';
 import { ValueAt } from './studioDebugPath.js';
+import '../ui/liveOverlayBrowserHost.js';
 
 const { patch, watch } = protocol;
 const { toGame, toStudio } = patch;

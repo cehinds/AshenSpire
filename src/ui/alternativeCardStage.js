@@ -24,6 +24,7 @@ import { warmImageBoundsWhenIdle } from './artBounds.js';
 import { createPaintGate, paintSignature } from './paintSignature.js';
 
 import { alternativeCardAnimationFamily, cardSequenceTiming, CARD_ANIMATION_ALIASES } from '../model/cardAnimationFamily.js';
+import './liveOverlayBrowserHost.js';
 const cached = new Map();
 function load(url) {
   if (!cached.has(url)) {

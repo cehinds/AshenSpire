@@ -32,6 +32,7 @@ import { shouldRelayout, viewportKey, isPhoneViewport, formationKey as formation
 import { layoutMetrics, rootStyle } from '../layoutMetrics.js';
 import { setData, setStyle, setVar } from '../domWrite.js';
 import { GetActorSpriteRig, SPRITE_VISUAL_REFRESH_EVENT } from '../../model/spriteRigOverrides.js';
+import '../liveOverlayBrowserHost.js';
 // The overhead group's height above a head: config only, never a DOM measurement. A measured height changes with
 // selection (a selected frame hides its meters) and would refit the settled artwork on every click.
 const miniHudGroupHeight = grid => overheadGroupHeightPx(grid, {
