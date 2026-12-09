@@ -1,0 +1,50 @@
+{
+  "$note": "Rules maps are derivedStatRules.rules; each case sets the stats an attribute governs.",
+  "defaultWeight": 1,
+  "rules": {
+    "energy": { "base": 3, "perLevel": 0.1, "might": 0.1, "agility": 0.25 },
+    "hp": { "base": 10, "might": 2, "byClass": { "reaver": { "might": 4 } } },
+    "draw": { "base": 5, "mind": 0.5 },
+    "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+  },
+  "readCases": [
+    { "attributeId": "might", "expected": ["energy", "hp"] },
+    { "attributeId": "agility", "expected": ["energy"] },
+    { "attributeId": "luck", "expected": [] }
+  ],
+  "setCases": [
+    {
+      "name": "adding a stat gives it the default weight and keeps every other row",
+      "attributeId": "mind",
+      "statIds": ["draw", "hp"],
+      "expected": {
+        "energy": { "base": 3, "perLevel": 0.1, "might": 0.1, "agility": 0.25 },
+        "hp": { "base": 10, "might": 2, "byClass": { "reaver": { "might": 4 } }, "mind": 1 },
+        "draw": { "base": 5, "mind": 0.5 },
+        "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+      }
+    },
+    {
+      "name": "removing a stat drops only that weight and leaves byClass alone",
+      "attributeId": "might",
+      "statIds": ["energy"],
+      "expected": {
+        "energy": { "base": 3, "perLevel": 0.1, "might": 0.1, "agility": 0.25 },
+        "hp": { "base": 10, "byClass": { "reaver": { "might": 4 } } },
+        "draw": { "base": 5, "mind": 0.5 },
+        "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+      }
+    },
+    {
+      "name": "an empty pick removes the attribute everywhere",
+      "attributeId": "agility",
+      "statIds": [],
+      "expected": {
+        "energy": { "base": 3, "perLevel": 0.1, "might": 0.1 },
+        "hp": { "base": 10, "might": 2, "byClass": { "reaver": { "might": 4 } } },
+        "draw": { "base": 5, "mind": 0.5 },
+        "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
+      }
+    }
+  ]
+}
