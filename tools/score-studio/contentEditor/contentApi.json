@@ -132,6 +132,12 @@
         ]
       },
       {
+        "pathPattern": "^content/source/(weald|marches|reach)Encounters\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
         "pathPattern": "^games/[^/]+/packs/core/(classUnlocks|gear|characters/[^/]+)\\.json$",
         "stepLabels": [
           "Build enemy sheets",

@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **Usable Score Studio Game Rules Enemies editor, inline card text, and active catalog** ([#3395](https://github.com/cehinds/AshenSpire/pull/3395), `0.7.5.658`). Game Rules shows full-width cards with an Enemies editor for art, role, level, CR, act and map node, drop rates, deck and AI weights. Card text is typed inline, and `activeCatalog.json` lists the live attributes, tags and mechanics that tests read.
 - **Score Studio reads every DOM name from one kit** ([#3399](https://github.com/cehinds/AshenSpire/pull/3399), `0.7.5.658`). Tag, event, input-type and attribute names come from the Studio kit, and 34 per-module tag tables are gone. Nothing looks different.
 - **Literal ratchet now guards tools, tests and every PR into dev** ([#3398](https://github.com/cehinds/AshenSpire/pull/3398), `0.7.5.656`). A core `literalRatchet` suite caps each Studio, game, tool and test file's literal count, and a new file may hold none.
 

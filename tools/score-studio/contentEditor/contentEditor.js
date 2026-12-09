@@ -25,6 +25,7 @@ import { WhereUsedPanel } from './whereUsedPanel.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
 import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
+import { EnemiesSection } from './enemiesSection.js';
 import {
     SCORING_FILE_PATH,
     SCORING_FILE_SAVED_EVENT,
@@ -43,6 +44,7 @@ const SECTION_KINDS = {
     stanceRules: StanceRulesSection,
     customTags: CustomTagsSection,
     wording: WordingSection,
+    enemies: EnemiesSection,
 };
 
 let openEditor = null;
@@ -117,6 +119,7 @@ class ContentEditor
             store: this.store,
             config: config.impact,
             folderUrl: config.folderUrl,
+            onUpdate: () => this.SyncImpactVisibility(this.current?.config?.id),
         });
         this.BuildPanes();
         panel.append(this.Layout());
@@ -268,8 +271,13 @@ class ContentEditor
 
     SyncImpactVisibility(sectionId)
     {
+        if (!this.impact)
+        {
+            return;
+        }
         const hiddenSections = this.config.impact.hiddenSections || [];
-        const hidden = hiddenSections.includes(sectionId) && !this.impact.hasChanges;
+        const hasActivity = this.impact.hasChanges || this.impact.hasError;
+        const hidden = !hasActivity || (hiddenSections.includes(sectionId) && !this.impact.hasChanges);
         this.impact.element.hidden = hidden;
     }
 
@@ -341,6 +349,14 @@ class ContentEditor
                 templateSource: this.TemplateSource(),
                 whereUsed: this.config.whereUsed.panel,
                 setStatus: (text, isError) => this.SetStatus(text, isError),
+                onOpenSection: async (targetSectionId, entryKey) =>
+                {
+                    await this.ShowSection(targetSectionId);
+                    if (entryKey)
+                    {
+                        this.SectionFor(targetSectionId).SelectKey?.(entryKey);
+                    }
+                },
                 problems: this.problems,
                 sections: this.config.sections,
             });
