@@ -128,7 +128,7 @@
     "$note": "A tag row opened from another menu: the class that lights it and for how long, and the row attribute.",
     "flashClass": "is-revealed",
     "flashMs": 1600,
-    "rowAttribute": "data-ct-tag-id",
+    "rowSelector": "[data-ct-tag-id=\"{id}\"]",
     "scroll": { "block": "center" }
   },
   "classes": {

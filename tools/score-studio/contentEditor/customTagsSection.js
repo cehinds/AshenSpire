@@ -212,8 +212,8 @@ export class CustomTagsSection extends ContentSection
 
     FlashTagRow(tagId)
     {
-        const { rowAttribute, flashClass, flashMs, scroll } = this.tagsConfig.reveal;
-        const row = this.panes?.form?.querySelector(`[${rowAttribute}="${tagId}"]`);
+        const { rowSelector, flashClass, flashMs, scroll } = this.tagsConfig.reveal;
+        const row = this.panes?.form?.querySelector(FillTemplate(rowSelector, { id: tagId }));
         if (!row)
         {
             return;

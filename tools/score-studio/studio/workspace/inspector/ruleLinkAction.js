@@ -4,12 +4,11 @@ import { StudioText } from '../../../studioText.js';
 import { ResolveRuleLink } from '../../ruleLinks.js';
 
 const NO_OPTIONS = Object.freeze({});
-const NAVIGATION_MODULE = '../../fieldMenuNavigation.js';
 
 // Loaded on click so a picker never pulls the whole Game rules editor in with it.
 async function openRule(link)
 {
-    const { OpenGameRules } = await import(NAVIGATION_MODULE);
+    const { OpenGameRules } = await import(ruleLinks.navigationModule);
     await OpenGameRules(link.section, link.entry);
 }
 
