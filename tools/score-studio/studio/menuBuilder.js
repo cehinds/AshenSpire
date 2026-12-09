@@ -18,7 +18,11 @@ import { StudioSaveResult } from '../studioSave.js';
 import { isLocalServer } from './studioEnv.js';
 import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
-import { DomEvent, KeyName } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    KeyName,
+} from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { Toast } from './toast.js';
 import {
@@ -40,7 +44,6 @@ const MOVED_BUTTON_CLASSES = Object.freeze([
 ]);
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
-const ARIA_KEY_SHORTCUTS = 'aria-keyshortcuts';
 const ElementTag = Object.freeze({
     div: 'div',
     label: 'label',
@@ -206,7 +209,7 @@ function addCommand(panel, entry)
     panel.append(button);
     if (entry.ariaKeyShortcuts)
     {
-        button.setAttribute(ARIA_KEY_SHORTCUTS, entry.ariaKeyShortcuts);
+        button.setAttribute(DomAttr.ariaKeyShortcuts, entry.ariaKeyShortcuts);
     }
 }
 

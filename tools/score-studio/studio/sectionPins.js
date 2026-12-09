@@ -5,9 +5,7 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
-import { DomEvent } from './kit/dom.js';
-
-const PRESSED_ATTRIBUTE = 'aria-pressed';
+import { DomAttr, DomEvent } from './kit/dom.js';
 
 function storedPins()
 {
@@ -33,7 +31,7 @@ function pinIcon()
 
 function showPinned(section, button, pinned)
 {
-    button.setAttribute(PRESSED_ATTRIBUTE, String(pinned));
+    button.setAttribute(DomAttr.ariaPressed, String(pinned));
     section.toggleAttribute(pinTable.pinnedAttribute, pinned);
     if (pinned)
     {

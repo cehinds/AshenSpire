@@ -1,6 +1,7 @@
 // Shared context menu: opens on right-click or touch long-press, handles arrow keys and submenus.
 // The caller resolves a press into items; the menu never knows what actions do.
 import config from './contextMenu.json' with { type: 'json' };
+import { DomTag, InputType } from './dom.js';
 
 const {
     menu: MenuConfig,
@@ -13,10 +14,6 @@ const {
     keepNativeModifier: KEEP_NATIVE_MODIFIER,
     icon: Icon,
 } = config;
-const ENTRY_TAG = 'button';
-const BLOCK_TAG = 'div';
-const SPAN_TAG = 'span';
-const BUTTON_TYPE = 'button';
 const FIRST_LEVEL = 0;
 const CAPTURE = true;
 const CLASS_SEPARATOR = ' ';
@@ -34,7 +31,7 @@ function element(
 
 function enabledEntries(popup)
 {
-    return [...popup.children].filter(node => node.matches(ENTRY_TAG) && !node.disabled);
+    return [...popup.children].filter(node => node.matches(DomTag.Button) && !node.disabled);
 }
 
 function pressPoint(event)
@@ -449,7 +446,7 @@ export class ContextMenu
         }
         const popup = element(
             this.#doc,
-            BLOCK_TAG,
+            DomTag.Div,
             classes.join(CLASS_SEPARATOR),
         );
         popup.setAttribute(Aria.role, Aria.menu);
@@ -498,7 +495,7 @@ export class ContextMenu
         {
             const line = element(
                 this.#doc,
-                BLOCK_TAG,
+                DomTag.Div,
                 MenuConfig.separatorClass,
             );
             line.setAttribute(Aria.role, Aria.separator);
@@ -508,7 +505,7 @@ export class ContextMenu
         {
             const heading = element(
                 this.#doc,
-                BLOCK_TAG,
+                DomTag.Div,
                 MenuConfig.headingClass,
             );
             heading.textContent = item.heading;
@@ -521,10 +518,10 @@ export class ContextMenu
     {
         const entry = element(
             this.#doc,
-            ENTRY_TAG,
+            DomTag.Button,
             MenuConfig.itemClass,
         );
-        entry.type = BUTTON_TYPE;
+        entry.type = InputType.button;
         entry.setAttribute(Aria.role, Aria.menuItem);
         this.#fillChoice(entry, item);
         entry.dataset.itemId = item.id ?? '';
@@ -560,12 +557,12 @@ export class ContextMenu
         {
             entry.append(this.#icon(item.iconPath));
         }
-        const label = element(this.#doc, SPAN_TAG, MenuConfig.labelClass);
+        const label = element(this.#doc, DomTag.Span, MenuConfig.labelClass);
         label.textContent = item.label;
         entry.append(label);
         if (item.shortcut)
         {
-            const hint = element(this.#doc, SPAN_TAG, MenuConfig.shortcutClass);
+            const hint = element(this.#doc, DomTag.Span, MenuConfig.shortcutClass);
             hint.textContent = item.shortcut;
             entry.append(hint);
         }
@@ -594,7 +591,7 @@ export class ContextMenu
         entry.setAttribute(Aria.expanded, Aria.falsy);
         const caret = element(
             this.#doc,
-            SPAN_TAG,
+            DomTag.Span,
             MenuConfig.caretClass,
         );
         caret.textContent = MenuConfig.caret;

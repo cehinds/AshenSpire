@@ -8,6 +8,11 @@ import { ApplyWeightEdit, ShownScoring } from './weightStaging.js';
 import { RememberSection } from './sections.js';
 import { StudioText } from '../studioText.js';
 import { TextGroup } from './kit/text.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from './kit/dom.js';
 
 const limitText = TextGroup('cardsTab.namingLimit');
 const NAME_PART_TEXT_PREFIX = 'cardsTab.nameParts.';
@@ -25,13 +30,9 @@ const LimitClass = Object.freeze({
     example: 'weight-example',
     keepList: 'naming-keep-list',
 });
-const DISABLED_ATTRIBUTE = 'disabled';
 const NAMING_SECTION_ID = 'weights-naming-limit';
-const GROUP_TAG = 'details';
 const MOVE_UP = '-1';
 const MOVE_DOWN = '1';
-const CHANGE_EVENT = 'change';
-const CLICK_EVENT = 'click';
 // Line breaks the Naming group's markup has always carried between its parts.
 const NAMING_HTML_BREAK = '\n      ';
 
@@ -46,7 +47,7 @@ function keepOrderOf(limit)
 function disabledAttribute(disabled)
 {
     return disabled
-        ? DISABLED_ATTRIBUTE
+        ? DomAttr.disabled
         : '';
 }
 
@@ -200,13 +201,13 @@ function moveKeepPart(
 function wireNamingLimit(group, stage)
 {
     const maxChars = group.querySelector(`.${LimitClass.maxChars}`);
-    maxChars.addEventListener(CHANGE_EVENT, (event) =>
+    maxChars.addEventListener(DomEvent.Change, (event) =>
     {
         stageMaxChars(stage, event.target.value.trim());
     });
     for (const button of group.querySelectorAll(`.${LimitClass.keepMove}`))
     {
-        button.addEventListener(CLICK_EVENT, () =>
+        button.addEventListener(DomEvent.Click, () =>
         {
             const part = button.closest(`.${LimitClass.keepItem}`).dataset.part;
             const direction = Number(button.dataset.dir);
@@ -234,7 +235,7 @@ export function RenderNamingLimitGroup(container, query)
     }
     const shown = () => ShownScoring().naming?.card?.limit || null;
     const appliedLimit = () => state.scoring.naming?.card?.limit || null;
-    const group = document.createElement(GROUP_TAG);
+    const group = document.createElement(DomTag.Details);
     group.className = LimitClass.group;
     group.dataset.section = NAMING_SECTION_ID;
     group.open = true;
