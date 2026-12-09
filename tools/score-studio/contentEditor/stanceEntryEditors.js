@@ -237,6 +237,7 @@ export function RelatedTagsEditor({
             onClick: () => queueMicrotask(() => customInput.focus()),
         });
         return {
+            refresh: () => renderTagChips(chipsHost, draft, text, classes, editor),
             actions: [focusAdd],
             body: [
                 chipsHost,
@@ -472,6 +473,7 @@ export function CombatEffectsEditor({
             onClick: openPicker,
         });
         return {
+            refresh: () => renderEffectsList(listHost, draft, text, classes, editor),
             actions: [expanding],
             body: [listHost],
         };

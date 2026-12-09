@@ -126,6 +126,7 @@ export class ContentSection
             section: config,
             ui,
             onSelect: (entry) => this.Select(entry),
+            headerHost: panes.headerHost,
         });
         this.panels = config.featurePanels
             ? new FeaturePanels(this)
@@ -554,9 +555,21 @@ export class ContentSection
         return [];
     }
 
+    // The section's own rows, then the toolbar buttons its header took in (Check, Changes).
+    AllMoreEntries(entry)
+    {
+        const hosted = this.list.isHosting
+            ? this.panes.headerHost.MenuEntries()
+            : [];
+        return [
+            ...this.MoreMenuEntries(entry),
+            ...hosted,
+        ];
+    }
+
     MoreButton(entry)
     {
-        if (!this.MoreMenuEntries(entry).length)
+        if (!this.AllMoreEntries(entry).length)
         {
             return null;
         }
@@ -565,7 +578,7 @@ export class ContentSection
             this.ui.text.moreMark,
             this.ui.text.more,
         );
-        BindMenu(button, () => this.MoreMenuEntries(entry));
+        BindMenu(button, () => this.AllMoreEntries(entry));
         return button;
     }
 

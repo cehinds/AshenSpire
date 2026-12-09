@@ -112,6 +112,14 @@
     "label": "JSON",
     "type": "json"
   },
+  "headerHost": {
+    "$note": "A one-entry section's header holds the section picker and the actions that need unsaved changes; Check and Changes join its ⋮ menu.",
+    "dirtyActions": [
+      "Save",
+      "Revert"
+    ],
+    "menuButtonSelector": ".ce-overflowable"
+  },
   "disabledDuringSave": [
     "Save",
     "Revert",
@@ -263,6 +271,9 @@
     "overflowable": "ce-overflowable",
     "more": "s-btn s-btn-sm ce-more",
     "moreOpen": "is-more-open",
+    "toolbarMerged": "is-merged",
+    "titleHost": "ce-entry-title-host",
+    "hostActions": "ce-entry-host-actions",
     "conflictDialog": "ce-conflict-dialog",
     "conflictActions": "ce-conflict-actions",
     "button": "s-btn s-btn-sm",

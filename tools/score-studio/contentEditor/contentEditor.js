@@ -211,6 +211,7 @@ class ContentEditor
             }),
             latestLoad: new LatestLoad(),
             whereUsed,
+            headerHost: this.toolbar,
         };
     }
 

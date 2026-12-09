@@ -14,6 +14,8 @@ import {
     RelatedTagsEditor,
 } from './stanceEntryEditors.js';
 import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
+import { TagDialogFrame, SplitButton } from './tagDialogFrame.js';
+import { DownloadJson, PickJsonText, ReadTagJson } from './tagJsonFile.js';
 import { AutoField } from './autoField.js';
 import { CandidateSource, TagTokens } from './autoCandidates.js';
 import { CollapsibleBlock } from './collapsibleBlock.js';
@@ -57,11 +59,11 @@ export class CustomTagsDialogs
         this.onSaved = onSaved;
     }
 
-    Open(children)
+    Open(children, className = this.classes.dialog)
     {
         const dialog = El(
             DomTag.Dialog,
-            { className: this.classes.dialog },
+            { className },
             children,
         );
         dialog.addEventListener(DomEvent.Close, () => dialog.remove());
@@ -154,15 +156,7 @@ export class CustomTagsDialogs
         ]));
     }
 
-    EditTag(
-        entry,
-        {
-            isNew,
-            isBuiltIn = false,
-            existingIds,
-            onSave,
-        },
-    )
+    NewDraft(entry)
     {
         const draft = structuredClone(entry);
         draft.enabled = draft.enabled !== false;
@@ -176,45 +170,176 @@ export class CustomTagsDialogs
         draft.triggers = Array.isArray(draft.triggers)
             ? draft.triggers
             : [];
+        return draft;
+    }
+
+    EditTag(
+        entry,
+        {
+            isNew,
+            isBuiltIn = false,
+            existingIds,
+            onSave,
+        },
+    )
+    {
+        const draft = this.NewDraft(entry);
         const problem = El(DomTag.Div, { className: this.classes.problem });
         const controls = this.HeaderControls(draft, { isNew, isBuiltIn });
+        const sections = this.Sections(draft);
+        const session = {
+            draft,
+            controls,
+            sections,
+            problem,
+        };
         const title = isNew
             ? this.text.newTitle
             : FillTemplate(this.text.editTitle, { name: entry.name || entry.id });
-        const headerFields = [
-            this.TitleRow(title, controls),
+        const bodyNodes = [
             this.PairRow(controls),
-            this.StackedField(this.text.nameLabel, controls.nameInput, this.AutoTools('name', controls, draft)),
+            this.StackedField(
+                this.text.nameLabel,
+                controls.nameInput,
+                this.AutoTools('name', controls, draft),
+            ),
             this.StackedField(this.text.idLabel, controls.idInput),
-            this.StackedField(this.text.blurbLabel, controls.blurbInput, this.AutoTools('blurb', controls, draft)),
-            this.MembersBlock(draft),
-            this.EffectsBlock(draft),
-            this.TriggersBlock(draft),
+            this.StackedField(
+                this.text.blurbLabel,
+                controls.blurbInput,
+                this.AutoTools('blurb', controls, draft),
+            ),
+            ...sections.nodes,
             problem,
         ];
-        const dialog = this.Open(headerFields);
-        const saveButton = Button(
-            this.text.save,
-            this.classes.primaryButton,
-            () => this.SaveEditedTag({
-                dialog,
-                draft,
-                controls,
-                existingIds,
-                originalId: isNew ? null : entry.id,
-                problem,
-                onSave,
-                saveButton,
+        const saveButton = Button(this.text.save, this.classes.primaryButton, null);
+        const frame = TagDialogFrame({
+            classes: this.classes,
+            headNodes: [
+                El(DomTag.Heading3, { text: title }),
+                controls.activeBox,
+            ],
+            bodyNodes,
+            footNodes: [],
+        });
+        const dialog = this.Open(frame, this.classes.tagDialog);
+        const foot = frame[frame.length - 1];
+        saveButton.addEventListener(DomEvent.Click, () => this.SaveEditedTag({
+            dialog,
+            ...session,
+            existingIds,
+            originalId: isNew ? null : entry.id,
+            onSave,
+            saveButton,
+        }));
+        foot.append(
+            Button(this.text.cancel, this.classes.button, () => dialog.close()),
+            SplitButton({
+                main: saveButton,
+                caretGlyph: this.text.saveMoreGlyph,
+                caretTip: this.text.saveMore,
+                classes: this.classes,
+                entries: () => this.SaveMenuEntries(session),
             }),
         );
-        dialog.append(this.Actions([
-            Button(
-                this.text.cancel,
-                this.classes.button,
-                () => dialog.close(),
-            ),
-            saveButton,
-        ]));
+        this.WireFileDrop(dialog, session);
+    }
+
+    // The tag as the form shows it now, with nothing checked.
+    Snapshot({ draft, controls })
+    {
+        this.CommitFields(draft, controls);
+        return this.PayloadOf(draft);
+    }
+
+    SaveMenuEntries(session)
+    {
+        return [
+            {
+                label: this.text.saveAsJson,
+                tip: this.text.saveAsJsonTip,
+                run: () => this.SaveAsJson(session),
+            },
+            {
+                label: this.text.loadJson,
+                tip: this.text.loadJsonTip,
+                run: async () =>
+                {
+                    const text = await PickJsonText(this.settings.json);
+                    if (text !== null)
+                    {
+                        this.LoadJsonText(text, session);
+                    }
+                },
+            },
+        ];
+    }
+
+    SaveAsJson(session)
+    {
+        const tag = this.Snapshot(session);
+        const { json } = this.settings;
+        const stem = String(tag.id || json.fallbackStem)
+            .replace(new RegExp(json.unsafeChars, 'g'), json.stemJoin);
+        DownloadJson(`${stem}${json.extension}`, tag, json);
+    }
+
+    // A bad file shows its reason and changes nothing; a good one fills every field and section.
+    LoadJsonText(text, session)
+    {
+        const { problem } = session;
+        const result = ReadTagJson(text, this.settings.json.rules, this.text);
+        problem.textContent = result.error ?? '';
+        if (result.error)
+        {
+            return;
+        }
+        this.ApplyTag(result.tag, session);
+        WorkspaceToast(
+            FillTemplate(this.text.jsonLoaded, { name: result.tag.name || result.tag.id }),
+            null,
+        );
+    }
+
+    WireFileDrop(dialog, session)
+    {
+        const { dropActive } = this.classes;
+        dialog.addEventListener(DomEvent.DragOver, (event) =>
+        {
+            event.preventDefault();
+            dialog.classList.add(dropActive);
+        });
+        dialog.addEventListener(DomEvent.DragLeave, () => dialog.classList.remove(dropActive));
+        dialog.addEventListener(DomEvent.Drop, async (event) =>
+        {
+            event.preventDefault();
+            dialog.classList.remove(dropActive);
+            const file = event.dataTransfer?.files?.[0];
+            if (file)
+            {
+                this.LoadJsonText(await file.text(), session);
+            }
+        });
+    }
+
+    // Writes a tag's values into every field, so each one's history keeps what it held before.
+    ApplyTag(tag, { draft, controls, sections })
+    {
+        const setText = (input, value) =>
+        {
+            input.value = value ?? '';
+            input.dispatchEvent(new Event(DomEvent.Input, { bubbles: true }));
+            input.dispatchEvent(new Event(DomEvent.Change, { bubbles: true }));
+        };
+        setText(controls.nameInput, tag.name);
+        setText(controls.idInput, tag.id);
+        setText(controls.blurbInput, tag.blurb);
+        controls.iconSelect.value = tag.icon ?? '';
+        controls.activeBox.SetChecked(tag.enabled !== false);
+        draft.relatedTags = [...(tag.members ?? [])];
+        draft.effects = structuredClone(tag.effects ?? []);
+        draft.triggers = structuredClone(tag.triggers ?? []);
+        sections.refresh();
     }
 
     // What onSave receives: the draft with the editor-only list folded back into `members`.
@@ -485,6 +610,16 @@ export class CustomTagsDialogs
         return select;
     }
 
+    CommitFields(draft, controls)
+    {
+        const id = controls.idInput.value.trim();
+        draft.id = id;
+        draft.name = controls.nameInput.value.trim() || id;
+        draft.blurb = controls.blurbInput.value.trim();
+        draft.icon = controls.iconSelect.value;
+        draft.enabled = controls.activeBox.checked;
+    }
+
     ValidateAndCommit({
         draft,
         controls,
@@ -501,11 +636,7 @@ export class CustomTagsDialogs
         {
             return FillTemplate(this.text.errorDuplicateId, { id });
         }
-        draft.id = id;
-        draft.name = controls.nameInput.value.trim() || id;
-        draft.blurb = controls.blurbInput.value.trim();
-        draft.icon = controls.iconSelect.value;
-        draft.enabled = controls.activeBox.checked;
+        this.CommitFields(draft, controls);
         return null;
     }
 
@@ -532,21 +663,9 @@ export class CustomTagsDialogs
                 : this.text.badgeInactive;
         };
         button.addEventListener(DomEvent.Click, () => show(!button.checked));
+        button.SetChecked = show;
         show(isActive);
         return button;
-    }
-
-    // The title on the left, the Active switch on the right of the same line.
-    TitleRow(title, controls)
-    {
-        return El(
-            DomTag.Div,
-            { className: this.classes.dialogHead },
-            [
-                El(DomTag.Heading3, { text: title }),
-                controls.activeBox,
-            ],
-        );
     }
 
     PairField(label, control)
@@ -618,12 +737,15 @@ export class CustomTagsDialogs
             editor: this.editor,
             bare: true,
         });
-        return this.Block({
-            title: this.text.membersTitle,
-            tooltip: this.text.membersTip,
-            getCount: () => draft.relatedTags.length,
-            parts,
-        });
+        return {
+            refresh: parts.refresh,
+            node: this.Block({
+                title: this.text.membersTitle,
+                tooltip: this.text.membersTip,
+                getCount: () => draft.relatedTags.length,
+                parts,
+            }),
+        };
     }
 
     EffectsBlock(draft)
@@ -636,12 +758,15 @@ export class CustomTagsDialogs
             editor: this.editor,
             bare: true,
         });
-        return this.Block({
-            title: this.text.effectsTitle,
-            tooltip: this.text.effectsTip,
-            getCount: () => draft.effects.length,
-            parts,
-        });
+        return {
+            refresh: parts.refresh,
+            node: this.Block({
+                title: this.text.effectsTitle,
+                tooltip: this.text.effectsTip,
+                getCount: () => draft.effects.length,
+                parts,
+            }),
+        };
     }
 
     TriggersAdd(binding)
@@ -675,17 +800,34 @@ export class CustomTagsDialogs
             host.replaceChildren(...TriggerRowNodes(binding, { footer: false }));
         };
         render();
-        return this.Block({
-            title: this.text.triggersTitle,
-            tooltip: this.text.triggersTip,
-            getCount: () => (draft.triggers ?? []).length,
-            parts: {
-                actions: [
-                    this.TriggersAdd(binding),
-                    TriggersTemplatesButton(binding),
-                ],
-                body: [host],
-            },
-        });
+        return {
+            refresh: render,
+            node: this.Block({
+                title: this.text.triggersTitle,
+                tooltip: this.text.triggersTip,
+                getCount: () => (draft.triggers ?? []).length,
+                parts: {
+                    actions: [
+                        this.TriggersAdd(binding),
+                        TriggersTemplatesButton(binding),
+                    ],
+                    body: [host],
+                },
+            }),
+        };
+    }
+
+    // The three foldable sections with one refresh that redraws them from the draft.
+    Sections(draft)
+    {
+        const parts = [
+            this.MembersBlock(draft),
+            this.EffectsBlock(draft),
+            this.TriggersBlock(draft),
+        ];
+        return {
+            nodes: parts.map((part) => part.node),
+            refresh: () => parts.forEach((part) => part.refresh()),
+        };
     }
 }

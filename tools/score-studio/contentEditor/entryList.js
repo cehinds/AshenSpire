@@ -24,6 +24,7 @@ const ACTIONS_CLASS = 'ce-entry-actions';
 const KEY_CLASS = 'ce-entry-key';
 const TOGGLE_KEYS = ['Enter', ' '];
 const ACTION_EVENTS = ['click', 'keydown'];
+const LONE_ENTRY = 1;
 
 export class EntryList
 {
@@ -33,8 +34,11 @@ export class EntryList
         section,
         ui,
         onSelect,
+        headerHost = null,
     })
     {
+        this.headerHost = headerHost;
+        this.isHosting = false;
         this.host = host;
         this.section = section;
         this.classes = ui.classes;
@@ -118,6 +122,7 @@ export class EntryList
         const detail = this.Fill(this.section.listDetail, entry);
         const chevron = this.Chevron(isOpen);
         const name = this.Span(this.classes.entryName, entry.Label());
+        const hostActions = this.ActionsSpan(this.classes.hostActions);
         const value = this.Span(this.classes.entryValue, this.Value(entry));
         const key = this.KeySpan(entry);
         const actions = this.ActionsSpan();
@@ -140,6 +145,7 @@ export class EntryList
                 chevron,
                 name,
                 key,
+                hostActions,
                 actions,
                 value,
             ],
@@ -149,6 +155,7 @@ export class EntryList
             header,
             chevron,
             name,
+            hostActions,
             actions,
             value,
         };
@@ -167,14 +174,32 @@ export class EntryList
     }
 
     // Where an open entry's icon buttons sit; a press on them must not fold the entry.
-    ActionsSpan()
+    ActionsSpan(className = ACTIONS_CLASS)
     {
-        const actions = this.Span(ACTIONS_CLASS, '');
+        const actions = this.Span(className, '');
+        this.StopEvents(actions);
+        return actions;
+    }
+
+    // Typing Enter or Space in the picker, or clicking it, must not fold the entry.
+    StopToggleEvents(node)
+    {
+        node.addEventListener('click', (event) => event.stopPropagation());
+        node.addEventListener('keydown', (event) =>
+        {
+            if (TOGGLE_KEYS.includes(event.key))
+            {
+                event.stopPropagation();
+            }
+        });
+    }
+
+    StopEvents(node)
+    {
         for (const eventName of ACTION_EVENTS)
         {
-            actions.addEventListener(eventName, (event) => event.stopPropagation());
+            node.addEventListener(eventName, (event) => event.stopPropagation());
         }
-        return actions;
     }
 
     /** The header slot of an entry's card, for the entry's icon buttons; null when not shown. */
@@ -248,7 +273,11 @@ export class EntryList
         this.rows.clear();
         this.cards.clear();
         this.selected = selected;
-        const shown = entries.filter((entry) => this.Matches(entry));
+        // A header that holds the section picker stays, whatever the picker's text filters.
+        const isLone = Boolean(this.headerHost) && entries.length === LONE_ENTRY;
+        const shown = isLone
+            ? entries
+            : entries.filter((entry) => this.Matches(entry));
         this.shownEntries = shown;
         const elements = shown.map((entry) =>
         {
@@ -259,6 +288,30 @@ export class EntryList
         });
         this.host.replaceChildren(...elements);
         this.RestoreActions();
+        this.SyncHeaderHost(isLone && shown.length > 0
+            ? this.cards.get(shown[0])
+            : null);
+    }
+
+    // A section's only entry shows the section picker as its title; else the toolbar keeps it.
+    SyncHeaderHost(parts)
+    {
+        this.isHosting = Boolean(parts);
+        if (!this.headerHost)
+        {
+            return;
+        }
+        if (!parts)
+        {
+            this.headerHost.Detach();
+            return;
+        }
+        parts.name.classList.add(this.classes.titleHost);
+        this.StopToggleEvents(parts.name);
+        this.headerHost.Attach({
+            title: parts.name,
+            actions: parts.hostActions,
+        });
     }
 
     Filter(

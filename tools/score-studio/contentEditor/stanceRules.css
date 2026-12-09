@@ -111,3 +111,14 @@ body.studio-body .sr-dialog textarea.ct-wrap-area[data-ct-field="name"] { resize
 .cg-cell .ct-domain-pill { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-root { min-width: 0; max-width: 100%; }
 .cg-cell .sr-meta { text-align: left; }
+
+/* The tag dialog: header, scrolling body and footer, split by one line each. */
+.sr-dialog.ct-tag-dialog { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.ct-tag-dialog[open] { display: flex; }
+.ct-tag-dialog .ct-dialog-head { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--st-border, #444); }
+.ct-tag-dialog .ct-dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 14px 12px; }
+.ct-tag-dialog .ct-dialog-foot { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--st-border, #444); }
+.ct-tag-dialog.is-drop { outline: 2px dashed var(--st-accent, #6ea8fe); outline-offset: -4px; }
+.ct-split { display: inline-flex; }
+.ct-split > .s-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sr-dialog .ct-split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-color: color-mix(in srgb, var(--st-accent, #6ea8fe) 60%, transparent); padding: 4px 7px; }
