@@ -156,7 +156,14 @@
       "listJoiner": ", ",
       "allChoice": "All",
       "optionHint": "{id}: {description}",
-      "tagArtTagLabel": "Tag"
+      "tagArtTagLabel": "Tag",
+      "matchupCorner": "Winner / Loser",
+      "matchupDiagonal": "-",
+      "matchupBeats": "Beats",
+      "matchupTypeLabel": "Effect type",
+      "matchupAmountLabel": "Amount",
+      "matchupStatusLabel": "Status",
+      "matchupLoserToggle": "Loser"
     },
     "allExceptOnly": {
       "$note": "The allExceptOnly field: the JSON keys it writes, what a missing all means, and its words.",
@@ -190,6 +197,36 @@
       },
       "text": {
         "tagLabel": "tagArtTagLabel"
+      }
+    },
+    "matchupGrid": {
+      "$note": "The matchupGrid field: its classes and the words (keys of text above) of its table.",
+      "classes": {
+        "wrap": "ce-matchup-wrap",
+        "table": "ce-matchup-table",
+        "corner": "ce-matchup-corner",
+        "colHead": "ce-matchup-col-head",
+        "rowHead": "ce-matchup-row-head",
+        "cell": "ce-matchup-cell",
+        "active": "is-active",
+        "diagonal": "ce-matchup-diagonal",
+        "beatsLabel": "ce-matchup-beats",
+        "check": "studio-toggle",
+        "controls": "ce-matchup-controls",
+        "select": "ce-matchup-select",
+        "amount": "ce-matchup-amount",
+        "loserBlock": "ce-matchup-loser",
+        "loserToggle": "s-btn s-btn-sm ce-matchup-loser-toggle"
+      },
+      "text": {
+        "corner": "matchupCorner",
+        "diagonal": "matchupDiagonal",
+        "beats": "matchupBeats",
+        "typeLabel": "matchupTypeLabel",
+        "amountLabel": "matchupAmountLabel",
+        "statusLabel": "matchupStatusLabel",
+        "emptyChoice": "emptyChoice",
+        "loserToggle": "matchupLoserToggle"
       }
     }
   },

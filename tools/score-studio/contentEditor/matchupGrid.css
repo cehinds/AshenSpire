@@ -1,0 +1,37 @@
+/* The matchupGrid field: the stance-by-stance matchup table. */
+body.studio-body .ce-matchup-wrap { width: 100%; overflow-x: auto; }
+body.studio-body .ce-matchup-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+body.studio-body .ce-matchup-corner,
+body.studio-body .ce-matchup-col-head,
+body.studio-body .ce-matchup-row-head,
+body.studio-body .ce-matchup-cell,
+body.studio-body .ce-matchup-diagonal {
+  border: 1px solid var(--st-border);
+  padding: 6px;
+  vertical-align: top;
+  text-align: left;
+}
+body.studio-body .ce-matchup-corner,
+body.studio-body .ce-matchup-col-head,
+body.studio-body .ce-matchup-row-head {
+  background: var(--st-surface-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+body.studio-body .ce-matchup-diagonal { text-align: center; opacity: 0.45; vertical-align: middle; }
+body.studio-body .ce-matchup-cell { min-width: 148px; }
+body.studio-body .ce-matchup-cell.is-active { background: rgba(120, 175, 255, 0.08); }
+body.studio-body .ce-matchup-beats { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+body.studio-body .ce-matchup-controls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+body.studio-body .ce-matchup-select,
+body.studio-body .ce-matchup-amount {
+  font-size: 11px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--st-border);
+  background: var(--st-surface);
+  color: inherit;
+}
+body.studio-body .ce-matchup-amount { width: 56px; }
+body.studio-body .ce-matchup-loser { margin-top: 5px; }
+body.studio-body .ce-matchup-loser-toggle { font-size: 11px; padding: 2px 6px; }

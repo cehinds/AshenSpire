@@ -57,6 +57,13 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `groupBy`: an item column; options sharing a value sit under one heading line.
   - `groupSource`: the source whose item with that value heads the group.
   - A heading shows the same `labelKey` and `hintKey`; its checkbox ticks its whole group.
+- `matchupGrid` (`formKit/matchupGrid.js`): a stance-by-stance table on the `triangle` block.
+  - Row beats column when its cell is ticked; the diagonal is disabled.
+  - A ticked cell edits the winner bonus and an optional loser penalty.
+  - `bonusTypes`: the effect types; `from`: the statuses a stacks effect can grant.
+  - `defaultFrom`: the base triangle; unticking a base pair sets it neutral so a merge keeps it off.
+  - It writes `triangle.stances[*].beats` (the stance rules picker's store) and `triangle.outcomes`.
+  - Classes and words live in `formKit.matchupGrid`.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
