@@ -2,7 +2,13 @@
 // ID, kind toggle, searchable Class dropdown, description, tags, and visual metadata.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -24,9 +30,6 @@ import {
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
-    inputTypes,
-    attributes,
     events,
     classes,
     glyphs,
@@ -44,26 +47,26 @@ const HEX_COLOR_RE = new RegExp(strings.hexColorPattern);
 function fieldBlock(labelText, control, fullWidth = ciFlags.no)
 {
     const wrap = El(
-        tags.div,
+        DomTag.Div,
         fullWidth
             ? classes.fieldFull
             : classes.field,
     );
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), control);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), control);
     return wrap;
 }
 
 function buildPortraitColumn(character)
 {
     const portrait = ResolveCharacterPortrait(character);
-    const box = El(tags.div, classes.portraitBox);
+    const box = El(DomTag.Div, classes.portraitBox);
     box.title = TextOf(idKeys.portraitDrop);
     const emblem = BuildCharacterEmblemNode(character);
-    const missingBadge = El(tags.span, classes.portraitMissing, TextOf(idKeys.missingArt));
+    const missingBadge = El(DomTag.Span, classes.portraitMissing, TextOf(idKeys.missingArt));
     box.append(emblem);
     if (!portrait.missing && portrait.src)
     {
-        const img = El(tags.img, classes.portraitImg);
+        const img = El(DomTag.Image, classes.portraitImg);
         img.src = portrait.src;
         img.alt = character.name;
         img.addEventListener(events.load, () =>
@@ -71,7 +74,7 @@ function buildPortraitColumn(character)
             emblem.hidden = ciFlags.yes;
             missingBadge.hidden = ciFlags.yes;
         });
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = ciFlags.yes;
             emblem.hidden = ciFlags.no;
@@ -82,7 +85,7 @@ function buildPortraitColumn(character)
     }
     box.append(
         missingBadge,
-        El(tags.span, classes.portraitHint, TextOf(idKeys.portraitHoverHint)),
+        El(DomTag.Span, classes.portraitHint, TextOf(idKeys.portraitHoverHint)),
     );
     BindImageDropzone(
         box,
@@ -103,7 +106,7 @@ function buildPortraitColumn(character)
         },
         () => WorkspaceToast(TextOf(idKeys.invalidImage), null),
     );
-    const actions = El(tags.div, classes.portraitActions);
+    const actions = El(DomTag.Div, classes.portraitActions);
     actions.append(
         ActionButton(TextOf(idKeys.openArt), classes.ctlBtn, () => OpenSpriteViewerModal({
             label: character.name,
@@ -135,14 +138,14 @@ function buildPortraitColumn(character)
             WorkspaceToast(TextOf(idKeys.portraitReset, { name: character.name }), null);
         }));
     }
-    const column = El(tags.div, classes.portraitCol);
+    const column = El(DomTag.Div, classes.portraitCol);
     column.append(box, actions);
     return column;
 }
 
 function buildKindToggle(character)
 {
-    const group = El(tags.div, classes.segmented);
+    const group = El(DomTag.Div, classes.segmented);
     const options = [
         {
             value: characterKinds.player,
@@ -165,7 +168,7 @@ function buildKindToggle(character)
             });
         });
         btn.classList.toggle(classes.segActive, active);
-        btn.setAttribute(attributes.ariaPressed, String(active));
+        btn.setAttribute(DomAttr.ariaPressed, String(active));
         group.append(btn);
     }
     return group;
@@ -198,10 +201,10 @@ function buildClassPicker(character)
 
 function buildSelect(values, current, onChange)
 {
-    const select = El(tags.select, classes.select);
+    const select = El(DomTag.Select, classes.select);
     for (const value of values)
     {
-        const opt = El(tags.option, strings.empty, value || glyphs.minus);
+        const opt = El(DomTag.Option, strings.empty, value || glyphs.minus);
         opt.value = value;
         opt.selected = value === current;
         select.append(opt);
@@ -217,8 +220,8 @@ function buildTextField(
     disabled = ciFlags.no,
 )
 {
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.text;
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.value = value ?? strings.empty;
     input.placeholder = placeholder;
     input.disabled = disabled;
@@ -276,12 +279,12 @@ function buildGlyphPicker(character)
 
 function buildTintPicker(character)
 {
-    const row = El(tags.div, classes.colorRow);
+    const row = El(DomTag.Div, classes.colorRow);
     const current = character.presentation.tint || strings.empty;
-    const swatch = El(tags.input, classes.colorSwatch);
-    swatch.type = inputTypes.color;
+    const swatch = El(DomTag.Input, classes.colorSwatch);
+    swatch.type = InputType.color;
     swatch.value = HEX_COLOR_RE.test(current) ? current : strings.defaultSwatchHex;
-    swatch.setAttribute(attributes.ariaLabel, TextOf(idKeys.tint));
+    swatch.setAttribute(DomAttr.ariaLabel, TextOf(idKeys.tint));
     const text = buildTextField(current, strings.defaultTintPlaceholder, (val) =>
     {
         if (HEX_COLOR_RE.test(val))
@@ -307,8 +310,8 @@ function buildTintPicker(character)
 
 function buildNumberField(value, step, onCommit)
 {
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.number;
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.number;
     input.step = String(step);
     input.value = String(value ?? ciNums.zero);
     input.addEventListener(DomEvent.Change, () => onCommit(Number(input.value) || ciNums.zero));
@@ -317,11 +320,11 @@ function buildNumberField(value, step, onCommit)
 
 function buildTagsEditor(character)
 {
-    const wrap = El(tags.div, strings.empty);
-    const list = El(tags.div, classes.chipList);
+    const wrap = El(DomTag.Div, strings.empty);
+    const list = El(DomTag.Div, classes.chipList);
     for (const tag of character.tags ?? [])
     {
-        const chip = El(tags.span, classes.chip, tag);
+        const chip = El(DomTag.Span, classes.chip, tag);
         const rm = ActionButton(glyphs.remove, classes.chipRemove, () =>
         {
             PatchCharacter(character.id, (draft) =>
@@ -332,9 +335,9 @@ function buildTagsEditor(character)
         chip.append(rm);
         list.append(chip);
     }
-    const addRow = El(tags.div, classes.inlineAdd);
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.text;
+    const addRow = El(DomTag.Div, classes.inlineAdd);
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.placeholder = TextOf(idKeys.addTagPlaceholder);
     const commitTag = () =>
     {
@@ -366,7 +369,7 @@ function buildTagsEditor(character)
 
 function buildHeroFields(character)
 {
-    const stack = El(tags.div, classes.identityHeroFields);
+    const stack = El(DomTag.Div, classes.identityHeroFields);
     const idInput = buildTextField(
         character.id,
         strings.empty,
@@ -388,8 +391,8 @@ function buildHeroFields(character)
 
 function buildMetadataFields(character)
 {
-    const grid = El(tags.div, classes.fieldGrid);
-    const desc = El(tags.textarea, classes.textarea);
+    const grid = El(DomTag.Div, classes.fieldGrid);
+    const desc = El(DomTag.TextArea, classes.textarea);
     desc.value = character.description ?? strings.empty;
     desc.placeholder = TextOf(idKeys.descriptionPlaceholder);
     desc.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (draft) =>
@@ -441,7 +444,7 @@ function buildMetadataFields(character)
 /** Builds Section 2 (Identity & Portrait Art) for the Character Inspector. */
 export function BuildIdentitySection(character)
 {
-    const hero = El(tags.div, classes.identityHero);
+    const hero = El(DomTag.Div, classes.identityHero);
     hero.append(buildPortraitColumn(character), buildHeroFields(character));
     const meta = character.classId || character.tier || character.kind;
     return SectionCard(

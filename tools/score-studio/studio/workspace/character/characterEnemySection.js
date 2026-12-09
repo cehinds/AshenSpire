@@ -4,7 +4,12 @@ import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { ComputeEnemyCR } from '../../../../../src/model/enemyCR.js';
 import { SelectStudioCard } from '../../cardGallery.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { registries, studioRegistries } from '../../studioCore.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { El } from '../kit/el.js';
@@ -19,9 +24,6 @@ import {
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
-    inputTypes,
-    attributes,
     classes,
     glyphs,
     panes,
@@ -86,13 +88,13 @@ function optionsWithCurrent(baseList, current)
 
 function numberField(labelText, value, onChange)
 {
-    const wrap = El(tags.div, classes.field);
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.number;
+    const wrap = El(DomTag.Div, classes.field);
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.number;
     input.value = String(value ?? ciNums.zero);
-    input.setAttribute(attributes.ariaLabel, labelText);
+    input.setAttribute(DomAttr.ariaLabel, labelText);
     input.addEventListener(DomEvent.Change, () => onChange(Number(input.value) || ciNums.zero));
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), input);
     return wrap;
 }
 
@@ -103,25 +105,25 @@ function selectField(
     onChange,
 )
 {
-    const wrap = El(tags.div, classes.field);
-    const select = El(tags.select, classes.select);
-    select.setAttribute(attributes.ariaLabel, labelText);
+    const wrap = El(DomTag.Div, classes.field);
+    const select = El(DomTag.Select, classes.select);
+    select.setAttribute(DomAttr.ariaLabel, labelText);
     for (const val of values)
     {
-        const opt = El(tags.option, strings.empty, val || glyphs.minus);
+        const opt = El(DomTag.Option, strings.empty, val || glyphs.minus);
         opt.value = val;
         opt.selected = val === current;
         select.append(opt);
     }
     select.addEventListener(DomEvent.Change, () => onChange(select.value));
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), select);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), select);
     return wrap;
 }
 
 function textInput(value, placeholder, onChange)
 {
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.text;
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.value = value ?? strings.empty;
     input.placeholder = placeholder;
     input.addEventListener(DomEvent.Change, () => onChange(input.value.trim()));
@@ -131,7 +133,7 @@ function textInput(value, placeholder, onChange)
 function buildProfileBlock(character)
 {
     const profile = character.enemyProfile;
-    const grid = El(tags.div, classes.fieldGrid);
+    const grid = El(DomTag.Div, classes.fieldGrid);
     grid.append(
         selectField(
             TextOf(eKeys.tier),
@@ -178,7 +180,7 @@ function buildMoveRow(
     choices,
 )
 {
-    const card = El(tags.div, [classes.enemyMoveCard, classes.enemyRow].join(separators.space));
+    const card = El(DomTag.Div, [classes.enemyMoveCard, classes.enemyRow].join(separators.space));
     const updateMove = (mutator) => PatchCharacter(characterId, (draft) =>
     {
         const target = draft.enemyProfile.moves[index];
@@ -190,7 +192,7 @@ function buildMoveRow(
     const cardDef = findCardDef(move.cardId);
     const cardDmg = cardEffectTotal(cardDef, cardEffectTypes.damage);
     const cardBlk = cardEffectTotal(cardDef, cardEffectTypes.block);
-    const top = El(tags.div, classes.enemyMoveTop);
+    const top = El(DomTag.Div, classes.enemyMoveTop);
     const picker = SearchablePicker({
         placeholder: TextOf(eKeys.moveCardPlaceholder),
         ariaLabel: TextOf(eKeys.moveCard),
@@ -220,11 +222,11 @@ function buildMoveRow(
     {
         d.enemyProfile.moves.splice(index, ciNums.one);
     }), TextOf(eKeys.remove)));
-    const nums = El(tags.div, classes.enemyMoveNums);
-    const intentSelect = El(tags.select, classes.select);
+    const nums = El(DomTag.Div, classes.enemyMoveNums);
+    const intentSelect = El(DomTag.Select, classes.select);
     for (const intent of enemyIntents)
     {
-        const opt = El(tags.option, strings.empty, intent);
+        const opt = El(DomTag.Option, strings.empty, intent);
         opt.value = intent;
         opt.selected = intent === move.intent;
         intentSelect.append(opt);
@@ -233,24 +235,24 @@ function buildMoveRow(
     {
         m.intent = intentSelect.value;
     }));
-    const dmgInput = El(tags.input, classes.input);
-    dmgInput.type = inputTypes.number;
+    const dmgInput = El(DomTag.Input, classes.input);
+    dmgInput.type = InputType.number;
     dmgInput.value = String(move.damage || cardDmg || ciNums.zero);
     dmgInput.title = TextOf(eKeys.moveDamage);
     dmgInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
     {
         m.damage = Number(dmgInput.value) || ciNums.zero;
     }));
-    const weightInput = El(tags.input, classes.input);
-    weightInput.type = inputTypes.number;
+    const weightInput = El(DomTag.Input, classes.input);
+    weightInput.type = InputType.number;
     weightInput.value = String(move.weight ?? defaults.moveWeight);
     weightInput.title = TextOf(eKeys.moveWeight);
     weightInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
     {
         m.weight = Math.max(ciNums.one, Number(weightInput.value) || ciNums.one);
     }));
-    const streakInput = El(tags.input, classes.input);
-    streakInput.type = inputTypes.number;
+    const streakInput = El(DomTag.Input, classes.input);
+    streakInput.type = InputType.number;
     streakInput.value = String(move.maxConsecutive ?? defaults.moveMaxConsecutive);
     streakInput.title = TextOf(eKeys.moveMaxConsecutive);
     streakInput.addEventListener(DomEvent.Change, () => updateMove((m) =>
@@ -266,7 +268,7 @@ function buildMoveRow(
     card.append(top, nums);
     if (cardDef)
     {
-        card.append(El(tags.div, classes.enemyMoveMeta, TextOf(eKeys.moveCardMeta, {
+        card.append(El(DomTag.Div, classes.enemyMoveMeta, TextOf(eKeys.moveCardMeta, {
             intent: cardDef.type || move.intent,
             dmg: cardDmg,
             blk: cardBlk,
@@ -277,10 +279,10 @@ function buildMoveRow(
 
 function buildMovesBlock(character)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    const head = El(tags.div, classes.statGroupHead);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    const head = El(DomTag.Div, classes.statGroupHead);
     head.append(
-        El(tags.span, classes.fieldLabel, TextOf(eKeys.movesTitle)),
+        El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.movesTitle)),
         ActionButton(
             TextOf(eKeys.addMove),
             classes.ctlBtn,
@@ -298,21 +300,21 @@ function buildMovesBlock(character)
             }),
         ),
     );
-    const table = El(tags.div, classes.enemyTable);
+    const table = El(DomTag.Div, classes.enemyTable);
     const moves = character.enemyProfile.moves ?? [];
     if (!moves.length)
     {
-        table.append(El(tags.div, classes.muted, TextOf(eKeys.noMoves)));
+        table.append(El(DomTag.Div, classes.muted, TextOf(eKeys.noMoves)));
     }
     else
     {
         const choices = cardChoices();
-        const colHead = El(tags.div, classes.enemyTableHead);
+        const colHead = El(DomTag.Div, classes.enemyTableHead);
         colHead.append(
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveIntent)),
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveDamage)),
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveWeight)),
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.moveMaxConsecutive)),
+            El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.moveIntent)),
+            El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.moveDamage)),
+            El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.moveWeight)),
+            El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.moveMaxConsecutive)),
         );
         table.append(colHead);
         moves.forEach((move, idx) =>
@@ -336,11 +338,11 @@ function inlineSelect(
     onChange,
 )
 {
-    const select = El(tags.select, classes.select);
-    select.setAttribute(attributes.ariaLabel, labelText);
+    const select = El(DomTag.Select, classes.select);
+    select.setAttribute(DomAttr.ariaLabel, labelText);
     for (const val of optionsWithCurrent(values, current))
     {
-        const opt = El(tags.option, strings.empty, val || glyphs.minus);
+        const opt = El(DomTag.Option, strings.empty, val || glyphs.minus);
         opt.value = val;
         opt.selected = val === current;
         select.append(opt);
@@ -351,10 +353,10 @@ function inlineSelect(
 
 function buildWeaknessesBlock(character)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    const head = El(tags.div, classes.statGroupHead);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    const head = El(DomTag.Div, classes.statGroupHead);
     head.append(
-        El(tags.span, classes.fieldLabel, TextOf(eKeys.weaknessesTitle)),
+        El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.weaknessesTitle)),
         ActionButton(
             TextOf(eKeys.addWeakness),
             classes.ctlBtn,
@@ -367,25 +369,25 @@ function buildWeaknessesBlock(character)
             }),
         ),
     );
-    const list = El(tags.div, classes.enemyTable);
+    const list = El(DomTag.Div, classes.enemyTable);
     const items = character.enemyProfile.weaknesses ?? [];
     if (!items.length)
     {
-        list.append(El(tags.div, classes.muted, TextOf(eKeys.noWeaknesses)));
+        list.append(El(DomTag.Div, classes.muted, TextOf(eKeys.noWeaknesses)));
     }
     else
     {
-        const colHead = El(tags.div, classes.enemyWeakHead);
+        const colHead = El(DomTag.Div, classes.enemyWeakHead);
         colHead.append(
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.weaknessTo)),
-            El(tags.span, classes.fieldLabel, TextOf(eKeys.weaknessEffect)),
-            El(tags.span, classes.fieldLabel, strings.empty),
+            El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.weaknessTo)),
+            El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.weaknessEffect)),
+            El(DomTag.Span, classes.fieldLabel, strings.empty),
         );
         list.append(colHead);
     }
     items.forEach((item, index) =>
     {
-        const row = El(tags.div, classes.enemyWeakRow);
+        const row = El(DomTag.Div, classes.enemyWeakRow);
         row.append(
             inlineSelect(
                 enemyWeaknessTypes,
@@ -424,12 +426,12 @@ function buildWeaknessesBlock(character)
 function buildArcaneBlock(character)
 {
     const arcane = character.enemyProfile.arcaneExposure;
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(eKeys.arcaneTitle)));
-    const grid = El(tags.div, classes.fieldGrid);
-    const onBreakField = El(tags.div, classes.fieldFull);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(eKeys.arcaneTitle)));
+    const grid = El(DomTag.Div, classes.fieldGrid);
+    const onBreakField = El(DomTag.Div, classes.fieldFull);
     onBreakField.append(
-        El(tags.label, classes.fieldLabel, TextOf(eKeys.arcaneOnBreak)),
+        El(DomTag.Label, classes.fieldLabel, TextOf(eKeys.arcaneOnBreak)),
         textInput(
             arcane.onBreak,
             TextOf(eKeys.arcaneOnBreak),
@@ -479,14 +481,14 @@ function buildEnemyCrCard(character)
             moves: {},
         };
     const cr = ComputeEnemyCR(enemyDef, levelsCfg, { level: character.level });
-    const card = El(tags.div, classes.liveCard);
-    const head = El(tags.div, classes.liveCardHead);
+    const card = El(DomTag.Div, classes.liveCard);
+    const head = El(DomTag.Div, classes.liveCardHead);
     const crTitle = TextOf(eKeys.crTitle, {
         cr: cr.cr,
         band: cr.band,
     });
     head.append(
-        El(tags.span, classes.fieldLabel, crTitle),
+        El(DomTag.Span, classes.fieldLabel, crTitle),
         ActionButton(
             TextOf(eKeys.editInCr),
             classes.ctlBtn,
@@ -500,7 +502,7 @@ function buildEnemyCrCard(character)
     }) + (cr.manualOverride !== null
         ? TextOf(eKeys.crOverrideSuffix, { override: cr.manualOverride })
         : strings.empty);
-    card.append(head, El(tags.span, classes.muted, summaryText));
+    card.append(head, El(DomTag.Span, classes.muted, summaryText));
     return card;
 }
 
@@ -508,15 +510,15 @@ function buildEnemyDropsCard(character)
 {
     const rewardsCfg = studioRegistries.balance?.rewards || {};
     const drops = rewardsCfg.enemyDrops?.[character.id] || null;
-    const card = El(tags.div, classes.liveCard);
-    const head = El(tags.div, classes.liveCardHead);
+    const card = El(DomTag.Div, classes.liveCard);
+    const head = El(DomTag.Div, classes.liveCardHead);
     head.append(
-        El(tags.span, classes.fieldLabel, TextOf(eKeys.dropsTitle)),
+        El(DomTag.Span, classes.fieldLabel, TextOf(eKeys.dropsTitle)),
         ActionButton(TextOf(eKeys.editInRewards), classes.ctlBtn, () => RevealPane(panes.rewards)),
     );
     if (!drops)
     {
-        card.append(head, El(tags.span, classes.muted, TextOf(eKeys.dropsDefault)));
+        card.append(head, El(DomTag.Span, classes.muted, TextOf(eKeys.dropsDefault)));
         return card;
     }
     const parts = [];
@@ -538,7 +540,7 @@ function buildEnemyDropsCard(character)
     const summaryText = parts.join(separators.middleDot) || TextOf(eKeys.dropsCustom);
     card.append(
         head,
-        El(tags.span, classes.muted, summaryText),
+        El(DomTag.Span, classes.muted, summaryText),
     );
     return card;
 }

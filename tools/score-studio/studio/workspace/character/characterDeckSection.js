@@ -3,6 +3,7 @@
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { SelectStudioCard } from '../../cardGallery.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
 import { state } from '../../studioState.js';
 import { El } from '../kit/el.js';
@@ -17,9 +18,7 @@ import {
 } from './characterUiHelpers.js';
 
 const {
-    tags,
     attributes,
-    events,
     dragMime,
     classes,
     glyphs,
@@ -46,7 +45,7 @@ function findCard(cardId)
 
 function deckSummaryNode(entries)
 {
-    const bar = El(tags.div, classes.deckSummary);
+    const bar = El(DomTag.Div, classes.deckSummary);
     let total = 0;
     let totalSp = 0;
     let totalMp = 0;
@@ -68,12 +67,12 @@ function deckSummaryNode(entries)
         .map(([type, count]) => [type, count].join(separators.colon + separators.space))
         .join(separators.comma);
     bar.append(
-        El(tags.span, classes.slotBadge, TextOf(dKeys.totalCards, { count: total })),
-        El(tags.span, classes.muted, TextOf(dKeys.summaryCosts, {
+        El(DomTag.Span, classes.slotBadge, TextOf(dKeys.totalCards, { count: total })),
+        El(DomTag.Span, classes.muted, TextOf(dKeys.summaryCosts, {
             sp: avgSp,
             mp: avgMp,
         })),
-        El(tags.span, classes.muted, TextOf(dKeys.summaryTypes, { types: typeText })),
+        El(DomTag.Span, classes.muted, TextOf(dKeys.summaryTypes, { types: typeText })),
     );
     return {
         bar,
@@ -131,7 +130,7 @@ function addCardToCharacter(characterId, cardId)
 
 function bindDeckDropzone(zone, characterId)
 {
-    zone.addEventListener(events.dragOver, (event) =>
+    zone.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         if (event.dataTransfer)
@@ -140,8 +139,8 @@ function bindDeckDropzone(zone, characterId)
         }
         zone.classList.add(classes.dropHover);
     });
-    zone.addEventListener(events.dragLeave, () => zone.classList.remove(classes.dropHover));
-    zone.addEventListener(events.drop, (event) =>
+    zone.addEventListener(DomEvent.DragLeave, () => zone.classList.remove(classes.dropHover));
+    zone.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         zone.classList.remove(classes.dropHover);
@@ -170,7 +169,7 @@ function bindDeckDropzone(zone, characterId)
 
 function buildCopyControls(characterId, entry)
 {
-    const wrap = El(tags.div, classes.copyCtl);
+    const wrap = El(DomTag.Div, classes.copyCtl);
     const dec = ActionButton(glyphs.minus, classes.ctlBtn, () =>
     {
         PatchCharacter(characterId, (draft) =>
@@ -188,7 +187,7 @@ function buildCopyControls(characterId, entry)
             row.copies -= 1;
         });
     });
-    const count = El(tags.span, classes.slotBadge, TextOf(dKeys.copies, { count: entry.copies }));
+    const count = El(DomTag.Span, classes.slotBadge, TextOf(dKeys.copies, { count: entry.copies }));
     const inc = ActionButton(glyphs.plus, classes.ctlBtn, () =>
     {
         PatchCharacter(characterId, (draft) =>
@@ -207,17 +206,17 @@ function buildCopyControls(characterId, entry)
 function buildCardRow(characterId, entry)
 {
     const card = findCard(entry.cardId);
-    const row = El(tags.div, classes.cardRow);
+    const row = El(DomTag.Div, classes.cardRow);
     row.dataset[attributes.cardData] = entry.cardId;
     const expanded = expandedCards.has(entry.cardId);
-    const detail = El(tags.div, classes.cardRowDetail);
+    const detail = El(DomTag.Div, classes.cardRowDetail);
     detail.hidden = !expanded;
-    detail.append(El(tags.div, classes.muted, [
+    detail.append(El(DomTag.Div, classes.muted, [
         card?.type || strings.defaultCardType,
         card?.rarity || strings.empty,
         card?.text || card?.description || entry.cardId,
     ].filter(Boolean).join(separators.comma)));
-    const main = El(tags.div, classes.cardRowMain);
+    const main = El(DomTag.Div, classes.cardRowMain);
     const expandBtn = ActionButton(
         expanded
             ? glyphs.open
@@ -240,7 +239,7 @@ function buildCardRow(characterId, entry)
                 : glyphs.closed;
         },
     );
-    const name = El(tags.span, classes.slotName, card?.name || entry.cardId);
+    const name = El(DomTag.Span, classes.slotName, card?.name || entry.cardId);
     const inspectBtn = ActionButton(
         TextOf(dKeys.inspectCard),
         classes.ctlBtn,
@@ -275,7 +274,7 @@ function buildGroupedList(character)
     const entries = character.deck?.entries ?? [];
     if (!entries.length)
     {
-        return [El(tags.div, classes.muted, TextOf(dKeys.emptyDeck))];
+        return [El(DomTag.Div, classes.muted, TextOf(dKeys.emptyDeck))];
     }
     const groups = [];
     for (const groupKey of deckGroups)
@@ -285,9 +284,9 @@ function buildGroupedList(character)
         {
             continue;
         }
-        const wrap = El(tags.div, classes.deckGroup);
+        const wrap = El(DomTag.Div, classes.deckGroup);
         const heading = TextOf(textKeys.deckGroupKeys[groupKey]);
-        wrap.append(El(tags.div, classes.deckGroupHead, heading));
+        wrap.append(El(DomTag.Div, classes.deckGroupHead, heading));
         rows.forEach((row) => wrap.append(buildCardRow(character.id, row)));
         groups.push(wrap);
     }
@@ -299,8 +298,8 @@ export function BuildDeckSection(character)
 {
     const entries = character.deck?.entries ?? [];
     const { bar, total } = deckSummaryNode(entries);
-    const dropWrap = El(tags.div, classes.deckDrop);
-    dropWrap.append(El(tags.div, classes.muted, TextOf(dKeys.dropHint)));
+    const dropWrap = El(DomTag.Div, classes.deckDrop);
+    dropWrap.append(El(DomTag.Div, classes.muted, TextOf(dKeys.dropHint)));
     bindDeckDropzone(dropWrap, character.id);
     const deckItems = (state.customDecks ?? []).map((deck) => ({
         id: deck.id,
@@ -312,10 +311,10 @@ export function BuildDeckSection(character)
         label: card.name || card.id,
         badge: card.type || strings.empty,
     }));
-    const controls = El(tags.div, classes.fieldGrid);
-    const assignField = El(tags.div, classes.field);
+    const controls = El(DomTag.Div, classes.fieldGrid);
+    const assignField = El(DomTag.Div, classes.field);
     assignField.append(
-        El(tags.label, classes.fieldLabel, TextOf(dKeys.assignDeck)),
+        El(DomTag.Label, classes.fieldLabel, TextOf(dKeys.assignDeck)),
         SearchablePicker({
             placeholder: TextOf(dKeys.assignDeckPlaceholder),
             ariaLabel: TextOf(dKeys.assignDeck),
@@ -324,9 +323,9 @@ export function BuildDeckSection(character)
             onPick: (deckId) => assignDeckToCharacter(character.id, deckId),
         }),
     );
-    const addField = El(tags.div, classes.field);
+    const addField = El(DomTag.Div, classes.field);
     addField.append(
-        El(tags.label, classes.fieldLabel, TextOf(dKeys.addCard)),
+        El(DomTag.Label, classes.fieldLabel, TextOf(dKeys.addCard)),
         SearchablePicker({
             placeholder: TextOf(dKeys.addCardPlaceholder),
             ariaLabel: TextOf(dKeys.addCard),
