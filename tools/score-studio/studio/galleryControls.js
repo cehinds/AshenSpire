@@ -10,15 +10,14 @@ import {
 import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
 import { TextGroup } from './kit/text.js';
+import {
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 
 const OPEN_DIALOG_SELECTOR = galleryTable.openDialogSelector;
-const BUTTON_TYPE = galleryTable.dom.buttonType;
-const ARIA_EXPANDED = galleryTable.dom.ariaExpanded;
-const ARIA_CONTROLS = galleryTable.dom.ariaControls;
-const ARIA_LABEL = galleryTable.dom.ariaLabel;
-const ARIA_HASPOPUP = galleryTable.dom.ariaHasPopup;
 const EXPANDED_FALSE = galleryTable.dom.expandedFalse;
-const ElementTag = galleryTable.dom.tags;
 const GalleryClass = galleryTable.classes;
 const galleryText = TextGroup(galleryTable.textGroup);
 
@@ -63,7 +62,7 @@ function quickRename(controls, caret)
 
 function addDeckField(controls)
 {
-    const deckLabel = document.createElement(ElementTag.label);
+    const deckLabel = document.createElement(DomTag.Label);
     deckLabel.className = GalleryClass.deckField;
     deckLabel.textContent = galleryText.deckList();
     deckLabel.append(document.getElementById(controls.deckSelectId));
@@ -72,9 +71,9 @@ function addDeckField(controls)
 
 function balanceButton(controls)
 {
-    const button = document.createElement(ElementTag.button);
+    const button = document.createElement(DomTag.Button);
     button.id = controls.balanceButtonId;
-    button.type = BUTTON_TYPE;
+    button.type = InputType.button;
     button.className = GalleryClass.quickAction;
     button.textContent = galleryText.rebalance();
     button.title = StudioText(controls.balanceTipKey);
@@ -83,21 +82,21 @@ function balanceButton(controls)
 
 function caretButton(controls)
 {
-    const caret = document.createElement(ElementTag.button);
+    const caret = document.createElement(DomTag.Button);
     caret.id = controls.caretId;
-    caret.type = BUTTON_TYPE;
+    caret.type = InputType.button;
     caret.className = GalleryClass.caret;
     caret.textContent = galleryText.caret();
-    caret.setAttribute(ARIA_LABEL, StudioText(controls.caretLabelKey));
-    caret.setAttribute(ARIA_HASPOPUP, MenuMarkup.menuRole);
-    caret.setAttribute(ARIA_EXPANDED, EXPANDED_FALSE);
-    caret.setAttribute(ARIA_CONTROLS, controls.caretMenuId);
+    caret.setAttribute(DomAttr.ariaLabel, StudioText(controls.caretLabelKey));
+    caret.setAttribute(DomAttr.ariaHasPopup, MenuMarkup.menuRole);
+    caret.setAttribute(DomAttr.ariaExpanded, EXPANDED_FALSE);
+    caret.setAttribute(DomAttr.ariaControls, controls.caretMenuId);
     return caret;
 }
 
 function caretPanel(controls)
 {
-    const options = document.createElement(ElementTag.div);
+    const options = document.createElement(DomTag.Div);
     options.id = controls.caretMenuId;
     options.className = GalleryClass.caretPanel;
     options.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.menuRole);
@@ -117,11 +116,11 @@ function addBalanceSplit(row, controls)
 {
     const button = balanceButton(controls);
     row.append(button);
-    const split = document.createElement(ElementTag.div);
+    const split = document.createElement(DomTag.Div);
     split.className = GalleryClass.split;
     button.replaceWith(split);
     split.append(button);
-    const menu = document.createElement(ElementTag.div);
+    const menu = document.createElement(DomTag.Div);
     menu.className = MenuMarkup.menuClass;
     const caret = caretButton(controls);
     const panel = caretPanel(controls);
