@@ -63,7 +63,7 @@ for (const moveCase of fixture.moveCases)
     });
 }
 
-test('a copy gets the same weight on every stat the original governs', () =>
+test(fixture.copyWeightsName, () =>
 {
     const { rules, fromId, toId, expected } = fixture.weights;
     const before = structuredClone(rules);

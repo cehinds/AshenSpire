@@ -376,5 +376,6 @@
       "text": "{\"a\":",
       "ok": false
     }
-  ]
+  ],
+  "roundTripName": "JSON text parses back to the same value"
 }

@@ -113,7 +113,7 @@ for (const parseCase of fixture.parseCases)
     });
 }
 
-test('JSON text parses back to the same value', () =>
+test(fixture.roundTripName, () =>
 {
     const value = fixture.listCases[0].value;
     assert.deepEqual(ParseJsonText(JsonTextOf(value)).value, value);

@@ -566,7 +566,7 @@
         "class": "attr-calc-class"
       },
       "dataKeys": {
-        "calcKey": "calc-key"
+        "calcKey": "calc"
       },
       "levelKey": "level",
       "textKeys": {

@@ -28,7 +28,7 @@ for (const savedCase of fixture.savedCases)
     });
 }
 
-test('with no baseline there is nothing to restore', () =>
+test(fixture.noBaselineName, () =>
 {
     assert.equal(SavedSense(null, fixture.savedCases[0].attributeId), null);
 });

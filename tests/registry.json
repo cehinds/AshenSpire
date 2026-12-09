@@ -2447,9 +2447,7 @@
       "category": "general",
       "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
       "on": true,
-      "tests": {
-        "JSON text parses back to the same value": true
-      }
+      "tests": {}
     },
     "tests/attribute-formula-order.test.mjs": {
       "category": "general",
@@ -2479,9 +2477,7 @@
       "category": "general",
       "$note": "The Attributes list's pure rules: copy ids, copies, moves and copied weights.",
       "on": true,
-      "tests": {
-        "a copy gets the same weight on every stat the original governs": true
-      }
+      "tests": {}
     },
     "tests/attribute-migration-leftovers.test.mjs": {
       "category": "general",
@@ -2526,9 +2522,7 @@
       "category": "general",
       "$note": "The Auto sense text lists the governed stats with their weights; Undo restores the saved one.",
       "on": true,
-      "tests": {
-        "with no baseline there is nothing to restore": true
-      }
+      "tests": {}
     },
     "tests/authored-map.test.mjs": {
       "category": "general",
