@@ -37,6 +37,12 @@ import {
     GovernsChipContent,
     SetGovernedStats,
 } from './attributeGovernedStats.js';
+import {
+    BindGroupToggles,
+    GroupedHtml,
+    RenderFormulaGroups,
+    SectionHtml,
+} from './attributeFormulaView.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
@@ -103,10 +109,7 @@ const {
     classIds: CLASS_IDS,
     attributeDefaults: ATTR_DEFAULTS,
 } = systemsConfig;
-const {
-    inputBounds: ATTR_BOUNDS,
-    derivedFieldKeys: DERIVED_KEYS,
-} = ATTR_DEFAULTS;
+const { inputBounds: ATTR_BOUNDS } = ATTR_DEFAULTS;
 const JSON_HEADERS = Object.freeze({
     [SYS_HTTP.contentTypeHeader]: SYS_HTTP.jsonMime,
 });
@@ -116,13 +119,7 @@ const MIG_ID_SANITIZE_REGEX = new RegExp(
 );
 const MIGRATION_UI = systemsConfig.migrationWizard;
 const GOVERNS_UI = ATTR_DEFAULTS.governs;
-
-const DERIVED_ROW_LABELS = Object.freeze(
-    ATTR_DEFAULTS.derivedRowIds.map(id => ({
-        id,
-        label: SystemsText(`attributes.formulas.rowLabels.${id}`),
-    })),
-);
+const FORMULA_VIEW = ATTR_DEFAULTS.formulaView;
 
 const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
     id,
@@ -678,11 +675,11 @@ function renderEditorPane(host)
             style: 'margin-top:8px',
         }),
         DivHtml({ id: 'attr-formulas-wrap' }),
-        PaneHeadHtml({
+        SectionHtml({
+            scope: FORMULA_VIEW.scopes.triggers,
             heading: SystemsText('attributes.editor.triggersHeading'),
-            style: 'margin-top:8px',
+            content: DivHtml({ id: 'attr-triggers-wrap' }),
         }),
-        DivHtml({ id: 'attr-triggers-wrap' }),
     ]);
 
     host.querySelector('#attr-move-up')?.addEventListener('click', () =>
@@ -772,6 +769,7 @@ function renderEditorPane(host)
     bindField('#attr-edit-sense', val => { selected.sense = val.trim(); });
 
     mountGovernsPicker(host, selected);
+    BindGroupToggles(host);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
     RenderRuleBuilder({
         doc: document,
@@ -924,132 +922,30 @@ function renderEditorPane(host)
     });
 }
 
+function statRuleIds()
+{
+    const ruleIds = Object.keys(attrState.derivedStatRules?.rules || {});
+    return [...new Set([...ATTR_DEFAULTS.derivedRowIds, ...ruleIds])];
+}
+
+function editFormulaRow(statId, nextRow)
+{
+    pushUndo();
+    attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
+    attrState.derivedStatRules.rules ||= {};
+    attrState.derivedStatRules.rules[statId] = nextRow;
+    refreshGovernedViews();
+}
+
 function renderFormulaTable(host)
 {
-    const rules = attrState.derivedStatRules?.rules || {};
-    const headers = [
-        SystemsText('attributes.formulas.colDerivedStat'),
-        SystemsText('attributes.formulas.colBase'),
-        ...attrState.attributes.map(attr => attr.shortLabel),
-        SystemsText('attributes.formulas.colPerLevel'),
-        SystemsText('attributes.formulas.colRound'),
-        SystemsText('attributes.formulas.colMin'),
-        SystemsText('attributes.formulas.colMax'),
-    ];
-    const rowsHtml = DERIVED_ROW_LABELS.map(meta =>
-    {
-        const row = rules[meta.id] || { base: SYS_NUMS.zero, perLevel: SYS_NUMS.zero };
-        const rounding = row.rounding || ATTR_DEFAULTS.defaultRounding;
-        const cells = [
-            TableCellHtml({ html: StrongHtml({ text: meta.label }) }),
-            TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.number,
-                    step: ATTR_BOUNDS.formulaIntStep,
-                    min: ATTR_BOUNDS.formulaIntMin,
-                    value: row.base ?? SYS_NUMS.zero,
-                    data: { stat: meta.id, key: DERIVED_KEYS.base },
-                }),
-            }),
-            ...attrState.attributes.map(attr => TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.number,
-                    step: ATTR_BOUNDS.formulaWeightStep,
-                    min: ATTR_BOUNDS.formulaWeightMin,
-                    value: row[attr.id] ?? SYS_NUMS.zero,
-                    data: { stat: meta.id, key: attr.id },
-                }),
-            })),
-            TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.number,
-                    step: ATTR_BOUNDS.formulaWeightStep,
-                    min: ATTR_BOUNDS.formulaWeightMin,
-                    value: row.perLevel ?? SYS_NUMS.zero,
-                    data: { stat: meta.id, key: DERIVED_KEYS.perLevel },
-                }),
-            }),
-            TableCellHtml({
-                html: SelectHtml({
-                    data: { stat: meta.id, key: DERIVED_KEYS.rounding },
-                    options: ATTR_DEFAULTS.roundingModes.map(mode => ({
-                        value: mode,
-                        label: mode,
-                        selected: rounding === mode,
-                    })),
-                }),
-            }),
-            TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.number,
-                    step: ATTR_BOUNDS.formulaIntStep,
-                    min: ATTR_BOUNDS.formulaIntMin,
-                    placeholder: '-',
-                    value: row.min ?? SYS_TOKENS.empty,
-                    data: { stat: meta.id, key: DERIVED_KEYS.min },
-                }),
-            }),
-            TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.number,
-                    step: ATTR_BOUNDS.formulaIntStep,
-                    min: ATTR_BOUNDS.formulaIntMin,
-                    placeholder: '-',
-                    value: row.max ?? SYS_TOKENS.empty,
-                    data: { stat: meta.id, key: DERIVED_KEYS.max },
-                }),
-            }),
-        ];
-        return TableRowHtml({ cells });
-    });
-    host.innerHTML = TableHtml({ headers, rows: rowsHtml });
-    host.querySelectorAll('input, select').forEach(control =>
-    {
-        control.addEventListener('change', () =>
-        {
-            pushUndo();
-            const statId = control.dataset.stat;
-            attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
-            attrState.derivedStatRules.rules ||= {};
-            attrState.derivedStatRules.rules[statId] ||= {
-                base: SYS_NUMS.zero,
-                perLevel: SYS_NUMS.zero,
-            };
-            const targetRow = attrState.derivedStatRules.rules[statId];
-            const key = control.dataset.key;
-            if (key === DERIVED_KEYS.rounding)
-            {
-                targetRow.rounding = control.value;
-            }
-            else if (key === DERIVED_KEYS.min || key === DERIVED_KEYS.max)
-            {
-                if (control.value === SYS_TOKENS.empty)
-                {
-                    delete targetRow[key];
-                }
-                else
-                {
-                    targetRow[key] = Number(control.value);
-                }
-            }
-            else
-            {
-                const val = Number(control.value) || SYS_NUMS.zero;
-                if (key === DERIVED_KEYS.base || key === DERIVED_KEYS.perLevel)
-                {
-                    targetRow[key] = val;
-                }
-                else if (val === SYS_NUMS.zero)
-                {
-                    delete targetRow[key];
-                }
-                else
-                {
-                    targetRow[key] = val;
-                }
-            }
-            RenderAttributesStudio();
-        });
+    RenderFormulaGroups({
+        host,
+        rules: attrState.derivedStatRules?.rules || {},
+        attributes: attrState.attributes,
+        ruleIds: statRuleIds(),
+        defaultWeight: attributeMigrationConfig.defaultWeight,
+        onEdit: editFormulaRow,
     });
 }
 
@@ -1075,14 +971,15 @@ function renderCalculatorPane(host)
         });
     });
 
-    const cards = DERIVED_ROW_LABELS.map(meta =>
+    const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const cardById = new Map(statRuleIds().map(statId =>
     {
-        const row = resolvedRuleRow(attrState.derivedStatRules, meta.id, attrState.calcClass);
+        const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
         const receipt = row
             ? statRowValue(row, {
                 attributes: attrState.calcAttrs,
                 level: attrState.calcLevel,
-                statId: meta.id,
+                statId,
                 lenientAttributes: SYS_FLAGS.yes,
             })
             : {
@@ -1099,12 +996,15 @@ function renderCalculatorPane(host)
             termParts.push(`+${receipt.levelBonus} lvl`);
         }
         const formulaText = `${receipt.base}${termParts.length ? ` ${termParts.join(' ')}` : ''}`;
-        return StatCardHtml({
-            label: meta.label,
-            value: receipt.value,
-            formula: formulaText,
-        });
-    });
+        return [
+            statId,
+            StatCardHtml({
+                label: rowLabels[statId] || statId,
+                value: receipt.value,
+                formula: formulaText,
+            }),
+        ];
+    }));
 
     const triggerLines = attrState.attributes.flatMap(attr =>
         (attr.triggeredRules || [])
@@ -1179,7 +1079,11 @@ function renderCalculatorPane(host)
     host.innerHTML = JoinHtml([
         PaneHeadHtml({ heading: SystemsText('attributes.calculator.heading') }),
         FormGridHtml({ fields: calcFields }),
-        StatCardsGridHtml({ cards }),
+        GroupedHtml({
+            scope: FORMULA_VIEW.scopes.readout,
+            ruleIds: statRuleIds(),
+            bodyHtml: ids => StatCardsGridHtml({ cards: ids.map(id => cardById.get(id)) }),
+        }),
         PaneHeadHtml({
             heading: SystemsText('attributes.calculator.activeRulesHeading'),
             style: 'margin-top:6px',

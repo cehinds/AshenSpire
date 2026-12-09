@@ -122,6 +122,32 @@
         "draw": "Draw",
         "openingHand": "Hand",
         "handSize": "Hand Size"
+      },
+      "groups": {
+        "combat": "Combat",
+        "resources": "Resources",
+        "hand": "Hand",
+        "other": "Other"
+      },
+      "view": {
+        "equals": "=",
+        "baseTip": "Base value",
+        "roundTip": "Rounding",
+        "addGlyph": "+",
+        "addTip": "Add a term",
+        "removeGlyph": "×",
+        "removeTip": "Remove this term",
+        "opAttribute": "×",
+        "opPerLevel": "/",
+        "perLevelUnit": "Lvl",
+        "weightTip": "{label}: {weight} per point",
+        "perLevelTip": "Per level: {weight} each level",
+        "rangeEntry": "{label} {value}",
+        "rangeJoin": ", ",
+        "addTerm": {
+          "searchPlaceholder": "Add a term",
+          "emptyText": "No more terms"
+        }
       }
     },
     "triggerEvents": {

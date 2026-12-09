@@ -161,11 +161,12 @@ export function DetailsHtml({
     summary = TOKENS.empty,
     content = TOKENS.empty,
     className = null,
+    data = null,
     open = false,
 } = {})
 {
     return RenderPartial(PARTIALS.details, {
-        attrs: CommonAttrsHtml({ className }),
+        attrs: CommonAttrsHtml({ className, data }),
         open: BoolAttrHtml(ATTRS.open, open),
         summary: JoinHtml(summary),
         content: JoinHtml(content),

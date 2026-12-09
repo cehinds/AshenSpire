@@ -101,8 +101,20 @@
     "tools/score-studio/studio/artTab.js": {
       "max": 110
     },
+    "tools/score-studio/studio/attributeFormulaRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeFormulaView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeGovernedStats.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeMigrationSources.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 291
+      "max": 277
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0

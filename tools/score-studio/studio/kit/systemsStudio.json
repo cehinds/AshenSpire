@@ -133,7 +133,9 @@
         "hostKey": "migToHost",
         "hostSelector": "[data-mig-to-host]",
         "textKey": "migrationWizard.targetPicker",
-        "behavior": { "allowCreate": true }
+        "behavior": {
+          "allowCreate": true
+        }
       }
     },
     "nameInputSelector": "[data-mig-label]",
@@ -245,7 +247,130 @@
       "#4ea8de",
       "#9b6dff",
       "#e07a5f"
-    ]
+    ],
+    "formulaView": {
+      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css).",
+      "groups": [
+        {
+          "id": "combat",
+          "labelKey": "attributes.formulas.groups.combat",
+          "open": true,
+          "ruleIds": [
+            "ar",
+            "pr",
+            "dr"
+          ]
+        },
+        {
+          "id": "resources",
+          "labelKey": "attributes.formulas.groups.resources",
+          "open": true,
+          "ruleIds": [
+            "hp",
+            "mana",
+            "stamina",
+            "poise",
+            "ward",
+            "energy"
+          ]
+        },
+        {
+          "id": "hand",
+          "labelKey": "attributes.formulas.groups.hand",
+          "open": true,
+          "ruleIds": [
+            "draw",
+            "openingHand",
+            "handSize"
+          ]
+        }
+      ],
+      "otherGroup": {
+        "id": "other",
+        "labelKey": "attributes.formulas.groups.other",
+        "open": false
+      },
+      "scopes": {
+        "formula": "formula",
+        "readout": "readout",
+        "triggers": "triggers"
+      },
+      "keepAtZero": [
+        "base",
+        "perLevel"
+      ],
+      "rangeKeys": [
+        "min",
+        "max"
+      ],
+      "rangeLabelKeys": {
+        "min": "attributes.formulas.colMin",
+        "max": "attributes.formulas.colMax"
+      },
+      "textKey": "attributes.formulas.view",
+      "classes": {
+        "list": "sys-formula-list",
+        "group": "sys-formula-group",
+        "groupCount": "sys-formula-count",
+        "row": "sys-formula-row",
+        "label": "sys-formula-label",
+        "op": "sys-formula-op",
+        "base": "sys-formula-base",
+        "terms": "sys-formula-terms",
+        "chip": "sys-formula-chip",
+        "weight": "sys-formula-weight",
+        "unit": "sys-formula-unit",
+        "remove": "sys-formula-remove",
+        "tail": "sys-formula-tail",
+        "range": "sys-formula-range",
+        "round": "sys-formula-round",
+        "add": "sys-formula-add",
+        "picker": "sys-formula-picker"
+      },
+      "dataKeys": {
+        "stat": "stat",
+        "key": "key",
+        "action": "action",
+        "group": "group",
+        "scope": "scope"
+      },
+      "actions": {
+        "remove": "remove",
+        "add": "add"
+      },
+      "buttonVariant": "sys-formula-btn",
+      "newRow": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "textPathJoin": ".",
+      "selectors": {
+        "group": "details[data-group]",
+        "control": "input[data-key], select[data-key]",
+        "weightInput": "input[data-key]",
+        "remove": "[data-action=remove]",
+        "add": "[data-action=add]",
+        "pickerHost": ".sys-formula-picker"
+      },
+      "addTermTextKey": "attributes.formulas.view.addTerm",
+      "scopeKeyJoin": ":",
+      "textNames": {
+        "opPerLevel": "opPerLevel",
+        "opAttribute": "opAttribute",
+        "perLevelUnit": "perLevelUnit",
+        "perLevelTip": "perLevelTip",
+        "weightTip": "weightTip",
+        "removeGlyph": "removeGlyph",
+        "removeTip": "removeTip",
+        "addGlyph": "addGlyph",
+        "addTip": "addTip",
+        "rangeEntry": "rangeEntry",
+        "rangeJoin": "rangeJoin",
+        "equals": "equals",
+        "baseTip": "baseTip",
+        "roundTip": "roundTip"
+      }
+    }
   },
   "rewardsUi": {
     "defaultSubTab": "rules",
