@@ -1,7 +1,10 @@
 // Stance matchup grid model: reads and writes the existing triangle.stances list (who beats whom)
 // and the triangle.outcomes "winner>loser" maps, so Studio's grid and the stance rules picker
 // edit the same data. Leaf: imports the stance list and the triangle's own key names.
-import { StanceListEngineKeys } from './stanceList.js';
+import {
+  StanceListEngineKeys,
+  StanceListFromRules,
+} from './stanceList.js';
 import {
   BONUS_SIDE,
   EFFECT_FLAT,
@@ -13,8 +16,6 @@ import {
   TrianglePairKey,
 } from './stanceTriangle.js';
 
-const KIND_TAG = 'tag';
-const KIND_STANCE = 'stance';
 const NO_TEXT = '';
 const SIDES = Object.freeze([
   BONUS_SIDE,
@@ -33,24 +34,13 @@ const OUTCOME_KEYS = SIDES.flatMap(side => Object.values(SIDE_KEYS[side]));
 /** Canonical flat-map key for a directed stance matchup ("winner>loser"). */
 export const MatchupPairKey = TrianglePairKey;
 
-function isEnabledStance(entry)
-{
-  return Boolean(entry) && entry.kind !== KIND_TAG && entry.enabled !== false;
-}
-
+// A triangle block without a stances list still describes one through its flat engine keys.
 function listFromFlatKeys(triangle, baseTriangle)
 {
-  const pick = key => triangle?.[key] ?? baseTriangle?.[key];
-  const neutral = pick('neutral') || [];
-  return (pick('include') || []).map(id => ({
-    id,
-    kind: KIND_STANCE,
-    enabled: true,
-    name: pick('labels')?.[id] || id,
-    icon: pick('icons')?.[id],
-    neutral: neutral.includes(id),
-    beats: pick('beats')?.[id] || [],
-  }));
+  const rules = triangle?.include
+    ? triangle
+    : baseTriangle;
+  return StanceListFromRules(rules || {});
 }
 
 function effectiveStanceList(triangle, baseTriangle)
@@ -66,17 +56,17 @@ function effectiveStanceList(triangle, baseTriangle)
   return listFromFlatKeys(triangle, baseTriangle);
 }
 
-/** Enabled stances shown as grid rows and columns, in list order. */
+/** Enabled stances shown as grid rows and columns, in list order (tags and disabled left out). */
 export function GridStances(triangle, baseTriangle = null)
 {
-  return effectiveStanceList(triangle, baseTriangle)
-    .filter(isEnabledStance)
-    .map(entry => ({
-      id: entry.id,
-      name: entry.name || entry.id,
-      icon: entry.icon || NO_TEXT,
-      neutral: Boolean(entry.neutral),
-    }));
+  const list = effectiveStanceList(triangle, baseTriangle);
+  const keys = StanceListEngineKeys(list);
+  return keys.include.map(id => ({
+    id,
+    name: keys.labels[id] || id,
+    icon: keys.icons[id] || NO_TEXT,
+    neutral: keys.neutral.includes(id),
+  }));
 }
 
 function readMapValue(triangle, baseTriangle, mapKey, pairKey)
@@ -282,11 +272,11 @@ function updateBeatsOnStances(next, baseTriangle, matchup)
   next.stances = stances;
   Object.assign(next, StanceListEngineKeys(stances));
   // An empty beats list for a stance the base had beats for clears them in a deep merge.
-  for (const entry of stances.filter(isEnabledStance))
+  for (const id of next.include)
   {
-    if (!next.beats[entry.id] && baseTriangle?.beats?.[entry.id]?.length)
+    if (!next.beats[id] && baseTriangle?.beats?.[id]?.length)
     {
-      next.beats[entry.id] = [];
+      next.beats[id] = [];
     }
   }
 }
