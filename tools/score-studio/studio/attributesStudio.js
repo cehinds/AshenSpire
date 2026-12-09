@@ -71,6 +71,7 @@ import {
     DetailsHtml,
     DivHtml,
     FieldHtml,
+    FormGridHtml,
     InputHtml,
     JoinHtml,
     ListHtml,
