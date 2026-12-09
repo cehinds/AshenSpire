@@ -136,7 +136,15 @@
           }
         },
         {
-          "click": ".ce-json-toggle input"
+          "click": ".ce-code-btn"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": ".menu > .mi:first-child"
         },
         {
           "wait": {
@@ -150,7 +158,15 @@
           }
         },
         {
-          "click": ".ce-json-toggle input"
+          "click": ".ce-code-btn"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": ".menu > .mi:first-child"
         },
         {
           "wait": {
