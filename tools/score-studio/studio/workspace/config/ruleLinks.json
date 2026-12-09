@@ -1,5 +1,6 @@
 {
   "$note": "Which Game rules section and entry define the options of each rules-driven picker, read by ruleLinks.js. entry is a template ({value} is the picked option); entryFrom names a resolver; neither means the section only.",
+  "textKey": "workspaceKit.picker.editRule",
   "valueToken": "{value}",
   "targetTagPrefix": "targeting.",
   "pickers": {

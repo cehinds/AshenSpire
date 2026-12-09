@@ -21687,7 +21687,8 @@
         "rule link: schools have no entry of their own": true,
         "rule link: a status opens its own entry": true,
         "rule link: an empty value opens the section only": true,
-        "rule link: a picker with no rule has no link": true
+        "rule link: a picker with no rule has no link": true,
+        "the picker action says Edit this rule and exists only for a picker with a rule": true
       }
     },
     "tests/score-studio-workspace-kit.test.mjs": {
