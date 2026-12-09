@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fixture from './fixtures/retired-attribute-combat.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
 import { attributeRules } from '../src/content/generated/attributeRules.js';
 import { createRegistries } from '../src/model/registries.js';
-import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
+import {
+  resolveGameProfile,
+  applyGameProfileToContent,
+  bindGameProfileRegistries,
+} from '../src/model/gameProfile.js';
 import {
   ActiveAttributeIds,
   AttributeHeir,
   AttributeShortLabel,
   FINESSE_CHANNEL,
-  MAGIC_CHANNEL,
   PHYSICAL_CHANNEL,
   PrimaryChannelAttribute,
   RETIRED_STRENGTH,
@@ -29,31 +33,37 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { legacyRolls } from './legacyHitRules.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
+const { names, fight, values, events, patterns, messages, frost, grip, inspector } = fixture;
+
+const profile = resolveGameProfile(fixture.profile);
 const registries = bindGameProfileRegistries(
   createRegistries(applyGameProfileToContent(contentBundle, profile)),
   profile,
 );
-const CLASS_ID = 'reaver';
-const ENEMY_ID = 'wanderingSoldier';
-const SEED = 511;
-const UNLOCKS = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
+const UNLOCKS = { gameProfileUnlocks: { core: { completedRunIds: fight.completedRunIds } } };
 const RETIRED_IDS = attributeRules.migrations.flatMap((migration) => migration.from);
-const RETIRED_MIND_ID = attributeRules.migrations.find((migration) => migration.from.length > 1).from[0];
-const STALE_VALUE = 50;
-const RAISED_VALUE = 60;
+const sharedHeirMigration = attributeRules.migrations.find((migration) => migration.from.length > 1);
+const RETIRED_MIND_ID = sharedHeirMigration.from[0];
+const DODGE_ACTION_ID = ruleVocab.actions
+  .find((action) => action.id.toLowerCase().includes(patterns.dodgeAction)).id;
 
 const roleAttribute = (channel) => PrimaryChannelAttribute(channel, registries);
-const staleSheet = () => Object.fromEntries(RETIRED_IDS.map((id) => [id, STALE_VALUE]));
+const heirOf = (retiredId) => AttributeHeir(retiredId, registries);
+const staleSheet = () => Object.fromEntries(RETIRED_IDS.map((id) => [id, values.stale]));
 
 function liveFight()
 {
-  const run = createRunState({ registries, classId: CLASS_ID, seed: SEED, profileMeta: UNLOCKS });
+  const run = createRunState({
+    registries,
+    classId: fight.classId,
+    seed: fight.seed,
+    profileMeta: UNLOCKS,
+  });
   const combat = legacyRolls(createRunCombat({
     registries,
     run,
-    rng: createRng(SEED),
-    enemyIds: [ENEMY_ID],
+    rng: createRng(fight.seed),
+    enemyIds: [fight.enemyId],
   }));
   return { combat, player: combat.player };
 }
@@ -77,7 +87,7 @@ const evasion = (attributes) =>
   return effectiveEvasion(combat, player);
 };
 
-test('retired attribute ids stay retired in the active list', () =>
+test(names.retiredStay, () =>
 {
   const active = ActiveAttributeIds(registries);
   for (const id of RETIRED_IDS)
@@ -86,42 +96,41 @@ test('retired attribute ids stay retired in the active list', () =>
   }
 });
 
-test('precision stat mix ignores stale retired keys', () =>
+test(names.mixStale, () =>
 {
   assert.equal(mix(staleSheet()), mix({}));
 });
 
-test('precision stat mix rises with the role attributes', () =>
+test(names.mixRises, () =>
 {
   for (const channel of [PHYSICAL_CHANNEL, FINESSE_CHANNEL])
   {
-    assert.ok(mix({ [roleAttribute(channel)]: RAISED_VALUE }) > mix({}), channel);
+    assert.ok(mix({ [roleAttribute(channel)]: values.raised }) > mix({}), channel);
   }
-  assert.ok(mix({ [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE }) > mix({}));
+  assert.ok(mix({ [heirOf(RETIRED_MIND_ID)]: values.raised }) > mix({}));
 });
 
-test('effective evasion ignores a stale retired finesse key', () =>
+test(names.evasionStale, () =>
 {
   assert.equal(evasion(staleSheet()), evasion({}));
 });
 
 const evadeBonus = (attributes) =>
 {
-  const entity = { id: 'player', attributes, combatEvade: { charges: 1 } };
+  const entity = {
+    id: fight.playerId,
+    attributes,
+    combatEvade: { charges: values.charges },
+  };
   return evadeRollPreview({ registries }, entity, {}, 0).bonus;
 };
 
-test('evade roll bonus follows the finesse and mind heirs, not retired or magic-channel keys', () =>
+test(names.evadeBonus, () =>
 {
   assert.equal(evadeBonus(staleSheet()), evadeBonus({}));
-  assert.ok(evadeBonus({ [roleAttribute(FINESSE_CHANNEL)]: RAISED_VALUE }) > evadeBonus({}));
-  assert.ok(evadeBonus({ [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE }) > evadeBonus({}));
+  assert.ok(evadeBonus({ [roleAttribute(FINESSE_CHANNEL)]: values.raised }) > evadeBonus({}));
+  assert.ok(evadeBonus({ [heirOf(RETIRED_MIND_ID)]: values.raised }) > evadeBonus({}));
 });
-
-const FROST_CARRIER = {
-  combatProfile: { camp: 'spell', maneuver: 'casting', range: 'reach', school: 'frost' },
-  tags: ['camp:spell', 'school:frost'],
-};
 
 function frostChill(attributes)
 {
@@ -130,13 +139,13 @@ function frostChill(attributes)
   combat.fixCoreRules = { ...combat.fixCoreRules, spellTraditionsVersion: 0 };
   Object.assign(combat.attributes, attributes);
   Object.assign(player.attributes || {}, attributes);
-  ApplyElementReceipt(combat, player, target, { amount: 1 }, FROST_CARRIER);
+  ApplyElementReceipt(combat, player, target, { amount: values.amount }, frost);
   return target.statuses.chill?.stacks || 0;
 }
 
-test('frost chill grows with the mind heir of Intelligence', () =>
+test(names.frostChill, () =>
 {
-  const raised = { [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE * 5 };
+  const raised = { [heirOf(RETIRED_MIND_ID)]: values.raised * values.frostFactor };
   assert.ok(frostChill(raised) > frostChill({}));
 });
 
@@ -149,43 +158,45 @@ function handSize(attributes)
   return profileHandSize(combat);
 }
 
-test('hand size without a configured attribute follows the heir of Intelligence', () =>
+test(names.handSize, () =>
 {
-  const raised = { [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE };
+  const raised = { [heirOf(RETIRED_MIND_ID)]: values.raised };
   assert.ok(handSize(raised) > handSize({}));
 });
 
-const DODGE_ROLL = 1;
-const DODGE_ACTION_ID = ruleVocab.actions.find((action) => /dodge/i.test(action.id)).id;
-
 function dodgeCheck(attributes)
 {
-  const player = { id: 'player', kind: 'player', alive: true, statuses: {}, block: 0 };
-  const events = [];
+  const player = {
+    id: fight.playerId,
+    kind: fight.playerKind,
+    alive: true,
+    statuses: {},
+    block: 0,
+  };
+  const emitted = [];
   const ctx = {
     registries,
     player,
     attributes,
-    rng: { int: () => DODGE_ROLL },
-    emit: (type, event) => events.push({ type, ...event }),
+    rng: { int: () => values.roll },
+    emit: (type, event) => emitted.push({ type, ...event }),
     enqueue() {},
   };
   executeAction(ctx, { source: player, effect: { op: DODGE_ACTION_ID }, meta: {} });
-  return events.find((event) => event.type === 'dodgeRolled')?.check;
+  return emitted.find((event) => event.type === events.dodgeRolled)?.check;
 }
 
-test('the dodge roll adds the finesse role attribute', () =>
+test(names.dodge, () =>
 {
-  const raised = { [roleAttribute(FINESSE_CHANNEL)]: RAISED_VALUE * 5 };
+  const raised = { [roleAttribute(FINESSE_CHANNEL)]: values.raised * values.dodgeFactor };
   assert.ok(dodgeCheck(raised) > dodgeCheck({}));
 });
 
-test('an authored retired attribute id reads its heir through ElementAttribute', () =>
+test(names.elementAttribute, () =>
 {
   const { combat, player } = withAttributes({});
-  const heir = AttributeHeir(RETIRED_MIND_ID, registries);
-  player.attributes = { [heir]: RAISED_VALUE };
-  assert.equal(ElementAttribute(combat, player, RETIRED_MIND_ID), RAISED_VALUE);
+  player.attributes = { [heirOf(RETIRED_MIND_ID)]: values.raised };
+  assert.equal(ElementAttribute(combat, player, RETIRED_MIND_ID), values.raised);
 });
 
 const capacityOf = (attributes) => registries.framework.weightClass({
@@ -193,93 +204,67 @@ const capacityOf = (attributes) => registries.framework.weightClass({
   weights: {},
 }).capacity;
 
-test('weight capacity grows with the heir of Strength and ignores the retired key', () =>
+test(names.capacityHeir, () =>
 {
-  const heir = AttributeHeir(RETIRED_STRENGTH, registries);
+  const heir = heirOf(RETIRED_STRENGTH);
   assert.equal(capacityOf({ ...staleSheet(), [heir]: 0 }), capacityOf({ [heir]: 0 }));
-  assert.ok(capacityOf({ [heir]: RAISED_VALUE }) > capacityOf({ [heir]: 0 }));
+  assert.ok(capacityOf({ [heir]: values.raised }) > capacityOf({ [heir]: 0 }));
 });
 
-test('a fight with no loadout carries the default capacity score on the heir', () =>
+test(names.capacityDefault, () =>
 {
   const { combat } = liveFight();
   combat.attributes = {};
   combat.loadout = null;
   const empty = playerWeightClass(combat).capacity;
-  combat.attributes = { [AttributeHeir(RETIRED_STRENGTH, registries)]: 0 };
+  combat.attributes = { [heirOf(RETIRED_STRENGTH)]: values.capacityScore };
   assert.ok(empty > playerWeightClass(combat).capacity);
 });
 
-test('an enemy rates its physical and block channels from the role attributes', () =>
+test(names.enemyRatings, () =>
 {
   const { combat } = liveFight();
   const [enemy] = combat.enemies;
   const ratings = gameProfileEnemyRatings(combat, enemy);
   const physical = ratings.attributes[roleAttribute(PHYSICAL_CHANNEL)];
   const finesse = ratings.attributes[roleAttribute(FINESSE_CHANNEL)];
-  assert.ok(physical > 0 || finesse > 0, 'the enemy sheet carries role attributes');
+  assert.ok(physical > 0 || finesse > 0, messages.roleAttributes);
   assert.ok(ratings.ratings.ar >= physical);
   assert.ok(ratings.ratings.dr >= finesse);
   assert.ok(ratings.ratings.ar + ratings.ratings.dr > 0);
 });
 
-const GRIP_RULES = {
-  damageTypes: { slash: {} },
-  impact: { family: { sword: {} }, grip: { oneHand: {} } },
-  dodge: { stamina: { light: 1 } },
-};
-const GRIP_CONFIG = {
-  runeTags: [],
-  buildupStatuses: [],
-  qualities: { plain: { sockets: 0 } },
-  oneHandStrengthMultiplier: 2,
-  loadBands: [{ id: 'light', minimum: 0 }],
-};
-const BASE_REQUIREMENT = 4;
-const ENOUGH_FOR_BASE = 5;
-
 function gripFixture(attributes)
 {
-  const might = AttributeHeir(RETIRED_STRENGTH, registries);
   const sword = {
-    instanceId: 'sword-1',
-    kind: 'armament',
-    itemId: 'greatsword',
-    name: 'Greatsword',
-    weight: 1,
-    value: 1,
-    quality: 'plain',
-    runes: [],
-    family: 'sword',
-    nativeHands: 2,
-    allowedGrips: ['oneHand', 'twoHand'],
-    damageType: 'slash',
-    requirements: { [might]: BASE_REQUIREMENT },
+    ...grip.item,
+    requirements: { [heirOf(RETIRED_STRENGTH)]: values.gripBase },
   };
   const equipment = {
     items: [sword],
-    hands: { mainHand: { instanceId: sword.instanceId, grip: 'oneHand' } },
+    hands: { [grip.hand]: { instanceId: sword.instanceId, grip: grip.grip } },
     attributes,
   };
-  return () => deriveEquipmentCombatProfile(equipment, GRIP_RULES, GRIP_CONFIG);
+  return () => deriveEquipmentCombatProfile(equipment, grip.rules, grip.config);
 }
 
-test('a one-hand grip scales the requirement on the heir of Strength', () =>
+test(names.gripScale, () =>
 {
-  const might = AttributeHeir(RETIRED_STRENGTH, registries);
-  assert.throws(gripFixture({ [might]: ENOUGH_FOR_BASE }), /requires/);
-  assert.doesNotThrow(gripFixture({ [might]: BASE_REQUIREMENT * 2 }));
+  const heir = heirOf(RETIRED_STRENGTH);
+  assert.throws(gripFixture({ [heir]: values.gripEnough }), new RegExp(patterns.requires));
+  assert.doesNotThrow(gripFixture({ [heir]: values.gripBase * values.gripMultiplier }));
 });
 
-test('the enemy inspector lists the active attributes with their own points', () =>
+test(names.inspector, () =>
 {
   const entity = { attributes: {}, ownAttributes: {}, attributeBonuses: {} };
   for (const id of ActiveAttributeIds(registries))
   {
-    entity.attributes[id] = RAISED_VALUE;
-    entity.ownAttributes[id] = RAISED_VALUE;
+    entity.attributes[id] = values.raised;
+    entity.ownAttributes[id] = values.raised;
   }
   const summary = enemyAttributeSummary(entity, registries);
+  const physicalLabel = AttributeShortLabel(roleAttribute(PHYSICAL_CHANNEL), registries);
   assert.equal(summary.split(ROW_SEPARATOR).length, ActiveAttributeIds(registries).length);
-  assert.ok(summary.includes(`${AttributeShortLabel(roleAttribute(PHYSICAL_CHANNEL), registries)} ${RAISED_VALUE}`));
+  assert.ok(summary.includes([physicalLabel, values.raised].join(inspector.labelGlue)));
 });
