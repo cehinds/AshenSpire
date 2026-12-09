@@ -1,8 +1,7 @@
 // Shared context menu: opens on right-click or touch long-press, handles arrow keys and submenus.
 // The caller resolves a press into items; the menu never knows what actions do.
 import config from './contextMenu.json' with { type: 'json' };
-import
-{
+import {
     DomTag,
     DomEvent,
     InputType,
