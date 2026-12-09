@@ -6,12 +6,7 @@ import { fileURLToPath } from 'node:url';
 import config from './parityConfig.json' with { type: 'json' };
 import { FillMessage } from './mgQueue.js';
 import { loadProfile } from '../coresim.mjs';
-import {
-    FixturePath,
-    ParityRuns,
-    ReadClassIds,
-    RecordRun,
-} from './parity.js';
+import { FixturePath, ParityRuns, ReadClassIds, RecordRun } from './parity.js';
 
 const ROOT = resolve(
     dirname(fileURLToPath(import.meta.url)),
@@ -38,7 +33,13 @@ function writeFixture(classId, recorded)
     mkdirSync(dirname(path), config.mkdirOptions);
     writeFileSync(
         path,
-        `${JSON.stringify(fixture, null, config.jsonIndent)}${config.trailingNewline}`,
+        `${
+            JSON.stringify(
+                fixture,
+                null,
+                config.jsonIndent,
+            )
+        }${config.trailingNewline}`,
     );
     console.log(FillMessage(config.message.written, { [config.token.path]: path }));
 }

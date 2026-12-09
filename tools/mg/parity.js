@@ -15,10 +15,12 @@ function isPlainObject(value)
 
 function sortedCopy(value)
 {
-    return Object.fromEntries(Object.keys(value).sort().map((key) =>
-    {
-        return [key, value[key]];
-    }));
+    return Object.fromEntries(
+        Object.keys(value).sort().map((key) =>
+        {
+            return [key, value[key]];
+        }),
+    );
 }
 
 function sortKeysReplacer(key, value)
@@ -136,5 +138,9 @@ export function RecordRun(context, run)
  */
 export function FixturePath(root, classId)
 {
-    return join(root, config.fixtureDir, `${classId}${config.fileSuffix}`);
+    return join(
+        root,
+        config.fixtureDir,
+        `${classId}${config.fileSuffix}`,
+    );
 }
