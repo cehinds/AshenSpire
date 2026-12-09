@@ -335,8 +335,6 @@
   "minMappingRows": 1,
   "spliceDeleteCount": 1,
   "idSanitizePattern": "[^A-Za-z0-9_]",
-  "sourceSplitPattern": "[,+]",
-  "sourceJoinSeparator": ", ",
   "senseTemplate": "Dynamic attribute {id}.",
   "senseIdToken": "{id}",
   "newRowIdPrefix": "stat",
