@@ -2094,6 +2094,11 @@ input[type="color"].art-modal-swatch-btn {
     overflow-y: auto;
   }
 
+  .design-studio-shell.is-narrow-pane .art-modal-body {
+    grid-template-rows: minmax(450px, auto) minmax(300px, auto);
+  }
+
+
   .design-overlay-form-grid,
   .design-icon-card-body {
     grid-template-columns: 1fr;
@@ -2354,4 +2359,38 @@ input[type="color"].art-modal-swatch-btn {
 
 .art-color-swatch-item.is-selected {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+}
+
+.effect-name-tile {
+  position: relative;
+  min-width: 0;
+}
+.effect-name-tile > button:first-child {
+  width: 100%;
+  height: 100%;
+}
+.effect-name-edit {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.2rem;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.effect-name-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0;
+}
+.effect-name-editor[hidden] {
+  display: none;
+}
+.effect-name-editor input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.effect-name-message {
+  flex-basis: 100%;
+  font-size: 0.75rem;
 }

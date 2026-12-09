@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { WithAutoEnrolled } from './enrollment.mjs';
 import { CreateSourceFormatter, FormatSource } from './format.mjs';
 import { AuditNames, CreateProgram, IsAuthoredSource } from './naming.mjs';
 import { AuditStyle } from './style.mjs';
@@ -23,7 +24,7 @@ function fixtures(t, source)
         writeFileSync(absolute, text);
         files.set(path, absolute);
     }
-    return { files, program: CreateProgram([...files.values()]) };
+    return { root, files, program: CreateProgram([...files.values()]) };
 }
 
 test('new callable exports are checked even outside enrolled modules', t =>
@@ -225,4 +226,12 @@ test('the style fixer splits lists, nested objects and ternaries', () =>
         assert.equal(FixStyle(DEFAULT_CASE_PATH, before), after);
         assert.deepEqual(AuditStyle(DEFAULT_CASE_PATH, after), []);
     }
+});
+
+test(STYLE_CASES.autoEnroll.title, t =>
+{
+    const enrollCase = STYLE_CASES.autoEnroll;
+    const { root } = fixtures(t, enrollCase.files);
+    const policy = WithAutoEnrolled(enrollCase.policy, root);
+    assert.deepEqual(policy.styleEnrolled, enrollCase.expected);
 });
