@@ -14,6 +14,7 @@
     "entityPreview": "scoreStudioEntityPreview:v1",
     "inspectorWidth": "studioInspectorW",
     "galleryZoomCards": "scoreStudioGalleryZoom:cards:v1",
-    "galleryZoomItems": "scoreStudioGalleryZoom:items:v1"
+    "galleryZoomItems": "scoreStudioGalleryZoom:items:v1",
+    "attributeFormulaColumns": "scoreStudioAttributeFormulaColumns:v1"
   }
 }

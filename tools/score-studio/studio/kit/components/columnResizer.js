@@ -1,0 +1,179 @@
+// Resizable, hideable grid columns. The pure helpers turn column specs plus a user's prefs
+// ({ widths, hidden }) into a grid-template-columns value and the next prefs; BindColumnResizers
+// wires the dividers in a header row (drag to size, double-click to reset).
+import config from './columnResizer.json' with { type: 'json' };
+import { BeginPointerDrag } from '../pointerDrag.js';
+import { DomEvent } from '../dom.js';
+
+const {
+    selectors: SELECTORS,
+    dataKeys: DATA_KEYS,
+    classes: CLASSES,
+    trackJoin: TRACK_JOIN,
+    pixelUnit: UNIT,
+} = config;
+
+/** The prefs of a user who changed nothing. */
+export function EmptyColumnPrefs()
+{
+    return structuredClone(config.emptyPrefs);
+}
+
+/** A width kept between the column's minPx and maxPx. */
+export function ClampColumnWidth({
+    width,
+    column,
+})
+{
+    const number = Number.isFinite(Number(width))
+        ? Number(width)
+        : column.defaultPx;
+    return Math.min(column.maxPx, Math.max(column.minPx, Math.round(number)));
+}
+
+/** The columns that are not hidden, in order. */
+export function VisibleColumns({
+    columns,
+    prefs,
+})
+{
+    return columns.filter(column => !prefs.hidden.includes(column.id));
+}
+
+function trackOf(column, prefs, narrow)
+{
+    const stored = prefs.widths[column.id];
+    if (stored !== undefined)
+    {
+        return `${stored}${UNIT}`;
+    }
+    if (narrow && column.narrowTrack)
+    {
+        return column.narrowTrack;
+    }
+    return column.track
+        ?? `${column.defaultPx}${UNIT}`;
+}
+
+/** The grid-template-columns value: one track per visible column, then the trailing spacer. */
+export function ColumnTemplate({
+    columns,
+    prefs,
+    narrow = false,
+    spacerTrack,
+})
+{
+    const tracks = VisibleColumns({
+        columns,
+        prefs,
+    }).map(column => trackOf(column, prefs, narrow));
+    return [...tracks, spacerTrack].join(TRACK_JOIN);
+}
+
+/** Prefs with one column's width set (clamped), or cleared when width is null. */
+export function WithColumnWidth({
+    prefs,
+    column,
+    width,
+})
+{
+    const widths = { ...prefs.widths };
+    if (width === null)
+    {
+        delete widths[column.id];
+    }
+    else
+    {
+        widths[column.id] = ClampColumnWidth({
+            width,
+            column,
+        });
+    }
+    return {
+        ...prefs,
+        widths,
+    };
+}
+
+/** Prefs with one column shown or hidden; a column that cannot hide is left alone. */
+export function WithColumnToggled({
+    prefs,
+    column,
+})
+{
+    if (!column.hideable)
+    {
+        return prefs;
+    }
+    const hidden = prefs.hidden.includes(column.id)
+        ? prefs.hidden.filter(id => id !== column.id)
+        : [...prefs.hidden, column.id];
+    return {
+        ...prefs,
+        hidden,
+    };
+}
+
+function currentWidth(header, columnId)
+{
+    const cell = header.querySelector(`[data-${DATA_KEYS.column}="${columnId}"]`);
+    return cell.getBoundingClientRect().width;
+}
+
+function dragDivider(event, divider, context)
+{
+    const column = context.columns.find(item => item.id === divider.dataset[DATA_KEYS.divider]);
+    const startWidth = currentWidth(context.header, column.id);
+    const startX = event.clientX;
+    event.preventDefault();
+    BeginPointerDrag({
+        event,
+        thresholdPx: config.thresholdPx,
+        onStart: () =>
+        {
+            divider.classList.add(CLASSES.dragging);
+            context.header.style.setProperty(
+                config.guideHeightVar,
+                `${context.guideHeight()}${UNIT}`,
+            );
+        },
+        onMove: point => context.apply(column, startWidth + point.x - startX),
+        onCommit: () => divider.classList.remove(CLASSES.dragging),
+        onCancel: () =>
+        {
+            divider.classList.remove(CLASSES.dragging);
+            context.apply(column, startWidth);
+        },
+    });
+}
+
+/**
+ * Wires the dividers under `header`. apply(column, width) sets a width (null resets it);
+ * guideHeight() is the pixel height of the line drawn while dragging.
+ */
+export function BindColumnResizers({
+    header,
+    columns,
+    apply,
+    guideHeight,
+})
+{
+    const context = {
+        header,
+        columns,
+        apply,
+        guideHeight,
+    };
+    header.querySelectorAll(SELECTORS.divider).forEach(divider =>
+    {
+        divider.addEventListener(DomEvent.PointerDown, event =>
+        {
+            dragDivider(event, divider, context);
+        });
+        divider.addEventListener(DomEvent.DoubleClick, () =>
+        {
+            const column = columns.find(item => item.id === divider.dataset[DATA_KEYS.divider]);
+            apply(column, null);
+        });
+    });
+}

@@ -1,0 +1,23 @@
+{
+  "$note": "Config for the shared column resizer (columnResizer.js): a grid header whose cell edges drag to size a column, double-click to reset. Data names mark the header cells and their dividers; guideHeightVar is the CSS variable holding the drag line's height; thresholdPx is how far a press moves before it is a drag.",
+  "classes": {
+    "cell": "sys-col-head",
+    "divider": "sys-col-resizer",
+    "dragging": "is-dragging"
+  },
+  "dataKeys": {
+    "column": "col",
+    "divider": "col-resizer"
+  },
+  "selectors": {
+    "divider": "[data-col-resizer]"
+  },
+  "guideHeightVar": "--sys-col-guide-height",
+  "thresholdPx": 2,
+  "trackJoin": " ",
+  "pixelUnit": "px",
+  "emptyPrefs": {
+    "widths": {},
+    "hidden": []
+  }
+}

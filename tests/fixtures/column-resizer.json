@@ -1,0 +1,183 @@
+{
+  "$note": "Cases for the column resizer's pure helpers: width clamping, the grid template, and the next prefs.",
+  "columns": [
+    {
+      "id": "stat",
+      "defaultPx": 80,
+      "minPx": 40,
+      "maxPx": 160,
+      "hideable": false
+    },
+    {
+      "id": "base",
+      "defaultPx": 56,
+      "minPx": 30,
+      "maxPx": 120,
+      "hideable": true
+    },
+    {
+      "id": "terms",
+      "defaultPx": 200,
+      "minPx": 100,
+      "maxPx": 600,
+      "hideable": true,
+      "track": "minmax(100px, 400px)",
+      "narrowTrack": "max-content"
+    }
+  ],
+  "spacerTrack": "minmax(0, 1fr)",
+  "clampCases": [
+    {
+      "name": "inside stays",
+      "column": "base",
+      "width": 60,
+      "expected": 60
+    },
+    {
+      "name": "below goes to min",
+      "column": "base",
+      "width": 5,
+      "expected": 30
+    },
+    {
+      "name": "above goes to max",
+      "column": "base",
+      "width": 900,
+      "expected": 120
+    },
+    {
+      "name": "text falls back to the default",
+      "column": "base",
+      "width": "x",
+      "expected": 56
+    },
+    {
+      "name": "fractions round",
+      "column": "base",
+      "width": 60.6,
+      "expected": 61
+    }
+  ],
+  "templateCases": [
+    {
+      "name": "defaults",
+      "prefs": {
+        "widths": {},
+        "hidden": []
+      },
+      "narrow": false,
+      "expected": "80px 56px minmax(100px, 400px) minmax(0, 1fr)"
+    },
+    {
+      "name": "a stored width wins",
+      "prefs": {
+        "widths": {
+          "base": 90
+        },
+        "hidden": []
+      },
+      "narrow": false,
+      "expected": "80px 90px minmax(100px, 400px) minmax(0, 1fr)"
+    },
+    {
+      "name": "a hidden column has no track",
+      "prefs": {
+        "widths": {},
+        "hidden": [
+          "base"
+        ]
+      },
+      "narrow": false,
+      "expected": "80px minmax(100px, 400px) minmax(0, 1fr)"
+    },
+    {
+      "name": "narrow uses the narrow track",
+      "prefs": {
+        "widths": {},
+        "hidden": []
+      },
+      "narrow": true,
+      "expected": "80px 56px max-content minmax(0, 1fr)"
+    }
+  ],
+  "prefsCases": [
+    {
+      "name": "set a width clamps it",
+      "action": "width",
+      "column": "base",
+      "width": 500,
+      "prefs": {
+        "widths": {},
+        "hidden": []
+      },
+      "expected": {
+        "widths": {
+          "base": 120
+        },
+        "hidden": []
+      }
+    },
+    {
+      "name": "null width resets it",
+      "action": "width",
+      "column": "base",
+      "width": null,
+      "prefs": {
+        "widths": {
+          "base": 90
+        },
+        "hidden": []
+      },
+      "expected": {
+        "widths": {},
+        "hidden": []
+      }
+    },
+    {
+      "name": "toggle hides",
+      "action": "toggle",
+      "column": "base",
+      "prefs": {
+        "widths": {},
+        "hidden": []
+      },
+      "expected": {
+        "widths": {},
+        "hidden": [
+          "base"
+        ]
+      }
+    },
+    {
+      "name": "toggle shows again",
+      "action": "toggle",
+      "column": "base",
+      "prefs": {
+        "widths": {},
+        "hidden": [
+          "base"
+        ]
+      },
+      "expected": {
+        "widths": {},
+        "hidden": []
+      }
+    },
+    {
+      "name": "a fixed column does not hide",
+      "action": "toggle",
+      "column": "stat",
+      "prefs": {
+        "widths": {},
+        "hidden": []
+      },
+      "expected": {
+        "widths": {},
+        "hidden": []
+      }
+    }
+  ],
+  "actions": {
+    "width": "width"
+  }
+}
