@@ -1,5 +1,6 @@
 // Searchable pickers and structured editors for one stance or tag entry inside the
 // Stance rules modal: bonus row picker, related tag chips, combat effects, and triggers.
+import names from './domNames.json' with { type: 'json' };
 import { RankFeatureChoices } from '../studio/addFeatureSearch.js';
 import { NewEffect, NewStatusEffect } from '../studio/featureDefaults.js';
 import { state } from '../studio/studioState.js';
@@ -25,7 +26,7 @@ import {
     InputType,
 } from '../studio/kit/dom.js';
 
-const ENTER_KEY = 'Enter';
+const ENTER_KEY = names.enterKey;
 const NO_CARD = Object.freeze({});
 
 function effectFromChoice(featureValue, editor)
@@ -417,7 +418,7 @@ function renderEffectsList(listHost, draft, text, classes, editor)
         return;
     }
     const redraw = () => renderEffectsList(listHost, draft, text, classes, editor);
-    listHost.replaceChildren(...effects.map((effect, index) => typeof effect === 'string'
+    listHost.replaceChildren(...effects.map((effect, index) => String(effect) === effect
         ? legacyNoteRow(draft, index, text, classes, editor, redraw)
         : structuredEffectRow(draft, effect, index, text, classes, editor, redraw)));
 }

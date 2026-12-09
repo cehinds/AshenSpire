@@ -1,6 +1,7 @@
 // Modals for Master tags in Game rules: create or edit any built-in or custom tag with active
 // toggle, searchable member tags, searchable combat effects/statuses, and the full card-style
 // WHEN/IF/LIMIT/THEN triggers editor.
+import names from './domNames.json' with { type: 'json' };
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Capitalise } from '../studio/studioCore.js';
 import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
@@ -26,8 +27,10 @@ import { Button, El } from './dom.js';
 import {
     DomTag,
     DomEvent,
+    InputType,
 } from '../studio/kit/dom.js';
 
+const FIELD = names.fieldKeys;
 const NON_ALNUM = /[^a-zA-Z0-9]+/g;
 
 function slugOf(name)
@@ -207,13 +210,13 @@ export class CustomTagsDialogs
             this.StackedField(
                 this.text.nameLabel,
                 controls.nameInput,
-                this.AutoTools('name', controls, draft),
+                this.AutoTools(FIELD.name, controls, draft),
             ),
             this.StackedField(this.text.idLabel, controls.idInput),
             this.StackedField(
                 this.text.blurbLabel,
                 controls.blurbInput,
-                this.AutoTools('blurb', controls, draft),
+                this.AutoTools(FIELD.blurb, controls, draft),
             ),
             ...sections.nodes,
             problem,
@@ -310,8 +313,8 @@ export class CustomTagsDialogs
         const tag = this.Snapshot(session);
         const { json } = this.settings;
         const stem = String(tag.id || json.fallbackStem)
-            .replace(new RegExp(json.unsafeChars, 'g'), json.stemJoin);
-        DownloadJson(`${stem}${json.extension}`, tag, json);
+            .replace(new RegExp(json.unsafeChars, names.regexFlags), json.stemJoin);
+        DownloadJson(stem + json.extension, tag, json);
     }
 
     // A bad file shows its reason and changes nothing; a good one fills every field and section.
@@ -451,11 +454,11 @@ export class CustomTagsDialogs
     WrapArea(fieldKey, placeholder, value, rows, singleLine = false)
     {
         const area = El(DomTag.TextArea, {
-            className: `${this.classes.control} ${this.classes.wrapArea}`,
+            className: [this.classes.control, this.classes.wrapArea].join(names.classJoin),
             attributes: {
                 placeholder,
                 rows: String(rows.min),
-                'data-ct-field': fieldKey,
+                [names.fieldAttribute]: fieldKey,
             },
         });
         area.value = value || '';
@@ -467,7 +470,7 @@ export class CustomTagsDialogs
         {
             area.addEventListener(DomEvent.KeyDown, (event) =>
             {
-                if (event.key === 'Enter')
+                if (event.key === names.enterKey)
                 {
                     event.preventDefault();
                 }
@@ -499,7 +502,7 @@ export class CustomTagsDialogs
     AutoTools(kind, controls, draft)
     {
         const { auto } = this.settings;
-        const isName = kind === 'name';
+        const isName = kind === FIELD.name;
         const source = new CandidateSource({
             templates: isName
                 ? auto.nameTemplates
@@ -544,9 +547,9 @@ export class CustomTagsDialogs
         const input = El(DomTag.Input, {
             className: this.classes.control,
             attributes: {
-                type: 'text',
+                type: InputType.text,
                 placeholder,
-                'data-ct-field': fieldKey,
+                [names.fieldAttribute]: fieldKey,
             },
         });
         input.value = value || '';
@@ -565,7 +568,7 @@ export class CustomTagsDialogs
             DomTag.Select,
             {
                 className: this.classes.select,
-                attributes: { 'data-ct-field': 'prefix' },
+                attributes: { [names.fieldAttribute]: FIELD.prefix },
             },
             options,
         );
@@ -581,20 +584,20 @@ export class CustomTagsDialogs
             ? this.PrefixSelect()
             : null;
         const nameInput = this.WrapArea(
-            'name',
+            FIELD.name,
             this.text.namePlaceholder,
             draft.name,
             this.settings.auto.nameRows,
             true,
         );
         const idInput = this.TextInput(
-            'id',
+            FIELD.id,
             this.text.idPlaceholder,
             draft.id,
             { readOnly: isBuiltIn },
         );
         const blurbInput = this.WrapArea(
-            'blurb',
+            FIELD.blurb,
             this.text.blurbPlaceholder,
             draft.blurb,
             this.settings.auto.blurbRows,
@@ -610,7 +613,7 @@ export class CustomTagsDialogs
                 ? prefixSelect.value
                 : this.settings.idPrefix;
             idInput.value = slug
-                ? `${prefix}${slug}`
+                ? prefix + slug
                 : '';
         };
         nameInput.addEventListener(DomEvent.Input, updateSlug);
@@ -679,16 +682,16 @@ export class CustomTagsDialogs
     {
         const button = El(DomTag.Button, {
             attributes: {
-                type: 'button',
-                role: 'switch',
-                'data-ct-field': 'enabled',
+                type: names.buttonType,
+                role: names.switchRole,
+                [names.fieldAttribute]: names.enabledField,
             },
-            title: `${this.text.activeLabel}. ${this.text.activeHint}`,
+            title: [this.text.activeLabel, this.text.activeHint].join(names.titleJoin),
         });
         const show = (checked) =>
         {
             button.checked = checked;
-            button.setAttribute('aria-checked', String(checked));
+            button.setAttribute(names.ariaChecked, String(checked));
             button.className = checked
                 ? this.classes.switchOn
                 : this.classes.switchOff;

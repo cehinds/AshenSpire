@@ -27,5 +27,12 @@
     "name": "name",
     "blurb": "blurb"
   },
-  "dotSeparator": "."
+  "dotSeparator": ".",
+  "fieldKeys": {
+    "name": "name",
+    "id": "id",
+    "blurb": "blurb",
+    "prefix": "prefix"
+  },
+  "regexFlags": "g"
 }
