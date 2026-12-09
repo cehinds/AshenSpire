@@ -11,11 +11,11 @@ const TAG_LABELS_KEY = 'tagLabels';
 export const COUNTER_MANEUVER = 'counter';
 // An outcomes key names the winner, then the loser: "attack>smash".
 const PAIR_SEPARATOR = '>';
-const EFFECT_MULTIPLIER = 'multiplier';
-const EFFECT_FLAT = 'flat';
-const EFFECT_STACKS = 'stacks';
-const BONUS_SIDE = 'bonus';
-const PENALTY_SIDE = 'penalty';
+export const EFFECT_MULTIPLIER = 'multiplier';
+export const EFFECT_FLAT = 'flat';
+export const EFFECT_STACKS = 'stacks';
+export const BONUS_SIDE = 'bonus';
+export const PENALTY_SIDE = 'penalty';
 const TYPE_SUFFIX = 'Type';
 const AMOUNT_SUFFIX = 'Amount';
 const STATUS_SUFFIX = 'Status';
@@ -218,20 +218,11 @@ function defaultBonus(rules)
 // One side of a pair's outcome from the flat outcomes maps (bonusType, bonusAmount, bonusStatus;
 // the same for penalty), or null when that side names nothing.
 // An amount a row leaves out changes nothing: x1, +0, or no stacks.
-const NEUTRAL_AMOUNT = Object.freeze({
+export const NEUTRAL_AMOUNT = Object.freeze({
   [EFFECT_MULTIPLIER]: 1,
   [EFFECT_FLAT]: 0,
   [EFFECT_STACKS]: 0,
 });
-
-export {
-  BONUS_SIDE,
-  EFFECT_FLAT,
-  EFFECT_MULTIPLIER,
-  EFFECT_STACKS,
-  NEUTRAL_AMOUNT,
-  PENALTY_SIDE,
-};
 
 function outcomeSide(outcomes, side, key, fallbackMultiplier = NEUTRAL_AMOUNT[EFFECT_MULTIPLIER])
 {
