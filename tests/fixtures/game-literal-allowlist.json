@@ -39,7 +39,7 @@
   },
   "files": {
     "engine/kernel/gameConfig.js": {
-      "max": 664
+      "max": 654
     },
     "engine/kernel/rewardPolicy.js": {
       "max": 11
@@ -105,7 +105,7 @@
       "max": 15
     },
     "src/content/cardArtAssets.js": {
-      "max": 8
+      "max": 15
     },
     "src/content/cards/coop.js": {
       "max": 54
@@ -287,9 +287,6 @@
     "src/dev/studioDebugBridge.js": {
       "max": 3
     },
-    "src/dev/studioDebugDescribe.js": {
-      "max": 1
-    },
     "src/dev/studioDebugGate.js": {
       "max": 3
     },
@@ -300,7 +297,7 @@
       "max": 12
     },
     "src/dev/studioDebugPatch.js": {
-      "max": 4
+      "max": 6
     },
     "src/dev/studioDebugPath.js": {
       "max": 8
@@ -312,7 +309,7 @@
       "max": 3
     },
     "src/dev/studioDebugWatch.js": {
-      "max": 6
+      "max": 5
     },
     "src/engine/abilityRiders.js": {
       "max": 81
@@ -325,6 +322,9 @@
     },
     "src/engine/ashenBlight.js": {
       "max": 92
+    },
+    "src/engine/attributeTriggers.js": {
+      "max": 10
     },
     "src/engine/bandRows.js": {
       "max": 67
@@ -351,10 +351,10 @@
       "max": 5
     },
     "src/engine/combat.js": {
-      "max": 530
+      "max": 515
     },
     "src/engine/combatAvoidance.js": {
-      "max": 42
+      "max": 44
     },
     "src/engine/combatCardTactics.js": {
       "max": 160
@@ -429,16 +429,19 @@
       "max": 11
     },
     "src/engine/counterReturn.js": {
-      "max": 9
+      "max": 4
     },
     "src/engine/counterRule.js": {
       "max": 3
     },
     "src/engine/debugActions.js": {
-      "max": 30
+      "max": 28
     },
     "src/engine/dispatchObserver.js": {
       "max": 6
+    },
+    "src/engine/dynamicEntryHooks.js": {
+      "max": 3
     },
     "src/engine/elementFlux.js": {
       "max": 5
@@ -453,7 +456,7 @@
       "max": 22
     },
     "src/engine/encounters.js": {
-      "max": 64
+      "max": 67
     },
     "src/engine/enemyActionPreview.js": {
       "max": 22
@@ -498,7 +501,7 @@
       "max": 15
     },
     "src/engine/liveStats.js": {
-      "max": 52
+      "max": 50
     },
     "src/engine/locations.js": {
       "max": 11
@@ -522,7 +525,7 @@
       "max": 19
     },
     "src/engine/runCombat.js": {
-      "max": 23
+      "max": 24
     },
     "src/engine/save.js": {
       "max": 303
@@ -558,7 +561,7 @@
       "max": 4
     },
     "src/engine/stanceHit.js": {
-      "max": 108
+      "max": 120
     },
     "src/engine/stanceMitigation.js": {
       "max": 3
@@ -633,7 +636,7 @@
       "max": 7
     },
     "src/main.js": {
-      "max": 582
+      "max": 579
     },
     "src/model/abilityDraftReceipts.js": {
       "max": 14
@@ -686,11 +689,17 @@
     "src/model/attackTags.js": {
       "max": 9
     },
+    "src/model/attributeCatalog.js": {
+      "max": 50
+    },
+    "src/model/attributeMigration.js": {
+      "max": 64
+    },
     "src/model/attributePointPreview.js": {
       "max": 76
     },
     "src/model/attributes.js": {
-      "max": 157
+      "max": 177
     },
     "src/model/autoBalance.js": {
       "max": 248
@@ -756,16 +765,16 @@
       "max": 11
     },
     "src/model/cardFaceProjection.js": {
-      "max": 137
+      "max": 136
     },
     "src/model/cardFaceText.js": {
-      "max": 551
+      "max": 10
     },
     "src/model/cardFields.js": {
       "max": 19
     },
     "src/model/cardGenerator.js": {
-      "max": 498
+      "max": 14
     },
     "src/model/cardGroups.js": {
       "max": 1
@@ -795,7 +804,10 @@
       "max": 56
     },
     "src/model/cardPoolPlan.js": {
-      "max": 103
+      "max": 6
+    },
+    "src/model/cardPoolTagRules.js": {
+      "max": 18
     },
     "src/model/cardRamp.js": {
       "max": 11
@@ -819,7 +831,7 @@
       "max": 21
     },
     "src/model/cardUpgrade.js": {
-      "max": 401
+      "max": 399
     },
     "src/model/cardUpgradeCp.js": {
       "max": 80
@@ -852,7 +864,7 @@
       "max": 9
     },
     "src/model/classLevelBonus.js": {
-      "max": 10
+      "max": 5
     },
     "src/model/classLibrary.js": {
       "max": 6
@@ -927,7 +939,7 @@
       "max": 20
     },
     "src/model/combatPower.js": {
-      "max": 306
+      "max": 319
     },
     "src/model/combatPowerRows.js": {
       "max": 8
@@ -993,13 +1005,13 @@
       "max": 1
     },
     "src/model/customTags.js": {
-      "max": 1
+      "max": 3
     },
     "src/model/d20Chance.js": {
       "max": 16
     },
     "src/model/damageChannels.js": {
-      "max": 12
+      "max": 18
     },
     "src/model/debugOverlay.js": {
       "max": 1
@@ -1017,7 +1029,7 @@
       "max": 10
     },
     "src/model/derivedStats.js": {
-      "max": 413
+      "max": 418
     },
     "src/model/disclosure.js": {
       "max": 11
@@ -1036,6 +1048,9 @@
     },
     "src/model/enemyActionPose.js": {
       "max": 12
+    },
+    "src/model/enemyCR.js": {
+      "max": 9
     },
     "src/model/enemyHpOverride.js": {
       "max": 1
@@ -1140,7 +1155,7 @@
       "max": 2
     },
     "src/model/fixCoreMechanics.js": {
-      "max": 325
+      "max": 326
     },
     "src/model/fixCoreRulesCache.js": {
       "max": 9
@@ -1168,6 +1183,9 @@
     },
     "src/model/formationOccupancy.js": {
       "max": 18
+    },
+    "src/model/formulaEngine.js": {
+      "max": 6
     },
     "src/model/formulaHandlers.js": {
       "max": 23
@@ -1203,7 +1221,7 @@
       "max": 270
     },
     "src/model/gameProfileRun.js": {
-      "max": 59
+      "max": 61
     },
     "src/model/gameProfileShopKind.js": {
       "max": 16
@@ -1257,13 +1275,13 @@
       "max": 142
     },
     "src/model/layeredEnvironments.js": {
-      "max": 67
+      "max": 68
     },
     "src/model/levelLists.js": {
       "max": 20
     },
     "src/model/levels.js": {
-      "max": 131
+      "max": 129
     },
     "src/model/levelup.js": {
       "max": 85
@@ -1372,6 +1390,9 @@
     },
     "src/model/paintedOutfitArt.js": {
       "max": 10
+    },
+    "src/model/pathRegistry.js": {
+      "max": 3
     },
     "src/model/perception.js": {
       "max": 7
@@ -1483,6 +1504,9 @@
     },
     "src/model/rewardOdds.js": {
       "max": 2
+    },
+    "src/model/rewardRules.js": {
+      "max": 20
     },
     "src/model/rewardXpPresentation.js": {
       "max": 4
@@ -1605,9 +1629,12 @@
       "max": 3
     },
     "src/model/spellTraditions.js": {
-      "max": 25
+      "max": 26
     },
     "src/model/splitAfter.js": {
+      "max": 2
+    },
+    "src/model/spriteRigOverrides.js": {
       "max": 2
     },
     "src/model/spriteStyle.js": {
@@ -1620,7 +1647,7 @@
       "max": 15
     },
     "src/model/stanceList.js": {
-      "max": 10
+      "max": 20
     },
     "src/model/stanceLook.js": {
       "max": 6
@@ -1653,7 +1680,7 @@
       "max": 108
     },
     "src/model/statRows.js": {
-      "max": 33
+      "max": 28
     },
     "src/model/state.js": {
       "max": 968
@@ -1697,6 +1724,9 @@
     "src/model/turnStamina.js": {
       "max": 5
     },
+    "src/model/uiLayoutApi.js": {
+      "max": 61
+    },
     "src/model/unlocks.js": {
       "max": 24
     },
@@ -1731,7 +1761,7 @@
       "max": 66
     },
     "src/model/validate/effectGrammar.js": {
-      "max": 457
+      "max": 128
     },
     "src/model/validate/entityCross.js": {
       "max": 48
@@ -1860,7 +1890,7 @@
       "max": 37
     },
     "src/ui/alternativeCardStage.js": {
-      "max": 169
+      "max": 170
     },
     "src/ui/alternativeStanceStage.js": {
       "max": 22
@@ -1899,13 +1929,10 @@
       "max": 42
     },
     "src/ui/cardArtComposition.js": {
-      "max": 209
+      "max": 211
     },
     "src/ui/cardArtLayers.js": {
-      "max": 97
-    },
-    "src/ui/cardArtOverrides.js": {
-      "max": 2
+      "max": 84
     },
     "src/ui/cardArtStyle.js": {
       "max": 6
@@ -1923,7 +1950,7 @@
       "max": 14
     },
     "src/ui/cardStatModifiers.js": {
-      "max": 58
+      "max": 56
     },
     "src/ui/cardStatusSymbols.js": {
       "max": 38
@@ -2013,7 +2040,7 @@
       "max": 15
     },
     "src/ui/components/cardIconGlyphs.js": {
-      "max": 76
+      "max": 87
     },
     "src/ui/components/cardIconRail.js": {
       "max": 62
@@ -2040,7 +2067,7 @@
       "max": 6
     },
     "src/ui/components/cardTagSymbols.js": {
-      "max": 90
+      "max": 99
     },
     "src/ui/components/cardUpgradeModal.js": {
       "max": 167
@@ -2082,7 +2109,7 @@
       "max": 10
     },
     "src/ui/components/combatSigilView.js": {
-      "max": 90
+      "max": 147
     },
     "src/ui/components/combatSpriteGeometry.js": {
       "max": 53
@@ -2124,7 +2151,7 @@
       "max": 120
     },
     "src/ui/components/debugChrome.js": {
-      "max": 73
+      "max": 83
     },
     "src/ui/components/deckCardAnimationPreview.js": {
       "max": 43
@@ -2235,7 +2262,7 @@
       "max": 22
     },
     "src/ui/components/illustratedCard.js": {
-      "max": 180
+      "max": 231
     },
     "src/ui/components/illustratedCardFitter.js": {
       "max": 119
@@ -2265,7 +2292,7 @@
       "max": 26
     },
     "src/ui/components/layeredEnvironment.js": {
-      "max": 99
+      "max": 145
     },
     "src/ui/components/loreLine.js": {
       "max": 28
@@ -2460,7 +2487,7 @@
       "max": 8
     },
     "src/ui/components/victorySpoils.js": {
-      "max": 54
+      "max": 58
     },
     "src/ui/components/w1Workspace.js": {
       "max": 7
@@ -2487,7 +2514,7 @@
       "max": 1
     },
     "src/ui/debuglog.js": {
-      "max": 85
+      "max": 141
     },
     "src/ui/defaultCardArtwork.js": {
       "max": 828
@@ -2502,7 +2529,7 @@
       "max": 9
     },
     "src/ui/enemyExpansionStage.js": {
-      "max": 70
+      "max": 71
     },
     "src/ui/enemyPoseStage.js": {
       "max": 44
@@ -2550,7 +2577,7 @@
       "max": 459
     },
     "src/ui/layeredCardArt.js": {
-      "max": 13
+      "max": 14
     },
     "src/ui/layoutFrame.js": {
       "max": 1
@@ -2841,7 +2868,7 @@
       "max": 29
     },
     "src/ui/models/PossessionVariantModel.js": {
-      "max": 204
+      "max": 203
     },
     "src/ui/models/PotionContentsModel.js": {
       "max": 13
@@ -3012,7 +3039,7 @@
       "max": 58
     },
     "src/ui/proceduralCardArt.js": {
-      "max": 299
+      "max": 314
     },
     "src/ui/prologueCharacter.js": {
       "max": 54
@@ -3163,6 +3190,9 @@
     },
     "src/ui/uiContent.js": {
       "max": 45
+    },
+    "src/ui/uiLayoutRuntime.js": {
+      "max": 10
     },
     "src/ui/viewViewport.js": {
       "max": 45

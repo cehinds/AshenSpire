@@ -7,6 +7,7 @@ import { Check as contentFilesValid } from './contentFilesValid.mjs';
 import { Check as enemiesMatchJson } from './enemiesMatchJson.mjs';
 import { Check as fightsFinish } from './fightsFinish.mjs';
 import { Check as generatedFilesCurrent } from './generatedFilesCurrent.mjs';
+import { Check as literalRatchet } from './literalRatchet.mjs';
 import { Check as mapsRespectRoutes } from './mapsRespectRoutes.mjs';
 import { Check as rewardsRespectPools } from './rewardsRespectPools.mjs';
 import { Check as settingsDefaultsMatchJson } from './settingsDefaultsMatchJson.mjs';
@@ -24,6 +25,7 @@ export const Checkers = Object.freeze({
   enemiesMatchJson,
   fightsFinish,
   generatedFilesCurrent,
+  literalRatchet,
   mapsRespectRoutes,
   rewardsRespectPools,
   settingsDefaultsMatchJson,

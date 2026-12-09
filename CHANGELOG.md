@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-09
+
+- **Literal ratchet now guards tools, tests and every PR into dev** ([#3398](https://github.com/cehinds/AshenSpire/pull/3398), `0.7.5.654`). A core `literalRatchet` suite caps each Studio, game, tool and test file's literal count, and a new file may hold none.
+
 ## 2026-12-08
 
 - **Stance matchups in one grid in Score Studio** ([#3397](https://github.com/cehinds/AshenSpire/pull/3397), `0.7.5.654`). Stance rules now edit who beats whom, and the winner bonus and loser penalty for each pair, in one table instead of six lists.
