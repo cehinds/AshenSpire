@@ -10,7 +10,13 @@ import {
     projectGameCard,
     resolveGameProfile,
 } from '../src/model/gameProfile.js';
-import { ActiveAttributeIds, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
+import {
+    ActiveAttributeIds,
+    AttributeShortLabel,
+    PrimaryChannelAttribute,
+} from '../src/model/attributeCatalog.js';
+import { attributeRules } from '../src/content/generated/attributeRules.js';
+import { UpgradeEffectWords } from '../src/ui/models/CardUpgradeModel.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
 import { cardsHandAttribute } from '../src/model/creationBrief.js';
 
@@ -65,4 +71,21 @@ test('an authored hand attribute is kept', () =>
 {
     const authored = ActiveAttributeIds(registries)[0];
     assert.equal(cardsHandAttribute({ handAttribute: authored }, registries), authored);
+});
+
+test('an upgrade boost names the live attribute by its short label', () =>
+{
+    const attributeId = ActiveAttributeIds(registries)[0];
+    const card = { effects: [{ op: 'changeAttribute', attribute: attributeId, amount: 2 }] };
+    const words = UpgradeEffectWords(registries, card);
+    assert.ok(words.includes(AttributeShortLabel(attributeId, registries)));
+});
+
+test('an upgrade boost saved on a retired id names its heir', () =>
+{
+    const [migration] = attributeRules.migrations;
+    const [retiredId] = migration.from;
+    const card = { effects: [{ op: 'changeAttribute', attribute: retiredId, amount: 2 }] };
+    const words = UpgradeEffectWords(registries, card);
+    assert.ok(words.includes(AttributeShortLabel(migration.to, registries)));
 });
