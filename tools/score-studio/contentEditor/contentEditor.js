@@ -41,6 +41,7 @@ const STYLESHEET_REL = 'stylesheet';
 const OPEN_ERROR_CLASS = 'ce-open-error';
 const SHOWN_PANEL_CLASS = 'is-active';
 const FOLDER_SEPARATOR = '/';
+const EMPTY_FILTER = '';
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
     stanceRules: StanceRulesSection,
@@ -374,10 +375,18 @@ class ContentEditor
     async OpenSectionEntry(sectionId, entryKey)
     {
         await this.ShowSection(sectionId);
-        if (entryKey)
+        if (!entryKey)
         {
-            this.SectionFor(sectionId).SelectKey?.(entryKey);
+            return;
         }
+        // A filter left on the target section could hide the entry being opened.
+        const section = this.SectionFor(sectionId);
+        if (section.filterText)
+        {
+            section.Filter(EMPTY_FILTER);
+            this.toolbar.ShowSection(sectionId);
+        }
+        section.SelectKey?.(entryKey);
     }
 
     async SearchEverywhere(query, excludeSectionId)

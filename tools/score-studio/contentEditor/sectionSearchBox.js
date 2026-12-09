@@ -437,16 +437,27 @@ export class SectionSearchBox
         {
             return [];
         }
-        if (this.global?.query !== needle)
+        if (!this.HasGlobalFor(needle))
         {
             this.StartGlobalSearch(needle);
         }
         return this.global.rows;
     }
 
+    // Cached rows hold for one query and the section they left out, which changes on a switch.
+    HasGlobalFor(needle)
+    {
+        return this.global?.query === needle
+            && this.global.sectionId === this.currentSectionId;
+    }
+
     StartGlobalSearch(needle)
     {
-        const pending = { query: needle, rows: null };
+        const pending = {
+            query: needle,
+            sectionId: this.currentSectionId,
+            rows: null,
+        };
         this.global = pending;
         this.searchEverywhere(needle, this.currentSectionId)
             .catch(() => [])
@@ -550,9 +561,7 @@ export class SectionSearchBox
             this.Close();
             if (item.id === this.currentSectionId)
             {
-                this.input.value = this.CurrentLabel();
-                this.SyncClearButton();
-                this.onFilter?.('');
+                this.ClearFilter();
                 return;
             }
             this.onSection(item.id);
@@ -565,7 +574,17 @@ export class SectionSearchBox
             this.onSelectGlobal?.(item.sectionId, item.key);
             return;
         }
+        // The list filter does not search entry text, so a text match would stay hidden.
+        this.ClearFilter();
         this.onSelectEntry?.(item.key);
+    }
+
+    ClearFilter()
+    {
+        this.isFiltering = false;
+        this.input.value = this.CurrentLabel();
+        this.SyncClearButton();
+        this.onFilter?.('');
     }
 
     OnKeyDown(event)
