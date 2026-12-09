@@ -122,3 +122,8 @@ body.studio-body .sr-dialog textarea.ct-wrap-area[data-ct-field="name"] { resize
 .ct-split { display: inline-flex; }
 .ct-split > .s-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sr-dialog .ct-split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-color: color-mix(in srgb, var(--st-accent, #6ea8fe) 60%, transparent); padding: 4px 7px; }
+.ct-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin: 0; }
+.ct-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-title-dirty { flex: none; color: var(--st-accent, #8ab4f8); }
+.ct-title-saved { flex: none; font-size: 12px; font-weight: 600; color: var(--st-good, #8c8); }
+.ct-title [hidden] { display: none; }

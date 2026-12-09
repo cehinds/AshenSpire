@@ -151,6 +151,7 @@
     "triggersTitle": "Triggers",
     "triggersTip": "WHEN / IF / LIMIT / THEN: cards carrying this tag react to events.",
     "save": "Save",
+    "editFallback": "Edit tag",
     "saveMore": "More ways to save",
     "saveMoreGlyph": "▾",
     "saveAsJson": "Save as JSON…",
@@ -234,6 +235,26 @@
       "stepButton": "s-btn s-btn-sm ct-step-btn"
     }
   },
+  "title": {
+    "$note": "The dialog title: its classes, the events that re-check unsaved changes, what the observer watches, and how long Saved shows (ms).",
+    "savedMs": 2000,
+    "watchEvents": ["input", "change", "click"],
+    "observe": {
+      "childList": true,
+      "subtree": true
+    },
+    "classes": {
+      "titleRow": "ct-title",
+      "titleText": "ct-title-text",
+      "titleDirty": "ct-title-dirty",
+      "titleSaved": "ct-title-saved"
+    },
+    "words": {
+      "dirtyMark": "*",
+      "dirtyTip": "Unsaved changes",
+      "savedNote": "Saved ✓"
+    }
+  },
   "json": {
     "$note": "A tag as a .json file: the download's type and layout, the file picker, the keys a loaded file must hold and their kinds.",
     "mime": "application/json",
@@ -254,6 +275,7 @@
   },
   "save": {    "$note": "How long the Saved state shows before the dialog closes, and the classes of the Save button states.",
     "successMs": 900,
+    "closeOnSave": false,
     "dropWhenEmpty": [
       "triggers",
       "blurb"

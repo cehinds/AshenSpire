@@ -15,6 +15,7 @@ import {
 } from './stanceEntryEditors.js';
 import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import { TagDialogFrame, SplitButton } from './tagDialogFrame.js';
+import { TagTitle } from './tagDialogTitle.js';
 import { DownloadJson, PickJsonText, ReadTagJson } from './tagJsonFile.js';
 import { AutoField } from './autoField.js';
 import { CandidateSource, TagTokens } from './autoCandidates.js';
@@ -187,15 +188,20 @@ export class CustomTagsDialogs
         const problem = El(DomTag.Div, { className: this.classes.problem });
         const controls = this.HeaderControls(draft, { isNew, isBuiltIn });
         const sections = this.Sections(draft);
+        const title = TagTitle({
+            fallback: isNew
+                ? this.text.newTitle
+                : this.text.editFallback,
+            settings: this.settings.title,
+        });
         const session = {
             draft,
             controls,
             sections,
             problem,
+            title,
+            originalId: isNew ? null : entry.id,
         };
-        const title = isNew
-            ? this.text.newTitle
-            : FillTemplate(this.text.editTitle, { name: entry.name || entry.id });
         const bodyNodes = [
             this.PairRow(controls),
             this.StackedField(
@@ -216,7 +222,7 @@ export class CustomTagsDialogs
         const frame = TagDialogFrame({
             classes: this.classes,
             headNodes: [
-                El(DomTag.Heading3, { text: title }),
+                title.node,
                 controls.activeBox,
             ],
             bodyNodes,
@@ -226,9 +232,8 @@ export class CustomTagsDialogs
         const foot = frame[frame.length - 1];
         saveButton.addEventListener(DomEvent.Click, () => this.SaveEditedTag({
             dialog,
-            ...session,
+            session,
             existingIds,
-            originalId: isNew ? null : entry.id,
             onSave,
             saveButton,
         }));
@@ -243,6 +248,31 @@ export class CustomTagsDialogs
             }),
         );
         this.WireFileDrop(dialog, session);
+        this.TrackChanges(dialog, session);
+    }
+
+    // The title follows the Name, and a mark shows while the form differs from what was saved.
+    TrackChanges(dialog, session)
+    {
+        const { title, controls } = session;
+        let baseline = JSON.stringify(this.Snapshot(session));
+        const sync = () =>
+        {
+            title.SetName(controls.nameInput.value);
+            title.SetDirty(JSON.stringify(this.Snapshot(session)) !== baseline);
+        };
+        session.MarkSaved = () =>
+        {
+            baseline = JSON.stringify(this.Snapshot(session));
+            sync();
+            title.FlashSaved();
+        };
+        for (const eventName of this.settings.title.watchEvents)
+        {
+            dialog.addEventListener(eventName, () => setTimeout(sync));
+        }
+        new MutationObserver(sync).observe(dialog, this.settings.title.observe);
+        sync();
     }
 
     // The tag as the form shows it now, with nothing checked.
@@ -371,22 +401,20 @@ export class CustomTagsDialogs
 
     async SaveEditedTag({
         dialog,
-        draft,
-        controls,
+        session,
         existingIds,
-        originalId,
-        problem,
         onSave,
         saveButton,
     })
     {
+        const { draft, controls, problem } = session;
         const { busyClass, successClass, successMs } = this.settings.save;
         problem.textContent = '';
         const error = this.ValidateAndCommit({
             draft,
             controls,
             existingIds,
-            originalId,
+            originalId: session.originalId,
         });
         if (error)
         {
@@ -405,9 +433,15 @@ export class CustomTagsDialogs
             problem.textContent = FillTemplate(this.text.saveFailed, { reason: failure.message });
             return;
         }
+        session.originalId = payload.id;
+        session.MarkSaved?.();
         this.ShowSaveState(saveButton, this.text.saved, successClass);
         await new Promise((resolve) => setTimeout(resolve, successMs));
-        dialog.close();
+        this.ShowSaveState(saveButton, this.text.save, '');
+        if (this.settings.save.closeOnSave)
+        {
+            dialog.close();
+        }
         this.onChange();
         WorkspaceToast(FillTemplate(this.text.savedToast, { name: payload.name }), null);
         this.onSaved?.(payload);
