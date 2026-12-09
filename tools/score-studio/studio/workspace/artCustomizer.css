@@ -2094,6 +2094,11 @@ input[type="color"].art-modal-swatch-btn {
     overflow-y: auto;
   }
 
+  .design-studio-shell.is-narrow-pane .art-modal-body {
+    grid-template-rows: minmax(450px, auto) minmax(300px, auto);
+  }
+
+
   .design-overlay-form-grid,
   .design-icon-card-body {
     grid-template-columns: 1fr;
