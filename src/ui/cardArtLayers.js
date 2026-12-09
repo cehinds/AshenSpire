@@ -169,8 +169,9 @@ function componentLayersHtml(art) {
       const { color: tintHex, scale } = layer.layerTint;
       const id = installLayerTintFilter(tintHex, scale);
       if (id) {
+        // After any stat tint: CSS filters run in order and the stat matrix would repaint the hue.
         const filter = `${TINT_CFG.urlPrefix}${id}${TINT_CFG.urlSuffix}`;
-        spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(TINT_CFG.space) };
+        spriteCss = { ...spriteCss, filter: [spriteCss.filter, filter].filter(Boolean).join(TINT_CFG.space) };
       }
     } else if (layer.etherealTint) {
       const { element, color: tintHex, scale } = layer.etherealTint;

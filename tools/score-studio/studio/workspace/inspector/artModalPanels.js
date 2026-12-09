@@ -335,7 +335,14 @@ export function BuildAppearanceSection(row, handlers)
     );
     section.append(headRow);
 
-    const transform = row.transform;
+    // Live edits keep this panel, so track them here: later controls must not
+    // send stale values (e.g. the glow slider resetting a just-picked glow color).
+    const transform = { ...row.transform };
+    const liveEdit = (patch) =>
+    {
+        Object.assign(transform, patch);
+        handlers.live(patch);
+    };
     if (!row.isBackground && !row.isComponent)
     {
         section.append(BuildArtColorControl({
@@ -344,10 +351,10 @@ export function BuildAppearanceSection(row, handlers)
             defaultLabel: StudioText(Keys.colorDefault),
             resetValue: null,
             swatches: layerColorSwatches(),
-            onLive: (val) => handlers.live({ tintColor: val }),
+            onLive: (val) => liveEdit({ tintColor: val }),
             onCommit: (val) =>
             {
-                handlers.live({ tintColor: val });
+                liveEdit({ tintColor: val });
                 handlers.commit();
             },
             onHover: previewTransform(handlers, row.layerId, (val) => ({ tintColor: val })),
@@ -397,7 +404,7 @@ export function BuildAppearanceSection(row, handlers)
         value: Math.round(transform.glowRadius ?? defaults.glowRadius),
         resetValue: defaults.glowRadius,
         unit: units.pixel,
-        onLive: (val) => handlers.live({
+        onLive: (val) => liveEdit({
             glowRadius: val,
             glowColor: transform.glowColor || defaults.glowColor,
         }),
@@ -416,7 +423,7 @@ export function BuildAppearanceSection(row, handlers)
     glowColor.addEventListener(DomEvent.Input, () =>
     {
         const radius = transform.glowRadius || defaults.glowClickRadius;
-        handlers.live({ glowColor: glowColor.value, glowRadius: radius });
+        liveEdit({ glowColor: glowColor.value, glowRadius: radius });
     });
     glowColor.addEventListener(DomEvent.Change, handlers.commit);
     const glowWrap = El(tags.div, classes.inlineRow);
@@ -432,7 +439,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.hue ?? defaults.hue),
             resetValue: defaults.hue,
             unit: units.degree,
-            onLive: (val) => handlers.live({ hue: val }),
+            onLive: (val) => liveEdit({ hue: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ hue: val })),
         }).rowEl,
@@ -442,7 +449,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.saturate ?? defaults.saturate),
             resetValue: defaults.saturate,
             unit: units.percent,
-            onLive: (val) => handlers.live({ saturate: val }),
+            onLive: (val) => liveEdit({ saturate: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ saturate: val })),
         }).rowEl,
@@ -452,7 +459,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.brightness ?? defaults.brightness),
             resetValue: defaults.brightness,
             unit: units.percent,
-            onLive: (val) => handlers.live({ brightness: val }),
+            onLive: (val) => liveEdit({ brightness: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ brightness: val })),
         }).rowEl,
@@ -462,7 +469,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.contrast ?? defaults.contrast),
             resetValue: defaults.contrast,
             unit: units.percent,
-            onLive: (val) => handlers.live({ contrast: val }),
+            onLive: (val) => liveEdit({ contrast: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ contrast: val })),
         }).rowEl,
