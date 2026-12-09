@@ -25,7 +25,9 @@ const RETIRED_CHILL_ATTRIBUTE = 'intelligence';
 export { ElementRulesOf, ElementOfHit, HitsAllTargets };
 
 /** An attacker's attribute: a combatant's own `attributes`, else the fight's player attributes. */
-export function ElementAttribute(ctx, entity, id) {
+export function ElementAttribute(ctx, entity, authoredId) {
+  // Authored rules may still name a retired id; it reads its migration heir.
+  const id = AttributeHeir(authoredId, ctx?.registries);
   if (!AttributeIdsOf(ctx).includes(id)) return 0;
   const own = entity?.attributes?.[id];
   const value = Number.isFinite(own) ? own : (entity === ctx?.player ? ctx?.attributes?.[id] : 0);

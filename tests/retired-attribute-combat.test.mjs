@@ -7,7 +7,7 @@ import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistrie
 import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
-import { ApplyElementReceipt } from '../src/engine/elementIdentity.js';
+import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIdentity.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
@@ -166,4 +166,12 @@ test('the dodge roll adds the finesse role attribute', () =>
 {
   const raised = { [roleAttribute(FINESSE_CHANNEL)]: RAISED_VALUE * 5 };
   assert.ok(dodgeCheck(raised) > dodgeCheck({}));
+});
+
+test('an authored retired attribute id reads its heir through ElementAttribute', () =>
+{
+  const { combat, player } = withAttributes({});
+  const heir = AttributeHeir(RETIRED_MIND_ID, registries);
+  player.attributes = { [heir]: RAISED_VALUE };
+  assert.equal(ElementAttribute(combat, player, RETIRED_MIND_ID), RAISED_VALUE);
 });
