@@ -7,9 +7,9 @@
 //   + A/B Stock Compare badge!
 import { El } from '../kit/el.js';
 import config from './backdropStudioConfig.json' with { type: 'json' };
+import { DomEvent, DomTag } from '../../kit/dom.js';
 
 const {
-    tags,
     classes,
     events,
     tools,
@@ -47,7 +47,7 @@ function loadImage(src, onReady)
         entry.loaded = true;
         onReady?.();
     });
-    entry.img.addEventListener(events.error, () =>
+    entry.img.addEventListener(DomEvent.Error, () =>
     {
         entry.failed = true;
         onReady?.();
@@ -245,7 +245,7 @@ export function CreateBackdropStageCanvas({
     onLayerOffsetCommit,
 })
 {
-    const canvas = El(tags.canvas, classes.stageCanvas);
+    const canvas = El(DomTag.Canvas, classes.stageCanvas);
     canvas.width = cfg.width;
     canvas.height = cfg.height;
     const ctx = canvas.getContext(cfg.twoD);
@@ -451,8 +451,8 @@ export function CreateBackdropStageCanvas({
 
     const onUp = () =>
     {
-        globalThis.window?.removeEventListener(events.pointerMove, onMove);
-        globalThis.window?.removeEventListener(events.pointerUp, onUp);
+        globalThis.window?.removeEventListener(DomEvent.PointerMove, onMove);
+        globalThis.window?.removeEventListener(DomEvent.PointerUp, onUp);
         if (!dragState)
         {
             return;
@@ -481,7 +481,7 @@ export function CreateBackdropStageCanvas({
         }
     };
 
-    canvas.addEventListener(events.pointerMove, (event) =>
+    canvas.addEventListener(DomEvent.PointerMove, (event) =>
     {
         if (dragState)
         {
@@ -498,7 +498,7 @@ export function CreateBackdropStageCanvas({
         }
     });
 
-    canvas.addEventListener(events.pointerDown, (event) =>
+    canvas.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (!current?.scene)
         {
@@ -526,8 +526,8 @@ export function CreateBackdropStageCanvas({
                     baseOffsetX: Number(target.offsetX) || ZERO,
                     baseOffsetY: Number(target.offsetY) || ZERO,
                 };
-                globalThis.window?.addEventListener(events.pointerMove, onMove);
-                globalThis.window?.addEventListener(events.pointerUp, onUp);
+                globalThis.window?.addEventListener(DomEvent.PointerMove, onMove);
+                globalThis.window?.addEventListener(DomEvent.PointerUp, onUp);
                 return;
             }
         }
@@ -557,8 +557,8 @@ export function CreateBackdropStageCanvas({
             startY: event.clientY,
             baseVp: { ...vp },
         };
-        globalThis.window?.addEventListener(events.pointerMove, onMove);
-        globalThis.window?.addEventListener(events.pointerUp, onUp);
+        globalThis.window?.addEventListener(DomEvent.PointerMove, onMove);
+        globalThis.window?.addEventListener(DomEvent.PointerUp, onUp);
     });
 
     return {

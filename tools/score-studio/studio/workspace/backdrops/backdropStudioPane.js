@@ -8,7 +8,12 @@
 //   and Multi-Tag + Extra-Layer Rules Editor with live weighted % Node Simulator.
 // - Right: Selected Layer Inspector, Pre-Save Contract Check, Code links, and Live Backdrop JSON.
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { OpenCodeLocation } from '../character/characterCodeNav.js';
@@ -62,9 +67,6 @@ const {
     shortcuts,
     diff: diffCfg,
     dragMime,
-    events,
-    tags,
-    inputTypes,
     attributes,
     classes,
     glyphs,
@@ -107,8 +109,8 @@ function assetsOf()
 
 function btn(label, className, onClick, title = strings.empty)
 {
-    const node = El(tags.button, className, label);
-    node.type = inputTypes.button;
+    const node = El(DomTag.Button, className, label);
+    node.type = InputType.button;
     if (title)
     {
         node.title = title;
@@ -123,21 +125,21 @@ function btn(label, className, onClick, title = strings.empty)
 
 function buildRangeControl(labelText, value, min, max, step, onChange)
 {
-    const wrap = El(tags.div, classes.field);
-    const row = El(tags.div, classes.rangeRow);
-    const slider = El(tags.input, strings.empty);
-    slider.type = inputTypes.range;
+    const wrap = El(DomTag.Div, classes.field);
+    const row = El(DomTag.Div, classes.rangeRow);
+    const slider = El(DomTag.Input, strings.empty);
+    slider.type = InputType.range;
     slider.min = String(min);
     slider.max = String(max);
     slider.step = String(step);
     slider.value = String(value);
-    const num = El(tags.input, classes.input);
-    num.type = inputTypes.number;
+    const num = El(DomTag.Input, classes.input);
+    num.type = InputType.number;
     num.min = String(min);
     num.max = String(max);
     num.step = String(step);
     num.value = String(value);
-    num.setAttribute(attributes.ariaLabel, labelText);
+    num.setAttribute(DomAttr.ariaLabel, labelText);
     const commit = (raw) =>
     {
         const parsed = Number(raw);
@@ -149,44 +151,44 @@ function buildRangeControl(labelText, value, min, max, step, onChange)
     slider.addEventListener(DomEvent.Input, () => commit(slider.value));
     num.addEventListener(DomEvent.Change, () => commit(num.value));
     row.append(slider, num);
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), row);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), row);
     return wrap;
 }
 
 function openDiffDialog(sceneId)
 {
     const rows = BackdropStudioDiff();
-    const dlg = El(tags.dialog, classes.diffDialog);
-    const head = El(tags.div, classes.panelHead);
+    const dlg = El(DomTag.Dialog, classes.diffDialog);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(dKeys.title)),
+        El(DomTag.Span, classes.panelTitle, textOf(dKeys.title)),
         btn(textOf(dKeys.close), classes.btn, () =>
         {
             dlg.close();
             dlg.remove();
         }),
     );
-    const list = El(tags.div, classes.diffList);
+    const list = El(DomTag.Div, classes.diffList);
     if (!rows.length)
     {
-        list.append(El(tags.div, classes.muted, textOf(dKeys.empty)));
+        list.append(El(DomTag.Div, classes.muted, textOf(dKeys.empty)));
     }
     else
     {
         for (const row of rows)
         {
-            const line = El(tags.div, classes.diffRow);
+            const line = El(DomTag.Div, classes.diffRow);
             line.classList.toggle(classes.diffAdded, row.kind === diffCfg.added);
             line.classList.toggle(classes.diffRemoved, row.kind === diffCfg.removed);
             line.classList.toggle(classes.diffChanged, row.kind === diffCfg.changed);
             line.append(
-                El(tags.span, classes.badgeAccent, row.kind),
-                El(tags.span, classes.assetName, row.path),
+                El(DomTag.Span, classes.badgeAccent, row.kind),
+                El(DomTag.Span, classes.assetName, row.path),
             );
             list.append(line);
         }
     }
-    const foot = El(tags.div, classes.toolbarGroup);
+    const foot = El(DomTag.Div, classes.toolbarGroup);
     foot.append(
         btn(textOf(dKeys.saveNow), classes.primaryBtn, async () =>
         {
@@ -212,7 +214,7 @@ function openDiffDialog(sceneId)
 
 function buildToolbar(state)
 {
-    const bar = El(tags.div, classes.toolbar);
+    const bar = El(DomTag.Div, classes.toolbar);
     const picker = SearchablePicker({
         placeholder: textOf(tbKeys.scenePlaceholder),
         ariaLabel: textOf(tbKeys.sceneLabel),
@@ -230,7 +232,7 @@ function buildToolbar(state)
             }
         },
     });
-    const presetPills = El(tags.div, classes.pills);
+    const presetPills = El(DomTag.Div, classes.pills);
     for (const preset of viewportPresets)
     {
         const pBtn = btn(textOf(tbKeys.presets[preset.id]), classes.pillBtn, () =>
@@ -249,7 +251,7 @@ function buildToolbar(state)
         presetPills.append(pBtn);
     }
 
-    const toolsGroup = El(tags.div, classes.toolbarGroup);
+    const toolsGroup = El(DomTag.Div, classes.toolbarGroup);
     const diffCount = BackdropStudioDiff().length;
     if (diffCount > ZERO)
     {
@@ -424,24 +426,24 @@ async function addDroppedAssetLayer(dataTransfer)
 
 function buildLayerRow(layer, index, selectedId, soloLayerId)
 {
-    const row = El(tags.div, classes.layerRow);
+    const row = El(DomTag.Div, classes.layerRow);
     row.dataset[attributes.layerId] = layer.id;
     row.dataset[attributes.layerIndex] = String(index);
     row.classList.toggle(classes.active, layer.id === selectedId);
     row.classList.toggle(classes.layerRowHidden, layer.visible === false);
     row.draggable = !layer.locked;
     row.addEventListener(DomEvent.Click, () => PatchBackdropUi({ selectedLayerId: layer.id }));
-    row.addEventListener(events.dragStart, (event) =>
+    row.addEventListener(DomEvent.DragStart, (event) =>
     {
         event.dataTransfer?.setData(dragMime.layerIndex, String(index));
     });
-    row.addEventListener(events.dragOver, (event) =>
+    row.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         row.classList.add(classes.dropHover);
     });
-    row.addEventListener(events.dragLeave, () => row.classList.remove(classes.dropHover));
-    row.addEventListener(events.drop, async (event) =>
+    row.addEventListener(DomEvent.DragLeave, () => row.classList.remove(classes.dropHover));
+    row.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
         row.classList.remove(classes.dropHover);
@@ -465,13 +467,13 @@ function buildLayerRow(layer, index, selectedId, soloLayerId)
         }
         await addDroppedAssetLayer(event.dataTransfer);
     });
-    const thumb = El(tags.div, classes.layerThumb);
+    const thumb = El(DomTag.Div, classes.layerThumb);
     if (layer.asset)
     {
-        const img = El(tags.img, strings.empty);
+        const img = El(DomTag.Image, strings.empty);
         img.src = layer.asset;
         img.alt = layer.label || layer.id;
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = true;
         });
@@ -512,13 +514,13 @@ function buildLayerRow(layer, index, selectedId, soloLayerId)
             });
         },
     );
-    const main = El(tags.div, classes.layerMain);
-    const badges = El(tags.div, classes.layerBadges);
+    const main = El(DomTag.Div, classes.layerMain);
+    const badges = El(DomTag.Div, classes.layerBadges);
     badges.append(
-        El(tags.span, classes.badgeAccent, textOf(lKeys.motions[layer.motionMode])),
-        El(tags.span, classes.badge, textOf(lKeys.stacks[layer.stack])),
+        El(DomTag.Span, classes.badgeAccent, textOf(lKeys.motions[layer.motionMode])),
+        El(DomTag.Span, classes.badge, textOf(lKeys.stacks[layer.stack])),
     );
-    main.append(El(tags.span, classes.assetName, layer.label || layer.id), badges);
+    main.append(El(DomTag.Span, classes.assetName, layer.label || layer.id), badges);
     const rmBtn = btn(glyphs.remove, classes.iconBtn, () =>
     {
         MutateBackdropScene((draft) =>
@@ -535,11 +537,11 @@ function buildLayerRow(layer, index, selectedId, soloLayerId)
 
 function buildLeftColumn(state, scene, selectedLayer)
 {
-    const col = El(tags.div, classes.colLeft);
-    const stackBlock = El(tags.div, classes.block);
-    const head = El(tags.div, classes.panelHead);
+    const col = El(DomTag.Div, classes.colLeft);
+    const stackBlock = El(DomTag.Div, classes.block);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(lKeys.title)),
+        El(DomTag.Span, classes.panelTitle, textOf(lKeys.title)),
         btn(textOf(lKeys.addLayer), classes.btn, () =>
         {
             MutateBackdropScene((draft) =>
@@ -574,14 +576,14 @@ function buildLeftColumn(state, scene, selectedLayer)
             });
         }),
     );
-    const list = El(tags.div, classes.layerList);
-    list.addEventListener(events.dragOver, (event) =>
+    const list = El(DomTag.Div, classes.layerList);
+    list.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         list.classList.add(classes.dropHover);
     });
-    list.addEventListener(events.dragLeave, () => list.classList.remove(classes.dropHover));
-    list.addEventListener(events.drop, async (event) =>
+    list.addEventListener(DomEvent.DragLeave, () => list.classList.remove(classes.dropHover));
+    list.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
         list.classList.remove(classes.dropHover);
@@ -594,7 +596,7 @@ function buildLeftColumn(state, scene, selectedLayer)
     const layers = scene?.layers ?? [];
     if (!layers.length)
     {
-        list.append(El(tags.div, classes.muted, textOf(lKeys.empty)));
+        list.append(El(DomTag.Div, classes.muted, textOf(lKeys.empty)));
     }
     else
     {
@@ -603,56 +605,56 @@ function buildLeftColumn(state, scene, selectedLayer)
             list.append(buildLayerRow(layer, idx, selectedLayer?.id, state.soloLayerId));
         });
     }
-    stackBlock.append(head, El(tags.div, classes.panelMeta, textOf(lKeys.dragHint)), list);
+    stackBlock.append(head, El(DomTag.Div, classes.panelMeta, textOf(lKeys.dragHint)), list);
 
-    const assetsBlock = El(tags.div, classes.block);
-    const search = El(tags.input, classes.input);
-    search.type = inputTypes.text;
+    const assetsBlock = El(DomTag.Div, classes.block);
+    const search = El(DomTag.Input, classes.input);
+    search.type = InputType.text;
     search.placeholder = textOf(lKeys.assetsSearch);
     search.value = state.assetQuery;
     search.addEventListener(DomEvent.Input, () => PatchBackdropUi({ assetQuery: search.value }));
-    const grid = El(tags.div, classes.assetGrid);
+    const grid = El(DomTag.Div, classes.assetGrid);
     for (const item of FilterBackdropAssets(assetsOf(), state.assetQuery))
     {
-        const card = El(tags.div, classes.assetCard);
+        const card = El(DomTag.Div, classes.assetCard);
         card.dataset[attributes.assetPath] = item.asset;
         card.draggable = true;
-        card.addEventListener(events.dragStart, (event) =>
+        card.addEventListener(DomEvent.DragStart, (event) =>
         {
             event.dataTransfer?.setData(dragMime.asset, JSON.stringify(item));
             event.dataTransfer?.setData(dragMime.text, item.asset);
         });
-        const thumb = El(tags.div, classes.assetThumb);
-        const img = El(tags.img, strings.empty);
+        const thumb = El(DomTag.Div, classes.assetThumb);
+        const img = El(DomTag.Image, strings.empty);
         img.src = item.asset;
         img.alt = item.label;
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = true;
         });
         thumb.append(img);
-        card.append(thumb, El(tags.div, classes.assetName, item.label));
+        card.append(thumb, El(DomTag.Div, classes.assetName, item.label));
         grid.append(card);
     }
-    assetsBlock.append(El(tags.div, classes.panelTitle, textOf(lKeys.assetsTitle)), search, grid);
+    assetsBlock.append(El(DomTag.Div, classes.panelTitle, textOf(lKeys.assetsTitle)), search, grid);
     col.append(stackBlock, assetsBlock);
     return col;
 }
 
 function buildCenterColumn(state, scene, selectedLayer)
 {
-    const col = El(tags.div, classes.colCenter);
+    const col = El(DomTag.Div, classes.colCenter);
     const vp = scene.viewport;
-    const summaryEl = El(tags.span, classes.panelMeta, textOf(stKeys.viewportSummary, {
+    const summaryEl = El(DomTag.Span, classes.panelMeta, textOf(stKeys.viewportSummary, {
         w: Math.round(vp.width * limits.percentScale),
         h: Math.round(vp.height * limits.percentScale),
         floor: Math.round(vp.floorPercent),
         zoom: Number(vp.zoom || ONE).toFixed(limits.decimals),
     }));
-    const head = El(tags.div, classes.panelHead);
-    head.append(El(tags.span, classes.panelTitle, textOf(stKeys.title)), summaryEl);
+    const head = El(DomTag.Div, classes.panelHead);
+    head.append(El(DomTag.Span, classes.panelTitle, textOf(stKeys.title)), summaryEl);
 
-    const stageBar = El(tags.div, classes.stageBar);
+    const stageBar = El(DomTag.Div, classes.stageBar);
     const camToolBtn = btn(textOf(stKeys.toolCamera), classes.pillBtn, () =>
     {
         PatchBackdropUi({ stageTool: toolIds.camera });
@@ -682,7 +684,7 @@ function buildCenterColumn(state, scene, selectedLayer)
     seamBtn.classList.toggle(classes.active, Boolean(state.seamCheck));
     stageBar.append(camToolBtn, moveToolBtn, safeBtn, aspectBtn, seamBtn);
 
-    const stageWrap = El(tags.div, classes.stageWrap);
+    const stageWrap = El(DomTag.Div, classes.stageWrap);
     activeStage?.dispose?.();
     activeStage = CreateBackdropStageCanvas({
         onViewportPreview: (nextVp) =>
@@ -729,22 +731,25 @@ function buildCenterColumn(state, scene, selectedLayer)
         stageTool: state.stageTool,
         parallaxScrub: state.parallaxScrub,
     });
-    stageWrap.addEventListener(events.dragOver, (event) =>
+    stageWrap.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         stageWrap.classList.add(classes.dropHover);
     });
-    stageWrap.addEventListener(events.dragLeave, () => stageWrap.classList.remove(classes.dropHover));
-    stageWrap.addEventListener(events.drop, async (event) =>
+    stageWrap.addEventListener(
+        DomEvent.DragLeave,
+        () => stageWrap.classList.remove(classes.dropHover),
+    );
+    stageWrap.addEventListener(DomEvent.Drop, async (event) =>
     {
         event.preventDefault();
         stageWrap.classList.remove(classes.dropHover);
         await addDroppedAssetLayer(event.dataTransfer);
     });
-    stageWrap.append(activeStage.node, El(tags.div, classes.stageHud, textOf(stKeys.dragHint)));
+    stageWrap.append(activeStage.node, El(DomTag.Div, classes.stageHud, textOf(stKeys.dragHint)));
 
-    const camBlock = El(tags.div, classes.block);
-    const camGrid = El(tags.div, classes.fieldGrid);
+    const camBlock = El(DomTag.Div, classes.block);
+    const camGrid = El(DomTag.Div, classes.fieldGrid);
     const setVp = (patch) =>
     {
         MutateBackdropScene((draft) =>
@@ -768,18 +773,18 @@ function buildCenterColumn(state, scene, selectedLayer)
             (parallaxScrub) => PatchBackdropUi({ parallaxScrub }),
         ),
     );
-    camBlock.append(El(tags.div, classes.panelTitle, textOf(stKeys.cameraTitle)), camGrid);
+    camBlock.append(El(DomTag.Div, classes.panelTitle, textOf(stKeys.cameraTitle)), camGrid);
     col.append(head, stageBar, stageWrap, camBlock, BuildBackdropRulesBlock(state));
     return col;
 }
 
 function buildLayerInspector(layer)
 {
-    const block = El(tags.div, classes.block);
-    block.append(El(tags.div, classes.panelTitle, textOf(iKeys.layerTitle)));
+    const block = El(DomTag.Div, classes.block);
+    block.append(El(DomTag.Div, classes.panelTitle, textOf(iKeys.layerTitle)));
     if (!layer)
     {
-        block.append(El(tags.div, classes.muted, textOf(iKeys.noLayer)));
+        block.append(El(DomTag.Div, classes.muted, textOf(iKeys.noLayer)));
         return block;
     }
     const patchLayer = (mutator) =>
@@ -793,17 +798,17 @@ function buildLayerInspector(layer)
             }
         });
     };
-    const nameField = El(tags.div, classes.field);
-    const nameInput = El(tags.input, classes.input);
-    nameInput.type = inputTypes.text;
+    const nameField = El(DomTag.Div, classes.field);
+    const nameInput = El(DomTag.Input, classes.input);
+    nameInput.type = InputType.text;
     nameInput.value = layer.label || layer.id;
     nameInput.addEventListener(DomEvent.Change, () => patchLayer((l) =>
     {
         l.label = nameInput.value.trim() || l.id;
     }));
-    nameField.append(El(tags.label, classes.fieldLabel, textOf(iKeys.name)), nameInput);
+    nameField.append(El(DomTag.Label, classes.fieldLabel, textOf(iKeys.name)), nameInput);
 
-    const stackPills = El(tags.div, classes.pills);
+    const stackPills = El(DomTag.Div, classes.pills);
     for (const st of stacks)
     {
         const sBtn = btn(textOf(lKeys.stacks[st]), classes.pillBtn, () => patchLayer((l) =>
@@ -814,7 +819,7 @@ function buildLayerInspector(layer)
         sBtn.classList.toggle(classes.active, layer.stack === st);
         stackPills.append(sBtn);
     }
-    const motionPills = El(tags.div, classes.pills);
+    const motionPills = El(DomTag.Div, classes.pills);
     for (const mode of motionModes)
     {
         const mBtn = btn(textOf(lKeys.motions[mode]), classes.pillBtn, () => patchLayer((l) =>
@@ -827,9 +832,9 @@ function buildLayerInspector(layer)
     }
     block.append(
         nameField,
-        El(tags.div, classes.fieldLabel, textOf(iKeys.stack)),
+        El(DomTag.Div, classes.fieldLabel, textOf(iKeys.stack)),
         stackPills,
-        El(tags.div, classes.fieldLabel, textOf(iKeys.motionMode)),
+        El(DomTag.Div, classes.fieldLabel, textOf(iKeys.motionMode)),
         motionPills,
         buildRangeControl(textOf(iKeys.opacity), layer.opacity, limits.minOpacity, limits.maxOpacity, limits.opacityStep, (opacity) => patchLayer((l) =>
         {
@@ -878,24 +883,24 @@ function buildLayerInspector(layer)
                 l.loop.durationMs = Math.round(durationMs);
             })),
         );
-        const repXWrap = El(tags.label, classes.toggleLabel);
-        const repX = El(tags.input, strings.empty);
-        repX.type = inputTypes.checkbox;
+        const repXWrap = El(DomTag.Label, classes.toggleLabel);
+        const repX = El(DomTag.Input, strings.empty);
+        repX.type = InputType.checkbox;
         repX.checked = Boolean(layer.loop.repeatX);
         repX.addEventListener(DomEvent.Change, () => patchLayer((l) =>
         {
             l.loop.repeatX = repX.checked;
         }));
-        repXWrap.append(repX, El(tags.span, strings.empty, textOf(iKeys.repeatX)));
-        const repYWrap = El(tags.label, classes.toggleLabel);
-        const repY = El(tags.input, strings.empty);
-        repY.type = inputTypes.checkbox;
+        repXWrap.append(repX, El(DomTag.Span, strings.empty, textOf(iKeys.repeatX)));
+        const repYWrap = El(DomTag.Label, classes.toggleLabel);
+        const repY = El(DomTag.Input, strings.empty);
+        repY.type = InputType.checkbox;
         repY.checked = Boolean(layer.loop.repeatY);
         repY.addEventListener(DomEvent.Change, () => patchLayer((l) =>
         {
             l.loop.repeatY = repY.checked;
         }));
-        repYWrap.append(repY, El(tags.span, strings.empty, textOf(iKeys.repeatY)));
+        repYWrap.append(repY, El(DomTag.Span, strings.empty, textOf(iKeys.repeatY)));
         block.append(repXWrap, repYWrap);
     }
     return block;
@@ -903,14 +908,14 @@ function buildLayerInspector(layer)
 
 function buildRightColumn(layer)
 {
-    const col = El(tags.div, classes.colRight);
-    const valBlock = El(tags.div, classes.block);
-    valBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.validationTitle)));
+    const col = El(DomTag.Div, classes.colRight);
+    const valBlock = El(DomTag.Div, classes.block);
+    valBlock.append(El(DomTag.Div, classes.panelTitle, textOf(iKeys.validationTitle)));
     const issues = BackdropStudioValidationIssues();
-    const valList = El(tags.div, classes.validationList);
+    const valList = El(DomTag.Div, classes.validationList);
     if (!issues.length)
     {
-        valList.append(El(tags.span, classes.badgeGood, textOf(iKeys.validationClean)));
+        valList.append(El(DomTag.Span, classes.badgeGood, textOf(iKeys.validationClean)));
     }
     else
     {
@@ -921,13 +926,13 @@ function buildRightColumn(layer)
                 layer: issue.layerId || strings.empty,
                 count: issue.count ?? ZERO,
             });
-            valList.append(El(tags.span, classes.badgeWarn, msg));
+            valList.append(El(DomTag.Span, classes.badgeWarn, msg));
         }
     }
     valBlock.append(valList);
 
-    const linksBlock = El(tags.div, classes.block);
-    const linkRow = El(tags.div, classes.pills);
+    const linksBlock = El(DomTag.Div, classes.block);
+    const linkRow = El(DomTag.Div, classes.pills);
     linkRow.append(
         btn(textOf(iKeys.openOverrides), classes.btn, () => OpenCodeLocation({ file: codeFiles.overrides })),
         btn(textOf(iKeys.openRules), classes.btn, () => OpenCodeLocation({ file: codeFiles.rules })),
@@ -935,12 +940,12 @@ function buildRightColumn(layer)
         btn(textOf(iKeys.openEnvironments), classes.btn, () => OpenCodeLocation({ file: codeFiles.environments })),
         btn(textOf(iKeys.openSeats), classes.btn, () => OpenCodeLocation({ file: codeFiles.seats })),
     );
-    linksBlock.append(El(tags.div, classes.panelTitle, textOf(iKeys.sourceLinksTitle)), linkRow);
-    const jsonBlock = El(tags.div, classes.block);
+    linksBlock.append(El(DomTag.Div, classes.panelTitle, textOf(iKeys.sourceLinksTitle)), linkRow);
+    const jsonBlock = El(DomTag.Div, classes.block);
     jsonBlock.append(
-        El(tags.div, classes.panelTitle, textOf(iKeys.liveJsonTitle)),
+        El(DomTag.Div, classes.panelTitle, textOf(iKeys.liveJsonTitle)),
         El(
-            tags.pre,
+            DomTag.Pre,
             classes.jsonPre,
             JSON.stringify(CurrentBackdropOverrideTable(), null, limits.jsonIndent),
         ),
@@ -951,8 +956,8 @@ function buildRightColumn(layer)
 
 function wireKeyboardShortcuts(root, state, selectedLayer)
 {
-    root.setAttribute(attributes.tabIndex, strings.zeroTabIndex);
-    root.addEventListener(events.keyDown, (event) =>
+    root.setAttribute(DomAttr.tabIndex, strings.zeroTabIndex);
+    root.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (shortcuts.ignoreTags.includes(event.target?.tagName))
         {
@@ -1036,8 +1041,8 @@ function redraw()
     {
         return;
     }
-    const root = El(tags.div, classes.root);
-    const workspace = El(tags.div, classes.workspace);
+    const root = El(DomTag.Div, classes.root);
+    const workspace = El(DomTag.Div, classes.workspace);
     workspace.append(
         buildLeftColumn(state, scene, layer),
         buildCenterColumn(state, scene, layer),
