@@ -4,12 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import config from '../tools/mechanics/readmeCountsConfig.json' with { type: 'json' };
 import fixture from './fixtures/mechanics-readme-counts.json' with { type: 'json' };
 import {
+    CheckReadme,
     CountByPortability,
     RenderCountsSentence,
     ReplaceCountsBlock,
@@ -37,6 +39,20 @@ function wrapInMarkers(body, lineBreak)
     ].join(lineBreak);
 }
 
+function makeStaleRepo()
+{
+    const root = mkdtempSync(join(tmpdir(), fixture.tempPrefix));
+    const readmePath = resolve(root, config.readmePath);
+    mkdirSync(dirname(readmePath), { recursive: true });
+    copyFileSync(resolve(ROOT, config.indexPath), resolve(root, config.indexPath));
+    writeFileSync(
+        readmePath,
+        wrapInMarkers(fixture.staleBody, config.lineBreak),
+        config.encoding,
+    );
+    return root;
+}
+
 function sumOf(counts)
 {
     return Object.values(counts).reduce((total, count) =>
@@ -45,7 +61,7 @@ function sumOf(counts)
     }, 0);
 }
 
-test('counts every mechanic once, by portability', () =>
+test(fixture.name.countsEveryMechanic, () =>
 {
     const index = readJson(config.indexPath);
     const counts = CountByPortability(index);
@@ -54,7 +70,7 @@ test('counts every mechanic once, by portability', () =>
     assert.deepEqual(Object.keys(counts), config.portabilityOrder);
 });
 
-test('an unknown portability is an error, not a silent drop', () =>
+test(fixture.name.unknownPortability, () =>
 {
     const index = {
         mechanics: [
@@ -70,7 +86,7 @@ test('an unknown portability is an error, not a silent drop', () =>
     });
 });
 
-test('the sentence names the total and each portability in order', () =>
+test(fixture.name.sentenceOrder, () =>
 {
     const counts = Object.fromEntries(config.portabilityOrder.map((portability, position) =>
     {
@@ -93,7 +109,7 @@ test('the sentence names the total and each portability in order', () =>
     );
 });
 
-test('only the text between the markers is replaced, keeping the line break', () =>
+test(fixture.name.replacesBlock, () =>
 {
     for (const lineBreak of [config.lineBreak, config.windowsLineBreak])
     {
@@ -106,7 +122,7 @@ test('only the text between the markers is replaced, keeping the line break', ()
     }
 });
 
-test('a README without markers is an error', () =>
+test(fixture.name.missingMarkers, () =>
 {
     assert.throws(() =>
     {
@@ -114,7 +130,7 @@ test('a README without markers is an error', () =>
     });
 });
 
-test('--check passes on the committed README', () =>
+test(fixture.name.checkPasses, () =>
 {
     const output = execFileSync(
         process.execPath,
@@ -129,4 +145,24 @@ test('--check passes on the committed README', () =>
     );
 
     assert.ok(output.includes(fixture.checkPasses));
+});
+
+test(fixture.name.checkDrift, () =>
+{
+    const root = makeStaleRepo();
+    try
+    {
+        const result = CheckReadme(root);
+        const readme = readFileSync(resolve(root, config.readmePath), config.encoding);
+
+        assert.equal(result.ok, false);
+        assert.equal(readme, wrapInMarkers(fixture.staleBody, config.lineBreak));
+    }
+    finally
+    {
+        rmSync(root, {
+            recursive: true,
+            force: true,
+        });
+    }
 });

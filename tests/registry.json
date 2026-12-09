@@ -15909,14 +15909,7 @@
       "category": "engine",
       "$note": "the generated counts block in the mechanics README.",
       "on": true,
-      "tests": {
-        "counts every mechanic once, by portability": true,
-        "an unknown portability is an error, not a silent drop": true,
-        "the sentence names the total and each portability in order": true,
-        "only the text between the markers is replaced, keeping the line break": true,
-        "a README without markers is an error": true,
-        "--check passes on the committed README": true
-      }
+      "tests": {}
     },
     "tests/mechanics-runtime-compatibility.test.mjs": {
       "category": "engine",

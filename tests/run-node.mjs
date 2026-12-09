@@ -651,26 +651,18 @@ if (CORE) {
     zoomExtra++;
   }
   // The counts sentence in engine/mechanics/README.md is generated from its index.json.
-  try
   {
-    const out = execFileSync(
-      process.execPath,
-      [
-        'tools/mechanics-readme-counts.mjs',
-        '--check',
-      ],
-      {
-        cwd: new URL('..', import.meta.url),
-        encoding: 'utf8',
-      },
-    );
-    console.log(`PASS  ${out.trim()} (mechanics-readme-counts --check)`);
-    zoomPassed++;
-  }
-  catch (error)
-  {
-    console.log(`FAIL  ${String(error.stdout || error.message).trim()}`);
-    zoomExtra++;
+    const { CheckReadme } = await import('../tools/mechanics/readmeCounts.js');
+    const result = CheckReadme();
+    console.log(result.line);
+    if (result.ok)
+    {
+      zoomPassed++;
+    }
+    else
+    {
+      zoomExtra++;
+    }
   }
   // tests/registry.json switches must each name a real test; a lost switch would turn a test on.
   try {

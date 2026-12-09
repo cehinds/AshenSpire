@@ -1,15 +1,13 @@
 // tools/mechanics/readmeCounts.js - count mechanics by portability and write the README block.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import config from './readmeCountsConfig.json' with { type: 'json' };
 
-function fillTemplate(template, values)
-{
-    return Object.entries(values).reduce((text, [key, value]) =>
-    {
-        return text.replaceAll(`{${key}}`, String(value));
-    }, template);
-}
+const ROOT = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    ...config.repoRootFromModule,
+);
 
 function emptyCounts()
 {
@@ -32,7 +30,7 @@ function blockBounds(text)
     const end = text.indexOf(config.endMarker);
     if (start === -1 || end < start)
     {
-        throw new Error(fillTemplate(config.message.missingMarkers, {
+        throw new Error(FillTemplate(config.message.missingMarkers, {
             path: config.readmePath,
             start: config.startMarker,
             end: config.endMarker,
@@ -42,6 +40,21 @@ function blockBounds(text)
         bodyStart: start + config.startMarker.length,
         bodyEnd: end,
     };
+}
+
+/**
+ * Fill the {token} slots of a template.
+ * @param {string} template Text with {token} slots.
+ * @param {Record<string, string | number>} values Values keyed by token name.
+ * @returns {string} The filled text.
+ */
+export function FillTemplate(template, values)
+{
+    return Object.entries(values).reduce((text, [key, value]) =>
+    {
+        const token = config.tokenOpen + key + config.tokenClose;
+        return text.replaceAll(token, String(value));
+    }, template);
 }
 
 /**
@@ -56,7 +69,7 @@ export function CountByPortability(index)
     {
         if (!(mechanic.portability in counts))
         {
-            throw new Error(fillTemplate(config.message.unknownPortability, {
+            throw new Error(FillTemplate(config.message.unknownPortability, {
                 path: config.indexPath,
                 portability: mechanic.portability,
             }));
@@ -75,7 +88,7 @@ export function RenderCountsSentence(counts)
 {
     const parts = config.portabilityOrder.map((portability) =>
     {
-        return fillTemplate(config.part, {
+        return FillTemplate(config.part, {
             count: counts[portability],
             portability,
         });
@@ -84,7 +97,7 @@ export function RenderCountsSentence(counts)
     {
         return sum + count;
     }, 0);
-    return fillTemplate(config.sentence, {
+    return FillTemplate(config.sentence, {
         total,
         parts: parts.join(config.partSeparator),
     });
@@ -113,16 +126,50 @@ export function ReplaceCountsBlock(text, body)
  * @param {string} root Repository root.
  * @returns {{ current: string, wanted: string, sentence: string }} Both texts and the sentence.
  */
-export function PlanReadme(root)
+export function PlanReadme(root = ROOT)
 {
-    const index = JSON.parse(readFileSync(resolve(root, config.indexPath), config.encoding));
+    const indexText = readFileSync(resolve(root, config.indexPath), config.encoding);
     const current = readFileSync(resolve(root, config.readmePath), config.encoding);
-    const sentence = RenderCountsSentence(CountByPortability(index));
+    const sentence = RenderCountsSentence(CountByPortability(JSON.parse(indexText)));
     return {
         current,
         wanted: ReplaceCountsBlock(current, sentence),
         sentence,
     };
+}
+
+/**
+ * Compare the README block with the index without writing anything.
+ * @param {string} root Repository root.
+ * @returns {{ ok: boolean, line: string }} The verdict and its PASS or FAIL line.
+ */
+export function CheckReadme(root = ROOT)
+{
+    try
+    {
+        const plan = PlanReadme(root);
+        const ok = plan.current === plan.wanted;
+        const template = ok
+            ? config.message.current
+            : config.message.drift;
+        return {
+            ok,
+            line: FillTemplate(template, {
+                path: config.readmePath,
+                sentence: plan.sentence,
+            }),
+        };
+    }
+    catch (error)
+    {
+        return {
+            ok: false,
+            line: FillTemplate(config.message.error, {
+                path: config.readmePath,
+                reason: error.message,
+            }),
+        };
+    }
 }
 
 /**
@@ -139,15 +186,4 @@ export function WriteReadme(root, text)
         text,
         config.encoding,
     );
-}
-
-/**
- * Fill a message template from the config.
- * @param {string} key Key under config.message.
- * @param {Record<string, string>} values Values for the template tokens.
- * @returns {string} The message.
- */
-export function Message(key, values)
-{
-    return fillTemplate(config.message[key], values);
 }
