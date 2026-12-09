@@ -1,21 +1,5 @@
 {
-  "$note": "DOM tags, events, ARIA attributes, roles and trigger selector template read by studio/paneActionStrip.js.",
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button"
-  },
-  "events": {
-    "click": "click",
-    "pointerdown": "pointerdown",
-    "keydown": "keydown"
-  },
-  "attributes": {
-    "role": "role",
-    "label": "aria-label",
-    "popup": "aria-haspopup",
-    "expanded": "aria-expanded"
-  },
+  "$note": "Roles, flags and trigger selector template read by studio/paneActionStrip.js.",
   "roles": {
     "toolbar": "toolbar",
     "menu": "menu",
@@ -26,7 +10,6 @@
     "on": "true",
     "off": "false"
   },
-  "buttonType": "button",
   "menuKind": "menu",
   "triggerSelectorTemplate": "[id=\"{triggerId}\"]"
 }

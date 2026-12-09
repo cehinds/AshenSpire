@@ -1,6 +1,7 @@
 import { StudioText } from './studioText.js';
 import { EmitStudioEvent, StudioEventNames } from './studio/studioEvents.js';
 import { StorageKeys } from './studio/kit/storage.js';
+import { DomEvent } from './studio/kit/dom.js';
 
 // Gallery density changes tile widths, never the page or inspector transform.
 export const DEFAULT_GALLERY_SIZE = 185;
@@ -184,9 +185,9 @@ export function initGalleryZoom(
             slider.min = String(MIN_GALLERY_SIZE);
             slider.max = String(MAX_GALLERY_SIZE);
             slider.step = '1';
-            slider.addEventListener('input', () => apply(kind, slider.value));
+            slider.addEventListener(DomEvent.Input, () => apply(kind, slider.value));
         }
-        reset?.addEventListener('click', () => apply(kind, DEFAULT_GALLERY_SIZE));
+        reset?.addEventListener(DomEvent.Click, () => apply(kind, DEFAULT_GALLERY_SIZE));
         grid?.addEventListener('wheel', event =>
         {
             if (!event.ctrlKey && !event.metaKey || event.defaultPrevented)

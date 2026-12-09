@@ -12,8 +12,9 @@ import {
 } from './panelsSectionsModel.js';
 import { GetPanels } from './panelsStore.js';
 import { PaneTitle } from './panelsTitles.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 
-const { classes, events, textPrefix, textKeys } = sections;
+const { classes, textPrefix, textKeys } = sections;
 const NO_HEIGHT = '';
 
 function measure(node)
@@ -50,7 +51,7 @@ function dragEnd(context, move)
     const { id, node, handle } = context;
     return () =>
     {
-        document.removeEventListener(events.pointerMove, move);
+        document.removeEventListener(DomEvent.PointerMove, move);
         document.body.classList.remove(classes.dragActive);
         handle.classList.remove(classes.snapped);
         SectionsChanged();
@@ -74,22 +75,22 @@ function startResize(event, handle, id, node)
     };
     const move = dragMove(context);
     document.body.classList.add(classes.dragActive);
-    document.addEventListener(events.pointerMove, move);
-    document.addEventListener(events.pointerUp, dragEnd(context, move), { once: true });
+    document.addEventListener(DomEvent.PointerMove, move);
+    document.addEventListener(DomEvent.PointerUp, dragEnd(context, move), { once: true });
 }
 
 /** The sizing line for a card section's node; options.onFit runs after a double-click fit. */
 export function SectionSplitter(id, node, options = {})
 {
-    const handle = El(sections.tags.div, classes.splitter);
+    const handle = El(DomTag.Div, classes.splitter);
     const pane = PaneTitle(GetPanels(), id);
     handle.title = StudioText(textPrefix + textKeys.sizeTip, { pane });
-    handle.addEventListener(events.doubleClick, () =>
+    handle.addEventListener(DomEvent.DoubleClick, () =>
     {
         ClearSectionHeight(id);
         SectionsChanged();
         options.onFit?.();
     });
-    handle.addEventListener(events.pointerDown, (event) => startResize(event, handle, id, node));
+    handle.addEventListener(DomEvent.PointerDown, (event) => startResize(event, handle, id, node));
     return handle;
 }

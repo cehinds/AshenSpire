@@ -3,7 +3,12 @@
 import config from './characterConfig.json' with { type: 'json' };
 import spriteMap from './characterSpriteMap.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PatchCharacter } from './characterModel.js';
@@ -24,10 +29,7 @@ import {
 const {
     numbers: ciNums,
     flags: ciFlags,
-    tags,
-    inputTypes,
     attributes,
-    events,
     classes,
     glyphs,
     playbackPaces,
@@ -73,7 +75,7 @@ function sourceBadgeNode(sourceKind)
         : (sourceKind === sourceKinds.inherited
             ? spKeys.inheritedBadge
             : spKeys.missingSprite);
-    const badge = El(tags.span, classes.sourceBadge, TextOf(key));
+    const badge = El(DomTag.Span, classes.sourceBadge, TextOf(key));
     badge.classList.toggle(classes.sourceInherited, sourceKind === sourceKinds.inherited);
     badge.classList.toggle(classes.sourceOverride, sourceKind === sourceKinds.override);
     return badge;
@@ -86,22 +88,22 @@ function spriteSrcOf(frame)
 
 function buildTimingInputs(character, trigger)
 {
-    const row = El(tags.div, classes.fieldGrid);
+    const row = El(DomTag.Div, classes.fieldGrid);
     const makeNum = (labelText, value, onChange) =>
     {
-        const wrap = El(tags.div, classes.field);
-        const input = El(tags.input, classes.input);
-        input.type = inputTypes.number;
+        const wrap = El(DomTag.Div, classes.field);
+        const input = El(DomTag.Input, classes.input);
+        input.type = InputType.number;
         input.step = String(defaults.timingStep);
         input.min = String(defaults.timingMin);
         input.max = String(defaults.timingMax);
         input.value = String(value);
-        input.setAttribute(attributes.ariaLabel, labelText);
+        input.setAttribute(DomAttr.ariaLabel, labelText);
         input.addEventListener(DomEvent.Change, () =>
         {
             onChange(Number(input.value) || defaults.tempo);
         });
-        wrap.append(El(tags.label, classes.fieldLabel, labelText), input);
+        wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), input);
         return wrap;
     };
     row.append(
@@ -140,26 +142,26 @@ function buildFrameStrip(
     onPickIndex,
 )
 {
-    const strip = El(tags.div, classes.spriteStrip);
+    const strip = El(DomTag.Div, classes.spriteStrip);
     const frames = trigger.frames ?? [];
     frames.forEach((frame, index) =>
     {
-        const card = El(tags.div, classes.frameCard);
+        const card = El(DomTag.Div, classes.frameCard);
         card.classList.toggle(classes.frameActive, index === activeIndex);
         card.classList.toggle(classes.frameContact, Boolean(frame.isContact));
-        const img = El(tags.img, classes.frameImg);
+        const img = El(DomTag.Image, classes.frameImg);
         img.src = spriteSrcOf(frame);
         img.alt = String(index + ciNums.one);
-        const fallback = El(tags.span, classes.muted, String(index + ciNums.one));
+        const fallback = El(DomTag.Span, classes.muted, String(index + ciNums.one));
         fallback.hidden = ciFlags.yes;
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = ciFlags.yes;
             fallback.hidden = ciFlags.no;
         });
-        const meta = El(tags.div, classes.frameMeta);
-        const weightInput = El(tags.input, classes.frameWeight);
-        weightInput.type = inputTypes.number;
+        const meta = El(DomTag.Div, classes.frameMeta);
+        const weightInput = El(DomTag.Input, classes.frameWeight);
+        weightInput.type = InputType.number;
         weightInput.min = String(defaults.frameWeightMin);
         weightInput.max = String(defaults.frameWeightMax);
         weightInput.step = String(defaults.frameWeightStep);
@@ -184,9 +186,9 @@ function buildFrameStrip(
         meta.append(weightInput);
         if (frame.isContact)
         {
-            meta.append(El(tags.span, classes.slotBadge, TextOf(spKeys.contactBadge)));
+            meta.append(El(DomTag.Span, classes.slotBadge, TextOf(spKeys.contactBadge)));
         }
-        const tools = El(tags.div, classes.frameTools);
+        const tools = El(DomTag.Div, classes.frameTools);
         tools.append(
             ActionButton(
                 frame.isContact ? glyphs.starFilled : glyphs.starEmpty,
@@ -267,7 +269,7 @@ function buildFrameStrip(
 
 function buildSpeedButtons(onSpeedChanged)
 {
-    const group = El(tags.div, classes.speedGroup);
+    const group = El(DomTag.Div, classes.speedGroup);
     for (const speed of config.playbackSpeeds)
     {
         const btn = ActionButton(
@@ -291,18 +293,18 @@ function buildSpeedButtons(onSpeedChanged)
 
 function buildAnimationPlayer(character, trigger)
 {
-    const stage = El(tags.div, classes.spriteStage);
+    const stage = El(DomTag.Div, classes.spriteStage);
     stage.dataset[attributes.triggerData] = trigger.key;
     const frames = trigger.frames ?? [];
     let frameIndex = ciNums.zero;
     let playing = ciFlags.no;
-    const previewWrap = El(tags.div, classes.spritePreviewWrap);
+    const previewWrap = El(DomTag.Div, classes.spritePreviewWrap);
     const canvasStage = CreateAnimationCanvasStage();
-    const overlay = El(tags.div, classes.anchorOverlay);
-    const hLine = El(tags.div, classes.anchorLineH);
+    const overlay = El(DomTag.Div, classes.anchorOverlay);
+    const hLine = El(DomTag.Div, classes.anchorLineH);
     hLine.style.top = defaults.anchorMidPct;
-    const vLine = El(tags.div, classes.anchorLineV);
-    const footLine = El(tags.div, classes.anchorFoot);
+    const vLine = El(DomTag.Div, classes.anchorLineV);
+    const footLine = El(DomTag.Div, classes.anchorFoot);
     const footPx = Number(character.presentation?.footAnchor) || defaults.footAnchor;
     const scaleVal = Number(character.presentation?.spriteScale) || defaults.spriteScale;
     const footBottomPx = Math.max(
@@ -311,7 +313,7 @@ function buildAnimationPlayer(character, trigger)
     );
     footLine.style.bottom = `${footBottomPx}px`;
     const anchorBadge = El(
-        tags.span,
+        DomTag.Span,
         classes.anchorBadge,
         TextOf(spKeys.anchorBadge, { scale: scaleVal, foot: footPx }),
     );
@@ -323,12 +325,12 @@ function buildAnimationPlayer(character, trigger)
     );
     overlay.hidden = !showAnchorOverlay;
     previewWrap.append(canvasStage.canvas, overlay);
-    const readout = El(tags.span, classes.muted, strings.empty);
-    const scrubber = El(tags.input, classes.input);
-    scrubber.type = inputTypes.range;
+    const readout = El(DomTag.Span, classes.muted, strings.empty);
+    const scrubber = El(DomTag.Input, classes.input);
+    scrubber.type = InputType.range;
     scrubber.min = strings.zeroText;
     scrubber.max = String(Math.max(ciNums.zero, frames.length - ciNums.one));
-    const stripHost = El(tags.div, strings.empty);
+    const stripHost = El(DomTag.Div, strings.empty);
     const syncFrame = () =>
     {
         const frame = frames[frameIndex];
@@ -437,12 +439,12 @@ function buildAnimationPlayer(character, trigger)
         classes.ctlBtn,
         () => OpenCodeLocation(trigger.codeRef, character.id),
     );
-    const paceSelect = El(tags.select, classes.select);
+    const paceSelect = El(DomTag.Select, classes.select);
     paceSelect.style.width = strings.autoWidth;
-    paceSelect.setAttribute(attributes.ariaLabel, TextOf(spKeys.playbackPaceLabel));
+    paceSelect.setAttribute(DomAttr.ariaLabel, TextOf(spKeys.playbackPaceLabel));
     for (const preset of playbackPaces)
     {
-        const opt = El(tags.option, strings.empty, preset.label);
+        const opt = El(DomTag.Option, strings.empty, preset.label);
         opt.value = String(preset.mult);
         opt.selected = preset.mult === playbackPace;
         paceSelect.append(opt);
@@ -476,7 +478,7 @@ function buildAnimationPlayer(character, trigger)
             });
         });
     }, TextOf(spKeys.addFrameTip));
-    const transport = El(tags.div, classes.transportBar);
+    const transport = El(DomTag.Div, classes.transportBar);
     transport.append(
         prevBtn,
         playBtn,
@@ -491,7 +493,7 @@ function buildAnimationPlayer(character, trigger)
         scrubber,
         readout,
     );
-    const spriteMetaBar = El(tags.div, classes.spriteMetaBar);
+    const spriteMetaBar = El(DomTag.Div, classes.spriteMetaBar);
     spriteMetaBar.append(
         sourceBadgeNode(trigger.sourceKind),
         anchorBtn,
@@ -513,7 +515,7 @@ function buildAnimationPlayer(character, trigger)
             WorkspaceToast(TextOf(spKeys.spriteReset, { label: trigger.key }), null);
         }, TextOf(spKeys.resetOverride)));
     }
-    const controls = El(tags.div, classes.spriteBars);
+    const controls = El(DomTag.Div, classes.spriteBars);
     controls.append(transport, spriteMetaBar);
     BindImageDropzone(previewWrap, async ({ dataUrl, name }) =>
     {
@@ -563,10 +565,10 @@ function buildAnimationPlayer(character, trigger)
 
 function buildTriggersBlock(character, resolvedTriggers)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(spKeys.triggersTitle)));
-    const tabs = El(tags.div, classes.spriteTabs);
-    const playerHost = El(tags.div, strings.empty);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(spKeys.triggersTitle)));
+    const tabs = El(DomTag.Div, classes.spriteTabs);
+    const playerHost = El(DomTag.Div, strings.empty);
     let currentKey = activeTriggerByCharacter.get(character.id)
         || resolvedTriggers[ciNums.zero]?.key;
     const renderTrigger = () =>
@@ -612,19 +614,19 @@ function buildSpriteTile({
     onReset,
 })
 {
-    const tile = El(tags.div, classes.spriteTile);
+    const tile = El(DomTag.Div, classes.spriteTile);
     tile.dataset[dataAttr] = dataVal;
-    const head = El(tags.div, classes.spriteTileHead);
-    head.append(El(tags.span, classes.slotName, label), sourceBadgeNode(entry.sourceKind));
+    const head = El(DomTag.Div, classes.spriteTileHead);
+    head.append(El(DomTag.Span, classes.slotName, label), sourceBadgeNode(entry.sourceKind));
     const src = spriteSrcOf(entry);
-    const box = El(tags.div, classes.spriteTileImg);
-    const missing = El(tags.span, classes.portraitMissing, TextOf(spKeys.dropSprite));
+    const box = El(DomTag.Div, classes.spriteTileImg);
+    const missing = El(DomTag.Span, classes.portraitMissing, TextOf(spKeys.dropSprite));
     if (src)
     {
-        const img = El(tags.img, strings.empty);
+        const img = El(DomTag.Image, strings.empty);
         img.src = src;
         img.alt = label;
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = ciFlags.yes;
             missing.hidden = ciFlags.no;
@@ -634,7 +636,7 @@ function buildSpriteTile({
     }
     box.append(missing);
     BindImageDropzone(box, onAssign);
-    const actions = El(tags.div, classes.spriteTileActions);
+    const actions = El(DomTag.Div, classes.spriteTileActions);
     actions.append(
         ActionButton(
             glyphs.art,
@@ -678,9 +680,9 @@ function buildSpriteGridBlock(
     bucketKey,
 )
 {
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(titleKey)));
-    const grid = El(tags.div, classes.spriteGrid);
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(titleKey)));
+    const grid = El(DomTag.Div, classes.spriteGrid);
     for (const entry of entries)
     {
         const label = TextOf([prefixKey, entry.key].join(separators.dot));
@@ -727,8 +729,8 @@ function buildSpriteGridBlock(
 
 function buildDefeatedBlock(character, defeated)
 {
-    const wrap = El(tags.div, classes.statGroup);
-    wrap.append(El(tags.div, classes.fieldLabel, TextOf(spKeys.defeatedTitle)));
+    const wrap = El(DomTag.Div, classes.statGroup);
+    wrap.append(El(DomTag.Div, classes.fieldLabel, TextOf(spKeys.defeatedTitle)));
     const label = TextOf(spKeys.defeatedTitle);
     const tile = buildSpriteTile({
         label,
@@ -766,14 +768,14 @@ function buildDefeatedBlock(character, defeated)
             WorkspaceToast(TextOf(spKeys.spriteReset, { label }), null);
         },
     });
-    const nums = El(tags.div, classes.fieldGrid);
+    const nums = El(DomTag.Div, classes.fieldGrid);
     const makeNum = (labelKey, value, apply) =>
     {
-        const field = El(tags.div, classes.field);
-        const input = El(tags.input, classes.input);
-        input.type = inputTypes.number;
+        const field = El(DomTag.Div, classes.field);
+        const input = El(DomTag.Input, classes.input);
+        input.type = InputType.number;
         input.value = String(value);
-        input.setAttribute(attributes.ariaLabel, TextOf(labelKey));
+        input.setAttribute(DomAttr.ariaLabel, TextOf(labelKey));
         input.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (d) =>
         {
             d.sprites.defeated = {
@@ -781,7 +783,7 @@ function buildDefeatedBlock(character, defeated)
                 ...apply(Number(input.value) || ciNums.zero),
             };
         }));
-        field.append(El(tags.label, classes.fieldLabel, TextOf(labelKey)), input);
+        field.append(El(DomTag.Label, classes.fieldLabel, TextOf(labelKey)), input);
         return field;
     };
     nums.append(

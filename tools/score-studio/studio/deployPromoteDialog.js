@@ -20,12 +20,14 @@ import {
     RenderNote,
     ShowDialog,
 } from '../dialogKit.js';
+import {
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
     classes: Classes,
     fields: Fields,
-    tags: Tags,
-    types: Types,
 } = promoteConfig;
 const PromoteWords = Words.promote;
 
@@ -33,11 +35,11 @@ function renderEntries(list)
 {
     return Render(
         {
-            tag: Tags.entries,
+            tag: DomTag.UnorderedList,
             className: Classes.entries,
         },
         list.entries.map(entry => Render({
-            tag: Tags.entry,
+            tag: DomTag.ListItem,
             textContent: EntryName(list.kind, entry),
         })),
     );
@@ -46,30 +48,30 @@ function renderEntries(list)
 function renderSummary(list, routeTable)
 {
     const check = Render({
-        tag: Tags.input,
-        type: Types.checkbox,
+        tag: DomTag.Input,
+        type: InputType.checkbox,
         name: Fields.list,
         value: list.id,
         checked: true,
     });
     return Render(
         {
-            tag: Tags.summary,
+            tag: DomTag.Summary,
             className: Classes.summary,
         },
         [
             check,
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 textContent: list.name,
             }),
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 className: Classes.meta,
                 textContent: DeployPluralText(PromoteWords.entries, list.entries.length),
             }),
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 className: Classes.meta,
                 textContent: TargetPath(list.kind, routeTable),
             }),
@@ -81,7 +83,7 @@ function renderRow(list, routeTable)
 {
     return Render(
         {
-            tag: Tags.row,
+            tag: DomTag.Details,
             className: Classes.row,
         },
         [

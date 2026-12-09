@@ -4,6 +4,7 @@ import { El, Option } from '../dom.js';
 import { FormatFieldInput, GetFieldValue } from '../fieldPaths.js';
 import { FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
+import { DomTag } from '../../studio/kit/dom.js';
 
 const EMPTY_VALUE = '';
 
@@ -31,7 +32,7 @@ export class SelectRenderer extends FieldRenderer
             ...choices.map((choice) => Option(this.ChoiceText(field, choice, labels), choice)),
         ];
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.classes.control,
                 on: {

@@ -9,12 +9,15 @@ import {
 } from '../../../src/dev/fightSetup.js';
 import { ContentEditorStore } from '../contentEditor/contentEditor.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+} from './kit/dom.js';
 import { RefreshKnownSetups } from './fightSetupStore.js';
 import { OpenGameRules } from './gameRulesHost.js';
 import { WorkspaceToast } from './workspace/kit/toast.js';
 
-const { words: wordKeys, problemJoin, textRoot, tags } = studioConfig;
+const { words: wordKeys, problemJoin, textRoot } = studioConfig;
 const NO_ACTION = null;
 
 function words(key, tokens)
@@ -80,7 +83,7 @@ async function downloadSetups()
 {
     const setups = await openSetups();
     const text = JSON.stringify(FightSetupsDocument(setups), null, transferConfig.indent);
-    const link = document.createElement(tags.link);
+    const link = document.createElement(DomTag.Anchor);
     link.href = URL.createObjectURL(new Blob([text], { type: transferConfig.mime }));
     link.download = transferConfig.fileName;
     link.click();

@@ -19,11 +19,11 @@ import { MoveTo } from './panelsModelMove.js';
 import { Ids } from './panelsShared.js';
 import { GetPanels, MutatePanels } from './panelsStore.js';
 import { EntryTitle } from './panelsTitles.js';
+import { DomEvent, KeyName } from '../../kit/dom.js';
 
 const {
     classes,
     selectors,
-    events,
     ids,
     primaryButton,
 } = dragConfig;
@@ -150,9 +150,9 @@ export function StartPanelDrag(id, event, sourceElement)
     };
     const onUp = () =>
     {
-        document.removeEventListener(events.pointerMove, onMove);
-        document.removeEventListener(events.pointerUp, onUp);
-        document.removeEventListener(events.keyDown, onCancel);
+        document.removeEventListener(DomEvent.PointerMove, onMove);
+        document.removeEventListener(DomEvent.PointerUp, onUp);
+        document.removeEventListener(DomEvent.KeyDown, onCancel);
         SetTabDragging(false);
         if (session.active)
         {
@@ -161,16 +161,16 @@ export function StartPanelDrag(id, event, sourceElement)
     };
     const onCancel = (keyEvent) =>
     {
-        if (keyEvent.key !== events.escape)
+        if (keyEvent.key !== KeyName.Escape)
         {
             return;
         }
         session.target = null;
         onUp();
     };
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp);
-    document.addEventListener(events.keyDown, onCancel);
+    document.addEventListener(DomEvent.PointerMove, onMove);
+    document.addEventListener(DomEvent.PointerUp, onUp);
+    document.addEventListener(DomEvent.KeyDown, onCancel);
 }
 
 function finishDrag(session)
@@ -186,7 +186,7 @@ function finishDrag(session)
 
 function bindDrag(element, id)
 {
-    element.addEventListener(events.pointerDown, (event) => StartPanelDrag(id, event));
+    element.addEventListener(DomEvent.PointerDown, (event) => StartPanelDrag(id, event));
 }
 
 function drawNodeHead(nodeElement, nodeId, headElement)
@@ -214,7 +214,7 @@ function drawDockBar(zoneElement, zone)
     }
     const dockName = StudioText(`${DOCK_TEXT_PREFIX}${zone}`);
     bar.title = StudioText(`${TEXT_PREFIX}dockBarDrag`, { dock: dockName.toLowerCase() });
-    bar.addEventListener(events.pointerDown, (event) =>
+    bar.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (!event.target.closest(selectors.button))
         {

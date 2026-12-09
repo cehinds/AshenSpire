@@ -5,7 +5,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ItemUndoEntry } from './itemUndo.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu, MarkFocusKey } from '../kit/menu.js';
 import { MenuButton } from '../kit/components.js';
@@ -34,7 +34,7 @@ import {
 } from './sectionTools.js';
 import { AccentStyle, AppendToLabel } from './toolButton.js';
 
-const { classes, tags, glyphs, sectionMenu, sections } = inspector;
+const { classes, glyphs, sectionMenu, sections } = inspector;
 const SECTION_TEXT = 'workspaceInspector.section';
 const SEPARATOR_ENTRY = '-';
 const SELECT_ROW = 'select';
@@ -211,7 +211,7 @@ async function editSettings(sectionId)
 
 function pencilButton(sectionId, card)
 {
-    const pencil = El(tags.button, classes.sectionPencil, glyphs.pencil);
+    const pencil = El(DomTag.Button, classes.sectionPencil, glyphs.pencil);
     pencil.title = sectionText('pencilTip', { name: titleOf(sectionId) });
     const onLayout = sections[sectionId]
         ? () => editSettings(sectionId)
@@ -227,7 +227,7 @@ function pencilButton(sectionId, card)
 
 function codeButton(sectionId, card)
 {
-    const button = El(tags.button, classes.sectionCode, glyphs.code);
+    const button = El(DomTag.Button, classes.sectionCode, glyphs.code);
     button.title = sectionText('codeTip', { name: titleOf(sectionId) });
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -243,7 +243,7 @@ export function DecorateItemLabel(label, sectionId, leading = [])
 {
     AppendToLabel(
         label,
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.grow),
         ...leading.map((node) => operableLead(node, sectionId)),
         moreButton(sectionId, null),
     );
@@ -256,7 +256,7 @@ export function DecorateItemLabel(label, sectionId, leading = [])
 export function DecorateSectionLabel(label, sectionId, card, leading = [])
 {
     const chrome = [
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.grow),
         ...leading.map((node) => operableLead(node, sectionId)),
     ];
     if (card && sectionMenu.withTools.includes(sectionId))

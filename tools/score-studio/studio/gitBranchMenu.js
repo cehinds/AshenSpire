@@ -25,6 +25,10 @@ import {
     RenderMenuSeparator,
 } from './kit/vsMenuParts.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { SetCurrentBranch } from './git/branchState.js';
 import {
     EmitStudioEvent,
@@ -34,7 +38,6 @@ import {
 const {
     classes: Classes,
     ids: Ids,
-    tags: Tags,
     values: Values,
 } = topbarConfig;
 
@@ -49,12 +52,12 @@ export class GitBranchMenu
         this.caret = this.#renderButton(Ids.branchCaret, Classes.caret);
         this.caret.textContent = DeployText(Words.topbar.caret);
         this.menu = Render({
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: menuConfig.classes.menu,
         });
         this.root = Render(
             {
-                tag: Tags.block,
+                tag: DomTag.Div,
                 className: Classes.split,
             },
             [
@@ -94,8 +97,8 @@ export class GitBranchMenu
     #renderButton(id, className)
     {
         return Render({
-            tag: Tags.button,
-            type: Values.buttonType,
+            tag: DomTag.Button,
+            type: InputType.button,
             id,
             className,
         });

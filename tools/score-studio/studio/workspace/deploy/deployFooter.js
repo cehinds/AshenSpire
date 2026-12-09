@@ -37,8 +37,9 @@ import {
     SyncDeployHead,
     SyncFilterCount,
 } from './deployTools.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { classes, tags, ids, paneId } = deployConfig;
+const { classes, ids, paneId } = deployConfig;
 let installed = false;
 
 function drawRows(listElement, summaryElement)
@@ -91,7 +92,7 @@ function keepNarrowClass(list)
 
 function buildList()
 {
-    const list = El(tags.div, classes.listNode);
+    const list = El(DomTag.Div, classes.listNode);
     list.id = ids.list;
     MakeDeployListReorderable(list, () => DeployRowInputs().deploy.lists.map(entry => entry.id));
     keepNarrowClass(list);
@@ -101,11 +102,11 @@ function buildList()
 /** Fills pane F's body: the tools row, the list and the footer with the summary line. */
 export function RenderDeployBody(body)
 {
-    const tools = El(tags.div, classes.tools);
+    const tools = El(DomTag.Div, classes.tools);
     RenderDeployTools(tools);
     const list = buildList();
-    const summary = El(tags.div, classes.summary);
-    const footer = El(tags.div, classes.footer);
+    const summary = El(DomTag.Div, classes.summary);
+    const footer = El(DomTag.Div, classes.footer);
     footer.append(summary);
     body.append(tools, list, footer);
     drawRows(list, summary);

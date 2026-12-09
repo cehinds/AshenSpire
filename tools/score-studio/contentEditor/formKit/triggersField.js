@@ -1,6 +1,7 @@
 // Structured event triggers field renderer reusing the card Triggers editor (triggersEditor.js).
 import { El } from '../dom.js';
 import { FieldRenderer } from '../fieldRenderer.js';
+import { DomTag } from '../../studio/kit/dom.js';
 
 const HOST_CLASS = 'ct-triggers rows ce-triggers-field';
 const INTERACTIVE_SELECTOR = 'input, select, textarea, button';
@@ -38,7 +39,7 @@ export class TriggersFieldRenderer extends FieldRenderer
         const draft = {
             triggers: Array.isArray(value) ? structuredClone(value) : [],
         };
-        const host = El('div', { className: HOST_CLASS });
+        const host = El(DomTag.Div, { className: HOST_CLASS });
         const emit = () =>
         {
             const list = Array.isArray(draft.triggers) ? draft.triggers : [];

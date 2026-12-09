@@ -5,11 +5,15 @@
 // in the capture phase so it takes a title before the game's tooltip service adopts it, which
 // would show a second, differently placed tip.
 import tooltip from '../config/tooltip.json' with { type: 'json' };
-import { KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    KeyName,
+} from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { PlaceBesideMenu, PlaceTip } from './tooltipPlace.js';
 
-const { attributes, selectors, classes, events } = tooltip;
+const { attributes, selectors, classes } = tooltip;
 const TOUCH_POINTER = 'touch';
 const NO_TEXT = '';
 const NO_OFFSET = 0;
@@ -90,7 +94,7 @@ function tipElement()
         return state.tipElement;
     }
     const element = El(tooltip.tag, classes.tip);
-    element.setAttribute(attributes.role, tooltip.role);
+    element.setAttribute(DomAttr.role, tooltip.role);
     element.style.maxWidth = Pixels(tooltip.maxWidthPx);
     document.body.append(element);
     state.tipElement = element;
@@ -243,13 +247,13 @@ export function InstallTooltip()
         return false;
     }
     state.installed = true;
-    window.addEventListener(events.pointerOver, onPointerOver, true);
-    window.addEventListener(events.focusIn, onFocusIn, true);
-    document.addEventListener(events.pointerOut, onPointerOut);
-    document.addEventListener(events.focusOut, endTip);
-    document.addEventListener(events.pointerDown, endTip, true);
-    document.addEventListener(events.scroll, endTip, true);
-    document.addEventListener(events.wheel, endTip, true);
-    document.addEventListener(events.keyDown, onKeyDown, true);
+    window.addEventListener(DomEvent.PointerOver, onPointerOver, true);
+    window.addEventListener(DomEvent.FocusIn, onFocusIn, true);
+    document.addEventListener(DomEvent.PointerOut, onPointerOut);
+    document.addEventListener(DomEvent.FocusOut, endTip);
+    document.addEventListener(DomEvent.PointerDown, endTip, true);
+    document.addEventListener(DomEvent.Scroll, endTip, true);
+    document.addEventListener(DomEvent.Wheel, endTip, true);
+    document.addEventListener(DomEvent.KeyDown, onKeyDown, true);
     return true;
 }

@@ -1,8 +1,11 @@
 // Reusable JSON-configurable floating hover tooltip for Score Studio modals and dropdowns.
 import defaultConfig from './hoverTooltip.json' with { type: 'json' };
+import {
+    DomEvent,
+    DomTag,
+} from './dom.js';
 
 const {
-    events: DomEvent,
     sides: Side,
     pixelUnit: PIXEL_UNIT,
 } = defaultConfig.dom;
@@ -12,10 +15,6 @@ function mergeConfig(overrides)
     return {
         ...defaultConfig,
         ...overrides,
-        tags: {
-            ...defaultConfig.tags,
-            ...overrides?.tags,
-        },
         classes: {
             ...defaultConfig.classes,
             ...overrides?.classes,
@@ -111,7 +110,7 @@ class HoverTooltip
         this.timerId = 0;
         this.node = makeNode(
             doc,
-            config.tags.block,
+            DomTag.Div,
             config.classes.root,
         );
         this.node.hidden = true;
@@ -148,21 +147,21 @@ class HoverTooltip
     buildChildren(content, parts)
     {
         const { doc, config } = this;
-        const { tags, classes } = config;
+        const { classes } = config;
         const children = [];
         if (config.showTitle && content.title)
         {
             children.push(makeNode(
                 doc,
-                tags.block,
+                DomTag.Div,
                 classes.title,
                 content.title,
             ));
         }
-        const meta = makeNode(doc, tags.block, classes.meta);
+        const meta = makeNode(doc, DomTag.Div, classes.meta);
         for (const part of parts)
         {
-            meta.append(makeNode(doc, tags.span, '', part));
+            meta.append(makeNode(doc, DomTag.Span, '', part));
         }
         children.push(meta);
         return children;
@@ -204,10 +203,10 @@ class HoverTooltip
     bind(element, getContent)
     {
         const scheduleFor = () => this.schedule(getContent(), element);
-        element.addEventListener(DomEvent.pointerEnter, scheduleFor);
-        element.addEventListener(DomEvent.pointerLeave, this.hide);
-        element.addEventListener(DomEvent.focus, scheduleFor);
-        element.addEventListener(DomEvent.blur, this.hide);
+        element.addEventListener(DomEvent.PointerEnter, scheduleFor);
+        element.addEventListener(DomEvent.PointerLeave, this.hide);
+        element.addEventListener(DomEvent.Focus, scheduleFor);
+        element.addEventListener(DomEvent.Blur, this.hide);
     }
 }
 

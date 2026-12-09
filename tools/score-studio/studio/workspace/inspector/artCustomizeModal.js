@@ -7,7 +7,11 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state as studioState } from '../../studioState.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { KitFrame } from '../kit/kitHost.js';
 import { CloseMenu } from '../kit/menu.js';
@@ -15,9 +19,9 @@ import { MountDesignStudio, OpenDesignStudio } from './designStudioSurface.js';
 import { ToastWithUndo } from './inspectorUi.js';
 import { StudioEdits } from './studioEdits.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { modal: artModal, inputTypes } = art;
+const { modal: artModal } = art;
 const { classes, glyphs, textKeys: Keys } = artStudio;
 
 let activeBackdrop = null;
@@ -30,8 +34,8 @@ function liveCardOf(cardId, fallback)
 
 function makeButton(className, label)
 {
-    const btn = El(tags.button, className, label);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, className, label);
+    btn.type = InputType.button;
     return btn;
 }
 
@@ -61,14 +65,14 @@ export function OpenArtCustomizeModal(card, initialLayerId = null)
         : structuredClone(card.art);
     const initialArtKey = JSON.stringify(initialArtSnapshot);
 
-    const backdrop = El(tags.div, artModal.backdropClass);
-    const box = El(tags.div, artModal.boxClass);
+    const backdrop = El(DomTag.Div, artModal.backdropClass);
+    const box = El(DomTag.Div, artModal.boxClass);
     box.setAttribute(kit.modal.roleAttribute, kit.modal.role);
 
-    const contentHost = El(tags.div, designCfg.classes.modalHost);
-    const footer = El(tags.div, artModal.footerClass);
-    const footerHint = El(tags.span, classes.footerHint, StudioText(Keys.footerHint));
-    const footerActions = El(tags.div, classes.footerActions);
+    const contentHost = El(DomTag.Div, designCfg.classes.modalHost);
+    const footer = El(DomTag.Div, artModal.footerClass);
+    const footerHint = El(DomTag.Span, classes.footerHint, StudioText(Keys.footerHint));
+    const footerActions = El(DomTag.Div, classes.footerActions);
     const cancelBtn = makeButton(kit.modal.classes.button, StudioText(Keys.cancel));
     const doneBtn = makeButton(kit.modal.classes.primary, StudioText(Keys.done));
     footerActions.append(cancelBtn, doneBtn);

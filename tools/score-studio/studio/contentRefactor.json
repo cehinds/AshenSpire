@@ -20,16 +20,6 @@
     "dialogId": "studio-content-refactor-dialog",
     "headingId": "studio-content-refactor-heading",
     "textareaId": "studio-content-refactor-plan",
-    "ariaLabelledBy": "aria-labelledby",
-    "tags": {
-      "dialog": "dialog",
-      "heading": "h3",
-      "paragraph": "p",
-      "label": "label",
-      "textarea": "textarea",
-      "div": "div",
-      "button": "button"
-    },
     "classes": {
       "dialog": "studio-modal studio-modal-wide card-type-migration-modal",
       "body": "card-type-migration-body",
@@ -40,8 +30,7 @@
       "actions": "modal-actions",
       "button": "s-btn",
       "primary": "s-btn s-btn-primary"
-    },
-    "buttonType": "button"
+    }
   },
   "defaultPlan": {
     "renameAttributes": {},

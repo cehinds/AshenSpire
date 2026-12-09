@@ -9,12 +9,16 @@ import {
 import { ContentSection } from './contentSection.js';
 import { StanceRulesModel } from './stanceRulesModel.js';
 import { StanceRulesDialogs } from './stanceRulesDialogs.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from '../studio/kit/dom.js';
 
 const STYLESHEET_REL = 'stylesheet';
 const CONFIG_FILE = 'stanceRules.json';
 const REPO_ROOT_FROM_HERE = '../../../';
 const KIND_TAG = 'tag';
-const CHECKBOX_TYPE = 'checkbox';
 const REMOVE_MARK = '×';
 
 async function fetchJson(fileName)
@@ -133,7 +137,7 @@ export class StanceRulesSection extends ContentSection
         const stillListed = [...this.pickedIds].filter(id => list.some(row => row.id === id));
         this.pickedIds = new Set(stillListed);
         return El(
-            'div',
+            DomTag.Div,
             { className: this.rulesClasses.root },
             [
                 this.PresetBar(),
@@ -150,25 +154,25 @@ export class StanceRulesSection extends ContentSection
         const presets = this.model.Presets();
         const activeId = this.model.ActivePresetId();
         const { builtInPrefix, builtIns } = this.rulesConfig.preset;
-        const placeholder = El('option', {
+        const placeholder = El(DomTag.Option, {
             text: this.words.presetCustomPlaceholder,
             attributes: { value: '' },
         });
-        const customOptions = Object.entries(presets).map(([id, preset]) => El('option', {
+        const customOptions = Object.entries(presets).map(([id, preset]) => El(DomTag.Option, {
             text: preset.name || id,
             attributes: { value: id },
         }));
-        const builtInOptions = builtIns.map(item => El('option', {
+        const builtInOptions = builtIns.map(item => El(DomTag.Option, {
             text: item.label,
             attributes: { value: `${builtInPrefix}${item.id}` },
         }));
-        const select = El('select', { className: this.rulesClasses.select }, [
+        const select = El(DomTag.Select, { className: this.rulesClasses.select }, [
             placeholder,
             ...customOptions,
             ...builtInOptions,
         ]);
         select.value = activeId;
-        select.addEventListener('change', () => this.PickPreset(select.value));
+        select.addEventListener(DomEvent.Change, () => this.PickPreset(select.value));
         const buttons = [
             this.ActionButton(this.words.savePreset, () => this.dialogs.SavePreset()),
         ];
@@ -179,8 +183,8 @@ export class StanceRulesSection extends ContentSection
                 () => this.dialogs.ConfirmDeletePreset(activeId, presets[activeId]?.name || activeId),
             ));
         }
-        return El('div', { className: this.rulesClasses.presetBar }, [
-            El('span', {
+        return El(DomTag.Div, { className: this.rulesClasses.presetBar }, [
+            El(DomTag.Span, {
                 className: this.rulesClasses.presetLabel,
                 text: this.words.presetsLabel,
             }),
@@ -211,7 +215,7 @@ export class StanceRulesSection extends ContentSection
     // Edits in the settings form below can change what reads and predictions name, so this redraws.
     ProblemBlock(list)
     {
-        this.problemHost = El('div', {}, this.ProblemLines(list));
+        this.problemHost = El(DomTag.Div, {}, this.ProblemLines(list));
         return this.problemHost;
     }
 
@@ -224,7 +228,7 @@ export class StanceRulesSection extends ContentSection
 
     ProblemLines(list)
     {
-        return this.model.Problems(list).map(problem => El('div', {
+        return this.model.Problems(list).map(problem => El(DomTag.Div, {
             className: this.rulesClasses.problem,
             text: FillTemplate(this.words.problems[problem.code], {
                 id: problem.id ?? '',
@@ -243,13 +247,13 @@ export class StanceRulesSection extends ContentSection
                 total: list.length,
             },
         );
-        return El('div', { className: this.rulesClasses.toolbar }, [
+        return El(DomTag.Div, { className: this.rulesClasses.toolbar }, [
             this.ActionButton(this.words.selectAll, () => this.SelectAll(list)),
             this.ActionButton(this.words.selectNone, () => this.SelectNone()),
             this.ActionButton(this.words.add, () => this.AddStance()),
             this.ActionButton(this.words.addTag, () => this.AddTag()),
             this.TemplateSelect(),
-            El('span', {
+            El(DomTag.Span, {
                 className: this.rulesClasses.summary,
                 text: summary,
             }),
@@ -270,7 +274,7 @@ export class StanceRulesSection extends ContentSection
     {
         if (!this.pickedIds.size)
         {
-            return El('div');
+            return El(DomTag.Div);
         }
         const ids = [...this.pickedIds];
         const count = FillTemplate(this.words.selected, { count: ids.length });
@@ -281,10 +285,10 @@ export class StanceRulesSection extends ContentSection
             this.ActionButton(this.words.copyWeights, () => this.dialogs.CopyWeights(list, ids)),
         ];
         return El(
-            'div',
+            DomTag.Div,
             { className: this.rulesClasses.barSelected },
             [
-                El('span', { text: count }),
+                El(DomTag.Span, { text: count }),
                 ...buttons,
             ],
         );
@@ -293,21 +297,21 @@ export class StanceRulesSection extends ContentSection
     TemplateSelect()
     {
         const names = this.dialogs.TemplateNames();
-        const placeholder = El('option', {
+        const placeholder = El(DomTag.Option, {
             text: this.words.templatePlaceholder,
             attributes: { value: '' },
         });
-        const options = names.map(name => El('option', {
+        const options = names.map(name => El(DomTag.Option, {
             text: name,
             attributes: { value: name },
         }));
-        const select = El('select', { className: this.rulesClasses.select }, [
+        const select = El(DomTag.Select, { className: this.rulesClasses.select }, [
             placeholder,
             ...options,
         ]);
         select.hidden = !names.length;
         select.title = this.words.template;
-        select.addEventListener('change', () => this.dialogs.AddTemplate(select.value));
+        select.addEventListener(DomEvent.Change, () => this.dialogs.AddTemplate(select.value));
         return select;
     }
 
@@ -315,7 +319,7 @@ export class StanceRulesSection extends ContentSection
     {
         const shown = list;
         return El(
-            'div',
+            DomTag.Div,
             { className: this.rulesClasses.list },
             shown.map(entry => this.Row(entry)),
         );
@@ -350,7 +354,7 @@ export class StanceRulesSection extends ContentSection
         const shownName = entry.name || entry.id;
         const editTip = FillTemplate(this.words.editTip, { name: shownName });
         return El(
-            'div',
+            DomTag.Div,
             { className: rowClass },
             [
                 this.Check(
@@ -369,7 +373,7 @@ export class StanceRulesSection extends ContentSection
                     () => this.dialogs.EditStance(entry.id),
                     editTip,
                 ),
-                El('span', {
+                El(DomTag.Span, {
                     className: this.rulesClasses.meta,
                     text: this.RowMeta(entry),
                 }),
@@ -391,13 +395,13 @@ export class StanceRulesSection extends ContentSection
 
     Check(checked, title, onChange)
     {
-        const box = El('input', {
+        const box = El(DomTag.Input, {
             className: this.rulesClasses.check,
             title,
-            attributes: { type: CHECKBOX_TYPE },
+            attributes: { type: InputType.checkbox },
         });
         box.checked = checked;
-        box.addEventListener('change', () => onChange(box.checked));
+        box.addEventListener(DomEvent.Change, () => onChange(box.checked));
         return box;
     }
 

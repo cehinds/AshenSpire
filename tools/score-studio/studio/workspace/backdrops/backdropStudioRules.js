@@ -1,7 +1,12 @@
 // Map Act / Seat / Region / Node-Type / Multi-Node-Tag Background Generation Rules editor,
 // Per-Rule Extra Layer attachments, and live deterministic Node Simulator with weighted % odds.
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import {
     AllBackdropAssets,
@@ -30,8 +35,6 @@ const {
     layerRoles,
     defaults,
     limits,
-    tags,
-    inputTypes,
     attributes,
     classes,
     glyphs,
@@ -47,8 +50,8 @@ function textOf(subKey, tokens)
 
 function btn(label, className, onClick, title = strings.empty)
 {
-    const node = El(tags.button, className, label);
-    node.type = inputTypes.button;
+    const node = El(DomTag.Button, className, label);
+    node.type = InputType.button;
     if (title)
     {
         node.title = title;
@@ -63,26 +66,26 @@ function btn(label, className, onClick, title = strings.empty)
 
 function makeSelect(labelText, values, current, onChange)
 {
-    const wrap = El(tags.div, classes.field);
-    const select = El(tags.select, classes.select);
-    select.setAttribute(attributes.ariaLabel, labelText);
+    const wrap = El(DomTag.Div, classes.field);
+    const select = El(DomTag.Select, classes.select);
+    select.setAttribute(DomAttr.ariaLabel, labelText);
     for (const val of values)
     {
-        const opt = El(tags.option, strings.empty, val || textOf(rKeys.anyOption));
+        const opt = El(DomTag.Option, strings.empty, val || textOf(rKeys.anyOption));
         opt.value = val;
         opt.selected = val === current;
         select.append(opt);
     }
     select.addEventListener(DomEvent.Change, () => onChange(select.value));
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), select);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), select);
     return wrap;
 }
 
 function buildSimulator(state, sceneIds)
 {
-    const box = El(tags.div, classes.simBox);
+    const box = El(DomTag.Div, classes.simBox);
     const sim = state.sim;
-    const grid = El(tags.div, classes.ruleGrid);
+    const grid = El(DomTag.Div, classes.ruleGrid);
     const setSim = (patch) => PatchBackdropUi({
         sim: {
             ...sim,
@@ -100,7 +103,7 @@ function buildSimulator(state, sceneIds)
     const table = CurrentBackdropOverrideTable();
     const resolved = SimulateMapNodeBackdrop(sim, table);
     const allMatches = AnalyzeBackdropRuleMatches(sim, table);
-    const resultRow = El(tags.div, classes.simResult);
+    const resultRow = El(DomTag.Div, classes.simResult);
     const msg = resolved.matchedRule
         ? textOf(rKeys.simResolved, {
             scene: resolved.sceneId,
@@ -108,7 +111,7 @@ function buildSimulator(state, sceneIds)
         })
         : textOf(rKeys.simFallback, { scene: resolved.sceneId });
     resultRow.append(
-        El(tags.span, classes.badgeAccent, msg),
+        El(DomTag.Span, classes.badgeAccent, msg),
         btn(textOf(rKeys.loadResolved), classes.btn, () =>
         {
             if (sceneIds.includes(resolved.sceneId))
@@ -117,14 +120,14 @@ function buildSimulator(state, sceneIds)
             }
         }),
     );
-    box.append(El(tags.div, classes.panelTitle, textOf(rKeys.simTitle)), grid, resultRow);
+    box.append(El(DomTag.Div, classes.panelTitle, textOf(rKeys.simTitle)), grid, resultRow);
     if (allMatches.length > defaults.zero)
     {
-        const oddsRow = El(tags.div, classes.oddsList);
+        const oddsRow = El(DomTag.Div, classes.oddsList);
         for (const entry of allMatches)
         {
             oddsRow.append(
-                El(tags.span, classes.badge, textOf(rKeys.oddsEntry, {
+                El(DomTag.Span, classes.badge, textOf(rKeys.oddsEntry, {
                     rule: entry.rule.id,
                     scene: entry.sceneId,
                     pct: entry.percent,
@@ -138,7 +141,7 @@ function buildSimulator(state, sceneIds)
 
 function buildRuleRow(rule, index, sceneIds)
 {
-    const card = El(tags.div, classes.ruleCard);
+    const card = El(DomTag.Div, classes.ruleCard);
     card.dataset[attributes.ruleId] = rule.id;
     const updateRule = (mutator) =>
     {
@@ -150,9 +153,9 @@ function buildRuleRow(rule, index, sceneIds)
             }
         });
     };
-    const head = El(tags.div, classes.panelHead);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.badge, rule.id),
+        El(DomTag.Span, classes.badge, rule.id),
         btn(textOf(rKeys.addExtraLayer), classes.btn, () =>
         {
             const firstAsset = AllBackdropAssets()[defaults.zero]?.asset || strings.empty;
@@ -186,17 +189,17 @@ function buildRuleRow(rule, index, sceneIds)
             MutateBackdropRules((list) => list.splice(index, defaults.one));
         }),
     );
-    const grid = El(tags.div, classes.ruleGrid);
-    const weightField = El(tags.div, classes.field);
-    const wInput = El(tags.input, classes.input);
-    wInput.type = inputTypes.number;
+    const grid = El(DomTag.Div, classes.ruleGrid);
+    const weightField = El(DomTag.Div, classes.field);
+    const wInput = El(DomTag.Input, classes.input);
+    wInput.type = InputType.number;
     wInput.min = String(limits.defaultWeight);
     wInput.value = String(rule.weight || limits.defaultWeight);
     wInput.addEventListener(DomEvent.Change, () => updateRule((r) =>
     {
         r.weight = Math.max(limits.defaultWeight, Number(wInput.value) || limits.defaultWeight);
     }));
-    weightField.append(El(tags.label, classes.fieldLabel, textOf(rKeys.weight)), wInput);
+    weightField.append(El(DomTag.Label, classes.fieldLabel, textOf(rKeys.weight)), wInput);
     grid.append(
         makeSelect(textOf(rKeys.seat), seats, rule.seatId || strings.empty, (val) => updateRule((r) =>
         {
@@ -218,7 +221,7 @@ function buildRuleRow(rule, index, sceneIds)
     );
 
     const activeTags = new Set(Array.isArray(rule.nodeTags) ? rule.nodeTags : []);
-    const tagRow = El(tags.div, classes.tagChips);
+    const tagRow = El(DomTag.Div, classes.tagChips);
     for (const tag of nodeTags)
     {
         const chip = btn(tag, classes.pillBtn, () => updateRule((r) =>
@@ -242,19 +245,23 @@ function buildRuleRow(rule, index, sceneIds)
     card.append(
         head,
         grid,
-        El(tags.div, classes.fieldLabel, textOf(rKeys.nodeTagsMulti)),
+        El(DomTag.Div, classes.fieldLabel, textOf(rKeys.nodeTagsMulti)),
         tagRow,
     );
 
     const extras = Array.isArray(rule.extraLayers) ? rule.extraLayers : [];
     if (extras.length > defaults.zero)
     {
-        const extraList = El(tags.div, classes.extraLayerList);
+        const extraList = El(DomTag.Div, classes.extraLayerList);
         extras.forEach((extra, extraIdx) =>
         {
-            const row = El(tags.div, classes.panelHead);
+            const row = El(DomTag.Div, classes.panelHead);
             row.append(
-                El(tags.span, classes.badgeAccent, [extra.id, extra.motionMode].join(separators.colon)),
+                El(
+                    DomTag.Span,
+                    classes.badgeAccent,
+                    [extra.id, extra.motionMode].join(separators.colon),
+                ),
                 btn(glyphs.remove, classes.iconBtn, () => updateRule((r) =>
                 {
                     r.extraLayers.splice(extraIdx, defaults.one);
@@ -263,7 +270,7 @@ function buildRuleRow(rule, index, sceneIds)
             extraList.append(row);
         });
         card.append(
-            El(tags.div, classes.fieldLabel, textOf(rKeys.extraLayersTitle)),
+            El(DomTag.Div, classes.fieldLabel, textOf(rKeys.extraLayersTitle)),
             extraList,
         );
     }
@@ -273,11 +280,11 @@ function buildRuleRow(rule, index, sceneIds)
 /** Builds the Map Act/Seat/Multi-Node-Tag Generation Rules block + live Node Simulator. */
 export function BuildBackdropRulesBlock(state)
 {
-    const block = El(tags.div, classes.block);
+    const block = El(DomTag.Div, classes.block);
     const sceneIds = AllBackdropScenes().map((scene) => scene.id);
-    const head = El(tags.div, classes.panelHead);
+    const head = El(DomTag.Div, classes.panelHead);
     head.append(
-        El(tags.span, classes.panelTitle, textOf(rKeys.title)),
+        El(DomTag.Span, classes.panelTitle, textOf(rKeys.title)),
         btn(textOf(rKeys.addRule), classes.btn, () =>
         {
             MutateBackdropRules((list) =>
@@ -300,7 +307,7 @@ export function BuildBackdropRulesBlock(state)
     block.append(head, buildSimulator(state, sceneIds));
     if (!state.rules.length)
     {
-        block.append(El(tags.div, classes.muted, textOf(rKeys.empty)));
+        block.append(El(DomTag.Div, classes.muted, textOf(rKeys.empty)));
     }
     else
     {

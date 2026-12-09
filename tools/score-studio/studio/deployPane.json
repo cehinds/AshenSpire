@@ -6,14 +6,6 @@
     "deck"
   ],
   "interactiveSelector": "button, input, select, label, a",
-  "tags": {
-    "block": "div",
-    "button": "button",
-    "input": "input",
-    "span": "span",
-    "mark": "mark",
-    "paragraph": "p"
-  },
   "classes": {
     "root": "deploy-pane",
     "head": "f-head",
@@ -41,29 +33,6 @@
     "empty": "empty",
     "footer": "f-footer",
     "summary": "h-summary"
-  },
-  "types": {
-    "search": "search",
-    "text": "text",
-    "button": "button",
-    "checkbox": "checkbox"
-  },
-  "attributes": {
-    "ariaLabel": "aria-label",
-    "ariaExpanded": "aria-expanded",
-    "ariaHasPopup": "aria-haspopup"
-  },
-  "events": {
-    "click": "click",
-    "input": "input",
-    "change": "change",
-    "dblClick": "dblclick",
-    "keyDown": "keydown",
-    "blur": "blur"
-  },
-  "keys": {
-    "enter": "Enter",
-    "escape": "Escape"
   },
   "values": {
     "true": "true",

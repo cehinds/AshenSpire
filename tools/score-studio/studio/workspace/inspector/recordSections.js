@@ -2,6 +2,7 @@
 // card sections' panes from the kind's own sections and fields. A pane the kind has no section
 // for is hidden while the record is inspected.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { Modal } from '../kit/modal.js';
@@ -26,7 +27,7 @@ import {
 } from './recordSectionTools.js';
 import { AppendToLabel } from './toolButton.js';
 
-const { record: layout, classes, tags, attributes, basics } = inspector;
+const { record: layout, classes, attributes, basics } = inspector;
 const RECORD_TEXT = 'workspaceInspector.record';
 const NO_TEXT = '';
 const NAME_SEPARATOR = ', ';
@@ -190,7 +191,7 @@ function rowNode(row)
         if (cell)
         {
             cell.dataset[attributes.source] = basics.dot.changedSlug;
-            cell.append(El(tags.span, classes.sourceDot));
+            cell.append(El(DomTag.Span, classes.sourceDot));
         }
     }
     return line;
@@ -245,7 +246,7 @@ function retitle(label, section, kindId, record)
     {
         AppendToLabel(
             label,
-            El(tags.span, classes.grow),
+            El(DomTag.Span, classes.grow),
             RecordSectionTools(kindId, record, section),
         );
     }

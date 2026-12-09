@@ -2,6 +2,7 @@
 // after Card text in the mockup's section chrome: one node under Properties that holds a label
 // and rows per section. The panels' section binding makes each label fold and reorder.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { BindSections } from '../panels/panelsSections.js';
@@ -28,7 +29,6 @@ import {
 
 const {
     classes,
-    tags,
     attributes,
     studioSections,
 } = inspector;
@@ -68,10 +68,10 @@ function rowNode(card, row)
 
 function labelNode(card, sectionId)
 {
-    const label = El(tags.div, classes.sectionLabel);
+    const label = El(DomTag.Div, classes.sectionLabel);
     const name = studioWords([sectionSubPaths.sections, sectionId].join(PATH_SEP));
     label.dataset[sections.attributes.nameData] = name;
-    label.append(El(tags.span, '', name));
+    label.append(El(DomTag.Span, '', name));
     const sync = sectionId === UPGRADES_SECTION
         ? UpgradeSyncLink(card)
         : null;
@@ -119,9 +119,9 @@ function sectionNodes(card, sectionId)
 
 function studioNode(card)
 {
-    const node = El(tags.section, studioSections.classes.node);
+    const node = El(DomTag.Section, studioSections.classes.node);
     node.dataset[attributes.node] = studioSections.nodeId;
-    const rows = El(tags.div, studioSections.classes.rows);
+    const rows = El(DomTag.Div, studioSections.classes.rows);
     studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
     node.append(rows);
     BindArtReorder(rows, card);

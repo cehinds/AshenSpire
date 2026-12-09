@@ -3,6 +3,12 @@
 import headerTable from './deckHeader.json' with { type: 'json' };
 import { deckCatalogOptions } from './deckCatalog.js';
 import { StudioText } from './studioText.js';
+import {
+    DomEvent,
+    InputType,
+    DomAttr,
+    DomTag,
+} from './studio/kit/dom.js';
 
 const {
     ids,
@@ -22,18 +28,6 @@ const TextKey = Object.freeze({
     active: 'gallery.deckHeader.active',
     activeTip: 'gallery.deckHeader.activeTip',
 });
-const Tag = Object.freeze({
-    div: 'div',
-    button: 'button',
-    label: 'label',
-    select: 'select',
-    option: 'option',
-    input: 'input',
-    span: 'span',
-});
-const CHECKBOX_TYPE = 'checkbox';
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
 
 function renderNode(documentRef, tag, className = '')
 {
@@ -44,8 +38,8 @@ function renderNode(documentRef, tag, className = '')
 
 function renderButton(documentRef, id, className)
 {
-    const button = renderNode(documentRef, Tag.button, className);
-    button.type = Tag.button;
+    const button = renderNode(documentRef, DomTag.Button, className);
+    button.type = InputType.button;
     button.id = id;
     return button;
 }
@@ -66,42 +60,42 @@ export class DeckHeader
     {
         this.#ctx = ctx;
         this.#document = ctx.document || globalThis.document;
-        this.element = renderNode(this.#document, Tag.div, classes.header);
+        this.element = renderNode(this.#document, DomTag.Div, classes.header);
         this.element.append(this.#renderButtons(), this.#renderFields());
     }
 
     #renderButtons()
     {
-        const row = renderNode(this.#document, Tag.div, classes.row);
+        const row = renderNode(this.#document, DomTag.Div, classes.row);
         this.#saveButton = renderButton(
             this.#document,
             ids.save,
             `${classes.button} ${classes.save}`,
         );
-        this.#saveButton.addEventListener(CLICK_EVENT, () => this.#run());
+        this.#saveButton.addEventListener(DomEvent.Click, () => this.#run());
         this.#testButton = renderButton(this.#document, ids.test, classes.button);
         this.#testButton.textContent = StudioText(TextKey.test);
         this.#testButton.title = StudioText(TextKey.testTip);
-        this.#testButton.addEventListener(CLICK_EVENT, () => this.#ctx.testDeck(this.#deckId));
+        this.#testButton.addEventListener(DomEvent.Click, () => this.#ctx.testDeck(this.#deckId));
         row.append(this.#saveButton, this.#testButton);
         return row;
     }
 
     #renderFields()
     {
-        const row = renderNode(this.#document, Tag.div, classes.row);
-        this.#classSelect = renderNode(this.#document, Tag.select, classes.field);
+        const row = renderNode(this.#document, DomTag.Div, classes.row);
+        this.#classSelect = renderNode(this.#document, DomTag.Select, classes.field);
         this.#classSelect.id = ids.class;
         this.#classSelect.title = StudioText(TextKey.classLabel);
-        this.#classSelect.setAttribute('aria-label', StudioText(TextKey.classLabel));
-        this.#classSelect.addEventListener(CHANGE_EVENT, () => this.#assignClass());
-        const activeLabel = renderNode(this.#document, Tag.label, classes.field);
+        this.#classSelect.setAttribute(DomAttr.ariaLabel, StudioText(TextKey.classLabel));
+        this.#classSelect.addEventListener(DomEvent.Change, () => this.#assignClass());
+        const activeLabel = renderNode(this.#document, DomTag.Label, classes.field);
         activeLabel.title = StudioText(TextKey.activeTip);
-        this.#activeBox = this.#document.createElement(Tag.input);
-        this.#activeBox.type = CHECKBOX_TYPE;
+        this.#activeBox = this.#document.createElement(DomTag.Input);
+        this.#activeBox.type = InputType.checkbox;
         this.#activeBox.id = ids.active;
-        this.#activeBox.addEventListener(CHANGE_EVENT, () => this.#setActive());
-        const text = this.#document.createElement(Tag.span);
+        this.#activeBox.addEventListener(DomEvent.Change, () => this.#setActive());
+        const text = this.#document.createElement(DomTag.Span);
         text.textContent = StudioText(TextKey.active);
         activeLabel.append(this.#activeBox, text);
         row.append(this.#classSelect, activeLabel);
@@ -110,14 +104,14 @@ export class DeckHeader
 
     #fillClasses(state, selectedId)
     {
-        const none = this.#document.createElement(Tag.option);
+        const none = this.#document.createElement(DomTag.Option);
         none.value = headerTable.noClassValue;
         none.textContent = StudioText(TextKey.noClass);
         const options = deckCatalogOptions(state)
             .filter(row => row.id.startsWith(headerTable.classDeckPrefix))
             .map((row) =>
             {
-                const option = this.#document.createElement(Tag.option);
+                const option = this.#document.createElement(DomTag.Option);
                 option.value = row.id.slice(headerTable.classDeckPrefix.length);
                 option.textContent = row.name;
                 return option;

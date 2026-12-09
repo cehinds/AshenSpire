@@ -1,4 +1,10 @@
 import { StudioText } from './studioText.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 const AddCardClass = Object.freeze(
     {
@@ -8,27 +14,24 @@ const AddCardClass = Object.freeze(
     },
 );
 const CARD_TILE_SELECTOR = '.studio-card-tile[data-card-id]';
-const BUTTON_TYPE = 'button';
-const ARIA_LABEL = 'aria-label';
-const ARIA_HIDDEN = 'aria-hidden';
 
 // The add cell is an action, never a selectable or exportable card definition.
 export function createAddCardTile({ onAdd, document: doc = document } = {})
 {
-    const tile = doc.createElement('div');
+    const tile = doc.createElement(DomTag.Div);
     tile.className = AddCardClass.Tile;
-    const button = doc.createElement('button');
-    button.type = BUTTON_TYPE;
+    const button = doc.createElement(DomTag.Button);
+    button.type = InputType.button;
     button.className = AddCardClass.Button;
-    button.setAttribute(ARIA_LABEL, StudioText('editorDock.addCard.label'));
-    const plus = doc.createElement('span');
+    button.setAttribute(DomAttr.ariaLabel, StudioText('editorDock.addCard.label'));
+    const plus = doc.createElement(DomTag.Span);
     plus.className = AddCardClass.Plus;
     plus.textContent = StudioText('editorDock.addCard.plus');
-    plus.setAttribute(ARIA_HIDDEN, String(true));
-    const text = doc.createElement('span');
+    plus.setAttribute(DomAttr.ariaHidden, String(true));
+    const text = doc.createElement(DomTag.Span);
     text.textContent = StudioText('editorDock.addCard.label');
     button.append(plus, text);
-    button.addEventListener('click', event =>
+    button.addEventListener(DomEvent.Click, event =>
     {
         event.stopPropagation();
         onAdd?.();

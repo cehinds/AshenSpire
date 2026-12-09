@@ -5,7 +5,11 @@ import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import { OnLoadoutsChanged } from '../loadoutStore.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from './kit/dom.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';
 import { SyncAllTileChecks } from './kit/tileActions.js';
 import { ToolbarViewFor, ViewsFor } from './galleryToolbarModel.js';
@@ -86,7 +90,7 @@ function rowParts(galleryKey)
 
 function legacyHolder(parts, actionNodes)
 {
-    const legacy = node(dom.div);
+    const legacy = node(DomTag.Div);
     legacy.hidden = true;
     const known = new Set([
         parts.search,
@@ -105,7 +109,7 @@ function legacyHolder(parts, actionNodes)
 
 function assembleRow(parts, toolbar)
 {
-    const actions = node(dom.div, css.actions);
+    const actions = node(DomTag.Div, css.actions);
     const actionNodes = [
         parts.newButton,
         parts.split,
@@ -131,7 +135,7 @@ function assembleRow(parts, toolbar)
     };
     rowOrder.forEach((partId) =>
     {
-        rowNodes[partId].dataset[dom.partAttribute] = partId;
+        rowNodes[partId].dataset[DomAttr.part] = partId;
     });
     parts.row.replaceChildren(...rowOrder.map(partId => rowNodes[partId]));
 }
@@ -142,8 +146,8 @@ function buildToolbar(galleryKey)
     const toolbar = {
         galleryKey,
         row: parts.row,
-        typeHost: node(dom.div, css.typeHost),
-        classHost: node(dom.div, css.classHost),
+        typeHost: node(DomTag.Div, css.typeHost),
+        classHost: node(DomTag.Div, css.classHost),
         selectAll: buildSelectAll(galleryKey),
         count: BuildCount(),
         batch: buildBatchBar(galleryKey),

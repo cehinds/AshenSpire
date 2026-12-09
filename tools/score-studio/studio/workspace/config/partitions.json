@@ -46,21 +46,14 @@
     "partitioned": "partitioned",
     "splitter": "part-splitter",
     "handle": "part-handle",
-    "paneBody": ["section-pane-body", "part-pane-body"],
+    "paneBody": [
+      "section-pane-body",
+      "part-pane-body"
+    ],
     "dragActive": "drag-active"
   },
   "splitterSelector": ":scope > .part-splitter",
   "nodeSelector": "[data-node=\"{host}\"]",
-  "tags": {
-    "div": "div"
-  },
-  "events": {
-    "pointerDown": "pointerdown",
-    "pointerMove": "pointermove",
-    "pointerUp": "pointerup",
-    "contextMenu": "contextmenu",
-    "scroll": "scroll"
-  },
   "textPrefix": "workspacePanels.sections.",
   "textKeys": {
     "handleTip": "partHandleTip",

@@ -27,20 +27,6 @@
     "classAttribute": "class",
     "pathAttribute": "d"
   },
-  "events": {
-    "$note": "Pointer and key names the menu listens for.",
-    "contextMenu": "contextmenu",
-    "pointerDown": "pointerdown",
-    "pointerMove": "pointermove",
-    "pointerUp": "pointerup",
-    "pointerCancel": "pointercancel",
-    "pointerEnter": "pointerenter",
-    "keyDown": "keydown",
-    "click": "click",
-    "resize": "resize",
-    "scroll": "scroll",
-    "blur": "blur"
-  },
   "attributes": {
     "$note": "ARIA attributes and roles the menu sets.",
     "role": "role",

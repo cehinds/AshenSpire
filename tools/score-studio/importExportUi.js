@@ -4,9 +4,6 @@ import exportTable from './importExportUi.json' with { type: 'json' };
 import {
     CloseDialogOf,
     DialogClasses,
-    DialogEvents,
-    DialogInputTypes,
-    DialogTags,
     DialogValues,
     Render,
     RenderActions,
@@ -15,6 +12,11 @@ import {
     RenderHeading,
     ShowDialog,
 } from './dialogKit.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './studio/kit/dom.js';
 import { StudioText } from './studioText.js';
 import { StudioUi } from './studio/studioState.js';
 import { ShowGameRulesSection } from './studio/gameRulesHost.js';
@@ -40,8 +42,8 @@ function isUnavailable(action)
 function renderActionButton(action)
 {
     const button = Render({
-        tag: DialogTags.button,
-        type: DialogInputTypes.button,
+        tag: DomTag.Button,
+        type: InputType.button,
         className: exportTable.smallButtonClass,
         textContent: text(`actions.${action.textKey}.label`),
         title: text(`actions.${action.textKey}.hover`),
@@ -52,16 +54,16 @@ function renderActionButton(action)
 function renderRow(row, actions)
 {
     const label = Render({
-        tag: DialogTags.span,
+        tag: DomTag.Span,
         className: DialogClasses.rowName,
         textContent: text(`rows.${row.id}.label`),
     });
     const buttons = Render({
-        tag: DialogTags.div,
+        tag: DomTag.Div,
         className: exportTable.actionsClass,
     }, actions.map((entry) => entry.button));
     return Render({
-        tag: DialogTags.div,
+        tag: DomTag.Div,
         className: exportTable.rowClass,
         title: text(`rows.${row.id}.hover`),
     }, [
@@ -151,7 +153,7 @@ export class ImportExportUi
             .map((action) =>
             {
                 const button = renderActionButton(action);
-                button.addEventListener(DialogEvents.click, () =>
+                button.addEventListener(DomEvent.Click, () =>
                 {
                     CloseDialogOf(button);
                     this.#run(action);

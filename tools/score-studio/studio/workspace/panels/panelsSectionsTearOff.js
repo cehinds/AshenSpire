@@ -16,6 +16,7 @@ import {
 import { PartOf, PartitionOf } from './panelsPartitionsModel.js';
 import { MutatePanels, GetPanels } from './panelsStore.js';
 import { PaneTitle } from './panelsTitles.js';
+import { DomTag } from '../../kit/dom.js';
 
 const { selectors, classes, tearOff, textPrefix, textKeys } = sections;
 const DOM_DRAG_BUTTON = tearOff.mouseButton;
@@ -87,7 +88,7 @@ function emptyNote(body, record, label)
             pane: HostTitle(record.host),
         },
     );
-    body.append(El(sections.tags.div, classes.empty, message));
+    body.append(El(DomTag.Div, classes.empty, message));
 }
 
 function fillPart(body, record, hostNode)
@@ -119,7 +120,7 @@ function fillSection(body, record, hostNode)
         .filter((name) => name && name !== classes.nodeBody)
         .forEach((name) => body.classList.add(name));
     body.classList.add(classes.paneBody);
-    const wrap = El(sections.tags.div, label.parentElement.className);
+    const wrap = El(DomTag.Div, label.parentElement.className);
     wrap.append(label, ...(group ? group.items : []));
     body.append(wrap);
 }

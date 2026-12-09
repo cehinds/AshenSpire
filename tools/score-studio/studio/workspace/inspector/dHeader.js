@@ -3,7 +3,13 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import designCfg from '../config/designStudio.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
 import { MenuButton } from '../kit/components.js';
@@ -29,7 +35,7 @@ import { CharacterHeaderParts } from '../character/characterHeader.js';
 import { IsCharacterInspected } from '../character/characterInspector.js';
 import { GalleryKind } from '../../../workingContext.js';
 
-const { classes, tags, attributes, glyphs, menu, fit } = inspector;
+const { classes, attributes, glyphs, menu, fit } = inspector;
 const HEADER = 'workspaceInspector.header';
 const [CLASS_FIELD, TYPE_FIELD] = menu.tightFields;
 
@@ -52,10 +58,10 @@ function fieldButton(card, fieldId)
 
 function nameInput(card)
 {
-    const input = El(tags.input, classes.nameEdit);
+    const input = El(DomTag.Input, classes.nameEdit);
     input.value = card.name;
     input.title = headerText('nameTip');
-    input.setAttribute(attributes.ariaLabel, headerText('nameLabel'));
+    input.setAttribute(DomAttr.ariaLabel, headerText('nameLabel'));
     input.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (event.key === KeyName.Enter)
@@ -87,11 +93,11 @@ function renameTo(card, name)
 function identityOf(card)
 {
     const view = CardViewModel(card);
-    const identity = El(tags.div, classes.dCard);
+    const identity = El(DomTag.Div, classes.dCard);
     identity.append(
         nameInput(card),
         fieldButton(card, CLASS_FIELD),
-        El(tags.span, classes.dSep, glyphs.separator),
+        El(DomTag.Span, classes.dSep, glyphs.separator),
         fieldButton(card, TYPE_FIELD),
     );
     if (view.cp !== null)
@@ -103,8 +109,8 @@ function identityOf(card)
 
 function viewButton()
 {
-    const button = El(tags.button, classes.dView);
-    button.append(`${ViewLabel(CurrentView())} `, El(tags.span, classes.caret, glyphs.view));
+    const button = El(DomTag.Button, classes.dView);
+    button.append(`${ViewLabel(CurrentView())} `, El(DomTag.Span, classes.caret, glyphs.view));
     BindMenu(button, ViewMenuItems);
     return button;
 }
@@ -112,9 +118,9 @@ function viewButton()
 function lockButton(card)
 {
     const locked = LockedCardId() === card.id;
-    const button = El(tags.button, classes.lock + (locked ? ` ${classes.lockOn}` : ''));
+    const button = El(DomTag.Button, classes.lock + (locked ? ` ${classes.lockOn}` : ''));
     button.innerHTML = inspector.lockIcon;
-    button.setAttribute(attributes.ariaPressed, String(locked));
+    button.setAttribute(DomAttr.ariaPressed, String(locked));
     button.title = locked
         ? headerText('lockOnTip')
         : headerText('lockOffTip', { name: card.name });
@@ -142,7 +148,7 @@ function moreButton(card, head)
 
 function rightOf(card, head)
 {
-    const right = El(tags.div, classes.dRight);
+    const right = El(DomTag.Div, classes.dRight);
     if (card)
     {
         right.append(lockButton(card), moreButton(card, head));
@@ -183,7 +189,7 @@ function cardParts(head)
     return {
         identity: card
             ? identityOf(card)
-            : El(tags.div, classes.dCard),
+            : El(DomTag.Div, classes.dCard),
         right: rightOf(card, head),
     };
 }
@@ -209,8 +215,8 @@ function designQuickButton()
         designCfg.glyphs.design,
         StudioText(designCfg.textKeys.openDesign),
     ].join(designCfg.punctuation.space);
-    const button = El(tags.button, designCfg.classes.headerDesignBtn, label);
-    button.type = designCfg.inputTypes.button;
+    const button = El(DomTag.Button, designCfg.classes.headerDesignBtn, label);
+    button.type = InputType.button;
     button.title = StudioText(designCfg.textKeys.openDesignTip);
     button.addEventListener(DomEvent.Click, (event) =>
     {

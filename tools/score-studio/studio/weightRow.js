@@ -23,6 +23,7 @@ import {
 import { RowClassName, WeightRowHtml } from './weightRowHtml.js';
 import { DecorateUsage } from './weightUsageUi.js';
 import { StudioText } from '../studioText.js';
+import { DomEvent, DomTag } from './kit/dom.js';
 
 // Which feature kind each weight group's rows are, for their descriptions.
 const WEIGHT_GROUP_KINDS = Object.freeze({
@@ -56,11 +57,7 @@ const RowState = Object.freeze({
     surchargeOff: 'is-surcharge-off',
     clean: 'is-clean',
 });
-const ROW_ELEMENT = 'div';
 const INFO_POSITION = 'beforeend';
-const CHANGE_EVENT = 'change';
-const INPUT_EVENT = 'input';
-const CLICK_EVENT = 'click';
 const TITLE_LINE_BREAK = '\n';
 const RUN_OF_SPACES = /\s+/g;
 const SINGLE_SPACE = ' ';
@@ -149,7 +146,7 @@ function rowElement(
     rowOptions,
 )
 {
-    const row = document.createElement(ROW_ELEMENT);
+    const row = document.createElement(DomTag.Div);
     row.className = RowClassName(entry, rowOptions.compact);
     row.dataset.weightKey = WeightKey(group.key, entry.id);
     row.innerHTML = WeightRowHtml(
@@ -479,7 +476,7 @@ function wireValueEdits(view)
         multInput,
         surchargeInput,
     } = view;
-    input.addEventListener(CHANGE_EVENT, () =>
+    input.addEventListener(DomEvent.Change, () =>
     {
         const value = Number(input.value);
         if (!Number.isFinite(value))
@@ -488,7 +485,7 @@ function wireValueEdits(view)
         }
         stageRowEdit(view, () => entry.set(value));
     });
-    perInput?.addEventListener(CHANGE_EVENT, () =>
+    perInput?.addEventListener(DomEvent.Change, () =>
     {
         const next = entry.per.options
             ? perInput.value
@@ -499,11 +496,11 @@ function wireValueEdits(view)
         }
         stageRowEdit(view, () => entry.per.set(next));
     });
-    multInput?.addEventListener(CHANGE_EVENT, () =>
+    multInput?.addEventListener(DomEvent.Change, () =>
     {
         stageRowEdit(view, () => entry.mult.set(multInput.checked));
     });
-    surchargeInput?.addEventListener(CHANGE_EVENT, () =>
+    surchargeInput?.addEventListener(DomEvent.Change, () =>
     {
         stageRowEdit(view, () => entry.surcharge.set(surchargeInput.checked));
     });
@@ -570,15 +567,15 @@ export function BuildWeightRow(
         info,
     } = view;
     showExample(view);
-    input.addEventListener(INPUT_EVENT, () => showExample(view, typedScoring(view)));
+    input.addEventListener(DomEvent.Input, () => showExample(view, typedScoring(view)));
     if (perInput && !entry.per.options)
     {
-        perInput.addEventListener(INPUT_EVENT, () => showExample(view, typedScoring(view)));
+        perInput.addEventListener(DomEvent.Input, () => showExample(view, typedScoring(view)));
     }
     row.weightSync = () => showStored(view);
     markRow(view);
     wireValueEdits(view);
-    resetBtn.addEventListener(CLICK_EVENT, () => resetRow(view));
+    resetBtn.addEventListener(DomEvent.Click, () => resetRow(view));
     if (!compact)
     {
         DecorateUsage(

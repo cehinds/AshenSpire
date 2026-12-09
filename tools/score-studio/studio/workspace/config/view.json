@@ -31,8 +31,5 @@
     "sheetMarker": "studio/workspace/css/",
     "extraSheetIds": ["component-css"],
     "pixelFontPattern": "^([\\d.]+)px$"
-  },
-  "events": {
-    "wheel": "wheel"
   }
 }

@@ -1,9 +1,12 @@
 // A small modal that asks for a category, a name, or both, for the Weights menu.
 // It resolves { choice, name } on confirm and null on Cancel or Escape.
 import promptConfig from './weightPrompt.json' with { type: 'json' };
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
-const tags = promptConfig.elements;
 const classes = promptConfig.classes;
 
 function element(tag, properties = {})
@@ -13,17 +16,17 @@ function element(tag, properties = {})
 
 function labelled(labelText, control)
 {
-    const label = element(tags.label, { className: classes.field });
+    const label = element(DomTag.Label, { className: classes.field });
     label.append(labelText, control);
     return label;
 }
 
 function categorySelect(options, selected)
 {
-    const select = element(tags.select);
+    const select = element(DomTag.Select);
     for (const option of options)
     {
-        select.append(element(tags.option, {
+        select.append(element(DomTag.Option, {
             value: option.id,
             textContent: option.label,
         }));
@@ -34,14 +37,14 @@ function categorySelect(options, selected)
 
 function actionsRow(dialog, texts)
 {
-    const actions = element(tags.actions, { className: classes.actions });
-    const cancel = element(tags.button, {
-        type: promptConfig.buttonType,
+    const actions = element(DomTag.Div, { className: classes.actions });
+    const cancel = element(DomTag.Button, {
+        type: InputType.button,
         className: classes.button,
         textContent: texts.cancelText,
     });
     cancel.addEventListener(DomEvent.Click, () => dialog.close());
-    const confirm = element(tags.button, {
+    const confirm = element(DomTag.Button, {
         value: promptConfig.confirmValue,
         className: classes.primary,
         textContent: texts.confirmText,
@@ -57,8 +60,8 @@ function askControls(ask)
         ? categorySelect(ask.options, ask.selected)
         : null;
     const input = ask.nameLabel
-        ? element(tags.input, {
-            type: promptConfig.inputType,
+        ? element(DomTag.Input, {
+            type: InputType.text,
             value: ask.name ?? '',
         })
         : null;
@@ -81,12 +84,12 @@ export function PromptWeightChoice(texts, ask = {})
 {
     return new Promise((resolve) =>
     {
-        const dialog = element(tags.dialog, { className: classes.dialog });
-        const form = element(tags.form, { method: promptConfig.formMethod });
+        const dialog = element(DomTag.Dialog, { className: classes.dialog });
+        const form = element(DomTag.Form, { method: promptConfig.formMethod });
         const controls = askControls(ask);
         form.append(
-            element(tags.heading, { textContent: texts.heading }),
-            element(tags.note, {
+            element(DomTag.Heading3, { textContent: texts.heading }),
+            element(DomTag.Paragraph, {
                 className: classes.note,
                 textContent: texts.note,
             }),

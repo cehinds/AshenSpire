@@ -4,7 +4,7 @@
 import hosted from '../config/hosted.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
 import {
     BindInspectButton,
@@ -27,7 +27,7 @@ import { GamePlaceNow, PlaceGame } from '../topbar/runMenu.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { HostedElementOf, HostElement } from './hostElement.js';
 
-const { tags, classes, play } = hosted;
+const { classes, play } = hosted;
 const TEXT_ROOT = 'workspaceHosted.play';
 const PLACE_TEXT_ROOT = 'workspaceTopbar.run.places';
 
@@ -92,7 +92,7 @@ function press(run)
 function iconButton(control, run)
 {
     const label = words(control.label);
-    const button = El(tags.button, classes.ctlGhost, play.glyphs[control.glyph]);
+    const button = El(DomTag.Button, classes.ctlGhost, play.glyphs[control.glyph]);
     button.title = words(play.wordKeys.controlTip, {
         label,
         tip: words(control.tip),
@@ -110,7 +110,7 @@ function iconButton(control, run)
 function toolButton(control, run)
 {
     const label = words(control.label);
-    const button = El(tags.button, classes.ctlGhost, `${play.glyphs[control.glyph]} ${label}`);
+    const button = El(DomTag.Button, classes.ctlGhost, `${play.glyphs[control.glyph]} ${label}`);
     button.title = words(control.tip);
     button.addEventListener(DomEvent.Click, press(run));
     return button;
@@ -136,7 +136,7 @@ function reloadEntries()
 
 function buildReloadMenu()
 {
-    const caret = El(tags.button, classes.ctlGhost, play.glyphs.caret);
+    const caret = El(DomTag.Button, classes.ctlGhost, play.glyphs.caret);
     caret.title = words(play.wordKeys.reloadMenuTip);
     BindMenu(caret, reloadEntries);
     return caret;
@@ -145,7 +145,7 @@ function buildReloadMenu()
 // One Reload: the button reloads the game, the caret offers rebuilding first.
 function buildReload()
 {
-    const group = El(tags.span, classes.toolGroup);
+    const group = El(DomTag.Span, classes.toolGroup);
     group.append(toolButton(play.reloadControl, ReloadPlayView), buildReloadMenu());
     return group;
 }
@@ -182,7 +182,7 @@ function runControlButton(control)
 
 function buildRunControls()
 {
-    const group = El(tags.span, classes.toolGroup);
+    const group = El(DomTag.Span, classes.toolGroup);
     group.append(...play.runControls.map(runControlButton));
     return group;
 }
@@ -191,7 +191,7 @@ function buildRunControls()
 export function DrawPlayTools(custom)
 {
     custom.append(
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.grow),
         buildRunControls(),
         buildReload(),
         buildPlaceButton(),
@@ -200,8 +200,8 @@ export function DrawPlayTools(custom)
 
 function showTaken(body, claim)
 {
-    const note = El(tags.div, classes.empty, words('takenText'));
-    const take = El(tags.button, classes.ctl, words('takeBack'));
+    const note = El(DomTag.Div, classes.empty, words('takenText'));
+    const take = El(DomTag.Button, classes.ctl, words('takeBack'));
     take.addEventListener(DomEvent.Click, claim);
     body.replaceChildren(note, take);
 }
@@ -212,14 +212,14 @@ export function DrawPlayBody(body)
     const element = HostedElementOf(play.pane) ?? document.querySelector(play.selector);
     if (!element)
     {
-        body.append(El(tags.div, classes.empty, words('missing')));
+        body.append(El(DomTag.Div, classes.empty, words('missing')));
         return;
     }
     const claim = () =>
     {
-        const slot = El(tags.div, liveUi.classes.slot);
+        const slot = El(DomTag.Div, liveUi.classes.slot);
         body.classList.add(liveUi.classes.body);
-        const bars = El(tags.div, playActions.bars.shareRow
+        const bars = El(DomTag.Div, playActions.bars.shareRow
             ? liveUi.classes.sharedBars
             : liveUi.classes.stackedBars);
         bars.append(CreateLiveBar(), CreateSandboxBar());

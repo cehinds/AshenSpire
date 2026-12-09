@@ -17,7 +17,12 @@ import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { CurrentCustomTagsConfig, SyncCustomTagsFromDraft } from './gameRulesHost.js';
 import { Notify } from './kit/text.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 import { RecordsOf } from './workspace/kinds/kindRecords.js';
 import { TagChoices } from './workspace/inspector/triggerTagChoices.js';
 import { CreateCustomCharacterRecord } from './workspace/character/characterFactory.js';
@@ -51,7 +56,11 @@ const {
     tabs,
     text,
 } = config;
-const { classes, empty, tags, zero } = dom;
+const {
+    classes,
+    empty,
+    zero,
+} = dom;
 
 function makeNode(
     tag,
@@ -430,10 +439,10 @@ function renderPreview(controls, tabId, result)
     const visible = data.rows.slice(zero, maxPreviewRows);
     for (const row of visible)
     {
-        const item = makeNode(tags.li, classes.row);
+        const item = makeNode(DomTag.ListItem, classes.row);
         item.append(
-            makeNode(tags.span, classes.rowName, row.name),
-            makeNode(tags.span, classes.rowMeta, row.meta),
+            makeNode(DomTag.Span, classes.rowName, row.name),
+            makeNode(DomTag.Span, classes.rowMeta, row.meta),
         );
         controls.list.append(item);
     }
@@ -447,24 +456,24 @@ function renderPreview(controls, tabId, result)
 
 function buildDialogShell(dialog)
 {
-    const heading = makeNode(tags.heading, empty, StudioText(text.heading));
+    const heading = makeNode(DomTag.Heading3, empty, StudioText(text.heading));
     heading.id = dom.headingId;
-    const intro = makeNode(tags.paragraph, classes.intro, StudioText(text.intro));
-    const tabBar = makeNode(tags.div, classes.tabs);
-    tabBar.setAttribute(dom.roleAttribute, dom.roleTablist);
-    const formHost = makeNode(tags.div);
-    const previewBox = makeNode(tags.div, classes.previewBox);
-    const summary = makeNode(tags.paragraph, classes.summary);
-    const list = makeNode(tags.ul, classes.list);
-    const more = makeNode(tags.paragraph, classes.more);
+    const intro = makeNode(DomTag.Paragraph, classes.intro, StudioText(text.intro));
+    const tabBar = makeNode(DomTag.Div, classes.tabs);
+    tabBar.setAttribute(DomAttr.role, dom.roleTablist);
+    const formHost = makeNode(DomTag.Div);
+    const previewBox = makeNode(DomTag.Div, classes.previewBox);
+    const summary = makeNode(DomTag.Paragraph, classes.summary);
+    const list = makeNode(DomTag.UnorderedList, classes.list);
+    const more = makeNode(DomTag.Paragraph, classes.more);
     previewBox.append(summary, list, more);
-    const actions = makeNode(tags.div, classes.actions);
-    const cancelButton = makeNode(tags.button, classes.button, StudioText(text.cancel));
-    cancelButton.type = dom.buttonType;
-    const generateButton = makeNode(tags.button, classes.primary, StudioText(text.generate));
-    generateButton.type = dom.buttonType;
+    const actions = makeNode(DomTag.Div, classes.actions);
+    const cancelButton = makeNode(DomTag.Button, classes.button, StudioText(text.cancel));
+    cancelButton.type = InputType.button;
+    const generateButton = makeNode(DomTag.Button, classes.primary, StudioText(text.generate));
+    generateButton.type = InputType.button;
     actions.append(cancelButton, generateButton);
-    const body = makeNode(tags.div, classes.body);
+    const body = makeNode(DomTag.Div, classes.body);
     body.append(heading, intro, tabBar, formHost, previewBox, actions);
     dialog.append(body);
     return {
@@ -483,9 +492,9 @@ export function OpenContentGeneratorDialog(initialTab = defaultTab)
 {
     const existing = document.getElementById(dom.dialogId);
     existing?.remove();
-    const dialog = makeNode(tags.dialog, classes.dialog);
+    const dialog = makeNode(DomTag.Dialog, classes.dialog);
     dialog.id = dom.dialogId;
-    dialog.setAttribute(dom.ariaLabelledBy, dom.headingId);
+    dialog.setAttribute(DomAttr.ariaLabelledBy, dom.headingId);
     const controls = buildDialogShell(dialog);
     const validTabIds = new Set(tabs.map(tab => tab.id));
     let activeTab = validTabIds.has(initialTab)
@@ -518,9 +527,9 @@ export function OpenContentGeneratorDialog(initialTab = defaultTab)
 
     for (const tab of tabs)
     {
-        const button = makeNode(tags.button, classes.tab, StudioText(tab.labelKey));
-        button.type = dom.buttonType;
-        button.setAttribute(dom.roleAttribute, dom.roleTab);
+        const button = makeNode(DomTag.Button, classes.tab, StudioText(tab.labelKey));
+        button.type = InputType.button;
+        button.setAttribute(DomAttr.role, dom.roleTab);
         button.dataset.genTab = tab.id;
         button.addEventListener(DomEvent.Click, () => selectTab(tab.id));
         tabButtons.set(tab.id, button);

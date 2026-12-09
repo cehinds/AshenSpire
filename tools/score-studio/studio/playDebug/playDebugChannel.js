@@ -15,10 +15,9 @@ import {
     NoteEntry,
 } from './playDebugRows.js';
 import { StartFightSession } from './fightSession.js';
+import { DomEvent } from '../kit/dom.js';
 
 const { toGame, toStudio, modes, causeRef } = protocol;
-const MESSAGE_EVENT = 'message';
-const KEY_DOWN_EVENT = 'keydown';
 const NO_COUNT = 0;
 const state = {
     ready: false,
@@ -192,7 +191,7 @@ function onState(payload)
 // A key pressed inside the game runs through Studio's own key table, as if pressed here.
 function onKey(payload)
 {
-    document.body.dispatchEvent(new KeyboardEvent(KEY_DOWN_EVENT, {
+    document.body.dispatchEvent(new KeyboardEvent(DomEvent.KeyDown, {
         ...payload,
         bubbles: true,
         cancelable: true,
@@ -248,7 +247,7 @@ export function InstallPlayDebug()
         return;
     }
     installed = true;
-    globalThis.addEventListener(MESSAGE_EVENT, (event) =>
+    globalThis.addEventListener(DomEvent.Message, (event) =>
     {
         if (isFromGame(event))
         {

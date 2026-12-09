@@ -5,7 +5,11 @@ import kit from '../config/kit.json' with { type: 'json' };
 import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import viewTools from './codeViewTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
@@ -82,7 +86,7 @@ import {
     SaveCodeWrap,
 } from './codeWrap.js';
 
-const { tags, classes, ids, glyphs, attributes } = explorer;
+const { classes, ids, glyphs, attributes } = explorer;
 const navigationClasses = navigation.classes;
 const TEXT_ROOT = 'workspaceExplorer.code';
 const APPLIED_KEY = 'editorDock.cardJson.applied';
@@ -270,7 +274,7 @@ function buildDiffToggle()
             removed: diff.totalRemoved,
         })
         : StudioText(DiffViewTextKeys.button);
-    const button = El(tags.button, classes.codeDiffBtn, label);
+    const button = El(DomTag.Button, classes.codeDiffBtn, label);
     button.classList.toggle(classes.codeDiffBtnOn, open);
     button.disabled = !open && !diff?.hasChanges;
     button.title = open
@@ -284,19 +288,19 @@ function buildDiffToggle()
 
 function buildTabs()
 {
-    const bar = El(tags.div, classes.codeTabs);
+    const bar = El(DomTag.Div, classes.codeTabs);
     OpenTabs().forEach((file) => bar.append(buildTab(file)));
     MakeReorderable(bar, {
         itemSelector: explorer.selectors.codeTab,
         axis: explorer.reorderAxis,
         onMove: (from, to, keys) => MoveTabByPath(keys[from], keys[to]),
     });
-    const spacer = El(tags.span, classes.grow);
+    const spacer = El(DomTag.Span, classes.grow);
     bar.append(spacer);
     const toggle = buildDiffToggle();
     if (toggle)
     {
-        const actions = El(tags.div, classes.codeTabActions);
+        const actions = El(DomTag.Div, classes.codeTabActions);
         actions.append(toggle);
         bar.append(actions);
     }
@@ -337,7 +341,7 @@ function revertActive()
 
 function bannerButton(className, name, run)
 {
-    const button = El(tags.button, className, words(name));
+    const button = El(DomTag.Button, className, words(name));
     button.title = words(`${name}Tip`);
     button.addEventListener(DomEvent.Click, run);
     return button;
@@ -351,9 +355,9 @@ function buildBanner()
     {
         return null;
     }
-    const banner = El(tags.div, classes.banner);
+    const banner = El(DomTag.Div, classes.banner);
     banner.append(El(
-        tags.span,
+        DomTag.Span,
         '',
         dirty
             ? words('edited')
@@ -362,7 +366,7 @@ function buildBanner()
     if (dirty)
     {
         banner.append(
-            El(tags.span, classes.grow),
+            El(DomTag.Span, classes.grow),
             bannerButton(classes.control, 'revert', revertActive),
             bannerButton(classes.primary, 'apply', applyActive),
         );
@@ -412,13 +416,13 @@ function decorateGutterLine(line, number, problem, diff)
 
 function buildGutterLine(number, problem, diff, heightPx)
 {
-    const line = El(tags.div, classes.gutterLine);
+    const line = El(DomTag.Div, classes.gutterLine);
     if (heightPx)
     {
         line.style.height = `${heightPx}${viewTools.unitPx}`;
     }
     decorateGutterLine(line, number, problem, diff);
-    const dot = El(tags.span, classes.gutterDot);
+    const dot = El(DomTag.Span, classes.gutterDot);
     dot.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -429,7 +433,7 @@ function buildGutterLine(number, problem, diff, heightPx)
             emitUiChange();
         }
     });
-    const num = El(tags.span, classes.gutterNumber, String(number));
+    const num = El(DomTag.Span, classes.gutterNumber, String(number));
     line.addEventListener(DomEvent.Click, () => JumpCodeToLine(number));
     line.append(dot, num);
     return line;
@@ -727,12 +731,12 @@ function applyWrapMode()
 
 function buildArea()
 {
-    const area = El(tags.textarea, classes.codeArea);
+    const area = El(DomTag.TextArea, classes.codeArea);
     area.spellcheck = false;
     area.wrap = view.wrapOn ? attributes.wrapSoft : attributes.wrapOff;
     area.value = LoadShown(view.file).text;
     area.readOnly = !view.document.writable;
-    area.setAttribute(attributes.ariaLabel, words('editorLabel'));
+    area.setAttribute(DomAttr.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
     area.addEventListener(DomEvent.KeyDown, handleAreaShortcut);
     [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) =>
@@ -784,7 +788,7 @@ function buildDiffEditor(editor)
 
 function buildEditor()
 {
-    const editor = El(tags.div, classes.codeEditor);
+    const editor = El(DomTag.Div, classes.codeEditor);
     editor.classList.toggle(classes.codeWrap, view.wrapOn);
     view.editor = editor;
     const previousPath = view.file?.path;
@@ -796,7 +800,7 @@ function buildEditor()
     if (!view.file)
     {
         clearAreaRefs();
-        editor.append(El(tags.div, classes.empty, words('empty')));
+        editor.append(El(DomTag.Div, classes.empty, words('empty')));
         return editor;
     }
     view.document = LoadShown(view.file).document;
@@ -805,10 +809,10 @@ function buildEditor()
     {
         return buildDiffEditor(editor);
     }
-    view.gutter = El(tags.div, classes.codeGutter);
+    view.gutter = El(DomTag.Div, classes.codeGutter);
     view.area = buildArea();
     view.band = BuildRangeBand(view.file.path);
-    view.hitBand = El(tags.div, viewTools.hitClass);
+    view.hitBand = El(DomTag.Div, viewTools.hitClass);
     view.hitBand.hidden = true;
     view.diffBands = BuildDiffBandsLayer();
     view.scrollToRange = TakeScrollRequest(view.file.path);
@@ -886,12 +890,12 @@ function mountFindBar()
 
 function buildMain()
 {
-    const main = El(tags.div, classes.codeMain);
+    const main = El(DomTag.Div, classes.codeMain);
     view.main = main;
     const editor = buildEditor();
     view.tabs = buildTabs();
-    view.status = El(tags.div, classes.codeStatus);
-    view.crumbs = El(tags.div);
+    view.status = El(DomTag.Div, classes.codeStatus);
+    view.crumbs = El(DomTag.Div);
     const findBar = mountFindBar();
     if (findBar)
     {

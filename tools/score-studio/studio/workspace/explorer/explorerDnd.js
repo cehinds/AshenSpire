@@ -5,8 +5,9 @@ import tileConfig from '../../kit/tileActions.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
 import playActions from '../../playDebug/playActions.json' with { type: 'json' };
 import { AddPayload, CanAddTo, IsDraggable } from './explorerDrop.js';
+import { DomEvent } from '../../kit/dom.js';
 
-const { drag, events } = actions;
+const { drag } = actions;
 const { attributes } = tileConfig;
 const CAPTURE = true;
 const NO_DRAG = null;
@@ -74,8 +75,8 @@ function onTileDrop(event)
 /** Lets a dragged explorer row drop on the gallery's and the Deploy pane's list tiles. */
 export function InstallExplorerTileDrops()
 {
-    document.addEventListener(events.dragOver, onTileDragOver, CAPTURE);
-    document.addEventListener(events.drop, onTileDrop, CAPTURE);
+    document.addEventListener(DomEvent.DragOver, onTileDragOver, CAPTURE);
+    document.addEventListener(DomEvent.Drop, onTileDrop, CAPTURE);
 }
 
 function onRowDragOver(event, row, file)
@@ -104,9 +105,9 @@ function onRowDrop(event, file)
 /** Makes a record row draggable and a target for the rows it can be added to. */
 export function WireRowDrag(row, file)
 {
-    row.addEventListener(events.dragOver, (event) => onRowDragOver(event, row, file));
-    row.addEventListener(events.dragLeave, () => row.classList.remove(drag.dropClass));
-    row.addEventListener(events.drop, (event) => onRowDrop(event, file));
+    row.addEventListener(DomEvent.DragOver, (event) => onRowDragOver(event, row, file));
+    row.addEventListener(DomEvent.DragLeave, () => row.classList.remove(drag.dropClass));
+    row.addEventListener(DomEvent.Drop, (event) => onRowDrop(event, file));
     if (!IsDraggable(file))
     {
         return;
@@ -120,7 +121,7 @@ export function WireRowDrag(row, file)
             id: file.ref,
         }));
     }
-    row.addEventListener(events.dragStart, (event) =>
+    row.addEventListener(DomEvent.DragStart, (event) =>
     {
         dragged = file;
         row.classList.add(drag.draggingClass);
@@ -130,5 +131,5 @@ export function WireRowDrag(row, file)
             ids: [file.ref],
         }));
     });
-    row.addEventListener(events.dragEnd, () => endDrag(row));
+    row.addEventListener(DomEvent.DragEnd, () => endDrag(row));
 }

@@ -27,17 +27,7 @@
     "position": "center"
   },
   "modal": {
-    "$note": "The Adjust art modal: tags, classes, the events its preview and slider listen to, and how far one wheel notch zooms (in zoom steps).",
-    "tags": {
-      "dialog": "dialog",
-      "form": "form",
-      "heading": "h3",
-      "note": "p",
-      "label": "label",
-      "input": "input",
-      "button": "button",
-      "block": "div"
-    },
+    "$note": "The Adjust art modal: classes, form values, and how far one wheel notch zooms (in zoom steps).",
     "classes": {
       "dialog": "studio-modal boxart-dialog",
       "note": "studio-muted",
@@ -48,19 +38,9 @@
       "primary": "s-btn s-btn-primary",
       "dragging": "is-dragging"
     },
-    "events": {
-      "pointerDown": "pointerdown",
-      "pointerMove": "pointermove",
-      "pointerUp": "pointerup",
-      "pointerCancel": "pointercancel",
-      "wheel": "wheel",
-      "input": "input",
-      "close": "close"
-    },
     "values": {
       "save": "save",
       "cancel": "cancel",
-      "sliderType": "range",
       "formMethod": "dialog"
     },
     "wheelStepsPerNotch": 4

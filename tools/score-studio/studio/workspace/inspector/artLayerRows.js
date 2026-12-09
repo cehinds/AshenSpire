@@ -6,7 +6,11 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ArtLayerColorPresets } from '../../cardArtRows.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -16,7 +20,7 @@ import { PickRowValue, RowFrame } from './choiceRows.js';
 import { ExplainWhenDisabled } from './disabledFeedback.js';
 import { ValueButton } from './inspectorUi.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
 const Keys = art.textKeys;
 const state = {
@@ -34,7 +38,7 @@ function stepOf(event)
 function gripNode(row, handlers)
 {
     const grip = El(
-        tags.span,
+        DomTag.Span,
         row.fixed
             ? art.gripFixedClass
             : art.gripClass,
@@ -62,12 +66,12 @@ function gripNode(row, handlers)
 
 function thumbImage(row)
 {
-    const image = El(tags.image, art.thumbClass);
+    const image = El(DomTag.Image, art.thumbClass);
     image.alt = art.thumbAlt;
     image.style.width = Pixels(art.thumbWidthPx);
     image.style.height = Pixels(art.thumbHeightPx);
     image.style.objectFit = art.thumbFit;
-    image.addEventListener(kit.events.error, () =>
+    image.addEventListener(DomEvent.Error, () =>
     {
         image.style.visibility = artStudio.canvas.visibilityHidden;
     });
@@ -118,7 +122,7 @@ function tintSwatchNode(tint)
 {
     const isNone = tint.value === art.tintNoneValue;
     const dot = El(
-        tags.span,
+        DomTag.Span,
         isNone
             ? [art.tintDotClass, art.tintNoneClass].join(kit.classSeparator)
             : art.tintDotClass,
@@ -144,7 +148,7 @@ function tintButton(row, handlers)
     );
     const button = ValueButton('', tint.tip, open);
     button.classList.add(art.tintClass);
-    button.append(tintSwatchNode(tint), El(tags.span, '', tint.label));
+    button.append(tintSwatchNode(tint), El(DomTag.Span, '', tint.label));
     return button;
 }
 
@@ -224,7 +228,7 @@ function tunePanelNode(row, handlers)
 {
     const { limits } = art;
     const transform = row.transform;
-    const panel = El(tags.div, art.tunePanelClass);
+    const panel = El(DomTag.Div, art.tunePanelClass);
     const opacityPct = Math.round(transform.opacity * art.percentScale);
     const scalePct = Math.round(transform.scale * art.percentScale);
     panel.append(
@@ -268,17 +272,17 @@ function tunePanelNode(row, handlers)
         }).rowEl,
         colorControlNode(row, handlers),
     );
-    const actions = El(tags.div, art.tuneActionsClass);
-    const resetBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.resetLayer));
-    resetBtn.type = art.inputTypes.button;
+    const actions = El(DomTag.Div, art.tuneActionsClass);
+    const resetBtn = El(DomTag.Button, inspector.classes.toolButton, StudioText(Keys.resetLayer));
+    resetBtn.type = InputType.button;
     resetBtn.title = StudioText(Keys.resetLayerTip, { name: row.label });
     resetBtn.addEventListener(DomEvent.Click, () => handlers.resetLayer(row));
     const expandBtn = El(
-        tags.button,
+        DomTag.Button,
         inspector.classes.toolButton,
         [art.expandGlyph, StudioText(Keys.customizeButton)].join(art.space),
     );
-    expandBtn.type = art.inputTypes.button;
+    expandBtn.type = InputType.button;
     expandBtn.title = StudioText(Keys.customizeTip);
     expandBtn.addEventListener(DomEvent.Click, () => handlers.customize(row.layerId));
     actions.append(resetBtn, expandBtn);
@@ -288,8 +292,8 @@ function tunePanelNode(row, handlers)
 
 function tuneButton(row, onToggle)
 {
-    const button = El(tags.button, art.tuneClass);
-    button.type = art.inputTypes.button;
+    const button = El(DomTag.Button, art.tuneClass);
+    button.type = InputType.button;
     button.innerHTML = art.tuneSvg;
     button.title = StudioText(Keys.tuneTip, { name: row.label });
     button.classList.toggle(art.tuneCustomClass, Boolean(row.hasTransform));
@@ -312,7 +316,7 @@ function sourceBadgeNode(row)
         artStudio.classes.sourceBadge,
         artStudio.canvas.statePrefix + row.source,
     ].join(kit.classSeparator);
-    const badge = El(tags.span, badgeClass, row.sourceLabel);
+    const badge = El(DomTag.Span, badgeClass, row.sourceLabel);
     badge.title = row.sourceTip || '';
     return badge;
 }
@@ -388,11 +392,11 @@ function resetNode(row, layout, handlers)
 export function ArtCustomizeHeaderButton(onOpen)
 {
     const button = El(
-        tags.button,
+        DomTag.Button,
         art.customizeButtonClass,
         [art.expandGlyph, StudioText(Keys.customizeButton)].join(art.space),
     );
-    button.type = art.inputTypes.button;
+    button.type = InputType.button;
     button.title = StudioText(Keys.customizeTip);
     button.addEventListener(DomEvent.Click, (event) =>
     {

@@ -6,7 +6,11 @@ import designCfg from '../config/designStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { SafeNum } from '../../studioCore.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { BuildArtNumericSlider } from './artNumericSlider.js';
@@ -18,8 +22,8 @@ import {
     OverlayMotifChoices,
 } from './designOverlayModel.js';
 
-const { tags, studioSections } = inspector;
-const { inputTypes, modal: artModal } = studioSections.art;
+const { studioSections } = inspector;
+const { modal: artModal } = studioSections.art;
 const {
     artTabGroups,
     blendModes,
@@ -27,18 +31,15 @@ const {
     cardModes,
     classes,
     defaults,
-    domEvents,
     externalTextKeys: ExtKeys,
     fields,
     glyphs,
-    inputTypes: designInputTypes,
     itemKinds,
     itemMatchKinds,
     itemModes,
     matchKinds,
     presets,
     punctuation,
-    tags: designTags,
     textKeys: Keys,
 } = designCfg;
 const { units } = artStudio;
@@ -56,12 +57,12 @@ function choiceLabel(group, value)
 function buildField(labelText, control, spanTwo = false)
 {
     const wrap = El(
-        tags.div,
+        DomTag.Div,
         spanTwo
             ? joinClasses(classes.overlayField, classes.overlayFieldSpan)
             : classes.overlayField,
     );
-    wrap.append(El(tags.span, classes.overlayFieldLabel, labelText), control);
+    wrap.append(El(DomTag.Span, classes.overlayFieldLabel, labelText), control);
     return wrap;
 }
 
@@ -74,8 +75,8 @@ function buildPickerButton({
     onOpen,
 })
 {
-    const btn = El(tags.button, classes.overlayPickerBtn);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, classes.overlayPickerBtn);
+    btn.type = InputType.button;
     btn.disabled = disabled;
     if (title)
     {
@@ -83,21 +84,21 @@ function buildPickerButton({
     }
     if (thumbUrl)
     {
-        const img = El(tags.image, classes.inlineAssetThumb);
+        const img = El(DomTag.Image, classes.inlineAssetThumb);
         img.alt = '';
-        img.addEventListener(domEvents.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
             img.hidden = true;
         });
         img.src = thumbUrl;
         btn.append(img);
     }
-    btn.append(El(tags.span, classes.inlineAssetLabel, label));
+    btn.append(El(DomTag.Span, classes.inlineAssetLabel, label));
     if (hint)
     {
-        btn.append(El(tags.span, classes.inlineAssetHint, hint));
+        btn.append(El(DomTag.Span, classes.inlineAssetHint, hint));
     }
-    btn.append(El(tags.span, inspector.classes.caret, glyphs.dropdown));
+    btn.append(El(DomTag.Span, inspector.classes.caret, glyphs.dropdown));
     btn.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -121,7 +122,7 @@ export function BuildInlineAssetBar({
     {
         return null;
     }
-    const bar = El(tags.div, classes.inlineAssetBar);
+    const bar = El(DomTag.Div, classes.inlineAssetBar);
     const currentId = row.asset?.value || row.asset?.effectiveId || '';
     const currentLabel = row.asset?.name || currentId || StudioText(ExtKeys.artNone);
     const thumbUrl = row.asset?.thumbUrl || OverlayAssetThumbUrl(currentId);
@@ -162,12 +163,16 @@ export function BuildInlineAssetBar({
             );
         },
     });
-    const browseBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.inlineAssetBrowse));
-    browseBtn.type = inputTypes.button;
+    const browseBtn = El(
+        DomTag.Button,
+        inspector.classes.toolButton,
+        StudioText(Keys.inlineAssetBrowse),
+    );
+    browseBtn.type = InputType.button;
     browseBtn.title = StudioText(Keys.inlineAssetBrowseTip);
     browseBtn.addEventListener(DomEvent.Click, () => onOpenAssetTab?.());
     bar.append(
-        El(tags.span, classes.overlayFieldLabel, StudioText(Keys.inlineAssetHead)),
+        El(DomTag.Span, classes.overlayFieldLabel, StudioText(Keys.inlineAssetHead)),
         pickerBtn,
         browseBtn,
     );
@@ -178,7 +183,7 @@ function buildScopeBanner(row)
 {
     const countLabel = FormatMatchCount(row.matchCount, row.isItems);
     const banner = El(
-        tags.div,
+        DomTag.Div,
         row.matchCount
             ? classes.globalBanner
             : joinClasses(classes.globalBanner, classes.matchZero),
@@ -186,7 +191,7 @@ function buildScopeBanner(row)
     const text = row.matchCount
         ? StudioText(Keys.globalOverlayBanner, { count: countLabel })
         : StudioText(Keys.globalOverlayZero);
-    banner.append(El(tags.span, '', [glyphs.global, text].join(punctuation.space)));
+    banner.append(El(DomTag.Span, '', [glyphs.global, text].join(punctuation.space)));
     if (row.matchedNames?.length)
     {
         banner.title = StudioText(Keys.allMatchesTitle, {
@@ -199,12 +204,12 @@ function buildScopeBanner(row)
 function buildItemKindsRow(rule, onPatch)
 {
     const activeKinds = new Set(rule.entityKinds || itemKinds);
-    const row = El(tags.div, classes.overlayKindRow);
+    const row = El(DomTag.Div, classes.overlayKindRow);
     for (const kind of itemKinds)
     {
-        const label = El(designTags.label, classes.studioCheck);
-        const box = El(tags.input);
-        box.type = designInputTypes.checkbox;
+        const label = El(DomTag.Label, classes.studioCheck);
+        const box = El(DomTag.Input);
+        box.type = InputType.checkbox;
         box.checked = activeKinds.has(kind);
         box.addEventListener(DomEvent.Change, () =>
         {
@@ -231,15 +236,15 @@ function buildItemKindsRow(rule, onPatch)
  */
 export function BuildOverlayRulePanel(row, handlers)
 {
-    const panel = El(tags.div, classes.overlayPanel);
+    const panel = El(DomTag.Div, classes.overlayPanel);
     const { rule, isItems } = row;
     panel.append(buildScopeBanner(row));
 
-    const grid = El(tags.div, classes.overlayFormGrid);
+    const grid = El(DomTag.Div, classes.overlayFormGrid);
 
     // 1. Name input
-    const nameInput = El(tags.input, inspector.classes.ctl);
-    nameInput.type = designInputTypes.text;
+    const nameInput = El(DomTag.Input, inspector.classes.ctl);
+    nameInput.type = InputType.text;
     nameInput.value = rule.name || '';
     nameInput.addEventListener(DomEvent.Input, () =>
     {
@@ -400,15 +405,15 @@ export function BuildOverlayRulePanel(row, handlers)
         });
         grid.append(buildField(StudioText(Keys.motifLabel), motifBtn));
 
-        const tintInput = El(tags.input, inspector.classes.ctl);
-        tintInput.type = designInputTypes.color;
+        const tintInput = El(DomTag.Input, inspector.classes.ctl);
+        tintInput.type = InputType.color;
         tintInput.value = rule.color || defaults.defaultTint;
         tintInput.addEventListener(DomEvent.Input, () => handlers.live({ color: tintInput.value }));
         tintInput.addEventListener(DomEvent.Change, () => handlers.commit());
         grid.append(buildField(StudioText(Keys.tintLabel), tintInput));
 
-        const glowInput = El(tags.input, inspector.classes.ctl);
-        glowInput.type = designInputTypes.text;
+        const glowInput = El(DomTag.Input, inspector.classes.ctl);
+        glowInput.type = InputType.text;
         glowInput.value = rule.glow || '';
         glowInput.placeholder = StudioText(ExtKeys.glowPlaceholder);
         glowInput.addEventListener(DomEvent.Input, () => handlers.live({ glow: glowInput.value }));
@@ -419,9 +424,9 @@ export function BuildOverlayRulePanel(row, handlers)
     panel.append(grid);
 
     // 7. Live Transform sliders synced with direct canvas drag/resize
-    const transformSection = El(tags.div, artModal.transformGridClass);
+    const transformSection = El(DomTag.Div, artModal.transformGridClass);
     transformSection.append(El(
-        tags.div,
+        DomTag.Div,
         artModal.panelHeadClass,
         StudioText(ExtKeys.artTransformsHead),
     ));
@@ -497,7 +502,7 @@ export function BuildOverlayRulePanel(row, handlers)
         onLive: (val) => handlers.live({ zIndex: val }),
         onCommit: handlers.commit,
     });
-    const pairGrid = El(tags.div, artStudio.classes.sliderPair);
+    const pairGrid = El(DomTag.Div, artStudio.classes.sliderPair);
     pairGrid.append(opacityCtrl.rowEl, scaleCtrl.rowEl, xCtrl.rowEl, yCtrl.rowEl);
     transformSection.append(pairGrid, zCtrl.rowEl);
     panel.append(transformSection);

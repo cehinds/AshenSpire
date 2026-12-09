@@ -112,20 +112,6 @@
   "uiConfig": {
     "usageTextGroup": "weightsTab.usage",
     "groupTitleTextGroup": "weightsTab.groups",
-    "tags": {
-      "button": "button",
-      "div": "div",
-      "span": "span",
-      "select": "select",
-      "option": "option",
-      "input": "input",
-      "datalist": "datalist"
-    },
-    "events": {
-      "click": "click",
-      "change": "change"
-    },
-    "buttonType": "button",
     "nameSeparator": ", ",
     "titleSeparator": "\n"
   }

@@ -10,8 +10,6 @@
   "playPaneId": "J",
   "emptyText": "",
   "separator": "-",
-  "checkboxType": "checkbox",
-  "buttonType": "button",
   "slotButtonIds": {
     "saveA": "btn-slot-a-save",
     "loadA": "btn-slot-a-load",
@@ -39,15 +37,6 @@
     "maxHandSize": 10,
     "notFound": -1
   },
-  "tags": {
-    "box": "div",
-    "label": "label",
-    "span": "span",
-    "select": "select",
-    "option": "option",
-    "button": "button",
-    "input": "input"
-  },
   "classes": {
     "row": "sandbox-scenario-row",
     "group": "sandbox-scenario-group",
@@ -60,10 +49,6 @@
     "deckChip": "sandbox-deck-chip",
     "deckClear": "sandbox-deck-clear",
     "spoilsStrip": "sandbox-spoils-strip"
-  },
-  "events": {
-    "click": "click",
-    "change": "change"
   },
   "textKeys": {
     "slots": "slots",
@@ -107,8 +92,5 @@
     "spoilsXp": "spoilsXp",
     "spoilsFeats": "spoilsFeats",
     "spoilsRules": "spoilsRules"
-  },
-  "aria": {
-    "label": "aria-label"
   }
 }

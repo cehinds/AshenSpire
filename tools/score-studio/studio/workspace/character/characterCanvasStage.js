@@ -2,11 +2,10 @@
 // with floor anchor line, horizontal lunge travel, spriteScale, artFaces flip, and contact flash.
 import config from './characterConfig.json' with { type: 'json' };
 import { El } from '../kit/el.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 
 const {
-    tags,
     classes,
-    events,
     canvasStage,
     strings,
 } = config;
@@ -32,12 +31,12 @@ function loadImage(src, onReady)
         failed: false,
     };
     imageCache.set(src, record);
-    img.addEventListener(events.load, () =>
+    img.addEventListener(DomEvent.Load, () =>
     {
         record.loaded = true;
         onReady();
     });
-    img.addEventListener(events.error, () =>
+    img.addEventListener(DomEvent.Error, () =>
     {
         record.failed = true;
         onReady();
@@ -102,7 +101,7 @@ function drawPlaceholder(ctx, centerX, floorY, labelText)
 /** Creates a grounded <canvas> animation stage that renders frames with lunge, flip, and flash. */
 export function CreateAnimationCanvasStage()
 {
-    const canvas = El(tags.canvas, classes.stageCanvas);
+    const canvas = El(DomTag.Canvas, classes.stageCanvas);
     canvas.width = canvasStage.width;
     canvas.height = canvasStage.height;
     let lastState = null;

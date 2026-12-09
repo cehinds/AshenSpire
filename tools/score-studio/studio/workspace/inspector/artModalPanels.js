@@ -5,15 +5,19 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ArtLayerColorPresets } from '../../cardArtRows.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { BuildArtColorControl } from './artColorPicker.js';
 import { BuildArtNumericSlider } from './artNumericSlider.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { modal: artModal, inputTypes } = art;
+const { modal: artModal } = art;
 const {
     canvas: canvasCfg,
     classes,
@@ -32,8 +36,8 @@ function blendLabel(mode)
 
 function smallActionButton(glyph, title, onClick, active = false)
 {
-    const btn = El(tags.button, inspector.classes.toolButton, glyph);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, inspector.classes.toolButton, glyph);
+    btn.type = InputType.button;
     btn.title = title;
     btn.classList.toggle(classes.chipActive, active);
     btn.addEventListener(DomEvent.Click, (event) =>
@@ -60,8 +64,8 @@ function previewTransform(handlers, layerId, buildPatch)
  */
 export function BuildTransformsSection(row, modalState, handlers)
 {
-    const section = El(tags.div, artModal.transformGridClass);
-    section.append(El(tags.div, artModal.panelHeadClass, StudioText(Keys.transformsHead)));
+    const section = El(DomTag.Div, artModal.transformGridClass);
+    section.append(El(DomTag.Div, artModal.panelHeadClass, StudioText(Keys.transformsHead)));
     const transform = row.transform;
     const opacityPct = Math.round(transform.opacity * defaults.percentScale);
     const scalePct = Math.round(transform.scale * defaults.percentScale);
@@ -113,7 +117,7 @@ export function BuildTransformsSection(row, modalState, handlers)
         onHover: previewTransform(handlers, row.layerId, (val) => ({ y: val })),
     });
 
-    const nudges = El(tags.div, artModal.nudgeRowClass);
+    const nudges = El(DomTag.Div, artModal.nudgeRowClass);
     for (const angle of limits.rotationNudges)
     {
         const label = angle + units.degree;
@@ -172,7 +176,7 @@ export function BuildTransformsSection(row, modalState, handlers)
         ),
     );
 
-    const pairGrid = El(tags.div, classes.sliderPair);
+    const pairGrid = El(DomTag.Div, classes.sliderPair);
     let scaleCtrl = null;
     let scaleXCtrl = null;
     let scaleYCtrl = null;
@@ -235,13 +239,13 @@ export function BuildTransformsSection(row, modalState, handlers)
         pairGrid.append(opacityCtrl.rowEl, scaleCtrl.rowEl, xCtrl.rowEl, yCtrl.rowEl);
     }
 
-    const alignRow = El(tags.div, classes.alignRow);
-    const alignLabel = El(tags.span, inspector.classes.muted, StudioText(Keys.alignHead));
+    const alignRow = El(DomTag.Div, classes.alignRow);
+    const alignLabel = El(DomTag.Span, inspector.classes.muted, StudioText(Keys.alignHead));
     alignRow.append(alignLabel);
     for (const spec of artStudio.canvas.alignButtons)
     {
-        const btn = El(tags.button, inspector.classes.toolButton);
-        btn.type = inputTypes.button;
+        const btn = El(DomTag.Button, inspector.classes.toolButton);
+        btn.type = InputType.button;
         btn.innerHTML = glyphs[spec.svgKey];
         const tip = StudioText(Keys[spec.textKey]);
         btn.title = tip;
@@ -315,11 +319,11 @@ function layerColorSwatches()
 /** Builds the Appearance & Color section (Color swatch/wheel, Blend, Glow, Hue, Saturate, Bright, Contrast). */
 export function BuildAppearanceSection(row, handlers)
 {
-    const section = El(tags.div, artModal.transformGridClass);
-    const headRow = El(tags.div, classes.layersHead);
+    const section = El(DomTag.Div, artModal.transformGridClass);
+    const headRow = El(DomTag.Div, classes.layersHead);
     const resetText = StudioText(Keys.resetAppearance);
     headRow.append(
-        El(tags.div, artModal.panelHeadClass, StudioText(Keys.appearanceHead)),
+        El(DomTag.Div, artModal.panelHeadClass, StudioText(Keys.appearanceHead)),
         smallActionButton(resetText, resetText, () =>
         {
             handlers.instant({
@@ -360,18 +364,18 @@ export function BuildAppearanceSection(row, handlers)
             onHover: previewTransform(handlers, row.layerId, (val) => ({ tintColor: val })),
         }).rowEl);
     }
-    const topBar = El(tags.div, classes.blendRow);
+    const topBar = El(DomTag.Div, classes.blendRow);
     if (!row.isBackground)
     {
         const currentMode = transform.blendMode || defaults.blendMode;
-        const blendWrap = El(tags.div, classes.inlineRow);
-        blendWrap.append(El(tags.span, art.tuneSliderLabelClass, StudioText(Keys.blendMode)));
+        const blendWrap = El(DomTag.Div, classes.inlineRow);
+        blendWrap.append(El(DomTag.Span, art.tuneSliderLabelClass, StudioText(Keys.blendMode)));
         const blendBtn = El(
-            tags.button,
+            DomTag.Button,
             classes.blendSelect,
             [blendLabel(currentMode), glyphs.dropdown].join(units.space),
         );
-        blendBtn.type = inputTypes.button;
+        blendBtn.type = InputType.button;
         const blendChoices = artStudio.blendModes.map((mode) => (
             {
                 value: mode,
@@ -416,8 +420,8 @@ export function BuildAppearanceSection(row, handlers)
             }
         )),
     }).rowEl;
-    const glowColor = El(tags.input, artModal.swatchBtnClass);
-    glowColor.type = inputTypes.color;
+    const glowColor = El(DomTag.Input, artModal.swatchBtnClass);
+    glowColor.type = InputType.color;
     glowColor.title = StudioText(Keys.glowColor);
     glowColor.value = transform.glowColor || defaults.glowColor;
     glowColor.addEventListener(DomEvent.Input, () =>
@@ -426,12 +430,12 @@ export function BuildAppearanceSection(row, handlers)
         liveEdit({ glowColor: glowColor.value, glowRadius: radius });
     });
     glowColor.addEventListener(DomEvent.Change, handlers.commit);
-    const glowWrap = El(tags.div, classes.inlineRow);
+    const glowWrap = El(DomTag.Div, classes.inlineRow);
     glowWrap.append(glowRow, glowColor);
     topBar.append(glowWrap);
     section.append(topBar);
 
-    const colorGrid = El(tags.div, classes.sliderPair);
+    const colorGrid = El(DomTag.Div, classes.sliderPair);
     colorGrid.append(
         BuildArtNumericSlider({
             label: StudioText(Keys.hue),
@@ -481,8 +485,8 @@ export function BuildAppearanceSection(row, handlers)
 /** Builds the Background Color Tint swatch strip + color wheel picker. */
 export function BuildTintSection(tint, onTint, onLiveTint = null)
 {
-    const section = El(tags.div, artModal.tintSectionClass);
-    section.append(El(tags.div, artModal.panelHeadClass, StudioText(Keys.tintHead)));
+    const section = El(DomTag.Div, artModal.tintSectionClass);
+    section.append(El(DomTag.Div, artModal.panelHeadClass, StudioText(Keys.tintHead)));
     const hexSwatches = tint.choices
         .filter((choice) => typeof choice.value === types.string && choice.value !== art.tintNoneValue)
         .map((choice) => (

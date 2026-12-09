@@ -13,13 +13,15 @@ import {
 } from './kit/vsMenuParts.js';
 import { OpenDeployPopover } from './deployPopover.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
-    attributes: Attribute,
     classes: Classes,
-    events: Events,
-    tags: Tags,
-    types: Types,
     values: Values,
 } = paneConfig;
 const FilterWords = Words.pane.filter;
@@ -37,26 +39,26 @@ export class DeployFilter
     {
         this.#onChange = onChange;
         this.badge = Render({
-            tag: Tags.span,
+            tag: DomTag.Span,
             className: Classes.count,
         });
         this.button = Render(
             {
-                tag: Tags.button,
-                type: Types.button,
+                tag: DomTag.Button,
+                type: InputType.button,
                 className: Classes.control,
             },
             [
                 DeployText(FilterWords.label),
                 this.badge,
                 Render({
-                    tag: Tags.span,
+                    tag: DomTag.Span,
                     textContent: DeployText(FilterWords.caret),
                 }),
             ],
         );
-        this.button.setAttribute(Attribute.ariaHasPopup, Values.popupMenu);
-        this.button.addEventListener(Events.click, () => OpenDeployPopover(
+        this.button.setAttribute(DomAttr.ariaHasPopup, Values.popupMenu);
+        this.button.addEventListener(DomEvent.Click, () => OpenDeployPopover(
             this.button,
             () => this.#buildMenu(),
             { alignRight: true },

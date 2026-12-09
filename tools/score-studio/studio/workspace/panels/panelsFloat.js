@@ -12,18 +12,16 @@ import {
     MutatePanels,
     SetFloatMax,
 } from './panelsStore.js';
+import { DomTag, DomEvent } from '../../kit/dom.js';
 
 const {
     classes,
     selectors,
-    events,
     glyphs,
     floatChrome,
 } = dragConfig;
 const TEXT_PREFIX = 'workspacePanels.interaction.';
 const PIN_COMPONENT = 'pin';
-const TAG_SPAN = 'span';
-const TAG_BUTTON = 'button';
 const ORDER_PROPERTY = '--float-order';
 const ZERO = 0;
 const ONE = 1;
@@ -53,7 +51,7 @@ function fullScreenButton(id)
 {
     const maximized = GetFloatMax() === id;
     const button = El(
-        TAG_BUTTON,
+        DomTag.Button,
         classes.floatButton,
         maximized
             ? glyphs.restore
@@ -62,7 +60,7 @@ function fullScreenButton(id)
     button.title = text(maximized
         ? 'floatRestore'
         : 'floatFullScreen');
-    button.addEventListener(events.click, (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         SetFloatMax(maximized
@@ -76,7 +74,7 @@ function dockBackButton(id)
 {
     const button = MakeComponent(PIN_COMPONENT);
     button.title = text('floatDock');
-    button.addEventListener(events.click, (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         if (GetFloatMax() === id)
@@ -91,7 +89,7 @@ function dockBackButton(id)
 /** The Full screen and Dock buttons of a floating window's head. */
 export function FloatControls(id)
 {
-    const group = El(TAG_SPAN, classes.floatControls);
+    const group = El(DomTag.Span, classes.floatControls);
     group.append(fullScreenButton(id), dockBackButton(id));
     return group;
 }
@@ -124,7 +122,7 @@ function stackingOf(floatElement)
 // Raised by z-index, not by moving the node: moving it mid-press would cancel the click.
 function raiseOnPress(floatElement)
 {
-    floatElement.addEventListener(events.pointerDown, () =>
+    floatElement.addEventListener(DomEvent.PointerDown, () =>
     {
         const layer = floatElement.parentNode;
         if (!layer)

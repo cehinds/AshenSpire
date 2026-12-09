@@ -4,6 +4,7 @@
 import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { DomTag } from '../../kit/dom.js';
 import { state } from '../../studioState.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { KindOfSection } from '../panels/panelsShared.js';
@@ -33,7 +34,6 @@ import {
 
 const {
     classes,
-    tags,
     selectors,
     modes,
     kinds,
@@ -208,7 +208,7 @@ export function FillSectionHost(host, kind)
         }
         forgetWaiting(tiles);
         tiles.replaceChildren(
-            El(tags.div, layout.emptyClass, StudioText(gallery.textKeys.hiddenByFilter)),
+            El(DomTag.Div, layout.emptyClass, StudioText(gallery.textKeys.hiddenByFilter)),
         );
         return;
     }

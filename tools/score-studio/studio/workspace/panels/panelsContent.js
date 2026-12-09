@@ -5,13 +5,14 @@ import { El } from '../kit/el.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { IsSectionPane } from './panelsQueries.js';
 import { KindOfSection } from './panelsShared.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { classes, tags, bodyClasses, dataKeys } = render;
+const { classes, bodyClasses, dataKeys } = render;
 
 function addSectionHolder(body)
 {
     body.classList.add(classes.cPanel);
-    body.append(El(tags.div, `${classes.tiles} ${classes.tilesMode}`));
+    body.append(El(DomTag.Div, `${classes.tiles} ${classes.tilesMode}`));
 }
 
 /** Gives a pane's body its class and data-pane, then lets the pane's owner fill it. */

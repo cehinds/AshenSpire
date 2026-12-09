@@ -293,19 +293,6 @@
       "card-rank-text": "rank"
     }
   },
-  "events": {
-    "wheel": "wheel",
-    "dragStart": "dragstart",
-    "dragOver": "dragover",
-    "dragLeave": "dragleave",
-    "drop": "drop",
-    "error": "error",
-    "dblClick": "dblclick",
-    "paste": "paste",
-    "change": "change",
-    "load": "load",
-    "pointerCancel": "pointercancel"
-  },
   "splitter": {
     "minPreviewPx": 260,
     "maxPreviewRatio": 0.52,

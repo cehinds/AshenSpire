@@ -6,7 +6,12 @@ import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { Notify } from './kit/text.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 import {
     PreviewRefactor,
     RefactorCards,
@@ -24,12 +29,9 @@ const {
     zero,
 } = config;
 const {
-    ariaLabelledBy,
-    buttonType,
     classes,
     dialogId,
     headingId,
-    tags,
     textareaId,
 } = dom;
 
@@ -155,25 +157,25 @@ function runRefactor(controls, dialog)
 
 function buildControls(dialog)
 {
-    const heading = makeNode(tags.heading, empty, StudioText(text.heading));
+    const heading = makeNode(DomTag.Heading3, empty, StudioText(text.heading));
     heading.id = headingId;
-    const intro = makeNode(tags.paragraph, classes.intro, StudioText(text.intro));
-    const field = makeNode(tags.div, classes.field);
-    const label = makeNode(tags.label, empty, StudioText(text.planLabel));
+    const intro = makeNode(DomTag.Paragraph, classes.intro, StudioText(text.intro));
+    const field = makeNode(DomTag.Div, classes.field);
+    const label = makeNode(DomTag.Label, empty, StudioText(text.planLabel));
     label.htmlFor = textareaId;
-    const textarea = makeNode(tags.textarea, classes.textarea);
+    const textarea = makeNode(DomTag.TextArea, classes.textarea);
     textarea.id = textareaId;
     textarea.rows = rows;
     textarea.value = JSON.stringify(defaultPlan, null, jsonIndent);
     field.append(label, textarea);
-    const summary = makeNode(tags.paragraph, classes.summary);
-    const actions = makeNode(tags.div, classes.actions);
-    const cancelButton = makeNode(tags.button, classes.button, StudioText(text.cancel));
-    cancelButton.type = buttonType;
-    const applyButton = makeNode(tags.button, classes.primary, StudioText(text.apply));
-    applyButton.type = buttonType;
+    const summary = makeNode(DomTag.Paragraph, classes.summary);
+    const actions = makeNode(DomTag.Div, classes.actions);
+    const cancelButton = makeNode(DomTag.Button, classes.button, StudioText(text.cancel));
+    cancelButton.type = InputType.button;
+    const applyButton = makeNode(DomTag.Button, classes.primary, StudioText(text.apply));
+    applyButton.type = InputType.button;
     actions.append(cancelButton, applyButton);
-    const body = makeNode(tags.div, classes.body);
+    const body = makeNode(DomTag.Div, classes.body);
     body.append(heading, intro, field, summary, actions);
     dialog.append(body);
     return { textarea, summary, cancelButton, applyButton };
@@ -183,9 +185,9 @@ export function OpenContentRefactorDialog()
 {
     const existing = document.getElementById(dialogId);
     existing?.remove();
-    const dialog = makeNode(tags.dialog, classes.dialog);
+    const dialog = makeNode(DomTag.Dialog, classes.dialog);
     dialog.id = dialogId;
-    dialog.setAttribute(ariaLabelledBy, headingId);
+    dialog.setAttribute(DomAttr.ariaLabelledBy, headingId);
     const controls = buildControls(dialog);
     const refresh = () => renderPreview(controls);
     controls.textarea.addEventListener(DomEvent.Input, refresh);

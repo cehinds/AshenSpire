@@ -1,12 +1,15 @@
 // Compact inline numeric stepper: [ - ] [ input ] [ + ] for rapid amount/stack/limit tuning
 // without needing to open a dropdown. Shared by Effects and Triggers rows.
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 
 const {
-    tags,
-    attributes,
     effects,
 } = inspector;
 const { stepper } = effects;
@@ -39,8 +42,8 @@ function clampValue(raw, range)
 
 function stepButton(glyph, title, disabled, onClick)
 {
-    const button = El(tags.button, stepper.btnClass, glyph);
-    button.type = tags.button;
+    const button = El(DomTag.Button, stepper.btnClass, glyph);
+    button.type = DomTag.Button;
     button.title = title;
     button.disabled = disabled;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -66,14 +69,14 @@ export function InlineNumberStepper(options)
         editable = true,
         onChange,
     } = options;
-    const wrap = El(tags.span, stepper.wrapClass);
+    const wrap = El(DomTag.Span, stepper.wrapClass);
     if (title)
     {
         wrap.title = title;
     }
     if (!editable || !Number.isFinite(value))
     {
-        const locked = El(tags.span, stepper.readonlyClass, String(value ?? ''));
+        const locked = El(DomTag.Span, stepper.readonlyClass, String(value ?? ''));
         wrap.append(locked);
         return wrap;
     }
@@ -109,11 +112,11 @@ export function InlineNumberStepper(options)
         () => emit(value + 1),
     );
 
-    const input = El(tags.input, stepper.inputClass);
+    const input = El(DomTag.Input, stepper.inputClass);
     input.type = stepper.inputType;
     input.inputMode = stepper.inputMode;
     input.value = formatDisplay(value, signed);
-    input.setAttribute(attributes.ariaLabel, ariaLabel || title || stepper.defaultAriaLabel);
+    input.setAttribute(DomAttr.ariaLabel, ariaLabel || title || stepper.defaultAriaLabel);
     input.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     input.addEventListener(DomEvent.Focus, () => input.select());
     input.addEventListener(DomEvent.Change, () => emit(input.value));

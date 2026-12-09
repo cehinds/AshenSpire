@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
 import { ClearToasts, Toast } from '../tools/score-studio/studio/toast.js';
+import { DomAttr, DomEvent } from '../tools/score-studio/studio/kit/dom.js';
 
 const config = JSON.parse(readFileSync(
   new URL('../tools/score-studio/studio/toast.json', import.meta.url),
@@ -83,11 +84,11 @@ test('the stack is a polite status region and an error toast is an alert', () =>
   {
     Toast('Fine');
     Toast('Broke', { tone: 'error' });
-    assert.equal(container().getAttribute(config.attributes.role), config.containerRole);
-    assert.equal(container().getAttribute(config.attributes.ariaLive), config.liveRegion);
+    assert.equal(container().getAttribute(DomAttr.role), config.containerRole);
+    assert.equal(container().getAttribute(DomAttr.ariaLive), config.liveRegion);
     const [errorItem, infoItem] = items();
-    assert.equal(errorItem.getAttribute(config.attributes.role), config.tones.error.role);
-    assert.equal(infoItem.getAttribute(config.attributes.role), null);
+    assert.equal(errorItem.getAttribute(DomAttr.role), config.tones.error.role);
+    assert.equal(infoItem.getAttribute(DomAttr.role), null);
     assert.ok(errorItem.classList.contains(config.tones.error.class));
   });
 });
@@ -127,10 +128,10 @@ test('hovering a toast pauses its timer and leaving resumes it', () =>
     Toast('Hold on');
     const item = items()[0];
     mock.timers.tick(HALF_DURATION);
-    fire(dom, item, config.events.pointerEnter);
+    fire(dom, item, DomEvent.PointerEnter);
     mock.timers.tick(DEFAULT_DURATION_MS * 3);
     assert.equal(items().length, 1);
-    fire(dom, item, config.events.pointerLeave);
+    fire(dom, item, DomEvent.PointerLeave);
     mock.timers.tick(DEFAULT_DURATION_MS - HALF_DURATION);
     assert.equal(items().length, 0);
   });
@@ -142,10 +143,10 @@ test('focus inside a toast also pauses its timer', () =>
   {
     Toast('Focus me');
     const item = items()[0];
-    fire(dom, item, config.events.focusIn);
+    fire(dom, item, DomEvent.FocusIn);
     mock.timers.tick(DEFAULT_DURATION_MS * 2);
     assert.equal(items().length, 1);
-    fire(dom, item, config.events.focusOut);
+    fire(dom, item, DomEvent.FocusOut);
     mock.timers.tick(DEFAULT_DURATION_MS);
     assert.equal(items().length, 0);
   });

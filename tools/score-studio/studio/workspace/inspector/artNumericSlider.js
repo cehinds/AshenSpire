@@ -4,17 +4,21 @@ import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { inputTypes } = art;
+
 const {
     canvas: canvasCfg,
     classes,
-    events,
     glyphs,
     limits,
     textKeys: Keys,
@@ -33,8 +37,8 @@ function buildPresetButton({
     onHover,
 })
 {
-    const dropBtn = El(tags.button, classes.sliderDrop, glyphs.dropdown);
-    dropBtn.type = inputTypes.button;
+    const dropBtn = El(DomTag.Button, classes.sliderDrop, glyphs.dropdown);
+    dropBtn.type = InputType.button;
     dropBtn.title = StudioText(Keys.valuePresetsTip);
     dropBtn.addEventListener(DomEvent.Click, (event) =>
     {
@@ -81,10 +85,10 @@ export function BuildArtNumericSlider({
     onHover,
 })
 {
-    const rowEl = El(tags.div, art.tuneSliderRowClass);
-    const labelEl = El(tags.span, art.tuneSliderLabelClass, label);
-    const input = El(tags.input);
-    input.type = inputTypes.range;
+    const rowEl = El(DomTag.Div, art.tuneSliderRowClass);
+    const labelEl = El(DomTag.Span, art.tuneSliderLabelClass, label);
+    const input = El(DomTag.Input);
+    input.type = InputType.range;
     input.min = String(min);
     input.max = String(max);
     input.step = String(step);
@@ -95,14 +99,14 @@ export function BuildArtNumericSlider({
     let dragging = false;
     input.value = String(committedValue);
 
-    const combo = El(tags.div, classes.sliderCombo);
-    const numInput = El(tags.input, classes.sliderInput);
-    numInput.type = inputTypes.text;
+    const combo = El(DomTag.Div, classes.sliderCombo);
+    const numInput = El(DomTag.Input, classes.sliderInput);
+    numInput.type = InputType.text;
     numInput.inputMode = limits.inputModeNumeric;
     numInput.value = String(committedValue);
     numInput.title = StudioText(Keys.valueInputTip);
     numInput.setAttribute(kit.menu.ariaLabelAttribute, label);
-    const unitEl = El(tags.span, classes.sliderUnit, unit);
+    const unitEl = El(DomTag.Span, classes.sliderUnit, unit);
 
     function syncDisplay(next)
     {
@@ -127,7 +131,7 @@ export function BuildArtNumericSlider({
         return clampNumeric(snapped, min, max);
     }
 
-    input.addEventListener(kit.events.pointerDown, (event) =>
+    input.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (event.button !== canvasCfg.zero)
         {
@@ -156,17 +160,17 @@ export function BuildArtNumericSlider({
         const onUp = () =>
         {
             dragging = false;
-            input.removeEventListener(kit.events.pointerMove, onMove);
-            input.removeEventListener(kit.events.pointerUp, onUp);
-            input.removeEventListener(events.pointerCancel, onUp);
+            input.removeEventListener(DomEvent.PointerMove, onMove);
+            input.removeEventListener(DomEvent.PointerUp, onUp);
+            input.removeEventListener(DomEvent.PointerCancel, onUp);
             if (changed || committedValue !== startValue)
             {
                 onCommit?.(committedValue);
             }
         };
-        input.addEventListener(kit.events.pointerMove, onMove);
-        input.addEventListener(kit.events.pointerUp, onUp);
-        input.addEventListener(events.pointerCancel, onUp);
+        input.addEventListener(DomEvent.PointerMove, onMove);
+        input.addEventListener(DomEvent.PointerUp, onUp);
+        input.addEventListener(DomEvent.PointerCancel, onUp);
     });
 
     input.addEventListener(DomEvent.Input, () =>
@@ -197,8 +201,8 @@ export function BuildArtNumericSlider({
             onLive?.(resetValue);
             onCommit?.(resetValue);
         };
-        input.addEventListener(events.dblClick, resetToDefault);
-        labelEl.addEventListener(events.dblClick, resetToDefault);
+        input.addEventListener(DomEvent.DoubleClick, resetToDefault);
+        labelEl.addEventListener(DomEvent.DoubleClick, resetToDefault);
     }
 
     numInput.addEventListener(DomEvent.Focus, () =>

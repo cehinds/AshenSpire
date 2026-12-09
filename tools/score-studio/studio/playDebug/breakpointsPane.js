@@ -1,7 +1,11 @@
 // The Breakpoints pane: add a rule (a condition and what it waits for), see every rule with its
 // on/off switch and hit count, and remove or reset them. The kinds are data (breakpointKinds.json).
 import config from './playWatch.json' with { type: 'json' };
-import { DomEvent } from '../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import {
     AddBreakpoint,
@@ -32,22 +36,25 @@ import {
 } from './paneKit.js';
 import { Suggestions } from './playSuggest.js';
 
-const { classes, tags, glyphs, inputKinds } = config;
-const CHECKBOX = 'checkbox';
+const {
+    classes,
+    glyphs,
+    inputKinds,
+} = config;
 const NO_RULES = 0;
 const NO_TEXT = '';
 const LABEL_KEY = 'label';
 
 function option(value, label)
 {
-    const node = El(tags.option, NO_TEXT, label);
+    const node = El(DomTag.Option, NO_TEXT, label);
     node.value = value;
     return node;
 }
 
 function kindSelect(onChange)
 {
-    const select = El(tags.select, classes.input);
+    const select = El(DomTag.Select, classes.input);
     select.title = BreakpointWords('kindLabel');
     select.append(...BreakpointKinds().map((kind) => option(
         kind.id,
@@ -59,7 +66,7 @@ function kindSelect(onChange)
 
 function sideSelect()
 {
-    const select = El(tags.select, classes.input);
+    const select = El(DomTag.Select, classes.input);
     select.append(...BreakpointSides().map((side) => option(
         side,
         BreakpointWords(`sides.${side}`),
@@ -81,21 +88,21 @@ function inputControl(kind, input)
 
 function ruleRow(rule)
 {
-    const row = El(tags.div, Classes(classes.row, rule.enabled
+    const row = El(DomTag.Div, Classes(classes.row, rule.enabled
         ? NO_TEXT
         : classes.rowOff));
-    const toggle = El(tags.input);
-    toggle.type = CHECKBOX;
+    const toggle = El(DomTag.Input);
+    toggle.type = InputType.checkbox;
     toggle.checked = rule.enabled;
     toggle.title = BreakpointWords('enabledTip');
     toggle.addEventListener(DomEvent.Change, () => SetBreakpointEnabled(rule.id, toggle.checked));
-    const hits = El(tags.span, classes.hits, `${glyphs.times}${rule.hits}`);
+    const hits = El(DomTag.Span, classes.hits, `${glyphs.times}${rule.hits}`);
     hits.title = BreakpointWords('hitsTip');
     const remove = PaneButton(glyphs.remove, BreakpointWords('removeTip'), () =>
     {
         RemoveBreakpoint(rule.id);
     });
-    row.append(toggle, El(tags.span, classes.label, RuleText(rule)), hits, remove);
+    row.append(toggle, El(DomTag.Span, classes.label, RuleText(rule)), hits, remove);
     return row;
 }
 
@@ -119,7 +126,7 @@ function clearTyped(controls)
 {
     controls.forEach((control) =>
     {
-        if (control.localName !== tags.select)
+        if (control.localName !== DomTag.Select)
         {
             control.value = NO_TEXT;
         }
@@ -129,8 +136,8 @@ function clearTyped(controls)
 // The condition picker and the inputs that go with it; Add makes the rule or says what is missing.
 function buildForm(problem)
 {
-    const form = El(tags.div, classes.head);
-    const inputs = El(tags.span, classes.head);
+    const form = El(DomTag.Div, classes.head);
+    const inputs = El(DomTag.Span, classes.head);
     const state = { controls: new Map() };
     const select = kindSelect(() => drawInputs());
 
@@ -174,7 +181,7 @@ function buildForm(problem)
 /** The Breakpoints pane's content. */
 export function CreateBreakpointsPane()
 {
-    const list = El(tags.div, classes.list);
+    const list = El(DomTag.Div, classes.list);
     const root = PaneRoot(SubscribeBreakpoints(() => drawList(list)));
     const problem = PaneNote(NO_TEXT, classes.bad);
     const reset = PaneButton(

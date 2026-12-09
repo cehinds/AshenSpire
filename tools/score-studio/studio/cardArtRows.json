@@ -77,16 +77,6 @@
       "assetKind": "object"
     }
   ],
-  "tags": {
-    "row": "div",
-    "button": "button",
-    "select": "select",
-    "image": "img",
-    "input": "input",
-    "label": "span",
-    "note": "p",
-    "checkbox": "checkbox"
-  },
   "strings": {
     "idPrefix": "#",
     "layerAttribute": "[data-art-layer=\"",
@@ -97,7 +87,6 @@
     "optionJoin": " — ",
     "pixel": "px",
     "percent": "%",
-    "ariaLabel": "aria-label",
     "gripGlyph": "⠿"
   },
   "types": {
@@ -118,12 +107,6 @@
     { "key": "contrast", "neutral": 100, "precision": 1 },
     { "key": "glowRadius", "neutral": 0, "precision": 1 }
   ],
-  "dragEvents": {
-    "start": "dragstart",
-    "over": "dragover",
-    "drop": "drop",
-    "end": "dragend"
-  },
   "steps": {
     "up": -1,
     "down": 1

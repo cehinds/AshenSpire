@@ -11,23 +11,26 @@ import { MatchingCustomLayers } from '../../artLayers.js';
 import { BuildCardFace } from '../../cardFaceBuild.js';
 import { LiveCardIdFor } from '../../cardModel.js';
 import { SafeNum } from '../../studioCore.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { OverlayIndexOf } from './designOverlayModel.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
 const {
     canvas: cfg,
     classes,
     cssParts,
     defaults,
-    events,
     glyphs,
     textKeys: Keys,
     units,
 } = artStudio;
-const { inputTypes } = art;
+
 const RAD_TO_DEG = cfg.degreesInHalfTurn / Math.PI;
 const HALF = cfg.halfDivisor;
 const FIRST_INDEX = cfg.zero;
@@ -170,8 +173,8 @@ function positionBoxNode(node, row, boxOverride = null)
 
 function toggleChip(label, active, onClick)
 {
-    const button = El(tags.button, inspector.classes.toolButton, label);
-    button.type = inputTypes.button;
+    const button = El(DomTag.Button, inspector.classes.toolButton, label);
+    button.type = InputType.button;
     button.classList.toggle(classes.chipActive, active);
     button.addEventListener(DomEvent.Click, onClick);
     return button;
@@ -180,20 +183,20 @@ function toggleChip(label, active, onClick)
 /** Creates the interactive live card preview canvas with direct-manipulation handles & toolbar. */
 export function CreateArtCanvas(callbacks)
 {
-    const wrap = El(tags.div, classes.canvasWrap);
-    const toolbar = El(tags.div, classes.canvasBar);
-    const viewport = El(tags.div, classes.canvasViewport);
-    const scaler = El(tags.div, classes.canvasScaler);
-    const faceHost = El(tags.div, art.modal.previewFaceClass);
-    const overlay = El(tags.div, classes.canvasOverlay);
-    const frameOverlay = El(tags.div, classes.frameOverlay);
-    const guidesLayer = El(tags.div, classes.canvasGuides);
-    const snapXLine = El(tags.div, classes.canvasSnapX);
-    const snapYLine = El(tags.div, classes.canvasSnapY);
-    const compareBadge = El(tags.div, classes.compareBadge, StudioText(Keys.beforeAfterActive));
-    const activeBadge = El(tags.div, classes.activeCanvasBadge);
-    const frameFlash = El(tags.div, classes.frameFlash);
-    const frameFlashTag = El(tags.span, classes.frameFlashTag);
+    const wrap = El(DomTag.Div, classes.canvasWrap);
+    const toolbar = El(DomTag.Div, classes.canvasBar);
+    const viewport = El(DomTag.Div, classes.canvasViewport);
+    const scaler = El(DomTag.Div, classes.canvasScaler);
+    const faceHost = El(DomTag.Div, art.modal.previewFaceClass);
+    const overlay = El(DomTag.Div, classes.canvasOverlay);
+    const frameOverlay = El(DomTag.Div, classes.frameOverlay);
+    const guidesLayer = El(DomTag.Div, classes.canvasGuides);
+    const snapXLine = El(DomTag.Div, classes.canvasSnapX);
+    const snapYLine = El(DomTag.Div, classes.canvasSnapY);
+    const compareBadge = El(DomTag.Div, classes.compareBadge, StudioText(Keys.beforeAfterActive));
+    const activeBadge = El(DomTag.Div, classes.activeCanvasBadge);
+    const frameFlash = El(DomTag.Div, classes.frameFlash);
+    const frameFlashTag = El(DomTag.Span, classes.frameFlashTag);
     frameFlash.append(frameFlashTag);
     frameFlash.hidden = true;
     compareBadge.hidden = true;
@@ -300,8 +303,8 @@ export function CreateArtCanvas(callbacks)
     function renderToolbar()
     {
         toolbar.replaceChildren();
-        const zoomOut = El(tags.button, inspector.classes.toolButton, glyphs.zoomOut);
-        zoomOut.type = inputTypes.button;
+        const zoomOut = El(DomTag.Button, inspector.classes.toolButton, glyphs.zoomOut);
+        zoomOut.type = InputType.button;
         zoomOut.addEventListener(DomEvent.Click, () =>
         {
             viewState.userZoomed = true;
@@ -311,12 +314,12 @@ export function CreateArtCanvas(callbacks)
             setZoom(lower ?? cfg.zoomSteps[FIRST_INDEX]);
         });
         const zoomText = El(
-            tags.span,
+            DomTag.Span,
             inspector.classes.muted,
             Math.round(viewState.zoom * defaults.percentScale) + units.percent,
         );
-        const zoomIn = El(tags.button, inspector.classes.toolButton, glyphs.zoomIn);
-        zoomIn.type = inputTypes.button;
+        const zoomIn = El(DomTag.Button, inspector.classes.toolButton, glyphs.zoomIn);
+        zoomIn.type = InputType.button;
         zoomIn.addEventListener(DomEvent.Click, () =>
         {
             viewState.userZoomed = true;
@@ -367,8 +370,8 @@ export function CreateArtCanvas(callbacks)
                 renderToolbar();
             },
         );
-        const reloadBtn = El(tags.button, inspector.classes.toolButton, glyphs.reload);
-        reloadBtn.type = inputTypes.button;
+        const reloadBtn = El(DomTag.Button, inspector.classes.toolButton, glyphs.reload);
+        reloadBtn.type = InputType.button;
         reloadBtn.title = StudioText(Keys.reloadArtTip);
         reloadBtn.setAttribute(kit.menu.ariaLabelAttribute, StudioText(Keys.reloadArt));
         reloadBtn.addEventListener(DomEvent.Click, () => callbacks.onReloadArt?.());
@@ -576,7 +579,7 @@ export function CreateArtCanvas(callbacks)
 
     function wireMoveDrag(boxNode, row, boundsHost)
     {
-        boxNode.addEventListener(kit.events.pointerDown, (event) =>
+        boxNode.addEventListener(DomEvent.PointerDown, (event) =>
         {
             if (event.target !== boxNode)
             {
@@ -636,8 +639,8 @@ export function CreateArtCanvas(callbacks)
             {
                 snapXLine.hidden = true;
                 snapYLine.hidden = true;
-                window.removeEventListener(kit.events.pointerMove, onMove);
-                window.removeEventListener(kit.events.pointerUp, onUp);
+                window.removeEventListener(DomEvent.PointerMove, onMove);
+                window.removeEventListener(DomEvent.PointerUp, onUp);
                 if (dragged)
                 {
                     callbacks.onCommitTransform();
@@ -648,14 +651,14 @@ export function CreateArtCanvas(callbacks)
                 }
             }
 
-            window.addEventListener(kit.events.pointerMove, onMove);
-            window.addEventListener(kit.events.pointerUp, onUp);
+            window.addEventListener(DomEvent.PointerMove, onMove);
+            window.addEventListener(DomEvent.PointerUp, onUp);
         });
     }
 
     function wireScaleHandle(handle, row, boundsHost, box)
     {
-        handle.addEventListener(kit.events.pointerDown, (event) =>
+        handle.addEventListener(DomEvent.PointerDown, (event) =>
         {
             if (row.isLocked || !box)
             {
@@ -708,19 +711,19 @@ export function CreateArtCanvas(callbacks)
 
             function onUp()
             {
-                window.removeEventListener(kit.events.pointerMove, onMove);
-                window.removeEventListener(kit.events.pointerUp, onUp);
+                window.removeEventListener(DomEvent.PointerMove, onMove);
+                window.removeEventListener(DomEvent.PointerUp, onUp);
                 callbacks.onCommitTransform();
             }
 
-            window.addEventListener(kit.events.pointerMove, onMove);
-            window.addEventListener(kit.events.pointerUp, onUp);
+            window.addEventListener(DomEvent.PointerMove, onMove);
+            window.addEventListener(DomEvent.PointerUp, onUp);
         });
     }
 
     function wireRotateHandle(handle, row, boundsHost, box)
     {
-        handle.addEventListener(kit.events.pointerDown, (event) =>
+        handle.addEventListener(DomEvent.PointerDown, (event) =>
         {
             if (row.isLocked || !box)
             {
@@ -749,13 +752,13 @@ export function CreateArtCanvas(callbacks)
 
             function onUp()
             {
-                window.removeEventListener(kit.events.pointerMove, onMove);
-                window.removeEventListener(kit.events.pointerUp, onUp);
+                window.removeEventListener(DomEvent.PointerMove, onMove);
+                window.removeEventListener(DomEvent.PointerUp, onUp);
                 callbacks.onCommitTransform();
             }
 
-            window.addEventListener(kit.events.pointerMove, onMove);
-            window.addEventListener(kit.events.pointerUp, onUp);
+            window.addEventListener(DomEvent.PointerMove, onMove);
+            window.addEventListener(DomEvent.PointerUp, onUp);
         });
     }
 
@@ -776,12 +779,12 @@ export function CreateArtCanvas(callbacks)
             const hoverBox = componentBoxFor(hovered);
             if (hoverBox)
             {
-                const hoverNode = El(tags.div, classes.canvasHoverBox);
+                const hoverNode = El(DomTag.Div, classes.canvasHoverBox);
                 positionBoxNode(hoverNode, hovered, hoverBox);
                 const hoverText = hovered.isOverlay
                     ? `${designCfg.glyphs.global}${designCfg.punctuation.space}${hovered.label}`
                     : hovered.label;
-                hoverNode.append(El(tags.span, classes.hoverLabel, hoverText));
+                hoverNode.append(El(DomTag.Span, classes.hoverLabel, hoverText));
                 (hovered.isComponent || hovered.isOverlay ? frameOverlay : overlay).append(hoverNode);
             }
         }
@@ -795,7 +798,7 @@ export function CreateArtCanvas(callbacks)
             const extraBox = extraRow && componentBoxFor(extraRow);
             if (extraBox)
             {
-                const multiNode = El(tags.div, classes.multiBox);
+                const multiNode = El(DomTag.Div, classes.multiBox);
                 positionBoxNode(multiNode, extraRow, extraBox);
                 (extraRow.isComponent || extraRow.isOverlay ? frameOverlay : overlay).append(multiNode);
             }
@@ -811,7 +814,7 @@ export function CreateArtCanvas(callbacks)
             return;
         }
         const targetHost = selected.isComponent || selected.isOverlay ? frameOverlay : overlay;
-        const selectBox = El(tags.div, classes.canvasBox);
+        const selectBox = El(DomTag.Div, classes.canvasBox);
         selectBox.classList.toggle(classes.canvasLocked, Boolean(selected.isLocked));
         selectBox.classList.toggle(classes.selectHidden, !selected.value);
         if (selected.isOverlay)
@@ -831,7 +834,7 @@ export function CreateArtCanvas(callbacks)
         const labelText = selected.value
             ? baseLabel
             : baseLabel + cssParts.openParen + StudioText(Keys.hidden) + cssParts.closeParen;
-        const selectLabel = El(tags.span, classes.selectLabel, labelText);
+        const selectLabel = El(DomTag.Span, classes.selectLabel, labelText);
         selectBox.append(selectLabel);
         if (!selected.isLocked && selected.value)
         {
@@ -841,14 +844,14 @@ export function CreateArtCanvas(callbacks)
                     classes.canvasHandle,
                     cfg.statePrefix + corner,
                 ].join(kit.classSeparator);
-                const handle = El(tags.div, handleClass);
+                const handle = El(DomTag.Div, handleClass);
                 wireScaleHandle(handle, selected, targetHost, selectedBox);
                 selectBox.append(handle);
             }
             if (!selected.isOverlay)
             {
-                const stem = El(tags.div, classes.canvasRotateStem);
-                const knob = El(tags.div, classes.canvasRotateHandle);
+                const stem = El(DomTag.Div, classes.canvasRotateStem);
+                const knob = El(DomTag.Div, classes.canvasRotateHandle);
                 wireRotateHandle(knob, selected, targetHost, selectedBox);
                 selectBox.append(stem, knob);
             }
@@ -862,7 +865,7 @@ export function CreateArtCanvas(callbacks)
         {
             return;
         }
-        const images = root.querySelectorAll(tags.image);
+        const images = root.querySelectorAll(DomTag.Image);
         for (const img of images)
         {
             const src = img.getAttribute(kit.picker.srcAttribute);
@@ -888,7 +891,7 @@ export function CreateArtCanvas(callbacks)
             const extraBox = extraRow && componentBoxFor(extraRow);
             if (extraBox)
             {
-                const multiNode = El(tags.div, classes.multiBox);
+                const multiNode = El(DomTag.Div, classes.multiBox);
                 positionBoxNode(multiNode, extraRow, extraBox);
                 (extraRow.isComponent ? frameOverlay : overlay).append(multiNode);
             }
@@ -955,7 +958,7 @@ export function CreateArtCanvas(callbacks)
         {
             return;
         }
-        const layerWrap = El(tags.div, designCfg.dom.overlayContainerClass);
+        const layerWrap = El(DomTag.Div, designCfg.dom.overlayContainerClass);
         for (const layer of previewRows)
         {
             const asset = reviewedCardArtCatalog.assets?.[layer.assetId];
@@ -963,7 +966,7 @@ export function CreateArtCanvas(callbacks)
             {
                 continue;
             }
-            const img = El(tags.image);
+            const img = El(DomTag.Image);
             const size = `${SafeNum(layer.scale, designCfg.defaults.overlayScale)}${units.percent}`;
             img.src = asset.path;
             img.alt = '';
@@ -999,7 +1002,7 @@ export function CreateArtCanvas(callbacks)
             compareBadge.hidden = true;
             updateActiveBadge();
             faceHost.replaceChildren();
-            const itemWrap = El(tags.div, designCfg.dom.canvasItemHostClass);
+            const itemWrap = El(DomTag.Div, designCfg.dom.canvasItemHostClass);
             callbacks.renderItemPreview(viewState.lastItem, itemWrap);
             faceHost.append(itemWrap);
             applyFaceSize();
@@ -1070,7 +1073,7 @@ export function CreateArtCanvas(callbacks)
     resizeObserver?.observe(viewport);
 
     // Wheel over the preview viewport zooms smoothly in or out.
-    viewport.addEventListener(events.wheel, (event) =>
+    viewport.addEventListener(DomEvent.Wheel, (event) =>
     {
         event.preventDefault();
         viewState.userZoomed = true;
@@ -1188,7 +1191,7 @@ export function CreateArtCanvas(callbacks)
         return artHit?.layerId ?? null;
     }
 
-    scaler.addEventListener(kit.events.pointerMove, (event) =>
+    scaler.addEventListener(DomEvent.PointerMove, (event) =>
     {
         if (event.buttons || viewState.showDefault)
         {
@@ -1201,7 +1204,7 @@ export function CreateArtCanvas(callbacks)
             redrawOverlay();
         }
     });
-    scaler.addEventListener(kit.events.pointerLeave, () =>
+    scaler.addEventListener(DomEvent.PointerLeave, () =>
     {
         if (viewState.hoveredLayerId !== null)
         {
@@ -1211,16 +1214,16 @@ export function CreateArtCanvas(callbacks)
     });
 
     // Drag-and-drop an asset thumbnail directly onto the card canvas to add a custom layer at drop point.
-    overlay.addEventListener(events.dragOver, (event) =>
+    overlay.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         overlay.classList.add(classes.canvasDropActive);
     });
-    overlay.addEventListener(events.dragLeave, () =>
+    overlay.addEventListener(DomEvent.DragLeave, () =>
     {
         overlay.classList.remove(classes.canvasDropActive);
     });
-    overlay.addEventListener(events.drop, (event) =>
+    overlay.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         overlay.classList.remove(classes.canvasDropActive);

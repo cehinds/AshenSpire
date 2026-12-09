@@ -20,8 +20,9 @@ import {
 import { ONE, ZERO } from './panelsShared.js';
 import { HostTitle, ShowTearOffMenu, StartTearOffDrag } from './panelsSectionsTearOff.js';
 import { GetPanels } from './panelsStore.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 
-const { attributes, classes, events, flag, textPrefix, textKeys } = partitions;
+const { attributes, classes, flag, textPrefix, textKeys } = partitions;
 const HALF = 2;
 const HOST_TOKEN = '{host}';
 
@@ -68,13 +69,13 @@ function startResize(event, body, host, left, right)
     };
     const up = () =>
     {
-        document.removeEventListener(events.pointerMove, move);
+        document.removeEventListener(DomEvent.PointerMove, move);
         document.body.classList.remove(classes.dragActive);
         SectionsChanged();
     };
     document.body.classList.add(classes.dragActive);
-    document.addEventListener(events.pointerMove, move);
-    document.addEventListener(events.pointerUp, up, { once: true });
+    document.addEventListener(DomEvent.PointerMove, move);
+    document.addEventListener(DomEvent.PointerUp, up, { once: true });
 }
 
 function splitterLeft(body, left, right)
@@ -95,7 +96,7 @@ function splitterHandle(body, host, left, right)
     {
         return null;
     }
-    const handle = El(partitions.tags.div, classes.splitter);
+    const handle = El(DomTag.Div, classes.splitter);
     handle.title = text(
         textKeys.splitterTip,
         {
@@ -108,7 +109,7 @@ function splitterHandle(body, host, left, right)
     handle.style.height = Pixels(body.clientHeight);
     handle.style.width = Pixels(partitions.splitterPx);
     handle.addEventListener(
-        events.pointerDown,
+        DomEvent.PointerDown,
         (event) => startResize(event, body, host, left, right),
     );
     return handle;
@@ -150,15 +151,15 @@ function startTearOff(handle, host, part, event)
         {
             return;
         }
-        document.removeEventListener(events.pointerMove, move);
+        document.removeEventListener(DomEvent.PointerMove, move);
         handle.dataset[attributes.dragged] = flag;
         setTimeout(() => delete handle.dataset[attributes.dragged], ZERO);
         StartTearOffDrag(handle, { host, name: part.name, part }, start.x, start.y);
     };
-    document.addEventListener(events.pointerMove, move);
+    document.addEventListener(DomEvent.PointerMove, move);
     document.addEventListener(
-        events.pointerUp,
-        () => document.removeEventListener(events.pointerMove, move),
+        DomEvent.PointerUp,
+        () => document.removeEventListener(DomEvent.PointerMove, move),
         { once: true },
     );
 }
@@ -174,13 +175,13 @@ function bindHandle(handle, host, part)
             pane: HostTitle(host),
         },
     );
-    handle.addEventListener(events.contextMenu, (event) =>
+    handle.addEventListener(DomEvent.ContextMenu, (event) =>
     {
         event.preventDefault();
         event.stopPropagation();
         ShowTearOffMenu(handle, { host, name: part.name, part }, part.name);
     });
-    handle.addEventListener(events.pointerDown, (event) =>
+    handle.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (event.button !== ZERO || event.target.closest(partitions.dragIgnore))
         {
@@ -207,7 +208,7 @@ function applyPartitions(body, host)
         }
     });
     requestAnimationFrame(() => placeSplitters(body, host));
-    body.addEventListener(events.scroll, () => placeSplitters(body, host));
+    body.addEventListener(DomEvent.Scroll, () => placeSplitters(body, host));
     if (typeof ResizeObserver === 'function')
     {
         new ResizeObserver(() => placeSplitters(body, host)).observe(body);

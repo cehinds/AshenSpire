@@ -17,33 +17,6 @@
     "notWiredToast": "workspaceKit.notWiredToast",
     "notWiredReasonToast": "workspaceKit.notWiredReasonToast"
   },
-  "tags": {
-    "div": "div",
-    "hr": "hr",
-    "span": "span",
-    "mark": "mark",
-    "button": "button",
-    "label": "label",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "textarea": "textarea",
-    "pre": "pre",
-    "heading": "h3",
-    "paragraph": "p",
-    "style": "style",
-    "image": "img"
-  },
-  "events": {
-    "pointerDown": "pointerdown",
-    "pointerMove": "pointermove",
-    "pointerUp": "pointerup",
-    "pointerEnter": "pointerenter",
-    "pointerLeave": "pointerleave",
-    "scroll": "scroll",
-    "resize": "resize",
-    "error": "error"
-  },
   "css": {
     "$note": "The pieces the components CSS generator joins. noteMark starts the keys that are notes, not components.",
     "noteMark": "$",

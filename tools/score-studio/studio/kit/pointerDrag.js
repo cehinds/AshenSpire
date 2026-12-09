@@ -1,9 +1,9 @@
 // One pointer drag for the dock kit's splitters and title drag: a start threshold, move, drop,
 // and Escape or a cancelled pointer to put everything back. The listeners last for one drag.
 import dragConfig from './pointerDrag.json' with { type: 'json' };
-import { On } from './dom.js';
+import { On, DomEvent } from './dom.js';
 
-const { events: PointerEvents, keys: Keys } = dragConfig;
+const { keys: Keys } = dragConfig;
 
 function pointOf(event)
 {
@@ -67,8 +67,8 @@ export function BeginPointerDrag({
             finish(onCancel)(origin);
         }
     };
-    stops.push(On(window, PointerEvents.pointerMove, handleMove));
-    stops.push(On(window, PointerEvents.pointerUp, ended => finish(onCommit)(pointOf(ended))));
-    stops.push(On(window, PointerEvents.pointerCancel, () => finish(onCancel)(origin)));
-    stops.push(On(document, PointerEvents.keyDown, handleKey));
+    stops.push(On(window, DomEvent.PointerMove, handleMove));
+    stops.push(On(window, DomEvent.PointerUp, ended => finish(onCommit)(pointOf(ended))));
+    stops.push(On(window, DomEvent.PointerCancel, () => finish(onCancel)(origin)));
+    stops.push(On(document, DomEvent.KeyDown, handleKey));
 }

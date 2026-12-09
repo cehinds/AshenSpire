@@ -8,7 +8,7 @@ import {
     CardChoices,
     StanceChoices,
 } from '../../dynamicChoices.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -30,7 +30,6 @@ import {
 } from './triggersEdits.js';
 
 const {
-    tags,
     glyphs,
     effects,
     triggersSection,
@@ -232,7 +231,7 @@ function durationButton(binding, row, part)
         triggerClasses.ctl,
         triggerClasses.durationPick,
     ].join(SPACE);
-    const button = El(tags.button, buttonClass, label);
+    const button = El(DomTag.Button, buttonClass, label);
     button.type = effects.buttonType;
     button.title = triggerWords(wordIds.durationSwitchTip, {
         tip: triggerWords(wordIds.durationTip),
@@ -492,7 +491,7 @@ function randomToggleButton(binding, row, part)
 function actionIconButton(glyph, title, onClick, extraClass = '', disabled = false)
 {
     const btnClass = [triggerClasses.iconBtn, extraClass].filter(Boolean).join(SPACE);
-    const button = El(tags.button, btnClass, glyph);
+    const button = El(DomTag.Button, btnClass, glyph);
     button.type = effects.buttonType;
     button.title = title;
     button.disabled = disabled;
@@ -553,14 +552,14 @@ function paramControls(binding, row, part)
 /** Renders one editable effect row inside a trigger's THEN (DO) sub-list. */
 export function TriggerEffectRowNode(binding, row, part, totalEffects)
 {
-    const line = El(tags.div, triggerClasses.effectRow);
+    const line = El(DomTag.Div, triggerClasses.effectRow);
     line.dataset[dataKeys.triggerEffect] = String(part.doIndex);
-    const controls = El(tags.div, triggerClasses.effectParams);
+    const controls = El(DomTag.Div, triggerClasses.effectParams);
     controls.append(
         effectTypeButton(binding, row, part),
         ...paramControls(binding, row, part),
     );
-    const actions = El(tags.div, triggerClasses.rowActions);
+    const actions = El(DomTag.Div, triggerClasses.rowActions);
     if (totalEffects > 1)
     {
         actions.append(

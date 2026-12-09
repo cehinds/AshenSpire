@@ -10,6 +10,7 @@ import {
 } from './sectionOrderModel.js';
 import { BeginPointerDrag } from './kit/pointerDrag.js';
 import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
 
 /** SECTION_SIZE: the smallest height, the snap distance, and the storage and class names. */
 export const SECTION_SIZE = orderConfig.sectionSize;
@@ -95,9 +96,8 @@ function addResizer(section, store)
     line.setAttribute('role', RESIZER.role);
     line.setAttribute('aria-orientation', RESIZER.orientation);
     line.title = StudioText(RESIZER.tipKey);
-    const { events } = SECTION_SIZE;
-    line.addEventListener(events.pointerDown, event => dragLine(event, section, store));
-    line.addEventListener(events.doubleClick, () =>
+    line.addEventListener(DomEvent.PointerDown, event => dragLine(event, section, store));
+    line.addEventListener(DomEvent.DoubleClick, () =>
     {
         applyHeight(section, null);
         remember(store, section, null);

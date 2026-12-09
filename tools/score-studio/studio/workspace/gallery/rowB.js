@@ -220,15 +220,15 @@ function bindToolbarPeek()
 {
     const handle = byId(ids.handle);
     const toolbar = toolbarNode();
-    handle.addEventListener(kit.events.pointerEnter, () =>
+    handle.addEventListener(DomEvent.PointerEnter, () =>
     {
         clearTimeout(ui.peekTimer);
         ui.peekTimer = setTimeout(() => setPeek(true), peek.openMs);
     });
     handle.addEventListener(DomEvent.Click, () => setPeek(true));
-    [handle, toolbar].forEach(node => node.addEventListener(kit.events.pointerLeave, closePeekLater));
-    toolbar.addEventListener(kit.events.pointerEnter, () => clearTimeout(ui.peekTimer));
-    document.addEventListener(kit.events.pointerDown, event =>
+    [handle, toolbar].forEach(node => node.addEventListener(DomEvent.PointerLeave, closePeekLater));
+    toolbar.addEventListener(DomEvent.PointerEnter, () => clearTimeout(ui.peekTimer));
+    document.addEventListener(DomEvent.PointerDown, event =>
     {
         const row = byId(ids.row);
         if (!row.classList.contains(classes.peek) || OpenMenuAnchor())

@@ -3,12 +3,13 @@
 // into the Output log, and still calls everything it wraps.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
 import { DescribeValue } from './describeValue.js';
 import { OnConsoleLine } from './toastLog.js';
 import { OutputLog } from './outputLog.js';
 
 const { output } = hosted;
-const { sources, events } = output;
+const { sources } = output;
 const levels = output.levelIds;
 const MESSAGES_ROOT = 'workspaceHosted.output.messages';
 const ABORT_ERROR = 'AbortError';
@@ -214,8 +215,8 @@ function onRejection(log)
 function listen(target, log)
 {
     const capture = true;
-    target.addEventListener(events.error, onError(log, target), capture);
-    target.addEventListener(events.rejection, onRejection(log));
+    target.addEventListener(DomEvent.Error, onError(log, target), capture);
+    target.addEventListener(DomEvent.UnhandledRejection, onRejection(log));
 }
 
 function copyToasts(log)

@@ -12,6 +12,7 @@ import {
     OnGalleryRendered,
 } from './gallerySelection.js';
 import { RunTileAction } from './kit/tileActions.js';
+import { DomTag } from './kit/dom.js';
 import {
     BuildGalleryTile,
     BuildNewTile,
@@ -34,7 +35,6 @@ import { ShowsAll } from './galleryContentKinds.js';
 
 const {
     classes,
-    tags,
     sections,
 } = sectionConfig;
 const SELECTED_CLASS = 'is-selected';
@@ -72,7 +72,7 @@ function hostOf(galleryKey)
     {
         return existing;
     }
-    const host = node(tags.host, classes.host);
+    const host = node(DomTag.Div, classes.host);
     host.id = id;
     host.hidden = true;
     cardsGrid().parentElement.append(host);
@@ -84,7 +84,7 @@ function mountCardsGrid(section)
     const grid = cardsGrid();
     if (!gridPlaceholder)
     {
-        gridPlaceholder = node(tags.placeholder, '');
+        gridPlaceholder = node(DomTag.Span, '');
         grid.before(gridPlaceholder);
     }
     section.append(grid);
@@ -110,7 +110,7 @@ function classText(classId)
 // The item's card preview is drawn when its tile nears the viewport, one shared observer for all.
 function itemArt(entry)
 {
-    const art = node(tags.tiles, sectionConfig.preview.artClass);
+    const art = node(DomTag.Div, sectionConfig.preview.artClass);
     lazyPreviews.Watch(
         art,
         () => RenderItemCardPreview(
@@ -189,11 +189,11 @@ function sectionCount(galleryKey, section)
 
 function buildSection(galleryKey, section)
 {
-    const element = node(tags.section, classes.section);
-    const head = node(tags.head, classes.head);
+    const element = node(DomTag.Section, classes.section);
+    const head = node(DomTag.Div, classes.head);
     head.append(
-        node(tags.label, '', StudioText(section.titleKey)),
-        node(tags.label, classes.count, String(sectionCount(galleryKey, section))),
+        node(DomTag.Span, '', StudioText(section.titleKey)),
+        node(DomTag.Span, classes.count, String(sectionCount(galleryKey, section))),
     );
     element.append(head);
     if (section.mountsGrid)
@@ -201,7 +201,7 @@ function buildSection(galleryKey, section)
         mountCardsGrid(element);
         return element;
     }
-    const tiles = node(tags.tiles, classes.tiles);
+    const tiles = node(DomTag.Div, classes.tiles);
     tiles.append(...sectionTiles(galleryKey, section));
     element.append(tiles);
     return element;

@@ -3,7 +3,11 @@
 // mockup's section chrome. Every change goes to Studio's item edits as one undoable step.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { AddItemTrait, AutoNameSelectedItem, RemoveItemTrait } from '../../itemEdits.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -33,7 +37,7 @@ import { DecorateItemLabel } from './sectionChrome.js';
 import { ItemSectionTitle } from './itemTitles.js';
 import { ToolButton } from './toolButton.js';
 
-const { item, ids, classes, tags, glyphs, selectors, attributes } = inspector;
+const { item, ids, classes, glyphs, selectors } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
 const LAYOUT = {
     columns: item.columns,
@@ -114,12 +118,12 @@ function fillBasics(rows, label, entry)
 
 function baseChip(trait)
 {
-    const chip = El(tags.span, classes.chip);
+    const chip = El(DomTag.Span, classes.chip);
     chip.title = trait.tip;
     chip.append(trait.text);
     if (trait.pointsText)
     {
-        chip.append(El(tags.span, classes.weight, trait.pointsText));
+        chip.append(El(DomTag.Span, classes.weight, trait.pointsText));
     }
     return chip;
 }
@@ -132,7 +136,7 @@ function removeTrait(row)
 
 function removeButton(row)
 {
-    const remove = El(tags.button, classes.remove, glyphs.remove);
+    const remove = El(DomTag.Button, classes.remove, glyphs.remove);
     remove.title = itemWords('traits.removeTip');
     remove.addEventListener(DomEvent.Click, (event) =>
     {
@@ -146,13 +150,13 @@ function removeButton(row)
 function traitName(row)
 {
     const name = LockedButton(row.name, row.nameTip);
-    name.setAttribute(attributes.ariaLabel, row.name);
+    name.setAttribute(DomAttr.ariaLabel, row.name);
     return name;
 }
 
 function traitLine(row)
 {
-    const line = El(tags.div, classes.effectRow);
+    const line = El(DomTag.Div, classes.effectRow);
     const amount = ValueButton(
         row.text,
         row.tip,
@@ -167,7 +171,7 @@ function traitLine(row)
     line.append(
         traitName(row),
         amount,
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.grow),
         points,
         removeButton(row),
     );
@@ -215,7 +219,7 @@ function baseLine(entry, rows)
         rows.append(MutedLine(itemWords(noneKey)));
         return;
     }
-    const holder = El(tags.div, classes.chips);
+    const holder = El(DomTag.Div, classes.chips);
     base.forEach((trait) => holder.append(baseChip(trait)));
     rows.append(holder);
 }

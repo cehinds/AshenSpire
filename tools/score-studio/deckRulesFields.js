@@ -2,21 +2,16 @@
 import rulesTable from './deckRules.json' with { type: 'json' };
 import { StudioText } from './studioText.js';
 import { MIN_LIMIT, RuleField } from './deckRulesModel.js';
+import {
+    InputType,
+    DomAttr,
+    DomTag,
+} from './studio/kit/dom.js';
 
 const {
     classes,
     fields,
 } = rulesTable;
-const ElementTag = Object.freeze({
-    div: 'div',
-    label: 'label',
-    input: 'input',
-    span: 'span',
-    button: 'button',
-});
-const NUMBER_TYPE = 'number';
-const CHECKBOX_TYPE = 'checkbox';
-const ARIA_INVALID = 'aria-invalid';
 const RESET_FIELD = 'resetField';
 const RULE_FIELD = 'ruleField';
 
@@ -38,8 +33,8 @@ export function RuleNode(documentRef, tag, className = '', text = '')
 
 function resetButton(documentRef, field, rarity)
 {
-    const button = RuleNode(documentRef, ElementTag.button, classes.reset, rulesTable.resetMark);
-    button.type = ElementTag.button;
+    const button = RuleNode(documentRef, DomTag.Button, classes.reset, rulesTable.resetMark);
+    button.type = InputType.button;
     button.dataset[FieldData.resetField] = field;
     if (rarity)
     {
@@ -60,12 +55,12 @@ export function CreateNumberRow(documentRef, spec)
     } = spec;
     const label = RuleNode(
         documentRef,
-        ElementTag.label,
+        DomTag.Label,
         classes.field,
         StudioText(labelKey, labelTokens),
     );
-    const input = documentRef.createElement(ElementTag.input);
-    input.type = NUMBER_TYPE;
+    const input = documentRef.createElement(DomTag.Input);
+    input.type = InputType.number;
     input.min = String(MIN_LIMIT);
     input.id = id;
     input.dataset[FieldData.ruleField] = field;
@@ -111,10 +106,10 @@ export function MarkInvalid(row, invalid)
     row.input.classList.toggle(classes.invalid, invalid);
     if (invalid)
     {
-        row.input.setAttribute(ARIA_INVALID, String(invalid));
+        row.input.setAttribute(DomAttr.ariaInvalid, String(invalid));
         return;
     }
-    row.input.removeAttribute(ARIA_INVALID);
+    row.input.removeAttribute(DomAttr.ariaInvalid);
 }
 
 /** The allowed classes box: a caption, one tick per class, and a reset. */
@@ -127,13 +122,13 @@ export function PaintClassBox(documentRef, box, shown)
         resetTip,
     } = shown;
     box.replaceChildren(
-        RuleNode(documentRef, ElementTag.span, '', StudioText('gallery.deckRules.classes')),
+        RuleNode(documentRef, DomTag.Span, '', StudioText('gallery.deckRules.classes')),
     );
     for (const option of options)
     {
-        const label = RuleNode(documentRef, ElementTag.label, '', option.name);
-        const tick = documentRef.createElement(ElementTag.input);
-        tick.type = CHECKBOX_TYPE;
+        const label = RuleNode(documentRef, DomTag.Label, '', option.name);
+        const tick = documentRef.createElement(DomTag.Input);
+        tick.type = InputType.checkbox;
         tick.id = `${fields.classPrefix}${option.id}`;
         tick.dataset[FieldData.classId] = option.id;
         tick.checked = allowed.includes(option.id);
@@ -149,6 +144,6 @@ export function PaintClassBox(documentRef, box, shown)
 /** The ids of the ticked classes, in the box's order. */
 export function TickedClassIds(box)
 {
-    return [...box.querySelectorAll(`input[type=${CHECKBOX_TYPE}]:checked`)]
+    return [...box.querySelectorAll(`input[type=${InputType.checkbox}]:checked`)]
         .map(tick => tick.dataset[FieldData.classId]);
 }
