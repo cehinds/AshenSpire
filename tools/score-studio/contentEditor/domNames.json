@@ -1,0 +1,31 @@
+{
+  "$note": "Attribute names, roles and keys the content editor's small widgets set (collapsibleBlock.js, entryHead.js, tagDialogFrame.js, customTagsDialogs.js).",
+  "ariaLabel": "aria-label",
+  "ariaExpanded": "aria-expanded",
+  "ariaHasPopup": "aria-haspopup",
+  "ariaChecked": "aria-checked",
+  "role": "role",
+  "buttonRole": "button",
+  "switchRole": "switch",
+  "tabIndex": "tabindex",
+  "focusable": "0",
+  "trueText": "true",
+  "buttonType": "button",
+  "toggleKeys": [
+    "Enter",
+    " "
+  ],
+  "enterKey": "Enter",
+  "pathSeparator": "/",
+  "symbolMode": "symbol",
+  "fileTitleJoin": " - ",
+  "fieldAttribute": "data-ct-field",
+  "enabledField": "enabled",
+  "classJoin": " ",
+  "titleJoin": ". ",
+  "autoKinds": {
+    "name": "name",
+    "blurb": "blurb"
+  },
+  "dotSeparator": "."
+}

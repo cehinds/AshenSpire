@@ -50,8 +50,7 @@ export function ReadTagJson(text, rules, words)
 /** Offers `value` as a file download named `fileName`. */
 export function DownloadJson(fileName, value, file)
 {
-    const text = `${JSON.stringify(value, null, file.indent)}
-`;
+    const text = JSON.stringify(value, null, file.indent) + file.trailingNewline;
     const link = document.createElement(file.anchorTag);
     link.href = URL.createObjectURL(new Blob([text], { type: file.mime }));
     link.download = fileName;

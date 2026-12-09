@@ -1,15 +1,16 @@
 // A foldable section of a dialog: a header with a caret, a title with its count, and actions on
 // the right, over a body. Empty sections start folded; the count follows the body as it changes.
+import names from './domNames.json' with { type: 'json' };
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
 import { DomEvent, DomTag } from '../studio/kit/dom.js';
 
-const ARIA_EXPANDED = 'aria-expanded';
-const ROLE = 'role';
-const BUTTON_ROLE = 'button';
-const TAB_INDEX = 'tabindex';
-const FOCUSABLE = '0';
-const TOGGLE_KEYS = ['Enter', ' '];
+const ARIA_EXPANDED = names.ariaExpanded;
+const ROLE = names.role;
+const BUTTON_ROLE = names.buttonRole;
+const TAB_INDEX = names.tabIndex;
+const FOCUSABLE = names.focusable;
+const TOGGLE_KEYS = names.toggleKeys;
 const OBSERVED = {
     childList: true,
     subtree: true,

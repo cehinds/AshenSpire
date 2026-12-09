@@ -259,6 +259,7 @@
     "$note": "A tag as a .json file: the download's type and layout, the file picker, the keys a loaded file must hold and their kinds.",
     "mime": "application/json",
     "indent": 2,
+    "trailingNewline": "\n",
     "anchorTag": "a",
     "inputTag": "input",
     "inputType": "file",

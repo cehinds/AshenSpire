@@ -1,11 +1,12 @@
 // Turns one configured section into the entries the list shows, each reading its file lazily.
+import names from './domNames.json' with { type: 'json' };
 import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 
 const FOLDER_SEPARATOR = '/';
 const NO_PREFIX = '';
 const WHOLE_FILE = '';
 const NO_GROUP = {};
-const PATH_SEPARATOR = '.';
+const PATH_SEPARATOR = names.dotSeparator;
 
 // The top-level key of the file a dotted path starts in, as the Code view selects it.
 function topKeys(path)

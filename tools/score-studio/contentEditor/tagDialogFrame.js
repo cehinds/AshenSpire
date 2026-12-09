@@ -1,5 +1,6 @@
 // The tag dialog's three regions (header, body, footer, split by one line each) and the split
 // Save button whose caret opens more ways to save. Classes and words come from customTags.json.
+import names from './domNames.json' with { type: 'json' };
 import { BindMenu } from '../studio/workspace/kit/menu.js';
 import { Button, El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
@@ -29,7 +30,7 @@ export function SplitButton({
 })
 {
     const caret = Button(caretGlyph, classes.splitCaret, null, caretTip);
-    caret.setAttribute('aria-label', caretTip);
+    caret.setAttribute(names.ariaLabel, caretTip);
     BindMenu(caret, entries);
     return El(DomTag.Span, { className: classes.split }, [main, caret]);
 }

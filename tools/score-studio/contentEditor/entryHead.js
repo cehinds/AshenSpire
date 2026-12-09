@@ -1,13 +1,14 @@
 // The icon strip of an entry's head: Load, Export and the </> menu (edit the JSON here, open it in
 // Code, or open the code that reads it). Words, glyphs and the code places come from config.
+import names from './domNames.json' with { type: 'json' };
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { BindMenu } from '../studio/workspace/kit/menu.js';
 import { Button } from './dom.js';
 
-const ARIA_LABEL = 'aria-label';
-const ARIA_HAS_POPUP = 'aria-haspopup';
+const ARIA_LABEL = names.ariaLabel;
+const ARIA_HAS_POPUP = names.ariaHasPopup;
 const NO_ACTION = () => undefined;
-const PATH_SEPARATOR = '/';
+const PATH_SEPARATOR = names.pathSeparator;
 const LAST = -1;
 const NO_PLACES = [];
 
@@ -40,7 +41,7 @@ function fileRow({
     const file = entry.file ?? config.file;
     return {
         icon: glyphs.file,
-        label: `${text.codeOpenFile} - ${fileName(file)}`,
+        label: [text.codeOpenFile, fileName(file)].join(names.fileTitleJoin),
         tip: FillTemplate(text.codeOpenFileTitle, { file }),
         run: async () =>
         {
@@ -72,7 +73,7 @@ function readerRow({
             const result = await OpenSourceAt({
                 file: place.file,
                 anchor: {
-                    mode: 'symbol',
+                    mode: names.symbolMode,
                     name: place.find,
                 },
             });
@@ -129,7 +130,7 @@ export function CodeMenuButton(context)
         NO_ACTION,
         ui.text.codeMenuTitle,
     );
-    button.setAttribute(ARIA_HAS_POPUP, 'true');
+    button.setAttribute(ARIA_HAS_POPUP, names.trueText);
     BindMenu(button, () => CodeMenuEntries({
         ...context,
         isJsonShown: isJsonShown(),

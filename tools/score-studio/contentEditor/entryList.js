@@ -1,5 +1,6 @@
 // The collapsible single-column entry list: each entry renders as a full-width accordion card
 // whose header shows a chevron, title, and right-aligned value, and expands its form inline.
+import listConfig from './entryList.json' with { type: 'json' };
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ListTemplateValues } from './listValues.js';
@@ -20,10 +21,10 @@ const CHEVRON_CLASS = 'ce-accordion-chevron';
 const BODY_CLASS = 'ce-accordion-body';
 const CHEVRON_OPEN = '▾';
 const CHEVRON_CLOSED = '▸';
-const ACTIONS_CLASS = 'ce-entry-actions';
-const KEY_CLASS = 'ce-entry-key';
+const ACTIONS_CLASS = listConfig.classes.actions;
+const KEY_CLASS = listConfig.classes.key;
 const TOGGLE_KEYS = ['Enter', ' '];
-const ACTION_EVENTS = ['click', 'keydown'];
+const ACTION_EVENTS = [DomEvent.Click, DomEvent.KeyDown];
 const LONE_ENTRY = 1;
 
 export class EntryList
