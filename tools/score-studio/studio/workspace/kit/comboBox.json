@@ -18,7 +18,16 @@
     "newTag": "new",
     "newTip": "Not in the list: it will be added as a new value",
     "noMatches": "No matches",
-    "ungrouped": ""
+    "ungrouped": "",
+    "sortTip": "Sort the list",
+    "sortAlphabetical": "Alphabetical",
+    "sortDomain": "By domain",
+    "sortMostUsed": "Most used",
+    "sortRecent": "Recently used",
+    "caretTip": "Show all",
+    "foldTip": "Fold or unfold",
+    "ungroupedLabel": "Other",
+    "groupLabel": "{label} ({count})"
   },
   "classes": {
     "root": "cb",
@@ -35,6 +44,60 @@
     "empty": "cb-empty",
     "isNew": "is-new",
     "isInvalid": "is-invalid",
-    "isOpen": "is-open"
-  }
+    "isOpen": "is-open",
+    "sortButton": "cb-sort",
+    "caret": "cb-caret",
+    "group": "cb-group",
+    "groupCaret": "cb-group-caret",
+    "mark": "cb-mark"
+  },
+  "joinSpace": " ",
+  "joinDash": " - ",
+  "roleAttribute": "role",
+  "trueText": "true",
+  "falseText": "false",
+  "scrollOptions": {
+    "block": "nearest"
+  },
+  "tree": {
+    "$note": "How ids become groups: the separators that split an id into parents (alone, or after a known prefix), the match scores (higher is closer) and the sort modes.",
+    "separators": ":.",
+    "prefixSeparators": "-:.",
+    "indentPx": 12,
+    "maxDepth": 4,
+    "scores": {
+      "exact": 5,
+      "prefix": 4,
+      "wordStart": 3,
+      "substring": 2,
+      "subsequence": 1,
+      "none": 0
+    },
+    "wordBreaks": " -_:./",
+    "sorts": [
+      "alphabetical",
+      "domain",
+      "mostUsed",
+      "recent"
+    ],
+    "defaultSort": "alphabetical",
+    "recentLimit": 30,
+    "storageKeyPrefix": "ashenspire:combo:",
+    "recentSort": "recent",
+    "domainSort": "domain",
+    "storageSeparator": ":",
+    "sortKey": "sort",
+    "recentKey": "recent"
+  },
+  "glyphs": {
+    "caret": "▾",
+    "sort": "⇅",
+    "open": "▾",
+    "closed": "▸"
+  },
+  "empty": "",
+  "checkGlyph": "✓",
+  "noSort": "",
+  "buttonType": "button",
+  "noTabIndex": -1
 }
