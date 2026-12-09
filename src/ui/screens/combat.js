@@ -304,7 +304,7 @@ function attributeRow(entity, registries, id)
 }
 
 /** One line of an enemy's own attribute points, then its signed gear and relic bonus. */
-export function enemyAttributeSummary(entity, registries)
+export function EnemyAttributeSummary(entity, registries)
 {
   return ActiveAttributeIds(registries)
     .map((id) => attributeRow(entity, registries, id))
@@ -1325,7 +1325,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         ),
         // Own points (the level budget, SPEC §17) first, then the signed gear and relic bonus when it is not zero.
         ...(entity.attributes && typeof entity.attributes === 'object' ? [{ id: 'attributes', label: t('combat.inspector.attributes'), always: true,
-          value: enemyAttributeSummary(entity, registries) }] : []),
+          value: EnemyAttributeSummary(entity, registries) }] : []),
         ...(entity.wardMeter ? [{ label: 'Ward', value: v.wardMeter?.value || 0, max: v.wardMeter?.max || entity.wardMeter.max }] : []),
         ...(combat.breakMeterVersion === 1 && entity.ratings ? [{ label: t('combat.rating.ward'), value: ratingValue(combat, entity, 'ward') }] : []),
         ...combatStatRows(v, entity, 'enemy'),

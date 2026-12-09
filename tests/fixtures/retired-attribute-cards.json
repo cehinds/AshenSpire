@@ -24,6 +24,9 @@
     "retiredBoostWords": "an upgrade boost saved on a retired id names its heir",
     "rolledBoost": "a rolled attribute boost names a live attribute",
     "magicCategory": "a boost of the shared heir attribute is a magic upgrade",
-    "defenseFamily": "a boost step with a defense side keeps its own family"
-  }
+    "defenseFamily": "a boost step with a defense side keeps its own family",
+    "spellDisclosure": "the magic disclosure scales with the tradition's live attribute"
+  },
+  "traditionProfile": "core",
+  "attributeScore": 1
 }

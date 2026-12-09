@@ -12,6 +12,7 @@ import {
 } from '../src/model/gameProfile.js';
 import {
     ActiveAttributeIds,
+    AttributeHeir,
     AttributeShortLabel,
     PrimaryChannelAttribute,
 } from '../src/model/attributeCatalog.js';
@@ -24,7 +25,8 @@ import {
     upgradeStepRng,
 } from '../src/model/cardUpgradeSteps.js';
 import { UpgradeEffectWords } from '../src/ui/models/CardUpgradeModel.js';
-import { cardsHandAttribute } from '../src/model/creationBrief.js';
+import { attributeCardModels, CardsHandAttribute } from '../src/model/creationBrief.js';
+import { spellTraditions } from '../src/content/generated/spellTraditions.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
 
 const { names, roles, channels, cardOps, cardTypes, boost, sides, categories } = fixture;
@@ -96,14 +98,14 @@ test(names.blockFace, () =>
 
 test(names.defaultHand, () =>
 {
-    const handAttribute = cardsHandAttribute({}, registries);
+    const handAttribute = CardsHandAttribute({}, registries);
     assert.ok(ActiveAttributeIds(registries).includes(handAttribute));
 });
 
 test(names.authoredHand, () =>
 {
     const [authored] = ActiveAttributeIds(registries);
-    assert.equal(cardsHandAttribute({ handAttribute: authored }, registries), authored);
+    assert.equal(CardsHandAttribute({ handAttribute: authored }, registries), authored);
 });
 
 test(names.boostWords, () =>
@@ -144,4 +146,21 @@ test(names.defenseFamily, () =>
     const damage = UpgradeKindFamily(boost.kind, { stat, side: sides.damage });
     const defense = UpgradeKindFamily(boost.kind, { stat, side: sides.defense });
     assert.notEqual(damage, defense);
+});
+
+test(names.spellDisclosure, () =>
+{
+    const profile = resolveGameProfile(fixture.traditionProfile);
+    const traditionRegistries = bindGameProfileRegistries(
+        createRegistries(applyGameProfileToContent(contentBundle, profile)),
+        profile,
+    );
+    const live = Object.fromEntries(ActiveAttributeIds().map(id => [id, fixture.attributeScore]));
+    const models = attributeCardModels(traditionRegistries, live);
+    for (const tradition of Object.values(spellTraditions.traditions))
+    {
+        const heir = AttributeHeir(tradition.attribute);
+        const model = models.find(entry => entry.id === heir);
+        assert.ok(model.face.mainSummary.includes(tradition.label), model.face.mainSummary);
+    }
 });

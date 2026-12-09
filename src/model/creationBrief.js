@@ -204,7 +204,7 @@ const DEFAULT_HAND_SOURCE_ATTRIBUTE = 'intelligence';
 const TRADITION_LABEL_JOINER = ' and ';
 
 /** The live attribute the cards module deals the hand from (null or '' means none). */
-export function cardsHandAttribute(cardsModule, registries)
+export function CardsHandAttribute(cardsModule, registries)
 {
   if (cardsModule?.handAttribute !== undefined) return cardsModule.handAttribute;
   return AttributeHeir(DEFAULT_HAND_SOURCE_ATTRIBUTE, registries);
@@ -224,8 +224,12 @@ function spellBenefitFacts(registries, attributeId, context) {
   if (!label) return null;
   const row = statRow(registries, context, 'pr');
   if (!row) return null;
-  const sourceAttribute = id => AttributeHeir(id, registries) ?? id;
   const weights = ruleWeights(row);
+  // Spell evaluation reads the tradition's attribute through the row's first weight (evaluateSpellRow).
+  const [[scalingSeat] = []] = weights;
+  const sourceAttribute = id => (id === scalingSeat
+    ? attributeId
+    : AttributeHeir(id, registries) ?? id);
   const selected = weights.filter(([id]) => sourceAttribute(id) === attributeId);
   const attributes = Object.fromEntries(weights.map(([id]) => [id, sourceAttribute(id) === attributeId ? 1 : 0]));
   const classDef = context.class ? registries.classes.get(context.class) : undefined;
@@ -265,7 +269,7 @@ function mainBenefitSummary(registries, attributeId, feeds, ratings, context, ra
     // Configured combat deals its hand from the cards module, bypassing the
     // legacy hand-size row and its multi-point thresholds.
     const cards = configuredModule(context, 'cards');
-    const handAttribute = cardsHandAttribute(cards, registries);
+    const handAttribute = CardsHandAttribute(cards, registries);
     summaryFeeds = feeds.filter(fact => fact.id !== 'handSize');
     if (cards && handAttribute && handAttribute === attributeId) {
       summaryFeeds.push({ id: 'handSize', points: Math.max(1, cards.handPointsPerIncrease || 1), perTier: 1 });
@@ -317,7 +321,7 @@ export function attributeCardModels(registries, attributes, { projection = null,
   }
   const cardsModule = configuredModule(context, 'cards');
   if (cardsModule) {
-    const handAttribute = cardsHandAttribute(cardsModule, registries);
+    const handAttribute = CardsHandAttribute(cardsModule, registries);
     for (const id of HAND_STAT_IDS) projected.set(id, {
       weights: handAttribute ? { [handAttribute]: 1 } : {},
       pointsPerIncrease: Math.max(1, cardsModule.handPointsPerIncrease || 1), gain: 1,

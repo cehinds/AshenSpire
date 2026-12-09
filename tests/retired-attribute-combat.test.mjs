@@ -24,7 +24,7 @@ import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIden
 import { playerWeightClass } from '../src/model/combatWeight.js';
 import { gameProfileEnemyRatings } from '../src/model/gameProfileEnemy.js';
 import { deriveEquipmentCombatProfile } from '../src/model/equipmentCombatProfile.js';
-import { ROW_SEPARATOR, enemyAttributeSummary } from '../src/ui/screens/combat.js';
+import { ROW_SEPARATOR, EnemyAttributeSummary } from '../src/ui/screens/combat.js';
 import { ruleVocab } from '../src/content/generated/ruleVocab.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
@@ -263,7 +263,7 @@ test(names.inspector, () =>
     entity.attributes[id] = values.raised;
     entity.ownAttributes[id] = values.raised;
   }
-  const summary = enemyAttributeSummary(entity, registries);
+  const summary = EnemyAttributeSummary(entity, registries);
   const physicalLabel = AttributeShortLabel(roleAttribute(PHYSICAL_CHANNEL), registries);
   assert.equal(summary.split(ROW_SEPARATOR).length, ActiveAttributeIds(registries).length);
   assert.ok(summary.includes([physicalLabel, values.raised].join(inspector.labelGlue)));
