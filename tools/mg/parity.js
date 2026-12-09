@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import config from './parityConfig.json' with { type: 'json' };
 import { FillMessage } from './mgQueue.js';
-import { simulateRun } from '../coresim.mjs';
+import { SimulateRunWithState } from '../coresim.mjs';
 
 function isPlainObject(value)
 {
@@ -28,6 +28,14 @@ function sortKeysReplacer(key, value)
     return isPlainObject(value)
         ? sortedCopy(value)
         : value;
+}
+
+function valueAtPath(source, path)
+{
+    return path.reduce((value, key) =>
+    {
+        return value?.[key];
+    }, source) ?? null;
 }
 
 function defaultInputs(parityConfig)
@@ -104,6 +112,22 @@ export function ParityRuns(parityConfig, classIds)
 }
 
 /**
+ * Picks the configured fields of a finished run into one snapshot record.
+ * @param {object} finished The stats record, final run and RNG counters of a run.
+ * @param {object[]} fields The snapshot fields: name and path.
+ * @returns {object} The snapshot keyed by field name.
+ */
+export function FinalStateSnapshot(finished, fields)
+{
+    return Object.fromEntries(
+        fields.map((field) =>
+        {
+            return [field.name, valueAtPath(finished, field.path)];
+        }),
+    );
+}
+
+/**
  * Plays one run headless and records its final state hash.
  * @param {object} context The game profile context from loadProfile.
  * @param {object} run The run: classId, seed and optional inputs.
@@ -112,13 +136,14 @@ export function ParityRuns(parityConfig, classIds)
 export function RecordRun(context, run)
 {
     const inputs = run.inputs ?? defaultInputs(config);
-    const finalState = simulateRun(
+    const finished = SimulateRunWithState(
         context,
         run.classId,
         run.seed,
         inputs.policy,
         { acts: inputs.acts },
     );
+    const finalState = FinalStateSnapshot(finished, config.finalState.fields);
     return {
         classId: run.classId,
         seed: run.seed,

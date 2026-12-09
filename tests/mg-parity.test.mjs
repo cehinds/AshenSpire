@@ -89,6 +89,34 @@ test(config.testName.enoughRuns, () =>
 
 const context = loadProfile();
 
+function shiftedRange(range)
+{
+    return range.map((bound) =>
+    {
+        return bound + config.cinderProbe.shift;
+    });
+}
+
+function withShiftedCinders(content)
+{
+    const rewards = content.balance.rewards;
+    const pool = config.cinderProbe.pool;
+    const cinders = {
+        ...rewards.cinders,
+        [pool]: shiftedRange(rewards.cinders[pool]),
+    };
+    return {
+        ...content,
+        balance: {
+            ...content.balance,
+            rewards: {
+                ...rewards,
+                cinders,
+            },
+        },
+    };
+}
+
 allRuns().forEach((run) =>
 {
     const name = FillMessage(config.testName.replay, {
@@ -128,4 +156,17 @@ test(config.testName.arrayOrder, () =>
         HashState(canonical.arrayForward),
         HashState(canonical.arrayReverse),
     );
+});
+
+test(config.testName.cinderReward, () =>
+{
+    const shiftedContext = loadProfile({ adjustContent: withShiftedCinders });
+    CLASS_IDS.forEach((classId) =>
+    {
+        const run = readFixture(classId).runs[0];
+        assert.notEqual(
+            RecordRun(shiftedContext, run).finalStateHash,
+            run.finalStateHash,
+        );
+    });
 });
