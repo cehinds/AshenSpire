@@ -661,6 +661,26 @@ function addWorktree(root, branch)
     return worktreePath;
 }
 
+function removeTestWorktrees(root)
+{
+    [
+        cleanFixture.mergedBranch,
+        cleanFixture.dirtyBranch,
+        cleanFixture.unmergedBranch,
+        cleanFixture.protectedBranch,
+        cleanFixture.untrackedBranch,
+    ].forEach((branch) =>
+    {
+        rmSync(
+            root + cleanFixture.worktreeSuffix + branch,
+            {
+                recursive: true,
+                force: true,
+            },
+        );
+    });
+}
+
 function withCleanRepo(action)
 {
     withTempRoot((root) =>
@@ -683,22 +703,7 @@ function withCleanRepo(action)
         }
         finally
         {
-            [
-                cleanFixture.mergedBranch,
-                cleanFixture.dirtyBranch,
-                cleanFixture.unmergedBranch,
-                cleanFixture.protectedBranch,
-                cleanFixture.untrackedBranch,
-            ].forEach((branch) =>
-            {
-                rmSync(
-                    root + cleanFixture.worktreeSuffix + branch,
-                    {
-                        recursive: true,
-                        force: true,
-                    },
-                );
-            });
+            removeTestWorktrees(root);
         }
     });
 }
