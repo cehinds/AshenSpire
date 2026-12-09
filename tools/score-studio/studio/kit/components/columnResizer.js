@@ -129,7 +129,8 @@ function currentWidth(header, columnId)
 
 function dragDivider(event, divider, context)
 {
-    const column = context.columns.find(item => item.id === dataValue(divider, DATA_KEYS.divider));
+    const columnId = dataValue(divider, DATA_KEYS.divider);
+    const column = context.columns.find(item => item.id === columnId);
     const startWidth = currentWidth(context.header, column.id);
     const startX = event.clientX;
     event.preventDefault();
@@ -179,7 +180,8 @@ export function BindColumnResizers({
         });
         divider.addEventListener(DomEvent.DoubleClick, () =>
         {
-            const column = columns.find(item => item.id === dataValue(divider, DATA_KEYS.divider));
+            const columnId = dataValue(divider, DATA_KEYS.divider);
+            const column = columns.find(item => item.id === columnId);
             apply(column, null);
         });
     });
