@@ -80,12 +80,6 @@
   },
   "effectAllowed": "copyMove",
   "artShareProperty": "--drop-art-share",
-  "tag": {
-    "div": "div",
-    "button": "button",
-    "span": "span",
-    "buttonType": "button"
-  },
   "actions": {
     "reorder": "reorder",
     "addToList": "addToList",
