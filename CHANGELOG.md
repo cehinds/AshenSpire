@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **Score Studio Game rules search finds rules by their text** ([#3413](https://github.com/cehinds/AshenSpire/pull/3413), `0.7.5.670`). Typing a word such as lose lists matching wording and rules from every section, and picking one opens it. Nothing in the game changes.
 - **The multi-game plan tool now picks the next step** ([#3409](https://github.com/cehinds/AshenSpire/pull/3409), `0.7.5.670`). It prints that step's goal, checks and test commands in a few lines. Nothing in the game changes.
 - **A queue of small work steps for the multi-game plan** ([#3407](https://github.com/cehinds/AshenSpire/pull/3407), `0.7.5.668`). A tool now lists every step of the plan and which ones can start. Nothing in the game changes.
 - **Older saves and profiles load after the four-stat change** ([#3404](https://github.com/cehinds/AshenSpire/pull/3404), `0.7.5.666`). Saves and pinned profiles from the five-stat game now carry Strength, Dexterity, Wisdom and Intelligence into Might, Agility and Mind. Their HP, Mana and Stamina are re-derived, wounds kept. The Smith lists the new stats again.
