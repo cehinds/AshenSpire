@@ -1,26 +1,18 @@
 // A small popup menu for a deck tile. Entries are { label, run, danger, checked, children }; a
 // parent entry opens its children inline under it, so the menu works on a phone too.
 import menuTable from './deckTileMenu.json' with { type: 'json' };
-import { DomAttr } from './studio/kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from './studio/kit/dom.js';
 
 const {
     classes,
     role,
 } = menuTable;
-const ElementTag = Object.freeze({
-    div: 'div',
-    button: 'button',
-});
-const DomEvent = Object.freeze({
-    click: 'click',
-    keydown: 'keydown',
-    pointerdown: 'pointerdown',
-});
-const Key = Object.freeze({
-    escape: 'Escape',
-    down: 'ArrowDown',
-    up: 'ArrowUp',
-});
 const GAP_PX = 2;
 const EDGE_PX = 4;
 let openPopup = null;
@@ -28,8 +20,8 @@ let stopWatching = null;
 
 function button(documentRef, label, className)
 {
-    const node = documentRef.createElement(ElementTag.button);
-    node.type = ElementTag.button;
+    const node = documentRef.createElement(DomTag.Button);
+    node.type = InputType.button;
     node.className = className;
     node.setAttribute(DomAttr.role, role.item);
     node.textContent = label;
@@ -58,19 +50,19 @@ function renderEntry(documentRef, entry, close)
     item.classList.toggle(classes.checked, Boolean(entry.checked));
     if (!entry.children)
     {
-        item.addEventListener(DomEvent.click, () =>
+        item.addEventListener(DomEvent.Click, () =>
         {
             close();
             entry.run();
         });
         return [item];
     }
-    const sub = documentRef.createElement(ElementTag.div);
+    const sub = documentRef.createElement(DomTag.Div);
     sub.className = classes.sub;
     sub.hidden = true;
     sub.append(...entry.children.map(child => renderEntry(documentRef, child, close)).flat());
     item.setAttribute(DomAttr.ariaExpanded, String(false));
-    item.addEventListener(DomEvent.click, () =>
+    item.addEventListener(DomEvent.Click, () =>
     {
         sub.hidden = !sub.hidden;
         item.setAttribute(DomAttr.ariaExpanded, String(!sub.hidden));
@@ -115,26 +107,26 @@ export function CloseDeckTileMenu()
 export function OpenDeckTileMenu(documentRef, anchor, entries)
 {
     CloseDeckTileMenu();
-    const popup = documentRef.createElement(ElementTag.div);
+    const popup = documentRef.createElement(DomTag.Div);
     popup.className = classes.popup;
     popup.setAttribute(DomAttr.role, role.menu);
     const nodes = entries.map(entry => renderEntry(documentRef, entry, CloseDeckTileMenu));
     popup.append(...nodes.flat());
     documentRef.body.append(popup);
     place(popup, anchor);
-    popup.addEventListener(DomEvent.keydown, (event) =>
+    popup.addEventListener(DomEvent.KeyDown, (event) =>
     {
-        if (event.key === Key.escape)
+        if (event.key === KeyName.Escape)
         {
             CloseDeckTileMenu();
             anchor.focus();
         }
-        if (event.key === Key.down || event.key === Key.up)
+        if (event.key === KeyName.ArrowDown || event.key === KeyName.ArrowUp)
         {
             event.preventDefault();
             moveFocus(
                 popup,
-                event.key === Key.down
+                event.key === KeyName.ArrowDown
                     ? 1
                     : -1,
             );
@@ -147,8 +139,8 @@ export function OpenDeckTileMenu(documentRef, anchor, entries)
             CloseDeckTileMenu();
         }
     };
-    documentRef.addEventListener(DomEvent.pointerdown, closeOutside, true);
-    stopWatching = () => documentRef.removeEventListener(DomEvent.pointerdown, closeOutside, true);
+    documentRef.addEventListener(DomEvent.PointerDown, closeOutside, true);
+    stopWatching = () => documentRef.removeEventListener(DomEvent.PointerDown, closeOutside, true);
     popup.querySelector(`.${classes.item}`)?.focus();
     openPopup = popup;
     return popup;

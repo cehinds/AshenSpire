@@ -4,10 +4,7 @@ import fileTable from './deckFile.json' with { type: 'json' };
 import {
     CloseDialogOf,
     DialogClasses,
-    DialogEvents,
-    DialogInputTypes,
     DialogSelectors,
-    DialogTags,
     DialogValues,
     Render,
     RenderActions,
@@ -20,6 +17,11 @@ import {
     RenderSelectField,
     ShowDialog,
 } from './dialogKit.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './studio/kit/dom.js';
 import {
     DeckSource,
     NewDeckFrom,
@@ -97,11 +99,11 @@ function sourceChoices(selectionCount)
 function renderSources(selectionCount)
 {
     const legend = Render({
-        tag: DialogTags.legend,
+        tag: DomTag.Legend,
         textContent: text('newDeckDialog.sourceLegend'),
     });
     return Render({
-        tag: DialogTags.fieldset,
+        tag: DomTag.FieldSet,
         className: DialogClasses.templates,
     }, [
         legend,
@@ -183,28 +185,28 @@ function renderStatChips(labelKey, entries)
     const { statsClasses } = fileTable;
     const items = entries.length
         ? entries.map((content) => Render({
-            tag: DialogTags.span,
+            tag: DomTag.Span,
             className: statsClasses.chip,
             textContent: content,
         }))
         : [
             Render({
-                tag: DialogTags.span,
+                tag: DomTag.Span,
                 className: statsClasses.chip,
                 textContent: text('deckStatsDialog.empty'),
             }),
         ];
     return Render({
-        tag: DialogTags.div,
+        tag: DomTag.Div,
         className: statsClasses.section,
     }, [
         Render({
-            tag: DialogTags.div,
+            tag: DomTag.Div,
             className: statsClasses.label,
             textContent: text(labelKey),
         }),
         Render({
-            tag: DialogTags.div,
+            tag: DomTag.Div,
             className: statsClasses.chips,
         }, items),
     ]);
@@ -212,29 +214,26 @@ function renderStatChips(labelKey, entries)
 
 function renderStatsWarnings(state, ruleBreaks)
 {
-    const {
-        listTags,
-        statsClasses,
-    } = fileTable;
+    const { statsClasses } = fileTable;
     const classLabel = (classId) => resolveStudioDeck(
         state,
         `${fileTable.classDeckPrefix}${classId}`,
     )?.name ?? classId;
     const content = ruleBreaks.length
         ? Render({
-            tag: listTags.list,
+            tag: DomTag.UnorderedList,
             className: statsClasses.warnings,
         }, ruleBreaks.map((item) => Render({
-            tag: listTags.item,
+            tag: DomTag.ListItem,
             textContent: RuleBreakText(item, classLabel),
         })))
         : RenderNote(text('deckStatsDialog.noWarnings'));
     return Render({
-        tag: DialogTags.div,
+        tag: DomTag.Div,
         className: statsClasses.section,
     }, [
         Render({
-            tag: DialogTags.div,
+            tag: DomTag.Div,
             className: statsClasses.label,
             textContent: text('deckStatsDialog.warnings'),
         }),
@@ -304,18 +303,18 @@ function rowMeta(state, option)
 function renderDeckRow(state, option)
 {
     const name = Render({
-        tag: DialogTags.span,
+        tag: DomTag.Span,
         className: DialogClasses.rowName,
         textContent: option.name,
     });
     const meta = Render({
-        tag: DialogTags.span,
+        tag: DomTag.Span,
         className: DialogClasses.rowMeta,
         textContent: rowMeta(state, option),
     });
     const row = Render({
-        tag: DialogTags.button,
-        type: DialogInputTypes.button,
+        tag: DomTag.Button,
+        type: InputType.button,
         className: DialogClasses.row,
         title: option.readOnly
             ? text('openDeckDialog.builtIn')
@@ -332,7 +331,7 @@ function renderOpenDeckDialog(state)
 {
     const options = deckCatalogOptions(state);
     const list = Render({
-        tag: DialogTags.div,
+        tag: DomTag.Div,
         className: DialogClasses.list,
     }, options.map((option) => renderDeckRow(state, option)));
     if (!options.length)
@@ -412,7 +411,7 @@ export class DeckFileUi
     async OpenOpen()
     {
         const { list, dialog } = renderOpenDeckDialog(this.#ctx.state);
-        list.addEventListener(DialogEvents.click, (event) =>
+        list.addEventListener(DomEvent.Click, (event) =>
         {
             const row = event.target.closest(DialogSelectors.row);
             const id = row?.dataset[fileTable.dataKey];
@@ -473,12 +472,12 @@ export class DeckFileUi
     OpenImport()
     {
         const input = Render({
-            tag: DialogTags.input,
-            type: DialogInputTypes.file,
+            tag: DomTag.Input,
+            type: InputType.file,
             accept: fileTable.importAccept,
             hidden: true,
         });
-        input.addEventListener(DialogEvents.change, async () =>
+        input.addEventListener(DomEvent.Change, async () =>
         {
             const file = input.files?.[0];
             input.remove();

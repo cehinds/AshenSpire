@@ -2,17 +2,17 @@
 import barTable from './deckSelectionBar.json' with { type: 'json' };
 import { OpenDeckTileMenu } from './deckTileMenu.js';
 import { StudioText } from './studioText.js';
-import { DomEvent, DomAttr } from './studio/kit/dom.js';
+import {
+    DomEvent,
+    DomAttr,
+    InputType,
+    DomTag,
+} from './studio/kit/dom.js';
 
 const {
     actions,
     classes,
 } = barTable;
-const ElementTag = Object.freeze({
-    div: 'div',
-    button: 'button',
-    span: 'span',
-});
 const RARITY_SUBMENU = 'rarities';
 
 function titleCase(word)
@@ -27,10 +27,10 @@ function titleCase(word)
 export function CreateDeckSelectionBar(ctx)
 {
     const documentRef = ctx.document;
-    const element = documentRef.createElement(ElementTag.div);
+    const element = documentRef.createElement(DomTag.Div);
     element.className = classes.bar;
     element.setAttribute(DomAttr.ariaLabel, StudioText('gallery.deckBar.label'));
-    const counter = documentRef.createElement(ElementTag.span);
+    const counter = documentRef.createElement(DomTag.Span);
     counter.className = classes.count;
     const buttons = new Map();
     let latest = {
@@ -63,8 +63,8 @@ export function CreateDeckSelectionBar(ctx)
     };
     for (const action of actions)
     {
-        const button = documentRef.createElement(ElementTag.button);
-        button.type = ElementTag.button;
+        const button = documentRef.createElement(DomTag.Button);
+        button.type = InputType.button;
         button.className = classes.button;
         button.dataset[barTable.dataAction] = action.id;
         button.textContent = StudioText(action.textKey);

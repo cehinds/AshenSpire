@@ -29,9 +29,5 @@
     "chips": "deck-stats-chips",
     "chip": "deck-stats-chip",
     "warnings": "deck-stats-warnings"
-  },
-  "listTags": {
-    "list": "ul",
-    "item": "li"
   }
 }

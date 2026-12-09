@@ -3,7 +3,11 @@ import tileTable from './deckTiles.json' with { type: 'json' };
 import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { CopiesOf } from './deckCopies.js';
 import { StudioText } from './studioText.js';
-import { DomAttr } from './studio/kit/dom.js';
+import {
+    DomAttr,
+    InputType,
+    DomTag,
+} from './studio/kit/dom.js';
 
 const {
     classes,
@@ -14,10 +18,6 @@ const TextKey = Object.freeze({
     curveTip: 'gallery.deckTile.curveTip',
     menuLabel: 'gallery.deckTile.menuLabel',
     warnTip: 'gallery.deckTile.warnTip',
-});
-const ElementTag = Object.freeze({
-    button: 'button',
-    span: 'span',
 });
 const PERCENT = 100;
 const MENU_POPUP = 'menu';
@@ -50,7 +50,7 @@ export function DeckCostCurve(cards, deck, buckets = curve.buckets)
 
 function renderCurve(documentRef, counts)
 {
-    const holder = element(documentRef, ElementTag.span, classes.curve);
+    const holder = element(documentRef, DomTag.Span, classes.curve);
     holder.title = StudioText(
         TextKey.curveTip,
         { last: counts.length - 1 },
@@ -58,7 +58,7 @@ function renderCurve(documentRef, counts)
     const tallest = Math.max(1, ...counts);
     for (const count of counts)
     {
-        const bar = element(documentRef, ElementTag.span, classes.bar);
+        const bar = element(documentRef, DomTag.Span, classes.bar);
         bar.style.setProperty(tileTable.barProperty, `${(count / tallest) * PERCENT}%`);
         holder.append(bar);
     }
@@ -67,24 +67,24 @@ function renderCurve(documentRef, counts)
 
 function renderMain(documentRef, model)
 {
-    const main = element(documentRef, ElementTag.button, classes.main);
-    main.type = ElementTag.button;
-    const head = element(documentRef, ElementTag.span, classes.head);
+    const main = element(documentRef, DomTag.Button, classes.main);
+    main.type = InputType.button;
+    const head = element(documentRef, DomTag.Span, classes.head);
     head.append(
-        element(documentRef, ElementTag.span, classes.name, model.name),
-        element(documentRef, ElementTag.span, classes.info, model.info),
+        element(documentRef, DomTag.Span, classes.name, model.name),
+        element(documentRef, DomTag.Span, classes.info, model.info),
     );
-    const foot = element(documentRef, ElementTag.span, classes.foot);
+    const foot = element(documentRef, DomTag.Span, classes.foot);
     foot.append(renderCurve(documentRef, model.curve));
     if (model.isActive)
     {
         foot.append(
-            element(documentRef, ElementTag.span, classes.badge, StudioText(TextKey.activeBadge)),
+            element(documentRef, DomTag.Span, classes.badge, StudioText(TextKey.activeBadge)),
         );
     }
     if (model.warnings > 0)
     {
-        const warn = element(documentRef, ElementTag.span, classes.warn, String(model.warnings));
+        const warn = element(documentRef, DomTag.Span, classes.warn, String(model.warnings));
         warn.title = StudioText(
             TextKey.warnTip,
             { count: model.warnings },
@@ -98,8 +98,8 @@ function renderMain(documentRef, model)
 /** The ⋮ button that opens the tile's menu. */
 export function RenderTileMenuButton(documentRef, name)
 {
-    const button = element(documentRef, ElementTag.button, classes.menu, tileTable.menuMark);
-    button.type = ElementTag.button;
+    const button = element(documentRef, DomTag.Button, classes.menu, tileTable.menuMark);
+    button.type = InputType.button;
     const label = StudioText(
         TextKey.menuLabel,
         { name },

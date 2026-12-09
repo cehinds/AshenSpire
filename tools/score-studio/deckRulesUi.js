@@ -2,14 +2,12 @@
 import rulesTable from './deckRules.json' with { type: 'json' };
 import { StudioText } from './studioText.js';
 import { RuleNode } from './deckRulesFields.js';
+import { DomTag } from './studio/kit/dom.js';
 
 const {
     classes,
     fieldWords,
 } = rulesTable;
-const ElementTag = Object.freeze({
-    span: 'span',
-});
 
 /** The words for one rule break; classLabel turns a class id into its name. */
 export function RuleBreakText(ruleBreak, classLabel)
@@ -28,11 +26,11 @@ export function RuleBreakText(ruleBreak, classLabel)
 /** The chips for a list of rule breaks, one small badge each. */
 export function RenderRuleChips(documentRef, breaks, classLabel)
 {
-    const holder = RuleNode(documentRef, ElementTag.span, classes.chips);
+    const holder = RuleNode(documentRef, DomTag.Span, classes.chips);
     for (const ruleBreak of breaks)
     {
         const text = RuleBreakText(ruleBreak, classLabel);
-        holder.append(RuleNode(documentRef, ElementTag.span, classes.chip, text));
+        holder.append(RuleNode(documentRef, DomTag.Span, classes.chip, text));
     }
     return holder;
 }

@@ -12,7 +12,10 @@ import {
     StudioSaveDocument,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
-import { DomEvent } from './studio/kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+} from './studio/kit/dom.js';
 
 export const StudioSaveStatus = Object.freeze({
     None: 'none',
@@ -57,14 +60,6 @@ const httpOk = 200;
 const httpConflict = 409;
 const lineBreak = '\n';
 const dialogFormMethod = 'dialog';
-const elementTag = Object.freeze({
-    dialog: 'dialog',
-    form: 'form',
-    heading: 'h3',
-    paragraph: 'p',
-    actions: 'div',
-    button: 'button',
-});
 const choiceDialogClass = Object.freeze({
     dialog: 'studio-modal',
     note: 'studio-muted',
@@ -182,17 +177,17 @@ function renderElement(documentRef, spec)
 function renderChoiceActions(documentRef)
 {
     const actions = renderElement(documentRef, {
-        tag: elementTag.actions,
+        tag: DomTag.Div,
         className: choiceDialogClass.actions,
     });
     const useSavedButton = renderElement(documentRef, {
-        tag: elementTag.button,
+        tag: DomTag.Button,
         value: StudioSaveChoice.UseSaved,
         className: choiceDialogClass.button,
         textContent: choiceDialogText.useSaved,
     });
     const keepDraftButton = renderElement(documentRef, {
-        tag: elementTag.button,
+        tag: DomTag.Button,
         value: StudioSaveChoice.KeepDraft,
         className: choiceDialogClass.primaryButton,
         textContent: choiceDialogText.keepDraft,
@@ -204,15 +199,15 @@ function renderChoiceActions(documentRef)
 function renderChoiceForm(documentRef)
 {
     const form = renderElement(documentRef, {
-        tag: elementTag.form,
+        tag: DomTag.Form,
         method: dialogFormMethod,
     });
     const heading = renderElement(documentRef, {
-        tag: elementTag.heading,
+        tag: DomTag.Heading3,
         textContent: choiceDialogText.heading,
     });
     const note = renderElement(documentRef, {
-        tag: elementTag.paragraph,
+        tag: DomTag.Paragraph,
         className: choiceDialogClass.note,
         textContent: choiceDialogText.note,
     });
@@ -610,7 +605,7 @@ export function CreateStudioSave({
 export function ChooseDraftOrSavedFile(documentRef = document)
 {
     const dialog = renderElement(documentRef, {
-        tag: elementTag.dialog,
+        tag: DomTag.Dialog,
         className: choiceDialogClass.dialog,
     });
     dialog.append(renderChoiceForm(documentRef));

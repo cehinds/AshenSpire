@@ -2,19 +2,16 @@
 import rulesTable from './deckRules.json' with { type: 'json' };
 import { StudioText } from './studioText.js';
 import { MIN_LIMIT, RuleField } from './deckRulesModel.js';
-import { InputType, DomAttr } from './studio/kit/dom.js';
+import {
+    InputType,
+    DomAttr,
+    DomTag,
+} from './studio/kit/dom.js';
 
 const {
     classes,
     fields,
 } = rulesTable;
-const ElementTag = Object.freeze({
-    div: 'div',
-    label: 'label',
-    input: 'input',
-    span: 'span',
-    button: 'button',
-});
 const RESET_FIELD = 'resetField';
 const RULE_FIELD = 'ruleField';
 
@@ -36,8 +33,8 @@ export function RuleNode(documentRef, tag, className = '', text = '')
 
 function resetButton(documentRef, field, rarity)
 {
-    const button = RuleNode(documentRef, ElementTag.button, classes.reset, rulesTable.resetMark);
-    button.type = ElementTag.button;
+    const button = RuleNode(documentRef, DomTag.Button, classes.reset, rulesTable.resetMark);
+    button.type = InputType.button;
     button.dataset[FieldData.resetField] = field;
     if (rarity)
     {
@@ -58,11 +55,11 @@ export function CreateNumberRow(documentRef, spec)
     } = spec;
     const label = RuleNode(
         documentRef,
-        ElementTag.label,
+        DomTag.Label,
         classes.field,
         StudioText(labelKey, labelTokens),
     );
-    const input = documentRef.createElement(ElementTag.input);
+    const input = documentRef.createElement(DomTag.Input);
     input.type = InputType.number;
     input.min = String(MIN_LIMIT);
     input.id = id;
@@ -125,12 +122,12 @@ export function PaintClassBox(documentRef, box, shown)
         resetTip,
     } = shown;
     box.replaceChildren(
-        RuleNode(documentRef, ElementTag.span, '', StudioText('gallery.deckRules.classes')),
+        RuleNode(documentRef, DomTag.Span, '', StudioText('gallery.deckRules.classes')),
     );
     for (const option of options)
     {
-        const label = RuleNode(documentRef, ElementTag.label, '', option.name);
-        const tick = documentRef.createElement(ElementTag.input);
+        const label = RuleNode(documentRef, DomTag.Label, '', option.name);
+        const tick = documentRef.createElement(DomTag.Input);
         tick.type = InputType.checkbox;
         tick.id = `${fields.classPrefix}${option.id}`;
         tick.dataset[FieldData.classId] = option.id;
