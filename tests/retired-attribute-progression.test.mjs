@@ -11,7 +11,14 @@ import { rollAbilityOffer } from '../src/model/abilityOffers.js';
 import { createRng } from '../src/engine/rng.js';
 import { identificationChance } from '../src/model/enemyIntentKnowledge.js';
 import { snapshotEnemyKnowledgeRules } from '../src/model/enemyKnowledgeRules.js';
+import { readFileSync } from 'node:fs';
+import { proposalTargetRules } from '../src/model/proposalStatusRules.js';
 import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
+
+const PROPOSAL_STATUSES = JSON.parse(
+  readFileSync(new URL('../games/ashenspire/packs/base-cards/statuses.json', import.meta.url)),
+);
+const VEIL_STATUS = 'base.veil';
 
 const RETIRED_IDS = attributeRules.migrations.flatMap(migration => migration.from);
 const MARTIAL_SOURCE = attributeRules.migrations[0].from[0];
@@ -78,4 +85,16 @@ test('identification chance rises with the heir of wisdom and intelligence', () 
   const rules = snapshotEnemyKnowledgeRules();
   const mind = AttributeHeir(WISDOM);
   assert.ok(identificationChance(rules, { [mind]: 3 }) > identificationChance(rules, {}));
+});
+
+test('proposal perception counts the heir of wisdom and intelligence', () =>
+{
+  const mind = AttributeHeir(WISDOM);
+  const target = { id: 'target', statuses: { [VEIL_STATUS]: { stacks: 1 } } };
+  const chanceFor = attributes => proposalTargetRules({
+    actor: { id: 'actor', attributes },
+    target,
+    rules: PROPOSAL_STATUSES.rules,
+  }).perceptionChance;
+  assert.notEqual(chanceFor({ [mind]: SNAPSHOT_VALUE }), chanceFor({}));
 });
