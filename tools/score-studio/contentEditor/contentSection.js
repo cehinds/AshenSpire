@@ -8,11 +8,7 @@ import { Button, CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
 import { CodeMenuButton, IconButton } from './entryHead.js';
 import { BindMenu } from '../studio/workspace/kit/menu.js';
-import {
-    CloneJson,
-    FieldShown,
-    SetFieldWithMirrors,
-} from './fieldPaths.js';
+import { CloneJson, FieldShown, SetFieldWithMirrors } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import {
     ApplyPriceRules,

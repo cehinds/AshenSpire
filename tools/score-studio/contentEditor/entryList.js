@@ -119,13 +119,42 @@ export class EntryList
 
     Header(entry, isOpen)
     {
-        const detail = this.Fill(this.section.listDetail, entry);
         const chevron = this.Chevron(isOpen);
         const name = this.Span(this.classes.entryName, entry.Label());
         const hostActions = this.ActionsSpan(this.classes.hostActions);
         const value = this.Span(this.classes.entryValue, this.Value(entry));
         const key = this.KeySpan(entry);
         const actions = this.ActionsSpan();
+        const children = [
+            chevron,
+            name,
+            key,
+            hostActions,
+            actions,
+            value,
+        ];
+        const header = this.HeaderRow({
+            entry,
+            isOpen,
+            children,
+        });
+        return {
+            header,
+            chevron,
+            name,
+            hostActions,
+            actions,
+            value,
+        };
+    }
+
+    HeaderRow({
+        entry,
+        isOpen,
+        children,
+    })
+    {
+        const detail = this.Fill(this.section.listDetail, entry);
         const header = El(
             DomTag.Div,
             {
@@ -141,24 +170,10 @@ export class EntryList
                     keydown: (event) => this.OnHeaderKey(event, entry),
                 },
             },
-            [
-                chevron,
-                name,
-                key,
-                hostActions,
-                actions,
-                value,
-            ],
+            children,
         );
         header.classList.toggle(this.classes.selected, isOpen);
-        return {
-            header,
-            chevron,
-            name,
-            hostActions,
-            actions,
-            value,
-        };
+        return header;
     }
 
     // A key that only repeats the title is left out; any other key shows muted after the title.
@@ -288,9 +303,11 @@ export class EntryList
         });
         this.host.replaceChildren(...elements);
         this.RestoreActions();
-        this.SyncHeaderHost(isLone && shown.length > 0
-            ? this.cards.get(shown[0])
-            : null);
+        this.SyncHeaderHost(
+            isLone && shown.length > 0
+                ? this.cards.get(shown[0])
+                : null,
+        );
     }
 
     // A section's only entry shows the section picker as its title; else the toolbar keeps it.
