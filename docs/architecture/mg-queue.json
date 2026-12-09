@@ -1,5 +1,5 @@
 {
-    "session": 3,
+    "session": 4,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -119,18 +119,20 @@
         {
             "id": "MG-F0.7.4",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b2dbb76006c",
+            "evidence": "node --test tests/mg-tools.test.mjs 42/42; F0.7.5 landed in #3403",
+            "kind": "task",
+            "doneSession": 4
         },
         {
             "id": "MG-F0.7.5",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b2dbb76006c",
+            "evidence": "node --test tests/mg-tools.test.mjs 42/42; F0.7.5 landed in #3403",
+            "kind": "task",
+            "doneSession": 4
         },
         {
             "id": "MG-F0.1.1",

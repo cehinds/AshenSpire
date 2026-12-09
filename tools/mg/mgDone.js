@@ -14,26 +14,13 @@ function refuse(message)
     };
 }
 
-function gitExitsClean(args, root)
-{
-    const result = spawnSync(
-        config.gitCommand,
-        args,
-        {
-            cwd: root,
-            stdio: config.gitStdio,
-        },
-    );
-    return result.status === 0;
-}
-
 function isHandoffRewritten(root)
 {
     if (!IsTracked(config.handoffPath, root))
     {
         return true;
     }
-    return !gitExitsClean(
+    return !GitExitsClean(
         [
             ...config.gitDiffArgs,
             config.handoffPath,
@@ -143,6 +130,25 @@ function slicesWithMarks(
             )
             : slice;
     });
+}
+
+/**
+ * Whether a git command exits with status 0.
+ * @param {string[]} args Git arguments.
+ * @param {string} root Folder to run in.
+ * @returns {boolean} True on a clean exit.
+ */
+export function GitExitsClean(args, root)
+{
+    const result = spawnSync(
+        config.gitCommand,
+        args,
+        {
+            cwd: root,
+            stdio: config.gitStdio,
+        },
+    );
+    return result.status === 0;
 }
 
 /**
