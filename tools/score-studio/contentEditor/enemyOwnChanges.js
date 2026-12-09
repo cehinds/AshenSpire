@@ -4,6 +4,7 @@ import { EXTENDS_KEY } from '../../../src/config/extendsMerge.js';
 import { CloneJson } from './fieldPaths.js';
 
 const OBJECT_TYPE = 'object';
+const NO_KEYS = 0;
 
 function isPlainObject(value)
 {
@@ -33,7 +34,7 @@ function writeNested(baseline, sheet, raw, key)
         ? raw[key]
         : {};
     OwnChanges(baseline[key], sheet[key], target);
-    if (owned || Object.keys(target).length > 0)
+    if (owned || Object.keys(target).length > NO_KEYS)
     {
         raw[key] = target;
     }
