@@ -24,7 +24,10 @@ import { StudioText } from '../studioText.js';
 import { StatusDisplayName } from './statusLabels.js';
 import { ReferenceFight } from './chargedCosts.js';
 import { resolveStudioDeck } from '../deckCatalog.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+} from './kit/dom.js';
 import { StudioSettings } from './kit/studioConfig.js';
 import {
     Notify,
@@ -43,8 +46,6 @@ const SELF_TARGETS = new Set(sandboxConfig.selfTargets);
 const SandboxId = Object.freeze(sandboxConfig.ids);
 const SandboxClass = Object.freeze(sandboxConfig.classes);
 const IntentType = Object.freeze(sandboxConfig.intents);
-const DIV_TAG = sandboxConfig.tags.div;
-const CLICK_EVENT = DomEvent.Click;
 const panelText = TextGroup(sandboxConfig.textGroups.panels);
 const handText = TextGroup(sandboxConfig.textGroups.hand);
 const logText = TextGroup(sandboxConfig.textGroups.log);
@@ -521,7 +522,7 @@ function handCardFoot(
     costLabel,
 )
 {
-    const foot = document.createElement(DIV_TAG);
+    const foot = document.createElement(DomTag.Div);
     foot.className = SandboxClass.cardMeta;
     const name = instance.instanceId === TEST_CARD_INSTANCE_ID
         ? handText.editedCard()
@@ -538,12 +539,12 @@ function handCard(
     enemy,
 )
 {
-    const wrap = document.createElement(DIV_TAG);
+    const wrap = document.createElement(DomTag.Div);
     const custom = instance.instanceId === TEST_CARD_INSTANCE_ID
         ? SandboxClass.customCard
         : '';
     wrap.className = SandboxClass.handCard + custom;
-    const stage = document.createElement(DIV_TAG);
+    const stage = document.createElement(DomTag.Div);
     stage.className = SandboxClass.cardStage;
     RenderCardWithLayers(def, stage);
     wrap.appendChild(stage);
@@ -552,7 +553,7 @@ function handCard(
         def,
         costLabelFor(combat, instance.instanceId),
     ));
-    wrap.addEventListener(CLICK_EVENT, () =>
+    wrap.addEventListener(DomEvent.Click, () =>
         playHandCard(
             combat,
             instance,
