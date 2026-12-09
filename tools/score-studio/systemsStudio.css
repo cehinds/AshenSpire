@@ -155,8 +155,8 @@ body.studio-body .sys-grid-2 {
 body.studio-body .sys-pane {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--sys-pane-gap, 6px);
+    padding: var(--sys-pane-pad, 6px 8px);
     border: 1px solid var(--line, #2a3140);
     border-radius: 6px;
     background: var(--panel, #161a22);
@@ -170,7 +170,7 @@ body.studio-body .sys-pane-head {
     align-items: center;
     justify-content: space-between;
     gap: 6px 8px;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
     border-bottom: 1px solid var(--line, #2a3140);
 }
 
