@@ -1,0 +1,75 @@
+{
+    "queuePath": "docs/architecture/mg-queue.json",
+    "epicPath": "docs/architecture/epic-mg.json",
+    "handoffPath": "docs/ai/session-continuations/mg/NOW.md",
+    "handoffMaxLines": 40,
+    "maintenanceEvery": 5,
+    "scratch": [
+        {
+            "glob": "tmp/**",
+            "maxAgeDays": 0
+        },
+        {
+            "glob": ".studio-temp/*.draft.json",
+            "maxAgeDays": 7
+        },
+        {
+            "glob": "qa-output/**",
+            "maxAgeDays": 3
+        }
+    ],
+    "criticalPath": [
+        "MG-F0.4",
+        "MG-F0.5",
+        "MG-F1.1",
+        "MG-F2.1",
+        "MG-F3.1",
+        "MG-F4.2",
+        "MG-F9.1",
+        "MG-F10.1"
+    ],
+    "status": {
+        "ready": "ready",
+        "doing": "doing",
+        "done": "done",
+        "blocked": "blocked"
+    },
+    "kind": {
+        "task": "task",
+        "cleanup": "cleanup",
+        "maintenance": "maintenance"
+    },
+    "flags": {
+        "seed": "--seed"
+    },
+    "repoRootFromTools": [
+        ".."
+    ],
+    "encoding": "utf8",
+    "lineBreak": "\n",
+    "jsonIndent": 4,
+    "defaultSession": 0,
+    "exitCode": {
+        "failure": 1
+    },
+    "message": {
+        "seeded": "Seeded {path}: {summary}",
+        "statusCount": "{status} {count}",
+        "statusSeparator": ", ",
+        "pickingLater": "Picking arrives with MG-F0.7.2; run with --seed to seed the queue."
+    },
+    "$note": {
+        "handoffMaxLines": "NOW.md may hold at most this many lines.",
+        "maintenanceEvery": "Every Nth session is a maintenance session, not a feature slice.",
+        "jsonIndent": "Spaces per level in the written queue file.",
+        "defaultSession": "Session count of a queue seeded for the first time.",
+        "exitCode": "Exit code of a command that did nothing useful.",
+        "scratch": "maxAgeDays: files younger than this many days are kept (0 = any age)."
+    },
+    "token": {
+        "path": "{path}",
+        "summary": "{summary}",
+        "status": "{status}",
+        "count": "{count}"
+    }
+}
