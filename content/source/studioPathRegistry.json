@@ -82,6 +82,10 @@
     "itemUpgradeChanges": "content/source/itemUpgradeChanges.csv",
     "scoring": "content/source/scoring.json",
     "statuses": "content/source/statuses.json",
+    "actionCosts": "content/source/actionCosts.json",
+    "studioDecks": "content/source/studioDecks.json",
+    "progressionCardFamilies": "content/source/progressionCardFamilies.json",
+    "cardFaceTextConfig": "content/source/cardFaceTextConfig.json",
     "coreStats": "games/ashenspire/packs/core/stats.json",
     "coreCharacters": "games/ashenspire/packs/core/characters.json",
     "coreGear": "games/ashenspire/packs/core/gear.json",
@@ -156,7 +160,11 @@
       "templates",
       "moduleCardsDefaults",
       "moduleCharactersDefaults",
-      "moduleGearDefaults"
+      "moduleGearDefaults",
+      "actionCosts",
+      "studioDecks",
+      "progressionCardFamilies",
+      "cardFaceTextConfig"
     ],
     "migrationDynamicFolders": [
       "sourceCards",

@@ -479,11 +479,10 @@
     "range": "range"
   },
   "attributeAbbreviations": {
-    "strength": "STR",
-    "dexterity": "DEX",
+    "might": "MGT",
+    "agility": "AGI",
     "constitution": "CON",
-    "wisdom": "WIS",
-    "intelligence": "INT"
+    "mind": "MND"
   },
   "costGrowthPools": [
     {
