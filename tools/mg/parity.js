@@ -65,7 +65,8 @@ export function HashState(state)
  */
 export function ReadClassIds(root)
 {
-    const classes = JSON.parse(readFileSync(join(root, config.classesPath), 'utf8'));
+    const path = join(root, config.classesPath);
+    const classes = JSON.parse(readFileSync(path, config.fileEncoding));
     return classes.map((definition) =>
     {
         return definition.id;

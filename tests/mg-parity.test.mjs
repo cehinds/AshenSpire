@@ -34,7 +34,7 @@ function readFixture(classId)
             [config.token.path]: path,
         }),
     );
-    return JSON.parse(readFileSync(path, 'utf8'));
+    return JSON.parse(readFileSync(path, config.fileEncoding));
 }
 
 function allRuns()

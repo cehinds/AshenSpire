@@ -32,6 +32,11 @@
     "fileSuffix": ".json",
     "canonicalFixture": "canonical.json",
     "jsonIndent": 2,
+    "trailingNewline": "\n",
+    "fileEncoding": "utf8",
+    "mkdirOptions": {
+        "recursive": true
+    },
     "hashAlgorithm": "sha256",
     "digestEncoding": "hex",
     "typeName": {

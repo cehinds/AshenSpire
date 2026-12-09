@@ -35,17 +35,18 @@ function writeFixture(classId, recorded)
         classId,
         runs: recorded,
     };
-    mkdirSync(dirname(path), { recursive: true });
+    mkdirSync(dirname(path), config.mkdirOptions);
     writeFileSync(
         path,
-        `${JSON.stringify(fixture, null, config.jsonIndent)}\n`,
+        `${JSON.stringify(fixture, null, config.jsonIndent)}${config.trailingNewline}`,
     );
     console.log(FillMessage(config.message.written, { [config.token.path]: path }));
 }
 
 function recordedHashOf(run)
 {
-    const fixture = JSON.parse(readFileSync(FixturePath(ROOT, run.classId), 'utf8'));
+    const path = FixturePath(ROOT, run.classId);
+    const fixture = JSON.parse(readFileSync(path, config.fileEncoding));
     const match = fixture.runs.find((candidate) =>
     {
         return candidate.seed === run.seed;
