@@ -11,6 +11,8 @@ import { rollAbilityOffer } from '../src/model/abilityOffers.js';
 import { createRng } from '../src/engine/rng.js';
 import { identificationChance } from '../src/model/enemyIntentKnowledge.js';
 import { snapshotEnemyKnowledgeRules } from '../src/model/enemyKnowledgeRules.js';
+import { fixCoreRules } from '../src/model/fixCoreMechanics.js';
+import { attributePointGains } from '../src/model/attributePointPreview.js';
 import { readFileSync } from 'node:fs';
 import { proposalTargetRules } from '../src/model/proposalStatusRules.js';
 import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
@@ -19,6 +21,9 @@ const PROPOSAL_STATUSES = JSON.parse(
   readFileSync(new URL('../games/ashenspire/packs/base-cards/statuses.json', import.meta.url)),
 );
 const VEIL_STATUS = 'base.veil';
+
+const EXPANSION_VERSION = 2;
+const PERCEPTION_STAT = 'perception';
 
 const RETIRED_IDS = attributeRules.migrations.flatMap(migration => migration.from);
 const MARTIAL_SOURCE = attributeRules.migrations[0].from[0];
@@ -97,4 +102,15 @@ test('proposal perception counts the heir of wisdom and intelligence', () =>
     rules: PROPOSAL_STATUSES.rules,
   }).perceptionChance;
   assert.notEqual(chanceFor({ [mind]: SNAPSHOT_VALUE }), chanceFor({}));
+});
+
+test('the attribute point preview prices Perception on the heir of wisdom', () =>
+{
+  const registries = createRegistries(contentBundle);
+  const run = createRunState({ seed: SEED, classId: 'reaver', registries });
+  run.combatExpansionVersion = EXPANSION_VERSION;
+  const rules = fixCoreRules({ combatExpansionVersion: EXPANSION_VERSION, registries });
+  run.fixCoreRules = { ...rules, perception: { ...rules.perception, roll: true } };
+  const gains = attributePointGains(registries, run, AttributeHeir(WISDOM));
+  assert.ok(gains.some(gain => gain.statId === PERCEPTION_STAT));
 });
