@@ -37,6 +37,7 @@ import {
 } from './combatEngagement.js';
 import { actorRangeKey, engagementBand, rangeBand, bandCap } from '../model/combatEngagement.js';
 import { ownGameProfile } from '../model/ownedGameProfile.js';
+import { PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { gameProfileEnemyRatings, GameProfileEnemyLevelMoves } from '../model/gameProfileEnemy.js';
 import { EnemyDefinitionOf } from '../model/enemyMoveSet.js';
 import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
@@ -279,6 +280,7 @@ import {
     propertyMountsOf,
 } from './properties.js';
 
+const PHYSICAL_CHANNEL = 'ar';
 const QUEUE_GUARD = 10000;
 // The effect target that names the card's own player.
 const SELF_TARGET = 'self';
@@ -4199,9 +4201,10 @@ function finishAbilityPlay(combat)
     {
         return;
     }
+    const physicalAttribute = PrimaryChannelAttribute(PHYSICAL_CHANNEL, combat.registries);
     for (const amount of play.gearStrengthGrants || [])
     {
-        ChangeAttribute(combat, combat.player, 'strength', amount, { thisTurn: true });
+        ChangeAttribute(combat, combat.player, physicalAttribute, amount, { thisTurn: true });
     }
     const inst = play.instance;
     const def = resolveCombatCard(combat, inst);
