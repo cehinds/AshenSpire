@@ -1599,3 +1599,9 @@ body.studio-body .sys-formula-terms .sys-formula-btn:focus-visible {
 body.studio-body .sys-formula-terms .sys-formula-picker {
     position: relative;
 }
+
+/* The code toggle leads the head's right-hand buttons instead of floating mid-row. */
+body.studio-body .sys-pane-head > .sys-code-toggle
+{
+    margin-left: auto;
+}
