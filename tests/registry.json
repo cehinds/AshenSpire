@@ -15970,6 +15970,12 @@
         "merchant and shrine panels size to content and keep the status on the title line": true
       }
     },
+    "tests/mg-tools.test.mjs": {
+      "category": "general",
+      "$note": "the MG slice queue: seeding from the epic, reading and writing.",
+      "on": true,
+      "tests": {}
+    },
     "tests/midcombat-reload.test.mjs": {
       "category": "combat",
       "$note": "SPEC §9 M2 — \"reload restores exactly\" and \"abandoning mid-combat restarts",
