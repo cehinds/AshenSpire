@@ -32,6 +32,8 @@ const freshLegacy=()=>{const run=fresh(smithReg);run.gameProfile.content.rests=s
 // The old fixed rest depths 3, 6, 9 stand for the first, second and last rest depth of the act (Core now rests on one mid depth and the pre-boss depth).
 const restId=(run,floor)=>{const rests=Object.values(run.mapGraph.nodes).filter(n=>n.type==='shrine');const depths=[...new Set(rests.map(n=>n.floor))].sort((x,y)=>x-y);const at=floor===3?0:floor===6?1:depths.length-1;return rests.find(n=>n.floor===depths[Math.min(at,depths.length-1)]).id;};
 const visit=(run,registries=reg)=>{ run.mapGraph=buildActMap(registries,createRng(73),run.seatOrder[0],1);run.mapNodeId=restId(run,3); return beginGameProfileRest(run,'1:'+run.mapNodeId); };
+// One Constitution point's maximum HP, read from the run's own derived-stat rules.
+const hpPerConstitution=run=>run.derivedStatRuleSnapshot.rules.rules.hp.constitution;
 
 // Arithmetic operands: keep current identities/availability, but deliberately
 // assign the tested armaments' new points to STR. Resolve this tiny catalog
@@ -45,14 +47,14 @@ function smithArithmeticFixture(perRank = 1, { stats = true } = {}) {
  const gearModule=gameProfileCatalog.modules.gear;
  const defaults={...gearModule.defaults};delete defaults.typeEffectsVersion;
  const packs=Object.fromEntries(Object.entries(gameProfileCatalog.packs).map(([key,pack])=>[key,!pack.content.gear?pack:{...pack,content:{...pack.content,
-  gear:pack.content.gear.map(item=>selected.has(sourceId(item))?{...item,weights:{...item.weights,bonus:{strength:1}}}:item),
+  gear:pack.content.gear.map(item=>selected.has(sourceId(item))?{...item,weights:{...item.weights,bonus:{might:1}}}:item),
  }}]));
  const catalog={...gameProfileCatalog,packs,modules:{...gameProfileCatalog.modules,gear:{...gearModule,defaults}}};
  const author=SmithProbeAuthor();
  author.modules.gear={...author.modules.gear,maxAttributes:5,
   statPoints:{...author.modules.gear.statPoints,perRank},
-  pointValues:{ar:0,dr:0,poise:0,hp:0,mp:0,sp:0,ward:0,evasion:0,precision:0,strength:1,dexterity:1,constitution:1,wisdom:1,intelligence:1},
-  weights:{global:{bonus:{strength:1}}}};
+  pointValues:{ar:0,dr:0,poise:0,hp:0,mp:0,sp:0,ward:0,evasion:0,precision:0,might:1,agility:1,constitution:1,mind:1},
+  weights:{global:{bonus:{might:1}}}};
  delete author.modules.gear.typeEffectsVersion;
  author.modules.equipment={requirementsPolicy:'none',weaponArts:false,upgradeBonuses:{tierBonusSteps:[1,2,3],tierStoneCosts:[1,1,1]}};
  author.modules.effects={baseDamageMultiplier:1,physicalDamageMultiplier:1,playerDamageMultiplier:1,enemyDamageMultiplier:1,blockGainMultiplier:1,strengthDamageWeight:1,dexterityBlockWeight:1,magicStatWeight:1};
@@ -118,14 +120,14 @@ test('rest requires real current rest, commits once and fully recovers after ear
  visit(run);run.hp=1;run.mana=0;run.stamina=0;run.flaskCharges.hpCurrent=0;run.flaskCharges.manaCurrent=0;
  run.level.unspentPoints=1;const before=run.maxHp;
  commitGameProfileRest(reg,run,'levelUp',{attributeId:'constitution'});
- assert.equal(run.maxHp,before+5);assert.equal(run.hp,run.maxHp);assert.equal(run.mana,run.maxMana);assert.equal(run.stamina,run.maxStamina);
+ assert.equal(run.maxHp,before+hpPerConstitution(run));assert.equal(run.hp,run.maxHp);assert.equal(run.mana,run.maxMana);assert.equal(run.stamina,run.maxStamina);
  assert.equal(run.flaskCharges.hpCurrent,run.flaskCharges.hp);assert.equal(run.flaskCharges.manaCurrent,run.flaskCharges.mana);
  const after=JSON.stringify(run);assert.throws(()=>commitGameProfileRest(reg,run,'levelUp',{attributeId:'constitution'}),/spent/);assert.equal(JSON.stringify(run),after);
 });
 
 test('failed/rest forgery is atomic; Strategize is no longer a rest service (D10)',()=>{
  const run=freshLegacy();visit(run);run.hp=1;const before=JSON.stringify(run);
- assert.throws(()=>commitGameProfileRest(reg,run,'levelUp',{attributeId:'strength'}),/no attribute point waiting/);assert.equal(JSON.stringify(run),before);
+ assert.throws(()=>commitGameProfileRest(reg,run,'levelUp',{attributeId:'might'}),/no attribute point waiting/);assert.equal(JSON.stringify(run),before);
  assert.throws(()=>commitGameProfileRest(reg,run,'strategize'),/Unknown rest service/);assert.equal(JSON.stringify(run),before);
  assert.throws(()=>commitGameProfileRest(reg,run,'smith',{itemRef:'forged'}));assert.equal(JSON.stringify(run),before);
 });
@@ -160,7 +162,7 @@ test('profile peek validates integrity and wrong registry refuses without changi
 
 test('unconfigured legacy creation remains unchanged in mechanics',()=>{
  const legacy=createRunState({seed:73,classId:'reaver',registries:createRegistries(contentBundle)});
- assert.equal(legacy.gameProfile,undefined);assert.equal(legacy.attributes.strength,3);assert.equal(legacy.attributes.constitution,2);
+ assert.equal(legacy.gameProfile,undefined);assert.equal(legacy.attributes.might,3);assert.equal(legacy.attributes.constitution,2);
 });
 
 test('cards and routes off use an empty deck and explicit foundation activities',()=>{
@@ -175,7 +177,7 @@ test('cards and routes off use an empty deck and explicit foundation activities'
 test('configured low-level level and smith mutations cannot bypass rest',async()=>{
  const {applyLevelUp}=await import('../src/model/levelup.js');const {commitSmithing,commitItemUpgrade}=await import('../src/model/smithing.js');
  const run=fresh();run.level.unspentPoints=1;const before=JSON.stringify(run);
- assert.throws(()=>applyLevelUp(reg,run,'strength'),/committed rest/);
+ assert.throws(()=>applyLevelUp(reg,run,'might'),/committed rest/);
  assert.throws(()=>commitSmithing(reg,run,'armament:greatsword'),/Smith rest/);
  assert.throws(()=>commitItemUpgrade(reg,run,'armament:greatsword',undefined,{free:true}),/Smith rest/);
  assert.equal(JSON.stringify(run),before);
@@ -190,16 +192,16 @@ test('profile completion ledger persists independently from bounded history and 
 });
 
 
-// Current Core derives one SP per DEX point. CON adds no SP.
-test('two DEX increases from 2 add two authored SP, and Smith commits an equipment tier before full recovery',async()=>{
+// Current Core derives one SP per Agility point. CON adds no SP.
+test('two Agility increases from 2 add two authored SP, and Smith commits an equipment tier before full recovery',async()=>{
  const run=freshLegacy();visit(run);
  const {rederivePools}=await import('../src/model/levelup.js');
- run.attributes.dexterity+=2-gameProfileEffectiveAttributes(reg,run).dexterity;rederivePools(reg,run,'test');
- assert.equal(gameProfileEffectiveAttributes(reg,run).dexterity,2);
+ run.attributes.agility+=2-gameProfileEffectiveAttributes(reg,run).agility;rederivePools(reg,run,'test');
+ assert.equal(gameProfileEffectiveAttributes(reg,run).agility,2);
  run.level.unspentPoints=3;const initial=run.maxStamina;
- commitGameProfileRest(reg,run,'levelUp',{attributeId:'dexterity'});
+ commitGameProfileRest(reg,run,'levelUp',{attributeId:'agility'});
  assert.equal(run.maxStamina,initial+1);
- run.mapNodeId=restId(run,6);beginGameProfileRest(run,'1:'+run.mapNodeId);commitGameProfileRest(reg,run,'levelUp',{attributeId:'dexterity'});
+ run.mapNodeId=restId(run,6);beginGameProfileRest(run,'1:'+run.mapNodeId);commitGameProfileRest(reg,run,'levelUp',{attributeId:'agility'});
  assert.equal(run.maxStamina,initial+2);
  run.actNumber=2;run.mapNodeId=restId(run,9);beginGameProfileRest(run,'2:'+run.mapNodeId);commitGameProfileRest(reg,run,'levelUp',{attributeId:'constitution'});
  assert.equal(run.maxStamina,initial+2,'CON adds no SP');
@@ -275,19 +277,19 @@ test('explicit no-requirements policy covers the current catalog; legacy minima 
  const old=resolveGameProfile(legacyAuthor);
  const basis=contentBundle.equipment.armaments[0];
  const input={...contentBundle,equipment:{...contentBundle.equipment,
-  armaments:contentBundle.equipment.armaments.map(piece=>piece.id===basis.id?{...piece,requirements:{attributes:{strength:3}}}:piece),
-  equipmentRequirements:[...contentBundle.equipment.equipmentRequirements.filter(row=>row.itemId!==basis.id),{itemId:basis.id,attributeId:'strength',minimum:3}],
+  armaments:contentBundle.equipment.armaments.map(piece=>piece.id===basis.id?{...piece,requirements:{attributes:{might:3}}}:piece),
+  equipmentRequirements:[...contentBundle.equipment.equipmentRequirements.filter(row=>row.itemId!==basis.id),{itemId:basis.id,attributeId:'might',minimum:3}],
  }};
  const inputSnapshot=JSON.stringify(input.equipment);
  const project=resolved=>bindGameProfileRegistries(createRegistries(applyGameProfileToContent(input,resolved)),resolved);
  const legacy=project(old),required=legacy.equipment.armaments.find(piece=>piece.id===basis.id);
  const unrestricted=project(p),cleared=unrestricted.equipment.armaments.find(piece=>piece.id===basis.id);
- assert.deepEqual(required.requirements.attributes,{strength:3},'legacy policy preserves the controlled input requirement');
+ assert.deepEqual(required.requirements.attributes,{might:3},'legacy policy preserves the controlled input requirement');
  assert.deepEqual(cleared.requirements.attributes,{},'none policy clears executable requirements');
  assert.equal(unrestricted.equipment.equipmentRequirements.length,0,'none policy also clears the authored requirement table');
  assert.equal(equipmentRequirementReceipt(unrestricted,cleared,{}).ok,true);
- assert.equal(equipmentRequirementReceipt(legacy,required,{strength:2}).ok,false);
- assert.equal(equipmentRequirementReceipt(legacy,required,{strength:3}).ok,true);
+ assert.equal(equipmentRequirementReceipt(legacy,required,{might:2}).ok,false);
+ assert.equal(equipmentRequirementReceipt(legacy,required,{might:3}).ok,true);
  assert.equal(equipmentRequirementReceipt(legacy,required,{}).ok,false,'missing attributes fail closed');
  assert.equal(JSON.stringify(input.equipment),inputSnapshot);
  assert.equal(JSON.stringify(r.equipment),definitionSnapshot);
@@ -306,7 +308,7 @@ test('Smith tier bonuses share UI combat preview and real damage/block, and disa
  const cards=[card('fixture.smith.hit',[{op:'damage',target:'enemy',amount:8}],'attack'),card('fixture.smith.block',[{op:'block',target:'self',amount:5}],'defend')];
  // This is also the Smith simulator's internal key; its definition is wholly
  // controlled here, rather than borrowed from today's enemy catalog.
- const enemy={id:'wanderingSoldier',name:'Fixture target',hp:[1000,1000],poiseMax:0,attributes:{strength:0,dexterity:0,constitution:0,wisdom:0,intelligence:0},spPool:1,firstMove:'idle',moves:{idle:{id:'idle',enemyId:'wanderingSoldier',intent:'block',block:0,sp:1,weight:1,tags:['camp:physical','maneuver:defend']}}};
+ const enemy={id:'wanderingSoldier',name:'Fixture target',hp:[1000,1000],poiseMax:0,attributes:{might:0,agility:0,constitution:0,mind:0},spPool:1,firstMove:'idle',moves:{idle:{id:'idle',enemyId:'wanderingSoldier',intent:'block',block:0,sp:1,weight:1,tags:['camp:physical','maneuver:defend']}}};
  const base=fixture.registries;
  const r={...base,cards:{...base.cards,has:id=>cards.some(card=>card.id===id)||base.cards.has(id),get:id=>cards.find(card=>card.id===id)||base.cards.get(id)},
   enemies:{...base.enemies,has:id=>id===enemy.id||base.enemies.has(id),get:id=>id===enemy.id?enemy:base.enemies.get(id)}};
@@ -328,12 +330,12 @@ test('Smith tier bonuses share UI combat preview and real damage/block, and disa
  commitGameProfileRest(r,run,'smith',{itemRef});
  const after=fight(),expected=gameProfileRatingReceipt(r,run);
  assert.deepEqual(after.player.ratings,expected.totals);assert.deepEqual(after.player.ratings,ratingReceipt(r,run,{}).totals);
- assert.ok(after.player.ratings.ar>beforeRatings.ar,'controlled STR allocation reaches the rating receipt');
+ assert.ok(after.player.ratings.ar>beforeRatings.ar,'controlled Might allocation reaches the rating receipt');
  const preview=previewHit(after),hp=after.enemies[0].hp;assert.ok(preview>oldDamage);
  dispatch(after,{type:'playCard',cardInstanceId:'smith.0',targetId:after.enemies[0].id});assert.equal(hp-after.enemies[0].hp,preview);
  const blockFight=fight(),shownBlock=previewBlock(blockFight),block=blockFight.player.block;
  dispatch(blockFight,{type:'playCard',cardInstanceId:'smith.1'});assert.equal(blockFight.player.block-block,shownBlock);
- assert.equal(shownBlock,oldBlock,'a STR-only tier does not change the controlled Block channel');
+ assert.equal(shownBlock,oldBlock,'a Might-only tier does not change the controlled Block channel');
  run.loadout.sets.rightHand[0]=null;const swapped=gameProfileRatingReceipt(r,run).totals;
  delete run.itemUpgradeLevels[itemRef];assert.deepEqual(swapped,gameProfileRatingReceipt(r,run).totals,'an unequipped tier contributes no global rating');
  const off=smithArithmeticFixture(1,{stats:false}),noUpgrades=gameProfileRatingReceipt(off.registries,off.run).totals;
@@ -350,7 +352,7 @@ test('configured Smith tiers follow the Core 2 tier steps per hand and honor JSO
  const base=points(r,run),baseAr=gameProfileRatingReceipt(r,run).totals.ar;
  // Deliberate tier steps [1,2,3] accumulate to 1/3/6, independent of today's ladder.
  for(const [level,bonus] of [[1,1],[2,3],[3,6]]){run.itemUpgradeLevels={[ref]:level};assert.equal(points(r,run),base+bonus);}
- assert.equal(gameProfileRatingReceipt(r,run).totals.ar,gameProfileEffectiveAttributes(r,run).strength,'AR reads the effective STR, not another tier grant');
+ assert.equal(gameProfileRatingReceipt(r,run).totals.ar,gameProfileEffectiveAttributes(r,run).might,'AR reads the effective Might, not another tier grant');
  assert.ok(gameProfileRatingReceipt(r,run).totals.ar>baseAr);
  run.itemUpgradeLevels={};run.loadout.sets.leftHand[0]=ids[1];const bare=points(r,run);
  run.itemUpgradeLevels={[ref]:3,[`armament/${ids[1]}`]:2};assert.equal(points(r,run),bare+6+3,'each hand contributes its own controlled tier');
