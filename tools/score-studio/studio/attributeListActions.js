@@ -68,10 +68,9 @@ export function CreateListHandlers(context)
         afterChange();
         render();
     };
-    const move = (id, step) =>
+    const reorder = (from, to) =>
     {
-        const from = state.attributes.findIndex(attribute => attribute.id === id);
-        const next = MoveAttribute(state.attributes, from, from + step);
+        const next = MoveAttribute(state.attributes, from, to);
         if (next === state.attributes)
         {
             return;
@@ -79,6 +78,14 @@ export function CreateListHandlers(context)
         pushUndo();
         state.attributes = next;
         render();
+    };
+    const move = (id, step, keepFocus = false) =>
+    {
+        const from = state.attributes.findIndex(attribute => attribute.id === id);
+        state.focusId = keepFocus
+            ? id
+            : null;
+        reorder(from, from + step);
     };
     const remove = (id) =>
     {
@@ -99,6 +106,7 @@ export function CreateListHandlers(context)
         onCloseEditor: closeEditor,
         onDuplicate: duplicate,
         onMove: move,
+        onReorder: reorder,
         onRemove: remove,
         onCopyId: copyId,
     };

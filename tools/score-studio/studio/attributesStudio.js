@@ -157,6 +157,7 @@ const attrState = {
     baseline: null,
     selectedId: null,
     openId: null,
+    focusId: null,
     undoStack: [],
     redoStack: [],
     lastBackupId: null,
@@ -425,6 +426,15 @@ function addAttribute()
     RenderAttributesStudio();
 }
 
+function focusRow(host)
+{
+    const key = attrState.focusId;
+    attrState.focusId = null;
+    const items = [...host.querySelectorAll(LIST_VIEW.selectors.item)];
+    const item = items.find(node => node.dataset[LIST_VIEW.dataKeys.key] === key);
+    item?.querySelector(LIST_VIEW.selectors.row).focus();
+}
+
 function renderListPane(host)
 {
     host.innerHTML = JoinHtml([
@@ -458,6 +468,7 @@ function renderListPane(host)
         handlers: listHandlers,
     });
     host.querySelector('#attr-btn-add').addEventListener('click', addAttribute);
+    focusRow(host);
     const openAttribute = attrState.attributes.find(item => item.id === attrState.openId);
     if (openAttribute)
     {

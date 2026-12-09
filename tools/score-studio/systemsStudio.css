@@ -1355,6 +1355,11 @@ body.studio-body .sys-attr-row {
     border-radius: 6px;
     background: var(--bg, #101319);
     cursor: pointer;
+    user-select: none;
+}
+
+body.studio-body .sys-attr-row:focus-visible {
+    outline: 1px solid var(--accent, #5b8cff);
 }
 
 body.studio-body .sys-attr-row:hover {

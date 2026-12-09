@@ -18,7 +18,9 @@ import {
 import { DomEvent, KeyName } from './kit/dom.js';
 import { RenderMenuItem, RenderMenuSeparator } from './kit/vsMenuParts.js';
 import { CloseDeployPopover, OpenDeployPopover } from './deployPopover.js';
+import kitConfig from './workspace/config/kit.json' with { type: 'json' };
 import { Modal } from './workspace/kit/modal.js';
+import { MakeReorderable } from './workspace/kit/reorder.js';
 import { EscapeHtml } from './studioCore.js';
 
 const DEFAULTS = systemsConfig.attributeDefaults;
@@ -204,15 +206,53 @@ function runAction(button, attribute, context)
     );
 }
 
-/** Clicks on a row select it; its ✎ and ⋮ buttons run their action; Escape closes the editor. */
+function stepOfKey(event)
+{
+    if (!event.altKey)
+    {
+        return 0;
+    }
+    if (event.key === KeyName.ArrowUp)
+    {
+        return UP;
+    }
+    return event.key === KeyName.ArrowDown
+        ? DOWN
+        : 0;
+}
+
+function onKeyDown(event, handlers)
+{
+    if (event.key === KeyName.Escape)
+    {
+        handlers.onCloseEditor();
+        return;
+    }
+    const step = stepOfKey(event);
+    const item = event.target.closest(SELECTORS.item);
+    if (step !== 0 && item)
+    {
+        event.preventDefault();
+        handlers.onMove(item.dataset[DATA.key], step, true);
+    }
+}
+
+/**
+ * A row selects on a click and is the drag handle that reorders the list; its ✎ and ⋮ buttons run
+ * their action; Escape closes the editor; Alt with Up or Down moves the focused row.
+ */
 export function BindAttributeList(host, context)
 {
-    host.addEventListener(DomEvent.KeyDown, (event) =>
+    host.addEventListener(DomEvent.KeyDown, event => onKeyDown(event, context.handlers));
+    host.querySelectorAll(SELECTORS.row).forEach((row) =>
     {
-        if (event.key === KeyName.Escape)
-        {
-            context.handlers.onCloseEditor();
-        }
+        row.tabIndex = 0;
+    });
+    MakeReorderable(host.querySelector(SELECTORS.list), {
+        itemSelector: SELECTORS.item,
+        handle: SELECTORS.row,
+        axis: kitConfig.reorder.verticalAxis,
+        onMove: context.handlers.onReorder,
     });
     host.addEventListener(DomEvent.Click, (event) =>
     {

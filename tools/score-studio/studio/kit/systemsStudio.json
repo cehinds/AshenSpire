@@ -557,7 +557,8 @@
       "selectors": {
         "action": "[data-action]",
         "row": ".sys-attr-row",
-        "item": ".sys-attr-item"
+        "item": ".sys-attr-item",
+        "list": ".sys-attr-list"
       },
       "iconVariant": "icon",
       "menuIds": {
