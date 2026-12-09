@@ -10,6 +10,7 @@ import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIdentity.js';
 import { playerWeightClass } from '../src/model/combatWeight.js';
 import { gameProfileEnemyRatings } from '../src/model/gameProfileEnemy.js';
+import { deriveEquipmentCombatProfile } from '../src/model/equipmentCombatProfile.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
@@ -211,4 +212,52 @@ test('an enemy rates its physical and block channels from the role attributes', 
   assert.ok(ratings.ratings.ar >= physical);
   assert.ok(ratings.ratings.dr >= finesse);
   assert.ok(ratings.ratings.ar + ratings.ratings.dr > 0);
+});
+
+const GRIP_RULES = {
+  damageTypes: { slash: {} },
+  impact: { family: { sword: {} }, grip: { oneHand: {} } },
+  dodge: { stamina: { light: 1 } },
+};
+const GRIP_CONFIG = {
+  runeTags: [],
+  buildupStatuses: [],
+  qualities: { plain: { sockets: 0 } },
+  oneHandStrengthMultiplier: 2,
+  loadBands: [{ id: 'light', minimum: 0 }],
+};
+const BASE_REQUIREMENT = 4;
+const ENOUGH_FOR_BASE = 5;
+
+function gripFixture(attributes)
+{
+  const might = AttributeHeir('strength', registries);
+  const sword = {
+    instanceId: 'sword-1',
+    kind: 'armament',
+    itemId: 'greatsword',
+    name: 'Greatsword',
+    weight: 1,
+    value: 1,
+    quality: 'plain',
+    runes: [],
+    family: 'sword',
+    nativeHands: 2,
+    allowedGrips: ['oneHand', 'twoHand'],
+    damageType: 'slash',
+    requirements: { [might]: BASE_REQUIREMENT },
+  };
+  const equipment = {
+    items: [sword],
+    hands: { mainHand: { instanceId: sword.instanceId, grip: 'oneHand' } },
+    attributes,
+  };
+  return () => deriveEquipmentCombatProfile(equipment, GRIP_RULES, GRIP_CONFIG);
+}
+
+test('a one-hand grip scales the requirement on the heir of Strength', () =>
+{
+  const might = AttributeHeir('strength', registries);
+  assert.throws(gripFixture({ [might]: ENOUGH_FOR_BASE }), /requires/);
+  assert.doesNotThrow(gripFixture({ [might]: BASE_REQUIREMENT * 2 }));
 });

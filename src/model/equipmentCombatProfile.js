@@ -1,6 +1,9 @@
 // Pure equipment projection for the opt-in ruleset. Call before an action starts;
 // the combat adapter captures its returned sources before payment.
 import { assertNumber, validateCombatProfile } from './combatRules.js';
+import { AttributeHeir } from './attributeCatalog.js';
+
+const RETIRED_GRIP_ATTRIBUTE = 'strength';
 
 export function deriveEquipmentCombatProfile(equipment, rules, config) {
   const fail = (message) => { throw new Error(`Equipment: ${message}`); };
@@ -63,7 +66,10 @@ export function deriveEquipmentCombatProfile(equipment, rules, config) {
     if (selection.grip === 'twoHand' && equipment.hands[hand === 'mainHand' ? 'offHand' : 'mainHand'] != null) fail('two-handed grip needs the other hand empty');
     const requirements = { ...item.requirements };
     if (item.nativeHands === 2 && selection.grip === 'oneHand') {
-      requirements.strength = Math.ceil((requirements.strength || 0) * config.oneHandStrengthMultiplier);
+      const gripAttribute = AttributeHeir(RETIRED_GRIP_ATTRIBUTE);
+      requirements[gripAttribute] = Math.ceil(
+        (requirements[gripAttribute] || 0) * config.oneHandStrengthMultiplier,
+      );
     }
     for (const [attribute, minimum] of Object.entries(requirements)) {
       number(minimum, `${item.instanceId}.requirements.${attribute}`);
