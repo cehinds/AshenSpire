@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import config from '../tools/mg/anonymizeConfig.json' with { type: 'json' };
-import planted from './fixtures/saves/anonymize/planted.json' with { type: 'json' };
+import plantedSource from './fixtures/saves/anonymize/planted.json' with { type: 'json' };
+import runBase from './fixtures/saves/v28.json' with { type: 'json' };
 import expectations from './fixtures/saves/anonymize/expectations.json' with { type: 'json' };
 import { FillMessage } from '../tools/mg/mgQueue.js';
 import { AnonymizeEnvelope, FindPersonalText } from '../tools/mg/anonymize.js';
@@ -22,6 +23,24 @@ const ROOT = resolve(
 );
 const CORPUS_DIR = join(ROOT, ...config.outputDir);
 const registries = createRegistries(contentBundle);
+
+function plantedEnvelope()
+{
+    const {
+        runPlants,
+        ...envelope
+    } = plantedSource;
+    const run = JSON.stringify({ ...runBase, ...runPlants });
+    return {
+        ...envelope,
+        entries: {
+            ...envelope.entries,
+            [expectations.gameplayEntryKey]: run,
+        },
+    };
+}
+
+const planted = plantedEnvelope();
 
 function inspectEnvelope(envelope)
 {
