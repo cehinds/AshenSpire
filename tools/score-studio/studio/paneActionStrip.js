@@ -5,16 +5,18 @@ import {
     PaneMenuItems,
     PaneStripRows,
 } from './paneActionModel.js';
-import { KeyName } from './kit/dom.js';
+import {
+    KeyName,
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';
 import stripConfig from './paneActionStrip.json' with { type: 'json' };
 
-const ElementTag = stripConfig.tags;
-const DomEvent = stripConfig.events;
-const Attribute = stripConfig.attributes;
 const Role = stripConfig.roles;
 const FLAG = stripConfig.flags;
-const BUTTON_TYPE = stripConfig.buttonType;
 const MENU_KIND = stripConfig.menuKind;
 const ESCAPE_KEY = KeyName.Escape;
 
@@ -40,10 +42,10 @@ export class PaneStrip
         this.#table = table;
         this.#getFacts = getFacts;
         this.#run = run;
-        strip.setAttribute(Attribute.role, Role.toolbar);
-        strip.setAttribute(Attribute.label, StudioText(table.strip.labelKey));
-        doc.addEventListener(DomEvent.pointerdown, event => this.#outside(event));
-        strip.addEventListener(DomEvent.keydown, event => this.#key(event));
+        strip.setAttribute(DomAttr.role, Role.toolbar);
+        strip.setAttribute(DomAttr.ariaLabel, StudioText(table.strip.labelKey));
+        doc.addEventListener(DomEvent.PointerDown, event => this.#outside(event));
+        strip.addEventListener(DomEvent.KeyDown, event => this.#key(event));
     }
 
     #outside(event)
@@ -73,7 +75,7 @@ export class PaneStrip
         }
         const { popup, trigger } = this.#openMenu;
         popup.hidden = true;
-        trigger.setAttribute(Attribute.expanded, FLAG.off);
+        trigger.setAttribute(DomAttr.ariaExpanded, FLAG.off);
         this.#openMenu = null;
     }
 
@@ -87,14 +89,14 @@ export class PaneStrip
     #renderTrigger(row)
     {
         const classes = this.#table.strip;
-        const trigger = this.#element(ElementTag.button, classes.buttonClass);
-        trigger.type = BUTTON_TYPE;
+        const trigger = this.#element(DomTag.Button, classes.buttonClass);
+        trigger.type = InputType.button;
         trigger.id = `${classes.idPrefix}${row.id}`;
         trigger.textContent = row.caret
             ? `${row.glyph}${classes.menuCaret}`
             : row.glyph;
         trigger.title = row.title;
-        trigger.setAttribute(Attribute.label, row.title);
+        trigger.setAttribute(DomAttr.ariaLabel, row.title);
         trigger.disabled = !row.enabled;
         trigger.classList.toggle(classes.litClass, row.lit);
         return trigger;
@@ -105,25 +107,25 @@ export class PaneStrip
         const classes = this.#table.strip;
         if (item.separator)
         {
-            const line = this.#element(ElementTag.div, classes.separatorClass);
-            line.setAttribute(Attribute.role, Role.separator);
+            const line = this.#element(DomTag.Div, classes.separatorClass);
+            line.setAttribute(DomAttr.role, Role.separator);
             return line;
         }
         if (item.heading)
         {
-            const heading = this.#element(ElementTag.div, classes.headingClass);
+            const heading = this.#element(DomTag.Div, classes.headingClass);
             heading.textContent = item.heading;
             return heading;
         }
-        const entry = this.#element(ElementTag.button, classes.menuItemClass);
-        entry.type = BUTTON_TYPE;
-        entry.setAttribute(Attribute.role, Role.menuItem);
+        const entry = this.#element(DomTag.Button, classes.menuItemClass);
+        entry.type = InputType.button;
+        entry.setAttribute(DomAttr.role, Role.menuItem);
         entry.textContent = item.label;
         entry.dataset.paneAction = item.action || '';
         entry.dataset.paneItem = item.id;
         if (item.shortcut)
         {
-            const keys = this.#element(ElementTag.span, classes.shortcutClass);
+            const keys = this.#element(DomTag.Span, classes.shortcutClass);
             keys.textContent = item.shortcut;
             entry.append(keys);
         }
@@ -132,7 +134,7 @@ export class PaneStrip
         {
             entry.title = item.hint;
         }
-        entry.addEventListener(DomEvent.click, () =>
+        entry.addEventListener(DomEvent.Click, () =>
         {
             this.#closeMenu();
             this.#run(item.action, item.args);
@@ -145,7 +147,7 @@ export class PaneStrip
         const items = PaneMenuItems(this.#table, row.menu, this.#getFacts());
         popup.replaceChildren(...items.map(item => this.#renderItem(item)));
         popup.hidden = false;
-        trigger.setAttribute(Attribute.expanded, FLAG.on);
+        trigger.setAttribute(DomAttr.ariaExpanded, FLAG.on);
         this.#openMenu = {
             popup,
             trigger,
@@ -156,14 +158,14 @@ export class PaneStrip
     #renderMenu(row)
     {
         const classes = this.#table.strip;
-        const wrap = this.#element(ElementTag.div, classes.wrapClass);
+        const wrap = this.#element(DomTag.Div, classes.wrapClass);
         const trigger = this.#renderTrigger(row);
-        const popup = this.#element(ElementTag.div, classes.menuClass);
-        popup.setAttribute(Attribute.role, Role.menu);
+        const popup = this.#element(DomTag.Div, classes.menuClass);
+        popup.setAttribute(DomAttr.role, Role.menu);
         popup.hidden = true;
-        trigger.setAttribute(Attribute.popup, Role.menu);
-        trigger.setAttribute(Attribute.expanded, FLAG.off);
-        trigger.addEventListener(DomEvent.click, () =>
+        trigger.setAttribute(DomAttr.ariaHasPopup, Role.menu);
+        trigger.setAttribute(DomAttr.ariaExpanded, FLAG.off);
+        trigger.addEventListener(DomEvent.Click, () =>
         {
             const wasOpen = this.#openMenu?.popup === popup;
             this.#closeMenu();
@@ -179,7 +181,7 @@ export class PaneStrip
     #renderButton(row)
     {
         const trigger = this.#renderTrigger(row);
-        trigger.addEventListener(DomEvent.click, () => this.#run(row.action, {}));
+        trigger.addEventListener(DomEvent.Click, () => this.#run(row.action, {}));
         return trigger;
     }
 
