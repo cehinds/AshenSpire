@@ -23,6 +23,7 @@ import {
 } from './cardModel.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { TextGroup } from './kit/text.js';
+import { DomTag } from './kit/dom.js';
 import { BuildCardFace } from './cardFaceBuild.js';
 import faceConfig from './cardFace.json' with { type: 'json' };
 
@@ -39,7 +40,6 @@ export const RankShift = Object.freeze(faceConfig.rankShift);
 const CUSTOM_LAYER_OVERLAY_CLASS = faceConfig.customLayerOverlayClass;
 const MUTED_CLASS = faceConfig.mutedClass;
 const FACE_ERROR_STYLE = faceConfig.faceErrorStyle;
-const ElementTag = Object.freeze(faceConfig.tags);
 const LayerStyle = Object.freeze(faceConfig.layerStyle);
 
 // The gallery card under its live id may be a live copy; the rank badge reads the studio card.
@@ -91,7 +91,7 @@ function rankBadgeIn(container)
     {
         return existing;
     }
-    const badge = document.createElement(ElementTag.inline);
+    const badge = document.createElement(DomTag.Span);
     badge.className = RANK_BADGE_CLASS;
     container.appendChild(badge);
     return badge;
@@ -149,7 +149,7 @@ function layerOpacity(layer)
 
 function layerImage(layer, asset)
 {
-    const image = document.createElement(ElementTag.image);
+    const image = document.createElement(DomTag.Image);
     const size = `${SafeNum(layer.scale, LayerDefault.scale)}${PERCENT_UNIT}`;
     image.src = asset.path;
     image.alt = '';
@@ -178,7 +178,7 @@ function appendLayerOverlay(def, container)
     {
         return;
     }
-    const overlay = document.createElement(ElementTag.block);
+    const overlay = document.createElement(DomTag.Div);
     overlay.className = CUSTOM_LAYER_OVERLAY_CLASS;
     for (const layer of layers)
     {
