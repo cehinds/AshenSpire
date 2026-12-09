@@ -8,25 +8,12 @@ const KEPT_STATUSES = [
     config.status.doing,
 ];
 
-/**
- * Parse a JSON file under the repo root.
- * @param {string} relativePath Path relative to root.
- * @param {string} root Repo root folder.
- * @returns {object} The parsed JSON.
- */
 function readJson(relativePath, root)
 {
     const text = readFileSync(resolve(root, relativePath), config.encoding);
     return JSON.parse(text);
 }
 
-/**
- * Build the slice for one epic task, keeping the previous slice's progress when it has one.
- * @param {object} task Epic task with an id.
- * @param {object} story Epic story that owns the task.
- * @param {Map<string, object>} previousById Previous slices by id.
- * @returns {object} The slice.
- */
 function sliceForTask(
     task,
     story,
@@ -45,12 +32,6 @@ function sliceForTask(
     };
 }
 
-/**
- * The previous slices that no epic task produces, such as cleanup and maintenance slices.
- * @param {object|null} previousQueue The existing queue, or null.
- * @param {object[]} seeded Slices seeded from the epic.
- * @returns {object[]} The extra slices, in their previous order.
- */
 function extraSlices(previousQueue, seeded)
 {
     const seededIds = new Set(seeded.map((slice) =>
@@ -63,12 +44,6 @@ function extraSlices(previousQueue, seeded)
     });
 }
 
-/**
- * Whether every slice of the story is done (a story with no slices counts as done).
- * @param {object[]} slices All seeded slices.
- * @param {string} storyId Story to check.
- * @returns {boolean} True when nothing in the story is left.
- */
 function isStoryDone(slices, storyId)
 {
     return slices
@@ -82,13 +57,6 @@ function isStoryDone(slices, storyId)
         });
 }
 
-/**
- * Give a slice that is not done or doing its ready or blocked status.
- * @param {object} slice Seeded slice.
- * @param {object[]} slices All seeded slices.
- * @param {Map<string, string[]>} dependenciesByStory Story ids a story waits on.
- * @returns {object} A new slice.
- */
 function withBlockedStatus(
     slice,
     slices,
@@ -112,12 +80,6 @@ function withBlockedStatus(
     };
 }
 
-/**
- * One slice per epic task, in epic order, each keeping its previous progress.
- * @param {object} epic The parsed epic.
- * @param {object|null} previousQueue The existing queue, or null.
- * @returns {object[]} The slices.
- */
 function slicesFromEpic(epic, previousQueue)
 {
     const previousById = new Map((previousQueue?.slices ?? []).map((slice) =>
@@ -141,11 +103,10 @@ function slicesFromEpic(epic, previousQueue)
 }
 
 /**
- * Seed the queue from the epic: one slice per task, progress kept from a previous queue.
- * Slices no epic task makes (cleanup, maintenance) are kept after the epic's slices.
+ * Seed the queue from the epic, keeping progress and non-epic slices.
  * @param {object} epic The parsed epic.
  * @param {object|null} previousQueue The existing queue, or null.
- * @returns {{session: number, slices: object[]}} A new queue; inputs are not changed.
+ * @returns {{session: number, slices: object[]}} A new queue.
  */
 export function SeedQueue(epic, previousQueue)
 {
@@ -177,7 +138,7 @@ export function SeedQueue(epic, previousQueue)
 /**
  * Read the queue file under root.
  * @param {string} root Repo root folder.
- * @returns {object|null} The queue, or null when the file is missing.
+ * @returns {object|null} The queue, or null when missing.
  */
 export function ReadQueue(root)
 {
@@ -189,10 +150,9 @@ export function ReadQueue(root)
 }
 
 /**
- * Write the queue file under root, creating its folder.
+ * Write the queue file under root.
  * @param {object} queue The queue to write.
  * @param {string} root Repo root folder.
- * @returns {void}
  */
 export function WriteQueue(queue, root)
 {
@@ -223,7 +183,7 @@ export function ReadEpic(root)
 /**
  * Replace each token in a message template with its value.
  * @param {string} template Message from config.message.
- * @param {Object<string, string>} values Token (from config.token) to replacement.
+ * @param {Object<string, string>} values Token to replacement.
  * @returns {string} The filled message.
  */
 export function FillMessage(template, values)
@@ -237,7 +197,7 @@ export function FillMessage(template, values)
 /**
  * One line counting the slices of each status.
  * @param {object} queue The queue.
- * @returns {string} The status counts joined by the configured separator.
+ * @returns {string} The status counts on one line.
  */
 export function SummariseQueue(queue)
 {
