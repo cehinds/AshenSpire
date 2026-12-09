@@ -31,6 +31,7 @@ const ACTIONS = LIST.actions;
 const SELECTORS = LIST.selectors;
 const MENU_IDS = LIST.menuIds;
 const NAMES = LIST.textNames;
+const DOUBLE_CLICK_DETAIL = LIST.doubleClickDetail;
 const FIRST_INDEX = 0;
 const NO_RULES = 0;
 const ONE_STEP = 1;
@@ -238,8 +239,9 @@ function onKeyDown(event, handlers)
 }
 
 /**
- * A row selects on a click and is the drag handle that reorders the list; its ✎ and ⋮ buttons run
- * their action; Escape closes the editor; Alt with Up or Down moves the focused row.
+ * A row selects on a click, opens its editor on a double-click, and is the drag handle that
+ * reorders the list; its ✎ and ⋮ buttons run their action; Escape closes the editor; Alt with
+ * Up or Down moves the focused row.
  */
 export function BindAttributeList(host, context)
 {
@@ -266,6 +268,11 @@ export function BindAttributeList(host, context)
         if (button)
         {
             runAction(button, attribute, context);
+            return;
+        }
+        if (event.detail >= DOUBLE_CLICK_DETAIL)
+        {
+            context.handlers.onEdit(attribute.id);
             return;
         }
         context.handlers.onSelect(attribute.id);

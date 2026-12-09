@@ -605,6 +605,7 @@
         "list": ".sys-attr-list"
       },
       "iconVariant": "icon",
+      "doubleClickDetail": 2,
       "menuIds": {
         "edit": "edit",
         "duplicate": "duplicate",
