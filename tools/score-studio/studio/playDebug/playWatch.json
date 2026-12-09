@@ -43,17 +43,6 @@
     "bad": "dbg-bad",
     "muted": "dbg-muted"
   },
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "datalist": "datalist",
-    "label": "label",
-    "form": "form"
-  },
   "watch": {
     "$note": "How the Watch pane lays out the fight. pairs shows a value with its maximum on one row; fighterRows then the fighter's resources are listed in order; knownLabels are the keys that have their own words, any other key shows as itself.",
     "pairs": {
