@@ -68,10 +68,11 @@
         {
             "id": "MG-F0.6.1",
             "story": "MG-F0.6",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "88c893c4e47",
+            "evidence": "CODE-STYLE.md holds the epic rules, 4-space example; PR #3417",
+            "kind": "task",
+            "doneSession": 5
         },
         {
             "id": "MG-F0.6.2",
