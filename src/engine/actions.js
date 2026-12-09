@@ -1,6 +1,7 @@
 import { GrantRelicCardCopies } from '../model/cardCopyService.js';
 import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { ChannelWeight } from '../model/damageChannels.js';
+import { PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { GearGainBonus, GearProps, GearState } from './gearReceipt.js';
 import { GearHitRiders } from '../model/gearEffects.js';
 import * as RangeLineage from './combatRangeLineage.js';
@@ -2273,7 +2274,8 @@ export const OPCODE_HANDLERS = Object.freeze({
       const roll = ctx.rng.int('misc', 1, ctx.registries.framework.dodgeDie());
       // No sheet reads as no Dexterity term (framework weight.js), never as
       // a number from the retired d20 scale.
-      const dexterity = ctx.attributes ? ctx.attributes.dexterity : undefined;
+      const finesseAttribute = PrimaryChannelAttribute('dr', ctx.registries);
+      const dexterity = ctx.attributes ? ctx.attributes[finesseAttribute] : undefined;
       const stance = playerWeightClass(ctx);
       // The run's creation mode picks the Dexterity centre, so a sheet from an
       // older scale keeps its dodge (mechanics.dodgeRoll.dexterityCentreByMode).

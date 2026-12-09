@@ -8,6 +8,7 @@ import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../s
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { ApplyElementReceipt } from '../src/engine/elementIdentity.js';
+import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
@@ -141,4 +142,28 @@ test('hand size without a configured attribute follows the heir of Intelligence'
 {
   const raised = { [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE };
   assert.ok(handSize(raised) > handSize({}));
+});
+
+const DODGE_ROLL = 1;
+
+function dodgeCheck(attributes)
+{
+  const player = { id: 'player', kind: 'player', alive: true, statuses: {}, block: 0 };
+  const events = [];
+  const ctx = {
+    registries,
+    player,
+    attributes,
+    rng: { int: () => DODGE_ROLL },
+    emit: (type, event) => events.push({ type, ...event }),
+    enqueue() {},
+  };
+  executeAction(ctx, { source: player, effect: { op: 'dodgeRoll' }, meta: {} });
+  return events.find((event) => event.type === 'dodgeRolled')?.check;
+}
+
+test('the dodge roll adds the finesse role attribute', () =>
+{
+  const raised = { [roleAttribute(FINESSE_CHANNEL)]: RAISED_VALUE * 5 };
+  assert.ok(dodgeCheck(raised) > dodgeCheck({}));
 });
