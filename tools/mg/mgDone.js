@@ -85,40 +85,6 @@ function maintenanceSlicesToAdd(
     return [BuildMaintenanceSlice(nextSession)];
 }
 
-/**
- * Refuse a hand-off that is missing, too long, or not rewritten since HEAD.
- * @param {string} root Repo root folder.
- * @returns {{ok: boolean, reason: string|null}} Whether to go on, and why not.
- */
-export function CheckHandoff(root)
-{
-    if (!existsSync(resolve(root, config.handoffPath)))
-    {
-        return refuse(FillMessage(config.message.handoffMissing, {
-            [config.token.path]: config.handoffPath,
-        }));
-    }
-    const lines = LineCountOf(config.handoffPath, root);
-    if (lines > config.handoffMaxLines)
-    {
-        return refuse(FillMessage(config.message.handoffTooLong, {
-            [config.token.path]: config.handoffPath,
-            [config.token.lines]: String(lines),
-            [config.token.max]: String(config.handoffMaxLines),
-        }));
-    }
-    if (!isHandoffRewritten(root))
-    {
-        return refuse(FillMessage(config.message.handoffUnchanged, {
-            [config.token.path]: config.handoffPath,
-        }));
-    }
-    return {
-        ok: true,
-        reason: null,
-    };
-}
-
 function assertKnownIds(
     queue,
     sliceIds,
@@ -166,6 +132,40 @@ function slicesWithMarks(
             )
             : slice;
     });
+}
+
+/**
+ * Refuse a hand-off that is missing, too long, or not rewritten since HEAD.
+ * @param {string} root Repo root folder.
+ * @returns {{ok: boolean, reason: string|null}} Whether to go on, and why not.
+ */
+export function CheckHandoff(root)
+{
+    if (!existsSync(resolve(root, config.handoffPath)))
+    {
+        return refuse(FillMessage(config.message.handoffMissing, {
+            [config.token.path]: config.handoffPath,
+        }));
+    }
+    const lines = LineCountOf(config.handoffPath, root);
+    if (lines > config.handoffMaxLines)
+    {
+        return refuse(FillMessage(config.message.handoffTooLong, {
+            [config.token.path]: config.handoffPath,
+            [config.token.lines]: String(lines),
+            [config.token.max]: String(config.handoffMaxLines),
+        }));
+    }
+    if (!isHandoffRewritten(root))
+    {
+        return refuse(FillMessage(config.message.handoffUnchanged, {
+            [config.token.path]: config.handoffPath,
+        }));
+    }
+    return {
+        ok: true,
+        reason: null,
+    };
 }
 
 /**
