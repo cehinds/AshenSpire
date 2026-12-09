@@ -1,5 +1,5 @@
 {
-  "$note": "Selftest cases for style.mjs and style-fix.mjs. Each bad case must report its rule; each good case must report nothing; each fix case must format to after. path defaults to case.js.",
+  "$note": "Selftest cases for style.mjs and style-fix.mjs. Each bad case must report its rule; each good case must report nothing; each fix case must format to after. path defaults to case.js. autoEnroll plants files and expects the style-enrolled list.",
   "bad": [
     {
       "rule": "lineLength",
@@ -88,5 +88,48 @@
       "before": "Call(first, second, third);\nconst pick = first ? second : third;\nconst outer = { inner: { value: 1 } };\n",
       "after": "Call(\n    first,\n    second,\n    third,\n);\nconst pick = first\n    ? second\n    : third;\nconst outer = {\n    inner: {\n        value: 1,\n    },\n};\n"
     }
-  ]
+  ],
+  "autoEnroll": {
+    "title": "new files under the auto-enroll folders are style-enrolled",
+    "policy": {
+      "styleEnrolled": [
+        "tools/mg/listed.js"
+      ],
+      "formatProtected": [],
+      "autoEnroll": {
+        "folders": [
+          "engine",
+          "games",
+          "tools/score-studio/plugins",
+          "tools/mg"
+        ],
+        "patterns": [
+          "^engine/.*\\.m?js$",
+          "^games/[^/]+/modules/.*\\.m?js$",
+          "^tools/score-studio/plugins/.*\\.m?js$",
+          "^tools/mg/.*\\.m?js$"
+        ],
+        "pathSeparator": "/",
+        "exceptFiles": [
+          "engine/kernel/old.js"
+        ]
+      }
+    },
+    "files": {
+      "engine/modules/grid/grid.js": "export const Value = 1;\n",
+      "engine/kernel/old.js": "export const Value = 1;\n",
+      "engine/notes.md": "# Notes\n",
+      "games/demo/modules/dice/dice.mjs": "export const Value = 1;\n",
+      "games/demo/rules.js": "export const Value = 1;\n",
+      "tools/mg/listed.js": "export const Value = 1;\n",
+      "tools/mg/new.js": "export const Value = 1;\n",
+      "src/other.js": "export const Value = 1;\n"
+    },
+    "expected": [
+      "tools/mg/listed.js",
+      "engine/modules/grid/grid.js",
+      "games/demo/modules/dice/dice.mjs",
+      "tools/mg/new.js"
+    ]
+  }
 }

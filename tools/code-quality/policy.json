@@ -33,6 +33,7 @@
     "tools/code-quality/style-fix.mjs",
     "tools/code-quality/style-api.mjs",
     "tools/code-quality/style-ast.mjs",
+    "tools/code-quality/enrollment.mjs",
     "tools/score-studio/contentEditor/cardLimitsBadge.js",
     "tools/score-studio/contentEditor/checkOutput.js",
     "tools/score-studio/contentEditor/contentApi.js",
@@ -108,6 +109,34 @@
     "tools/mechanics/readmeCounts.js",
     "tests/mechanics-readme-counts.test.mjs"
   ],
+  "autoEnroll": {
+    "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",
+    "folders": [
+      "engine",
+      "games",
+      "tools/score-studio/plugins",
+      "tools/mg"
+    ],
+    "patterns": [
+      "^engine/.*\\.m?js$",
+      "^games/[^/]+/modules/.*\\.m?js$",
+      "^tools/score-studio/plugins/.*\\.m?js$",
+      "^tools/mg/.*\\.m?js$"
+    ],
+    "pathSeparator": "/",
+    "exceptFiles": [
+      "engine/kernel/gameConfig.js",
+      "engine/kernel/rewardPolicy.js",
+      "engine/kernel/routeBranchShapes.js",
+      "engine/kernel/routeDepths.js",
+      "engine/kernel/routeFloorPins.js",
+      "engine/kernel/routeFloorTypes.js",
+      "engine/kernel/routeGuarantees.js",
+      "engine/runtime/bindings.mjs",
+      "engine/runtime/evaluator.mjs",
+      "engine/runtime/interpreter.mjs"
+    ]
+  },
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
     "src/model/formulas.js"
