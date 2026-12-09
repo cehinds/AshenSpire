@@ -2831,7 +2831,7 @@
       "max": 290
     },
     "tests/game-profile-rest-ui-model.test.mjs": {
-      "max": 87
+      "max": 86
     },
     "tests/game-profile-roster-pins.test.mjs": {
       "max": 40
