@@ -19,7 +19,9 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 
 ## MG-F0.6 (parallel session, 2026-12-09)
 - MG-F0.6.1 done: CODE-STYLE.md holds the epic's rules (#3417)
-- Next: MG-F0.6.2 (JSDoc and module-interface checks), then MG-F0.6.3 (enrollment rule)
+- MG-F0.6.2 done: style rules jsdocOnFunctions and moduleInterface (#3421);
+  41 older files sit in its shrink-only exemptFiles
+- Next: MG-F0.6.3 (auto-enrollment rule)
 
 ## Session loop (tools built)
 - Start: `node tools/mg-next.mjs`; clean: `node tools/mg-clean.mjs` (dry run), then `--apply`
