@@ -6,6 +6,16 @@
 import { note } from './healLedger.js';
 
 const plainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const isText = (value) => typeof value === 'string';
+const SNAPSHOT_RULE_HOMES = Object.freeze([
+  'rules',
+  'baseRules',
+]);
+// Runs whose seats a migration moved on this load; their persisted pools were priced on the old
+// seats, so the load door re-derives them. Not persisted: it lives only for this load.
+const runsWithMigratedAttributes = new WeakSet();
+const PROFILE_SCALING_KEY = 'scalingStat';
+const DEFAULT_MERGE_POLICY = 'max';
 
 function tables(source) {
   if (source && source.attributes && typeof source.attributes.all === 'function') {
@@ -85,7 +95,7 @@ export function orderedAttributes(source) {
 export function defaultCreationModeId(source) {
   const t = tables(source);
   const id = t.attributeRules && t.attributeRules.defaultMode;
-  if (typeof id !== 'string' || !t.creationModes.some((m) => m && m.id === id)) {
+  if (!isText(id) || !t.creationModes.some((m) => m && m.id === id)) {
     throw new Error(`attributeRules.defaultMode '${id}' does not resolve`);
   }
   return id;
@@ -165,90 +175,232 @@ function combineMergedValues(values, policy, weights, defaultValue) {
   return Math.max(...values.map((item) => item.value));
 }
 
-function migrateRuleRowByPolicy(row, fromIds, toId, policy, weights) {
-  const present = fromIds.filter((id) => Object.hasOwn(row, id));
-  if (!present.length) {
-    if (row.sourceStat && fromIds.includes(row.sourceStat)) {
-      row.sourceStat = toId;
-      return true;
-    }
-    return false;
+function mergedRuleWeight(numeric, policy, weights)
+{
+  const values = numeric.map((item) => item.value);
+  const total = values.reduce((acc, value) => acc + value, 0);
+  if (policy === 'sum')
+  {
+    return total;
   }
-  const numeric = present.map((id) => ({ id, value: Number(row[id]) || 0 }));
-  for (const id of present) delete row[id];
-  if (!Object.hasOwn(row, toId)) {
-    if (policy === 'sum') {
-      row[toId] = numeric.reduce((acc, item) => acc + item.value, 0);
-    } else if (policy === 'average') {
-      row[toId] = numeric.reduce((acc, item) => acc + item.value, 0) / numeric.length;
-    } else if (policy === 'weighted' && plainObject(weights)) {
-      let sum = 0;
-      let totalWeight = 0;
-      for (const item of numeric) {
-        const w = Number(weights[item.id]);
-        const safeW = Number.isFinite(w) && w >= 0 ? w : 1;
-        sum += item.value * safeW;
-        totalWeight += safeW;
-      }
-      row[toId] = totalWeight > 0 ? sum / totalWeight : Math.max(...numeric.map((item) => item.value));
-    } else {
-      row[toId] = Math.max(...numeric.map((item) => item.value));
-    }
+  if (policy === 'average')
+  {
+    return total / numeric.length;
   }
-  if (row.sourceStat && fromIds.includes(row.sourceStat)) {
+  if (policy !== 'weighted' || !plainObject(weights))
+  {
+    return Math.max(...values);
+  }
+  let sum = 0;
+  let totalWeight = 0;
+  for (const item of numeric)
+  {
+    const weight = Number(weights[item.id]);
+    const safeWeight = Number.isFinite(weight) && weight >= 0
+      ? weight
+      : 1;
+    sum += item.value * safeWeight;
+    totalWeight += safeWeight;
+  }
+  return totalWeight > 0
+    ? sum / totalWeight
+    : Math.max(...values);
+}
+
+// A row's attribute references outside its weights: `sourceStat` and the `maxOf` list.
+function migrateRuleReferences(row, fromIds, toId)
+{
+  let changed = false;
+  if (row.sourceStat && fromIds.includes(row.sourceStat))
+  {
     row.sourceStat = toId;
+    changed = true;
   }
-  if (Array.isArray(row.maxOf)) {
-    const mapped = [...new Set(row.maxOf.map((id) => (fromIds.includes(id) ? toId : id)))];
-    if (mapped.length > 1) row.maxOf = mapped;
-    else delete row.maxOf;
+  if (!Array.isArray(row.maxOf) || !row.maxOf.some((id) => fromIds.includes(id)))
+  {
+    return changed;
+  }
+  const mapped = [...new Set(row.maxOf.map((id) => (fromIds.includes(id)
+    ? toId
+    : id)))];
+  if (mapped.length > 1)
+  {
+    row.maxOf = mapped;
+  }
+  else
+  {
+    delete row.maxOf;
   }
   return true;
+}
+
+function migrateRuleRowByPolicy(row, fromIds, toId, policy, weights)
+{
+  const present = fromIds.filter((id) => Object.hasOwn(row, id));
+  const referencesChanged = migrateRuleReferences(row, fromIds, toId);
+  if (!present.length)
+  {
+    return referencesChanged;
+  }
+  const numeric = present.map((id) => ({ id, value: Number(row[id]) || 0 }));
+  for (const id of present)
+  {
+    delete row[id];
+  }
+  if (!Object.hasOwn(row, toId))
+  {
+    row[toId] = mergedRuleWeight(numeric, policy, weights);
+  }
+  return true;
+}
+
+// The retired ids one authored migration carries to its heir; empty for a malformed spec.
+function migrationFromIds(spec)
+{
+  const wellFormed = plainObject(spec)
+    && Array.isArray(spec.from)
+    && isText(spec.to)
+    && spec.to;
+  if (!wellFormed)
+  {
+    return [];
+  }
+  return spec.from.filter((id) => isText(id) && id !== spec.to);
+}
+
+// Merge one migration's retired seats into its heir, in place; null when there is nothing to move
+// or the heir is already held (a save with both is refused later, by name).
+function mergeRetiredSeats(values, spec, fromIds, policy)
+{
+  const present = fromIds.filter((id) => Object.hasOwn(values, id));
+  if (!present.length || Object.hasOwn(values, spec.to))
+  {
+    return null;
+  }
+  const entries = present.map((id) => ({ id, value: Number(values[id]) || 0 }));
+  const before = Object.fromEntries(present.map((id) => [id, values[id]]));
+  const combined = combineMergedValues(entries, policy, spec.weights, spec.defaultValue);
+  for (const id of present)
+  {
+    delete values[id];
+  }
+  values[spec.to] = combined;
+  return {
+    present,
+    before,
+    combined,
+  };
+}
+
+// Every rule table a persisted derived-stat snapshot carries: the folded rules and, since
+// schema 22, the unfolded base rules the Advanced override layer starts from.
+function snapshotRuleTables(snapshot)
+{
+  if (!plainObject(snapshot))
+  {
+    return [];
+  }
+  return SNAPSHOT_RULE_HOMES
+    .map((home) => snapshot[home])
+    .filter((table) => plainObject(table) && plainObject(table.rules))
+    .map((table) => table.rules);
+}
+
+function migrateRuleTable(rules, fromIds, spec, policy)
+{
+  let changed = false;
+  for (const row of Object.values(rules))
+  {
+    if (!plainObject(row))
+    {
+      continue;
+    }
+    const classRows = plainObject(row.byClass)
+      ? Object.values(row.byClass).filter(plainObject)
+      : [];
+    for (const target of [row, ...classRows])
+    {
+      const rowChanged = migrateRuleRowByPolicy(
+        target,
+        fromIds,
+        spec.to,
+        policy,
+        spec.weights,
+      );
+      changed = rowChanged || changed;
+    }
+  }
+  return changed;
+}
+
+// Every equipment-profile table a run persists, each keyed by profile id.
+function equipmentProfileTables(run)
+{
+  const ruleSnapshot = run.equipmentProfileRuleSnapshot;
+  const modeSnapshot = run.attributeModeSnapshot;
+  const homes = [
+    plainObject(ruleSnapshot) ? ruleSnapshot.profiles : undefined,
+    plainObject(modeSnapshot) ? modeSnapshot.equipmentProfiles : undefined,
+  ];
+  return homes.filter(plainObject);
+}
+
+function migrateProfileScaling(profiles, fromIds, toId)
+{
+  let changed = false;
+  for (const profile of Object.values(profiles))
+  {
+    if (!plainObject(profile) || !fromIds.includes(profile[PROFILE_SCALING_KEY]))
+    {
+      continue;
+    }
+    profile[PROFILE_SCALING_KEY] = toId;
+    changed = true;
+  }
+  return changed;
 }
 
 function applyAttributeMigrations(run, t) {
   const specs = migrationSpecs(t);
   if (!specs.length) return;
-  const activeIds = t.attributes.map((attr) => attr?.id).filter((id) => typeof id === 'string');
-  const snapshot = run.derivedStatRuleSnapshot;
-  const rules = snapshot && plainObject(snapshot.rules) && plainObject(snapshot.rules.rules)
-    ? snapshot.rules.rules : null;
+  const activeIds = t.attributes.map((attr) => attr?.id).filter(isText);
+  const ruleTables = snapshotRuleTables(run.derivedStatRuleSnapshot);
+  const profileTables = equipmentProfileTables(run);
   let allocationChanged = false;
+  let rulesChanged = false;
   for (const spec of specs) {
-    if (!plainObject(spec) || !Array.isArray(spec.from) || !spec.from.length || typeof spec.to !== 'string' || !spec.to) continue;
-    const fromIds = spec.from.filter((id) => typeof id === 'string' && id !== spec.to);
+    const fromIds = migrationFromIds(spec);
     if (!fromIds.length) continue;
-    const policy = spec.policy || 'max';
-    if (plainObject(run.attributes)) {
-      const present = fromIds.filter((id) => Object.hasOwn(run.attributes, id));
-      if (present.length && !Object.hasOwn(run.attributes, spec.to)) {
-        const entries = present.map((id) => ({ id, value: Number(run.attributes[id]) || 0 }));
-        const combined = combineMergedValues(entries, policy, spec.weights, spec.defaultValue);
-        const before = Object.fromEntries(present.map((id) => [id, run.attributes[id]]));
-        for (const id of present) delete run.attributes[id];
-        run.attributes[spec.to] = combined;
-        allocationChanged = true;
-        note(run, {
-          kind: 'rename',
-          site: 'attributes.js:applyAttributeMigrations',
-          field: `attributes.${spec.to}`,
-          was: before,
-          now: { [spec.to]: combined },
-          why: `migrated legacy attribute(s) [${present.join(', ')}] -> '${spec.to}' using policy '${policy}'`,
-        });
-      }
+    const policy = spec.policy || DEFAULT_MERGE_POLICY;
+    const merged = plainObject(run.attributes)
+      ? mergeRetiredSeats(run.attributes, spec, fromIds, policy)
+      : null;
+    if (merged)
+    {
+      const { present, before, combined } = merged;
+      allocationChanged = true;
+      note(run, {
+        kind: 'rename',
+        site: 'attributes.js:applyAttributeMigrations',
+        field: `attributes.${spec.to}`,
+        was: before,
+        now: { [spec.to]: combined },
+        why: `migrated legacy attribute(s) [${present.join(', ')}] -> '${spec.to}'`
+          + ` using policy '${policy}'`,
+      });
     }
-    if (rules) {
-      for (const row of Object.values(rules)) {
-        if (!plainObject(row)) continue;
-        migrateRuleRowByPolicy(row, fromIds, spec.to, policy, spec.weights);
-        if (plainObject(row.byClass)) {
-          for (const classRow of Object.values(row.byClass)) {
-            if (plainObject(classRow)) migrateRuleRowByPolicy(classRow, fromIds, spec.to, policy, spec.weights);
-          }
-        }
-      }
+    for (const rules of ruleTables)
+    {
+      rulesChanged = migrateRuleTable(rules, fromIds, spec, policy) || rulesChanged;
     }
+    for (const profiles of profileTables)
+    {
+      rulesChanged = migrateProfileScaling(profiles, fromIds, spec.to) || rulesChanged;
+    }
+  }
+  if (allocationChanged || rulesChanged)
+  {
+    runsWithMigratedAttributes.add(run);
   }
   if (allocationChanged && plainObject(run.attributes) && plainObject(run.attributeModeSnapshot)) {
     const mode = run.attributeModeSnapshot;
@@ -276,7 +428,7 @@ function allocationProblems(t, classId, modeId, values, path, granted = 0, modeS
     problems.push({ path, msg: 'must be a plain object keyed by attribute id' });
     return problems;
   }
-  const ids = attrs.map((a) => a && a.id).filter((id) => typeof id === 'string');
+  const ids = attrs.map((a) => a && a.id).filter(isText);
   const retired = retiredNames(t);
   for (const id of ids) if (!Object.hasOwn(values, id)) problems.push({ path: `${path}.${id}`, msg: 'missing attribute cell' });
   for (const id of Object.keys(values)) {
@@ -330,6 +482,55 @@ export function classAttributePreset(source, classId, modeId = defaultCreationMo
   const problems = allocationProblems(t, classId, modeId, values, path);
   if (problems.length) throw new Error(problems.map((p) => `${p.path}: ${p.msg}`).join('; '));
   return Object.fromEntries(orderedAttributes(source).map((def) => [def.id, values[def.id]]));
+}
+
+/**
+ * Carry retired attribute weights in derived-stat rule rows (keyed by row id) to their heirs, in
+ * place, by the authored attributeRules.migrations. Returns true when any row changed.
+ */
+export function MigrateRetiredRuleRows(rows, source)
+{
+  if (!plainObject(rows))
+  {
+    return false;
+  }
+  let changed = false;
+  for (const spec of migrationSpecs(tables(source)))
+  {
+    const fromIds = migrationFromIds(spec);
+    if (!fromIds.length)
+    {
+      continue;
+    }
+    const policy = spec.policy || DEFAULT_MERGE_POLICY;
+    changed = migrateRuleTable(rows, fromIds, spec, policy) || changed;
+  }
+  return changed;
+}
+
+/**
+ * A copy of an attribute allocation with retired seats merged into their heirs by the authored
+ * attributeRules.migrations; an allocation already on live seats comes back equal.
+ */
+export function MigrateRetiredAllocation(values, source)
+{
+  if (!plainObject(values))
+  {
+    return values;
+  }
+  const migrated = { ...values };
+  for (const spec of migrationSpecs(tables(source)))
+  {
+    const policy = spec.policy || DEFAULT_MERGE_POLICY;
+    mergeRetiredSeats(migrated, spec, migrationFromIds(spec), policy);
+  }
+  return migrated;
+}
+
+/** True once after a load moved the run's attribute seats: its persisted pools are stale. */
+export function TakeAttributeMigration(run)
+{
+  return runsWithMigratedAttributes.delete(run);
 }
 
 /**
@@ -481,13 +682,13 @@ export function attributeContentProblems(source) {
   if (!t.creationModes.length) out.push({ path: 'creationModes', msg: 'must define at least one creation mode' });
   const orders = new Map();
   for (const attr of t.attributes) {
-    if (!attr || typeof attr.id !== 'string' || !attr.id) continue;
+    if (!attr || !isText(attr.id) || !attr.id) continue;
     if (!Number.isInteger(attr.order) || attr.order < 0) out.push({ path: `attributes.${attr.id}.order`, msg: 'must be a non-negative integer' });
     else if (orders.has(attr.order)) out.push({ path: `attributes.${attr.id}.order`, msg: `duplicates order ${attr.order} used by '${orders.get(attr.order)}'` });
     else orders.set(attr.order, attr.id);
   }
   for (const mode of t.creationModes) {
-    if (!mode || typeof mode.id !== 'string' || !mode.id) continue;
+    if (!mode || !isText(mode.id) || !mode.id) continue;
     const path = `creationModes.${mode.id}`;
     if (Number.isInteger(mode.minimum) && Number.isInteger(mode.baseline) && mode.minimum > mode.baseline) out.push({ path, msg: `minimum ${mode.minimum} exceeds baseline ${mode.baseline}` });
     if (Number.isInteger(mode.baseline) && Number.isInteger(mode.maximum) && mode.baseline > mode.maximum) out.push({ path, msg: `baseline ${mode.baseline} exceeds maximum ${mode.maximum}` });
@@ -497,7 +698,7 @@ export function attributeContentProblems(source) {
   // Retired vocabulary (content/retiredNames.js): a dead name may never
   // return as an attribute id — the refusal names it — and its heir must be
   // a live one, or the load-door healing would migrate saves onto a ghost.
-  const liveIds = t.attributes.map((a) => a && a.id).filter((id) => typeof id === 'string');
+  const liveIds = t.attributes.map((a) => a && a.id).filter(isText);
   for (const [dead, heir] of Object.entries(retiredNames(t))) {
     if (liveIds.includes(dead)) out.push({ path: `attributes.${dead}`, msg: `'${dead}' is a retired attribute id (heir '${heir}') and may not return as a row` });
     if (!liveIds.includes(heir)) out.push({ path: `attributeRules.retired.${dead}`, msg: `heir '${heir}' is not a live attribute id` });
@@ -514,8 +715,8 @@ export function attributeContentProblems(source) {
       if (rule.sourceStat === dead) out.push({ path: `derivedStatRules.rules.${id}.sourceStat`, msg: `'${dead}' is a retired attribute id (its heir is '${heir}')` });
     }
   }
-  const modeIds = t.creationModes.map((m) => m && m.id).filter((id) => typeof id === 'string');
-  const classIds = t.classes.map((c) => c && c.id).filter((id) => typeof id === 'string');
+  const modeIds = t.creationModes.map((m) => m && m.id).filter(isText);
+  const classIds = t.classes.map((c) => c && c.id).filter(isText);
   const presets = plainObject(t.attributeRules.presets) ? t.attributeRules.presets : {};
   for (const id of Object.keys(presets)) if (!modeIds.includes(id)) out.push({ path: `attributeRules.presets.${id}`, msg: `unknown creation mode '${id}'` });
   for (const modeId of modeIds) {
