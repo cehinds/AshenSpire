@@ -1,0 +1,84 @@
+{
+  "$note": "Card text links: which words and {tokens} in a card's text link to a Wording row (uiStrings.csv), and how the hover card and edit popover look. Edit freely; no code change needed.",
+  "wordingSectionId": "wording",
+  "termToken": "term",
+  "wordingFile": "content/source/uiStrings.csv",
+  "rowTemplates": [
+    "combat.protection.{term}",
+    "combat.status.applied.{term}",
+    "combat.{term}",
+    "combat.reaction.{term}"
+  ],
+  "$note_rowTemplates": "Row ids tried in order for a term; {term} is the word in lower case or the token name. The first id that exists links.",
+  "aliases": {},
+  "$note_aliases": "A term that no template finds, mapped to its row id. An alias wins over the templates.",
+  "ignore": [
+    "play",
+    "resolve",
+    "stack",
+    "title",
+    "help",
+    "eyebrow",
+    "actions",
+    "upcast"
+  ],
+  "$note_ignore": "Terms that are never linked, because they are plain words that happen to match a row.",
+  "patterns": {
+    "token": "\\{(?<token>[\\w.-]+)\\}",
+    "word": "(?<word>[A-Za-z]+)",
+    "flags": "g",
+    "separator": "|",
+    "groups": {
+      "token": "token",
+      "word": "word"
+    }
+  },
+  "$note_patterns": "How the text is read: a {token} or a word. Regular expressions with named groups.",
+  "classes": {
+    "line": "mt card-text-links",
+    "lead": "card-text-links-lead",
+    "link": "card-text-link",
+    "popover": "wording-popover",
+    "popoverHead": "wording-popover-head",
+    "popoverField": "wording-popover-field",
+    "popoverLabel": "wording-popover-label",
+    "popoverInput": "wording-popover-input",
+    "popoverFoot": "wording-popover-foot",
+    "footLink": "wording-popover-link"
+  },
+  "popover": {
+    "$note": "Where the edit popover sits and how many rows each form's box has.",
+    "role": "dialog",
+    "buttonType": "button",
+    "firstInputSelector": ".wording-popover-input",
+    "gapPx": 6,
+    "marginPx": 8,
+    "widthPx": 300,
+    "defaultRows": 1,
+    "rowsForForm": {
+      "full": 2
+    }
+  },
+  "link": {
+    "$note": "A linked term is a focusable span that acts as a button.",
+    "role": "button",
+    "tabIndex": "0",
+    "rowAttr": "data-wording-row",
+    "rowSelector": "[data-wording-row]",
+    "tipLineSeparator": "\n"
+  },
+  "emptyCell": "",
+  "textKeyPrefix": "workspaceInspector.cardTextLinks",
+  "keyJoiner": ".",
+  "textKeys": {
+    "line": "line",
+    "lineTip": "lineTip",
+    "hoverRow": "hoverRow",
+    "hoverForm": "hoverForm",
+    "hoverInherited": "hoverInherited",
+    "hoverEmpty": "hoverEmpty",
+    "popoverTitle": "popoverTitle",
+    "openInRules": "openInRules",
+    "linkLabel": "linkLabel"
+  }
+}

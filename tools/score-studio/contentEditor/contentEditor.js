@@ -699,6 +699,30 @@ export async function ShowContentSection(panel, sectionId, entryKey)
     return true;
 }
 
+/** Opens a section at one entry (a row id, a key); false when the editor lacks the section. */
+export async function ShowContentEntry(sectionId, entryKey)
+{
+    await openingEditor;
+    const known = openEditor?.config.sections.some(section => section.id === sectionId);
+    if (!known)
+    {
+        return false;
+    }
+    await openEditor.OpenSectionEntry(sectionId, entryKey);
+    return true;
+}
+
+/** Redraws a section from its files when it is the one shown, as after an edit made elsewhere. */
+export function RedrawContentSection(sectionId)
+{
+    const section = openEditor?.sections.get(sectionId);
+    if (!section || section !== openEditor.current)
+    {
+        return null;
+    }
+    return section.Open();
+}
+
 /** Redraws the shown section from its files, as after an edit made outside its form. */
 export function ReloadShownSection()
 {

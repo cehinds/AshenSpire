@@ -4537,6 +4537,16 @@
         "real run fights retain every valid bot decision, save and RNG versus forced detached targeting": true
       }
     },
+    "tests/card-text-links.test.mjs": {
+      "category": "content",
+      "$note": "Card text links: terms link to Wording rows, and an edit through the link changes one cell.",
+      "on": true,
+      "tests": {
+        "terms cut a text into linked and plain segments as the fixture says": true,
+        "HasLinks is true only when a segment links to a row": true,
+        "editing a linked row through the helper changes only that cell and marks the file": true
+      }
+    },
     "tests/card-tooltip-every-card.test.mjs": {
       "category": "cards",
       "$note": "",

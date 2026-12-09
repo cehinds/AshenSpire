@@ -13,6 +13,7 @@ import { DecorateSectionLabel } from './sectionChrome.js';
 import { IsAutoText, SetAutoText, SetCardText } from './cardFieldEdits.js';
 import { ShownParts } from './inspectorState.js';
 import { MutedLine } from './inspectorUi.js';
+import { BuildLinkedLine } from './cardTextLinksView.js';
 
 const { classes, text: TEXT_CFG } = inspector;
 const {
@@ -92,14 +93,20 @@ function facePrintLines(card, auto, printed)
         : [];
 }
 
+// What the box shows: Auto prints the face's words, Custom keeps the template as typed.
+function shownText(card, auto, printed)
+{
+    return auto
+        ? (printed || card.textTemplate || EDITOR_CFG.empty)
+        : (card.textTemplate || EDITOR_CFG.empty);
+}
+
 function buildTextArea(card, auto, printed)
 {
     const area = El(EDITOR_CFG.textareaTag, TEXT_CLASSES.area);
     area.rows = EDITOR_CFG.rows;
     area.spellcheck = FLAGS.yes;
-    area.value = auto
-        ? (printed || card.textTemplate || EDITOR_CFG.empty)
-        : (card.textTemplate || EDITOR_CFG.empty);
+    area.value = shownText(card, auto, printed);
     area.placeholder = textWords(TEXT_KEYS.empty);
     area.title = textWords(TEXT_KEYS.editTip);
     area.setAttribute(EDITOR_CFG.ariaLabelAttr, textWords(TEXT_KEYS.editLabel));
@@ -157,7 +164,11 @@ export function FillTextSection(rows, label, card)
         box.append(head);
     }
     box.append(buildTextArea(card, auto, printed));
-    rows.append(box, ...facePrintLines(card, auto, printed));
+    rows.append(
+        box,
+        BuildLinkedLine(shownText(card, auto, printed)),
+        ...facePrintLines(card, auto, printed),
+    );
     if (shown.includes(PART.warnings))
     {
         rows.append(...TextWarningLines(card).map(warningLine));

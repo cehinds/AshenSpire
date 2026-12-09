@@ -1679,6 +1679,15 @@
     "tools/score-studio/studio/workspace/inspector/cardMenu.js": {
       "max": 3
     },
+    "tools/score-studio/studio/workspace/inspector/cardTextLinkWords.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/cardTextLinksView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/cardTextTerms.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/cardViewModel.js": {
       "max": 20
     },
@@ -1848,7 +1857,7 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 18
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
@@ -1884,6 +1893,15 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/warningChip.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/wordingAccess.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/wordingEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/wordingPopover.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
