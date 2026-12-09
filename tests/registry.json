@@ -5572,6 +5572,12 @@
         "a capped collection drops the older previews from the manifest and the disk": true
       }
     },
+    "tests/color-field.test.mjs": {
+      "category": "general",
+      "$note": "The color field's pure helpers: reading a typed color, filtering names, the box text.",
+      "on": true,
+      "tests": {}
+    },
     "tests/column-resizer.test.mjs": {
       "category": "general",
       "$note": "The column resizer's pure helpers: clamping, the grid template and the next prefs.",

@@ -119,6 +119,12 @@ function buildOptionName(
         checkbox.tabIndex = NO_ACTIVE_INDEX;
         nameWrap.append(checkbox);
     }
+    if (item.swatch)
+    {
+        const swatch = makeNode(doc, DomTag.Span, classes.swatch);
+        swatch.style.backgroundColor = item.swatch;
+        nameWrap.append(swatch);
+    }
     nameWrap.append(makeNode(doc, DomTag.Span, '', item.label));
     if (item.badge)
     {
@@ -531,7 +537,10 @@ class SearchableDropdown
 
     addCreated(created)
     {
-        this.items.push(created);
+        if (!this.items.some(item => item.id === created.id))
+        {
+            this.items.push(created);
+        }
         this.selectedIds.add(created.id);
         this.searchInput.value = '';
         this.filtering = false;
