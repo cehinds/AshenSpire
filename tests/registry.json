@@ -2463,24 +2463,9 @@
     },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
-      "$note": "",
+      "$note": "The preview prices one more attribute point exactly as the live rules and the allocation do.",
       "on": true,
-      "tests": {
-        "Core 2 largest per-point gains read from the live formulas": true,
-        "the full list names every non-zero gain and skips Ward while Core switches it off": true,
-        "a changed authored gain changes the text: nothing is hard-coded": true,
-        "the Victory receipt opens the Level up modal with readable benefit summaries": true,
-        "allocation uses benefit names without numeric badges while the model retains exact gains": true,
-        "a blight INT bonus moves no Mana threshold, and the preview equals the allocation": true,
-        "a legacy (combatExpansionVersion 1) run prices Energy; Core 2 omits it": true,
-        "Core 2 (configured combat) reads the hand from profileHandSize: INT 3 -> 4 deals one more card (3 + INT)": true,
-        "allocation preview and progression totals agree at consecutive points": true,
-        "unarmoured Dexterity adds one Stamina per point in preview and allocation": true,
-        "a saved combat rules object without tradition flag retains generic magic labels": true,
-        "configured hand properties appear in allocation totals and the real fight across an INT threshold": true,
-        "retired saved magic coefficients leave Arcane and Divine allocation gains equal to fixed combat channels": true,
-        "a legacy run still counts Draw and Opening hand through the hand rows: capacity caps them": true
-      }
+      "tests": {}
     },
     "tests/authored-map.test.mjs": {
       "category": "general",
@@ -8477,6 +8462,12 @@
         "a missing generated folder or a throwing build is reported, not thrown": true,
         "pack deck and reward saves trigger game-pack rebuild steps": true
       }
+    },
+    "tests/content-editor-rules-search-index.test.mjs": {
+      "category": "content",
+      "$note": "Unit tests for the all-rules text search: ranking, snippets, exclusion, limits and caching.",
+      "on": true,
+      "tests": {}
     },
     "tests/content-editor-save-policy.test.mjs": {
       "category": "content",
