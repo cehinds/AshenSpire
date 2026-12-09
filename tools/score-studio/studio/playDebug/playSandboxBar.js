@@ -7,6 +7,7 @@ import { ReadStoredJson, WriteStoredJson } from '../studioEnv.js';
 import {
     DomAttr,
     DomEvent,
+    DomTag,
     InputType,
 } from '../kit/dom.js';
 import { StartPlayFight } from '../playView.js';
@@ -19,7 +20,7 @@ import { SaveFightAsSetup } from './playSaveSetup.js';
 import { ScopedKey } from './playWatchScope.js';
 
 const { sandbox } = config;
-const { classes, tags, glyphs } = sandbox;
+const { classes, glyphs } = sandbox;
 const TEXT_ROOT = 'workspaceHosted.act.sandbox';
 const STORAGE_KEY = ScopedKey(sandbox.storageKey);
 
@@ -38,7 +39,7 @@ function isOpen()
 
 function inputFor(control)
 {
-    const input = El(tags.input, classes.input);
+    const input = El(DomTag.Input, classes.input);
     input.type = InputType.number;
     input.min = String(control.input.min);
     input.max = String(control.input.max);
@@ -72,7 +73,7 @@ function controlButton(control, input)
     const danger = control.confirm
         ? classes.danger
         : classes.button;
-    const button = El(tags.button, danger, words(`${control.action}.label`));
+    const button = El(DomTag.Button, danger, words(`${control.action}.label`));
     button.title = words(`${control.action}.tip`);
     button.addEventListener(DomEvent.Click, () =>
     {
@@ -83,7 +84,7 @@ function controlButton(control, input)
 
 function localButton(control)
 {
-    const button = El(tags.button, classes.button, words(`${control.local}.label`));
+    const button = El(DomTag.Button, classes.button, words(`${control.local}.label`));
     button.title = words(`${control.local}.tip`);
     button.addEventListener(DomEvent.Click, () => LocalControls[control.local]());
     return button;
@@ -111,11 +112,11 @@ function paintReady(actionsRow)
 /** The toolbar for one Playtest pane: merged Sandbox customizations and live fight controls. */
 export function CreateSandboxBar()
 {
-    const bar = El(tags.box, classes.bar);
-    const head = El(tags.button, classes.head);
-    const body = El(tags.box, classes.body);
+    const bar = El(DomTag.Div, classes.bar);
+    const head = El(DomTag.Button, classes.head);
+    const body = El(DomTag.Div, classes.body);
     const scenarioRow = CreateSandboxScenarioRow({ onApply: () => StartPlayFight() });
-    const actionsRow = El(tags.box, classes.actionsRow);
+    const actionsRow = El(DomTag.Div, classes.actionsRow);
     actionsRow.append(...sandbox.controls.flatMap(controlNodes));
     body.append(scenarioRow, actionsRow);
     const paint = () =>
