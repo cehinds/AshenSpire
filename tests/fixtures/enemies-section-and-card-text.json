@@ -30,6 +30,8 @@
     "customCardTextWithDamage": "Custom authored wording for {damage} force.",
     "customCardTextPlain": "Custom authored wording for this card.",
     "expectedCustomPhrase": "Custom authored wording for",
+    "ownChangeKeyStats": "stats",
+    "ownChangeKeyHp": "hp",
     "templateKind": "enemies",
     "eliteTemplateId": "elite",
     "templatedEnemyId": "templatedTestEnemy",
@@ -52,10 +54,12 @@
     "deckSync": "Deck, reserve, phase unlocks, and AI hints stay synchronized",
     "customFace": "customFaceText causes renderCard to print authored custom text on an active card",
     "templatedFormReadOnly": "drawing the form of a templated enemy leaves the raw entry untouched and shows the template role",
+    "templatedEditOwnsOnlyChange": "editing one field of a templated enemy writes only that field",
     "customFaceBeatsSummary": "customFaceText wins over an authored faceTemplate summary"
   },
   "messages": {
     "expectedCustomText": "expected custom text in card face markup",
+    "expectedOnlyOwnChange": "expected the raw entry to hold only the id, the template and the edited leaf",
     "expectedRawUntouched": "expected the raw templated entry to stay unchanged by drawing the form",
     "expectedTemplateRole": "expected the form to show the template role",
     "expectedNoStaleSummary": "expected the old faceTemplate summary to stay off a custom face",

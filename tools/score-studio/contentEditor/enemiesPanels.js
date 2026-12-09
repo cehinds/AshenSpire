@@ -1652,7 +1652,7 @@ export function BuildFeaturesCard(ctx)
         }
         updateArcane(
             KEYS.onBreak,
-            next.status
+            next[KEYS.status]
                 ? next
                 : STR.empty,
         );

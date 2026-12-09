@@ -381,19 +381,37 @@ function templatedEnemyEntry()
     };
 }
 
+function templatedSection(entry)
+{
+    const section = Object.create(EnemiesSection.prototype);
+    return Object.assign(section, {
+        showJson: FLAGS.no,
+        enemyConfig: ENEMIES_CONFIG,
+        entries: [entry],
+        cardById: new Map(),
+        store: { Root: () => null },
+    });
+}
+
+test(TITLES.templatedEditOwnsOnlyChange, () =>
+{
+    const { entry, raw } = templatedEnemyEntry();
+    const expected = structuredClone(raw);
+    expected[STR.ownChangeKeyStats] = { [STR.ownChangeKeyHp]: NUMS.hpOverride };
+    const { sheet, commit } = templatedSection(entry).DraftSheet(entry);
+    SetHpOverride(sheet, NUMS.hpOverride);
+    commit();
+    assert.deepEqual(raw, expected, MSG.expectedOnlyOwnChange);
+    commit();
+    assert.deepEqual(raw, expected, MSG.expectedOnlyOwnChange);
+});
+
 test(TITLES.templatedFormReadOnly, () =>
     withKitDom(() =>
     {
         const { entry, raw } = templatedEnemyEntry();
         const before = JSON.stringify(raw);
-        const section = Object.create(EnemiesSection.prototype);
-        Object.assign(section, {
-            showJson: FLAGS.no,
-            enemyConfig: ENEMIES_CONFIG,
-            entries: [entry],
-            cardById: new Map(),
-            store: { Root: () => null },
-        });
+        const section = templatedSection(entry);
         const [body] = section.FormFields(entry);
         const tierId = EnemyTierId(entry.View(), ENEMIES_CONFIG);
         const tierLabel = ENEMIES_CONFIG.tiers.find((tier) => tier.id === tierId).label;

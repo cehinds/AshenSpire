@@ -4,6 +4,7 @@
 import { EXTENDS_KEY } from '../../../src/config/extendsMerge.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ContentSection } from './contentSection.js';
+import { OwnChanges } from './enemyOwnChanges.js';
 import { Button, El } from './dom.js';
 import {
     EnemyTierId,
@@ -226,8 +227,8 @@ export class EnemiesSection extends ContentSection
             : this.enemyConfig.defaultDamageTypes;
     }
 
-    // A templated entry is edited as a copy of its resolved view; the raw entry changes only
-    // when an edit commits, so drawing the form never overrides the inherited values.
+    // A templated entry is edited as a copy of its resolved view; an edit writes only what it
+    // changed into the raw entry, so drawing or editing never overrides other inherited values.
     DraftSheet(entry)
     {
         const raw = entry.Read();
@@ -238,15 +239,12 @@ export class EnemiesSection extends ContentSection
                 commit: () => {},
             };
         }
-        const sheet = structuredClone(entry.View());
+        const baseline = structuredClone(entry.View());
+        const sheet = structuredClone(baseline);
         sheet[EXTENDS_KEY] = raw[EXTENDS_KEY];
         return {
             sheet,
-            commit: () =>
-            {
-                Object.keys(raw).forEach((key) => delete raw[key]);
-                Object.assign(raw, structuredClone(sheet));
-            },
+            commit: () => OwnChanges(baseline, sheet, raw),
         };
     }
 
