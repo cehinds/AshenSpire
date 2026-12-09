@@ -520,11 +520,10 @@
     "addCard": "drawback:selfDeck"
   },
   "ENEMY_BLIGHT_SHIFT": {
-    "intelligence": -2,
-    "wisdom": -2,
-    "dexterity": -2,
-    "strength": 2,
-    "constitution": 2
+    "might": 2,
+    "agility": -2,
+    "constitution": 2,
+    "mind": -2
   },
   "ENEMY_SP_BANDS": {
     "normal": [
@@ -542,10 +541,9 @@
   },
   "ENEMY_SP_ROW": {
     "base": 1,
-    "dexterity": 0.25,
+    "agility": 0.25,
     "constitution": 0.25,
-    "wisdom": 0.2,
-    "intelligence": 0.2
+    "mind": 0.2
   },
   "KEYWORD_TAGS": {
     "exhaust": "lifecycle.exhaust",
