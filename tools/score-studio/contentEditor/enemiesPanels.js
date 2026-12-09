@@ -261,7 +261,10 @@ function buildArtColumn(ctx)
                     });
                     const behaviour = ensureObject(sheet, KEYS.behaviour);
                     const presentation = ensureObject(behaviour, KEYS.presentation);
-                    presentation.art = uploaded.file || uploaded.dataUrl || presentation.art;
+                    const uploadedArt = uploaded.uploaded
+                        ? uploaded.file
+                        : uploaded.dataUrl;
+                    presentation.art = uploadedArt || presentation.art;
                     onSheetChange(FLAGS.yes);
                     setStatus?.(FillTemplate(text.uploadArtDone, { name: sheet.name || sheet.id }));
                 }
