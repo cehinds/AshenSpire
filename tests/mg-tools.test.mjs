@@ -11,6 +11,7 @@ import {
     readFileSync,
     realpathSync,
     rmSync,
+    symlinkSync,
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -916,4 +917,53 @@ test(fixture.name.startHereOrder, () =>
     const queue = markStoryDone(SeedQueue(epic, null), fixture.finishedStory);
 
     assert.equal(PickNextSlice(queue, epic).id, fixture.nextStartHereSlice);
+});
+
+function scratchPaths(listing)
+{
+    return listing.scratch.map((item) =>
+    {
+        return item.path;
+    });
+}
+
+test(fixture.name.cleanAccentPath, () =>
+{
+    withCleanRepo((root) =>
+    {
+        writeRepoFile(
+            root,
+            cleanFixture.accentScratchFile,
+            cleanFixture.scratchText,
+        );
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+        const result = ApplyCleanup(root, listing);
+
+        assert.deepEqual(scratchPaths(listing), [cleanFixture.accentScratchFile]);
+        assert.deepEqual(result.removedFiles, [cleanFixture.accentScratchFile]);
+    });
+});
+
+test(fixture.name.cleanDanglingLink, (context) =>
+{
+    withCleanRepo((root) =>
+    {
+        writeRepoFile(
+            root,
+            cleanFixture.scratchFile,
+            cleanFixture.scratchText,
+        );
+        try
+        {
+            symlinkSync(cleanFixture.danglingTarget, resolve(root, cleanFixture.danglingLink));
+        }
+        catch (error)
+        {
+            context.skip(error.code);
+            return;
+        }
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+
+        assert.deepEqual(scratchPaths(listing), [cleanFixture.scratchFile]);
+    });
 });

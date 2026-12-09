@@ -227,12 +227,14 @@
     ],
     "gitIgnoredArgs": [
         "ls-files",
+        "-z",
         "--others",
         "--ignored",
         "--exclude-standard"
     ],
     "gitOthersArgs": [
         "ls-files",
+        "-z",
         "--others",
         "--exclude-standard"
     ],
@@ -326,5 +328,6 @@
         "MG-F0.5",
         "MG-F0.2",
         "MG-F1.1"
-    ]
+    ],
+    "pathSeparatorNul": "\u0000"
 }

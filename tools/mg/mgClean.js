@@ -34,6 +34,31 @@ function gitLines(args, folder)
         });
 }
 
+function gitPaths(args, folder)
+{
+    return gitText(args, folder)
+        .split(config.pathSeparatorNul)
+        .filter((filePath) =>
+        {
+            return filePath.length > 0;
+        });
+}
+
+function regularFileModifiedMs(filePath)
+{
+    try
+    {
+        const stats = lstatSync(filePath);
+        return stats.isFile()
+            ? stats.mtimeMs
+            : null;
+    }
+    catch
+    {
+        return null;
+    }
+}
+
 function isOldEnough(
     modifiedMs,
     now,
@@ -45,7 +70,7 @@ function isOldEnough(
 
 function listScratch(root, now)
 {
-    return gitLines(config.gitIgnoredArgs, root).flatMap((filePath) =>
+    return gitPaths(config.gitIgnoredArgs, root).flatMap((filePath) =>
     {
         const entry = config.scratch.find((candidate) =>
         {
@@ -55,13 +80,14 @@ function listScratch(root, now)
         {
             return [];
         }
-        const modifiedMs = statSync(resolve(root, filePath)).mtimeMs;
+        const modifiedMs = regularFileModifiedMs(resolve(root, filePath));
         const limitMs = entry.maxAgeDays * config.msPerDay;
-        return isOldEnough(
-                modifiedMs,
-                now,
-                limitMs,
-            )
+        const isDue = modifiedMs !== null && isOldEnough(
+            modifiedMs,
+            now,
+            limitMs,
+        );
+        return isDue
             ? [
                 {
                     path: filePath,
@@ -159,7 +185,7 @@ function listWorktrees(root, settings)
 
 function listUnknownUntracked(root)
 {
-    return gitLines(config.gitOthersArgs, root);
+    return gitPaths(config.gitOthersArgs, root);
 }
 
 function failureOf(command, reason)
@@ -197,14 +223,7 @@ function tryGit(
 
 function isRegularFile(filePath)
 {
-    try
-    {
-        return lstatSync(filePath).isFile();
-    }
-    catch
-    {
-        return false;
-    }
+    return regularFileModifiedMs(filePath) !== null;
 }
 
 function isSafeScratch(
