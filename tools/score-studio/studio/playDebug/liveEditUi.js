@@ -2,12 +2,17 @@
 // changes that need a restart. It shows only while there are changes.
 import config from './liveEditUi.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
-import { DomAttr, DomEvent } from '../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import { KeepLiveChanges, RestartWithChanges, RevertLiveChanges } from './liveEditActions.js';
 import { IsLiveBusy, LiveChanges, SubscribeLiveChanges } from './liveEditState.js';
 
-const { classes, tags } = config;
+const { classes } = config;
 const TEXT_ROOT = 'workspaceHosted.live.bar';
 const ONE = 1;
 const NONE = 0;
@@ -19,8 +24,8 @@ function words(key, tokens)
 
 function button(label, tip, press, className = classes.button)
 {
-    const control = El(tags.button, className, label);
-    control.type = tags.button;
+    const control = El(DomTag.Button, className, label);
+    control.type = InputType.button;
     control.title = tip;
     control.addEventListener(DomEvent.Click, (event) =>
     {
@@ -32,7 +37,7 @@ function button(label, tip, press, className = classes.button)
 
 function countNode(total)
 {
-    const node = El(tags.text, classes.count, countText(total));
+    const node = El(DomTag.Span, classes.count, countText(total));
     node.title = words('countTip');
     return node;
 }
@@ -57,7 +62,7 @@ function paint(bar)
     {
         bar.replaceChildren(
             countNode(counts.total),
-            El(tags.text, classes.restart, words('saving')),
+            El(DomTag.Span, classes.restart, words('saving')),
         );
         return;
     }
@@ -69,13 +74,13 @@ function paint(bar)
     if (reverting > NONE)
     {
         parts.push(
-            El(tags.text, classes.restart, words(config.revertingWord, { count: reverting })),
+            El(DomTag.Span, classes.restart, words(config.revertingWord, { count: reverting })),
         );
     }
     if (counts.restart > NONE)
     {
         parts.push(
-            El(tags.text, classes.restart, words('restartCount', { count: counts.restart })),
+            El(DomTag.Span, classes.restart, words('restartCount', { count: counts.restart })),
             button(words('restart'), words('restartTip'), RestartWithChanges),
         );
     }
@@ -85,7 +90,7 @@ function paint(bar)
 /** The bar for one Playtest pane; it follows the changes until the pane leaves the page. */
 export function CreateLiveBar()
 {
-    const bar = El(tags.box, classes.bar);
+    const bar = El(DomTag.Div, classes.bar);
     bar.setAttribute(DomAttr.role, config.regionRole);
     bar.setAttribute(DomAttr.ariaLabel, words('region'));
     const forget = SubscribeLiveChanges(() =>
