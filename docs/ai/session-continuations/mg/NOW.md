@@ -1,29 +1,31 @@
 # MG now
 
-Session: 3 · Date: 2026-12-09 · Type: slice
+Session: 4 · Date: 2026-12-09 · Type: slice
 
 ## Done this session
-- Slice: MG-F0.7.3 — `node tools/mg-done.mjs <slice>... --evidence "<text>"` marks slices done
-- Commit: b71f10ed504 (+ 36f50b2bc6d, fbe9deba5ca) on feature/mg-f0-7-3-mark-done (PR into dev)
-- Evidence: `node --test tests/mg-tools.test.mjs` 30/30; queue caught up for MG-F0.7.1 to .3
-- Ratchet: mg-done ran the three shrink-only ratchet writes (see the PR for the drops)
+- Slice: MG-F0.7.4 — `node tools/mg-clean.mjs` lists cleanup; `--apply` acts on scratch and worktrees only
+- Also: MG-F0.7.5 marked done (MG-SESSION-PROMPT.md and the NOW.md template landed in #3403)
+- Story MG-F0.7 is complete
+- Commit: b2dbb76006c (+ fixes) on feature/mg-f0-7-4-clean (PR into dev)
+- Evidence: `node --test tests/mg-tools.test.mjs` 42/42, incl. the never-delete-untracked test
+- Ratchet: mg-done ran the shrink-only ratchet writes (see the PR)
 
 ## Next
-- Slice: MG-F0.7.4 — `tools/mg/mgClean.js` + `tools/mg-clean.mjs` (story step 4)
-- First step: tests with a temp git repo: an untracked, non-ignored file is never in the apply set
-- Switch: none (F0.7 is tooling)
-- `node tools/mg-next.mjs` now names it (F0.7 is a started story, so it ranks first)
+- Slice: MG-MAINT-5 — session 5 is a maintenance session (no feature slice)
+- First step: `node tools/mg-next.mjs`; then collapse cleanup debt, re-baseline, run the full suite
+- Hand off with `node tools/mg-done.mjs MG-MAINT-5 --evidence "<...>"`
+- After that: MG-F0.6.1 (merge the proposed `CODE-STYLE.md`), then the epic's start-here order
+  F0.4, F0.1, F0.3, F0.5, F0.2, F1.1
 
-## How to hand off now
-- Rewrite this file first, then: `node tools/mg-done.mjs <slice> --evidence "<test/command/hash>"`
-- mg-done refuses an unchanged or > 40-line NOW.md, then lowers the ratchets; commit what it changes
-- Several slices at once: list every id; the session count moves on once
+## Session loop (tools built)
+- Start: `node tools/mg-next.mjs`; clean: `node tools/mg-clean.mjs` (dry run), then `--apply`
+- Hand off: rewrite this file, then `node tools/mg-done.mjs <slice>... --evidence "<text>"`
+- mg-clean keeps worktrees touched in the last 24 h and never lists dev/review/test/release/main
 
 ## Open
 - Questions for owner: none
 - Untracked files not mine: none
-- Cleanup debt queued: clean worktrees merged into origin/dev, kept because they may be live sessions:
-  ashenspire-pr-3395-452d9b, ashenspire-worktrees-f14951, focused-diffie-273e39,
-  mg-prompts-review-2b3ba0, peaceful-aryabhata-ad9c56
+- Cleanup debt: mg-clean lists one clean merged worktree, Codex's own
+  (`.codex/worktrees/environment-art-prompt`); not applied, Codex manages it
 - Rule for new files: tools/ and tests/ files may hold 0 literals; values go in `tools/mg/mgConfig.json`
 - Comments: JSDoc on exported functions only, one short line per tag (owner, 2026-12-09)
