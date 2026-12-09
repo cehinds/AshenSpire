@@ -7103,7 +7103,7 @@
       "max": 1
     },
     "tools/score-studio/contentEditor/sectionSearchBox.js": {
-      "max": 6
+      "max": 4
     },
     "tools/score-studio/contentEditor/splitter.js": {
       "max": 5

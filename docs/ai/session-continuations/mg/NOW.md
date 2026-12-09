@@ -17,6 +17,10 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - After that: MG-F0.6.1 (merge the proposed `CODE-STYLE.md`), then the epic's start-here order
   F0.4, F0.1, F0.3, F0.5, F0.2, F1.1
 
+## MG-F0.6 (parallel session, 2026-12-09)
+- MG-F0.6.1 done: CODE-STYLE.md holds the epic's rules (#3417)
+- Next: MG-F0.6.2 (JSDoc and module-interface checks), then MG-F0.6.3 (enrollment rule)
+
 ## Session loop (tools built)
 - Start: `node tools/mg-next.mjs`; clean: `node tools/mg-clean.mjs` (dry run), then `--apply`
 - Hand off: rewrite this file, then `node tools/mg-done.mjs <slice>... --evidence "<text>"`
