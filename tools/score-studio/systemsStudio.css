@@ -1236,6 +1236,7 @@ body.studio-body .sys-stepper-label {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 600;
+    font-size: 0.78rem;
 }
 
 body.studio-body .sys-stepper-label .sys-calc-select {
