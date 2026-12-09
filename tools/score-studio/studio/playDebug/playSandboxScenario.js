@@ -9,6 +9,12 @@ import { ReferenceFight } from '../chargedCosts.js';
 import { resolveStudioDeck } from '../../deckCatalog.js';
 import { Notify } from '../kit/text.js';
 import { ChooseSetup } from '../playSetup.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import { BindMenu } from '../workspace/kit/menu.js';
 import {
@@ -19,13 +25,10 @@ import {
 } from './playSandboxScenarioModel.js';
 
 const {
-    tags,
     classes,
-    events,
     numbers,
     slotButtonIds,
     textKeys,
-    aria,
     emptyText,
     separator,
 } = config;
@@ -173,7 +176,7 @@ function populateSelect(select, choices, selectedValue)
 {
     const options = choices.map((choice) =>
     {
-        const option = El(tags.option, emptyText, choice.label);
+        const option = El(DomTag.Option, emptyText, choice.label);
         option.value = choice.id;
         return option;
     });
@@ -191,12 +194,12 @@ function populateSelect(select, choices, selectedValue)
 
 function buildSelectField(labelKey, tipKey, onChange)
 {
-    const wrapper = El(tags.label, classes.field);
+    const wrapper = El(DomTag.Label, classes.field);
     wrapper.title = words(tipKey);
-    const text = El(tags.span, emptyText, words(labelKey));
-    const select = El(tags.select, classes.select);
-    select.setAttribute(aria.label, words(labelKey));
-    select.addEventListener(events.change, () => onChange(select.value));
+    const text = El(DomTag.Span, emptyText, words(labelKey));
+    const select = El(DomTag.Select, classes.select);
+    select.setAttribute(DomAttr.ariaLabel, words(labelKey));
+    select.addEventListener(DomEvent.Change, () => onChange(select.value));
     wrapper.append(text, select);
     return { wrapper, select };
 }
@@ -220,14 +223,14 @@ function applyCustomScenario(onApply)
 /** Builds the Scenario Customizer row that sits at the top of Playtest's Sandbox toolbar. */
 export function CreateSandboxScenarioRow({ onApply })
 {
-    const row = El(tags.box, classes.row);
+    const row = El(DomTag.Div, classes.row);
 
-    const slotsButton = El(tags.button, classes.button, words(textKeys.slots));
-    slotsButton.type = config.buttonType;
+    const slotsButton = El(DomTag.Button, classes.button, words(textKeys.slots));
+    slotsButton.type = InputType.button;
     slotsButton.title = words(textKeys.slotsTip);
     BindMenu(slotsButton, slotMenuItems);
 
-    const slotPill = El(tags.span, classes.pill);
+    const slotPill = El(DomTag.Span, classes.pill);
 
     const classField = buildSelectField(
         textKeys.classLabel,
@@ -271,42 +274,42 @@ export function CreateSandboxScenarioRow({ onApply })
         (value) => UpdateSandboxScenario({ floor: Number(value) || numbers.defaultFloor }),
     );
 
-    const editedLabel = El(tags.label, classes.check);
-    const editedInput = El(tags.input, emptyText);
-    editedInput.type = config.checkboxType;
-    editedInput.addEventListener(events.change, () =>
+    const editedLabel = El(DomTag.Label, classes.check);
+    const editedInput = El(DomTag.Input, emptyText);
+    editedInput.type = InputType.checkbox;
+    editedInput.addEventListener(DomEvent.Change, () =>
     {
         UpdateSandboxScenario({
             includeEditedCard: editedInput.checked,
             customActive: true,
         });
     });
-    editedLabel.append(editedInput, El(tags.span, emptyText, words(textKeys.editedCard)));
+    editedLabel.append(editedInput, El(DomTag.Span, emptyText, words(textKeys.editedCard)));
 
-    const deckChip = El(tags.span, classes.deckChip);
-    const deckChipText = El(tags.span, emptyText);
-    const deckChipClear = El(tags.button, classes.deckClear, words(textKeys.clearGlyph));
-    deckChipClear.type = config.buttonType;
+    const deckChip = El(DomTag.Span, classes.deckChip);
+    const deckChipText = El(DomTag.Span, emptyText);
+    const deckChipClear = El(DomTag.Button, classes.deckClear, words(textKeys.clearGlyph));
+    deckChipClear.type = InputType.button;
     deckChipClear.title = words(textKeys.clearDeckTip);
-    deckChipClear.addEventListener(events.click, () =>
+    deckChipClear.addEventListener(DomEvent.Click, () =>
     {
         UpdateSandboxScenario({ pinnedDeckId: null });
     });
     deckChip.append(deckChipText, deckChipClear);
     deckChip.hidden = true;
 
-    const applyButton = El(tags.button, classes.apply, words(textKeys.apply));
-    applyButton.type = config.buttonType;
+    const applyButton = El(DomTag.Button, classes.apply, words(textKeys.apply));
+    applyButton.type = InputType.button;
     applyButton.title = words(textKeys.applyTip);
-    applyButton.addEventListener(events.click, () => applyCustomScenario(onApply));
+    applyButton.addEventListener(DomEvent.Click, () => applyCustomScenario(onApply));
 
-    const spoilsStrip = El(tags.span, classes.spoilsStrip);
+    const spoilsStrip = El(DomTag.Span, classes.spoilsStrip);
     spoilsStrip.hidden = true;
 
-    const spoilsButton = El(tags.button, classes.button, words(textKeys.rollSpoils));
-    spoilsButton.type = config.buttonType;
+    const spoilsButton = El(DomTag.Button, classes.button, words(textKeys.rollSpoils));
+    spoilsButton.type = InputType.button;
     spoilsButton.title = words(textKeys.rollSpoilsTip);
-    spoilsButton.addEventListener(events.click, () =>
+    spoilsButton.addEventListener(DomEvent.Click, () =>
     {
         const rolled = RollSandboxScenarioSpoils();
         const parts = formatSpoilsParts(rolled.spoils);

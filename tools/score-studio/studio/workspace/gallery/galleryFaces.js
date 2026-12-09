@@ -2,13 +2,14 @@
 // viewport, and kept while the record and the history revision stay the same, so a redraw of the
 // dock does not rebuild every face.
 import gallery from '../config/galleryConfig.js';
+import { DomTag } from '../../kit/dom.js';
 import { HistoryRevision } from '../../history.js';
 import { CreateLazyRenderer } from '../../kit/lazyRender.js';
 import { CardFaceStage } from '../../cardGalleryTiles.js';
 import { RenderItemCardPreview } from '../../itemsGallery.js';
 import { El } from '../kit/el.js';
 
-const { classes, tags, kinds, limits, revisionSeparator } = gallery;
+const { classes, kinds, limits, revisionSeparator } = gallery;
 const GLANCE_LEVEL = 'glance';
 const faces = new Map();
 const observerOptions = { rootMargin: limits.faceMargin };
@@ -44,7 +45,7 @@ function drawFace(entry, art)
 
 function newFace(entry, signature)
 {
-    const art = El(tags.div, classes.faceArt);
+    const art = El(DomTag.Div, classes.faceArt);
     const face = {
         signature,
         art,

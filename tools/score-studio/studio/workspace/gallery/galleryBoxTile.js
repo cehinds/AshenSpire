@@ -1,7 +1,7 @@
 // A tile of the Boxes view: the art on top, then an info strip with the cost and name, a muted
 // line of type, class and rarity, and the effect text. Every box is one size. A card's or gear's
 // art is its face, cropped to the art; the other kinds show their icon.
-import gallery from '../config/galleryConfig.js';
+import { DomTag } from '../../kit/dom.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { El, Highlight } from '../kit/el.js';
 import { BoxInfo, DetailsOf } from './galleryInfo.js';
@@ -19,7 +19,6 @@ import { BoxArtZoom } from '../../boxArt/boxArtView.js';
 import boxArtConfig from '../../boxArt/boxArt.json' with { type: 'json' };
 import { AttachCharacterTileFallback } from '../character/characterUiHelpers.js';
 
-const { tags } = gallery;
 const { box } = galleryViews;
 
 function cropStyle(artBox, kind)
@@ -47,7 +46,7 @@ function faceArt(artBox, entry)
 
 function artBoxOf(entry)
 {
-    const artBox = El(tags.div, box.classes.artBox);
+    const artBox = El(DomTag.Div, box.classes.artBox);
     if (HasFace(entry))
     {
         faceArt(artBox, entry);
@@ -59,18 +58,18 @@ function artBoxOf(entry)
         AttachCharacterTileFallback(artBox, entry);
         return artBox;
     }
-    artBox.append(El(tags.div, box.classes.icon, box.icons[entry.kind]));
+    artBox.append(El(DomTag.Div, box.classes.icon, box.icons[entry.kind]));
     AttachCharacterTileFallback(artBox, entry);
     return artBox;
 }
 
 function nameLine(entry, view)
 {
-    const line = El(tags.div, box.classes.head);
-    const name = El(tags.span, box.classes.name);
+    const line = El(DomTag.Div, box.classes.head);
+    const name = El(DomTag.Span, box.classes.name);
     name.append(Highlight(entry.name, view.query));
     line.append(
-        El(tags.span, box.classes.cost),
+        El(DomTag.Span, box.classes.cost),
         name,
     );
     return line;
@@ -79,11 +78,11 @@ function nameLine(entry, view)
 // The cost and effect line wait for the box to near the viewport; the rest shows at once.
 function infoNode(entry, view)
 {
-    const strip = El(tags.div, box.classes.info);
+    const strip = El(DomTag.Div, box.classes.info);
     strip.append(
         nameLine(entry, view),
-        El(tags.div, box.classes.details, DetailsOf(entry)),
-        El(tags.div, box.classes.effect),
+        El(DomTag.Div, box.classes.details, DetailsOf(entry)),
+        El(DomTag.Div, box.classes.effect),
     );
     return strip;
 }
