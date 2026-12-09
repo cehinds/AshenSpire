@@ -14,6 +14,7 @@ import { snapshotEnemyKnowledgeRules } from '../src/model/enemyKnowledgeRules.js
 import { fixCoreRules } from '../src/model/fixCoreMechanics.js';
 import { attributePointGains } from '../src/model/attributePointPreview.js';
 import { perceptionRollReceipt } from '../src/model/rollReceipts.js';
+import { resolveGearItem } from '../engine/kernel/gameConfig.js';
 import { readFileSync } from 'node:fs';
 import { proposalTargetRules } from '../src/model/proposalStatusRules.js';
 import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
@@ -21,6 +22,13 @@ import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
 const PROPOSAL_STATUSES = JSON.parse(
   readFileSync(new URL('../games/ashenspire/packs/base-cards/statuses.json', import.meta.url)),
 );
+const GEAR_DEFAULTS = JSON.parse(
+  readFileSync(new URL('../engine/modules/gear/defaults.json', import.meta.url)),
+);
+const GEAR_SCHEMA = JSON.parse(
+  readFileSync(new URL('../engine/modules/gear/settings.schema.json', import.meta.url)),
+);
+const GEAR_ITEM = { id: 'probe', kind: 'weapon', rarity: 'common', tags: [] };
 const VEIL_STATUS = 'base.veil';
 
 const EXPANSION_VERSION = 2;
@@ -121,4 +129,31 @@ test('the perception roll receipt labels its part with the live attribute', () =
   const receipt = perceptionRollReceipt({ roll: 7, dc: 10, wisdom: 2, dcParts: [] });
   const label = AttributeShortLabel(AttributeHeir(WISDOM));
   assert.equal(receipt.parts[0].label, label);
+});
+
+test('gear with no attribute list in its settings falls back to no retired id', () =>
+{
+  const settings = structuredClone(GEAR_DEFAULTS);
+  settings.pointValues = {};
+  settings.weights.global.bonus = {};
+  const resolved = resolveGearItem(GEAR_ITEM, settings);
+  for (const retired of RETIRED_IDS)
+  {
+    assert.ok(!(retired in resolved.points), retired);
+  }
+});
+
+test('the gear settings schema names live attribute point values only', () =>
+{
+  const named = Object.keys(GEAR_SCHEMA.properties.pointValues.properties);
+  for (const retired of RETIRED_IDS)
+  {
+    assert.ok(!named.includes(retired), retired);
+  }
+  const liveIds = Object.keys(GEAR_DEFAULTS.pointValues)
+    .filter(id => ActiveAttributeIds().includes(id));
+  for (const live of liveIds)
+  {
+    assert.ok(named.includes(live), live);
+  }
 });
