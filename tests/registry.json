@@ -2509,6 +2509,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-split-heir.test.mjs": {
+      "category": "general",
+      "$note": "A split migration moves a save's retired seats to its first target, so no points appear.",
+      "on": true,
+      "tests": {}
+    },
     "tests/authored-map.test.mjs": {
       "category": "general",
       "$note": "",

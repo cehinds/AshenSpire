@@ -104,18 +104,28 @@ function showError(panel, message)
     panel.querySelector(config.selectors.error).textContent = message ?? '';
 }
 
-async function applyPanel(panel, spec, close)
+// The section is marked closed before Apply, whose redraw then mounts fresh specs; only a panel
+// that no redraw replaced is closed here, so stale specs are never remounted.
+async function applyPanel(panel, spec, sectionId, close)
 {
     const parsed = ParseJsonText(panel.querySelector(config.selectors.text).value);
-    const message = parsed.ok
-        ? await spec.apply(parsed.value)
-        : parsed.message;
+    if (!parsed.ok)
+    {
+        showError(panel, parsed.message);
+        return;
+    }
+    openSections.delete(sectionId);
+    const message = await spec.apply(parsed.value);
     if (message)
     {
+        openSections.add(sectionId);
         showError(panel, message);
         return;
     }
-    close();
+    if (panel.isConnected)
+    {
+        close();
+    }
 }
 
 function openPanel(content, sectionId, spec, close)
@@ -125,7 +135,7 @@ function openPanel(content, sectionId, spec, close)
     BindAutoGrowTextarea(panel.querySelector(config.selectors.text), config.maxHeightPx);
     panel.querySelector(config.selectors.apply).addEventListener(
         DomEvent.Click,
-        () => applyPanel(panel, spec, close),
+        () => applyPanel(panel, spec, sectionId, close),
     );
     panel.querySelector(config.selectors.cancel).addEventListener(DomEvent.Click, close);
 }

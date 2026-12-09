@@ -4,6 +4,7 @@
 // The run door's witness (src/model/healLedger.js). `note` is a no-op unless a
 // door is open and never changes a value — this file's behaviour is unchanged.
 import { note } from './healLedger.js';
+import { MigrationHeir } from './attributeMigrationTargets.js';
 
 const plainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isText = (value) => typeof value === 'string';
@@ -142,9 +143,13 @@ function retiredNames(t) {
   return plainObject(map) ? map : {};
 }
 
+// A split mapping moves a save's seats to its first target only, so the point total never grows.
 function migrationSpecs(t) {
   const list = plainObject(t.attributeRules) ? t.attributeRules.migrations : undefined;
-  return Array.isArray(list) ? list : [];
+  if (!Array.isArray(list)) {
+    return [];
+  }
+  return list.map((spec) => (Array.isArray(spec?.to) ? { ...spec, to: MigrationHeir(spec) } : spec));
 }
 
 function combineMergedValues(values, policy, weights, defaultValue) {
