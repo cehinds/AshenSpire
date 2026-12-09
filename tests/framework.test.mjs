@@ -1051,8 +1051,9 @@ const { equipmentSurfaceReceipt } = await import('../src/model/equipmentPresenta
 const { renderCandidateComparison } = await import('../src/ui/components/equipmentReceipts.js');
 const weightHome = await import('../src/framework/weight.js');
 
-test('the bridge decides Weight Class through the framework service, with the TermRegistry word', () => {
-  const attributes = { strength: 13, dexterity: 11, constitution: 11, wisdom: 8, intelligence: 10 };
+test('the bridge decides Weight Class through the framework service, with the TermRegistry word', async () => {
+  const { AttributeHeir } = await import('../src/model/attributeCatalog.js');
+  const attributes = { [AttributeHeir('strength')]: 13, constitution: 11 };
   const weights = { mainHandWeight: 12, offHandWeight: 0, armorWeight: 8, otherCountedWeight: 0 };
   const decided = LEGACY_REG.framework.weightClass({ attributes, weights });
   const expected = weightHome.computeWeightClass({ constitution: 11, strength: 13, weights });

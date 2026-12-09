@@ -91,7 +91,11 @@
     "tests/deck-editor-in-place.test.mjs",
     "tests/tools-reachability.test.mjs",
     "tests/helpers/testFixture.mjs",
+    "tools/mg-clean.mjs",
+    "tools/mg-done.mjs",
     "tools/mg-next.mjs",
+    "tools/mg/mgClean.js",
+    "tools/mg/mgDone.js",
     "tools/mg/mgNext.js",
     "tools/mg/mgQueue.js",
     "tests/mg-tools.test.mjs"

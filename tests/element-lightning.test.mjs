@@ -16,7 +16,7 @@ import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { beginLightningHit, finishLightningHit, wearsMetal, lightningPrecisionBonus, shockContestPreview, seedElementStatuses } from '../src/engine/elementLightning.js';
 import { enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
 import { equipmentCardModel } from '../src/model/equipmentCard.js';
-import { isLightning, affinityTags, withAffinity, ownElementAmount, dampBurnStacks, shockedPenalty, carrierElement, scaleOwnElementActions } from '../src/engine/elementRules.js';
+import { lightningRules, isLightning, affinityTags, withAffinity, ownElementAmount, dampBurnStacks, shockedPenalty, carrierElement, scaleOwnElementActions } from '../src/engine/elementRules.js';
 import { legacyGearRegistries } from './helpers/legacy-gear.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
@@ -29,7 +29,7 @@ function fight({ classId = 'starseer', enemyId = 'wanderingSoldier', legacyGear 
   // The Shocked contest is the pre-W25 lightning rule, kept for fights saved without `elements` rules; the Shock status is tests/element-lightning-identity.test.mjs.
   delete combat.fixCoreRules.elements;
   const enemy = combat.enemies[0];
-  Object.assign(enemy, { hp: 500, maxHp: 500, block: 0, barrier: 0, persistentPoise: { value: 0, max: 20 }, attributes: { strength: 2, dexterity: 2, constitution: 2, wisdom: 1, intelligence: 1 }, level: 1 });
+  Object.assign(enemy, { hp: 500, maxHp: 500, block: 0, barrier: 0, persistentPoise: { value: 0, max: 20 }, attributes: Object.fromEntries(lightningRules().shockDefender.map((id) => [id, 2])), level: 1 });
   delete enemy.combatStance; delete enemy.combatCounter;
   combat.player.energy = 9; combat.player.mana = 9;
   return { combat, player: combat.player, enemy };
@@ -102,11 +102,11 @@ test('wearsMetal reads the worn equipment: the Reaver in plate wears metal, the 
   assert.equal(worn(b), false, 'starseer');
 });
 
-test('Shocked contest: d20 + stacks x (INT + WIS + rank) against Poise + STR + DEX + CON + level; success adds 1 Shocked after HP loss', () => {
+test('Shocked contest: d20 + stacks x (MND + rank) against Poise + MGT + AGI + CON + level; success adds 1 Shocked after HP loss', () => {
   const { combat, player, enemy } = fight();
   enemy.persistentPoise.value = 3;
   const preview = shockContestPreview(combat, player, enemy, SPARK);
-  assert.equal(preview.dc, 3 + 2 + 2 + 2 + 1, 'DC: poise 3 + STR 2 + DEX 2 + CON 2 + level 1');
+  assert.equal(preview.dc, 3 + 2 + 2 + 2 + 1, 'DC: poise 3 + MGT 2 + AGI 2 + CON 2 + level 1');
   assert.equal(preview.bonus, 0, 'no Shocked stacks yet: the d20 stands alone');
   pinContestDice(combat, 20);
   const hit = beginLightningHit(combat, player, enemy, SPARK);
@@ -126,7 +126,7 @@ test('Shocked contest failure: a low die leaves the target unshocked', () => {
   assert.equal(getStacks(enemy, 'shocked'), 0);
 });
 
-test('Shocked stacks multiply the caster mix: 2 stacks x (INT + WIS + rank) lifts a low die over the DC', () => {
+test('Shocked stacks multiply the caster mix: 2 stacks x (MND + rank) lifts a low die over the DC', () => {
   const { combat, player, enemy } = fight();
   enemy.statuses.shocked = { stacks: 2 };
   const preview = shockContestPreview(combat, player, enemy, SPARK);

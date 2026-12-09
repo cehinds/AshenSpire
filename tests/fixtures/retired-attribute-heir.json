@@ -1,0 +1,10 @@
+{
+  "$note": "Test names for tests/attribute-heir.test.mjs and tests/mechanics-live-attributes.test.mjs (new test files carry no literals).",
+  "names": {
+    "retiredToHeir": "every retired attribute id resolves to its authored heir",
+    "liveToSelf": "a live attribute id resolves to itself",
+    "contestsLive": "every attribute a contest or the Shocked roll sums is a live attribute",
+    "retiredBoost": "a boost authored on a retired attribute raises its heir in combat"
+  },
+  "boost": 2
+}
