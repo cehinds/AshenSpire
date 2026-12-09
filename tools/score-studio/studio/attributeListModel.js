@@ -1,6 +1,7 @@
 // The pure rules of the Attributes list: unique ids for copies, a copy of an attribute, and moving
 // one attribute to a new place. Each returns new data and never touches the Studio state.
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
+import { MoveItem } from './kit/listOrder.js';
 import {
     attributeMigrationConfig,
 } from '../../../src/content/generated/attributeMigrationConfig.js';
@@ -49,15 +50,10 @@ export function RenumberOrder(attributes)
 /** The list with the attribute at `from` moved to index `to`; unchanged when out of range. */
 export function MoveAttribute(attributes, from, to)
 {
-    const inRange = index => index >= 0 && index < attributes.length;
-    if (!inRange(from) || !inRange(to) || from === to)
-    {
-        return attributes;
-    }
-    const moved = [...attributes];
-    const [item] = moved.splice(from, 1);
-    moved.splice(to, 0, item);
-    return RenumberOrder(moved);
+    const moved = MoveItem(attributes, from, to);
+    return moved === attributes
+        ? attributes
+        : RenumberOrder(moved);
 }
 
 function copiedRule(rule, fromId, toId)

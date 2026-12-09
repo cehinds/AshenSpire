@@ -2,6 +2,9 @@
 // rule builder used across Attributes, Rewards, and other dynamic Studio systems.
 import rbConfig from './ruleBuilder.json' with { type: 'json' };
 import { CreateSearchableDropdown } from './searchableDropdown.js';
+import kitConfig from '../workspace/config/kit.json' with { type: 'json' };
+import { MoveItem } from './listOrder.js';
+import { MakeReorderable } from '../workspace/kit/reorder.js';
 import {
     DomEvent,
     DomTag,
@@ -16,6 +19,7 @@ const {
     defaults,
     flags,
     labels,
+    selectors,
 } = rbConfig;
 
 function makeElement(
@@ -548,6 +552,12 @@ export function RenderRuleBuilder({
             buildDoClause(clauseCtx),
         );
         list.append(card);
+    });
+
+    MakeReorderable(list, {
+        itemSelector: selectors.card,
+        axis: kitConfig.reorder.verticalAxis,
+        onMove: (from, to) => onChange(structuredClone(MoveItem(safeRules, from, to))),
     });
 
     const footer = makeElement(doc, DomTag.Div, classes.footer);
