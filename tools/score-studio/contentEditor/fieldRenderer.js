@@ -1,8 +1,9 @@
 import { Button, CreateElement } from './dom.js';
+import { DomAttr } from '../studio/kit/dom.js';
 
 export const NUMBER_TYPE = 'number';
 export const TEXT_TYPE = 'text';
-export const ARIA_LABEL = 'aria-label';
+export const ARIA_LABEL = DomAttr.ariaLabel;
 const NEWLINE = '\n';
 
 export class FieldRenderer

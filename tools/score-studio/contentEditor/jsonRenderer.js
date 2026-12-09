@@ -1,6 +1,7 @@
 // The renderer for any value as JSON text.
 import { El } from './dom.js';
 import { FieldRenderer } from './fieldRenderer.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 /** Any value as JSON text; only valid JSON is applied. */
 export class JsonRenderer extends FieldRenderer
@@ -10,7 +11,7 @@ export class JsonRenderer extends FieldRenderer
         const text = value === undefined
             ? ''
             : JSON.stringify(value, null, this.ui.sizes.jsonIndent);
-        const area = El('textarea', {
+        const area = El(DomTag.TextArea, {
             className: `${this.classes.control} ${this.classes.json}`,
             attributes: {
                 rows: String(this.TextRows(text)),

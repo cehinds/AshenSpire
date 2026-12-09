@@ -2,7 +2,7 @@
 import { El, TextInput } from './dom.js';
 import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
-import { InputType } from '../studio/kit/dom.js';
+import { DomTag, InputType } from '../studio/kit/dom.js';
 
 const BLANK_KEY = 'blankIs';
 
@@ -70,7 +70,7 @@ export class TextRenderer extends ScalarRenderer
             return super.Control(field, value, context);
         }
         const text = FormatFieldInput(value);
-        const area = El('textarea', {
+        const area = El(DomTag.TextArea, {
             className: this.classes.control,
             attributes: {
                 rows: String(this.TextRows(text)),
@@ -88,7 +88,7 @@ export class BooleanRenderer extends FieldRenderer
 {
     Control(field, value, context)
     {
-        const box = El('input', {
+        const box = El(DomTag.Input, {
             attributes: {
                 type: InputType.checkbox,
             },
@@ -100,7 +100,7 @@ export class BooleanRenderer extends FieldRenderer
         const shown = value ?? field.default;
         box.checked = shown === true;
         return El(
-            'label',
+            DomTag.Label,
             { className: this.classes.booleanToggle },
             [box],
         );

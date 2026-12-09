@@ -1,9 +1,9 @@
 // The renderer for name to value pairs, such as room odds.
 import { El } from './dom.js';
-import { FieldRenderer, TEXT_TYPE } from './fieldRenderer.js';
+import { FieldRenderer } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { UnusedKey } from './unusedKey.js';
-import { DomTag } from '../studio/kit/dom.js';
+import { DomTag, InputType } from '../studio/kit/dom.js';
 
 const LIST_ATTRIBUTE = 'list';
 const OBJECT_TYPE = 'object';
@@ -242,7 +242,7 @@ export class MapRenderer extends FieldRenderer
         const input = El(DomTag.Input, {
             className: `${this.classes.control} ${this.classes.key}`,
             attributes: {
-                type: TEXT_TYPE,
+                type: InputType.text,
             },
             on: {
                 change: () => onRename(input.value.trim()),

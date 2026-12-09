@@ -2,6 +2,7 @@
 // Every word, class and limit comes from balanceImpact.json.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const FORMAT_NUMBER = 'number';
 const FORMAT_RANK = 'rank';
@@ -44,7 +45,7 @@ function moreLine(hidden, config)
         return null;
     }
     const text = FillTemplate(config.text.more, { count: hidden });
-    return El('div', { className: config.classes.more, text });
+    return El(DomTag.Div, { className: config.classes.more, text });
 }
 
 function deltaOf(metric, before, after, config)
@@ -62,7 +63,7 @@ function deltaOf(metric, before, after, config)
     const direction = delta > 0
         ? config.classes.up
         : config.classes.down;
-    return El('span', { className: `${config.classes.delta} ${direction}`, text });
+    return El(DomTag.Span, { className: `${config.classes.delta} ${direction}`, text });
 }
 
 function valueCell(metric, row, config)
@@ -74,7 +75,7 @@ function valueCell(metric, row, config)
     const text = shownBefore === shownAfter
         ? FillTemplate(config.text.same, { value: shownAfter })
         : FillTemplate(config.text.change, { before: shownBefore, after: shownAfter });
-    return El('td', { className: config.classes.value }, [
+    return El(DomTag.TableCell, { className: config.classes.value }, [
         text,
         deltaOf(metric, before, after, config),
     ]);
@@ -82,9 +83,16 @@ function valueCell(metric, row, config)
 
 function tableRow(group, row, config)
 {
-    const nameCell = El('td', { className: config.classes.name, text: row.name, title: row.key });
+    const nameCell = El(
+        DomTag.TableCell,
+        {
+            className: config.classes.name,
+            text: row.name,
+            title: row.key,
+        },
+    );
     const cells = group.metrics.map((metric) => valueCell(metric, row, config));
-    return El('tr', {}, [
+    return El(DomTag.TableRow, {}, [
         nameCell,
         ...cells,
     ]);
@@ -96,20 +104,20 @@ function headRow(group, config)
     const cells = [
         config.text.nameColumn,
         ...labels,
-    ].map((label) => El('th', { text: label }));
-    return El('tr', {}, cells);
+    ].map((label) => El(DomTag.TableHeaderCell, { text: label }));
+    return El(DomTag.TableRow, {}, cells);
 }
 
 function groupBlock(group, config)
 {
     const shown = group.changed.slice(0, config.maxRows);
     const rows = shown.map((row) => tableRow(group, row, config));
-    const table = El('table', { className: config.classes.table }, [
-        El('thead', {}, [headRow(group, config)]),
-        El('tbody', {}, rows),
+    const table = El(DomTag.Table, { className: config.classes.table }, [
+        El(DomTag.TableHead, {}, [headRow(group, config)]),
+        El(DomTag.TableBody, {}, rows),
     ]);
-    return El('div', { className: config.classes.group }, [
-        El('div', { className: config.classes.groupTitle, text: group.label }),
+    return El(DomTag.Div, { className: config.classes.group }, [
+        El(DomTag.Div, { className: config.classes.groupTitle, text: group.label }),
         table,
         moreLine(group.changed.length - shown.length, config),
     ]);
@@ -123,7 +131,7 @@ function crossingLine(crossing, config)
         from: FormatMetric(crossing.metric, crossing.from, config),
         to: FormatMetric(crossing.metric, crossing.to, config),
     });
-    return El('div', { className: config.classes.crossing, text });
+    return El(DomTag.Div, { className: config.classes.crossing, text });
 }
 
 function crossingsBlock(crossings, config)
@@ -133,8 +141,8 @@ function crossingsBlock(crossings, config)
         return null;
     }
     const shown = crossings.slice(0, config.maxCrossings);
-    return El('div', { className: config.classes.crossings }, [
-        El('div', { className: config.classes.groupTitle, text: config.text.crossingsTitle }),
+    return El(DomTag.Div, { className: config.classes.crossings }, [
+        El(DomTag.Div, { className: config.classes.groupTitle, text: config.text.crossingsTitle }),
         ...shown.map((crossing) => crossingLine(crossing, config)),
         moreLine(crossings.length - shown.length, config),
     ]);

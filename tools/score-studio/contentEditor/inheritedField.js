@@ -3,7 +3,7 @@
 import { El } from './dom.js';
 import { RenderField } from './fieldRenderers.js';
 import { InheritedFieldState } from './inheritedValue.js';
-import { InputType } from '../studio/kit/dom.js';
+import { DomTag, InputType } from '../studio/kit/dom.js';
 
 const CONTROL_SELECTOR = 'input, select, textarea, button';
 
@@ -21,7 +21,7 @@ function lockControls(control)
 
 function overrideBox(ui, own, onOverride)
 {
-    const checkbox = El('input', {
+    const checkbox = El(DomTag.Input, {
         attributes: { type: InputType.checkbox },
         on: {
             change: () => onOverride(checkbox.checked),
@@ -29,9 +29,9 @@ function overrideBox(ui, own, onOverride)
     });
     checkbox.checked = own;
     const { override, overrideTitle } = ui.text.templates;
-    return El('label', { className: ui.classes.override, title: overrideTitle }, [
+    return El(DomTag.Label, { className: ui.classes.override, title: overrideTitle }, [
         checkbox,
-        El('span', { text: override }),
+        El(DomTag.Span, { text: override }),
     ]);
 }
 
@@ -57,7 +57,7 @@ export function RenderInheritedField({
         {
             lockControls(control);
         }
-        return El('div', { className: ui.classes.inheritCell }, [
+        return El(DomTag.Div, { className: ui.classes.inheritCell }, [
             control,
             overrideBox(ui, state.own, onOverride),
         ]);
