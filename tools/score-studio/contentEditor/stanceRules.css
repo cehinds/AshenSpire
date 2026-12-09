@@ -108,5 +108,6 @@ body.studio-body .sr-dialog textarea.ct-wrap-area[data-ct-field="name"] { resize
 .ct-type-text { font-size: 11px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cg-cell .sr-name { flex: 1 1 auto; width: 100%; }
 .cg-cell .ct-id-pill { max-width: none; flex: 0 1 auto; }
-.cg-cell .ct-domain-pill { flex: none; }
+.cg-cell .ct-domain-pill { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-root { min-width: 0; max-width: 100%; }
 .cg-cell .sr-meta { text-align: left; }

@@ -11,6 +11,7 @@ import {
     ClampWidth,
     DefaultHidden,
     DefaultWidths,
+    DroppedColumns,
     DistinctValues,
     IsFiltered,
     NewViewState,
@@ -62,7 +63,7 @@ export class ColumnGrid
         id,
         columns,
         valueOf,
-        narrow = null,
+        dropOrder = [],
         maxHeight = null,
         onRowsChange = null,
         storage = globalThis.localStorage,
@@ -72,15 +73,13 @@ export class ColumnGrid
         this.id = id;
         this.columns = columns.map(withDefaults);
         this.valueOf = valueOf;
-        this.narrow = narrow;
+        this.dropOrder = dropOrder;
+        this.autoDropped = [];
         this.maxHeight = maxHeight;
         this.onRowsChange = onRowsChange;
         this.storage = storage;
         this.view = NewViewState();
         this.loadSaved();
-        const media = narrow && globalThis.matchMedia?.(narrow.query);
-        media?.addEventListener(DomEvent.Change, () => this.Relayout());
-        this.media = media;
     }
 
     loadSaved()
@@ -90,23 +89,76 @@ export class ColumnGrid
             ...DefaultWidths(this.columns),
             ...saved?.widths,
         };
+        const defaults = DefaultWidths(this.columns);
+        this.userWidths = Object.fromEntries(Object.entries(saved?.widths ?? {})
+            .filter(([key, width]) => width !== defaults[key]));
         this.hidden = saved?.hidden ?? DefaultHidden(this.columns);
     }
 
     save()
     {
         WriteSavedGrid(this.storage, StorageKey(config.storageKeyName), this.id, {
-            widths: this.widths,
+            widths: this.userWidths,
             hidden: this.hidden,
         });
     }
 
     Shown()
     {
-        const narrowHidden = this.media?.matches
-            ? this.narrow.hide
-            : [];
-        return VisibleColumns(this.columns, this.hidden, narrowHidden);
+        const visible = VisibleColumns(this.columns, this.hidden);
+        return VisibleColumns(visible, this.autoDropped);
+    }
+
+    weightOf(column)
+    {
+        return column.weight ?? config.defaultWeight;
+    }
+
+    isFlexible(column)
+    {
+        return !column.fixed && this.weightOf(column) > 0;
+    }
+
+    // The smallest a column may be: its fixed width, or the width the user set, or its minimum.
+    minimumOf(column)
+    {
+        if (!this.isFlexible(column))
+        {
+            return this.widths[column.key];
+        }
+        return this.userWidths[column.key] ?? column.min;
+    }
+
+    // Drops the low-priority columns that do not fit the container, brings them back as it grows.
+    FitToWidth(available)
+    {
+        const visible = VisibleColumns(this.columns, this.hidden);
+        const dropped = DroppedColumns({
+            columns: visible,
+            minimumOf: (column) => this.minimumOf(column),
+            available,
+            dropOrder: this.dropOrder,
+        });
+        if (dropped.join() === this.autoDropped.join())
+        {
+            return;
+        }
+        this.autoDropped = dropped;
+        this.Relayout();
+    }
+
+    watchWidth(scroll)
+    {
+        this.observer?.disconnect();
+        if (!globalThis.ResizeObserver)
+        {
+            return;
+        }
+        this.observer = new ResizeObserver((entries) =>
+        {
+            this.FitToWidth(entries[entries.length - 1].contentRect.width);
+        });
+        this.observer.observe(scroll);
     }
 
     Rows(rows)
@@ -137,13 +189,16 @@ export class ColumnGrid
             const reference = FillTemplate(syntax.varReference, {
                 name: widthVarName(column.key),
             });
-            return column.grow
-                ? FillTemplate(syntax.growTrack, { width: reference })
+            return this.isFlexible(column)
+                ? FillTemplate(syntax.weightTrack, {
+                    width: reference,
+                    weight: this.weightOf(column),
+                })
                 : reference;
         };
         const free = shown.filter((column) => !column.pinned).map(widthOf);
         const pinned = shown.filter((column) => column.pinned).map(widthOf);
-        const gap = shown.some((column) => column.grow)
+        const gap = shown.some((column) => this.isFlexible(column))
             ? syntax.emptyTrack
             : syntax.spacerTrack;
         return [...free, gap, ...pinned].join(syntax.trackSeparator);
@@ -154,7 +209,7 @@ export class ColumnGrid
         let total = 0;
         for (const column of shown)
         {
-            const width = this.widths[column.key];
+            const width = this.minimumOf(column);
             total += width;
             gridNode.style.setProperty(widthVarName(column.key), asPixels(width));
         }
@@ -201,6 +256,7 @@ export class ColumnGrid
             scroll.style.setProperty(config.maxHeightVar, this.maxHeight);
         }
         scroll.append(this.gridNode);
+        this.watchWidth(scroll);
         return scroll;
     }
 
@@ -280,7 +336,7 @@ export class ColumnGrid
         handle.setPointerCapture(event.pointerId);
         handle.classList.add(classes.dragging);
         const startX = event.clientX;
-        const startWidth = this.widths[column.key];
+        const startWidth = handle.parentElement.getBoundingClientRect().width;
         const move = (moveEvent) =>
         {
             this.SetWidth(column, startWidth + moveEvent.clientX - startX);
@@ -300,6 +356,7 @@ export class ColumnGrid
     SetWidth(column, width)
     {
         this.widths[column.key] = ClampWidth(width, column, config.maxWidth);
+        this.userWidths[column.key] = this.widths[column.key];
         this.applyVars(this.gridNode, this.shown);
     }
 

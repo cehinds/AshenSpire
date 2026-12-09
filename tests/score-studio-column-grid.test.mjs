@@ -14,6 +14,7 @@ import {
     SortDirection,
     TogglePickedList,
     AllCheckState,
+    DroppedColumns,
     WriteSavedGrid,
 } from '../tools/score-studio/studio/workspace/kit/columnGridModel.js';
 
@@ -141,4 +142,24 @@ test('the (All) box follows single value changes: all, mixed after one unticked,
     const state = NewViewState();
     state.picked.type = picked;
     assert.deepEqual(names(state), rows.map((row) => row.name));
+});
+
+test('columns drop in the configured order until the minimums fit, and return as it widens', () =>
+{
+    const sized = [
+        { key: 'name', min: 100 },
+        { key: 'type', min: 50 },
+        { key: 'status', min: 70 },
+    ];
+    const dropOrder = ['type', 'status'];
+    const dropFor = (available) => DroppedColumns({
+        columns: sized,
+        minimumOf: (column) => column.min,
+        available,
+        dropOrder,
+    });
+    assert.deepEqual(dropFor(220), []);
+    assert.deepEqual(dropFor(200), ['type']);
+    assert.deepEqual(dropFor(120), ['type', 'status']);
+    assert.deepEqual(dropFor(50), ['type', 'status']);
 });

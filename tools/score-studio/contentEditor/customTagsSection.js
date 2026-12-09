@@ -256,11 +256,11 @@ export class CustomTagsSection extends ContentSection
     {
         if (!this.grid)
         {
-            const { columns, narrow, id, maxHeight } = this.tagsConfig.grid;
+            const { columns, dropOrder, id, maxHeight } = this.tagsConfig.grid;
             this.grid = new ColumnGrid({
                 id,
                 columns,
-                narrow,
+                dropOrder,
                 maxHeight,
                 valueOf: (entry, key) => this.CellValue(entry, key),
                 onRowsChange: rows => this.SyncSelection(rows),
@@ -517,7 +517,10 @@ export class CustomTagsSection extends ContentSection
         {
             add(this.tagClasses.badge, this.words.badgeStance);
         }
-        return El(DomTag.Span, { className: this.tagClasses.badges }, badges);
+        return El(DomTag.Span, {
+            className: this.tagClasses.badges,
+            title: this.StatusValues(entry).join(this.words.rowMetaSeparator),
+        }, badges);
     }
 
     ActionButtons(entry, catalog)
@@ -611,6 +614,7 @@ export class CustomTagsSection extends ContentSection
             domain: () => El(DomTag.Span, {
                 className: this.tagClasses.domainPill,
                 text: entry.domain,
+                title: entry.domain,
             }),
             status: () => this.StatusBadges(entry),
             meta: () => El(DomTag.Span, {

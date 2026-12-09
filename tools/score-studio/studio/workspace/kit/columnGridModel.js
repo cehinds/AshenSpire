@@ -165,6 +165,32 @@ export function VisibleColumns(columns, hidden, narrowHidden = [])
     });
 }
 
+/**
+ * The keys of columns to leave out so the rest fit `available` pixels: the ones named in
+ * `dropOrder` go first-to-last until the minimums fit; the others always stay.
+ */
+export function DroppedColumns({
+    columns,
+    minimumOf,
+    available,
+    dropOrder,
+})
+{
+    let total = columns.reduce((sum, column) => sum + minimumOf(column), NONE);
+    const dropped = [];
+    for (const key of dropOrder)
+    {
+        const column = columns.find((candidate) => candidate.key === key);
+        if (total <= available || !column)
+        {
+            continue;
+        }
+        total -= minimumOf(column);
+        dropped.push(key);
+    }
+    return dropped;
+}
+
 /** Column keys hidden before the user has chosen. */
 export function DefaultHidden(columns)
 {

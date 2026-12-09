@@ -316,19 +316,12 @@
     "typeText": "ct-type-text"
   },
   "grid": {
-    "$note": "The Master tags table: its id for remembered widths, where an id splits into type and rest, which columns drop away on a narrow pane, and every column (width and minimum in px; filter is values or text; pinned columns sit at the far right).",
+    "$note": "The Master tags table: its id for remembered widths, where an id splits into type and rest, which columns drop away (in this order) when the pane is too narrow, each column's share of free width (weight, 0 = its width), and every column (width and minimum in px; filter is values or text; pinned columns sit at the far right).",
     "id": "masterTags",
     "idSeparators": ":.",
     "selectKey": "select",
     "maxHeight": "none",
-    "narrow": {
-      "query": "(max-width: 600px)",
-      "hide": [
-        "type",
-        "id",
-        "meta"
-      ]
-    },
+    "dropOrder": ["meta", "id", "type", "status"],
     "columns": [
       {
         "key": "select",
@@ -349,7 +342,7 @@
       {
         "key": "name",
         "label": "Name",
-        "grow": true,
+        "weight": 4,
         "width": 210,
         "min": 80,
         "filter": "text"
@@ -357,6 +350,7 @@
       {
         "key": "type",
         "label": "Type",
+        "weight": 1,
         "width": 88,
         "min": 50,
         "filter": "values"
@@ -364,6 +358,7 @@
       {
         "key": "id",
         "label": "Id",
+        "weight": 2,
         "width": 170,
         "min": 60,
         "filter": "text"
@@ -371,6 +366,7 @@
       {
         "key": "domain",
         "label": "Domain",
+        "weight": 1,
         "width": 110,
         "min": 60,
         "filter": "values"
@@ -378,6 +374,7 @@
       {
         "key": "status",
         "label": "Status",
+        "weight": 0,
         "width": 100,
         "min": 70,
         "filter": "values"
