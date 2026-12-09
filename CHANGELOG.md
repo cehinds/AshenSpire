@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
-- **Score Studio reads every DOM name from one kit** ([#3399](https://github.com/cehinds/AshenSpire/pull/3399), `0.7.5.656`). Tag, event, input-type and attribute names come from the Studio kit, and 34 per-module tag tables are gone. Nothing looks different.
+- **Score Studio reads every DOM name from one kit** ([#3399](https://github.com/cehinds/AshenSpire/pull/3399), `0.7.5.658`). Tag, event, input-type and attribute names come from the Studio kit, and 34 per-module tag tables are gone. Nothing looks different.
 - **Literal ratchet now guards tools, tests and every PR into dev** ([#3398](https://github.com/cehinds/AshenSpire/pull/3398), `0.7.5.656`). A core `literalRatchet` suite caps each Studio, game, tool and test file's literal count, and a new file may hold none.
 
 ## 2026-12-08
