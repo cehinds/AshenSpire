@@ -350,7 +350,9 @@
         "remove": "remove",
         "add": "add",
         "edit": "edit",
-        "copy": "copy"
+        "copy": "copy",
+        "groupMenu": "group-menu",
+        "headMenu": "head-menu"
       },
       "buttonVariant": "sys-formula-btn",
       "newRow": {
@@ -366,7 +368,9 @@
         "add": "[data-action=add]",
         "pickerHost": ".sys-formula-picker",
         "pill": "[data-action=edit]",
-        "copy": "[data-action=copy]"
+        "copy": "[data-action=copy]",
+        "groupMenu": "[data-action=group-menu]",
+        "headMenu": "[data-action=head-menu]"
       },
       "addTermTextKey": "attributes.formulas.view.addTerm",
       "scopeKeyJoin": ":",
@@ -492,7 +496,18 @@
         "columns": "--sys-formula-cols",
         "columnsNarrow": "--sys-formula-cols-narrow"
       },
-      "classJoin": " "
+      "classJoin": " ",
+      "menuText": {
+        "$note": "Words (attributes.formulas.view.<name>) of the list's two menus: the header menu (column checks, expand and collapse all, reset) and each group's menu.",
+        "glyph": "menuGlyph",
+        "tip": "menuTip",
+        "columnsHead": "menuColumns",
+        "expandAll": "menuExpandAll",
+        "collapseAll": "menuCollapseAll",
+        "resetColumns": "menuResetColumns",
+        "collapseOthers": "menuCollapseOthers",
+        "expandGroups": "menuExpandGroups"
+      }
     },
     "calcControls": {
       "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row.",

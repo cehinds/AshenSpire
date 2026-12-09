@@ -28,6 +28,11 @@ import {
     WriteStoredJson,
 } from './studioEnv.js';
 import { StorageKey } from './kit/storage.js';
+import {
+    BuildGroupMenu,
+    BuildHeaderMenu,
+} from './attributeFormulaMenus.js';
+import { OpenDeployPopover } from './deployPopover.js';
 import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
@@ -73,6 +78,7 @@ let pendingFocus = null;
 let activePicker = null;
 let outsideBound = false;
 let columnPrefs = null;
+let lastRender = null;
 
 function viewText(name, tokens)
 {
@@ -94,6 +100,17 @@ function isGroupOpen(scope, group)
     return remembered ?? group.open;
 }
 
+function menuButtonHtml(action)
+{
+    return ButtonHtml({
+        className: CLS.menuButton,
+        variant: VIEW.buttonVariant,
+        label: viewText(VIEW.menuText.glyph),
+        title: viewText(VIEW.menuText.tip),
+        data: { [DATA.action]: action },
+    });
+}
+
 function groupSummaryHtml(label, count)
 {
     return [
@@ -103,6 +120,7 @@ function groupSummaryHtml(label, count)
             inline: true,
             className: CLS.groupCount,
         }),
+        menuButtonHtml(ACTIONS.groupMenu),
     ];
 }
 
@@ -166,6 +184,31 @@ export function BindGroupToggles(host)
     {
         section.addEventListener(DomEvent.Toggle, rememberToggle);
     });
+    host.querySelectorAll(SELECTORS.groupMenu).forEach(button =>
+    {
+        button.addEventListener(DomEvent.Click, event => openGroupMenu(event, button, host));
+    });
+}
+
+function setGroupsOpen(host, isOpen, keep = null)
+{
+    host.querySelectorAll(SELECTORS.group).forEach(section =>
+    {
+        section.open = section === keep
+            ? section.open
+            : isOpen;
+    });
+}
+
+function openGroupMenu(event, button, host)
+{
+    event.preventDefault();
+    event.stopPropagation();
+    const section = button.closest(SELECTORS.group);
+    OpenDeployPopover(button, () => BuildGroupMenu({
+        onCollapseOthers: () => setGroupsOpen(host, false, section),
+        onExpandAll: () => setGroupsOpen(host, true),
+    }), { alignRight: true });
 }
 
 function termLabel(key, context)
@@ -394,7 +437,13 @@ function headHtml()
     }));
     return DivHtml({
         className: [CLS.row, CLS.head].join(VIEW.classJoin),
-        content: [...cells, SpanHtml({ className: CLS.spacer })],
+        content: [
+            ...cells,
+            SpanHtml({
+                className: CLS.spacer,
+                content: menuButtonHtml(ACTIONS.headMenu),
+            }),
+        ],
     });
 }
 
@@ -770,6 +819,32 @@ function copiedRows(sourceId, targetIds, context)
     ]));
 }
 
+function bindHeadMenu(host)
+{
+    const button = host.querySelector(SELECTORS.headMenu);
+    button.addEventListener(DomEvent.Click, () => OpenDeployPopover(button, () => BuildHeaderMenu({
+        columns: VIEW.columns,
+        isShown: column => !columnPrefs.hidden.includes(column.id),
+        onToggle: column =>
+        {
+            columnPrefs = WithColumnToggled({
+                prefs: columnPrefs,
+                column,
+            });
+            saveColumnPrefs();
+            RenderFormulaGroups(lastRender);
+        },
+        onExpandAll: () => setGroupsOpen(host, true),
+        onCollapseAll: () => setGroupsOpen(host, false),
+        onReset: () =>
+        {
+            columnPrefs = EmptyColumnPrefs();
+            saveColumnPrefs();
+            RenderFormulaGroups(lastRender);
+        },
+    }), { alignRight: true }));
+}
+
 function loadColumnPrefs()
 {
     const stored = ReadStoredJson(StorageKey(VIEW.storageKey), EmptyColumnPrefs());
@@ -835,6 +910,14 @@ export function RenderFormulaGroups({
 })
 {
     dismissPicker(false);
+    lastRender = {
+        host,
+        rules,
+        attributes,
+        ruleIds,
+        defaultWeight,
+        onEdit,
+    };
     const termKeys = FormulaTermKeys({
         attributeIds: attributes.map(attribute => attribute.id),
         perLevelKey: KEYS.perLevel,
@@ -886,6 +969,7 @@ export function RenderFormulaGroups({
         guideHeight: () => host.getBoundingClientRect().height,
     });
     BindGroupToggles(host);
+    bindHeadMenu(host);
     bindRowEvents(host, context);
     applyPendingFocus(host);
 }

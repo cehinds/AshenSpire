@@ -1295,3 +1295,26 @@ body.studio-body .sys-stepper-range {
         flex-basis: 0;
     }
 }
+
+/* Menu buttons: on a group's row they show on hover; the header's stays faintly visible */
+body.studio-body .sys-formula-menu {
+    margin-left: auto;
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted, #9aa4b2);
+    cursor: pointer;
+    visibility: hidden;
+}
+
+body.studio-body .sys-formula-group > summary:hover .sys-formula-menu,
+body.studio-body .sys-formula-menu:focus-visible,
+body.studio-body .sys-formula-head .sys-formula-menu {
+    visibility: visible;
+}
+
+body.studio-body .sys-formula-spacer {
+    display: flex;
+    justify-content: flex-end;
+}

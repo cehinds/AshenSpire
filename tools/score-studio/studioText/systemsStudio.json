@@ -168,7 +168,15 @@
         "colTerms": "Terms",
         "colRound": "Round",
         "colFormula": "Formula",
-        "colActions": ""
+        "colActions": "",
+        "menuGlyph": "⋮",
+        "menuTip": "Menu",
+        "menuColumns": "Columns",
+        "menuExpandAll": "Expand all groups",
+        "menuCollapseAll": "Collapse all groups",
+        "menuResetColumns": "Reset columns",
+        "menuCollapseOthers": "Collapse others",
+        "menuExpandGroups": "Expand all"
       }
     },
     "triggerEvents": {
