@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { LaunchStudio, Pause } from './helpers/studio-playtest-driver.mjs';
 import { Settings } from '../tools/workspace-dev/shared.mjs';
+import everywhere from './fixtures/rules-search-browser.json' with { type: 'json' };
 
 const STUDIO_PAGE = '/tools/score-studio/index.html';
 const VIEWPORT = { width: 1280, height: 800 };
@@ -84,6 +85,16 @@ try
     await Pause(200);
     assert.equal(await menu.isVisible(), true, 'caret opens full section list');
     assert.ok(await menu.locator('.ce-combo-item').count() >= 15, 'caret shows all sections');
+
+    // A word that lives only in rule text is found from any section and jumps there on pick.
+    await input.click();
+    await input.fill(everywhere.query);
+    await menu.locator(everywhere.groupHeadSelector, { hasText: everywhere.headText }).waitFor();
+    const hits = menu.locator(everywhere.metaSelector, { hasText: everywhere.sectionLabel });
+    assert.ok(await hits.count() > 0, everywhere.messages.listed);
+    await hits.first().click();
+    await Pause(everywhere.settleMs);
+    assert.equal(await input.inputValue(), everywhere.sectionLabel, everywhere.messages.jumped);
 
     assert.deepEqual(pageErrors, [], `unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`PASS Game Rules searchable dropdown: ${allCount} sections, live filter & keyboard pick verified.`);

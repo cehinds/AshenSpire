@@ -223,6 +223,9 @@
     "codeLabel": "Code",
     "noTokens": "no tokens"
   },
+  "revealScroll": {
+    "block": "nearest"
+  },
   "classes": {
     "list": "ce-wording-list",
     "group": "ce-entry ce-wording-group",
