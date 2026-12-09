@@ -50,10 +50,21 @@ export function LoadSave(storage, slotKey)
         return migrated;
     }
 
-    storage.Set(
-        `${slotKey}${BACKUP_SUFFIX}`,
-        original,
-    );
+    if (!migrated.changed)
+    {
+        return migrated;
+    }
+
+    const backupKey = `${slotKey}${BACKUP_SUFFIX}`;
+
+    if (!storage.Get(backupKey))
+    {
+        storage.Set(
+            backupKey,
+            original,
+        );
+    }
+
     storage.Set(
         slotKey,
         migrated.save,
@@ -65,7 +76,8 @@ export function LoadSave(storage, slotKey)
 
 ### Steps
 
-1. Schema + loader + migration runner + tests.
+1. Schema + loader + migration runner + tests. `runMigrations` returns `changed: false` when the save
+   is already current. Test two loads in a row: the second writes nothing and the v1 backup survives.
 2. `migrate-1-2.js` for AshenSpire: read `src/engine/save.js` (1,515 lines) for the v1 shape; map it with `ToV2` (MG-F1.2).
 3. Test with every save in `tests/fixtures/saves/`: load → migrate → play 1 fight headless → hash stable.
 4. With `save.format = v2`, writes are v2 and the v1 backup is kept for one release.

@@ -302,7 +302,7 @@ If a slice turns out bigger than one session, the session stops at its last gree
 | 2. Build | ~ 55% | Do the slice: tests first, smallest change, behind its switch. Commit when green. |
 | 3. Verify | ~ 15% | Run the targeted tests (`node --test <module>`), the guards and the parity run for this switch. Full suite runs in CI, not in the session. |
 | 4. Clean | ~ 10% | Run `node tools/mg-clean.mjs` and apply the safe items. Lower one ratchet by at least 1 in a file you already touched. |
-| 5. Hand off | ≤ 10% | Run `node tools/mg-done.mjs <slice> --evidence …`; overwrite `NOW.md`; commit. |
+| 5. Hand off | ≤ 10% | Overwrite `NOW.md`, then run `node tools/mg-done.mjs <slice> --evidence …` (it refuses a stale `NOW.md`); commit. |
 
 **Stop rule:** at about 80% of the session budget, stop at the last green commit, skip to step 5, and write what's left as the next slice. Work in progress is safe to leave because it sits behind a switch that defaults to legacy.
 

@@ -69,12 +69,12 @@ engine/runtime/stateHash.js      HashState(state) → sha256 of canonical JSON
 export function WritePath(state, path, value)
 {
     const keys = path.split('.');
-    const nextState = { ...state };
+    const nextState = copyContainer(state);
     let cursor = nextState;
 
     for (const key of keys.slice(0, -1))
     {
-        cursor[key] = { ...cursor[key] };
+        cursor[key] = copyContainer(cursor[key]);
         cursor = cursor[key];
     }
 
@@ -82,15 +82,28 @@ export function WritePath(state, path, value)
 
     return nextState;
 }
+
+/**
+ * Returns a shallow copy that keeps arrays as arrays.
+ * @param {object|Array|undefined} container Object or array on the path.
+ * @returns {object|Array} The copy.
+ */
+function copyContainer(container)
+{
+    return Array.isArray(container)
+        ? [...container]
+        : { ...container };
+}
 ```
 
-(The function copies only the objects along the path. The input is never mutated.)
+(The function copies only the objects and arrays along the path. The input is never mutated.)
 
 ### Steps
 
 1. Write the schema. Validate it against the example above in a test.
 2. Write `statePaths.js` + tests: read missing path → `undefined`; write never mutates the input
-   (check with `Object.freeze` deep-frozen input); untouched branches stay the same objects (`===`).
+   (check with `Object.freeze` deep-frozen input); untouched branches stay the same objects (`===`);
+   writing `globals.zones.hand.0` keeps `hand` an array.
 3. Write `stateHash.js` (canonical JSON: sorted keys, no whitespace) + tests: key order doesn't
    change the hash.
 4. Write `stateV2.js`: fills missing top-level fields; fills component defaults passed in.

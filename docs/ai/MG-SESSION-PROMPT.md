@@ -34,8 +34,9 @@ Follow CLAUDE.md (model routing, worktrees, merge pipeline), CONTRIBUTING.md and
    - Follow the CLAUDE.md worktree/branch cleanup rule.
 
 5. HAND OFF (≤10%)
-   - Run: node tools/mg-done.mjs <slice> --evidence "<test/command/hash>"
    - Overwrite NOW.md (≤40 lines) using the template in docs/ai/MG-SESSION-PROMPT.md.
+     Do this first: mg-done refuses a NOW.md older than the last commit.
+   - Run: node tools/mg-done.mjs <slice> --evidence "<test/command/hash>"
    - Commit and push. When the story or a "one PR" step is green, open the PR into dev with its
      CHANGELOG receipt, merge it on green and promote dev to review (CLAUDE.md).
 
