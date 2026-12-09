@@ -49,12 +49,6 @@
     "negative": "neg",
     "zero": "zero"
   },
-  "tags": {
-    "row": "div",
-    "span": "span",
-    "button": "button"
-  },
-  "buttonType": "button",
   "selectedAttribute": "selected",
   "defaults": {
     "rarity": "common",
