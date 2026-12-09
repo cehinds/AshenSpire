@@ -1,3 +1,4 @@
+import { DomEvent } from './studio/kit/dom.js';
 // A small confirmation modal for deck changes; the answer is true only for the confirm button.
 const DIALOG_CLASS = 'studio-modal';
 const NOTE_CLASS = 'studio-muted';
@@ -6,7 +7,6 @@ const BUTTON_CLASS = 's-btn';
 const PRIMARY_CLASS = 's-btn s-btn-primary';
 const CONFIRM_VALUE = 'confirm';
 const CANCEL_VALUE = 'cancel';
-const CLOSE_EVENT = 'close';
 const FORM_METHOD = 'dialog';
 
 function renderButton(documentRef, value, text, className)
@@ -45,7 +45,7 @@ export function ConfirmDeckChange(documentRef, texts)
         const dialog = documentRef.createElement('dialog');
         dialog.className = DIALOG_CLASS;
         dialog.append(renderForm(documentRef, texts));
-        dialog.addEventListener(CLOSE_EVENT, () =>
+        dialog.addEventListener(DomEvent.Close, () =>
         {
             const confirmed = dialog.returnValue === CONFIRM_VALUE;
             dialog.remove();

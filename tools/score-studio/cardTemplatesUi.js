@@ -16,6 +16,12 @@ import {
     MissingArtLayerIds,
 } from './cardTemplates.js';
 import { StudioText } from './studioText.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+    DomAttr,
+} from './studio/kit/dom.js';
 
 const BLANK_CHOICE = 'blank';
 const DEFAULT_COST = 0;
@@ -28,13 +34,6 @@ const FIRST_INDEX = 0;
 const LAST_INDEX = -1;
 const MISSING_INDEX = -1;
 const REST_OF_WORD_START = 1;
-
-const EVENT_CLICK = 'click';
-const EVENT_SUBMIT = 'submit';
-const EVENT_CLOSE = 'close';
-const EVENT_KEYDOWN = 'keydown';
-const EVENT_CHANGE = 'change';
-const EVENT_CANCEL = 'cancel';
 
 const MODE_LIST = 'list';
 const MODE_RENAME = 'rename';
@@ -56,18 +55,7 @@ const LIST_KEYS = Object.freeze([
 const STEP_BACK = -1;
 const STEP_FORWARD = 1;
 
-const TAG_DIALOG = 'dialog';
-const TAG_BUTTON = 'button';
-const TAG_DIV = 'div';
-const TAG_FORM = 'form';
-const TAG_H3 = 'h3';
-const TAG_INPUT = 'input';
-const TAG_LABEL = 'label';
-const TAG_P = 'p';
-const TAG_SPAN = 'span';
-const BUTTON_TYPE = 'button';
 const SUBMIT_TYPE = 'submit';
-const FILE_TYPE = 'file';
 const ROLE_ALERT = 'alert';
 const AUTOCOMPLETE_OFF = 'off';
 const SPELLCHECK_OFF = 'false';
@@ -108,8 +96,6 @@ const ID_REPLACE_TITLE = 'card-template-replace-title';
 const ID_PICKER_TITLE = 'card-template-picker-title';
 const ID_MANAGER_TITLE = 'card-template-manager-title';
 
-const ATTR_LABELLED_BY = 'aria-labelledby';
-const ATTR_ARIA_LABEL = 'aria-label';
 const DATA_CANCEL = 'data-template-cancel';
 const DATA_ERROR = 'data-template-error';
 const DATA_SOURCE = 'data-template-source';
@@ -244,9 +230,9 @@ function voidElementHtml(tag, attributes)
 function buttonHtml(attributes, label)
 {
     return elementHtml(
-        TAG_BUTTON,
+        DomTag.Button,
         {
-            type: BUTTON_TYPE,
+            type: InputType.button,
             ...attributes,
         },
         label,
@@ -272,7 +258,7 @@ function submitButtonHtml(label)
 function actionsHtml(...buttons)
 {
     return elementHtml(
-        TAG_DIV,
+        DomTag.Div,
         { class: CLASS_ACTIONS },
         buttons.join(NO_SEPARATOR),
     );
@@ -280,7 +266,7 @@ function actionsHtml(...buttons)
 
 function errorHtml()
 {
-    return elementHtml(TAG_P, {
+    return elementHtml(DomTag.Paragraph, {
         class: CLASS_ERROR,
         role: ROLE_ALERT,
         [DATA_ERROR]: true,
@@ -294,7 +280,7 @@ function titleHtml(
 )
 {
     return elementHtml(
-        TAG_H3,
+        DomTag.Heading3,
         {
             id,
             ...extraAttributes,
@@ -305,7 +291,7 @@ function titleHtml(
 
 function nameFormHtml()
 {
-    const nameInput = voidElementHtml(TAG_INPUT, {
+    const nameInput = voidElementHtml(DomTag.Input, {
         name: NAME_INPUT_NAME,
         maxlength: TEMPLATE_NAME_LIMIT,
         autocomplete: AUTOCOMPLETE_OFF,
@@ -313,16 +299,16 @@ function nameFormHtml()
     });
     const nameLabel = StudioText('cardTemplates.saveDialog.nameLabel');
     return elementHtml(
-        TAG_FORM,
+        DomTag.Form,
         { [DATA_NAME_FORM]: true },
         [
             titleHtml(ID_SAVE_TITLE, StudioText('cardTemplates.saveDialog.title')),
-            elementHtml(TAG_P, {
+            elementHtml(DomTag.Paragraph, {
                 class: CLASS_MUTED,
                 [DATA_SOURCE]: true,
             }),
             elementHtml(
-                TAG_LABEL,
+                DomTag.Label,
                 { class: CLASS_FIELD },
                 nameLabel + nameInput,
             ),
@@ -338,7 +324,7 @@ function nameFormHtml()
 function replaceFormHtml()
 {
     return elementHtml(
-        TAG_FORM,
+        DomTag.Form,
         {
             [DATA_REPLACE_FORM]: true,
             hidden: true,
@@ -350,7 +336,7 @@ function replaceFormHtml()
                 { [DATA_REPLACE_TITLE]: true },
             ),
             elementHtml(
-                TAG_P,
+                DomTag.Paragraph,
                 { class: CLASS_MUTED },
                 StudioText('cardTemplates.saveDialog.replaceNote'),
             ),
@@ -371,7 +357,7 @@ function pickerDialogHtml()
 {
     return [
         titleHtml(ID_PICKER_TITLE, StudioText('cardTemplates.picker.title')),
-        elementHtml(TAG_DIV, {
+        elementHtml(DomTag.Div, {
             class: CLASS_CHOICES,
             [DATA_CHOICES]: true,
         }),
@@ -382,8 +368,8 @@ function pickerDialogHtml()
 function managerActionsHtml()
 {
     return actionsHtml(
-        voidElementHtml(TAG_INPUT, {
-            type: FILE_TYPE,
+        voidElementHtml(DomTag.Input, {
+            type: InputType.file,
             accept: IMPORT_ACCEPT,
             hidden: true,
             [DATA_IMPORT_INPUT]: true,
@@ -407,7 +393,7 @@ function managerDialogHtml()
 {
     return [
         titleHtml(ID_MANAGER_TITLE, StudioText('cardTemplates.manager.title')),
-        elementHtml(TAG_DIV, {
+        elementHtml(DomTag.Div, {
             class: CLASS_LIST,
             [DATA_LIST]: true,
         }),
@@ -419,7 +405,7 @@ function managerDialogHtml()
 function groupLabelHtml(type)
 {
     return elementHtml(
-        TAG_DIV,
+        DomTag.Div,
         { class: CLASS_GROUP_LABEL },
         escapeHtml(typeLabel(type)),
     );
@@ -429,7 +415,7 @@ function layersGoneHtml(missing)
 {
     return missing.length
         ? elementHtml(
-            TAG_SPAN,
+            DomTag.Span,
             { class: CLASS_NOTE },
             StudioText('cardTemplates.details.layersGone'),
         )
@@ -439,7 +425,7 @@ function layersGoneHtml(missing)
 function emptyListHtml(text)
 {
     return elementHtml(
-        TAG_P,
+        DomTag.Paragraph,
         { class: CLASS_EMPTY_LIST },
         text,
     );
@@ -458,7 +444,7 @@ function templateChoiceHtml(template, layers)
 {
     const missing = MissingArtLayerIds(template, layers);
     const name = elementHtml(
-        TAG_SPAN,
+        DomTag.Span,
         { class: CLASS_NAME },
         escapeHtml(template.name),
     );
@@ -516,12 +502,12 @@ function rowCancelHtml()
 
 function renameRowHtml(template)
 {
-    const input = voidElementHtml(TAG_INPUT, {
+    const input = voidElementHtml(DomTag.Input, {
         class: CLASS_RENAME_INPUT,
         [DATA_RENAME_INPUT]: true,
         maxlength: TEMPLATE_NAME_LIMIT,
         value: template.name,
-        [ATTR_ARIA_LABEL]: StudioText('cardTemplates.manager.renameInputLabel', {
+        [DomAttr.ariaLabel]: StudioText('cardTemplates.manager.renameInputLabel', {
             name: template.name,
         }),
         autocomplete: AUTOCOMPLETE_OFF,
@@ -532,7 +518,7 @@ function renameRowHtml(template)
         class: CLASS_ROW_SAVE,
     }, StudioText('cardTemplates.actions.save'));
     return elementHtml(
-        TAG_FORM,
+        DomTag.Form,
         {
             class: CLASS_ROW,
             [DATA_ROW_ID]: template.id,
@@ -552,12 +538,12 @@ function deleteRowHtml(template)
         [DATA_ROW_ACTION]: ACTION_DELETE,
     }, StudioText('cardTemplates.actions.delete'));
     const promptHtml = elementHtml(
-        TAG_SPAN,
+        DomTag.Span,
         { class: CLASS_ROW_PROMPT },
         prompt,
     );
     return elementHtml(
-        TAG_DIV,
+        DomTag.Div,
         {
             class: CLASS_ROW,
             [DATA_ROW_ID]: template.id,
@@ -575,7 +561,7 @@ function rowActionHtml(
     return buttonHtml({
         class: CLASS_ROW_ACTION,
         [DATA_ROW_ACTION]: action,
-        [ATTR_ARIA_LABEL]: ariaLabel,
+        [DomAttr.ariaLabel]: ariaLabel,
     }, label);
 }
 
@@ -583,7 +569,7 @@ function listRowHtml(template, layers)
 {
     const missing = MissingArtLayerIds(template, layers);
     const name = elementHtml(
-        TAG_SPAN,
+        DomTag.Span,
         {
             class: CLASS_NAME,
             title: templateDetails(template, missing),
@@ -591,7 +577,7 @@ function listRowHtml(template, layers)
         escapeHtml(template.name),
     );
     return elementHtml(
-        TAG_DIV,
+        DomTag.Div,
         {
             class: CLASS_ROW,
             [DATA_ROW_ID]: template.id,
@@ -658,9 +644,9 @@ function makeDialog(
     html,
 )
 {
-    const dialog = document.createElement(TAG_DIALOG);
+    const dialog = document.createElement(DomTag.Dialog);
     dialog.className = classList(CLASS_DIALOG, className);
-    dialog.setAttribute(ATTR_LABELLED_BY, titleId);
+    dialog.setAttribute(DomAttr.ariaLabelledBy, titleId);
     dialog.innerHTML = html;
     document.body.append(dialog);
     return dialog;
@@ -697,7 +683,7 @@ function arrowTarget(
 // Up and Down move between the buttons of a list; Home and End jump to its ends.
 function wireArrowKeys(container, selector)
 {
-    container.addEventListener(EVENT_KEYDOWN, event =>
+    container.addEventListener(DomEvent.KeyDown, event =>
     {
         if (!LIST_KEYS.includes(event.key))
         {
@@ -721,12 +707,12 @@ function wireArrowKeys(container, selector)
 
 function onClick(element, handler)
 {
-    element.addEventListener(EVENT_CLICK, handler);
+    element.addEventListener(DomEvent.Click, handler);
 }
 
 function onSubmit(form, handler)
 {
-    form.addEventListener(EVENT_SUBMIT, event =>
+    form.addEventListener(DomEvent.Submit, event =>
     {
         event.preventDefault();
         handler();
@@ -951,7 +937,7 @@ class SaveTemplateDialog extends TemplateDialog
             : ID_SAVE_TITLE;
         this.dialog.querySelector(SELECTOR_NAME_FORM).hidden = replacing;
         this.dialog.querySelector(SELECTOR_REPLACE_FORM).hidden = !replacing;
-        this.dialog.setAttribute(ATTR_LABELLED_BY, titleId);
+        this.dialog.setAttribute(DomAttr.ariaLabelledBy, titleId);
         if (!replacing)
         {
             return;
@@ -1072,7 +1058,7 @@ class TemplatePicker extends TemplateListDialog
             this.choose(event.target.closest(SELECTOR_CHOICE));
         });
         wireArrowKeys(choices, SELECTOR_CHOICE);
-        this.dialog.addEventListener(EVENT_CLOSE, () => this.restoreFocus());
+        this.dialog.addEventListener(DomEvent.Close, () => this.restoreFocus());
     }
 
     // Escape or Cancel: nothing is made, and focus goes back to Add card.
@@ -1167,7 +1153,7 @@ class TemplateManager extends TemplateListDialog
         });
         onSubmit(list, () => this.submitRename());
         // Escape leaves a rename or a delete question first; only then does it close the dialog.
-        this.dialog.addEventListener(EVENT_CANCEL, event =>
+        this.dialog.addEventListener(DomEvent.Cancel, event =>
         {
             if (this.mode === MODE_LIST)
             {
@@ -1185,7 +1171,7 @@ class TemplateManager extends TemplateListDialog
         {
             importInput.click();
         });
-        importInput.addEventListener(EVENT_CHANGE, async () =>
+        importInput.addEventListener(DomEvent.Change, async () =>
         {
             const file = importInput.files?.[FIRST_INDEX];
             importInput.value = '';

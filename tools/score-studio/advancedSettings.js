@@ -31,6 +31,7 @@ import {
     ResolvedFeatures,
     SetFeatureEnabled,
 } from './studio/features/featureRegistry.js';
+import { DomEvent } from './studio/kit/dom.js';
 
 const CssClass = Object.freeze(
     {
@@ -47,8 +48,6 @@ const FEATURE_SETTINGS = featureTable.settings;
 const FOCUS_ATTRIBUTE = 'autofocus';
 const DIALOG_FORM_METHOD = 'dialog';
 const FIELD_ID_PREFIX = 'advanced-';
-const EVENT_INPUT = 'input';
-const EVENT_CHANGE = 'change';
 
 function pageControl(row)
 {
@@ -73,10 +72,10 @@ function toggleRow(row)
     box.id = `${FIELD_ID_PREFIX}${row.id}`;
     box.checked = Boolean(control?.checked);
     box.disabled = !control;
-    box.addEventListener(EVENT_CHANGE, () =>
+    box.addEventListener(DomEvent.Change, () =>
     {
         control.checked = box.checked;
-        control.dispatchEvent(new Event(EVENT_CHANGE, { bubbles: true }));
+        control.dispatchEvent(new Event(DomEvent.Change, { bubbles: true }));
     });
     return createRow(row, [box]);
 }
@@ -96,10 +95,10 @@ function textRow(row)
     input.className = CssClass.input;
     input.spellcheck = false;
     input.value = control?.value ?? '';
-    input.addEventListener(EVENT_INPUT, () =>
+    input.addEventListener(DomEvent.Input, () =>
     {
         control.value = input.value;
-        control.dispatchEvent(new Event(EVENT_INPUT, { bubbles: true }));
+        control.dispatchEvent(new Event(DomEvent.Input, { bubbles: true }));
     });
     const button = CreateButton(
         StudioText(row.buttonKey),
@@ -149,7 +148,7 @@ function featureRow(row, feature, state)
     box.id = `${FIELD_ID_PREFIX}${FEATURE_SETTINGS.idInfix}${feature.id}`;
     box.checked = described.isOn;
     box.disabled = reason !== '';
-    box.addEventListener(EVENT_CHANGE, () => SetFeatureEnabled(feature.id, box.checked));
+    box.addEventListener(DomEvent.Change, () => SetFeatureEnabled(feature.id, box.checked));
     const line = createRow({
         ...row,
         labelKey: feature.settingsTitleKey ?? feature.titleKey ?? feature.viewTitleKey,
