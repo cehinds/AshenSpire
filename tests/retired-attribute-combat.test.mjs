@@ -8,6 +8,7 @@ import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../s
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { ApplyElementReceipt } from '../src/engine/elementIdentity.js';
+import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -125,4 +126,19 @@ test('frost chill grows with the mind heir of Intelligence', () =>
 {
   const raised = { [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE * 5 };
   assert.ok(frostChill(raised) > frostChill({}));
+});
+
+function handSize(attributes)
+{
+  const { combat } = liveFight();
+  combat.gameProfile = structuredClone(combat.gameProfile);
+  delete combat.gameProfile.modules.cards.handAttribute;
+  combat.attributes = attributes;
+  return profileHandSize(combat);
+}
+
+test('hand size without a configured attribute follows the heir of Intelligence', () =>
+{
+  const raised = { [AttributeHeir(RETIRED_MIND_ID, registries)]: RAISED_VALUE };
+  assert.ok(handSize(raised) > handSize({}));
 });
