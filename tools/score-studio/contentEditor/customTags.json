@@ -98,6 +98,15 @@
     "iconNone": "(auto from member tags)",
     "membersTitle": "Member tags",
     "membersTip": "Tags this tag stands for. Add one from the list, or type an id.",
+    "autoName": "Auto",
+    "autoNameTip": "Suggest a name from this tag's members, effects and category. Press again for another.",
+    "autoBlurbTip": "Suggest a description from this tag's content. Press again for another.",
+    "historyBack": "Previous value, {position} of {count} (Alt+Left)",
+    "historyForward": "Next value, {position} of {count} (Alt+Right)",
+    "saving": "Saving…",
+    "saved": "Saved ✓",
+    "saveFailed": "Could not save: {reason}",
+    "savedToast": "Tag ‘{name}’ saved",
     "addShort": "+ Add",
     "addTypedGlyph": "+",
     "addTypedTip": "Add the typed tag id",
@@ -128,6 +137,53 @@
     "resetConfirm": "Reset",
     "errorEmptyId": "Enter a tag id.",
     "errorDuplicateId": "Another custom tag already uses \"{id}\"."
+  },
+  "auto": {
+    "$note": "Auto name and description for the tag dialog: templates over the tag's own words, the pool of extra words, glyphs, classes and the description box's rows.",
+    "listSeparator": ", ",
+    "maxTries": 40,
+    "pool": ["Ember", "Veil", "Anchor", "Surge", "Ward", "Thorn", "Echo", "Tide", "Cinder", "Gale", "Rune", "Shade"],
+    "nameTemplates": [
+      "{member1} {member2}",
+      "{effect} {category}",
+      "{member1} {effect}",
+      "{word} {member1}",
+      "{word} {effect}",
+      "{category} {word}",
+      "{word} {word2}"
+    ],
+    "blurbTemplates": [
+      "Groups {members}.",
+      "Gives {effects} when a card carries this tag.",
+      "Reacts to {trigger}.",
+      "A {category} tag.",
+      "A {category} tag made of {word}."
+    ],
+    "nameRows": {
+      "min": 1,
+      "max": 3
+    },
+    "blurbRows": {
+      "min": 1,
+      "max": 6
+    },
+    "glyphs": {
+      "auto": "✨",
+      "back": "‹",
+      "forward": "›"
+    },
+    "classes": {
+      "autoButtons": "ct-auto-buttons",
+      "autoButton": "s-btn s-btn-sm ct-auto-btn",
+      "stepButton": "s-btn s-btn-sm ct-step-btn"
+    }
+  },
+  "save": {
+    "$note": "How long the Saved state shows before the dialog closes, and the classes of the Save button states.",
+    "successMs": 900,
+    "dropWhenEmpty": ["triggers", "blurb"],
+    "busyClass": "is-busy",
+    "successClass": "is-success"
   },
   "block": {
     "$note": "The foldable sections of the tag dialog: title template, caret glyphs and classes.",
@@ -185,7 +241,10 @@
     "dialogActions": "sr-dialog-actions",
     "field": "sr-field",
     "dialogHead": "ct-dialog-head",
+    "wrapArea": "ct-wrap-area",
     "pairRow": "ct-pair-row",
+    "stackField": "ct-stack-field",
+    "stackHead": "ct-stack-head",
     "pairField": "ct-pair-field",
     "pairCaption": "ct-pair-caption",
     "fieldLabel": "sr-field-label",

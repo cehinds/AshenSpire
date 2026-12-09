@@ -13,7 +13,11 @@ import {
     CombatEffectsEditor,
     RelatedTagsEditor,
 } from './stanceEntryEditors.js';
+import { AutoField } from './autoField.js';
+import { CandidateSource, TagTokens } from './autoCandidates.js';
 import { CollapsibleBlock } from './collapsibleBlock.js';
+import { AutosizeTextarea } from '../studio/workspace/kit/autosize.js';
+import { WorkspaceToast } from '../studio/workspace/kit/toast.js';
 import { Button, El } from './dom.js';
 import {
     DomTag,
@@ -38,13 +42,18 @@ function slugOf(name)
 
 export class CustomTagsDialogs
 {
-    constructor({ settings, onChange })
+    constructor({
+        settings,
+        onChange,
+        onSaved,
+    })
     {
         this.settings = settings;
         this.text = settings.text;
         this.classes = settings.classes;
         this.editor = settings.editor;
         this.onChange = onChange;
+        this.onSaved = onSaved;
     }
 
     Open(children)
@@ -174,39 +183,67 @@ export class CustomTagsDialogs
         const headerFields = [
             this.TitleRow(title, controls),
             this.PairRow(controls),
-            this.Field(this.text.nameLabel, controls.nameInput),
-            this.Field(this.text.idLabel, controls.idInput),
-            this.Field(this.text.blurbLabel, controls.blurbInput),
+            this.StackedField(this.text.nameLabel, controls.nameInput, this.AutoTools('name', controls, draft)),
+            this.StackedField(this.text.idLabel, controls.idInput),
+            this.StackedField(this.text.blurbLabel, controls.blurbInput, this.AutoTools('blurb', controls, draft)),
             this.MembersBlock(draft),
             this.EffectsBlock(draft),
             this.TriggersBlock(draft),
             problem,
         ];
         const dialog = this.Open(headerFields);
-        const onConfirm = () => this.SaveEditedTag({
-            dialog,
-            draft,
-            controls,
-            existingIds,
-            originalId: isNew ? null : entry.id,
-            problem,
-            onSave,
-        });
+        const saveButton = Button(
+            this.text.save,
+            this.classes.primaryButton,
+            () => this.SaveEditedTag({
+                dialog,
+                draft,
+                controls,
+                existingIds,
+                originalId: isNew ? null : entry.id,
+                problem,
+                onSave,
+                saveButton,
+            }),
+        );
         dialog.append(this.Actions([
             Button(
                 this.text.cancel,
                 this.classes.button,
                 () => dialog.close(),
             ),
-            Button(
-                this.text.save,
-                this.classes.primaryButton,
-                onConfirm,
-            ),
+            saveButton,
         ]));
     }
 
-    SaveEditedTag({
+    // What onSave receives: the draft with the editor-only list folded back into `members`.
+    PayloadOf(draft)
+    {
+        const payload = {
+            ...draft,
+            members: [...(draft.relatedTags ?? [])],
+        };
+        delete payload.relatedTags;
+        for (const key of this.settings.save.dropWhenEmpty)
+        {
+            if (!payload[key]?.length)
+            {
+                delete payload[key];
+            }
+        }
+        return payload;
+    }
+
+    ShowSaveState(button, label, stateClass)
+    {
+        const { busyClass, successClass } = this.settings.save;
+        button.textContent = label;
+        button.disabled = stateClass === busyClass;
+        button.classList.toggle(busyClass, stateClass === busyClass);
+        button.classList.toggle(successClass, stateClass === successClass);
+    }
+
+    async SaveEditedTag({
         dialog,
         draft,
         controls,
@@ -214,8 +251,11 @@ export class CustomTagsDialogs
         originalId,
         problem,
         onSave,
+        saveButton,
     })
     {
+        const { busyClass, successClass, successMs } = this.settings.save;
+        problem.textContent = '';
         const error = this.ValidateAndCommit({
             draft,
             controls,
@@ -227,22 +267,111 @@ export class CustomTagsDialogs
             problem.textContent = error;
             return;
         }
-        draft.members = Array.isArray(draft.relatedTags)
-            ? [...draft.relatedTags]
-            : [];
-        delete draft.relatedTags;
-        const triggerList = draft.triggers ?? [];
-        if (!triggerList.length)
+        const payload = this.PayloadOf(draft);
+        this.ShowSaveState(saveButton, this.text.saving, busyClass);
+        try
         {
-            delete draft.triggers;
+            onSave(payload);
         }
-        if (!draft.blurb)
+        catch (failure)
         {
-            delete draft.blurb;
+            this.ShowSaveState(saveButton, this.text.save, '');
+            problem.textContent = FillTemplate(this.text.saveFailed, { reason: failure.message });
+            return;
         }
+        this.ShowSaveState(saveButton, this.text.saved, successClass);
+        await new Promise((resolve) => setTimeout(resolve, successMs));
         dialog.close();
-        onSave(draft);
         this.onChange();
+        WorkspaceToast(FillTemplate(this.text.savedToast, { name: payload.name }), null);
+        this.onSaved?.(payload);
+    }
+
+    // A box that starts one line tall, wraps long text and grows up to the configured rows.
+    WrapArea(fieldKey, placeholder, value, rows, singleLine = false)
+    {
+        const area = El(DomTag.TextArea, {
+            className: `${this.classes.control} ${this.classes.wrapArea}`,
+            attributes: {
+                placeholder,
+                rows: String(rows.min),
+                'data-ct-field': fieldKey,
+            },
+        });
+        area.value = value || '';
+        AutosizeTextarea(area, {
+            minRows: rows.min,
+            maxRows: rows.max,
+        });
+        if (singleLine)
+        {
+            area.addEventListener(DomEvent.KeyDown, (event) =>
+            {
+                if (event.key === 'Enter')
+                {
+                    event.preventDefault();
+                }
+            });
+        }
+        return area;
+    }
+
+    // A caption line (label left, tools right) over a full-width field.
+    StackedField(label, control, tools = null)
+    {
+        return El(
+            DomTag.Div,
+            { className: this.classes.stackField },
+            [
+                El(DomTag.Div, { className: this.classes.stackHead }, [
+                    El(DomTag.Span, {
+                        className: this.classes.pairCaption,
+                        text: label,
+                    }),
+                    tools,
+                ]),
+                control,
+            ],
+        );
+    }
+
+    // The Auto button and history arrows; Auto reads the draft as it is now.
+    AutoTools(kind, controls, draft)
+    {
+        const { auto } = this.settings;
+        const isName = kind === 'name';
+        const source = new CandidateSource({
+            templates: isName
+                ? auto.nameTemplates
+                : auto.blurbTemplates,
+            maxTries: auto.maxTries,
+            tokensAt: (roll) => TagTokens({
+                draft,
+                category: controls.prefixSelect?.value ?? this.settings.idPrefix,
+                settings: auto,
+                roll,
+                seedId: draft.id || controls.idInput.value,
+            }),
+        });
+        const control = isName
+            ? controls.nameInput
+            : controls.blurbInput;
+        const tip = isName
+            ? this.text.autoNameTip
+            : this.text.autoBlurbTip;
+        return AutoField({
+            control,
+            next: () => source.Next(),
+            settings: {
+                classes: auto.classes,
+                glyphs: auto.glyphs,
+                words: {
+                    auto: tip,
+                    back: this.text.historyBack,
+                    forward: this.text.historyForward,
+                },
+            },
+        });
     }
 
     TextInput(
@@ -291,10 +420,12 @@ export class CustomTagsDialogs
         const prefixSelect = isNew
             ? this.PrefixSelect()
             : null;
-        const nameInput = this.TextInput(
+        const nameInput = this.WrapArea(
             'name',
             this.text.namePlaceholder,
             draft.name,
+            this.settings.auto.nameRows,
+            true,
         );
         const idInput = this.TextInput(
             'id',
@@ -302,10 +433,11 @@ export class CustomTagsDialogs
             draft.id,
             { readOnly: isBuiltIn },
         );
-        const blurbInput = this.TextInput(
+        const blurbInput = this.WrapArea(
             'blurb',
             this.text.blurbPlaceholder,
             draft.blurb,
+            this.settings.auto.blurbRows,
         );
         const updateSlug = () =>
         {

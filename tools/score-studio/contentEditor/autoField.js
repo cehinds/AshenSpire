@@ -1,0 +1,82 @@
+// The Auto button and back / forward arrows of a field, over its value history. The arrows
+// show once the field holds two values; Alt+Left and Alt+Right step while it has focus.
+import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { Button, El } from './dom.js';
+import { FieldHistory } from './autoFieldHistory.js';
+import { DomEvent, DomTag } from '../studio/kit/dom.js';
+
+const ARIA_LABEL = 'aria-label';
+const KEY_BACK = 'ArrowLeft';
+const KEY_FORWARD = 'ArrowRight';
+
+function iconButton(className, glyph, tip, onClick)
+{
+    const button = Button(glyph, className, onClick, tip);
+    button.setAttribute(ARIA_LABEL, tip);
+    return button;
+}
+
+/**
+ * Wires `control` (an input or textarea) and returns the buttons to place beside its label.
+ * `next()` gives the value an Auto press writes; `settings` holds classes, glyphs and words.
+ */
+export function AutoField({
+    control,
+    next,
+    settings,
+    onValue,
+})
+{
+    const { classes, glyphs, words } = settings;
+    const history = new FieldHistory(control.value);
+    const show = (value) =>
+    {
+        control.value = value;
+        control.dispatchEvent(new Event(DomEvent.Input, { bubbles: true }));
+        onValue?.(value);
+        sync();
+    };
+    const back = iconButton(classes.stepButton, glyphs.back, words.back, () => show(history.Back()));
+    const forward = iconButton(
+        classes.stepButton,
+        glyphs.forward,
+        words.forward,
+        () => show(history.Forward()),
+    );
+    const sync = () =>
+    {
+        back.hidden = !history.canStep;
+        forward.hidden = !history.canStep;
+        back.disabled = !history.canBack;
+        forward.disabled = !history.canForward;
+        const position = {
+            position: history.index + 1,
+            count: history.count,
+        };
+        back.title = FillTemplate(words.back, position);
+        forward.title = FillTemplate(words.forward, position);
+    };
+    const auto = iconButton(classes.autoButton, glyphs.auto, words.auto, () =>
+    {
+        history.Push(next());
+        show(history.value);
+    });
+    control.addEventListener(DomEvent.Change, () =>
+    {
+        history.Push(control.value);
+        sync();
+    });
+    control.addEventListener(DomEvent.KeyDown, (event) =>
+    {
+        if (!event.altKey || ![KEY_BACK, KEY_FORWARD].includes(event.key))
+        {
+            return;
+        }
+        event.preventDefault();
+        show(event.key === KEY_BACK
+            ? history.Back()
+            : history.Forward());
+    });
+    sync();
+    return El(DomTag.Span, { className: classes.autoButtons }, [back, auto, forward]);
+}

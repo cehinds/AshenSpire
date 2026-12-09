@@ -69,6 +69,7 @@ export class CustomTagsSection extends ContentSection
         this.dialogs = new CustomTagsDialogs({
             settings: this.tagsConfig,
             onChange: () => this.NotifyChanged(),
+            onSaved: (tag) => this.RevealSavedTag(tag.id),
         });
         this.SyncRuntime();
         return loaded;
@@ -209,6 +210,21 @@ export class CustomTagsSection extends ContentSection
         this.RenderForm();
         this.FlashTagRow(tagId);
         return true;
+    }
+
+    // The saved tag's row scrolls into view and flashes; a filter that hides it is cleared.
+    RevealSavedTag(tagId)
+    {
+        const { rowSelector } = this.tagsConfig.reveal;
+        const hidden = !this.panes?.form?.querySelector(FillTemplate(rowSelector, { id: tagId }));
+        if (hidden)
+        {
+            this.searchText = tagId;
+            this.statusFilter = ALL_VALUE;
+            this.domainFilter = ALL_VALUE;
+            this.RenderForm();
+        }
+        this.FlashTagRow(tagId);
     }
 
     FlashTagRow(tagId)

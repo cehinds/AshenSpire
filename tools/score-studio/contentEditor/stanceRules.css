@@ -78,3 +78,16 @@
 .ct-block-body { padding: 2px 0 4px 18px; }
 .ct-block-body[hidden] { display: none; }
 .ct-add-row .s-btn { flex: none; }
+.ct-stack-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; }
+.ct-stack-head { display: flex; align-items: center; justify-content: space-between; min-height: 16px; }
+.ct-stack-field > input, .ct-stack-field > textarea { width: 100%; box-sizing: border-box; }
+.ct-auto-buttons { display: inline-flex; align-items: center; }
+.sr-dialog .ct-auto-btn, .sr-dialog .ct-step-btn { border: 0; background: none; padding: 0; width: 12px; height: 16px; line-height: 16px; font-size: 12px; cursor: pointer; opacity: 0.6; }
+.sr-dialog .ct-auto-btn { width: 20px; }
+.sr-dialog .ct-auto-btn:hover, .sr-dialog .ct-step-btn:hover { opacity: 1; background: color-mix(in srgb, var(--st-accent, #6ea8fe) 20%, transparent); border-radius: 3px; }
+.sr-dialog .ct-step-btn[hidden] { display: none; }
+.sr-dialog .ct-step-btn:disabled { opacity: 0.25; cursor: default; background: none; }
+body.studio-body .sr-dialog textarea.ct-wrap-area { min-height: 0; resize: vertical; line-height: 1.4; font: inherit; overflow-x: hidden; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ct-block-body .ct-add-row { flex-wrap: nowrap; }
+.sr-dialog .s-btn.is-busy { opacity: 0.7; cursor: progress; }
+.sr-dialog .s-btn.is-success { border-color: var(--st-good, #6c6); color: var(--st-good, #8c8); }
