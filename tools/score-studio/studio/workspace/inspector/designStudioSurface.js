@@ -15,7 +15,12 @@ import { ArtLayersChanged, EditedCards, RedoLast, UndoLast } from '../../history
 import { SaveStudioFiles } from '../../menuBuilder.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { state as studioState } from '../../studioState.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { CloseMenu, OpenMenuAnchor, ShowMenu } from '../kit/menu.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -76,9 +81,9 @@ import { ToastWithUndo } from './inspectorUi.js';
 import { StudioEdits } from './studioEdits.js';
 import { ArtRows } from './studioViewModel.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { modal: artModal, inputTypes } = art;
+const { modal: artModal } = art;
 const {
     canvas: canvasCfg,
     classes: artClasses,
@@ -135,8 +140,8 @@ function joinClasses(...parts)
 
 function makeButton(className, label, title = '')
 {
-    const btn = El(tags.button, className, label);
-    btn.type = inputTypes.button;
+    const btn = El(DomTag.Button, className, label);
+    btn.type = InputType.button;
     if (title)
     {
         btn.title = title;
@@ -249,7 +254,7 @@ function openEntityPicker(anchor, isItems, currentEntity)
 
 function buildSampleCardsStrip(activeCardId)
 {
-    const strip = El(tags.div, classes.sampleStrip);
+    const strip = El(DomTag.Div, classes.sampleStrip);
     const wanted = viewTable.previewCardIds
         .map((id) => studioState.cards.find((card) => card.id === id))
         .filter(Boolean);
@@ -257,7 +262,7 @@ function buildSampleCardsStrip(activeCardId)
     const cards = [...wanted, ...spares].slice(defaults.zero, defaults.samplePreviewCount);
     for (const card of cards)
     {
-        const slot = El(tags.div, classes.sampleCard);
+        const slot = El(DomTag.Div, classes.sampleCard);
         slot.classList.toggle(classes.sampleCardActive, card.id === activeCardId);
         RenderCardWithLayers(card, slot);
         slot.addEventListener(DomEvent.Click, () =>
@@ -303,15 +308,15 @@ export function MountDesignStudio(host, options = {})
     }
 
     const shell = El(
-        tags.div,
+        DomTag.Div,
         isModal
             ? classes.shell
             : joinClasses(classes.shell, classes.embedded),
     );
 
-    const header = El(tags.div, joinClasses(artModal.headerClass, classes.header));
-    const headerLeft = El(tags.div, classes.entityNav);
-    const targetSwitch = El(tags.div, classes.targetSwitch);
+    const header = El(DomTag.Div, joinClasses(artModal.headerClass, classes.header));
+    const headerLeft = El(DomTag.Div, classes.entityNav);
+    const targetSwitch = El(DomTag.Div, classes.targetSwitch);
     const cardsTargetBtn = makeButton(classes.targetBtn, StudioText(Keys.cardsTarget));
     const itemsTargetBtn = makeButton(classes.targetBtn, StudioText(Keys.itemsTarget));
     targetSwitch.append(cardsTargetBtn, itemsTargetBtn);
@@ -321,7 +326,7 @@ export function MountDesignStudio(host, options = {})
     const nextBtn = makeButton(inspector.classes.toolButton, glyphs.next, StudioText(Keys.nextTip));
     headerLeft.append(targetSwitch, prevBtn, entityBtn, nextBtn);
 
-    const headActions = El(tags.div, artClasses.headerActions);
+    const headActions = El(DomTag.Div, artClasses.headerActions);
     const undoBtn = makeButton(
         inspector.classes.toolButton,
         [artGlyphs.undo, StudioText(ArtKeys.undo)].join(units.space),
@@ -384,10 +389,10 @@ export function MountDesignStudio(host, options = {})
     }
     header.append(headerLeft, headActions);
 
-    const body = El(tags.div, artModal.bodyClass);
-    const previewCol = El(tags.div, artModal.previewColClass);
-    const sampleStripHost = El(tags.div, '');
-    const previewActions = El(tags.div, artModal.previewActionsClass);
+    const body = El(DomTag.Div, artModal.bodyClass);
+    const previewCol = El(DomTag.Div, artModal.previewColClass);
+    const sampleStripHost = El(DomTag.Div, '');
+    const previewActions = El(DomTag.Div, artModal.previewActionsClass);
     const sampleToggleBtn = makeButton(
         inspector.classes.toolButton,
         StudioText(Keys.iconRailSampleToggle),
@@ -397,11 +402,11 @@ export function MountDesignStudio(host, options = {})
     const resetAllBtn = makeButton(inspector.classes.toolButton, StudioText(ArtKeys.resetAll));
     previewActions.append(sampleToggleBtn, resetLayerBtn, resetAllBtn);
 
-    const layersCol = El(tags.div, artModal.layersColClass);
-    const layersList = El(tags.div, artModal.layersListClass);
+    const layersCol = El(DomTag.Div, artModal.layersColClass);
+    const layersList = El(DomTag.Div, artModal.layersListClass);
     layersCol.append(layersList);
 
-    const editorCol = El(tags.div, artModal.editorColClass);
+    const editorCol = El(DomTag.Div, artModal.editorColClass);
 
     let compact = false;
     let narrow = false;
@@ -617,9 +622,9 @@ export function MountDesignStudio(host, options = {})
         },
     });
 
-    const splitter = El(tags.div, artClasses.splitter);
+    const splitter = El(DomTag.Div, artClasses.splitter);
     splitter.title = StudioText(ArtKeys.resizeTip);
-    splitter.addEventListener(kit.events.pointerDown, (event) =>
+    splitter.addEventListener(DomEvent.PointerDown, (event) =>
     {
         event.preventDefault();
         splitter.classList.add(artClasses.splitterDragging);
@@ -639,12 +644,12 @@ export function MountDesignStudio(host, options = {})
         function onUp()
         {
             splitter.classList.remove(artClasses.splitterDragging);
-            window.removeEventListener(kit.events.pointerMove, onMove);
-            window.removeEventListener(kit.events.pointerUp, onUp);
+            window.removeEventListener(DomEvent.PointerMove, onMove);
+            window.removeEventListener(DomEvent.PointerUp, onUp);
         }
 
-        window.addEventListener(kit.events.pointerMove, onMove);
-        window.addEventListener(kit.events.pointerUp, onUp);
+        window.addEventListener(DomEvent.PointerMove, onMove);
+        window.addEventListener(DomEvent.PointerUp, onUp);
     });
 
     previewCol.append(canvas.node, sampleStripHost, previewActions);
@@ -731,8 +736,14 @@ export function MountDesignStudio(host, options = {})
         cardsTargetBtn.classList.toggle(classes.targetActive, !isItems);
         itemsTargetBtn.classList.toggle(classes.targetActive, isItems);
         entityBtn.replaceChildren(
-            El(tags.span, classes.inlineAssetLabel, entity ? (entity.name || entity.id) : StudioText(ArtKeys.none)),
-            El(tags.span, inspector.classes.caret, glyphs.dropdown),
+            El(
+                DomTag.Span,
+                classes.inlineAssetLabel,
+                entity
+                    ? (entity.name || entity.id)
+                    : StudioText(ArtKeys.none),
+            ),
+            El(DomTag.Span, inspector.classes.caret, glyphs.dropdown),
         );
         const canUndo = studioState.undoStack.length > defaults.zero || iconCtrl.CanUndo();
         const canRedo = studioState.redoStack.length > defaults.zero || iconCtrl.CanRedo();
@@ -814,7 +825,7 @@ export function MountDesignStudio(host, options = {})
             const msg = overlayRows.length
                 ? StudioText(Keys.noMatchingOverlays)
                 : StudioText(Keys.noOverlays);
-            nodes.push(El(tags.div, inspector.classes.muted, msg));
+            nodes.push(El(DomTag.Div, inspector.classes.muted, msg));
             return nodes;
         }
         const actions = {
@@ -1074,7 +1085,7 @@ export function MountDesignStudio(host, options = {})
 
     function buildEditorTabs(rows, isItems, showAssetsTab)
     {
-        const bar = El(tags.div, artClasses.tabBar);
+        const bar = El(DomTag.Div, artClasses.tabBar);
         const overlayRows = rows.filter((row) => row.isOverlay);
         const matchingCount = overlayRows.filter((row) => row.matchesActive).length;
         const tabSpecs = [];
@@ -1169,7 +1180,7 @@ export function MountDesignStudio(host, options = {})
             });
             if (spec.paneId)
             {
-                const tearBtn = El(tags.span, artClasses.tabUndockBtn, artGlyphs.undock);
+                const tearBtn = El(DomTag.Span, artClasses.tabUndockBtn, artGlyphs.undock);
                 tearBtn.title = StudioText(ArtKeys.undockTip);
                 tearBtn.addEventListener(DomEvent.Click, (event) =>
                 {
@@ -1264,7 +1275,7 @@ export function MountDesignStudio(host, options = {})
         {
             if (compact)
             {
-                const inlineOverlayList = El(tags.div, classes.inlineOverlayList);
+                const inlineOverlayList = El(DomTag.Div, classes.inlineOverlayList);
                 inlineOverlayList.append(...buildOverlaySectionNodes(entity, isItems, overlayRows));
                 editorCol.append(inlineOverlayList);
             }
