@@ -132,14 +132,12 @@
         "hostAttr": "mig-to-host",
         "hostKey": "migToHost",
         "hostSelector": "[data-mig-to-host]",
-        "textKey": "migrationWizard.targetPicker"
+        "textKey": "migrationWizard.targetPicker",
+        "behavior": { "allowCreate": true }
       }
     },
     "nameInputSelector": "[data-mig-label]",
     "shortInputSelector": "[data-mig-short]",
-    "newTargetAttr": "mig-new-to",
-    "newTargetKey": "migNewTo",
-    "newTargetSelector": "[data-mig-new-to]",
     "previewAreaId": "mig-preview-area",
     "applyButtonSelector": "#mig-apply"
   },

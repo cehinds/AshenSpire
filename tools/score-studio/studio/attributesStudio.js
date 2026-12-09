@@ -26,6 +26,7 @@ import { attributeRules } from '../../../src/content/generated/attributeRules.js
 import {
     MigrationSourceItems,
     MigrationTargetItems,
+    NewTargetItem,
 } from './attributeMigrationSources.js';
 import {
     TargetsValue,
@@ -1255,20 +1256,6 @@ function pickerHostHtml(spec, index)
     return DivHtml({ data: { [spec.hostAttr]: index } });
 }
 
-// The target picker plus a small input that adds an id not yet in its list.
-function targetCellHtml(index)
-{
-    return JoinHtml([
-        pickerHostHtml(MIGRATION_UI.pickers.targets, index),
-        InputHtml({
-            type: INPUT_TYPES.text,
-            value: SYS_TOKENS.empty,
-            placeholder: SystemsText('migrationWizard.placeholders.newTarget'),
-            data: { [MIGRATION_UI.newTargetAttr]: index },
-        }),
-    ]);
-}
-
 function migrationRowHtml(
     row,
     index,
@@ -1288,7 +1275,7 @@ function migrationRowHtml(
         cells: [
             TableCellHtml({ html: pickerHostHtml(MIGRATION_UI.pickers.sources, index) }),
             TableCellHtml({ text: '->' }),
-            TableCellHtml({ html: targetCellHtml(index) }),
+            TableCellHtml({ html: pickerHostHtml(MIGRATION_UI.pickers.targets, index) }),
             TableCellHtml({
                 html: InputHtml({
                     type: INPUT_TYPES.text,
@@ -1391,6 +1378,27 @@ function refreshRowNames(modal, draft, index)
     shortInput.value = attribute?.shortLabel || SYS_TOKENS.empty;
 }
 
+function pickerConfig(spec)
+{
+    const base = systemsConfig.multiSelectDropdown;
+    return {
+        ...base,
+        behavior: {
+            ...base.behavior,
+            ...spec.behavior,
+        },
+    };
+}
+
+function pickerTexts(spec)
+{
+    const texts = SystemsTextGroup(spec.textKey);
+    return {
+        ...texts,
+        formatCreate: id => SystemsText(`${spec.textKey}.createOption`, { id }),
+    };
+}
+
 function createMigrationPicker(
     modal,
     draft,
@@ -1403,9 +1411,14 @@ function createMigrationPicker(
     return CreateSearchableDropdown({
         doc: document,
         items: behaviour.items(draft),
-        texts: SystemsTextGroup(spec.textKey),
-        config: systemsConfig.multiSelectDropdown,
+        texts: pickerTexts(spec),
+        config: pickerConfig(spec),
         initialIds: ToTargetIds(draft.mappings[index][spec.field]),
+        createItem: text => NewTargetItem(
+            text,
+            behaviour.items(draft),
+            MIG_ID_SANITIZE_REGEX,
+        ),
         onSelectionChange: selectedIds =>
         {
             behaviour.store(draft.mappings[index], selectedIds);
@@ -1603,25 +1616,6 @@ function renderMigrationModal(modal)
         renderMigrationModal(modal);
     });
     mountMigrationPickers(modal, draft);
-    modal.querySelectorAll(MIGRATION_UI.newTargetSelector).forEach(input =>
-    {
-        input.addEventListener('change', () =>
-        {
-            const idx = Number(input.dataset[MIGRATION_UI.newTargetKey]);
-            const sanitized = input.value
-                .trim()
-                .replace(MIG_ID_SANITIZE_REGEX, '');
-            if (!sanitized)
-            {
-                return;
-            }
-            const row = draft.mappings[idx];
-            row.to = TargetsValue([...ToTargetIds(row.to), sanitized]);
-            syncDraftNewAttributes(draft);
-            attrState.migrationPreview = null;
-            renderMigrationModal(modal);
-        });
-    });
     modal.querySelectorAll('[data-mig-label]').forEach(input =>
     {
         input.addEventListener('change', () =>

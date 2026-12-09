@@ -176,7 +176,8 @@
     },
     "targetPicker": {
       "searchPlaceholder": "Search targets",
-      "emptyText": "No matching target"
+      "emptyText": "No matching target",
+      "createOption": "Add \"{id}\""
     },
     "columns": {
       "sources": "Sources",
@@ -187,7 +188,6 @@
     },
     "placeholders": {
       "targetId": "targetId",
-      "newTarget": "+ new target id",
       "name": "Display Name",
       "short": "SHORT"
     },

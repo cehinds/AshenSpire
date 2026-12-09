@@ -50,3 +50,24 @@ export function MigrationTargetItems(
     const draftIds = mappings.flatMap(mapping => ToTargetIds(mapping.to));
     return labelledItems(attributes, [...currentIds, ...draftIds]);
 }
+
+/**
+ * The target a typed id would add: the text with characters outside the id pattern removed, or
+ * null when nothing is left or the list already has that id.
+ */
+export function NewTargetItem(
+    text,
+    items,
+    sanitizeRegex,
+)
+{
+    const id = text.trim().replace(sanitizeRegex, '');
+    if (!id || items.some(item => item.id === id))
+    {
+        return null;
+    }
+    return {
+        id,
+        label: id,
+    };
+}

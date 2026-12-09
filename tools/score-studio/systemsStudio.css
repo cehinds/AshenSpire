@@ -847,11 +847,6 @@ body.studio-body #attr-migration-modal .sys-table .pane-deck-check
     height: auto;
 }
 
-body.studio-body #attr-migration-modal .sys-table input[data-mig-new-to]
-{
-    margin-top: 3px;
-}
-
 /* Governs field: chips run in one dense row and the weight sits at the chip's right edge */
 body.studio-body #attr-edit-governs .pane-deck-chips {
     gap: 3px;
