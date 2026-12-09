@@ -7,7 +7,12 @@ import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { Notify } from './kit/text.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+} from './kit/dom.js';
 import { OnStudioEvent, StudioEventNames } from './studioEvents.js';
 import { SelectStudioCard, SelectStudioItem } from './galleryActive.js';
 import {
@@ -35,7 +40,7 @@ const {
     text,
     zero,
 } = config;
-const { ariaLabelledBy, buttonType, checkboxType, classes, tags } = dom;
+const { classes } = dom;
 let dismissedSignature = empty;
 let bannerQueued = false;
 
@@ -55,8 +60,8 @@ function makeNode(tag, className = empty, content = empty)
 
 function makeButton(label, className, onClick)
 {
-    const btn = makeNode(tags.button, className, label);
-    btn.type = buttonType;
+    const btn = makeNode(DomTag.Button, className, label);
+    btn.type = InputType.button;
     btn.addEventListener(DomEvent.Click, onClick);
     return btn;
 }
@@ -130,7 +135,7 @@ function fillChoiceOptions(select, choices, matchPower)
     const prev = select.value;
     select.replaceChildren(...choices.map((choice, idx) =>
     {
-        const opt = makeNode(tags.option, empty, formatOptionLabel(choice, matchPower));
+        const opt = makeNode(DomTag.Option, empty, formatOptionLabel(choice, matchPower));
         opt.value = String(idx);
         return opt;
     }));
@@ -159,21 +164,21 @@ function applyReplacement(removedEntry, chosen, cardIds, matchPowerScore, onDone
 function renderReplaceBox(host, removedEntry, cardIds, manifest, onDone)
 {
     const choices = StudioReplacementChoices(removedEntry, manifest, state.scoring);
-    const box = makeNode(tags.div, classes.replaceBox);
+    const box = makeNode(DomTag.Div, classes.replaceBox);
     const title = StudioText(text.replaceHeading, {
         feature: removedEntry.label || removedEntry.id,
     });
-    box.append(makeNode(tags.subheading, empty, title));
-    const select = makeNode(tags.select);
-    const checkLabel = makeNode(tags.label, classes.check);
-    const powerCheck = makeNode(tags.input);
-    powerCheck.type = checkboxType;
+    box.append(makeNode(DomTag.Heading4, empty, title));
+    const select = makeNode(DomTag.Select);
+    const checkLabel = makeNode(DomTag.Label, classes.check);
+    const powerCheck = makeNode(DomTag.Input);
+    powerCheck.type = InputType.checkbox;
     powerCheck.checked = defaultMatchPowerScore;
     checkLabel.append(powerCheck, StudioText(text.replacePowerToggle));
     const update = () => fillChoiceOptions(select, choices, powerCheck.checked);
     update();
     powerCheck.addEventListener(DomEvent.Change, update);
-    const row = makeNode(tags.div, classes.rowActions);
+    const row = makeNode(DomTag.Div, classes.rowActions);
     row.append(
         makeButton(StudioText(text.replaceApply), classes.primary, () =>
         {
@@ -204,13 +209,13 @@ function openEntity(entry, kind, dialog)
 
 function buildChangedRow(entry, kind, ctx)
 {
-    const li = makeNode(tags.li, classes.row);
-    const info = makeNode(tags.div, classes.rowInfo);
+    const li = makeNode(DomTag.ListItem, classes.row);
+    const info = makeNode(DomTag.Div, classes.rowInfo);
     info.append(
-        makeNode(tags.span, empty, entry.name),
-        makeNode(tags.span, classes.badge, entry.reasons.join(commaJoin)),
+        makeNode(DomTag.Span, empty, entry.name),
+        makeNode(DomTag.Span, classes.badge, entry.reasons.join(commaJoin)),
     );
-    const actions = makeNode(tags.div, classes.rowActions);
+    const actions = makeNode(DomTag.Div, classes.rowActions);
     actions.append(makeButton(
         StudioText(text.editBtn),
         classes.button,
@@ -265,13 +270,13 @@ function runDelete(ids, kind, refreshDialog)
 function buildNonOpRow(entry, kind, ctx)
 {
     const targetId = kind === entityKinds.item ? (entry.key || entry.id) : entry.id;
-    const li = makeNode(tags.li, classes.row);
-    const info = makeNode(tags.div, classes.rowInfo);
+    const li = makeNode(DomTag.ListItem, classes.row);
+    const info = makeNode(DomTag.Div, classes.rowInfo);
     info.append(
-        makeNode(tags.span, empty, entry.name),
-        makeNode(tags.span, classes.badgeWarn, entry.reasons.join(commaJoin)),
+        makeNode(DomTag.Span, empty, entry.name),
+        makeNode(DomTag.Span, classes.badgeWarn, entry.reasons.join(commaJoin)),
     );
-    const actions = makeNode(tags.div, classes.rowActions);
+    const actions = makeNode(DomTag.Div, classes.rowActions);
     actions.append(makeButton(
         StudioText(text.editBtn),
         classes.button,
@@ -323,7 +328,7 @@ function buildCardFeatureGroups(audit)
 
 function buildFeatureBar(audit, isChangedTab, ctx)
 {
-    const bar = makeNode(tags.div, classes.featureBar);
+    const bar = makeNode(DomTag.Div, classes.featureBar);
     if (!isChangedTab)
     {
         return bar;
@@ -367,7 +372,7 @@ function buildChangedRows(audit, ctx)
 
 function buildAuditFooter(audit, nonOp, isChangedTab, ctx)
 {
-    const footer = makeNode(tags.div, classes.actions);
+    const footer = makeNode(DomTag.Div, classes.actions);
     if (isChangedTab && audit.strippableCount > zero)
     {
         footer.append(makeButton(StudioText(text.applyStrip), classes.primary, () =>
@@ -455,7 +460,7 @@ function deleteAllNonOp(cards, items, refreshDialog)
 
 function buildTabBar(audit, activeTabRef, refreshDialog)
 {
-    const tabBar = makeNode(tags.div, classes.tabs);
+    const tabBar = makeNode(DomTag.Div, classes.tabs);
     const isChanged = activeTabRef.current === tabs.changed;
     tabBar.append(
         makeButton(
@@ -485,21 +490,21 @@ function renderAuditBody(body, dialog, activeTabRef)
     const { manifest, audit } = currentAudit();
     const nonOp = NonOperationalEntries(audit);
     const refreshDialog = () => renderAuditBody(body, dialog, activeTabRef);
-    const replaceHost = makeNode(tags.div);
+    const replaceHost = makeNode(DomTag.Div);
     const ctx = { manifest, replaceHost, dialog, refreshDialog };
-    const heading = makeNode(tags.heading, empty, StudioText(text.heading));
+    const heading = makeNode(DomTag.Heading3, empty, StudioText(text.heading));
     heading.id = dom.headingId;
-    const intro = makeNode(tags.paragraph, classes.summary, StudioText(text.intro));
+    const intro = makeNode(DomTag.Paragraph, classes.summary, StudioText(text.intro));
     const hasIssues = audit.totalChanged > zero || audit.totalNonOperational > zero;
     const summary = makeNode(
-        tags.paragraph,
+        DomTag.Paragraph,
         classes.summary,
         hasIssues ? StudioText(text.summary, audit) : StudioText(text.allClear),
     );
     const isChangedTab = activeTabRef.current === tabs.changed;
     const tabBar = buildTabBar(audit, activeTabRef, refreshDialog);
     const featureBar = buildFeatureBar(audit, isChangedTab, ctx);
-    const list = makeNode(tags.ul, classes.list);
+    const list = makeNode(DomTag.UnorderedList, classes.list);
     const rows = isChangedTab
         ? buildChangedRows(audit, ctx)
         : [
@@ -507,7 +512,7 @@ function renderAuditBody(body, dialog, activeTabRef)
             ...nonOp.items.map((e) => buildNonOpRow(e, entityKinds.item, ctx)),
         ];
     const emptyKey = isChangedTab ? text.emptyChanged : text.emptyNonOp;
-    list.append(...(rows.length ? rows : [makeNode(tags.li, classes.summary, StudioText(emptyKey))]));
+    list.append(...(rows.length ? rows : [makeNode(DomTag.ListItem, classes.summary, StudioText(emptyKey))]));
     const footer = buildAuditFooter(audit, nonOp, isChangedTab, ctx);
     body.replaceChildren(heading, intro, summary, tabBar, featureBar, replaceHost, list, footer);
 }
@@ -516,10 +521,10 @@ function renderAuditBody(body, dialog, activeTabRef)
 export function OpenFeatureAuditDialog(initialTab = tabs.changed)
 {
     document.getElementById(dom.dialogId)?.remove();
-    const dialog = makeNode(tags.dialog, classes.dialog);
+    const dialog = makeNode(DomTag.Dialog, classes.dialog);
     dialog.id = dom.dialogId;
-    dialog.setAttribute(ariaLabelledBy, dom.headingId);
-    const body = makeNode(tags.div, classes.body);
+    dialog.setAttribute(DomAttr.ariaLabelledBy, dom.headingId);
+    const body = makeNode(DomTag.Div, classes.body);
     dialog.append(body);
     const activeTabRef = { current: initialTab };
     renderAuditBody(body, dialog, activeTabRef);
@@ -552,13 +557,13 @@ export function RefreshFeatureAuditBanner()
         existing?.remove();
         return;
     }
-    const banner = existing || makeNode(tags.div, classes.banner);
+    const banner = existing || makeNode(DomTag.Div, classes.banner);
     banner.id = dom.bannerId;
-    const msg = makeNode(tags.span, classes.bannerText, StudioText(text.bannerMessage, {
+    const msg = makeNode(DomTag.Span, classes.bannerText, StudioText(text.bannerMessage, {
         ...audit,
         totalNonOperational: actionableNonOp,
     }));
-    const actions = makeNode(tags.div, classes.bannerActions);
+    const actions = makeNode(DomTag.Div, classes.bannerActions);
     actions.append(
         makeButton(StudioText(text.bannerReview), classes.primary, () => OpenFeatureAuditDialog()),
         makeButton(StudioText(text.bannerDismiss), classes.button, () =>
