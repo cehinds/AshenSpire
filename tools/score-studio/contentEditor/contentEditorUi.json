@@ -310,6 +310,7 @@
     "clear": "s-btn s-btn-sm ce-clear",
     "loadJson": "s-btn s-btn-sm ce-load-json",
     "iconButton": "s-btn s-btn-sm ce-icon-btn",
+    "moreButton": "s-btn s-btn-sm ce-icon-btn ce-more-btn",
     "codeButton": "s-btn s-btn-sm ce-icon-btn ce-code-btn",
     "remove": "s-btn s-btn-sm ce-remove",
     "invalid": "is-invalid",

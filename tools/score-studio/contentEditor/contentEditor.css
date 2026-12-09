@@ -97,7 +97,7 @@ body.studio-body .ce-entry.is-selected .ce-accordion-chevron {
 }
 body.studio-body .ce-entry-name {
   flex: 1 1 auto;
-  min-width: 0;
+  min-width: 4em;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -816,3 +816,18 @@ body.studio-body .ce-row > .ce-control.ce-mod-cond { flex: 1 1 130px; min-width:
 body.studio-body .ce-row > .ce-control.ce-mod-cond-value { flex: 0 1 110px; min-width: 80px; }
 body.studio-body .ce-triggers-field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 body.studio-body .ce-triggers-field .add-link { opacity: 1; pointer-events: auto; }
+body.studio-body .ce-entry-key {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--st-muted, var(--muted));
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 400;
+}
+body.studio-body .ce-entry-actions { display: none; flex: none; align-items: center; gap: 2px; }
+body.studio-body .ce-entry.is-selected .ce-entry-actions { display: inline-flex; }
+body.studio-body .ce-entry-actions .ce-more-btn { border-color: transparent; background: none; }
+body.studio-body .ce-entry-actions .ce-more-btn:hover,
+body.studio-body .ce-entry-actions .ce-more-btn.is-open { background: var(--st-surface-2, var(--raised)); }

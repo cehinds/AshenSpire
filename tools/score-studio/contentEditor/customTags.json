@@ -53,8 +53,6 @@
     "title": "Master tags",
     "add": "Add tag",
     "addGlyph": "+",
-    "more": "More",
-    "moreGlyph": "⋯",
     "selectAll": "Select shown",
     "selectNone": "Select none",
     "selected": "{count} selected",

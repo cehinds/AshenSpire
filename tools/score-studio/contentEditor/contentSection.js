@@ -7,6 +7,7 @@ import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
 import { CodeMenuButton, IconButton } from './entryHead.js';
+import { BindMenu } from '../studio/workspace/kit/menu.js';
 import {
     CloneJson,
     FieldShown,
@@ -535,19 +536,6 @@ export class ContentSection
         };
     }
 
-    // A key that only repeats the entry's name is left out; the accordion title already shows it.
-    FormKey(entry)
-    {
-        if (entry.key === entry.Label())
-        {
-            return null;
-        }
-        return CreateElement(DomTag.Span, {
-            className: this.classes.formKey,
-            text: entry.key,
-        });
-    }
-
     CodeButton(entry)
     {
         return CodeMenuButton({
@@ -560,32 +548,67 @@ export class ContentSection
         });
     }
 
+    /** The rows of the ⋮ menu of the entry's header; a section with none shows no ⋮. */
+    MoreMenuEntries()
+    {
+        return [];
+    }
+
+    MoreButton(entry)
+    {
+        if (!this.MoreMenuEntries(entry).length)
+        {
+            return null;
+        }
+        const button = IconButton(
+            this.classes.moreButton,
+            this.ui.text.moreMark,
+            this.ui.text.more,
+        );
+        BindMenu(button, () => this.MoreMenuEntries(entry));
+        return button;
+    }
+
+    // The icons sit in the open entry's accordion header, right of its title.
+    HeaderIcons(entry)
+    {
+        return [
+            this.LoadJsonButton(entry),
+            this.ExportJsonButton(entry),
+            this.CodeButton(entry),
+            this.MoreButton(entry),
+        ].filter(Boolean);
+    }
+
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
             ? CreateElement(DomTag.Div, { className: this.classes.limitsHost })
             : null;
+        const icons = this.HeaderIcons(entry);
+        const slot = this.list.ActionsSlot(entry);
+        slot?.replaceChildren(...icons);
+        const rest = [
+            ...this.templates.HeadLines(entry),
+            this.limitsHost,
+            ...SectionActionButtons(
+                this.config.actions,
+                this.classes.loadJson,
+                this.ActionContext(entry),
+            ),
+            this.DeleteButton(entry),
+        ].filter(Boolean);
+        const inRow = slot
+            ? rest
+            : [...rest, ...icons];
+        if (!inRow.length)
+        {
+            return null;
+        }
         return CreateElement(
             DomTag.Div,
             { className: this.classes.formHead },
-            [
-                CreateElement(DomTag.Span, {
-                    className: this.classes.formTitle,
-                    text: entry.Label(),
-                }),
-                this.FormKey(entry),
-                ...this.templates.HeadLines(entry),
-                this.limitsHost,
-                ...SectionActionButtons(
-                    this.config.actions,
-                    this.classes.loadJson,
-                    this.ActionContext(entry),
-                ),
-                this.LoadJsonButton(entry),
-                this.ExportJsonButton(entry),
-                this.CodeButton(entry),
-                this.DeleteButton(entry),
-            ],
+            inRow,
         );
     }
 

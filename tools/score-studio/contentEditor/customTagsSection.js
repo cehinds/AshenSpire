@@ -8,7 +8,6 @@ import { ContentSection } from './contentSection.js';
 import { CustomTagsDialogs } from './customTagsDialogs.js';
 import { Button, El } from './dom.js';
 import { IconButton } from './entryHead.js';
-import { BindMenu } from '../studio/workspace/kit/menu.js';
 import {
     DomTag,
     DomEvent,
@@ -275,7 +274,7 @@ export class CustomTagsSection extends ContentSection
         const visibleIds = new Set(shown.map(entry => entry.id));
         this.pickedIds = new Set([...this.pickedIds].filter(id => visibleIds.has(id)));
         return El(DomTag.Div, { className: this.tagClasses.root }, [
-            this.FilterBar(catalog, shown),
+            this.FilterBar(catalog),
             this.SelectedBar(),
             this.Rows(shown),
         ]);
@@ -303,14 +302,10 @@ export class CustomTagsSection extends ContentSection
         );
     }
 
-    MoreButton(shown)
+    MoreMenuEntries()
     {
-        const button = IconButton(
-            this.tagClasses.iconButton,
-            this.words.moreGlyph,
-            this.words.more,
-        );
-        BindMenu(button, () => [
+        const shown = this.FilteredCatalog(this.Catalog());
+        return [
             {
                 label: this.words.selectAll,
                 run: () =>
@@ -327,11 +322,10 @@ export class CustomTagsSection extends ContentSection
                     this.RenderForm();
                 },
             },
-        ]);
-        return button;
+        ];
     }
 
-    FilterBar(catalog, shown)
+    FilterBar(catalog)
     {
         const search = El(DomTag.Input, {
             className: this.tagClasses.searchInput,
@@ -358,7 +352,6 @@ export class CustomTagsSection extends ContentSection
             this.StatusSelect(catalog),
             this.DomainSelect(catalog),
             this.AddButton(catalog),
-            this.MoreButton(shown),
         ]);
     }
 

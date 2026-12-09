@@ -20,7 +20,10 @@ const CHEVRON_CLASS = 'ce-accordion-chevron';
 const BODY_CLASS = 'ce-accordion-body';
 const CHEVRON_OPEN = '▾';
 const CHEVRON_CLOSED = '▸';
+const ACTIONS_CLASS = 'ce-entry-actions';
+const KEY_CLASS = 'ce-entry-key';
 const TOGGLE_KEYS = ['Enter', ' '];
+const ACTION_EVENTS = ['click', 'keydown'];
 
 export class EntryList
 {
@@ -116,6 +119,8 @@ export class EntryList
         const chevron = this.Chevron(isOpen);
         const name = this.Span(this.classes.entryName, entry.Label());
         const value = this.Span(this.classes.entryValue, this.Value(entry));
+        const key = this.KeySpan(entry);
+        const actions = this.ActionsSpan();
         const header = El(
             DomTag.Div,
             {
@@ -134,6 +139,8 @@ export class EntryList
             [
                 chevron,
                 name,
+                key,
+                actions,
                 value,
             ],
         );
@@ -142,8 +149,38 @@ export class EntryList
             header,
             chevron,
             name,
+            actions,
             value,
         };
+    }
+
+    // A key that only repeats the title is left out; any other key shows muted after the title.
+    KeySpan(entry)
+    {
+        if (entry.key === entry.Label())
+        {
+            return null;
+        }
+        const span = this.Span(KEY_CLASS, entry.key);
+        span.title = entry.key;
+        return span;
+    }
+
+    // Where an open entry's icon buttons sit; a press on them must not fold the entry.
+    ActionsSpan()
+    {
+        const actions = this.Span(ACTIONS_CLASS, '');
+        for (const eventName of ACTION_EVENTS)
+        {
+            actions.addEventListener(eventName, (event) => event.stopPropagation());
+        }
+        return actions;
+    }
+
+    /** The header slot of an entry's card, for the entry's icon buttons; null when not shown. */
+    ActionsSlot(entry)
+    {
+        return this.cards.get(entry)?.actions ?? null;
     }
 
     OnHeaderKey(event, entry)
