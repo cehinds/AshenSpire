@@ -195,7 +195,7 @@
             "--write"
         ]
     ],
-    "ratchetStdio": "inherit",
+    "ratchetStdio": "ignore",
     "wordSeparator": " ",
     "sessionStep": 1
 }
