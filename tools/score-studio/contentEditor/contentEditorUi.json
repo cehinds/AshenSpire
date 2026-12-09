@@ -156,7 +156,15 @@
       "listJoiner": ", ",
       "allChoice": "All",
       "optionHint": "{id}: {description}",
-      "tagArtTagLabel": "Tag"
+      "tagArtTagLabel": "Tag",
+      "matchupCorner": "Winner / Loser",
+      "matchupDiagonal": "-",
+      "matchupBeats": "Beats",
+      "matchupTypeLabel": "Effect type",
+      "matchupAmountLabel": "Amount",
+      "matchupStatusLabel": "Status",
+      "matchupLoserToggle": "Loser",
+      "pairGridUnknownAdapter": "No pair grid adapter is named {name}."
     },
     "allExceptOnly": {
       "$note": "The allExceptOnly field: the JSON keys it writes, what a missing all means, and its words.",
@@ -190,6 +198,36 @@
       },
       "text": {
         "tagLabel": "tagArtTagLabel"
+      }
+    },
+    "pairGrid": {
+      "$note": "The pairGrid field: its classes, data attribute names and the words (keys of text above) the renderer itself shows; the field JSON names the rest.",
+      "classes": {
+        "wrap": "ce-matchup-wrap",
+        "table": "ce-matchup-table",
+        "corner": "ce-matchup-corner",
+        "colHead": "ce-matchup-col-head",
+        "rowHead": "ce-matchup-row-head",
+        "cell": "ce-matchup-cell",
+        "active": "is-active",
+        "diagonal": "ce-matchup-diagonal",
+        "toggleLabel": "ce-matchup-beats",
+        "check": "studio-toggle",
+        "controls": "ce-matchup-controls",
+        "select": "ce-matchup-select",
+        "amount": "ce-matchup-amount",
+        "optionalBlock": "ce-matchup-loser",
+        "optionalToggle": "s-btn s-btn-sm ce-matchup-loser-toggle"
+      },
+      "attributes": {
+        "pair": "data-matchup-pair",
+        "keyed": "data-matchup-{key}",
+        "part": "data-matchup-{side}-{part}"
+      },
+      "numberStep": "any",
+      "text": {
+        "emptyChoice": "emptyChoice",
+        "unknownAdapter": "pairGridUnknownAdapter"
       }
     }
   },

@@ -78,84 +78,73 @@
       "hint": "Custom stances only. Default multiplier on the winner's damage or Block; the loser is unchanged."
     },
     {
-      "path": "triangle.outcomes.bonusType",
-      "label": "Winner bonus type",
-      "type": "map",
-      "valueType": "select",
-      "from": {
-        "options": [
-          "multiplier",
-          "flat",
-          "stacks"
+      "path": "triangle",
+      "label": "Matchups",
+      "type": "pairGrid",
+      "adapter": "stanceMatchups",
+      "cornerKey": "matchupCorner",
+      "diagonal": {
+        "labelKey": "matchupDiagonal"
+      },
+      "toggle": {
+        "cellKey": "beats",
+        "dataKey": "beats",
+        "labelKey": "matchupBeats"
+      },
+      "partSets": {
+        "effect": [
+          {
+            "part": "type",
+            "control": "select",
+            "optionsFrom": "bonusTypes",
+            "labelKey": "matchupTypeLabel"
+          },
+          {
+            "part": "amount",
+            "control": "number",
+            "labelKey": "matchupAmountLabel"
+          },
+          {
+            "part": "status",
+            "control": "select",
+            "optionsFrom": "from",
+            "blankOption": true,
+            "labelKey": "matchupStatusLabel",
+            "showWhen": {
+              "part": "type",
+              "equals": "stacks"
+            }
+          }
         ]
       },
-      "keySuggest": {
-        "sourceRef": "activeStancePairs"
-      },
-      "hint": "Custom stances only. Per pair \"winner>loser\": what the winner gets (multiplier, flat, or status stacks)."
-    },
-    {
-      "path": "triangle.outcomes.bonusAmount",
-      "label": "Winner bonus amount",
-      "type": "map",
-      "valueType": "number",
-      "keySuggest": {
-        "sourceRef": "activeStancePairs"
-      },
-      "hint": "Custom stances only. The multiplier, flat amount (negative subtracts), or stack count per pair."
-    },
-    {
-      "path": "triangle.outcomes.bonusStatus",
-      "label": "Winner bonus status",
-      "type": "map",
-      "valueType": "select",
+      "sides": [
+        {
+          "id": "bonus",
+          "partSet": "effect"
+        },
+        {
+          "id": "penalty",
+          "partSet": "effect",
+          "optional": {
+            "cellKey": "hasPenalty",
+            "dataKey": "loser-toggle",
+            "labelKey": "matchupLoserToggle"
+          }
+        }
+      ],
+      "bonusTypes": [
+        "multiplier",
+        "flat",
+        "stacks"
+      ],
       "from": {
         "file": "content/source/statuses.json"
       },
-      "keySuggest": {
-        "sourceRef": "activeStancePairs"
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle"
       },
-      "hint": "Custom stances only. The status granted when winner bonus type is stacks."
-    },
-    {
-      "path": "triangle.outcomes.penaltyType",
-      "label": "Loser penalty type",
-      "type": "map",
-      "valueType": "select",
-      "from": {
-        "options": [
-          "multiplier",
-          "flat",
-          "stacks"
-        ]
-      },
-      "keySuggest": {
-        "sourceRef": "activeStancePairs"
-      },
-      "hint": "Custom stances only. Per pair \"winner>loser\": optional penalty on the loser (multiplier, flat, or stacks)."
-    },
-    {
-      "path": "triangle.outcomes.penaltyAmount",
-      "label": "Loser penalty amount",
-      "type": "map",
-      "valueType": "number",
-      "keySuggest": {
-        "sourceRef": "activeStancePairs"
-      },
-      "hint": "Custom stances only. The multiplier, flat amount (negative subtracts), or stack count per pair."
-    },
-    {
-      "path": "triangle.outcomes.penaltyStatus",
-      "label": "Loser penalty status",
-      "type": "map",
-      "valueType": "select",
-      "from": {
-        "file": "content/source/statuses.json"
-      },
-      "keySuggest": {
-        "sourceRef": "activeStancePairs"
-      },
-      "hint": "Custom stances only. The status granted when loser penalty type is stacks."
+      "hint": "Custom stances only. Row beats column: check a cell to set the winner bonus (multiplier, flat, or stacks) and an optional loser penalty."
     },
     {
       "path": "triangle.map",

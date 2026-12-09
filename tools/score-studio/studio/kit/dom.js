@@ -7,6 +7,9 @@ const MISSING_ELEMENT_PREFIX = domTable.missingElementPrefix;
 /** Event names, defined once for every Studio module. */
 export const DomEvent = Object.freeze({ ...domTable.events });
 
+/** Element tag names, defined once for every Studio module. */
+export const DomTag = Object.freeze({ ...domTable.tags });
+
 /** KeyboardEvent.key values the Studio reacts to. */
 export const KeyName = Object.freeze({ ...domTable.keys });
 

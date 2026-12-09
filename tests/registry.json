@@ -16661,6 +16661,12 @@
         "the stage gates paint() before it clears and never resizes its canvas": true
       }
     },
+    "tests/pair-grid.test.mjs": {
+      "category": "general",
+      "$note": "Pair grid and its stance matchup adapter. Cases come from tests/fixtures/pair-grid-cases.json",
+      "on": true,
+      "tests": {}
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "category": "general",
       "$note": "",

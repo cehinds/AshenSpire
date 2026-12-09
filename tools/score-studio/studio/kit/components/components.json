@@ -56,7 +56,9 @@
     "selected": "selected",
     "draggable": "draggable",
     "src": "src",
-    "colspan": "colspan"
+    "colspan": "colspan",
+    "ariaLabel": "aria-label",
+    "ariaExpanded": "aria-expanded"
   },
   "classes": {
     "buttonBase": "s-btn",
