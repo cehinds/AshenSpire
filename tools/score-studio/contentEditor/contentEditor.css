@@ -74,11 +74,14 @@ body.studio-body .ce-accordion-chevron {
   font-size: 11px;
   text-align: center;
 }
+body.studio-body {
+  --ce-entry-pad: 7px;
+}
 body.studio-body .ce-entry {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 10px;
+  padding: var(--ce-entry-pad);
   line-height: 20px;
   cursor: pointer;
   white-space: nowrap;
@@ -831,3 +834,4 @@ body.studio-body .ce-entry.is-selected .ce-entry-actions { display: inline-flex;
 body.studio-body .ce-entry-actions .ce-more-btn { border-color: transparent; background: none; }
 body.studio-body .ce-entry-actions .ce-more-btn:hover,
 body.studio-body .ce-entry-actions .ce-more-btn.is-open { background: var(--st-surface-2, var(--raised)); }
+body.studio-body .ce-entry-value:empty { display: none; }
