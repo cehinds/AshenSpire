@@ -15989,6 +15989,12 @@
         "merchant and shrine panels size to content and keep the status on the title line": true
       }
     },
+    "tests/mg-anonymize-save.test.mjs": {
+      "category": "general",
+      "$note": "the anonymizer strips personal text; saves still load.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mg-parity.test.mjs": {
       "category": "general",
       "$note": "the AshenSpire parity suite: seeded headless runs replay to a hash.",
