@@ -3,6 +3,16 @@
   "label": "Master tags",
   "kind": "customTags",
   "file": "content/source/balanceCustomTags.json",
+  "code": [
+    {
+      "file": "src/model/customTags.js",
+      "find": "IsTagActive"
+    },
+    {
+      "file": "src/model/customTags.js",
+      "find": "ExpandCustomTags"
+    }
+  ],
   "entries": [
     {
       "path": "",

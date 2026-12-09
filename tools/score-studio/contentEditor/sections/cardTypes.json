@@ -2,6 +2,16 @@
   "id": "cardTypes",
   "label": "Card types",
   "file": "content/source/balanceCardTypes.json",
+  "code": [
+    {
+      "file": "src/model/playingCard.js",
+      "find": "storedFaceLabel"
+    },
+    {
+      "file": "src/model/playingCard.js",
+      "find": "combatCardType"
+    }
+  ],
   "keyField": "id",
   "labelField": "name",
   "listValue": "{baseType}",

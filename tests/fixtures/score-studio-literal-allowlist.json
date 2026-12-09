@@ -926,6 +926,9 @@
     "tools/score-studio/studio/rewardsStudio.js": {
       "max": 318
     },
+    "tools/score-studio/studio/ruleLinks.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/runTargetMenu.js": {
       "max": 0
     },
@@ -1682,6 +1685,15 @@
     "tools/score-studio/studio/workspace/inspector/cardMenu.js": {
       "max": 3
     },
+    "tools/score-studio/studio/workspace/inspector/cardTextLinkWords.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/cardTextLinksView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/cardTextTerms.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/cardViewModel.js": {
       "max": 20
     },
@@ -1790,6 +1802,9 @@
     "tools/score-studio/studio/workspace/inspector/recordSections.js": {
       "max": 16
     },
+    "tools/score-studio/studio/workspace/inspector/ruleLinkAction.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
       "max": 18
     },
@@ -1892,6 +1907,15 @@
     "tools/score-studio/studio/workspace/inspector/warningChip.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/wordingAccess.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/wordingEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/wordingPopover.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
       "max": 0
     },
@@ -1934,10 +1958,25 @@
     "tools/score-studio/studio/workspace/kit/activatable.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/kit/autosize.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/columnFilterPopover.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/columnGrid.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/columnGridModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
     },
     "tools/score-studio/studio/workspace/kit/el.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/expandAddButton.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/filterPopover.js": {
@@ -1966,6 +2005,9 @@
     },
     "tools/score-studio/studio/workspace/kit/reorder.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/kit/styleLink.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/toast.js": {
       "max": 0
@@ -2017,6 +2059,9 @@
     },
     "tools/score-studio/studio/workspace/menus/menubar.js": {
       "max": 5
+    },
+    "tools/score-studio/studio/workspace/menus/rulesPaneReveal.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/menus/windowLayouts.js": {
       "max": 0

@@ -261,7 +261,7 @@
         "id": "openGameRules",
         "labelKey": "contextMenu.field.openGameRules",
         "action": "openGameRules",
-        "visibleFact": "hasList"
+        "visibleFact": "hasRulesSection"
       }
     ]
   },

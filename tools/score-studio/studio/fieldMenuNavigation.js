@@ -2,6 +2,8 @@
 import { StudioUi } from './studioState.js';
 import { NamingFilter } from './weightCategoryCards.js';
 import { ShowGameRulesSection } from './gameRulesHost.js';
+import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
+import workspace from './workspace/config/workspace.json' with { type: 'json' };
 import {
     DomSelectors,
     FillConfigTemplate,
@@ -39,13 +41,23 @@ export function OpenNamingWeights()
     filter.dispatchEvent(new Event(DomEvent.Change));
 }
 
-/** Shows the Game rules view, at a section when the editor has it. */
-export async function OpenGameRules(sectionId)
+function showRulesView()
 {
+    if (document.getElementById(workspace.frameId))
+    {
+        RevealRulesPane();
+        return;
+    }
     showTab(CONTENT_TAB);
+}
+
+/** Shows the Game rules view (beside Properties in the workspace), at a section and entry. */
+export async function OpenGameRules(sectionId, entryKey)
+{
+    showRulesView();
     if (!sectionId)
     {
         return;
     }
-    await ShowGameRulesSection(sectionId);
+    await ShowGameRulesSection(sectionId, entryKey);
 }

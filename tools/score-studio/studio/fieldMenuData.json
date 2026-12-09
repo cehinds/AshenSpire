@@ -4,11 +4,13 @@
     "cardTypes": {
       "nameKey": "contextMenu.lists.cardTypes",
       "selectId": "edit-type",
+      "valueField": "type",
       "section": "cardTypes"
     },
     "rarities": {
       "nameKey": "contextMenu.lists.rarities",
       "selectId": "edit-rarity",
+      "valueField": "rarity",
       "section": "rarities"
     },
     "classes": {
@@ -19,10 +21,12 @@
     "targets": {
       "nameKey": "contextMenu.lists.targets",
       "selectId": "edit-target",
-      "section": null
+      "valueField": "target",
+      "section": "customTags"
     },
     "schools": {
       "nameKey": "contextMenu.lists.schools",
+      "valueField": "school",
       "section": "combatRules",
       "options": [
         {

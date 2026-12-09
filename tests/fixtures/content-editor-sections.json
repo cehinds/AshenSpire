@@ -24,7 +24,7 @@
     "field": ".ce-field",
     "label": ".ce-label",
     "control": ".ce-control",
-    "save": ".ce-toolbar button",
+    "save": ".content-editor button",
     "hasProblem": ".has-problem"
   },
   "cases": [

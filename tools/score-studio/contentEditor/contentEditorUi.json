@@ -21,8 +21,17 @@
     "checking": "Checking. This takes about 20 seconds.",
     "passed": "All checks passed.",
     "failed": "A check failed. Fix the file it names, Save, then Check again.",
-    "jsonToggle": "JSON",
-    "jsonToggleTitle": "Edit the whole entry as JSON, for anything without a field.",
+    "codeMenu": "Code",
+    "codeMenuTitle": "The JSON and the code behind this entry",
+    "codeEditHere": "Edit JSON here",
+    "codeEditHereTitle": "Show the whole entry as JSON below, for anything without a field.",
+    "codeOpenFile": "Open JSON in Code",
+    "codeOpenFileTitle": "Open {file} in the Code pane, with this entry selected",
+    "codeReadersHead": "Code that reads it",
+    "codeNoneMapped": "No code mapped",
+    "codeReaderTitle": "Open {file} at {find}",
+    "codeMissing": "{file} could not be opened.",
+    "codeNoFile": "This entry has no JSON file to open.",
     "loadJson": "Load JSON",
     "loadJsonTitle": "Replace this entry from a JSON file",
     "loadedJson": "Loaded {file} into {name}. Save to keep it.",
@@ -103,6 +112,14 @@
     "label": "JSON",
     "type": "json"
   },
+  "headerHost": {
+    "$note": "A one-entry section's header holds the section picker and the actions that need unsaved changes; Check and Changes join its ⋮ menu.",
+    "dirtyActions": [
+      "Save",
+      "Revert"
+    ],
+    "menuButtonSelector": ".ce-overflowable"
+  },
   "disabledDuringSave": [
     "Save",
     "Revert",
@@ -119,6 +136,15 @@
   "suggestListPrefix": "ce-suggest-",
   "sectionParam": "contentSection",
   "noteKey": "$note",
+  "glyphs": {
+    "load": "⭳",
+    "export": "⭱",
+    "code": "</>",
+    "checked": "✓",
+    "unchecked": "",
+    "file": "{ }",
+    "reader": "↗"
+  },
   "sizes": {
     "jsonIndent": 2,
     "maxTextRows": 24
@@ -245,6 +271,9 @@
     "overflowable": "ce-overflowable",
     "more": "s-btn s-btn-sm ce-more",
     "moreOpen": "is-more-open",
+    "toolbarMerged": "is-merged",
+    "titleHost": "ce-entry-title-host",
+    "hostActions": "ce-entry-host-actions",
     "conflictDialog": "ce-conflict-dialog",
     "conflictActions": "ce-conflict-actions",
     "button": "s-btn s-btn-sm",
@@ -269,7 +298,6 @@
     "subcell": "ce-subcell",
     "subcellNumber": "ce-subcell is-number",
     "sublabel": "ce-sublabel",
-    "jsonToggle": "studio-toggle ce-json-toggle",
     "limitsHost": "ce-limits-host",
     "limits": "ce-limits",
     "limitsOver": "is-over",
@@ -292,6 +320,9 @@
     "add": "s-btn s-btn-sm ce-add",
     "clear": "s-btn s-btn-sm ce-clear",
     "loadJson": "s-btn s-btn-sm ce-load-json",
+    "iconButton": "s-btn s-btn-sm ce-icon-btn",
+    "moreButton": "s-btn s-btn-sm ce-icon-btn ce-more-btn",
+    "codeButton": "s-btn s-btn-sm ce-icon-btn ce-code-btn",
     "remove": "s-btn s-btn-sm ce-remove",
     "invalid": "is-invalid",
     "newBar": "ce-new-bar",

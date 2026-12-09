@@ -1,8 +1,10 @@
 // Searchable pickers and structured editors for one stance or tag entry inside the
 // Stance rules modal: bonus row picker, related tag chips, combat effects, and triggers.
+import names from './domNames.json' with { type: 'json' };
 import { RankFeatureChoices } from '../studio/addFeatureSearch.js';
 import { NewEffect, NewStatusEffect } from '../studio/featureDefaults.js';
 import { state } from '../studio/studioState.js';
+import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import { ValuePicker } from '../studio/workspace/kit/valuePicker.js';
 import {
     EffectName,
@@ -24,7 +26,7 @@ import {
     InputType,
 } from '../studio/kit/dom.js';
 
-const ENTER_KEY = 'Enter';
+const ENTER_KEY = names.enterKey;
 const NO_CARD = Object.freeze({});
 
 function effectFromChoice(featureValue, editor)
@@ -126,6 +128,11 @@ export function BonusRowPicker({
 function renderTagChips(chipsHost, draft, text, classes, editor)
 {
     const tags = draft.relatedTags || [];
+    if (!tags.length && !text.relatedTagsEmpty)
+    {
+        chipsHost.replaceChildren();
+        return;
+    }
     if (!tags.length)
     {
         chipsHost.replaceChildren(El(DomTag.Span, {
@@ -148,6 +155,21 @@ function renderTagChips(chipsHost, draft, text, classes, editor)
     )));
 }
 
+let suggestionCounter = 0;
+
+// The known tag ids offered as the box's suggestions, so one box both types and picks.
+function tagSuggestions(input)
+{
+    suggestionCounter += 1;
+    const list = El(DomTag.DataList, { attributes: { id: `ct-tag-suggestions-${suggestionCounter}` } });
+    list.append(...TagChoices().map((choice) => El(DomTag.Option, {
+        attributes: { value: choice.value },
+        text: choice.label,
+    })));
+    input.setAttribute('list', list.id);
+    return list;
+}
+
 /** Removable chips + searchable card-constructor TagChoices picker + custom tag input. */
 export function RelatedTagsEditor({
     draft,
@@ -155,6 +177,7 @@ export function RelatedTagsEditor({
     text,
     classes,
     editor,
+    bare = false,
 })
 {
     draft.relatedTags = Array.isArray(draft.relatedTags)
@@ -171,7 +194,10 @@ export function RelatedTagsEditor({
         draft.relatedTags.push(clean);
         renderTagChips(chipsHost, draft, text, classes, editor);
     };
-    const pickButton = Button(text.addTagLabel, classes.button, null, text.addTagTip);
+    const pickLabel = bare
+        ? text.addShort
+        : text.addTagLabel;
+    const pickButton = Button(pickLabel, classes.button, null, text.addTagTip);
     pickButton.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -201,6 +227,28 @@ export function RelatedTagsEditor({
         customInput.value = '';
     });
     renderTagChips(chipsHost, draft, text, classes, editor);
+    if (bare)
+    {
+        // One add control, in the header: it opens the block and focuses the box; Enter adds.
+        const suggestions = tagSuggestions(customInput);
+        const focusAdd = ExpandingAddButton({
+            glyph: text.addGlyph,
+            word: text.addWord,
+            tip: text.addMemberTip,
+            onClick: () => queueMicrotask(() => customInput.focus()),
+        });
+        return {
+            refresh: () => renderTagChips(chipsHost, draft, text, classes, editor),
+            actions: [focusAdd],
+            body: [
+                chipsHost,
+                El(DomTag.Div, { className: classes.addRow }, [
+                    customInput,
+                    suggestions,
+                ]),
+            ],
+        };
+    }
     return El(DomTag.Div, {}, [
         El(DomTag.Heading4, { className: classes.sectionTitle, text: label }),
         chipsHost,
@@ -356,6 +404,11 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
 function renderEffectsList(listHost, draft, text, classes, editor)
 {
     const effects = draft.effects || [];
+    if (!effects.length && !text.effectsEmpty)
+    {
+        listHost.replaceChildren();
+        return;
+    }
     if (!effects.length)
     {
         listHost.replaceChildren(El(DomTag.Span, {
@@ -365,7 +418,7 @@ function renderEffectsList(listHost, draft, text, classes, editor)
         return;
     }
     const redraw = () => renderEffectsList(listHost, draft, text, classes, editor);
-    listHost.replaceChildren(...effects.map((effect, index) => typeof effect === 'string'
+    listHost.replaceChildren(...effects.map((effect, index) => String(effect) === effect
         ? legacyNoteRow(draft, index, text, classes, editor, redraw)
         : structuredEffectRow(draft, effect, index, text, classes, editor, redraw)));
 }
@@ -377,18 +430,21 @@ export function CombatEffectsEditor({
     text,
     classes,
     editor,
+    bare = false,
 })
 {
     draft.effects = Array.isArray(draft.effects)
         ? draft.effects
         : [];
     const listHost = El(DomTag.Div, { className: classes.effectsList });
-    const addButton = Button(text.addEffectLabel, classes.button, null, text.addEffectTip);
-    addButton.addEventListener(DomEvent.Click, (event) =>
+    const addLabel = bare
+        ? text.addShort
+        : text.addEffectLabel;
+    const addButton = Button(addLabel, classes.button, null, text.addEffectTip);
+    const openPicker = (anchor) =>
     {
-        event.stopPropagation();
         ValuePicker(
-            addButton,
+            anchor,
             CardEffectChoices(),
             null,
             (picked) =>
@@ -402,8 +458,27 @@ export function CombatEffectsEditor({
                 rank: RankFeatureChoices,
             },
         );
+    };
+    addButton.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        openPicker(addButton);
     });
     renderEffectsList(listHost, draft, text, classes, editor);
+    if (bare)
+    {
+        const expanding = ExpandingAddButton({
+            glyph: text.addGlyph,
+            word: text.addWord,
+            tip: text.addEffectTip,
+            onClick: openPicker,
+        });
+        return {
+            refresh: () => renderEffectsList(listHost, draft, text, classes, editor),
+            actions: [expanding],
+            body: [listHost],
+        };
+    }
     return El(DomTag.Div, {}, [
         El(DomTag.Heading4, { className: classes.sectionTitle, text: label }),
         listHost,

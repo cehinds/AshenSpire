@@ -16,6 +16,7 @@
     "searchLabel": "Search",
     "use": "Use {value}",
     "empty": "Nothing matches.",
+    "editRule": "Edit this rule",
     "range": "Type a whole number from {min} to {max}."
   },
   "modal": {
