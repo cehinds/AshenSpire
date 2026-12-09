@@ -1501,3 +1501,10 @@ body.studio-body .sys-attr-sense-actions {
     flex: 0 0 auto;
     gap: 2px;
 }
+
+/* The wizard's mapping rows are dragged by this grip */
+body.studio-body .sys-mig-grip {
+    color: var(--muted, #9aa4b2);
+    cursor: grab;
+    user-select: none;
+}

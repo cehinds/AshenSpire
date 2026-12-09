@@ -46,6 +46,10 @@ import {
 } from './attributeEditorForm.js';
 import { CreateListHandlers } from './attributeListActions.js';
 import {
+    BindMappingReorder,
+    MappingGripCellHtml,
+} from './attributeMigrationReorder.js';
+import {
     AttributeItemHtml,
     BindAttributeList,
 } from './attributeListView.js';
@@ -968,6 +972,7 @@ function migrationRowHtml(
     const shortLabel = row.shortLabel || targetMeta.shortLabel || fallbackShort;
     return TableRowHtml({
         cells: [
+            MappingGripCellHtml(),
             TableCellHtml({ html: pickerHostHtml(MIGRATION_UI.pickers.sources, index) }),
             TableCellHtml({ text: '->' }),
             TableCellHtml({ html: pickerHostHtml(MIGRATION_UI.pickers.targets, index) }),
@@ -1243,7 +1248,9 @@ function renderMigrationModal(modal)
             style: 'font-size:0.84rem;margin:6px 0',
         }),
         TableHtml({
+            bodyId: MIGRATION_UI.reorder.bodyId,
             headers: [
+                SYS_TOKENS.empty,
                 SystemsText('migrationWizard.columns.sources'),
                 SYS_TOKENS.empty,
                 SystemsText('migrationWizard.columns.targetId'),
@@ -1311,6 +1318,12 @@ function renderMigrationModal(modal)
         renderMigrationModal(modal);
     });
     mountMigrationPickers(modal, draft);
+    BindMappingReorder(modal.querySelector(MIGRATION_UI.reorder.bodySelector), draft, () =>
+    {
+        syncDraftNewAttributes(draft);
+        attrState.migrationPreview = null;
+        renderMigrationModal(modal);
+    });
     modal.querySelectorAll('[data-mig-label]').forEach(input =>
     {
         input.addEventListener('change', () =>

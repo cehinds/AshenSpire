@@ -280,7 +280,9 @@
       "applyFailed": "Migration apply failed: {message}",
       "restored": "Restored {count} files from backup {backupId}.",
       "restoreFailed": "Restore failed: {message}"
-    }
+    },
+    "gripGlyph": "⠿",
+    "gripTip": "Drag to reorder"
   },
   "rewards": {
     "subTabs": {

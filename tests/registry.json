@@ -15624,6 +15624,12 @@
         "tool packages declare their optional dependency exports without installing them": true
       }
     },
+    "tests/list-order.test.mjs": {
+      "category": "general",
+      "$note": "Moving one entry within an ordered list.",
+      "on": true,
+      "tests": {}
+    },
     "tests/literal-asset-references.test.mjs": {
       "category": "features",
       "$note": "",

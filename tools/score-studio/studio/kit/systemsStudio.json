@@ -141,7 +141,19 @@
     "nameInputSelector": "[data-mig-label]",
     "shortInputSelector": "[data-mig-short]",
     "previewAreaId": "mig-preview-area",
-    "applyButtonSelector": "#mig-apply"
+    "applyButtonSelector": "#mig-apply",
+    "reorder": {
+      "$note": "Mapping rows are dragged by their grip cell; the order sets the order of the new attributes. Words are migrationWizard.<gripGlyphName>, <gripTipName>.",
+      "bodyId": "mig-map-body",
+      "rowSelector": "tr",
+      "gripClass": "sys-mig-grip",
+      "gripSelector": ".sys-mig-grip",
+      "gripGlyphName": "gripGlyph",
+      "gripTipName": "gripTip",
+      "textPath": "migrationWizard",
+      "pathJoin": ".",
+      "bodySelector": "#mig-map-body"
+    }
   },
   "multiSelectDropdown": {
     "$note": "Overrides for studio/kit/searchableDropdown.js: a multi-select with chips that stays open while picking. Used by the migration wizard pickers and the Governs field.",
