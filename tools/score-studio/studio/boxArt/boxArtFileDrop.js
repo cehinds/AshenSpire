@@ -16,12 +16,12 @@ import {
 } from './boxArtImage.js';
 import { SetBoxArt } from './boxArtActions.js';
 import { BindControls } from '../kit/controlBinder.js';
+import { DomTag } from '../kit/dom.js';
 
 const { attributes } = tileConfig;
 const { events } = dragConfig;
 const { image: imageLimits, drop, textPath } = boxArtConfig;
 const FILES_TYPE = 'Files';
-const CANVAS_TAG = 'canvas';
 const CONTEXT_TYPE = '2d';
 const HOVER_CLASS = 'is-file-drop';
 
@@ -66,7 +66,7 @@ function refusalText(reason, file)
 function encodeAt(bitmap, attempt)
 {
     const size = FitSize(bitmap.width, bitmap.height, attempt.edge);
-    const canvas = document.createElement(CANVAS_TAG);
+    const canvas = document.createElement(DomTag.Canvas);
     canvas.width = size.width;
     canvas.height = size.height;
     canvas.getContext(CONTEXT_TYPE).drawImage(
