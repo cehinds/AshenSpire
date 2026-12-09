@@ -9,6 +9,7 @@ import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIdentity.js';
 import { playerWeightClass } from '../src/model/combatWeight.js';
+import { gameProfileEnemyRatings } from '../src/model/gameProfileEnemy.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
@@ -197,4 +198,17 @@ test('a fight with no loadout carries the default capacity score on the heir', (
   const empty = playerWeightClass(combat).capacity;
   combat.attributes = { [AttributeHeir('strength', registries)]: 0 };
   assert.ok(empty > playerWeightClass(combat).capacity);
+});
+
+test('an enemy rates its physical and block channels from the role attributes', () =>
+{
+  const { combat } = liveFight();
+  const [enemy] = combat.enemies;
+  const ratings = gameProfileEnemyRatings(combat, enemy);
+  const physical = ratings.attributes[roleAttribute(PHYSICAL_CHANNEL)];
+  const finesse = ratings.attributes[roleAttribute(FINESSE_CHANNEL)];
+  assert.ok(physical > 0 || finesse > 0, 'the enemy sheet carries role attributes');
+  assert.ok(ratings.ratings.ar >= physical);
+  assert.ok(ratings.ratings.dr >= finesse);
+  assert.ok(ratings.ratings.ar + ratings.ratings.dr > 0);
 });
