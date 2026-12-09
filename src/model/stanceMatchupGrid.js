@@ -1,6 +1,8 @@
 // Stance matchup grid model: reads and writes the existing triangle.stances list (who beats whom)
 // and the triangle.outcomes "winner>loser" maps, so Studio's grid and the stance rules picker
-// edit the same data. Leaf: imports the stance list and the triangle's own key names.
+// edit the same data. Leaf: imports the stance list, the triangle's own key names and the
+// module's matchup cell defaults.
+import stanceDefaults from '../../engine/modules/stances/defaults.json' with { type: 'json' };
 import {
   StanceListEngineKeys,
   StanceListFromRules,
@@ -21,10 +23,7 @@ const SIDES = Object.freeze([
   BONUS_SIDE,
   PENALTY_SIDE,
 ]);
-const SIDE_DEFAULT_TYPE = Object.freeze({
-  [BONUS_SIDE]: EFFECT_MULTIPLIER,
-  [PENALTY_SIDE]: EFFECT_FLAT,
-});
+const SIDE_DEFAULT_TYPE = Object.freeze({ ...stanceDefaults.matchupCell.defaultTypeBySide });
 const SIDE_KEYS = Object.freeze({
   [BONUS_SIDE]: OutcomeSideKeys(BONUS_SIDE),
   [PENALTY_SIDE]: OutcomeSideKeys(PENALTY_SIDE),

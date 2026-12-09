@@ -117,6 +117,27 @@
       ],
       "description": "Which stance rules play. maneuvers (today) is the six maneuvers and their matchups; triangle is attack, defend, smash and skill under the triangle block. Absent is maneuvers."
     },
+    "matchupCell": {
+      "type": "object",
+      "description": "Score Studio matchup grid defaults; the game does not read it.",
+      "properties": {
+        "$note": {
+          "type": "string"
+        },
+        "defaultTypeBySide": {
+          "type": "object",
+          "description": "The effect type a newly checked cell starts each side with, keyed by side.",
+          "additionalProperties": {
+            "enum": [
+              "multiplier",
+              "flat",
+              "stacks"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "triangle": {
       "type": "object",
       "description": "The triangle ruleset, read only while ruleset is triangle. Attack beats smash, smash beats defend, defend beats attack; skill never wins or loses.",
