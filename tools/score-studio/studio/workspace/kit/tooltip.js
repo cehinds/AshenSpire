@@ -164,11 +164,12 @@ function liveTarget()
     return found;
 }
 
-// A modal dialog sits in the browser's top layer, above any z-index, so the tip moves into it.
+// A modal dialog sits in the browser's top layer, above any z-index, so the tip moves into it;
+// it is appended last each time so lists opened later inside the same host stay beneath it.
 function hostTipBeside(element, target)
 {
     const host = target.closest(selectors.modalHost) ?? document.body;
-    if (element.parentElement !== host)
+    if (host.lastElementChild !== element)
     {
         host.append(element);
     }
