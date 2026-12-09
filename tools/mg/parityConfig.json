@@ -4,6 +4,9 @@
         "..",
         ".."
     ],
+    "repoRootFromTests": [
+        ".."
+    ],
     "acts": 1,
     "policy": "greedy",
     "seeds": {
