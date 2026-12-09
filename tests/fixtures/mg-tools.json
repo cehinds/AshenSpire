@@ -27,7 +27,7 @@
         "missing": "ReadQueue returns null when the queue file is missing",
         "maintenance": "every Nth session is a maintenance session",
         "doingWins": "a doing slice wins over the critical path",
-        "criticalFirst": "a fresh epic starts at the first critical-path slice",
+        "criticalFirst": "a fresh epic starts at the first slice of the epic's start-here order",
         "startedFirst": "a story that has a done slice is finished first",
         "smallest": "among non-critical slices the smaller story size wins",
         "oldCleanup": "an old cleanup slice ranks before a smaller plain task",
@@ -59,7 +59,8 @@
         "cleanWorktreeUnmerged": "a worktree with an unmerged commit is not listed",
         "cleanListingGuard": "ApplyCleanup skips a scratch entry that is not ignored",
         "cleanFormat": "FormatListing labels the unknown untracked class as listed only",
-        "cleanWorktreeProtected": "a clean merged worktree on a long-lived branch is never listed"
+        "cleanWorktreeProtected": "a clean merged worktree on a long-lived branch is never listed",
+        "startHereOrder": "once a start-here story is done, the next start-here story beats the critical path"
     },
     "maintenanceSessions": [
         4,
@@ -67,7 +68,7 @@
     ],
     "plainSession": 0,
     "doingSlice": "MG-F0.6.1",
-    "firstCriticalSlice": "MG-F0.4.1",
+    "firstCriticalSlice": "MG-F0.7.1",
     "startedSlice": "MG-F0.7.1",
     "afterStartedSlice": "MG-F0.7.2",
     "describedSlice": "MG-F0.7.2",
@@ -229,5 +230,7 @@
             "--list"
         ],
         "protectedBranch": "review"
-    }
+    },
+    "finishedStory": "MG-F0.7",
+    "nextStartHereSlice": "MG-F0.6.1"
 }

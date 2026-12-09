@@ -29,11 +29,11 @@ function sizeRankOfStory(story)
     return config.sizeRank[sizeWord] ?? config.unknownSizeRank;
 }
 
-function criticalRank(slice)
+function storyRankIn(storyIds, slice)
 {
-    const index = config.criticalPath.indexOf(slice.story);
+    const index = storyIds.indexOf(slice.story);
     return index === -1
-        ? config.criticalPath.length
+        ? storyIds.length
         : index;
 }
 
@@ -83,7 +83,8 @@ function rankKeyFor(slice, context)
         : 1;
     return [
         startedRank,
-        criticalRank(slice),
+        storyRankIn(config.startHere, slice),
+        storyRankIn(config.criticalPath, slice),
         debtRank,
         sizeRankOfStory(findStory(context.epic, slice.story)),
     ];

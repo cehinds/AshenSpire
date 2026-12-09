@@ -316,5 +316,15 @@
         "test",
         "release",
         "main"
+    ],
+    "startHere": [
+        "MG-F0.7",
+        "MG-F0.6",
+        "MG-F0.4",
+        "MG-F0.1",
+        "MG-F0.3",
+        "MG-F0.5",
+        "MG-F0.2",
+        "MG-F1.1"
     ]
 }

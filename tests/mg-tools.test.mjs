@@ -910,3 +910,10 @@ test(fixture.name.cleanWorktreeProtected, () =>
         assert.equal(listsWorktree(listing, worktreePath), false);
     });
 });
+
+test(fixture.name.startHereOrder, () =>
+{
+    const queue = markStoryDone(SeedQueue(epic, null), fixture.finishedStory);
+
+    assert.equal(PickNextSlice(queue, epic).id, fixture.nextStartHereSlice);
+});
