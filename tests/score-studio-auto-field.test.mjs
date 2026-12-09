@@ -1,7 +1,7 @@
 // Auto name history and candidate builder for the Master tags dialog.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ReadTestFixture } from './helpers/test-fixture.mjs';
+import fixture from './fixtures/studio-auto-field.json' with { type: 'json' };
 import { FieldHistory } from '../tools/score-studio/contentEditor/autoFieldHistory.js';
 import {
     CandidateSource,
@@ -9,8 +9,7 @@ import {
     TagTokens,
 } from '../tools/score-studio/contentEditor/autoCandidates.js';
 
-const fixture = ReadTestFixture('studio-auto-field.json');
-const { history: historyData, candidates: candidateData } = fixture;
+const { history: historyData, candidates: candidateData, titles } = fixture;
 
 function filledHistory()
 {
@@ -19,13 +18,13 @@ function filledHistory()
     return history;
 }
 
-test('a single entry offers no stepping', () =>
+test(titles.aSingleEntryOffersNoStepping, () =>
 {
     const history = new FieldHistory(historyData.initial);
     assert.equal(history.canStep, false);
 });
 
-test('arrows become available at two entries', () =>
+test(titles.arrowsBecomeAvailableAtTwoEntries, () =>
 {
     const history = new FieldHistory(historyData.initial);
     history.Push(historyData.values[0]);
@@ -34,7 +33,7 @@ test('arrows become available at two entries', () =>
     assert.equal(history.canForward, false);
 });
 
-test('back and forward walk the entries and stop at the ends', () =>
+test(titles.backAndForwardWalkTheEntriesAndStopAtThe, () =>
 {
     const history = filledHistory();
     for (let step = 0; step < historyData.values.length + historyData.backSteps; step += 1)
@@ -47,7 +46,7 @@ test('back and forward walk the entries and stop at the ends', () =>
     assert.equal(history.value, historyData.values[0]);
 });
 
-test('typing after stepping back drops the forward entries', () =>
+test(titles.typingAfterSteppingBackDropsTheForwardEn, () =>
 {
     const history = filledHistory();
     for (let step = 0; step < historyData.backSteps; step += 1)
@@ -57,10 +56,10 @@ test('typing after stepping back drops the forward entries', () =>
     history.Push(historyData.typedAfterBack);
     assert.equal(history.canForward, false);
     assert.equal(history.value, historyData.typedAfterBack);
-    assert.equal(history.count, historyData.values.length - historyData.backSteps + 2);
+    assert.equal(history.count, historyData.values.length - historyData.backSteps + historyData.extraEntries);
 });
 
-test('an edit not yet recorded survives stepping back and forward', () =>
+test(titles.anEditNotYetRecordedSurvivesSteppingBack, () =>
 {
     const { typedFirst, auto, typedLast } = historyData.unblurred;
     const history = new FieldHistory(historyData.initial);
@@ -70,7 +69,7 @@ test('an edit not yet recorded survives stepping back and forward', () =>
     assert.equal(history.ForwardFrom(auto), typedLast);
 });
 
-test('ids are turned into readable words', () =>
+test(titles.idsAreTurnedIntoReadableWords, () =>
 {
     assert.equal(
         HumanizeId(candidateData.humanized.id),
@@ -78,7 +77,7 @@ test('ids are turned into readable words', () =>
     );
 });
 
-test('successive Auto presses give different values', () =>
+test(titles.successiveAutoPressesGiveDifferentValues, () =>
 {
     const source = new CandidateSource({
         templates: candidateData.templates,

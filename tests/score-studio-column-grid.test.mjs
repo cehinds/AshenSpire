@@ -1,7 +1,9 @@
 // The column grid's rules: filters, sort, distinct values, widths and the saved layout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ReadTestFixture } from './helpers/test-fixture.mjs';
+import fixture from './fixtures/studio-column-grid.json' with { type: 'json' };
+import { installDom, rewardDom } from './helpers/dom.mjs';
+import { ColumnGrid } from '../tools/score-studio/studio/workspace/kit/columnGrid.js';
 import {
     ApplyGrid,
     ClampWidth,
@@ -18,8 +20,7 @@ import {
     WriteSavedGrid,
 } from '../tools/score-studio/studio/workspace/kit/columnGridModel.js';
 
-const fixture = ReadTestFixture('studio-column-grid.json');
-const { columns, rows, expect } = fixture;
+const { columns, rows, expect, keys, titles, dropCases } = fixture;
 const valueOf = (row, key) => row[key];
 
 function names(view)
@@ -37,12 +38,12 @@ function columnOf(key)
     return columns.find((column) => column.key === key);
 }
 
-test('with no sort or filter the rows keep their order', () =>
+test(titles.withNoSortOrFilterTheRowsKeepTheirOrder, () =>
 {
     assert.deepEqual(names(NewViewState()), rows.map((row) => row.name));
 });
 
-test('sorting runs both ways from a click', () =>
+test(titles.sortingRunsBothWaysFromAClick, () =>
 {
     const view = NewViewState();
     view.sort = NextSort(null, fixture.sortKey);
@@ -52,12 +53,12 @@ test('sorting runs both ways from a click', () =>
     assert.deepEqual(names(view), expect.descending);
 });
 
-test('a picked value list, a contains box and a multi-value status each filter', () =>
+test(titles.aPickedValueListAContainsBoxAndAMultival, () =>
 {
     const view = NewViewState();
     view.picked.type = fixture.view.pickedType;
     assert.deepEqual(names(view), expect.pickedType);
-    assert.equal(IsFiltered(view, 'type'), true);
+    assert.equal(IsFiltered(view, keys.type), true);
     const contains = NewViewState();
     contains.contains.name = fixture.view.containsName;
     assert.deepEqual(names(contains), expect.containsName);
@@ -66,25 +67,25 @@ test('a picked value list, a contains box and a multi-value status each filter',
     assert.deepEqual(names(status), expect.pickedStatus);
 });
 
-test('distinct values count each row and each status value', () =>
+test(titles.distinctValuesCountEachRowAndEachStatusV, () =>
 {
-    assert.deepEqual(DistinctValues(rows, columnOf('type'), valueOf), expect.typeCounts);
-    assert.equal(DistinctValues(rows, columnOf('status'), valueOf).length, expect.statusCounts);
+    assert.deepEqual(DistinctValues(rows, columnOf(keys.type), valueOf), expect.typeCounts);
+    assert.equal(DistinctValues(rows, columnOf(keys.status), valueOf).length, expect.statusCounts);
 });
 
-test('widths stay between the column minimum and the largest allowed', () =>
+test(titles.widthsStayBetweenTheColumnMinimumAndTheL, () =>
 {
     const { low, high, largest } = fixture.clamp;
-    assert.equal(ClampWidth(low, columnOf('type'), largest), expect.clampLow);
-    assert.equal(ClampWidth(high, columnOf('type'), largest), expect.clampHigh);
+    assert.equal(ClampWidth(low, columnOf(keys.type), largest), expect.clampLow);
+    assert.equal(ClampWidth(high, columnOf(keys.type), largest), expect.clampHigh);
 });
 
-test('columns marked hidden start hidden', () =>
+test(titles.columnsMarkedHiddenStartHidden, () =>
 {
     assert.deepEqual(DefaultHidden(columns), expect.hiddenDefault);
 });
 
-test('a saved layout reads back by grid id', () =>
+test(titles.aSavedLayoutReadsBackByGridId, () =>
 {
     const store = new Map();
     const storage = {
@@ -97,15 +98,13 @@ test('a saved layout reads back by grid id', () =>
     assert.deepEqual(ReadSavedGrid(storage, key, gridId), value);
 });
 
-test('the grid reports the visible rows after a filter, not while the table is first drawn', async () =>
+test(titles.theGridReportsTheVisibleRowsAfterAFilter, async () =>
 {
-    const { installDom, rewardDom } = await import('./helpers/dom.mjs');
     const dom = rewardDom();
-    dom.document.head = dom.document.createElement('head');
+    dom.document.head = dom.document.createElement(keys.head);
     const restore = installDom(dom);
     try
     {
-        const { ColumnGrid } = await import('../tools/score-studio/studio/workspace/kit/columnGrid.js');
         const reported = [];
         const grid = new ColumnGrid({
             id: fixture.saved.gridId,
@@ -119,7 +118,7 @@ test('the grid reports the visible rows after a filter, not while the table is f
             renderCell: () => null,
         });
         assert.deepEqual(reported, []);
-        grid.SetPicked('type', fixture.view.pickedType);
+        grid.SetPicked(keys.type, fixture.view.pickedType);
         assert.deepEqual(reported, [expect.pickedType]);
     }
     finally
@@ -128,9 +127,9 @@ test('the grid reports the visible rows after a filter, not while the table is f
     }
 });
 
-test('the (All) box follows single value changes: all, mixed after one unticked, all again on click', () =>
+test(titles.theAllBoxFollowsSingleValueChangesAllMix, () =>
 {
-    const all = DistinctValues(rows, columnOf('type'), valueOf).map((entry) => entry.value);
+    const all = DistinctValues(rows, columnOf(keys.type), valueOf).map((entry) => entry.value);
     let picked = null;
     assert.equal(AllCheckState(picked, all), true);
     picked = TogglePickedList(picked, all[0], false, all);
@@ -140,26 +139,20 @@ test('the (All) box follows single value changes: all, mixed after one unticked,
     assert.equal(AllCheckState(picked, all), false);
     picked = null;
     const state = NewViewState();
-    state.picked.type = picked;
+    state.picked[keys.type] = picked;
     assert.deepEqual(names(state), rows.map((row) => row.name));
 });
 
-test('columns drop in the configured order until the minimums fit, and return as it widens', () =>
+test(titles.columnsDropInTheConfiguredOrderUntilTheM, () =>
 {
-    const sized = [
-        { key: 'name', min: 100 },
-        { key: 'type', min: 50 },
-        { key: 'status', min: 70 },
-    ];
-    const dropOrder = ['type', 'status'];
     const dropFor = (available) => DroppedColumns({
-        columns: sized,
+        columns: dropCases.columns,
         minimumOf: (column) => column.min,
         available,
-        dropOrder,
+        dropOrder: dropCases.dropOrder,
     });
-    assert.deepEqual(dropFor(220), []);
-    assert.deepEqual(dropFor(200), ['type']);
-    assert.deepEqual(dropFor(120), ['type', 'status']);
-    assert.deepEqual(dropFor(50), ['type', 'status']);
+    for (const { available, dropped } of dropCases.cases)
+    {
+        assert.deepEqual(dropFor(available), dropped);
+    }
 });
