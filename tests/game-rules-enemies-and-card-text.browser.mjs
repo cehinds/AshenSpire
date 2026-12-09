@@ -60,7 +60,7 @@ try
         pageErrors.push(String(error));
     });
 
-    await page.goto(`${server.origin}${STUDIO_PAGE}`);
+    await page.goto(server.origin + STUDIO_PAGE);
     await page.waitForSelector(Settings.pages.readySelector);
     await Pause(NUMS.pauseBootMs);
 
@@ -148,7 +148,7 @@ try
         await page.screenshot({ path: join(SCREENSHOT_DIR, SHOTS.cardPools) });
     }
 
-    assert.deepEqual(pageErrors, [], `${MSG.noPageErrors}: ${pageErrors.join(STR.errorSep)}`);
+    assert.deepEqual(pageErrors, [], [MSG.noPageErrors, pageErrors.join(STR.errorSep)].join(STR.labelSep));
     console.log(MSG.pass);
 }
 finally

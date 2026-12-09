@@ -80,7 +80,8 @@
   },
   "strings": {
     "empty": "",
-    "errorSep": "; "
+    "errorSep": "; ",
+    "labelSep": ": "
   },
   "messages": {
     "cardTextEditable": "Card text textarea is directly editable",
