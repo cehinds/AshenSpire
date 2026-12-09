@@ -35,6 +35,7 @@ function sliceForTask(
 {
     const previous = previousById.get(task.id);
     return {
+        ...previous,
         id: task.id,
         story: story.id,
         status: previous?.status ?? config.status.ready,
@@ -42,6 +43,24 @@ function sliceForTask(
         evidence: previous?.evidence ?? null,
         kind: previous?.kind ?? config.kind.task,
     };
+}
+
+/**
+ * The previous slices that no epic task produces, such as cleanup and maintenance slices.
+ * @param {object|null} previousQueue The existing queue, or null.
+ * @param {object[]} seeded Slices seeded from the epic.
+ * @returns {object[]} The extra slices, in their previous order.
+ */
+function extraSlices(previousQueue, seeded)
+{
+    const seededIds = new Set(seeded.map((slice) =>
+    {
+        return slice.id;
+    }));
+    return (previousQueue?.slices ?? []).filter((slice) =>
+    {
+        return !seededIds.has(slice.id);
+    });
 }
 
 /**
@@ -94,12 +113,12 @@ function withBlockedStatus(
 }
 
 /**
- * Seed the queue from the epic: one slice per task, progress kept from a previous queue.
+ * One slice per epic task, in epic order, each keeping its previous progress.
  * @param {object} epic The parsed epic.
  * @param {object|null} previousQueue The existing queue, or null.
- * @returns {{session: number, slices: object[]}} A new queue; inputs are not changed.
+ * @returns {object[]} The slices.
  */
-export function SeedQueue(epic, previousQueue)
+function slicesFromEpic(epic, previousQueue)
 {
     const previousById = new Map((previousQueue?.slices ?? []).map((slice) =>
     {
@@ -108,14 +127,7 @@ export function SeedQueue(epic, previousQueue)
             slice,
         ];
     }));
-    const dependenciesByStory = new Map(epic.stories.map((story) =>
-    {
-        return [
-            story.id,
-            story.depends_on ?? [],
-        ];
-    }));
-    const seeded = epic.stories.flatMap((story) =>
+    return epic.stories.flatMap((story) =>
     {
         return story.tasks.map((task) =>
         {
@@ -126,6 +138,29 @@ export function SeedQueue(epic, previousQueue)
             );
         });
     });
+}
+
+/**
+ * Seed the queue from the epic: one slice per task, progress kept from a previous queue.
+ * Slices no epic task makes (cleanup, maintenance) are kept after the epic's slices.
+ * @param {object} epic The parsed epic.
+ * @param {object|null} previousQueue The existing queue, or null.
+ * @returns {{session: number, slices: object[]}} A new queue; inputs are not changed.
+ */
+export function SeedQueue(epic, previousQueue)
+{
+    const dependenciesByStory = new Map(epic.stories.map((story) =>
+    {
+        return [
+            story.id,
+            story.depends_on ?? [],
+        ];
+    }));
+    const fromEpic = slicesFromEpic(epic, previousQueue);
+    const seeded = [
+        ...fromEpic,
+        ...extraSlices(previousQueue, fromEpic),
+    ];
     return {
         session: previousQueue?.session ?? config.defaultSession,
         slices: seeded.map((slice) =>

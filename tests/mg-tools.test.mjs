@@ -320,3 +320,20 @@ test(fixture.name.pickPure, () =>
     assert.deepEqual(queue, queueBefore);
     assert.deepEqual(epic, epicBefore);
 });
+
+test(fixture.name.extraKept, () =>
+{
+    const seeded = SeedQueue(fixture.syntheticEpic, null);
+    const queue = {
+        session: fixture.syntheticSession,
+        slices: [
+            ...seeded.slices,
+            fixture.extraCleanupSlice,
+        ],
+    };
+
+    const reseeded = SeedQueue(fixture.syntheticEpic, queue);
+
+    assert.deepEqual(reseeded.slices.at(-1), fixture.extraCleanupSlice);
+    assert.equal(PickNextSlice(queue, fixture.syntheticEpic).id, fixture.extraCleanupSlice.id);
+});

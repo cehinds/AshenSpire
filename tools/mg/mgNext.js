@@ -68,24 +68,6 @@ function buildMaintenanceSlice(sessionNumber)
     };
 }
 
-function keepCreatedSession(refreshed, queue)
-{
-    const createdById = new Map(queue.slices.map((slice) =>
-    {
-        return [
-            slice.id,
-            slice.createdSession,
-        ];
-    }));
-    return refreshed.map((slice) =>
-    {
-        return {
-            ...slice,
-            createdSession: createdById.get(slice.id),
-        };
-    });
-}
-
 function rankKeyFor(slice, context)
 {
     const startedRank = context.startedStories.has(slice.story)
@@ -163,7 +145,7 @@ export function PickNextSlice(queue, epic)
     {
         return buildMaintenanceSlice(sessionNumber);
     }
-    const refreshed = keepCreatedSession(SeedQueue(epic, queue).slices, queue);
+    const refreshed = SeedQueue(epic, queue).slices;
     const doing = refreshed.find((slice) =>
     {
         return slice.status === config.status.doing;

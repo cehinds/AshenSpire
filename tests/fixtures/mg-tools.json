@@ -33,7 +33,8 @@
         "oldCleanup": "an old cleanup slice ranks before a smaller plain task",
         "youngCleanup": "a young cleanup slice does not jump the queue",
         "describe": "DescribeSlice stays within the line cap and names the prompt and test commands",
-        "pickPure": "picking never mutates its inputs"
+        "pickPure": "picking never mutates its inputs",
+        "extraKept": "reseeding keeps a cleanup slice no epic task makes, and it still ranks as debt"
     },
     "maintenanceSessions": [
         4,
@@ -89,5 +90,14 @@
         ]
     },
     "smallestSlice": "X-S.1",
-    "cleanupSlice": "X-M.1"
+    "cleanupSlice": "X-M.1",
+    "extraCleanupSlice": {
+        "id": "CLEANUP-1",
+        "story": null,
+        "status": "ready",
+        "commit": null,
+        "evidence": null,
+        "kind": "cleanup",
+        "createdSession": 1
+    }
 }
