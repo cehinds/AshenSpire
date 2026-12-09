@@ -40,7 +40,12 @@
         "maintenance": "maintenance"
     },
     "flags": {
-        "seed": "--seed"
+        "seed": "--seed",
+        "evidence": "--evidence",
+        "commit": "--commit",
+        "session": "--session",
+        "noRatchets": "--no-ratchets",
+        "apply": "--apply"
     },
     "repoRootFromTools": [
         ".."
@@ -58,7 +63,22 @@
         "statusSeparator": ", ",
         "noQueue": "No queue yet; run node tools/mg-next.mjs --seed first.",
         "nothingReady": "Nothing is ready; every open slice is blocked or done.",
-        "moreLines": "... more in the story prompt"
+        "moreLines": "... more in the story prompt",
+        "handoffMissing": "Refused: {path} does not exist; write the hand-off first.",
+        "handoffTooLong": "Refused: {path} has {lines} lines; the limit is {max}.",
+        "handoffUnchanged": "Refused: {path} is unchanged since the last commit; rewrite it first.",
+        "evidenceRequired": "Refused: pass --evidence \"<text>\".",
+        "noSliceIds": "Refused: name at least one slice id.",
+        "unknownSlice": "Refused: {id} is not a queue slice or the next maintenance session.",
+        "ratchetForbidden": "Refused: a ratchet command uses {flag}; ratchets only go down.",
+        "ratchetResult": "{command} -> exit {code}",
+        "marked": "Marked done: {summary}",
+        "badSession": "Refused: --session must be a whole number of 0 or more, not {session}.",
+        "cleanHeader": "{label} ({count})",
+        "cleanMore": "  ... {count} more",
+        "cleanWorktreeItem": "  {path} [{branch}]",
+        "cleanItem": "  {path}",
+        "cleanFailure": "{command}: {reason}"
     },
     "$note": {
         "handoffMaxLines": "NOW.md may hold at most this many lines.",
@@ -70,7 +90,18 @@
         "cleanupDebtAgeSessions": "A cleanup slice created more sessions ago than this ranks before plain tasks.",
         "nextMaxLines": "mg-next prints at most this many lines.",
         "unknownSizeRank": "Rank of a story size not in sizeRank; it sorts last.",
-        "sizeRank": "Smaller rank is picked first; a size like XL then text ranks by its leading word."
+        "sizeRank": "Smaller rank is picked first; a size like XL then text ranks by its leading word.",
+        "argvOffset": "Number of leading process.argv entries (node and script) to skip.",
+        "sessionStep": "A done call moves the session count on by this much, however many slices it marks.",
+        "ratchetCommands": "Each entry is the argument list for node; they only lower baselines.",
+        "forbiddenRatchetFlag": "No ratchet command may carry this flag.",
+        "valueFlagKey": "Command-line flag that takes a value, mapped to the details key it fills.",
+        "cleanupBaseRef": "A worktree branch must be merged into this ref before cleanup lists it.",
+        "minWorktreeAgeHours": "A clean merged worktree younger than this many hours may be a live session, so it is kept.",
+        "msPerHour": "Milliseconds in an hour.",
+        "msPerDay": "Milliseconds in a day.",
+        "gitMaxBuffer": "Bytes of git output read at once; ignored-file lists can be long.",
+        "cleanMaxItems": "mg-clean prints at most this many items per class."
     },
     "token": {
         "path": "{path}",
@@ -85,7 +116,13 @@
         "lines": "{lines}",
         "switch": "{switch}",
         "command": "{command}",
-        "session": "{session}"
+        "session": "{session}",
+        "max": "{max}",
+        "flag": "{flag}",
+        "code": "{code}",
+        "reason": "{reason}",
+        "label": "{label}",
+        "branch": "{branch}"
     },
     "cleanupDebtAgeSessions": 5,
     "nextMaxLines": 60,
@@ -137,5 +174,162 @@
         "Hand off in NOW.md."
     ],
     "emptyText": "",
-    "gitStdio": "ignore"
+    "gitStdio": "ignore",
+    "valueFlagKey": {
+        "--evidence": "evidence",
+        "--commit": "commit",
+        "--session": "session"
+    },
+    "argvOffset": 2,
+    "gitDiffArgs": [
+        "diff",
+        "--quiet",
+        "HEAD",
+        "--"
+    ],
+    "gitHeadArgs": [
+        "rev-parse",
+        "--short",
+        "HEAD"
+    ],
+    "forbiddenRatchetFlag": "--allow-raise",
+    "ratchetCommands": [
+        [
+            "tools/score-studio-literal-baseline.mjs",
+            "--allowlist",
+            "tests/fixtures/tools-literal-allowlist.json",
+            "--write"
+        ],
+        [
+            "tools/score-studio-literal-baseline.mjs",
+            "--allowlist",
+            "tests/fixtures/game-literal-allowlist.json",
+            "--write"
+        ],
+        [
+            "tools/separation-guard.mjs",
+            "--write"
+        ]
+    ],
+    "ratchetStdio": "ignore",
+    "wordSeparator": " ",
+    "sessionStep": 1,
+    "cleanupBaseRef": "origin/dev",
+    "minWorktreeAgeHours": 24,
+    "msPerHour": 3600000,
+    "msPerDay": 86400000,
+    "gitMaxBuffer": 268435456,
+    "cleanMaxItems": 8,
+    "gitCaptureStdio": [
+        "pipe",
+        "pipe",
+        "pipe"
+    ],
+    "gitIgnoredArgs": [
+        "ls-files",
+        "-z",
+        "--others",
+        "--ignored",
+        "--exclude-standard"
+    ],
+    "gitOthersArgs": [
+        "ls-files",
+        "-z",
+        "--others",
+        "--exclude-standard"
+    ],
+    "gitWorktreeListArgs": [
+        "worktree",
+        "list",
+        "--porcelain",
+        "-z"
+    ],
+    "gitStatusArgs": [
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+    ],
+    "gitIsAncestorArgs": [
+        "merge-base",
+        "--is-ancestor"
+    ],
+    "gitIndexPathArgs": [
+        "rev-parse",
+        "--git-path",
+        "index"
+    ],
+    "gitCheckIgnoreArgs": [
+        "check-ignore",
+        "-q",
+        "--"
+    ],
+    "gitWorktreeRemoveArgs": [
+        "worktree",
+        "remove",
+        "--"
+    ],
+    "gitBranchDeleteArgs": [
+        "branch",
+        "-d",
+        "--"
+    ],
+    "gitWorktreePruneArgs": [
+        "worktree",
+        "prune"
+    ],
+    "porcelain": {
+        "worktree": "worktree ",
+        "branch": "branch ",
+        "headsPrefix": "refs/heads/"
+    },
+    "cleanupSections": [
+        {
+            "key": "scratch",
+            "label": "scratch"
+        },
+        {
+            "key": "worktrees",
+            "label": "worktrees (clean, merged)"
+        },
+        {
+            "key": "unknownUntracked",
+            "label": "unknownUntracked (listed only, never deleted)"
+        }
+    ],
+    "resultSections": [
+        {
+            "key": "removedFiles",
+            "label": "removed files"
+        },
+        {
+            "key": "removedWorktrees",
+            "label": "removed worktrees"
+        },
+        {
+            "key": "deletedBranches",
+            "label": "deleted branches"
+        },
+        {
+            "key": "failures",
+            "label": "failures"
+        }
+    ],
+    "protectedBranches": [
+        "dev",
+        "review",
+        "test",
+        "release",
+        "main"
+    ],
+    "startHere": [
+        "MG-F0.7",
+        "MG-F0.6",
+        "MG-F0.4",
+        "MG-F0.1",
+        "MG-F0.3",
+        "MG-F0.5",
+        "MG-F0.2",
+        "MG-F1.1"
+    ],
+    "pathSeparatorNul": "\u0000"
 }

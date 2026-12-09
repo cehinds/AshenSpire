@@ -18,6 +18,7 @@ const {
     classes,
     text: words,
     attributes: attrs,
+    scrollOptions,
 } = config;
 
 /**
@@ -369,12 +370,12 @@ export class SectionSearchBox
             ? words.sectionsHead
             : words.allSectionsHead;
         this.AddGroup(nodes, flat, headText, sections, query);
-        const entriesHead = words.entriesHead.replace('{section}', this.CurrentLabel());
+        const entriesHead = words.entriesHead.replace(words.sectionToken, this.CurrentLabel());
         this.AddGroup(nodes, flat, entriesHead, entries, query);
         this.AddGlobalGroup(nodes, flat, globalRows, query);
         if (flat.length === numbers.zero && globalRows !== null)
         {
-            const emptyText = words.empty.replace('{query}', query.trim());
+            const emptyText = words.empty.replace(words.queryToken, query.trim());
             nodes.push(El(DomTag.Div, { className: classes.empty, text: emptyText }));
         }
         this.items = flat;
@@ -544,7 +545,7 @@ export class SectionSearchBox
         });
         if (scroll)
         {
-            nodes[bounded]?.scrollIntoView?.({ block: 'nearest' });
+            nodes[bounded]?.scrollIntoView?.(scrollOptions);
         }
     }
 

@@ -1718,7 +1718,7 @@
       "max": 41
     },
     "tests/contest.test.mjs": {
-      "max": 146
+      "max": 143
     },
     "tests/contrast-title-continue.test.mjs": {
       "max": 14
@@ -1898,7 +1898,7 @@
       "max": 472
     },
     "tests/core-smith-receipts.test.mjs": {
-      "max": 197
+      "max": 195
     },
     "tests/core-smith-services.test.mjs": {
       "max": 49
@@ -2231,7 +2231,7 @@
       "max": 107
     },
     "tests/element-lightning.test.mjs": {
-      "max": 316
+      "max": 314
     },
     "tests/element-necrotic.test.mjs": {
       "max": 78
@@ -2561,7 +2561,7 @@
       "max": 77
     },
     "tests/fixcore-combat-rules.test.mjs": {
-      "max": 219
+      "max": 213
     },
     "tests/fixcore-combat-ui.browser.mjs": {
       "max": 129
@@ -2792,7 +2792,7 @@
       "max": 11
     },
     "tests/framework.test.mjs": {
-      "max": 1260
+      "max": 1258
     },
     "tests/fresh-armour-ownership.browser.mjs": {
       "max": 68
@@ -2834,7 +2834,7 @@
       "max": 290
     },
     "tests/game-profile-rest-ui-model.test.mjs": {
-      "max": 87
+      "max": 86
     },
     "tests/game-profile-roster-pins.test.mjs": {
       "max": 40
@@ -2882,7 +2882,7 @@
       "max": 161
     },
     "tests/gear-pass-deferred-strength.test.mjs": {
-      "max": 80
+      "max": 79
     },
     "tests/gear-pass-earth-block.test.mjs": {
       "max": 66

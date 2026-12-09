@@ -7,7 +7,6 @@ import { DomTag, DomEvent, DomAttr } from '../studio/kit/dom.js';
 const OPTION_ROLE = 'option';
 const FOCUSABLE = '0';
 const FLAGGED_GROUP = Symbol('flagged');
-const REVEAL_SCROLL = Object.freeze({ block: 'nearest' });
 const SELECT_KEYS = [
     'Enter',
     ' ',
@@ -58,6 +57,7 @@ export class WordingList
         this.entryClasses = ui.classes;
         this.classes = config.classes;
         this.text = config.text;
+        this.revealScroll = config.revealScroll;
         this.onSelect = onSelect;
         this.openGroups = new Set();
         this.query = '';
@@ -105,7 +105,7 @@ export class WordingList
         const row = this.revealRow;
         this.revealId = null;
         this.revealRow = null;
-        row?.scrollIntoView?.(REVEAL_SCROLL);
+        row?.scrollIntoView?.(this.revealScroll);
     }
 
     Filter(text)

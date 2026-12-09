@@ -19,6 +19,10 @@
   },
   "text": {
     "leafSeparator": " ",
+    "spaceReplacement": " ",
+    "camelReplacement": "$1 $2",
+    "stringType": "string",
+    "objectType": "object",
     "metaSeparator": " · "
   }
 }

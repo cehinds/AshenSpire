@@ -2,14 +2,12 @@
 import assert from 'node:assert/strict';
 import { LaunchStudio, Pause } from './helpers/studio-playtest-driver.mjs';
 import { Settings } from '../tools/workspace-dev/shared.mjs';
+import everywhere from './fixtures/rules-search-browser.json' with { type: 'json' };
 
 const STUDIO_PAGE = '/tools/score-studio/index.html';
 const VIEWPORT = { width: 1280, height: 800 };
 const MENU_BUTTON = '.topbar [data-menu]';
 const MENU_ITEM = '.menu .mi';
-const WORDING_TEXT_QUERY = 'lose';
-const EVERYWHERE_HEAD = 'Everywhere';
-const WORDING_SECTION_LABEL = 'Wording';
 
 const { server, browser } = await LaunchStudio();
 try
@@ -90,13 +88,13 @@ try
 
     // A word that lives only in rule text is found from any section and jumps there on pick.
     await input.click();
-    await input.fill(WORDING_TEXT_QUERY);
-    await menu.locator('.ce-combo-group-head', { hasText: EVERYWHERE_HEAD }).waitFor();
-    const everywhere = menu.locator('.ce-combo-item-meta', { hasText: WORDING_SECTION_LABEL });
-    assert.ok(await everywhere.count() > 0, 'Everywhere lists a Wording hit');
-    await everywhere.first().click();
-    await Pause(500);
-    assert.equal(await input.inputValue(), WORDING_SECTION_LABEL, 'picking jumps to Wording');
+    await input.fill(everywhere.query);
+    await menu.locator(everywhere.groupHeadSelector, { hasText: everywhere.headText }).waitFor();
+    const hits = menu.locator(everywhere.metaSelector, { hasText: everywhere.sectionLabel });
+    assert.ok(await hits.count() > 0, everywhere.messages.listed);
+    await hits.first().click();
+    await Pause(everywhere.settleMs);
+    assert.equal(await input.inputValue(), everywhere.sectionLabel, everywhere.messages.jumped);
 
     assert.deepEqual(pageErrors, [], `unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`PASS Game Rules searchable dropdown: ${allCount} sections, live filter & keyboard pick verified.`);

@@ -6,7 +6,6 @@ const { scores, numbers } = boxConfig;
 const { textLimits, snippet: snippetConfig, text: words } = searchConfig;
 const WORD_SPLIT = /[\s/_.-]+/;
 const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
-const BOUNDARY_REPLACEMENT = '$1 $2';
 const WHITESPACE_RUN = /\s+/g;
 
 export function Normalized(value)
@@ -17,7 +16,7 @@ export function Normalized(value)
 function wordParts(label)
 {
     return String(label ?? '')
-        .replace(CAMEL_BOUNDARY, BOUNDARY_REPLACEMENT)
+        .replace(CAMEL_BOUNDARY, words.camelReplacement)
         .toLowerCase()
         .split(WORD_SPLIT);
 }
@@ -62,12 +61,12 @@ function collectLeaves(
     leaves,
 )
 {
-    if (typeof value === 'string')
+    if (typeof value === words.stringType)
     {
         leaves.push(value);
         return;
     }
-    if (depth >= textLimits.maxDepth || !value || typeof value !== 'object')
+    if (depth >= textLimits.maxDepth || !value || typeof value !== words.objectType)
     {
         return;
     }
@@ -99,7 +98,7 @@ export function WordingRowText(table, id)
 /** A short one-line excerpt of `text` centred on the first match of `query`. */
 export function SnippetAround(text, query)
 {
-    const flat = String(text ?? '').replace(WHITESPACE_RUN, ' ').trim();
+    const flat = String(text ?? '').replace(WHITESPACE_RUN, words.spaceReplacement).trim();
     const needle = Normalized(query);
     const index = flat.toLowerCase().indexOf(needle);
     if (!needle || index === numbers.none)
@@ -121,7 +120,7 @@ export function TextPreview(text, query)
     {
         return matched;
     }
-    const flat = String(text ?? '').replace(WHITESPACE_RUN, ' ').trim();
+    const flat = String(text ?? '').replace(WHITESPACE_RUN, words.spaceReplacement).trim();
     const limit = snippetConfig.radius * numbers.two;
     return flat.length > limit
         ? `${flat.slice(numbers.zero, limit).trim()}${snippetConfig.ellipsis}`
