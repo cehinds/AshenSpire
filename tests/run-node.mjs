@@ -650,6 +650,20 @@ if (CORE) {
     console.log(`FAIL  generated token CSS: ${error.stderr || error.stdout || error.message}`);
     zoomExtra++;
   }
+  // The counts sentence in engine/mechanics/README.md is generated from its index.json.
+  {
+    const { CheckReadme } = await import('../tools/mechanics/readmeCounts.js');
+    const result = CheckReadme();
+    console.log(result.line);
+    if (result.ok)
+    {
+      zoomPassed++;
+    }
+    else
+    {
+      zoomExtra++;
+    }
+  }
   // tests/registry.json switches must each name a real test; a lost switch would turn a test on.
   try {
     const out = execFileSync(process.execPath, ['tools/test-registry.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
