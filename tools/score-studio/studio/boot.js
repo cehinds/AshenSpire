@@ -2,6 +2,12 @@
 // wires every module in manifest order, starts the tool UIs, then loads saved work and the draft.
 import bootTable from './boot.json' with { type: 'json' };
 import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
+import {
     ClearBootReloads,
     IsModuleDownloadFailure,
     ReloadAfterLoadFailure,
@@ -269,20 +275,20 @@ function renderVisibleBootFailure(message)
     {
         return;
     }
-    const wrap = createFailurePart(ui.tags.wrap, ui.classes.wrap);
-    wrap.setAttribute(ui.roleAttr, ui.alertRole);
-    const card = createFailurePart(ui.tags.card, ui.classes.card);
-    const title = createFailurePart(ui.tags.title, ui.classes.title, bootText.bootFailedTitle());
-    const detail = createFailurePart(ui.tags.message, ui.classes.message, message);
-    const hint = createFailurePart(ui.tags.hint, ui.classes.hint, bootText.bootFailedHint());
-    const actions = createFailurePart(ui.tags.actions, ui.classes.actions);
+    const wrap = createFailurePart(DomTag.Div, ui.classes.wrap);
+    wrap.setAttribute(DomAttr.role, ui.alertRole);
+    const card = createFailurePart(DomTag.Div, ui.classes.card);
+    const title = createFailurePart(DomTag.Div, ui.classes.title, bootText.bootFailedTitle());
+    const detail = createFailurePart(DomTag.Pre, ui.classes.message, message);
+    const hint = createFailurePart(DomTag.Div, ui.classes.hint, bootText.bootFailedHint());
+    const actions = createFailurePart(DomTag.Div, ui.classes.actions);
     const copyButton = createFailurePart(
-        ui.tags.button,
+        DomTag.Button,
         ui.classes.copyButton,
         bootText.copyErrorAction(),
     );
-    copyButton.setAttribute(ui.typeAttr, ui.buttonType);
-    copyButton.addEventListener(ui.clickEvent, async () =>
+    copyButton.setAttribute(DomAttr.type, InputType.button);
+    copyButton.addEventListener(DomEvent.Click, async () =>
     {
         const text = `${bootText.bootFailedTitle()}${ui.lineBreak}${message}`;
         if (await CopyToClipboard(text))
@@ -294,9 +300,13 @@ function renderVisibleBootFailure(message)
             }, ui.copiedResetMs);
         }
     });
-    const reloadButton = createFailurePart(ui.tags.button, ui.classes.button, bootText.reloadAction());
-    reloadButton.setAttribute(ui.typeAttr, ui.buttonType);
-    reloadButton.addEventListener(ui.clickEvent, () =>
+    const reloadButton = createFailurePart(
+        DomTag.Button,
+        ui.classes.button,
+        bootText.reloadAction(),
+    );
+    reloadButton.setAttribute(DomAttr.type, InputType.button);
+    reloadButton.addEventListener(DomEvent.Click, () =>
     {
         ClearBootReloads();
         location.reload();
