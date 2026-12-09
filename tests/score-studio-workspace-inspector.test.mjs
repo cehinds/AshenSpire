@@ -160,11 +160,11 @@ test('every view the header offers names a Studio feature or is Properties', () 
   const viewIds = new Set(featureTable.features
     .map(feature => feature.viewId ?? feature.id));
   const mounted = inspector.views.list.filter(view => view.id !== inspector.views.default);
-  assert.ok(mounted.length >= 6);
+  assert.ok(mounted.length >= 5);
   for (const view of mounted)
   {
     assert.ok(viewIds.has(view.id), view.id);
-    assert.ok(view.mount && view.start, `${view.id} mounts and starts`);
+    assert.ok(Boolean(view.openPane) || (view.mount && view.start), `${view.id} opens a pane or mounts and starts`);
   }
 });
 

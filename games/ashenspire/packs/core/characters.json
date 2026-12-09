@@ -8,18 +8,16 @@
       "training.basic"
     ],
     "attributes": {
-      "strength": 2,
-      "dexterity": 1,
+      "might": 3,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 1,
-      "intelligence": 1
+      "mind": 1
     },
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "level": 1,
     "defaultDeck": [
@@ -81,18 +79,16 @@
       "training.graduate"
     ],
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 1,
-      "intelligence": 2
+      "mind": 3
     },
     "attributePriority": [
-      "intelligence",
-      "strength",
-      "dexterity",
-      "constitution",
-      "wisdom"
+      "mind",
+      "might",
+      "agility",
+      "constitution"
     ],
     "level": 1,
     "defaultDeck": [
@@ -138,18 +134,16 @@
       "training.basic"
     ],
     "attributes": {
-      "strength": 1,
-      "dexterity": 2,
+      "might": 1,
+      "agility": 3,
       "constitution": 1,
-      "wisdom": 1,
-      "intelligence": 1
+      "mind": 1
     },
     "attributePriority": [
-      "dexterity",
-      "strength",
+      "agility",
+      "might",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "level": 1,
     "defaultDeck": [
@@ -215,18 +209,16 @@
       "training.graduate"
     ],
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 1
+      "mind": 3
     },
     "attributePriority": [
-      "wisdom",
-      "strength",
-      "dexterity",
-      "constitution",
-      "intelligence"
+      "mind",
+      "might",
+      "agility",
+      "constitution"
     ],
     "level": 1,
     "defaultDeck": [
@@ -287,11 +279,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 1,
@@ -382,10 +373,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "dexterity",
-      "strength",
-      "wisdom",
-      "intelligence",
+      "agility",
+      "might",
+      "mind",
       "constitution"
     ],
     "levelProfile": {
@@ -459,11 +449,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 1,
@@ -546,10 +535,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
-      "strength",
-      "dexterity",
+      "mind",
+      "might",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -626,14 +614,13 @@
       "tier.elite"
     ],
     "attributes": {
-      "wisdom": 2
+      "mind": 2
     },
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 2,
@@ -720,11 +707,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -857,10 +843,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
-      "strength",
-      "dexterity",
+      "mind",
+      "might",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -941,11 +926,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "dexterity",
-      "constitution",
-      "intelligence"
+      "might",
+      "mind",
+      "agility",
+      "constitution"
     ],
     "levelProfile": {
       "min": 1,
@@ -1029,11 +1013,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 1,
@@ -1120,11 +1103,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "dexterity",
-      "constitution",
-      "intelligence"
+      "might",
+      "mind",
+      "agility",
+      "constitution"
     ],
     "levelProfile": {
       "min": 5,
@@ -1238,10 +1220,9 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "intelligence",
-      "dexterity",
+      "might",
+      "mind",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -1355,11 +1336,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -1440,10 +1420,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
-      "strength",
-      "dexterity",
+      "mind",
+      "might",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -1529,11 +1508,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -1605,11 +1583,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -1680,11 +1657,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -1773,11 +1749,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 4,
@@ -1869,11 +1844,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 8,
@@ -1995,10 +1969,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
-      "strength",
-      "dexterity",
+      "mind",
+      "might",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -2085,11 +2058,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -2169,10 +2141,9 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "intelligence",
-      "dexterity",
+      "might",
+      "mind",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -2296,10 +2267,9 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "wisdom",
-      "strength",
-      "intelligence",
-      "dexterity",
+      "mind",
+      "might",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -2406,7 +2376,7 @@
       ]
     },
     "attributes": {
-      "wisdom": 2
+      "mind": 2
     },
     "spFloor": 3
   },
@@ -2418,11 +2388,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -2496,11 +2465,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -2572,11 +2540,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -2647,11 +2614,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -2737,11 +2703,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "spFloor": 3,
     "levelProfile": {
@@ -2826,7 +2791,7 @@
       ]
     },
     "attributes": {
-      "wisdom": 3
+      "mind": 3
     }
   },
   {
@@ -2837,10 +2802,9 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "dexterity",
-      "intelligence",
+      "might",
+      "mind",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -2986,11 +2950,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -3073,10 +3036,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
-      "strength",
-      "dexterity",
+      "mind",
+      "might",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -3162,11 +3124,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 11,
@@ -3279,10 +3240,9 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "intelligence",
-      "dexterity",
+      "might",
+      "mind",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -3399,11 +3359,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "dexterity",
-      "constitution",
-      "intelligence"
+      "might",
+      "mind",
+      "agility",
+      "constitution"
     ],
     "levelProfile": {
       "min": 11,
@@ -3540,11 +3499,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 1,
@@ -3626,10 +3584,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 1,
@@ -3716,10 +3673,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "dexterity",
-      "wisdom",
-      "intelligence",
-      "strength",
+      "agility",
+      "mind",
+      "might",
       "constitution"
     ],
     "levelProfile": {
@@ -3799,11 +3755,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
+      "mind",
       "constitution",
-      "strength",
-      "dexterity"
+      "might",
+      "agility"
     ],
     "levelProfile": {
       "min": 1,
@@ -3892,10 +3847,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 2,
@@ -3989,14 +3943,13 @@
       "tier.elite"
     ],
     "attributes": {
-      "wisdom": 2
+      "mind": 2
     },
     "attributePriority": [
-      "wisdom",
-      "intelligence",
+      "mind",
       "constitution",
-      "strength",
-      "dexterity"
+      "might",
+      "agility"
     ],
     "levelProfile": {
       "min": 2,
@@ -4102,10 +4055,9 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "dexterity",
-      "strength",
-      "wisdom",
-      "intelligence",
+      "agility",
+      "might",
+      "mind",
       "constitution"
     ],
     "levelProfile": {
@@ -4204,10 +4156,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 2,
@@ -4306,11 +4257,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 2,
@@ -4412,11 +4362,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -4551,10 +4500,9 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "intelligence",
-      "dexterity",
+      "might",
+      "mind",
+      "agility",
       "constitution"
     ],
     "levelProfile": {
@@ -4714,11 +4662,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -4799,11 +4746,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -4891,11 +4837,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
+      "mind",
       "constitution",
-      "strength",
-      "dexterity"
+      "might",
+      "agility"
     ],
     "levelProfile": {
       "min": 3,
@@ -4987,11 +4932,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -5081,10 +5025,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 3,
@@ -5176,10 +5119,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 4,
@@ -5286,14 +5228,13 @@
       "tier.elite"
     ],
     "attributes": {
-      "wisdom": 2
+      "mind": 2
     },
     "attributePriority": [
-      "wisdom",
-      "intelligence",
+      "mind",
       "constitution",
-      "strength",
-      "dexterity"
+      "might",
+      "agility"
     ],
     "levelProfile": {
       "min": 4,
@@ -5398,11 +5339,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "dexterity",
-      "strength",
-      "wisdom",
-      "constitution",
-      "intelligence"
+      "agility",
+      "might",
+      "mind",
+      "constitution"
     ],
     "levelProfile": {
       "min": 4,
@@ -5501,10 +5441,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 4,
@@ -5605,11 +5544,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "dexterity",
-      "strength",
+      "agility",
+      "might",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 4,
@@ -5702,11 +5640,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
-      "wisdom",
-      "dexterity",
-      "constitution",
-      "intelligence"
+      "might",
+      "mind",
+      "agility",
+      "constitution"
     ],
     "levelProfile": {
       "min": 8,
@@ -5850,11 +5787,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 8,
@@ -5993,10 +5929,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 5,
@@ -6089,11 +6024,10 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
+      "mind",
       "constitution",
-      "strength",
-      "dexterity"
+      "might",
+      "agility"
     ],
     "levelProfile": {
       "min": 5,
@@ -6181,10 +6115,9 @@
       "tier.minion"
     ],
     "attributePriority": [
-      "dexterity",
-      "strength",
-      "wisdom",
-      "intelligence",
+      "agility",
+      "might",
+      "mind",
       "constitution"
     ],
     "levelProfile": {
@@ -6266,11 +6199,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "wisdom",
-      "intelligence",
+      "mind",
       "constitution",
-      "strength",
-      "dexterity"
+      "might",
+      "agility"
     ],
     "levelProfile": {
       "min": 6,
@@ -6375,10 +6307,9 @@
     ],
     "attributePriority": [
       "constitution",
-      "strength",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "might",
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 6,
@@ -6485,10 +6416,9 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "dexterity",
-      "strength",
-      "wisdom",
-      "intelligence",
+      "agility",
+      "might",
+      "mind",
       "constitution"
     ],
     "levelProfile": {
@@ -6586,10 +6516,9 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "dexterity",
-      "wisdom",
-      "intelligence",
-      "strength",
+      "agility",
+      "mind",
+      "might",
       "constitution"
     ],
     "levelProfile": {
@@ -6687,11 +6616,10 @@
       "tier.elite"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 6,
@@ -6802,11 +6730,10 @@
       "tier.boss"
     ],
     "attributePriority": [
-      "strength",
+      "might",
       "constitution",
-      "dexterity",
-      "wisdom",
-      "intelligence"
+      "agility",
+      "mind"
     ],
     "levelProfile": {
       "min": 11,

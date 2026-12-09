@@ -19,9 +19,7 @@ import {
 } from './helpers/studio-playtest-driver.mjs';
 
 const STEP_BACK = '[aria-label="Step back"]';
-const AMOUNT_BUTTON = '.effect-row[data-effect="0"] button';
-const AMOUNT_BUTTON_INDEX = 1;
-const PICKER_INPUT = '.value-picker input';
+const AMOUNT_INPUT = '.effect-row[data-effect="0"] .inline-stepper input';
 const PLAYED_INDEX = 2;
 const LEAD_COMMANDS = 5;
 const BIG_DAMAGE = '40';
@@ -54,9 +52,10 @@ async function editDamage(page, cardId, value)
     await Pause();
     await page.locator('.edge-tab', { hasText: 'Properties' }).first().click();
     await Pause();
-    await page.locator(AMOUNT_BUTTON).nth(AMOUNT_BUTTON_INDEX).click();
-    await page.locator(PICKER_INPUT).fill(value);
-    await page.keyboard.press('Enter');
+    const input = page.locator(AMOUNT_INPUT).first();
+    await input.click();
+    await input.fill(value);
+    await input.press('Enter');
     await Pause();
     await DismissFlyout(page);
 }

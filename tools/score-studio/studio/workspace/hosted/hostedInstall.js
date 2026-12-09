@@ -9,6 +9,8 @@ import { DrawHistoryBody } from './historyPane.js';
 import { DrawLabelsBody } from '../debug/labels/labelsPane.js';
 import { DrawSpriteStudioPane } from '../sprites/spriteStudioPane.js';
 import { DrawBackdropStudioPane } from '../backdrops/backdropStudioPane.js';
+import { DrawDesignStudioPane } from '../inspector/designStudioSurface.js';
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import { MoveDialogsToBody } from './hostedDialogs.js';
 import {
     ParkHosted,
@@ -49,10 +51,10 @@ import {
     InstallPlayWatch,
     IsDebugPane,
 } from '../../playDebug/playDebugPanes.js';
+import { DomEvent } from '../../kit/dom.js';
 
 const {
     selectors,
-    events,
     play,
     terminal,
     git,
@@ -61,8 +63,7 @@ const {
     causes,
     labels,
     sprites,
-    backdrops,
-} = hosted;
+    backdrops } = hosted;
 let installed = false;
 
 const BodyDrawers = new Map([
@@ -75,6 +76,7 @@ const BodyDrawers = new Map([
     [labels.pane, DrawLabelsBody],
     [sprites.pane, DrawSpriteStudioPane],
     [backdrops.pane, DrawBackdropStudioPane],
+    [designCfg.paneId, DrawDesignStudioPane],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],
@@ -166,7 +168,7 @@ export function InstallHosted()
     InstallLiveMarks();
     SetPlayReloadGuard(AskAboutLiveChanges);
     InstallPlayWatch();
-    document.addEventListener(events.click, onTabButtonPress, true);
+    document.addEventListener(DomEvent.Click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
     OnPanelsHook(PanelsHooks.beforeDraw, ParkHosted);

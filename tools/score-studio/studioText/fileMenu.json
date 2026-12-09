@@ -124,6 +124,16 @@
         "$note": "The replays words.",
         "label": "Playtest replays",
         "hover": "The fights saved from Playtest, to play again step by step, as one JSON file."
+      },
+      "stances": {
+        "$note": "The stance rules words.",
+        "label": "Stance rules & presets",
+        "hover": "Stances, tags, matchups, triggers, and custom ruleset presets as one JSON file."
+      },
+      "customTags": {
+        "$note": "The custom tags words.",
+        "label": "Custom tags",
+        "hover": "Composite tags, member tags, effects, and triggers as one JSON file."
       }
     },
     "actions": {

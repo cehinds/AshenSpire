@@ -1,41 +1,27 @@
 {
-  "$note": "Synthetic cards for tests/card-type-migration.test.mjs.",
-  "smashTag": "maneuver:smash",
-  "attackType": "attack",
-  "cards": [
-    {
-      "id": "test.heavyBlow",
-      "name": "Heavy Blow",
-      "type": "attack",
-      "tags": [
-        "camp:physical",
-        "maneuver:smash",
-        "classification.attack"
-      ]
-    },
-    {
-      "id": "test.arcaneSmash",
-      "name": "Arcane Smash",
-      "type": "attack",
-      "tags": [
-        "camp:spell",
-        "maneuver:smash",
-        "classification.attack"
-      ]
-    },
-    {
-      "id": "test.plainStrike",
-      "name": "Plain Strike",
-      "type": "attack",
-      "tags": [
-        "camp:physical",
-        "maneuver:attack",
-        "classification.attack"
-      ]
-    }
-  ],
-  "footers": {
-    "smash": "Smash",
-    "attack": "Attack"
+  "$note": "Minimal synthetic test shapes for tests/card-type-migration.test.mjs; game types, tag prefixes, opcodes, and badges are read dynamically from live configs.",
+  "syntheticIds": {
+    "migratedPhysical": "test.migratedPhysical",
+    "migratedSpell": "test.migratedSpell",
+    "primaryBaseline": "test.primaryBaseline",
+    "changingSlug": "changingCard",
+    "explicitSlug": "alreadyExplicitCard",
+    "inferredSlug": "alreadyInferredCard",
+    "taggingOnlyTag": "synthetic.taggingOnly",
+    "unusedRegisteredTag": "synthetic.unusedCatalogTag"
+  },
+  "syntheticLabels": {
+    "migratedPhysical": "Migrated Physical",
+    "migratedSpell": "Migrated Spell",
+    "primaryBaseline": "Primary Baseline",
+    "changing": "Changing Card",
+    "explicit": "Already Explicit Card",
+    "inferred": "Already Inferred Card",
+    "taggingOnlyLabel": "Synthetic Tagging Tag",
+    "taggingOnlyBlurb": "Synthetic blurb used to verify description search.",
+    "unusedLabel": "Synthetic Unused Tag",
+    "unusedBlurb": "Synthetic zero-match catalog tag.",
+    "effectLabel": "Synthetic Effect",
+    "domain": "card"
   }
 }

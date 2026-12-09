@@ -1,12 +1,5 @@
 {
   "$note": "The panes that host a Studio element or tool (studio/workspace/hosted/*.js): which element each shows, how it is started, and the classes, ids and numbers of the mockup's markup around it. Words are in studioText/workspaceHosted.json.",
-  "tags": {
-    "$note": "Element tags the hosted panes draw.",
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "pre": "pre"
-  },
   "selectors": {
     "$note": "Where the hosted panes look: a node's custom head slot, the hidden Studio tab button of a tab (the token is replaced), the frame's toast stack and the text of a toast.",
     "custom": ".custom",
@@ -53,10 +46,6 @@
     },
     "clipFormat": "inset({top} {right} {bottom} {left})",
     "px": "px"
-  },
-  "events": {
-    "$note": "Document events the hosted panes listen to.",
-    "click": "click"
   },
   "hostedStyle": {
     "$note": "What a hosted Studio tab panel is given so it shows in a pane body: the old dock's own rule for a shown tab panel.",
@@ -120,6 +109,34 @@
         "selector": "#tab-content",
         "tab": null,
         "start": "openRules"
+      },
+      {
+        "id": "X:attributes",
+        "feature": "attributes",
+        "selector": "#tab-attributes",
+        "tab": null,
+        "start": "openAttributes"
+      },
+      {
+        "id": "X:rewards",
+        "feature": "rewards",
+        "selector": "#tab-rewards",
+        "tab": null,
+        "start": "openRewards"
+      },
+      {
+        "id": "X:progression",
+        "feature": "progression",
+        "selector": "#tab-progression",
+        "tab": null,
+        "start": "openProgression"
+      },
+      {
+        "id": "X:ui-layout",
+        "feature": "uiLayout",
+        "selector": "#tab-ui-layout",
+        "tab": null,
+        "start": "openUiLayout"
       }
     ]
   },
@@ -331,12 +348,6 @@
       "toast": "toast",
       "game": "game"
     },
-    "events": {
-      "error": "error",
-      "rejection": "unhandledrejection",
-      "copy": "copy",
-      "input": "input"
-    },
     "classes": {
       "chip": "chip",
       "chips": "output-chips",
@@ -347,13 +358,6 @@
       "filter": "ctl",
       "badge": "badge",
       "active": "active"
-    },
-    "tags": {
-      "div": "div",
-      "span": "span",
-      "button": "button",
-      "input": "input",
-      "pre": "pre"
     },
     "ids": {
       "list": "output-list"
@@ -470,11 +474,6 @@
   "causes": {
     "$note": "The Causes pane (CAU): the cause tree of one Output row. Words are in studioText workspaceHosted.causes.",
     "pane": "CAU",
-    "tags": {
-      "box": "div",
-      "text": "span",
-      "button": "button"
-    },
     "classes": {
       "root": "causes",
       "head": "causes-head",
@@ -489,12 +488,6 @@
       "open": "causes-open",
       "more": "causes-more",
       "empty": "causes-empty"
-    },
-    "attributes": {
-      "role": "role",
-      "level": "aria-level",
-      "expanded": "aria-expanded",
-      "selected": "aria-selected"
     },
     "roles": {
       "tree": "tree",
@@ -527,7 +520,11 @@
     "renderSandbox": "renderSandbox",
     "renderWeights": "renderWeights",
     "renderArt": "renderArt",
-    "openRules": "openRules"
+    "openRules": "openRules",
+    "openAttributes": "openAttributes",
+    "openRewards": "openRewards",
+    "openProgression": "openProgression",
+    "openUiLayout": "openUiLayout"
   },
   "dialogs": {
     "$note": "Studio's dialogs are moved out of the hidden legacy container to the body, still closed, so they can show.",

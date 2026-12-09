@@ -14,7 +14,13 @@ import { PhaseStartOf, SubscribePhaseStarts } from './bossPhases.js';
 import { JumpToPhaseStart, JumpToPhaseWhyNot } from './playRewind.js';
 import { StudioText } from '../../studioText.js';
 import { OpenActMenuAt } from './playDebugInspectMenu.js';
-import { DomEvent, KeyName } from '../kit/dom.js';
+import {
+    DomEvent,
+    KeyName,
+    DomTag,
+    InputType,
+    DomAttr,
+} from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import {
     AppendControls,
@@ -42,7 +48,7 @@ import {
 } from './watchState.js';
 import { WatchGroups } from './watchTree.js';
 
-const { classes, tags, glyphs } = config;
+const { classes, glyphs } = config;
 const AREA = 'watch';
 const NO_TEXT = '';
 const NO_ITEMS = 0;
@@ -122,14 +128,14 @@ function commitEdit(item, input)
 
 function startEdit(item, valueCell)
 {
-    const input = El(tags.input, config.editInput.class);
+    const input = El(DomTag.Input, config.editInput.class);
     input.type = item.def?.kind === 'list'
-        ? 'text'
+        ? InputType.text
         : config.editInput.type;
     input.value = item.def
         ? [].concat(item.def.value).join(bossConfig.listSeparator)
         : String(WatchValueAt(item.path));
-    input.setAttribute('aria-label', StudioText(`${EDIT_TEXT}.label`, { path: item.path }));
+    input.setAttribute(DomAttr.ariaLabel, StudioText(`${EDIT_TEXT}.label`, { path: item.path }));
     const stop = () => input.replaceWith(valueCell);
     input.addEventListener(DomEvent.KeyDown, (event) =>
     {
@@ -236,7 +242,7 @@ function pinnedRow(pin)
 function pinnedSection()
 {
     const pins = PinnedValues();
-    const head = El(tags.div, classes.group, words('pinned'));
+    const head = El(DomTag.Div, classes.group, words('pinned'));
     if (pins.length === NO_ITEMS)
     {
         return [head, PaneNote(words('noPins'), classes.muted)];
@@ -273,7 +279,7 @@ function bindFighterMenu(node, group)
 function groupSection(group)
 {
     return [
-        El(tags.div, classes.group, group.title),
+        El(DomTag.Div, classes.group, group.title),
         ...group.rows.map(valueRow),
     ].map((node) => bindFighterMenu(node, group));
 }
@@ -325,7 +331,7 @@ function drawBody(body, seen)
 
 function pinForm(problem)
 {
-    const form = El(tags.div, classes.head);
+    const form = El(DomTag.Div, classes.head);
     const input = PaneInput(words('expressionPlaceholder'));
     const add = () =>
     {
@@ -351,7 +357,7 @@ function pinForm(problem)
 /** The Watch pane's content. */
 export function CreateWatchPane()
 {
-    const body = El(tags.div, classes.list);
+    const body = El(DomTag.Div, classes.list);
     const problem = PaneNote(NO_TEXT, classes.bad);
     const seen = {
         count: NO_ITEMS,

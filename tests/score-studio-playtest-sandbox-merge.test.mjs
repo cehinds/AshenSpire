@@ -18,6 +18,7 @@ const {
     ActiveSandboxFightSetup,
     BuildPlaySandboxSetup,
     ResetSandboxScenarioCache,
+    RollSandboxScenarioSpoils,
     UpdateSandboxScenario,
 } = await import('../tools/score-studio/studio/playDebug/playSandboxScenarioModel.js');
 const { MigrateRetiredPanes, NormalizeLayout } = await import(
@@ -110,4 +111,30 @@ test('MigrateRetiredPanes upgrades saved X:sandbox well tabs to J without duplic
 test('ToolPaneOfTabButton routes hidden sandbox tab clicks to Playtest J', () =>
 {
     assert.equal(ToolPaneOfTabButton({ dataset: { tab: 'sandbox' } }), 'J');
+});
+
+test(
+    'Playtest Sandbox supports multi-enemy Encounter selection and RollSandboxScenarioSpoils',
+    () =>
+{
+    STORE.clear();
+    ResetSandboxScenarioCache();
+    const multiEnc = registries.encounters.all().find(enc => (enc.enemies || []).length >= 2);
+    assert.ok(multiEnc, 'Expected at least one multi-enemy encounter');
+    UpdateSandboxScenario({
+        classId: 'reaver',
+        encounterId: multiEnc.id,
+        act: 2,
+        floor: 4,
+        customActive: true,
+    });
+    const setup = ActiveSandboxFightSetup();
+    assert.deepEqual(ValidateFightSetup(setup), []);
+    assert.equal(setup.enemies.length, multiEnc.enemies.length);
+
+    const rolled = RollSandboxScenarioSpoils(42);
+    assert.equal(rolled.act, 2);
+    assert.equal(rolled.floor, 4);
+    assert.equal(rolled.enemyIds.length, multiEnc.enemies.length);
+    assert.ok(rolled.spoils && Array.isArray(rolled.spoils.grants));
 });

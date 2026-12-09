@@ -49,10 +49,15 @@ import { PrepareCardEdit } from './cardEdit.js';
 import { RenderWeights } from './weightsPanel.js';
 import { OpenGameRules } from './gameRulesHost.js';
 import {
+    PopulateRebalanceStanceOptions,
     PrepareRebalanceCommit,
     RenderRebalancePreview,
     WithRebalancePreviewRegistry,
 } from './rebalancePreview.js';
+import {
+    CardStanceChoices,
+    CardStanceTagMap,
+} from './stanceTags.js';
 import {
     GetFilteredItems,
     RenderItemsGrid,
@@ -242,6 +247,9 @@ function initToolsDialogs()
         selectCard: SelectStudioCard,
         selectItem: SelectStudioItem,
         classRecords: () => RecordsOf(gallery.kinds.class),
+        stanceChoices: CardStanceChoices,
+        stanceTagMap: CardStanceTagMap,
+        refreshRebalanceStances: PopulateRebalanceStanceOptions,
         importBundleText: text => StudioUi.bundleUi.ImportText(text),
     });
 }

@@ -35,5 +35,23 @@
       "removeMenu": [],
       "canReset": true
     }
-  ]
+  ],
+  "templateApply": {
+    "$note": "Card and template fixture verifying ApplyTemplateFields replaces mechanic fields and preserves id, name, and studio flags.",
+    "card": {
+      "id": "c1",
+      "name": "Mine",
+      "_edited": true,
+      "cost": 3,
+      "keywords": ["old"],
+      "effects": [{ "op": "old" }]
+    },
+    "template": {
+      "card": {
+        "type": "attack",
+        "cost": 1,
+        "effects": [{ "op": "damage" }]
+      }
+    }
+  }
 }

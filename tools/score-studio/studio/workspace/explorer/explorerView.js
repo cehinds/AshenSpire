@@ -3,7 +3,7 @@
 import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { OpenTab, ActivePath } from '../code/codeState.js';
 import { SelectEntry } from '../gallery/galleryActions.js';
 import { El, Pixels } from '../kit/el.js';
@@ -28,7 +28,6 @@ import { LoadFilters, SaveFilters } from './explorerStore.js';
 import { BuildExplorerTools } from './explorerToolbar.js';
 
 const {
-    tags,
     classes,
     ids,
     glyphs,
@@ -38,7 +37,6 @@ const {
     indent,
     attributes,
 } = explorer;
-const { events } = actions;
 const TEXT_ROOT = 'workspaceExplorer.explorer';
 const LAST = -1;
 const EXTENSION_SEPARATOR = '.';
@@ -131,7 +129,7 @@ function wireRow(row, node, focusKey)
     {
         ui.focusKey = focusKey;
     });
-    row.addEventListener(events.contextMenu, (event) =>
+    row.addEventListener(DomEvent.ContextMenu, (event) =>
     {
         event.preventDefault();
         event.stopPropagation();
@@ -142,22 +140,22 @@ function wireRow(row, node, focusKey)
 
 function fileRow(file, depth)
 {
-    const row = El(tags.div, fileRowClasses(file));
+    const row = El(DomTag.Div, fileRowClasses(file));
     row.style.paddingLeft = padding(depth);
     row.dataset[attributes.path] = file.path;
     const extension = file.name.split(EXTENSION_SEPARATOR).at(LAST);
     row.append(
-        El(tags.span, classes.icon, fileIcons[extension] ?? fileIcons.fallback),
-        El(tags.span, classes.name, file.name),
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.icon, fileIcons[extension] ?? fileIcons.fallback),
+        El(DomTag.Span, classes.name, file.name),
+        El(DomTag.Span, classes.grow),
     );
     if (file.changed)
     {
-        row.append(El(tags.span, classes.changedMark, 'M'));
+        row.append(El(DomTag.Span, classes.changedMark, 'M'));
     }
     if (file.generated)
     {
-        const mark = El(tags.span, classes.generatedMark, words('generatedBadge'));
+        const mark = El(DomTag.Span, classes.generatedMark, words('generatedBadge'));
         mark.title = words('generatedTip');
         row.append(mark);
     }
@@ -170,7 +168,7 @@ function fileRow(file, depth)
 
 function folderRow(entry)
 {
-    const row = El(tags.div, `${classes.row} ${classes.folder}`);
+    const row = El(DomTag.Div, `${classes.row} ${classes.folder}`);
     if (entry.hasChanged)
     {
         row.classList.add(classes.folderChanged);
@@ -178,17 +176,17 @@ function folderRow(entry)
     row.style.paddingLeft = padding(entry.depth);
     row.dataset[attributes.folder] = entry.key;
     row.append(
-        El(tags.span, classes.caret, entry.folded
+        El(DomTag.Span, classes.caret, entry.folded
             ? glyphs.folded
             : glyphs.open),
-        El(tags.span, classes.icon, glyphs.folder),
-        El(tags.span, classes.name, entry.name),
+        El(DomTag.Span, classes.icon, glyphs.folder),
+        El(DomTag.Span, classes.name, entry.name),
     );
     if (entry.hasChanged)
     {
         row.append(
-            El(tags.span, classes.grow),
-            El(tags.span, classes.folderDot),
+            El(DomTag.Span, classes.grow),
+            El(DomTag.Span, classes.folderDot),
         );
     }
     row.title = entry.hasChanged
@@ -234,12 +232,12 @@ function buildList()
 {
     const files = CurrentExplorerFiles();
     revealSelected(files);
-    const list = El(tags.div, classes.list);
+    const list = El(DomTag.Div, classes.list);
     const { rows, count } = listRows(files);
-    list.append(El(tags.div, classes.sectionLabel, words('sectionLabel', { count })));
+    list.append(El(DomTag.Div, classes.sectionLabel, words('sectionLabel', { count })));
     if (!rows.length)
     {
-        list.append(El(tags.div, classes.muted, words('nothing')));
+        list.append(El(DomTag.Div, classes.muted, words('nothing')));
     }
     rows.forEach((row) => list.append(row.type === RowTypes.folder
         ? folderRow(row)

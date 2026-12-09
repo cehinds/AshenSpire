@@ -9,22 +9,26 @@ import { ReferenceFight } from '../chargedCosts.js';
 import { resolveStudioDeck } from '../../deckCatalog.js';
 import { Notify } from '../kit/text.js';
 import { ChooseSetup } from '../playSetup.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import { BindMenu } from '../workspace/kit/menu.js';
 import {
     ActiveEditedCard,
+    RollSandboxScenarioSpoils,
     SandboxScenarioState,
     UpdateSandboxScenario,
 } from './playSandboxScenarioModel.js';
 
 const {
-    tags,
     classes,
-    events,
     numbers,
     slotButtonIds,
     textKeys,
-    aria,
     emptyText,
     separator,
 } = config;
@@ -57,6 +61,86 @@ function enemyChoices()
         id: entry.id,
         label: entry.name || entry.id,
     }));
+}
+
+function encounterChoices()
+{
+    const list = registries.encounters?.all?.() ?? [];
+    return [
+        { id: emptyText, label: words(textKeys.singleEnemyOption) },
+        ...list.map((entry) => ({
+            id: entry.id,
+            label: `${entry.name || entry.id} (${(entry.enemies || []).length})`,
+        })),
+    ];
+}
+
+function rangeChoices(min, max)
+{
+    const items = [];
+    for (let value = min; value <= max; value += numbers.one)
+    {
+        items.push({ id: String(value), label: String(value) });
+    }
+    return items;
+}
+
+function joinIds(list, separator)
+{
+    return list
+        .map((item) => item.id)
+        .join(separator);
+}
+
+function formatSpoilsParts(spoils)
+{
+    const itemJoin = config.spoilsItemJoin;
+    const parts = [];
+    if (spoils.cinders > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsCinders, { count: spoils.cinders }));
+    }
+    if (spoils.cards.length > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsCards, { count: spoils.cards.length }));
+    }
+    if (spoils.relics.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsRelics, { items: joinIds(spoils.relics, itemJoin) }),
+        );
+    }
+    if (spoils.weapons.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsWeapons, { items: joinIds(spoils.weapons, itemJoin) }),
+        );
+    }
+    if (spoils.armors.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsArmors, { items: joinIds(spoils.armors, itemJoin) }),
+        );
+    }
+    if (spoils.flasks > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsFlasks, { count: spoils.flasks }));
+    }
+    if (spoils.xp > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsXp, { count: spoils.xp }));
+    }
+    if (spoils.feats > numbers.zero)
+    {
+        parts.push(words(textKeys.spoilsFeats, { count: spoils.feats }));
+    }
+    if (spoils.firedRules.length > numbers.zero)
+    {
+        parts.push(
+            words(textKeys.spoilsRules, { rules: spoils.firedRules.join(itemJoin) }),
+        );
+    }
+    return parts;
 }
 
 function clickSlotButton(id)
@@ -92,7 +176,7 @@ function populateSelect(select, choices, selectedValue)
 {
     const options = choices.map((choice) =>
     {
-        const option = El(tags.option, emptyText, choice.label);
+        const option = El(DomTag.Option, emptyText, choice.label);
         option.value = choice.id;
         return option;
     });
@@ -110,12 +194,12 @@ function populateSelect(select, choices, selectedValue)
 
 function buildSelectField(labelKey, tipKey, onChange)
 {
-    const wrapper = El(tags.label, classes.field);
+    const wrapper = El(DomTag.Label, classes.field);
     wrapper.title = words(tipKey);
-    const text = El(tags.span, emptyText, words(labelKey));
-    const select = El(tags.select, classes.select);
-    select.setAttribute(aria.label, words(labelKey));
-    select.addEventListener(events.change, () => onChange(select.value));
+    const text = El(DomTag.Span, emptyText, words(labelKey));
+    const select = El(DomTag.Select, classes.select);
+    select.setAttribute(DomAttr.ariaLabel, words(labelKey));
+    select.addEventListener(DomEvent.Change, () => onChange(select.value));
     wrapper.append(text, select);
     return { wrapper, select };
 }
@@ -139,14 +223,14 @@ function applyCustomScenario(onApply)
 /** Builds the Scenario Customizer row that sits at the top of Playtest's Sandbox toolbar. */
 export function CreateSandboxScenarioRow({ onApply })
 {
-    const row = El(tags.box, classes.row);
+    const row = El(DomTag.Div, classes.row);
 
-    const slotsButton = El(tags.button, classes.button, words(textKeys.slots));
-    slotsButton.type = config.buttonType;
+    const slotsButton = El(DomTag.Button, classes.button, words(textKeys.slots));
+    slotsButton.type = InputType.button;
     slotsButton.title = words(textKeys.slotsTip);
     BindMenu(slotsButton, slotMenuItems);
 
-    const slotPill = El(tags.span, classes.pill);
+    const slotPill = El(DomTag.Span, classes.pill);
 
     const classField = buildSelectField(
         textKeys.classLabel,
@@ -163,39 +247,86 @@ export function CreateSandboxScenarioRow({ onApply })
         textKeys.enemyTip,
         (enemyId) =>
         {
-            UpdateSandboxScenario({ enemyId, customActive: true });
+            UpdateSandboxScenario({ enemyId, encounterId: emptyText, customActive: true });
             applyCustomScenario(onApply);
         },
     );
 
-    const editedLabel = El(tags.label, classes.check);
-    const editedInput = El(tags.input, emptyText);
-    editedInput.type = config.checkboxType;
-    editedInput.addEventListener(events.change, () =>
+    const encounterField = buildSelectField(
+        textKeys.encounterLabel,
+        textKeys.encounterTip,
+        (encounterId) =>
+        {
+            UpdateSandboxScenario({ encounterId, customActive: true });
+            applyCustomScenario(onApply);
+        },
+    );
+
+    const actField = buildSelectField(
+        textKeys.actLabel,
+        textKeys.actTip,
+        (value) => UpdateSandboxScenario({ act: Number(value) || numbers.defaultAct }),
+    );
+
+    const floorField = buildSelectField(
+        textKeys.floorLabel,
+        textKeys.floorTip,
+        (value) => UpdateSandboxScenario({ floor: Number(value) || numbers.defaultFloor }),
+    );
+
+    const editedLabel = El(DomTag.Label, classes.check);
+    const editedInput = El(DomTag.Input, emptyText);
+    editedInput.type = InputType.checkbox;
+    editedInput.addEventListener(DomEvent.Change, () =>
     {
         UpdateSandboxScenario({
             includeEditedCard: editedInput.checked,
             customActive: true,
         });
     });
-    editedLabel.append(editedInput, El(tags.span, emptyText, words(textKeys.editedCard)));
+    editedLabel.append(editedInput, El(DomTag.Span, emptyText, words(textKeys.editedCard)));
 
-    const deckChip = El(tags.span, classes.deckChip);
-    const deckChipText = El(tags.span, emptyText);
-    const deckChipClear = El(tags.button, classes.deckClear, words(textKeys.clearGlyph));
-    deckChipClear.type = config.buttonType;
+    const deckChip = El(DomTag.Span, classes.deckChip);
+    const deckChipText = El(DomTag.Span, emptyText);
+    const deckChipClear = El(DomTag.Button, classes.deckClear, words(textKeys.clearGlyph));
+    deckChipClear.type = InputType.button;
     deckChipClear.title = words(textKeys.clearDeckTip);
-    deckChipClear.addEventListener(events.click, () =>
+    deckChipClear.addEventListener(DomEvent.Click, () =>
     {
         UpdateSandboxScenario({ pinnedDeckId: null });
     });
     deckChip.append(deckChipText, deckChipClear);
     deckChip.hidden = true;
 
-    const applyButton = El(tags.button, classes.apply, words(textKeys.apply));
-    applyButton.type = config.buttonType;
+    const applyButton = El(DomTag.Button, classes.apply, words(textKeys.apply));
+    applyButton.type = InputType.button;
     applyButton.title = words(textKeys.applyTip);
-    applyButton.addEventListener(events.click, () => applyCustomScenario(onApply));
+    applyButton.addEventListener(DomEvent.Click, () => applyCustomScenario(onApply));
+
+    const spoilsStrip = El(DomTag.Span, classes.spoilsStrip);
+    spoilsStrip.hidden = true;
+
+    const spoilsButton = El(DomTag.Button, classes.button, words(textKeys.rollSpoils));
+    spoilsButton.type = InputType.button;
+    spoilsButton.title = words(textKeys.rollSpoilsTip);
+    spoilsButton.addEventListener(DomEvent.Click, () =>
+    {
+        const rolled = RollSandboxScenarioSpoils();
+        const parts = formatSpoilsParts(rolled.spoils);
+        spoilsStrip.hidden = false;
+        spoilsStrip.textContent = parts.length > numbers.zero
+            ? words(textKeys.spoilsSummary, {
+                act: rolled.act,
+                floor: rolled.floor,
+                pool: rolled.pool,
+                parts: parts.join(config.spoilsPartJoin),
+            })
+            : words(textKeys.spoilsEmpty, {
+                act: rolled.act,
+                floor: rolled.floor,
+                pool: rolled.pool,
+            });
+    });
 
     const paint = () =>
     {
@@ -203,6 +334,26 @@ export function CreateSandboxScenarioRow({ onApply })
         slotPill.textContent = state.abSlots?.activeLabel || words(textKeys.draft);
         populateSelect(classField.select, classChoices(), current.classId);
         populateSelect(enemyField.select, enemyChoices(), current.enemyId);
+        const actOptions = rangeChoices(numbers.minAct, numbers.maxAct);
+        const floorOptions = rangeChoices(numbers.minFloor, numbers.maxFloor);
+        const selectedAct = String(current.act || numbers.defaultAct);
+        const selectedFloor = String(current.floor || numbers.defaultFloor);
+        populateSelect(
+            encounterField.select,
+            encounterChoices(),
+            current.encounterId || emptyText,
+        );
+        populateSelect(
+            actField.select,
+            actOptions,
+            selectedAct,
+        );
+        populateSelect(
+            floorField.select,
+            floorOptions,
+            selectedFloor,
+        );
+        enemyField.select.disabled = Boolean(current.encounterId);
         editedInput.checked = Boolean(current.includeEditedCard);
         const edited = ActiveEditedCard();
         editedLabel.title = edited
@@ -235,10 +386,15 @@ export function CreateSandboxScenarioRow({ onApply })
         slotsButton,
         slotPill,
         classField.wrapper,
+        encounterField.wrapper,
         enemyField.wrapper,
+        actField.wrapper,
+        floorField.wrapper,
         editedLabel,
         deckChip,
         applyButton,
+        spoilsButton,
+        spoilsStrip,
     );
     paint();
     return row;

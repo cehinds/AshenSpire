@@ -1,4 +1,5 @@
 import { GrantRelicCardCopies } from '../model/cardCopyService.js';
+import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { ChannelWeight } from '../model/damageChannels.js';
 import { GearGainBonus, GearProps, GearState } from './gearReceipt.js';
 import { GearHitRiders } from '../model/gearEffects.js';
@@ -2373,6 +2374,43 @@ export const OPCODE_HANDLERS = Object.freeze({
       return;
     },
     exhaust: (ctx, action, eff) => {
+      if (eff.self)
+      {
+        inOwnerSeat(ctx, action, (seated) =>
+        {
+          const selfInstanceId = action.meta?.selfCard;
+          if (selfInstanceId)
+          {
+            const { piles, events, reasons } = effectLifecycleConfig;
+            for (const pileName of piles.exhaustSelfSources)
+            {
+              const pile = seated.piles?.[pileName];
+              if (!Array.isArray(pile))
+              {
+                continue;
+              }
+              const at = pile.findIndex((card) => card.instanceId === selfInstanceId);
+              if (at < 0)
+              {
+                continue;
+              }
+              const [card] = pile.splice(at, 1);
+              seated.piles[piles.exhaust].push(card);
+              seated.emit(events.cardExhausted, {
+                cardInstanceId: card.instanceId,
+                cardId: card.cardId,
+                reason: reasons.effect,
+              });
+              return;
+            }
+          }
+          if (seated.pendingAbilityPlay?.instance)
+          {
+            seated.pendingAbilityPlay.exhaustSelf = true;
+          }
+        });
+        return;
+      }
       const n = Math.max(0, evalNum(ctx, action, eff.amount, 1));
       inOwnerSeat(ctx, action, (seated) => {
         for (let i = 0; i < n && seated.piles.hand.length > 0; i++) {

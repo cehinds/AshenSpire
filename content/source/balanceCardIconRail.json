@@ -26,6 +26,8 @@
         "name": "Stance",
         "tags": [
           "maneuver:*",
+          "targeting:*",
+          "delivery:area",
           "trait:*",
           "effect:*",
           "tradition:*",

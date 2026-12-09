@@ -9,14 +9,15 @@ import { ApplyPendingWeights } from './weightStaging.js';
 import { TextGroup } from './kit/text.js';
 import { Capitalise } from './studioCore.js';
 import { MenuPosition } from './workspace/kit/menuPlace.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    DomAttr,
+    KeyName,
+} from './kit/dom.js';
 
 const popoverText = TextGroup(config.textGroup);
-const DomEvent = Object.freeze(config.events);
-const Tag = Object.freeze(config.tags);
-const Attr = Object.freeze(config.attributes);
-const ESCAPE_KEY = config.keys.escape;
-const ENTER_KEY = config.keys.enter;
-const BUTTON_TYPE = config.buttonType;
 const NO_CLASS = config.noClass;
 const CAPTURE = config.capture;
 
@@ -34,10 +35,10 @@ function make(
 
 function labelled(text, control)
 {
-    const row = make(Tag.label, config.rowClass);
+    const row = make(DomTag.Label, config.rowClass);
     row.append(
         make(
-            Tag.span,
+            DomTag.Span,
             NO_CLASS,
             text,
         ),
@@ -49,11 +50,11 @@ function labelled(text, control)
 function makeButton(text)
 {
     const button = make(
-        Tag.button,
+        DomTag.Button,
         config.buttonClass,
         text,
     );
-    button.type = BUTTON_TYPE;
+    button.type = InputType.button;
     return button;
 }
 
@@ -101,13 +102,13 @@ export class FieldWeightPopover
         {
             return;
         }
-        const popover = make(Tag.div, config.popoverClass);
-        popover.setAttribute(Attr.role, config.role);
+        const popover = make(DomTag.Div, config.popoverClass);
+        popover.setAttribute(DomAttr.role, config.role);
         popover.dataset.weightKey = weightKey;
         const heading = Capitalise(popoverText.heading({ field: entry.label }));
         popover.append(
             make(
-                Tag.div,
+                DomTag.Div,
                 config.headingClass,
                 heading,
             ),
@@ -118,7 +119,7 @@ export class FieldWeightPopover
         this.#popover = popover;
         placeNear(popover, anchor);
         this.#bind();
-        popover.querySelector(Tag.input)?.focus();
+        popover.querySelector(DomTag.Input)?.focus();
     }
 
     Close()
@@ -134,12 +135,12 @@ export class FieldWeightPopover
 
     #controls(weightKey, entry)
     {
-        const number = make(Tag.input, config.inputClass);
-        number.type = config.inputType;
+        const number = make(DomTag.Input, config.inputClass);
+        number.type = InputType.number;
         number.step = String(entry.step);
         number.value = String(entry.val);
-        number.setAttribute(Attr.ariaLabel, popoverText.weight());
-        number.addEventListener(DomEvent.change, () =>
+        number.setAttribute(DomAttr.ariaLabel, popoverText.weight());
+        number.addEventListener(DomEvent.Change, () =>
         {
             const value = Number(number.value);
             if (Number.isFinite(value))
@@ -147,9 +148,9 @@ export class FieldWeightPopover
                 StageWeightChange(weightKey, { value });
             }
         });
-        number.addEventListener(DomEvent.keyDown, event =>
+        number.addEventListener(DomEvent.KeyDown, event =>
         {
-            if (event.key === ENTER_KEY)
+            if (event.key === KeyName.Enter)
             {
                 number.blur();
             }
@@ -173,10 +174,10 @@ export class FieldWeightPopover
         number,
     )
     {
-        const box = make(Tag.input, NO_CLASS);
-        box.type = config.checkboxType;
+        const box = make(DomTag.Input, NO_CLASS);
+        box.type = InputType.checkbox;
         box.checked = entry.mult.value;
-        box.addEventListener(DomEvent.change, () =>
+        box.addEventListener(DomEvent.Change, () =>
         {
             StageWeightChange(weightKey, { multiply: box.checked });
             const fresh = ShownWeightEntry(weightKey);
@@ -190,16 +191,16 @@ export class FieldWeightPopover
 
     #actions(weightKey, number)
     {
-        const actions = make(Tag.div, config.actionsClass);
+        const actions = make(DomTag.Div, config.actionsClass);
         const apply = makeButton(popoverText.apply());
         apply.title = popoverText.applyTip();
-        apply.addEventListener(DomEvent.click, () =>
+        apply.addEventListener(DomEvent.Click, () =>
         {
             ApplyPendingWeights();
             number.value = String(ShownWeightEntry(weightKey).val);
         });
         const close = makeButton(popoverText.close());
-        close.addEventListener(DomEvent.click, () => this.Close());
+        close.addEventListener(DomEvent.Click, () => this.Close());
         actions.append(apply, close);
         return actions;
     }
@@ -209,7 +210,7 @@ export class FieldWeightPopover
     {
         const onKey = event =>
         {
-            if (event.key !== ESCAPE_KEY)
+            if (event.key !== KeyName.Escape)
             {
                 return;
             }
@@ -226,23 +227,23 @@ export class FieldWeightPopover
             }
         };
         document.addEventListener(
-            DomEvent.keyDown,
+            DomEvent.KeyDown,
             onKey,
             CAPTURE,
         );
         document.addEventListener(
-            DomEvent.pointerDown,
+            DomEvent.PointerDown,
             onPointer,
             CAPTURE,
         );
         this.#unbind = [
             () => document.removeEventListener(
-                DomEvent.keyDown,
+                DomEvent.KeyDown,
                 onKey,
                 CAPTURE,
             ),
             () => document.removeEventListener(
-                DomEvent.pointerDown,
+                DomEvent.PointerDown,
                 onPointer,
                 CAPTURE,
             ),

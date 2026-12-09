@@ -3,7 +3,7 @@
   "roundShuffle": "entireDeck",
   "retainHand": false,
   "handBase": 4,
-  "handAttribute": "intelligence",
+  "handAttribute": "mind",
   "handPointsPerIncrease": 1,
   "turnPolicy": "multiCard",
   "freeCommandLimit": 32,

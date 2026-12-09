@@ -29,6 +29,7 @@ import {
     SCORING_FILE_PATH,
     SCORING_FILE_SAVED_EVENT,
 } from '../studio/scoringFileEvent.js';
+import { DomTag, DomEvent } from '../studio/kit/dom.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -70,7 +71,13 @@ function initialSectionId(config)
 
 function showOpenError(panel, error)
 {
-    panel.replaceChildren(El('p', { className: OPEN_ERROR_CLASS, text: error.message }));
+    panel.replaceChildren(El(
+        DomTag.Paragraph,
+        {
+            className: OPEN_ERROR_CLASS,
+            text: error.message,
+        },
+    ));
 }
 
 class ContentEditor
@@ -113,7 +120,7 @@ class ContentEditor
         });
         this.BuildPanes();
         panel.append(this.Layout());
-        window.addEventListener('beforeunload', (event) => this.WarnUnsaved(event));
+        window.addEventListener(DomEvent.BeforeUnload, (event) => this.WarnUnsaved(event));
     }
 
     CreateShipPanel(config, api)
@@ -150,7 +157,7 @@ class ContentEditor
     BuildPanes()
     {
         const classes = this.classes;
-        const form = El('div', { className: classes.form });
+        const form = El(DomTag.Div, { className: classes.form });
         const whereUsed = new WhereUsedPanel({
             api: this.store.api,
             settings: this.config.whereUsed.panel,
@@ -162,7 +169,7 @@ class ContentEditor
             whereUsed.element,
         ];
         const formRow = El(
-            'div',
+            DomTag.Div,
             { className: this.config.whereUsed.panel.classes.formRow },
             formRowChildren,
         );
@@ -170,21 +177,21 @@ class ContentEditor
             formRow,
         ];
         this.panes = {
-            list: El('div', {
+            list: El(DomTag.Div, {
                 className: classes.list,
                 attributes: {
                     role: LISTBOX_ROLE,
                 },
             }),
-            newBar: El('div', { className: classes.newBar }),
+            newBar: El(DomTag.Div, { className: classes.newBar }),
             form,
             formRow,
             scroller: El(
-                'div',
+                DomTag.Div,
                 { className: classes.formPane },
                 scrollerChildren,
             ),
-            suggestions: El('div', {
+            suggestions: El(DomTag.Div, {
                 attributes: {
                     hidden: '',
                 },
@@ -197,7 +204,7 @@ class ContentEditor
     Layout()
     {
         const listPane = El(
-            'div',
+            DomTag.Div,
             { className: this.classes.listPane },
             [
                 this.panes.newBar,
@@ -205,7 +212,7 @@ class ContentEditor
             ],
         );
         const body = El(
-            'div',
+            DomTag.Div,
             { className: this.classes.body },
             [
                 this.shipPanel.element,
@@ -216,7 +223,7 @@ class ContentEditor
             ],
         );
         return El(
-            'div',
+            DomTag.Div,
             { className: this.classes.root },
             [
                 this.toolbar.element,
@@ -484,6 +491,7 @@ class ContentEditor
             this.text.nothingToSave,
             saved,
         ));
+        this.SyncSectionsForFiles(saved);
         this.AnnounceScoringSave(saved);
         if (rebuildErrors.length > 0)
         {
@@ -506,12 +514,24 @@ class ContentEditor
         }));
     }
 
+    SyncSectionsForFiles(paths)
+    {
+        for (const section of this.sections.values())
+        {
+            if (section.config?.file && paths.includes(section.config.file))
+            {
+                section.SyncRuntime?.();
+            }
+        }
+    }
+
     Revert()
     {
         return this.Run(async () =>
         {
             const reverted = await this.store.RevertAll();
             this.problems.ClearAll();
+            this.SyncSectionsForFiles(reverted);
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
             this.SetStatus(this.FilesMessage(
@@ -632,6 +652,18 @@ export async function ContentEditorStore()
 {
     await openingEditor;
     return openEditor?.store ?? null;
+}
+
+/** Exports the currently shown Game rules entry as a JSON file. */
+export function ExportCurrentContentJson()
+{
+    openEditor?.current?.ExportJson?.();
+}
+
+/** Triggers the file picker to import JSON into the currently shown Game rules entry. */
+export function ImportCurrentContentJson()
+{
+    openEditor?.current?.ImportJson?.();
 }
 
 /** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */

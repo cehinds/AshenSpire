@@ -64,6 +64,35 @@ function resolveTemplate(
     };
 }
 
+const SOURCE_REF_KEY = 'sourceRef';
+
+function expandSourceRefs(value, sources, seen = [])
+{
+    if (!sources || value === null || typeof value !== 'object')
+    {
+        return value;
+    }
+    if (Array.isArray(value))
+    {
+        return value.map((item) => expandSourceRefs(item, sources, seen));
+    }
+    if (typeof value[SOURCE_REF_KEY] === 'string')
+    {
+        const name = value[SOURCE_REF_KEY];
+        if (seen.includes(name) || !sources[name])
+        {
+            throw new Error(`Option source "${name}" is missing or references itself.`);
+        }
+        return expandSourceRefs(sources[name], sources, [...seen, name]);
+    }
+    const expanded = {};
+    for (const [key, item] of Object.entries(value))
+    {
+        expanded[key] = expandSourceRefs(item, sources, seen);
+    }
+    return expanded;
+}
+
 /** Each section merged over the template it `extends`, own keys winning, without `extends`. */
 export function ResolveSections(editorConfig)
 {
@@ -83,6 +112,10 @@ export function ResolveSections(editorConfig)
             ...section,
         };
         delete merged[EXTENDS_KEY];
+        if (merged.optionSources && Array.isArray(merged.fields))
+        {
+            merged.fields = expandSourceRefs(merged.fields, merged.optionSources);
+        }
         return expandGameRoot(merged, gameRoot);
     });
 }

@@ -143,7 +143,7 @@ function verifyContent(content) {
   if (classIDs.size !== content.classes.length) fail('$/content/classes', 'duplicate class ID');
   for (const row of content.classes) {
     const values = Object.values(row.attributes || {});
-    if (values.length !== 5 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== content.stats.attributePointTotal) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
+    if (values.length < 1 || values.some(n => !Number.isSafeInteger(n) || n < 0) || values.reduce((a,b)=>a+b,0) !== content.stats.attributePointTotal) fail(`$/content/classes/${row.id}/attributes`, 'invalid fixed attribute allocation');
     if (!Number.isSafeInteger(row.maxHp) || row.maxHp < 1) fail(`$/content/classes/${row.id}/maxHp`, 'expected positive HP');
   }
   for (const row of content.cards) {
@@ -174,8 +174,13 @@ function verifyContent(content) {
   }
   if (content.stats.maxOf !== undefined) {
     if (!record(content.stats.maxOf)) fail('$/content/stats/maxOf', 'expected pool map');
+    const knownAttrs = new Set([
+      ...Object.keys(content.stats.levelGains || {}),
+      ...(content.stats.handAttribute ? [content.stats.handAttribute] : []),
+      ...(content.classes || []).flatMap(row => Object.keys(row.attributes || {})),
+    ]);
     for (const [pool, ids] of Object.entries(content.stats.maxOf)) {
-      if (!['hp', 'mp', 'sp'].includes(pool) || !Array.isArray(ids) || ids.length < 2 || !ids.every(id => ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'].includes(id))) fail(`$/content/stats/maxOf/${pool}`, 'expected hp, mp or sp and two or more attribute ids');
+      if (!['hp', 'mp', 'sp'].includes(pool) || !Array.isArray(ids) || ids.length < 2 || !ids.every(id => typeof id === 'string' && (knownAttrs.size === 0 || knownAttrs.has(id)))) fail(`$/content/stats/maxOf/${pool}`, 'expected hp, mp or sp and two or more attribute ids');
     }
   }
   if (content.stats.poolBasesByClass !== undefined) {
@@ -217,8 +222,16 @@ const verifyNames = (rows, base) => { for (const row of rows || []) if (row.name
 // else the sum of its tags' weights scaled by tag priority (gear-type tags such as
 // `greatsword` lead), else kind, then slot, then global. Largest remainder, deterministic.
 const GEAR_RATINGS = ['ar', 'dr', 'poise', 'hp', 'mp', 'sp', 'ward', 'evasion', 'precision'];
-const GEAR_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-const GEAR_KEYS = [...GEAR_RATINGS, ...GEAR_ATTRIBUTES];
+const FALLBACK_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+function gearAttributesFor(settings) {
+  const fromPointValues = Object.keys(settings?.pointValues || {}).filter(k => !GEAR_RATINGS.includes(k));
+  const fromGlobal = Object.keys(settings?.weights?.global?.bonus || {}).filter(k => !GEAR_RATINGS.includes(k));
+  const combined = [...new Set([...fromPointValues, ...fromGlobal])];
+  return combined.length ? combined : FALLBACK_ATTRIBUTES;
+}
+function gearKeysFor(settings) {
+  return [...GEAR_RATINGS, ...gearAttributesFor(settings)];
+}
 function gearSplit(total, weights) {
   const keys = Object.keys(weights).filter(k => weights[k] > 0), out = Object.fromEntries(keys.map(k => [k, 0]));
   const sum = keys.reduce((s, k) => s + weights[k], 0);
@@ -250,11 +263,13 @@ export function armorBudgetFor(item, settings, rank = item.rank ?? 1) {
 // pool, rounded, and at least `poiseMin`. Tag costs are not charged; authored attribute and Poise points are kept.
 function resolveStatPointGear(item, settings, rank) {
   const rule = settings.statPoints;
-  const authored = Object.fromEntries(GEAR_KEYS.map(k => [k, item.points?.[k] || 0]));
-  const authoredAttributes = GEAR_ATTRIBUTES.reduce((s, k) => s + authored[k], 0);
+  const gearAttrs = gearAttributesFor(settings);
+  const gearKeys = gearKeysFor(settings);
+  const authored = Object.fromEntries(gearKeys.map(k => [k, item.points?.[k] || 0]));
+  const authoredAttributes = gearAttrs.reduce((s, k) => s + authored[k], 0);
   const found = Math.max(authoredAttributes, rule.attributes[item.rarity] ?? 0);
   const total = found + Math.max(0, rank - (item.rank ?? 1)) * (rule.perRank ?? 0);
-  const onlyAttributes = weights => Object.fromEntries(Object.entries(weights).filter(([k, v]) => GEAR_ATTRIBUTES.includes(k) && v > 0));
+  const onlyAttributes = weights => Object.fromEntries(Object.entries(weights).filter(([k, v]) => gearAttrs.includes(k) && v > 0));
   let bonusWeights = onlyAttributes(gearWeights(item, settings, 'bonus'));
   if (!Object.keys(bonusWeights).length) bonusWeights = onlyAttributes(settings.weights.global.bonus || {});
   const chosen = Object.entries(bonusWeights).sort((a, b) => b[1] - a[1]).slice(0, settings.maxAttributes);
@@ -269,8 +284,8 @@ function resolveStatPointGear(item, settings, rank) {
   const poiseFloor = budgetedAttributes && total > 0 ? 0 : (rule.poiseMin ?? 0);
   const poise = authored.poise || (poiseShare > 0 && (!budgetedAttributes || ratingsPool > 0)
     ? Math.max(poiseFloor, Math.round(ratingsPool * poiseShare)) : 0);
-  const points = Object.fromEntries(GEAR_KEYS.map(k => [k, GEAR_ATTRIBUTES.includes(k) ? authored[k] + (fill[k] || 0) : k === 'poise' ? poise : 0]));
-  const values = Object.fromEntries(GEAR_KEYS.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
+  const points = Object.fromEntries(gearKeys.map(k => [k, gearAttrs.includes(k) ? authored[k] + (fill[k] || 0) : k === 'poise' ? poise : 0]));
+  const values = Object.fromEntries(gearKeys.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
   const modifiers = (item.tags || []).map(t => settings.tags[t]).filter(r => r?.modifier).map(r => `${r.modifier}=${r.amount >= 0 ? '+' : ''}${r.amount}`);
   const size = pool => settings.poolSizes[pool][item.rarity] || { min: 0, max: 0 };
   return { id: item.id, rank, budget: null, points, values, tags: [...(item.tags || [])], modifiers, tagCost: 0, statPoints: { found, total, poise }, pools: { ratings: size('ratings'), bonus: size('bonus'), merged: settings.poolSizes.merged?.[item.rarity] || null, mode: 'statPoints' } };
@@ -278,24 +293,22 @@ function resolveStatPointGear(item, settings, rank) {
 export function resolveGearItem(item, settings, { rank = item.rank ?? 1 } = {}) {
   if (!Number.isSafeInteger(rank) || rank < 1) throw new Error('Gear rank must be a positive integer');
   if (settings.statPoints) return resolveStatPointGear(item, settings, rank);
+  const gearAttrs = gearAttributesFor(settings);
+  const gearKeys = gearKeysFor(settings);
   const armorBudget = item.kind === 'armor' && settings.armorBudget
     ? armorBudgetFor(item, settings, rank) : null;
   const size = pool => settings.poolSizes[pool][item.rarity] || { min: 0, max: 0 };
   const target = pool => settings.fillTo === 'none' ? 0 : settings.fillTo === 'min' ? size(pool).min : size(pool).max;
-  const explicit = Object.fromEntries(GEAR_KEYS.map(k => [k, item.points?.[k] || 0]));
-  // Core Smith tiers (armor and shield): every tier's extra point is a DR point, not a weighted draw, so an
-  // upgrade always raises DR (and the Block of every card that reads it). It is taken from the same pool.
+  const explicit = Object.fromEntries(gearKeys.map(k => [k, item.points?.[k] || 0]));
   const tagCost = (item.tags || []).reduce((s, t) => s + (settings.tags[t]?.cost || 0), 0);
   const sum = keys => keys.reduce((s, k) => s + explicit[k], 0);
-  // Core policy (armorBudget.perRankStat: 'dr'): the tier DR point is taken only from budget the item has not already spent: authored points that use the
-  // allowance (rank 2, 4-point budget, 4 authored DR) are not topped up a second time.
   const tierPoints = (rank - 1) * (settings.armorBudget?.perRank ?? 0);
   if ((item.kind === 'armor' || item.kind === 'shield') && settings.armorBudget?.perRankStat === 'dr' && tierPoints > 0) {
     const merged0 = settings.poolSizes.merged?.[item.rarity];
     const whole0 = armorBudget ?? tierPoints + (merged0 ? (settings.fillTo === 'none' ? 0 : settings.fillTo === 'min' ? merged0.min : merged0.max) : target('ratings') + target('bonus'));
-    explicit.dr += Math.max(0, Math.min(tierPoints, (settings.fillTo === 'none' ? 0 : whole0) - sum(GEAR_KEYS) - tagCost));
+    explicit.dr += Math.max(0, Math.min(tierPoints, (settings.fillTo === 'none' ? 0 : whole0) - sum(gearKeys) - tagCost));
   }
-  const attrKeys = GEAR_ATTRIBUTES;
+  const attrKeys = gearAttrs;
   // At most maxAttributes attributes: those the item set, then the heaviest-weighted.
   const limitAttributes = weights => {
     const chosen = attrKeys.filter(k => explicit[k] > 0);
@@ -307,23 +320,23 @@ export function resolveGearItem(item, settings, { rank = item.rank ?? 1 } = {}) 
   if (settings.pools === 'merged' || armorBudget !== null) {
     const norm = (w, share) => { const s = Object.values(w).reduce((a, b) => a + b, 0) || 1; return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v / s * share])); };
     const merged = settings.poolSizes.merged?.[item.rarity];
-    // A shield has no armor budget, but each tier adds `perRank` points to its merged pool (parity with armor).
     const shieldTierPoints = item.kind === 'shield' && settings.armorBudget ? (rank - 1) * (settings.armorBudget.perRank ?? 0) : 0;
     const whole = armorBudget ?? shieldTierPoints + (merged ? (settings.fillTo === 'none' ? 0 : settings.fillTo === 'min' ? merged.min : merged.max) : target('ratings') + target('bonus'));
-    const remaining = (settings.fillTo === 'none' ? 0 : whole) - sum(GEAR_KEYS) - tagCost;
-    // Share of the single pool by rarity (owner: most commons give AR/DR/Poise only).
+    const remaining = (settings.fillTo === 'none' ? 0 : whole) - sum(gearKeys) - tagCost;
     const share = settings.mergedShare[item.rarity] || settings.mergedShare.default;
     fill = gearSplit(remaining, { ...norm(ratingsW, share.ratings), ...norm(bonusW, share.bonus) });
   } else {
     fill = { ...gearSplit(target('ratings') - sum(GEAR_RATINGS), ratingsW), ...gearSplit(target('bonus') - sum(attrKeys) - tagCost, bonusW) };
   }
-  const points = Object.fromEntries(GEAR_KEYS.map(k => [k, explicit[k] + (fill[k] || 0)]));
-  const values = Object.fromEntries(GEAR_KEYS.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
+  const points = Object.fromEntries(gearKeys.map(k => [k, explicit[k] + (fill[k] || 0)]));
+  const values = Object.fromEntries(gearKeys.map(k => [k, points[k] * (settings.pointValues[k] ?? 0)]));
   const modifiers = (item.tags || []).map(t => settings.tags[t]).filter(r => r?.modifier).map(r => `${r.modifier}=${r.amount >= 0 ? '+' : ''}${r.amount}`);
   return { id: item.id, rank, budget: armorBudget, points, values, tags: [...(item.tags || [])], modifiers, tagCost, pools: { ratings: size('ratings'), bonus: size('bonus'), merged: settings.poolSizes.merged?.[item.rarity] || null, mode: settings.pools } };
 }
 function verifyGearContent(content, settings) {
   if (!settings) return;
+  const gearAttrs = gearAttributesFor(settings);
+  const gearKeys = gearKeysFor(settings);
   for (const [pool, byRarity] of Object.entries(settings.poolSizes || {})) for (const [rarity, range] of Object.entries(byRarity || {}))
     if (range && Number.isFinite(range.min) && Number.isFinite(range.max) && range.min > range.max) fail(`$/modules/gear/poolSizes/${pool}/${rarity}`, `min ${range.min} exceeds max ${range.max}`);
   if (!content.gear) return;
@@ -344,12 +357,12 @@ function verifyGearContent(content, settings) {
         if (!Number.isSafeInteger(row.copies) || row.copies < 1) fail(`${at}/grantedCards/${i}/copies`, `expected positive integer copies for item ${item.id} row ${i}, got ${JSON.stringify(row.copies)}`);
       }
     }
-    for (const k of Object.keys(item.points || {})) if (!GEAR_KEYS.includes(k) || !Number.isSafeInteger(item.points[k]) || item.points[k] < 0) fail(`${at}/points/${k}`, 'expected known key and nonnegative integer');
+    for (const k of Object.keys(item.points || {})) if (!gearKeys.includes(k) || !Number.isSafeInteger(item.points[k]) || item.points[k] < 0) fail(`${at}/points/${k}`, 'expected known key and nonnegative integer');
     for (const [pool, weights] of Object.entries(item.weights || {})) {
       if (!['ratings','bonus'].includes(pool)) fail(`${at}/weights/${pool}`, 'unknown weight pool');
-      for (const [key, weight] of Object.entries(weights)) if (!(pool === 'ratings' ? GEAR_RATINGS : GEAR_ATTRIBUTES).includes(key) || !Number.isFinite(weight) || weight < 0) fail(`${at}/weights/${pool}/${key}`, 'expected a supported stat and nonnegative weight');
+      for (const [key, weight] of Object.entries(weights)) if (!(pool === 'ratings' ? GEAR_RATINGS : gearAttrs).includes(key) || !Number.isFinite(weight) || weight < 0) fail(`${at}/weights/${pool}/${key}`, 'expected a supported stat and nonnegative weight');
     }
-    const attrs = GEAR_ATTRIBUTES.filter(k => item.points?.[k] > 0);
+    const attrs = gearAttrs.filter(k => item.points?.[k] > 0);
     if (attrs.length > settings.maxAttributes) fail(`${at}/points`, `more than ${settings.maxAttributes} attributes`);
     const r = settings.poolSizes.ratings[item.rarity], b = settings.poolSizes.bonus[item.rarity];
     const setR = GEAR_RATINGS.reduce((s, k) => s + (item.points?.[k] || 0), 0), setB = attrs.reduce((s, k) => s + item.points[k], 0);
@@ -372,7 +385,10 @@ function verifyGearContent(content, settings) {
 // Enemies module (docs/plans/enemy-decks.md): enemies are characters with decks. Refuses unknown
 // card/gear/relic references, decks outside the configured bounds, attribute totals off the level budget
 // (SPEC §17), and any deck card the enemy's own pools can never pay for.
-const ENEMY_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+function enemyAttributesFor(settings) {
+  const fromPriority = settings?.attributeFill?.defaultPriority;
+  return Array.isArray(fromPriority) && fromPriority.length ? fromPriority : FALLBACK_ATTRIBUTES;
+}
 // Same shape as the player's derived-stat rows (src/content/derivedStats.js): base, plus each
 // attribute's contribution and the level term, each floored on its own (owner 2026-10-17:
 // HP, SP and MP from attributes and level via statRules).
@@ -401,7 +417,7 @@ export function enemyAttributeBudget(row, settings, level = enemyLevel(row, sett
 // The lowest each own attribute may be: the larger of the configured floor and the authored points.
 function enemyAttributeMinimums(row, settings) {
   const floor = settings.attributeFill?.floor ?? 0;
-  return Object.fromEntries(ENEMY_ATTRIBUTES.map(id => [id, Math.max(floor, row.attributes?.[id] || 0)]));
+  return Object.fromEntries(enemyAttributesFor(settings).map(id => [id, Math.max(floor, row.attributes?.[id] || 0)]));
 }
 // Attribute caps: the fill's, then the tier's under enemyLevelScaling (owner, 2026-11-20: elite and boss Dex and Wis at most 4),
 // then the row's own. Points a cap holds back spill to the remaining priorities.
@@ -426,7 +442,8 @@ export function resolveEnemyAttributes(row, settings, seed = null) {
   // default priority first, then ENEMY_ATTRIBUTES order, one point each in turn: the total stays the budget while any
   // attribute has room (#EnemyLevelScaling review, 2026-11-20). Profiles without the table keep their old fill.
   if (settings.enemyLevelScaling) {
-    const spill = [...new Set([...(fill.defaultPriority || []), ...ENEMY_ATTRIBUTES])].filter(id => ENEMY_ATTRIBUTES.includes(id));
+    const enemyAttrs = enemyAttributesFor(settings);
+    const spill = [...new Set([...(fill.defaultPriority || []), ...enemyAttrs])].filter(id => enemyAttrs.includes(id));
     for (let room = spill.filter(id => caps[id] === undefined || out[id] < caps[id]); left > 0 && room.length; room = room.filter(id => caps[id] === undefined || out[id] < caps[id]))
       for (const id of room) { if (left <= 0) break; out[id]++; left--; }
   }
@@ -568,26 +585,25 @@ export function enemyScalingHpFactor(row, settings, step) {
 }
 // Gear and relics grant attribute points only (owner 2026-10-17): `self.<attribute>=+N`,
 // 0-5 points across at most 3 attributes per item. Returns the summed bonus for one enemy.
-const ITEM_MODIFIER = /^self\.(strength|dexterity|constitution|wisdom|intelligence|sp|mp|hp)=([+-]\d+)$/;
+const ITEM_MODIFIER = /^self\.([a-z][A-Za-z0-9_]*)=([+-]\d+)$/;
 const ENEMY_POOL_MODS = ['sp', 'mp', 'hp'];
-// Gear is the player's gear (content.gear, resolved by the gear module) so it can be looted;
-// relics are enemy relics (content.enemyRelics) with attribute modifiers.
-// An enemy's default loadout (owner 2026-10-17): defaultDeck (card ids, copies allowed), defaultGear and
-// defaultRelics ({ key, id } entries; key unique per enemy, e.g. mainHand, so a module can swap one slot).
 export const enemyDeck = row => row.defaultDeck || [];
 export const enemyGearIds = row => (row.defaultGear || []).map(entry => entry.id);
 export const enemyRelicIds = row => (row.defaultRelics || []).map(entry => entry.id);
 export function enemyItemBonuses(row, content = {}, gearSettings = null) {
-  const bonus = Object.fromEntries([...new Set([...ENEMY_ATTRIBUTES, ...ENEMY_POOL_MODS, ...GEAR_KEYS])].map(id => [id, 0]));
+  const gearAttrs = gearAttributesFor(gearSettings);
+  const gearKeys = gearKeysFor(gearSettings);
+  const extraAttrs = Object.keys(row?.attributes || {});
+  const bonus = Object.fromEntries([...new Set([...gearAttrs, ...extraAttrs, ...ENEMY_POOL_MODS, ...gearKeys])].map(id => [id, 0]));
   const gear = new Map((content.gear || []).map(item => [item.id, item]));
   for (const id of enemyGearIds(row)) {
     const item = gear.get(id);
-    if (item && gearSettings) { const resolved = resolveGearItem(item, gearSettings); for (const a of (gearSettings.armorBudget ? GEAR_KEYS : ENEMY_ATTRIBUTES)) bonus[a] += gearSettings.armorBudget ? resolved.values[a] : resolved.points[a]; }
+    if (item && gearSettings) { const resolved = resolveGearItem(item, gearSettings); for (const a of (gearSettings.armorBudget ? gearKeys : gearAttrs)) bonus[a] += gearSettings.armorBudget ? resolved.values[a] : resolved.points[a]; }
   }
   const relics = new Map((content.enemyRelics || []).map(item => [item.id, item]));
   for (const id of enemyRelicIds(row)) for (const modifier of relics.get(id)?.modifiers || []) {
     const match = ITEM_MODIFIER.exec(modifier);
-    if (match) bonus[match[1]] += Number(match[2]);
+    if (match) bonus[match[1]] = (bonus[match[1]] || 0) + Number(match[2]);
   }
   return bonus;
 }
@@ -601,12 +617,13 @@ export function enemyAttributeTotal(row, settings, id, own, bonus = null) {
 export function enemyPools(row, settings, level = enemyLevel(row, settings), bonus = null) {
   const tier = characterRule(row, settings), round = settings.rounding === 'up' ? Math.ceil : settings.rounding === 'nearest' ? Math.round : Math.floor;
   const base = { hp: tier.pools.hp, sp: tier.pools.sp, mp: tier.pools.mp, hand: tier.hand };
+  const enemyAttrs = enemyAttributesFor(settings);
   const own = row.resolvedAttributes || resolveEnemyAttributes(row, settings);
-  const attributes = Object.fromEntries(ENEMY_ATTRIBUTES.map(id => [id, enemyAttributeTotal(row, settings, id, own[id], bonus)]));
+  const attributes = Object.fromEntries(enemyAttrs.map(id => [id, enemyAttributeTotal(row, settings, id, own[id], bonus)]));
   const pools = {};
   for (const [stat, rule] of Object.entries(settings.statRules)) {
     let value = base[stat] ?? 0;
-    for (const id of ENEMY_ATTRIBUTES) if (rule[id]) value += round((attributes[id] || 0) * rule[id]);
+    for (const id of enemyAttrs) if (rule[id]) value += round((attributes[id] || 0) * rule[id]);
     if (rule.perLevel) value += round((level - 1) * rule.perLevel);
     // Pool penalties floor at penaltyFloor (SP = max(SP - x, 1)); bonuses add freely.
     const mod = ENEMY_POOL_MODS.includes(stat) ? bonus?.[stat] || 0 : 0, floor = settings.penaltyFloor?.[stat] ?? 0;
@@ -753,7 +770,8 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
     for (const row of rows) {
       const at = `$/content/${kind}/${row.id}/modifiers`, rules = settings.equipment;
       if (!Array.isArray(row.modifiers) || row.modifiers.some(m => typeof m !== 'string' || !ITEM_MODIFIER.test(m))) fail(at, 'expected self.<attribute|sp|mp|hp>=±N modifiers');
-      const parsed = row.modifiers.map(m => ITEM_MODIFIER.exec(m)), attrs = parsed.filter(p => ENEMY_ATTRIBUTES.includes(p[1]));
+      const enemyAttrs = enemyAttributesFor(settings);
+      const parsed = row.modifiers.map(m => ITEM_MODIFIER.exec(m)), attrs = parsed.filter(p => p && enemyAttrs.includes(p[1]));
       // Bonuses are capped; penalties (negative values) are free and not counted.
       const stats = attrs.map(p => p[1]), points = attrs.reduce((sum, p) => sum + Math.max(0, Number(p[2])), 0);
       if (new Set(stats).size !== stats.length) fail(at, 'duplicate attribute');
@@ -793,8 +811,9 @@ function verifyEnemyContent(content, settings, gearSettings = null) {
     ids.add(row.id);
     const tier = characterRule(row, settings);
     if (!settings.include.includes(row.tier)) fail(`${at}/tier`, 'unknown or excluded tier');
-    if (row.attributes !== undefined && (!record(row.attributes) || Object.keys(row.attributes).some(k => !ENEMY_ATTRIBUTES.includes(k)) || Object.values(row.attributes).some(n => !Number.isSafeInteger(n) || n < 0))) fail(`${at}/attributes`, 'expected nonnegative integer attributes');
-    for (const id of row.attributePriority || []) if (!ENEMY_ATTRIBUTES.includes(id)) fail(`${at}/attributePriority`, `unknown attribute '${id}'`);
+    const enemyAttrs = enemyAttributesFor(settings);
+    if (row.attributes !== undefined && (!record(row.attributes) || Object.keys(row.attributes).some(k => !enemyAttrs.includes(k)) || Object.values(row.attributes).some(n => !Number.isSafeInteger(n) || n < 0))) fail(`${at}/attributes`, 'expected nonnegative integer attributes');
+    for (const id of row.attributePriority || []) if (!enemyAttrs.includes(id)) fail(`${at}/attributePriority`, `unknown attribute '${id}'`);
     const total = Object.values(resolveEnemyAttributes(row, settings)).reduce((a, b) => a + b, 0), budget = enemyAttributeBudget(row, settings);
     if (total !== budget) fail(`${at}/attributes`, `total ${total} outside level ${enemyLevel(row, settings)} budget ${budget}`);
     if (!Array.isArray(row.defaultDeck)) fail(`${at}/defaultDeck`, 'expected defaultDeck array');
@@ -946,7 +965,8 @@ export function resolveGameAuthor(author, catalog) {
   verifyContent(content); verifyGearContent(content, modules.gear); verifyEnemyContent(content, modules.enemies ? characterSettings(modules) : null, modules.gear);
   if (content.classes) {
     content.classAttributes = Object.fromEntries(content.classes.map(row => [row.id, row.attributes]));
-    content.startingHands = Object.fromEntries(content.classes.map(row => [row.id, content.stats.handBase + Math.floor(row.attributes.intelligence / Math.max(1, content.stats.handPointsPerIncrease || 1))]));
+    const handAttr = content.stats.handAttribute;
+    content.startingHands = Object.fromEntries(content.classes.map(row => [row.id, content.stats.handBase + Math.floor((Number(row.attributes?.[handAttr]) || 0) / Math.max(1, content.stats.handPointsPerIncrease || 1))]));
   }
   const artifacts = [...catalog.runtimeArtifacts, ...bundle.artifacts,
     ...Object.entries(modules).filter(([,v]) => v).flatMap(([id]) => catalog.modules[id].artifacts),

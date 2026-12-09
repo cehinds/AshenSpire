@@ -17,6 +17,11 @@ import { GenerateItem, ScoreGeneratedItem } from '../src/model/itemGenerator.js'
 import { validateCardTemplates } from '../src/model/validate/templates.js';
 import { walkSchema } from '../src/model/validate/schemaWalk.js';
 import { SCHEMAS } from '../src/model/schemas.js';
+import { RealForceSpellCard, RealPhysicalAttackCard } from './helpers/real-cards.mjs';
+
+const { focusedRebalanceCases } = JSON.parse(
+  readFileSync(new URL('./fixtures/studio-test-cases.json', import.meta.url), 'utf8'),
+);
 
 
 
@@ -29,7 +34,19 @@ const rebalanceItem=(item,settings={},context={})=>rebalanceItemImpl(item,settin
 const focusedCardMetrics=(card,context={})=>focusedCardMetricsImpl(card,{scoring,...context});
 const focusedCardConstraints=(card,metrics,context={})=>focusedCardConstraintsImpl(card,metrics,context.scoring??scoring);
 
-const attack = { id: 'focused.test', name: 'Hand named blade', class: 'reaver', type: 'attack', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'attack', tags: ['camp:physical', 'source:weapon', 'maneuver:attack'], keywords: [], effects: [{ op: 'damage', target: 'enemy', amount: 6 }], textTemplate: 'Deal {damage} damage.' };
+const attack = RealPhysicalAttackCard();
+const initialDamageAmount = attack.effects[0].amount;
+// Derive non-status effect riders from live scoring options, excluding retired poise.
+const availableEffectRiders = focusedEffectOptions(scoring)
+  .filter(option => option.kind === 'effect' && option.id !== 'damage' && option.id !== 'poise')
+  .map(option => option.id);
+const riderPreferenceBatches = [
+  ['draw'],
+  ['heal', 'block'],
+  ['cleanse'],
+  ['restoreMp', 'move'],
+].map(group => group.filter(id => availableEffectRiders.includes(id)))
+  .filter(group => group.length > 0);
 function validate(card) {
   const errors=[];const err=(path,message)=>errors.push(`${path}: ${message}`);
   const clean=Object.fromEntries(Object.entries(card).filter(([key])=>!key.startsWith('_')));
@@ -42,7 +59,7 @@ function validate(card) {
 test('default focused settings preserve the entire definition and never mutate originals', () => {
   const original=structuredClone(attack), result=rebalanceCard(attack);
   assert.deepEqual(result.card,original);assert.deepEqual(attack,original);assert.deepEqual(result.changes,[]);
-  result.card.effects[0].amount=999;assert.equal(attack.effects[0].amount,6);
+  result.card.effects[0].amount=999;assert.equal(attack.effects[0].amount,initialDamageAmount);
 });
 
 test('fixed costs, rarity and target rank are honored with actual shared CP and no new drawbacks', () => {
@@ -63,7 +80,8 @@ test('seeded rerolls vary numbers while preserving the authored mechanic shape',
 });
 
 test('requested existing effect riders and exact effect counts produce legal text and mechanics', () => {
-  for(const preferences of [['draw'],['heal','poise'],['cleanse'],['restoreMp','move']]){
+  assert.ok(riderPreferenceBatches.length > 0, 'expected active non-status effect riders from scoring');
+  for(const preferences of riderPreferenceBatches){
     const result=rebalanceCard(attack,{targetRank:3,effectCount:3,preferredEffects:preferences,seed:42});
     assert.equal(result.feasible,true,result.constraintErrors.join('; '));assert.equal(result.card.effects.length,3);validate(result.card);
     assert.equal(result.card.effects.some(e=>e.op==='loseHp'),false);
@@ -83,7 +101,7 @@ test('stances compose existing statuses, while unavailable slots preserve primar
 });
 
 test('infeasible exact CP, locked zero cost, martial Mana and invalid preferences never masquerade as success', () => {
-  for(const settings of [{targetRank:1,targetCp:40,sp:1,mp:0},{targetRank:1,sp:0,mp:0},{targetRank:2,mp:1},{preferredEffects:['imaginary-op']},{effectCount:9}]){
+  for(const settings of focusedRebalanceCases.infeasibleSettings){
     const result=rebalanceCard(attack,settings);assert.equal(result.feasible,false,JSON.stringify(settings));assert.ok(result.constraintErrors.length);assert.equal(result.card.name,attack.name);
     assert.deepEqual(result.metrics,focusedCardMetrics(result.card));assert.ok(!result.card.effects.some(e=>e.op==='loseHp'));
   }
@@ -119,13 +137,13 @@ test('all twelve subclass signatures keep conditions/charges and rebase authored
 
 test('inline conditions, alternate payloads and charge bonuses obey the same lower-tier ceilings', () => {
   const metrics={rank:1};
-  const direct={...attack,effects:[{op:'damage',target:'enemy',amount:80}]};
-  const conditional={...attack,effects:[{op:'damage',target:'enemy',amount:80,if:{p:'hasStatus',of:'target',status:'bleed'}}]};
-  const charge={...attack,effects:[{op:'grantCardCharge',target:'self',key:'test',damage:21}]};
+  const direct={...attack,effects:[structuredClone(focusedRebalanceCases.ceilingDamageEffect)]};
+  const conditional={...attack,effects:[structuredClone(focusedRebalanceCases.conditionalCeilingEffect)]};
+  const charge={...attack,effects:[structuredClone(focusedRebalanceCases.chargeCeilingEffect)]};
   for(const card of [direct,conditional,charge])assert.match(focusedCardConstraints(card,metrics).join(' '),/damage.*ceiling/);
-  const alternate={...attack,effectVariants:[{if:{p:'always'},effects:[{op:'applyStatus',target:'self',status:'prepared',stacks:99}]}]};
+  const alternate={...attack,effectVariants:structuredClone(focusedRebalanceCases.alternateStatusVariant)};
   assert.match(focusedCardConstraints(alternate,metrics).join(' '),/prepared/);
-  const dynamic={...attack,effects:[{op:'damage',target:'enemy',amount:{f:'stacks',of:'target',status:'bleed'}}]};
+  const dynamic={...attack,effects:[structuredClone(focusedRebalanceCases.dynamicFormulaEffect)]};
   assert.match(focusedCardConstraints(dynamic,metrics).join(' '),/finite authored maximum/);
   dynamic.effects[0].amount.max=10;assert.deepEqual(focusedCardConstraints(dynamic,metrics),[]);
   const high=GenerateSubclassCatalog({seed:9,rank:4}).cards.find(c=>c.effects.some(e=>e.if)&&c.effects.some(e=>e.op==='applyStatus'));
@@ -135,18 +153,20 @@ test('inline conditions, alternate payloads and charge bonuses obey the same low
 });
 
 test('charge-only cards can tune their existing payload without adding effects', () => {
-  const charge={...attack,id:'focused.charge',class:'starseer',tags:['camp:spell','source:spell'],manaCost:1,effects:[{op:'grantCardCharge',target:'self',key:'focused.charge',abilityKind:'spell',damage:2}],textTemplate:'Your next spell increases existing damage by {chargeDamage}.'};
+  const charge={...attack,...structuredClone(focusedRebalanceCases.chargeOnlyCard)};
   const result=rebalanceCard(charge,{targetRank:0,sp:0,mp:1});
   assert.equal(result.feasible,true,result.constraintErrors.join('; '));
-  assert.equal(result.card.effects.length,1);assert.equal(result.card.effects[0].key,'focused.charge');assert.ok(result.card.effects[0].damage>2);
+  assert.equal(result.card.effects.length,1);assert.equal(result.card.effects[0].key,focusedRebalanceCases.chargeOnlyCard.effects[0].key);assert.ok(result.card.effects[0].damage>focusedRebalanceCases.chargeOnlyCard.effects[0].damage);
   assert.equal(result.card.manaCost,1);assert.equal(result.card.staminaCost,0);assert.deepEqual(result.metrics,focusedCardMetrics(result.card));
   const impossible=rebalanceCard(charge,{targetRank:2,sp:0,mp:1});assert.equal(impossible.feasible,false);assert.match(impossible.constraintErrors.join(' '),/Measured Rank/);
 });
 
 test('numeric-only edits preserve authored upgrade deltas and change reports are field-specific', () => {
-  const card={...attack,upgrade:{name:'My upgrade',effects:[{op:'damage',target:'enemy',amount:8}],textTemplate:'Deal {damage} damage.'}};
+  const delta=focusedRebalanceCases.upgradeOverlay.damageDelta;
+  const upgradedEffect={...structuredClone(attack.effects[0]),amount:attack.effects[0].amount+delta};
+  const card={...attack,upgrade:{name:focusedRebalanceCases.upgradeOverlay.name,effects:[upgradedEffect],textTemplate:attack.textTemplate}};
   const result=rebalanceCard(card,{targetRank:2});
-  assert.equal(result.card.upgrade.name,'My upgrade');assert.equal(result.card.upgrade.effects[0].amount-result.card.effects[0].amount,2);
+  assert.equal(result.card.upgrade.name,focusedRebalanceCases.upgradeOverlay.name);assert.equal(result.card.upgrade.effects[0].amount-result.card.effects[0].amount,delta);
   assert.ok(result.changes.some(change=>change.field==='effects'));assert.deepEqual(focusedChanges(card,card),[]);
 });
 
@@ -169,11 +189,12 @@ test('existing status preferences materialize exact Bleed/Venom riders and rejec
 });
 
 test('effect and stance palettes choose seeded subsets while blank count keeps the current number', () => {
-  const preferences=['draw','poise','heal'], variants=[];
+  const preferences=['draw','block','heal'].filter(id=>availableEffectRiders.includes(id));
+  const variants=[];
   for(let reroll=1;reroll<=8;reroll++){
     const result=rebalanceCard(attack,{targetRank:3,effectCount:2,preferredEffects:preferences,seed:23,reroll});
     assert.equal(result.feasible,true,result.constraintErrors.join('; '));assert.equal(result.card.effects.length,2);assert.equal(result.card.effects[0].op,'damage');
-    assert.ok(['draw','poiseDamage','heal'].includes(result.card.effects[1].op));variants.push(result.card.effects[1].op);validate(result.card);
+    assert.ok(preferences.includes(result.card.effects[1].op));variants.push(result.card.effects[1].op);validate(result.card);
   }
   assert.ok(new Set(variants).size>1);
   const kept=rebalanceCard(attack,{targetRank:3,preferredEffects:preferences,seed:23,reroll:1});assert.equal(kept.card.effects.length,attack.effects.length);
@@ -186,9 +207,8 @@ test('effect and stance palettes choose seeded subsets while blank count keeps t
   assert.ok(new Set(stanceVariants).size>1);
 });
 
-test('legacy Core Force card reports its requested-tier cause without an expensive futile search', () => {
-  // Historical Force identity is explicit: the live ID is now the authored Mana Rite.
-  const card={id:'fixture.legacy-force',name:'Arcane Siphon',class:'colorless',rarity:'uncommon',cost:1,staminaCost:1,manaCost:1,costRule:'fixed',type:'attack',icon:'attack',keywords:[],effects:[{op:'damage',target:'enemy',amount:14},{op:'restoreMana',target:'self',amount:2}],tags:['camp:spell','source:spell','maneuver:casting','classification.attack','school:force','tradition:arcane'],textTemplate:'Deal {damage} damage. Restore {restoreMana} Mana.',damageSchool:'magic',exposureBuildupPerHit:5};
+test('real Core Force card reports its requested-tier cause without an expensive futile search', () => {
+  const card=RealForceSpellCard();
   const scoring=structuredClone(globalFixtureScoring);
   scoring.tierUnlocks.elements.force=3;
   let measures=0;const faceOf=c=>{measures++;return CardDefinitionToScoreFace(c,{scoring});};

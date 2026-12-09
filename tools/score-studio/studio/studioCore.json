@@ -2,6 +2,10 @@
   "$note": "Profile, unlock, HTML-escape and core-card prefix constants read by studio/studioCore.js.",
   "profileId": "default",
   "cardsModule": "cards",
+  "stancesModule": "stances",
+  "stanceRulesBlock": "triangle",
+  "stanceListField": "stances",
+  "maneuverTagPrefix": "maneuver:",
   "configuredMode": "configured",
   "customCardPrefix": "custom.",
   "unlockedRunIds": [

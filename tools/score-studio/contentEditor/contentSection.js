@@ -30,10 +30,10 @@ import { SectionActionButtons } from './sectionActions.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
+import { DomTag, InputType } from '../studio/kit/dom.js';
 
-const CHECKBOX_TYPE = 'checkbox';
-const FILE_INPUT_TYPE = 'file';
 const JSON_ACCEPT = '.json,application/json';
+const NON_FILE_CHARS = /[^a-zA-Z0-9_-]+/g;
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
 const OBJECT_TYPE = 'object';
@@ -400,8 +400,8 @@ export class ContentSection
 
     JsonToggle()
     {
-        const checkbox = CreateElement('input', {
-            attributes: { type: CHECKBOX_TYPE },
+        const checkbox = CreateElement(DomTag.Input, {
+            attributes: { type: InputType.checkbox },
             on: {
                 change: () =>
                 {
@@ -413,7 +413,7 @@ export class ContentSection
         checkbox.checked = this.showJson;
         const { jsonToggle, jsonToggleTitle } = this.ui.text;
         return CreateElement(
-            'label',
+            DomTag.Label,
             {
                 className: this.classes.jsonToggle,
                 title: jsonToggleTitle,
@@ -433,9 +433,9 @@ export class ContentSection
             loadedJson,
             loadJsonError,
         } = this.ui.text;
-        const fileInput = CreateElement('input', {
+        const fileInput = CreateElement(DomTag.Input, {
             attributes: {
-                type: FILE_INPUT_TYPE,
+                type: InputType.file,
                 accept: JSON_ACCEPT,
                 hidden: '',
             },
@@ -474,13 +474,70 @@ export class ContentSection
             () => fileInput.click(),
             loadJsonTitle,
         );
+        this.loadJsonInput = fileInput;
         return CreateElement(
-            'span',
+            DomTag.Span,
             {},
             [
                 loadButton,
                 fileInput,
             ],
+        );
+    }
+
+    ExportFileName(entry)
+    {
+        const { separator, extension } = this.ui.exportJsonFile;
+        const parts = [
+            this.config.id,
+            entry.key,
+        ]
+            .filter(Boolean)
+            .map(part => String(part).replace(NON_FILE_CHARS, separator).replace(/^-|-$/g, ''))
+            .filter(Boolean);
+        return `${parts.join(separator) || this.config.id}${extension}`;
+    }
+
+    ExportJson(entry = this.selected)
+    {
+        if (!entry)
+        {
+            return;
+        }
+        const payload = CloneJson(WithoutLockedKeys(entry.Read(), entry.lockedKeys));
+        const text = `${JSON.stringify(payload, null, this.ui.sizes.jsonIndent)}\n`;
+        const fileName = this.ExportFileName(entry);
+        const blob = new Blob([text], { type: this.ui.exportJsonFile.mime });
+        const url = URL.createObjectURL(blob);
+        const link = CreateElement(DomTag.Anchor, {
+            attributes: {
+                href: url,
+                download: fileName,
+            },
+        });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        this.setStatus?.(FillTemplate(this.ui.text.exportedJson, { file: fileName }));
+    }
+
+    ImportJson()
+    {
+        this.loadJsonInput?.click();
+    }
+
+    ExportJsonButton(entry)
+    {
+        const {
+            exportJson,
+            exportJsonTitle,
+        } = this.ui.text;
+        return Button(
+            exportJson,
+            this.classes.loadJson,
+            () => this.ExportJson(entry),
+            exportJsonTitle,
         );
     }
 
@@ -499,17 +556,17 @@ export class ContentSection
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
-            ? CreateElement('div', { className: this.classes.limitsHost })
+            ? CreateElement(DomTag.Div, { className: this.classes.limitsHost })
             : null;
         return CreateElement(
-            'div',
+            DomTag.Div,
             { className: this.classes.formHead },
             [
-                CreateElement('span', {
+                CreateElement(DomTag.Span, {
                     className: this.classes.formTitle,
                     text: entry.Label(),
                 }),
-                CreateElement('span', {
+                CreateElement(DomTag.Span, {
                     className: this.classes.formKey,
                     text: entry.key,
                 }),
@@ -521,6 +578,7 @@ export class ContentSection
                     this.ActionContext(entry),
                 ),
                 this.LoadJsonButton(entry),
+                this.ExportJsonButton(entry),
                 this.JsonToggle(),
                 this.DeleteButton(entry),
             ],
@@ -581,7 +639,7 @@ export class ContentSection
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
         this.formBody = CreateElement(
-            'div',
+            DomTag.Div,
             { className: this.classes.formBody },
             this.FormFields(entry),
         );

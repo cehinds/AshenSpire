@@ -118,7 +118,7 @@ source:spell,attackSource,Spell,9FC3E8,✧,,,,,Categorized Spell identity; effec
 source:unarmed,attackSource,Unarmed,9FC3E8,◇,,,,,Categorized Unarmed identity; effects are authored separately.
 delivery:melee,delivery,Melee,9FC3E8,◇,,,,,Categorized Melee identity; effects are authored separately.
 delivery:projectile,delivery,Projectile,9FC3E8,◇,,,,,Categorized Projectile identity; effects are authored separately.
-delivery:area,delivery,Area,9FC3E8,◇,,,,,Categorized Area identity; effects are authored separately.
+delivery:area,delivery,Area (AOE),9FC3E8,≋,,,,,Categorized Area of Effect (Wave) delivery; effects are authored separately.
 damage:slashing,damageType,Slashing,9FC3E8,◇,,,,,Applies 1 Bleed on a Health hit unless the card already prints a Bleed effect.
 damage:piercing,damageType,Piercing,9FC3E8,◇,,,,,Bypasses up to 2 Guard; bypasses melee Counter.
 damage:blunt,damageType,Blunt,9FC3E8,◇,,,,,Adds 2 Poise damage once per action against each target.
@@ -486,7 +486,7 @@ range:melee,range,Melee,9FC3E8,◇,,,,,"Hits the front row. A back-row target co
 range:reach,range,Reach,9FC3E8,◇,,,,,Hits either row at its normal cost.
 range:ranged,range,Ranged,9FC3E8,◇,,,,,Hits any enemy at its normal cost.
 targeting:single,targeting,Single,9FC3E8,◇,,,,,One direct target.
-targeting:area,targeting,Area,9FC3E8,◇,,,,,An area action; most Counters do not cover it.
+targeting:area,targeting,Area (AOE),9FC3E8,≋,,,,,Hits all enemies (Area of Effect). Most Counters do not cover it.
 trait:adequateReach,trait,Adequatereach,9FC3E8,◇,,,,,Adequatereach combat interaction.
 trait:closing,trait,Closing,9FC3E8,◇,,,,,Closing combat interaction.
 trait:conductive,trait,Conductive,9FC3E8,◇,,,,,Conductive combat interaction.

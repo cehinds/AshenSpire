@@ -69,3 +69,23 @@ test('a formula trigger amount scores the same as the literal it equals', () =>
     assert.ok(literal > scoreWith(plain, 1));
     assert.equal(formula, literal);
 });
+
+test('trigger CP scales with limitPerCombat, limitPerTurn, conditions, and chance', () =>
+{
+    const withOverrides = (overrides) =>
+    {
+        const card = structuredClone(watch);
+        Object.assign(card.triggers[0], overrides);
+        return scoreWith(card, 1);
+    };
+    const unlimited = scoreWith(watch, 1);
+    const threePerCombat = withOverrides({ limitPerCombat: 3 });
+    const oncePerCombat = withOverrides({ limitPerCombat: 1 });
+    const halfChance = withOverrides({ limitPerCombat: 2, chance: 0.5 });
+    const fullChance = withOverrides({ limitPerCombat: 2 });
+    const conditional = withOverrides({ if: { p: 'firstCardThisTurn' } });
+    assert.ok(oncePerCombat < threePerCombat, '1/combat scores lower than 3/combat');
+    assert.ok(threePerCombat < unlimited, '3/combat scores lower than unlimited cardPlayed');
+    assert.ok(halfChance < fullChance, '50% chance scores lower than 100%');
+    assert.ok(conditional < unlimited, 'conditional trigger scores lower than unconditional');
+});

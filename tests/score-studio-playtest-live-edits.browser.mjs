@@ -20,9 +20,7 @@ import {
 const NEW_AMOUNT = '40';
 const ENEMY_HP_ROW = '[data-watch-path="e1.hp"] .dbg-value';
 const EDIT_BOX = '.dbg-edit';
-const EFFECT_AMOUNT_BUTTON = '.effect-row[data-effect="0"] button';
-const AMOUNT_BUTTON_INDEX = 1;
-const PICKER_INPUT = '.value-picker input';
+const EFFECT_AMOUNT_INPUT = '.effect-row[data-effect="0"] .inline-stepper input';
 const MARKED = '.live-override';
 const BAR_ONE = '1 live change';
 const BAR_TWO = '2 live changes';
@@ -49,10 +47,10 @@ async function pressAttackCard(page)
 
 async function setDamageInInspector(page)
 {
-    await page.locator(EFFECT_AMOUNT_BUTTON).nth(AMOUNT_BUTTON_INDEX).click();
-    await Pause(400);
-    await page.locator(PICKER_INPUT).fill(NEW_AMOUNT);
-    await page.keyboard.press('Enter');
+    const input = page.locator(EFFECT_AMOUNT_INPUT).first();
+    await input.click();
+    await input.fill(NEW_AMOUNT);
+    await input.press('Enter');
     await Pause();
 }
 

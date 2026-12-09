@@ -28,7 +28,14 @@ import {
     KeywordDisplayName,
     StatusLabel,
 } from './statusLabels.js';
-import { StanceTagEntries } from './stanceTags.js';
+import { ShippedStanceTags, StanceTagEntries } from './stanceTags.js';
+import {
+    ActiveTagLabel,
+    IsCombatOpActiveInStudio,
+    IsKeywordActiveInStudio,
+    IsStatusActiveInStudio,
+    IsTagActiveInStudio,
+} from './activeTags.js';
 
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ADD_FEATURE_SEARCH_ID = editTable.featureFieldIds.addSearch;
@@ -70,7 +77,12 @@ export function EffectOptions()
     const ordered = [];
     for (const id of Object.keys(state.scoring?.effects || {}))
     {
-        if (id[0] !== SCORING_NOTE_PREFIX && VALID_COMBAT_OPS.has(id) && !seen.has(id))
+        if (
+            id[0] !== SCORING_NOTE_PREFIX
+            && VALID_COMBAT_OPS.has(id)
+            && IsCombatOpActiveInStudio(id)
+            && !seen.has(id)
+        )
         {
             seen.add(id);
             ordered.push(id);
@@ -78,7 +90,7 @@ export function EffectOptions()
     }
     for (const op of VALID_COMBAT_OPS)
     {
-        if (!seen.has(op))
+        if (IsCombatOpActiveInStudio(op) && !seen.has(op))
         {
             seen.add(op);
             ordered.push(op);
@@ -118,6 +130,13 @@ function allTagEntries(scoringTags)
             byId.set(customTag.id, customTag.name || customTag.id);
         }
     }
+    for (const stanceRow of StanceTagEntries())
+    {
+        if (stanceRow.enabled && stanceRow.tag && !byId.has(stanceRow.tag))
+        {
+            byId.set(stanceRow.tag, stanceRow.tag);
+        }
+    }
     for (const [key, weight] of Object.entries(scoringTags))
     {
         if (key[0] !== SCORING_NOTE_PREFIX && weight)
@@ -128,33 +147,42 @@ function allTagEntries(scoringTags)
     return [...byId.entries()];
 }
 
-// A stance tag shows the stance list's words; a stance the list turns off is not offered.
+// A stance tag shows the stance list's words; a stance the list turns off or deletes is hidden.
 function stanceTagOptions(options)
 {
     const stances = new Map(StanceTagEntries().map(row => [
         row.tag,
         row,
     ]));
+    const shippedStances = ShippedStanceTags();
     return options
         .filter(([value]) =>
-            stances.get(StripFeaturePrefix(value, FeatureKind.tag))?.enabled !== false
-        )
+        {
+            const tag = StripFeaturePrefix(value, FeatureKind.tag);
+            const entry = stances.get(tag);
+            if (entry)
+            {
+                return entry.enabled !== false;
+            }
+            return !shippedStances.has(tag);
+        })
         .map(([value, text]) => [
             value,
             stances.get(StripFeaturePrefix(value, FeatureKind.tag))?.label ?? text,
         ]);
 }
 
-// The tag options never depend on the card's type: every card may carry any listed tag.
+// The tag options never depend on the card's type: every card may carry any active listed tag.
 export function TagOptions()
 {
     const scoringTags = state.scoring.tags || {};
     const options = allTagEntries(scoringTags)
+        .filter(([key]) => IsTagActiveInStudio(key))
         .sort(([first], [second]) => first.localeCompare(second))
         .map(([key, label]) => [
             FeatureValue(FeatureKind.tag, key),
             withKeyText.withKey({
-                name: label,
+                name: ActiveTagLabel(key, label),
                 key,
             }),
         ]);
@@ -281,8 +309,12 @@ function pickSearchOption(
 // The full Add Feature list, kept so the search box can rebuild the select with only the matches.
 export function PopulateAddFeatureDropdown()
 {
-    const statusIds = Object.keys(state.scoring.statuses || {}).sort();
-    const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
+    const statusIds = Object.keys(state.scoring.statuses || {})
+        .filter(IsStatusActiveInStudio)
+        .sort();
+    const keywordIds = Object.keys(state.scoring.keywords || {})
+        .filter(IsKeywordActiveInStudio)
+        .sort();
     StudioUi.addFeatureGroups = {
         [weightsGroupText.effects()]: EffectOptions(),
         [weightsGroupText.statuses()]: statusIds.map(statusOption),

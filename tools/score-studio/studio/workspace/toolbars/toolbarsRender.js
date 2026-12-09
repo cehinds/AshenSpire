@@ -2,16 +2,15 @@
 // elements), tray rows on the four edges, rows at a pane's head and floating windows. Bars are
 // moved between places, never rebuilt, so the search box, filter anchor and history buttons keep
 // their bindings (docs/design/studio-movable-toolbars.md).
-import kit from '../config/kit.json' with { type: 'json' };
 import render from '../config/panelsRender.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { El, Pixels } from '../kit/el.js';
 import { DrawnPlacement, FittedFloatPosition } from './toolbarsModel.js';
+import { DomAttr, DomTag } from '../../kit/dom.js';
 
 const { toolbars, toolbarOrder } = rowB;
 const { classes, attributes, textKeys, selectors, groups, edges, topEdge } = toolbars;
-const { tags } = kit;
 const bars = new Map();
 const storedSpots = new WeakMap();
 let parking = null;
@@ -33,7 +32,7 @@ export function ToolbarHost(edge)
 
 function buildGrip()
 {
-    const grip = El(tags.span, classes.grip, toolbars.gripGlyph);
+    const grip = El(DomTag.Span, classes.grip, toolbars.gripGlyph);
     grip.title = StudioText(textKeys.gripTip);
     return grip;
 }
@@ -41,9 +40,9 @@ function buildGrip()
 function buildBar(group)
 {
     const name = StudioText(textKeys.namePrefix + group.id);
-    const bar = El(tags.div, classes.bar);
+    const bar = El(DomTag.Div, classes.bar);
     bar.setAttribute(attributes.toolbar, group.id);
-    bar.setAttribute(attributes.role, attributes.roleValue);
+    bar.setAttribute(DomAttr.role, attributes.roleValue);
     bar.setAttribute(attributes.label, name);
     bar.append(buildGrip());
     return bar;
@@ -72,7 +71,7 @@ function ensureBars()
     {
         return;
     }
-    const row = El(tags.div, classes.row);
+    const row = El(DomTag.Div, classes.row);
     groups.forEach(group =>
     {
         const bar = buildBar(group);
@@ -147,7 +146,7 @@ function clearDrawn()
 
 function buildRow(ids, extraClass)
 {
-    const row = El(tags.div, classes.row);
+    const row = El(DomTag.Div, classes.row);
     if (extraClass)
     {
         row.classList.add(extraClass);
@@ -200,10 +199,10 @@ function drawPanes(paneIds, nodes)
 
 function buildFloat(id, position)
 {
-    const win = El(tags.div, classes.floatWin);
+    const win = El(DomTag.Div, classes.floatWin);
     storedSpots.set(win, position);
     const title = StudioText(textKeys.namePrefix + id);
-    win.append(El(tags.div, classes.floatTitle, title), bars.get(id));
+    win.append(El(DomTag.Div, classes.floatTitle, title), bars.get(id));
     return win;
 }
 

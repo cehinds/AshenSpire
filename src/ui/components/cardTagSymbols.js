@@ -58,6 +58,21 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
   const effects = damage.length ? damage : evasion ? [{ id: 'effect:evade', label: t('card.tags.evade'), blurb: UiFullText('card.tags.evade') }]
     : [element || school].filter(Boolean);
   for (const tag of effects) if (!selected.some(row => row.id === tag.id) && selected.length < limit) selected.push(tag);
+  // Wave / Area of Effect cards display the AOE icon on the card rail.
+  const areaTag = tags.find(tag => tag.id === 'targeting:area')
+    || tags.find(tag => ['delivery:area', 'targeting.allEnemies'].includes(tag.id));
+  const hasAllEnemiesEffect = (def.effects || []).some(effect => effect?.target === 'allEnemies');
+  if ((areaTag || hasAllEnemiesEffect) && !selected.some(row => row.id === 'targeting:area') && selected.length < limit) {
+    selected.push(
+      areaTag?.id === 'targeting:area'
+        ? areaTag
+        : {
+          id: 'targeting:area',
+          label: areaTag?.label || 'Area (AOE)',
+          blurb: areaTag?.blurb || 'Hits all enemies (Area of Effect). Most Counters do not cover it.',
+        },
+    );
+  }
   // Owner, 2026-11-18 section 22: Gale Pull carries the Pull tag; the rail says it removes a Retreat stack.
   const pull = tags.find(tag => tag.id === 'pullRetreat');
   if (pull && def.effects?.some(effect => effect?.op === 'pullEnemy') && !selected.some(row => row.id === 'pullRetreat') && selected.length < limit) selected.push(pull);

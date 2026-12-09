@@ -166,7 +166,7 @@
     "light": {
       "label": "Light (leathers)",
       "mods": [
-        "self.statDex=+1"
+        "self.statAgi=+1"
       ]
     },
     "medium": {
@@ -179,7 +179,7 @@
       "label": "Heavy (plate)",
       "mods": [
         "self.statPoise=+2",
-        "self.statDex=-1"
+        "self.statAgi=-1"
       ]
     }
   },

@@ -1,6 +1,7 @@
 // Small page parts for the Card icons view: elements, a settings row, and drag and drop.
 import viewTable from './cardIconsView.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
+import { DomEvent, KeyName } from './kit/dom.js';
 
 const { classes } = viewTable;
 const DRAG_EFFECT = 'move';
@@ -9,11 +10,8 @@ const KIND_CHECKBOX = 'checkbox';
 const KIND_NUMBER = 'number';
 const KIND_SELECT = 'select';
 const KIND_COLOR = 'color';
-const INPUT_EVENT = 'input';
-const CHANGE_EVENT = 'change';
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const GLYPH_VIEW_BOX = '0 0 32 32';
-const ENTER_KEY = 'Enter';
 
 // The payload of the drag in flight; the drop targets read it, since the page is one document.
 let dragged = null;
@@ -47,7 +45,7 @@ function numberInput(spec, value, onChange)
         step: spec.step,
         value,
     });
-    input.addEventListener(INPUT_EVENT, () =>
+    input.addEventListener(DomEvent.Input, () =>
     {
         if (input.value !== '' && Number.isFinite(input.valueAsNumber))
         {
@@ -68,7 +66,7 @@ function selectInput(spec, value, onChange)
         }));
     }
     input.value = value;
-    input.addEventListener(CHANGE_EVENT, () => onChange(input.value));
+    input.addEventListener(DomEvent.Change, () => onChange(input.value));
     return input;
 }
 
@@ -78,7 +76,7 @@ function checkboxInput(spec, value, onChange)
         type: KIND_CHECKBOX,
         checked: Boolean(value),
     });
-    input.addEventListener(CHANGE_EVENT, () => onChange(input.checked));
+    input.addEventListener(DomEvent.Change, () => onChange(input.checked));
     return input;
 }
 
@@ -88,7 +86,7 @@ function colorInput(spec, value, onChange)
         type: KIND_COLOR,
         value,
     });
-    input.addEventListener(INPUT_EVENT, () => onChange(input.value));
+    input.addEventListener(DomEvent.Input, () => onChange(input.value));
     return input;
 }
 
@@ -190,7 +188,7 @@ export function EntryBox(placeholder, listId, onEnter)
     input.setAttribute('list', listId);
     input.addEventListener('keydown', event =>
     {
-        if (event.key !== ENTER_KEY || !input.value.trim())
+        if (event.key !== KeyName.Enter || !input.value.trim())
         {
             return;
         }

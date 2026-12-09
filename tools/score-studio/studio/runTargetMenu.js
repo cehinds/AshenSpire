@@ -32,13 +32,17 @@ import {
     RenderMenuSeparator,
 } from './kit/vsMenuParts.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
     actions: Actions,
     classes: Classes,
     ids: Ids,
     storageKeys: StorageKey,
-    tags: Tags,
     values: Values,
 } = topbarConfig;
 const NO_LISTS = 0;
@@ -71,12 +75,12 @@ export class RunTargetMenu
         this.caret = this.#renderButton(Ids.runCaret, Classes.caretRun);
         this.caret.textContent = DeployText(Words.topbar.caret);
         this.menu = Render({
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: [menuConfig.classes.menu, Classes.menuRight].join(Values.wordSeparator),
         });
         this.root = Render(
             {
-                tag: Tags.block,
+                tag: DomTag.Div,
                 className: Classes.split,
             },
             [
@@ -91,7 +95,7 @@ export class RunTargetMenu
             triggers: [this.caret],
             onOpen: () => this.#renderMenu(),
         });
-        this.main.addEventListener(menuConfig.events.click, () => this.Run());
+        this.main.addEventListener(DomEvent.Click, () => this.Run());
         OnDeployStatusChanged(() => this.#paint());
         this.#paint();
     }
@@ -161,8 +165,8 @@ export class RunTargetMenu
     #renderButton(id, className)
     {
         return Render({
-            tag: Tags.button,
-            type: Values.buttonType,
+            tag: DomTag.Button,
+            type: InputType.button,
             id,
             className,
         });

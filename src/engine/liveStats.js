@@ -18,6 +18,7 @@ import { ChannelRowValue } from '../model/channelRowValue.js';
 import { SpellScalingValue, SpellTraditionsActive } from '../model/spellTraditions.js';
 import { turnStaminaAliasData } from '../model/turnStamina.js';
 import { handRow, scaledCards } from '../model/handRules.js';
+import { ActiveAttributeIds, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { configuredCombat, profileHandSize } from './gameProfileCombat.js';
 import { AttributeIdsOf, DefaultAttributeIds } from '../model/attributeIds.js';
 import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifiers.js';
@@ -25,14 +26,19 @@ import { ApplyEntityModifiers, StatModifierTarget } from '../model/entityModifie
 export const LIVE_ATTRIBUTE_IDS = DefaultAttributeIds();
 const RATING_IDS = ['ar', 'dr', 'pr', 'ward', 'poise'];
 
-/** The per-attribute scale of each element's stat-scaled numbers (owner, 2026-11-14), read from the attacker's CURRENT attributes. */
+export function LiveAttributeIds(ctx = null) {
+  const dynamic = ActiveAttributeIds(ctx?.registries);
+  return dynamic.length ? dynamic : LIVE_ATTRIBUTE_IDS;
+}
+
+/** Dynamic element stat scaling read from current attributes/spellTraditions. */
 export const ELEMENT_STAT_SCALING = Object.freeze({
-  fire: Object.freeze({ ids: ['wisdom', 'intelligence'], mode: 'sum' }), // Poise ignored per WIS + INT
-  lightning: Object.freeze({ ids: ['intelligence', 'wisdom'], mode: 'max' }), // Shock per max(INT, WIS)
-  frost: Object.freeze({ ids: ['intelligence'], mode: 'sum' }), // Chill scales INT
-  divine: Object.freeze({ ids: ['wisdom'], mode: 'sum' }), // heal and cleanse per WIS
-  necrotic: Object.freeze({ ids: ['intelligence'], mode: 'sum' }), // build-up per INT
-  force: Object.freeze({ ids: ['strength', 'intelligence'], mode: 'sum' }), // Poise damage scales STR + INT
+  fire: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  lightning: Object.freeze({ channel: 'pr', mode: 'max' }),
+  frost: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  divine: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  necrotic: Object.freeze({ channel: 'pr', mode: 'sum' }),
+  force: Object.freeze({ channels: ['ar', 'pr'], mode: 'sum' }),
 });
 
 /** LiveAttribute(entity, id, ctx) -> the entity's attribute as it stands now in the fight (boosts & conditional modifiers included). */
@@ -54,8 +60,13 @@ export function StatScaledNumber(entity, ids, mode = 'sum') {
 export function ElementStatScale(entity, element, ctx = null) {
   const rule = ELEMENT_STAT_SCALING[element];
   if (!rule) return 0;
-  return SpellTraditionsActive(ctx) ? SpellScalingValue(entity?.attributes || {}, { school: element })
-    : StatScaledNumber(entity, rule.ids, rule.mode);
+  if (SpellTraditionsActive(ctx)) return SpellScalingValue(entity?.attributes || {}, { school: element });
+  const ids = rule.ids
+    ? rule.ids
+    : (rule.channels || [rule.channel])
+      .map(channel => PrimaryChannelAttribute(channel, ctx?.registries))
+      .filter(Boolean);
+  return StatScaledNumber(entity, [...new Set(ids)], rule.mode);
 }
 
 const whole = value => Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));

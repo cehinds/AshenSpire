@@ -133,6 +133,20 @@ function CompareManifest(options)
     return isSame ? STATUS.current : STATUS.available;
 }
 
+function Delay(ms)
+{
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function RetryPolicy(config)
+{
+    const settings = config.updateCheck || {};
+    const attempts = Math.max(1, Number(settings.retryAttempts) || 1);
+    const delayMs = Math.max(0, Number(settings.retryDelayMs) || 0);
+    const statuses = Array.isArray(settings.retryStatusCodes) ? settings.retryStatusCodes : [];
+    return { attempts, delayMs, statuses };
+}
+
 async function FetchWithTimeout(url, timeoutMs, fetchImpl)
 {
     const controller = new AbortController();
@@ -142,7 +156,9 @@ async function FetchWithTimeout(url, timeoutMs, fetchImpl)
         const response = await fetchImpl(url, { redirect: 'follow', signal: controller.signal });
         if (!response.ok)
         {
-            throw new Error(`HTTP ${response.status} for ${url}`);
+            const error = new Error(`HTTP ${response.status} for ${url}`);
+            error.status = response.status;
+            throw error;
         }
         return { response, timer, signal: controller.signal };
     }
@@ -153,27 +169,47 @@ async function FetchWithTimeout(url, timeoutMs, fetchImpl)
     }
 }
 
-async function FetchManifest(config, channel, fetchImpl = fetch)
+async function FetchManifestOnce(config, channel, url, fetchImpl)
 {
-    const url = ReleaseAssetUrl(config, channel, config.assets.manifest);
     let timer = null;
     try
     {
-        const timeoutMs = config.updateCheck.timeoutMs;
-        const fetched = await FetchWithTimeout(url, timeoutMs, fetchImpl);
+        const fetched = await FetchWithTimeout(url, config.updateCheck.timeoutMs, fetchImpl);
         ({ timer } = fetched);
         const manifest = await fetched.response.json();
         const problem = ValidateManifest(manifest, config, channel);
         return problem ? ErrorResult(problem) : { status: 'ok', manifest };
     }
-    catch (error)
-    {
-        return ErrorResult(`Could not read the ${channel} build list: ${error.message}`);
-    }
     finally
     {
         clearTimeout(timer);
     }
+}
+
+async function FetchManifest(config, channel, fetchImpl = fetch, delayImpl = Delay)
+{
+    const url = ReleaseAssetUrl(config, channel, config.assets.manifest);
+    const policy = RetryPolicy(config);
+    for (let attempt = 1; attempt <= policy.attempts; attempt += 1)
+    {
+        try
+        {
+            return await FetchManifestOnce(config, channel, url, fetchImpl);
+        }
+        catch (error)
+        {
+            const retryable = attempt < policy.attempts && policy.statuses.includes(error.status);
+            if (!retryable)
+            {
+                return ErrorResult(`Could not read the ${channel} build list: ${error.message}`);
+            }
+            if (policy.delayMs > 0)
+            {
+                await delayImpl(policy.delayMs);
+            }
+        }
+    }
+    return ErrorResult(`Could not read the ${channel} build list.`);
 }
 
 function AnnouncedBytes(response)

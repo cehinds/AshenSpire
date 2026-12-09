@@ -8,6 +8,7 @@ import {
 } from './focusedRebalance.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { StudioText } from './studioText.js';
+import { DomTag, DomEvent } from './studio/kit/dom.js';
 
 const ElementId = Object.freeze(
     {
@@ -110,6 +111,7 @@ const DEFAULT_CHANGE_VALUE = 0;
 const EDITED_FLAG = '_edited';
 const FIRST_POSITION = 1;
 const UI_PAUSE_MS = 25;
+const FRAME_BUDGET_MS = 16;
 const POOL_LOCKED_SCOPES = Object.freeze(
     [
         'selected',
@@ -252,16 +254,6 @@ const Attribute = Object.freeze(
         ariaBusy: 'aria-busy',
     },
 );
-const DomEvent = Object.freeze(
-    {
-        input: 'input',
-        change: 'change',
-        click: 'click',
-        keydown: 'keydown',
-        cancel: 'cancel',
-        close: 'close',
-    },
-);
 const BUTTON_IDS = Object.freeze(
     [
         ElementId.preview,
@@ -284,7 +276,6 @@ const Property = Object.freeze(
         checked: 'checked',
     },
 );
-const LIST_ITEM_TAG = 'li';
 const EMPTY_TEXT = '';
 
 function cloneValue(value)
@@ -295,6 +286,33 @@ function cloneValue(value)
 function pause()
 {
     return new Promise(resolve => setTimeout(resolve, UI_PAUSE_MS));
+}
+
+function nextTick()
+{
+    return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function createBatchYield()
+{
+    const controller = {
+        lastYield: 0,
+        yieldToUi: () =>
+        {
+            const now = Date.now();
+            if (controller.lastYield && now - controller.lastYield < FRAME_BUDGET_MS)
+            {
+                return Promise.resolve();
+            }
+            controller.lastYield = now;
+            return nextTick();
+        },
+        reset: () =>
+        {
+            controller.lastYield = 0;
+        },
+    };
+    return controller;
 }
 
 function sameValue(first, second)
@@ -550,6 +568,16 @@ function previewStatusText(view, session)
     }
     if (session?.invalidCandidates.length)
     {
+        if (session.canApplyValid)
+        {
+            return StudioText(
+                'rebalance.workspace.partialStaged',
+                {
+                    count: session.validChangedEntries().length,
+                    skipped: session.invalidCandidates.length,
+                },
+            );
+        }
         return StudioText(
             'rebalance.workspace.invalid',
             { count: session.invalidCandidates.length },
@@ -764,7 +792,7 @@ function applyBlocked(
 {
     if (!pool)
     {
-        return !session?.canApply;
+        return !session?.canApplyValid;
     }
     const noEntries = !scopedEntries().length;
     return noEntries && !elementById(ElementId.generateShortage)?.checked;
@@ -821,11 +849,25 @@ function renderButtons(
     }
 }
 
-function renderActionLabels(pool)
+function applyButtonLabel(pool, session)
 {
-    const applyText = pool
-        ? StudioText('dialogs.rebalance.applyPool')
-        : StudioText('dialogs.rebalance.apply');
+    if (pool)
+    {
+        return StudioText('dialogs.rebalance.applyPool');
+    }
+    if (session?.canApplyValid && session.invalidCandidates.length)
+    {
+        return StudioText(
+            'rebalance.workspace.applyValid',
+            { count: session.validChangedEntries().length },
+        );
+    }
+    return StudioText('dialogs.rebalance.apply');
+}
+
+function renderActionLabels(pool, session)
+{
+    const applyText = applyButtonLabel(pool, session);
     const previewText = pool
         ? StudioText('dialogs.rebalance.previewPool')
         : StudioText('dialogs.rebalance.preview');
@@ -875,7 +917,7 @@ function clearPreview()
 
 function listItem(text)
 {
-    const item = document.createElement(LIST_ITEM_TAG);
+    const item = document.createElement(DomTag.ListItem);
     item.textContent = text;
     return item;
 }
@@ -1177,6 +1219,7 @@ class RebalanceWorkspace
         this.returnFocus = null;
         this.renderedKey = EMPTY_TEXT;
         this.statusMessage = EMPTY_TEXT;
+        this.batchYield = createBatchYield();
     }
     target()
     {
@@ -1230,6 +1273,11 @@ class RebalanceWorkspace
                 },
             );
         }
+        const stanceChoices = this.context.stanceChoices?.();
+        const allowedStances = Array.isArray(stanceChoices)
+            ? stanceChoices.map(option => option.value)
+            : null;
+        const stanceTags = this.context.stanceTagMap?.() ?? null;
         return RebalanceCardAsync(
             entry,
             settings,
@@ -1238,6 +1286,8 @@ class RebalanceWorkspace
                 shouldCancel: () => !job.isCurrent(),
                 yieldToUi: job.yieldToUi,
                 faceOf: definition => this.stagedFace(definition, definition === entry),
+                allowedStances,
+                stanceTags,
             },
         );
     }
@@ -1247,7 +1297,7 @@ class RebalanceWorkspace
             entries,
             target,
             settings: readSettings(target),
-            yieldToUi: pause,
+            yieldToUi: this.batchYield.yieldToUi,
             tune: (
                 entry,
                 settings,
@@ -1320,7 +1370,7 @@ class RebalanceWorkspace
             !busy,
         );
         this.dialog?.setAttribute(Attribute.ariaBusy, String(busy));
-        renderActionLabels(pool);
+        renderActionLabels(pool, this.session);
         renderPositions(view, target);
         this.renderStatus(
             view,
@@ -1482,6 +1532,7 @@ class RebalanceWorkspace
             || launcher === elementById(ElementId.reroll);
         this.session.setSettings(readSettings(this.target()));
         this.statusMessage = EMPTY_TEXT;
+        this.batchYield.reset();
         const active = this.session;
         const result = await this.runSession(active, currentOnly);
         if (this.session !== active || active.closed)
@@ -1565,6 +1616,9 @@ class RebalanceWorkspace
     commit()
     {
         const context = this.context;
+        const skipped = this.session?.canApplyValid
+            ? this.session.revertInvalid()
+            : 0;
         const result = ApplyRebalanceSession(
             this.session,
             context.state,
@@ -1581,8 +1635,12 @@ class RebalanceWorkspace
         const tokens = {
             count: result.count,
             target: this.target(),
+            skipped,
         };
-        context.toast(StudioText('rebalance.workspace.applied', tokens));
+        const toastKey = skipped
+            ? 'rebalance.workspace.appliedPartial'
+            : 'rebalance.workspace.applied';
+        context.toast(StudioText(toastKey, tokens));
     }
     apply()
     {
@@ -1619,28 +1677,28 @@ class RebalanceWorkspace
         const changed = () => this.changed();
         for (const id of SETTING_INPUT_IDS)
         {
-            elementById(id)?.addEventListener(DomEvent.input, changed);
-            elementById(id)?.addEventListener(DomEvent.change, changed);
+            elementById(id)?.addEventListener(DomEvent.Input, changed);
+            elementById(id)?.addEventListener(DomEvent.Change, changed);
         }
         for (const id of PREFERENCE_GROUP_IDS)
         {
-            elementById(id)?.addEventListener(DomEvent.change, changed);
+            elementById(id)?.addEventListener(DomEvent.Change, changed);
         }
-        elementById(ElementId.scope)?.addEventListener(DomEvent.change, () => this.reset());
-        elementById(ElementId.poolMode)?.addEventListener(DomEvent.change, () =>
+        elementById(ElementId.scope)?.addEventListener(DomEvent.Change, () => this.reset());
+        elementById(ElementId.poolMode)?.addEventListener(DomEvent.Change, () =>
         {
             this.clearMessageAndRender(() => this.session?.cancel());
         });
         elementById(ElementId.compareOriginal)?.addEventListener(
-            DomEvent.change,
+            DomEvent.Change,
             () => this.render(),
         );
     }
     wireButtons()
     {
-        elementById(ElementId.preview)?.addEventListener(DomEvent.click, () => this.run(false));
-        elementById(ElementId.reroll)?.addEventListener(DomEvent.click, () => this.run(true));
-        elementById(ElementId.revert)?.addEventListener(DomEvent.click, () =>
+        elementById(ElementId.preview)?.addEventListener(DomEvent.Click, () => this.run(false));
+        elementById(ElementId.reroll)?.addEventListener(DomEvent.Click, () => this.run(true));
+        elementById(ElementId.revert)?.addEventListener(DomEvent.Click, () =>
         {
             this.clearMessageAndRender(() => this.session?.revertCurrent());
         });
@@ -1652,7 +1710,7 @@ class RebalanceWorkspace
             } of NAVIGATION_BUTTONS
         )
         {
-            elementById(id)?.addEventListener(DomEvent.click, () =>
+            elementById(id)?.addEventListener(DomEvent.Click, () =>
             {
                 this.clearMessageAndRender(() => this.session?.[method](delta));
             });
@@ -1685,15 +1743,15 @@ class RebalanceWorkspace
     wireDialog()
     {
         elementById(ElementId.form)?.addEventListener(
-            DomEvent.keydown,
+            DomEvent.KeyDown,
             event => this.submitOnEnter(event),
         );
-        this.dialog?.addEventListener(DomEvent.cancel, () =>
+        this.dialog?.addEventListener(DomEvent.Cancel, () =>
         {
             this.opening++;
             this.session?.close();
         });
-        this.dialog?.addEventListener(DomEvent.close, () => this.closed());
+        this.dialog?.addEventListener(DomEvent.Close, () => this.closed());
     }
 }
 

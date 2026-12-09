@@ -2,12 +2,6 @@
   "$note": "The workspace gallery's tiles (studio/workspace/gallery/*.js): the mockup's tile markup, which Studio data feeds each section, what its tile menu does. The kinds, their order, New tiles, faces and sizes come from the kind registry (galleryConfig.js). Words are in studioText/workspaceGallery.json.",
   "classlessId": "colorless",
   "$note_classlessId": "The class id of a record with no class.",
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "input": "input",
-    "button": "button"
-  },
   "classes": {
     "$note": "The mockup's tile classes. cardShape and faceArt are the one visual change: card tiles hold a real card face (css/cardShape.css).",
     "tile": "tile",
@@ -28,14 +22,12 @@
     "newTile": "tile new-tile",
     "newStack": "new-stack",
     "newButton": "ctl new-btn",
-    "modePrefix": "as-"
+    "modePrefix": "as-",
+    "searchEmpty": "is-search-empty"
   },
   "attributes": {
     "key": "key",
-    "$note_key": "The data attribute that holds an entry's id on its tile.",
-    "ariaLabel": "aria-label",
-    "checkboxType": "checkbox",
-    "buttonType": "button"
+    "$note_key": "The data attribute that holds an entry's id on its tile."
   },
   "selectors": {
     "sectionNode": ".c-section[data-node]",
@@ -86,9 +78,6 @@
     "$note_unwired": "Studio tile actions the workspace shows disabled: Studio has no handler for them yet.",
     "anchorId": "tile-menu"
   },
-  "events": {
-    "contextMenu": "contextmenu"
-  },
   "revisionSeparator": "|",
   "textKeys": {
     "$note": "Text keys the gallery's rows and tiles read that are not built from a kind id.",
@@ -97,7 +86,15 @@
     "classCustom": "workspaceGallery.meta.classCustom",
     "activeBadge": "workspaceGallery.badge.active",
     "activeBadgeTip": "workspaceGallery.badge.activeTip",
-    "previewEmptyPrefix": "workspaceGallery.preview.empty"
+    "previewEmptyPrefix": "workspaceGallery.preview.empty",
+    "hiddenByFilter": "workspaceGallery.empty.hiddenByFilter"
+  },
+  "selectorTokens": {
+    "key": "{key}",
+    "kind": "{kind}"
+  },
+  "scrollOptions": {
+    "block": "nearest"
   },
   "layout": {
     "$note": "One combined set (row B's Group): one holder before the sections, which hide while it shows; a type the Filter hides hides its section.",

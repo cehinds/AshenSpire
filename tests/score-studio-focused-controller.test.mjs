@@ -6,10 +6,11 @@ import { FocusedCardMetrics as focusedCardMetrics } from '../tools/score-studio/
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { GenerateItem, ScoreGeneratedItem } from '../src/model/itemGenerator.js';
 import { scoring } from '../src/content/generated/scoring.js';
+import { RealPhysicalAttackCard } from './helpers/real-cards.mjs';
 
-// The fixture card measures Rank 1 under the 1:1 scoring, so that rank is one a preview can meet.
-const REACHABLE_CARD_RANK = '1';
-const card = id => ({ id, name: `Hand named ${id}`, class: 'reaver', type: 'attack', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'attack', tags: ['camp:physical', 'source:weapon', 'maneuver:attack'], keywords: [], effects: [{ op: 'damage', target: 'enemy', amount: 6 }], textTemplate: 'Deal {damage} damage.' });
+const BASE_ATTACK = RealPhysicalAttackCard();
+const REACHABLE_CARD_RANK = String(focusedCardMetrics(BASE_ATTACK, { scoring }).rank);
+const card = id => ({ ...structuredClone(BASE_ATTACK), id, name: `${BASE_ATTACK.name} ${id}` });
 function fixture({ ids = ['a'], target = 'cards' } = {}) {
   const dom = rewardDom(), doc = dom.document;
   doc.getElementById = id => doc.querySelector(`#${id}`);
@@ -185,5 +186,31 @@ test('only completed explicit mobile previews reveal results, respecting reduced
     mobile = false; await f.ui.run(); assert.equal(scrolls.length, 2, 'desktop previews do not move');
     mobile = true; const cancelled = f.ui.run(); f.dialog.close(); await cancelled;
     assert.equal(scrolls.length, 2, 'cancelled results do not scroll');
+  } finally { f.restore(); }
+});
+
+test('multi-card batch with some infeasible cards enables Apply for valid entries and leaves infeasible cards unchanged', async () => {
+  const f = fixture({ ids: ['a', 'b'] });
+  try {
+    // Give card 'b' a status locked at Rank 1 so it cannot meet constraints while 'a' succeeds.
+    f.state.cards[1].tags = ['camp:spell', 'source:spell', 'maneuver:casting', 'school:divine'];
+    f.state.cards[1].rarity = 'common';
+    const before = structuredClone(f.state);
+    await f.ui.open();
+    f.doc.getElementById('rebal-target-rank').value = REACHABLE_CARD_RANK;
+    await f.ui.run();
+    assert.equal(f.ui.getSession().invalidCandidates.length, 1);
+    assert.equal(f.ui.getSession().canApply, false);
+    assert.equal(f.ui.getSession().canApplyValid, true);
+    assert.equal(f.doc.getElementById('btn-rebal-apply').disabled, false);
+    assert.match(f.doc.getElementById('btn-rebal-apply').textContent, /Apply 1 valid/);
+    assert.match(f.doc.getElementById('rebal-status').textContent, /1 staged changes ready; 1 cannot meet constraints/);
+    f.ui.apply();
+    assert.equal(f.calls.undos.length, 1);
+    assert.deepEqual(f.calls.hookSnapshots, [{ id: 'a', undos: 1 }]);
+    assert.notDeepEqual(f.state.cards[0], before.cards[0]);
+    assert.deepEqual(f.state.cards[1], before.cards[1]);
+    assert.deepEqual(f.state.cards[2], before.cards[2]);
+    assert.equal(f.dialog.open, false);
   } finally { f.restore(); }
 });

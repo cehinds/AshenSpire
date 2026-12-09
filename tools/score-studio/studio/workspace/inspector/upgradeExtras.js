@@ -3,12 +3,13 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import editConfig from '../../upgradeEdit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { state } from '../../studioState.js';
 import { TokenLabel } from '../../cardText.js';
 import { BuildCardFace, FaceTextFor } from '../../cardFaceBuild.js';
 import { LiveCardIdFor } from '../../cardModel.js';
 import { IsUpgradeAutoText } from '../../upgradeAutoText.js';
+import { UpgradeDivergesFromBase } from '../../upgradeEdit.js';
 import { UpgradePreview } from '../../upgradePreview.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -17,9 +18,15 @@ import { EffectName } from './effectsViewModel.js';
 import { StudioEdits } from './studioEdits.js';
 import { EditWordsModal } from './textModal.js';
 
-const { tags, classes, glyphs, studioSections } = inspector;
+const {
+    classes,
+    glyphs,
+    studioSections,
+} = inspector;
 const { upgradeExtras } = studioSections;
-const UPGRADE_TEXT = 'workspaceInspector.studio.upgrade';
+const { wordIds } = upgradeExtras;
+const UPGRADE_TEXT = upgradeExtras.textPath;
+const PATH_SEP = studioSections.pathSeparator;
 
 /** What the rows read from outside the card: its upgraded text, its Auto state and the preview. */
 export const DefaultUpgradeDeps = Object.freeze({
@@ -30,7 +37,7 @@ export const DefaultUpgradeDeps = Object.freeze({
 
 function words(path, tokens)
 {
-    return StudioText(`${UPGRADE_TEXT}.${path}`, tokens);
+    return StudioText([UPGRADE_TEXT, path].join(PATH_SEP), tokens);
 }
 
 function onOffChoices()
@@ -38,11 +45,11 @@ function onOffChoices()
     return [
         {
             value: true,
-            label: words('on'),
+            label: words(wordIds.on),
         },
         {
             value: false,
-            label: words('off'),
+            label: words(wordIds.off),
         },
     ];
 }
@@ -55,9 +62,9 @@ function textRow(def, auto, deps)
         : template;
     return {
         id: upgradeExtras.ids.text,
-        label: words('textLabel'),
-        tip: words('textTip'),
-        text: shown || words('textEmpty'),
+        label: words(wordIds.textLabel),
+        tip: words(wordIds.textTip),
+        text: shown || words(wordIds.textEmpty),
         activate: true,
     };
 }
@@ -66,25 +73,26 @@ function autoRow(auto)
 {
     return {
         id: upgradeExtras.ids.auto,
-        label: words('autoLabel'),
-        tip: words('autoTip'),
+        label: words(wordIds.autoLabel),
+        tip: words(wordIds.autoTip),
         text: auto
-            ? words('auto')
-            : words('custom'),
+            ? words(wordIds.auto)
+            : words(wordIds.custom),
         value: auto,
         choices: [
             {
                 value: true,
-                label: words('auto'),
+                label: words(wordIds.auto),
             },
             {
                 value: false,
-                label: words('custom'),
+                label: words(wordIds.custom),
             },
         ],
-        action: 'upgradeAuto',
+        action: upgradeExtras.actions.auto,
         args: [],
-        changed: 'upgrade.changed',
+        searchable: upgradeExtras.searchable.auto,
+        changed: upgradeExtras.changedKey,
     };
 }
 
@@ -93,15 +101,16 @@ function previewRow(deps)
     const on = Boolean(deps.previewOn());
     return {
         id: upgradeExtras.ids.preview,
-        label: words('previewLabel'),
-        tip: words('previewTip'),
+        label: words(wordIds.previewLabel),
+        tip: words(wordIds.previewTip),
         text: on
-            ? words('on')
-            : words('off'),
+            ? words(wordIds.on)
+            : words(wordIds.off),
         value: on,
         choices: onOffChoices(),
-        action: 'upgradePreview',
+        action: upgradeExtras.actions.preview,
         args: [],
+        searchable: upgradeExtras.searchable.preview,
         quiet: true,
     };
 }
@@ -139,15 +148,35 @@ function addPicked(card, choices, value)
 {
     StudioEdits.upgradeAdd(card.id, value);
     const picked = choices.find((choice) => choice.value === value);
-    ToastWithUndo(words('added', { name: picked?.label ?? value }));
+    ToastWithUndo(words(wordIds.added, { name: picked?.label ?? value }));
+}
+
+/** 1-click Sync from base link when upgrade.effects or upgrade.triggers diverged from base. */
+export function UpgradeSyncLink(card)
+{
+    if (!UpgradeDivergesFromBase(card))
+    {
+        return null;
+    }
+    const link = AddLink(
+        words(wordIds.syncLabel),
+        words(wordIds.syncTip),
+        () =>
+        {
+            StudioEdits.upgradeSyncBase(card.id);
+            ToastWithUndo(words(wordIds.synced));
+        },
+    );
+    link.classList.add(upgradeExtras.classes.syncLink);
+    return link;
 }
 
 /** The + Add link of the Upgrades label: it adds an effect or status to the upgraded card. */
 export function UpgradeAddLink(card)
 {
     return AddLink(
-        words('add'),
-        words('addTip'),
+        words(wordIds.add),
+        words(wordIds.addTip),
         (anchor) =>
         {
             const choices = UpgradeAddChoices();
@@ -156,7 +185,7 @@ export function UpgradeAddLink(card)
                 choices,
                 null,
                 (value) => addPicked(card, choices, value),
-                { placeholder: words('searchAdd') },
+                { placeholder: words(wordIds.searchAdd) },
             );
         },
     );
@@ -165,13 +194,13 @@ export function UpgradeAddLink(card)
 /** The × of an effect row: removes that upgraded effect as one undoable edit. */
 export function UpgradeRemoveButton(card, row)
 {
-    const button = El(tags.button, classes.remove, glyphs.remove);
-    button.title = words('removeTip', { name: row.label });
+    const button = El(DomTag.Button, classes.remove, glyphs.remove);
+    button.title = words(wordIds.removeTip, { name: row.label });
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         StudioEdits.upgradeRemove(card.id, row.removeIndex);
-        ToastWithUndo(words('removed', { name: row.label }));
+        ToastWithUndo(words(wordIds.removed, { name: row.label }));
     });
     return button;
 }
@@ -184,9 +213,9 @@ export async function EditUpgradeText(card, deps = DefaultUpgradeDeps)
         ? deps.upgradedTextOf(card)
         : template;
     const text = await EditWordsModal({
-        title: words('textEditTitle'),
-        confirm: words('textApply'),
-        label: words('textLabel'),
+        title: words(wordIds.textEditTitle),
+        confirm: words(wordIds.textApply),
+        label: words(wordIds.textLabel),
         value: shown,
     });
     if (text === null)
@@ -194,7 +223,7 @@ export async function EditUpgradeText(card, deps = DefaultUpgradeDeps)
         return;
     }
     StudioEdits.upgradeText(card.id, text);
-    ToastWithUndo(words('textChanged'));
+    ToastWithUndo(words(wordIds.textChanged));
 }
 
 /** The upgraded card face while Preview is on; null while it is off. */
@@ -209,9 +238,11 @@ export function UpgradeFaceNode(card, deps = DefaultUpgradeDeps)
     {
         return null;
     }
-    const host = El(tags.div, '');
+    const host = El(DomTag.Div, upgradeExtras.classes.faceHost);
     Object.assign(host.style, upgradeExtras.faceStyle);
-    host.append(face);
+    const frame = El(DomTag.Div, upgradeExtras.classes.faceFrame);
+    frame.append(face);
+    host.append(frame);
     return host;
 }
 

@@ -9,10 +9,10 @@ import {
     SectionsOf,
 } from './sectionOrderModel.js';
 import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
 
 const Classes = orderConfig.classes;
 const Grip = orderConfig.grip;
-const Events = orderConfig.dragEvents;
 const NO_COORDINATE = 0;
 const HALF = 2;
 
@@ -70,11 +70,11 @@ function requestTearOff(section, event)
 // The header is draggable unless the press began on one of its own controls.
 function wireHeadDrag(section, head)
 {
-    head.addEventListener(Events.pointerDown, event =>
+    head.addEventListener(DomEvent.PointerDown, event =>
     {
         head.draggable = !event.target.closest?.(orderConfig.interactiveSelector);
     });
-    head.addEventListener(Events.start, event =>
+    head.addEventListener(DomEvent.DragStart, event =>
     {
         if (event.target !== head)
         {
@@ -85,7 +85,7 @@ function wireHeadDrag(section, head)
         event.dataTransfer.setDragImage(section, 0, 0);
         section.classList.add(Classes.dragging);
     });
-    head.addEventListener(Events.end, event =>
+    head.addEventListener(DomEvent.DragEnd, event =>
     {
         const containerNode = section.parentElement;
         section.classList.remove(Classes.dragging);
@@ -104,8 +104,8 @@ function wireHeadDrag(section, head)
 function wireGripKeys(grip, hooks)
 {
     // The grip sits in the header, so a click on it must not fold the section.
-    grip.addEventListener(Events.click, event => event.preventDefault());
-    grip.addEventListener(Events.keyDown, event =>
+    grip.addEventListener(DomEvent.Click, event => event.preventDefault());
+    grip.addEventListener(DomEvent.KeyDown, event =>
     {
         const direction = event.altKey
             ? {
@@ -142,7 +142,7 @@ function addGrip(section, hooks)
 
 function wireDropTarget(containerNode, container, hooks)
 {
-    containerNode.addEventListener(Events.over, event =>
+    containerNode.addEventListener(DomEvent.DragOver, event =>
     {
         const moving = dragged(containerNode);
         const target = moving && dropTarget(containerNode, event);
@@ -156,7 +156,7 @@ function wireDropTarget(containerNode, container, hooks)
             ? Classes.dropAfter
             : Classes.dropBefore);
     });
-    containerNode.addEventListener(Events.drop, event =>
+    containerNode.addEventListener(DomEvent.Drop, event =>
     {
         const moving = dragged(containerNode);
         const target = moving && dropTarget(containerNode, event);

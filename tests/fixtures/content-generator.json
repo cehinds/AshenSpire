@@ -1,0 +1,60 @@
+{
+  "$note": "Fixture cases for tests/content-generator.test.mjs.",
+  "seed": "fixture-42",
+  "sampleClassIds": ["cls_alpha", "cls_beta"],
+  "sampleAttributeIds": ["might", "agility", "constitution", "mind"],
+  "sampleAvailableTags": [
+    "attack",
+    "skill",
+    "smash",
+    "sweep",
+    "ward",
+    "guard",
+    "counter",
+    "spell",
+    "element:fire",
+    "element:frost",
+    "maneuver:defend"
+  ],
+  "sampleCards": [
+    { "id": "c_atk_1", "name": "Slash", "type": "attack", "class": "cls_alpha" },
+    { "id": "c_atk_2", "name": "Cleave", "type": "attack", "class": "cls_alpha" },
+    { "id": "c_skl_1", "name": "Brace", "type": "skill", "class": "cls_alpha" },
+    { "id": "c_skl_2", "name": "Parry", "type": "skill", "class": "colorless" },
+    { "id": "c_atk_3", "name": "Bolt", "type": "attack", "class": "cls_beta" },
+    { "id": "c_skl_3", "name": "Ward", "type": "skill", "class": "cls_beta" }
+  ],
+  "sampleItems": [
+    { "key": "weapon:blade_1", "id": "blade_1", "kind": "weapon", "name": "Iron Blade", "rarity": "common" },
+    { "key": "weapon:axe_1", "id": "axe_1", "kind": "weapon", "name": "Hand Axe", "rarity": "uncommon" },
+    { "key": "armour:mail_1", "id": "mail_1", "kind": "armour", "name": "Chain Mail", "rarity": "common" },
+    { "key": "relic:charm_1", "id": "charm_1", "kind": "relic", "name": "Bone Charm", "rarity": "common" },
+    { "key": "relic:sigil_1", "id": "sigil_1", "kind": "relic", "name": "Amber Sigil", "rarity": "rare" }
+  ],
+  "existingTagsDoc": {
+    "$note": "Custom tags made in Score Studio.",
+    "parentNode": "card",
+    "chip": { "color": "7FA8C9", "glyph": "◆" },
+    "tags": [
+      {
+        "id": "custom:existingOne",
+        "name": "Existing One",
+        "enabled": true,
+        "icon": "attack",
+        "members": ["attack"],
+        "effects": []
+      }
+    ]
+  },
+  "expectedMenuCommands": [
+    "menu-generate-content",
+    "menu-generate-decks",
+    "menu-generate-loadouts",
+    "menu-generate-classes",
+    "menu-generate-enemies",
+    "menu-generate-tags",
+    "menu-generate-weapons",
+    "menu-generate-armors",
+    "menu-generate-relics"
+  ]
+}

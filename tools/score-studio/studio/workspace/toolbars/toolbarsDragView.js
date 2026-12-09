@@ -3,6 +3,7 @@
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { El, Pixels } from '../kit/el.js';
+import { DomTag } from '../../kit/dom.js';
 
 const { drag } = rowB.toolbars;
 const { classes, markKinds } = drag;
@@ -16,8 +17,8 @@ const MARK_CLASS = {
 /** Adds the ghost and the mark to the page; returns them for the drag to move. */
 export function ShowDragView(name)
 {
-    const ghost = El(kit.tags.div, classes.ghost, name);
-    const mark = El(kit.tags.div, classes.mark);
+    const ghost = El(DomTag.Div, classes.ghost, name);
+    const mark = El(DomTag.Div, classes.mark);
     mark.hidden = true;
     document.body.append(ghost, mark);
     document.body.classList.add(classes.active);

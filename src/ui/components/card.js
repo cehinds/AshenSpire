@@ -321,7 +321,7 @@ export function renderCard(registries, ref, opts = {}) {
     // The combat hand's range chip (opts.range), by the same rule the deck editor uses.
     model.range = opts.range ? combatCardRange(def, opts.maxRange) : null;
     damageWords = model.tags.filter(tag => tag.id.startsWith('damage:')).map(tag => tag.label);
-    accessibleLabel = [model.name, model.sigils.displayLabel || model.sigils.stanceLabel
+    accessibleLabel = [model.name, model.sigils.stanceLabel || model.sigils.displayLabel
       || ACTION_SIGILS[model.sigils.action].label,
       model.sigils.mirror && mirrorSigil(model.sigils.mirror).mark.label,
       model.sigils.tagLabel,
@@ -517,6 +517,7 @@ export function renderCard(registries, ref, opts = {}) {
       completeRules: false,
       rulesOverflow: projection.omitted,
       glyph:engravedIconHtml(engravedGlyphId(model.icon))||esc(model.icon),
+      componentOverrides: def.art?.components || null,
     });
     // The numbers on the face come from a preview, and a hand's previews move
     // on every play while the face itself rarely does. A card rebuilt for the

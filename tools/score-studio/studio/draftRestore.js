@@ -11,7 +11,7 @@ import {
     RefreshDirtyStatus,
 } from './history.js';
 import { SyncAllViews } from './views.js';
-import { SyncCustomTagsFromDraft } from './gameRulesHost.js';
+import { SyncCustomTagsFromDraft, SyncStancesFromDraft } from './gameRulesHost.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
@@ -151,6 +151,7 @@ async function applyDraft(draft)
         ? draft.gameContent
         : {};
     SyncCustomTagsFromDraft();
+    SyncStancesFromDraft();
     state.gameRulesLayout = draft.gameRulesLayout && typeof draft.gameRulesLayout === OBJECT_TYPE
         ? draft.gameRulesLayout
         : {};

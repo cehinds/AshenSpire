@@ -67,7 +67,6 @@
       "button": "ctl",
       "danger": "ctl danger"
     },
-    "tags": { "box": "div", "button": "button", "input": "input", "text": "span" },
     "glyphs": { "open": "▾", "closed": "▸" }
   },
   "bars": {

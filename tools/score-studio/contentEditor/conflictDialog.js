@@ -5,12 +5,7 @@ import {
     El,
 } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
-
-const DIALOG_TAG = 'dialog';
-const HEADING_TAG = 'h3';
-const PARAGRAPH_TAG = 'p';
-const DIV_TAG = 'div';
-const CLOSE_EVENT = 'close';
+import { DomTag, DomEvent } from '../studio/kit/dom.js';
 
 export const ConflictChoice = Object.freeze({
     keep: 'keep',
@@ -31,19 +26,19 @@ export function AskConflictChoice(ui, path)
             dialog.close();
         };
         const dialog = El(
-            DIALOG_TAG,
+            DomTag.Dialog,
             { className: classes.conflictDialog },
             [
-                El(HEADING_TAG, { text: text.conflictTitle }),
-                El(PARAGRAPH_TAG, { text: FillTemplate(text.conflictBody, { path }) }),
-                El(DIV_TAG, { className: classes.conflictActions }, [
+                El(DomTag.Heading3, { text: text.conflictTitle }),
+                El(DomTag.Paragraph, { text: FillTemplate(text.conflictBody, { path }) }),
+                El(DomTag.Div, { className: classes.conflictActions }, [
                     Button(text.conflictCancel, classes.button, pick(ConflictChoice.cancel)),
                     Button(text.conflictUseGame, classes.button, pick(ConflictChoice.useGame)),
                     Button(text.conflictKeep, classes.primaryButton, pick(ConflictChoice.keep)),
                 ]),
             ],
         );
-        dialog.addEventListener(CLOSE_EVENT, () =>
+        dialog.addEventListener(DomEvent.Close, () =>
         {
             dialog.remove();
             resolve(choice);

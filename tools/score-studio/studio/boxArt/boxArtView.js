@@ -60,7 +60,11 @@ function setFacePlacement(face, boxArt, aspect)
 /** Writes the art's placement to the node BoxArtZoom made, so it moves without a redraw. */
 export function PlaceBoxArt(zoomNode, boxArt, aspect)
 {
-    const content = zoomNode.firstElementChild;
+    const content = zoomNode?.firstElementChild;
+    if (!content || !boxArt)
+    {
+        return;
+    }
     if (boxArt[keys.source] === sources.card)
     {
         setFacePlacement(content, boxArt, aspect);
@@ -82,7 +86,7 @@ export function LoadNaturalSize(boxArt)
     return new Promise((resolve) =>
     {
         const image = new Image();
-        image.onload = () => resolve(BoxArtWithSize(boxArt, image));
+        image.onload = () => resolve(BoxArtWithSize(boxArt, image) ?? boxArt);
         image.onerror = () => resolve(boxArt);
         image.src = boxArt[keys.asset];
     });

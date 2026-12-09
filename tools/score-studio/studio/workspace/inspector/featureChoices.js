@@ -4,7 +4,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state, StudioUi } from '../../studioState.js';
 
-const RECENT_HINT = 'workspaceInspector.header.recentHint';
+const RECENT_HINT = inspector.addList.recentHintKey;
 const { value: VALUE_AT, label: LABEL_AT } = inspector.addList.entry;
 
 /** What the choices read from Studio: its Add feature groups and its recent features. */

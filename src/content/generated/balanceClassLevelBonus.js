@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const balanceClassLevelBonus = withNotes({"fromLevel":3,"amount":1,"attributeByClass":{"reaver":"strength","rogue":"dexterity","starseer":"intelligence","herald":"wisdom"},"$note":{"fromLevel":"First character level that grants the class bonus in a run without saved level rewards. Every odd level after it grants one too.","amount":"Points added to the class's attribute at each class bonus level."}});
+export const balanceClassLevelBonus = withNotes({"fromLevel":3,"amount":1,"attributeByClass":{"reaver":"might","rogue":"agility","starseer":"mind","herald":"mind"},"$note":{"fromLevel":"First character level that grants the class bonus in a run without saved level rewards. Every odd level after it grants one too.","amount":"Points added to the class's attribute at each class bonus level."}});

@@ -4,7 +4,14 @@ import { assetUrl } from './assetmap.js';
 /* CARD_CUTOUTS_START */
 const cardCutoutMap = {};
 /* CARD_CUTOUTS_END */
-export const cardCutoutUrl = path => cardCutoutMap[path] || assetUrl(path);
+export const cardCutoutUrl = path =>
+{
+  if (typeof path === 'string' && /^(?:https?:|data:image\/|\/)/i.test(path.trim()))
+  {
+    return path.trim();
+  }
+  return cardCutoutMap[path] || assetUrl(path);
+};
 
 const own = (map, key) => Object.hasOwn(map, key) ? map[key] : undefined;
 function effectOperations(def, target) {

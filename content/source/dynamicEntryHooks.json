@@ -1,0 +1,17 @@
+{
+  "$note": "Configuration for dynamically authored combat entry effects and triggers (src/engine/dynamicEntryHooks.js).",
+  "selfTarget": "self",
+  "keySeparator": ":",
+  "defaults": {
+    "keyPrefix": "dynamicRule",
+    "originKind": "dynamic",
+    "metaFlag": "dynamicEntry"
+  },
+  "sources": {
+    "stance": {
+      "keyPrefix": "stanceRule",
+      "originKind": "stance",
+      "metaFlag": "stanceEntry"
+    }
+  }
+}

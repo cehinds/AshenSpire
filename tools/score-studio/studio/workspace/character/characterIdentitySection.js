@@ -2,7 +2,13 @@
 // ID, kind toggle, searchable Class dropdown, description, tags, and visual metadata.
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -18,66 +24,67 @@ import {
     SearchablePicker,
     SectionCard,
     TextOf,
+    UploadCharacterArtAsset,
 } from './characterUiHelpers.js';
 
 const {
-    tags,
-    inputTypes,
-    attributes,
-    events,
+    numbers: ciNums,
+    flags: ciFlags,
     classes,
     glyphs,
     characterKinds,
-    tiers,
     sizes,
     facings,
     codeFiles,
+    defaults,
+    separators,
     strings,
 } = config;
 const { identity: idKeys, sections: secKeys } = textKeys;
+const HEX_COLOR_RE = new RegExp(strings.hexColorPattern);
 
-function fieldBlock(labelText, control, fullWidth = false)
+function fieldBlock(labelText, control, fullWidth = ciFlags.no)
 {
     const wrap = El(
-        tags.div,
+        DomTag.Div,
         fullWidth
             ? classes.fieldFull
             : classes.field,
     );
-    wrap.append(El(tags.label, classes.fieldLabel, labelText), control);
+    wrap.append(El(DomTag.Label, classes.fieldLabel, labelText), control);
     return wrap;
 }
 
 function buildPortraitColumn(character)
 {
     const portrait = ResolveCharacterPortrait(character);
-    const box = El(tags.div, classes.portraitBox);
+    const box = El(DomTag.Div, classes.portraitBox);
     box.title = TextOf(idKeys.portraitDrop);
     const emblem = BuildCharacterEmblemNode(character);
-    const missingBadge = El(tags.span, classes.portraitMissing, TextOf(idKeys.missingArt));
+    const missingBadge = El(DomTag.Span, classes.portraitMissing, TextOf(idKeys.missingArt));
     box.append(emblem);
     if (!portrait.missing && portrait.src)
     {
-        const img = El(tags.img, classes.portraitImg);
+        const img = El(DomTag.Image, classes.portraitImg);
         img.src = portrait.src;
         img.alt = character.name;
-        img.addEventListener(events.load, () =>
+        img.addEventListener(DomEvent.Load, () =>
         {
-            emblem.hidden = true;
-            missingBadge.hidden = true;
+            emblem.hidden = ciFlags.yes;
+            missingBadge.hidden = ciFlags.yes;
         });
-        img.addEventListener(events.error, () =>
+        img.addEventListener(DomEvent.Error, () =>
         {
-            img.hidden = true;
-            emblem.hidden = false;
-            missingBadge.hidden = false;
+            img.hidden = ciFlags.yes;
+            emblem.hidden = ciFlags.no;
+            missingBadge.hidden = ciFlags.no;
         });
-        missingBadge.hidden = true;
+        missingBadge.hidden = ciFlags.yes;
         box.append(img);
     }
     box.append(
         missingBadge,
-        El(tags.span, classes.portraitHint, TextOf(idKeys.portraitHoverHint)),
+        El(DomTag.Span, classes.portraitHint, TextOf(idKeys.portraitHoverHint)),
     );
     BindImageDropzone(
         box,
@@ -98,7 +105,7 @@ function buildPortraitColumn(character)
         },
         () => WorkspaceToast(TextOf(idKeys.invalidImage), null),
     );
-    const actions = El(tags.div, classes.portraitActions);
+    const actions = El(DomTag.Div, classes.portraitActions);
     actions.append(
         ActionButton(TextOf(idKeys.openArt), classes.ctlBtn, () => OpenSpriteViewerModal({
             label: character.name,
@@ -114,7 +121,11 @@ function buildPortraitColumn(character)
             character.id,
         )),
     );
-    if (character.presentation.portraitDataUrl || character.presentation.art?.includes(config.separators.slash))
+    const hasCustomPortrait = Boolean(
+        character.presentation.portraitDataUrl
+        || character.presentation.art?.includes(separators.slash),
+    );
+    if (hasCustomPortrait)
     {
         actions.append(ActionButton(TextOf(idKeys.resetPortrait), classes.ctlBtn, () =>
         {
@@ -126,14 +137,14 @@ function buildPortraitColumn(character)
             WorkspaceToast(TextOf(idKeys.portraitReset, { name: character.name }), null);
         }));
     }
-    const column = El(tags.div, strings.empty);
+    const column = El(DomTag.Div, classes.portraitCol);
     column.append(box, actions);
     return column;
 }
 
 function buildKindToggle(character)
 {
-    const group = El(tags.div, classes.segmented);
+    const group = El(DomTag.Div, classes.segmented);
     const options = [
         {
             value: characterKinds.player,
@@ -156,7 +167,7 @@ function buildKindToggle(character)
             });
         });
         btn.classList.toggle(classes.segActive, active);
-        btn.setAttribute(attributes.ariaPressed, String(active));
+        btn.setAttribute(DomAttr.ariaPressed, String(active));
         group.append(btn);
     }
     return group;
@@ -189,10 +200,10 @@ function buildClassPicker(character)
 
 function buildSelect(values, current, onChange)
 {
-    const select = El(tags.select, classes.select);
+    const select = El(DomTag.Select, classes.select);
     for (const value of values)
     {
-        const opt = El(tags.option, strings.empty, value || glyphs.minus);
+        const opt = El(DomTag.Option, strings.empty, value || glyphs.minus);
         opt.value = value;
         opt.selected = value === current;
         select.append(opt);
@@ -201,10 +212,15 @@ function buildSelect(values, current, onChange)
     return select;
 }
 
-function buildTextField(value, placeholder, onCommit, disabled = false)
+function buildTextField(
+    value,
+    placeholder,
+    onCommit,
+    disabled = ciFlags.no,
+)
 {
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.text;
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.value = value ?? strings.empty;
     input.placeholder = placeholder;
     input.disabled = disabled;
@@ -212,23 +228,102 @@ function buildTextField(value, placeholder, onCommit, disabled = false)
     return input;
 }
 
+function buildGlyphPicker(character)
+{
+    const glyphSet = new Set();
+    for (const cls of registries.classes?.all?.() ?? [])
+    {
+        if (cls?.glyph)
+        {
+            glyphSet.add(cls.glyph);
+        }
+    }
+    for (const status of registries.statuses?.all?.() ?? [])
+    {
+        if (status?.icon)
+        {
+            glyphSet.add(status.icon);
+        }
+    }
+    for (const relic of registries.relics?.all?.() ?? [])
+    {
+        if (relic?.icon)
+        {
+            glyphSet.add(relic.icon);
+        }
+    }
+    if (character.presentation.glyph)
+    {
+        glyphSet.add(character.presentation.glyph);
+    }
+    const items = [
+        { id: strings.empty, label: TextOf(idKeys.noneOption) },
+        ...[...glyphSet].sort().map((id) => ({
+            id,
+            label: id.replaceAll(separators.dash, separators.space),
+            badge: id,
+        })),
+    ];
+    return SearchablePicker({
+        placeholder: TextOf(idKeys.glyphPlaceholder),
+        ariaLabel: TextOf(idKeys.glyph),
+        items,
+        value: character.presentation.glyph || strings.empty,
+        onPick: (picked) => PatchCharacter(character.id, (draft) =>
+        {
+            draft.presentation.glyph = picked;
+        }),
+    });
+}
+
+function buildTintPicker(character)
+{
+    const row = El(DomTag.Div, classes.colorRow);
+    const current = character.presentation.tint || strings.empty;
+    const swatch = El(DomTag.Input, classes.colorSwatch);
+    swatch.type = InputType.color;
+    swatch.value = HEX_COLOR_RE.test(current) ? current : strings.defaultSwatchHex;
+    swatch.setAttribute(DomAttr.ariaLabel, TextOf(idKeys.tint));
+    const text = buildTextField(current, strings.defaultTintPlaceholder, (val) =>
+    {
+        if (HEX_COLOR_RE.test(val))
+        {
+            swatch.value = val;
+        }
+        PatchCharacter(character.id, (draft) =>
+        {
+            draft.presentation.tint = val;
+        });
+    });
+    swatch.addEventListener(DomEvent.Change, () =>
+    {
+        text.value = swatch.value;
+        PatchCharacter(character.id, (draft) =>
+        {
+            draft.presentation.tint = swatch.value;
+        });
+    });
+    row.append(swatch, text);
+    return row;
+}
+
 function buildNumberField(value, step, onCommit)
 {
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.number;
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.number;
     input.step = String(step);
-    input.value = String(value ?? 0);
-    input.addEventListener(DomEvent.Change, () => onCommit(Number(input.value) || 0));
+    input.value = String(value ?? ciNums.zero);
+    input.addEventListener(DomEvent.Change, () => onCommit(Number(input.value) || ciNums.zero));
     return input;
 }
 
 function buildTagsEditor(character)
 {
-    const wrap = El(tags.div, strings.empty);
-    const list = El(tags.div, classes.chipList);
+    const wrap = El(DomTag.Div, strings.empty);
+    const list = El(DomTag.Div, classes.chipList);
     for (const tag of character.tags ?? [])
     {
-        const chip = El(tags.span, classes.chip, tag);
+        const chip = El(DomTag.Span, classes.chip, tag);
         const rm = ActionButton(glyphs.remove, classes.chipRemove, () =>
         {
             PatchCharacter(character.id, (draft) =>
@@ -239,9 +334,9 @@ function buildTagsEditor(character)
         chip.append(rm);
         list.append(chip);
     }
-    const addRow = El(tags.div, classes.inlineAdd);
-    const input = El(tags.input, classes.input);
-    input.type = inputTypes.text;
+    const addRow = El(DomTag.Div, classes.inlineAdd);
+    const input = El(DomTag.Input, classes.input);
+    input.type = InputType.text;
     input.placeholder = TextOf(idKeys.addTagPlaceholder);
     const commitTag = () =>
     {
@@ -271,30 +366,38 @@ function buildTagsEditor(character)
     return wrap;
 }
 
-function buildMetadataFields(character)
+function buildHeroFields(character)
 {
-    const grid = El(tags.div, classes.fieldGrid);
+    const stack = El(DomTag.Div, classes.identityHeroFields);
     const idInput = buildTextField(
         character.id,
         strings.empty,
         () => undefined,
-        true,
+        ciFlags.yes,
     );
-    const desc = El(tags.textarea, classes.textarea);
+    stack.append(
+        fieldBlock(
+            character.builtin
+                ? TextOf(idKeys.builtInLock)
+                : TextOf(idKeys.id),
+            idInput,
+        ),
+        fieldBlock(TextOf(idKeys.kind), buildKindToggle(character)),
+        fieldBlock(TextOf(idKeys.classLabel), buildClassPicker(character)),
+    );
+    return stack;
+}
+
+function buildMetadataFields(character)
+{
+    const grid = El(DomTag.Div, classes.fieldGrid);
+    const desc = El(DomTag.TextArea, classes.textarea);
     desc.value = character.description ?? strings.empty;
     desc.placeholder = TextOf(idKeys.descriptionPlaceholder);
     desc.addEventListener(DomEvent.Change, () => PatchCharacter(character.id, (draft) =>
     {
         draft.description = desc.value;
     }));
-    const tierSelect = buildSelect(tiers, character.tier ?? strings.empty, (val) =>
-    {
-        PatchCharacter(character.id, (draft) =>
-        {
-            draft.tier = val;
-            draft.enemyProfile.tier = val;
-        });
-    });
     const sizeSelect = buildSelect(sizes, character.presentation.size, (val) =>
     {
         PatchCharacter(character.id, (draft) =>
@@ -311,33 +414,11 @@ function buildMetadataFields(character)
         });
     });
     grid.append(
-        fieldBlock(
-            character.builtin
-                ? TextOf(idKeys.builtInLock)
-                : TextOf(idKeys.id),
-            idInput,
-        ),
-        fieldBlock(TextOf(idKeys.kind), buildKindToggle(character)),
-        fieldBlock(TextOf(idKeys.classLabel), buildClassPicker(character), true),
-        fieldBlock(TextOf(idKeys.tier), tierSelect),
         fieldBlock(TextOf(idKeys.size), sizeSelect),
-        fieldBlock(TextOf(idKeys.glyph), buildTextField(character.presentation.glyph, strings.empty, (val) =>
-        {
-            PatchCharacter(character.id, (draft) =>
-            {
-                draft.presentation.glyph = val;
-            });
-        })),
-        fieldBlock(TextOf(idKeys.tint), buildTextField(character.presentation.tint, strings.empty, (val) =>
-        {
-            PatchCharacter(character.id, (draft) =>
-            {
-                draft.presentation.tint = val;
-            });
-        })),
+        fieldBlock(TextOf(idKeys.artFaces), facingSelect),
         fieldBlock(TextOf(idKeys.spriteScale), buildNumberField(
             character.presentation.spriteScale,
-            config.defaults.scaleStep,
+            defaults.scaleStep,
             (val) => PatchCharacter(character.id, (draft) =>
             {
                 draft.presentation.spriteScale = val;
@@ -345,15 +426,16 @@ function buildMetadataFields(character)
         )),
         fieldBlock(TextOf(idKeys.footAnchor), buildNumberField(
             character.presentation.footAnchor,
-            1,
+            defaults.footAnchorStep,
             (val) => PatchCharacter(character.id, (draft) =>
             {
                 draft.presentation.footAnchor = val;
             }),
         )),
-        fieldBlock(TextOf(idKeys.artFaces), facingSelect),
-        fieldBlock(TextOf(idKeys.description), desc, true),
-        fieldBlock(TextOf(idKeys.tags), buildTagsEditor(character), true),
+        fieldBlock(TextOf(idKeys.glyph), buildGlyphPicker(character), ciFlags.yes),
+        fieldBlock(TextOf(idKeys.tint), buildTintPicker(character), ciFlags.yes),
+        fieldBlock(TextOf(idKeys.description), desc, ciFlags.yes),
+        fieldBlock(TextOf(idKeys.tags), buildTagsEditor(character), ciFlags.yes),
     );
     return grid;
 }
@@ -361,8 +443,16 @@ function buildMetadataFields(character)
 /** Builds Section 2 (Identity & Portrait Art) for the Character Inspector. */
 export function BuildIdentitySection(character)
 {
-    const top = El(tags.div, classes.identityGrid);
-    top.append(buildPortraitColumn(character), buildMetadataFields(character));
+    const hero = El(DomTag.Div, classes.identityHero);
+    hero.append(buildPortraitColumn(character), buildHeroFields(character));
     const meta = character.classId || character.tier || character.kind;
-    return SectionCard(secKeys.identity, TextOf(secKeys.identity), meta, [top]);
+    return SectionCard(
+        secKeys.identity,
+        TextOf(secKeys.identity),
+        meta,
+        [
+            hero,
+            buildMetadataFields(character),
+        ],
+    );
 }

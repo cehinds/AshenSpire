@@ -16,11 +16,11 @@ import { DeckCostCurve } from './deckTiles.js';
 import { DeckRuleBreaks } from './deckRules.js';
 import { BundleCards } from './studio/boxArt/boxArtRecords.js';
 import { StudioText } from './studioText.js';
+import { DomTag } from './studio/kit/dom.js';
 
 const { export: exportTable } = actionTable;
 const SLUG_PATTERN = /[^a-z0-9]+/gi;
 const SLUG_JOINER = '_';
-const LINK_TAG = 'a';
 const CP_DECIMAL_SCALE = 10;
 
 /** The deck list with `deck` inserted right after `afterId`, or last when that id is absent. */
@@ -188,7 +188,7 @@ export function DownloadDeckBundle(documentRef, deck, bundle)
     const json = `${JSON.stringify(bundle, null, exportTable.indent)}\n`;
     const blob = new Blob([json], { type: exportTable.mimeType });
     const url = URL.createObjectURL(blob);
-    const link = documentRef.createElement(LINK_TAG);
+    const link = documentRef.createElement(DomTag.Anchor);
     link.href = url;
     link.download = DeckExportFileName(deck);
     link.click();

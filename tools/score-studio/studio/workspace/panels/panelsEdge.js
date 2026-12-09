@@ -1,7 +1,7 @@
 // A dock folded to its edge: the strip of edge tabs, the flyout that slides out when you point
 // at a tab, and the timers that open and close it.
 import render from '../config/panelsRender.json' with { type: 'json' };
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { KitFrame } from '../kit/kitHost.js';
 import { OpenEdgeTab, RedockFromEdge } from './panelsActions.js';
@@ -35,14 +35,11 @@ import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 
 const {
     classes,
-    tags,
     components,
     dataKeys,
     selectors,
     cssVars,
-    ids,
-    events,
-} = render;
+    ids } = render;
 const MENU_SELECTOR = '.menu';
 let flyoutTimer = null;
 
@@ -87,7 +84,7 @@ function edgeTabSpec(zone, id)
 function bindHoverOpen(tab, zone, id)
 {
     let hoverTimer = null;
-    tab.addEventListener(events.pointerEnter, () =>
+    tab.addEventListener(DomEvent.PointerEnter, () =>
     {
         if (IsTabDragging())
         {
@@ -95,7 +92,7 @@ function bindHoverOpen(tab, zone, id)
         }
         hoverTimer = setTimeout(() => SetEdgeFlyout(zone, id), GetZoneFit().hoverOpenMs);
     });
-    tab.addEventListener(events.pointerLeave, () => clearTimeout(hoverTimer));
+    tab.addEventListener(DomEvent.PointerLeave, () => clearTimeout(hoverTimer));
     tab.addEventListener(DomEvent.Click, () => clearTimeout(hoverTimer));
 }
 
@@ -110,10 +107,10 @@ function edgeTab(zone, id)
 /** The strip of edge tabs of a dock: one wrapper per tab group. */
 export function TabStrip(zone)
 {
-    const strip = El(tags.div, classes.tabStrip);
+    const strip = El(DomTag.Div, classes.tabStrip);
     EdgeTabGroups(GetPanels(), zone).forEach((group) =>
     {
-        const wrap = El(tags.div, classes.tabGroup);
+        const wrap = El(DomTag.Div, classes.tabGroup);
         group
             .filter((id) => !IsNeverRendered(id))
             .forEach((id) => wrap.append(edgeTab(zone, id)));
@@ -173,7 +170,7 @@ function flyoutSizePx(panels, zone)
 export function ZoneFlyout(zone)
 {
     const panels = GetPanels();
-    const flyout = El(tags.div, classes.flyout);
+    const flyout = El(DomTag.Div, classes.flyout);
     const size = `${flyoutSizePx(panels, zone)}${render.pixelUnit}`;
     flyout.style.setProperty(cssVars.flyout, size);
     const active = ShownEdgeTab(panels, zone, GetFlyout().tab);
@@ -215,8 +212,8 @@ export function BindZoneFlyout(host, zone)
         return;
     }
     host.dataset[dataKeys.flyoutBound] = dataKeys.flyoutBoundValue;
-    host.addEventListener(events.pointerEnter, () => clearTimeout(flyoutTimer));
-    host.addEventListener(events.pointerLeave, () =>
+    host.addEventListener(DomEvent.PointerEnter, () => clearTimeout(flyoutTimer));
+    host.addEventListener(DomEvent.PointerLeave, () =>
     {
         if (GetFlyout().zone === zone)
         {

@@ -1,4 +1,5 @@
 import { BaseFace, ScoreCard, CombatPower, RankOf } from './combatPower.js';
+import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
 import { CountCardParts } from './cardLimits.js';
 import { CardChargeRules, IsVariableCost, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
@@ -170,7 +171,10 @@ function AddEffectsToFace(face, statuses, effects, def, scoring)
                 face.holdOne += num(eff.amount, 1);
                 break;
             case 'exhaust':
-                face.cull += num(eff.amount, 1);
+                if (!eff.self)
+                {
+                    face.cull += num(eff.amount, 1);
+                }
                 break;
             case 'shuffleDiscardIntoDraw':
                 face.shuffle += 1;
@@ -188,12 +192,101 @@ function AddEffectsToFace(face, statuses, effects, def, scoring)
     }
 }
 
-// A card trigger's effects price like effects, times scoring.cardModel.triggerScale.
+function everyNthOf(predicate)
+{
+    if (!predicate)
+    {
+        return 0;
+    }
+    if (Number.isInteger(predicate.n) && predicate.n > 1)
+    {
+        return predicate.n;
+    }
+    if (Array.isArray(predicate.preds))
+    {
+        for (const child of predicate.preds)
+        {
+            const nested = everyNthOf(child);
+            if (nested > 1)
+            {
+                return nested;
+            }
+        }
+    }
+    return 0;
+}
+
+function effectiveCombatCap(trigger, propRules)
+{
+    const hasNumeric = Number.isInteger(trigger?.limitPerCombat) && trigger.limitPerCombat >= 1;
+    if (trigger?.once && hasNumeric)
+    {
+        return Math.min(1, trigger.limitPerCombat);
+    }
+    if (hasNumeric)
+    {
+        return trigger.limitPerCombat;
+    }
+    if (trigger?.once)
+    {
+        return Number(propRules.onceCap) || 1;
+    }
+    return null;
+}
+
+/**
+ * Expected frequency multiplier of one card trigger relative to a baseline fight length,
+ * respecting event frequency, limitPerCombat/once, limitPerTurn, conditions, and chance.
+ */
+export function CardTriggerFactor(trigger, scoring = GetActiveScoring())
+{
+    const baseScale = scoring?.cardModel?.triggerScale ?? NO_TRIGGER_SCALE;
+    if (baseScale <= 0)
+    {
+        return 0;
+    }
+    const propRules = scoring?.items?.propertyTriggers || {};
+    const freqMap = propRules.frequencyIn3Rounds || {};
+    const rounds = Math.max(1, Number(scoring?.model?.R) || 1);
+    const defaultFreq = Number(propRules.defaultFrequency) || rounds;
+    let expectedFires = Number.isFinite(freqMap[trigger?.on])
+        ? freqMap[trigger.on]
+        : defaultFreq;
+    const combatLimit = effectiveCombatCap(trigger, propRules);
+    if (combatLimit !== null)
+    {
+        expectedFires = Math.min(expectedFires, combatLimit);
+    }
+    if (Number.isInteger(trigger?.limitPerTurn) && trigger.limitPerTurn >= 1)
+    {
+        expectedFires = Math.min(expectedFires, trigger.limitPerTurn * rounds);
+    }
+    const everyNth = everyNthOf(trigger?.if);
+    if (everyNth > 1)
+    {
+        expectedFires /= everyNth;
+    }
+    else if (trigger?.if)
+    {
+        expectedFires *= Number(propRules.conditionalFactor) || 1;
+    }
+    if (Number.isFinite(trigger?.chance) && trigger.chance >= 0 && trigger.chance <= 1)
+    {
+        expectedFires *= trigger.chance;
+    }
+    return baseScale * (expectedFires / rounds);
+}
+
+// A card trigger's effects price like effects, scaled by expected frequency and triggerScale.
 function AddTriggerEffects(face, statuses, def, scoring, project)
 {
-    const scale = scoring.cardModel?.triggerScale ?? NO_TRIGGER_SCALE;
     for (const trigger of def.triggers || [])
     {
+        const scale = CardTriggerFactor(trigger, scoring);
+        if (scale <= 0)
+        {
+            continue;
+        }
         const scratch = BaseFace();
         const scratchStatuses = [];
         AddEffectsToFace(scratch, scratchStatuses, project(trigger.do), def, scoring);
@@ -250,6 +343,23 @@ export function CardDefinitionToScoreFace(
     face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
     face.mp = num(def.manaCost, 0);
     face.kw = [...(def.keywords || [])];
+    const {
+        ops: lifecycleOps,
+        keywords: lifecycleKeywords,
+        tags: lifecycleTags,
+    } = effectLifecycleConfig;
+    const hasSelfExhaust = (def.effects || []).some(
+        (eff) => eff?.op === lifecycleOps.exhaust && eff.self === true,
+    );
+    if (hasSelfExhaust && !face.kw.includes(lifecycleKeywords.exhaust))
+    {
+        face.kw.push(lifecycleKeywords.exhaust);
+    }
+    const hasRecurringEffect = (def.effects || []).some((eff) => eff?.recurring === true);
+    if (hasRecurringEffect && !tags.includes(lifecycleTags.recurring))
+    {
+        tags.push(lifecycleTags.recurring);
+    }
     face.drawbacks = CountCardParts(def).drawbacks;
     face.tags = tags;
     if (def.wither !== undefined)

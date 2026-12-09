@@ -4,7 +4,12 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import config from './characterConfig.json' with { type: 'json' };
 import textKeys from './characterTextKeys.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { StepHistory, UndoLast } from '../../history.js';
 import { UpdateSandboxScenario } from '../../playDebug/playSandboxScenarioModel.js';
 import { StartPlayFight } from '../../playView.js';
@@ -31,10 +36,22 @@ import {
 } from './characterModel.js';
 import { ActionButton, TextOf } from './characterUiHelpers.js';
 
-const { classes: inspClasses, tags: inspTags, attributes: inspAttrs, record: layout } = inspector;
-const { classes, glyphs, kindId, separators, strings } = config;
+const {
+    classes: inspClasses,
+    record: layout,
+} = inspector;
+const {
+    numbers: ciNums,
+    flags: ciFlags,
+    classes,
+    glyphs,
+    kindId,
+    defaults,
+    separators,
+    strings,
+} = config;
 const { header: hKeys } = textKeys;
-const REDO_STEP = 1;
+const REDO_STEP = defaults.redoStep;
 
 function commitName(character, nextName)
 {
@@ -51,10 +68,10 @@ function commitName(character, nextName)
 
 function buildNameInput(character)
 {
-    const input = El(inspTags.input, inspClasses.nameEdit);
+    const input = El(DomTag.Input, inspClasses.nameEdit);
     input.value = character.name;
     input.title = TextOf(hKeys.nameTip);
-    input.setAttribute(inspAttrs.ariaLabel, TextOf(hKeys.nameLabel));
+    input.setAttribute(DomAttr.ariaLabel, TextOf(hKeys.nameLabel));
     input.addEventListener(DomEvent.KeyDown, (event) =>
     {
         if (event.key === KeyName.Enter)
@@ -75,16 +92,16 @@ function buildNameInput(character)
 function kindBadge(character)
 {
     const key = [textKeys.badgePrefix, character.kind].join(config.separators.dot);
-    return El(inspTags.span, layout.kindLabelClasses, StudioText(key));
+    return El(DomTag.Span, layout.kindLabelClasses, StudioText(key));
 }
 
 async function openReviewDiffModal(character)
 {
     const stock = StockCharacterSnapshot(character.id);
     const diff = BuildCharacterDiffSummary(stock, character);
-    const wrap = El(inspTags.div, classes.diffList);
+    const wrap = El(DomTag.Div, classes.diffList);
     wrap.append(El(
-        inspTags.div,
+        DomTag.Div,
         classes.diffTarget,
         TextOf(hKeys.diffTargetPrefix, {
             files: diff.targetFiles.join(separators.comma),
@@ -92,15 +109,15 @@ async function openReviewDiffModal(character)
     ));
     if (!diff.entries.length)
     {
-        wrap.append(El(inspTags.div, classes.muted, TextOf(hKeys.diffEmpty)));
+        wrap.append(El(DomTag.Div, classes.muted, TextOf(hKeys.diffEmpty)));
     }
     for (const item of diff.entries)
     {
-        const row = El(inspTags.div, classes.diffRow);
+        const row = El(DomTag.Div, classes.diffRow);
         row.append(
-            El(inspTags.span, classes.diffField, TextOf(item.key)),
+            El(DomTag.Span, classes.diffField, TextOf(item.key)),
             El(
-                inspTags.span,
+                DomTag.Span,
                 classes.diffVals,
                 [item.before || glyphs.minus, item.after || glyphs.minus].join(separators.arrow),
             ),
@@ -115,9 +132,9 @@ async function openReviewDiffModal(character)
         {
             box.append(wrap);
             return {
-                read: () => true,
+                read: () => ciFlags.yes,
                 focus: (confirm) => confirm?.focus(),
-                enterConfirms: true,
+                enterConfirms: ciFlags.yes,
             };
         },
     });
@@ -131,7 +148,7 @@ function dirtyBadge(character, isDirty)
 {
     if (!isDirty)
     {
-        return El(inspTags.span, classes.dirtyPill, TextOf(hKeys.cleanBadge));
+        return El(DomTag.Span, classes.dirtyPill, TextOf(hKeys.cleanBadge));
     }
     return ActionButton(
         TextOf(hKeys.dirtyBadge),
@@ -164,11 +181,11 @@ function handleTestSandbox(character)
     const patch = character.enemy
         ? {
             enemyId: character.id,
-            customActive: true,
+            customActive: ciFlags.yes,
         }
         : {
             classId: character.classId || character.id,
-            customActive: true,
+            customActive: ciFlags.yes,
         };
     UpdateSandboxScenario(patch);
     ShowGame();
@@ -198,7 +215,7 @@ async function handleDelete(character)
         text: TextOf(hKeys.confirmDeleteBody, { name: character.name }),
         confirm: TextOf(hKeys.confirmDeleteButton),
         cancel: TextOf(hKeys.cancel),
-        danger: true,
+        danger: ciFlags.yes,
     });
     if (ok)
     {
@@ -218,7 +235,7 @@ function buildMoreMenu(character, target)
         {
             icon: glyphs.remove,
             label: TextOf(hKeys.delete),
-            danger: true,
+            danger: ciFlags.yes,
             run: character.builtin
                 ? undefined
                 : () => handleDelete(character),
@@ -230,10 +247,10 @@ function buildMoreMenu(character, target)
 
 function buildActionToolbar(character, isDirty)
 {
-    const bar = El(inspTags.div, classes.headerBar);
+    const bar = El(DomTag.Div, classes.headerBar);
     const saveBtn = ActionButton(
         TextOf(hKeys.save),
-        classes.primaryBtn,
+        isDirty ? classes.primaryBtn : classes.cleanSaveBtn,
         () => handleSave(character),
         TextOf(hKeys.saveTip),
     );
@@ -264,7 +281,7 @@ function buildActionToolbar(character, isDirty)
     );
     const sandboxBtn = ActionButton(
         TextOf(hKeys.testSandbox),
-        classes.primaryBtn,
+        classes.accentBtn,
         () => handleTestSandbox(character),
         TextOf(hKeys.testSandboxTip),
     );
@@ -291,8 +308,8 @@ export function CharacterHeaderParts()
 {
     const target = InspectedRecord();
     const character = target && HydrateCharacter(target.id);
-    const identity = El(inspTags.div, inspClasses.dCard);
-    const right = El(inspTags.div, inspClasses.dRight);
+    const identity = El(DomTag.Div, inspClasses.dCard);
+    const right = El(DomTag.Div, inspClasses.dRight);
     if (!character)
     {
         return {

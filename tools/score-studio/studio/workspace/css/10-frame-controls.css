@@ -27,10 +27,11 @@
     white-space: nowrap;
     min-width: 0;
   }
-  .ctl:hover { border-color: #3a4152; }
+  .ctl:hover:not(:disabled) { border-color: #3a4152; }
   .ctl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ctl:disabled { opacity: .4; cursor: not-allowed; }
   .ctl.ghost { background: transparent; border-color: transparent; }
-  .ctl.ghost:hover { border-color: var(--line); background: var(--raised); }
+  .ctl.ghost:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
   .ctl.icon { width: var(--control-h); padding: 0; justify-content: center; flex: none; }
   .ctl.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .ctl.run { background: var(--green-soft); border-color: rgba(63, 178, 127, .45); color: #8be0b6; }
@@ -38,11 +39,11 @@
   .caret { color: var(--muted); font-size: 10px; }
   /* Flat buttons: no box until hover or while their menu is open; X5b brings the box back. */
   button.ctl, label.ctl { background: transparent; border-color: transparent; }
-  button.ctl:hover, label.ctl:hover, button.ctl.is-open { background: var(--raised); border-color: #3a4152; }
+  button.ctl:hover:not(:disabled), label.ctl:hover, button.ctl.is-open { background: var(--raised); border-color: #3a4152; }
   button.ctl.primary { background: transparent; border-color: transparent; color: #9db9ff; font-weight: 600; }
-  button.ctl.primary:hover, button.ctl.primary.is-open { background: var(--accent-soft); border-color: var(--accent); }
+  button.ctl.primary:hover:not(:disabled), button.ctl.primary.is-open { background: var(--accent-soft); border-color: var(--accent); }
   button.ctl.run { background: transparent; border-color: transparent; color: #8be0b6; font-weight: 600; }
-  button.ctl.run:hover, button.ctl.run.is-open { background: var(--green-soft); border-color: rgba(63, 178, 127, .55); }
+  button.ctl.run:hover:not(:disabled), button.ctl.run.is-open { background: var(--green-soft); border-color: rgba(63, 178, 127, .55); }
   .frame select.ctl { background: transparent; border-color: transparent; }
   .frame select.ctl:hover, .frame select.ctl:focus { background: var(--raised); border-color: #3a4152; }
   .dock-guide {

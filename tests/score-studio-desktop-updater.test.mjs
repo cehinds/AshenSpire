@@ -151,6 +151,46 @@ test('FetchManifest returns the manifest when it is valid', async () =>
     assert.equal(result.manifest.commit, COMMIT_A);
 });
 
+const RETRY_FIXTURE = JSON.parse(
+    readFileSync(new URL('./fixtures/desktop-updater-retry.json', import.meta.url), 'utf8'),
+);
+
+function SequenceFetch(statuses)
+{
+    let attempts = 0;
+    const fetchImpl = async () =>
+    {
+        const code = statuses[Math.min(attempts, statuses.length - 1)];
+        attempts += 1;
+        return code === 200
+            ? { ok: true, status: code, json: async () => Manifest() }
+            : { ok: false, status: code };
+    };
+    return { fetchImpl, count: () => attempts };
+}
+
+for (const testCase of RETRY_FIXTURE.cases)
+{
+    test(`FetchManifest retry: ${testCase.name}`, async () =>
+    {
+        const runner = SequenceFetch(testCase.statuses);
+        const waits = [];
+        const delayImpl = async (ms) =>
+        {
+            waits.push(ms);
+        };
+        const result = await Updater.FetchManifest(config, 'dev', runner.fetchImpl, delayImpl);
+        assert.equal(result.status, testCase.expectedStatus);
+        assert.equal(runner.count(), testCase.expectedAttempts);
+        assert.equal(waits.length, testCase.expectedWaits);
+        assert.ok(waits.every((ms) => ms === config.updateCheck.retryDelayMs));
+        if (testCase.messageIncludes)
+        {
+            assert.ok(result.message.includes(testCase.messageIncludes), result.message);
+        }
+    });
+}
+
 function MakeSnapshotsDir(listed)
 {
     const snapshotsDir = mkdtempSync(join(tmpdir(), 'studio-snaps-'));

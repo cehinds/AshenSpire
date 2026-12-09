@@ -4,6 +4,7 @@
 import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { DomTag } from '../../kit/dom.js';
 import { state } from '../../studioState.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { KindOfSection } from '../panels/panelsShared.js';
@@ -31,7 +32,14 @@ import {
     MatchesCharacterGalleryFilter,
 } from '../character/characterGalleryFilter.js';
 
-const { classes, tags, selectors, modes, kinds, limits, layout } = gallery;
+const {
+    classes,
+    selectors,
+    modes,
+    kinds,
+    limits,
+    layout,
+} = gallery;
 const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
 const { cards: CARDS_VIEW, list: LIST_VIEW } = galleryViews.views;
 const LIST_WIDTHS = galleryViews.list.widthsProperty;
@@ -161,6 +169,9 @@ export function FillTiles(tiles, kindList, head)
     {
         count.textContent = String(rows.length);
     }
+    const searchEmpty = Boolean(String(view.query || '').trim()) && rows.length === 0;
+    tiles.classList.toggle(classes.searchEmpty, searchEmpty);
+    return rows.length;
 }
 
 /** The pane id of a gallery section node or docked section pane, as its kind. */
@@ -191,13 +202,21 @@ export function FillSectionHost(host, kind)
     }
     if (!settings.isShown(kind))
     {
+        if (host.matches?.(selectors.sectionNode))
+        {
+            host.hidden = false;
+        }
         forgetWaiting(tiles);
         tiles.replaceChildren(
-            El(tags.div, layout.emptyClass, StudioText('workspaceGallery.empty.hiddenByFilter')),
+            El(DomTag.Div, layout.emptyClass, StudioText(gallery.textKeys.hiddenByFilter)),
         );
         return;
     }
-    FillTiles(tiles, [kind], host.querySelector(selectors.head));
+    const rowCount = FillTiles(tiles, [kind], host.querySelector(selectors.head));
+    if (host.matches?.(selectors.sectionNode))
+    {
+        host.hidden = Boolean(settings.queryOf().trim() && rowCount === 0);
+    }
 }
 
 function newIdOfKind(kind, entries)
@@ -217,10 +236,10 @@ function newIdOfKind(kind, entries)
 
 function revealNew(kind, id)
 {
-    const query = selectors.tileByKey.replace('{key}', CSS.escape(id));
+    const query = selectors.tileByKey.replace(gallery.selectorTokens.key, CSS.escape(id));
     const tile = [...document.querySelectorAll(query)]
         .find(candidate => candidate.dataset.tileKind === kind);
-    tile?.scrollIntoView({ block: 'nearest' });
+    tile?.scrollIntoView(gallery.scrollOptions);
 }
 
 function flashNew(entries)
@@ -263,7 +282,7 @@ export function MarkCurrentTiles(galleryKind)
 {
     const kind = gallery.galleryKinds[galleryKind] ?? galleryKind;
     const activeId = currentIdOf(kind);
-    const query = selectors.currentTiles.replace('{kind}', kind);
+    const query = selectors.currentTiles.replace(gallery.selectorTokens.kind, kind);
     document.querySelectorAll(query).forEach(tile =>
     {
         tile.classList.toggle(classes.current, tile.dataset[gallery.attributes.key] === activeId);

@@ -12,12 +12,45 @@ const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
 const METADATA_PREFIX = '$';
 const ANY_KEY = 'any';
+const FIRST_NON_EMPTY_KEY = 'firstNonEmpty';
+const PAIRS_KEY = 'pairs';
+const DEFAULT_PAIR_SEPARATOR = '>';
 const SECTIONS_WITH_KEY = 'sectionsWith';
+
+function isPairs(source)
+{
+    return Boolean(source?.[PAIRS_KEY]?.from);
+}
+
+function pairOptions(source, context)
+{
+    const spec = source[PAIRS_KEY];
+    const items = SourceOptions(spec.from, context);
+    const separator = spec.separator ?? DEFAULT_PAIR_SEPARATOR;
+    const pairs = [];
+    for (const first of items)
+    {
+        for (const second of items)
+        {
+            if (first !== second)
+            {
+                pairs.push(`${first}${separator}${second}`);
+            }
+        }
+    }
+    return withAffixes(pairs, source);
+}
 
 // An `any` source joins its member sources' options, in order.
 function isUnion(source)
 {
     return Array.isArray(source?.[ANY_KEY]);
+}
+
+// A `firstNonEmpty` source returns the first member that yields at least one option.
+function isFirstNonEmpty(source)
+{
+    return Array.isArray(source?.[FIRST_NON_EMPTY_KEY]);
 }
 
 // {"sectionsWith": key} stands for every section whose config sets `key`, so a new one counts.
@@ -205,6 +238,11 @@ export function ResolveSource(named, sections)
         const members = source[ANY_KEY].map((member) => ResolveSource(member, sections));
         return { [ANY_KEY]: members };
     }
+    if (isFirstNonEmpty(source))
+    {
+        const members = source[FIRST_NON_EMPTY_KEY].map((member) => ResolveSource(member, sections));
+        return { [FIRST_NON_EMPTY_KEY]: members };
+    }
     if (!source?.section)
     {
         return source;
@@ -216,9 +254,17 @@ export function ResolveSource(named, sections)
 export function SourceFiles(named, sections)
 {
     const source = expandSections(named, sections);
+    if (isPairs(source))
+    {
+        return SourceFiles(source[PAIRS_KEY].from, sections);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFiles(member, sections));
+    }
+    if (isFirstNonEmpty(source))
+    {
+        return source[FIRST_NON_EMPTY_KEY].flatMap((member) => SourceFiles(member, sections));
     }
     const resolved = ResolveSource(source, sections);
     return resolved?.file
@@ -229,9 +275,17 @@ export function SourceFiles(named, sections)
 // The `{ module, export }` sources whose modules must be imported before their options are read.
 export function SourceModules(source)
 {
+    if (isPairs(source))
+    {
+        return SourceModules(source[PAIRS_KEY].from);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap(SourceModules);
+    }
+    if (isFirstNonEmpty(source))
+    {
+        return source[FIRST_NON_EMPTY_KEY].flatMap(SourceModules);
     }
     return IsModuleSource(source)
         ? [source]
@@ -242,9 +296,17 @@ export function SourceModules(source)
 export function SourceFolders(named, sections)
 {
     const source = expandSections(named, sections);
+    if (isPairs(source))
+    {
+        return SourceFolders(source[PAIRS_KEY].from, sections);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFolders(member, sections));
+    }
+    if (isFirstNonEmpty(source))
+    {
+        return source[FIRST_NON_EMPTY_KEY].flatMap((member) => SourceFolders(member, sections));
     }
     const resolved = ResolveSource(source, sections);
     return resolved?.folder
@@ -256,9 +318,17 @@ export function SourceFolders(named, sections)
 // an entry source, or a source filtered by a path the entry fills.
 export function IsEntrySource(source)
 {
+    if (isPairs(source))
+    {
+        return IsEntrySource(source[PAIRS_KEY].from);
+    }
     if (isUnion(source))
     {
         return source[ANY_KEY].some(IsEntrySource);
+    }
+    if (isFirstNonEmpty(source))
+    {
+        return source[FIRST_NON_EMPTY_KEY].some(IsEntrySource);
     }
     return source?.entry !== undefined || Boolean(source?.whereSet) || IsRecordSource(source);
 }
@@ -267,10 +337,26 @@ export function IsEntrySource(source)
 export function SourceOptions(named, context)
 {
     const source = expandSections(named, context.sections);
+    if (isPairs(source))
+    {
+        return pairOptions(source, context);
+    }
     if (isUnion(source))
     {
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
         return [...new Set(options)];
+    }
+    if (isFirstNonEmpty(source))
+    {
+        for (const member of source[FIRST_NON_EMPTY_KEY])
+        {
+            const options = SourceOptions(member, context);
+            if (options.length > 0)
+            {
+                return options;
+            }
+        }
+        return [];
     }
     const {
         sections,
@@ -311,7 +397,26 @@ export function SourceOptions(named, context)
 export function SourceItems(named, context)
 {
     const resolved = ResolveSource(named, context.sections);
+    if (isFirstNonEmpty(resolved))
+    {
+        for (const member of resolved[FIRST_NON_EMPTY_KEY])
+        {
+            const items = SourceItems(member, context);
+            if (items.length > 0)
+            {
+                return items;
+            }
+        }
+        return [];
+    }
     const isFile = Boolean(resolved?.file) && !isUnion(resolved);
+    const recordRows = IsRecordSource(resolved)
+        ? RecordSourceRows(resolved)
+        : null;
+    const hasRecordRows = Array.isArray(recordRows) && recordRows.every((item) =>
+    {
+        return item !== null && typeof item === 'object';
+    });
     const moduleRows = IsModuleSource(resolved)
         ? ModuleSourceValue(resolved)
         : null;
@@ -319,7 +424,7 @@ export function SourceItems(named, context)
     {
         return item !== null && typeof item === 'object';
     });
-    if (!isFile && !hasModuleRows)
+    if (!isFile && !hasModuleRows && !hasRecordRows)
     {
         return SourceOptions(named, context).map((value) => ({
             value,
@@ -327,9 +432,11 @@ export function SourceItems(named, context)
         }));
     }
     const key = resolved.key || DEFAULT_KEY;
-    const items = hasModuleRows
-        ? moduleRows
-        : fileItems(resolved, context);
+    const items = hasRecordRows
+        ? recordRows
+        : (hasModuleRows
+            ? moduleRows
+            : fileItems(resolved, context));
     const listed = Array.isArray(items)
         ? items
         : [];

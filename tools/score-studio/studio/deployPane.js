@@ -49,14 +49,16 @@ import {
     TargetPath,
 } from './deployListsSource.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 const {
-    attributes: Attribute,
     classes: Classes,
-    events: Events,
-    tags: Tags,
-    types: Types,
 } = paneConfig;
 const PaneWords = Words.pane;
 const FooterWords = PaneWords.footer;
@@ -148,35 +150,35 @@ export class DeployPane
     #build()
     {
         this.searchInput = Render({
-            tag: Tags.input,
-            type: Types.search,
+            tag: DomTag.Input,
+            type: InputType.search,
             className: Classes.control,
             placeholder: DeployText(PaneWords.searchPlaceholder),
         });
-        this.searchInput.setAttribute(Attribute.ariaLabel, DeployText(PaneWords.searchLabel));
-        this.searchInput.addEventListener(Events.input, () =>
+        this.searchInput.setAttribute(DomAttr.ariaLabel, DeployText(PaneWords.searchLabel));
+        this.searchInput.addEventListener(DomEvent.Input, () =>
         {
             this.search = this.searchInput.value;
             this.Refresh();
         });
         this.listElement = Render({
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: Classes.list,
         });
         this.summaryElement = Render({
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: Classes.summary,
         });
         this.root = Render(
             {
-                tag: Tags.block,
+                tag: DomTag.Div,
                 className: Classes.root,
             },
             [
                 this.head.Element,
                 Render(
                     {
-                        tag: Tags.block,
+                        tag: DomTag.Div,
                         className: Classes.tools,
                     },
                     [
@@ -187,7 +189,7 @@ export class DeployPane
                 this.listElement,
                 Render(
                     {
-                        tag: Tags.block,
+                        tag: DomTag.Div,
                         className: Classes.footer,
                     },
                     [this.summaryElement],
@@ -199,7 +201,7 @@ export class DeployPane
     #renderEmpty()
     {
         return Render({
-            tag: Tags.paragraph,
+            tag: DomTag.Paragraph,
             className: Classes.empty,
             textContent: DeployText(this.#emptyWords()),
         });

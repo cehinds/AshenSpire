@@ -40,19 +40,17 @@ import {
     IsFolded,
     MutatePanels,
 } from './panelsStore.js';
+import { DomTag, DomEvent } from '../../kit/dom.js';
 
 const {
     classes,
     selectors,
-    events,
     ids,
     primaryButton,
 } = dragConfig;
 const TEXT_PREFIX = 'workspacePanels.interaction.';
 const SIDE_ZONES = Zones.sides;
 const SPLIT_TYPE = 'split';
-const TAG_DIV = 'div';
-const TAG_SPAN = 'span';
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
 const CARD_SECTIONS = new Set(PaneConfig.cardSections);
 
@@ -133,9 +131,9 @@ export function ZoneSizeFromPointer(zone, pointer, bodyBox, zoom)
 
 function newHandle(className, title)
 {
-    const handle = El(TAG_DIV, className);
+    const handle = El(DomTag.Div, className);
     handle.title = title;
-    handle.append(El(TAG_SPAN, classes.snapBadge));
+    handle.append(El(DomTag.Span, classes.snapBadge));
     return handle;
 }
 
@@ -194,11 +192,11 @@ function pairHandle(axis, tipKey)
 export function StackSplitter(axis, beforeId, afterId)
 {
     const handle = pairHandle(axis, 'stackSplitter');
-    handle.addEventListener(events.doubleClick, () =>
+    handle.addEventListener(DomEvent.DoubleClick, () =>
     {
         MutatePanels((panels) => SplitStackEvenly(panels, beforeId, afterId));
     });
-    handle.addEventListener(events.pointerDown, (event) =>
+    handle.addEventListener(DomEvent.PointerDown, (event) =>
     {
         const panels = GetPanels();
         const grow = FlexOf(panels, beforeId) + FlexOf(panels, afterId);
@@ -217,11 +215,11 @@ export function WellSplitter(split, index)
         ? Axes.x
         : Axes.y;
     const handle = pairHandle(axis, 'wellSplitter');
-    handle.addEventListener(events.doubleClick, () =>
+    handle.addEventListener(DomEvent.DoubleClick, () =>
     {
         MutatePanels(() => SplitWellEvenly(split, index));
     });
-    handle.addEventListener(events.pointerDown, (event) =>
+    handle.addEventListener(DomEvent.PointerDown, (event) =>
     {
         const grow = split.sizes[index - ONE] + split.sizes[index];
         startPairResize(event, handle, axis, grow, (share) =>
@@ -295,11 +293,11 @@ function startZoneResize(zone, handle, event)
 export function ZoneSplitter(zone)
 {
     const handle = newHandle(`${classes.zoneSplitter} ${zone}`, text('zoneSplitter'));
-    handle.addEventListener(events.doubleClick, () =>
+    handle.addEventListener(DomEvent.DoubleClick, () =>
     {
         MutatePanels((panels) => SetAutoHide(panels, zone, true));
     });
-    handle.addEventListener(events.pointerDown, (event) => startZoneResize(zone, handle, event));
+    handle.addEventListener(DomEvent.PointerDown, (event) => startZoneResize(zone, handle, event));
     return handle;
 }
 

@@ -59,8 +59,28 @@ function playFrameBaseSrc(frame)
     return frame.dataset[playConfig.dataSrcField] || frame.src;
 }
 
+let deferInitialLoad = false;
+
+/** Runs work without triggering EnsurePlayViewLoaded, when a reload immediately follows. */
+export function WithoutInitialPlayLoad(run)
+{
+    deferInitialLoad = true;
+    try
+    {
+        return run();
+    }
+    finally
+    {
+        deferInitialLoad = false;
+    }
+}
+
 export function EnsurePlayViewLoaded()
 {
+    if (deferInitialLoad)
+    {
+        return;
+    }
     const frame = frameElement();
     if (!frame || frame.hasAttribute(playConfig.srcAttribute))
     {

@@ -23,8 +23,10 @@ import { fitIllustratedCards } from './illustratedCardFitter.js';
 import { esc } from './tooltip.js';
 
 const CARD_CFG = balance.illustratedCard;
-const ART_KINDS = CARD_CFG.artwork.kinds;
-const ART_FITS = CARD_CFG.artwork.fits;
+const ART_CFG = CARD_CFG.artwork;
+const ART_KINDS = ART_CFG.kinds;
+const ART_FITS = ART_CFG.fits;
+const ART_PROPS = ART_CFG.styleProperties;
 const BIND = CARD_CFG.bindings;
 const CLIPS = CARD_CFG.clips;
 const COSTS = CARD_CFG.costLayouts;
@@ -274,57 +276,163 @@ function resolveLayerGeometry(source, context)
   {
     layer = growBox(layer, rulesBoxGrow());
   }
+  const override = context.componentOverrides?.[layer.id];
+  if (override && typeof override === 'object')
+  {
+    const pct = CLIPS.percentScale;
+    const dx = Number.isFinite(override.x) ? (doc.width * override.x) / pct : 0;
+    const dy = Number.isFinite(override.y) ? (doc.height * override.y) / pct : 0;
+    layer = {
+      ...layer,
+      x: layer.x + dx,
+      y: layer.y + dy,
+      opacity: Number.isFinite(override.opacity) ? override.opacity : layer.opacity,
+      _override: override,
+    };
+  }
   return layer;
+}
+
+function buildOverrideFilter(override, baseHue)
+{
+  const parts = [];
+  const hue = Number.isFinite(override?.hue) ? override.hue : baseHue;
+  if (Number.isFinite(hue) && hue !== 0)
+  {
+    parts.push(`hue-rotate(${hue}deg)`);
+  }
+  if (Number.isFinite(override?.saturate) && override.saturate !== CLIPS.percentScale)
+  {
+    parts.push(`saturate(${override.saturate}%)`);
+  }
+  if (Number.isFinite(override?.brightness) && override.brightness !== CLIPS.percentScale)
+  {
+    parts.push(`brightness(${override.brightness}%)`);
+  }
+  if (Number.isFinite(override?.contrast) && override.contrast !== CLIPS.percentScale)
+  {
+    parts.push(`contrast(${override.contrast}%)`);
+  }
+  if (Number.isFinite(override?.glowRadius) && override.glowRadius > 0)
+  {
+    const color = override.glowColor || '#fff';
+    parts.push(`drop-shadow(0 0 ${override.glowRadius}px ${color})`);
+  }
+  return parts.length ? parts.join(' ') : 'none';
+}
+
+function buildOverrideTransform(override, baseRotation, isFooter)
+{
+  if (!override)
+  {
+    return isFooter || !baseRotation ? 'none' : `rotate(${baseRotation}deg)`;
+  }
+  const parts = [];
+  const rotation = Number.isFinite(override.rotation) ? override.rotation : (baseRotation || 0);
+  if (rotation !== 0)
+  {
+    parts.push(`rotate(${rotation}deg)`);
+  }
+  const baseScale = Number.isFinite(override.scale) ? override.scale : 1;
+  const sx = (Number.isFinite(override.scaleX) ? override.scaleX : baseScale)
+    * (override.flipX ? -1 : 1);
+  const sy = (Number.isFinite(override.scaleY) ? override.scaleY : baseScale)
+    * (override.flipY ? -1 : 1);
+  if (sx !== 1 || sy !== 1)
+  {
+    parts.push(`scale(${sx}, ${sy})`);
+  }
+  return parts.length ? parts.join(' ') : 'none';
 }
 
 function buildLayerPositionStyle(layer, doc, isFooter)
 {
   const pct = CLIPS.percentScale;
-  const filter = isFooter || !layer.hue || !Number.isFinite(layer.hue)
-    ? 'none'
-    : `hue-rotate(${layer.hue}deg)`;
-  const transform = isFooter || !layer.rotation
-    ? 'none'
-    : `rotate(${layer.rotation}deg)`;
+  const override = layer._override || null;
+  const filter = override
+    ? buildOverrideFilter(override, isFooter ? 0 : layer.hue)
+    : (isFooter || !layer.hue || !Number.isFinite(layer.hue)
+      ? 'none'
+      : `hue-rotate(${layer.hue}deg)`);
+  const transform = buildOverrideTransform(override, layer.rotation, isFooter);
+  const blend = override?.blendMode && override.blendMode !== 'normal'
+    ? `mix-blend-mode:${esc(override.blendMode)};`
+    : '';
   return `left:${layer.x / doc.width * pct}%;top:${layer.y / doc.height * pct}%;`
     + `width:${layer.w / doc.width * pct}%;height:${layer.h / doc.height * pct}%;`
-    + `opacity:${layer.opacity};filter:${filter};transform:${transform};`;
+    + `opacity:${layer.opacity};filter:${filter};transform:${transform};${blend}`;
+}
+
+function resolveCustomSrc(raw)
+{
+  if (typeof raw !== 'string' || !raw.trim())
+  {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (/^(?:https?:|data:image\/|\/)/i.test(trimmed))
+  {
+    return trimmed;
+  }
+  return assetUrl(trimmed);
 }
 
 function buildImageLayerBody(layer, context)
 {
   const { painting, artworkKind, artworkPosition, artworkComposition, glyph } = context;
   const isArt = layer.bind === BIND.artwork;
+  const customHref = !isArt ? layer._override?.href : null;
   const href = isArt
     ? (painting === null ? null : painting || layer.href)
-    : layer.href;
+    : (customHref || layer.href);
   if (!href)
   {
     return `<span class="ic-glyph">${glyph}</span>`;
   }
   const pct = CLIPS.percentScale;
-  const [x, y, w, h] = layer.trim || [0, 0, layer.imageWidth || 1, layer.imageHeight || 1];
-  const crop = layer.trim
+  const useTrim = !customHref && layer.trim;
+  const [x, y, w, h] = useTrim ? layer.trim : [0, 0, layer.imageWidth || 1, layer.imageHeight || 1];
+  const crop = useTrim
     ? `width:${layer.imageWidth / w * pct}%;height:${layer.imageHeight / h * pct}%;`
       + `left:${-x / w * pct}%;top:${-y / h * pct}%;`
     : 'width:100%;height:100%;left:0;top:0;';
   const composition = isArt ? artworkComposition : null;
-  const fit = layer.fit === ART_FITS.cover
-    ? ART_FITS.cover
-    : layer.fit === ART_FITS.contain || isArt
-      ? ART_FITS.contain
-      : ART_FITS.fill;
-  const src = composition?.componentArt ? cardCutoutUrl(href) : assetUrl(href);
+  const fit = customHref
+    ? ART_FITS.contain
+    : layer.fit === ART_FITS.cover
+      ? ART_FITS.cover
+      : layer.fit === ART_FITS.contain || isArt
+        ? ART_FITS.contain
+        : ART_FITS.fill;
+  const src = customHref
+    ? resolveCustomSrc(customHref)
+    : composition?.componentArt
+      ? cardCutoutUrl(href)
+      : assetUrl(href);
   const artAttrs = isArt
     ? ` class="playing-card-art" data-card-art="${esc(artworkKind)}"`
     : '';
-  const posStyle = isArt && artworkPosition ? `object-position:${esc(artworkPosition)};` : '';
-  const filterStyle = composition?.filter ? `filter:${esc(composition.filter)};` : '';
+  const posStyle = isArt && artworkPosition
+    ? `${ART_PROPS.objectPosition}:${esc(artworkPosition)};`
+    : '';
+  const bgStyle = composition?.componentArt?.backgroundStyle;
+  const combinedFilter = [composition?.filter, bgStyle?.filter].filter(Boolean).join(' ');
+  const filterStyle = combinedFilter
+    ? `${ART_PROPS.filter}:${esc(combinedFilter)};`
+    : '';
+  const bgOpacityStyle = bgStyle?.opacity !== undefined
+    ? `${ART_PROPS.opacity}:${esc(bgStyle.opacity)};`
+    : '';
+  const bgTransformStyle = bgStyle?.transform
+    ? `${ART_PROPS.transformOrigin}:${ART_CFG.backgroundTransformOrigin};`
+      + `${ART_PROPS.transform}:${esc(bgStyle.transform)};`
+    : '';
   const wrapperStyle = composition?.kind === ART_KINDS.simple ? SIMPLE_ART_STYLE : '';
   const overlays = composition ? cardArtLayersHtml(composition) : '';
   return `<span class="ic-image"${wrapperStyle}>`
     + `<img${artAttrs} alt="" aria-hidden="true" src="${esc(src)}"`
-    + ` style="${crop}${posStyle}${filterStyle}object-fit:${fit}" />`
+    + ` style="${crop}${posStyle}${filterStyle}${bgOpacityStyle}${bgTransformStyle}`
+    + `${ART_PROPS.objectFit}:${fit}" />`
     + `${overlays}</span>`;
 }
 
@@ -372,7 +480,7 @@ function renderOneLayer(source, context)
   const isFooter = layer.bind === BIND.tags && Boolean(model.sigils);
   const position = buildLayerPositionStyle(layer, doc, isFooter);
   const body = isFooter
-    ? cardSigilsHtml(model.sigils)
+    ? cardSigilsHtml(model.sigils, context.componentOverrides)
     : layer.type === 'image'
       ? buildImageLayerBody(layer, context)
       : buildTextLayerBody(layer, context);
@@ -449,6 +557,7 @@ export function illustratedCardHtml(
     completeRules = false,
     rulesOverflow = false,
     roomyRules = null,
+    componentOverrides = null,
   },
 )
 {
@@ -475,6 +584,7 @@ export function illustratedCardHtml(
     completeRules,
     renderedRules,
     roomyRules,
+    componentOverrides,
   };
   const visibleLayers = doc.layers
     .map(layer => ({
@@ -483,18 +593,53 @@ export function illustratedCardHtml(
       ...(portraitArt && layer.bind === BIND.artwork
         ? { visible: true, fit: ART_FITS.cover, trim: null }
         : {}),
+      ...(componentOverrides?.[layer.id]?.visible !== undefined
+        ? { visible: componentOverrides[layer.id].visible }
+        : {}),
     }))
     .filter(layer => layer.visible !== false);
   const layersHtml = visibleLayers.map(source => renderOneLayer(source, context)).join('');
+  const tagsOverride = componentOverrides?.[BIND.tags] || null;
+  const showFooter = Boolean(model.sigils) && tagsOverride?.visible !== false;
   const backdrops = `<div class="card-title-fade" data-card-layer="${CARD_LAYERS.backdrops}"`
     + ' aria-hidden="true"></div>'
-    + (model.sigils
+    + (showFooter
       ? `<div class="card-footer-backdrop" data-card-layer="${CARD_LAYERS.backdrops}"`
         + ' aria-hidden="true"></div>'
       : '');
-  const footerTrim = model.sigils
+  const footerTrimStyle = (() =>
+  {
+    const base = `z-index:${CARD_LAYERS.footerTrim};`;
+    if (!tagsOverride)
+    {
+      return base;
+    }
+    const pct = CLIPS.percentScale;
+    const originX = (SIGIL_CFG.xRatio + SIGIL_CFG.wRatio / 2) * pct;
+    const originY = (SIGIL_CFG.yRatio + SIGIL_CFG.hRatio / 2) * pct;
+    const tx = Number.isFinite(tagsOverride.x) ? tagsOverride.x : 0;
+    const ty = Number.isFinite(tagsOverride.y) ? tagsOverride.y : 0;
+    const xform = buildOverrideTransform(tagsOverride, 0, false);
+    const parts = [];
+    if (tx !== 0 || ty !== 0)
+    {
+      parts.push(`translate(${tx}%, ${ty}%)`);
+    }
+    if (xform !== 'none')
+    {
+      parts.push(xform);
+    }
+    const filter = buildOverrideFilter(tagsOverride, 0);
+    const opacity = Number.isFinite(tagsOverride.opacity) ? `opacity:${tagsOverride.opacity};` : '';
+    const transformCss = parts.length
+      ? `transform-origin:${originX}% ${originY}%;transform:${parts.join(' ')};`
+      : '';
+    const filterCss = filter !== 'none' ? `filter:${filter};` : '';
+    return base + opacity + transformCss + filterCss;
+  })();
+  const footerTrim = showFooter
     ? `<div class="ic-plane" data-card-layer="${CARD_LAYERS.footerTrim}"`
-      + ` style="z-index:${CARD_LAYERS.footerTrim}">${CARD_CFG.actionBaseFrameSvg}</div>`
+      + ` style="${footerTrimStyle}">${CARD_CFG.actionBaseFrameSvg}</div>`
     : '';
   const railHtml = cardTagRailHtml(model.sideTags, model.range, {
     footerWords: CardFooterWords(model.sigils),

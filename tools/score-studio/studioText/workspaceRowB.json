@@ -24,6 +24,8 @@
     "name": "Name",
     "class": "Class",
     "cp": "Combat power",
+    "sp": "SP cost",
+    "mp": "MP cost",
     "kind": "Type"
   },
   "sortTips": {
@@ -32,6 +34,8 @@
     "name": "A to Z by name.",
     "class": "Grouped by class.",
     "cp": "By combat power.",
+    "sp": "By SP cost.",
+    "mp": "By MP cost.",
     "kind": "By type, in the Filter's order."
   },
   "classTips": {
@@ -163,6 +167,14 @@
     "rankTip": "Show cards of one rank.",
     "shifted": "Changed rank only",
     "shiftedTip": "Show cards whose rank moved from the baseline.",
+    "spCost": "SP cost",
+    "spCostTip": "Show cards of one SP cost.",
+    "mpCost": "MP cost",
+    "mpCostTip": "Show cards of one MP cost.",
+    "spCostOption": "{cost} SP",
+    "spCostPlusOption": "{cost}+ SP",
+    "mpCostOption": "{cost} MP",
+    "mpCostPlusOption": "{cost}+ MP",
     "deck": "In deck",
     "deckTip": "Show the cards of one deck.",
     "allOption": "All"

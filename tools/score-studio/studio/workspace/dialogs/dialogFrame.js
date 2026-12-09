@@ -10,6 +10,7 @@ import {
     SetInlineStyle,
     SwapClasses,
 } from './dialogMarkup.js';
+import { DomEvent } from '../../kit/dom.js';
 
 const { events } = dialogs;
 const framed = new WeakMap();
@@ -21,13 +22,17 @@ function sizeStyleOf(dialog)
     return match?.style ?? {};
 }
 
-function mapInnerClasses(dialog)
+function mapInnerClasses(dialog, skip = new Set())
 {
     const added = [];
     dialogs.mappedClasses.list.forEach((mapping) =>
     {
         dialog.querySelectorAll(mapping.selector).forEach((element) =>
         {
+            if (skip.has(element))
+            {
+                return;
+            }
             added.push({
                 element,
                 change: SwapClasses(element, mapping.add, mapping.remove),
@@ -36,6 +41,45 @@ function mapInnerClasses(dialog)
         });
     });
     return added;
+}
+
+function syncInnerClasses(dialog, replaced)
+{
+    const record = framed.get(dialog);
+    if (!record)
+    {
+        return;
+    }
+    const kept = replaced
+        ? record.inner.filter((entry) => Boolean(record.box.contains?.(entry.element)))
+        : record.inner;
+    const seen = new Set(kept.map((entry) => entry.element));
+    record.inner = [...kept, ...mapInnerClasses(dialog, seen)];
+}
+
+function syncWrappedPanel(dialog, box, follower)
+{
+    if (!framed.has(dialog))
+    {
+        return;
+    }
+    const incoming = [...dialog.childNodes].filter((node) => node !== box);
+    const replaced = box.parentNode !== dialog;
+    if (!replaced && incoming.length === 0)
+    {
+        return;
+    }
+    if (replaced)
+    {
+        box.replaceChildren(...incoming);
+        dialog.append(box);
+    }
+    else
+    {
+        box.append(...incoming);
+    }
+    follower.takeRecords?.();
+    syncInnerClasses(dialog, replaced);
 }
 
 // A dialog with several top-level children gets one wrapper to be the panel.
@@ -51,15 +95,8 @@ function panelOf(dialog)
     const box = document.createElement(dialogs.wrapperTag);
     box.append(...dialog.childNodes);
     dialog.append(box);
-    // Code that adds content to the open dialog later still lands inside the panel.
-    const follower = new MutationObserver(() =>
-    {
-        if (box.parentNode !== dialog)
-        {
-            dialog.append(box);
-        }
-        box.append(...[...dialog.childNodes].filter((node) => node !== box));
-    });
+    // Content added to or replacing the open dialog's children still lands inside the panel.
+    const follower = new MutationObserver(() => syncWrappedPanel(dialog, box, follower));
     follower.observe(dialog, { childList: true });
     return {
         box,
@@ -122,8 +159,11 @@ export function UnframeDialog(dialog)
     if (record.wrapped)
     {
         record.follower.disconnect();
-        dialog.append(...record.box.childNodes);
-        record.box.remove();
+        if (record.box.parentNode === dialog)
+        {
+            dialog.append(...record.box.childNodes);
+            record.box.remove();
+        }
     }
     return true;
 }
@@ -169,6 +209,6 @@ export function InstallDialogFrame()
         attributes: true,
         attributeFilter: [events.openAttribute],
     });
-    document.addEventListener(events.click, onBackdropClick);
+    document.addEventListener(DomEvent.Click, onBackdropClick);
     return true;
 }

@@ -15,7 +15,10 @@
       }
     },
     "classPrimaryAttribute": {
-      "reaver": "strength", "rogue": "dexterity", "starseer": "intelligence", "herald": "wisdom"
+      "reaver": "might",
+      "rogue": "agility",
+      "starseer": "mind",
+      "herald": "mind"
     },
     "freeAttribute": {
       "firstLevel": 4,
@@ -29,7 +32,9 @@
     },
     "cardRankUpsPerLevel": 1,
     "$note": {
-      "version": { "text": "Identifies the supported level-reward save format written at run creation." },
+      "version": {
+        "text": "Identifies the supported level-reward save format written at run creation."
+      },
       "cardRankUpsPerLevel": "Card rank-up credits earned with each character level in a new Core run."
     }
   },

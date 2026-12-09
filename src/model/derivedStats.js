@@ -15,6 +15,7 @@ import {
   EvaluateCombatScaling,
   ValidateCombatScaling,
 } from './combatScaling.js';
+import { KnownAttributeIds } from './attributeCatalog.js';
 
 // ---- ONE FORMAT FOR EVERY STAT AND RESOURCE (owner, 2026-09-21) ------------
 //
@@ -77,6 +78,7 @@ export const STAT_ROW_RULESET_VERSION = 7;
 // `resolvedRuleRow` below, which answers with the built-in attribute row whatever a saved table still says. A ruleset-7 snapshot
 // carries the old rows and still validates; it is priced by the attributes all the same.
 export const ATTRIBUTE_CHANNEL_RULESET_VERSION = 8;
+export const DYNAMIC_ATTRIBUTE_RULESET_VERSION = 9;
 export const ATTRIBUTE_CHANNEL_IDS = Object.freeze(['ar', 'dr', 'pr']);
 const ATTRIBUTE_CHANNEL_ROWS = Object.freeze({
   ar: Object.freeze({ base: 0, strength: 1 }),
@@ -92,12 +94,12 @@ const RULESET_7_ONLY = new Set(['openingHand', 'handSize', 'ar', 'dr', 'pr', 'wa
 export function derivedStatIdsFor(rulesetVersion) {
   const version = Number(rulesetVersion) || 0;
   return DERIVED_STAT_IDS.filter((id) => (id !== 'poise' || version >= 5) && (!RULESET_7_ONLY.has(id) || version >= 7)
-    && !(ATTRIBUTE_CHANNEL_IDS.includes(id) && version >= ATTRIBUTE_CHANNEL_RULESET_VERSION));
+    && !(ATTRIBUTE_CHANNEL_IDS.includes(id) && version === ATTRIBUTE_CHANNEL_RULESET_VERSION));
 }
 export const DERIVED_STAT_ROUNDING = Object.freeze(['floor', 'ceil', 'round']);
 // v1 is readable only so an unreleased class-base Mana snapshot can migrate to
 // v2. New snapshots always use the authored v2 table.
-export const DERIVED_STAT_RULESET_VERSIONS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
+export const DERIVED_STAT_RULESET_VERSIONS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
 /** The first ruleset written in the one format above. */
 export const UNIFIED_RULESET_VERSION = 6;
 export const DERIVED_STAT_SNAPSHOT_VERSION = 3;
@@ -116,6 +118,7 @@ const UNIFIED_RULE_FIELDS = ['base', 'perLevel', 'cap'];
 // rows carried them as `minimum` / `maximum`), and `cap` retires into `max`.
 const STAT_ROW_DEFAULT_FIELDS = ['perLevel'];
 const STAT_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline', 'byClass'];
+const DYNAMIC_STAT_ROW_FIELDS = [...STAT_ROW_FIELDS, 'rounding', 'channels', 'schools'];
 // A ROW MAY STATE A PER-CLASS FORM (owner, 2026-09-24, on #1294 and #1296:
 // "give the openingHand stat row a per-class form"). `byClass.<classId>` holds
 // that class's base and attribute weights (and, optionally, its own perLevel,
@@ -124,7 +127,7 @@ const STAT_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline', 
 // shared row. `attributeBaseline` is the attribute points a row counts from:
 // each term is floor(max(0, attribute − attributeBaseline) × weight), so the
 // opening hand's `floor((primary − 1) / 2)` is a weight of 0.5 from 1.
-const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline'];
+const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline', 'rounding'];
 // Legal only on a snapshot row or an override layer — see the header. The last
 // two carry the retired hand and rating arithmetic (model/statRows.js):
 // `pointsBaseline` is the hand rules' "points before bonuses", subtracted from
@@ -134,8 +137,7 @@ const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline']
 const CARRIER_FIELDS = ['pointsPerIncrease', 'gain', 'rounding', 'perLevelEvery', 'cap', 'pointsBaseline', 'multiplier', 'maxOf'];
 // Every key a row may carry that is NOT an attribute weight — the legacy
 // spellings included, because a normalized row is built by stripping these.
-const STORED_ROW_ATTRIBUTES_LIST = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-const NON_WEIGHT_FIELDS = Object.freeze([...new Set([...RULE_FIELDS, ...UNIFIED_RULE_FIELDS, ...STAT_ROW_FIELDS, ...CARRIER_FIELDS])]);
+const NON_WEIGHT_FIELDS = Object.freeze([...new Set([...RULE_FIELDS, ...UNIFIED_RULE_FIELDS, ...DYNAMIC_STAT_ROW_FIELDS, ...CARRIER_FIELDS])]);
 const PER_LEVEL_FIELDS = ['every', 'gain'];
 const OVERRIDE_FIELDS = ['defaults', 'rules'];
 const BASE_FIELDS = ['strategy', 'field'];
@@ -266,7 +268,10 @@ function validateUnifiedRule(out, value, path, options, partial) {
     problem(out, path, 'must be a plain object');
     return;
   }
-  unknownFields(out, value, [...(options.statRows ? STAT_ROW_FIELDS : UNIFIED_RULE_FIELDS), ...options.attributeIds,
+  const allowedRowFields = options.dynamicRows
+    ? DYNAMIC_STAT_ROW_FIELDS
+    : (options.statRows ? STAT_ROW_FIELDS : UNIFIED_RULE_FIELDS);
+  unknownFields(out, value, [...allowedRowFields, ...options.attributeIds,
     // Only a snapshot row or a layer may carry these; an authored ruleset-6
     // table that spells one is refused by name (see the header).
     ...(options.carriers ? CARRIER_FIELDS : [])], path);
@@ -285,7 +290,8 @@ function validateUnifiedRule(out, value, path, options, partial) {
   }
   validatePoints(out, value.pointsPerIncrease, `${path}.pointsPerIncrease`, false);
   validateGain(out, value.gain, `${path}.gain`, false, options.classFields);
-  if (value.maxOf !== undefined && !(Array.isArray(value.maxOf) && value.maxOf.length > 1 && value.maxOf.every(id => options.attributeIds.includes(id)))) {
+  const legalMaxOf = options.attributeIds.length > 0 ? options.attributeIds : KnownAttributeIds();
+  if (value.maxOf !== undefined && !(Array.isArray(value.maxOf) && value.maxOf.length > 1 && value.maxOf.every(id => legalMaxOf.includes(id)))) {
     problem(out, `${path}.maxOf`, 'must list two or more attribute ids');
   }
   validateRounding(out, value.rounding, `${path}.rounding`, false);
@@ -386,6 +392,7 @@ function normalizedOptions(options = {}) {
     // Whether the table is ruleset 7 or later: `min` / `max` on the row, no
     // `cap`. Read off the version like `unified`, never set by a caller.
     statRows: !!options.statRows,
+    dynamicRows: !!options.dynamicRows,
     // Whether the carrier fields (header) are legal: on a snapshot row and an
     // override layer, never on an authored table.
     carriers: !!options.carriers,
@@ -454,11 +461,15 @@ function normalizeRulePatch(patch, attributeIds) {
  * indexing `rules` itself.
  */
 export function resolvedRuleRow(table, statId, classId = null) {
-  // A damage channel is the attribute itself, whatever the table says (see ATTRIBUTE_CHANNEL_RULESET_VERSION).
-  if (Object.hasOwn(ATTRIBUTE_CHANNEL_ROWS, statId)) return normalizeRule({ perLevel: 0, ...ATTRIBUTE_CHANNEL_ROWS[statId] });
   const row = table && table.rules && table.rules[statId];
-  if (!plainObject(row)) return null;
-  return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...row }), classId);
+  if (plainObject(row)) {
+    return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...row }), classId);
+  }
+  // Legacy ruleset-8 snapshots omit authored ar/dr/pr rows and fall back to the built-in channel mapping.
+  if (Object.hasOwn(ATTRIBUTE_CHANNEL_ROWS, statId)) {
+    return normalizeRule({ perLevel: 0, ...ATTRIBUTE_CHANNEL_ROWS[statId] });
+  }
+  return null;
 }
 
 /**
@@ -496,6 +507,7 @@ export function derivedStatRuleProblems(source, options = {}) {
     ...options,
     unified: options.unified === undefined ? isUnifiedRuleset(source.rulesetVersion) : options.unified,
     statRows: isStatRowRuleset(source.rulesetVersion),
+    dynamicRows: (Number(source.rulesetVersion) || 0) >= DYNAMIC_ATTRIBUTE_RULESET_VERSION,
   });
   unknownFields(out, source, ROOT_FIELDS, 'derivedStatRules');
   if (!Number.isInteger(source.rulesetVersion) || !DERIVED_STAT_RULESET_VERSIONS.includes(source.rulesetVersion)) {
@@ -774,12 +786,20 @@ export function deriveStatIncrease(row, { attributes, classDef, statId = 'derive
   const weights = ruleWeights(row);
   const terms = {};
   let points = 0;
+  const rounding = row.rounding === undefined ? 'floor' : row.rounding;
+  const round = Math[rounding];
+  if (typeof round !== 'function') throw new Error(`rounding '${rounding}' is not executable`);
   for (const [id, weight] of weights) {
     const value = attributes && attributes[id];
     if (!Number.isFinite(value)) throw new Error(`attribute '${id}' is not a finite number`);
     // Counted from `attributeBaseline` when the row states one (0 otherwise).
     const counted = Number.isFinite(row.attributeBaseline) && row.attributeBaseline > 0 ? Math.max(0, value - row.attributeBaseline) : value;
-    terms[id] = Math.floor(counted * weight + EPSILON);
+    const weightedValue = counted * weight;
+    terms[id] = rounding === 'floor'
+      ? Math.floor(weightedValue + EPSILON)
+      : rounding === 'ceil'
+        ? Math.ceil(weightedValue - EPSILON)
+        : Math.round(weightedValue);
     points += terms[id];
   }
   // A `maxOf` row prices only the highest of its listed attributes' terms; the others count 0.
@@ -789,9 +809,6 @@ export function deriveStatIncrease(row, { attributes, classDef, statId = 'derive
     for (const id of listed) if (id !== best) { points -= terms[id]; terms[id] = 0; }
   }
   const gain = row.gain === undefined ? 1 : gainValue(row.gain, classDef, statId);
-  const rounding = row.rounding === undefined ? 'floor' : row.rounding;
-  const round = Math[rounding];
-  if (typeof round !== 'function') throw new Error(`rounding '${rounding}' is not executable`);
   // THE TWO RETIRED HOMES' ARITHMETIC, as carriers (model/statRows.js). A
   // ruleset-7 row states neither, and both are the identity when absent: the
   // hand rules counted only the points above a baseline, and the rating
@@ -1090,8 +1107,9 @@ export function restoreDerivedStatRuleSnapshot(snapshot, options = {}) {
 const LEGACY_STORED_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
 export function storedStatRowProblems(row, path, options = {}) {
   if (!plainObject(row)) return [`${path} is missing`];
-  const attributeIds = [...new Set([...DefaultAttributeIds(), ...AttributeIdsOf(options), ...LEGACY_STORED_ATTRIBUTES])];
-  const known = new Set([...attributeIds, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', ...CARRIER_FIELDS]);
+  const explicitIds = Array.isArray(options) ? options : AttributeIdsOf(options);
+  const attributeIds = [...new Set([...DefaultAttributeIds(), ...KnownAttributeIds(), ...explicitIds, ...LEGACY_STORED_ATTRIBUTES])];
+  const known = new Set([...attributeIds, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', 'channels', 'schools', ...CARRIER_FIELDS]);
   const unknown = Object.keys(row).filter((key) => !known.has(key));
   if (unknown.length) return [`${path} has unknown field(s): ${unknown.join(', ')}`];
   try {

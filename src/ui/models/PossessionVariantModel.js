@@ -191,11 +191,37 @@ function passiveSummary(registries, passives, omit) {
   return { values: unique(values), stats: unique(stats) };
 }
 
-function triggerGate(trigger) {
-  const gates = [];
-  if (trigger.once) gates.push(copy('possession.limit.once'));
-  if (Number.isInteger(trigger.limitPerTurn)) gates.push(copy('possession.limit.perTurn', { count: trigger.limitPerTurn }));
-  return gates.length ? gates.join(' · ') : copy('possession.limit.none');
+const GATE_SEPARATOR = ' · ';
+
+function triggerGate(trigger)
+{
+    const gates = [];
+    const hasCombat = Number.isInteger(trigger.limitPerCombat) && trigger.limitPerCombat >= 1;
+    const combatLimit = hasCombat
+        ? (trigger.once
+            ? Math.min(1, trigger.limitPerCombat)
+            : trigger.limitPerCombat)
+        : (trigger.once
+            ? 1
+            : null);
+    const turnLimit = Number.isInteger(trigger.limitPerTurn) && trigger.limitPerTurn >= 1
+        ? trigger.limitPerTurn
+        : null;
+    if (combatLimit === 1)
+    {
+        gates.push(copy('possession.limit.once'));
+    }
+    else if (combatLimit !== null)
+    {
+        gates.push(copy('possession.limit.perCombat', { count: combatLimit }));
+    }
+    if (turnLimit !== null && (combatLimit === null || combatLimit > turnLimit))
+    {
+        gates.push(copy('possession.limit.perTurn', { count: turnLimit }));
+    }
+    return gates.length
+        ? gates.join(GATE_SEPARATOR)
+        : copy('possession.limit.none');
 }
 
 function relicRows(registries, relic, omit) {
@@ -206,9 +232,9 @@ function relicRows(registries, relic, omit) {
   if (modes.includes('passive')) {
     families.push('WC2b1');
     const { values, stats } = passiveSummary(registries, relic.passives || {}, omit);
-    if (values.length) first.push(line('WC2b1.body.detail1', copy('possession.relic.passive', { list: values.join(' · ') }), fullCopy('possession.relic.passive', {})));
+    if (values.length) first.push(line('WC2b1.body.detail1', copy('possession.relic.passive', { list: values.join(GATE_SEPARATOR) }), fullCopy('possession.relic.passive', {})));
     else omit('WC2b1.body.detail1', 'The passive keys carry no number to state; the relic effect row states them.');
-    if (stats.length) second.push(line('WC2b1.body.detail2', copy('possession.relic.affects', { list: stats.join(' · ') }), fullCopy('possession.relic.affects', {})));
+    if (stats.length) second.push(line('WC2b1.body.detail2', copy('possession.relic.affects', { list: stats.join(GATE_SEPARATOR) }), fullCopy('possession.relic.affects', {})));
   }
   if (modes.includes('triggered')) {
     families.push('WC2b2');

@@ -15,15 +15,15 @@
 # Progression -> Equipment requirements exposes one row per line below, so the
 # whole table moves with the scale when the scale is retuned.
 itemId,attributeId,minimum
-straightSword,strength,2
-greatsword,strength,3
-dagger,dexterity,2
-ashStaff,intelligence,3
+straightSword,might,2
+greatsword,might,3
+dagger,agility,2
+ashStaff,mind,3
 
-wayfarerPlate,strength,3
+wayfarerPlate,might,3
 
-nightweave,intelligence,3
+nightweave,mind,3
 
-riteVestments,wisdom,3
+riteVestments,mind,3
 
-gutterLeathers,dexterity,3
+gutterLeathers,agility,3

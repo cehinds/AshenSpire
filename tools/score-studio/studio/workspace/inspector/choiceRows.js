@@ -4,14 +4,27 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { DomTag } from '../../kit/dom.js';
 import { ValueButton } from './inspectorUi.js';
 
-const { classes, tags, attributes, glyphs, basics, studioSections } = inspector;
-const PIXELS = 'px';
+const {
+    classes,
+    attributes,
+    glyphs,
+    basics,
+    studioSections,
+} = inspector;
+const PIXELS = studioSections.pixelUnit;
 
 /** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
 export function PickRowValue(anchor, row, options)
 {
+    const isBoolChoices = Array.isArray(row.choices)
+        && row.choices.length <= studioSections.booleanChoiceLimit
+        && row.choices.every((choice) => choice.value === true || choice.value === false);
+    const searchable = row.searchable !== undefined
+        ? Boolean(row.searchable)
+        : (Boolean(row.allowNumber) || !isBoolChoices);
     ValuePicker(
         anchor,
         row.choices,
@@ -19,6 +32,7 @@ export function PickRowValue(anchor, row, options)
         (value) => options.apply(row, value),
         {
             allowNumber: Boolean(row.allowNumber),
+            searchable,
             placeholder: options.placeholder,
         },
     );
@@ -27,10 +41,10 @@ export function PickRowValue(anchor, row, options)
 // The value ends in an ellipsis and a caret, as the Card basics dropdowns look.
 function dropdownLook(button, text)
 {
-    const value = El(tags.span, '', text);
+    const value = El(DomTag.Span, '', text);
     Object.assign(value.style, basics.valueText.style);
     button.className = classes.ctl;
-    button.replaceChildren(value, El(tags.span, classes.caret, glyphs.view));
+    button.replaceChildren(value, El(DomTag.Span, classes.caret, glyphs.view));
 }
 
 function valueButton(row, options)
@@ -53,7 +67,7 @@ function fillValueCell(cell, row, options)
 {
     if (!row.choices && !row.activate)
     {
-        cell.append(El(tags.span, classes.lineValue, row.text));
+        cell.append(El(DomTag.Span, classes.lineValue, row.text));
         return;
     }
     cell.append(valueButton(row, options));
@@ -69,13 +83,13 @@ function fillValueCell(cell, row, options)
  */
 export function RowFrame(layout, label, tip)
 {
-    const line = El(tags.div, classes.row);
+    const line = El(DomTag.Div, classes.row);
     line.style.setProperty(attributes.fieldCols, String(layout.columns));
     line.style.setProperty(attributes.fieldLabel, `${layout.labelWidth}${PIXELS}`);
-    const key = El(tags.span, classes.key, label);
+    const key = El(DomTag.Span, classes.key, label);
     key.title = tip;
     Object.assign(key.style, studioSections.keyStyle);
-    const cell = El(tags.span, classes.fieldCell);
+    const cell = El(DomTag.Span, classes.fieldCell);
     line.append(key, cell);
     return { line, cell };
 }

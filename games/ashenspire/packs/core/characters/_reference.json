@@ -3728,7 +3728,7 @@
       ],
       "range": "reach",
       "points": {
-        "intelligence": 1
+        "mind": 1
       }
     },
     "gear:goldboughBranch": {
@@ -3742,7 +3742,7 @@
       ],
       "range": "reach",
       "points": {
-        "intelligence": 1
+        "mind": 1
       }
     },
     "gear:blightRod": {
@@ -3781,7 +3781,7 @@
       ],
       "range": "reach",
       "points": {
-        "intelligence": 1
+        "mind": 1
       }
     },
     "gear:frostSpear": {
@@ -3818,7 +3818,7 @@
       ],
       "range": "reach",
       "points": {
-        "wisdom": 1
+        "mind": 1
       }
     },
     "gear:armor.wayfarerPlate": {
@@ -4407,10 +4407,10 @@
       "name": "Ashen Blight Core",
       "text": "STR +2, CON +2, WIS -1, SP -2",
       "modifiers": [
-        "self.strength=+2",
-        "self.constitution=+2",
-        "self.wisdom=-1",
-        "self.sp=-2"
+        "self.sp=-2",
+        "self.might=+2",
+        "self.mind=-1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.emberBand": {
@@ -4424,26 +4424,26 @@
       "name": "Grave Seal",
       "text": "STR +2",
       "modifiers": [
-        "self.strength=+2"
+        "self.might=+2"
       ]
     },
     "relic:enemy.relic.titanHeart": {
       "name": "Titan Heart",
       "text": "CON +2, STR +1, SP -1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.strength=+1",
-        "self.sp=-1"
+        "self.sp=-1",
+        "self.might=+1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.ashenCore": {
       "name": "Ashen Core",
       "text": "CON +2, STR +2, WIS +1, SP -2",
       "modifiers": [
-        "self.constitution=+2",
-        "self.strength=+2",
-        "self.wisdom=+1",
-        "self.sp=-2"
+        "self.sp=-2",
+        "self.might=+2",
+        "self.mind=+1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.emberBrand": {
@@ -4457,16 +4457,15 @@
       "name": "Abyssal Crown",
       "text": "CON +2, WIS +2, INT +1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.wisdom=+2",
-        "self.intelligence=+1"
+        "self.mind=+2",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.titheBand": {
       "name": "Tithe Band",
       "text": "WIS +1, CON +1",
       "modifiers": [
-        "self.wisdom=+1",
+        "self.mind=+1",
         "self.constitution=+1"
       ]
     },
@@ -4474,15 +4473,15 @@
       "name": "Silt Crown",
       "text": "CON +2, STR +1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.strength=+1"
+        "self.might=+1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.wickerAntlers": {
       "name": "Wicker Antlers",
       "text": "WIS +2, CON +1",
       "modifiers": [
-        "self.wisdom=+2",
+        "self.mind=+2",
         "self.constitution=+1"
       ]
     },
@@ -4490,72 +4489,71 @@
       "name": "Pearl Shell",
       "text": "CON +3, SP -1",
       "modifiers": [
-        "self.constitution=+3",
-        "self.sp=-1"
+        "self.sp=-1",
+        "self.constitution=+3"
       ]
     },
     "relic:enemy.relic.woundwoodHeart": {
       "name": "Woundwood Heart",
       "text": "CON +3, STR +1",
       "modifiers": [
-        "self.constitution=+3",
-        "self.strength=+1"
+        "self.might=+1",
+        "self.constitution=+3"
       ]
     },
     "relic:enemy.relic.knellcapHelm": {
       "name": "Knellcap Helm",
       "text": "CON +2, SP -1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.sp=-1"
+        "self.sp=-1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.oathPack": {
       "name": "Oath Pack",
       "text": "CON +2, WIS +1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.wisdom=+1"
+        "self.mind=+1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.inkVeil": {
       "name": "Ink Veil",
       "text": "WIS +2, INT +1",
       "modifiers": [
-        "self.wisdom=+2",
-        "self.intelligence=+1"
+        "self.mind=+2"
       ]
     },
     "relic:enemy.relic.saltBlubber": {
       "name": "Salt Blubber",
       "text": "CON +3, SP -1",
       "modifiers": [
-        "self.constitution=+3",
-        "self.sp=-1"
+        "self.sp=-1",
+        "self.constitution=+3"
       ]
     },
     "relic:enemy.relic.judgeSeal": {
       "name": "Judge Seal",
       "text": "STR +2, WIS +1",
       "modifiers": [
-        "self.strength=+2",
-        "self.wisdom=+1"
+        "self.might=+2",
+        "self.mind=+1"
       ]
     },
     "relic:enemy.relic.hearseFrame": {
       "name": "Hearse Frame",
       "text": "CON +3, STR +1, SP -1",
       "modifiers": [
-        "self.constitution=+3",
-        "self.strength=+1",
-        "self.sp=-1"
+        "self.sp=-1",
+        "self.might=+1",
+        "self.constitution=+3"
       ]
     },
     "relic:enemy.relic.brassThroat": {
       "name": "Brass Throat",
       "text": "WIS +2, CON +1",
       "modifiers": [
-        "self.wisdom=+2",
+        "self.mind=+2",
         "self.constitution=+1"
       ]
     },
@@ -4563,33 +4561,33 @@
       "name": "Kilnback Furnace",
       "text": "CON +2, STR +1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.strength=+1"
+        "self.might=+1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.ironVow": {
       "name": "Iron Vow",
       "text": "CON +2, STR +1",
       "modifiers": [
-        "self.constitution=+2",
-        "self.strength=+1"
+        "self.might=+1",
+        "self.constitution=+2"
       ]
     },
     "relic:enemy.relic.crucibleHeart": {
       "name": "Crucible Heart",
       "text": "CON +3, STR +1",
       "modifiers": [
-        "self.constitution=+3",
-        "self.strength=+1"
+        "self.might=+1",
+        "self.constitution=+3"
       ]
     },
     "relic:enemy.relic.funeralPall": {
       "name": "Funeral Pall",
       "text": "CON +3, WIS +1, SP -2",
       "modifiers": [
-        "self.constitution=+3",
-        "self.wisdom=+1",
-        "self.sp=-2"
+        "self.sp=-2",
+        "self.mind=+1",
+        "self.constitution=+3"
       ]
     }
   }

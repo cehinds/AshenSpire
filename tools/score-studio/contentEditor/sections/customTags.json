@@ -1,12 +1,12 @@
 {
   "id": "customTags",
-  "label": "Custom tags",
+  "label": "Master tags",
   "kind": "customTags",
   "file": "content/source/balanceCustomTags.json",
   "entries": [
     {
       "path": "",
-      "label": "Custom tags"
+      "label": "Master tags"
     }
   ],
   "fields": []

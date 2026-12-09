@@ -3,7 +3,11 @@
 import nav from '../config/nav.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { IsModalOpen } from '../kit/modal.js';
 import { KitFrame, KitZoom } from '../kit/kitHost.js';
@@ -62,13 +66,13 @@ function onKeyDown(event)
 
 function buildHead(title)
 {
-    const head = El(kit.tags.div, classes.head);
-    const close = El(kit.tags.button, classes.close, popup.closeGlyph);
-    close.type = kit.tags.button;
+    const head = El(DomTag.Div, classes.head);
+    const close = El(DomTag.Button, classes.close, popup.closeGlyph);
+    close.type = DomTag.Button;
     close.title = closeWords();
     close.setAttribute(kit.menu.ariaLabelAttribute, closeWords());
     close.addEventListener(DomEvent.Click, CloseNavPopup);
-    head.append(El(kit.tags.span, classes.title, title), close);
+    head.append(El(DomTag.Span, classes.title, title), close);
     return head;
 }
 
@@ -104,12 +108,12 @@ export function OpenNavPopup({
 })
 {
     CloseNavPopup();
-    const node = El(kit.tags.div, classes.popup);
+    const node = El(DomTag.Div, classes.popup);
     node.id = popup.id;
     node.setAttribute(kit.menu.roleAttribute, popup.role);
     node.setAttribute(kit.menu.ariaLabelAttribute, title);
     node.style.width = Pixels(popup.widthPx);
-    const bodyBox = El(kit.tags.div, classes.body);
+    const bodyBox = El(DomTag.Div, classes.body);
     bodyBox.append(body);
     node.append(buildHead(title), bodyBox);
     if (foot)

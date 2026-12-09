@@ -1,6 +1,8 @@
 // The card tiles of the Cards gallery: their caption, rank shift marks and in-place update.
 // Split from cardGallery.js with no change in behaviour.
 import {
+    DomEvent,
+    DomTag,
     KeyName,
 } from './kit/dom.js';
 import {
@@ -29,7 +31,6 @@ import {
 } from './cardGallery.js';
 import { Capitalise, EscapeHtml } from './studioCore.js';
 import { DecorateTile } from './kit/tileActions.js';
-import { DomEvent } from './kit/dom.js';
 import { GalleryClassName } from './galleryClasses.js';
 import { GalleryKind } from '../workingContext.js';
 import {
@@ -71,8 +72,6 @@ const TileClass = Object.freeze({
     stage: 'studio-card-stage',
     meta: 'studio-card-meta',
 });
-
-const TILE_TAG = 'div';
 
 export const CARD_TILE_KIND = toolbarConfig.tileKinds.card;
 
@@ -238,7 +237,7 @@ function cardTileClassName(def)
 
 function cardStage(def, sc)
 {
-    const stage = document.createElement(TILE_TAG);
+    const stage = document.createElement(DomTag.Div);
     stage.className = TileClass.stage;
     RenderCardWithLayers(
         def,

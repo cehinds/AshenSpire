@@ -2,6 +2,7 @@
 // Earlier marked runs keep the original odd-level recipe.
 import { balance } from '../content/balance.js';
 import { gameModule } from './gameProfile.js';
+import { KnownAttributeIds } from './attributeCatalog.js';
 
 const classLevelBonuses = balance.classLevelBonus;
 
@@ -25,9 +26,10 @@ export function ValidLevelRewardRules(rules) {
   const positive = value => Number.isInteger(value) && value > 0;
   const cadence = rule => rule && Number.isInteger(rule.firstLevel) && rule.firstLevel >= 2 && positive(rule.every) && positive(rule.amount);
   const attributes = rules?.classPrimaryAttribute;
+  const validAttrs = KnownAttributeIds();
   const validMap = attributes && !Array.isArray(attributes) && typeof attributes === 'object'
     && Object.entries(attributes).every(([id, attribute]) => (
-      id && ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'].includes(attribute)
+      id && validAttrs.includes(attribute)
     ));
   return rules?.version === 1 && validMap && cadence(rules.classPrimary) && cadence(rules.freeAttribute)
     && Number.isInteger(rules.cardRankUpsPerLevel) && rules.cardRankUpsPerLevel >= 0;

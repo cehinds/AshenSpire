@@ -33,6 +33,7 @@ import { isPoolDeckMode } from '../model/cardRemoval.js';
 import { staminaAtCombatStart, staminaDeficitAtCombatStart, manaAtCombatEnd, manaDeficitAtCombatEnd } from '../framework/resources.js';
 import { settleFightConsumables, tickCompanions } from '../model/consumables.js';
 import { resolveEnemyLevel } from '../model/levels.js';
+import { levelsConfig } from '../content/generated/levelsConfig.js';
 import { stampSkillBonuses } from '../model/skills.js';
 import { openKnowledgeEncounter } from '../model/enemyKnowledgeRun.js';
 import { emptyEnemyKnowledge, mergeEnemyKnowledge } from '../model/enemyKnowledgeProfile.js';
@@ -40,6 +41,7 @@ import { limitEnemyIds } from '../model/combatLimits.js';
 import { reconcileCombatKnowledge } from './enemyKnowledge.js';
 import { RestoreLiveStats } from './liveStats.js';
 import { effectiveAshenBlightAttributes } from '../model/ashenBlight.js';
+import { ResolveRuntimeProgressionScale } from '../model/enemyCR.js';
 
 // Owner, 2026-11-20 (characters.enemyLevelScaling, SPEC §17): a Core enemy's level and floor step for this fight from the
 // run's act, its floor within the act and the enemy's tier. null when the profile has no table (an older snapshot) or no row.
@@ -165,6 +167,37 @@ export function createRunCombat({
   const knowledgeRun = run.enemyKnowledgeState ? { ...run, enemyKnowledgeState: structuredClone(run.enemyKnowledgeState) } : null;
   if (knowledgeRun) openKnowledgeEncounter(knowledgeRun, run.mapNodeId || 'combat', encounter?.id || enemyIds.join(','), enemyIds, enemyKnowledgeProfile);
   const configuredRatings = configuredCombat(run) ? gameProfileRatingReceipt(registries, run) : null;
+  const enemiesMap = new Map((registries?.enemies?.all?.() || []).map(def => [def.id, def]));
+  const syntheticEncounter = encounter || { id: enemyIds.join(','), enemies: enemyIds, pool: 'normal' };
+  const progScale = ResolveRuntimeProgressionScale(
+    registries?.balance?.levels,
+    syntheticEncounter,
+    enemiesMap,
+    {
+      act: Number.isSafeInteger(run.actNumber) && run.actNumber > 0 ? run.actNumber : 1,
+      floor: Number.isSafeInteger(run.floor) && run.floor > 0 ? run.floor : 1,
+      pool: syntheticEncounter.pool || 'normal',
+    },
+  );
+  const effectiveEnemyIds = Array.isArray(progScale.enemies)
+    && progScale.enemies.length > levelsConfig.zero
+    ? progScale.enemies
+    : enemyIds;
+  const baseLevels = enemyLevelsForFight(
+    registries,
+    run,
+    effectiveEnemyIds,
+    encounter,
+  );
+  const resolvedLevels = baseLevels.map(
+    levelValue => (
+      progScale.levelOverride !== null
+        ? progScale.levelOverride
+        : levelValue
+    ),
+  );
+  const effectiveHpMult = hpMult * progScale.hpMult;
+  const effectiveDamageMult = enemyDamageMult * progScale.damageMult;
   const combat = createCombat({
     ...(knowledgeRun ? { knowledge: { rules: run.enemyKnowledgeRules, encounter: knowledgeRun.enemyKnowledgeState.currentEncounter,
       bankable: knowledgeRun.enemyKnowledgeState.bankable, profiles: { player: mergeEnemyKnowledge(knowledgeRun.enemyKnowledgeState.pending, enemyKnowledgeProfile) } } } : {}),
@@ -174,7 +207,12 @@ export function createRunCombat({
     reactionRulesVersion: run.reactionRulesVersion || null,
     reactionRules: run.reactionRules,
     combatExpansionRules: run.combatExpansionRules,
-    combatKey: `${run.seed}/${run.actNumber}/${run.floor}/${run.mapNodeId || enemyIds.join(',')}`,
+    combatKey: [
+      run.seed,
+      run.actNumber,
+      run.floor,
+      run.mapNodeId || effectiveEnemyIds.join(','),
+    ].join('/'),
     // ONE ROW FORMAT, READ FROM THE RUN (ruleset 7). The rating rows and the
     // three hand rows are this run's own — its snapshot's (its class's opening
     // hand among them), or for a run born before ruleset 7 the retired homes it
@@ -192,12 +230,12 @@ export function createRunCombat({
         itemProps: { ...ItemPropertySummary(run), ...GearItemProps(GearSummary(registries, run.loadout, run.class, run)) }, // W25 step 6 and the 2026-11-18 gear vocabulary: what the gear and relics set for this fight
         baseEvasionBonus: configuredRatings.baseEvasionBonus, basePrecisionBonus: configuredRatings.basePrecisionBonus } : {}),
       ...player },
-    enemyIds,
+    enemyIds: effectiveEnemyIds,
     enemyRows: encounter?.rows || [],
-    enemyLevels: enemyLevelsForFight(registries, run, enemyIds, encounter),
-    enemyLevelSteps: EnemyLevelStepsForFight(run, enemyIds),
-    hpMult,
-    enemyDamageMult,
+    enemyLevels: resolvedLevels,
+    enemyLevelSteps: EnemyLevelStepsForFight(run, effectiveEnemyIds),
+    hpMult: effectiveHpMult,
+    enemyDamageMult: effectiveDamageMult,
     enemyStatuses,
     beforeFirstIntents,
     afterFirstIntents,

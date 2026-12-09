@@ -1,12 +1,16 @@
 // One dropdown for values: a plain list, or searchable when it is long or typed into.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from './el.js';
 import { LabelTip } from './kitHost.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from './menu.js';
 
-const { picker, tags, textKeys } = kit;
+const { menu, picker, textKeys } = kit;
 const { classes } = picker;
 const DEFAULT_OPTIONS = { searchable: true };
 const FIRST_ROW = 0;
@@ -19,15 +23,95 @@ function choiceMatches(choice, query)
     }
     const label = String(choice.label).toLowerCase();
     const tip = (choice.tip || '').toLowerCase();
-    return label.includes(query) || tip.includes(query);
+    const hint = (choice.hint || '').toLowerCase();
+    const group = (choice.group || '').toLowerCase();
+    const value = String(choice.value ?? '').toLowerCase();
+    return label.includes(query)
+        || tip.includes(query)
+        || hint.includes(query)
+        || group.includes(query)
+        || value.includes(query);
 }
 
-function buildChoiceRow(choice, index, current, pick)
+function buildThumbNode(choice)
 {
-    const currentClass = choice.value === current
-        ? ` ${classes.current}`
-        : '';
-    const row = El(tags.div, classes.item + currentClass);
+    const wrap = El(DomTag.Span, classes.thumbWrap);
+    if (choice.thumbUrl)
+    {
+        const image = El(DomTag.Image, classes.thumb);
+        image.alt = '';
+        image.addEventListener(DomEvent.Error, () =>
+        {
+            image.hidden = true;
+        });
+        image.src = choice.thumbUrl;
+        wrap.append(image);
+    }
+    return wrap;
+}
+
+function buildSwatchNode(swatch)
+{
+    const isNone = swatch === picker.swatchNoneValue;
+    const node = El(
+        DomTag.Span,
+        isNone
+            ? [classes.swatch, classes.swatchNone].join(kit.classSeparator)
+            : classes.swatch,
+    );
+    if (!isNone)
+    {
+        node.style.background = swatch;
+    }
+    return node;
+}
+
+function buildPreviewStage()
+{
+    const stage = El(DomTag.Div, classes.preview);
+    const image = El(DomTag.Image, classes.previewImage);
+    image.alt = '';
+    image.addEventListener(DomEvent.Error, () =>
+    {
+        image.hidden = true;
+    });
+    const meta = El(DomTag.Div, classes.previewMeta);
+    const label = El(DomTag.Div, classes.previewLabel);
+    const id = El(DomTag.Div, classes.previewId);
+    meta.append(label, id);
+    stage.append(image, meta);
+    return {
+        node: stage,
+        update: (choice) =>
+        {
+            if (!choice)
+            {
+                stage.hidden = true;
+                return;
+            }
+            stage.hidden = false;
+            if (choice.thumbUrl)
+            {
+                image.src = choice.thumbUrl;
+                image.hidden = false;
+            }
+            else
+            {
+                image.removeAttribute(picker.srcAttribute);
+                image.hidden = true;
+            }
+            label.textContent = String(choice.label ?? '');
+            id.textContent = String(choice.hint ?? '');
+        },
+    };
+}
+
+function buildChoiceRow(choice, index, current, view)
+{
+    const rowClass = choice.value === current
+        ? [classes.item, classes.current].join(kit.classSeparator)
+        : classes.item;
+    const row = El(DomTag.Div, rowClass);
     const tip = choice.tip || LabelTip(choice.label);
     if (tip)
     {
@@ -40,25 +124,44 @@ function buildChoiceRow(choice, index, current, pick)
         row.draggable = true;
         row.setAttribute(picker.dragAttribute, JSON.stringify(choice.drag));
     }
+    if (view.options.showThumbs || choice.thumbUrl)
+    {
+        row.append(buildThumbNode(choice));
+    }
+    if (choice.swatch)
+    {
+        row.append(buildSwatchNode(choice.swatch));
+    }
     const hint = choice.value === current
         ? picker.checkGlyph
         : choice.hint || '';
-    row.append(El(tags.span, '', String(choice.label)), El(tags.span, classes.hint, hint));
+    row.append(
+        El(DomTag.Span, classes.label, String(choice.label)),
+        El(DomTag.Span, classes.hint, hint),
+    );
+    if (view.preview || view.options.onHover)
+    {
+        row.addEventListener(DomEvent.PointerEnter, () =>
+        {
+            view.preview?.update(choice);
+            view.options.onHover?.(choice);
+        });
+    }
     row.addEventListener(DomEvent.Click, event =>
     {
         event.stopPropagation();
-        pick(choice.value);
+        view.pick(choice.value);
     });
     return row;
 }
 
 function buildTypedRow(typed, pick)
 {
-    const row = El(tags.div, classes.item);
+    const row = El(DomTag.Div, classes.item);
     row.dataset[picker.typedDataKey] = String(typed);
     row.append(
-        El(tags.span, '', StudioText(textKeys.pickerUse, { value: typed })),
-        El(tags.span, classes.hint, ''),
+        El(DomTag.Span, '', StudioText(textKeys.pickerUse, { value: typed })),
+        El(DomTag.Span, classes.hint, ''),
     );
     row.addEventListener(DomEvent.Click, event =>
     {
@@ -70,7 +173,7 @@ function buildTypedRow(typed, pick)
 
 function buildSearch(options)
 {
-    const search = El(tags.input, classes.input);
+    const search = El(DomTag.Input, classes.input);
     search.placeholder = options.placeholder || StudioText(textKeys.pickerSearch);
     search.setAttribute(
         picker.ariaLabelAttribute,
@@ -104,7 +207,7 @@ function isAllowed(range, typed)
 
 function buildRangeRow(range)
 {
-    return El(tags.div, classes.empty, StudioText(textKeys.pickerRange, range));
+    return El(DomTag.Div, classes.empty, StudioText(textKeys.pickerRange, range));
 }
 
 // Adds the typed number as a row (or says what is allowed) and returns the row to make active.
@@ -124,29 +227,76 @@ function addTypedNumber(view, typed, shown)
     return shown.length;
 }
 
+// Adds a custom text row when allowCustom is enabled and the typed value is not already listed.
+function addTypedCustom(view, rawQuery, shown)
+{
+    if (!view.options.allowCustom || !rawQuery)
+    {
+        return null;
+    }
+    const lower = rawQuery.toLowerCase();
+    const exact = shown.findIndex((choice) =>
+        String(choice.value ?? '').toLowerCase() === lower
+        || String(choice.label ?? '').toLowerCase() === lower);
+    if (exact >= FIRST_ROW)
+    {
+        return exact;
+    }
+    view.list.append(buildTypedRow(rawQuery, view.pick));
+    return shown.length;
+}
+
+function appendChoiceRows(list, shown, choices, current, view, grouped)
+{
+    if (!grouped)
+    {
+        for (const choice of shown)
+        {
+            list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view));
+        }
+        return;
+    }
+    let lastGroup = null;
+    for (const choice of shown)
+    {
+        const group = choice.group || '';
+        if (group && group !== lastGroup)
+        {
+            list.append(El(DomTag.Div, menu.classes.head, group));
+            lastGroup = group;
+        }
+        list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view));
+    }
+}
+
 // Redraws the list for the current query and picks the active row.
 function drawList(view)
 {
     const { list, search, choices, current, options } = view;
-    const query = search
-        ? search.value.trim().toLowerCase()
+    const rawQuery = search
+        ? search.value.trim()
         : '';
+    const query = rawQuery.toLowerCase();
     list.replaceChildren();
-    const shown = options.rank
+    const shown = options.rank && query
         ? options.rank(choices, query)
         : choices.filter(choice => choiceMatches(choice, query));
-    for (const choice of shown)
-    {
-        list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view.pick));
-    }
+    const showGroups = Boolean(options.grouped) && !query;
+    appendChoiceRows(list, shown, choices, current, view, showGroups);
     const typed = typedNumberOf(options, query);
+    const customAt = typed === null
+        ? addTypedCustom(view, rawQuery, shown)
+        : null;
     const currentAt = Math.max(FIRST_ROW, shown.findIndex(choice => choice.value === current));
-    view.active = typed === null
-        ? currentAt
-        : addTypedNumber(view, typed, shown);
+    view.active = typed !== null
+        ? addTypedNumber(view, typed, shown)
+        : customAt !== null
+            ? customAt
+            : currentAt;
+    view.shown = shown;
     if (list.children.length === 0)
     {
-        list.append(El(tags.div, classes.empty, StudioText(textKeys.pickerEmpty)));
+        list.append(El(DomTag.Div, classes.empty, StudioText(textKeys.pickerEmpty)));
     }
     highlightRow(view);
 }
@@ -161,6 +311,12 @@ function highlightRow(view)
     const rows = rowsOf(view);
     rows.forEach((node, index) => node.classList.toggle(classes.active, index === view.active));
     rows[view.active]?.scrollIntoView?.(picker.scrollOptions);
+    const activeChoice = view.shown?.[view.active] ?? null;
+    if (view.preview)
+    {
+        view.preview.update(activeChoice);
+    }
+    view.options.onHover?.(activeChoice);
 }
 
 function onPickerKey(view, event)
@@ -195,26 +351,44 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
         return;
     }
     CloseMenu();
-    const menuNode = El(tags.div, classes.menu);
+    const menuNode = El(DomTag.Div, classes.menu);
+    if (settings.showThumbs)
+    {
+        menuNode.classList.add(classes.hasThumbs);
+    }
+    const preview = settings.showThumbs
+        ? buildPreviewStage()
+        : null;
     const view = {
-        list: El(tags.div, classes.list),
+        list: El(DomTag.Div, classes.list),
         search: settings.searchable
             ? buildSearch(settings)
             : null,
+        preview,
         choices,
+        shown: choices,
         current,
         options: settings,
         active: FIRST_ROW,
         pick: value =>
         {
+            settings.onHover?.(null);
             CloseMenu();
             onPick(value);
         },
     };
+    if (settings.onHover)
+    {
+        menuNode.addEventListener(DomEvent.PointerLeave, () => settings.onHover(null));
+    }
     if (view.search)
     {
         menuNode.append(view.search);
         view.search.addEventListener(DomEvent.Input, () => drawList(view));
+    }
+    if (preview)
+    {
+        menuNode.append(preview.node);
     }
     menuNode.append(view.list);
     const keyTarget = view.search || menuNode;

@@ -2,6 +2,7 @@
 // replaces the separate section <select> and entry Search <input> with one live autocomplete field.
 import config from './sectionSearchBox.json' with { type: 'json' };
 import { El } from './dom.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const {
     scores,
@@ -136,12 +137,12 @@ export function FilterSuggestions(sections, entries, rawQuery, { showAllSections
 
 function renderHighlighted(label, query)
 {
-    const span = El('span', { className: classes.itemLabel });
+    const span = El(DomTag.Span, { className: classes.itemLabel });
     for (const part of HighlightParts(label, query))
     {
         if (part.match)
         {
-            span.append(El('mark', { className: classes.mark, text: part.text }));
+            span.append(El(DomTag.Mark, { className: classes.mark, text: part.text }));
         }
         else
         {
@@ -173,13 +174,13 @@ export class SectionSearchBox
         this.items = [];
         this.activeIndex = numbers.none;
 
-        this.icon = El('span', {
+        this.icon = El(DomTag.Span, {
             className: classes.icon,
             text: words.searchGlyph,
             attributes: { [attrs.ariaHidden]: attrs.true },
         });
 
-        this.input = El('input', {
+        this.input = El(DomTag.Input, {
             className: classes.input,
             attributes: {
                 [attrs.type]: attrs.textType,
@@ -200,7 +201,7 @@ export class SectionSearchBox
         });
         this.input.placeholder = words.placeholder;
 
-        this.clearButton = El('button', {
+        this.clearButton = El(DomTag.Button, {
             className: classes.clear,
             text: words.clearGlyph,
             title: words.clearTitle,
@@ -215,7 +216,7 @@ export class SectionSearchBox
         });
         this.clearButton.hidden = true;
 
-        this.caretButton = El('button', {
+        this.caretButton = El(DomTag.Button, {
             className: classes.caret,
             text: words.caretGlyph,
             title: words.caretTitle,
@@ -229,13 +230,13 @@ export class SectionSearchBox
             },
         });
 
-        this.menu = El('div', {
+        this.menu = El(DomTag.Div, {
             className: classes.menu,
             attributes: { [attrs.role]: attrs.listbox },
         });
         this.menu.hidden = true;
 
-        this.element = El('div', { className: classes.root }, [
+        this.element = El(DomTag.Div, { className: classes.root }, [
             this.icon,
             this.input,
             this.clearButton,
@@ -380,7 +381,7 @@ export class SectionSearchBox
             const headText = query
                 ? words.sectionsHead
                 : words.allSectionsHead;
-            nodes.push(El('div', { className: classes.groupHead, text: headText }));
+            nodes.push(El(DomTag.Div, { className: classes.groupHead, text: headText }));
             for (const item of sections)
             {
                 const index = flat.length;
@@ -392,7 +393,7 @@ export class SectionSearchBox
         if (entries.length > numbers.zero)
         {
             const headText = words.entriesHead.replace('{section}', this.CurrentLabel());
-            nodes.push(El('div', { className: classes.groupHead, text: headText }));
+            nodes.push(El(DomTag.Div, { className: classes.groupHead, text: headText }));
             for (const item of entries)
             {
                 const index = flat.length;
@@ -403,7 +404,7 @@ export class SectionSearchBox
 
         if (flat.length === numbers.zero)
         {
-            nodes.push(El('div', { className: classes.empty, text: words.empty }));
+            nodes.push(El(DomTag.Div, { className: classes.empty, text: words.empty }));
         }
 
         this.items = flat;
@@ -439,9 +440,9 @@ export class SectionSearchBox
         const children = [renderHighlighted(item.label, query)];
         if (metaText)
         {
-            children.push(El('span', { className: classes.itemMeta, text: metaText }));
+            children.push(El(DomTag.Span, { className: classes.itemMeta, text: metaText }));
         }
-        return El('button', {
+        return El(DomTag.Button, {
             className,
             attributes: {
                 [attrs.type]: attrs.buttonType,

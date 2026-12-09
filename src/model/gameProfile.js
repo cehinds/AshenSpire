@@ -657,7 +657,17 @@ function wrapCardsForManifest(cardRegistry, manifest)
     return Object.freeze({
         _rawCards: rawRegistry,
         type: rawRegistry.type,
-        size: rawRegistry.size,
+        get size()
+        {
+            return rawRegistry.size;
+        },
+        Replace: (def) =>
+        {
+            rawRegistry.Replace(def);
+            cache.delete(def.id);
+            cachedAll = null;
+            return resolve(def.id).def;
+        },
         has: (id) => rawRegistry.has(id),
         ids: () => rawRegistry.ids(),
         get: (id) => resolve(id).def,

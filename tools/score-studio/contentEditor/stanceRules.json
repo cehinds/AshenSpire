@@ -1,6 +1,7 @@
 {
-  "$note": "The Stance rules section of Game rules, read by stanceRulesSection.js and stanceRulesModel.js. files: the bundle that holds the stance settings, the module defaults the list falls back to, and the file that holds each stance's bonus numbers. text: every word. classes: every class name.",
+  "$note": "Stance rules section config: file paths, preset metadata, editor tokens, words, and CSS classes.",
   "stylesheet": "stanceRules.css",
+  "eventName": "studio-stances-changed",
   "fieldsFile": "engine/modules/stances/fields.json",
   "files": {
     "defaults": "engine/modules/stances/defaults.json",
@@ -12,11 +13,27 @@
       "stances",
       "settings"
     ],
-    "triangle": "triangle",
+    "rulesBlock": "triangle",
     "list": "stances",
     "bonuses": [
       "stanceBenefits"
     ]
+  },
+  "editor": {
+    "$note": "Tokens shared by the stance modal's effect and tag pickers.",
+    "removeMark": "×",
+    "effectPrefix": "effect:",
+    "statusPrefix": "status:",
+    "applyStatusOp": "applyStatus",
+    "removeStatusOp": "removeStatus",
+    "statusCountField": "stacks",
+    "countFields": [
+      "count",
+      "bands",
+      "amount"
+    ],
+    "defaultCount": 1,
+    "numberStep": "1"
   },
   "template": {
     "storage": "ashenspire:stanceTemplates:v1",
@@ -29,14 +46,55 @@
     "neutral": false,
     "beats": [],
     "relatedTags": [],
-    "effects": []
+    "effects": [],
+    "triggers": []
+  },
+  "newTagEntry": {
+    "kind": "tag",
+    "enabled": true,
+    "idPrefix": "tag",
+    "maneuver": "",
+    "relatedTags": [],
+    "effects": [],
+    "triggers": []
+  },
+  "preset": {
+    "storageKey": "presets",
+    "activeKey": "activePreset",
+    "fallbackSlug": "ruleset",
+    "defaultRuleset": "triangle",
+    "duplicateStartIndex": 2,
+    "builtInPrefix": "builtin:",
+    "builtIns": [
+      {
+        "id": "triangle",
+        "label": "Built-in: Custom stances (default)"
+      },
+      {
+        "id": "maneuvers",
+        "label": "Built-in: 6 maneuvers (legacy)"
+      }
+    ]
   },
   "text": {
     "title": "Stance rules",
+    "presetsLabel": "Saved rulesets",
+    "presetCustomPlaceholder": "Choose or save a ruleset…",
+    "savePreset": "Save ruleset…",
+    "deletePreset": "Delete ruleset",
+    "presetTitle": "Save stance ruleset",
+    "presetName": "Ruleset name",
+    "presetNamePlaceholder": "My custom stance rules",
+    "presetSave": "Save ruleset",
+    "presetDefaultName": "Custom ruleset {count}",
+    "presetDeleteTitle": "Delete stance ruleset",
+    "presetDeleteBody": "Delete saved ruleset \"{name}\"? The current active settings stay unchanged.",
+    "presetNeedName": "Enter a name for the ruleset.",
     "selectAll": "Select all",
     "selectNone": "Select none",
     "selected": "{count} selected",
-    "add": "Add stance",
+    "add": "+ Add stance",
+    "addTag": "+ Add tag",
     "delete": "Delete",
     "duplicate": "Duplicate",
     "saveTemplate": "Save to template",
@@ -44,13 +102,19 @@
     "template": "Add from template",
     "templatePlaceholder": "Templates",
     "remove": "Remove",
+    "editGlyph": "✎",
     "enabledTip": "In the game. Untick to keep it listed but out of play.",
     "selectTip": "Select",
     "editTip": "Edit {name}",
     "kindStance": "Stance",
     "kindTag": "Tag",
+    "rowEffects": "{count} fx",
+    "rowTriggers": "{count} trig",
+    "rowMetaSeparator": " · ",
     "copyWord": "copy",
     "newName": "New stance",
+    "newTagName": "New tag",
+    "newModalTitle": "New stance / tag",
     "deleteTitle": "Delete stances",
     "deleteBody": "Delete {names}? The game stops playing them once you save.",
     "deleteConfirm": "Delete",
@@ -65,7 +129,30 @@
     "templateName": "Template name",
     "templateSave": "Save template",
     "bonusesTitle": "Bonus numbers",
-    "bonusesNone": "No bonus row. Set a bonus row to edit its numbers.",
+    "bonusesNone": "No bonus row. Pick a bonus row above to edit its numbers.",
+    "bonusNone": "(none)",
+    "searchBonusRow": "Search bonus rows…",
+    "bonusRowTip": "Pick a stanceBenefits bonus row",
+    "addTagLabel": "+ Add tag",
+    "addTagTip": "Search and add a related tag",
+    "searchTag": "Search tags…",
+    "customTagPlaceholder": "Or type custom tag (e.g. maneuver:parry) + Enter",
+    "relatedTagsEmpty": "No related tags yet.",
+    "addEffectLabel": "+ Add effect",
+    "addEffectTip": "Search combat effects and statuses",
+    "searchEffect": "Search effects or statuses…",
+    "effectsEmpty": "No combat effects yet.",
+    "effectTargetTip": "Pick effect target",
+    "searchTarget": "Search targets…",
+    "effectStatusTip": "Pick status",
+    "searchStatus": "Search statuses…",
+    "effectAmountTip": "Amount",
+    "legacyNoteLabel": "Note",
+    "triggersTitle": "Triggers (active while holding this stance or tag)",
+    "maneuverHint": "Keyword / maneuver id that links cards to this tag",
+    "errorEmptyId": "Enter an id (lowercase letter followed by letters or digits).",
+    "errorBadId": "Id \"{id}\" must start with a lowercase letter and use only letters and digits.",
+    "errorDuplicateId": "Another stance or tag already uses the id \"{id}\".",
     "problems": {
       "noneEnabled": "Turn on at least one stance.",
       "duplicateId": "Two entries share the id {id}.",
@@ -80,6 +167,8 @@
   "classes": {
     "root": "sr-root",
     "toolbar": "sr-toolbar",
+    "presetBar": "sr-bar sr-preset-bar",
+    "presetLabel": "sr-preset-label",
     "bar": "sr-bar",
     "barSelected": "sr-bar sr-bar-selected",
     "list": "sr-list",
@@ -91,8 +180,11 @@
     "control": "ce-control",
     "select": "ce-control sr-select",
     "toggle": "studio-toggle",
+    "edit": "sr-edit",
     "remove": "sr-remove",
     "button": "s-btn s-btn-sm",
+    "primaryButton": "s-btn s-btn-sm s-btn-primary",
+    "pickerButton": "s-btn s-btn-sm sr-picker-btn",
     "summary": "sr-summary",
     "problem": "sr-problem",
     "dialog": "sr-dialog",
@@ -100,6 +192,18 @@
     "dialogActions": "sr-dialog-actions",
     "field": "sr-field",
     "fieldLabel": "sr-field-label",
-    "radioGroup": "sr-radio-group"
+    "radioGroup": "sr-radio-group",
+    "sectionTitle": "ct-section-title",
+    "chips": "ct-chips",
+    "chip": "ct-chip",
+    "chipRemove": "ct-chip-remove",
+    "empty": "ct-empty",
+    "addRow": "ct-add-row",
+    "effectsList": "ct-effects",
+    "effectRow": "ct-effect-row sr-effect-row",
+    "effectAmount": "ce-control ct-effect-amount",
+    "triggersList": "ct-triggers rows",
+    "bonusesHost": "sr-bonuses-host",
+    "kindHost": "sr-kind-host"
   }
 }

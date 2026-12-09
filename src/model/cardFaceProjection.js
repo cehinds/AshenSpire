@@ -5,6 +5,8 @@ import { effectiveD20Percent } from './d20Chance.js';
 import { SplitAfter } from './splitAfter.js';
 
 export const FACE_EFFECT_LINES = 3;
+const COST_CLAUSE_KIND = 'cost';
+const EFFECT_CLAUSE_KIND = 'effect';
 // Owner, 2026-10-31: one to three lines, at most five words per line. A line
 // that cannot be said in five words stays whole in Information.
 export const FACE_EFFECT_CLAUSES = 3;
@@ -145,10 +147,10 @@ function authoredClauses(html) {
   const sentences = SplitAfter(html, /[.!?]\s+(?=[A-Z(])/), out = [];
   for (const sentence of sentences) {
     const previous = out.length ? plain(out[out.length - 1]).trim() : '';
-    if (out.length && (/^(?:\(|It |This |That |In expanded combat,|Once per turn\b|Once per combat\b)/.test(sentence) || SELECTION_PROMPT.test(previous))) out[out.length - 1] += ' ' + sentence;
+    if (out.length && (/^(?:\(|It |This |That |In expanded combat,|Once per turn\b|Once per combat\b|Up to \d+ times? per (?:turn|combat)\b)/.test(sentence) || SELECTION_PROMPT.test(previous))) out[out.length - 1] += ' ' + sentence;
     else out.push(sentence);
   }
-  return out.map(html => ({ kind: 'effect', html: shorten(html) }));
+  return out.map(html => ({ kind: EFFECT_CLAUSE_KIND, html: shorten(html) }));
 }
 
 // Attach probability to its own status amount ("Weak 2 (50% chance)"). Null when a chance-based status is named but its
@@ -271,12 +273,29 @@ function computedFaceProjection(def, { lines, authoredHtml, registries, effects,
   // A payment cannot disappear while its payoff remains. Include authored
   // Ashen Blight payments too: those costs are intentionally outside effects.
   const authored = authoredClauses(authoredHtml);
-  const payments = candidates.filter(line => line.kind === 'cost' || /^(?:Pay|Offer) /.test(plain(line.html)));
+  const payments = candidates.filter(line => line.kind === COST_CLAUSE_KIND || /^(?:Pay|Offer) /.test(plain(line.html)));
   if (def.ashenBlightCost) for (const line of authored.filter(line => /^Pay .*Ashen Blight/.test(plain(line.html)))) {
-    if (!payments.some(payment => payment.html === line.html)) payments.push({ ...line, kind: 'cost' });
+    if (!payments.some(payment => payment.html === line.html)) payments.push({ ...line, kind: COST_CLAUSE_KIND });
   }
   candidates = [...payments, ...candidates.filter(line => !payments.some(payment => payment.html === line.html))];
   const fitted = candidates.map(line => ({ line, parts: clausesOf(line, { words: WORDS, split: !!lines || /^(?:One play|Exhaust|Ethereal)/.test(plain(line.html)) }) }));
+  if (!lines && def.triggers?.length) {
+    const triggerClauses = fitted
+      .filter(entry => plain(entry.line.html).length > 0)
+      .map(entry => ({
+        kind: payments.includes(entry.line) || COST_RE.test(plain(entry.line.html))
+          ? COST_CLAUSE_KIND
+          : EFFECT_CLAUSE_KIND,
+        html: entry.line.html,
+        ...(payments.includes(entry.line) || COST_RE.test(plain(entry.line.html)) ? { downside: true } : {}),
+      }));
+    return {
+      clauses: triggerClauses,
+      hiddenDownsides: [],
+      maxLines: Math.min(FACE_EFFECT_LINES + FACE_EFFECT_LINES, Math.max(FACE_EFFECT_LINES, triggerClauses.length)),
+      omitted: false,
+    };
+  }
   // Every downside (a payment, "take N damage", Exhaust, Ethereal, "cannot", ...) is reserved a place first and is never
   // dropped for another line. If the downsides alone cannot be said in three short clauses the face is the Inspect cue,
   // never a free-looking payoff.

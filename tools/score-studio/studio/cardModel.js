@@ -89,6 +89,12 @@ const ACT_TIER_PREFIX = modelConfig.actTierPrefix;
 const actText = TextGroup(modelConfig.actTextGroup);
 const refContexts = new Map();
 
+/** Clears cached reference runs so live Game rules edits reach card faces and scoring. */
+export function ResetRefContexts()
+{
+    refContexts.clear();
+}
+
 function tagsOf(def)
 {
     return def.tags || [];

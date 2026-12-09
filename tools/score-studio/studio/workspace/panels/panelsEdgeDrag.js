@@ -11,16 +11,15 @@ import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
 import { ReorderEdgeTab } from './panelsModelDocks.js';
 import { Zones } from './panelsShared.js';
 import { MutatePanels } from './panelsStore.js';
+import { DomTag, DomEvent } from '../../kit/dom.js';
 
 const {
     classes,
     selectors,
-    events,
     edgeDrag,
     primaryButton,
 } = dragConfig;
 const HALF = 0.5;
-const TAG_DIV = 'div';
 const REFUSED_TEXT_KEY = 'workspacePanels.interaction.edgeReorderRefused';
 
 /** True when the pointer is further than the slack outside the strip's box. */
@@ -103,7 +102,7 @@ function startEvent(target, x, y)
 
 function endDrag(drag, tab, onMove)
 {
-    document.removeEventListener(events.pointerMove, onMove);
+    document.removeEventListener(DomEvent.PointerMove, onMove);
     drag.line?.remove();
     drag.line = null;
     tab.classList.remove(classes.dragging);
@@ -111,7 +110,7 @@ function endDrag(drag, tab, onMove)
 
 function beginLine(tab)
 {
-    const line = El(TAG_DIV, classes.edgeDropLine);
+    const line = El(DomTag.Div, classes.edgeDropLine);
     document.body.append(line);
     tab.classList.add(classes.dragging);
     SetTabDragging(true);
@@ -198,13 +197,13 @@ function startEdgeTabDrag(zone, id, event)
             dropOnSlot(id, drag.slot);
         }
     };
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp, { once: true });
+    document.addEventListener(DomEvent.PointerMove, onMove);
+    document.addEventListener(DomEvent.PointerUp, onUp, { once: true });
 }
 
 function drawEdgeTab(tabElement, paneId, zone)
 {
-    tabElement.addEventListener(events.pointerDown, (event) =>
+    tabElement.addEventListener(DomEvent.PointerDown, (event) =>
     {
         startEdgeTabDrag(zone, paneId, event);
     });

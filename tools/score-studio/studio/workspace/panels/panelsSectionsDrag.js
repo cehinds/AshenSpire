@@ -13,8 +13,9 @@ import { ZERO } from './panelsShared.js';
 import { StartTearOffDrag } from './panelsSectionsTearOff.js';
 import { CanTearOff } from './panelsSectionsModel.js';
 import { GetPanels } from './panelsStore.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 
-const { selectors, attributes, classes, events, flag, tearOff } = sections;
+const { selectors, attributes, classes, flag, tearOff } = sections;
 
 function pointerOutside(node, pointer)
 {
@@ -45,7 +46,7 @@ function tearOffByDrag(drag, label, paneId, start)
 
 function showLine(drag, label)
 {
-    drag.line = El(sections.tags.div, classes.dropLine);
+    drag.line = El(DomTag.Div, classes.dropLine);
     document.body.append(drag.line);
     label.classList.add(classes.dragging);
 }
@@ -61,7 +62,7 @@ function onMove(drag, context, pointer)
     const mayTearOff = CanTearOff(GetPanels(), paneId) && paneNode;
     if (mayTearOff && pointerOutside(paneNode, pointer))
     {
-        document.removeEventListener(events.pointerMove, drag.move);
+        document.removeEventListener(DomEvent.PointerMove, drag.move);
         tearOffByDrag(drag, label, paneId, start);
         return;
     }
@@ -77,7 +78,7 @@ function onMove(drag, context, pointer)
 function onDrop(drag, context)
 {
     const { label, parent } = context;
-    document.removeEventListener(events.pointerMove, drag.move);
+    document.removeEventListener(DomEvent.PointerMove, drag.move);
     if (drag.tornOff || !drag.line)
     {
         return;
@@ -106,14 +107,14 @@ function startSectionDrag(label, paneId, event)
         tornOff: false,
     };
     drag.move = (pointer) => onMove(drag, context, pointer);
-    document.addEventListener(events.pointerMove, drag.move);
-    document.addEventListener(events.pointerUp, () => onDrop(drag, context), { once: true });
+    document.addEventListener(DomEvent.PointerMove, drag.move);
+    document.addEventListener(DomEvent.PointerUp, () => onDrop(drag, context), { once: true });
 }
 
 /** Makes a section label draggable; a drag that ended swallows the click that follows it. */
 export function BindSectionDrag(label, paneId)
 {
-    label.addEventListener(events.click, (event) =>
+    label.addEventListener(DomEvent.Click, (event) =>
     {
         if (!label.dataset[attributes.dragged])
         {
@@ -122,7 +123,7 @@ export function BindSectionDrag(label, paneId)
         delete label.dataset[attributes.dragged];
         event.stopImmediatePropagation();
     }, true);
-    label.addEventListener(events.pointerDown, (event) =>
+    label.addEventListener(DomEvent.PointerDown, (event) =>
     {
         const ignored = event.target.closest(selectors.dragIgnore);
         if (event.button !== tearOff.mouseButton || ignored)

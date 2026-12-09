@@ -1,9 +1,14 @@
 // Opens the Game rules view (the Game content sections) over the workspace: where the editor
 // server is not running, the files it edits live in the workspace draft and the open project.
-import { SetActiveCustomTags } from '../../../src/model/customTags.js';
+import { ActiveCustomTags, SetActiveCustomTags } from '../../../src/model/customTags.js';
 import customTagsConfig from '../contentEditor/customTags.json' with { type: 'json' };
 import customTagsSectionConfig
     from '../contentEditor/sections/customTags.json' with { type: 'json' };
+import stanceRulesConfig from '../contentEditor/stanceRules.json' with { type: 'json' };
+import stancesSectionConfig
+    from '../contentEditor/sections/stances.json' with { type: 'json' };
+import { ApplyStudioStanceOverrides } from './studioCore.js';
+import { ResetRefContexts } from './cardModel.js';
 import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
@@ -18,6 +23,10 @@ import {
 const CONTENT_PANEL_ID = 'tab-content';
 const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 const CUSTOM_TAGS_FILE = customTagsSectionConfig.file;
+const STANCES_FILE = stancesSectionConfig.file;
+const STANCES_SETTINGS_PATH = stanceRulesConfig.paths.settings;
+const STANCES_RULES_BLOCK_KEY = stanceRulesConfig.paths.rulesBlock;
+const STANCES_LIST_KEY = stanceRulesConfig.paths.list;
 let customTagsListenerWired = false;
 
 function syncCustomTagsDraft()
@@ -38,6 +47,35 @@ function syncCustomTagsDraft()
     }
 }
 
+function syncStancesDraft()
+{
+    const raw = state.gameContent?.[STANCES_FILE];
+    if (!raw)
+    {
+        ApplyStudioStanceOverrides(null, null);
+        ResetRefContexts();
+        return;
+    }
+    try
+    {
+        const parsed = raw?.trim
+            ? JSON.parse(raw)
+            : raw;
+        const settings = STANCES_SETTINGS_PATH.reduce((node, key) => node?.[key], parsed);
+        const list = settings?.[STANCES_RULES_BLOCK_KEY]?.[STANCES_LIST_KEY];
+        const hasSettings = Boolean(settings) && Object(settings) === settings && !Array.isArray(settings);
+        ApplyStudioStanceOverrides(
+            Array.isArray(list) ? list : null,
+            hasSettings ? settings : null,
+        );
+    }
+    catch
+    {
+        ApplyStudioStanceOverrides(null, null);
+    }
+    ResetRefContexts();
+}
+
 function wireCustomTagsRefresh()
 {
     if (customTagsListenerWired || !globalThis.window?.addEventListener)
@@ -45,11 +83,14 @@ function wireCustomTagsRefresh()
         return;
     }
     customTagsListenerWired = true;
-    window.addEventListener(customTagsConfig.eventName, () =>
+    const onRulesChanged = () =>
     {
+        ResetRefContexts();
         PopulateAddFeatureDropdown();
         SyncAllViews();
-    });
+    };
+    window.addEventListener(customTagsConfig.eventName, onRulesChanged);
+    window.addEventListener(stanceRulesConfig.eventName, onRulesChanged);
 }
 
 const workspaceFiles = Object.freeze({
@@ -62,6 +103,16 @@ const workspaceFiles = Object.freeze({
         if (path === CUSTOM_TAGS_FILE)
         {
             syncCustomTagsDraft();
+        }
+        if (path === STANCES_FILE)
+        {
+            syncStancesDraft();
+        }
+        if (path.endsWith('game.json'))
+        {
+            ResetRefContexts();
+            PopulateAddFeatureDropdown();
+            SyncAllViews();
         }
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
@@ -76,6 +127,16 @@ const workspaceFiles = Object.freeze({
         {
             syncCustomTagsDraft();
         }
+        if (path === STANCES_FILE)
+        {
+            syncStancesDraft();
+        }
+        if (path.endsWith('game.json'))
+        {
+            ResetRefContexts();
+            PopulateAddFeatureDropdown();
+            SyncAllViews();
+        }
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });
@@ -89,10 +150,22 @@ const layout = Object.freeze({
     },
 });
 
+/** Returns a clone of the active custom-tags document (draft when set, else shipped). */
+export function CurrentCustomTagsConfig()
+{
+    return structuredClone(ActiveCustomTags());
+}
+
 /** Syncs the engine's live custom tags from the workspace draft if drafted, else shipped. */
 export function SyncCustomTagsFromDraft()
 {
     syncCustomTagsDraft();
+}
+
+/** Syncs the Studio's live stance list from the workspace draft if drafted, else shipped. */
+export function SyncStancesFromDraft()
+{
+    syncStancesDraft();
 }
 
 /** Builds the Game rules sections the first time the view is shown. */

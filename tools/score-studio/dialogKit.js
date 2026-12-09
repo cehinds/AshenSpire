@@ -2,21 +2,21 @@
 // Confirmations are modals; each dialog's words live in its own studioText area.
 import kitTable from './dialogKit.json' with { type: 'json' };
 import { InstallDialogFrame } from './studio/workspace/dialogs/dialogFrame.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from './studio/kit/dom.js';
 
 const {
     classes,
-    tags,
-    inputTypes,
     values,
     selectors,
-    events,
-    keys,
 } = kitTable;
 
 export const DialogClasses = Object.freeze({ ...classes });
 export const DialogValues = Object.freeze({ ...values });
-export const DialogTags = Object.freeze({ ...tags });
-export const DialogInputTypes = Object.freeze({ ...inputTypes });
 export const DialogSelectors = Object.freeze({ ...selectors });
 export const DialogNameMaxLength = kitTable.nameMaxLength;
 
@@ -44,7 +44,7 @@ export function RenderButton({
 })
 {
     return Render({
-        tag: tags.button,
+        tag: DomTag.Button,
         value,
         textContent: label,
         className: primary
@@ -57,7 +57,7 @@ export function RenderButton({
 export function RenderActions(buttons)
 {
     return Render({
-        tag: tags.div,
+        tag: DomTag.Div,
         className: classes.actions,
     }, buttons);
 }
@@ -65,7 +65,7 @@ export function RenderActions(buttons)
 export function RenderHeading(label)
 {
     return Render({
-        tag: tags.h3,
+        tag: DomTag.Heading3,
         textContent: label,
     });
 }
@@ -73,7 +73,7 @@ export function RenderHeading(label)
 export function RenderNote(note)
 {
     return Render({
-        tag: tags.p,
+        tag: DomTag.Paragraph,
         className: classes.note,
         textContent: note,
     });
@@ -83,11 +83,11 @@ export function RenderNote(note)
 export function RenderDialog(children)
 {
     const form = Render({
-        tag: tags.form,
+        tag: DomTag.Form,
         method: kitTable.dialogMethod,
     }, children);
     return Render({
-        tag: tags.dialog,
+        tag: DomTag.Dialog,
         className: classes.dialog,
     }, [form]);
 }
@@ -101,8 +101,8 @@ export function RenderNameField({
 })
 {
     const input = Render({
-        tag: tags.input,
-        type: inputTypes.text,
+        tag: DomTag.Input,
+        type: InputType.text,
         name,
         required: true,
         maxLength: kitTable.nameMaxLength,
@@ -111,11 +111,11 @@ export function RenderNameField({
         value,
     });
     const caption = Render({
-        tag: tags.span,
+        tag: DomTag.Span,
         textContent: label,
     });
     return Render({
-        tag: tags.label,
+        tag: DomTag.Label,
         className: classes.field,
     }, [
         caption,
@@ -131,25 +131,25 @@ export function RenderSearchField({
 })
 {
     const input = Render({
-        tag: tags.input,
-        type: inputTypes.search,
+        tag: DomTag.Input,
+        type: InputType.search,
         placeholder,
         autocomplete: kitTable.autocomplete,
     });
-    input.addEventListener(events.input, () => onInput(input.value));
-    input.addEventListener(events.keydown, (event) =>
+    input.addEventListener(DomEvent.Input, () => onInput(input.value));
+    input.addEventListener(DomEvent.KeyDown, (event) =>
     {
-        if (event.key === keys.enter)
+        if (event.key === KeyName.Enter)
         {
             event.preventDefault();
         }
     });
     const caption = Render({
-        tag: tags.span,
+        tag: DomTag.Span,
         textContent: label,
     });
     return Render({
-        tag: tags.label,
+        tag: DomTag.Label,
         className: classes.field,
     }, [
         caption,
@@ -166,11 +166,11 @@ export function RenderSelectField({
 })
 {
     const select = Render({
-        tag: tags.select,
+        tag: DomTag.Select,
         name,
         className: classes.select,
     }, options.map((option) => Render({
-        tag: tags.option,
+        tag: DomTag.Option,
         value: option.value,
         textContent: option.label,
     })));
@@ -179,11 +179,11 @@ export function RenderSelectField({
         select.value = value;
     }
     const caption = Render({
-        tag: tags.span,
+        tag: DomTag.Span,
         textContent: label,
     });
     return Render({
-        tag: tags.label,
+        tag: DomTag.Label,
         className: classes.field,
     }, [
         caption,
@@ -201,19 +201,19 @@ export function RenderRadioChoice({
 })
 {
     const radio = Render({
-        tag: tags.input,
-        type: inputTypes.radio,
+        tag: DomTag.Input,
+        type: InputType.radio,
         name,
         value,
         checked,
         disabled: Boolean(disabledReason),
     });
     const words = Render({
-        tag: tags.span,
+        tag: DomTag.Span,
         textContent: label,
     });
     const choice = Render({
-        tag: tags.label,
+        tag: DomTag.Label,
         className: classes.choice,
     }, [
         radio,
@@ -230,7 +230,7 @@ export function ShowDialog(dialog)
     document.body.append(dialog);
     return new Promise((resolveDialog) =>
     {
-        dialog.addEventListener(events.close, () =>
+        dialog.addEventListener(DomEvent.Close, () =>
         {
             const formData = new FormData(dialog.querySelector(selectors.dialogForm));
             const { returnValue } = dialog;
@@ -247,7 +247,5 @@ export function ShowDialog(dialog)
 /** Closes the dialog that holds the control. */
 export function CloseDialogOf(control)
 {
-    control.closest(tags.dialog)?.close();
+    control.closest(DomTag.Dialog)?.close();
 }
-
-export const DialogEvents = Object.freeze({ ...events });

@@ -38,6 +38,7 @@ function triggerRule(trigger)
         on: trigger.on,
         cond: Boolean(trigger.if),
         once: Boolean(trigger.once),
+        perCombat: trigger.limitPerCombat || (trigger.once ? 1 : 0),
         perTurn: trigger.limitPerTurn || 0,
         everyNth: everyNthOf(trigger.if),
         do: trigger.do,

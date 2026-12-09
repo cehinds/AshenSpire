@@ -7,7 +7,8 @@
   "previewLevel": "inspect",
   "ids": {
     "effectOptions": "rebal-effect-options",
-    "statusOptions": "rebal-status-effect-options"
+    "statusOptions": "rebal-status-effect-options",
+    "stanceOptions": "rebal-stance-options"
   },
   "statusKind": "status",
   "statusTextGroup": "rebalance.statusChoices",

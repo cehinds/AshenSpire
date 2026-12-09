@@ -8,11 +8,10 @@
   ],
   "stats": {
     "attributePriority": [
-      "strength",
-      "dexterity",
+      "might",
+      "agility",
       "constitution",
-      "wisdom",
-      "intelligence"
+      "mind"
     ],
     "levelProfile": {
       "min": 4,

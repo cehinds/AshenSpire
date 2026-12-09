@@ -23,6 +23,11 @@ import {
     IconMarkup,
 } from '../../../src/ui/components/cardIconGlyphs.js';
 import { StudioText } from '../studioText.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const { classes } = viewTable;
 const keys = viewTable.iconOverrideKeys;
@@ -49,13 +54,13 @@ function overrideValue(working, iconId, key)
 
 function textField(context, iconId, key, textKey)
 {
-    const input = Make('input', classes.iconField, {
-        type: 'text',
+    const input = Make(DomTag.Input, classes.iconField, {
+        type: InputType.text,
         value: overrideValue(context.Working(), iconId, key) ?? '',
         placeholder: StudioText(`cardIcons.icons.${textKey}`),
         title: StudioText(`cardIcons.icons.${textKey}Tip`),
     });
-    input.addEventListener('input', () =>
+    input.addEventListener(DomEvent.Input, () =>
     {
         context.Edit(settings => SetIconOverride(settings, iconId, key, input.value), QUIET);
     });
@@ -65,13 +70,13 @@ function textField(context, iconId, key, textKey)
 function colorField(context, iconId, key, textKey)
 {
     const current = overrideValue(context.Working(), iconId, key);
-    const input = Make('input', classes.iconField, {
-        type: 'color',
+    const input = Make(DomTag.Input, classes.iconField, {
+        type: InputType.color,
         value: current || context.Working().baseColor,
         title: StudioText(`cardIcons.icons.${textKey}Tip`),
     });
     input.dataset.overridden = String(Boolean(current));
-    input.addEventListener('input', () =>
+    input.addEventListener(DomEvent.Input, () =>
     {
         context.Edit(settings => SetIconOverride(settings, iconId, key, input.value), QUIET);
     });
@@ -80,12 +85,12 @@ function colorField(context, iconId, key, textKey)
 
 function clearButton(context, iconId, overrideKeys)
 {
-    const button = Make('button', classes.chipRemove, {
-        type: 'button',
+    const button = Make(DomTag.Button, classes.chipRemove, {
+        type: InputType.button,
         textContent: REMOVE_MARK,
         title: StudioText('cardIcons.icons.clearTip'),
     });
-    button.addEventListener('click', () =>
+    button.addEventListener(DomEvent.Click, () =>
     {
         context.Edit(settings =>
         {
@@ -98,8 +103,8 @@ function clearButton(context, iconId, overrideKeys)
 function widthField(context, iconId)
 {
     const value = overrideValue(context.Working(), iconId, keys.outlineWidth);
-    const input = Make('input', classes.iconField, {
-        type: 'number',
+    const input = Make(DomTag.Input, classes.iconField, {
+        type: InputType.number,
         min: 0,
         max: 6,
         step: 0.5,
@@ -107,7 +112,7 @@ function widthField(context, iconId)
         placeholder: StudioText('cardIcons.icons.outlineWidth'),
         title: StudioText('cardIcons.icons.outlineWidthTip'),
     });
-    input.addEventListener('input', () =>
+    input.addEventListener(DomEvent.Input, () =>
     {
         const next = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : '';
         context.Edit(
@@ -120,22 +125,22 @@ function widthField(context, iconId)
 
 function glyphSelect(context, iconId)
 {
-    const select = Make('select', classes.iconField, {
+    const select = Make(DomTag.Select, classes.iconField, {
         title: StudioText('cardIcons.icons.glyphTip'),
     });
-    select.append(Make('option', '', {
+    select.append(Make(DomTag.Option, '', {
         value: '',
         textContent: StudioText('cardIcons.icons.glyphSame'),
     }));
     for (const builtIn of BuiltInIcons())
     {
-        select.append(Make('option', '', {
+        select.append(Make(DomTag.Option, '', {
             value: builtIn,
             textContent: builtIn,
         }));
     }
     select.value = overrideValue(context.Working(), iconId, keys.glyph) ?? '';
-    select.addEventListener('change', () =>
+    select.addEventListener(DomEvent.Change, () =>
     {
         context.Edit(settings => SetIconOverride(settings, iconId, keys.glyph, select.value));
     });
@@ -144,12 +149,12 @@ function glyphSelect(context, iconId)
 
 function hideBox(context, iconId)
 {
-    const box = Make('input', classes.iconField, {
-        type: 'checkbox',
+    const box = Make(DomTag.Input, classes.iconField, {
+        type: InputType.checkbox,
         checked: context.Working().hide.icons.includes(iconId),
         title: StudioText('cardIcons.icons.hideTip'),
     });
-    box.addEventListener('change', () =>
+    box.addEventListener(DomEvent.Change, () =>
     {
         context.Edit(settings => SetIconHidden(settings, iconId, box.checked));
     });
@@ -158,14 +163,14 @@ function hideBox(context, iconId)
 
 function assignedChip(context, iconId, tag)
 {
-    const chip = Make('span', classes.chip, { textContent: tag });
+    const chip = Make(DomTag.Span, classes.chip, { textContent: tag });
     chip.dataset.tag = tag;
-    const remove = Make('button', classes.chipRemove, {
-        type: 'button',
+    const remove = Make(DomTag.Button, classes.chipRemove, {
+        type: InputType.button,
         textContent: REMOVE_MARK,
         title: StudioText('cardIcons.groups.removeTip', { pattern: tag }),
     });
-    remove.addEventListener('click', () =>
+    remove.addEventListener(DomEvent.Click, () =>
     {
         context.Edit(settings =>
         {
@@ -180,21 +185,21 @@ function assignedChip(context, iconId, tag)
 function defaultChips(iconId)
 {
     const tags = TagsByBuiltInIcon().get(iconId) || [];
-    const shown = tags.slice(0, DEFAULT_CHIP_LIMIT).map(tag => Make('span', classes.chip, {
+    const shown = tags.slice(0, DEFAULT_CHIP_LIMIT).map(tag => Make(DomTag.Span, classes.chip, {
         textContent: tag.id,
         title: tag.label,
     }));
     const hidden = tags.length - shown.length;
     if (hidden > 0)
     {
-        shown.push(Make('span', classes.chip, { textContent: `${MORE_MARK}${hidden}` }));
+        shown.push(Make(DomTag.Span, classes.chip, { textContent: `${MORE_MARK}${hidden}` }));
     }
     return shown;
 }
 
 function tagsCell(context, iconId)
 {
-    const cell = Make('div', classes.chips, { title: StudioText('cardIcons.icons.tagsTip') });
+    const cell = Make(DomTag.Div, classes.chips, { title: StudioText('cardIcons.icons.tagsTip') });
     for (const tag of AssignedTags(context.Working(), iconId))
     {
         cell.append(assignedChip(context, iconId, tag));
@@ -216,10 +221,10 @@ function iconRow(context, iconId)
 {
     const working = context.Working();
     const drawn = overrideValue(working, iconId, keys.glyph) || iconId;
-    const row = Make('div', classes.icon);
+    const row = Make(DomTag.Div, classes.icon);
     row.dataset[viewTable.data.iconId] = iconId;
     row.classList.toggle(classes.iconHidden, working.hide.icons.includes(iconId));
-    const name = Make('span', classes.iconName, {
+    const name = Make(DomTag.Span, classes.iconName, {
         textContent: iconId,
         title: iconId,
     });
@@ -253,7 +258,7 @@ export function RenderIcons(context)
     }
     if (ids.length > viewTable.iconListLimit)
     {
-        section.append(Make('p', classes.status, {
+        section.append(Make(DomTag.Paragraph, classes.status, {
             textContent: StudioText('cardIcons.icons.listNote', {
                 shown: viewTable.iconListLimit,
                 total: ids.length,

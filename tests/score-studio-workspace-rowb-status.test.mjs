@@ -108,6 +108,32 @@ test('the More group narrows by rank and by a moved rank', () =>
     assert.ok(!moved.includes('Comet Lance'));
 });
 
+test('sorting and filtering by SP and MP cost order cards and honour 3+ buckets', () =>
+{
+    const costRows = [
+        { kind: 'deck', name: 'Starlist', cls: 'Starseer', cp: 0, costOf: () => null },
+        { kind: 'card', name: 'Spark', cls: 'Starseer', cp: 4, costOf: () => ({ stamina: 0, mana: 1 }) },
+        { kind: 'card', name: 'Nova', cls: 'Starseer', cp: 30, costOf: () => ({ stamina: 3, mana: 4 }) },
+        { kind: 'card', name: 'Slash', cls: 'Reaver', cp: 10, costOf: () => ({ stamina: 1, mana: 0 }) },
+        { kind: 'card', name: 'Guard', cls: 'Reaver', cp: 8, costOf: () => ({ stamina: 1, mana: 0 }) },
+    ];
+    const filter = freshFilter();
+    filter.shown = new Set(['card']);
+    filter.sort = 'sp';
+    assert.deepEqual(namesOf(ApplyFilter(filter, costRows, '')), ['Spark', 'Guard', 'Slash', 'Nova']);
+    filter.descending = true;
+    assert.deepEqual(namesOf(ApplyFilter(filter, costRows, '')), ['Nova', 'Slash', 'Guard', 'Spark']);
+    filter.descending = false;
+    filter.sort = 'mp';
+    assert.deepEqual(namesOf(ApplyFilter(filter, costRows, '')), ['Guard', 'Slash', 'Spark', 'Nova']);
+    filter.sort = 'custom';
+    filter.studio.sp = '1';
+    assert.deepEqual(namesOf(ApplyFilter(filter, costRows, '')), ['Slash', 'Guard']);
+    filter.studio.sp = 'all';
+    filter.studio.mp = '3+';
+    assert.deepEqual(namesOf(ApplyFilter(filter, costRows, '')), ['Nova']);
+});
+
 test('kind counts count every row of a kind', () =>
 {
     assert.deepEqual(KindCounts(ROWS), { deck: 1, card: 4, item: 1 });

@@ -3,10 +3,14 @@
 import tileConfig from './galleryTile.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { DecorateTile } from './kit/tileActions.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
-    tags,
     classes,
     kindClasses,
     kindTextKeys,
@@ -25,7 +29,7 @@ function withClasses(tag, classNames, text = '')
 function kindBadge(kind)
 {
     return withClasses(
-        tags.part,
+        DomTag.Span,
         `${classes.badge} ${kindClasses[kind]}`,
         StudioText(kindTextKeys[kind]),
     );
@@ -33,20 +37,20 @@ function kindBadge(kind)
 
 function previewLines(kind, names)
 {
-    const preview = withClasses(tags.block, classes.preview);
+    const preview = withClasses(DomTag.Div, classes.preview);
     const shown = names.length
         ? names.slice(0, tileConfig.previewLimit)
         : [StudioText(emptyTextKeys[kind])];
     for (const name of shown)
     {
-        preview.append(withClasses(tags.part, classes.previewLine, name));
+        preview.append(withClasses(DomTag.Span, classes.previewLine, name));
     }
     return preview;
 }
 
 function artArea(spec)
 {
-    const art = withClasses(tags.block, classes.art);
+    const art = withClasses(DomTag.Div, classes.art);
     art.classList.toggle(classes.artItem, Boolean(spec.itemArt));
     if (spec.artNode)
     {
@@ -65,11 +69,11 @@ export function GalleryMetaText(parts)
 export function BuildGalleryCaption(name, metaText)
 {
     const caption = document.createDocumentFragment();
-    const nameNode = withClasses(tags.block, classes.name, name);
-    nameNode.setAttribute(dom.titleAttribute, name);
+    const nameNode = withClasses(DomTag.Div, classes.name, name);
+    nameNode.setAttribute(DomAttr.title, name);
     caption.append(
         nameNode,
-        withClasses(tags.block, classes.meta, metaText),
+        withClasses(DomTag.Div, classes.meta, metaText),
     );
     return caption;
 }
@@ -88,7 +92,7 @@ function tileClassName(spec)
  */
 export function BuildGalleryTile(spec)
 {
-    const tile = withClasses(tags.tile, tileClassName(spec));
+    const tile = withClasses(DomTag.Div, tileClassName(spec));
     tile.tabIndex = tileConfig.tabIndex;
     if (spec.artNode || spec.itemArt)
     {
@@ -102,7 +106,7 @@ export function BuildGalleryTile(spec)
         classes.caption,
         spec.captionClass,
     ].filter(Boolean).join(dom.classSeparator);
-    const caption = withClasses(tags.block, captionClassNames);
+    const caption = withClasses(DomTag.Div, captionClassNames);
     caption.append(spec.captionNodes || BuildGalleryCaption(spec.name, spec.metaText));
     tile.append(
         kindBadge(spec.kind),
@@ -126,11 +130,11 @@ export function BuildGalleryTile(spec)
 /** The dashed "+ New" tile that opens a section: one button, one action. */
 export function BuildNewTile(label, title, onNew)
 {
-    const tile = withClasses(tags.tile, classes.newTile);
-    const stack = withClasses(tags.block, classes.newStack);
-    const button = withClasses(tags.button, classes.newButton, label);
-    button.type = dom.buttonType;
-    button.setAttribute(dom.titleAttribute, title);
+    const tile = withClasses(DomTag.Div, classes.newTile);
+    const stack = withClasses(DomTag.Div, classes.newStack);
+    const button = withClasses(DomTag.Button, classes.newButton, label);
+    button.type = InputType.button;
+    button.setAttribute(DomAttr.title, title);
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

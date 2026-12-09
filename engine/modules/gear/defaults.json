@@ -79,17 +79,16 @@
     "ar": 1,
     "dr": 2,
     "poise": 3,
-    "strength": 1,
-    "dexterity": 1,
-    "constitution": 1,
-    "wisdom": 1,
-    "intelligence": 1,
     "hp": 10,
     "mp": 1,
     "sp": 1,
     "ward": 3,
     "evasion": 1,
-    "precision": 1
+    "precision": 1,
+    "might": 1,
+    "agility": 1,
+    "constitution": 1,
+    "mind": 1
   },
   "tags": {
     "sword": {
@@ -103,8 +102,8 @@
           "poise": 1
         },
         "bonus": {
-          "strength": 1,
-          "dexterity": 1
+          "might": 1,
+          "agility": 1
         }
       }
     },
@@ -118,7 +117,7 @@
           "poise": 3
         },
         "bonus": {
-          "strength": 3,
+          "might": 3,
           "constitution": 1
         }
       }
@@ -133,7 +132,7 @@
           "dr": 1
         },
         "bonus": {
-          "dexterity": 3
+          "agility": 3
         }
       }
     },
@@ -146,7 +145,7 @@
           "ar": 3
         },
         "bonus": {
-          "dexterity": 3
+          "agility": 3
         }
       }
     },
@@ -160,8 +159,8 @@
           "dr": 1
         },
         "bonus": {
-          "dexterity": 2,
-          "strength": 1
+          "might": 1,
+          "agility": 2
         }
       }
     },
@@ -175,8 +174,8 @@
           "poise": 2
         },
         "bonus": {
-          "strength": 2,
-          "dexterity": 1
+          "might": 2,
+          "agility": 1
         }
       }
     },
@@ -190,7 +189,7 @@
           "poise": 3
         },
         "bonus": {
-          "strength": 2,
+          "might": 2,
           "constitution": 1
         }
       }
@@ -205,7 +204,7 @@
           "dr": 1
         },
         "bonus": {
-          "dexterity": 3
+          "agility": 3
         }
       }
     },
@@ -219,7 +218,7 @@
           "poise": 1
         },
         "bonus": {
-          "strength": 3
+          "might": 3
         }
       }
     },
@@ -233,8 +232,8 @@
           "poise": 1
         },
         "bonus": {
-          "strength": 1,
-          "dexterity": 1
+          "might": 1,
+          "agility": 1
         }
       }
     },
@@ -248,7 +247,7 @@
           "ar": 1
         },
         "bonus": {
-          "dexterity": 2,
+          "agility": 2,
           "constitution": 1
         }
       }
@@ -263,8 +262,8 @@
           "poise": 2
         },
         "bonus": {
-          "constitution": 2,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 2
         }
       }
     },
@@ -278,8 +277,8 @@
           "poise": 3
         },
         "bonus": {
-          "constitution": 3,
-          "strength": 1
+          "might": 1,
+          "constitution": 3
         }
       }
     },
@@ -293,8 +292,8 @@
           "poise": 1
         },
         "bonus": {
-          "constitution": 1,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 1
         }
       }
     },
@@ -309,8 +308,8 @@
           "poise": 1
         },
         "bonus": {
-          "constitution": 1,
-          "strength": 1
+          "might": 1,
+          "constitution": 1
         }
       }
     },
@@ -323,7 +322,7 @@
           "dr": 2
         },
         "bonus": {
-          "wisdom": 2
+          "mind": 2
         }
       }
     },
@@ -337,8 +336,7 @@
           "ar": 1
         },
         "bonus": {
-          "wisdom": 1,
-          "intelligence": 1
+          "mind": 1
         }
       }
     },
@@ -352,7 +350,7 @@
           "poise": 1
         },
         "bonus": {
-          "dexterity": 3
+          "agility": 3
         }
       }
     },
@@ -366,8 +364,7 @@
           "dr": 1
         },
         "bonus": {
-          "intelligence": 2,
-          "wisdom": 1
+          "mind": 2
         }
       }
     },
@@ -380,8 +377,7 @@
           "ar": 2
         },
         "bonus": {
-          "intelligence": 2,
-          "wisdom": 1
+          "mind": 2
         }
       }
     },
@@ -394,8 +390,7 @@
           "ar": 2
         },
         "bonus": {
-          "wisdom": 2,
-          "intelligence": 1
+          "mind": 2
         }
       }
     },
@@ -409,8 +404,7 @@
           "dr": 1
         },
         "bonus": {
-          "wisdom": 2,
-          "intelligence": 1
+          "mind": 2
         }
       }
     },
@@ -424,8 +418,8 @@
           "poise": 2
         },
         "bonus": {
-          "constitution": 2,
-          "strength": 1
+          "might": 1,
+          "constitution": 2
         }
       }
     },
@@ -439,8 +433,8 @@
           "poise": 1
         },
         "bonus": {
-          "constitution": 2,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 2
         }
       }
     },
@@ -454,8 +448,7 @@
           "poise": 1
         },
         "bonus": {
-          "wisdom": 2,
-          "intelligence": 2
+          "mind": 2
         }
       }
     },
@@ -469,8 +462,8 @@
           "poise": 1
         },
         "bonus": {
-          "dexterity": 2,
-          "strength": 1
+          "might": 1,
+          "agility": 2
         }
       }
     },
@@ -486,7 +479,7 @@
           "poise": 3
         },
         "bonus": {
-          "strength": 3,
+          "might": 3,
           "constitution": 1
         }
       }
@@ -503,7 +496,7 @@
           "dr": 1
         },
         "bonus": {
-          "dexterity": 3
+          "agility": 3
         }
       }
     },
@@ -519,7 +512,7 @@
           "ar": 1
         },
         "bonus": {
-          "strength": 2
+          "might": 2
         }
       }
     },
@@ -548,7 +541,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "dexterity": 1
+          "agility": 1
         }
       }
     },
@@ -561,7 +554,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "dexterity": 1
+          "agility": 1
         }
       }
     },
@@ -574,7 +567,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "intelligence": 1
+          "mind": 1
         }
       }
     },
@@ -587,7 +580,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "intelligence": 1
+          "mind": 1
         }
       }
     },
@@ -600,7 +593,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "wisdom": 1
+          "mind": 1
         }
       }
     },
@@ -613,7 +606,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "intelligence": 1
+          "mind": 1
         }
       }
     },
@@ -626,7 +619,7 @@
       "weights": {
         "ratings": {},
         "bonus": {
-          "wisdom": 1
+          "mind": 1
         }
       }
     },
@@ -679,8 +672,8 @@
           "poise": 1
         },
         "bonus": {
-          "strength": 2,
-          "dexterity": 1
+          "might": 2,
+          "agility": 1
         }
       },
       "shield": {
@@ -689,8 +682,8 @@
           "poise": 2
         },
         "bonus": {
-          "constitution": 2,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 2
         }
       },
       "staff": {
@@ -699,8 +692,7 @@
           "dr": 1
         },
         "bonus": {
-          "intelligence": 2,
-          "wisdom": 1
+          "mind": 2
         }
       },
       "armor": {
@@ -709,8 +701,8 @@
           "poise": 2
         },
         "bonus": {
-          "constitution": 2,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 2
         }
       },
       "head": {
@@ -719,8 +711,7 @@
           "poise": 1
         },
         "bonus": {
-          "wisdom": 1,
-          "intelligence": 1
+          "mind": 1
         }
       },
       "hands": {
@@ -729,8 +720,8 @@
           "dr": 1
         },
         "bonus": {
-          "strength": 1,
-          "dexterity": 1
+          "might": 1,
+          "agility": 1
         }
       },
       "feet": {
@@ -739,7 +730,7 @@
           "poise": 1
         },
         "bonus": {
-          "dexterity": 2,
+          "agility": 2,
           "constitution": 1
         }
       },
@@ -748,9 +739,8 @@
           "dr": 1
         },
         "bonus": {
-          "wisdom": 1,
-          "intelligence": 1,
-          "constitution": 1
+          "constitution": 1,
+          "mind": 1
         }
       }
     },
@@ -761,8 +751,8 @@
           "poise": 1
         },
         "bonus": {
-          "strength": 2,
-          "dexterity": 1
+          "might": 2,
+          "agility": 1
         }
       },
       "leftHand": {
@@ -771,8 +761,8 @@
           "poise": 1
         },
         "bonus": {
-          "constitution": 2,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 2
         }
       },
       "armor": {
@@ -781,8 +771,8 @@
           "poise": 2
         },
         "bonus": {
-          "constitution": 2,
-          "dexterity": 1
+          "agility": 1,
+          "constitution": 2
         }
       }
     },
@@ -793,8 +783,8 @@
         "poise": 1
       },
       "bonus": {
-        "strength": 1,
-        "dexterity": 1,
+        "might": 1,
+        "agility": 1,
         "constitution": 1
       }
     }

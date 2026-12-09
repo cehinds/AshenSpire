@@ -218,14 +218,13 @@
       "required": [
         "ar",
         "dr",
-        "poise",
-        "strength",
-        "dexterity",
-        "constitution",
-        "wisdom",
-        "intelligence"
+        "poise"
       ],
-      "additionalProperties": false
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
     },
     "tags": {
       "type": "object",
@@ -314,34 +313,11 @@
               },
               "bonus": {
                 "type": "object",
-                "properties": {
-                  "strength": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "dexterity": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "constitution": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "wisdom": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "intelligence": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             },
             "required": [],
@@ -418,34 +394,11 @@
               },
               "bonus": {
                 "type": "object",
-                "properties": {
-                  "strength": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "dexterity": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "constitution": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "wisdom": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "intelligence": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             },
             "required": [],
@@ -510,34 +463,11 @@
               },
               "bonus": {
                 "type": "object",
-                "properties": {
-                  "strength": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "dexterity": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "constitution": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "wisdom": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "intelligence": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  }
-                },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             },
             "required": [],
@@ -600,34 +530,11 @@
             },
             "bonus": {
               "type": "object",
-              "properties": {
-                "strength": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "dexterity": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "constitution": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "wisdom": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "intelligence": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                }
-              },
-              "additionalProperties": false
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
             }
           },
           "required": [],

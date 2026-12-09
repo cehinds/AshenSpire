@@ -4,8 +4,14 @@
 import config from './playWatch.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 
-const { watch } = config;
-const TEXT_ROOT = 'workspaceWatch.watch';
+const {
+    watch,
+} = config;
+const {
+    fieldKinds,
+    wordKeys,
+} = watch;
+const TEXT_ROOT = watch.textRoot;
 const NO_ITEMS = [];
 const ONE = 1;
 const NO_TEXT = '';
@@ -13,9 +19,14 @@ const NONE = 0;
 const maxKeys = new Set(Object.values(watch.pairs));
 const knownLabels = new Set(watch.knownLabels);
 
+function joinPath(...parts)
+{
+    return parts.join(watch.pathSeparator);
+}
+
 function words(key, tokens)
 {
-    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+    return StudioText(joinPath(TEXT_ROOT, key), tokens);
 }
 
 function labelOf(key)
@@ -64,6 +75,10 @@ export function WatchTree(snapshot)
         tree[fighter.id] = fighterNode(fighter);
     });
     tree[watch.pilesKey] = pilesNode(snapshot);
+    if (Array.isArray(snapshot?.[watch.triggersKey]) && snapshot[watch.triggersKey].length > NONE)
+    {
+        tree[watch.triggersKey] = snapshot[watch.triggersKey];
+    }
     return tree;
 }
 
@@ -76,7 +91,7 @@ function valueText(fighter, key)
         : undefined;
     return max === undefined
         ? String(value)
-        : words('pair', {
+        : words(wordKeys.pair, {
             value,
             max,
         });
@@ -97,16 +112,16 @@ function statusRows(fighter)
     {
         return [
             {
-                path: `${fighter.id}.${watch.statusesKey}`,
+                path: joinPath(fighter.id, watch.statusesKey),
                 label: words(watch.statusesKey),
-                text: words('noStatuses'),
+                text: words(wordKeys.noStatuses),
                 muted: true,
             },
         ];
     }
     return statuses.map(([name, stacks]) => (
         {
-            path: `${fighter.id}.${watch.statusesKey}.${name}`,
+            path: joinPath(fighter.id, watch.statusesKey, name),
             label: name,
             text: String(stacks),
         }
@@ -122,7 +137,7 @@ function intentRows(fighter)
     }
     return [
         {
-            path: `${fighter.id}.${watch.intentKey}`,
+            path: joinPath(fighter.id, watch.intentKey),
             label: words(watch.intentKey),
             text: Object.values(intent).join(watch.intentJoin),
         },
@@ -134,18 +149,18 @@ function phaseRows(fighter)
     return (fighter.phases ?? NO_ITEMS).flatMap((phase, index) =>
     {
         const n = index + ONE;
-        const base = `${fighter.id}.phases.${index}`;
+        const base = joinPath(fighter.id, watch.phasesKey, index);
         const def = {
             registry: watch.phases.registry,
             id: fighter.name,
         };
         return [
             {
-                path: `${base}.scrub`,
-                label: words('bossPhase.state', { n }),
+                path: joinPath(base, watch.scrubKey),
+                label: words(wordKeys.bossPhaseState, { n }),
                 text: phase.fired
-                    ? words('bossPhase.firedUnknown')
-                    : words('bossPhase.notYet'),
+                    ? words(wordKeys.bossPhaseFiredUnknown)
+                    : words(wordKeys.bossPhaseNotYet),
                 scrub: {
                     enemy: fighter.id,
                     index,
@@ -153,26 +168,26 @@ function phaseRows(fighter)
                 },
             },
             {
-                path: `${base}.pct`,
-                label: words('bossPhase.threshold', { n }),
-                text: words('bossPhase.thresholdText', { pct: phase.pct }),
+                path: joinPath(base, watch.pctKey),
+                label: words(wordKeys.bossPhaseThreshold, { n }),
+                text: words(wordKeys.bossPhaseThresholdText, { pct: phase.pct }),
                 def: {
                     ...def,
-                    path: `phases.${index}.pct`,
-                    kind: 'number',
+                    path: joinPath(watch.phasesKey, index, watch.pctKey),
+                    kind: fieldKinds.number,
                     value: phase.pct,
                 },
             },
             {
-                path: `${base}.unlockMoves`,
-                label: words('bossPhase.cards', { n }),
+                path: joinPath(base, watch.unlockMovesKey),
+                label: words(wordKeys.bossPhaseCards, { n }),
                 text: (phase.unlockMoves ?? NO_ITEMS).length > NONE
-                    ? phase.unlockMoves.join(words('bossPhase.listJoin'))
-                    : words('bossPhase.noCards'),
+                    ? phase.unlockMoves.join(words(wordKeys.bossPhaseListJoin))
+                    : words(wordKeys.bossPhaseNoCards),
                 def: {
                     ...def,
-                    path: `phases.${index}.unlockMoves`,
-                    kind: 'list',
+                    path: joinPath(watch.phasesKey, index, watch.unlockMovesKey),
+                    kind: fieldKinds.list,
                     value: phase.unlockMoves ?? NO_ITEMS,
                 },
             },
@@ -182,13 +197,13 @@ function phaseRows(fighter)
 
 function fighterGroup(fighter)
 {
-    const title = words(`side.${fighter.role}`, {
+    const title = words(joinPath(watch.sidePrefix, fighter.role), {
         name: fighter.name,
         id: fighter.id,
     });
     const valueRows = fighterKeys(fighter).map((key) => (
         {
-            path: `${fighter.id}.${key}`,
+            path: joinPath(fighter.id, key),
             label: labelOf(key),
             text: valueText(fighter, key),
         }
@@ -219,8 +234,8 @@ function fightGroup(snapshot)
             }
         ));
     return {
-        id: 'fight',
-        title: words('fight'),
+        id: watch.fightId,
+        title: words(wordKeys.fight),
         rows,
     };
 }
@@ -229,32 +244,87 @@ function pilesGroup(snapshot)
 {
     const rows = Object.entries(snapshot.piles ?? {}).map(([name, cards]) => (
         {
-            path: `${watch.pilesKey}.${name}.${watch.countKey}`,
+            path: joinPath(watch.pilesKey, name, watch.countKey),
             label: words(name),
-            text: words('pileValue', {
+            text: words(wordKeys.pileValue, {
                 count: pileCount(snapshot, name, cards),
                 names: cards.slice(NONE, watch.maxNames).join(watch.namesJoin),
             }),
-            valuePath: `${watch.pilesKey}.${name}`,
+            valuePath: joinPath(watch.pilesKey, name),
         }
     ));
     return {
         id: watch.pilesKey,
-        title: words('piles'),
+        title: words(wordKeys.piles),
         rows,
     };
 }
 
-/** The groups of rows the pane lists: the fight, each fighter, then the piles. */
+function triggerCounterText(entry)
+{
+    const { triggerWords } = watch;
+    const parts = [];
+    if (entry.limitPerCombat !== null)
+    {
+        parts.push(words(triggerWords.combatCounter, {
+            fires: entry.fires,
+            limit: entry.limitPerCombat,
+            remaining: entry.remainingCombat,
+        }));
+    }
+    if (entry.limitPerTurn !== null)
+    {
+        parts.push(words(triggerWords.turnCounter, {
+            fires: entry.turnFires,
+            limit: entry.limitPerTurn,
+            remaining: entry.remainingTurn,
+        }));
+    }
+    return parts.length
+        ? parts.join(watch.triggerCounterSeparator)
+        : words(triggerWords.unlimitedCounter, { fires: entry.fires });
+}
+
+function triggersGroup(snapshot)
+{
+    const list = snapshot[watch.triggersKey] ?? NO_ITEMS;
+    if (list.length === NONE)
+    {
+        return null;
+    }
+    const { triggerWords } = watch;
+    return {
+        id: watch.triggersKey,
+        title: words(watch.triggersKey),
+        rows: list.map((entry, index) => (
+            {
+                path: joinPath(watch.triggersKey, index, watch.triggerFiresKey),
+                label: words(triggerWords.rowLabel, {
+                    card: entry.cardName || entry.cardId,
+                    event: entry.event,
+                }),
+                text: triggerCounterText(entry),
+            }
+        )),
+    };
+}
+
+/** The groups of rows the pane lists: the fight, each fighter, the piles, and active card triggers. */
 export function WatchGroups(snapshot)
 {
     if (!snapshot)
     {
         return NO_ITEMS;
     }
-    return [
+    const groups = [
         fightGroup(snapshot),
         ...snapshot.sides.map(fighterGroup),
         pilesGroup(snapshot),
     ];
+    const triggers = triggersGroup(snapshot);
+    if (triggers)
+    {
+        groups.push(triggers);
+    }
+    return groups;
 }

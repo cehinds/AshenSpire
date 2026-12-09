@@ -1,5 +1,6 @@
 import { layeredCardArtCatalog as base } from '../content/layeredCardArt.generated.js';
 import { reviewedCardArtCatalog as reviewed } from '../content/reviewedCardArt.generated.js';
+import { balance } from '../content/balance.js';
 import { approvedCardArt } from './layeredCardArt.js';
 import { cardRank } from '../model/cardRank.js';
 import {
@@ -267,6 +268,18 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
   if (!actions.includes(maneuver) && maneuver !== 'skill') return null;
   if (tags.includes('delivery:melee')) projectile = false;
   const category = camp === 'spell' ? 'magical' : 'physical';
+  if (category === 'magical') {
+    if (tags.includes('range:melee')) projectile = false;
+    else if (maneuver === 'attack' && (tags.includes('range:reach') || tags.includes('range:ranged'))) {
+      projectile = true;
+    }
+    if (maneuver === 'skill' && tags.includes('effect:block')) {
+      const mainUtility = base.selection.utility.some(rule =>
+        rule.tags.some(tag => tag.startsWith('effect:') && context.groups.main.includes(tag)),
+      );
+      if (!mainUtility) maneuver = 'defend';
+    }
+  }
   // Ranged identity wins over Reach on cards carrying both compatible ranges.
   // Defensive and utility icons keep their action silhouette.
   const rangedWeapon = tags.includes('range:ranged') || projectile
@@ -312,6 +325,15 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
   const effectRoom = Math.min(1, cueRoom - cueElements.length - statuses.length);
   const effects = tags.filter(tag => tag.startsWith('fx:') && Object.hasOwn(effectLayers, tag)).slice(0, effectRoom);
   const modifierTags = visibleModifiers.map(modifier => modifier.tag);
+  const etherealColors = registries?.balance?.cardArt?.etherealElementColors
+    ?? balance.cardArt?.etherealElementColors
+    ?? {};
+  const etherealColor = selectedElements.length > 0 && element
+    ? (etherealColors[element] || '')
+    : '';
+  const etherealScale = registries?.balance?.cardArt?.etherealElementScale
+    ?? balance.cardArt?.etherealElementScale
+    ?? 1.35;
   const key = JSON.stringify([
       category,
       maneuver,
@@ -327,6 +349,7 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
       symbols.some(Boolean) && symbolLayout,
       effects,
       modifierTags,
+      etherealColor,
       rank,
   ]);
   let cache = globalCache;
@@ -414,6 +437,20 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
       : 'drop-shadow(0 0 0.9px rgba(242,211,153,0.95))';
     sprite.css.filter = [sprite.css.filter === 'none' ? '' : sprite.css.filter,
       outline].filter(Boolean).join(' ');
+  }
+  if (etherealColor) {
+    const targetOpacity = registries?.balance?.cardArt?.etherealElementOpacity
+      ?? balance.cardArt?.etherealElementOpacity;
+    const glowFilter = `drop-shadow(0 0 8px ${etherealColor})`;
+    for (const sprite of art.sprites.filter(sprite => /^Y\.effect\./.test(sprite.assetId))) {
+      const existing = sprite.css.filter && sprite.css.filter !== 'none' ? sprite.css.filter : '';
+      sprite.etherealTint = { element, color: etherealColor, scale: etherealScale };
+      sprite.css.filter = [existing, glowFilter].filter(Boolean).join(' ');
+      sprite.css.mixBlendMode = 'screen';
+      if (Number.isFinite(targetOpacity) && targetOpacity > Number(sprite.css.opacity ?? 0)) {
+        sprite.css.opacity = String(targetOpacity);
+      }
+    }
   }
   // Physical Sweep has independent slash PNGs. Align their curve with the
   // scythe blade without rotating its object or the combined magical blade.

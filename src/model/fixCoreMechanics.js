@@ -2,6 +2,7 @@ import { rangePolicyProblems } from './combatEngagement.js';
 import { DefaultAttributeIds } from './attributeIds.js';
 // Browser-safe rules adapter. Authored JSON is compiled by content-build; no
 // combat state, RNG or rounding is owned by this module.
+import { ActiveAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.js';
 import { fixCoreMechanics as defaults } from '../content/generated/fixCoreMechanics.js';
 import { fixCoreProtection } from '../content/generated/fixCoreProtection.js';
 import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } from './mechanicsKernel.js';
@@ -339,20 +340,23 @@ export function FixCoreStackPoolStacks(
 // Owner, 2026-11-14 (W25): PR (spell damage) is priced from max(INT, WIS). `ratings.prAttributes` lists the attributes PR reads the highest
 // of; rules without the key (a run or fight made before this ruling) keep PR on Intelligence alone.
 export const FIXCORE_PR_ATTRIBUTE_IDS = DefaultAttributeIds();
-/** FixCorePrAttributes(ctx) -> the attribute ids PR reads the highest of, or null for Intelligence-only PR (rules without the key). */
+/** FixCorePrAttributes(ctx) -> the attribute ids PR reads the highest of, or null for single-attribute PR. */
 export function FixCorePrAttributes(ctx) {
   if (!fixCoreEnabled(ctx)) return null;
   const ids = rawRules(ctx).ratings?.prAttributes;
-  return Array.isArray(ids) && ids.length > 1 && ids.every(id => FIXCORE_PR_ATTRIBUTE_IDS.includes(id)) ? ids : null;
+  const active = ActiveAttributeIds(ctx?.registries);
+  return Array.isArray(ids) && ids.length > 1 && ids.every(id => active.includes(id)) ? ids : null;
 }
 /**
- * PrAttributeView(ctx, attributes) -> the attributes PR is priced from: Intelligence replaced by the highest of the listed
- * attributes when the rules carry `ratings.prAttributes`, else the attributes untouched.
+ * PrAttributeView(ctx, attributes) -> the attributes PR is priced from: the primary PR attribute
+ * replaced by the highest of the listed attributes when `ratings.prAttributes` lists 2+, else untouched.
  */
 export function PrAttributeView(ctx, attributes) {
   const ids = FixCorePrAttributes(ctx);
   if (!ids || !attributes) return attributes;
-  return { ...attributes, intelligence: Math.max(...ids.map(id => Number(attributes[id]) || 0)) };
+  const primary = PrimaryChannelAttribute('pr', ctx?.registries);
+  if (!primary) return attributes;
+  return { ...attributes, [primary]: Math.max(...ids.map(id => Number(attributes[id]) || 0)) };
 }
 const OLD_PERCEPTION_FIELDS = ['levelBaseline','intelligenceBaseline','levelWeight','intelligenceWeight'];
 // Pure v1 -> current migration for persisted rules: a perception block saved

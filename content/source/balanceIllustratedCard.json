@@ -64,6 +64,15 @@
       "cover": "cover",
       "contain": "contain",
       "fill": "fill"
+    },
+    "backgroundTransformOrigin": "50% 50%",
+    "styleProperties": {
+      "objectPosition": "object-position",
+      "filter": "filter",
+      "opacity": "opacity",
+      "transformOrigin": "transform-origin",
+      "transform": "transform",
+      "objectFit": "object-fit"
     }
   },
   "bindings": {

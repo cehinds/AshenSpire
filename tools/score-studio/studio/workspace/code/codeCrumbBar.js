@@ -3,13 +3,17 @@
 import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import explorer from '../config/explorerConfig.js';
 import { StudioText } from '../../../studioText.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
 import { CaretCrumbs, CrumbSiblings, FileCrumbs } from './codeBreadcrumbs.js';
 import { OpenTab } from './codeState.js';
 
 const { breadcrumbs, classes } = navigation;
-const { tags, attributes } = explorer;
 const SEPARATOR = explorer.paths.separator;
 const NOT_FOUND = -1;
 const START = 0;
@@ -61,12 +65,12 @@ function fileRows(crumb, filePath, listed)
 
 function separator()
 {
-    return El(tags.span, classes.crumbSeparator, breadcrumbs.separator);
+    return El(DomTag.Span, classes.crumbSeparator, breadcrumbs.separator);
 }
 
 function fileCrumb(crumb, filePath, listed)
 {
-    const button = El(tags.button, classes.crumb, crumb.label);
+    const button = El(DomTag.Button, classes.crumb, crumb.label);
     button.title = words('crumbTip', { [MENU_TOKEN]: crumb.label });
     BindMenu(button, () => fileRows(crumb, filePath, listed));
     return button;
@@ -87,11 +91,11 @@ function siblingRows(crumb, text, onJump)
 
 function jsonCrumb(crumb, text, onJump, isCurrent)
 {
-    const group = El(tags.span, classes.crumbGroup);
-    const jump = El(tags.button, classes.crumb, crumb.label);
+    const group = El(DomTag.Span, classes.crumbGroup);
+    const jump = El(DomTag.Button, classes.crumb, crumb.label);
     jump.title = words('crumbTip', { [MENU_TOKEN]: crumb.label });
-    jump.addEventListener('click', () => onJump(crumb.path));
-    const drop = El(tags.button, classes.crumbDrop, breadcrumbs.dropGlyph);
+    jump.addEventListener(DomEvent.Click, () => onJump(crumb.path));
+    const drop = El(DomTag.Button, classes.crumbDrop, breadcrumbs.dropGlyph);
     drop.title = words('menuLabel', { [MENU_TOKEN]: crumb.label });
     BindMenu(drop, () => siblingRows(crumb, text, onJump));
     if (isCurrent)
@@ -106,7 +110,7 @@ function jsonCrumb(crumb, text, onJump, isCurrent)
 function moreCrumbs(bar)
 {
     const divider = separator();
-    const button = El(tags.button, classes.crumbMore, breadcrumbs.collapseGlyph);
+    const button = El(DomTag.Button, classes.crumbMore, breadcrumbs.collapseGlyph);
     button.title = words('moreLabel');
     button.hidden = true;
     divider.hidden = true;
@@ -130,8 +134,8 @@ function moreCrumbs(bar)
  */
 export function BuildCrumbBar({ file, text, caret, listed, onJump })
 {
-    const bar = El(tags.div, classes.crumbs);
-    bar.setAttribute(attributes.ariaLabel, words('label'));
+    const bar = El(DomTag.Div, classes.crumbs);
+    bar.setAttribute(DomAttr.ariaLabel, words('label'));
     const parts = [];
     FileCrumbs(file.path).forEach((crumb) => parts.push(fileCrumb(crumb, file.path, listed)));
     const jsonCrumbs = CaretCrumbs(text, caret);
@@ -174,7 +178,7 @@ export function BuildCrumbBar({ file, text, caret, listed, onJump })
     });
     if (!jsonCrumbs)
     {
-        bar.append(El(tags.span, classes.crumbSeparator, words('empty')));
+        bar.append(El(DomTag.Span, classes.crumbSeparator, words('empty')));
     }
     return bar;
 }

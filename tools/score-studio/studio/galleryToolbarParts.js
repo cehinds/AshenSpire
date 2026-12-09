@@ -3,7 +3,12 @@
 import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioText } from '../studioText.js';
 import { PluralStudioText } from './kit/plural.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
     dom,
@@ -24,13 +29,13 @@ function classed(tag, classNames)
 /** The flexible gap that pushes the controls after it to the right edge. */
 export function BuildSpacer()
 {
-    return classed(dom.span, parts.spacer);
+    return classed(DomTag.Span, parts.spacer);
 }
 
 /** The empty slot the embedded tools put their icon groups in. */
 export function BuildToolsSlot()
 {
-    return classed(dom.span, parts.tools);
+    return classed(DomTag.Span, parts.tools);
 }
 
 function mirrorState(button, source)
@@ -47,7 +52,7 @@ function mirrorState(button, source)
     new MutationObserver(sync).observe(
         source,
         {
-            attributeFilter: [dom.disabledAttribute],
+            attributeFilter: [DomAttr.disabled],
         },
     );
 }
@@ -55,12 +60,12 @@ function mirrorState(button, source)
 function historyButton(spec)
 {
     const source = document.getElementById(spec.sourceId);
-    const button = classed(dom.button, history.button);
-    button.type = dom.buttonType;
+    const button = classed(DomTag.Button, history.button);
+    button.type = InputType.button;
     button.textContent = StudioText(spec.glyphKey);
     const title = StudioText(spec.titleKey);
-    button.setAttribute(dom.titleAttribute, title);
-    button.setAttribute(dom.ariaLabel, title);
+    button.setAttribute(DomAttr.title, title);
+    button.setAttribute(DomAttr.ariaLabel, title);
     button.addEventListener(DomEvent.Click, () => source?.click());
     mirrorState(button, source);
     return button;
@@ -69,7 +74,7 @@ function historyButton(spec)
 /** Undo and redo, one button each; they press the top bar's and copy its enabled state. */
 export function BuildHistoryGroup()
 {
-    const group = classed(dom.span, history.group);
+    const group = classed(DomTag.Span, history.group);
     group.append(...history.buttons.map(historyButton));
     return group;
 }
@@ -77,7 +82,7 @@ export function BuildHistoryGroup()
 /** The shown-count node; update it with SetCountText. */
 export function BuildCount()
 {
-    return classed(dom.span, parts.count);
+    return classed(DomTag.Span, parts.count);
 }
 
 function sortLabel(sortId)

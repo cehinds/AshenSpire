@@ -12,6 +12,7 @@ import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';
 import { TextGroup } from './kit/text.js';
+import { DomEvent } from './kit/dom.js';
 
 const ITEMS_TARGET = layersConfig.itemsTarget;
 const DEFAULT_ENTITY_KINDS = Object.freeze(layersConfig.defaultEntityKinds);
@@ -27,7 +28,6 @@ const LayerClass = Object.freeze(layersConfig.classes);
 const DIV_TAG = layersConfig.divTag;
 const CHECKED_ATTRIBUTE = layersConfig.checkedAttribute;
 const LINE_BREAK = layersConfig.lineBreak;
-const ContextEvent = Object.freeze(layersConfig.events);
 const CENTER_SCROLL = Object.freeze(layersConfig.centerScroll);
 const NO_SCROLL = Object.freeze(layersConfig.noScroll);
 const contextText = TextGroup(layersConfig.textGroup);
@@ -290,25 +290,25 @@ function onArtContextInput(event, edit)
 function wireArtContextList(list)
 {
     const edit = { historyPushed: false };
-    list.addEventListener(ContextEvent.focusIn, () =>
+    list.addEventListener(DomEvent.FocusIn, () =>
     {
         edit.historyPushed = false;
     });
-    list.addEventListener(ContextEvent.input, (event) => onArtContextInput(event, edit));
-    list.addEventListener(ContextEvent.pointerDown, () =>
+    list.addEventListener(DomEvent.Input, (event) => onArtContextInput(event, edit));
+    list.addEventListener(DomEvent.PointerDown, () =>
     {
         StudioUi.artContextHold = true;
-        window.addEventListener(ContextEvent.pointerUp, () =>
+        window.addEventListener(DomEvent.PointerUp, () =>
         {
             StudioUi.artContextHold = false;
         }, { once: true });
     });
-    list.addEventListener(ContextEvent.change, () =>
+    list.addEventListener(DomEvent.Change, () =>
     {
         edit.historyPushed = false;
         RenderCardsGrid();
     });
-    list.addEventListener(ContextEvent.click, (event) =>
+    list.addEventListener(DomEvent.Click, (event) =>
     {
         const edit = event.target.closest(Selector.editButton);
         if (edit)

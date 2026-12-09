@@ -13,6 +13,13 @@ import {
     EntryName,
 } from './deployListsSource.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from './kit/dom.js';
 import { MarkTile } from './kit/tileActions.js';
 import { OpenDeployPopover } from './deployPopover.js';
 import {
@@ -21,12 +28,7 @@ import {
 } from './deployRowMenus.js';
 
 const {
-    attributes: Attribute,
     classes: Classes,
-    events: Events,
-    keys: Keys,
-    tags: Tags,
-    types: Types,
     values: Values,
 } = paneConfig;
 const RowWords = Words.pane.row;
@@ -41,7 +43,7 @@ const NO_MATCH = -1;
 /** The text with the first match of `query` marked, as a span. */
 function renderHighlighted(text, query)
 {
-    const span = Render({ tag: Tags.span });
+    const span = Render({ tag: DomTag.Span });
     const needle = query.trim().toLowerCase();
     const at = needle
         ? text.toLowerCase().indexOf(needle)
@@ -54,7 +56,7 @@ function renderHighlighted(text, query)
     span.append(
         text.slice(0, at),
         Render({
-            tag: Tags.mark,
+            tag: DomTag.Mark,
             textContent: text.slice(at, at + needle.length),
         }),
         text.slice(at + needle.length),
@@ -66,16 +68,16 @@ function renderChip(list, entry, handlers)
 {
     const name = EntryName(list.kind, entry);
     const remove = Render({
-        tag: Tags.button,
-        type: Types.button,
+        tag: DomTag.Button,
+        type: InputType.button,
         className: Classes.chipRemove,
         textContent: DeployText(RowWords.chipRemove),
         title: DeployText(RowWords.removeChip, { name }),
     });
-    remove.addEventListener(Events.click, () => handlers.onRemoveEntry(list, entry));
+    remove.addEventListener(DomEvent.Click, () => handlers.onRemoveEntry(list, entry));
     return Render(
         {
-            tag: Tags.span,
+            tag: DomTag.Span,
             className: Classes.chip,
         },
         [
@@ -92,14 +94,14 @@ function renderBody(list, context, handlers)
         : RowWords.emptyLoadout;
     const chips = Render(
         {
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: Classes.chips,
         },
         list.entries.length
             ? list.entries.map(entry => renderChip(list, entry, handlers))
             : [
                 Render({
-                    tag: Tags.span,
+                    tag: DomTag.Span,
                     className: Classes.meta,
                     textContent: DeployText(emptyWords),
                 }),
@@ -107,13 +109,13 @@ function renderBody(list, context, handlers)
     );
     return Render(
         {
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: Classes.body,
         },
         [
             chips,
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 className: Classes.file,
                 textContent: context.targetPath,
             }),
@@ -124,24 +126,24 @@ function renderBody(list, context, handlers)
 function renderRenameInput(list, handlers)
 {
     const input = Render({
-        tag: Tags.input,
-        type: Types.text,
+        tag: DomTag.Input,
+        type: InputType.text,
         className: Classes.renameInput,
         value: list.name,
     });
     const commit = () => handlers.onCommitRename(list, input.value.trim());
-    input.addEventListener(Events.keyDown, (event) =>
+    input.addEventListener(DomEvent.KeyDown, (event) =>
     {
-        if (event.key === Keys.enter)
+        if (event.key === KeyName.Enter)
         {
             commit();
         }
-        if (event.key === Keys.escape)
+        if (event.key === KeyName.Escape)
         {
             handlers.onCancelRename();
         }
     });
-    input.addEventListener(Events.blur, commit);
+    input.addEventListener(DomEvent.Blur, commit);
     setTimeout(
         () =>
         {
@@ -161,13 +163,13 @@ function renderName(list, context, handlers)
     }
     const name = Render(
         {
-            tag: Tags.span,
+            tag: DomTag.Span,
             className: Classes.name,
             title: DeployText(RowWords.renameTip),
         },
         [renderHighlighted(list.name, context.search)],
     );
-    name.addEventListener(Events.dblClick, () => handlers.onRename(list));
+    name.addEventListener(DomEvent.DoubleClick, () => handlers.onRename(list));
     return name;
 }
 
@@ -180,7 +182,7 @@ function renderMeta(list)
         ? ClassName(list.assignedClassId)
         : DeployText(RowWords.classless);
     return Render({
-        tag: Tags.span,
+        tag: DomTag.Span,
         className: Classes.meta,
         textContent: [
             className,
@@ -192,26 +194,26 @@ function renderMeta(list)
 function renderCheckbox(list, context, handlers)
 {
     const input = Render({
-        tag: Tags.input,
-        type: Types.checkbox,
+        tag: DomTag.Input,
+        type: InputType.checkbox,
         checked: context.isDeployed,
         title: DeployText(RowWords.deployTip),
     });
-    input.setAttribute(Attribute.ariaLabel, DeployText(RowWords.deployTip));
-    input.addEventListener(Events.change, () => handlers.onToggleDeploy(list));
+    input.setAttribute(DomAttr.ariaLabel, DeployText(RowWords.deployTip));
+    input.addEventListener(DomEvent.Change, () => handlers.onToggleDeploy(list));
     return input;
 }
 
 function renderMenuButton(className, text, label)
 {
     const button = Render({
-        tag: Tags.button,
-        type: Types.button,
+        tag: DomTag.Button,
+        type: InputType.button,
         className,
         textContent: text,
     });
-    button.setAttribute(Attribute.ariaLabel, label);
-    button.setAttribute(Attribute.ariaHasPopup, Values.popupMenu);
+    button.setAttribute(DomAttr.ariaLabel, label);
+    button.setAttribute(DomAttr.ariaHasPopup, Values.popupMenu);
     return button;
 }
 
@@ -225,7 +227,7 @@ function renderModeButton(list, context, handlers)
         DeployText(RowWords.modeTip, { tip: current.tip }),
     );
     button.title = DeployText(RowWords.modeTip, { tip: current.tip });
-    button.addEventListener(Events.click, () => OpenDeployPopover(
+    button.addEventListener(DomEvent.Click, () => OpenDeployPopover(
         button,
         () => BuildModeMenu(context, mode => handlers.onMode(list, mode)),
         { alignRight: true },
@@ -240,7 +242,7 @@ function renderMoreButton(list, context, handlers)
         DeployText(RowWords.moreGlyph),
         DeployText(RowWords.moreLabel, { name: list.name }),
     );
-    button.addEventListener(Events.click, () => OpenDeployPopover(
+    button.addEventListener(DomEvent.Click, () => OpenDeployPopover(
         button,
         () => BuildRowMenu(list, context, handlers),
         { alignRight: true },
@@ -252,14 +254,14 @@ function renderLine(list, context, handlers)
 {
     const line = Render(
         {
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: Classes.line,
             title: DeployText(RowWords.rowTip),
         },
         [
             renderCheckbox(list, context, handlers),
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 className: [
                     Classes.badge,
                     list.kind,
@@ -269,7 +271,7 @@ function renderLine(list, context, handlers)
             renderName(list, context, handlers),
             renderMeta(list),
             Render({
-                tag: Tags.span,
+                tag: DomTag.Span,
                 className: Classes.push,
             }),
             ...(context.isDeployed
@@ -278,7 +280,7 @@ function renderLine(list, context, handlers)
             renderMoreButton(list, context, handlers),
         ],
     );
-    line.addEventListener(Events.click, (event) =>
+    line.addEventListener(DomEvent.Click, (event) =>
     {
         if (!event.target.closest(paneConfig.interactiveSelector))
         {
@@ -293,7 +295,7 @@ export function RenderListRow(list, context, handlers)
 {
     const row = Render(
         {
-            tag: Tags.block,
+            tag: DomTag.Div,
             className: context.isOpen
                 ? [
                     Classes.row,

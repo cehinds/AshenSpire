@@ -82,12 +82,6 @@
   "overlay": {
     "$note": "The layer over the frame that draws labels and boxes. Sizes are px.",
     "layerId": "debug-layer",
-    "tags": {
-      "layer": "div",
-      "box": "div",
-      "tag": "span",
-      "label": "button"
-    },
     "classes": {
       "layer": "dbg-layer",
       "region": "lbl main",
@@ -107,10 +101,6 @@
     "paneSelector": "[data-node]",
     "paneAttribute": "node",
     "titleSelector": "[title]",
-    "events": {
-      "resize": "resize",
-      "scroll": "scroll"
-    },
     "watchedAttributes": [
       "class",
       "style",
@@ -223,16 +213,6 @@
     "classes": {
       "box": "dbg-pick",
       "tip": "dbg-pick-tip"
-    },
-    "tags": {
-      "box": "div",
-      "tip": "div"
-    },
-    "events": {
-      "move": "mousemove",
-      "click": "click",
-      "key": "keydown",
-      "scroll": "scroll"
     },
     "endKey": "Escape",
     "tipOffsetPx": 14

@@ -43,17 +43,6 @@
     "bad": "dbg-bad",
     "muted": "dbg-muted"
   },
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "datalist": "datalist",
-    "label": "label",
-    "form": "form"
-  },
   "watch": {
     "$note": "How the Watch pane lays out the fight. pairs shows a value with its maximum on one row; fighterRows then the fighter's resources are listed in order; knownLabels are the keys that have their own words, any other key shows as itself.",
     "pairs": {
@@ -87,6 +76,42 @@
     "namesKey": "names",
     "statusesKey": "statuses",
     "intentKey": "intent",
+    "triggersKey": "triggers",
+    "triggerFiresKey": "fires",
+    "triggerCounterSeparator": " · ",
+    "pathSeparator": ".",
+    "textRoot": "workspaceWatch.watch",
+    "fightId": "fight",
+    "phasesKey": "phases",
+    "scrubKey": "scrub",
+    "pctKey": "pct",
+    "unlockMovesKey": "unlockMoves",
+    "sidePrefix": "side",
+    "fieldKinds": {
+      "number": "number",
+      "list": "list"
+    },
+    "wordKeys": {
+      "pair": "pair",
+      "noStatuses": "noStatuses",
+      "fight": "fight",
+      "pileValue": "pileValue",
+      "piles": "piles",
+      "bossPhaseState": "bossPhase.state",
+      "bossPhaseFiredUnknown": "bossPhase.firedUnknown",
+      "bossPhaseNotYet": "bossPhase.notYet",
+      "bossPhaseThreshold": "bossPhase.threshold",
+      "bossPhaseThresholdText": "bossPhase.thresholdText",
+      "bossPhaseCards": "bossPhase.cards",
+      "bossPhaseListJoin": "bossPhase.listJoin",
+      "bossPhaseNoCards": "bossPhase.noCards"
+    },
+    "triggerWords": {
+      "rowLabel": "triggerRowLabel",
+      "combatCounter": "triggerCombatCounter",
+      "turnCounter": "triggerTurnCounter",
+      "unlimitedCounter": "triggerUnlimitedCounter"
+    },
     "phases": { "registry": "enemies" }
   },
   "replay": {

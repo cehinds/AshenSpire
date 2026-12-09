@@ -49,6 +49,13 @@
   "builtInBenefits": true,
   "sameStanceDiscount": true,
   "ruleset": "maneuvers",
+  "matchupCell": {
+    "$note": "Studio matchup grid: the effect type a newly checked cell starts each side with. The winner side starts as a multiplier and the loser side as a flat change.",
+    "defaultTypeBySide": {
+      "bonus": "multiplier",
+      "penalty": "flat"
+    }
+  },
   "triangle": {
     "$note": {
       "include": "The four triangle stances; a card resolved to one of these keeps it.",

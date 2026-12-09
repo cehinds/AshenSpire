@@ -9,8 +9,7 @@
   "attributes": {
     "tip": "data-ws-tip",
     "savedTitle": "data-ws-tip-title",
-    "title": "title",
-    "role": "role"
+    "title": "title"
   },
   "selectors": {
     "target": "[title], [data-ws-tip]",
@@ -22,16 +21,6 @@
   },
   "role": "tooltip",
   "tag": "div",
-  "events": {
-    "pointerOver": "pointerover",
-    "pointerOut": "pointerout",
-    "pointerDown": "pointerdown",
-    "focusIn": "focusin",
-    "focusOut": "focusout",
-    "scroll": "scroll",
-    "wheel": "wheel",
-    "keyDown": "keydown"
-  },
   "sides": {
     "below": "below",
     "above": "above",

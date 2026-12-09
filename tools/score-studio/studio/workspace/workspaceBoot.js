@@ -8,6 +8,7 @@ import { InstallNavigation } from './nav/navActions.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
 import { RestoreInspectedKind } from './inspector/inspectorInstall.js';
+import { InstallArtWorkspacePanes } from './inspector/artWorkspacePanes.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
@@ -59,6 +60,7 @@ export function InitWorkspace()
     InitPanels();
     InstallPanelsSections();
     InstallPanelsInteraction();
+    InstallArtWorkspacePanes();
     InstallHosted();
     InstallExplorer();
     InstallCode();

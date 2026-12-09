@@ -1,7 +1,7 @@
 // The workspace kit's element builder and text highlighter.
 import kit from '../config/kit.json' with { type: 'json' };
+import { DomTag } from '../../kit/dom.js';
 
-const { tags } = kit;
 const NO_MATCH = -1;
 
 /** A CSS length in pixels, from a number. */
@@ -28,7 +28,7 @@ export function El(tag, className, text)
 /** A span holding the text, with the first match of the query wrapped in a mark. */
 export function Highlight(text, query)
 {
-    const span = El(tags.span);
+    const span = El(DomTag.Span);
     const needle = query.trim().toLowerCase();
     const matchAt = needle
         ? text.toLowerCase().indexOf(needle)
@@ -41,7 +41,7 @@ export function Highlight(text, query)
     const matchEnd = matchAt + needle.length;
     span.append(
         text.slice(0, matchAt),
-        El(tags.mark, undefined, text.slice(matchAt, matchEnd)),
+        El(DomTag.Mark, undefined, text.slice(matchAt, matchEnd)),
         text.slice(matchEnd),
     );
     return span;

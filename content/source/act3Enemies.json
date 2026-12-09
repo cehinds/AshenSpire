@@ -3,11 +3,10 @@
     "id": "ashRevenant",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "equipmentPower": 0.15,
     "size": "medium",
@@ -63,11 +62,10 @@
   {
     "id": "emberStarvedPilgrim",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "small",
     "tint": "var(--grace)",
@@ -129,11 +127,10 @@
     "id": "valkyrieShade",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "equipmentPower": 0.25,
     "size": "medium",
@@ -185,11 +182,10 @@
     "id": "charredColossus",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "large",
     "tint": "var(--ember)",
@@ -255,11 +251,10 @@
     "id": "wyrmLord",
     "equipmentSp": 2,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "equipmentPower": 0.3,
     "size": "large",
@@ -338,11 +333,10 @@
     "id": "blightedValkyrie",
     "equipmentSp": 0,
     "attributes": {
-      "strength": 6,
-      "dexterity": 4,
+      "might": 6,
+      "agility": 4,
       "constitution": 2,
-      "wisdom": 7,
-      "intelligence": 5
+      "mind": 7
     },
     "blighted": true,
     "equipmentPower": 0.3,
@@ -460,11 +454,10 @@
     "id": "cinderMantis",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "name": "Cinder Mantis",
     "size": "medium",
@@ -524,11 +517,10 @@
   {
     "id": "eclipseCantor",
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 5,
-      "intelligence": 4
+      "mind": 5
     },
     "name": "Eclipse Cantor",
     "size": "medium",
@@ -595,11 +587,10 @@
     "id": "furnaceSaint",
     "equipmentSp": 2,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "name": "The Furnace Saint",
     "size": "large",
@@ -666,11 +657,10 @@
     "id": "hollowAstronomer",
     "equipmentSp": 0,
     "attributes": {
-      "strength": 4,
-      "dexterity": 2,
+      "might": 4,
+      "agility": 2,
       "constitution": 1,
-      "wisdom": 5,
-      "intelligence": 5
+      "mind": 5
     },
     "name": "The Hollow Astronomer",
     "size": "large",
@@ -757,11 +747,10 @@
     "id": "ashheartDragon",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 8,
-      "dexterity": 2,
+      "might": 8,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 5,
-      "intelligence": 3
+      "mind": 5
     },
     "name": "The Ashheart Dragon",
     "size": "large",
@@ -852,11 +841,10 @@
   {
     "id": "kilnshellTortoise",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 4,
-      "wisdom": 2,
-      "intelligence": 1
+      "mind": 2
     },
     "size": "medium",
     "name": "Kilnshell Tortoise",
@@ -916,11 +904,10 @@
   {
     "id": "slagtongImp",
     "attributes": {
-      "strength": 1,
-      "dexterity": 1,
+      "might": 1,
+      "agility": 1,
       "constitution": 1,
-      "wisdom": 5,
-      "intelligence": 4
+      "mind": 5
     },
     "size": "small",
     "name": "Slagtong Imp",
@@ -980,11 +967,10 @@
   {
     "id": "sootwingBat",
     "attributes": {
-      "strength": 2,
-      "dexterity": 5,
+      "might": 2,
+      "agility": 5,
       "constitution": 1,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "size": "small",
     "name": "Sootwing Bat",
@@ -1039,11 +1025,10 @@
   {
     "id": "brassThroatIbex",
     "attributes": {
-      "strength": 2,
-      "dexterity": 2,
+      "might": 2,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 5,
-      "intelligence": 4
+      "mind": 5
     },
     "size": "large",
     "name": "Brass-Throat Ibex",
@@ -1112,11 +1097,10 @@
   {
     "id": "kilnbackTerrapin",
     "attributes": {
-      "strength": 4,
-      "dexterity": 1,
+      "might": 4,
+      "agility": 1,
       "constitution": 4,
-      "wisdom": 2,
-      "intelligence": 1
+      "mind": 2
     },
     "size": "large",
     "name": "Kilnback Terrapin",
@@ -1184,11 +1168,10 @@
     "id": "slagwingHeron",
     "equipmentSp": 2,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "large",
     "name": "Slagwing Heron",
@@ -1248,11 +1231,10 @@
   {
     "id": "ashSilkWeaver",
     "attributes": {
-      "strength": 2,
-      "dexterity": 2,
+      "might": 2,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 5,
-      "intelligence": 4
+      "mind": 5
     },
     "size": "large",
     "name": "Ash-Silk Weaver",
@@ -1326,11 +1308,10 @@
     "id": "ferrumVotary",
     "equipmentSp": 1,
     "attributes": {
-      "strength": 5,
-      "dexterity": 2,
+      "might": 5,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 2,
-      "intelligence": 2
+      "mind": 2
     },
     "size": "large",
     "name": "Ferrum Votary",
@@ -1405,11 +1386,10 @@
     "id": "crucibleNewt",
     "equipmentSp": 3,
     "attributes": {
-      "strength": 7,
-      "dexterity": 2,
+      "might": 7,
+      "agility": 2,
       "constitution": 2,
-      "wisdom": 3,
-      "intelligence": 3
+      "mind": 3
     },
     "size": "large",
     "name": "The Crucible Newt",

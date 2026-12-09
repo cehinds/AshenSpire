@@ -4,14 +4,13 @@ import hosted from '../config/hosted.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { MoveInto } from './moveInto.js';
 import { IsPersistent, SeatPersistent, UnseatPersistent } from './persistentLayer.js';
+import { DomTag } from '../../kit/dom.js';
 
 const {
     hostedStyle,
     important,
     selectors,
-    parking,
-    tags,
-} = hosted;
+    parking } = hosted;
 const NOTE_KEY = '$note';
 const records = new Map();
 let parkingElement = null;
@@ -20,7 +19,7 @@ function parkingSpot()
 {
     if (!parkingElement?.isConnected)
     {
-        parkingElement = document.createElement(tags.div);
+        parkingElement = document.createElement(DomTag.Div);
         parkingElement.id = parking.id;
         parkingElement.hidden = true;
         document.body.append(parkingElement);

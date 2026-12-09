@@ -395,6 +395,25 @@ input.dbg-input[type="number"]
     width: 52px;
 }
 
+.sandbox-spoils-strip
+{
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--fg);
+    font-size: 11px;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.sandbox-spoils-strip[hidden]
+{
+    display: none;
+}
+
 .play-drop-layer
 {
     position: fixed;

@@ -2,6 +2,7 @@
 // element that already does that job (Design, Weights, Card icons, Game rules, Play, Deck lists)
 // into the page and starts it, the way the old customization pane did.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import designCfg from '../config/designStudio.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state, StudioUi } from '../../studioState.js';
@@ -15,10 +16,11 @@ import { RevealPane } from '../hosted/revealPane.js';
 import { TitleOf } from '../panels/panelsContext.js';
 import { PlacedPanel } from '../panels/panelsQueries.js';
 import { GetPanels } from '../panels/panelsStore.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { CurrentView, InspectedKind, SetCurrentView } from './inspectorState.js';
+import { OpenDesignStudio } from './designStudioSurface.js';
 
-const { classes, tags, views } = inspector;
+const { classes, views } = inspector;
 const VIEW_TEXT = 'workspaceInspector.views';
 const MISSING_TEXT = 'workspaceInspector.header.viewMissing';
 const CURRENT_MARK = '✓';
@@ -147,7 +149,15 @@ export function ViewMenuItems()
             hint: CurrentView() === view.id
                 ? CURRENT_MARK
                 : '',
-            run: () => SetCurrentView(view.id),
+            run: () =>
+            {
+                if (view.openPane)
+                {
+                    OpenDesignStudio();
+                    return;
+                }
+                SetCurrentView(view.id);
+            },
         }
     ));
 }
@@ -156,10 +166,10 @@ export function ViewMenuItems()
 function showOpenInPane(page, view, paneId)
 {
     const pane = TitleOf(GetPanels(), paneId);
-    const button = El(tags.button, classes.ctl, StudioText(`${VIEW_TEXT}.openIn`, { pane }));
+    const button = El(DomTag.Button, classes.ctl, StudioText(`${VIEW_TEXT}.openIn`, { pane }));
     button.addEventListener(DomEvent.Click, () => RevealPane(paneId));
     page.replaceChildren(
-        El(tags.div, classes.muted, StudioText(`${VIEW_TEXT}.openedIn`, {
+        El(DomTag.Div, classes.muted, StudioText(`${VIEW_TEXT}.openedIn`, {
             view: ViewLabel(view.id),
             pane,
         })),
@@ -191,8 +201,21 @@ function settleView(view, page)
 export function RenderDView()
 {
     const view = viewSpec(CurrentView());
-    const page = El(tags.div, classes.dPage);
+    const page = El(DomTag.Div, classes.dPage);
     page.setAttribute(workspace.hostedAttribute, '');
+    if (!view || view.openPane)
+    {
+        releaseMounted();
+        const focus = CurrentView() === designCfg.legacyViews.icons
+            ? designCfg.legacyViews.icons
+            : null;
+        queueMicrotask(() =>
+        {
+            OpenDesignStudio({ focus });
+            SetCurrentView(views.default);
+        });
+        return page;
+    }
     if (view.pane && PlacedPanel(GetPanels(), view.pane))
     {
         // Its pane is open and claims the element as it draws; give the element back first.
@@ -202,7 +225,7 @@ export function RenderDView()
     }
     if (!elementOf(view))
     {
-        page.append(El(tags.div, classes.muted, StudioText(MISSING_TEXT)));
+        page.append(El(DomTag.Div, classes.muted, StudioText(MISSING_TEXT)));
         return page;
     }
     queueMicrotask(() => settleView(view, page));

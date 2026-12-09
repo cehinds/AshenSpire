@@ -9,17 +9,37 @@ import {
 } from '../../statusLabels.js';
 import { Capitalise } from '../../studioCore.js';
 import { state } from '../../studioState.js';
+import { IsStatusActiveInStudio } from '../../activeTags.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { FaceAmountFor } from '../../cardText.js';
+import { AttributeLabel, CardLabel, StanceLabel } from '../../dynamicChoices.js';
 import { TARGET_OPTIONS } from '../../featureDefaults.js';
 import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
 import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
 
-const { effects } = inspector;
-const EFFECTS_TEXT = 'workspaceInspector.effects';
+const { effects, triggersSection } = inspector;
+const {
+    fields: effectFields,
+    defaults: effectDefaults,
+    opGroups,
+    exhaustModes,
+    wordIds: effectWordIds,
+    subPaths: effectSubPaths,
+} = effects;
+const EFFECTS_TEXT = effects.textPath;
+const PATH_SEP = triggersSection.pathSeparator;
 const NO_PARTS = {};
-const UNIT_MULTIPLIER = 1;
+const UNIT_MULTIPLIER = effectDefaults.multiplier;
+const CHANGE_ATTRIBUTE_OP = opGroups.changeAttribute;
+const ENTER_STANCE_OP = opGroups.enterStance;
+const STATUS_PARAM_OPS = new Set(opGroups.statusParam);
+const CARD_REF_OPS = new Set(opGroups.cardRef);
+const CARD_COUNT_OPS = new Set(opGroups.cardCount);
+const MOVE_ENGAGEMENT_OP = opGroups.moveEngagement;
+const EXHAUST_OP = opGroups.exhaust;
+const EXHAUST_SELF_KEY = opGroups.exhaustSelfKey;
+const PLUS_GLYPH = triggersSection.glyphs.plus;
 
 /** What the rows read from outside the card: the score, its rows and chips, the face amount. */
 export const DefaultEffectDeps = Object.freeze({
@@ -29,14 +49,16 @@ export const DefaultEffectDeps = Object.freeze({
     faceAmountOf: (def, index) => FaceAmountFor(def, index),
     formatScore: FormatScore,
     statusWeightOf: (status) => state.scoring.statuses?.[status]?.weight,
-    statusIds: () => Object.keys(state.scoring.statuses || {}).sort(),
+    statusIds: () => Object.keys(state.scoring.statuses || {})
+        .filter(IsStatusActiveInStudio)
+        .sort(),
     tipOf: (kind, id) => FeatureTitleText(DescribeFeature(kind, id)),
     warningOf: (def, feature) => EngineBlocks(def, feature),
 });
 
 function effectsWords(key, tokens)
 {
-    return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
+    return StudioText([EFFECTS_TEXT, key].join(PATH_SEP), tokens);
 }
 
 function ownWords(textKey, fallback, tokens)
@@ -66,7 +88,12 @@ export function EffectName(op)
 /** A target's short words (Enemy, Self...); an unknown target shows as it is. */
 export function TargetName(target)
 {
-    return ownWords(`${EFFECTS_TEXT}.targets.${target}`, target);
+    const key = [
+        EFFECTS_TEXT,
+        effectSubPaths.targets,
+        target,
+    ].join(PATH_SEP);
+    return ownWords(key, target);
 }
 
 /** The targets an effect can take, as { value, label } in Studio's order. */
@@ -83,25 +110,43 @@ export function TargetChoices()
 function countOf(def, effect, index, deps)
 {
     const isStatus = effect.op === effects.statusOp;
+    const isChangeAttr = effect.op === CHANGE_ATTRIBUTE_OP;
+    const isCardCount = CARD_COUNT_OPS.has(effect.op);
+    const isBands = effect.op === MOVE_ENGAGEMENT_OP;
     const field = isStatus
         ? effects.stacksField
-        : effects.amountField;
+        : (isCardCount
+            ? effectFields.count
+            : (isBands
+                ? effectFields.bands
+                : effects.amountField));
+    const rangeKey = isChangeAttr
+        ? effectFields.signedAmount
+        : field;
+    const signed = isChangeAttr || isBands;
     const raw = isStatus
         ? effect.stacks
-        : (deps.faceAmountOf(def, index) ?? effect.amount);
+        : (isChangeAttr || isCardCount || isBands
+            ? effect[field]
+            : (deps.faceAmountOf(def, index) ?? effect.amount));
     if (raw === undefined)
     {
         return null;
     }
-    const isNumber = typeof raw === 'number' && Number.isFinite(raw);
+    const isNumber = Number.isFinite(raw);
+    const numberText = signed && raw > 0
+        ? `${PLUS_GLYPH}${raw}`
+        : String(raw);
     return {
         field,
+        rangeKey,
+        signed,
         value: isNumber
             ? raw
             : null,
         text: isNumber
-            ? String(raw)
-            : effectsWords('formula'),
+            ? numberText
+            : effectsWords(effectWordIds.formula),
         editable: isNumber,
     };
 }
@@ -118,40 +163,101 @@ function pointsOf(chip, deps)
     }
     return {
         text: chip.shared
-            ? effectsWords('shared')
+            ? effectsWords(effectWordIds.shared)
             : deps.formatScore(chip.total),
-        tip: chip.title || effectsWords('sharedTip'),
+        tip: chip.title || effectsWords(effectWordIds.sharedTip),
         shared: Boolean(chip.shared),
     };
 }
 
+function exhaustModeOf(effect)
+{
+    if (effect.op !== EXHAUST_OP)
+    {
+        return null;
+    }
+    if (effect.self === true)
+    {
+        return exhaustModes.self;
+    }
+    return effect.random === true
+        ? exhaustModes.random
+        : exhaustModes.hand;
+}
+
 function rowOf(def, listed, scores, deps)
 {
-    const { effect, index, position } = listed;
+    const {
+        effect,
+        index,
+        position,
+    } = listed;
     const isStatus = effect.op === effects.statusOp;
+    const isExhaustSelf = effect.op === EXHAUST_OP && effect.self === true;
     const id = isStatus
         ? effect.status
-        : effect.op;
+        : (isExhaustSelf
+            ? EXHAUST_SELF_KEY
+            : effect.op);
     const hasTarget = effect.target !== undefined;
     const kind = isStatus
         ? effects.kinds.status
         : effects.kinds.effect;
     return {
         index,
+        op: effect.op,
+        featureValue: isStatus
+            ? `${effects.statusAddPrefix}${id}`
+            : `${effects.effectAddPrefix}${isExhaustSelf ? EXHAUST_SELF_KEY : effect.op}`,
         kind,
         id,
-        tip: deps.tipOf(kind, id),
-        warning: deps.warningOf?.(def, { kind, key: id, effect }) ?? null,
+        tip: deps.tipOf(kind, isExhaustSelf ? effect.op : id),
+        warning: deps.warningOf?.(def, { kind, key: isExhaustSelf ? effect.op : id, effect }) ?? null,
         name: isStatus
             ? StatusName(id)
             : EffectName(id),
-        count: countOf(def, effect, index, deps),
+        count: isExhaustSelf
+            ? null
+            : countOf(def, effect, index, deps),
         target: hasTarget
             ? effect.target
             : null,
         targetText: hasTarget
             ? TargetName(effect.target)
             : '',
+        attribute: effect.op === CHANGE_ATTRIBUTE_OP
+            ? (effect.attribute || '')
+            : null,
+        attributeText: effect.op === CHANGE_ATTRIBUTE_OP
+            ? AttributeLabel(effect.attribute)
+            : '',
+        thisTurn: effect.op === CHANGE_ATTRIBUTE_OP
+            ? effect.thisTurn === true
+            : null,
+        exhaustMode: exhaustModeOf(effect),
+        recurring: effect.recurring === true,
+        canRecur: !isExhaustSelf,
+        statusParam: STATUS_PARAM_OPS.has(effect.op)
+            ? (effect.status || '')
+            : null,
+        statusParamText: STATUS_PARAM_OPS.has(effect.op) && effect.status
+            ? StatusName(effect.status)
+            : '',
+        stance: effect.op === ENTER_STANCE_OP
+            ? (effect.stance || '')
+            : null,
+        stanceText: effect.op === ENTER_STANCE_OP
+            ? StanceLabel(effect.stance)
+            : '',
+        card: CARD_REF_OPS.has(effect.op)
+            ? (effect.card || '')
+            : null,
+        cardText: CARD_REF_OPS.has(effect.op)
+            ? CardLabel(effect.card)
+            : '',
+        pile: CARD_COUNT_OPS.has(effect.op)
+            ? (effect.pile || effectDefaults.pile)
+            : null,
         multiplier: scores.rows[position]?.sign ?? UNIT_MULTIPLIER,
         points: pointsOf(scores.chips[position], deps),
     };
@@ -194,7 +300,7 @@ export function StatusChoices(deps = DefaultEffectDeps)
         {
             value: status,
             label: StatusName(status),
-            hint: effectsWords('perStack', { weight: deps.statusWeightOf(status) ?? 0 }),
+            hint: effectsWords(effectWordIds.perStack, { weight: deps.statusWeightOf(status) ?? 0 }),
         }
     ));
 }

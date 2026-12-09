@@ -1,0 +1,443 @@
+{
+  "$note": "Card faces and intents under custom stance rules, and the same cards with legacy maneuvers back on.",
+  "customSigils": {
+    "rows": [
+      {
+        "name": "the counter card",
+        "pick": {
+          "maneuver": "counter"
+        },
+        "action": "defense",
+        "label": "Defend",
+        "tag": "counter",
+        "subtype": "Defend · Counter"
+      },
+      {
+        "name": "the sweep card",
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "action": "attack",
+        "label": "Attack",
+        "tag": "sweep",
+        "subtype": "Attack · Sweep"
+      },
+      {
+        "name": "the prepared card",
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "action": "skill",
+        "label": "Skill",
+        "tag": null,
+        "subtype": "Skill"
+      }
+    ]
+  },
+  "maneuverSigils": {
+    "rows": [
+      {
+        "name": "the counter card",
+        "pick": {
+          "maneuver": "counter"
+        },
+        "action": "counter"
+      },
+      {
+        "name": "the sweep card",
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "action": "sweep"
+      },
+      {
+        "name": "the basic hit",
+        "pick": {
+          "maneuver": "attack",
+          "withOps": [
+            "damage"
+          ]
+        },
+        "action": "attack"
+      },
+      {
+        "name": "the guard card",
+        "pick": {
+          "maneuverRole": "guard"
+        },
+        "action": "defense"
+      }
+    ]
+  },
+  "spellIntent": {
+    "enemyId": "graveWisp",
+    "moveId": "drain",
+    "triangleTitle": "Attack",
+    "triangleIcon": "attack",
+    "maneuversTitle": "Casting",
+    "maneuversIcon": "cast"
+  },
+  "maneuverSubtypes": {
+    "rows": [
+      {
+        "name": "the counter card",
+        "pick": {
+          "maneuver": "counter"
+        },
+        "subtype": "Counter"
+      },
+      {
+        "name": "the sweep card",
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "subtype": "Sweep"
+      }
+    ]
+  },
+  "matchups": {
+    "$note": "A card aimed at the fixture fight's first enemy, which holds the stance its intent telegraphs (attack).",
+    "rows": [
+      {
+        "name": "the guard card",
+        "pick": {
+          "maneuverRole": "guard"
+        },
+        "matchup": "advantage",
+        "multiplier": 1.25
+      },
+      {
+        "name": "the basic hit",
+        "pick": {
+          "maneuver": "attack",
+          "withOps": [
+            "damage"
+          ]
+        },
+        "matchup": "neutral",
+        "multiplier": 1
+      },
+      {
+        "name": "the prepared card",
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "matchup": "neutral",
+        "multiplier": 1
+      }
+    ]
+  },
+  "playerGlyph": {
+    "$note": "The held row the player's glyph and its tip read under the triangle.",
+    "row": {
+      "maneuverRole": "guard",
+      "tag": "counter"
+    },
+    "icons": [
+      "defense",
+      "counter"
+    ],
+    "words": "Defend · Counter",
+    "benefit": "counter"
+  },
+  "intentReadable": {
+    "$note": "A hidden or unread intent shows no matchup aura, so card picks cannot reveal the stance.",
+    "cases": [
+      {
+        "intent": {
+          "hidden": true
+        },
+        "readable": false
+      },
+      {
+        "intent": {
+          "revealed": false
+        },
+        "readable": false
+      },
+      {
+        "intent": null,
+        "readable": false
+      },
+      {
+        "intent": {
+          "stance": "attack"
+        },
+        "readable": true
+      }
+    ]
+  },
+  "spellStanceFooters": {
+    "$note": "Spells under custom stance rules default to their resolved stance on the footer while keeping tradition marks and inspection help.",
+    "rows": [
+      {
+        "name": "block spell resolves to defend",
+        "card": {
+          "id": "probe-divine-block",
+          "name": "Probe Divine Block",
+          "class": "colorless",
+          "rarity": "rare",
+          "type": "skill",
+          "kindIds": [
+            "classification.skill"
+          ],
+          "cost": 1,
+          "staminaCost": 1,
+          "manaCost": 1,
+          "costRule": "fixed",
+          "icon": "shield",
+          "keywords": [],
+          "tags": [
+            "camp:spell",
+            "source:spell",
+            "maneuver:casting",
+            "classification.skill",
+            "school:divine",
+            "tradition:divine"
+          ],
+          "effects": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ],
+          "textTemplate": ""
+        },
+        "custom": {
+          "action": "defense",
+          "stanceLabel": "Defend",
+          "category": "divine",
+          "marks": [
+            "defense",
+            "divine"
+          ],
+          "footerWord": "Defend",
+          "subtype": "Defend",
+          "helpIncludes": [
+            "Defend",
+            "Divine magic scales with Wisdom"
+          ]
+        },
+        "legacy": {
+          "action": "spell",
+          "footerWord": "Divine"
+        }
+      },
+      {
+        "name": "damage spell resolves to attack",
+        "card": {
+          "id": "probe-fire-damage",
+          "name": "Probe Fire Damage",
+          "class": "colorless",
+          "rarity": "rare",
+          "type": "attack",
+          "kindIds": [
+            "classification.attack"
+          ],
+          "cost": 1,
+          "staminaCost": 1,
+          "manaCost": 1,
+          "costRule": "fixed",
+          "icon": "attack",
+          "keywords": [],
+          "tags": [
+            "camp:spell",
+            "source:spell",
+            "maneuver:casting",
+            "classification.attack",
+            "school:fire"
+          ],
+          "effects": [
+            {
+              "op": "damage",
+              "target": "enemy",
+              "amount": 1
+            }
+          ],
+          "textTemplate": ""
+        },
+        "custom": {
+          "action": "attack",
+          "stanceLabel": "Attack",
+          "footerWord": "Attack"
+        }
+      },
+      {
+        "name": "utility spell falls back to skill",
+        "card": {
+          "id": "probe-divine-utility",
+          "name": "Probe Divine Utility",
+          "class": "colorless",
+          "rarity": "rare",
+          "type": "skill",
+          "kindIds": [
+            "classification.skill"
+          ],
+          "cost": 1,
+          "staminaCost": 1,
+          "manaCost": 1,
+          "costRule": "fixed",
+          "icon": "shield",
+          "keywords": [],
+          "tags": [
+            "camp:spell",
+            "source:spell",
+            "maneuver:casting",
+            "classification.skill",
+            "school:divine",
+            "tradition:divine"
+          ],
+          "effects": [
+            {
+              "op": "draw",
+              "amount": 1
+            }
+          ],
+          "textTemplate": ""
+        },
+        "custom": {
+          "action": "skill",
+          "stanceLabel": "Skill",
+          "footerWord": "Skill"
+        }
+      }
+    ]
+  },
+  "spellStanceEdgeCases": {
+    "$note": "Per-card stance overrides, rulesets with more than three stances, and non-stance cards.",
+    "rows": [
+      {
+        "name": "explicit card stance override wins",
+        "card": {
+          "id": "probe-override-spell",
+          "name": "Probe Override Spell",
+          "class": "colorless",
+          "rarity": "rare",
+          "type": "skill",
+          "kindIds": [
+            "classification.skill"
+          ],
+          "cost": 1,
+          "staminaCost": 1,
+          "manaCost": 1,
+          "costRule": "fixed",
+          "icon": "shield",
+          "keywords": [],
+          "tags": [
+            "camp:spell",
+            "source:spell",
+            "maneuver:casting",
+            "classification.skill",
+            "school:divine",
+            "tradition:divine"
+          ],
+          "effects": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ],
+          "textTemplate": ""
+        },
+        "patch": {
+          "overrides": {
+            "probe-override-spell": "smash"
+          }
+        },
+        "expected": {
+          "action": "smash",
+          "stanceLabel": "Smash",
+          "footerWord": "Smash"
+        }
+      },
+      {
+        "name": "custom ruleset with extra stances beyond three",
+        "card": {
+          "id": "probe-extra-stance-spell",
+          "name": "Probe Extra Stance Spell",
+          "class": "colorless",
+          "rarity": "rare",
+          "type": "skill",
+          "kindIds": [
+            "classification.skill"
+          ],
+          "cost": 1,
+          "staminaCost": 1,
+          "manaCost": 1,
+          "costRule": "fixed",
+          "icon": "shield",
+          "keywords": [],
+          "tags": [
+            "camp:spell",
+            "source:spell",
+            "maneuver:casting",
+            "classification.skill",
+            "school:divine",
+            "tradition:divine"
+          ],
+          "effects": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 1
+            }
+          ],
+          "textTemplate": ""
+        },
+        "patch": {
+          "include": [
+            "attack",
+            "guard",
+            "smash",
+            "skill",
+            "bulwark"
+          ],
+          "labels": {
+            "bulwark": "Bulwark"
+          },
+          "icons": {
+            "bulwark": "defense"
+          },
+          "byEffect": {
+            "rules": [
+              {
+                "stance": "bulwark",
+                "ops": [
+                  "block"
+                ]
+              }
+            ],
+            "fallback": "skill"
+          }
+        },
+        "expected": {
+          "action": "defense",
+          "stanceLabel": "Bulwark",
+          "footerWord": "Bulwark"
+        }
+      },
+      {
+        "name": "non-stance status card keeps its own action",
+        "card": {
+          "id": "probe-status",
+          "name": "Probe Status",
+          "class": "colorless",
+          "rarity": "common",
+          "type": "status",
+          "cost": 0,
+          "staminaCost": 0,
+          "manaCost": 0,
+          "effects": [],
+          "tags": [],
+          "textTemplate": ""
+        },
+        "expected": {
+          "action": "status",
+          "stanceLabel": null
+        }
+      }
+    ]
+  }
+}

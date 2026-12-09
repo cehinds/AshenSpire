@@ -1,8 +1,11 @@
 {
   "$note": "Stance tag and card-type picker config, read by studio/stanceTags.js.",
+  "modulesField": "modules",
+  "settingsField": "settings",
   "stancesModule": "stances",
   "triangleField": "triangle",
   "listField": "stances",
   "disabledFlag": false,
+  "stringType": "string",
   "textGroup": "editorDock.addFeature"
 }

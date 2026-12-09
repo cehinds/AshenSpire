@@ -4,7 +4,7 @@
   "version": "0.7.5.315",
   "commit": "0000000000000000000000000000000000000000",
   "builtAt": "2026-11-29T12:00:00Z",
-  "shellVersion": 3,
+  "shellVersion": 4,
   "snapshot": {
     "asset": "ScoreStudio-snapshot.tar.gz",
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",

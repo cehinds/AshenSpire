@@ -1,72 +1,100 @@
 {
-  "rulesetVersion": 8,
+  "rulesetVersion": 9,
   "defaults": {
     "perLevel": 0
   },
   "rules": {
     "energy": {
       "base": 3,
-      "strength": 0.1,
-      "dexterity": 0.25,
-      "wisdom": 0.01,
-      "intelligence": 0.01,
-      "perLevel": 0.1
+      "perLevel": 0.1,
+      "might": 0.1,
+      "agility": 0.25,
+      "mind": 0.01
     },
     "openingHand": {
       "base": 3,
-      "intelligence": 1,
       "min": 2,
       "max": 10,
       "byClass": {
         "reaver": {
           "base": 3,
-          "intelligence": 1
+          "mind": 1
         },
         "rogue": {
           "base": 3,
-          "intelligence": 1
+          "mind": 1
         },
         "herald": {
           "base": 3,
-          "intelligence": 1
+          "mind": 1
         },
         "starseer": {
           "base": 3,
-          "intelligence": 1
+          "mind": 1
         }
-      }
+      },
+      "mind": 1
     },
     "draw": {
       "base": 3,
-      "intelligence": 1,
       "min": 2,
-      "max": 10
+      "max": 10,
+      "mind": 1
     },
     "handSize": {
       "base": 5,
-      "intelligence": 1,
       "attributeBaseline": 4,
       "min": 1,
-      "max": 20
+      "max": 20,
+      "mind": 1
     },
-    "hp": { "base": 51, "constitution": 1, "perLevel": 2 },
+    "hp": {
+      "base": 35,
+      "constitution": 10,
+      "perLevel": 5,
+      "rounding": "floor"
+    },
     "stamina": {
       "base": 3,
-      "dexterity": 1,
-      "perLevel": 0.1
+      "agility": 1,
+      "perLevel": 0,
+      "rounding": "floor"
     },
     "mana": {
       "base": 1,
-      "wisdom": 1,
-      "perLevel": 0.2
+      "mind": 1,
+      "perLevel": 0,
+      "rounding": "floor"
     },
     "ward": {
       "base": 1,
-      "wisdom": 1
+      "mind": 1,
+      "perLevel": 0,
+      "rounding": "floor"
     },
     "poise": {
       "base": 1,
-      "constitution": 1
+      "constitution": 1,
+      "perLevel": 0,
+      "rounding": "floor"
+    },
+    "ar": {
+      "base": 0,
+      "might": 1,
+      "perLevel": 0,
+      "rounding": "floor"
+    },
+    "dr": {
+      "base": 0,
+      "agility": 1,
+      "perLevel": 0,
+      "rounding": "floor"
+    },
+    "pr": {
+      "base": 0,
+      "might": 1,
+      "perLevel": 0,
+      "rounding": "floor"
     }
   },
   "combatScaling": {
@@ -134,6 +162,27 @@
       "order": 9,
       "disclosure": "reveal",
       "sense": "How well you shrug off magic and disruption."
+    },
+    "ar": {
+      "label": "Damage bonus",
+      "faceLabel": "Damage",
+      "order": 10,
+      "disclosure": "reveal",
+      "sense": "Bonus damage added to attacks from your attributes."
+    },
+    "dr": {
+      "label": "Block bonus",
+      "faceLabel": "Block",
+      "order": 11,
+      "disclosure": "reveal",
+      "sense": "Bonus Block added to guard cards from your attributes."
+    },
+    "pr": {
+      "label": "Magic bonus",
+      "faceLabel": "Magic",
+      "order": 12,
+      "disclosure": "reveal",
+      "sense": "Bonus magic power added to spells from your attributes."
     }
   }
 }

@@ -6,8 +6,9 @@ import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { ShowMenu } from '../kit/menu.js';
 import { OpenEntry } from './galleryActions.js';
+import { DomEvent } from '../../kit/dom.js';
 
-const { tileMenu, selectors, events } = gallery;
+const { tileMenu, selectors } = gallery;
 const EDIT_ACTION = 'edit';
 const DELETE_ACTION = 'delete';
 const entriesByTile = new WeakMap();
@@ -115,5 +116,5 @@ function onContextMenu(event)
 /** Opens the workspace menu on a right-click of a gallery tile, ahead of Studio's own menu. */
 export function InstallTileContextMenu()
 {
-    window.addEventListener(events.contextMenu, onContextMenu, true);
+    window.addEventListener(DomEvent.ContextMenu, onContextMenu, true);
 }

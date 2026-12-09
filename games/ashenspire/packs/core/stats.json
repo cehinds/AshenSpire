@@ -1,20 +1,20 @@
 {
   "handBase": 3,
-  "handAttribute": "intelligence",
+  "handAttribute": "mind",
   "handPointsPerIncrease": 1,
   "attributePointTotal": 6,
   "levelGains": {
-    "dexterity": {
+    "might": {},
+    "agility": {
       "sp": 1
     },
     "constitution": {
-      "hp": 5
+      "hp": 10
     },
-    "wisdom": {
+    "mind": {
       "mp": 1,
       "poise": 1
-    },
-    "intelligence": {}
+    }
   },
   "poolBases": {
     "hp": 35,

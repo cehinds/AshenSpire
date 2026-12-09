@@ -3,16 +3,18 @@
 import topbarConfig from './deployTopbar.json' with { type: 'json' };
 import { StudioUi } from './studioState.js';
 import { SetCustomizationView } from './views.js';
-import { ReloadPlayView } from './playView.js';
+import { ReloadPlayView, WithoutInitialPlayLoad } from './playView.js';
 
 /** Shows the Play view; `reload` makes the game frame read the current local build. */
 export function SwitchToPlay(reload = true)
 {
-    SetCustomizationView(topbarConfig.views.play);
     if (reload)
     {
+        WithoutInitialPlayLoad(() => SetCustomizationView(topbarConfig.views.play));
         ReloadPlayView();
+        return;
     }
+    SetCustomizationView(topbarConfig.views.play);
 }
 
 /** Opens the existing File > Publish to dev dialog. */

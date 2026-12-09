@@ -2,7 +2,11 @@
 // by an outside click or Escape. An entry with no action is shown disabled, never faked.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
 import { MenuKey } from './menuKeys.js';
@@ -10,7 +14,7 @@ import { MenuPosition } from './menuPlace.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
-const { menu, tags, textKeys } = kit;
+const { menu, textKeys } = kit;
 const { classes } = menu;
 const state = {
     openMenu: null,
@@ -82,6 +86,73 @@ export function AnchorMenu(anchor)
     anchor.classList.add(classes.open);
 }
 
+function isClippedOut(anchorBox, scrollerBox)
+{
+    return anchorBox.bottom <= scrollerBox.top
+        || anchorBox.top >= scrollerBox.bottom
+        || anchorBox.right <= scrollerBox.left
+        || anchorBox.left >= scrollerBox.right;
+}
+
+function positionMenu(menuNode, anchor, frame)
+{
+    menuNode.style.maxHeight = menu.naturalHeight;
+    const position = MenuPosition({
+        anchorBox: anchor.getBoundingClientRect(),
+        hostBox: visibleBox(frame),
+        zoom: KitZoom(),
+        menuSize: {
+            width: menuNode.offsetWidth,
+            height: menuNode.offsetHeight,
+        },
+    });
+    applyScroll(menuNode);
+    menuNode.style.maxHeight = Pixels(position.maxHeight);
+    menuNode.style.top = Pixels(position.top);
+    menuNode.style.left = Pixels(position.left);
+}
+
+function onAncestorScroll(event)
+{
+    if (!state.openMenu || !state.openAnchor)
+    {
+        return;
+    }
+    if (state.openMenu.contains(event.target))
+    {
+        return;
+    }
+    if (!state.openAnchor.isConnected)
+    {
+        CloseMenu();
+        return;
+    }
+    const scroller = event.target;
+    if (scroller?.contains?.(state.openAnchor) && scroller.getBoundingClientRect)
+    {
+        if (isClippedOut(state.openAnchor.getBoundingClientRect(), scroller.getBoundingClientRect()))
+        {
+            CloseMenu();
+            return;
+        }
+    }
+    positionMenu(state.openMenu, state.openAnchor, MenuHost(state.openAnchor));
+}
+
+function onWindowResize()
+{
+    if (!state.openMenu || !state.openAnchor)
+    {
+        return;
+    }
+    if (!state.openAnchor.isConnected)
+    {
+        CloseMenu();
+        return;
+    }
+    positionMenu(state.openMenu, state.openAnchor, MenuHost(state.openAnchor));
+}
+
 function installDismiss()
 {
     if (state.dismissInstalled)
@@ -108,6 +179,8 @@ function installDismiss()
             CloseMenu();
         }
     });
+    document.addEventListener(DomEvent.Scroll, onAncestorScroll, true);
+    globalThis.addEventListener?.(DomEvent.Resize, onWindowResize);
 }
 
 // The part of the frame on screen: a frame taller than the window is cut at the window's edge.
@@ -142,21 +215,8 @@ export function PlaceMenu(menuNode, anchor)
 {
     const frame = MenuHost(anchor);
     installDismiss();
-    menuNode.style.maxHeight = menu.naturalHeight;
     frame.append(menuNode);
-    const position = MenuPosition({
-        anchorBox: anchor.getBoundingClientRect(),
-        hostBox: visibleBox(frame),
-        zoom: KitZoom(),
-        menuSize: {
-            width: menuNode.offsetWidth,
-            height: menuNode.offsetHeight,
-        },
-    });
-    applyScroll(menuNode);
-    menuNode.style.maxHeight = Pixels(position.maxHeight);
-    menuNode.style.top = Pixels(position.top);
-    menuNode.style.left = Pixels(position.left);
+    positionMenu(menuNode, anchor, frame);
     state.openMenu = menuNode;
 }
 
@@ -169,7 +229,7 @@ function markUnavailable(item, reason)
 
 function buildRemoveButton(entry)
 {
-    const remove = El(tags.button, classes.remove, menu.removeGlyph);
+    const remove = El(DomTag.Button, classes.remove, menu.removeGlyph);
     remove.title = StudioText(textKeys.deleteTip, { label: entry.label });
     remove.addEventListener(DomEvent.Click, event =>
     {
@@ -185,7 +245,7 @@ function buildItem(entry)
     const dangerClass = entry.danger
         ? ` ${classes.danger}`
         : '';
-    const item = El(tags.div, classes.item + dangerClass);
+    const item = El(DomTag.Div, classes.item + dangerClass);
     item.setAttribute(menu.roleAttribute, menu.itemRole);
     item.tabIndex = Number(menu.itemTabIndex);
     const tip = EntryTip(entry);
@@ -193,10 +253,10 @@ function buildItem(entry)
     {
         item.title = tip;
     }
-    item.append(El(tags.span, classes.icon, entry.icon || ''), El(tags.span, '', entry.label));
+    item.append(El(DomTag.Span, classes.icon, entry.icon || ''), El(DomTag.Span, '', entry.label));
     if (entry.hint)
     {
-        item.append(El(tags.span, classes.hint, entry.hint));
+        item.append(El(DomTag.Span, classes.hint, entry.hint));
     }
     if (entry.remove)
     {
@@ -242,11 +302,11 @@ function buildEntry(entry)
 {
     if (entry === menu.separatorEntry)
     {
-        return El(tags.hr);
+        return El(DomTag.HorizontalRule);
     }
     if (entry.head)
     {
-        return El(tags.div, classes.head, entry.head);
+        return El(DomTag.Div, classes.head, entry.head);
     }
     const item = buildItem(entry);
     bindItem(item, entry);
@@ -257,7 +317,7 @@ function buildEntry(entry)
 export function ShowMenu(anchor, items)
 {
     CloseMenu();
-    const menuNode = El(tags.div, classes.menu);
+    const menuNode = El(DomTag.Div, classes.menu);
     menuNode.append(...items.map(buildEntry));
     const label = anchor.getAttribute(menu.ariaLabelAttribute);
     FoldMenuHeads(menuNode, anchor.id || label || anchor.textContent);
@@ -287,18 +347,18 @@ export function BindMenu(button, items)
 /** A checkbox row for a popover: label, tri-state checked (null = mixed), optional extra node. */
 export function CheckRow(label, checked, onChange, extra, tip)
 {
-    const row = El(tags.label, classes.item);
+    const row = El(DomTag.Label, classes.item);
     row.tabIndex = Number(menu.itemTabIndex);
     if (tip)
     {
         row.title = tip;
     }
-    const box = El(tags.input);
+    const box = El(DomTag.Input);
     box.type = menu.checkboxType;
     box.checked = checked === true;
     box.indeterminate = checked === null;
     box.addEventListener(DomEvent.Change, () => onChange(box.checked));
-    row.append(box, El(tags.span, '', label));
+    row.append(box, El(DomTag.Span, '', label));
     if (extra)
     {
         row.append(extra);

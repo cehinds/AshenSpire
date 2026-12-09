@@ -4,7 +4,12 @@
 import deployConfig from '../config/deploy.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { MakeComponent, MenuButton } from '../kit/components.js';
 import { El, Highlight } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
@@ -14,7 +19,7 @@ import { DeployActions } from './deployActions.js';
 import { DeployMoveOfDrag } from './deployRowsModel.js';
 import { IsRowOpen, ToggleRowOpen } from './deployState.js';
 
-const { classes, tags, textKeys, attributes, glyphs, step } = deployConfig;
+const { classes, textKeys, attributes, glyphs, step } = deployConfig;
 const DROPDOWN_COMPONENT = 'dropdown';
 
 function text(key, tokens)
@@ -31,8 +36,8 @@ function kindWord(kind)
 
 function buildCheckbox(row)
 {
-    const box = El(tags.input);
-    box.type = deployConfig.types.checkbox;
+    const box = El(DomTag.Input);
+    box.type = InputType.checkbox;
     box.checked = row.isDeployed;
     box.title = text('deployToggle');
     box.addEventListener(DomEvent.Change, () => DeployActions.toggle(row));
@@ -101,15 +106,15 @@ function rowMenuEntries(row)
 function buildMoreButton(row)
 {
     const button = MenuButton();
-    button.setAttribute(attributes.ariaLabel, text('moreLabel', { name: row.name }));
+    button.setAttribute(DomAttr.ariaLabel, text('moreLabel', { name: row.name }));
     BindMenu(button, () => rowMenuEntries(row));
     return button;
 }
 
 function buildChip(row, entry)
 {
-    const chip = El(tags.span, classes.chip);
-    const remove = El(tags.button, classes.chipRemove, text('chipRemove'));
+    const chip = El(DomTag.Span, classes.chip);
+    const remove = El(DomTag.Button, classes.chipRemove, text('chipRemove'));
     remove.title = text('removeChip', { name: entry.name });
     remove.addEventListener(DomEvent.Click, () => DeployActions.removeEntry(row, entry.id));
     chip.append(entry.name, remove);
@@ -118,39 +123,39 @@ function buildChip(row, entry)
 
 function buildRowBody(row, context)
 {
-    const body = El(tags.div, classes.rowBody);
-    const chips = El(tags.div, classes.chips);
+    const body = El(DomTag.Div, classes.rowBody);
+    const chips = El(DomTag.Div, classes.chips);
     if (row.entries.length === 0)
     {
         const emptyKey = row.kind === deployConfig.kinds.deck
             ? 'emptyDeck'
             : 'emptyLoadout';
-        chips.append(El(tags.span, classes.meta, text(emptyKey)));
+        chips.append(El(DomTag.Span, classes.meta, text(emptyKey)));
     }
     row.entries.forEach(entry => chips.append(buildChip(row, entry)));
-    body.append(chips, El(tags.span, classes.file, context.targetPath(row.kind)));
+    body.append(chips, El(DomTag.Span, classes.file, context.targetPath(row.kind)));
     return body;
 }
 
 function buildLine(row, context)
 {
-    const line = El(tags.div, classes.line);
+    const line = El(DomTag.Div, classes.line);
     const badge = El(
-        tags.span,
+        DomTag.Span,
         `${classes.badge} ${row.kind}`,
         deployConfig.kindGlyphs[row.kind],
     );
     badge.title = kindWord(row.kind);
-    badge.setAttribute(attributes.ariaLabel, kindWord(row.kind));
-    const name = El(tags.span, classes.name);
+    badge.setAttribute(DomAttr.ariaLabel, kindWord(row.kind));
+    const name = El(DomTag.Span, classes.name);
     name.append(Highlight(row.name, context.query));
     name.title = row.nameTip;
     line.append(
         buildCheckbox(row),
         badge,
         name,
-        El(tags.span, classes.meta, row.meta),
-        El(tags.span, classes.push),
+        El(DomTag.Span, classes.meta, row.meta),
+        El(DomTag.Span, classes.push),
     );
     if (row.isDeployed)
     {
@@ -173,7 +178,7 @@ function buildLine(row, context)
 export function RenderDeployRow(row, context)
 {
     const isOpen = IsRowOpen(row.id);
-    const node = El(tags.div, isOpen
+    const node = El(DomTag.Div, isOpen
         ? `${classes.row} ${classes.rowOpen}`
         : classes.row);
     node.dataset[attributes.keyData] = row.id;
@@ -191,7 +196,7 @@ export function RenderDeployList(listElement, rows, context)
     listElement.replaceChildren();
     if (rows.length === 0)
     {
-        listElement.append(El(tags.span, classes.empty, context.emptyText));
+        listElement.append(El(DomTag.Span, classes.empty, context.emptyText));
         return;
     }
     rows.forEach(row => listElement.append(RenderDeployRow(row, context)));

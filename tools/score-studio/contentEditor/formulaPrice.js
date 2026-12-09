@@ -11,11 +11,11 @@ import {
     LastChargedCosts,
     ShownValue,
 } from './gamePrice.js';
+import { DomTag } from '../studio/kit/dom.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
 const GRADED_FLAG = 'gradePriced';
-const PRICE_INPUT = 'input';
 const PRICE_CONTROLS = 'input, select';
 const SELECT_TAG = 'SELECT';
 
@@ -99,11 +99,17 @@ export function MarkGradedLine(field, line, pricing)
     }
     // The note shares the control's cell, so the form's label and control columns stay aligned.
     const control = line.querySelector(PRICE_CONTROLS);
-    const cell = El('div');
+    const cell = El(DomTag.Div);
     control.readOnly = true;
     control.disabled = control.tagName === SELECT_TAG;
     control.replaceWith(cell);
-    cell.append(control, El('div', { className: pricing.gradedBy.noteClass, text: field.hint }));
+    cell.append(control, El(
+        DomTag.Div,
+        {
+            className: pricing.gradedBy.noteClass,
+            text: field.hint,
+        },
+    ));
 }
 
 // The kept cost keys the typed field does not write get what the game charged before the edit.
@@ -150,7 +156,7 @@ export function FormulaPriceControl(field, line)
     }
     return {
         field,
-        input: line.querySelector(PRICE_INPUT),
+        input: line.querySelector(DomTag.Input),
     };
 }
 

@@ -4,6 +4,7 @@ import { weightSentence } from '../weightExamples.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { FeatureTitleText, InfoButtonHtml } from './featureText.js';
 import { StudioText } from '../studioText.js';
+import { DomAttr } from './kit/dom.js';
 
 const ControlText = rowHtmlConfig.controlText;
 const SentencePart = Object.freeze({
@@ -12,8 +13,6 @@ const SentencePart = Object.freeze({
     after: 'after',
 });
 const STUB_PER = 1;
-const CHECKED_ATTRIBUTE = 'checked';
-const SELECTED_ATTRIBUTE = 'selected';
 const ROW_CLASS = 'weight-row';
 const HAS_PER_CLASS = ' has-per';
 const HAS_PER_BOX_CLASS = ' has-per-box';
@@ -31,7 +30,7 @@ function controlHtml(key, tokens)
 function checkedAttribute(on)
 {
     return on
-        ? CHECKED_ATTRIBUTE
+        ? DomAttr.checked
         : '';
 }
 
@@ -80,7 +79,7 @@ function perStubHtml(entry)
 function perOptionHtml(option, selected)
 {
     const selectedAttribute = option === selected
-        ? SELECTED_ATTRIBUTE
+        ? DomAttr.selected
         : '';
     const value = EscapeHtml(option);
     return `<option value="${value}" ${selectedAttribute}>${value}</option>`;

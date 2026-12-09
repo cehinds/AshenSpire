@@ -3,183 +3,186 @@
   "presets": {
     "lean": {
       "reaver": {
-        "strength": 3,
-        "dexterity": 1,
+        "might": 3,
+        "agility": 1,
         "constitution": 2,
-        "wisdom": 1,
-        "intelligence": 1
+        "mind": 1
       },
       "starseer": {
-        "strength": 1,
-        "dexterity": 1,
+        "might": 1,
+        "agility": 1,
         "constitution": 1,
-        "wisdom": 2,
-        "intelligence": 3
+        "mind": 4
       },
       "herald": {
-        "strength": 1,
-        "dexterity": 1,
+        "might": 1,
+        "agility": 1,
         "constitution": 2,
-        "wisdom": 3,
-        "intelligence": 1
+        "mind": 3
       },
       "rogue": {
-        "strength": 1,
-        "dexterity": 3,
+        "might": 1,
+        "agility": 3,
         "constitution": 2,
-        "wisdom": 1,
-        "intelligence": 1
+        "mind": 1
       }
     },
     "assign": {
       "reaver": {
-        "strength": 3,
-        "dexterity": 1,
+        "might": 3,
+        "agility": 1,
         "constitution": 2,
-        "wisdom": 1,
-        "intelligence": 1
+        "mind": 1
       },
       "starseer": {
-        "strength": 1,
-        "dexterity": 1,
+        "might": 1,
+        "agility": 1,
         "constitution": 1,
-        "wisdom": 2,
-        "intelligence": 3
+        "mind": 4
       },
       "herald": {
-        "strength": 1,
-        "dexterity": 1,
+        "might": 1,
+        "agility": 1,
         "constitution": 2,
-        "wisdom": 3,
-        "intelligence": 1
+        "mind": 3
       },
       "rogue": {
-        "strength": 1,
-        "dexterity": 3,
+        "might": 1,
+        "agility": 3,
         "constitution": 2,
-        "wisdom": 1,
-        "intelligence": 1
+        "mind": 1
       }
     },
     "tuned2": {
       "reaver": {
-        "strength": 10,
-        "dexterity": 6,
+        "might": 10,
+        "agility": 4,
         "constitution": 9,
-        "wisdom": 3,
-        "intelligence": 7
+        "mind": 7
       },
       "starseer": {
-        "strength": 3,
-        "dexterity": 6,
-        "constitution": 7,
-        "wisdom": 11,
-        "intelligence": 8
+        "might": 3,
+        "agility": 6,
+        "constitution": 9,
+        "mind": 12
       },
       "herald": {
-        "strength": 6,
-        "dexterity": 5,
+        "might": 6,
+        "agility": 5,
         "constitution": 7,
-        "wisdom": 10,
-        "intelligence": 7
+        "mind": 12
       },
       "rogue": {
-        "strength": 7,
-        "dexterity": 11,
+        "might": 7,
+        "agility": 11,
         "constitution": 7,
-        "wisdom": 3,
-        "intelligence": 7
+        "mind": 5
       }
     },
     "tuned": {
       "reaver": {
-        "strength": 13,
-        "dexterity": 11,
+        "might": 13,
+        "agility": 11,
         "constitution": 11,
-        "wisdom": 8,
-        "intelligence": 10
+        "mind": 8
       },
       "starseer": {
-        "strength": 11,
-        "dexterity": 11,
+        "might": 11,
+        "agility": 11,
         "constitution": 8,
-        "wisdom": 13,
-        "intelligence": 10
+        "mind": 13
       },
       "herald": {
-        "strength": 12,
-        "dexterity": 11,
+        "might": 12,
+        "agility": 11,
         "constitution": 8,
-        "wisdom": 12,
-        "intelligence": 10
+        "mind": 12
       },
       "rogue": {
-        "strength": 11,
-        "dexterity": 13,
+        "might": 11,
+        "agility": 13,
         "constitution": 10,
-        "wisdom": 9,
-        "intelligence": 10
+        "mind": 9
       }
     },
     "standard": {
       "reaver": {
-        "strength": 13,
-        "dexterity": 10,
+        "might": 13,
+        "agility": 10,
         "constitution": 12,
-        "wisdom": 10,
-        "intelligence": 10
+        "mind": 10
       },
       "starseer": {
-        "strength": 10,
-        "dexterity": 11,
+        "might": 10,
+        "agility": 11,
         "constitution": 10,
-        "wisdom": 10,
-        "intelligence": 14
+        "mind": 14
       },
       "herald": {
-        "strength": 10,
-        "dexterity": 10,
+        "might": 10,
+        "agility": 10,
         "constitution": 12,
-        "wisdom": 13,
-        "intelligence": 10
+        "mind": 13
       },
       "rogue": {
-        "strength": 10,
-        "dexterity": 15,
+        "might": 10,
+        "agility": 15,
         "constitution": 10,
-        "wisdom": 10,
-        "intelligence": 10
+        "mind": 10
       }
     },
     "pointbuy": {
       "reaver": {
-        "strength": 14,
-        "dexterity": 10,
+        "might": 15,
+        "agility": 10,
         "constitution": 14,
-        "wisdom": 11,
-        "intelligence": 11
+        "mind": 11
       },
       "starseer": {
-        "strength": 10,
-        "dexterity": 12,
+        "might": 10,
+        "agility": 14,
         "constitution": 11,
-        "wisdom": 12,
-        "intelligence": 15
+        "mind": 15
       },
       "herald": {
-        "strength": 10,
-        "dexterity": 10,
-        "constitution": 13,
-        "wisdom": 15,
-        "intelligence": 12
+        "might": 10,
+        "agility": 10,
+        "constitution": 15,
+        "mind": 15
       },
       "rogue": {
-        "strength": 10,
-        "dexterity": 15,
+        "might": 10,
+        "agility": 15,
         "constitution": 12,
-        "wisdom": 10,
-        "intelligence": 13
+        "mind": 13
       }
     }
-  }
+  },
+  "migrations": [
+    {
+      "from": [
+        "strength"
+      ],
+      "to": "might",
+      "policy": "max",
+      "defaultValue": 1
+    },
+    {
+      "from": [
+        "dexterity"
+      ],
+      "to": "agility",
+      "policy": "max",
+      "defaultValue": 1
+    },
+    {
+      "from": [
+        "wisdom",
+        "intelligence"
+      ],
+      "to": "mind",
+      "policy": "max",
+      "defaultValue": 1
+    }
+  ]
 }

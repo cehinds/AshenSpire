@@ -14,11 +14,6 @@
     "false": "false",
     "classSeparator": " "
   },
-  "events": {
-    "pointerDown": "pointerdown",
-    "keyDown": "keydown",
-    "resize": "resize"
-  },
   "keys": {
     "escape": "Escape",
     "arrowDown": "ArrowDown",

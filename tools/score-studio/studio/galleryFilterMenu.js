@@ -2,7 +2,13 @@
 // Clear all filters. The popover is built when it opens, so a render never rebuilds it.
 import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent, KeyName } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from './kit/dom.js';
 
 const {
     css,
@@ -21,24 +27,24 @@ function node(tag, className, text = '')
 
 function menuButton(label, selected, onPick)
 {
-    const button = node(dom.button, css.menuItem);
-    button.type = dom.buttonType;
+    const button = node(DomTag.Button, css.menuItem);
+    button.type = InputType.button;
     button.classList.toggle(css.selected, selected);
-    button.append(node(dom.span, '', label));
+    button.append(node(DomTag.Span, '', label));
     button.addEventListener(DomEvent.Click, onPick);
     return button;
 }
 
 function kindCheckbox(option, checked, onToggle)
 {
-    const label = node(dom.label, css.menuCheck);
-    const box = document.createElement(dom.input);
-    box.type = dom.checkbox;
+    const label = node(DomTag.Label, css.menuCheck);
+    const box = document.createElement(DomTag.Input);
+    box.type = InputType.checkbox;
     box.checked = checked;
     box.addEventListener(DomEvent.Change, () => onToggle(option.id, box.checked));
     label.append(
         box,
-        node(dom.span, '', option.label),
+        node(DomTag.Span, '', option.label),
     );
     return label;
 }
@@ -46,7 +52,7 @@ function kindCheckbox(option, checked, onToggle)
 function sortSection(model)
 {
     return [
-        node(dom.div, css.menuHead, StudioText(textKeys.sortHead)),
+        node(DomTag.Div, css.menuHead, StudioText(textKeys.sortHead)),
         ...toolbarConfig.sorts.map(sort => menuButton(
             StudioText(sort.labelKey),
             model.view.sort === sort.id,
@@ -63,8 +69,8 @@ function kindSection(model)
         return [];
     }
     return [
-        node(dom.div, css.menuSep, ''),
-        node(dom.div, css.menuHead, StudioText(textKeys.kindHead)),
+        node(DomTag.Div, css.menuSep, ''),
+        node(DomTag.Div, css.menuHead, StudioText(textKeys.kindHead)),
         ...options.map(option => kindCheckbox(
             option,
             model.view.kinds.has(option.id),
@@ -76,7 +82,7 @@ function kindSection(model)
 function footerSection(model)
 {
     return [
-        node(dom.div, css.menuSep, ''),
+        node(DomTag.Div, css.menuSep, ''),
         menuButton(StudioText(textKeys.moreFilters), false, model.openMoreFilters),
         menuButton(StudioText(textKeys.clearFilters), false, model.clearAll),
     ];
@@ -88,19 +94,19 @@ function footerSection(model)
  */
 export function CreateFilterMenu(model)
 {
-    const wrap = node(dom.div, css.filterWrap);
-    const button = node(dom.button, css.filterButton);
-    button.type = dom.buttonType;
+    const wrap = node(DomTag.Div, css.filterWrap);
+    const button = node(DomTag.Button, css.filterButton);
+    button.type = InputType.button;
     button.title = StudioText(textKeys.filterTitle);
-    button.setAttribute(dom.ariaLabel, StudioText(textKeys.filterTitle));
-    button.setAttribute(dom.ariaHasPopup, dom.menuPopup);
-    button.setAttribute(dom.ariaExpanded, String(false));
-    const badge = node(dom.span, css.filterCount);
+    button.setAttribute(DomAttr.ariaLabel, StudioText(textKeys.filterTitle));
+    button.setAttribute(DomAttr.ariaHasPopup, dom.menuPopup);
+    button.setAttribute(DomAttr.ariaExpanded, String(false));
+    const badge = node(DomTag.Span, css.filterCount);
     badge.hidden = true;
     button.append(
-        node(dom.span, '', StudioText(textKeys.filterWord)),
+        node(DomTag.Span, '', StudioText(textKeys.filterWord)),
         badge,
-        node(dom.span, css.caret, filterCaret),
+        node(DomTag.Span, css.caret, filterCaret),
     );
     wrap.append(button);
     let menu = null;
@@ -108,11 +114,11 @@ export function CreateFilterMenu(model)
     {
         menu?.remove();
         menu = null;
-        button.setAttribute(dom.ariaExpanded, String(false));
+        button.setAttribute(DomAttr.ariaExpanded, String(false));
     };
     const open = () =>
     {
-        menu = node(dom.div, css.menu);
+        menu = node(DomTag.Div, css.menu);
         menu.append(
             ...sortSection(model),
             ...kindSection(model),
@@ -131,7 +137,7 @@ export function CreateFilterMenu(model)
             }),
         );
         wrap.append(menu);
-        button.setAttribute(dom.ariaExpanded, String(true));
+        button.setAttribute(DomAttr.ariaExpanded, String(true));
     };
     button.addEventListener(DomEvent.Click, () =>
     {
@@ -142,7 +148,7 @@ export function CreateFilterMenu(model)
             open();
         }
     });
-    document.addEventListener(dom.pointerDown, (event) =>
+    document.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (menu && !wrap.contains(event.target))
         {

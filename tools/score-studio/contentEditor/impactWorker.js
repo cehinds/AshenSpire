@@ -5,6 +5,7 @@ import { scoring } from '../../../src/content/generated/scoring.js';
 import { FamilyTagIndex, ItemPropertyRules } from '../../../src/model/combatPowerRows.js';
 import { CompareGroups } from './impactCompare.js';
 import { BuildImpactGroups } from './impactSubjects.js';
+import { DomEvent } from '../studio/kit/dom.js';
 
 const MESSAGE_CONTENT = 'content';
 const MESSAGE_GROUPS = 'groups';
@@ -36,7 +37,7 @@ const HANDLERS = {
     [MESSAGE_GROUPS]: ({ before, after }) => CompareGroups(before, after),
 };
 
-self.addEventListener('message', (event) =>
+self.addEventListener(DomEvent.Message, (event) =>
 {
     const { id, type } = event.data;
     try

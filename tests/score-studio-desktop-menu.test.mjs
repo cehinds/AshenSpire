@@ -227,6 +227,17 @@ test('every in-page submenu kept out of the native menu has a native command', (
     });
 });
 
+test('the desktop shell disables the duplicate Electron native menu bar by default', () =>
+{
+    assert.equal(desktopConfig.desktop.nativeMenu.enabled, false);
+    assert.equal(desktopConfig.desktop.nativeMenu.showDefault, false);
+    const mainSrc = readFileSync(new URL('../desktop/studio/main.js', import.meta.url), 'utf8');
+    assert.match(mainSrc, /UsesNativeMenu\(\)/);
+    assert.match(mainSrc, /autoHideMenuBar:\s*!UsesNativeMenu\(\)/);
+    assert.match(mainSrc, /window\.setMenuBarVisibility\(false\)/);
+    assert.match(mainSrc, /window\.removeMenu\(\)/);
+});
+
 // The ids inside a submenu's panel, read from the page markup.
 function panelMarkupOf(entry)
 {

@@ -51,8 +51,15 @@
       "label": "Stance",
       "type": "select",
       "from": {
-        "file": "engine/modules/stances/defaults.json",
-        "path": "triangle.stances"
+        "firstNonEmpty": [
+          {
+            "records": "stances"
+          },
+          {
+            "file": "engine/modules/stances/defaults.json",
+            "path": "triangle.stances"
+          }
+        ]
       },
       "allowEmpty": true,
       "hint": "The stance list entry it plays; turning that entry off hides the type."

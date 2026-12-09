@@ -8,6 +8,9 @@ const TRADITION_TAG_PREFIX = 'tradition:';
 const BLOCK_TAG = 'effect:block';
 const BARRIER_TAG = 'effect:barrier';
 const PRECISION_TAG = 'effect:precision';
+const TARGETING_AREA_TAG = 'targeting:area';
+const TARGETING_ALL_ENEMIES_TAG = 'targeting.allEnemies';
+const DELIVERY_AREA_TAG = 'delivery:area';
 const EVADE_KEYS = ['evade', 'evasion', 'dodge'];
 const ATTACK_KEYS = ['slashing', 'blade'];
 // The defense badge's reticle; card-rail precision tags (status:precision) keep the ranged alias.
@@ -15,6 +18,9 @@ const FIXED_ICONS = Object.freeze({
   [PRECISION_TAG]: 'precision',
   [BLOCK_TAG]: 'guard',
   [BARRIER_TAG]: 'force',
+  [TARGETING_AREA_TAG]: 'aoe',
+  [TARGETING_ALL_ENEMIES_TAG]: 'aoe',
+  [DELIVERY_AREA_TAG]: 'aoe',
 });
 
 const FORCE_SHAPE = '<path d="M16 2 30 16 16 30 2 16Zm0 6-8 8 8 8 8-8Z"/><circle cx="16" cy="16" r="4"/>';
@@ -56,9 +62,11 @@ const SHAPES = Object.freeze({
   paralysis: '<path d="M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28Zm0 4a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z"/><path d="M18 8 10 18h5l-1 6 8-10h-5Z"/>',
   cracked: '<path d="M16 2 29 7v10c0 7-13 14-13 14S3 24 3 17V7Zm-1 5 3 6-4 3 4 6-2 3-5-7 3-3-4-6Z"/>',
   guile: '<path d="M2 7q14 8 28 0v12L19 30l-3-9-3 9L2 19Zm4 6v5l6 1v-4Zm20 0-6 2v4l6-1Z"/>',
+  // Expanding shockwave arcs for Area of Effect / Wave cards.
+  aoe: '<circle cx="7" cy="16" r="3.5"/><path d="M14 9a10 10 0 0 1 0 14l-2.6-2.2a6.6 6.6 0 0 0 0-9.6ZM20 5a16 16 0 0 1 0 22l-2.6-2.2a12.6 12.6 0 0 0 0-17.6ZM26 2a21 21 0 0 1 0 28l-2.6-2.2a17.6 17.6 0 0 0 0-23.6Z"/>',
 });
 
-const ALIASES = Object.freeze({ fire:'fire', burn:'fire', cold:'frost', arcane:'force', psychic:'illusion', alternation:'alteration', sacred:'divine', holy:'divine', necrotic:'decay', crimsonBlight:'decay', necroticBlight:'decay', blight:'decay', blood:'bleed', gorefire:'fire', blade:'slashing', pierce:'piercing', heavy:'blunt', starstone:'force', astral:'force', venom:'decay', oath:'divine', weak:'lightning', vulnerable:'guard', staggered:'blunt', poise:'blunt', precision:'ranged', cleave:'attack', counter:'counter', flourish:'skill', prepared:'guile', concealed:'guile', ash:'guile' });
+const ALIASES = Object.freeze({ fire:'fire', burn:'fire', cold:'frost', arcane:'force', psychic:'illusion', alternation:'alteration', sacred:'divine', holy:'divine', necrotic:'decay', crimsonBlight:'decay', necroticBlight:'decay', blight:'decay', blood:'bleed', gorefire:'fire', blade:'slashing', pierce:'piercing', heavy:'blunt', starstone:'force', astral:'force', venom:'decay', oath:'divine', weak:'lightning', vulnerable:'guard', staggered:'blunt', poise:'blunt', precision:'ranged', cleave:'attack', counter:'counter', flourish:'skill', prepared:'guile', concealed:'guile', ash:'guile', area:'aoe', allEnemies:'aoe', aoe:'aoe', wave:'aoe' });
 
 function actionIconIdFor(id)
 {

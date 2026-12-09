@@ -7,15 +7,15 @@ import { METADATA_KEY_PREFIX } from '../../../../src/content/noteKeys.js';
 import { layeredCardArtCatalog } from '../../../../src/content/layeredCardArt.generated.js';
 import { StatusSymbolAssets } from '../../../../src/ui/cardStatusSymbols.js';
 import { cardCutoutUrl } from '../../../../src/ui/layeredCardArt.js';
+import {
+    DomTag,
+    DomEvent,
+    DomAttr,
+} from '../../studio/kit/dom.js';
 
-const SELECT_TAG = 'select';
 const GROUP_TAG = 'optgroup';
-const IMAGE_TAG = 'img';
-const ROW_TAG = 'div';
 const COLOR_PREFIX = '#';
 const LABEL_ATTRIBUTE = 'label';
-const ARIA_LABEL_ATTRIBUTE = 'aria-label';
-const CHANGE_EVENT = 'change';
 const NO_TEXT = '';
 
 function isObject(value)
@@ -86,7 +86,7 @@ function assetName(assetId)
 function assetThumb(assetId, className)
 {
     const asset = artAsset(assetId);
-    return El(IMAGE_TAG, {
+    return El(DomTag.Image, {
         className,
         attributes: {
             src: asset
@@ -168,7 +168,7 @@ export class TagArtRenderer extends FieldRenderer
             context,
             classes,
         });
-        const body = El(ROW_TAG, { className: classes.line }, [
+        const body = El(DomTag.Div, { className: classes.line }, [
             chip,
             assetThumb(assetId, classes.thumb),
             picker,
@@ -184,10 +184,10 @@ export class TagArtRenderer extends FieldRenderer
 
     TagPicker({ tag, current, groups, options, context, classes, text })
     {
-        const select = El(SELECT_TAG, {
+        const select = El(DomTag.Select, {
             className: classes.chip,
             attributes: {
-                [ARIA_LABEL_ATTRIBUTE]: KitText(context.kit, text.tagLabel),
+                [DomAttr.ariaLabel]: KitText(context.kit, text.tagLabel),
             },
         });
         const shown = options.get(tag);
@@ -205,7 +205,7 @@ export class TagArtRenderer extends FieldRenderer
             select.append(this.OptionGroup(group, current, tag));
         }
         select.value = tag;
-        select.addEventListener(CHANGE_EVENT, () =>
+        select.addEventListener(DomEvent.Change, () =>
         {
             this.Change(context, current, () => this.Retag(current, tag, select.value));
         });
@@ -231,7 +231,7 @@ export class TagArtRenderer extends FieldRenderer
 
     AssetPicker({ tag, current, assets, context, classes })
     {
-        const select = El(SELECT_TAG, { className: classes.asset });
+        const select = El(DomTag.Select, { className: classes.asset });
         const choices = assets.includes(current[tag])
             ? assets
             : [
@@ -245,7 +245,7 @@ export class TagArtRenderer extends FieldRenderer
             select.append(entry);
         }
         select.value = current[tag];
-        select.addEventListener(CHANGE_EVENT, () =>
+        select.addEventListener(DomEvent.Change, () =>
         {
             this.Change(context, current, () =>
             {

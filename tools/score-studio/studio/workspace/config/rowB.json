@@ -76,9 +76,6 @@
     "classless": "workspaceRowB.classTips.classless",
     "classTip": "workspaceRowB.classTips.class"
   },
-  "events": {
-    "mouseDown": "mousedown"
-  },
   "roles": {
     "menuItemRadio": "menuitemradio",
     "ariaChecked": "aria-checked"
@@ -190,12 +187,6 @@
       "frameSelector": "#frame",
       "statusBarId": "status-bar",
       "bodyId": "body",
-      "events": {
-        "scroll": "scroll",
-        "resize": "resize",
-        "pointerCancel": "pointercancel",
-        "lostCapture": "lostpointercapture"
-      },
       "markKinds": {
         "insert": "insert",
         "line": "line",
@@ -318,6 +309,8 @@
       "name",
       "class",
       "cp",
+      "sp",
+      "mp",
       "kind"
     ]
   },
@@ -357,6 +350,31 @@
     "allValue": "all",
     "shiftedValue": "shifted",
     "actionValuePrefix": "__",
+    "costBuckets": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "costPlusSuffix": "+",
+    "costFilters": [
+      {
+        "id": "sp",
+        "costField": "stamina",
+        "labelKey": "workspaceRowB.filter.spCost",
+        "tipKey": "workspaceRowB.filter.spCostTip",
+        "optionKey": "workspaceRowB.filter.spCostOption",
+        "plusOptionKey": "workspaceRowB.filter.spCostPlusOption"
+      },
+      {
+        "id": "mp",
+        "costField": "mana",
+        "labelKey": "workspaceRowB.filter.mpCost",
+        "tipKey": "workspaceRowB.filter.mpCostTip",
+        "optionKey": "workspaceRowB.filter.mpCostOption",
+        "plusOptionKey": "workspaceRowB.filter.mpCostPlusOption"
+      }
+    ],
     "controls": {
       "rank": "filter-rank",
       "shift": "filter-shift",

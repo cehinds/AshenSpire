@@ -33,6 +33,11 @@ import {
     stanceStaminaCost,
     stanceManaCost,
 } from '../model/stanceRules.js';
+import { ActiveStanceEntriesFor } from '../model/stanceList.js';
+import {
+    DYNAMIC_ENTRY_SOURCES,
+    EnqueueDynamicEntryEffects,
+} from './dynamicEntryHooks.js';
 import {
     fixCoreEnabled,
     fixCorePierceRules,
@@ -314,6 +319,17 @@ export function setProfileStance(ctx, entity, carrier)
     if (entering && entity.combatStance.maneuver !== 'neutral')
     {
         QueueItemStanceEntry(ctx, entity); // W25 step 6
+    }
+    const stanceChanged = previous?.maneuver !== entity.combatStance.maneuver
+        || previous?.tag !== entity.combatStance.tag;
+    if (stanceChanged)
+    {
+        EnqueueDynamicEntryEffects(
+            ctx,
+            entity,
+            ActiveStanceEntriesFor(rule, entity.combatStance),
+            DYNAMIC_ENTRY_SOURCES.stance,
+        );
     }
 
     return true;

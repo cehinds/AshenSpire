@@ -137,6 +137,11 @@
     "pileValue": "{count}: {names}",
     "emptyPile": "0",
     "pair": "{value} / {max}",
+    "triggers": "Card Triggers",
+    "triggerRowLabel": "{card} ({event})",
+    "triggerCombatCounter": "{fires}/{limit} combat ({remaining} left)",
+    "triggerTurnCounter": "{fires}/{limit} turn ({remaining} left)",
+    "triggerUnlimitedCounter": "{fires} fired (unlimited)",
     "side": {
       "$note": "The heading of a fighter's group.",
       "player": "{name} (you)",

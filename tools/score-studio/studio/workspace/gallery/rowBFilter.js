@@ -13,7 +13,7 @@ import {
     KindCounts,
     NotifyGalleryFilter,
 } from './galleryFilterState.js';
-import { StudioFilterRows } from './rowBStudioFilters.js';
+import { ResetStudioFilters, StudioFilterRows } from './rowBStudioFilters.js';
 
 const { filter: filterConfig, ids, studioFilters, textKeys } = rowB;
 const NONE = 0;
@@ -49,11 +49,15 @@ export function FilterVocabulary(classNames)
 /** How many of Studio's own filters narrow the gallery. */
 export function StudioFilterChanges(filter)
 {
-    const { rank, shifted, deck } = filter.studio;
+    const studio = filter.studio;
+    const all = studioFilters.allValue;
+    const costChanges = (studioFilters.costFilters || [])
+        .map(spec => Boolean(studio[spec.id] && studio[spec.id] !== all));
     return [
-        rank !== studioFilters.allValue,
-        shifted,
-        deck !== studioFilters.allValue,
+        studio.rank !== all,
+        studio.shifted,
+        ...costChanges,
+        studio.deck !== all,
     ].filter(Boolean).length;
 }
 
@@ -87,6 +91,7 @@ function openPopover(button, rows)
     const options = {
         deployedToggle: false,
         vocabulary: FilterVocabulary(state.classNames),
+        onClear: () => ResetStudioFilters(state.filter),
     };
     const refresh = () =>
     {
