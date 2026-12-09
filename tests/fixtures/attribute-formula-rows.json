@@ -36,6 +36,19 @@
     },
     "bare": {
       "base": 0
+    },
+    "hp": {
+      "base": 35,
+      "constitution": 10,
+      "perLevel": 5,
+      "rounding": "floor"
+    },
+    "neg": {
+      "base": -2,
+      "might": 0.5,
+      "agility": -1,
+      "rounding": "ceil",
+      "min": 1
     }
   },
   "termCases": [
@@ -283,6 +296,236 @@
       "name": "no ids give no groups",
       "ruleIds": [],
       "expected": []
+    }
+  ],
+  "vocab": {
+    "attributes": [
+      {
+        "id": "might",
+        "label": "STR"
+      },
+      {
+        "id": "agility",
+        "label": "DEX"
+      },
+      {
+        "id": "constitution",
+        "label": "CON"
+      }
+    ],
+    "perLevelKey": "perLevel",
+    "baseKey": "base",
+    "roundingKey": "rounding",
+    "defaultRounding": "floor",
+    "termKeys": [
+      "might",
+      "agility",
+      "constitution",
+      "perLevel"
+    ],
+    "roundWords": [
+      "floor",
+      "ceil",
+      "round"
+    ],
+    "errorCodes": {
+      "empty": "empty",
+      "garbage": "garbage",
+      "unknownVar": "unknownVar"
+    },
+    "syntax": {
+      "empty": "",
+      "plus": "+",
+      "minus": "-",
+      "joinPlus": " + ",
+      "joinMinus": " - ",
+      "multiplySigns": [
+        "×",
+        "*"
+      ],
+      "levelWords": [
+        "lvl",
+        "level"
+      ],
+      "levelLabel": "Lvl",
+      "wrapOpen": "(",
+      "wrapClose": ")"
+    }
+  },
+  "formatCases": [
+    {
+      "name": "a stat row prints its rounding, base and terms",
+      "row": "hp",
+      "expected": "floor(35 + 10×CON + 5×Lvl)"
+    },
+    {
+      "name": "a row with no rounding prints the default",
+      "row": "bare",
+      "expected": "floor(0)"
+    },
+    {
+      "name": "negative weights and base print with a minus",
+      "row": "neg",
+      "expected": "ceil(-2 + 0.5×STR - 1×DEX)"
+    }
+  ],
+  "parseCases": [
+    {
+      "name": "a round wrapper around base and two terms",
+      "text": "floor(35 + 10×CON + 5×Lvl)",
+      "expected": {
+        "ok": true,
+        "base": 35,
+        "terms": {
+          "constitution": 10,
+          "perLevel": 5
+        },
+        "rounding": "floor"
+      }
+    },
+    {
+      "name": "ceil and round words, any case",
+      "text": "CEIL(2×str)",
+      "expected": {
+        "ok": true,
+        "base": 0,
+        "terms": {
+          "might": 2
+        },
+        "rounding": "ceil"
+      }
+    },
+    {
+      "name": "no wrapper leaves rounding unset",
+      "text": "4 + dex",
+      "expected": {
+        "ok": true,
+        "base": 4,
+        "terms": {
+          "agility": 1
+        },
+        "rounding": null
+      }
+    },
+    {
+      "name": "n×VAR, VAR×n, n*VAR and a bare VAR",
+      "text": "round(1×STR + DEX×2 + 3*CON + Level)",
+      "expected": {
+        "ok": true,
+        "base": 0,
+        "terms": {
+          "might": 1,
+          "agility": 2,
+          "constitution": 3,
+          "perLevel": 1
+        },
+        "rounding": "round"
+      }
+    },
+    {
+      "name": "attribute ids work as well as short labels",
+      "text": "constitution×2",
+      "expected": {
+        "ok": true,
+        "base": 0,
+        "terms": {
+          "constitution": 2
+        },
+        "rounding": null
+      }
+    },
+    {
+      "name": "leading and mixed signs, repeated variables add",
+      "text": "-3 + -2×STR - STR + +1",
+      "expected": {
+        "ok": true,
+        "base": -2,
+        "terms": {
+          "might": -3
+        },
+        "rounding": null
+      }
+    },
+    {
+      "name": "an unknown variable names itself",
+      "text": "floor(2×LUCK)",
+      "expected": {
+        "ok": false,
+        "errorCode": "unknownVar",
+        "detail": "LUCK"
+      }
+    },
+    {
+      "name": "empty text",
+      "text": "   ",
+      "expected": {
+        "ok": false,
+        "errorCode": "empty",
+        "detail": ""
+      }
+    },
+    {
+      "name": "garbage text",
+      "text": "2 ?? 3",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "2 ?? 3"
+      }
+    },
+    {
+      "name": "an unknown wrapper word is garbage",
+      "text": "sqrt(4)",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "sqrt(4)"
+      }
+    },
+    {
+      "name": "a dangling sign is garbage",
+      "text": "3 +",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "3 +"
+      }
+    },
+    {
+      "name": "a term with three parts is garbage",
+      "text": "2×STR×3",
+      "expected": {
+        "ok": false,
+        "errorCode": "garbage",
+        "detail": "2×STR×3"
+      }
+    }
+  ],
+  "roundTripRows": [
+    "hp",
+    "neg",
+    "bare",
+    "hand"
+  ],
+  "replaceCases": [
+    {
+      "name": "replacing a formula keeps min, max and byClass and zeroes absent terms",
+      "row": "hand",
+      "text": "ceil(4 + 3×STR)",
+      "expected": {
+        "base": 4,
+        "byClass": {
+          "reaver": {
+            "base": 3,
+            "mind": 1
+          }
+        },
+        "attributeBaseline": 4,
+        "mind": 2,
+        "perLevel": 0,
+        "might": 3,
+        "rounding": "ceil"
+      }
     }
   ]
 }

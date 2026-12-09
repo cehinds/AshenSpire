@@ -107,3 +107,287 @@ export function GroupRuleIds({
     return [...grouped, groupEntry(otherGroup, leftover, true)]
         .filter(entry => entry.ruleIds.length > 0);
 }
+
+function isNumberText(text)
+{
+    return /^(\d+(\.\d+)?|\.\d+)$/.test(text);
+}
+
+function isNameText(text)
+{
+    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(text);
+}
+
+function resolveVariable(name, vocab)
+{
+    const lowered = name.toLowerCase();
+    if (vocab.syntax.levelWords.includes(lowered))
+    {
+        return vocab.perLevelKey;
+    }
+    const match = vocab.attributes.find(attribute => (
+        attribute.label.toLowerCase() === lowered || attribute.id.toLowerCase() === lowered
+    ));
+    return match?.id ?? null;
+}
+
+function failure(vocab, errorCode, detail)
+{
+    return {
+        ok: false,
+        errorCode,
+        detail,
+    };
+}
+
+// A signed run of text such as "- 3 x CON" becomes { sign, body }; consecutive signs multiply.
+function splitSignedTerms(text, syntax)
+{
+    const pieces = [];
+    let sign = 1;
+    let body = syntax.empty;
+    for (const char of text)
+    {
+        const isSign = char === syntax.plus || char === syntax.minus;
+        if (!isSign)
+        {
+            body += char;
+            continue;
+        }
+        if (body.trim() !== syntax.empty)
+        {
+            pieces.push({
+                sign,
+                body: body.trim(),
+            });
+            sign = 1;
+            body = syntax.empty;
+        }
+        sign *= char === syntax.minus
+            ? -1
+            : 1;
+    }
+    const lastBody = body.trim();
+    return {
+        pieces: lastBody === syntax.empty
+            ? pieces
+            : [...pieces, {
+                sign,
+                body: lastBody,
+            }],
+        dangling: lastBody === syntax.empty && pieces.length > 0,
+    };
+}
+
+function normalizeMultiply(body, syntax)
+{
+    const [first] = syntax.multiplySigns;
+    return syntax.multiplySigns.reduce((text, sign) => text.split(sign).join(first), body)
+        .split(first)
+        .map(part => part.trim());
+}
+
+// One term body is a number, a name, or a number and a name joined by a multiply sign.
+function readTermBody(body, syntax)
+{
+    const parts = normalizeMultiply(body, syntax);
+    if (parts.length === 1)
+    {
+        if (isNumberText(parts[0]))
+        {
+            return { number: Number(parts[0]) };
+        }
+        return isNameText(parts[0])
+            ? {
+                name: parts[0],
+                number: 1,
+            }
+            : null;
+    }
+    const [numberPart] = parts.filter(isNumberText);
+    const [namePart] = parts.filter(isNameText);
+    const [, , ...extraParts] = parts;
+    if (extraParts.length > 0 || numberPart === undefined || namePart === undefined)
+    {
+        return null;
+    }
+    return {
+        name: namePart,
+        number: Number(numberPart),
+    };
+}
+
+function unwrapRounding(text, vocab)
+{
+    const wrapped = text.match(/^([A-Za-z]+)\s*\(([\s\S]*)\)$/);
+    if (!wrapped)
+    {
+        return {
+            inner: text,
+            rounding: null,
+        };
+    }
+    const [, wrapWord, wrapInner] = wrapped;
+    const word = wrapWord.toLowerCase();
+    return vocab.roundWords.includes(word)
+        ? {
+            inner: wrapInner,
+            rounding: word,
+        }
+        : null;
+}
+
+/**
+ * Reads "floor(35 + 10×CON + 5×Lvl)" into { ok, base, terms, rounding }. A term is a number (it
+ * adds to base), n×VAR, VAR×n, or a bare VAR (weight 1); VAR is an attribute id or short label,
+ * or a level word. A failure is { ok: false, errorCode, detail } with a code from the vocab.
+ */
+export function ParseStatFormula(text, vocab)
+{
+    const trimmed = text.trim();
+    if (trimmed === vocab.syntax.empty)
+    {
+        return failure(vocab, vocab.errorCodes.empty, trimmed);
+    }
+    const unwrapped = unwrapRounding(trimmed, vocab);
+    if (!unwrapped)
+    {
+        return failure(vocab, vocab.errorCodes.garbage, trimmed);
+    }
+    const { pieces, dangling } = splitSignedTerms(unwrapped.inner, vocab.syntax);
+    if (pieces.length === 0 || dangling)
+    {
+        return failure(vocab, vocab.errorCodes.garbage, trimmed);
+    }
+    const result = {
+        ok: true,
+        base: 0,
+        terms: {},
+        rounding: unwrapped.rounding,
+    };
+    for (const piece of pieces)
+    {
+        const term = readTermBody(piece.body, vocab.syntax);
+        if (!term)
+        {
+            return failure(vocab, vocab.errorCodes.garbage, piece.body);
+        }
+        const key = term.name === undefined
+            ? null
+            : resolveVariable(term.name, vocab);
+        if (term.name !== undefined && key === null)
+        {
+            return failure(vocab, vocab.errorCodes.unknownVar, term.name);
+        }
+        if (key === null)
+        {
+            result.base += piece.sign * term.number;
+            continue;
+        }
+        result.terms[key] = (result.terms[key] ?? 0) + piece.sign * term.number;
+    }
+    return result;
+}
+
+function labelOfTerm(key, vocab)
+{
+    return key === vocab.perLevelKey
+        ? vocab.syntax.levelLabel
+        : vocab.attributes.find(attribute => attribute.id === key).label;
+}
+
+function joinedTerms(pieces, syntax)
+{
+    return pieces.map((piece, index) =>
+    {
+        const separator = piece.value < 0
+            ? syntax.joinMinus
+            : syntax.joinPlus;
+        const lead = index === 0
+            ? (piece.value < 0 ? syntax.minus : syntax.empty)
+            : separator;
+        return [lead, piece.text(Math.abs(piece.value))].join(syntax.empty);
+    }).join(syntax.empty);
+}
+
+/** The row as text, e.g. "floor(35 + 10×CON + 5×Lvl)"; ParseStatFormula reads it back as is. */
+export function FormatStatFormula(row, vocab)
+{
+    const { syntax } = vocab;
+    const base = row?.[vocab.baseKey] ?? 0;
+    const terms = FormulaTerms({
+        row,
+        termKeys: vocab.termKeys,
+    });
+    const basePiece = {
+        value: base,
+        text: magnitude => String(magnitude),
+    };
+    const termPieces = terms.map(term => (
+        {
+            value: term.weight,
+            text: magnitude => [
+                String(magnitude),
+                syntax.multiplySigns[0],
+                labelOfTerm(term.key, vocab),
+            ].join(syntax.empty),
+        }
+    ));
+    const showBase = base !== 0 || termPieces.length === 0;
+    const pieces = showBase
+        ? [basePiece, ...termPieces]
+        : termPieces;
+    const word = row?.[vocab.roundingKey] || vocab.defaultRounding;
+    return [
+        word,
+        syntax.wrapOpen,
+        joinedTerms(pieces, syntax),
+        syntax.wrapClose,
+    ].join(syntax.empty);
+}
+
+/** The base, the term weights (zeros left out) and the rounding word a row sets, or null. */
+export function FormulaOf(row, vocab)
+{
+    return {
+        base: row?.[vocab.baseKey] ?? 0,
+        terms: Object.fromEntries(FormulaTerms({
+            row,
+            termKeys: vocab.termKeys,
+        }).map(term => [term.key, term.weight])),
+        rounding: row?.[vocab.roundingKey] ?? null,
+    };
+}
+
+/**
+ * A new row carrying the formula's base, every term weight (a term the formula lacks is zeroed)
+ * and rounding when it differs from the row's; min, max, byClass and the rest are kept.
+ */
+export function ReplaceFormula({
+    row,
+    formula,
+    vocab,
+    keepAtZero,
+})
+{
+    const withBase = SetFormulaTerm({
+        row,
+        key: vocab.baseKey,
+        weight: formula.base,
+        keepAtZero,
+    });
+    const withTerms = vocab.termKeys.reduce((next, key) => SetFormulaTerm({
+        row: next,
+        key,
+        weight: formula.terms[key] ?? 0,
+        keepAtZero,
+    }), withBase);
+    const current = withTerms[vocab.roundingKey] || vocab.defaultRounding;
+    const changesRounding = formula.rounding && formula.rounding !== current;
+    return changesRounding
+        ? {
+            ...withTerms,
+            [vocab.roundingKey]: formula.rounding,
+        }
+        : withTerms;
+}

@@ -3,10 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/attribute-formula-rows.json' with { type: 'json' };
 import {
+    FormatStatFormula,
+    FormulaOf,
     FormulaTermKeys,
     FormulaTerms,
     GroupRuleIds,
+    ParseStatFormula,
     RangeEntries,
+    ReplaceFormula,
     SetFormulaTerm,
     UnusedTermKeys,
 } from '../tools/score-studio/studio/attributeFormulaRows.js';
@@ -83,5 +87,66 @@ for (const groupCase of fixture.groupCases)
             }
         ));
         assert.deepEqual(summary, groupCase.expected);
+    });
+}
+
+for (const formatCase of fixture.formatCases)
+{
+    test(formatCase.name, () =>
+    {
+        const row = fixture.rows[formatCase.row];
+        assert.equal(FormatStatFormula(row, fixture.vocab), formatCase.expected);
+    });
+}
+
+for (const parseCase of fixture.parseCases)
+{
+    test(parseCase.name, () =>
+    {
+        assert.deepEqual(
+            ParseStatFormula(parseCase.text, fixture.vocab),
+            parseCase.expected,
+        );
+    });
+}
+
+for (const rowName of fixture.roundTripRows)
+{
+    test(`formatting then parsing ${rowName} gives its own formula back`, () =>
+    {
+        const row = fixture.rows[rowName];
+        const parsed = ParseStatFormula(FormatStatFormula(row, fixture.vocab), fixture.vocab);
+        const { ok, ...formula } = parsed;
+        assert.equal(ok, true);
+        assert.deepEqual(formula.terms, FormulaOf(row, fixture.vocab).terms);
+        assert.equal(formula.base, FormulaOf(row, fixture.vocab).base);
+        const again = FormatStatFormula(
+            ReplaceFormula({
+                row,
+                formula,
+                vocab: fixture.vocab,
+                keepAtZero: fixture.keepAtZero,
+            }),
+            fixture.vocab,
+        );
+        assert.equal(again, FormatStatFormula(row, fixture.vocab));
+    });
+}
+
+for (const replaceCase of fixture.replaceCases)
+{
+    test(replaceCase.name, () =>
+    {
+        const row = fixture.rows[replaceCase.row];
+        const before = structuredClone(row);
+        const parsed = ParseStatFormula(replaceCase.text, fixture.vocab);
+        const next = ReplaceFormula({
+            row,
+            formula: parsed,
+            vocab: fixture.vocab,
+            keepAtZero: fixture.keepAtZero,
+        });
+        assert.equal(JSON.stringify(next), JSON.stringify(replaceCase.expected));
+        assert.deepEqual(row, before);
     });
 }

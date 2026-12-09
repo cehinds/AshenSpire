@@ -2447,7 +2447,9 @@
       "category": "general",
       "$note": "The formula rows: terms read from a rule row, term edits, and grouping of stat ids.",
       "on": true,
-      "tests": {}
+      "tests": {
+        "formatting then parsing ${rowName} gives its own formula back": true
+      }
     },
     "tests/attribute-governed-stats.test.mjs": {
       "category": "general",
