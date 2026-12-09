@@ -708,7 +708,7 @@
       "textareaType": "textarea"
     },
     "sense": {
-      "$note": "The Tooltip / Sense field: Auto writes one entry per governed stat (the text at templateKey, its tokens) joined by separator; positivePrefix goes before a weight that is not negative. maxHeightPx caps the auto-growing box. An attribute that governs nothing gets the migration config's senseTemplate.",
+      "$note": "The Tooltip / Sense field: Auto writes one entry per governed stat (the text at templateKey, its tokens) joined by separator; positivePrefix goes before a weight that is not negative. maxHeightPx caps the auto-growing box, which starts at rows lines. An attribute that governs nothing gets the migration config's senseTemplate.",
       "tokens": {
         "weight": "weight",
         "stat": "stat"
@@ -716,6 +716,7 @@
       "separator": ", ",
       "positivePrefix": "+",
       "maxHeightPx": 160,
+      "rows": 1,
       "classes": {
         "control": "sys-attr-sense",
         "actions": "sys-attr-sense-actions"

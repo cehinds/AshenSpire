@@ -1411,6 +1411,8 @@ body.studio-body .sys-attr-editor {
     --sys-attr-label-width: 64px;
     --sys-attr-gap: 4px;
     --sys-attr-governs-search: 220px;
+    --sys-attr-input-pad: 4px;
+    --sys-attr-line: 14px;
     container-type: inline-size;
     position: relative;
     margin-top: var(--sys-attr-inset);
@@ -1456,7 +1458,8 @@ body.studio-body .sys-attr-fields .sys-field input {
     box-sizing: border-box;
     min-width: 0;
     height: var(--sys-attr-control-height);
-    padding: 0 6px;
+    padding: var(--sys-attr-input-pad);
+    line-height: var(--sys-attr-line);
 }
 
 body.studio-body .sys-attr-fields .sys-field input[type="color"] {
@@ -1484,7 +1487,8 @@ body.studio-body .sys-attr-fields .sys-field textarea {
     box-sizing: border-box;
     min-width: 0;
     min-height: var(--sys-attr-control-height);
-    padding: 3px 6px;
+    padding: var(--sys-attr-input-pad);
+    line-height: var(--sys-attr-line);
     resize: vertical;
     overflow-y: auto;
 }
@@ -1635,6 +1639,13 @@ body.studio-body .sys-attr-editor .pane-deck-combo {
     height: var(--sys-attr-control-height);
 }
 
+body.studio-body .sys-attr-editor .pane-deck-search {
+    box-sizing: border-box;
+    height: var(--sys-attr-control-height);
+    padding: var(--sys-attr-input-pad);
+    line-height: var(--sys-attr-line);
+}
+
 body.studio-body .sys-attr-editor .pane-deck-caret {
     height: var(--sys-attr-control-height);
 }
@@ -1652,7 +1663,7 @@ body.studio-body .sys-attr-editor .pane-deck-chip {
     height: var(--sys-attr-control-height);
     min-width: 0;
     gap: var(--sys-attr-gap);
-    padding: 0 4px 0 8px;
+    padding: var(--sys-attr-input-pad);
     align-items: center;
     font-size: 0.72rem;
 }

@@ -79,6 +79,7 @@ function senseControlHtml(attribute, field)
             TextareaHtml({
                 id: inputId(field.name),
                 value: fieldValue(attribute, field.name),
+                rows: SENSE.rows,
             }),
             DivHtml({
                 className: SENSE.classes.actions,
