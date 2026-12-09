@@ -20,10 +20,15 @@ import {
     PlaceBoxArt,
 } from './boxArtView.js';
 import { SetBoxArt } from './boxArtActions.js';
-import { DomAttr } from '../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../kit/dom.js';
 
 const { modal } = viewConfig;
-const { tags, classes, events, values } = modal;
+const { classes, values } = modal;
 const MODAL_PLACE = 'modal';
 const cardCrop = galleryViews.box.artCrop.card;
 const CARD_CROP_ASPECT = cardCrop.w / (cardCrop.h * boxArtConfig.faceFraction.heightOverWidth);
@@ -36,8 +41,8 @@ function say(key, tokens)
 
 function makeSlider(initial)
 {
-    const slider = document.createElement(tags.input);
-    slider.type = values.sliderType;
+    const slider = document.createElement(DomTag.Input);
+    slider.type = InputType.range;
     slider.className = classes.slider;
     slider.min = String(boxArtConfig.zoom.min);
     slider.max = String(boxArtConfig.zoom.max);
@@ -48,7 +53,7 @@ function makeSlider(initial)
 
 function makeButton(text, className, value)
 {
-    const button = document.createElement(tags.button);
+    const button = document.createElement(DomTag.Button);
     button.value = value;
     button.className = className;
     button.textContent = text;
@@ -63,7 +68,7 @@ function bindDrag(preview, working, place)
         last = null;
         preview.classList.remove(classes.dragging);
     };
-    preview.addEventListener(events.pointerDown, (event) =>
+    preview.addEventListener(DomEvent.PointerDown, (event) =>
     {
         last = {
             x: event.clientX,
@@ -72,7 +77,7 @@ function bindDrag(preview, working, place)
         preview.setPointerCapture?.(event.pointerId);
         preview.classList.add(classes.dragging);
     });
-    preview.addEventListener(events.pointerMove, (event) =>
+    preview.addEventListener(DomEvent.PointerMove, (event) =>
     {
         if (!last)
         {
@@ -94,13 +99,13 @@ function bindDrag(preview, working, place)
         };
         place();
     });
-    preview.addEventListener(events.pointerUp, release);
-    preview.addEventListener(events.pointerCancel, release);
+    preview.addEventListener(DomEvent.PointerUp, release);
+    preview.addEventListener(DomEvent.PointerCancel, release);
 }
 
 function bindZoom(preview, slider, working, place)
 {
-    preview.addEventListener(events.wheel, (event) =>
+    preview.addEventListener(DomEvent.Wheel, (event) =>
     {
         event.preventDefault();
         const notch = event.deltaY < 0
@@ -110,7 +115,7 @@ function bindZoom(preview, slider, working, place)
         working.art = WithView(working.art, { zoom });
         place();
     });
-    slider.addEventListener(events.input, () =>
+    slider.addEventListener(DomEvent.Input, () =>
     {
         working.art = WithView(working.art, { zoom: Number(slider.value) });
         place();
@@ -135,7 +140,7 @@ function buildBody(working)
     preview.setAttribute(DomAttr.ariaLabel, say('modal.previewLabel'));
     const zoomNode = preview.firstElementChild;
     const slider = makeSlider(working.art[ZOOM_KEY]);
-    const row = document.createElement(tags.label);
+    const row = document.createElement(DomTag.Label);
     row.className = classes.row;
     row.append(
         say('modal.zoomLabel'),
@@ -155,14 +160,14 @@ function buildBody(working)
 
 function buildForm(name, parts)
 {
-    const form = document.createElement(tags.form);
+    const form = document.createElement(DomTag.Form);
     form.method = values.formMethod;
-    const heading = document.createElement(tags.heading);
+    const heading = document.createElement(DomTag.Heading3);
     heading.textContent = say('modal.heading', { name });
-    const note = document.createElement(tags.note);
+    const note = document.createElement(DomTag.Paragraph);
     note.className = classes.note;
     note.textContent = say('modal.hint');
-    const actions = document.createElement(tags.block);
+    const actions = document.createElement(DomTag.Div);
     actions.className = classes.actions;
     actions.append(
         makeButton(say('modal.cancel'), classes.button, values.cancel),
@@ -195,10 +200,10 @@ export async function OpenAdjustArtModal({ kind, id })
             ? await LoadNaturalSize(art)
             : art,
     };
-    const dialog = document.createElement(tags.dialog);
+    const dialog = document.createElement(DomTag.Dialog);
     dialog.className = classes.dialog;
     dialog.append(buildForm(record.name, buildBody(working)));
-    dialog.addEventListener(events.close, () =>
+    dialog.addEventListener(DomEvent.Close, () =>
     {
         const saved = dialog.returnValue === values.save;
         dialog.remove();
