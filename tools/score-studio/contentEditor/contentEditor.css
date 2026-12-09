@@ -12,7 +12,7 @@ body.studio-body .ce-toolbar {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--st-border);
   background: var(--st-surface);
 }
@@ -31,6 +31,8 @@ body.studio-body .ce-status {
   text-overflow: ellipsis;
 }
 body.studio-body .ce-status.is-error { color: var(--st-bad); }
+body.studio-body .ce-status:empty { display: none; }
+body.studio-body .ce-toolbar > .s-btn:first-of-type { margin-left: auto; }
 body.studio-body .ce-body {
   display: flex;
   flex-direction: column;
@@ -110,7 +112,7 @@ body.studio-body .ce-entry-value {
 body.studio-body .ce-accordion-body {
   container-type: inline-size;
   border-top: 1px solid var(--st-border, var(--line));
-  padding: 12px 14px 14px;
+  padding: 6px 14px 10px;
   background: var(--st-bg, var(--bg));
 }
 body.studio-body .ce-accordion-body[hidden] {
@@ -122,8 +124,8 @@ body.studio-body .ce-accordion-body .ce-form-title {
 body.studio-body .ce-accordion-body .ce-form-head {
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--st-border, var(--line));
 }
 body.studio-body .ce-accordion-body .ce-form-head button {
@@ -549,7 +551,7 @@ body.studio-body .ce-impact-more { color: var(--st-muted); }
 body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .content-editor { overflow: visible; }
 body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar {
   flex-wrap: wrap;
-  padding: 10px 12px;
+  padding: 6px 12px;
 }
 body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-section-select {
   flex: 1 1 60%;
@@ -641,8 +643,8 @@ body.studio-body .ce-search-combo {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 260px;
-  min-width: 180px;
+  flex: 1 1 120px;
+  min-width: 120px;
   max-width: 460px;
   height: var(--studio-control-h, 30px);
   background: var(--st-surface-2, var(--raised));
