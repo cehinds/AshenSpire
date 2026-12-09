@@ -4,6 +4,7 @@
 
 import { attributeMigrationConfig } from '../content/generated/attributeMigrationConfig.js';
 import { EvaluatePolicyAggregate } from './formulaEngine.js';
+import { MigrateLeftoverFiles } from './attributeMigrationLeftovers.js';
 import {
     GetFolderGroup,
     GetPathGroup,
@@ -742,6 +743,16 @@ function categoryForPath(path)
     }
     return DEFAULT_CATEGORY;
 }
+
+const LEFTOVER_HELPERS = Object.freeze({
+    isPlainObject,
+    mapAttributeId,
+    migrateAttributeRecord,
+    migrateCardEffectsArray,
+    migrateDerivedStatRow,
+    migrateModString,
+    stableJson,
+});
 
 function scanDanglingLegacyKeys(nextFiles, lookup)
 {
@@ -2137,6 +2148,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 entries,
             );
         }
+    }
+
+    for (const leftover of MigrateLeftoverFiles(filesMap, lookup, LEFTOVER_HELPERS))
+    {
+        recordChange(leftover.path, leftover.nextText, leftover.entries);
     }
 
     const danglingLegacy = scanDanglingLegacyKeys(nextFiles, lookup);
