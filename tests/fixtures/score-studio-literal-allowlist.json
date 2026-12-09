@@ -1620,6 +1620,9 @@
     "tools/score-studio/studio/workspace/inspector/artCanvas.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/artColorPicker.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/artCustomizeModal.js": {
       "max": 0
     },

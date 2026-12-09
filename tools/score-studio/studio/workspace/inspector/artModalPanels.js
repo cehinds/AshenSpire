@@ -4,9 +4,11 @@ import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { ArtLayerColorPresets } from '../../cardArtRows.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { BuildArtColorControl } from './artColorPicker.js';
 import { BuildArtNumericSlider } from './artNumericSlider.js';
 
 const { tags, studioSections } = inspector;
@@ -291,7 +293,26 @@ export function BuildTransformsSection(row, modalState, handlers)
     };
 }
 
-/** Builds the Appearance & Color section (Blend picker, Glow, Hue, Saturate, Bright, Contrast). */
+function layerColorSwatches()
+{
+    const textPrefix = [
+        studioSections.textPath,
+        art.tintPresetPrefix,
+    ].join(studioSections.pathSeparator);
+    return ArtLayerColorPresets().map((preset) =>
+    {
+        const key = textPrefix + preset.id;
+        const resolved = StudioText(key);
+        return {
+            value: preset.color,
+            label: resolved === key
+                ? preset.id
+                : resolved,
+        };
+    });
+}
+
+/** Builds the Appearance & Color section (Color swatch/wheel, Blend, Glow, Hue, Saturate, Bright, Contrast). */
 export function BuildAppearanceSection(row, handlers)
 {
     const section = El(tags.div, artModal.transformGridClass);
@@ -302,6 +323,7 @@ export function BuildAppearanceSection(row, handlers)
         smallActionButton(resetText, resetText, () =>
         {
             handlers.instant({
+                tintColor: null,
                 blendMode: defaults.blendMode,
                 hue: defaults.hue,
                 saturate: defaults.saturate,
@@ -313,7 +335,31 @@ export function BuildAppearanceSection(row, handlers)
     );
     section.append(headRow);
 
-    const transform = row.transform;
+    // Live edits keep this panel, so track them here: later controls must not
+    // send stale values (e.g. the glow slider resetting a just-picked glow color).
+    const transform = { ...row.transform };
+    const liveEdit = (patch) =>
+    {
+        Object.assign(transform, patch);
+        handlers.live(patch);
+    };
+    if (!row.isBackground && !row.isComponent)
+    {
+        section.append(BuildArtColorControl({
+            label: StudioText(Keys.color),
+            value: transform.tintColor ?? null,
+            defaultLabel: StudioText(Keys.colorDefault),
+            resetValue: null,
+            swatches: layerColorSwatches(),
+            onLive: (val) => liveEdit({ tintColor: val }),
+            onCommit: (val) =>
+            {
+                liveEdit({ tintColor: val });
+                handlers.commit();
+            },
+            onHover: previewTransform(handlers, row.layerId, (val) => ({ tintColor: val })),
+        }).rowEl);
+    }
     const topBar = El(tags.div, classes.blendRow);
     if (!row.isBackground)
     {
@@ -358,7 +404,7 @@ export function BuildAppearanceSection(row, handlers)
         value: Math.round(transform.glowRadius ?? defaults.glowRadius),
         resetValue: defaults.glowRadius,
         unit: units.pixel,
-        onLive: (val) => handlers.live({
+        onLive: (val) => liveEdit({
             glowRadius: val,
             glowColor: transform.glowColor || defaults.glowColor,
         }),
@@ -377,7 +423,7 @@ export function BuildAppearanceSection(row, handlers)
     glowColor.addEventListener(DomEvent.Input, () =>
     {
         const radius = transform.glowRadius || defaults.glowClickRadius;
-        handlers.live({ glowColor: glowColor.value, glowRadius: radius });
+        liveEdit({ glowColor: glowColor.value, glowRadius: radius });
     });
     glowColor.addEventListener(DomEvent.Change, handlers.commit);
     const glowWrap = El(tags.div, classes.inlineRow);
@@ -393,7 +439,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.hue ?? defaults.hue),
             resetValue: defaults.hue,
             unit: units.degree,
-            onLive: (val) => handlers.live({ hue: val }),
+            onLive: (val) => liveEdit({ hue: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ hue: val })),
         }).rowEl,
@@ -403,7 +449,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.saturate ?? defaults.saturate),
             resetValue: defaults.saturate,
             unit: units.percent,
-            onLive: (val) => handlers.live({ saturate: val }),
+            onLive: (val) => liveEdit({ saturate: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ saturate: val })),
         }).rowEl,
@@ -413,7 +459,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.brightness ?? defaults.brightness),
             resetValue: defaults.brightness,
             unit: units.percent,
-            onLive: (val) => handlers.live({ brightness: val }),
+            onLive: (val) => liveEdit({ brightness: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ brightness: val })),
         }).rowEl,
@@ -423,7 +469,7 @@ export function BuildAppearanceSection(row, handlers)
             value: Math.round(transform.contrast ?? defaults.contrast),
             resetValue: defaults.contrast,
             unit: units.percent,
-            onLive: (val) => handlers.live({ contrast: val }),
+            onLive: (val) => liveEdit({ contrast: val }),
             onCommit: handlers.commit,
             onHover: previewTransform(handlers, row.layerId, (val) => ({ contrast: val })),
         }).rowEl,
@@ -432,48 +478,44 @@ export function BuildAppearanceSection(row, handlers)
     return section;
 }
 
-/** Builds the Background Color Tint swatch strip + custom color picker. */
-export function BuildTintSection(tint, onTint)
+/** Builds the Background Color Tint swatch strip + color wheel picker. */
+export function BuildTintSection(tint, onTint, onLiveTint = null)
 {
     const section = El(tags.div, artModal.tintSectionClass);
     section.append(El(tags.div, artModal.panelHeadClass, StudioText(Keys.tintHead)));
-    const swatches = El(tags.div, artModal.swatchGridClass);
-    for (const choice of tint.choices)
-    {
-        const button = El(tags.button, artModal.swatchBtnClass);
-        button.type = inputTypes.button;
-        button.title = choice.label;
-        const isSelected = choice.value === tint.value
-            || (typeof choice.value === types.string
-                && typeof tint.value === types.string
-                && choice.value.toLowerCase() === tint.value.toLowerCase());
-        button.classList.toggle(artModal.layerSelectedClass, isSelected);
-        const isNone = choice.swatch === art.tintNoneValue;
-        const dot = El(
-            tags.span,
-            isNone
-                ? [art.tintDotClass, art.tintNoneClass].join(kit.classSeparator)
-                : art.tintDotClass,
-        );
-        if (!isNone)
-        {
-            dot.style.background = choice.swatch;
-        }
-        const shortLabel = choice.value === undefined
-            ? StudioText(Keys.tintAuto)
-            : choice.value === art.tintNoneValue
-                ? StudioText(Keys.tintNone)
-                : choice.label.split(art.tintLabelSeparator)[canvasCfg.zero];
-        button.append(dot, El(tags.span, '', shortLabel));
-        button.addEventListener(DomEvent.Click, () => onTint(choice.value));
-        swatches.append(button);
-    }
-    const colorPicker = El(tags.input, artModal.swatchBtnClass);
-    colorPicker.type = inputTypes.color;
-    colorPicker.title = StudioText(Keys.customColorTip);
-    colorPicker.value = tint.effectiveColor || tint.defaultColor || art.defaultCustomHex;
-    colorPicker.addEventListener(DomEvent.Input, () => onTint(colorPicker.value));
-    swatches.append(colorPicker);
-    section.append(swatches);
+    const hexSwatches = tint.choices
+        .filter((choice) => typeof choice.value === types.string && choice.value !== art.tintNoneValue)
+        .map((choice) => (
+            {
+                value: choice.value,
+                label: choice.label,
+            }
+        ));
+    section.append(BuildArtColorControl({
+        label: StudioText(Keys.color),
+        value: tint.value,
+        displayColor: tint.effectiveColor || tint.defaultColor || art.defaultCustomHex,
+        defaultLabel: StudioText(Keys.tintAuto),
+        resetValue: undefined,
+        extraOptions: [
+            {
+                value: undefined,
+                label: StudioText(Keys.tintAuto),
+                tip: StudioText(art.textKeys.tintAutoFull),
+                swatch: tint.defaultColor || art.tintAutoFallbackColor,
+            },
+            {
+                value: art.tintNoneValue,
+                label: StudioText(Keys.tintNone),
+                tip: StudioText(art.textKeys.tintNoneFull),
+                isNone: true,
+            },
+        ],
+        swatches: hexSwatches,
+        onLive: (value) => (onLiveTint
+            ? onLiveTint(value)
+            : onTint(value)),
+        onCommit: (value) => onTint(value),
+    }).rowEl);
     return section;
 }

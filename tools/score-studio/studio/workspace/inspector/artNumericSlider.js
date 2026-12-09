@@ -92,6 +92,7 @@ export function BuildArtNumericSlider({
     let committedValue = clampNumeric(value, min, max);
     let editingValue = committedValue;
     let dirty = false;
+    let dragging = false;
     input.value = String(committedValue);
 
     const combo = El(tags.div, classes.sliderCombo);
@@ -110,14 +111,83 @@ export function BuildArtNumericSlider({
         numInput.value = String(committedValue);
     }
 
+    function valueFromPointer(pointerEvent)
+    {
+        const rect = input.getBoundingClientRect();
+        if (!rect.width)
+        {
+            return committedValue;
+        }
+        const ratio = Math.max(
+            canvasCfg.zero,
+            Math.min(canvasCfg.stepPositive, (pointerEvent.clientX - rect.left) / rect.width),
+        );
+        const raw = min + ratio * (max - min);
+        const snapped = min + Math.round((raw - min) / step) * step;
+        return clampNumeric(snapped, min, max);
+    }
+
+    input.addEventListener(kit.events.pointerDown, (event) =>
+    {
+        if (event.button !== canvasCfg.zero)
+        {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        dragging = true;
+        input.focus();
+        input.setPointerCapture?.(event.pointerId);
+        const startValue = committedValue;
+        let changed = false;
+        const applyPointer = (pointerEvent) =>
+        {
+            const next = valueFromPointer(pointerEvent);
+            if (next === committedValue)
+            {
+                return;
+            }
+            changed = true;
+            syncDisplay(next);
+            onLive?.(next);
+        };
+        applyPointer(event);
+        const onMove = (moveEvent) => applyPointer(moveEvent);
+        const onUp = () =>
+        {
+            dragging = false;
+            input.removeEventListener(kit.events.pointerMove, onMove);
+            input.removeEventListener(kit.events.pointerUp, onUp);
+            input.removeEventListener(events.pointerCancel, onUp);
+            if (changed || committedValue !== startValue)
+            {
+                onCommit?.(committedValue);
+            }
+        };
+        input.addEventListener(kit.events.pointerMove, onMove);
+        input.addEventListener(kit.events.pointerUp, onUp);
+        input.addEventListener(events.pointerCancel, onUp);
+    });
+
     input.addEventListener(DomEvent.Input, () =>
     {
+        if (dragging)
+        {
+            return;
+        }
         const next = Number(input.value);
         committedValue = next;
         numInput.value = String(next);
         onLive?.(next);
     });
-    input.addEventListener(DomEvent.Change, () => onCommit?.(Number(input.value)));
+    input.addEventListener(DomEvent.Change, () =>
+    {
+        if (dragging)
+        {
+            return;
+        }
+        onCommit?.(Number(input.value));
+    });
 
     if (resetValue !== undefined)
     {

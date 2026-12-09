@@ -3512,7 +3512,8 @@
         "user-added custom layers appear in rendered sprites and can be hidden cleanly": true,
         "backgroundColor override removes procedural tint with none or applies a custom hex color": true,
         "background layer transforms emit backgroundStyle with opacity, transform and filter": true,
-        "AllCardArtAssets spans every configured visual asset category across both catalogs": true
+        "AllCardArtAssets spans every configured visual asset category across both catalogs": true,
+        "per-layer tintColor override attaches layerTint and emits data-art-tint HTML": true
       }
     },
     "tests/card-art-overrides.test.mjs": {
@@ -3577,7 +3578,8 @@
       "tests": {
         "every artStudio and inspector art text key, preset list, and category fallback SVG resolves": true,
         "custom art layers support add, rename, lock, copy/paste style, remove, and restore": true,
-        "card frame components support transform, hide, lock, reset, and illustratedCard rendering": true
+        "card frame components support transform, hide, lock, reset, and illustratedCard rendering": true,
+        "color picker helpers normalize hex, round-trip HSV, and art layer transforms store tintColor": true
       }
     },
     "tests/card-art-style.test.mjs": {

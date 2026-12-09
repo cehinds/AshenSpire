@@ -281,7 +281,63 @@
       "contrastMax": 300,
       "glowRadiusMin": 0,
       "glowRadiusMax": 30
+    },
+    "types": {
+      "string": "string",
+      "number": "number",
+      "object": "object"
+    },
+    "regexFlags": "i",
+    "customSource": {
+      "slash": "/",
+      "dataImagePrefix": "data:image/",
+      "pastedLabel": "Pasted image"
+    },
+    "css": {
+      "space": " ",
+      "commaSpace": ", ",
+      "closeParen": ")",
+      "degEnd": "deg)",
+      "pxSpace": "px ",
+      "scalePrefix": "scale(",
+      "rotatePrefix": "rotate(",
+      "translatePrefix": "translate(",
+      "hueRotatePrefix": "hue-rotate(",
+      "saturatePrefix": "saturate(",
+      "brightnessPrefix": "brightness(",
+      "contrastPrefix": "contrast(",
+      "dropShadowPrefix": "drop-shadow(0 0 "
     }
+  },
+  "tintFilters": {
+    "etherealDefinitionsId": "card-ethereal-tint-definitions",
+    "etherealFilterPrefix": "card-ethereal-tint-",
+    "layerDefinitionsId": "card-layer-tint-definitions",
+    "layerFilterPrefix": "card-layer-tint-",
+    "dash": "-",
+    "hash": "#",
+    "space": " ",
+    "defsTag": "defs",
+    "insertAfterBegin": "afterbegin",
+    "insertBeforeEnd": "beforeend",
+    "urlPrefix": "url(#",
+    "urlSuffix": ")",
+    "tintAttrPrefix": " data-art-tint=\"",
+    "tintAttrSuffix": "\"",
+    "stringType": "string",
+    "svgOpenPrefix": "<svg id=\"",
+    "svgOpenSuffix": "\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\" style=\"position:absolute;pointer-events:none\"><defs></defs></svg>",
+    "filterOpenPrefix": "<filter id=\"",
+    "filterMatrixPrefix": "\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"",
+    "filterClose": "\"/></filter>",
+    "luminanceWeights": [0.2126, 0.7152, 0.0722],
+    "matrixDecimals": 6,
+    "hexRadix": 16,
+    "rgbMax": 255,
+    "shortHexLen": 3,
+    "fullHexLen": 6,
+    "channelShift": 2,
+    "blueOffset": 4
   },
   "$note": {
     "fixedLayer": "The layer that always draws first and is never restacked or hidden.",
@@ -331,6 +387,14 @@
     "layerOverrides.limits.contrastMin": "Minimum contrast filter percent.",
     "layerOverrides.limits.contrastMax": "Maximum contrast filter percent.",
     "layerOverrides.limits.glowRadiusMin": "Minimum drop-shadow glow blur radius, in pixels.",
-    "layerOverrides.limits.glowRadiusMax": "Maximum drop-shadow glow blur radius, in pixels."
+    "layerOverrides.limits.glowRadiusMax": "Maximum drop-shadow glow blur radius, in pixels.",
+    "tintFilters.luminanceWeights.{index}": "sRGB luminance weight for one RGB channel (red, green, blue) in card art tint color matrices.",
+    "tintFilters.matrixDecimals": "Decimal places formatted for SVG color-matrix filter entries.",
+    "tintFilters.hexRadix": "Numeric base used when parsing hex RGB channels for tint filters.",
+    "tintFilters.rgbMax": "Maximum 8-bit RGB channel value for tint normalization.",
+    "tintFilters.shortHexLen": "Character count of shorthand RGB hex color codes.",
+    "tintFilters.fullHexLen": "Character count of standard 6-digit RGB hex color codes.",
+    "tintFilters.channelShift": "Hex character offset between consecutive RGB channels.",
+    "tintFilters.blueOffset": "Hex character offset where the blue channel starts."
   }
 }

@@ -1,6 +1,10 @@
 import { cardCutoutUrl } from './layeredCardArt.js';
 import { CARD_ART_ELEMENTS } from './cardArtComposition.js';
+import { balance } from '../content/balance.js';
 import { reviewedCardArtCatalog } from '../content/reviewedCardArt.generated.js';
+
+const TINT_CFG = balance.cardArt.tintFilters;
+const DEFAULT_TINT_SCALE = balance.cardArt.etherealElementScale;
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const color = value => typeof value === 'string' && /^(#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})|var\(--[a-z][a-z\d-]*\))$/i.test(value) ? value : '#c9d2dc';
@@ -44,55 +48,95 @@ export function cardArtLayersHtml(composition) {
 // identical in square thumbnails, the short hand crop, and full inspection cards.
 const tintFilterId = (polarity, strength) => `card-stat-tint-${polarity}-${strength === 1 ? 'chevrons' : 'object'}`;
 const tintDefinitionsId = 'card-stat-tint-definitions';
-const etherealTintDefinitionsId = 'card-ethereal-tint-definitions';
-const etherealTintFilterId = (element, hex) => `card-ethereal-tint-${String(element || '').replace(/[^a-z0-9_-]/gi, '')}-${String(hex || '').replace(/[^a-f0-9]/gi, '')}`;
+const SAFE_ELEMENT_RE = /[^a-z0-9_-]/gi;
+const SAFE_HEX_RE = /[^a-f0-9]/gi;
+const LEADING_HASH_RE = /^#/;
+const SHORT_HEX_RE = /^[0-9a-f]{3,4}$/i;
+const ALPHA_HEX_RE = /^[0-9a-f]{8}$/i;
+const FULL_HEX_RE = /^[0-9a-f]{6}$/i;
+
+const etherealTintFilterId = (element, hex) =>
+  `${TINT_CFG.etherealFilterPrefix}${String(element || '').replace(SAFE_ELEMENT_RE, '')}${TINT_CFG.dash}${String(hex || '').replace(SAFE_HEX_RE, '')}`;
+const layerTintFilterId = (hex) =>
+  `${TINT_CFG.layerFilterPrefix}${String(hex || '').replace(SAFE_HEX_RE, '').toLowerCase()}`;
 
 function hexToRgbUnit(hex) {
-  const clean = typeof hex === 'string' ? hex.trim().replace(/^#/, '') : '';
-  if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+  let clean = typeof hex === TINT_CFG.stringType ? hex.trim().replace(LEADING_HASH_RE, '') : '';
+  if (SHORT_HEX_RE.test(clean)) {
+    clean = clean.slice(0, TINT_CFG.shortHexLen).split('').map(ch => ch + ch).join('');
+  } else if (ALPHA_HEX_RE.test(clean)) {
+    clean = clean.slice(0, TINT_CFG.fullHexLen);
+  }
+  if (!FULL_HEX_RE.test(clean)) return null;
+  const { channelShift, blueOffset, fullHexLen, hexRadix, rgbMax } = TINT_CFG;
   return [
-    parseInt(clean.slice(0, 2), 16) / 255,
-    parseInt(clean.slice(2, 4), 16) / 255,
-    parseInt(clean.slice(4, 6), 16) / 255,
+    parseInt(clean.slice(0, channelShift), hexRadix) / rgbMax,
+    parseInt(clean.slice(channelShift, blueOffset), hexRadix) / rgbMax,
+    parseInt(clean.slice(blueOffset, fullHexLen), hexRadix) / rgbMax,
   ];
 }
 
-function installEtherealTintFilter(element, hex, scale = 1.35) {
+function installColorMatrixTintFilter(definitionsId, id, hex, scale = DEFAULT_TINT_SCALE) {
   const doc = globalThis.document;
   const rgb = hexToRgbUnit(hex);
   if (!doc?.body || !rgb) return null;
-  const id = etherealTintFilterId(element, hex);
-  let svg = doc.body.querySelector(`#${etherealTintDefinitionsId}`);
+  const containerSel = `${TINT_CFG.hash}${definitionsId}`;
+  let svg = doc.body.querySelector(containerSel);
   if (!svg) {
-    doc.body.insertAdjacentHTML('afterbegin', `<svg id="${etherealTintDefinitionsId}" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs></defs></svg>`);
-    svg = doc.body.querySelector(`#${etherealTintDefinitionsId}`);
+    doc.body.insertAdjacentHTML(
+      TINT_CFG.insertAfterBegin,
+      `${TINT_CFG.svgOpenPrefix}${definitionsId}${TINT_CFG.svgOpenSuffix}`,
+    );
+    svg = doc.body.querySelector(containerSel);
   }
-  const defs = svg?.querySelector('defs');
-  if (defs && !defs.querySelector(`#${id}`)) {
-    const weights = [0.2126, 0.7152, 0.0722];
+  const defs = svg?.querySelector(TINT_CFG.defsTag);
+  const filterSel = `${TINT_CFG.hash}${id}`;
+  if (defs && !defs.querySelector(filterSel)) {
+    const weights = TINT_CFG.luminanceWeights;
     const matrix = rgb.flatMap(channel => [
-      ...weights.map(weight => (weight * channel * scale).toFixed(6)),
+      ...weights.map(weight => (weight * channel * scale).toFixed(TINT_CFG.matrixDecimals)),
       0, 0,
-    ]).concat(0, 0, 0, 1, 0).join(' ');
-    defs.insertAdjacentHTML('beforeend', `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix}"/></filter>`);
+    ]).concat(0, 0, 0, 1, 0).join(TINT_CFG.space);
+    defs.insertAdjacentHTML(
+      TINT_CFG.insertBeforeEnd,
+      `${TINT_CFG.filterOpenPrefix}${id}${TINT_CFG.filterMatrixPrefix}${matrix}${TINT_CFG.filterClose}`,
+    );
   }
   return id;
 }
 
+function installEtherealTintFilter(element, hex, scale = DEFAULT_TINT_SCALE) {
+  return installColorMatrixTintFilter(
+    TINT_CFG.etherealDefinitionsId,
+    etherealTintFilterId(element, hex),
+    hex,
+    scale,
+  );
+}
+
+function installLayerTintFilter(hex, scale = DEFAULT_TINT_SCALE) {
+  return installColorMatrixTintFilter(
+    TINT_CFG.layerDefinitionsId,
+    layerTintFilterId(hex),
+    hex,
+    scale,
+  );
+}
+
 function installStatTintFilters() {
   const doc = globalThis.document;
-  if (!doc?.body || doc.body.querySelector(`#${tintDefinitionsId}`)) return;
+  if (!doc?.body || doc.body.querySelector(`${TINT_CFG.hash}${tintDefinitionsId}`)) return;
   const { object, polarities } = reviewedCardArtCatalog.proceduralModifiers;
-  const weights = [0.2126, 0.7152, 0.0722];
+  const weights = TINT_CFG.luminanceWeights;
   // Split the source alpha between the light and rim palettes. Adding the
   // complementary pieces preserves antialiased and translucent pixels.
   const filters = Object.entries(polarities).map(([polarity, { rgb, scale }]) => {
     const matrix = strength => rgb.flatMap((channel, row) => [
-      ...weights.map((weight, col) => (weight * channel * scale * strength + (row === col ? 1 - strength : 0)).toFixed(6)),
+      ...weights.map((weight, col) => (weight * channel * scale * strength + (row === col ? 1 - strength : 0)).toFixed(TINT_CFG.matrixDecimals)),
       0, 0,
-    ]).concat(0, 0, 0, 1, 0).join(' ');
+    ]).concat(0, 0, 0, 1, 0).join(TINT_CFG.space);
     const id = strength => tintFilterId(polarity, strength);
-    return `<filter id="${id(1)}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix(1)}"/></filter>` +
+    return `${TINT_CFG.filterOpenPrefix}${id(1)}${TINT_CFG.filterMatrixPrefix}${matrix(1)}${TINT_CFG.filterClose}` +
       `<filter id="${id(object.tintStrength)}" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
         <feMorphology in="SourceAlpha" operator="erode" radius="${object.edgeWidth}" result="interior"/>
         <feComposite in="SourceAlpha" in2="interior" operator="arithmetic" k2="1" k3="-1"/>
@@ -105,29 +149,43 @@ function installStatTintFilters() {
       </filter>`;
   }).join('');
   // One shared set per document keeps the markup stable across card refreshes.
-  doc.body.insertAdjacentHTML('afterbegin', `<svg id="${tintDefinitionsId}" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs>${filters}</defs></svg>`);
+  doc.body.insertAdjacentHTML(
+    TINT_CFG.insertAfterBegin,
+    `<svg id="${tintDefinitionsId}" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs>${filters}</defs></svg>`,
+  );
 }
 
 function componentLayersHtml(art) {
   if (!art) return '';
-  const images = art.sprites.filter(layer => layer.id !== 'background').map(layer => {
+  const images = art.sprites.filter(layer => layer.id !== balance.cardArt.fixedLayer).map(layer => {
     let spriteCss = layer.css;
     if (layer.modifierTint) {
       installStatTintFilters();
       const { polarity, strength } = layer.modifierTint;
-      const filter = `url(#${tintFilterId(polarity, strength)})`;
-      spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(' ') };
+      const filter = `${TINT_CFG.urlPrefix}${tintFilterId(polarity, strength)}${TINT_CFG.urlSuffix}`;
+      spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(TINT_CFG.space) };
     }
-    if (layer.etherealTint) {
+    if (layer.layerTint) {
+      const { color: tintHex, scale } = layer.layerTint;
+      const id = installLayerTintFilter(tintHex, scale);
+      if (id) {
+        // After any stat tint: CSS filters run in order and the stat matrix would repaint the hue.
+        const filter = `${TINT_CFG.urlPrefix}${id}${TINT_CFG.urlSuffix}`;
+        spriteCss = { ...spriteCss, filter: [spriteCss.filter, filter].filter(Boolean).join(TINT_CFG.space) };
+      }
+    } else if (layer.etherealTint) {
       const { element, color: tintHex, scale } = layer.etherealTint;
       const id = installEtherealTintFilter(element, tintHex, scale);
       if (id) {
-        const filter = `url(#${id})`;
-        spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(' ') };
+        const filter = `${TINT_CFG.urlPrefix}${id}${TINT_CFG.urlSuffix}`;
+        spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(TINT_CFG.space) };
       }
     }
+    const tintAttr = layer.layerTint
+      ? `${TINT_CFG.tintAttrPrefix}${esc(layer.layerTint.color)}${TINT_CFG.tintAttrSuffix}`
+      : '';
     const css = Object.entries(spriteCss).map(([key, value]) => `${key.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}:${value}`).join(';');
-    return `<img data-card-art-component="${esc(layer.assetId)}" data-art-layer="${esc(layer.id)}" alt="" aria-hidden="true" draggable="false" src="${esc(cardCutoutUrl(layer.path))}" style="${esc(css)}" />`;
+    return `<img data-card-art-component="${esc(layer.assetId)}" data-art-layer="${esc(layer.id)}"${tintAttr} alt="" aria-hidden="true" draggable="false" src="${esc(cardCutoutUrl(layer.path))}" style="${esc(css)}" />`;
   }).join('');
   return `<span data-art-composition="${esc(art.code)}" style="position:absolute;inset:0;container-type:size;pointer-events:none"><span style="position:absolute;left:50%;top:50%;width:min(100cqw,80cqh);height:min(125cqw,100cqh);transform:translate(-50%,-50%)">${images}</span></span>`;
 }

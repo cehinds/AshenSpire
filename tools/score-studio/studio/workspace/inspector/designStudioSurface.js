@@ -22,6 +22,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { BuildVisualAssetPicker } from './artAssetPicker.js';
 import { CreateArtCanvas } from './artCanvas.js';
+import { CloseArtColorPopover } from './artColorPicker.js';
 import { BindModalLayerReorder, BuildLayerItem, BuildLayerStrip } from './artModalLayers.js';
 import { BuildAppearanceSection, BuildTintSection, BuildTransformsSection } from './artModalPanels.js';
 import { ClipboardImageFile, UploadArtFile } from './artSourceBar.js';
@@ -404,6 +405,9 @@ export function MountDesignStudio(host, options = {})
 
     let compact = false;
     let narrow = false;
+    let destroyed = false;
+    let wasConnected = false;
+    let liveEditorUpdate = false;
     let syncActiveTransform = null;
     let syncActiveOverlay = null;
     let explicitCardId = isModal ? (options.initialCardId || null) : null;
@@ -1184,6 +1188,19 @@ export function MountDesignStudio(host, options = {})
         return bar;
     }
 
+    function runLiveEditorAction(action)
+    {
+        liveEditorUpdate = true;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            liveEditorUpdate = false;
+        }
+    }
+
     function refreshEditor(rows)
     {
         syncActiveTransform = null;
@@ -1254,17 +1271,17 @@ export function MountDesignStudio(host, options = {})
             if (selected?.isOverlay)
             {
                 const overlayPanel = BuildOverlayRulePanel(selected, {
-                    live: (patch) =>
+                    live: (patch) => runLiveEditorAction(() =>
                     {
                         session.lastEditDomain = domains.studio;
                         PatchOverlayRule(selected.overlayIndex, patch, isItems, { live: true });
                         refreshCanvasAndTree();
-                    },
-                    commit: () =>
+                    }),
+                    commit: () => runLiveEditorAction(() =>
                     {
                         CommitOverlayRuleEdit(isItems);
                         refreshCanvasAndTree();
-                    },
+                    }),
                     instant: (patch) =>
                     {
                         session.lastEditDomain = domains.studio;
@@ -1338,17 +1355,17 @@ export function MountDesignStudio(host, options = {})
         if (selected.isOverlay)
         {
             const overlayPanel = BuildOverlayRulePanel(selected, {
-                live: (patch) =>
+                live: (patch) => runLiveEditorAction(() =>
                 {
                     session.lastEditDomain = domains.studio;
                     PatchOverlayRule(selected.overlayIndex, patch, isItems, { live: true });
                     refreshCanvasAndTree();
-                },
-                commit: () =>
+                }),
+                commit: () => runLiveEditorAction(() =>
                 {
                     CommitOverlayRuleEdit(isItems);
                     refreshCanvasAndTree();
-                },
+                }),
                 instant: (patch) =>
                 {
                     session.lastEditDomain = domains.studio;
@@ -1387,16 +1404,16 @@ export function MountDesignStudio(host, options = {})
 
         const activeGroup = entity ? GroupContaining(entity, selected.layerId) : null;
         const transformHandlers = {
-            live: (patch) =>
+            live: (patch) => runLiveEditorAction(() =>
             {
                 applyRowTransform(selected.layerId, patch, { live: true });
                 refreshCanvasAndTree();
-            },
-            commit: () =>
+            }),
+            commit: () => runLiveEditorAction(() =>
             {
                 commitRowTransform(selected.layerId);
                 refreshCanvasAndTree();
-            },
+            }),
             instant: (patch) =>
             {
                 applyRowTransform(selected.layerId, patch);
@@ -1442,18 +1459,35 @@ export function MountDesignStudio(host, options = {})
         editorCol.append(transformPanel.node);
         if (selected.backgroundTint && entity)
         {
-            editorCol.append(BuildTintSection(selected.backgroundTint, (value) =>
-            {
-                StudioEdits.artBackgroundColor(entity.id, value);
-                refreshAll();
-            }));
+            editorCol.append(BuildTintSection(
+                selected.backgroundTint,
+                (value) => runLiveEditorAction(() =>
+                {
+                    StudioEdits.artBackgroundColor(entity.id, value, { live: true });
+                    StudioEdits.artCommitTransform();
+                    refreshCanvasAndTree();
+                }),
+                (value) => runLiveEditorAction(() =>
+                {
+                    StudioEdits.artBackgroundColor(entity.id, value, { live: true });
+                    refreshCanvasAndTree();
+                }),
+            ));
         }
         editorCol.append(BuildAppearanceSection(selected, transformHandlers));
     }
 
     function refreshAll()
     {
-        if (!shell.isConnected)
+        if (destroyed)
+        {
+            return;
+        }
+        if (shell.isConnected)
+        {
+            wasConnected = true;
+        }
+        else if (wasConnected)
         {
             return;
         }
@@ -1779,7 +1813,13 @@ export function MountDesignStudio(host, options = {})
 
     const stopEvents = [
         OnStudioEvent(StudioEventNames.historyStep, () => refreshAll()),
-        OnStudioEvent(StudioEventNames.content, () => refreshAll()),
+        OnStudioEvent(StudioEventNames.content, () =>
+        {
+            if (!liveEditorUpdate)
+            {
+                refreshAll();
+            }
+        }),
         iconCtrl.Subscribe(() => refreshAll()),
         OnInspectorChange(() =>
         {
@@ -1806,7 +1846,19 @@ export function MountDesignStudio(host, options = {})
     shell.classList.toggle(artClasses.modalCompact, compact);
     shell.classList.toggle(classes.narrowPane, narrow);
     refreshAll();
-    requestAnimationFrame(() => canvas.fit());
+    requestAnimationFrame(() =>
+    {
+        if (destroyed)
+        {
+            return;
+        }
+        if (shell.isConnected)
+        {
+            wasConnected = true;
+        }
+        syncCompactMode();
+        canvas.fit();
+    });
 
     return {
         refresh: refreshAll,
@@ -1821,16 +1873,23 @@ export function MountDesignStudio(host, options = {})
                 session.target = DesignTargets.cards;
                 session.selectedLayerId = prefixes.iconRail;
                 session.selectedIds = [prefixes.iconRail];
+                session.activeTab = EXTRA_TABS.icons;
             }
             else if (layerId)
             {
                 session.selectedLayerId = layerId;
                 session.selectedIds = [layerId];
+                if (session.activeTab === EXTRA_TABS.icons || session.activeTab === EXTRA_TABS.overlays)
+                {
+                    session.activeTab = tabs.controls;
+                }
             }
             refreshAll();
         },
         destroy: () =>
         {
+            destroyed = true;
+            CloseArtColorPopover();
             disarmResetAll();
             stopEvents.forEach((stop) => stop?.());
             if (compactFrame)
@@ -1883,12 +1942,24 @@ export function OpenDesignStudio({ focus = null, layerId = null, target = null }
         session.target = DesignTargets.cards;
         session.selectedLayerId = prefixes.iconRail;
         session.selectedIds = [prefixes.iconRail];
+        session.activeTab = EXTRA_TABS.icons;
     }
     else if (layerId)
     {
+        if (!target)
+        {
+            session.target = DesignTargets.cards;
+        }
         session.selectedLayerId = layerId;
         session.selectedIds = [layerId];
+        if (session.activeTab === EXTRA_TABS.icons || session.activeTab === EXTRA_TABS.overlays)
+        {
+            session.activeTab = tabs.controls;
+        }
     }
     RevealPane(DESIGN_PANE_ID);
-    activePaneMount?.api?.focusSelection({ focus, layerId, target });
+    if (activePaneMount?.body?.isConnected)
+    {
+        activePaneMount.api.focusSelection({ focus, layerId, target });
+    }
 }
