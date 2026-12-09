@@ -1605,3 +1605,18 @@ body.studio-body .sys-pane-head > .sys-code-toggle
 {
     margin-left: auto;
 }
+
+/* Secondary buttons look like plain text until hovered or focused; only the primary action keeps a fill. */
+body.studio-body .systems-panel button:not(.s-btn-primary):not(.is-open)
+{
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.studio-body .systems-panel button:not(.s-btn-primary):hover,
+body.studio-body .systems-panel button:not(.s-btn-primary):focus-visible
+{
+    border-color: var(--line, #2c3445);
+    background: var(--panel-2, rgba(255, 255, 255, 0.06));
+}
