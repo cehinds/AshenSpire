@@ -2,6 +2,7 @@
 // Act/map-node placement, drop rates, enemy cards & AI weights, and combat features.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { UploadCharacterArt } from '../studio/workspace/character/characterArtUpload.js';
+import { ActiveCatalog } from '../../../src/model/activeCatalog.js';
 import { Button, CreateElement, El } from './dom.js';
 import {
     AddEnemyEncounter,
@@ -1630,10 +1631,57 @@ export function BuildFeaturesCard(ctx)
     {
         updateArcane(KEYS.mode, val);
     });
-    const arcaneBreak = textControl(arcane.onBreak || STR.empty, (val) =>
+    const readBreak = () =>
     {
-        updateArcane(KEYS.onBreak, val.trim());
-    });
+        const current = behaviour.arcaneExposure?.onBreak;
+        return typeof current === KEYS.objectType && current
+            ? current
+            : {};
+    };
+    const arcaneBreak = readBreak();
+    const updateBreak = (key, val) =>
+    {
+        const next = { ...readBreak() };
+        if (val === STR.empty)
+        {
+            delete next[key];
+        }
+        else
+        {
+            next[key] = val;
+        }
+        updateArcane(
+            KEYS.onBreak,
+            next.status
+                ? next
+                : STR.empty,
+        );
+    };
+    const breakNumber = (key) => (raw) =>
+    {
+        updateBreak(
+            key,
+            raw === STR.empty
+                ? STR.empty
+                : Math.max(NUMS.zero, Math.round(Number(raw) || NUMS.zero)),
+        );
+    };
+    const breakStatuses = [STR.empty, ...(ActiveCatalog().statuses || [])];
+    const arcaneBreakStatus = selectControl(
+        breakStatuses,
+        arcaneBreak.status || STR.empty,
+        (val) => updateBreak(KEYS.status, val),
+    );
+    const arcaneBreakValue = numberControl(
+        arcaneBreak.value,
+        breakNumber(KEYS.value),
+        { min: NUMS.zero },
+    );
+    const arcaneBreakDuration = numberControl(
+        arcaneBreak.duration,
+        breakNumber(KEYS.duration),
+        { min: NUMS.zero, max: NUMS.ninetyNine },
+    );
     const blightedCheck = CreateElement(TAGS.input, {
         attributes: { [ATTRS.type]: INPUT_TYPES.checkbox },
         on: {
@@ -1664,7 +1712,9 @@ export function BuildFeaturesCard(ctx)
         fieldBox(text.retreatMove, retreatInput, classes),
         fieldBox(text.arcaneThreshold, arcaneThreshold, classes),
         fieldBox(text.arcaneMode, arcaneMode, classes),
-        fieldBox(text.arcaneOnBreak, arcaneBreak, classes),
+        fieldBox(text.arcaneBreakStatus, arcaneBreakStatus, classes),
+        fieldBox(text.arcaneBreakValue, arcaneBreakValue, classes),
+        fieldBox(text.arcaneBreakDuration, arcaneBreakDuration, classes),
     ]);
 
     const meta = FillTemplate(META.featuresCounts, {
