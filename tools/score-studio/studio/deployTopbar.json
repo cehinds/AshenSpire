@@ -23,11 +23,6 @@
     "pill": "status-pill",
     "publish": "btn-publish"
   },
-  "tags": {
-    "button": "button",
-    "block": "div",
-    "span": "span"
-  },
   "classes": {
     "split": "vs-split",
     "splitMain": "vs-split-main",
@@ -41,7 +36,6 @@
     "menuRight": "is-right"
   },
   "values": {
-    "buttonType": "button",
     "menuPopup": "menu",
     "false": "false",
     "wordSeparator": " "
