@@ -1,6 +1,7 @@
 // The Enemies section of Game rules: full visual enemy editor with art preview/upload,
 // stats, level & CR overrides, Boss/Elite/Enemy role, Act & map node placement, drop rates,
 // enemy cards & AI weights, equipment, relics, weaknesses, range, phases, and Role/Act filters.
+import { EXTENDS_KEY } from '../../../src/config/extendsMerge.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ContentSection } from './contentSection.js';
 import { Button, El } from './dom.js';
@@ -225,6 +226,30 @@ export class EnemiesSection extends ContentSection
             : this.enemyConfig.defaultDamageTypes;
     }
 
+    // A templated entry is edited as a copy of its resolved view; the raw entry changes only
+    // when an edit commits, so drawing the form never overrides the inherited values.
+    DraftSheet(entry)
+    {
+        const raw = entry.Read();
+        if (raw?.[EXTENDS_KEY] === undefined || !entry.View)
+        {
+            return {
+                sheet: raw,
+                commit: () => {},
+            };
+        }
+        const sheet = structuredClone(entry.View());
+        sheet[EXTENDS_KEY] = raw[EXTENDS_KEY];
+        return {
+            sheet,
+            commit: () =>
+            {
+                Object.keys(raw).forEach((key) => delete raw[key]);
+                Object.assign(raw, structuredClone(sheet));
+            },
+        };
+    }
+
     FormFields(entry)
     {
         if (this.showJson)
@@ -232,7 +257,7 @@ export class EnemiesSection extends ContentSection
             return super.FormFields(entry);
         }
         this.RebuildCardIndex();
-        const sheet = entry.Read();
+        const { sheet, commit } = this.DraftSheet(entry);
         const enemyCards = this.SafeRoot(this.enemyConfig.files.enemyCards) || [];
         const gearList = this.SafeRoot(this.enemyConfig.files.gear) || [];
         const relicList = this.SafeRoot(this.enemyConfig.files.relics) || [];
@@ -257,6 +282,7 @@ export class EnemiesSection extends ContentSection
             setStatus: (message, isError) => this.setStatus?.(message, isError),
             onSheetChange: (redraw) =>
             {
+                commit();
                 this.store.MarkChanged(entry.file);
                 if (redraw)
                 {

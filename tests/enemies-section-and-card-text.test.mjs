@@ -23,6 +23,12 @@ import {
     FormatActiveCatalog,
 } from '../tools/active-catalog.mjs';
 import { withKitDom } from './helpers/dom.mjs';
+import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
+import {
+    ApplyTemplates,
+    EntryTemplates,
+} from '../tools/score-studio/contentEditor/entryTemplates.js';
+import { EnemiesSection } from '../tools/score-studio/contentEditor/enemiesSection.js';
 import { WithRecordedMarkup } from './helpers/studioStorage.mjs';
 import {
     AddEnemyEncounter,
@@ -353,3 +359,44 @@ test(TITLES.customFaceBeatsSummary, () =>
         assert.ok(html.includes(STR.expectedCustomPhrase), MSG.expectedCustomText);
         assert.ok(!html.includes(STR.staleSummaryPhrase), MSG.expectedNoStaleSummary);
     })));
+
+function templatedEnemyEntry()
+{
+    const templatesFile = JSON.parse(readFileSync(EDITOR_CONFIG.templates.file, STR.utf8));
+    const templates = new EntryTemplates(
+        templatesFile.kinds[STR.templateKind],
+        templatesFile.messages,
+        templatesFile.idPattern,
+    );
+    const raw = templates.NewEntry(STR.templatedEnemyId, STR.eliteTemplateId);
+    const entry = {
+        file: STR.templatedFile,
+        key: STR.templatedEnemyId,
+        Read: () => raw,
+    };
+    ApplyTemplates([entry], templates);
+    return {
+        entry,
+        raw,
+    };
+}
+
+test(TITLES.templatedFormReadOnly, () =>
+    withKitDom(() =>
+    {
+        const { entry, raw } = templatedEnemyEntry();
+        const before = JSON.stringify(raw);
+        const section = Object.create(EnemiesSection.prototype);
+        Object.assign(section, {
+            showJson: FLAGS.no,
+            enemyConfig: ENEMIES_CONFIG,
+            entries: [entry],
+            cardById: new Map(),
+            store: { Root: () => null },
+        });
+        const [body] = section.FormFields(entry);
+        const tierId = EnemyTierId(entry.View(), ENEMIES_CONFIG);
+        const tierLabel = ENEMIES_CONFIG.tiers.find((tier) => tier.id === tierId).label;
+        assert.equal(JSON.stringify(raw), before, MSG.expectedRawUntouched);
+        assert.ok(body.outerHTML.includes(tierLabel), MSG.expectedTemplateRole);
+    }));
