@@ -8849,10 +8849,10 @@
       "$note": "Insight contests (owner, 2026-10-31; SPEC §17 Contests).",
       "on": true,
       "tests": {
-        "owner's example: roll 5 + INT 1 + WIS 2 + rank 1 = 9 vs Poise 7 + WIS 1 + level 1 = 9 passes on the tie": true,
+        "owner's example: roll 5 + MND 3 + rank 1 = 9 vs Poise 7 + MND 1 + level 1 = 9 passes on the tie": true,
         "a roll of 4 fails the same contest": true,
         "the DC reads CURRENT Poise, not the maximum": true,
-        "physical contests use DEX + CON against CON": true,
+        "physical contests use AGI + CON against CON": true,
         "the roll is deterministic per seed": true,
         "Read Intent reveals the intent of ${enemyId} at any range and never rolls Accuracy": true,
         "a failed contest still applies the self status, resists the reveal and emits contestFailed": true,
@@ -11227,9 +11227,9 @@
         "metal material: weapons, shields and plate or mail carry it; wood, cloth and leather do not": true,
         "lightning tag: +1 Precision against a target using metal, none against one that is not": true,
         "wearsMetal reads the worn equipment: the Reaver in plate wears metal, the Starseer in robes does not": true,
-        "Shocked contest: d20 + stacks x (INT + WIS + rank) against Poise + STR + DEX + CON + level; success adds 1 Shocked after HP loss": true,
+        "Shocked contest: d20 + stacks x (MND + rank) against Poise + MGT + AGI + CON + level; success adds 1 Shocked after HP loss": true,
         "Shocked contest failure: a low die leaves the target unshocked": true,
-        "Shocked stacks multiply the caster mix: 2 stacks x (INT + WIS + rank) lifts a low die over the DC": true,
+        "Shocked stacks multiply the caster mix: 2 stacks x (MND + rank) lifts a low die over the DC": true,
         "Damp target: the caster rolls with advantage and keeps the higher die": true,
         "Caster in metal rolls with disadvantage (lower die); advantage and disadvantage cancel": true,
         "A natural 1 on the kept die while wearing metal is a backlash: the damage goes to the caster and nothing is shocked": true,
@@ -15871,6 +15871,14 @@
       "on": true,
       "tests": {
         "build refuses ${name} with source diagnostics": true
+      }
+    },
+    "tests/mechanics-live-attributes.test.mjs": {
+      "category": "engine",
+      "$note": "Contest and Shocked rolls sum the attributes these lists name; a retired id would always add 0.",
+      "on": true,
+      "tests": {
+        "every attribute a contest or the Shocked roll sums is a live attribute": true
       }
     },
     "tests/mechanics-reader-delegates.test.mjs": {
