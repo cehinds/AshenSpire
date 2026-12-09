@@ -116,11 +116,20 @@
     "tools/score-studio/studio/attributeGovernedStats.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeListActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeListModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeListView.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeMigrationSources.js": {
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 277
+      "max": 253
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0

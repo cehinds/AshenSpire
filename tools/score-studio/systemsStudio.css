@@ -1323,3 +1323,79 @@ body.studio-body .sys-formula-spacer {
     display: flex;
     justify-content: flex-end;
 }
+
+/* Icon buttons: one 24px square for every glyph-only button */
+body.studio-body .s-btn.sys-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 0.86rem;
+    line-height: 1;
+}
+
+/* Attributes list: one dense line per attribute; one inset on all four sides of a row */
+body.studio-body .sys-attr-list {
+    --sys-attr-inset: 4px;
+    --sys-attr-order-width: 1.8em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sys-attr-inset);
+}
+
+body.studio-body .sys-attr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    padding: var(--sys-attr-inset);
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--bg, #101319);
+    cursor: pointer;
+}
+
+body.studio-body .sys-attr-row:hover {
+    border-color: color-mix(in srgb, var(--accent, #5b8cff) 55%, var(--line, #2a3140));
+    background: var(--raised, #1c212c);
+}
+
+body.studio-body .sys-attr-row.is-selected {
+    border-color: var(--accent, #5b8cff);
+    background: color-mix(in srgb, var(--accent, #5b8cff) 16%, var(--bg, #101319));
+}
+
+body.studio-body .sys-attr-order {
+    flex: 0 0 var(--sys-attr-order-width);
+    color: var(--muted, #9aa4b2);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+body.studio-body .sys-attr-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.studio-body .sys-attr-tail {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+body.studio-body .sys-attr-row .sys-icon-btn {
+    visibility: hidden;
+}
+
+body.studio-body .sys-attr-row:hover .sys-icon-btn,
+body.studio-body .sys-attr-row:focus-within .sys-icon-btn,
+body.studio-body .sys-attr-row.is-selected .sys-icon-btn,
+body.studio-body .sys-attr-row .sys-icon-btn.is-open {
+    visibility: visible;
+}

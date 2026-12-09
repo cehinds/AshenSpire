@@ -40,6 +40,11 @@ import {
 import stepperConfig from './kit/components/numberStepper.json' with { type: 'json' };
 import { BindNumberSteppers } from './kit/components/numberStepper.js';
 import { CalcControlsHtml } from './attributeCalcControls.js';
+import { CreateListHandlers } from './attributeListActions.js';
+import {
+    AttributeItemHtml,
+    BindAttributeList,
+} from './attributeListView.js';
 import {
     BindGroupToggles,
     GroupedHtml,
@@ -81,7 +86,6 @@ import {
     PaneHeadHtml,
     PaneHtml,
     SelectHtml,
-    SpanHtml,
     SplitLayoutHtml,
     StatCardHtml,
     StatCardsGridHtml,
@@ -123,6 +127,7 @@ const MIG_ID_SANITIZE_REGEX = new RegExp(
 const MIGRATION_UI = systemsConfig.migrationWizard;
 const GOVERNS_UI = ATTR_DEFAULTS.governs;
 const FORMULA_VIEW = ATTR_DEFAULTS.formulaView;
+const LIST_VIEW = ATTR_DEFAULTS.listView;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
 
@@ -380,6 +385,35 @@ async function saveToRepo()
     }
 }
 
+const listHandlers = CreateListHandlers({
+    state: attrState,
+    pushUndo,
+    render: () => RenderAttributesStudio(),
+    afterChange: ensureCalcAttrs,
+});
+
+function addAttribute()
+{
+    pushUndo();
+    const nextNum = attrState.attributes.length + attributeMigrationConfig.orderStep;
+    const id = `${attributeMigrationConfig.newRowIdPrefix}${nextNum}`;
+    attrState.attributes.push({
+        id,
+        label: `${attributeMigrationConfig.newRowLabelPrefix}${nextNum}`,
+        shortLabel: `${attributeMigrationConfig.newRowShortPrefix}${nextNum}`,
+        order: nextNum,
+        disclosure: attributeMigrationConfig.disclosure,
+        sense: SystemsText('attributes.editor.defaultCustomSense'),
+        icon: attributeMigrationConfig.icon,
+        color: ATTR_DEFAULTS.defaultSwatchColor,
+        startingValue: attributeMigrationConfig.startingValue,
+        triggeredRules: [],
+    });
+    attrState.selectedId = id;
+    ensureCalcAttrs();
+    RenderAttributesStudio();
+}
+
 function renderListPane(host)
 {
     host.innerHTML = JoinHtml([
@@ -390,96 +424,27 @@ function renderListPane(host)
             ),
             actions: ButtonHtml({
                 id: 'attr-btn-add',
-                label: SystemsText('attributes.list.newButton'),
-                variant: BTN_VARIANTS.primary,
+                variant: LIST_VIEW.iconVariant,
+                label: SystemsText('attributes.list.newGlyph'),
+                title: SystemsText('attributes.list.newTip'),
             }),
         }),
         DivHtml({
             id: 'attr-list-items',
-            className: COMP_CLS.cardList,
+            className: LIST_VIEW.classes.list,
+            content: attrState.attributes.map(attribute => AttributeItemHtml({
+                attribute,
+                isSelected: attribute.id === attrState.selectedId,
+                isOpen: false,
+                editorHtml: '',
+            })),
         }),
     ]);
-    const listNode = host.querySelector('#attr-list-items');
-    attrState.attributes.forEach((attr) =>
-    {
-        const btn = document.createElement('button');
-        btn.type = INPUT_TYPES.button;
-        btn.className = attr.id === attrState.selectedId
-            ? `${COMP_CLS.listItem} ${COMP_CLS.listItemSelected}`
-            : COMP_CLS.listItem;
-        const triggerCount = Array.isArray(attr.triggeredRules)
-            ? attr.triggeredRules.length
-            : ZERO_COUNT;
-        const swatchColor = EscapeHtml(attr.color || ATTR_DEFAULTS.defaultSwatchColor);
-        const ruleKey = triggerCount > attributeMigrationConfig.orderStep
-            ? 'attributes.list.rulePlural'
-            : 'attributes.list.ruleSingular';
-        const triggerBadge = triggerCount
-            ? BadgeHtml({
-                label: SystemsText(ruleKey, { count: triggerCount }),
-                tone: SYS_CHROME.badgeOkClass,
-            })
-            : SYS_TOKENS.empty;
-        btn.innerHTML = JoinHtml([
-            SpanHtml({
-                style: 'display:flex;align-items:center;gap:8px;min-width:0',
-                content: [
-                    SpanHtml({
-                        className: COMP_CLS.swatch,
-                        style: `background:${swatchColor}`,
-                    }),
-                    SpanHtml({
-                        content: [
-                            StrongHtml({ text: attr.label }),
-                            ' ',
-                            MutedTextHtml({
-                                text: `(${attr.shortLabel})`,
-                                inline: SYS_FLAGS.yes,
-                            }),
-                        ],
-                    }),
-                ],
-            }),
-            SpanHtml({
-                style: 'display:flex;align-items:center;gap:4px',
-                content: [
-                    triggerBadge,
-                    MutedTextHtml({
-                        text: `#${attr.order}`,
-                        inline: SYS_FLAGS.yes,
-                    }),
-                ],
-            }),
-        ]);
-        btn.addEventListener('click', () =>
-        {
-            attrState.selectedId = attr.id;
-            RenderAttributesStudio();
-        });
-        listNode.append(btn);
+    BindAttributeList(host, {
+        attributes: attrState.attributes,
+        handlers: listHandlers,
     });
-
-    host.querySelector('#attr-btn-add').addEventListener('click', () =>
-    {
-        pushUndo();
-        const nextNum = attrState.attributes.length + attributeMigrationConfig.orderStep;
-        const id = `${attributeMigrationConfig.newRowIdPrefix}${nextNum}`;
-        attrState.attributes.push({
-            id,
-            label: `${attributeMigrationConfig.newRowLabelPrefix}${nextNum}`,
-            shortLabel: `${attributeMigrationConfig.newRowShortPrefix}${nextNum}`,
-            order: nextNum,
-            disclosure: attributeMigrationConfig.disclosure,
-            sense: SystemsText('attributes.editor.defaultCustomSense'),
-            icon: attributeMigrationConfig.icon,
-            color: ATTR_DEFAULTS.defaultSwatchColor,
-            startingValue: attributeMigrationConfig.startingValue,
-            triggeredRules: [],
-        });
-        attrState.selectedId = id;
-        ensureCalcAttrs();
-        RenderAttributesStudio();
-    });
+    host.querySelector('#attr-btn-add').addEventListener('click', addAttribute);
 }
 
 let governsPicker = null;

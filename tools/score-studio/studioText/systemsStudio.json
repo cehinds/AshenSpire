@@ -39,9 +39,29 @@
     "migrateTip": "Attribute Migration Wizard (N -> M)",
     "list": {
       "heading": "Attributes ({count})",
-      "newButton": "+ New",
       "ruleSingular": "{count} rule",
-      "rulePlural": "{count} rules"
+      "rulePlural": "{count} rules",
+      "newGlyph": "+",
+      "newTip": "New attribute",
+      "editGlyph": "✎",
+      "editTip": "Edit this attribute",
+      "menuGlyph": "⋮",
+      "menuTip": "More actions",
+      "menu": {
+        "edit": "Edit",
+        "duplicate": "Duplicate",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "copyId": "Copy id",
+        "remove": "Remove"
+      },
+      "confirmRemove": {
+        "title": "Remove {name}?",
+        "text": "The attribute leaves the list. Undo brings it back.",
+        "confirm": "Remove"
+      },
+      "copiedId": "Copied {id}",
+      "shortLabel": "({short})"
     },
     "editor": {
       "emptyState": "Select or create an attribute to edit.",

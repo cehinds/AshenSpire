@@ -2461,6 +2461,14 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-list-model.test.mjs": {
+      "category": "general",
+      "$note": "The Attributes list's pure rules: copy ids, copies, moves and copied weights.",
+      "on": true,
+      "tests": {
+        "a copy gets the same weight on every stat the original governs": true
+      }
+    },
     "tests/attribute-migration-leftovers.test.mjs": {
       "category": "general",
       "$note": "The default 5->4 plan rewrites the retired attribute ids left in enemy weights, deck",
