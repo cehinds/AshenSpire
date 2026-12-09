@@ -429,6 +429,46 @@ test('a value picker makes a typed number active and refuses one out of range', 
     }
 });
 
+test('a value picker pins an action row that survives filtering and runs once', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.value = '';
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const ran = [];
+        const action = { label: 'Edit this rule', run: () => ran.push('run') };
+        const choices = [{ value: 1, label: 'One' }, { value: 2, label: 'Two' }];
+        ValuePicker(anchor, choices, 1, () => ran.push('pick'), { action });
+        const actionRow = () => frame.querySelector('.picker-action');
+        assert.equal(actionRow().querySelector('.picker-label').textContent, 'Edit this rule');
+        const search = frame.querySelector('input');
+        search.value = 'zzz';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(frame.querySelectorAll('.tag-list .mi').length, 0);
+        assert.equal(actionRow().querySelector('.picker-label').textContent, 'Edit this rule');
+        click(actionRow(), dom);
+        assert.deepEqual(ran, ['run']);
+        assert.equal(frame.querySelector('.value-picker'), null);
+    }
+    finally
+    {
+        delete proto.value;
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
+        restore();
+    }
+});
+
 const FILTER_VOCABULARY = {
     kindLabels: { deck: 'Decks', card: 'Cards' },
     kindTips: { deck: 'Deck tip.', card: 'Card tip.' },

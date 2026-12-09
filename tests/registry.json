@@ -21705,6 +21705,7 @@
         "a popover can set its own edge margin": true,
         "a value picker marks the current value, filters as you type and offers a typed number": true,
         "a value picker makes a typed number active and refuses one out of range": true,
+        "a value picker pins an action row that survives filtering and runs once": true,
         "the filter popover narrows, counts its changes and clears back to the defaults": true,
         "toasts stack newest first under the topbar, keep four, and hide on a timer": true,
         "the Studio toast draws in the workspace stack while the workspace frame is on the page": true,
