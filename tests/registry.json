@@ -18268,19 +18268,9 @@
     },
     "tests/retired-attribute-cards.test.mjs": {
       "category": "legacy",
-      "$note": "Card sites that read an attribute by a retired id (strength, dexterity, intelligence, wisdom)",
+      "$note": "Card sites that read an attribute by a retired id must resolve it by channel role or heir.",
       "on": true,
-      "tests": {
-        "a physical face adds the physical role attribute": true,
-        "a block face adds the finesse role attribute": true,
-        "the default hand attribute is a live attribute": true,
-        "an authored hand attribute is kept": true,
-        "an upgrade boost names the live attribute by its short label": true,
-        "an upgrade boost saved on a retired id names its heir": true,
-        "a rolled attribute boost names a live attribute": true,
-        "a boost of the shared heir attribute is a magic upgrade": true,
-        "a boost step with a defense side keeps its own family": true
-      }
+      "tests": {}
     },
     "tests/retired-feat-save-heal.test.mjs": {
       "category": "legacy",

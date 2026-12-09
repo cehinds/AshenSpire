@@ -1,7 +1,7 @@
-// Card sites that read an attribute by a retired id (strength, dexterity, intelligence, wisdom)
-// must resolve it by channel role instead.
+// Card sites that read an attribute by a retired id must resolve it by channel role or heir.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fixture from './fixtures/retired-attribute-cards.json' with { type: 'json' };
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import {
@@ -24,20 +24,18 @@ import {
     upgradeStepRng,
 } from '../src/model/cardUpgradeSteps.js';
 import { UpgradeEffectWords } from '../src/ui/models/CardUpgradeModel.js';
-import { staticCardTokens } from '../src/model/playingCard.js';
 import { cardsHandAttribute } from '../src/model/creationBrief.js';
+import { staticCardTokens } from '../src/model/playingCard.js';
 
-const PROFILE_SPEC = { formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} };
-const PHYSICAL_CHANNEL = 'ar';
-const FINESSE_CHANNEL = 'dr';
-const PHYSICAL_CARD = 'core.strike';
-const BLOCK_CARD = 'core.defend';
-const RAISED = 6;
-
-const core = resolveGameProfile(PROFILE_SPEC);
+const { names, channels, cardIds, boost, sides, categories } = fixture;
+const core = resolveGameProfile(fixture.profile);
 const registries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, core)),
     core,
+);
+const cards = ReadResolvedContent(fixture.cardsFile);
+const sharedHeirMigration = attributeRules.migrations.find(
+    entry => entry.from.length > fixture.sharedHeirMigrationMinimum,
 );
 
 function zeroAttributes()
@@ -47,98 +45,94 @@ function zeroAttributes()
 
 function tokensWith(cardId, attributeId, value)
 {
-    const face = projectGameCard({ gameProfile: core }, { instanceId: 'i', cardId });
+    const face = projectGameCard({ gameProfile: core }, { instanceId: cardId, cardId });
     const faceAttributes = { ...zeroAttributes(), [attributeId]: value };
     return staticCardTokens(face, registries, { gameProfile: core, faceAttributes });
 }
 
-test('a physical face adds the physical role attribute', () =>
+function rolledBoosts(cardId)
 {
-    const attributeId = PrimaryChannelAttribute(PHYSICAL_CHANNEL, registries);
-    const raised = tokensWith(PHYSICAL_CARD, attributeId, RAISED);
-    const base = tokensWith(PHYSICAL_CARD, attributeId, 0);
+    const card = cards.find(entry => entry.id === cardId);
+    const boosts = [];
+    for (let seed = 0; seed < fixture.rollCount; seed += 1)
+    {
+        const rng = upgradeStepRng(seed, fixture.rollSeedLabel, 0);
+        const options = rollUpgradeOptions(card, [], 0, rng, {}, 1);
+        boosts.push(...options.filter(step => step.fx === boost.fx));
+    }
+    return boosts;
+}
+
+function changeCard(attribute)
+{
+    const effect = { op: fixture.effectOps.change, attribute, amount: fixture.bonusAmount };
+    return { effects: [effect] };
+}
+
+test(names.physicalFace, () =>
+{
+    const attributeId = PrimaryChannelAttribute(channels.physical, registries);
+    const raised = tokensWith(cardIds.physical, attributeId, fixture.raised);
+    const base = tokensWith(cardIds.physical, attributeId, 0);
     assert.ok(raised.damage > base.damage);
 });
 
-test('a block face adds the finesse role attribute', () =>
+test(names.blockFace, () =>
 {
-    const attributeId = PrimaryChannelAttribute(FINESSE_CHANNEL, registries);
-    const raised = tokensWith(BLOCK_CARD, attributeId, RAISED);
-    const base = tokensWith(BLOCK_CARD, attributeId, 0);
+    const attributeId = PrimaryChannelAttribute(channels.finesse, registries);
+    const raised = tokensWith(cardIds.block, attributeId, fixture.raised);
+    const base = tokensWith(cardIds.block, attributeId, 0);
     assert.ok(raised.block > base.block);
 });
 
-test('the default hand attribute is a live attribute', () =>
+test(names.defaultHand, () =>
 {
     const handAttribute = cardsHandAttribute({}, registries);
     assert.ok(ActiveAttributeIds(registries).includes(handAttribute));
 });
 
-test('an authored hand attribute is kept', () =>
+test(names.authoredHand, () =>
 {
-    const authored = ActiveAttributeIds(registries)[0];
+    const [authored] = ActiveAttributeIds(registries);
     assert.equal(cardsHandAttribute({ handAttribute: authored }, registries), authored);
 });
 
-test('an upgrade boost names the live attribute by its short label', () =>
+test(names.boostWords, () =>
 {
-    const attributeId = ActiveAttributeIds(registries)[0];
-    const card = { effects: [{ op: 'changeAttribute', attribute: attributeId, amount: 2 }] };
-    const words = UpgradeEffectWords(registries, card);
+    const [attributeId] = ActiveAttributeIds(registries);
+    const words = UpgradeEffectWords(registries, changeCard(attributeId));
     assert.ok(words.includes(AttributeShortLabel(attributeId, registries)));
 });
 
-test('an upgrade boost saved on a retired id names its heir', () =>
+test(names.retiredBoostWords, () =>
 {
     const [migration] = attributeRules.migrations;
     const [retiredId] = migration.from;
-    const card = { effects: [{ op: 'changeAttribute', attribute: retiredId, amount: 2 }] };
-    const words = UpgradeEffectWords(registries, card);
+    const words = UpgradeEffectWords(registries, changeCard(retiredId));
     assert.ok(words.includes(AttributeShortLabel(migration.to, registries)));
 });
 
-const BOOST_KIND = 'fx:boost';
-const BOOST_FX = 'boost';
-const ROLL_COUNT = 400;
-const ROLL_SEED_LABEL = 'retired-attribute-cards';
-const SHARED_HEIR_MIGRATION = attributeRules.migrations.find(entry => entry.from.length > 1);
-const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
-const cardById = id => cards.find(card => card.id === id);
-
-function rolledBoosts(cardId)
+test(names.rolledBoost, () =>
 {
-    const card = cardById(cardId);
-    const boosts = [];
-    for (let seed = 0; seed < ROLL_COUNT; seed += 1)
-    {
-        const rng = upgradeStepRng(seed, ROLL_SEED_LABEL, 0);
-        boosts.push(...rollUpgradeOptions(card, [], 0, rng, {}, 1)
-            .filter(step => step.k === 'fx' && step.fx === BOOST_FX));
-    }
-    return boosts;
-}
-
-test('a rolled attribute boost names a live attribute', () =>
-{
-    const boosts = rolledBoosts(PHYSICAL_CARD);
-    assert.ok(boosts.length > 0);
+    const boosts = rolledBoosts(cardIds.physical);
     const active = ActiveAttributeIds(registries);
+    assert.ok(boosts.length > 0);
     assert.ok(boosts.every(step => active.includes(step.stat)));
 });
 
-test('a boost of the shared heir attribute is a magic upgrade', () =>
+test(names.magicCategory, () =>
 {
-    const magic = UpgradeCategoryOf(BOOST_KIND, { stat: SHARED_HEIR_MIGRATION.to }, {});
-    const physicalStat = PrimaryChannelAttribute(PHYSICAL_CHANNEL, registries);
-    const physical = UpgradeCategoryOf(BOOST_KIND, { stat: physicalStat }, {});
-    assert.equal(magic, 'magic');
-    assert.equal(physical, 'physical');
+    const magic = UpgradeCategoryOf(boost.kind, { stat: sharedHeirMigration.to }, {});
+    const physicalStat = PrimaryChannelAttribute(channels.physical, registries);
+    const physical = UpgradeCategoryOf(boost.kind, { stat: physicalStat }, {});
+    assert.equal(magic, categories.magic);
+    assert.equal(physical, categories.physical);
 });
 
-test('a boost step with a defense side keeps its own family', () =>
+test(names.defenseFamily, () =>
 {
-    const stat = SHARED_HEIR_MIGRATION.to;
-    const damage = UpgradeKindFamily(BOOST_KIND, { stat, side: 'damage' });
-    const defense = UpgradeKindFamily(BOOST_KIND, { stat, side: 'defense' });
+    const stat = sharedHeirMigration.to;
+    const damage = UpgradeKindFamily(boost.kind, { stat, side: sides.damage });
+    const defense = UpgradeKindFamily(boost.kind, { stat, side: sides.defense });
     assert.notEqual(damage, defense);
 });
