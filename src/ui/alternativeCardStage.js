@@ -255,6 +255,9 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
   // Instant drops pacing and hit-stop but keeps fixed-duration effects, so the hurt clip still plays.
   function hit(ms=220) { if (reducedMotionRequested() || still || motionOff('hit')) return false;flashAt=performance.now();flashMs=Math.max(HURT_CLIP_MIN_MS,ms>0?ms:220);flashElapsed=0;wake();return true; }
   const ready=preload();
+  // Registered before the return below, so dispose can always remove it.
+  const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
+  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
   return Object.freeze({ el, ready, ownsMotion:true, animationSetId:'class-cards-'+classId,
     poses:[...Object.keys(family.frames),...Object.keys(family.sequences),'idle','guard','hit','defeated','cast','power'],
     // True while an action, reaction or hit-stop hold is running: the body may be paused yet about to move again.
@@ -379,6 +382,4 @@ export function createAlternativeCardStage(classId, { still = false, weaponProfi
     react(resource){clearTimeout(reactionTimer);el.dataset.poseReaction=resource;reactionTimer=setTimeout(()=>{el.dataset.poseReaction='';},180);},settle:settleStage,endReaction,
     dispose(){disposed=true;globalThis.window?.removeEventListener?.(SPRITE_VISUAL_REFRESH_EVENT,onVisualRefresh);clearTimeout(reactionTimer);if(request!==null)cancelAnimationFrame(request);request=null;playing=null;bodyReaction=null;images.clear();down=null;hurt=null;auraRenderer.dispose();}
   });
-  const onVisualRefresh = () => { if (!disposed) paint(performance.now(), true); };
-  globalThis.window?.addEventListener?.(SPRITE_VISUAL_REFRESH_EVENT, onVisualRefresh);
 }
