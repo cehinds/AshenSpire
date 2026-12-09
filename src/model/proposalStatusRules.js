@@ -93,10 +93,12 @@ export function proposalCardRules({ actor, card, rules = {}, capabilities, react
 }
 
 // Retired attributes that share one heir are read once, not twice.
-function attributePerception(actor) {
+function attributePerception(actor)
+{
   const heirs = new Set(PERCEPTION_SOURCE_ATTRIBUTES.map(id => AttributeHeir(id)));
   let total = 0;
-  for (const heir of heirs) {
+  for (const heir of heirs)
+  {
     total += Number(actor?.attributes?.[heir]) || 0;
   }
   return total;

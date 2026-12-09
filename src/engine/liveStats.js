@@ -232,7 +232,8 @@ export function LiveEquipmentPoolMaximum(ctx, entity, field, nextMax) {
  * ChangeAttribute(ctx, entity, id, amount, { thisTurn }) — add `amount` (negative lowers) to one attribute of `entity` for the rest of
  * the fight, or until the end of its turn with `thisTurn`, and re-derive everything that reads it at once. Stacks per call.
  */
-export function ChangeAttribute(ctx, entity, authoredId, amount, { thisTurn = false } = {}) {
+export function ChangeAttribute(ctx, entity, authoredId, amount, { thisTurn = false } = {})
+{
   const validIds = AttributeIdsOf(ctx);
   // A card or save authored on a retired attribute raises the heir its migration names.
   const id = validIds.includes(authoredId)

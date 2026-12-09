@@ -14,14 +14,17 @@ export const PREDICTION_CHOICES = Object.freeze(['Attack', 'Smash', 'Sweep', 'Ra
 export const HIDDEN_INTENT_LABELS = Object.freeze(['?', 'Attack?', 'Magic?', 'Preparing?']);
 const nonnegative = value => Number.isFinite(value) ? Math.max(0, value) : 0;
 // Each old attribute's weight lands on its heir, so a shared heir is read once with the summed weight.
-function attributeContribution(row, attributes, kind) {
+function attributeContribution(row, attributes, kind)
+{
   const weights = new Map();
-  for (const { attribute, weightKey } of IDENTIFICATION_SOURCES) {
+  for (const { attribute, weightKey } of IDENTIFICATION_SOURCES)
+  {
     const heir = AttributeHeir(attribute);
     weights.set(heir, (weights.get(heir) || 0) + row[`${weightKey}${kind}`]);
   }
   let total = 0;
-  for (const [heir, weight] of weights) {
+  for (const [heir, weight] of weights)
+  {
     total += nonnegative(Number(attributes[heir])) * weight;
   }
   return total;

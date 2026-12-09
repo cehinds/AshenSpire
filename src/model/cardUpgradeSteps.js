@@ -196,7 +196,8 @@ export const DUD_KINDS = Object.freeze(['attr', 'rankDown']);
 const FAMILY_OF = Object.freeze(Object.fromEntries(Object.entries(UPGRADE_FAMILIES).flatMap(([family, kinds]) => kinds.map((kind) => [kind, family]))));
 /** The family of an option kind (a boost goes with what it raises: STR / INT damage, DEX / WIS defense). */
 export function UpgradeKindFamily(kind, option = null) {
-  if (kind === 'fx:boost') {
+  if (kind === 'fx:boost')
+  {
     const side = option?.side ?? (DEFENSE_BOOST_SOURCES.includes(option?.stat) ? SIDE_DEFENSE : SIDE_DAMAGE);
     return side === SIDE_DEFENSE ? 'defense' : 'damage';
   }
@@ -946,7 +947,8 @@ const stepOf = (kind, option, choice, rarity = 0) => {
     return rated({ k: 'combo', steps: [stepOf(kind, ease, choice, 0), partner] });
   }
   // The boost's duration and size follow the rarity: +2 this turn, +1 for the rest of the fight, +2 for the rest of the fight.
-  if (kind === 'fx:boost') {
+  if (kind === 'fx:boost')
+  {
     const boost = { k: 'fx', fx: 'boost', stat: option.stat, side: option.side };
     return rated(rarity === 0 ? { ...boost, n: 2, until: 'turn' } : { ...boost, n: rarity, until: 'fight' });
   }

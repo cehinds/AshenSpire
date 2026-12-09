@@ -46,7 +46,8 @@ function mixLevel(ctx, entity) {
   const definition = entity?.kind === 'enemy' && entity.enemyId && ctx.registries?.enemies?.has?.(entity.enemyId) ? ctx.registries.enemies.get(entity.enemyId) : null;
   return entity?.kind === 'enemy' && !definition?.levelProfile ? 0 : levelOf(ctx, entity);
 }
-function attrValueForChannel(ctx, attrs, channelId) {
+function attrValueForChannel(ctx, attrs, channelId)
+{
   const dynamicId = PrimaryChannelAttribute(channelId, ctx?.registries);
   if (dynamicId && Number.isFinite(Number(attrs?.[dynamicId]))) return Number(attrs[dynamicId]);
   return 0;

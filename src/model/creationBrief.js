@@ -204,12 +204,14 @@ const DEFAULT_HAND_SOURCE_ATTRIBUTE = 'intelligence';
 const TRADITION_LABEL_JOINER = ' and ';
 
 /** The live attribute the cards module deals the hand from (null or '' means none). */
-export function cardsHandAttribute(cardsModule, registries) {
+export function cardsHandAttribute(cardsModule, registries)
+{
   if (cardsModule?.handAttribute !== undefined) return cardsModule.handAttribute;
   return AttributeHeir(DEFAULT_HAND_SOURCE_ATTRIBUTE, registries);
 }
 
-function traditionLabelFor(attributeId, registries) {
+function traditionLabelFor(attributeId, registries)
+{
   const labels = Object.values(spellTraditions.traditions)
     .filter(tradition => AttributeHeir(tradition.attribute, registries) === attributeId)
     .map(tradition => tradition.label);

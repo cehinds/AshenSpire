@@ -24,7 +24,8 @@ import { AttributeHeir, RETIRED_INTELLIGENCE } from '../model/attributeCatalog.j
 export { ElementRulesOf, ElementOfHit, HitsAllTargets };
 
 /** An attacker's attribute: a combatant's own `attributes`, else the fight's player attributes. */
-export function ElementAttribute(ctx, entity, authoredId) {
+export function ElementAttribute(ctx, entity, authoredId)
+{
   // Authored rules may still name a retired id; it reads its migration heir.
   const id = AttributeHeir(authoredId, ctx?.registries);
   if (!AttributeIdsOf(ctx).includes(id)) return 0;

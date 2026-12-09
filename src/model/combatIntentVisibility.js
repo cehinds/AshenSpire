@@ -9,9 +9,11 @@ const REDUCTION_SOURCES = [
 ];
 
 // Each retired attribute's rate lands on its heir, so a shared heir is read once with the summed rate.
-function reductionPerAttribute(rules) {
+function reductionPerAttribute(rules)
+{
   const rates = new Map();
-  for (const { attribute, rule } of REDUCTION_SOURCES) {
+  for (const { attribute, rule } of REDUCTION_SOURCES)
+  {
     const heir = AttributeHeir(attribute);
     rates.set(heir, (rates.get(heir) || 0) + finite(rules[rule], combatIntent[rule]));
   }
@@ -21,7 +23,8 @@ function reductionPerAttribute(rules) {
 export function hiddenIntentChance(attributes = {}, rules = {}) {
   const base = finite(rules.baseHiddenChance, combatIntent.baseHiddenChance);
   let chance = base;
-  for (const [heir, rate] of reductionPerAttribute(rules)) {
+  for (const [heir, rate] of reductionPerAttribute(rules))
+  {
     chance -= finite(attributes[heir], 0) * rate;
   }
   return Math.max(finite(rules.minimumHiddenChance, combatIntent.minimumHiddenChance),

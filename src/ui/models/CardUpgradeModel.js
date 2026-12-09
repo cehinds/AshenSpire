@@ -41,7 +41,8 @@ const statusText = (registries, stacks) => (stacks.size
 const cap = (word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : '');
 
 // The attributes the face abbreviates ("+2 STR this turn"); any other stat keeps its own name.
-function attributeWord(registries, id) {
+function attributeWord(registries, id)
+{
   const attributeId = AttributeHeir(id, registries);
   return attributeId ? AttributeShortLabel(attributeId, registries) : cap(id);
 }
