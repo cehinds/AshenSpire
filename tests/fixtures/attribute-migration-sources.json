@@ -43,5 +43,26 @@
       "mappings": [],
       "expected": []
     }
+  ],
+  "targetCases": [
+    {
+      "name": "targets: current attributes first, then draft ids from strings and lists, once each",
+      "attributes": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" }
+      ],
+      "mappings": [
+        { "to": "might" },
+        { "to": ["agility", "might"] },
+        { "to": "luck" },
+        {}
+      ],
+      "expected": [
+        { "id": "might", "label": "Might" },
+        { "id": "mind", "label": "Mind" },
+        { "id": "agility", "label": "agility" },
+        { "id": "luck", "label": "luck" }
+      ]
+    }
   ]
 }
