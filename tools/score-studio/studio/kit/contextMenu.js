@@ -1,11 +1,15 @@
 // Shared context menu: opens on right-click or touch long-press, handles arrow keys and submenus.
 // The caller resolves a press into items; the menu never knows what actions do.
 import config from './contextMenu.json' with { type: 'json' };
-import { DomTag, InputType } from './dom.js';
+import
+{
+    DomTag,
+    DomEvent,
+    InputType,
+} from './dom.js';
 
 const {
     menu: MenuConfig,
-    events: Events,
     attributes: Aria,
     keys: Keys,
     touch: Touch,
@@ -89,12 +93,12 @@ export class ContextMenu
     Attach(root)
     {
         const listeners = [
-            [Events.contextMenu, event => this.#onContextMenu(event)],
-            [Events.pointerDown, event => this.#onPointerDown(event)],
-            [Events.pointerMove, event => this.#onPointerMove(event)],
-            [Events.pointerUp, () => this.#cancelPress()],
-            [Events.pointerCancel, () => this.#cancelPress()],
-            [Events.click, event => this.#onClick(event)],
+            [DomEvent.ContextMenu, event => this.#onContextMenu(event)],
+            [DomEvent.PointerDown, event => this.#onPointerDown(event)],
+            [DomEvent.PointerMove, event => this.#onPointerMove(event)],
+            [DomEvent.PointerUp, () => this.#cancelPress()],
+            [DomEvent.PointerCancel, () => this.#cancelPress()],
+            [DomEvent.Click, event => this.#onClick(event)],
         ];
         for (const [name, listener] of listeners)
         {
@@ -291,31 +295,31 @@ export class ContextMenu
         const listeners = [
             {
                 target: this.#doc,
-                name: Events.pointerDown,
+                name: DomEvent.PointerDown,
                 listener: event => this.#onOutside(event),
                 capture: CAPTURE,
             },
             {
                 target: this.#doc,
-                name: Events.keyDown,
+                name: DomEvent.KeyDown,
                 listener: event => this.#onKey(event),
                 capture: CAPTURE,
             },
             {
                 target: this.#doc,
-                name: Events.scroll,
+                name: DomEvent.Scroll,
                 listener: () => this.#onScroll(),
                 capture: CAPTURE,
             },
             {
                 target: view,
-                name: Events.resize,
+                name: DomEvent.Resize,
                 listener: () => this.Close(),
                 capture: false,
             },
             {
                 target: view,
-                name: Events.blur,
+                name: DomEvent.Blur,
                 listener: () => this.Close(),
                 capture: false,
             },
@@ -539,8 +543,8 @@ export class ContextMenu
             );
             return entry;
         }
-        entry.addEventListener(Events.click, () => this.#choose(item));
-        entry.addEventListener(Events.pointerEnter, () => this.#closeDeeperThan(level));
+        entry.addEventListener(DomEvent.Click, () => this.#choose(item));
+        entry.addEventListener(DomEvent.PointerEnter, () => this.#closeDeeperThan(level));
         return entry;
     }
 
@@ -601,8 +605,8 @@ export class ContextMenu
             item,
             level,
         );
-        entry.addEventListener(Events.click, open);
-        entry.addEventListener(Events.pointerEnter, () => !entry.disabled && open());
+        entry.addEventListener(DomEvent.Click, open);
+        entry.addEventListener(DomEvent.PointerEnter, () => !entry.disabled && open());
     }
 
     #closeDeeperThan(level)
