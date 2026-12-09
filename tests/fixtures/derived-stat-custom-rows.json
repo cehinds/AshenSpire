@@ -1,0 +1,176 @@
+{
+  "$note": "Cases for the custom-row vocabulary of derived-stat ruleset 10, applied to the shipped table.",
+  "names": {
+    "acceptedAtCustom": "each custom-row field is refused at ruleset 9 and accepted at ruleset 10",
+    "refusedAtCustom": "each bad custom-row field is refused by name at ruleset 10",
+    "refusedAtLegacy": "each bad custom-row field is also refused at ruleset 9",
+    "snapshotDoor": "the snapshot door takes pattern-valid custom ids without presentation",
+    "snapshotDoorRefuses": "the snapshot door still refuses a bad custom id",
+    "versionListed": "ruleset 10 is a known derived-stat ruleset"
+  },
+  "classFields": ["maxHp"],
+  "legacyVersion": 9,
+  "customVersion": 10,
+  "customRow": {
+    "base": 0,
+    "might": 1,
+    "perLevel": 0
+  },
+  "customPresentation": {
+    "label": "Added Damage",
+    "order": 20,
+    "disclosure": "reveal",
+    "sense": "Extra damage on every hit."
+  },
+  "acceptedCases": [
+    {
+      "name": "a custom row with its presentation row",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" },
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ]
+    },
+    {
+      "name": "enabled false on a base row",
+      "patches": [
+        { "path": ["rules", "stamina", "enabled"], "value": false }
+      ]
+    },
+    {
+      "name": "enabled on a custom row",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" },
+        { "path": ["rules", "addedDamage", "enabled"], "value": false },
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ]
+    },
+    {
+      "name": "feeds on a custom row",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" },
+        { "path": ["rules", "addedDamage", "feeds"], "value": { "target": "calc.outgoingDamage", "per": 1 } },
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ]
+    },
+    {
+      "name": "shortLabel, group and note on a presentation row",
+      "patches": [
+        { "path": ["presentation", "hp", "shortLabel"], "value": "HP" },
+        { "path": ["presentation", "hp", "group"], "value": "resources" },
+        { "path": ["presentation", "hp", "$note"], "value": "Maximum health." }
+      ]
+    }
+  ],
+  "refusedCases": [
+    {
+      "name": "an id that does not match the pattern",
+      "patches": [
+        { "path": ["rules", "Bad-Id"], "valueFrom": "customRow" },
+        { "path": ["presentation", "Bad-Id"], "valueFrom": "customPresentation" }
+      ],
+      "path": "rules.Bad-Id",
+      "msg": "must match"
+    },
+    {
+      "name": "an id that is an attribute",
+      "patches": [
+        { "path": ["rules", "constitution"], "valueFrom": "customRow" },
+        { "path": ["presentation", "constitution"], "valueFrom": "customPresentation" }
+      ],
+      "path": "rules.constitution",
+      "msg": "already an attribute"
+    },
+    {
+      "name": "a custom row with no presentation row",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" }
+      ],
+      "path": "presentation.addedDamage",
+      "msg": "missing presentation row"
+    },
+    {
+      "name": "a presentation row with no rule",
+      "patches": [
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ],
+      "path": "presentation.addedDamage",
+      "msg": "unknown derived-stat row"
+    },
+    {
+      "name": "enabled on the locked row",
+      "patches": [{ "path": ["rules", "hp", "enabled"], "value": false }],
+      "path": "rules.hp.enabled",
+      "msg": "locked"
+    },
+    {
+      "name": "enabled on the hidden row",
+      "patches": [{ "path": ["rules", "energy", "enabled"], "value": false }],
+      "path": "rules.energy.enabled",
+      "msg": "hidden"
+    },
+    {
+      "name": "enabled on the feature row",
+      "patches": [{ "path": ["rules", "poise", "enabled"], "value": false }],
+      "path": "rules.poise.enabled",
+      "msg": "feature"
+    },
+    {
+      "name": "enabled that is not true or false",
+      "patches": [{ "path": ["rules", "stamina", "enabled"], "value": "no" }],
+      "path": "rules.stamina.enabled",
+      "msg": "true or false"
+    },
+    {
+      "name": "feeds on a wired row",
+      "patches": [
+        { "path": ["rules", "mana", "feeds"], "value": { "target": "calc.outgoingDamage", "per": 1 } }
+      ],
+      "path": "rules.mana.feeds",
+      "msg": "only a custom row"
+    },
+    {
+      "name": "feeds with a target outside the catalog",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" },
+        { "path": ["rules", "addedDamage", "feeds"], "value": { "target": "calc.nothing", "per": 1 } },
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ],
+      "path": "rules.addedDamage.feeds.target",
+      "msg": "must be one of"
+    },
+    {
+      "name": "feeds with a per that is not a number",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" },
+        { "path": ["rules", "addedDamage", "feeds"], "value": { "target": "calc.outgoingDamage", "per": "two" } },
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ],
+      "path": "rules.addedDamage.feeds.per",
+      "msg": "finite number"
+    },
+    {
+      "name": "feeds with a field it does not have",
+      "patches": [
+        { "path": ["rules", "addedDamage"], "valueFrom": "customRow" },
+        { "path": ["rules", "addedDamage", "feeds"], "value": { "target": "calc.outgoingDamage", "per": 1, "extra": 1 } },
+        { "path": ["presentation", "addedDamage"], "valueFrom": "customPresentation" }
+      ],
+      "path": "rules.addedDamage.feeds.extra",
+      "msg": "unknown field"
+    },
+    {
+      "name": "an empty shortLabel",
+      "patches": [{ "path": ["presentation", "hp", "shortLabel"], "value": " " }],
+      "path": "presentation.hp.shortLabel",
+      "msg": "non-empty string"
+    }
+  ],
+  "snapshotCases": {
+    "accepted": [
+      { "path": ["rules", "addedDamage"], "valueFrom": "customRow" }
+    ],
+    "refused": [
+      { "path": ["rules", "Bad-Id"], "valueFrom": "customRow" }
+    ]
+  }
+}
