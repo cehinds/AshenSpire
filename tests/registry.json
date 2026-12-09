@@ -8490,6 +8490,12 @@
         "pack deck and reward saves trigger game-pack rebuild steps": true
       }
     },
+    "tests/content-editor-rules-search-index.test.mjs": {
+      "category": "content",
+      "$note": "Unit tests for the all-rules text search: ranking, snippets, exclusion, limits and caching.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-save-policy.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Saves section draws one line per old-run rule group from the policy file.",
