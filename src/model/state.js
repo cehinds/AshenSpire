@@ -46,7 +46,13 @@ import * as Loadout from './loadout.js';
 import { ResolveDeployedStartingCardIds } from './loadout/deployedStartingDeck.js';
 import { chargeKindForFlask, createFlaskCharges, flaskCapacity } from './gracerefill.js';
 import { syncFlaskGrowth } from './flaskgrowth.js';
-import { classAttributePreset, creationModeSnapshot, defaultCreationModeId, normalizeRunAttributes } from './attributes.js';
+import {
+  classAttributePreset,
+  creationModeSnapshot,
+  defaultCreationModeId,
+  normalizeRunAttributes,
+  TakeAttributeMigration,
+} from './attributes.js';
 import {
   createDerivedStatRuleSnapshot,
   restoreDerivedStatRuleSnapshot,
@@ -609,7 +615,18 @@ function derivedStatContext(run, registries, snapshot, derivedStatOptions) {
   const existingIsCurrent = existing && existing.rulesetVersion >= 3 && existing.rulesetVersion <= currentRuleset;
   let restoredExisting = null;
   if (existing) restoredExisting = restoreDerivedStatRuleSnapshot(existing, derivedOptions(registries, effectiveDerivedStatOptions));
-  return { effectiveAttributes, blightStaminaPenalty, effectiveDerivedStatOptions, existingIsCurrent, restoredExisting, classDef, liveEquipmentMods };
+  // Pools priced on seats a migration just moved are re-derived under the run's own rules.
+  const persistedPoolsStale = TakeAttributeMigration(run);
+  return {
+    effectiveAttributes,
+    blightStaminaPenalty,
+    effectiveDerivedStatOptions,
+    existingIsCurrent,
+    persistedPoolsStale,
+    restoredExisting,
+    classDef,
+    liveEquipmentMods,
+  };
 }
 
 /** Phase: equipment pool bonuses and deficits, inferred once for saves that predate them. */
@@ -702,7 +719,7 @@ function inferMaxHpAdjustment(run, ctx, hpEquipmentBonus) {
 /** Phase: persisted pools checked against the run's own derived-stat snapshot. */
 function validateDerivedSnapshot(run, ctx, hpEquipmentBonus) {
   const { effectiveAttributes, blightStaminaPenalty, existingIsCurrent, restoredExisting, classDef } = ctx;
-  if (existingIsCurrent && run.derivedStatRuleSnapshot) {
+  if (existingIsCurrent && run.derivedStatRuleSnapshot && !ctx.persistedPoolsStale) {
     const restored = restoredExisting;
     const expectedByKey = [
       ['maxMana', 'mana'],
@@ -788,6 +805,17 @@ function resolveDerivedReceipt(run, registries, ctx) {
   return receipt;
 }
 
+// The new maximum less the absolute deficit the old pool carried; full when there was no old pool.
+function poolWithDeficit(newMax, oldMax, oldValue)
+{
+  if (!Number.isFinite(oldMax) || !Number.isFinite(oldValue))
+  {
+    return newMax;
+  }
+  const deficit = Math.max(0, oldMax - oldValue);
+  return Math.max(0, newMax - deficit);
+}
+
 /** Phase: write the derived maxima onto the run and carry (or reset) the current pools. */
 function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficitsAbsent, preserveDeficits) {
   const { effectiveAttributes, blightStaminaPenalty, classDef } = ctx;
@@ -802,6 +830,8 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
   const oldHp = run.hp;
   const oldManaMax = run.maxMana;
   const oldMana = run.mana;
+  const oldStaminaMax = run.maxStamina;
+  const oldStamina = run.stamina;
   run.derivedStatRuleSnapshot = structuredClone(receipt);
   // MAX-HP HOME 2 of 3 (the deriving one), and the SECOND writer at run
   // creation — it replaces the classDef+equipment value createRunState set two
@@ -847,11 +877,17 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
     });
     run.hp = run.maxHp;
   }
-  if (preserveDeficits && Number.isFinite(oldManaMax) && oldManaMax > 0 && Number.isFinite(oldMana)) {
+  const migratedPools = ctx.persistedPoolsStale && preserveDeficits;
+  if (migratedPools) {
+    run.mana = poolWithDeficit(run.maxMana, oldManaMax, oldMana);
+  } else if (preserveDeficits && Number.isFinite(oldManaMax) && oldManaMax > 0
+    && Number.isFinite(oldMana)) {
     const legacyRatio = Math.max(0, Math.min(1, oldMana / oldManaMax));
     run.mana = Math.max(0, Math.min(run.maxMana, Math.round(legacyRatio * run.maxMana)));
   } else run.mana = run.maxMana;
-  run.stamina = run.maxStamina;
+  run.stamina = migratedPools
+    ? poolWithDeficit(run.maxStamina, oldStaminaMax, oldStamina)
+    : run.maxStamina;
   if (equipmentDeficitsAbsent) {
     run.equipmentPoolDeficits = {
       hp: Math.max(0, run.maxHp - run.hp),
@@ -874,7 +910,7 @@ export function initializeRunDerivedStats(run, registries, {
   inferMaxHpAdjustment(run, ctx, hpEquipmentBonus);
 
   validateDerivedSnapshot(run, ctx, hpEquipmentBonus);
-  if (existingIsCurrent && run.derivedStatRuleSnapshot
+  if (existingIsCurrent && !ctx.persistedPoolsStale && run.derivedStatRuleSnapshot
     && run.maxHp !== undefined && run.hp !== undefined
     && run.maxMana !== undefined && run.mana !== undefined
     && run.maxStamina !== undefined && run.stamina !== undefined

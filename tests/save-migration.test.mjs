@@ -27,6 +27,7 @@ import {
 } from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(contentBundle);
+const NEWER_SLOT_TEXT = 'title.slots.newer';
 
 function managerHolding(bytes) {
   const storage = createMemoryStorage();
@@ -141,6 +142,26 @@ for (const { schema, entry, label } of CAPTURES) {
   });
 }
 
+// A save on retired attribute ids re-derives its pools on load; spent pools stay spent, as HP does.
+test('a migrated save keeps its spent Stamina and Mana', () => {
+  // The oldest capture with base rules: merging WIS and INT into Mind moves its maximum Mana.
+  const saved = SaveFixtureEntries()
+    .map((entry) => JSON.parse(entry.bytes))
+    .find((save) => save.derivedStatRuleSnapshot?.baseRules);
+  const spentStamina = Math.ceil(saved.maxStamina / 2);
+  const spentMana = Math.ceil(saved.maxMana / 2);
+  const tired = {
+    ...saved,
+    stamina: saved.maxStamina - spentStamina,
+    mana: saved.maxMana - spentMana,
+  };
+  const { saves } = managerHolding(JSON.stringify(tired));
+  const run = saves.loadRun(REG);
+  assert.ok(run, saves.runStatus().reason);
+  assert.equal(run.maxStamina - run.stamina, spentStamina);
+  assert.equal(run.maxMana - run.mana, spentMana);
+});
+
 test('a save from a newer schema is refused, and the stored save is left untouched', () => {
   const current = JSON.parse(SaveFixtureBytes(RUN_SCHEMA_VERSION));
   for (const newer of [RUN_SCHEMA_VERSION + 1, RUN_SCHEMA_VERSION + 99]) {
@@ -162,15 +183,15 @@ test('the slot picker flags a newer-build save, and its facts say why it will no
   const { storage, saves } = managerHolding(bytes);
   const summary = saves.slotSummary(1);
   assert.equal(summary.newer, true, 'slotSummary flags a newer save');
-  assert.equal(slotFacts(summary), t('title.slots.newer'));
-  assert.equal(slotFactsSpoken(summary), t('title.slots.newer'));
-  assert.equal(t('title.slots.newer'), 'Saved by a newer build. Update to continue.');
+  assert.equal(slotFacts(summary), t(NEWER_SLOT_TEXT));
+  assert.equal(slotFactsSpoken(summary), t(NEWER_SLOT_TEXT));
+  assert.equal(t(NEWER_SLOT_TEXT), 'Saved by a newer build. Update to continue.');
   assert.equal(storage.getItem(RUN_KEY), bytes, 'reading the summary leaves the bytes alone');
   // A current save and every migratable one is not flagged.
   for (const entry of SaveFixtureEntries()) {
     const held = managerHolding(entry.bytes).saves.slotSummary(1);
     assert.equal(held.newer, false, `schema ${JSON.parse(entry.bytes).schemaVersion} is not newer`);
-    assert.notEqual(slotFacts(held), t('title.slots.newer'));
+    assert.notEqual(slotFacts(held), t(NEWER_SLOT_TEXT));
   }
 });
 

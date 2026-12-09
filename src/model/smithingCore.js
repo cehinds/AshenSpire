@@ -11,6 +11,7 @@ import { resolveGearItem, upgradeTierBonus } from '../../engine/kernel/gameConfi
 import { itemRefIdentity, coreGearActive } from './itemUpgrades.js';
 import { ItemFamily } from './itemPicks.js';
 import { stampCombatPlaysEver } from './playsEver.js';
+import { ActiveAttributeIds, AttributeShortLabel } from './attributeCatalog.js';
 // The combat engine is bound, not imported: this module is reached from the Smith screens and from actions.js, and a
 // static import of runCombat/combat here would reorder the engine's import cycle, which the production bundler does
 // not keep live (named imports inside a cycle read undefined). runCombat.js binds it once it has loaded.
@@ -22,16 +23,41 @@ const previewCard = (...args) => need().previewCard(...args);
 const createRng = (...args) => need().createRng(...args);
 const resolveCombatCard = (...args) => need().resolveCombatCard(...args);
 
-const STAT_ORDER = ['ar', 'dr', 'pr', 'poise', 'ward', 'hp', 'mp', 'sp', 'evasion', 'precision',
-  'strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-const STAT_LABELS = {
+const RATING_STAT_ORDER = [
+  'ar',
+  'dr',
+  'pr',
+  'poise',
+  'ward',
+  'hp',
+  'mp',
+  'sp',
+  'evasion',
+  'precision',
+];
+const RATING_STAT_LABELS = {
   ar: 'STR', dr: 'DEX', pr: 'INT', poise: 'Poise', ward: 'Ward', hp: 'HP', mp: 'Mana', sp: 'Stamina', evasion: 'Evasion', precision: 'Precision',
-  strength: 'STR', dexterity: 'DEX', constitution: 'CON', wisdom: 'WIS', intelligence: 'INT',
 };
 const CARD_VALUES = [
   { op: 'damage', label: 'Damage', rating: 'STR' },
   { op: 'block', label: 'Block', rating: 'DEX' },
 ];
+
+// The ratings first, then every live attribute in its authored order.
+function smithStatOrder()
+{
+  return [
+    ...RATING_STAT_ORDER,
+    ...ActiveAttributeIds(),
+  ];
+}
+
+function smithStatLabel(id)
+{
+  return Object.hasOwn(RATING_STAT_LABELS, id)
+    ? RATING_STAT_LABELS[id]
+    : AttributeShortLabel(id);
+}
 
 /** True when this run's Smith upgrades follow the Core 2 gear pipeline. */
 export function coreSmithingActive(run) {
@@ -155,8 +181,19 @@ export function coreSmithingStats(run, itemRef, currentLevel, nextLevel) {
     stats.push({ kind: 'budget', tag: `core:budget:${itemRef}`, label: item.kind === 'armor' ? 'Armour budget' : 'Stat points',
       before: before.budget ?? before.points, after: after.budget ?? after.points });
   }
-  for (const id of STAT_ORDER) if (before.values[id] !== after.values[id]) {
-    stats.push({ kind: 'stat', tag: `core:${id}:${itemRef}`, label: STAT_LABELS[id], before: before.values[id], after: after.values[id] });
+  for (const id of smithStatOrder())
+  {
+    if (before.values[id] === after.values[id])
+    {
+      continue;
+    }
+    stats.push({
+      kind: 'stat',
+      tag: `core:${id}:${itemRef}`,
+      label: smithStatLabel(id),
+      before: before.values[id],
+      after: after.values[id],
+    });
   }
   return stats;
 }

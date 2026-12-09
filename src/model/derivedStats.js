@@ -15,7 +15,7 @@ import {
   EvaluateCombatScaling,
   ValidateCombatScaling,
 } from './combatScaling.js';
-import { KnownAttributeIds } from './attributeCatalog.js';
+import { KnownAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.js';
 
 // ---- ONE FORMAT FOR EVERY STAT AND RESOURCE (owner, 2026-09-21) ------------
 //
@@ -80,12 +80,7 @@ export const STAT_ROW_RULESET_VERSION = 7;
 export const ATTRIBUTE_CHANNEL_RULESET_VERSION = 8;
 export const DYNAMIC_ATTRIBUTE_RULESET_VERSION = 9;
 export const ATTRIBUTE_CHANNEL_IDS = Object.freeze(['ar', 'dr', 'pr']);
-const ATTRIBUTE_CHANNEL_ROWS = Object.freeze({
-  ar: Object.freeze({ base: 0, strength: 1 }),
-  dr: Object.freeze({ base: 0, dexterity: 1 }),
-  // Intelligence here; fixCoreMechanics.PrAttributeView swaps in max(INT, WIS) where a run reads it.
-  pr: Object.freeze({ base: 0, intelligence: 1 }),
-});
+const CHANNEL_FALLBACK_WEIGHT = 1;
 const RULESET_7_ONLY = new Set(['openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
 // POISE BECAME A DERIVED ROW IN RULESET 5 (plan phase 9). Every ruleset before
 // it snapshotted five rows, and those snapshots are restored through this same
@@ -466,10 +461,21 @@ export function resolvedRuleRow(table, statId, classId = null) {
     return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...row }), classId);
   }
   // Legacy ruleset-8 snapshots omit authored ar/dr/pr rows and fall back to the built-in channel mapping.
-  if (Object.hasOwn(ATTRIBUTE_CHANNEL_ROWS, statId)) {
-    return normalizeRule({ perLevel: 0, ...ATTRIBUTE_CHANNEL_ROWS[statId] });
+  if (ATTRIBUTE_CHANNEL_IDS.includes(statId))
+  {
+    return normalizeRule(channelFallbackRow(statId));
   }
   return null;
+}
+
+// The one live attribute that drives a channel, weighted once; the authored set decides which.
+function channelFallbackRow(statId)
+{
+  return {
+    base: 0,
+    perLevel: 0,
+    [PrimaryChannelAttribute(statId)]: CHANNEL_FALLBACK_WEIGHT,
+  };
 }
 
 /**
