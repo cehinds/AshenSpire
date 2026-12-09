@@ -1,0 +1,38 @@
+{
+    "indexPath": "engine/mechanics/index.json",
+    "readmePath": "engine/mechanics/README.md",
+    "repoRootFromTools": [
+        ".."
+    ],
+    "encoding": "utf8",
+    "lineBreak": "\n",
+    "windowsLineBreak": "\r\n",
+    "startMarker": "<!-- counts:start -->",
+    "endMarker": "<!-- counts:end -->",
+    "portabilityOrder": [
+        "portable",
+        "legacy",
+        "data"
+    ],
+    "sentence": "Counts below come from `index.json` ({total} mechanics): {parts}.",
+    "part": "{count} {portability}",
+    "partSeparator": ", ",
+    "checkFlag": "--check",
+    "cliPath": "tools/mechanics-readme-counts.mjs",
+    "exitCode": {
+        "failure": 1
+    },
+    "message": {
+        "missingMarkers": "{path} has no {start} ... {end} block.",
+        "unknownPortability": "{path} has a mechanic with portability {portability}, not in portabilityOrder.",
+        "current": "{path} counts are current: {sentence}",
+        "drift": "{path} counts are stale; run node tools/mechanics-readme-counts.mjs",
+        "written": "Wrote {path}: {sentence}"
+    },
+    "$note": {
+        "portabilityOrder": "Every portability in index.json, in the order the sentence names them.",
+        "sentence": "The generated line between the markers; {parts} is the joined per-portability counts.",
+        "checkFlag": "With this flag the tool writes nothing and exits 1 if the block would change.",
+        "windowsLineBreak": "A README checked out with this line break keeps it in the rewritten block."
+    }
+}

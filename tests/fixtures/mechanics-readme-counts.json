@@ -1,0 +1,17 @@
+{
+    "$note": "Inputs for tests/mechanics-readme-counts.test.mjs.",
+    "staleBody": "stale",
+    "freshBody": "fresh",
+    "outside": [
+        "before",
+        "after"
+    ],
+    "unknownPortability": "unheard-of",
+    "sentenceTotal": "(6 mechanics)",
+    "orderedParts": [
+        "1 portable",
+        "2 legacy",
+        "3 data"
+    ],
+    "checkPasses": "current"
+}
