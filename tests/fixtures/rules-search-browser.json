@@ -1,0 +1,13 @@
+{
+  "$note": "Selectors, query and messages for the Everywhere search step of content-editor-section-search-box.browser.mjs.",
+  "query": "lose",
+  "headText": "Everywhere",
+  "sectionLabel": "Wording",
+  "groupHeadSelector": ".ce-combo-group-head",
+  "metaSelector": ".ce-combo-item-meta",
+  "settleMs": 500,
+  "messages": {
+    "listed": "Everywhere lists a Wording hit",
+    "jumped": "picking jumps to Wording"
+  }
+}
