@@ -10,7 +10,7 @@ import {
     MatchupPairKey,
     ReadMatchupCell,
 } from '../src/model/stanceMatchupGrid.js';
-import { MatchupGridRenderer } from '../tools/score-studio/contentEditor/formKit/matchupGrid.js';
+import { PairGridRenderer } from '../tools/score-studio/contentEditor/formKit/pairGrid.js';
 import { withKitDom } from './helpers/dom.mjs';
 import {
     EFFECT_FLAT,
@@ -29,7 +29,7 @@ const STACK_PENALTY_AMOUNT = 2;
 const BASE_FLAT_BONUS = 5;
 const BASE_FLAT_PENALTY = -2;
 const EDITED_AMOUNT = 6;
-const MATCHUP_FIELD_CONTROL = 'matchupGrid';
+const MATCHUP_FIELD_CONTROL = 'pairGrid';
 
 function readJson(path)
 {
@@ -295,7 +295,7 @@ test('unchecking a base-bundle pair yields a neutral outcome even after deep-mer
 
 function matchupField()
 {
-    return FIELDS.fields.find((item) => item.control === MATCHUP_FIELD_CONTROL);
+    return FIELDS.fields.find((item) => item.type === MATCHUP_FIELD_CONTROL);
 }
 
 test('stances/fields.json declares one matchupGrid field and no flat outcomes map', () =>
@@ -320,7 +320,7 @@ test('MatchupGridRenderer renders disabled diagonal cells and edits beats, bonus
         const field = matchupField();
         const cast = castFromDefaults();
         const pairKey = MatchupPairKey(cast.breaker, cast.guard);
-        const renderer = new MatchupGridRenderer(EDITOR_UI, {});
+        const renderer = new PairGridRenderer(EDITOR_UI, {});
         let current = structuredClone(DEFAULTS.triangle);
         const context = {
             kit: EDITOR_UI.formKit,
@@ -347,7 +347,7 @@ test('MatchupGridRenderer renders disabled diagonal cells and edits beats, bonus
         };
         render();
         const stances = GridStances(current, DEFAULTS.triangle);
-        const { diagonal } = EDITOR_UI.formKit.matchupGrid.classes;
+        const { diagonal } = EDITOR_UI.formKit.pairGrid.classes;
         assert.equal(host.querySelectorAll(`.${diagonal}`).length, stances.length);
         change(`[data-matchup-bonus-type="${pairKey}"]`, EFFECT_FLAT);
         change(`[data-matchup-bonus-amount="${pairKey}"]`, String(EDITED_AMOUNT));

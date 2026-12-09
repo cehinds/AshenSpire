@@ -80,8 +80,58 @@
     {
       "path": "triangle",
       "label": "Matchups",
-      "type": "matchupGrid",
-      "control": "matchupGrid",
+      "type": "pairGrid",
+      "adapter": "stanceMatchups",
+      "cornerKey": "matchupCorner",
+      "diagonal": {
+        "labelKey": "matchupDiagonal"
+      },
+      "toggle": {
+        "cellKey": "beats",
+        "dataKey": "beats",
+        "labelKey": "matchupBeats"
+      },
+      "partSets": {
+        "effect": [
+          {
+            "part": "type",
+            "control": "select",
+            "optionsFrom": "bonusTypes",
+            "labelKey": "matchupTypeLabel"
+          },
+          {
+            "part": "amount",
+            "control": "number",
+            "labelKey": "matchupAmountLabel"
+          },
+          {
+            "part": "status",
+            "control": "select",
+            "optionsFrom": "from",
+            "blankOption": true,
+            "labelKey": "matchupStatusLabel",
+            "showWhen": {
+              "part": "type",
+              "equals": "stacks"
+            }
+          }
+        ]
+      },
+      "sides": [
+        {
+          "id": "bonus",
+          "partSet": "effect"
+        },
+        {
+          "id": "penalty",
+          "partSet": "effect",
+          "optional": {
+            "cellKey": "hasPenalty",
+            "dataKey": "loser-toggle",
+            "labelKey": "matchupLoserToggle"
+          }
+        }
+      ],
       "bonusTypes": [
         "multiplier",
         "flat",

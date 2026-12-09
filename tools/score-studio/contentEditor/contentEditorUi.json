@@ -163,7 +163,8 @@
       "matchupTypeLabel": "Effect type",
       "matchupAmountLabel": "Amount",
       "matchupStatusLabel": "Status",
-      "matchupLoserToggle": "Loser"
+      "matchupLoserToggle": "Loser",
+      "pairGridUnknownAdapter": "No pair grid adapter is named {name}."
     },
     "allExceptOnly": {
       "$note": "The allExceptOnly field: the JSON keys it writes, what a missing all means, and its words.",
@@ -199,8 +200,8 @@
         "tagLabel": "tagArtTagLabel"
       }
     },
-    "matchupGrid": {
-      "$note": "The matchupGrid field: its classes and the words (keys of text above) of its table.",
+    "pairGrid": {
+      "$note": "The pairGrid field: its classes, data attribute names and the words (keys of text above) the renderer itself shows; the field JSON names the rest.",
       "classes": {
         "wrap": "ce-matchup-wrap",
         "table": "ce-matchup-table",
@@ -210,23 +211,23 @@
         "cell": "ce-matchup-cell",
         "active": "is-active",
         "diagonal": "ce-matchup-diagonal",
-        "beatsLabel": "ce-matchup-beats",
+        "toggleLabel": "ce-matchup-beats",
         "check": "studio-toggle",
         "controls": "ce-matchup-controls",
         "select": "ce-matchup-select",
         "amount": "ce-matchup-amount",
-        "loserBlock": "ce-matchup-loser",
-        "loserToggle": "s-btn s-btn-sm ce-matchup-loser-toggle"
+        "optionalBlock": "ce-matchup-loser",
+        "optionalToggle": "s-btn s-btn-sm ce-matchup-loser-toggle"
       },
+      "attributes": {
+        "pair": "data-matchup-pair",
+        "keyed": "data-matchup-{key}",
+        "part": "data-matchup-{side}-{part}"
+      },
+      "numberStep": "any",
       "text": {
-        "corner": "matchupCorner",
-        "diagonal": "matchupDiagonal",
-        "beats": "matchupBeats",
-        "typeLabel": "matchupTypeLabel",
-        "amountLabel": "matchupAmountLabel",
-        "statusLabel": "matchupStatusLabel",
         "emptyChoice": "emptyChoice",
-        "loserToggle": "matchupLoserToggle"
+        "unknownAdapter": "pairGridUnknownAdapter"
       }
     }
   },

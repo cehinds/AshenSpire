@@ -1,4 +1,4 @@
-/* The matchupGrid field: the stance-by-stance matchup table. */
+/* The pairGrid field as the stance matchup table. */
 body.studio-body .ce-matchup-wrap { width: 100%; overflow-x: auto; }
 body.studio-body .ce-matchup-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
 body.studio-body .ce-matchup-corner,

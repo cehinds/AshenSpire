@@ -57,13 +57,18 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `groupBy`: an item column; options sharing a value sit under one heading line.
   - `groupSource`: the source whose item with that value heads the group.
   - A heading shows the same `labelKey` and `hintKey`; its checkbox ticks its whole group.
-- `matchupGrid` (`formKit/matchupGrid.js`): a stance-by-stance table on the `triangle` block.
-  - Row beats column when its cell is ticked; the diagonal is disabled.
-  - A ticked cell edits the winner bonus and an optional loser penalty.
-  - `bonusTypes`: the effect types; `from`: the statuses a stacks effect can grant.
-  - `defaultFrom`: the base triangle; unticking a base pair sets it neutral so a merge keeps it off.
-  - It writes `triangle.stances[*].beats` (the stance rules picker's store) and `triangle.outcomes`.
-  - Classes and words live in `formKit.matchupGrid`.
+- `pairGrid` (`formKit/pairGrid.js`): a row-by-column table with one editable cell per pair.
+  - `adapter`: the name of an entry in `formKit/pairGridAdapters.js` (rows, pair key, read, apply).
+    A second pair table is a new entry there, not new renderer code.
+  - `toggle`: the cell checkbox (`cellKey`, `dataKey`, `labelKey`); ticking it shows the sides.
+  - `sides`: each side lists a `partSet` from `partSets`; `optional` puts the side behind a toggle.
+  - A part is `select` or `number`; `optionsFrom` names a list or a source in the field.
+  - `showWhen` shows a part only while another part of the side holds that value.
+  - `diagonal`: disables the cell where the row and column match; `cornerKey` words the corner.
+  - The stance matchups adapter writes `triangle.stances[*].beats` (the stance rules picker's
+    store) and `triangle.outcomes`; `defaultFrom` is the base triangle, so unticking a base pair
+    sets it neutral and a merge keeps it off.
+  - Classes, data attribute names and renderer words live in `formKit.pairGrid`.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
