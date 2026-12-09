@@ -1,11 +1,15 @@
 // Pure in-file search model and inline .code-find bar for the Code editor.
 import config from './codeFind.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 
 const {
-    tags,
     classes,
     glyphs,
     attributes,
@@ -85,9 +89,9 @@ export function MatchNearOffset(matches, offset)
 
 function makeButton(glyph, tipKey, onClick)
 {
-    const button = El(tags.button, classes.button, glyph);
+    const button = El(DomTag.Button, classes.button, glyph);
     button.title = StudioText(tipKey);
-    button.setAttribute(attributes.ariaLabel, StudioText(tipKey));
+    button.setAttribute(DomAttr.ariaLabel, StudioText(tipKey));
     button.addEventListener(DomEvent.Click, onClick);
     return button;
 }
@@ -113,13 +117,13 @@ function bindInputKeys(input, onStep, onClose)
 /** Builds the inline .code-find bar and returns { bar, input, setCount }. */
 export function BuildFindBar({ initialQuery, onQuery, onStep, onClose })
 {
-    const bar = El(tags.div, classes.bar);
-    const input = El(tags.input, classes.input);
+    const bar = El(DomTag.Div, classes.bar);
+    const input = El(DomTag.Input, classes.input);
     input.type = attributes.searchType;
     input.placeholder = StudioText(textKeys.placeholder);
-    input.setAttribute(attributes.ariaLabel, StudioText(textKeys.ariaLabel));
+    input.setAttribute(DomAttr.ariaLabel, StudioText(textKeys.ariaLabel));
     input.value = initialQuery;
-    const count = El(tags.span, classes.count);
+    const count = El(DomTag.Span, classes.count);
     const prev = makeButton(glyphs.prev, textKeys.prevTip, () => onStep(minusOne));
     const next = makeButton(glyphs.next, textKeys.nextTip, () => onStep(one));
     const close = makeButton(glyphs.close, textKeys.closeTip, onClose);

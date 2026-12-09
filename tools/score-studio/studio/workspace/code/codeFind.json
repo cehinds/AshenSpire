@@ -1,11 +1,5 @@
 {
   "$note": "Inline Find bar for the Code editor: DOM classes, glyphs, limits and text keys.",
-  "tags": {
-    "div": "div",
-    "input": "input",
-    "span": "span",
-    "button": "button"
-  },
   "classes": {
     "bar": "code-find",
     "input": "ctl",
@@ -19,8 +13,7 @@
     "close": "×"
   },
   "attributes": {
-    "searchType": "search",
-    "ariaLabel": "aria-label"
+    "searchType": "search"
   },
   "textKeys": {
     "placeholder": "workspaceExplorer.code.find.placeholder",
