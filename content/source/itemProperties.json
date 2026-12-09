@@ -37,43 +37,43 @@
         "weight": 6,
         "byCategory": {
           "dagger": [
-            "dexterity"
+            "agility"
           ],
           "katana": [
-            "dexterity"
+            "agility"
           ],
           "bow": [
-            "dexterity"
+            "agility"
           ],
           "twinblade": [
-            "dexterity"
+            "agility"
           ],
           "greatsword": [
-            "strength",
+            "might",
             "constitution"
           ],
           "hammer": [
-            "strength",
+            "might",
             "constitution"
           ],
           "sword": [
-            "strength",
-            "dexterity"
+            "might",
+            "agility"
           ],
           "axe": [
-            "strength"
+            "might"
           ],
           "spear": [
-            "strength",
-            "dexterity"
+            "might",
+            "agility"
           ],
           "polearm": [
-            "strength",
+            "might",
             "constitution"
           ]
         },
         "fallback": [
-          "strength"
+          "might"
         ]
       }
     ],
@@ -90,8 +90,7 @@
         "n": 1,
         "weight": 6,
         "attrs": [
-          "intelligence",
-          "wisdom",
+          "mind",
           "mp"
         ]
       }
@@ -103,7 +102,7 @@
         "weight": 5,
         "attrs": [
           "constitution",
-          "dexterity"
+          "agility"
         ]
       },
       {
@@ -154,43 +153,43 @@
         "weight": 25,
         "byCategory": {
           "dagger": [
-            "dexterity"
+            "agility"
           ],
           "katana": [
-            "dexterity"
+            "agility"
           ],
           "bow": [
-            "dexterity"
+            "agility"
           ],
           "twinblade": [
-            "dexterity"
+            "agility"
           ],
           "greatsword": [
-            "strength",
+            "might",
             "constitution"
           ],
           "hammer": [
-            "strength",
+            "might",
             "constitution"
           ],
           "sword": [
-            "strength",
-            "dexterity"
+            "might",
+            "agility"
           ],
           "axe": [
-            "strength"
+            "might"
           ],
           "spear": [
-            "strength",
-            "dexterity"
+            "might",
+            "agility"
           ],
           "polearm": [
-            "strength",
+            "might",
             "constitution"
           ]
         },
         "fallback": [
-          "strength"
+          "might"
         ]
       }
     ],
@@ -214,8 +213,7 @@
         "n": 1,
         "weight": 25,
         "attrs": [
-          "intelligence",
-          "wisdom",
+          "mind",
           "mp"
         ]
       }

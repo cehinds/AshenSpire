@@ -449,8 +449,6 @@ function checkAttributeMigrationConfig(data, file)
             'disclosure',
             'icon',
             'idSanitizePattern',
-            'sourceSplitPattern',
-            'sourceJoinSeparator',
             'senseTemplate',
             'senseIdToken',
             'newRowIdPrefix',
@@ -474,7 +472,7 @@ function checkAttributeMigrationConfig(data, file)
         ],
         file,
     );
-    for (const patternKey of ['idSanitizePattern', 'sourceSplitPattern'])
+    for (const patternKey of ['idSanitizePattern'])
     {
         try
         {

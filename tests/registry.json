@@ -2449,6 +2449,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-migration-leftovers.test.mjs": {
+      "category": "general",
+      "$note": "The default 5->4 plan rewrites the retired attribute ids left in enemy weights, deck",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-migration-sources.test.mjs": {
+      "category": "general",
+      "$note": "The migration wizard's source dropdown lists current, retired and draft ids once each.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
       "$note": "",

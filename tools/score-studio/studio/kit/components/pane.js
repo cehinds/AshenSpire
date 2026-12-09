@@ -5,6 +5,7 @@ import compConfig from './components.json' with { type: 'json' };
 import { PARTIALS, RenderPartial } from '../partialView.js';
 import {
     AttrHtml,
+    BoolAttrHtml,
     ClassNames,
     CommonAttrsHtml,
     JoinHtml,
@@ -153,6 +154,22 @@ export function StrongHtml({
 {
     const attrs = CommonAttrsHtml({ className, style });
     return RenderPartial(PARTIALS.strong, { attrs, text });
+}
+
+/** Standalone collapsible section partial backed by `_Details.html`. */
+export function DetailsHtml({
+    summary = TOKENS.empty,
+    content = TOKENS.empty,
+    className = null,
+    open = false,
+} = {})
+{
+    return RenderPartial(PARTIALS.details, {
+        attrs: CommonAttrsHtml({ className }),
+        open: BoolAttrHtml(ATTRS.open, open),
+        summary: JoinHtml(summary),
+        content: JoinHtml(content),
+    });
 }
 
 /** Standalone `<li>` partial backed by `_ListRow.html`. */
