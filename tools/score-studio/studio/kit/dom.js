@@ -1,11 +1,21 @@
-// The Studio's one DOM toolkit: element lookups, listeners and the event and key names, so no
-// module keeps its own copy. Lookups that must find their element throw a clear error.
+// The Studio's one DOM toolkit: lookups, listeners and every tag, event, key, input-type and
+// attribute name, so no module keeps its own copy. Required lookups throw a clear error.
 import domTable from './dom.json' with { type: 'json' };
+import componentTable from './components/components.json' with { type: 'json' };
 
 const MISSING_ELEMENT_PREFIX = domTable.missingElementPrefix;
 
 /** Event names, defined once for every Studio module. */
 export const DomEvent = Object.freeze({ ...domTable.events });
+
+/** Element tag names, defined once for every Studio module. */
+export const DomTag = Object.freeze({ ...domTable.tags });
+
+/** Input element types, from the component kit's one table. */
+export const InputType = Object.freeze({ ...componentTable.inputTypes });
+
+/** HTML attribute names, from the component kit's one table. */
+export const DomAttr = Object.freeze({ ...componentTable.attrs });
 
 /** KeyboardEvent.key values the Studio reacts to. */
 export const KeyName = Object.freeze({ ...domTable.keys });
