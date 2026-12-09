@@ -1,6 +1,7 @@
 // The card art assets a layer can take, by kind, read from the generated card art catalogs.
 import { layeredCardArtCatalog } from './layeredCardArt.generated.js';
 import { reviewedCardArtCatalog } from './reviewedCardArt.generated.js';
+import effectComponents from './cardEffectComponents.json' with { type: 'json' };
 
 const ASSET_KINDS = ['background', 'effect', 'object'];
 const EXTENDED_KINDS = ['background', 'effect', 'object', 'symbol', 'cue'];
@@ -9,15 +10,20 @@ const DEFAULT_KIND = 'object';
 /** Asset ids whose name has this kind (background, effect or object) as a part. */
 export function CardArtAssetsOfKind(kind)
 {
-    return Object.keys(layeredCardArtCatalog.assets).filter((assetId) =>
+    const combined = { ...layeredCardArtCatalog.assets, ...effectComponents.assets };
+    return Object.keys(combined).filter((assetId) =>
     {
-        return assetId.split('.').includes(kind);
+        return combined[assetId].kind === kind || assetId.split('.').includes(kind);
     });
 }
 
 /** The kind (background, effect or object) an asset id names, or null for any other asset. */
 export function CardArtAssetKind(assetId)
 {
+    if (effectComponents.assets[assetId])
+    {
+        return effectComponents.assets[assetId].kind;
+    }
     const parts = String(assetId).split('.');
     return ASSET_KINDS.find((kind) => parts.includes(kind)) ?? null;
 }
@@ -35,13 +41,15 @@ export function AllCardArtAssets()
     const combined = {
         ...reviewedCardArtCatalog.assets,
         ...layeredCardArtCatalog.assets,
+        ...effectComponents.assets,
     };
     return Object.entries(combined).map(([id, entry]) => (
         {
             id,
             name: entry.name ?? id,
             path: entry.path,
-            kind: CardArtAssetCategory(id),
+            kind: entry.kind ?? CardArtAssetCategory(id),
+            category: entry.category,
         }
     ));
 }

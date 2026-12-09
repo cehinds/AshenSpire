@@ -1,0 +1,43 @@
+{
+  "testNames": [
+    "effect components are labeled, readable PNGs with one preset per category",
+    "preset layers and transforms survive the card save merge and reload",
+    "Studio saves effect layers and transforms to a card file and reads them back",
+    "new card effects are included in the game art pack with verified bytes"
+  ],
+  "assetCount": 110,
+  "categoryCount": 11,
+  "perCategory": 10,
+  "presetSize": 3,
+  "pngName": "PNG",
+  "encoding": "utf8",
+  "digest": "sha256",
+  "hex": "hex",
+  "customPrefix": "custom-",
+  "position": 12,
+  "scale": 1.2,
+  "baselineId": "core.test",
+  "testName": "Test",
+  "cardId": "custom.effectSaveTest",
+  "cardName": "Effect test",
+  "cardType": "skill",
+  "tempSave": "score-effect-save-",
+  "tempPack": "score-effect-pack-",
+  "separator": "/",
+  "catalogPath": "asset-data/card-art/layered-runtime.json",
+  "componentsPath": "src/content/cardEffectComponents.json",
+  "parent": "..",
+  "pngStart": 1,
+  "pngEnd": 4,
+  "nameTest": "effect names remain searchable by id, original name and associated tag with unique suggestions",
+  "projectileId": "Z.effect.1",
+  "projectileTag": "necrotic",
+  "customName": "My Favorite Spell",
+  "duplicateSuffix": " 2",
+  "searchId": "z.effect.1",
+  "searchOriginal": "necrotic projectile",
+  "saveNamesTest": "custom effect names survive Studio project art settings save",
+  "savedNames": {
+    "Z.effect.1": "My Favorite Spell"
+  }
+}

@@ -1,5 +1,9 @@
 # Credits & Asset Licenses
 
+## Card effect component layers (2026-12-09)
+
+110 transparent card effect components were generated with OpenAI image generation under Constantine Hinds' direction. [Masters and provenance](https://github.com/cehinds/AI-Art/tree/ashenspire/art/card-effects-2026-12-09) are retained in the art repository; runtime images are delivered in its common art pack. No third-party artwork or Creative Commons license is claimed.
+
 ## Mineral component proposals (2026-10-18)
 
 The [mineral proposal collection](docs/design/new-card-art/minerals/README.md)
