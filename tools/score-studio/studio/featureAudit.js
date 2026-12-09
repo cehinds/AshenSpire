@@ -512,7 +512,10 @@ function renderAuditBody(body, dialog, activeTabRef)
             ...nonOp.items.map((e) => buildNonOpRow(e, entityKinds.item, ctx)),
         ];
     const emptyKey = isChangedTab ? text.emptyChanged : text.emptyNonOp;
-    list.append(...(rows.length ? rows : [makeNode(DomTag.ListItem, classes.summary, StudioText(emptyKey))]));
+    const emptyRow = makeNode(DomTag.ListItem, classes.summary, StudioText(emptyKey));
+    list.append(...(rows.length
+        ? rows
+        : [emptyRow]));
     const footer = buildAuditFooter(audit, nonOp, isChangedTab, ctx);
     body.replaceChildren(heading, intro, summary, tabBar, featureBar, replaceHost, list, footer);
 }

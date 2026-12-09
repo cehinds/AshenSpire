@@ -170,7 +170,11 @@ export class PublishUi
             }
             if (!data.writable)
             {
-                body.replaceChildren(el(DomTag.Paragraph, Ui.noticeClass, StudioText(Keys.needsWrite)));
+                body.replaceChildren(el(
+                    DomTag.Paragraph,
+                    Ui.noticeClass,
+                    StudioText(Keys.needsWrite),
+                ));
                 return;
             }
             this.#renderReady({

@@ -160,7 +160,10 @@ function bindSlotDrop(cardNode, slotLabel, onAssign)
         }
         cardNode.classList.add(classes.dropHover);
     });
-    cardNode.addEventListener(DomEvent.DragLeave, () => cardNode.classList.remove(classes.dropHover));
+    cardNode.addEventListener(
+        DomEvent.DragLeave,
+        () => cardNode.classList.remove(classes.dropHover),
+    );
     cardNode.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();

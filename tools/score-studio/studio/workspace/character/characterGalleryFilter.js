@@ -194,11 +194,18 @@ async function openCreateCharacterModal()
                 () => {},
             );
             const nameWrap = El(DomTag.Div, classes.field);
-            nameWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createNameLabel)), nameInput);
+            const nameLabel = El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createNameLabel));
+            nameWrap.append(nameLabel, nameInput);
             const kindWrap = El(DomTag.Div, classes.field);
-            kindWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createKindLabel)), kindSeg);
+            const kindLabel = El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createKindLabel));
+            kindWrap.append(kindLabel, kindSeg);
             const tplWrap = El(DomTag.Div, classes.field);
-            tplWrap.append(El(DomTag.Label, classes.fieldLabel, TextOf(gKeys.createTemplateLabel)), templateSelect);
+            const templateLabel = El(
+                DomTag.Label,
+                classes.fieldLabel,
+                TextOf(gKeys.createTemplateLabel),
+            );
+            tplWrap.append(templateLabel, templateSelect);
             form.append(nameWrap, kindWrap, tplWrap);
             box.append(form);
             return {

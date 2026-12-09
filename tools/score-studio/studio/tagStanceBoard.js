@@ -332,7 +332,8 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         const rule = boardState.rules.find(entry => entry.tag === targetTag);
         const weights = rule?.types || {};
         const drawer = El(DomTag.Div, CLS.splitDrawer);
-        drawer.appendChild(El(DomTag.Div, CLS.splitTitle, boardText.splitTitle({ tag: targetTag })));
+        const splitTitle = boardText.splitTitle({ tag: targetTag });
+        drawer.appendChild(El(DomTag.Div, CLS.splitTitle, splitTitle));
 
         const grid = El(DomTag.Div, CLS.splitGrid);
         for (const typeId of CARD_TYPES)
@@ -371,7 +372,8 @@ export function CreateTagStanceBoard({ onChange = null, getCards = null } = {})
         select.appendChild(defOpt);
         for (const presetId of AvailableClassPresets())
         {
-            const opt = El(DomTag.Option, undefined, boardText.presetNamed({ name: cap(presetId) }));
+            const presetName = boardText.presetNamed({ name: cap(presetId) });
+            const opt = El(DomTag.Option, undefined, presetName);
             opt.value = presetId;
             opt.selected = boardState.preset === presetId;
             select.appendChild(opt);
