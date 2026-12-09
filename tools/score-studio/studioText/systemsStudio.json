@@ -147,6 +147,18 @@
         "addTerm": {
           "searchPlaceholder": "Add a term",
           "emptyText": "No more terms"
+        },
+        "formulaTip": "Click to edit as text. Terms: 10×CON, 5×Lvl, or a plain number.",
+        "copyGlyph": "⋮",
+        "copyTip": "Copy formula to…",
+        "errors": {
+          "empty": "Type a formula, for example floor(35 + 10×CON).",
+          "garbage": "Cannot read \"{detail}\".",
+          "unknownVar": "Unknown name \"{detail}\"."
+        },
+        "copyTarget": {
+          "searchPlaceholder": "Copy formula to…",
+          "emptyText": "No other stats"
         }
       }
     },

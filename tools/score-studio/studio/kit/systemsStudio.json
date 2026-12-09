@@ -249,7 +249,7 @@
       "#e07a5f"
     ],
     "formulaView": {
-      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css).",
+      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). syntax is the formula text grammar: multiplySigns are read as one sign, levelWords name the per-level term, errorCodes name the inline error texts. The popped-out editor window is not built.",
       "groups": [
         {
           "id": "combat",
@@ -325,7 +325,12 @@
         "range": "sys-formula-range",
         "round": "sys-formula-round",
         "add": "sys-formula-add",
-        "picker": "sys-formula-picker"
+        "picker": "sys-formula-picker",
+        "pill": "sys-formula-pill",
+        "editing": "is-editing",
+        "formulaInput": "sys-formula-text",
+        "error": "sys-formula-error",
+        "copy": "sys-formula-copy"
       },
       "dataKeys": {
         "stat": "stat",
@@ -336,7 +341,9 @@
       },
       "actions": {
         "remove": "remove",
-        "add": "add"
+        "add": "add",
+        "edit": "edit",
+        "copy": "copy"
       },
       "buttonVariant": "sys-formula-btn",
       "newRow": {
@@ -350,7 +357,9 @@
         "weightInput": "input[data-key]",
         "remove": "[data-action=remove]",
         "add": "[data-action=add]",
-        "pickerHost": ".sys-formula-picker"
+        "pickerHost": ".sys-formula-picker",
+        "pill": "[data-action=edit]",
+        "copy": "[data-action=copy]"
       },
       "addTermTextKey": "attributes.formulas.view.addTerm",
       "scopeKeyJoin": ":",
@@ -368,7 +377,38 @@
         "rangeJoin": "rangeJoin",
         "equals": "equals",
         "baseTip": "baseTip",
-        "roundTip": "roundTip"
+        "roundTip": "roundTip",
+        "formulaTip": "formulaTip",
+        "copyGlyph": "copyGlyph",
+        "copyTip": "copyTip",
+        "errors": "errors"
+      },
+      "errorCodes": {
+        "empty": "empty",
+        "garbage": "garbage",
+        "unknownVar": "unknownVar"
+      },
+      "syntax": {
+        "empty": "",
+        "plus": "+",
+        "minus": "-",
+        "joinPlus": " + ",
+        "joinMinus": " - ",
+        "multiplySigns": [
+          "×",
+          "*"
+        ],
+        "levelWords": [
+          "lvl",
+          "level"
+        ],
+        "wrapOpen": "(",
+        "wrapClose": ")"
+      },
+      "copyTextKey": "attributes.formulas.view.copyTarget",
+      "pickerKinds": {
+        "add": "add",
+        "copy": "copy"
       }
     }
   },

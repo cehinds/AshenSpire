@@ -992,3 +992,54 @@ body.studio-body .sys-formula-picker .pane-deck-picker {
 body.studio-body .sys-formula-group .sys-stat-cards {
     margin-bottom: 2px;
 }
+
+/* Formula text pill and its inline editor; the copy button shows on row hover only */
+body.studio-body .sys-formula-pill {
+    flex: 0 1 auto;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--muted, #9aa4b2);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: text;
+}
+
+body.studio-body .sys-formula-pill.is-editing {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    background: transparent;
+    cursor: auto;
+}
+
+body.studio-body .sys-formula-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2px 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: var(--fg, #e6ebf5);
+    font: inherit;
+}
+
+body.studio-body .sys-formula-error {
+    color: var(--danger, #e07a7a);
+    white-space: nowrap;
+}
+
+body.studio-body .sys-formula-copy {
+    visibility: hidden;
+}
+
+body.studio-body .sys-formula-row:hover .sys-formula-copy,
+body.studio-body .sys-formula-copy:focus-visible {
+    visibility: visible;
+}

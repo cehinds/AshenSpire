@@ -928,12 +928,14 @@ function statRuleIds()
     return [...new Set([...ATTR_DEFAULTS.derivedRowIds, ...ruleIds])];
 }
 
-function editFormulaRow(statId, nextRow)
+function editFormulaRows(nextRows)
 {
     pushUndo();
     attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
-    attrState.derivedStatRules.rules ||= {};
-    attrState.derivedStatRules.rules[statId] = nextRow;
+    attrState.derivedStatRules.rules = {
+        ...attrState.derivedStatRules.rules,
+        ...nextRows,
+    };
     refreshGovernedViews();
 }
 
@@ -945,7 +947,7 @@ function renderFormulaTable(host)
         attributes: attrState.attributes,
         ruleIds: statRuleIds(),
         defaultWeight: attributeMigrationConfig.defaultWeight,
-        onEdit: editFormulaRow,
+        onEdit: editFormulaRows,
     });
 }
 

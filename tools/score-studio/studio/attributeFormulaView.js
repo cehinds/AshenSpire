@@ -2,17 +2,23 @@
 // term, rounding, and a "+" that adds a term), plus the group toggles the stat readout shares.
 // Rule rows are never edited here; each edit hands the next row to the caller.
 import {
+    FormatStatFormula,
+    FormulaOf,
     FormulaTermKeys,
     FormulaTerms,
     GroupRuleIds,
+    ParseStatFormula,
     RangeEntries,
+    ReplaceFormula,
     SetFormulaTerm,
     UnusedTermKeys,
 } from './attributeFormulaRows.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     DomEvent,
+    DomTag,
     InputType,
+    KeyName,
 } from './kit/dom.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
@@ -38,6 +44,7 @@ const {
     dataKeys: DATA,
     selectors: SELECTORS,
     actions: ACTIONS,
+    pickerKinds: PICKER_KINDS,
     textNames: TEXT_NAMES,
 } = VIEW;
 const BOUNDS = ATTRIBUTE_DEFAULTS.inputBounds;
@@ -256,8 +263,31 @@ function tailHtml(statId, row, context)
                     [DATA.action]: ACTIONS.add,
                 },
             }),
+            ButtonHtml({
+                className: CLS.copy,
+                variant: VIEW.buttonVariant,
+                label: viewText(TEXT_NAMES.copyGlyph),
+                title: viewText(TEXT_NAMES.copyTip),
+                data: {
+                    [DATA.stat]: statId,
+                    [DATA.action]: ACTIONS.copy,
+                },
+            }),
             SpanHtml({ className: CLS.picker }),
         ],
+    });
+}
+
+function pillHtml(statId, row, context)
+{
+    return SpanHtml({
+        className: CLS.pill,
+        title: viewText(TEXT_NAMES.formulaTip),
+        data: {
+            [DATA.stat]: statId,
+            [DATA.action]: ACTIONS.edit,
+        },
+        content: EscapeHtml(FormatStatFormula(row, context.vocab)),
     });
 }
 
@@ -298,26 +328,33 @@ function rowHtml(statId, context)
                 content: terms.map(term => chipHtml(statId, term, context)),
             }),
             tailHtml(statId, row, context),
+            pillHtml(statId, row, context),
         ],
     });
 }
 
-function cancelPicker()
+function dismissPicker(commit)
 {
     if (!activePicker)
     {
         return;
     }
-    activePicker.host.replaceChildren();
-    activePicker.button.hidden = false;
+    const picker = activePicker;
     activePicker = null;
+    picker.host.replaceChildren();
+    picker.button.hidden = false;
+    const targets = picker.picker.getValues();
+    if (commit && picker.kind === PICKER_KINDS.copy && targets.length > 0)
+    {
+        picker.context.copyFormula(picker.statId, targets);
+    }
 }
 
-function cancelPickerOutside(event)
+function dismissPickerOutside(event)
 {
     if (activePicker && !activePicker.host.contains(event.target))
     {
-        cancelPicker();
+        dismissPicker(true);
     }
 }
 
@@ -328,12 +365,45 @@ function bindOutsideOnce()
         return;
     }
     outsideBound = true;
-    document.addEventListener(DomEvent.PointerDown, cancelPickerOutside);
+    document.addEventListener(DomEvent.PointerDown, dismissPickerOutside);
+}
+
+function openPicker({
+    button,
+    statId,
+    kind,
+    items,
+    texts,
+    config,
+    context,
+    onSelectionChange,
+})
+{
+    dismissPicker(false);
+    const picker = CreateSearchableDropdown({
+        doc: document,
+        items,
+        texts,
+        config,
+        onSelectionChange,
+    });
+    const host = button.parentElement.querySelector(SELECTORS.pickerHost);
+    host.append(picker.node, picker.chips);
+    button.hidden = true;
+    activePicker = {
+        host,
+        button,
+        picker,
+        kind,
+        statId,
+        context,
+    };
+    bindOutsideOnce();
+    picker.input.focus();
 }
 
 function openAddPicker(button, statId, context)
 {
-    cancelPicker();
     const row = context.rules[statId] || VIEW.newRow;
     const items = UnusedTermKeys({
         row,
@@ -344,21 +414,37 @@ function openAddPicker(button, statId, context)
             label: termLabel(key, context),
         }
     ));
-    const picker = CreateSearchableDropdown({
-        doc: document,
+    openPicker({
+        button,
+        statId,
+        kind: PICKER_KINDS.add,
         items,
         texts: SystemsTextGroup(VIEW.addTermTextKey),
+        context,
         onSelectionChange: ([key]) => context.addTerm(statId, key),
     });
-    const host = button.parentElement.querySelector(SELECTORS.pickerHost);
-    host.append(picker.node);
-    button.hidden = true;
-    activePicker = {
-        host,
+}
+
+function openCopyPicker(button, statId, context)
+{
+    const items = Object.keys(context.labels)
+        .filter(id => id !== statId && context.ruleIds.includes(id))
+        .map(id => (
+            {
+                id,
+                label: context.shortLabels[id] || id,
+            }
+        ));
+    openPicker({
         button,
-    };
-    bindOutsideOnce();
-    picker.input.focus();
+        statId,
+        kind: PICKER_KINDS.copy,
+        items,
+        texts: SystemsTextGroup(VIEW.copyTextKey),
+        config: systemsConfig.multiSelectDropdown,
+        context,
+        onSelectionChange: () => undefined,
+    });
 }
 
 function nextControlRow(control, context)
@@ -380,13 +466,119 @@ function nextControlRow(control, context)
     });
 }
 
+function errorText(failure)
+{
+    const path = [
+        VIEW.textKey,
+        TEXT_NAMES.errors,
+        failure.errorCode,
+    ].join(VIEW.textPathJoin);
+    return SystemsText(path, { detail: failure.detail });
+}
+
+function currentRow(statId, context)
+{
+    return context.rules[statId] || VIEW.newRow;
+}
+
+function formulaReplacement(statId, parsed, context)
+{
+    return ReplaceFormula({
+        row: currentRow(statId, context),
+        formula: parsed,
+        vocab: context.vocab,
+        keepAtZero: VIEW.keepAtZero,
+    });
+}
+
+function createFormulaInput(text)
+{
+    const input = document.createElement(DomTag.Input);
+    input.type = InputType.text;
+    input.className = CLS.formulaInput;
+    input.value = text;
+    return input;
+}
+
+function startFormulaEdit(slot, statId, context)
+{
+    const input = createFormulaInput(slot.textContent);
+    const error = document.createElement(DomTag.Span);
+    error.className = CLS.error;
+    let finished = false;
+    const restore = () =>
+    {
+        finished = true;
+        slot.classList.remove(CLS.editing);
+        slot.textContent = FormatStatFormula(currentRow(statId, context), context.vocab);
+    };
+    const commit = keepOpenOnError =>
+    {
+        const parsed = ParseStatFormula(input.value, context.vocab);
+        if (!parsed.ok && keepOpenOnError)
+        {
+            error.textContent = errorText(parsed);
+            return;
+        }
+        const next = parsed.ok
+            ? formulaReplacement(statId, parsed, context)
+            : null;
+        const changed = next && JSON.stringify(next) !== JSON.stringify(currentRow(statId, context));
+        finished = true;
+        if (changed)
+        {
+            context.onEdit({ [statId]: next });
+            return;
+        }
+        restore();
+    };
+    input.addEventListener(DomEvent.KeyDown, event =>
+    {
+        if (event.key === KeyName.Enter && !finished)
+        {
+            event.preventDefault();
+            commit(true);
+        }
+        if (event.key === KeyName.Escape)
+        {
+            restore();
+        }
+    });
+    input.addEventListener(DomEvent.Blur, () =>
+    {
+        if (!finished)
+        {
+            commit(false);
+        }
+    });
+    slot.classList.add(CLS.editing);
+    slot.replaceChildren(input, error);
+    input.focus();
+    input.select();
+}
+
+function bindPills(host, context)
+{
+    host.querySelectorAll(SELECTORS.pill).forEach(slot =>
+    {
+        slot.addEventListener(DomEvent.Click, () =>
+        {
+            if (!slot.classList.contains(CLS.editing))
+            {
+                startFormulaEdit(slot, slot.dataset[DATA.stat], context);
+            }
+        });
+    });
+}
+
 function bindRowEvents(host, context)
 {
     host.querySelectorAll(SELECTORS.control).forEach(control =>
     {
         control.addEventListener(DomEvent.Change, () =>
         {
-            context.onEdit(control.dataset[DATA.stat], nextControlRow(control, context));
+            const statId = control.dataset[DATA.stat];
+            context.onEdit({ [statId]: nextControlRow(control, context) });
         });
     });
     host.querySelectorAll(SELECTORS.remove).forEach(button =>
@@ -394,21 +586,63 @@ function bindRowEvents(host, context)
         button.addEventListener(DomEvent.Click, () =>
         {
             const statId = button.dataset[DATA.stat];
-            context.onEdit(statId, SetFormulaTerm({
-                row: context.rules[statId],
-                key: button.dataset[DATA.key],
-                weight: 0,
-                keepAtZero: VIEW.keepAtZero,
-            }));
+            context.onEdit({
+                [statId]: SetFormulaTerm({
+                    row: context.rules[statId],
+                    key: button.dataset[DATA.key],
+                    weight: 0,
+                    keepAtZero: VIEW.keepAtZero,
+                }),
+            });
         });
     });
-    host.querySelectorAll(SELECTORS.add).forEach(button =>
+    const pickerOpeners = [
+        [SELECTORS.add, openAddPicker],
+        [SELECTORS.copy, openCopyPicker],
+    ];
+    pickerOpeners.forEach(([selector, open]) =>
     {
-        button.addEventListener(DomEvent.Click, () =>
+        host.querySelectorAll(selector).forEach(button =>
         {
-            openAddPicker(button, button.dataset[DATA.stat], context);
+            button.addEventListener(DomEvent.Click, () =>
+            {
+                open(button, button.dataset[DATA.stat], context);
+            });
         });
     });
+    bindPills(host, context);
+}
+
+function formulaVocab(attributes, termKeys)
+{
+    return {
+        attributes: attributes.map(attribute => (
+            {
+                id: attribute.id,
+                label: attribute.shortLabel,
+            }
+        )),
+        perLevelKey: KEYS.perLevel,
+        baseKey: KEYS.base,
+        roundingKey: KEYS.rounding,
+        defaultRounding: ATTRIBUTE_DEFAULTS.defaultRounding,
+        termKeys,
+        roundWords: ATTRIBUTE_DEFAULTS.roundingModes,
+        errorCodes: VIEW.errorCodes,
+        syntax: {
+            ...VIEW.syntax,
+            levelLabel: viewText(TEXT_NAMES.perLevelUnit),
+        },
+    };
+}
+
+function copiedRows(sourceId, targetIds, context)
+{
+    const formula = FormulaOf(currentRow(sourceId, context), context.vocab);
+    return Object.fromEntries(targetIds.map(targetId => [
+        targetId,
+        formulaReplacement(targetId, formula, context),
+    ]));
 }
 
 function applyPendingFocus(host)
@@ -422,8 +656,8 @@ function applyPendingFocus(host)
 }
 
 /**
- * Draws the grouped formula rows into host. rules is the rules map; onEdit(statId, nextRow)
- * receives every change. Adding a term from the "+" picks the default weight and focuses it.
+ * Draws the grouped formula rows into host. rules is the rules map; onEdit({ statId: nextRow })
+ * receives every change, one or several rows at a time. Adding a term from the "+" picks the default weight and focuses it.
  */
 export function RenderFormulaGroups({
     host,
@@ -434,15 +668,18 @@ export function RenderFormulaGroups({
     onEdit,
 })
 {
-    cancelPicker();
+    dismissPicker(false);
+    const termKeys = FormulaTermKeys({
+        attributeIds: attributes.map(attribute => attribute.id),
+        perLevelKey: KEYS.perLevel,
+    });
     const context = {
         rules,
         onEdit,
+        ruleIds,
+        termKeys,
+        vocab: formulaVocab(attributes, termKeys),
         attributeById: new Map(attributes.map(attribute => [attribute.id, attribute])),
-        termKeys: FormulaTermKeys({
-            attributeIds: attributes.map(attribute => attribute.id),
-            perLevelKey: KEYS.perLevel,
-        }),
         labels: SystemsTextGroup(GOVERNS.statLabelKey),
         shortLabels: SystemsTextGroup(GOVERNS.shortLabelKey),
         addTerm: (statId, key) =>
@@ -451,13 +688,16 @@ export function RenderFormulaGroups({
                 statId,
                 key,
             };
-            onEdit(statId, SetFormulaTerm({
-                row: rules[statId] || VIEW.newRow,
-                key,
-                weight: defaultWeight,
-                keepAtZero: VIEW.keepAtZero,
-            }));
+            onEdit({
+                [statId]: SetFormulaTerm({
+                    row: rules[statId] || VIEW.newRow,
+                    key,
+                    weight: defaultWeight,
+                    keepAtZero: VIEW.keepAtZero,
+                }),
+            });
         },
+        copyFormula: (sourceId, targetIds) => onEdit(copiedRows(sourceId, targetIds, context)),
     };
     host.innerHTML = GroupedHtml({
         scope: VIEW.scopes.formula,
