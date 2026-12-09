@@ -56,6 +56,7 @@
 .ct-filter-bar [data-ct-status-filter] { max-width: 6.9em; }
 .ct-filter-bar [data-ct-domain-filter] { max-width: 11.3em; }
 .ct-search { flex: 1 1 0; min-width: 3em; }
+.ct-filter-bar .ct-add-expanding { flex: none; height: 28px; margin-left: auto; }
 .ct-id-pill { font-family: var(--st-mono, monospace); font-size: 11px; opacity: 0.65; flex: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-domain-pill { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--st-border, #444); opacity: 0.78; flex: none; }
 .ct-badge { font-size: 10px; padding: 1px 5px; border-radius: 999px; border: 1px solid var(--st-border, #444); opacity: 0.82; flex: none; text-transform: uppercase; letter-spacing: 0.03em; }

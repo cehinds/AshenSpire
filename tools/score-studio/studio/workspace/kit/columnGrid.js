@@ -62,7 +62,7 @@ export class ColumnGrid
         columns,
         valueOf,
         narrow = null,
-        onLayoutChange = () => undefined,
+        maxHeight = null,
         onRowsChange = null,
         storage = globalThis.localStorage,
     })
@@ -72,13 +72,13 @@ export class ColumnGrid
         this.columns = columns.map(withDefaults);
         this.valueOf = valueOf;
         this.narrow = narrow;
-        this.onLayoutChange = onLayoutChange;
+        this.maxHeight = maxHeight;
         this.onRowsChange = onRowsChange;
         this.storage = storage;
         this.view = NewViewState();
         this.loadSaved();
         const media = narrow && globalThis.matchMedia?.(narrow.query);
-        media?.addEventListener(DomEvent.Change, () => this.onLayoutChange());
+        media?.addEventListener(DomEvent.Change, () => this.Relayout());
         this.media = media;
     }
 
@@ -131,12 +131,21 @@ export class ColumnGrid
 
     template(shown)
     {
-        const widthOf = (column) => FillTemplate(syntax.varReference, {
-            name: widthVarName(column.key),
-        });
+        const widthOf = (column) =>
+        {
+            const reference = FillTemplate(syntax.varReference, {
+                name: widthVarName(column.key),
+            });
+            return column.grow
+                ? FillTemplate(syntax.growTrack, { width: reference })
+                : reference;
+        };
         const free = shown.filter((column) => !column.pinned).map(widthOf);
         const pinned = shown.filter((column) => column.pinned).map(widthOf);
-        return [...free, syntax.spacerTrack, ...pinned].join(syntax.trackSeparator);
+        const gap = shown.some((column) => column.grow)
+            ? syntax.emptyTrack
+            : syntax.spacerTrack;
+        return [...free, gap, ...pinned].join(syntax.trackSeparator);
     }
 
     applyVars(gridNode, shown)
@@ -166,6 +175,7 @@ export class ColumnGrid
         this.drawn = false;
         this.draw = {
             renderCell,
+            headerCell,
             rowClass,
             rowData,
             empty,
@@ -185,6 +195,10 @@ export class ColumnGrid
         this.Refresh();
         this.drawn = true;
         const scroll = El(DomTag.Div, classes.scroll);
+        if (this.maxHeight)
+        {
+            scroll.style.setProperty(config.maxHeightVar, this.maxHeight);
+        }
         scroll.append(this.gridNode);
         return scroll;
     }
@@ -421,28 +435,49 @@ export class ColumnGrid
         this.Refresh();
     }
 
+    checkIcon(key)
+    {
+        return this.hidden.includes(key)
+            ? ''
+            : glyphs.check;
+    }
+
     /** Entries listing the columns with a check for each shown one, for a menu. */
     ColumnMenuEntries()
     {
         const entries = this.columns.filter((column) => column.label && !column.fixed).map((column) =>
         {
             return {
-                icon: this.hidden.includes(column.key)
-                    ? ''
-                    : glyphs.check,
+                icon: this.checkIcon(column.key),
                 label: column.label,
+                keepOpen: true,
                 run: () => this.ToggleColumn(column.key),
             };
         });
         return [{ head: words.columnsHead }, ...entries];
     }
 
+    // Shows or hides a column where it stands: the header, widths and rows change, the page does not.
     ToggleColumn(key)
     {
         this.hidden = this.hidden.includes(key)
             ? this.hidden.filter((other) => other !== key)
             : [...this.hidden, key];
         this.save();
-        this.onLayoutChange();
+        this.Relayout();
+        return this.checkIcon(key);
+    }
+
+    /** Redraws the header and rows for the columns now shown, inside the same table nodes. */
+    Relayout()
+    {
+        if (!this.headerNode)
+        {
+            return;
+        }
+        this.shown = this.Shown();
+        this.headerNode.replaceChildren(...this.headerCells(this.draw.headerCell));
+        this.applyVars(this.gridNode, this.shown);
+        this.Refresh();
     }
 }

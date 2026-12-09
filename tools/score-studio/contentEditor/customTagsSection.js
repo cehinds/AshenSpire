@@ -8,7 +8,7 @@ import { ContentSection } from './contentSection.js';
 import { CustomTagsDialogs } from './customTagsDialogs.js';
 import { ColumnGrid } from '../studio/workspace/kit/columnGrid.js';
 import { Button, El } from './dom.js';
-import { IconButton } from './entryHead.js';
+import { ExpandingAddButton } from '../studio/workspace/kit/expandAddButton.js';
 import {
     DomTag,
     DomEvent,
@@ -256,13 +256,13 @@ export class CustomTagsSection extends ContentSection
     {
         if (!this.grid)
         {
-            const { columns, narrow, id } = this.tagsConfig.grid;
+            const { columns, narrow, id, maxHeight } = this.tagsConfig.grid;
             this.grid = new ColumnGrid({
                 id,
                 columns,
                 narrow,
+                maxHeight,
                 valueOf: (entry, key) => this.CellValue(entry, key),
-                onLayoutChange: () => this.RenderForm(),
                 onRowsChange: rows => this.SyncSelection(rows),
             });
         }
@@ -380,12 +380,13 @@ export class CustomTagsSection extends ContentSection
 
     AddButton(catalog)
     {
-        return IconButton(
-            this.tagClasses.primaryIconButton,
-            this.words.addGlyph,
-            this.words.add,
-            () => this.OpenAdd(catalog),
-        );
+        return ExpandingAddButton({
+            glyph: this.words.addGlyph,
+            word: this.words.addWord,
+            tip: this.words.add,
+            onClick: () => this.OpenAdd(catalog),
+            extraClass: this.tagClasses.addExpanding,
+        });
     }
 
     MoreMenuEntries()

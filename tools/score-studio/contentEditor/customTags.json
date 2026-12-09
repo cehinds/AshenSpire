@@ -282,6 +282,7 @@
     "empty": "ct-empty",
     "button": "s-btn s-btn-sm",
     "iconButton": "s-btn s-btn-sm ce-icon-btn",
+    "addExpanding": "ct-add-expanding",
     "primaryIconButton": "s-btn s-btn-sm s-btn-primary ce-icon-btn",
     "primaryButton": "s-btn s-btn-sm s-btn-primary",
     "control": "ce-control",
@@ -319,6 +320,7 @@
     "id": "masterTags",
     "idSeparators": ":.",
     "selectKey": "select",
+    "maxHeight": "none",
     "narrow": {
       "query": "(max-width: 600px)",
       "hide": [
@@ -347,6 +349,7 @@
       {
         "key": "name",
         "label": "Name",
+        "grow": true,
         "width": 210,
         "min": 80,
         "filter": "text"
@@ -375,7 +378,7 @@
       {
         "key": "status",
         "label": "Status",
-        "width": 170,
+        "width": 100,
         "min": 70,
         "filter": "values"
       },
