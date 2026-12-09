@@ -16370,6 +16370,12 @@
         "item upgrade options and stance properties name the attribute": true
       }
     },
+    "tests/number-stepper.test.mjs": {
+      "category": "general",
+      "$note": "The number stepper's pure helpers: clamping to a range and stepping one way or the other.",
+      "on": true,
+      "tests": {}
+    },
     "tests/oath-rule.test.mjs": {
       "category": "general",
       "$note": "Oath (design elements-and-tag-mechanics §4.1, owner decision 11: PER FIGHT):",

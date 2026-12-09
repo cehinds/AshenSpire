@@ -1,0 +1,18 @@
+{
+  "$note": "Cases for the number stepper's pure helpers: clamp to a range, and one step up or down.",
+  "clampCases": [
+    { "name": "inside the range stays", "value": 5, "min": 0, "max": 20, "expected": 5 },
+    { "name": "below the range goes to min", "value": -3, "min": 0, "max": 20, "expected": 0 },
+    { "name": "above the range goes to max", "value": 99, "min": 0, "max": 20, "expected": 20 },
+    { "name": "text becomes min", "value": "abc", "min": 1, "max": 20, "expected": 1 },
+    { "name": "numeric text is read", "value": "7", "min": 0, "max": 20, "expected": 7 }
+  ],
+  "stepCases": [
+    { "name": "up by one", "value": 3, "direction": 1, "step": 1, "min": 0, "max": 20, "expected": 4 },
+    { "name": "down by one", "value": 3, "direction": -1, "step": 1, "min": 0, "max": 20, "expected": 2 },
+    { "name": "up stops at max", "value": 20, "direction": 1, "step": 1, "min": 0, "max": 20, "expected": 20 },
+    { "name": "down stops at min", "value": 0, "direction": -1, "step": 1, "min": 0, "max": 20, "expected": 0 },
+    { "name": "decimal step has no float noise", "value": 0.1, "direction": 1, "step": 0.2, "min": 0, "max": 5, "expected": 0.3 },
+    { "name": "a wide step clamps", "value": 18, "direction": 1, "step": 5, "min": 0, "max": 20, "expected": 20 }
+  ]
+}
