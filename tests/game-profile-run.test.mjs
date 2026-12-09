@@ -193,7 +193,7 @@ test('profile completion ledger persists independently from bounded history and 
 
 
 // Current Core derives one SP per Agility point. CON adds no SP.
-test('two Agility increases from 2 add two authored SP, and Smith commits an equipment tier before full recovery',async()=>{
+test('two DEX increases from 2 add two authored SP, and Smith commits an equipment tier before full recovery',async()=>{
  const run=freshLegacy();visit(run);
  const {rederivePools}=await import('../src/model/levelup.js');
  run.attributes.agility+=2-gameProfileEffectiveAttributes(reg,run).agility;rederivePools(reg,run,'test');

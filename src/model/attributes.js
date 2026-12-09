@@ -6,6 +6,7 @@
 import { note } from './healLedger.js';
 
 const plainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const isText = (value) => typeof value === 'string';
 const SNAPSHOT_RULE_HOMES = Object.freeze([
   'rules',
   'baseRules',
@@ -94,7 +95,7 @@ export function orderedAttributes(source) {
 export function defaultCreationModeId(source) {
   const t = tables(source);
   const id = t.attributeRules && t.attributeRules.defaultMode;
-  if (typeof id !== 'string' || !t.creationModes.some((m) => m && m.id === id)) {
+  if (!isText(id) || !t.creationModes.some((m) => m && m.id === id)) {
     throw new Error(`attributeRules.defaultMode '${id}' does not resolve`);
   }
   return id;
@@ -220,13 +221,13 @@ function migrationFromIds(spec)
 {
   const wellFormed = plainObject(spec)
     && Array.isArray(spec.from)
-    && typeof spec.to === 'string'
+    && isText(spec.to)
     && spec.to;
   if (!wellFormed)
   {
     return [];
   }
-  return spec.from.filter((id) => typeof id === 'string' && id !== spec.to);
+  return spec.from.filter((id) => isText(id) && id !== spec.to);
 }
 
 // Merge one migration's retired seats into its heir, in place; null when there is nothing to move
@@ -324,7 +325,7 @@ function migrateProfileScaling(profiles, fromIds, toId)
 function applyAttributeMigrations(run, t) {
   const specs = migrationSpecs(t);
   if (!specs.length) return;
-  const activeIds = t.attributes.map((attr) => attr?.id).filter((id) => typeof id === 'string');
+  const activeIds = t.attributes.map((attr) => attr?.id).filter(isText);
   const ruleTables = snapshotRuleTables(run.derivedStatRuleSnapshot);
   const profileTables = equipmentProfileTables(run);
   let allocationChanged = false;
@@ -389,7 +390,7 @@ function allocationProblems(t, classId, modeId, values, path, granted = 0, modeS
     problems.push({ path, msg: 'must be a plain object keyed by attribute id' });
     return problems;
   }
-  const ids = attrs.map((a) => a && a.id).filter((id) => typeof id === 'string');
+  const ids = attrs.map((a) => a && a.id).filter(isText);
   const retired = retiredNames(t);
   for (const id of ids) if (!Object.hasOwn(values, id)) problems.push({ path: `${path}.${id}`, msg: 'missing attribute cell' });
   for (const id of Object.keys(values)) {
@@ -643,13 +644,13 @@ export function attributeContentProblems(source) {
   if (!t.creationModes.length) out.push({ path: 'creationModes', msg: 'must define at least one creation mode' });
   const orders = new Map();
   for (const attr of t.attributes) {
-    if (!attr || typeof attr.id !== 'string' || !attr.id) continue;
+    if (!attr || !isText(attr.id) || !attr.id) continue;
     if (!Number.isInteger(attr.order) || attr.order < 0) out.push({ path: `attributes.${attr.id}.order`, msg: 'must be a non-negative integer' });
     else if (orders.has(attr.order)) out.push({ path: `attributes.${attr.id}.order`, msg: `duplicates order ${attr.order} used by '${orders.get(attr.order)}'` });
     else orders.set(attr.order, attr.id);
   }
   for (const mode of t.creationModes) {
-    if (!mode || typeof mode.id !== 'string' || !mode.id) continue;
+    if (!mode || !isText(mode.id) || !mode.id) continue;
     const path = `creationModes.${mode.id}`;
     if (Number.isInteger(mode.minimum) && Number.isInteger(mode.baseline) && mode.minimum > mode.baseline) out.push({ path, msg: `minimum ${mode.minimum} exceeds baseline ${mode.baseline}` });
     if (Number.isInteger(mode.baseline) && Number.isInteger(mode.maximum) && mode.baseline > mode.maximum) out.push({ path, msg: `baseline ${mode.baseline} exceeds maximum ${mode.maximum}` });
@@ -659,7 +660,7 @@ export function attributeContentProblems(source) {
   // Retired vocabulary (content/retiredNames.js): a dead name may never
   // return as an attribute id — the refusal names it — and its heir must be
   // a live one, or the load-door healing would migrate saves onto a ghost.
-  const liveIds = t.attributes.map((a) => a && a.id).filter((id) => typeof id === 'string');
+  const liveIds = t.attributes.map((a) => a && a.id).filter(isText);
   for (const [dead, heir] of Object.entries(retiredNames(t))) {
     if (liveIds.includes(dead)) out.push({ path: `attributes.${dead}`, msg: `'${dead}' is a retired attribute id (heir '${heir}') and may not return as a row` });
     if (!liveIds.includes(heir)) out.push({ path: `attributeRules.retired.${dead}`, msg: `heir '${heir}' is not a live attribute id` });
@@ -676,8 +677,8 @@ export function attributeContentProblems(source) {
       if (rule.sourceStat === dead) out.push({ path: `derivedStatRules.rules.${id}.sourceStat`, msg: `'${dead}' is a retired attribute id (its heir is '${heir}')` });
     }
   }
-  const modeIds = t.creationModes.map((m) => m && m.id).filter((id) => typeof id === 'string');
-  const classIds = t.classes.map((c) => c && c.id).filter((id) => typeof id === 'string');
+  const modeIds = t.creationModes.map((m) => m && m.id).filter(isText);
+  const classIds = t.classes.map((c) => c && c.id).filter(isText);
   const presets = plainObject(t.attributeRules.presets) ? t.attributeRules.presets : {};
   for (const id of Object.keys(presets)) if (!modeIds.includes(id)) out.push({ path: `attributeRules.presets.${id}`, msg: `unknown creation mode '${id}'` });
   for (const modeId of modeIds) {
