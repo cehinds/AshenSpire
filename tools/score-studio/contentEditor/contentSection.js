@@ -30,7 +30,7 @@ import { SectionActionButtons } from './sectionActions.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
-import { InputType } from '../studio/kit/dom.js';
+import { DomTag, InputType } from '../studio/kit/dom.js';
 
 const JSON_ACCEPT = '.json,application/json';
 const NON_FILE_CHARS = /[^a-zA-Z0-9_-]+/g;
@@ -400,7 +400,7 @@ export class ContentSection
 
     JsonToggle()
     {
-        const checkbox = CreateElement('input', {
+        const checkbox = CreateElement(DomTag.Input, {
             attributes: { type: InputType.checkbox },
             on: {
                 change: () =>
@@ -413,7 +413,7 @@ export class ContentSection
         checkbox.checked = this.showJson;
         const { jsonToggle, jsonToggleTitle } = this.ui.text;
         return CreateElement(
-            'label',
+            DomTag.Label,
             {
                 className: this.classes.jsonToggle,
                 title: jsonToggleTitle,
@@ -433,7 +433,7 @@ export class ContentSection
             loadedJson,
             loadJsonError,
         } = this.ui.text;
-        const fileInput = CreateElement('input', {
+        const fileInput = CreateElement(DomTag.Input, {
             attributes: {
                 type: InputType.file,
                 accept: JSON_ACCEPT,
@@ -476,7 +476,7 @@ export class ContentSection
         );
         this.loadJsonInput = fileInput;
         return CreateElement(
-            'span',
+            DomTag.Span,
             {},
             [
                 loadButton,
@@ -509,7 +509,7 @@ export class ContentSection
         const fileName = this.ExportFileName(entry);
         const blob = new Blob([text], { type: this.ui.exportJsonFile.mime });
         const url = URL.createObjectURL(blob);
-        const link = CreateElement('a', {
+        const link = CreateElement(DomTag.Anchor, {
             attributes: {
                 href: url,
                 download: fileName,
@@ -556,17 +556,17 @@ export class ContentSection
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
-            ? CreateElement('div', { className: this.classes.limitsHost })
+            ? CreateElement(DomTag.Div, { className: this.classes.limitsHost })
             : null;
         return CreateElement(
-            'div',
+            DomTag.Div,
             { className: this.classes.formHead },
             [
-                CreateElement('span', {
+                CreateElement(DomTag.Span, {
                     className: this.classes.formTitle,
                     text: entry.Label(),
                 }),
-                CreateElement('span', {
+                CreateElement(DomTag.Span, {
                     className: this.classes.formKey,
                     text: entry.key,
                 }),
@@ -639,7 +639,7 @@ export class ContentSection
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
         this.formBody = CreateElement(
-            'div',
+            DomTag.Div,
             { className: this.classes.formBody },
             this.FormFields(entry),
         );

@@ -7,7 +7,11 @@ import { MasterTagCatalog } from '../studio/activeTags.js';
 import { ContentSection } from './contentSection.js';
 import { CustomTagsDialogs } from './customTagsDialogs.js';
 import { Button, El } from './dom.js';
-import { InputType } from '../studio/kit/dom.js';
+import {
+    DomTag,
+    DomEvent,
+    InputType,
+} from '../studio/kit/dom.js';
 
 const STYLESHEET_REL = 'stylesheet';
 const CONFIG_FILE = 'customTags.json';
@@ -233,7 +237,7 @@ export class CustomTagsSection extends ContentSection
         const shown = this.FilteredCatalog(catalog);
         const visibleIds = new Set(shown.map(entry => entry.id));
         this.pickedIds = new Set([...this.pickedIds].filter(id => visibleIds.has(id)));
-        return El('div', { className: this.tagClasses.root }, [
+        return El(DomTag.Div, { className: this.tagClasses.root }, [
             this.Toolbar(catalog, shown),
             this.FilterBar(catalog),
             this.SelectedBar(),
@@ -246,7 +250,7 @@ export class CustomTagsSection extends ContentSection
         const activeCount = catalog.filter(entry => entry.active).length;
         const inactiveCount = catalog.length - activeCount;
         const customCount = catalog.filter(entry => entry.isCustom || entry.hasOverride).length;
-        const summary = El('span', {
+        const summary = El(DomTag.Span, {
             className: this.tagClasses.summary,
             text: FillTemplate(this.words.summary, {
                 active: activeCount,
@@ -254,7 +258,7 @@ export class CustomTagsSection extends ContentSection
                 custom: customCount,
             }),
         });
-        return El('div', { className: this.tagClasses.toolbar }, [
+        return El(DomTag.Div, { className: this.tagClasses.toolbar }, [
             Button(this.words.add, this.tagClasses.primaryButton, () => this.OpenAdd(catalog)),
             Button(this.words.selectAll, this.tagClasses.button, () =>
             {
@@ -272,7 +276,7 @@ export class CustomTagsSection extends ContentSection
 
     FilterBar(catalog)
     {
-        const search = El('input', {
+        const search = El(DomTag.Input, {
             className: this.tagClasses.searchInput,
             attributes: {
                 type: 'search',
@@ -281,7 +285,7 @@ export class CustomTagsSection extends ContentSection
             },
         });
         search.value = this.searchText;
-        search.addEventListener('input', () =>
+        search.addEventListener(DomEvent.Input, () =>
         {
             this.searchText = search.value;
             this.RenderForm();
@@ -292,7 +296,7 @@ export class CustomTagsSection extends ContentSection
                 refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
             }
         });
-        return El('div', { className: this.tagClasses.filterBar }, [
+        return El(DomTag.Div, { className: this.tagClasses.filterBar }, [
             search,
             this.StatusSelect(catalog),
             this.DomainSelect(catalog),
@@ -316,18 +320,18 @@ export class CustomTagsSection extends ContentSection
             triggers: 'statusTriggers',
         };
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.tagClasses.select,
                 attributes: { 'data-ct-status-filter': 'true' },
             },
-            (this.tagsConfig.statusFilters || [ALL_VALUE]).map(id => El('option', {
+            (this.tagsConfig.statusFilters || [ALL_VALUE]).map(id => El(DomTag.Option, {
                 text: FillTemplate(this.words[labelKeys[id]], { count: counts[id] ?? 0 }),
                 attributes: { value: id },
             })),
         );
         select.value = this.statusFilter;
-        select.addEventListener('change', () =>
+        select.addEventListener(DomEvent.Change, () =>
         {
             this.statusFilter = select.value;
             this.RenderForm();
@@ -339,21 +343,21 @@ export class CustomTagsSection extends ContentSection
     {
         const domains = uniqueSorted(catalog.map(entry => entry.domain));
         const options = [
-            El('option', {
+            El(DomTag.Option, {
                 text: FillTemplate(this.words.allDomains, { count: catalog.length }),
                 attributes: { value: ALL_VALUE },
             }),
             ...domains.map(domain =>
             {
                 const count = catalog.filter(entry => entry.domain === domain).length;
-                return El('option', {
+                return El(DomTag.Option, {
                     text: `${domain} (${count})`,
                     attributes: { value: domain },
                 });
             }),
         ];
         const select = El(
-            'select',
+            DomTag.Select,
             {
                 className: this.tagClasses.select,
                 attributes: { 'data-ct-domain-filter': 'true' },
@@ -361,7 +365,7 @@ export class CustomTagsSection extends ContentSection
             options,
         );
         select.value = this.domainFilter;
-        select.addEventListener('change', () =>
+        select.addEventListener(DomEvent.Change, () =>
         {
             this.domainFilter = select.value;
             this.RenderForm();
@@ -373,11 +377,11 @@ export class CustomTagsSection extends ContentSection
     {
         if (!this.pickedIds.size)
         {
-            return El('div');
+            return El(DomTag.Div);
         }
         const ids = [...this.pickedIds];
-        return El('div', { className: this.tagClasses.barSelected }, [
-            El('span', { text: FillTemplate(this.words.selected, { count: ids.length }) }),
+        return El(DomTag.Div, { className: this.tagClasses.barSelected }, [
+            El(DomTag.Span, { text: FillTemplate(this.words.selected, { count: ids.length }) }),
             Button(this.words.activateSelected, this.tagClasses.button, () =>
             {
                 this.SetTagsActive(ids, true);
@@ -393,13 +397,13 @@ export class CustomTagsSection extends ContentSection
     {
         if (!catalog.length)
         {
-            return El('p', {
+            return El(DomTag.Paragraph, {
                 className: this.tagClasses.empty,
                 text: this.words.empty,
             });
         }
         return El(
-            'div',
+            DomTag.Div,
             { className: this.tagClasses.list },
             catalog.map(entry => this.Row(entry, catalog)),
         );
@@ -425,7 +429,7 @@ export class CustomTagsSection extends ContentSection
 
     CheckBox(checked, title, attr, onChange)
     {
-        const box = El('input', {
+        const box = El(DomTag.Input, {
             className: this.tagClasses.check,
             title,
             attributes: {
@@ -434,7 +438,7 @@ export class CustomTagsSection extends ContentSection
             },
         });
         box.checked = checked;
-        box.addEventListener('change', () => onChange(box.checked));
+        box.addEventListener(DomEvent.Change, () => onChange(box.checked));
         return box;
     }
 
@@ -448,32 +452,32 @@ export class CustomTagsSection extends ContentSection
             ? this.tagClasses.row
             : this.tagClasses.rowOff;
         const badges = [
-            El('span', { className: this.tagClasses.domainPill, text: entry.domain }),
+            El(DomTag.Span, { className: this.tagClasses.domainPill, text: entry.domain }),
         ];
         if (!entry.active)
         {
-            badges.push(El('span', {
+            badges.push(El(DomTag.Span, {
                 className: this.tagClasses.badgeOff,
                 text: this.words.badgeInactive,
             }));
         }
         if (entry.isCustom)
         {
-            badges.push(El('span', {
+            badges.push(El(DomTag.Span, {
                 className: this.tagClasses.badgeAccent,
                 text: this.words.badgeCustom,
             }));
         }
         else if (entry.hasOverride)
         {
-            badges.push(El('span', {
+            badges.push(El(DomTag.Span, {
                 className: this.tagClasses.badgeAccent,
                 text: this.words.badgeEdited,
             }));
         }
         if (entry.managedByStance)
         {
-            badges.push(El('span', {
+            badges.push(El(DomTag.Span, {
                 className: this.tagClasses.badge,
                 text: this.words.badgeStance,
             }));
@@ -508,9 +512,9 @@ export class CustomTagsSection extends ContentSection
                 () => this.OpenEdit(entry, catalog),
                 editTip,
             ),
-            El('span', { className: this.tagClasses.idPill, text: entry.id }),
+            El(DomTag.Span, { className: this.tagClasses.idPill, text: entry.id }),
             ...badges,
-            El('span', { className: this.tagClasses.meta, text: this.RowMeta(entry) }),
+            El(DomTag.Span, { className: this.tagClasses.meta, text: this.RowMeta(entry) }),
             Button(
                 this.words.editGlyph,
                 this.tagClasses.edit,
@@ -536,7 +540,7 @@ export class CustomTagsSection extends ContentSection
                 this.words.reset,
             ));
         }
-        return El('div', {
+        return El(DomTag.Div, {
             className: rowClass,
             attributes: { 'data-ct-tag-id': entry.id },
         }, cells);
