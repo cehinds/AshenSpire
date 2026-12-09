@@ -4,6 +4,7 @@ import { ApplySceneBackdropOverride, BACKDROP_VISUAL_REFRESH_EVENT } from '../..
 import { layeredArtUrl } from '../layeredArt.js';
 import { reducedMotionRequested } from '../motion.js';
 import { ART_SOURCE_EVENT } from '../highResArt.js';
+import '../liveOverlayBrowserHost.js';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const recipes = new Map();

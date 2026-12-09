@@ -4,6 +4,7 @@
 // All defaults, bounds, presets, keys, and validation thresholds come from spriteRigRules.json.
 import { spriteRigOverrides as stockOverrides } from '../content/generated/spriteRigOverrides.js';
 import { spriteRigRules as rules } from '../content/generated/spriteRigRules.js';
+import { NotifyLiveOverlayRefresh, ReadLiveOverlay } from './liveOverlayHost.js';
 
 export const LIVE_SPRITE_RIG_STORAGE_KEY = rules.storageKey;
 export const SPRITE_VISUAL_REFRESH_EVENT = rules.visualRefreshEvent;
@@ -25,39 +26,12 @@ let revision = ZERO;
 
 function dispatchVisualRefresh()
 {
-    try
-    {
-        if (typeof globalThis.window?.dispatchEvent === 'function' && typeof globalThis.CustomEvent === 'function')
-        {
-            globalThis.window.dispatchEvent(new globalThis.CustomEvent(SPRITE_VISUAL_REFRESH_EVENT));
-        }
-    }
-    catch
-    {
-        // Ignore in headless/non-DOM Node test environments.
-    }
+    NotifyLiveOverlayRefresh(SPRITE_VISUAL_REFRESH_EVENT);
 }
 
 function readSessionOverlay()
 {
-    try
-    {
-        if (typeof window === types.undefined || !window.sessionStorage)
-        {
-            return null;
-        }
-        const search = String(window.location?.search || strings.empty);
-        if (!search.includes(rules.debugQueryFlag))
-        {
-            return null;
-        }
-        const raw = window.sessionStorage.getItem(LIVE_SPRITE_RIG_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-    }
-    catch
-    {
-        return null;
-    }
+    return ReadLiveOverlay(LIVE_SPRITE_RIG_STORAGE_KEY, rules.debugQueryFlag);
 }
 
 function clampNumber(value, min, max, fallback)

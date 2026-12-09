@@ -17,6 +17,7 @@ import {
   ResolveEffectivePoseScale,
   SPRITE_VISUAL_REFRESH_EVENT,
 } from '../model/spriteRigOverrides.js';
+import './liveOverlayBrowserHost.js';
 
 const aliases = { guard: 'block', guardHit: 'block', projectile: 'rangedWeaponAttack', ranged: 'rangedWeaponAttack', buff: 'magicAttack', casting: 'magicAttack', magic: 'magicAttack', hurt: 'hit', afflicted: 'wounded', counter: 'counterattack', prone: 'defeated', sleep: 'defeated' };
 

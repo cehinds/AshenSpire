@@ -1634,9 +1634,6 @@
     "src/model/splitAfter.js": {
       "max": 2
     },
-    "src/model/spriteRigOverrides.js": {
-      "max": 2
-    },
     "src/model/spriteStyle.js": {
       "max": 9
     },
