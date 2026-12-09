@@ -7,7 +7,7 @@ import { WordingTable } from './wordingModel.js';
 import {
     Normalized,
     ScoreMatch,
-    SnippetAround,
+    TextPreview,
     StringLeavesText,
     WordingRowText,
 } from './searchScoring.js';
@@ -48,11 +48,10 @@ async function entryRows(
     }));
 }
 
-function rowMeta(row, score, query)
+function rowMeta(row, query)
 {
-    const detail = score === scores.textContains
-        ? SnippetAround(row.text, query)
-        : row.key;
+    const fallbackKey = row.key !== row.label ? row.key : '';
+    const detail = TextPreview(row.text, query) || fallbackKey;
     return [row.sectionLabel, detail]
         .filter(Boolean)
         .join(words.metaSeparator);
@@ -83,12 +82,12 @@ export function RankRows(
         .filter((ranked) => ranked.score !== scores.none)
         .sort((first, second) => (first.score - second.score) || (first.index - second.index))
         .slice(numbers.zero, maxResults)
-        .map(({ row, score }) => ({
+        .map(({ row }) => ({
             sectionId: row.sectionId,
             sectionLabel: row.sectionLabel,
             key: row.key,
             label: row.label,
-            meta: rowMeta(row, score, query),
+            meta: rowMeta(row, query),
         }));
 }
 

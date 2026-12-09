@@ -149,3 +149,27 @@ test('RulesSearchIndex builds once, skips broken sections, and rebuilds after In
     await index.Build();
     assert.equal(store.loadCount(), 2);
 });
+
+test('RankRows ranks a dotted and camelCase word start above a plain contains match', () =>
+{
+    const rows = ['reward.close', 'combat.reaction.loseHp'].map((key) => ({
+        sectionId: 'beta',
+        sectionLabel: 'Beta',
+        key,
+        label: key,
+        text: '',
+    }));
+    const ranked = RankRows(rows, 'lose').map((row) => row.key);
+    assert.deepEqual(ranked, ['combat.reaction.loseHp', 'reward.close']);
+});
+
+test('RankRows meta shows the text start when it does not match, else the key', () =>
+{
+    const rows = [
+        { sectionId: 'beta', sectionLabel: 'Beta', key: 'k.one', label: 'k.one', text: 'Lose 3 HP' },
+        { sectionId: 'beta', sectionLabel: 'Beta', key: 'k.two', label: 'Other', text: '' },
+    ];
+    const [first, second] = RankRows(rows, 'k.');
+    assert.equal(first.meta, 'Beta · Lose 3 HP');
+    assert.equal(second.meta, 'Beta · k.two');
+});

@@ -5,7 +5,7 @@ import searchConfig from './rulesSearchIndex.json' with { type: 'json' };
 import {
     Normalized as normalized,
     ScoreMatch as scoreMatch,
-    SnippetAround,
+    TextPreview,
 } from './searchScoring.js';
 import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
@@ -49,11 +49,12 @@ export function HighlightParts(label, query)
     return parts;
 }
 
-function entryMeta(entry, score, query)
+function entryMeta(entry, query)
 {
-    if (score === scores.textContains)
+    const preview = TextPreview(entry.text, query);
+    if (preview)
     {
-        return SnippetAround(entry.text, query);
+        return preview;
     }
     return entry.key !== entry.label ? entry.key : '';
 }
@@ -105,11 +106,11 @@ export function FilterSuggestions(sections, entries, rawQuery, { showAllSections
         .filter((row) => row.score !== scores.none)
         .sort((a, b) => (a.score - b.score) || (a.index - b.index))
         .slice(numbers.zero, config.maxEntries)
-        .map(({ entry, score }) => ({
+        .map(({ entry }) => ({
             kind: itemKinds.entry,
             key: entry.key,
             label: entry.label || entry.key,
-            meta: entryMeta(entry, score, query),
+            meta: entryMeta(entry, query),
         }));
 
     return {

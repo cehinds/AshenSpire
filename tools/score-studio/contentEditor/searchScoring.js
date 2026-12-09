@@ -4,12 +4,22 @@ import boxConfig from './sectionSearchBox.json' with { type: 'json' };
 
 const { scores, numbers } = boxConfig;
 const { textLimits, snippet: snippetConfig, text: words } = searchConfig;
-const WORD_SPLIT = /[\s/_-]+/;
+const WORD_SPLIT = /[\s/_.-]+/;
+const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
+const BOUNDARY_REPLACEMENT = '$1 $2';
 const WHITESPACE_RUN = /\s+/g;
 
 export function Normalized(value)
 {
     return String(value ?? '').trim().toLowerCase();
+}
+
+function wordParts(label)
+{
+    return String(label ?? '')
+        .replace(CAMEL_BOUNDARY, BOUNDARY_REPLACEMENT)
+        .toLowerCase()
+        .split(WORD_SPLIT);
 }
 
 /** Lower is better; `scores.none` means no match. `query` must already be normalized. */
@@ -29,7 +39,7 @@ export function ScoreMatch(
     {
         return scores.prefix;
     }
-    if (lowerLabel.split(WORD_SPLIT).some((part) => part.startsWith(query)))
+    if (wordParts(label).some((part) => part.startsWith(query)))
     {
         return scores.wordStart;
     }
@@ -101,4 +111,19 @@ export function SnippetAround(text, query)
     const head = start > numbers.zero ? snippetConfig.ellipsis : '';
     const tail = end < flat.length ? snippetConfig.ellipsis : '';
     return `${head}${flat.slice(start, end).trim()}${tail}`;
+}
+
+/** The snippet around a match, else the start of the text, so a row always shows its words. */
+export function TextPreview(text, query)
+{
+    const matched = SnippetAround(text, query);
+    if (matched)
+    {
+        return matched;
+    }
+    const flat = String(text ?? '').replace(WHITESPACE_RUN, ' ').trim();
+    const limit = snippetConfig.radius * numbers.two;
+    return flat.length > limit
+        ? `${flat.slice(numbers.zero, limit).trim()}${snippetConfig.ellipsis}`
+        : flat;
 }
