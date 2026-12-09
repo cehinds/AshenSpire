@@ -3,7 +3,7 @@
 // shell or a code editor Studio does not have, so they are left out.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
@@ -12,7 +12,7 @@ import { ProblemItems } from './problemItems.js';
 import { MakeProblemRowOpen } from './problemOpen.js';
 import { CopyToClipboard } from './outputClipboard.js';
 
-const { tags, classes, ids, terminal } = hosted;
+const { classes, ids, terminal } = hosted;
 const TEXT_ROOT = 'workspaceHosted.terminal';
 const TAB_COMPONENT = 'tab.terminal';
 const ERRORS_TAB = 'errors';
@@ -51,7 +51,7 @@ function buildTab(tabId)
 
 function buildClear()
 {
-    const clear = El(tags.button, classes.ctlGhost, words('clear'));
+    const clear = El(DomTag.Button, classes.ctlGhost, words('clear'));
     clear.title = words('clearTip');
     clear.addEventListener(DomEvent.Click, (event) =>
     {
@@ -72,7 +72,7 @@ function buildCopyAll()
     const { textKeys } = terminal;
     const label = words(textKeys.copyAll);
     const copiedLabel = words(textKeys.copied);
-    const button = El(tags.button, classes.ctlGhost, label);
+    const button = El(DomTag.Button, classes.ctlGhost, label);
     button.title = words(textKeys.copyAllTip);
     button.addEventListener(DomEvent.Click, async (event) =>
     {
@@ -100,9 +100,9 @@ function buildCopyAll()
 export function DrawTerminalTools(custom)
 {
     view.custom = custom;
-    const tabs = El(tags.div, classes.termTabs);
+    const tabs = El(DomTag.Div, classes.termTabs);
     terminal.tabs.forEach((tabId) => tabs.append(buildTab(tabId)));
-    custom.append(tabs, El(tags.span, classes.grow), buildCopyAll());
+    custom.append(tabs, El(DomTag.Span, classes.grow), buildCopyAll());
     if (view.active === CONSOLE_TAB)
     {
         custom.append(buildClear());
@@ -111,7 +111,7 @@ export function DrawTerminalTools(custom)
 
 function consoleView()
 {
-    const out = El(tags.pre, classes.termOut);
+    const out = El(DomTag.Pre, classes.termOut);
     out.id = ids.termOut;
     const paint = () =>
     {
@@ -136,11 +136,11 @@ function problemRow(item)
 {
     const { textKeys } = terminal;
     const glyph = terminal.glyphs[item.level];
-    const row = El(tags.div, `${classes.resultRow} ${classes.levelPrefix}${item.level}`);
+    const row = El(DomTag.Div, `${classes.resultRow} ${classes.levelPrefix}${item.level}`);
     row.title = item.path;
     const copyLabel = words(textKeys.copy);
     const copiedLabel = words(textKeys.copied);
-    const copy = El(tags.button, terminal.copyRowClass, copyLabel);
+    const copy = El(DomTag.Button, terminal.copyRowClass, copyLabel);
     copy.title = words(textKeys.copyTip);
     copy.addEventListener(DomEvent.Click, async (event) =>
     {
@@ -155,8 +155,8 @@ function problemRow(item)
         }
     });
     row.append(
-        El(tags.span, classes.resultFile, item.path),
-        El(tags.span, classes.resultText, `${glyph} ${item.text}`),
+        El(DomTag.Span, classes.resultFile, item.path),
+        El(DomTag.Span, classes.resultText, `${glyph} ${item.text}`),
         copy,
     );
     MakeProblemRowOpen(row, item);
@@ -165,11 +165,11 @@ function problemRow(item)
 
 function errorsView()
 {
-    const list = El(tags.div, classes.resultView);
+    const list = El(DomTag.Div, classes.resultView);
     const items = ProblemItems();
     if (!items.length)
     {
-        list.append(El(tags.div, classes.muted, words('noErrors')));
+        list.append(El(DomTag.Div, classes.muted, words('noErrors')));
     }
     items.forEach((item) => list.append(problemRow(item)));
     return list;

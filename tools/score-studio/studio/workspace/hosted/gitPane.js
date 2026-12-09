@@ -2,7 +2,7 @@
 // branch, feature deploy), Branches (switch/fetch/refresh) and History (recent commits).
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { FeatureContext } from '../../features/featureContext.js';
 import { Create as CreateBranches } from '../../git/gitPane.js';
 import { CreateGitChangesPane } from '../../git/gitChangesPane.js';
@@ -12,7 +12,7 @@ import { MakeTab } from '../panels/panelsTabs.js';
 import { HostElement } from './hostElement.js';
 import { RevealPane } from './revealPane.js';
 
-const { tags, classes, git } = hosted;
+const { classes, git } = hosted;
 const state = {
     activeTab: git.defaultTab,
     changesCount: git.zero,
@@ -51,7 +51,7 @@ function renderTools(requireConnected = true)
     {
         return;
     }
-    const tabs = El(tags.div, classes.termTabs);
+    const tabs = El(DomTag.Div, classes.termTabs);
     for (const tabId of git.tabs)
     {
         tabs.append(MakeTab(git.tabComponent, {

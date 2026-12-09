@@ -3,7 +3,7 @@
 // every shown line or the selected ones as plain text, clear, and follow the newest line.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { RegisterShowRows } from '../menus/menuChrome.js';
@@ -15,7 +15,6 @@ import { FoldToolActions } from './outputToolsFold.js';
 import { PaintWrap, ReadWrap, ToggleWrap } from './outputWrap.js';
 
 const { output, classes } = hosted;
-const { tags } = output;
 const TEXT_ROOT = 'workspaceHosted.output';
 const NO_LINES = 0;
 const view = {
@@ -66,7 +65,7 @@ function paintChips()
 
 function buildChip(level)
 {
-    const chip = El(tags.button, output.classes.chip);
+    const chip = El(DomTag.Button, output.classes.chip);
     chip.title = words('chipTip', { level: words(`levels.${level}`) });
     chip.addEventListener(DomEvent.Click, (event) =>
     {
@@ -84,7 +83,7 @@ function buildChip(level)
 
 function buildFilter()
 {
-    const input = El(tags.input, `${output.classes.filter}`);
+    const input = El(DomTag.Input, `${output.classes.filter}`);
     input.type = output.filterInputType;
     input.placeholder = words('filterPlaceholder');
     input.title = words('filterTip');
@@ -104,7 +103,7 @@ function buildFilter()
 
 function toolButton(label, tip, run)
 {
-    const button = El(tags.button, classes.ctlGhost, label);
+    const button = El(DomTag.Button, classes.ctlGhost, label);
     button.title = tip;
     button.addEventListener(DomEvent.Click, (event) =>
     {
@@ -204,7 +203,7 @@ export function DrawOutputTools(custom)
 {
     view.custom = custom;
     view.chips = new Map();
-    const chips = El(tags.span, output.classes.chips);
+    const chips = El(DomTag.Span, output.classes.chips);
     output.levels.forEach((level) => chips.append(buildChip(level)));
     const buttons = {
         copyButton: toolButton(words('copyAll'), words('copyAllTip'), copyAll),
@@ -213,7 +212,7 @@ export function DrawOutputTools(custom)
     custom.append(
         chips,
         buildFilter(),
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.grow),
         buttons.copyButton,
         buttons.clearButton,
         buildWrap(),
@@ -265,7 +264,7 @@ function onCopyEvent(event)
 
 function emptyNote()
 {
-    return El(tags.div, classes.muted, words('empty'));
+    return El(DomTag.Div, classes.muted, words('empty'));
 }
 
 function fillList(list)
@@ -319,13 +318,13 @@ function schedulePaint()
 export function DrawOutputBody(body)
 {
     view.body = body;
-    const list = El(tags.div, classes.resultView);
+    const list = El(DomTag.Div, classes.resultView);
     list.id = output.ids.list;
     view.list = list;
     PaintWrap(view.wrap, wrapTargets());
     body.replaceChildren(list);
     new ResizeObserver(keepNewestInView).observe(list);
-    body.addEventListener(output.events.copy, onCopyEvent);
+    body.addEventListener(DomEvent.Copy, onCopyEvent);
     fillList(list);
     schedulePaint();
 }

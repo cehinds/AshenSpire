@@ -2,8 +2,9 @@
 // the slot (a pane body) that shows it. A slot that is gone or hidden hides it; it never unloads.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { MoveInto } from './moveInto.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { persistent, tags } = hosted;
+const { persistent } = hosted;
 const seats = new Map();
 let layer = null;
 let scheduled = false;
@@ -16,7 +17,7 @@ function ensureLayer()
     {
         return layer;
     }
-    layer = document.createElement(tags.div);
+    layer = document.createElement(DomTag.Div);
     layer.id = persistent.layerId;
     layer.style.display = 'contents';
     document.body.append(layer);
