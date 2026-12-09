@@ -499,12 +499,13 @@ export function SaveGameFiles()
 }
 
 /** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
-export function SaveStudioFiles()
+export async function SaveStudioFiles()
 {
     StudioUi.cardIconsUi?.SaveIfDirty();
     SharedIconRailController().SaveIfDirty();
     SaveDirtyOverlayRules().catch(() => {});
-    SaveDirtyContentEditor().catch(() => {});
+    // The project snapshot reads the saved rules files, so they are written first.
+    await SaveDirtyContentEditor().catch(() => {});
     const session = StudioUi.projectSession;
     if (!session)
     {
