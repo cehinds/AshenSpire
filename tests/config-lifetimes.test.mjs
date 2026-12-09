@@ -128,6 +128,7 @@ test('framework tuning stays live across portable restore while each run keeps i
         ...frameworkFiles.filter(file => !file.startsWith('engine/')),
         'engine', 'src', 'games/ashenspire', 'content/source',
         'tools/game-config.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
+        'tools/rule-vocab.config.json',
         'tests/helpers/config-lifetime-probe.mjs', 'tests/fixtures/dev-profile-73ef.json.gz',
         'tests/fixtures/config-lifetime-reaction-card.json',
     ]);
