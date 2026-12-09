@@ -688,6 +688,7 @@ function withCleanRepo(action)
                 cleanFixture.dirtyBranch,
                 cleanFixture.unmergedBranch,
                 cleanFixture.protectedBranch,
+                cleanFixture.untrackedBranch,
             ].forEach((branch) =>
             {
                 rmSync(
@@ -965,5 +966,24 @@ test(fixture.name.cleanDanglingLink, (context) =>
         const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
 
         assert.deepEqual(scratchPaths(listing), [cleanFixture.scratchFile]);
+    });
+});
+
+test(fixture.name.cleanWorktreeUntracked, () =>
+{
+    withCleanRepo((root) =>
+    {
+        runGit(root, cleanFixture.hideUntrackedArgs);
+        const worktreePath = addWorktree(root, cleanFixture.untrackedBranch);
+        writeRepoFile(
+            worktreePath,
+            cleanFixture.worktreeUntrackedFile,
+            cleanFixture.untrackedText,
+        );
+        const listing = ListCleanup(root, cleanOptions(cleanFixture.noAgeHours));
+        ApplyCleanup(root, listing);
+
+        assert.ok(!listsWorktree(listing, worktreePath));
+        assert.ok(existsSync(resolve(worktreePath, cleanFixture.worktreeUntrackedFile)));
     });
 });

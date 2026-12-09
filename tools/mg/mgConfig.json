@@ -245,7 +245,8 @@
     ],
     "gitStatusArgs": [
         "status",
-        "--porcelain"
+        "--porcelain",
+        "--untracked-files=all"
     ],
     "gitIsAncestorArgs": [
         "merge-base",

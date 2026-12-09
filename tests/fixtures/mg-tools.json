@@ -62,7 +62,8 @@
         "cleanWorktreeProtected": "a clean merged worktree on a long-lived branch is never listed",
         "startHereOrder": "once a start-here story is done, the next start-here story beats the critical path",
         "cleanAccentPath": "a scratch file with a non-ASCII name is listed by its real path and deleted",
-        "cleanDanglingLink": "a dangling scratch symlink is skipped and does not stop the listing"
+        "cleanDanglingLink": "a dangling scratch symlink is skipped and does not stop the listing",
+        "cleanWorktreeUntracked": "a worktree holding an untracked file is not listed, even when status hides untracked files"
     },
     "maintenanceSessions": [
         4,
@@ -234,7 +235,14 @@
         "protectedBranch": "review",
         "accentScratchFile": "tmp/café.txt",
         "danglingLink": "tmp/dangling",
-        "danglingTarget": "missing-target"
+        "danglingTarget": "missing-target",
+        "hideUntrackedArgs": [
+            "config",
+            "status.showUntrackedFiles",
+            "no"
+        ],
+        "untrackedBranch": "untracked-work",
+        "worktreeUntrackedFile": "important.txt"
     },
     "finishedStory": "MG-F0.7",
     "nextStartHereSlice": "MG-F0.6.1"
