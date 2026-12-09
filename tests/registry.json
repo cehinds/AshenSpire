@@ -11364,6 +11364,12 @@
         "a basic card the character already owns is not offered as a reward": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/enemies-section-and-card-text.test.mjs": {
+      "category": "combat",
+      "$note": "Abstract unit tests for the Game Rules Enemies editor model, active catalog builder, and",
+      "on": true,
+      "tests": {}
+    },
     "tests/enemy-action-pool.test.mjs": {
       "category": "combat",
       "$note": "Enemy action pool (owner decisions, 2026-10-12; SPEC §4.6a): each enemy move costs its own `sp`, else SP from",
@@ -16275,6 +16281,12 @@
         "${reset} reset clears both future-game preferences durably": true
       }
     },
+    "tests/new-run-reloads.test.mjs": {
+      "category": "run",
+      "$note": "A run started today loads back today: every class the profile offers saves, and its own",
+      "on": true,
+      "tests": {}
+    },
     "tests/no-page-reload.test.mjs": {
       "category": "features",
       "$note": "importing saves must not reload the page, and a",
@@ -19235,6 +19247,7 @@
         "the corpus holds one real save for every run schema from v1 to the current one": true,
         "the mid-run captures are mid-run: a later floor, a map graph, levels bought": true,
         "${label} (written at ${entry.ref}) loads and migrates to schema ${RUN_SCHEMA_VERSION}": true,
+        "a migrated save keeps its spent Stamina": true,
         "a save from a newer schema is refused, and the stored save is left untouched": true,
         "the slot picker flags a newer-build save, and its facts say why it will not open": true,
         "an old profile with the retired class-mastery keys loads, and its next save drops them": true

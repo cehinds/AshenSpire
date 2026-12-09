@@ -805,6 +805,17 @@ function resolveDerivedReceipt(run, registries, ctx) {
   return receipt;
 }
 
+// The new maximum less the absolute deficit the old pool carried; full when there was no old pool.
+function poolWithDeficit(newMax, oldMax, oldValue)
+{
+  if (!Number.isFinite(oldMax) || !Number.isFinite(oldValue))
+  {
+    return newMax;
+  }
+  const deficit = Math.max(0, oldMax - oldValue);
+  return Math.max(0, newMax - deficit);
+}
+
 /** Phase: write the derived maxima onto the run and carry (or reset) the current pools. */
 function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficitsAbsent, preserveDeficits) {
   const { effectiveAttributes, blightStaminaPenalty, classDef } = ctx;
@@ -819,6 +830,8 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
   const oldHp = run.hp;
   const oldManaMax = run.maxMana;
   const oldMana = run.mana;
+  const oldStaminaMax = run.maxStamina;
+  const oldStamina = run.stamina;
   run.derivedStatRuleSnapshot = structuredClone(receipt);
   // MAX-HP HOME 2 of 3 (the deriving one), and the SECOND writer at run
   // creation — it replaces the classDef+equipment value createRunState set two
@@ -868,7 +881,9 @@ function applyDerivedPools(run, receipt, ctx, hpEquipmentBonus, equipmentDeficit
     const legacyRatio = Math.max(0, Math.min(1, oldMana / oldManaMax));
     run.mana = Math.max(0, Math.min(run.maxMana, Math.round(legacyRatio * run.maxMana)));
   } else run.mana = run.maxMana;
-  run.stamina = run.maxStamina;
+  run.stamina = ctx.persistedPoolsStale && preserveDeficits
+    ? poolWithDeficit(run.maxStamina, oldStaminaMax, oldStamina)
+    : run.maxStamina;
   if (equipmentDeficitsAbsent) {
     run.equipmentPoolDeficits = {
       hp: Math.max(0, run.maxHp - run.hp),
