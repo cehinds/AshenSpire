@@ -14,6 +14,7 @@ import {
 import { FillPaneBody } from './panelsContent.js';
 import { OpenDockMenu } from './panelsDockMenu.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
+import { InWell } from './panelsModelWell.js';
 import { PanePin } from './panelsPins.js';
 import {
     AncestorsOf,
@@ -94,13 +95,13 @@ export function BindPaneTitle(title, id)
     });
 }
 
-// A pane in a tab group has a tab labelled with its title (panelsTabs.js groupTabSpec).
+// A pane in a tab group or the document well has a tab labelled with its title.
 function showsTitle(panels, id)
 {
-    const inTabGroup = GroupOf(panels, id) !== undefined;
+    const hasTab = GroupOf(panels, id) !== undefined || InWell(panels, id);
     return ShowsPaneTitle({
         title: TitleOf(panels, id),
-        tabLabel: inTabGroup
+        tabLabel: hasTab
             ? TitleOf(panels, id)
             : null,
     });
