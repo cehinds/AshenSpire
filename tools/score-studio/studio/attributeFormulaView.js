@@ -279,7 +279,7 @@ function chipHtml(statId, term, context)
                 className: CLS.remove,
                 variant: VIEW.buttonVariant,
                 label: viewText(TEXT_NAMES.removeGlyph),
-                title: viewText(TEXT_NAMES.removeTip),
+                title: viewText(TEXT_NAMES.removeTip, { label: termLabel(term.key, context) }),
                 data: {
                     ...target,
                     [DATA.action]: ACTIONS.remove,

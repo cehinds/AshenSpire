@@ -200,7 +200,7 @@
         "addGlyph": "+",
         "addTip": "Add a term",
         "removeGlyph": "×",
-        "removeTip": "Remove this term",
+        "removeTip": "Remove {label}",
         "opAttribute": "×",
         "opPerLevel": "/",
         "perLevelUnit": "Lvl",

@@ -1031,21 +1031,54 @@ body.studio-body .sys-formula-row input[type="number"]::-webkit-outer-spin-butto
 }
 
 body.studio-body .sys-formula-terms {
-    display: flex;
+    --sys-term-weight-width: 44px;
+    --sys-term-op-width: 12px;
+    --sys-term-unit-width: 32px;
+    --sys-term-remove-width: 16px;
+    --sys-term-gap: 3px;
+    --sys-term-chip-width: calc(
+        var(--sys-term-weight-width) + var(--sys-term-op-width) + var(--sys-term-unit-width)
+        + var(--sys-term-remove-width) + 3 * var(--sys-term-gap) + 2 * var(--sys-formula-pad, 4px)
+    );
+    display: grid;
     flex: 1 1 var(--sys-formula-terms-min);
-    flex-wrap: wrap;
+    grid-template-columns: repeat(auto-fill, var(--sys-term-chip-width));
     align-items: center;
     gap: 2px 6px;
     min-width: 0;
 }
 
 body.studio-body .sys-formula-chip {
-    display: inline-flex;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns:
+        var(--sys-term-weight-width) var(--sys-term-op-width)
+        var(--sys-term-unit-width) var(--sys-term-remove-width);
     align-items: center;
-    gap: 3px;
-    padding: 0 3px;
+    gap: var(--sys-term-gap);
+    width: var(--sys-term-chip-width);
+    height: var(--sys-formula-row-height, 24px);
+    padding: var(--sys-formula-pad, 4px);
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.05);
+}
+
+body.studio-body .sys-formula-chip input[type="number"] {
+    box-sizing: border-box;
+    width: var(--sys-term-weight-width);
+    min-width: 0;
+    max-width: none;
+    height: 100%;
+    padding: 0 2px;
+    field-sizing: fixed;
+    text-align: right;
+}
+
+body.studio-body .sys-formula-chip .sys-formula-op,
+body.studio-body .sys-formula-chip .sys-formula-unit {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 body.studio-body .sys-formula-btn {
@@ -1060,9 +1093,17 @@ body.studio-body .sys-formula-btn {
 }
 
 body.studio-body .sys-formula-remove {
-    padding: 0 3px;
+    width: var(--sys-term-remove-width);
+    height: 100%;
+    padding: 0;
     border-color: transparent;
     visibility: hidden;
+}
+
+@media (hover: none) {
+    body.studio-body .sys-formula-remove {
+        visibility: visible;
+    }
 }
 
 body.studio-body .sys-formula-chip:hover .sys-formula-remove,
@@ -1219,6 +1260,7 @@ body.studio-body .sys-calc-grid {
     --sys-stepper-item-min: 260px;
     --sys-stepper-slider-min: 60px;
     --sys-stepper-narrow: 320px;
+    --sys-calc-label-width: 96px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sys-stepper-item-min)), 1fr));
     gap: 2px 14px;
@@ -1227,11 +1269,22 @@ body.studio-body .sys-calc-grid {
 }
 
 body.studio-body .sys-calc-lead {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sys-stepper-item-min)), 1fr));
     grid-column: 1 / -1;
     align-items: center;
     gap: 2px 14px;
+}
+
+body.studio-body .sys-calc-grid .sys-stepper {
+    display: grid;
+    grid-template-columns: var(--sys-calc-label-width) auto 1fr auto auto;
+    column-gap: 3px;
+}
+
+body.studio-body .sys-calc-grid .sys-stepper > .sys-stepper-label {
+    min-width: 0;
+    margin-right: 0;
 }
 
 body.studio-body .sys-stepper {
