@@ -90,7 +90,10 @@
     "src/ui/screens/smithServices.js",
     "tests/deck-editor-in-place.test.mjs",
     "tests/tools-reachability.test.mjs",
-    "tests/helpers/testFixture.mjs"
+    "tests/helpers/testFixture.mjs",
+    "tools/mg-next.mjs",
+    "tools/mg/mgQueue.js",
+    "tests/mg-tools.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",

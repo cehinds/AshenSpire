@@ -1,0 +1,29 @@
+{
+    "tempPrefix": "mg-tools-",
+    "readyStory": "MG-F0.4",
+    "blockedStory": "MG-F0.5",
+    "previousSession": 3,
+    "doneCommit": "abc1234",
+    "doneEvidence": "baseline recorded",
+    "sampleQueue": {
+        "session": 2,
+        "slices": [
+            {
+                "id": "MG-X.1.1",
+                "story": "MG-X.1",
+                "status": "ready",
+                "commit": null,
+                "evidence": null,
+                "kind": "task"
+            }
+        ]
+    },
+    "name": {
+        "onePerTask": "seeding gives one slice per epic task in epic order",
+        "dependencies": "a story with no dependencies is ready and one with unmet ones is blocked",
+        "unblocks": "done slices are kept and their dependents become ready",
+        "pure": "seeding never mutates its inputs",
+        "roundTrip": "WriteQueue then ReadQueue returns the same queue in 4-space JSON",
+        "missing": "ReadQueue returns null when the queue file is missing"
+    }
+}
