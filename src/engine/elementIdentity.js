@@ -18,11 +18,16 @@ import { BandsActive, SetEnemyRow } from './bandRows.js';
 import * as Statuses from './statuses.js';
 import * as Actions from './actions.js';
 import { AttributeIdsOf } from '../model/attributeIds.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE } from '../model/attributeCatalog.js';
+
 
 export { ElementRulesOf, ElementOfHit, HitsAllTargets };
 
 /** An attacker's attribute: a combatant's own `attributes`, else the fight's player attributes. */
-export function ElementAttribute(ctx, entity, id) {
+export function ElementAttribute(ctx, entity, authoredId)
+{
+  // Authored rules may still name a retired id; it reads its migration heir.
+  const id = AttributeHeir(authoredId, ctx?.registries);
   if (!AttributeIdsOf(ctx).includes(id)) return 0;
   const own = entity?.attributes?.[id];
   const value = Number.isFinite(own) ? own : (entity === ctx?.player ? ctx?.attributes?.[id] : 0);
@@ -149,7 +154,7 @@ export function ApplyElementReceipt(ctx, source, target, receipt, carrier) {
     for (const id of ['necroticBuildup', 'shock']) if (cleanse > 0 && stacksOf(source, id) > 0) Statuses.removeStatus(ctx, source, id, { amount: cleanse, reason: 'consumed' });
   }
   if (element === 'frost' && target.alive) {
-    const stacks = rules.frost.chillBase + Math.floor(castingValue(ctx, source, 'frost', () => ElementAttribute(ctx, source, 'intelligence')) / rules.frost.chillIntPerExtra);
+    const stacks = rules.frost.chillBase + Math.floor(castingValue(ctx, source, 'frost', () => ElementAttribute(ctx, source, AttributeHeir(RETIRED_INTELLIGENCE, ctx?.registries))) / rules.frost.chillIntPerExtra);
     Statuses.applyStatus(ctx, target, 'chill', stacks, source);
   }
   // Force has no built-in push or pull (owner, 2026-11-18): Retreat is its own tag, a moveEngagement effect. A fight saved with the old Force keeps the push and the pull.

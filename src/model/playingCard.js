@@ -11,6 +11,7 @@ import { evadeStackGainPhrase, fixCoreEnabled } from './fixCoreMechanics.js';
 import { core2MultiHitRulesEnabled } from './core2ActionPolicy.js';
 import { SpellScalingValue, SpellTraditionsActive } from './spellTraditions.js';
 import { PoiseEnabled } from './simpleCombatFlags.js';
+import { PrimaryChannelAttribute } from './attributeCatalog.js';
 // src/model/playingCard.js — what a playing card IS, with no opinion about
 // how it looks.
 //
@@ -948,6 +949,16 @@ export function combatCardSummary(def, preview = null, registries = null, rules 
  */
 // `rules` is the run's snapshotted rules (run.gameProfile) for faces outside combat; it wins over the current registries' profile.
 /** The always-on attributes for a static face: `rules` is the run (deck + profile pin), a combat (its player's base live stats), or a preview's faceRules; none otherwise. */
+const PHYSICAL_ATTRIBUTE_CHANNEL = 'ar';
+const FINESSE_ATTRIBUTE_CHANNEL = 'dr';
+const MAGIC_ATTRIBUTE_CHANNEL = 'pr';
+
+function channelAttributeValue(attributes, channelId, registries)
+{
+    const attributeId = PrimaryChannelAttribute(channelId, registries);
+    return attributes?.[attributeId] || 0;
+}
+
 function faceAttributes(registries, rules)
 {
     if (rules?.faceAttributes)
@@ -1212,9 +1223,12 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     const finesseHit = !magicHit && finesseSource;
     const magicStat = attributes && (prepared ? prepared.traditions : SpellTraditionsActive(holder))
         ? SpellScalingValue(attributes, { ...def, combatProfile: faceProfile })
-        : Math.max(attributes?.intelligence || 0, attributes?.wisdom || 0);
+        : channelAttributeValue(attributes, MAGIC_ATTRIBUTE_CHANNEL, registries);
+    const hitChannel = finesseHit
+        ? FINESSE_ATTRIBUTE_CHANNEL
+        : PHYSICAL_ATTRIBUTE_CHANNEL;
     const damageStat = attributes
-        ? (magicHit ? magicStat : (attributes[finesseHit ? 'dexterity' : 'strength'] || 0))
+        ? (magicHit ? magicStat : channelAttributeValue(attributes, hitChannel, registries))
         : 0;
     // A finesse hit reads DEX but stays on the physical-damage channel (its weight), as profileDamageReceiptCore resolves it.
     // The View Deck design choice: the card's own stance bonus, as the hand shows it.
@@ -1233,7 +1247,8 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         : 0);
     const damageBonus = damageRating * ChannelWeight(faceEffects, damageChannel);
     const blockRating = attributes
-        ? (attributes.dexterity || 0) + ownStance.rating[FACE_OWN_STANCE.blockChannel]
+        ? channelAttributeValue(attributes, FINESSE_ATTRIBUTE_CHANNEL, registries)
+            + ownStance.rating[FACE_OWN_STANCE.blockChannel]
         : 0;
     const blockBonus = blockRating * ChannelWeight(faceEffects, FACE_OWN_STANCE.blockChannel);
     const blockMultiplier = faceEffects?.blockGainMultiplier;
@@ -1410,11 +1425,13 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
                 constant(effects[packetIndex].amount),
                 baseDamageMultiplier,
             );
-            const physicalStat = attributes?.[
+            const physicalStat = channelAttributeValue(
+                attributes,
                 finesseSource
-                    ? 'dexterity'
-                    : 'strength'
-            ] || 0;
+                    ? FINESSE_ATTRIBUTE_CHANNEL
+                    : PHYSICAL_ATTRIBUTE_CHANNEL,
+                registries,
+            );
             const physicalChannel = FACE_OWN_STANCE.physicalChannel;
             const magicChannel = FACE_OWN_STANCE.magicChannel;
             const physicalRating = physicalStat + ownStance.rating[physicalChannel];

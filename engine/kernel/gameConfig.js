@@ -222,12 +222,11 @@ const verifyNames = (rows, base) => { for (const row of rows || []) if (row.name
 // else the sum of its tags' weights scaled by tag priority (gear-type tags such as
 // `greatsword` lead), else kind, then slot, then global. Largest remainder, deterministic.
 const GEAR_RATINGS = ['ar', 'dr', 'poise', 'hp', 'mp', 'sp', 'ward', 'evasion', 'precision'];
-const FALLBACK_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+// Settings are always merged over the gear module's defaults, which list the live attributes.
 function gearAttributesFor(settings) {
   const fromPointValues = Object.keys(settings?.pointValues || {}).filter(k => !GEAR_RATINGS.includes(k));
   const fromGlobal = Object.keys(settings?.weights?.global?.bonus || {}).filter(k => !GEAR_RATINGS.includes(k));
-  const combined = [...new Set([...fromPointValues, ...fromGlobal])];
-  return combined.length ? combined : FALLBACK_ATTRIBUTES;
+  return [...new Set([...fromPointValues, ...fromGlobal])];
 }
 function gearKeysFor(settings) {
   return [...GEAR_RATINGS, ...gearAttributesFor(settings)];
