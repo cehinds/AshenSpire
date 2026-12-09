@@ -1,6 +1,7 @@
 // src/model/attributeCatalog.js — single dynamic reader for authored attribute definitions and channel bindings.
 import { attributes as generatedAttributes } from '../content/generated/attributes.js';
 import { derivedStatRules as generatedDerivedStatRules } from '../content/generated/derivedStatRules.js';
+import { attributeRules as generatedAttributeRules } from '../content/generated/attributeRules.js';
 
 const LEGACY_ATTRIBUTE_IDS = Object.freeze([
     'strength',
@@ -51,6 +52,26 @@ export function KnownAttributeIds(source = null)
         ...ActiveAttributeIds(source),
         ...LEGACY_ATTRIBUTE_IDS,
     ])];
+}
+
+function attributeMigrations(source)
+{
+    const rules = source?.attributeRules || generatedAttributeRules;
+    return Array.isArray(rules?.migrations)
+        ? rules.migrations
+        : [];
+}
+
+/** The live attribute an id stands for: itself when active, else the heir its authored migration names. */
+export function AttributeHeir(id, source = null)
+{
+    if (ActiveAttributeIds(source).includes(id))
+    {
+        return id;
+    }
+    const migration = attributeMigrations(source)
+        .find(entry => Array.isArray(entry?.from) && entry.from.includes(id));
+    return migration?.to ?? null;
 }
 
 /** Look up one attribute definition by id. */

@@ -2443,6 +2443,15 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-heir.test.mjs": {
+      "category": "general",
+      "$note": "A retired attribute id resolves to the heir its authored migration names; a live id to itself.",
+      "on": true,
+      "tests": {
+        "every retired attribute id resolves to its authored heir": true,
+        "a live attribute id resolves to itself": true
+      }
+    },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
       "$note": "",
