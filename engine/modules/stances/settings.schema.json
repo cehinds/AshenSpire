@@ -474,9 +474,9 @@
             },
             "bonusStatus": {
               "type": "object",
+              "description": "Status per winner>loser pair. An empty status clears one the base bundle names.",
               "additionalProperties": {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               }
             },
             "penaltyType": {
@@ -499,9 +499,9 @@
             },
             "penaltyStatus": {
               "type": "object",
+              "description": "Status per winner>loser pair. An empty status clears one the base bundle names.",
               "additionalProperties": {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               }
             }
           },
