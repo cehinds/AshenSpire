@@ -32,6 +32,12 @@ function joinLabel(...parts)
     return parts.join(LEFTOVERS.labelSeparator);
 }
 
+function mapIdList(ids, lookup, helpers)
+{
+    const mapped = ids.map(id => helpers.mapAttributeId(id, lookup) ?? id);
+    return [...new Set(mapped)];
+}
+
 function migrateActionCostRows(table, lookup, helpers)
 {
     const { rowKey, shiftKey } = LEFTOVERS.actionCosts;
@@ -201,6 +207,87 @@ function migrateAbbreviations(config, lookup, helpers)
     }
     config[key] = after;
     return [buildEntry(TOKENS.abbreviationsLabel, before, after)];
+}
+
+function migrateStatOptionRow(row, label, lookup, helpers)
+{
+    const { listKeys, byCategoryKey } = LEFTOVERS.itemProperties;
+    const entries = [];
+    const remap = (holder, key) =>
+    {
+        const before = holder[key];
+        const after = mapIdList(before, lookup, helpers);
+        if (!sameJson(before, after))
+        {
+            holder[key] = after;
+            entries.push(buildEntry(joinLabel(label, key), before, after));
+        }
+    };
+    for (const key of listKeys.filter(listKey => Array.isArray(row[listKey])))
+    {
+        remap(row, key);
+    }
+    const byCategory = row[byCategoryKey];
+    for (const key of helpers.isPlainObject(byCategory) ? Object.keys(byCategory) : [])
+    {
+        remap(byCategory, key);
+    }
+    return entries;
+}
+
+/** Remaps the attribute id lists inside itemProperties statOptions rows; returns entries. */
+export function MigrateItemStatOptions(data, lookup, helpers)
+{
+    const entries = [];
+    for (const groupKey of LEFTOVERS.itemProperties.groupKeys)
+    {
+        for (const [groupName, rows] of Object.entries(data[groupKey] || {}))
+        {
+            for (const row of Array.isArray(rows) ? rows : [])
+            {
+                const label = joinLabel(groupKey, groupName, row.id);
+                entries.push(...migrateStatOptionRow(row, label, lookup, helpers));
+            }
+        }
+    }
+    return entries;
+}
+
+function migrateElementField(element, field, lookup, helpers)
+{
+    const { stringSuffix, listSuffix } = LEFTOVERS.fixElements;
+    const value = element[field];
+    if (field.endsWith(listSuffix) && Array.isArray(value))
+    {
+        return mapIdList(value, lookup, helpers);
+    }
+    const isAttributeId = field.endsWith(stringSuffix) && typeof value === LEFTOVERS.stringType;
+    return isAttributeId
+        ? helpers.mapAttributeId(value, lookup) ?? value
+        : value;
+}
+
+/** Remaps the attribute fields of fixCoreMechanics elements; returns entries. */
+export function MigrateElementAttributes(fix, lookup, helpers)
+{
+    const entries = [];
+    const elements = helpers.isPlainObject(fix[LEFTOVERS.fixElements.elementsKey])
+        ? fix[LEFTOVERS.fixElements.elementsKey]
+        : {};
+    for (const [elementId, element] of Object.entries(elements))
+    {
+        for (const field of Object.keys(element))
+        {
+            const before = element[field];
+            const after = migrateElementField(element, field, lookup, helpers);
+            if (!sameJson(before, after))
+            {
+                element[field] = after;
+                entries.push(buildEntry(joinLabel(elementId, field), before, after));
+            }
+        }
+    }
+    return entries;
 }
 
 const FILE_JOBS = Object.freeze([

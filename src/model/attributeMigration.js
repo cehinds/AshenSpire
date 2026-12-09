@@ -4,7 +4,11 @@
 
 import { attributeMigrationConfig } from '../content/generated/attributeMigrationConfig.js';
 import { EvaluatePolicyAggregate } from './formulaEngine.js';
-import { MigrateLeftoverFiles } from './attributeMigrationLeftovers.js';
+import {
+    MigrateElementAttributes,
+    MigrateItemStatOptions,
+    MigrateLeftoverFiles,
+} from './attributeMigrationLeftovers.js';
 import {
     GetFolderGroup,
     GetPathGroup,
@@ -1032,11 +1036,18 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 ...new Set(before.map(id => mapAttributeId(id, lookup)).filter(Boolean)),
             ];
             fix.ratings.prAttributes = mapped;
-            entries.push({
-                label: TOKENS.ratingsPrLabel,
-                before: JSON.stringify(before),
-                after: JSON.stringify(mapped),
-            });
+            if (JSON.stringify(before) !== JSON.stringify(mapped))
+            {
+                entries.push({
+                    label: TOKENS.ratingsPrLabel,
+                    before: JSON.stringify(before),
+                    after: JSON.stringify(mapped),
+                });
+            }
+        }
+        entries.push(...MigrateElementAttributes(fix, lookup, LEFTOVER_HELPERS));
+        if (entries.length > MIG_NUMS.zero)
+        {
             recordChange(MIG_PATHS.fixCoreMechanics, stableJson(fix), entries);
         }
     }
@@ -1312,6 +1323,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
         };
         walkProps(data, TOKENS.itemPropertiesRoot);
+        entries.push(...MigrateItemStatOptions(data, lookup, LEFTOVER_HELPERS));
         if (entries.length > MIG_NUMS.zero)
         {
             recordChange(MIG_PATHS.itemProperties, stableJson(data), entries);
