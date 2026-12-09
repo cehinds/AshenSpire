@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-12-09
 
 - **Score Studio's Attributes tab is denser and easier to edit** ([#3433](https://github.com/cehinds/AshenSpire/pull/3433), `0.7.5.700`). Attributes show their order and open an editor on the pencil, formulas sit in resizable columns, and the calculator uses one-line steppers. Every section can switch to its JSON, and rows drag to reorder.
+- **Recorded test runs check where each run ends** ([#3432](https://github.com/cehinds/AshenSpire/pull/3432), `0.7.5.700`). The replay test now checks each run's cinders, deck, relics, gear and random draws as well as its fight stats. Nothing in the game changes.
 - **A tool strips personal text from exported saves** ([#3430](https://github.com/cehinds/AshenSpire/pull/3430), `0.7.5.700`). Exported saves can now join the test corpus with names, notes and times removed, and still load. Nothing in the game changes.
 - **Edit wording and rules from where Score Studio uses them** ([#3420](https://github.com/cehinds/AshenSpire/pull/3420), `0.7.5.698`). Game words in a card's text link to their wording, which you can edit in place, and pickers offer Edit this rule. Nothing in the game changes.
 - **The attribute point preview test checks the four new stats** ([#3423](https://github.com/cehinds/AshenSpire/pull/3423), `0.7.5.696`). It reads Might, Agility, Constitution and Mind gains from the live rules. Nothing in the game changes.

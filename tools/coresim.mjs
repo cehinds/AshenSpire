@@ -73,9 +73,15 @@ const isRefusal = (e) => !!(e && e.playRefusal) || ENGINE_REFUSALS.some((re) => 
 const isBasic = (cardId) => /(^|\.)(strike|defend)$/.test(String(cardId));
 
 // ---- the profile -----------------------------------------------------------------------------------------------
-export function loadProfile() {
+/**
+ * Loads the default game profile and its registries.
+ * @param {object} [options] Optional adjustContent(content), returning the content to register.
+ * @returns {object} The profile and registries.
+ */
+export function loadProfile({ adjustContent = (content) => content } = {})
+{
   const profile = Profile.resolveGameProfile('default');
-  const content = Profile.applyGameProfileToContent(contentBundle, profile);
+  const content = adjustContent(Profile.applyGameProfileToContent(contentBundle, profile));
   const registries = Profile.bindGameProfileRegistries(createRegistries(content), profile);
   return { profile, registries };
 }
@@ -379,8 +385,32 @@ function choose(options, run) {
   return find('event') || find('treasure') || find('shop') || find('boss') || options[0];
 }
 
-/** Simulate one run. Returns a plain record; never throws for game losses. */
-export function simulateRun(ctx, classId, seed, policy, { acts = 1 } = {}) {
+/**
+ * Pairs a run's stats record with the final run state and RNG draw counters it ended on.
+ * @param {object} record The stats record.
+ * @param {object} run The run state at the end.
+ * @param {object} rng The run's RNG.
+ * @returns {object} The record, run and RNG counters.
+ */
+function finishedRun(record, run, rng)
+{
+    return {
+        record,
+        run,
+        rngCounters: rng.getCounters(),
+    };
+}
+
+/**
+ * Simulates one run and keeps its final state as well as its stats record.
+ * @param {object} ctx The profile context from loadProfile.
+ * @param {string} classId The class id.
+ * @param {number} seed The run seed.
+ * @param {string} policy The bot policy.
+ * @param {object} [options] The run options: acts.
+ * @returns {object} The stats record, the final run state and the RNG counters.
+ */
+export function SimulateRunWithState(ctx, classId, seed, policy, { acts = 1 } = {}) {
   const { registries } = ctx;
   const run = createRunState({ registries, classId, seed, profileMeta: PROFILE_META });
   run.stats = { fightsWon: 0, damageDealt: 0, damageTaken: 0 };
@@ -430,7 +460,7 @@ export function simulateRun(ctx, classId, seed, policy, { acts = 1 } = {}) {
         if (out.result !== 'victory') {
           rec.death = { kind: eff, floor: node.floor, encounterId: encId, act, stalemate: out.stalemate };
           trace('fight', node.id, hpIn, out.healed, { result: 'defeat' });
-          return rec;
+          return finishedRun(rec, run, rng);
         }
         const preRecovery = run.hp;
         settleVictory(ctx, run, rng, out.combat, out.enc, stats);
@@ -455,7 +485,13 @@ export function simulateRun(ctx, classId, seed, policy, { acts = 1 } = {}) {
     }
   }
   rec.win = true;
-  return rec;
+  return finishedRun(rec, run, rng);
+}
+
+/** Simulate one run. Returns a plain record; never throws for game losses. */
+export function simulateRun(ctx, classId, seed, policy, options = {})
+{
+    return SimulateRunWithState(ctx, classId, seed, policy, options).record;
 }
 
 // ---- the report ------------------------------------------------------------------------------------------------
