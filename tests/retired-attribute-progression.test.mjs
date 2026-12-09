@@ -9,6 +9,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { rollAbilityOffer } from '../src/model/abilityOffers.js';
 import { createRng } from '../src/engine/rng.js';
+import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
 
 const RETIRED_IDS = attributeRules.migrations.flatMap(migration => migration.from);
 const MARTIAL_SOURCE = attributeRules.migrations[0].from[0];
@@ -61,4 +62,11 @@ test('the ability offer snapshot reads the heir of intelligence', () =>
     offerId: 'retired-attribute',
   });
   assert.equal(offer.intelligenceSnapshot, SNAPSHOT_VALUE);
+});
+
+test('hidden intent chance falls with the heir of wisdom and intelligence', () =>
+{
+  const mind = AttributeHeir(WISDOM);
+  const base = hiddenIntentChance({});
+  assert.ok(hiddenIntentChance({ [mind]: 1 }) < base);
 });
