@@ -2,7 +2,11 @@
 import config from './turnedOffWeights.json' with { type: 'json' };
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { OpenPaneAtHome } from './workspace/panels/panelsOpenPane.js';
 import {
@@ -29,12 +33,12 @@ export function RenderTurnedOffWeights(container, groups)
     {
         return;
     }
-    const line = document.createElement(config.tags.notice);
+    const line = document.createElement(DomTag.Paragraph);
     line.className = config.classes.notice;
     const joined = names.join(StudioText(config.text.nameSeparator));
     line.append(StudioText(config.text.line, { names: joined }), config.separator);
-    const link = document.createElement(config.tags.link);
-    link.type = config.buttonType;
+    const link = document.createElement(DomTag.Button);
+    link.type = InputType.button;
     link.className = config.classes.link;
     link.textContent = StudioText(config.text.link);
     link.addEventListener(DomEvent.Click, openCostRules);

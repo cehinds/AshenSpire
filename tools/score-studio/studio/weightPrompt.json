@@ -8,20 +8,6 @@
     "button": "s-btn",
     "primary": "s-btn s-btn-primary"
   },
-  "elements": {
-    "dialog": "dialog",
-    "form": "form",
-    "heading": "h3",
-    "note": "p",
-    "label": "label",
-    "select": "select",
-    "option": "option",
-    "input": "input",
-    "actions": "div",
-    "button": "button"
-  },
   "formMethod": "dialog",
-  "inputType": "text",
-  "buttonType": "button",
   "confirmValue": "confirm"
 }
