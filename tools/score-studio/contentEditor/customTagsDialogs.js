@@ -7,16 +7,17 @@ import { TagChoices } from '../studio/workspace/inspector/triggerTagChoices.js';
 import {
     TriggerRowNodes,
     TriggersAddLink,
+    TriggersTemplatesButton,
 } from '../studio/workspace/inspector/triggersEditor.js';
 import {
     CombatEffectsEditor,
     RelatedTagsEditor,
 } from './stanceEntryEditors.js';
+import { CollapsibleBlock } from './collapsibleBlock.js';
 import { Button, El } from './dom.js';
 import {
     DomTag,
     DomEvent,
-    InputType,
 } from '../studio/kit/dom.js';
 
 const NON_ALNUM = /[^a-zA-Z0-9]+/g;
@@ -171,35 +172,16 @@ export class CustomTagsDialogs
             ? this.text.newTitle
             : FillTemplate(this.text.editTitle, { name: entry.name || entry.id });
         const headerFields = [
-            El(DomTag.Heading3, { text: title }),
-            this.Field(this.text.activeLabel, controls.activeBox, this.text.activeHint),
-        ];
-        if (controls.prefixSelect)
-        {
-            headerFields.push(this.Field(this.text.prefixLabel, controls.prefixSelect));
-        }
-        headerFields.push(
+            this.TitleRow(title, controls),
+            this.PairRow(controls),
             this.Field(this.text.nameLabel, controls.nameInput),
             this.Field(this.text.idLabel, controls.idInput),
             this.Field(this.text.blurbLabel, controls.blurbInput),
-            this.Field(this.text.iconLabel, controls.iconSelect),
-            RelatedTagsEditor({
-                draft,
-                label: this.text.membersTitle,
-                text: this.text,
-                classes: this.classes,
-                editor: this.editor,
-            }),
-            CombatEffectsEditor({
-                draft,
-                label: this.text.effectsTitle,
-                text: this.text,
-                classes: this.classes,
-                editor: this.editor,
-            }),
-            this.TriggersEditor(draft),
+            this.MembersBlock(draft),
+            this.EffectsBlock(draft),
+            this.TriggersBlock(draft),
             problem,
-        );
+        ];
         const dialog = this.Open(headerFields);
         const onConfirm = () => this.SaveEditedTag({
             dialog,
@@ -305,14 +287,7 @@ export class CustomTagsDialogs
     HeaderControls(draft, { isNew, isBuiltIn })
     {
         let idTouched = !isNew;
-        const activeBox = El(DomTag.Input, {
-            className: this.classes.check,
-            attributes: {
-                type: InputType.checkbox,
-                'data-ct-field': 'enabled',
-            },
-        });
-        activeBox.checked = draft.enabled !== false;
+        const activeBox = this.ActiveSwitch(draft.enabled !== false);
         const prefixSelect = isNew
             ? this.PrefixSelect()
             : null;
@@ -401,38 +376,172 @@ export class CustomTagsDialogs
         return null;
     }
 
-    // The same WHEN/IF/LIMIT/THEN Triggers editor a card's Triggers section draws.
-    TriggersEditor(draft)
+    // The row badge as a switch: red INACTIVE when off, green ACTIVE when on.
+    ActiveSwitch(isActive)
     {
-        const host = El(DomTag.Div, { className: this.classes.triggersList });
-        const render = () =>
+        const button = El(DomTag.Button, {
+            attributes: {
+                type: 'button',
+                role: 'switch',
+                'data-ct-field': 'enabled',
+            },
+            title: `${this.text.activeLabel}. ${this.text.activeHint}`,
+        });
+        const show = (checked) =>
         {
-            const binding = {
-                record: draft,
-                edit: (change) =>
-                {
-                    change(draft);
-                    render();
-                },
-                announce: () => undefined,
-                tagChoices: TagChoices,
-            };
-            host.replaceChildren(TriggersAddLink(binding), ...TriggerRowNodes(binding));
+            button.checked = checked;
+            button.setAttribute('aria-checked', String(checked));
+            button.className = checked
+                ? this.classes.switchOn
+                : this.classes.switchOff;
+            button.textContent = checked
+                ? this.text.badgeActive
+                : this.text.badgeInactive;
         };
-        render();
+        button.addEventListener(DomEvent.Click, () => show(!button.checked));
+        show(isActive);
+        return button;
+    }
+
+    // The title on the left, the Active switch on the right of the same line.
+    TitleRow(title, controls)
+    {
         return El(
             DomTag.Div,
-            {},
+            { className: this.classes.dialogHead },
             [
-                El(
-                    DomTag.Heading4,
-                    {
-                        className: this.classes.sectionTitle,
-                        text: this.text.triggersTitle,
-                    },
-                ),
-                host,
+                El(DomTag.Heading3, { text: title }),
+                controls.activeBox,
             ],
         );
+    }
+
+    PairField(label, control)
+    {
+        return El(
+            DomTag.Label,
+            {
+                className: this.classes.pairField,
+                title: label,
+            },
+            [
+                El(DomTag.Span, {
+                    className: this.classes.pairCaption,
+                    text: label,
+                }),
+                control,
+            ],
+        );
+    }
+
+    // Category prefix and Icon side by side; an existing tag has no prefix to pick.
+    PairRow(controls)
+    {
+        const fields = [
+            controls.prefixSelect && this.PairField(this.text.prefixLabel, controls.prefixSelect),
+            this.PairField(this.text.iconLabel, controls.iconSelect),
+        ];
+        return El(
+            DomTag.Div,
+            { className: this.classes.pairRow },
+            fields.filter(Boolean),
+        );
+    }
+
+    Block({
+        title,
+        tooltip,
+        getCount,
+        parts,
+    })
+    {
+        return CollapsibleBlock({
+            title,
+            tooltip,
+            getCount,
+            actions: parts.actions,
+            body: parts.body,
+            settings: this.settings.block,
+        });
+    }
+
+    // The editors leave out their own empty-state lines; the header count says it.
+    BareText()
+    {
+        return {
+            ...this.text,
+            relatedTagsEmpty: '',
+            effectsEmpty: '',
+        };
+    }
+
+    MembersBlock(draft)
+    {
+        const parts = RelatedTagsEditor({
+            draft,
+            label: this.text.membersTitle,
+            text: this.BareText(),
+            classes: this.classes,
+            editor: this.editor,
+            bare: true,
+        });
+        return this.Block({
+            title: this.text.membersTitle,
+            tooltip: this.text.membersTip,
+            getCount: () => draft.relatedTags.length,
+            parts,
+        });
+    }
+
+    EffectsBlock(draft)
+    {
+        const parts = CombatEffectsEditor({
+            draft,
+            label: this.text.effectsTitle,
+            text: this.BareText(),
+            classes: this.classes,
+            editor: this.editor,
+            bare: true,
+        });
+        return this.Block({
+            title: this.text.effectsTitle,
+            tooltip: this.text.effectsTip,
+            getCount: () => draft.effects.length,
+            parts,
+        });
+    }
+
+    // The same WHEN/IF/LIMIT/THEN Triggers editor a card's Triggers section draws; its Add and
+    // Templates buttons sit in the block header.
+    TriggersBlock(draft)
+    {
+        const host = El(DomTag.Div, { className: this.classes.triggersList });
+        const binding = {
+            record: draft,
+            edit: (change) =>
+            {
+                change(draft);
+                render();
+            },
+            announce: () => undefined,
+            tagChoices: TagChoices,
+        };
+        const render = () =>
+        {
+            host.replaceChildren(...TriggerRowNodes(binding, { footer: false }));
+        };
+        render();
+        return this.Block({
+            title: this.text.triggersTitle,
+            tooltip: this.text.triggersTip,
+            getCount: () => (draft.triggers ?? []).length,
+            parts: {
+                actions: [
+                    TriggersAddLink(binding),
+                    TriggersTemplatesButton(binding),
+                ],
+                body: [host],
+            },
+        });
     }
 }

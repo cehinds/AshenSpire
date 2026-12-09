@@ -126,6 +126,11 @@ export function BonusRowPicker({
 function renderTagChips(chipsHost, draft, text, classes, editor)
 {
     const tags = draft.relatedTags || [];
+    if (!tags.length && !text.relatedTagsEmpty)
+    {
+        chipsHost.replaceChildren();
+        return;
+    }
     if (!tags.length)
     {
         chipsHost.replaceChildren(El(DomTag.Span, {
@@ -155,6 +160,7 @@ export function RelatedTagsEditor({
     text,
     classes,
     editor,
+    bare = false,
 })
 {
     draft.relatedTags = Array.isArray(draft.relatedTags)
@@ -171,7 +177,10 @@ export function RelatedTagsEditor({
         draft.relatedTags.push(clean);
         renderTagChips(chipsHost, draft, text, classes, editor);
     };
-    const pickButton = Button(text.addTagLabel, classes.button, null, text.addTagTip);
+    const pickLabel = bare
+        ? text.addShort
+        : text.addTagLabel;
+    const pickButton = Button(pickLabel, classes.button, null, text.addTagTip);
     pickButton.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -201,6 +210,24 @@ export function RelatedTagsEditor({
         customInput.value = '';
     });
     renderTagChips(chipsHost, draft, text, classes, editor);
+    if (bare)
+    {
+        const typed = Button(text.addTypedGlyph, classes.button, () =>
+        {
+            addTag(customInput.value);
+            customInput.value = '';
+        }, text.addTypedTip);
+        return {
+            actions: [pickButton],
+            body: [
+                chipsHost,
+                El(DomTag.Div, { className: classes.addRow }, [
+                    customInput,
+                    typed,
+                ]),
+            ],
+        };
+    }
     return El(DomTag.Div, {}, [
         El(DomTag.Heading4, { className: classes.sectionTitle, text: label }),
         chipsHost,
@@ -356,6 +383,11 @@ function structuredEffectRow(draft, effect, index, text, classes, editor, redraw
 function renderEffectsList(listHost, draft, text, classes, editor)
 {
     const effects = draft.effects || [];
+    if (!effects.length && !text.effectsEmpty)
+    {
+        listHost.replaceChildren();
+        return;
+    }
     if (!effects.length)
     {
         listHost.replaceChildren(El(DomTag.Span, {
@@ -377,13 +409,17 @@ export function CombatEffectsEditor({
     text,
     classes,
     editor,
+    bare = false,
 })
 {
     draft.effects = Array.isArray(draft.effects)
         ? draft.effects
         : [];
     const listHost = El(DomTag.Div, { className: classes.effectsList });
-    const addButton = Button(text.addEffectLabel, classes.button, null, text.addEffectTip);
+    const addLabel = bare
+        ? text.addShort
+        : text.addEffectLabel;
+    const addButton = Button(addLabel, classes.button, null, text.addEffectTip);
     addButton.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -404,6 +440,13 @@ export function CombatEffectsEditor({
         );
     });
     renderEffectsList(listHost, draft, text, classes, editor);
+    if (bare)
+    {
+        return {
+            actions: [addButton],
+            body: [listHost],
+        };
+    }
     return El(DomTag.Div, {}, [
         El(DomTag.Heading4, { className: classes.sectionTitle, text: label }),
         listHost,

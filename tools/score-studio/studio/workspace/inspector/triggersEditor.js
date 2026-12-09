@@ -1360,16 +1360,34 @@ export function TriggersAddLink(binding)
     );
 }
 
-/** Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. */
-export function TriggerRowNodes(binding)
+/** The Templates picker button, for a header that holds Add and Templates itself. */
+export function TriggersTemplatesButton(binding)
+{
+    const button = ValueButton(
+        triggerWords(wordIds.templatesLabel),
+        triggerWords(wordIds.templatesTip),
+        (anchor) => openTemplatesPicker(anchor, binding),
+        true,
+    );
+    button.classList.add(triggerClasses.ctl, triggerClasses.templatesBtn);
+    return button;
+}
+
+/**
+ * Structured WHEN / IF / LIMIT / THEN trigger blocks for the bound record. `footer: false`
+ * leaves out the empty line and the Add / Templates bar, for a header that holds them.
+ */
+export function TriggerRowNodes(binding, { footer = true } = {})
 {
     const list = TriggerRows(binding.record);
     if (!list.length)
     {
-        return [
-            MutedLine(triggerWords(wordIds.none)),
-            footerAddBar(binding),
-        ];
+        return footer
+            ? [
+                MutedLine(triggerWords(wordIds.none)),
+                footerAddBar(binding),
+            ]
+            : [];
     }
     const notice = customTextSyncNotice(binding);
     const nodes = list.map((row) => triggerBlock(binding, row, list.length));
@@ -1377,6 +1395,9 @@ export function TriggerRowNodes(binding)
     {
         nodes.push(notice);
     }
-    nodes.push(footerAddBar(binding));
+    if (footer)
+    {
+        nodes.push(footerAddBar(binding));
+    }
     return nodes;
 }
