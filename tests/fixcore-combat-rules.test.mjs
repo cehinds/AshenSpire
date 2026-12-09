@@ -12,6 +12,7 @@ import { stanceStaminaCost, stanceManaCost, stanceEffectiveness } from '../src/m
 import { attackHitPreview, resolveAttackHit, effectiveEvasion, evadeStackGain, precisionStatMix, precisionEntryGrant } from '../src/engine/stanceHit.js';
 import { rollKnowledgeRead } from '../src/model/enemyIntentKnowledge.js';
 import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
+import { AttributeHeir, AttributeShortLabel } from '../src/model/attributeCatalog.js';
 import { legacyRules } from './legacyHitRules.mjs';
 import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 
@@ -142,16 +143,17 @@ test('an enemy without a level profile counts as level 0 in the Precision mix; o
  withProfile(undefined);assert.equal(precisionStatMix(ctx,enemy),1); // floor(.5 x 2 + 0), no level
  withProfile({min:1,max:4});assert.equal(precisionStatMix(ctx,enemy),2); // plus its level 1
 });
-test('Perception DC is 5 + target INT + target WIS + bonuses; level is ignored; observer rolls d20 + own WIS (D8)',()=>{
- const {ctx}=setup();const target={level:9,attributes:{intelligence:2,wisdom:3}},observer={attributes:{wisdom:2}};
- // DC 5 + INT 2 + WIS 3 = 10; the target's level adds nothing. Roll 7 + WIS 2 = 9 fails.
+test('Perception DC is 5 + target Mind + bonuses; level is ignored; observer rolls d20 + own Mind (D8)',()=>{
+ const {ctx}=setup();const mind=AttributeHeir('wisdom'),label=AttributeShortLabel(mind);
+ const target={level:9,attributes:{[mind]:5}},observer={attributes:{[mind]:2}};
+ // DC 5 + target Mind 5 = 10; the target's level adds nothing. Roll 7 + Mind 2 = 9 fails.
  const failed=rollKnowledgeRead({float:()=>.3},enemyKnowledge,observer,'Attack',{ctx,target});
  // #2434: the read also carries dcParts for the roll log; the D8 numbers are what this pins.
- assert.deepEqual(failed.perception,{roll:7,wisdom:2,dc:10,total:9,passed:false,dcParts:[{label:'base',value:5},{label:'INT',value:2},{label:'WIS',value:3}]});
+ assert.deepEqual(failed.perception,{roll:7,wisdom:2,dc:10,total:9,passed:false,dcParts:[{label:'base',value:5},{label,value:5}]});
  assert.equal(failed.visibility,'unknown');
  // Roll 8 + WIS 2 = 10 meets the DC.
  const passed=rollKnowledgeRead({float:()=>.35},enemyKnowledge,observer,'Attack',{ctx,target});
- assert.deepEqual(passed.perception,{roll:8,wisdom:2,dc:10,total:10,passed:true,dcParts:[{label:'base',value:5},{label:'INT',value:2},{label:'WIS',value:3}]});
+ assert.deepEqual(passed.perception,{roll:8,wisdom:2,dc:10,total:10,passed:true,dcParts:[{label:'base',value:5},{label,value:5}]});
  assert.equal(passed.visibility,'exact');
  // Configured bonuses sum into the DC.
  const bonus={...ctx,fixCoreRules:{...ctx.fixCoreRules,perception:{baseDC:5,bonuses:[2,-1]}}};

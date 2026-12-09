@@ -9,6 +9,8 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { rollAbilityOffer } from '../src/model/abilityOffers.js';
 import { createRng } from '../src/engine/rng.js';
+import { identificationChance } from '../src/model/enemyIntentKnowledge.js';
+import { snapshotEnemyKnowledgeRules } from '../src/model/enemyKnowledgeRules.js';
 import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
 
 const RETIRED_IDS = attributeRules.migrations.flatMap(migration => migration.from);
@@ -69,4 +71,11 @@ test('hidden intent chance falls with the heir of wisdom and intelligence', () =
   const mind = AttributeHeir(WISDOM);
   const base = hiddenIntentChance({});
   assert.ok(hiddenIntentChance({ [mind]: 1 }) < base);
+});
+
+test('identification chance rises with the heir of wisdom and intelligence', () =>
+{
+  const rules = snapshotEnemyKnowledgeRules();
+  const mind = AttributeHeir(WISDOM);
+  assert.ok(identificationChance(rules, { [mind]: 3 }) > identificationChance(rules, {}));
 });
