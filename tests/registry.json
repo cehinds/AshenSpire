@@ -6877,7 +6877,7 @@
       "$note": "",
       "on": true,
       "tests": {
-        "intent concealment starts at 70% and Wisdom reduces it twice as much as Intelligence": true,
+        "intent concealment starts at 70% and the Mind heir carries both old reductions": true,
         "hidden intent exposes stance and omits every exact move field": true,
         "all physical techniques have distinct readable stances": true
       }
@@ -12908,7 +12908,7 @@
         "Precision entry grants exactly 1 stack; DEX 2, level 1 gives mix 2 and Precision 1 + 2 + 1 = 4 (owner, 2026-10-31)": true,
         "a card-scoped precisionWeights override changes the stat mix, grant and Precision": true,
         "an enemy without a level profile counts as level 0 in the Precision mix; one with a profile uses its level": true,
-        "Perception DC is 5 + target INT + target WIS + bonuses; level is ignored; observer rolls d20 + own WIS (D8)": true
+        "Perception DC is 5 + target Mind + bonuses; level is ignored; observer rolls d20 + own Mind (D8)": true
       }
     },
     "tests/fixcore-compact-evade-text.test.mjs": {
@@ -18264,6 +18264,23 @@
         "HTTP 429 backs off (honouring Retry-After) for more tries than other transient errors, then fails": true,
         "an existing output is preserved, never overwritten by a restore": true,
         "Pages uses verified reuse before rebuilding and only exit 3 continues to the strict schema-2 fetch": true
+      }
+    },
+    "tests/retired-attribute-progression.test.mjs": {
+      "category": "legacy",
+      "$note": "Progression code reads a character's attributes by role from config, never by a retired id.",
+      "on": true,
+      "tests": {
+        "retired ids are really gone from the active attribute list": true,
+        "ashen blight milestones add to the live attributes of their role": true,
+        "the ability offer snapshot reads the heir of intelligence": true,
+        "hidden intent chance falls with the heir of wisdom and intelligence": true,
+        "identification chance rises with the heir of wisdom and intelligence": true,
+        "proposal perception counts the heir of wisdom and intelligence": true,
+        "the attribute point preview prices Perception on the heir of wisdom": true,
+        "the perception roll receipt labels its part with the live attribute": true,
+        "gear with no attribute list in its settings falls back to no retired id": true,
+        "the gear settings schema names live attribute point values only": true
       }
     },
     "tests/retired-feat-save-heal.test.mjs": {
