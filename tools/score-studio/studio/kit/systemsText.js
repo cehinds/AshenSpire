@@ -40,6 +40,15 @@ export function SystemsText(dottedPath, tokens = null)
     );
 }
 
+/** The text entries under a dotted path, as an object of strings (empty when there are none). */
+export function SystemsTextGroup(dottedPath)
+{
+    const group = resolvePath(systemsText, dottedPath);
+    return Object(group) === group
+        ? group
+        : {};
+}
+
 /** Resolves a display name for a UI component id from `studioText/systemsStudio.json`. */
 export function SystemsComponentLabel(componentId)
 {

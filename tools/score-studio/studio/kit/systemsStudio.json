@@ -134,23 +134,25 @@
         "textKey": "migrationWizard.targetPicker"
       }
     },
+    "nameInputSelector": "[data-mig-label]",
+    "shortInputSelector": "[data-mig-short]",
     "newTargetAttr": "mig-new-to",
     "newTargetKey": "migNewTo",
     "newTargetSelector": "[data-mig-new-to]",
     "previewAreaId": "mig-preview-area",
-    "applyButtonSelector": "#mig-apply",
-    "dropdown": {
-      "$note": "Overrides for studio/kit/searchableDropdown.js: a multi-select with chips that stays open while picking.",
-      "behavior": {
-        "multiSelect": true,
-        "showSelectAll": false,
-        "showChips": true,
-        "maxVisibleChips": 12,
-        "closeOnSelect": false
-      },
-      "tooltip": {
-        "enabled": false
-      }
+    "applyButtonSelector": "#mig-apply"
+  },
+  "multiSelectDropdown": {
+    "$note": "Overrides for studio/kit/searchableDropdown.js: a multi-select with chips that stays open while picking. Used by the migration wizard pickers and the Governs field.",
+    "behavior": {
+      "multiSelect": true,
+      "showSelectAll": false,
+      "showChips": true,
+      "maxVisibleChips": 12,
+      "closeOnSelect": false
+    },
+    "tooltip": {
+      "enabled": false
     }
   },
   "attributeDefaults": {
@@ -159,6 +161,13 @@
     "disclosure": "face",
     "icon": "spark",
     "startingValue": 1,
+    "governs": {
+      "$note": "The Governs field: the attribute editor's stat picker. Stats are the keys of derivedStatRules.rules; the weight a newly governed stat gets is attributeMigrationConfig.defaultWeight. byClass sub-rows are never touched.",
+      "hostId": "attr-edit-governs",
+      "hostSelector": "#attr-edit-governs",
+      "textKey": "attributes.governs",
+      "statLabelKey": "attributes.formulas.rowLabels"
+    },
     "defaultCalcClass": "reaver",
     "defaultCalcLevel": 1,
     "defaultRounding": "floor",

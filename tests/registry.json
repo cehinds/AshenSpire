@@ -2443,6 +2443,14 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-governed-stats.test.mjs": {
+      "category": "general",
+      "$note": "The Governs field reads and writes which stat rows carry an attribute's weight.",
+      "on": true,
+      "tests": {
+        "governed stats of ${readCase.attributeId}": true
+      }
+    },
     "tests/attribute-heir.test.mjs": {
       "category": "general",
       "$note": "A retired attribute id resolves to the heir its authored migration names; a live id to itself.",

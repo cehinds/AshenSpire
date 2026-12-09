@@ -31,11 +31,18 @@ import {
     TargetsValue,
     ToTargetIds,
 } from '../../../src/model/attributeMigrationTargets.js';
+import {
+    GovernedStats,
+    SetGovernedStats,
+} from './attributeGovernedStats.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
-import { SystemsText } from './kit/systemsText.js';
+import {
+    SystemsText,
+    SystemsTextGroup,
+} from './kit/systemsText.js';
 import {
     SystemsHistoryButtonsHtml,
     SystemsSyncBadgeHtml,
@@ -106,6 +113,7 @@ const MIG_ID_SANITIZE_REGEX = new RegExp(
     attributeMigrationConfig.patterns.globalFlag,
 );
 const MIGRATION_UI = systemsConfig.migrationWizard;
+const GOVERNS_UI = ATTR_DEFAULTS.governs;
 
 const DERIVED_ROW_LABELS = Object.freeze(
     ATTR_DEFAULTS.derivedRowIds.map(id => ({
@@ -470,6 +478,61 @@ function renderListPane(host)
     });
 }
 
+// A pick rebuilds the pane, so the list reopens on the new pane to keep picking.
+let governsPicker = null;
+let reopenGovernsPicker = SYS_FLAGS.no;
+
+function closeGovernsPickerOutside(event)
+{
+    governsPicker?.closeIfOutside(event.target);
+}
+
+function governsStatItems()
+{
+    const statIds = Object.keys(attrState.derivedStatRules?.rules || {});
+    const labels = SystemsTextGroup(GOVERNS_UI.statLabelKey);
+    return statIds.map(statId => (
+        {
+            id: statId,
+            label: labels[statId] || statId,
+        }
+    ));
+}
+
+function applyGovernedStats(attributeId, statIds)
+{
+    pushUndo();
+    attrState.derivedStatRules.rulesetVersion = ATTR_DEFAULTS.derivedRulesetVersion;
+    attrState.derivedStatRules.rules = SetGovernedStats(
+        attrState.derivedStatRules.rules,
+        attributeId,
+        statIds,
+        attributeMigrationConfig.defaultWeight,
+    );
+    reopenGovernsPicker = SYS_FLAGS.yes;
+    RenderAttributesStudio();
+}
+
+function mountGovernsPicker(host, attribute)
+{
+    const mount = host.querySelector(GOVERNS_UI.hostSelector);
+    governsPicker = CreateSearchableDropdown({
+        doc: document,
+        items: governsStatItems(),
+        texts: SystemsTextGroup(GOVERNS_UI.textKey),
+        config: systemsConfig.multiSelectDropdown,
+        initialIds: GovernedStats(attrState.derivedStatRules?.rules, attribute.id),
+        onSelectionChange: statIds => applyGovernedStats(attribute.id, statIds),
+    });
+    mount.append(governsPicker.node, governsPicker.chips);
+    host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
+    if (reopenGovernsPicker)
+    {
+        reopenGovernsPicker = SYS_FLAGS.no;
+        governsPicker.input.focus();
+    }
+}
+
 function renderEditorPane(host)
 {
     const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
@@ -544,6 +607,11 @@ function renderEditorPane(host)
                 type: INPUT_TYPES.text,
                 value: selected.sense || SYS_TOKENS.empty,
             }),
+        }),
+        FieldHtml({
+            label: SystemsText('attributes.editor.governs'),
+            wide: SYS_FLAGS.yes,
+            control: DivHtml({ id: GOVERNS_UI.hostId }),
         }),
     ];
     host.innerHTML = JoinHtml([
@@ -668,6 +736,7 @@ function renderEditorPane(host)
     bindField('#attr-edit-color', val => { selected.color = val; });
     bindField('#attr-edit-sense', val => { selected.sense = val.trim(); });
 
+    mountGovernsPicker(host, selected);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
     RenderRuleBuilder({
         doc: document,
@@ -1282,8 +1351,8 @@ function refreshRowNames(modal, draft, index)
 {
     const firstTarget = ToTargetIds(draft.mappings[index].to)[SYS_NUMS.zero];
     const attribute = (draft.newAttributes || []).find(entry => entry.id === firstTarget);
-    const labelInput = modal.querySelector(`[data-mig-label="${index}"]`);
-    const shortInput = modal.querySelector(`[data-mig-short="${index}"]`);
+    const labelInput = modal.querySelectorAll(MIGRATION_UI.nameInputSelector)[index];
+    const shortInput = modal.querySelectorAll(MIGRATION_UI.shortInputSelector)[index];
     labelInput.value = attribute?.label || SYS_TOKENS.empty;
     shortInput.value = attribute?.shortLabel || SYS_TOKENS.empty;
 }
@@ -1300,11 +1369,8 @@ function createMigrationPicker(
     return CreateSearchableDropdown({
         doc: document,
         items: behaviour.items(draft),
-        texts: {
-            searchPlaceholder: SystemsText(`${spec.textKey}.searchPlaceholder`),
-            emptyText: SystemsText(`${spec.textKey}.emptyText`),
-        },
-        config: MIGRATION_UI.dropdown,
+        texts: SystemsTextGroup(spec.textKey),
+        config: systemsConfig.multiSelectDropdown,
         initialIds: ToTargetIds(draft.mappings[index][spec.field]),
         onSelectionChange: selectedIds =>
         {
