@@ -21,9 +21,9 @@ import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { ItemPropertySummary } from './itemProperties.js';
 import { runHandRules, handSizeReceipts } from './handRules.js';
 import { t } from './strings.js';
-import { AttributeHeir } from './attributeCatalog.js';
+import { AttributeHeir, RETIRED_WISDOM } from './attributeCatalog.js';
 
-const PERCEPTION_SOURCE_ATTRIBUTE = 'wisdom';
+const PERCEPTION_SOURCE_ATTRIBUTE = RETIRED_WISDOM;
 
 /** Pool stats are compared by delta / POOL_SCALE against rating stats by delta, so +5 HP (one Core CON point since 2026-11-17) ties +1 Poise and HP leads. */
 export const POOL_SCALE = 5;

@@ -18285,18 +18285,7 @@
       "category": "legacy",
       "$note": "Progression code reads a character's attributes by role from config, never by a retired id.",
       "on": true,
-      "tests": {
-        "retired ids are really gone from the active attribute list": true,
-        "ashen blight milestones add to the live attributes of their role": true,
-        "the ability offer snapshot reads the heir of intelligence": true,
-        "hidden intent chance falls with the heir of wisdom and intelligence": true,
-        "identification chance rises with the heir of wisdom and intelligence": true,
-        "proposal perception counts the heir of wisdom and intelligence": true,
-        "the attribute point preview prices Perception on the heir of wisdom": true,
-        "the perception roll receipt labels its part with the live attribute": true,
-        "gear with no attribute list in its settings falls back to no retired id": true,
-        "the gear settings schema names live attribute point values only": true
-      }
+      "tests": {}
     },
     "tests/retired-feat-save-heal.test.mjs": {
       "category": "legacy",

@@ -1,0 +1,47 @@
+{
+  "$note": "Names, ids and numbers for tests/retired-attribute-progression.test.mjs (new test files carry no literals).",
+  "names": {
+    "retiredGone": "retired ids are really gone from the active attribute list",
+    "ashenBlight": "ashen blight milestones add to the live attributes of their role",
+    "abilityOffer": "the ability offer snapshot reads the heir of intelligence",
+    "hiddenIntent": "hidden intent chance falls with the heir of wisdom and intelligence",
+    "identification": "identification chance rises with the heir of wisdom and intelligence",
+    "proposalPerception": "proposal perception counts the heir of wisdom and intelligence",
+    "pointPreview": "the attribute point preview prices Perception on the heir of wisdom",
+    "rollReceipt": "the perception roll receipt labels its part with the live attribute",
+    "gearFallback": "gear with no attribute list in its settings falls back to no retired id",
+    "gearSchema": "the gear settings schema names live attribute point values only"
+  },
+  "classId": "reaver",
+  "paths": {
+    "martial": "martial",
+    "spell": "spell"
+  },
+  "gearItem": {
+    "id": "probe",
+    "kind": "weapon",
+    "rarity": "common",
+    "tags": []
+  },
+  "veilStatus": "base.veil",
+  "actorId": "actor",
+  "targetId": "target",
+  "offerId": "retired-attribute",
+  "offerSkill": "combatManeuvers",
+  "offerLevel": 4,
+  "expansionVersion": 2,
+  "perceptionStat": "perception",
+  "milestoneTier": 2,
+  "seed": 3,
+  "snapshotValue": 20,
+  "attributeStep": 1,
+  "identificationValue": 3,
+  "veilStacks": 1,
+  "sharedHeirMinimum": 1,
+  "perceptionEvent": {
+    "roll": 7,
+    "dc": 10,
+    "wisdom": 2,
+    "dcParts": []
+  }
+}

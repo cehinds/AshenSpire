@@ -4,8 +4,11 @@
 // Chance checks take a d20 roll (owner, 2026-11-01) and pass on roll >= 21 - round(chance% / 5).
 import { chanceToD20Target } from './d20Chance.js';
 import { GearHitRiders } from './gearEffects.js';
-import { AttributeHeir } from './attributeCatalog.js';
-const PERCEPTION_SOURCE_ATTRIBUTES = ['wisdom', 'intelligence'];
+import { AttributeHeir, RETIRED_INTELLIGENCE, RETIRED_WISDOM } from './attributeCatalog.js';
+const PERCEPTION_SOURCE_ATTRIBUTES = [
+  RETIRED_WISDOM,
+  RETIRED_INTELLIGENCE,
+];
 const stacksOf = instance => Math.max(0, Number(typeof instance === 'number' ? instance : instance?.stacks) || 0);
 const idOf = actor => actor?.id ?? actor?.actorId ?? 'player';
 const tagsOf = card => card?.cardTags ?? card?.tags ?? [];

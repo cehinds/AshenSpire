@@ -2,9 +2,9 @@ import {abilityDraftId,pendingAbilityDraftLevels} from './abilityDraftReceipts.j
 import { abilityKindForSkill, abilityRankAt, applyAbilityGrade } from './abilityGrades.js';
 import { CardChargeRules } from './chargedCost.js';
 import { activeIn, HAND_SLOT_IDS } from './zones.js';
-import { AttributeHeir } from './attributeCatalog.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE } from './attributeCatalog.js';
 
-const BONUS_RANK_SOURCE_ATTRIBUTE = 'intelligence';
+const BONUS_RANK_SOURCE_ATTRIBUTE = RETIRED_INTELLIGENCE;
 
 export function abilityOfferPool(registries, run, skillId, rank, { classLevel = null } = {}) {
   const rules = registries.balance.progression;

@@ -1,21 +1,27 @@
 // Intent reads never change move selection. Only the engine rolls visibility.
 import { combatIntent } from '../content/combatMatchups.js';
-import { AttributeHeir } from './attributeCatalog.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE, RETIRED_WISDOM } from './attributeCatalog.js';
 const finite = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 
 const REDUCTION_SOURCES = [
-  { attribute: 'wisdom', rule: 'wisdomReduction' },
-  { attribute: 'intelligence', rule: 'intelligenceReduction' },
+  {
+    attribute: RETIRED_WISDOM,
+    rate: (rules) => finite(rules.wisdomReduction, combatIntent.wisdomReduction),
+  },
+  {
+    attribute: RETIRED_INTELLIGENCE,
+    rate: (rules) => finite(rules.intelligenceReduction, combatIntent.intelligenceReduction),
+  },
 ];
 
 // Each retired attribute's rate lands on its heir, so a shared heir is read once with the summed rate.
 function reductionPerAttribute(rules)
 {
   const rates = new Map();
-  for (const { attribute, rule } of REDUCTION_SOURCES)
+  for (const { attribute, rate } of REDUCTION_SOURCES)
   {
     const heir = AttributeHeir(attribute);
-    rates.set(heir, (rates.get(heir) || 0) + finite(rules[rule], combatIntent[rule]));
+    rates.set(heir, (rates.get(heir) || 0) + rate(rules));
   }
   return rates;
 }
