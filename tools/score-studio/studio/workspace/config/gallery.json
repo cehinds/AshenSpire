@@ -35,8 +35,7 @@
     "key": "key",
     "$note_key": "The data attribute that holds an entry's id on its tile.",
     "ariaLabel": "aria-label",
-    "checkboxType": "checkbox",
-    "buttonType": "button"
+    "checkboxType": "checkbox"
   },
   "selectors": {
     "sectionNode": ".c-section[data-node]",
@@ -86,9 +85,6 @@
     ],
     "$note_unwired": "Studio tile actions the workspace shows disabled: Studio has no handler for them yet.",
     "anchorId": "tile-menu"
-  },
-  "events": {
-    "contextMenu": "contextmenu"
   },
   "revisionSeparator": "|",
   "textKeys": {

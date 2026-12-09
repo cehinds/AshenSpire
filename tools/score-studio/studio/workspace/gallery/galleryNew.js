@@ -3,11 +3,15 @@
 import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, DomTag } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { NewActions } from './galleryActions.js';
 
-const { classes, attributes, newTiles } = gallery;
+const { classes, newTiles } = gallery;
 const DISABLED_VALUE = true;
 
 function newText(kind, part)
@@ -46,7 +50,7 @@ function buttonTip(kind)
 function newButton(kind, single)
 {
     const button = El(DomTag.Button, classes.newButton, buttonLabel(kind, single));
-    button.type = attributes.buttonType;
+    button.type = InputType.button;
     button.title = buttonTip(kind);
     const run = NewRunnerOf(kind);
     if (!run)
