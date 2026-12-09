@@ -59,3 +59,7 @@ Files enrolled before it are listed in its `exemptFiles`, which only shrinks.
 `moduleInterface` wants a module's `<folder>/<folder>.js` under `engine/modules/` or
 `tools/score-studio/plugins/` to export `const <Folder>Module` with `Id`, `Requires`, `Install`,
 `Commands` and `Queries`.
+
+`policy.json` → `autoEnroll` style-enrolls every file under `engine/`, `games/*/modules/`,
+`tools/score-studio/plugins/` and `tools/mg/`, so a new file there needs no hand edit.
+Its `exceptFiles` lists the files that predate the rule and only shrinks.
