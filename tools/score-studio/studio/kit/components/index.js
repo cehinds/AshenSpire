@@ -45,6 +45,7 @@ export {
 export {
     BreakHtml,
     CodeInlineHtml,
+    DetailsHtml,
     DivHtml,
     IframeHtml,
     ListHtml,

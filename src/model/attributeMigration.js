@@ -5,6 +5,11 @@
 import { attributeMigrationConfig } from '../content/generated/attributeMigrationConfig.js';
 import { EvaluatePolicyAggregate } from './formulaEngine.js';
 import {
+    MigrateElementAttributes,
+    MigrateItemStatOptions,
+    MigrateLeftoverFiles,
+} from './attributeMigrationLeftovers.js';
+import {
     GetFolderGroup,
     GetPathGroup,
     GetRepoFolder,
@@ -226,7 +231,9 @@ function buildLookupTables(sourceAttributes, plan)
         }
     }
 
-    const retiredIds = sourceIds.filter(id => !targetIds.includes(id));
+    const mappedFromIds = (plan.mappings || []).flatMap(mapping => mapping.from);
+    const retiredIds = [...new Set([...sourceIds, ...mappedFromIds])]
+        .filter(id => !targetIds.includes(id));
 
     const oldStatModField = new Map();
     for (const attr of sourceAttributes || [])
@@ -741,6 +748,16 @@ function categoryForPath(path)
     return DEFAULT_CATEGORY;
 }
 
+const LEFTOVER_HELPERS = Object.freeze({
+    isPlainObject,
+    mapAttributeId,
+    migrateAttributeRecord,
+    migrateCardEffectsArray,
+    migrateDerivedStatRow,
+    migrateModString,
+    stableJson,
+});
+
 function scanDanglingLegacyKeys(nextFiles, lookup)
 {
     const retired = lookup.retiredIds;
@@ -1019,11 +1036,18 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 ...new Set(before.map(id => mapAttributeId(id, lookup)).filter(Boolean)),
             ];
             fix.ratings.prAttributes = mapped;
-            entries.push({
-                label: TOKENS.ratingsPrLabel,
-                before: JSON.stringify(before),
-                after: JSON.stringify(mapped),
-            });
+            if (JSON.stringify(before) !== JSON.stringify(mapped))
+            {
+                entries.push({
+                    label: TOKENS.ratingsPrLabel,
+                    before: JSON.stringify(before),
+                    after: JSON.stringify(mapped),
+                });
+            }
+        }
+        entries.push(...MigrateElementAttributes(fix, lookup, LEFTOVER_HELPERS));
+        if (entries.length > MIG_NUMS.zero)
+        {
             recordChange(MIG_PATHS.fixCoreMechanics, stableJson(fix), entries);
         }
     }
@@ -1299,6 +1323,7 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
             }
         };
         walkProps(data, TOKENS.itemPropertiesRoot);
+        entries.push(...MigrateItemStatOptions(data, lookup, LEFTOVER_HELPERS));
         if (entries.length > MIG_NUMS.zero)
         {
             recordChange(MIG_PATHS.itemProperties, stableJson(data), entries);
@@ -2135,6 +2160,11 @@ export function PlanAttributeMigration(filesMap, plan = DEFAULT_5_TO_4_MIGRATION
                 entries,
             );
         }
+    }
+
+    for (const leftover of MigrateLeftoverFiles(filesMap, lookup, LEFTOVER_HELPERS))
+    {
+        recordChange(leftover.path, leftover.nextText, leftover.entries);
     }
 
     const danglingLegacy = scanDanglingLegacyKeys(nextFiles, lookup);

@@ -3526,7 +3526,7 @@
           {
             "op": "changeAttribute",
             "target": "self",
-            "attribute": "intelligence",
+            "attribute": "mind",
             "amount": 1,
             "thisTurn": true
           }
@@ -3550,7 +3550,7 @@
           {
             "op": "changeAttribute",
             "target": "self",
-            "attribute": "intelligence",
+            "attribute": "mind",
             "amount": 1,
             "thisTurn": true
           }
@@ -3574,7 +3574,7 @@
           {
             "op": "changeAttribute",
             "target": "self",
-            "attribute": "intelligence",
+            "attribute": "mind",
             "amount": 1,
             "thisTurn": true
           }
@@ -3598,7 +3598,7 @@
           {
             "op": "changeAttribute",
             "target": "self",
-            "attribute": "intelligence",
+            "attribute": "mind",
             "amount": 1,
             "thisTurn": true
           }
@@ -3622,7 +3622,7 @@
           {
             "op": "changeAttribute",
             "target": "self",
-            "attribute": "intelligence",
+            "attribute": "mind",
             "amount": 1,
             "thisTurn": true
           },
@@ -3652,7 +3652,7 @@
           {
             "op": "changeAttribute",
             "target": "self",
-            "attribute": "intelligence",
+            "attribute": "mind",
             "amount": 1,
             "thisTurn": true
           },
