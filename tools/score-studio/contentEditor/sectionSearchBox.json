@@ -6,6 +6,7 @@
     "wordStart": 1,
     "labelContains": 2,
     "metaContains": 3,
+    "textContains": 4,
     "none": -1
   },
   "numbers": {
@@ -21,7 +22,8 @@
   },
   "itemKinds": {
     "section": "section",
-    "entry": "entry"
+    "entry": "entry",
+    "global": "global"
   },
   "classes": {
     "root": "ce-search-combo",
@@ -38,17 +40,20 @@
     "itemLabel": "ce-combo-item-label",
     "itemMeta": "ce-combo-item-meta",
     "mark": "ce-combo-mark",
-    "empty": "ce-combo-empty"
+    "empty": "ce-combo-empty",
+    "muted": "ce-combo-muted"
   },
   "text": {
-    "placeholder": "Search sections or entries…",
+    "placeholder": "Search rules, wording and sections…",
     "clearTitle": "Clear search",
     "caretTitle": "Browse all Game rules sections",
     "allSectionsHead": "Game rules sections",
     "sectionsHead": "Sections",
     "entriesHead": "In {section}",
+    "everywhereHead": "Everywhere",
+    "searching": "Searching all rules…",
     "currentBadge": "Current",
-    "empty": "No matching sections or entries.",
+    "empty": "Nothing matches “{query}” in any rule.",
     "searchGlyph": "⌕",
     "clearGlyph": "×",
     "caretGlyph": "▾"

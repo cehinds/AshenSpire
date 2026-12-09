@@ -1,0 +1,24 @@
+{
+  "$note": "Limits and words for searching every Game rules section's text (rulesSearchIndex.js, searchScoring.js).",
+  "minQueryLength": 2,
+  "maxResults": 20,
+  "skipKinds": [
+    "enemies",
+    "stanceRules",
+    "customTags"
+  ],
+  "wordingKind": "wording",
+  "wordingConfigFile": "wording.json",
+  "textLimits": {
+    "maxDepth": 6,
+    "maxLength": 2000
+  },
+  "snippet": {
+    "radius": 28,
+    "ellipsis": "…"
+  },
+  "text": {
+    "leafSeparator": " ",
+    "metaSeparator": " · "
+  }
+}

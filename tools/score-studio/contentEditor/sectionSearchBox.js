@@ -1,6 +1,12 @@
 // Unified Google/YouTube-style searchable dropdown combobox for Game Rules:
 // replaces the separate section <select> and entry Search <input> with one live autocomplete field.
 import config from './sectionSearchBox.json' with { type: 'json' };
+import searchConfig from './rulesSearchIndex.json' with { type: 'json' };
+import {
+    Normalized as normalized,
+    ScoreMatch as scoreMatch,
+    SnippetAround,
+} from './searchScoring.js';
 import { El } from './dom.js';
 import { DomTag } from '../studio/kit/dom.js';
 
@@ -13,38 +19,6 @@ const {
     text: words,
     attributes: attrs,
 } = config;
-
-function normalized(value)
-{
-    return String(value ?? '').trim().toLowerCase();
-}
-
-function scoreMatch(label, meta, query)
-{
-    if (!query)
-    {
-        return scores.prefix;
-    }
-    const lowerLabel = normalized(label);
-    if (lowerLabel.startsWith(query))
-    {
-        return scores.prefix;
-    }
-    const wordStart = lowerLabel.split(/[\s/_-]+/).some((part) => part.startsWith(query));
-    if (wordStart)
-    {
-        return scores.wordStart;
-    }
-    if (lowerLabel.includes(query))
-    {
-        return scores.labelContains;
-    }
-    if (normalized(meta).includes(query))
-    {
-        return scores.metaContains;
-    }
-    return scores.none;
-}
 
 /**
  * Splits `label` into plain and matched spans for live autocomplete bold highlighting.
@@ -73,6 +47,15 @@ export function HighlightParts(label, query)
         parts.push({ text: text.slice(index + needle.length), match: false });
     }
     return parts;
+}
+
+function entryMeta(entry, score, query)
+{
+    if (score === scores.textContains)
+    {
+        return SnippetAround(entry.text, query);
+    }
+    return entry.key !== entry.label ? entry.key : '';
 }
 
 /**
@@ -117,16 +100,16 @@ export function FilterSuggestions(sections, entries, rawQuery, { showAllSections
         .map((entry, index) => ({
             entry,
             index,
-            score: scoreMatch(entry.label || entry.key, entry.key, query),
+            score: scoreMatch(entry.label || entry.key, entry.key, query, entry.text),
         }))
         .filter((row) => row.score !== scores.none)
         .sort((a, b) => (a.score - b.score) || (a.index - b.index))
         .slice(numbers.zero, config.maxEntries)
-        .map(({ entry }) => ({
+        .map(({ entry, score }) => ({
             kind: itemKinds.entry,
             key: entry.key,
             label: entry.label || entry.key,
-            meta: entry.key !== entry.label ? entry.key : '',
+            meta: entryMeta(entry, score, query),
         }));
 
     return {
