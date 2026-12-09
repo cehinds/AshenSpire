@@ -3,17 +3,17 @@
 Read `docs/ai/mg-prompts/_COMMON.md` first, then do this prompt.
 Story acceptance (from the epic):
 
-- AC1 A dependency test enforces `ui → model → engine` and `content` as data only; the counts of reverse imports (model→engine 22, content→model 11, framework→ui 2) only go down, and reach 0.
+- AC1 `tests/layering.test.mjs` enforces the layer rank in `docs/ARCHITECTURE-MAP.md` (an import points down only: `src/ui` → `src/engine` → `src/model` → `engine/` → `src/content`); its `KNOWN_INVERSIONS` list (24 today, including model→engine) only shrinks, and reaches 0.
 - AC2 No file in `src/` over 1,500 lines (today: `combat.js` 5,793, `screens/combat.js` 4,654, `main.js` 3,386, `screens/settings.js` 3,291, `actions.js` 3,016).
 
 Model: Sonnet for splits; Haiku for the guard. Sessions: 6–10. Switch: none (structure only).
 
 ### Steps
 
-1. `tools/layer-guard.mjs` (same pattern as the separation guard):
-   - Layers: `ui → model → engine`; `content` imports nothing but config.
-   - Counts reverse imports (today: model→engine 22, content→model 11, framework→ui 2) and files > 1,500 lines (21 today).
-   - Shrink-only baseline.
+1. Extend `tests/layering.test.mjs`. It already ranks the layers (`RANKS`, from
+   `docs/ARCHITECTURE-MAP.md`) and fails on any inversion not in its shrink-only `KNOWN_INVERSIONS`.
+   - Add the file-size cap: files in `src/` over 1,500 lines (21 today) in a shrink-only list.
+   - Don't write a second guard tool.
 2. Fix the reverse imports: move the shared piece down a layer, or pass it in as a parameter.
 3. Split `src/engine/combat.js` (5,793 lines) behind its `dispatch` contract:
 
@@ -32,4 +32,4 @@ Model: Sonnet for splits; Haiku for the guard. Sessions: 6–10. Switch: none (s
 
 ### Traps
 
-- Circular imports appear while splitting. Use the layer guard after each commit.
+- Circular imports appear while splitting. Run `node --test tests/layering.test.mjs` after each commit.

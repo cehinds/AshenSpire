@@ -393,7 +393,7 @@ engine/modules/grid/
 
 Game modules use the same layout under `games/<id>/modules/`. Studio plugins live in `tools/score-studio/plugins/<module>/` with the same `module.json`.
 
-### Dependency rules (enforced by `tools/layer-guard.mjs`)
+### Dependency rules (enforced by `tests/layering.test.mjs`)
 
 - `engine/runtime` depends on nothing but `engine/contracts`.
 - `engine/modules/*` depend on `engine/runtime` and on the modules named in `Requires`, nothing else.
@@ -989,11 +989,11 @@ Tasks
 As an engine developer, I want dependencies to point one way and files to stay a reviewable size, so that changes stay local.
 
 Acceptance
-- AC1 A dependency test enforces `ui → model → engine` and `content` as data only; the counts of reverse imports (model→engine 22, content→model 11, framework→ui 2) only go down, and reach 0.
+- AC1 `tests/layering.test.mjs` enforces the layer rank in `docs/ARCHITECTURE-MAP.md` (an import points down only: `src/ui` → `src/engine` → `src/model` → `engine/` → `src/content`); its `KNOWN_INVERSIONS` list (24 today, including model→engine) only shrinks, and reaches 0.
 - AC2 No file in `src/` over 1,500 lines (today: `combat.js` 5,793, `screens/combat.js` 4,654, `main.js` 3,386, `screens/settings.js` 3,291, `actions.js` 3,016).
 
 Tasks
-- MG-F13.2.1 Add `tools/layer-guard.mjs` with a ratchet.
+- MG-F13.2.1 Extend `tests/layering.test.mjs` (rank check and shrink-only `KNOWN_INVERSIONS`) with the 1,500-line file cap.
 - MG-F13.2.2 Split `src/engine/combat.js` by phase (setup, turn, resolution, end) behind the existing `dispatch` contract.
 - MG-F13.2.3 Split `src/engine/actions.js` by op module, aligned with MG-F2.2.
 - MG-F13.2.4 Split the screen monoliths when they move to scene views (MG-F14).
@@ -1090,8 +1090,8 @@ Tasks
 | Direct storage | storage ratchet | 27 files | 1 (adapter) |
 | Legacy ops | ops test | 49 | 0 |
 | Portable mechanics | mechanics test | 15 / 281 | ≥ 80% |
-| Reverse-layer imports | `layer-guard.mjs` | 35 | 0 |
-| Files over 1,500 lines in `src/` | `layer-guard.mjs` | 21 | 0 |
+| Reverse-layer imports | `tests/layering.test.mjs` `KNOWN_INVERSIONS` | 24 | 0 |
+| Files over 1,500 lines in `src/` | `tests/layering.test.mjs` | 21 | 0 |
 
 ## Risks
 

@@ -1448,13 +1448,13 @@
         "As an engine developer, I want dependencies to point one way and files to stay a reviewable size, so that changes stay local."
       ],
       "acceptance": [
-        "AC1 A dependency test enforces `ui \u2192 model \u2192 engine` and `content` as data only; the counts of reverse imports (model\u2192engine 22, content\u2192model 11, framework\u2192ui 2) only go down, and reach 0.",
+        "AC1 `tests/layering.test.mjs` enforces the layer rank in `docs/ARCHITECTURE-MAP.md` (an import points down only: `src/ui` \u2192 `src/engine` \u2192 `src/model` \u2192 `engine/` \u2192 `src/content`); its `KNOWN_INVERSIONS` list (24 today, including model\u2192engine) only shrinks, and reaches 0.",
         "AC2 No file in `src/` over 1,500 lines (today: `combat.js` 5,793, `screens/combat.js` 4,654, `main.js` 3,386, `screens/settings.js` 3,291, `actions.js` 3,016)."
       ],
       "tasks": [
         {
           "id": "MG-F13.2.1",
-          "text": "Add `tools/layer-guard.mjs` with a ratchet."
+          "text": "Extend `tests/layering.test.mjs` (rank check and shrink-only `KNOWN_INVERSIONS`) with the 1,500-line file cap."
         },
         {
           "id": "MG-F13.2.2",
