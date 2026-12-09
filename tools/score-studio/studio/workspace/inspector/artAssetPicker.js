@@ -6,11 +6,15 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ArtAssetCatalog } from '../../cardArtRows.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BuildArtSourceBar } from './artSourceBar.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
 const { inputTypes, modal: artModal } = art;
 const {
@@ -48,18 +52,22 @@ function versionedUrl(url, version)
 
 function buildTargetBar(row, onPickAsset)
 {
-    const bar = El(tags.div, classes.pickerTargetBar);
+    const bar = El(DomTag.Div, classes.pickerTargetBar);
     const activeAsset = row.asset?.name || StudioText(Keys.none);
     const label = El(
-        tags.span,
+        DomTag.Span,
         classes.pickerTargetName,
         StudioText(Keys.pickerTarget, { layer: row.label, asset: activeAsset }),
     );
     bar.append(label);
     if (!row.isCustom && row.asset?.value !== null)
     {
-        const resetBtn = El(tags.button, inspector.classes.toolButton, StudioText(Keys.useDefault));
-        resetBtn.type = inputTypes.button;
+        const resetBtn = El(
+            DomTag.Button,
+            inspector.classes.toolButton,
+            StudioText(Keys.useDefault),
+        );
+        resetBtn.type = InputType.button;
         resetBtn.addEventListener(DomEvent.Click, () => onPickAsset(null, StudioText(Keys.useDefault)));
         bar.append(resetBtn);
     }
@@ -68,25 +76,25 @@ function buildTargetBar(row, onPickAsset)
 
 function buildMissingNotice(onReloadArt, onFetchArt)
 {
-    const notice = El(tags.div, classes.missingNotice);
+    const notice = El(DomTag.Div, classes.missingNotice);
     notice.hidden = true;
-    const text = El(tags.span, '', StudioText(Keys.missingArtNotice));
-    const actions = El(tags.div, classes.missingActions);
+    const text = El(DomTag.Span, '', StudioText(Keys.missingArtNotice));
+    const actions = El(DomTag.Div, classes.missingActions);
     const reloadBtn = El(
-        tags.button,
+        DomTag.Button,
         inspector.classes.toolButton,
         [glyphs.reload, StudioText(Keys.reloadArt)].join(units.space),
     );
-    reloadBtn.type = inputTypes.button;
+    reloadBtn.type = InputType.button;
     reloadBtn.title = StudioText(Keys.reloadArtTip);
     reloadBtn.addEventListener(DomEvent.Click, () => onReloadArt?.(reloadBtn));
 
     const fetchBtn = El(
-        tags.button,
+        DomTag.Button,
         inspector.classes.toolButton,
         [glyphs.fetch, StudioText(Keys.fetchArt)].join(units.space),
     );
-    fetchBtn.type = inputTypes.button;
+    fetchBtn.type = InputType.button;
     fetchBtn.addEventListener(DomEvent.Click, () => onFetchArt?.(fetchBtn));
 
     actions.append(reloadBtn, fetchBtn);
@@ -108,24 +116,24 @@ export function BuildVisualAssetPicker({
     onSwitchToControls,
 })
 {
-    const container = El(tags.div);
+    const container = El(DomTag.Div);
     const targetBar = buildTargetBar(row, onPickAsset);
     if (row.isComponent && !row.supportsArt)
     {
-        const empty = El(tags.div, classes.componentEmpty);
+        const empty = El(DomTag.Div, classes.componentEmpty);
         empty.append(El(
-            tags.div,
+            DomTag.Div,
             inspector.classes.muted,
             StudioText(Keys.componentNoAssets, { layer: row.label }),
         ));
         if (onSwitchToControls)
         {
             const openBtn = El(
-                tags.button,
+                DomTag.Button,
                 inspector.classes.toolButton,
                 StudioText(Keys.editTransformBtn),
             );
-            openBtn.type = inputTypes.button;
+            openBtn.type = InputType.button;
             openBtn.addEventListener(DomEvent.Click, onSwitchToControls);
             empty.append(openBtn);
         }
@@ -138,15 +146,15 @@ export function BuildVisualAssetPicker({
             (onApplyCustomSource || onPickAsset)(source, source || StudioText(Keys.useDefault)),
         onUploadError,
     });
-    const hint = El(tags.div, inspector.classes.muted, StudioText(Keys.dragHint));
+    const hint = El(DomTag.Div, inspector.classes.muted, StudioText(Keys.dragHint));
     const missingNotice = buildMissingNotice(onReloadArt, onFetchArt);
-    const catRow = El(tags.div, classes.assetCatRow);
-    const search = El(tags.input, artModal.artSearchClass);
+    const catRow = El(DomTag.Div, classes.assetCatRow);
+    const search = El(DomTag.Input, artModal.artSearchClass);
     search.type = inputTypes.search;
     search.placeholder = StudioText(Keys.assetSearch);
     search.value = state.query;
-    const grid = El(tags.div, artModal.artGridClass);
-    const footer = El(tags.div);
+    const grid = El(DomTag.Div, artModal.artGridClass);
+    const footer = El(DomTag.Div);
 
     const catalog = ArtAssetCatalog();
 
@@ -155,8 +163,8 @@ export function BuildVisualAssetPicker({
         catRow.replaceChildren();
         for (const cat of artStudio.assetCategories)
         {
-            const btn = El(tags.button, classes.assetCatBtn, categoryLabel(cat));
-            btn.type = inputTypes.button;
+            const btn = El(DomTag.Button, classes.assetCatBtn, categoryLabel(cat));
+            btn.type = InputType.button;
             btn.classList.toggle(classes.chipActive, state.category === cat);
             btn.addEventListener(DomEvent.Click, () =>
             {
@@ -197,8 +205,8 @@ export function BuildVisualAssetPicker({
 
     function buildTile(choice, effectiveVisible)
     {
-        const tile = El(tags.button, artModal.artTileClass);
-        tile.type = inputTypes.button;
+        const tile = El(DomTag.Button, artModal.artTileClass);
+        tile.type = InputType.button;
         tile.title = choice.hint
             ? choice.label + cssParts.openParen + choice.hint + cssParts.closeParen
             : choice.label;
@@ -213,11 +221,11 @@ export function BuildVisualAssetPicker({
                 event.dataTransfer?.setData(canvasCfg.dragTextMime, choice.value);
             });
         }
-        const thumbWrap = El(tags.div, classes.tileThumbWrap);
-        const fallback = El(tags.span, classes.tileFallback);
+        const thumbWrap = El(DomTag.Div, classes.tileThumbWrap);
+        const fallback = El(DomTag.Span, classes.tileFallback);
         fallback.innerHTML = fallbackSvgFor(choice.kind);
         fallback.hidden = true;
-        const thumb = El(tags.image, artModal.artTileThumbClass);
+        const thumb = El(DomTag.Image, artModal.artTileThumbClass);
         thumb.alt = art.thumbAlt;
         thumb.addEventListener(events.error, () =>
         {
@@ -237,11 +245,11 @@ export function BuildVisualAssetPicker({
         thumbWrap.append(thumb, fallback);
         if (active)
         {
-            const badge = El(tags.span, classes.tileActiveMark, glyphs.check);
+            const badge = El(DomTag.Span, classes.tileActiveMark, glyphs.check);
             badge.title = StudioText(Keys.tileActiveMark);
             thumbWrap.append(badge);
         }
-        const name = El(tags.span, artModal.artTileNameClass, choice.label);
+        const name = El(DomTag.Span, artModal.artTileNameClass, choice.label);
         tile.append(thumbWrap, name);
         tile.addEventListener(kit.events.pointerEnter, () =>
             onHoverPreview({ layerId: row.layerId, assetId: choice.value }));
@@ -281,11 +289,11 @@ export function BuildVisualAssetPicker({
         if (remaining > canvasCfg.zero)
         {
             const moreBtn = El(
-                tags.button,
+                DomTag.Button,
                 classes.loadMoreBtn,
                 StudioText(Keys.loadMore, { remaining }),
             );
-            moreBtn.type = inputTypes.button;
+            moreBtn.type = InputType.button;
             moreBtn.addEventListener(DomEvent.Click, () =>
             {
                 state.limit += artStudio.pickerPageSize;

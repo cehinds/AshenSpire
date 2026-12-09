@@ -4,14 +4,19 @@ import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    InputType,
+    KeyName,
+} from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
 import { KitFrame, KitZoom } from '../kit/kitHost.js';
 import { CloseMenu } from '../kit/menu.js';
 
-const { tags, studioSections } = inspector;
+const { studioSections } = inspector;
 const { art } = studioSections;
-const { inputTypes } = art;
+
 const {
     colorPicker: cfg,
     events: artEvents,
@@ -343,8 +348,8 @@ function openColorPopover({
     CloseArtColorPopover();
 
     const host = KitFrame() || document.body;
-    const popover = El(tags.div, Cls.popover);
-    popover.addEventListener(kit.events.pointerDown, (event) => event.stopPropagation());
+    const popover = El(DomTag.Div, Cls.popover);
+    popover.addEventListener(DomEvent.PointerDown, (event) => event.stopPropagation());
 
     const initial = getState();
     const initialHex = NormalizeHex(initial.value)
@@ -352,31 +357,31 @@ function openColorPopover({
         || cfg.defaultHex;
     const hsv = HexToHsv(initialHex);
 
-    const wheelWrap = El(tags.div, Cls.wheelWrap);
+    const wheelWrap = El(DomTag.Div, Cls.wheelWrap);
     wheelWrap.title = StudioText(Keys.colorWheelTip);
     const wheelCanvas = El(cfg.canvasTag, Cls.wheelCanvas);
-    const wheelKnob = El(tags.span, Cls.wheelKnob);
+    const wheelKnob = El(DomTag.Span, Cls.wheelKnob);
     wheelWrap.append(wheelCanvas, wheelKnob);
 
-    const valueBar = El(tags.div, Cls.valueBar);
+    const valueBar = El(DomTag.Div, Cls.valueBar);
     valueBar.title = StudioText(Keys.colorBrightnessTip);
-    const valueKnob = El(tags.span, Cls.valueKnob);
+    const valueKnob = El(DomTag.Span, Cls.valueKnob);
     valueBar.append(valueKnob);
 
-    const hexRow = El(tags.div, Cls.hexRow);
-    const previewDot = El(tags.span, Cls.previewDot);
-    const hexInput = El(tags.input, Cls.hexInput);
-    hexInput.type = inputTypes.text;
+    const hexRow = El(DomTag.Div, Cls.hexRow);
+    const previewDot = El(DomTag.Span, Cls.previewDot);
+    const hexInput = El(DomTag.Input, Cls.hexInput);
+    hexInput.type = InputType.text;
     hexInput.maxLength = cfg.maxHexLength;
     hexInput.title = StudioText(Keys.colorHexTip);
     hexInput.setAttribute(kit.menu.ariaLabelAttribute, StudioText(Keys.color));
-    const resetBtn = El(tags.button, Cls.resetBtn, defaultLabel);
-    resetBtn.type = inputTypes.button;
+    const resetBtn = El(DomTag.Button, Cls.resetBtn, defaultLabel);
+    resetBtn.type = InputType.button;
     resetBtn.title = StudioText(Keys.colorResetTip);
     hexRow.append(previewDot, hexInput, resetBtn);
 
-    const swatchesHead = El(tags.div, Cls.swatchesHead, StudioText(Keys.colorSwatchesHead));
-    const swatchGrid = El(tags.div, Cls.swatchGrid);
+    const swatchesHead = El(DomTag.Div, Cls.swatchesHead, StudioText(Keys.colorSwatchesHead));
+    const swatchGrid = El(DomTag.Div, Cls.swatchGrid);
     const swatchNodes = [];
 
     function syncVisuals(selectedValue)
@@ -431,7 +436,7 @@ function openColorPopover({
         return hex;
     }
 
-    wheelWrap.addEventListener(kit.events.pointerDown, (event) =>
+    wheelWrap.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (event.button !== ZERO)
         {
@@ -456,16 +461,16 @@ function openColorPopover({
         };
         const onUp = () =>
         {
-            wheelWrap.removeEventListener(kit.events.pointerMove, onMove);
-            wheelWrap.removeEventListener(kit.events.pointerUp, onUp);
+            wheelWrap.removeEventListener(DomEvent.PointerMove, onMove);
+            wheelWrap.removeEventListener(DomEvent.PointerUp, onUp);
             wheelWrap.removeEventListener(artEvents.pointerCancel, onUp);
             if (latest)
             {
                 onApplyCommit(latest);
             }
         };
-        wheelWrap.addEventListener(kit.events.pointerMove, onMove);
-        wheelWrap.addEventListener(kit.events.pointerUp, onUp);
+        wheelWrap.addEventListener(DomEvent.PointerMove, onMove);
+        wheelWrap.addEventListener(DomEvent.PointerUp, onUp);
         wheelWrap.addEventListener(artEvents.pointerCancel, onUp);
     });
 
@@ -482,7 +487,7 @@ function openColorPopover({
         return hex;
     }
 
-    valueBar.addEventListener(kit.events.pointerDown, (event) =>
+    valueBar.addEventListener(DomEvent.PointerDown, (event) =>
     {
         if (event.button !== ZERO)
         {
@@ -507,16 +512,16 @@ function openColorPopover({
         };
         const onUp = () =>
         {
-            valueBar.removeEventListener(kit.events.pointerMove, onMove);
-            valueBar.removeEventListener(kit.events.pointerUp, onUp);
+            valueBar.removeEventListener(DomEvent.PointerMove, onMove);
+            valueBar.removeEventListener(DomEvent.PointerUp, onUp);
             valueBar.removeEventListener(artEvents.pointerCancel, onUp);
             if (latest)
             {
                 onApplyCommit(latest);
             }
         };
-        valueBar.addEventListener(kit.events.pointerMove, onMove);
-        valueBar.addEventListener(kit.events.pointerUp, onUp);
+        valueBar.addEventListener(DomEvent.PointerMove, onMove);
+        valueBar.addEventListener(DomEvent.PointerUp, onUp);
         valueBar.addEventListener(artEvents.pointerCancel, onUp);
     });
 
@@ -582,12 +587,12 @@ function openColorPopover({
 
     for (const option of extraOptions || [])
     {
-        const btn = El(tags.button, Cls.swatchSpecial);
-        btn.type = inputTypes.button;
+        const btn = El(DomTag.Button, Cls.swatchSpecial);
+        btn.type = InputType.button;
         btn.title = option.tip || option.label;
-        const dot = El(tags.span, Cls.swatch);
+        const dot = El(DomTag.Span, Cls.swatch);
         paintSwatchDot(dot, option.value, option.swatch, extraOptions);
-        btn.append(dot, El(tags.span, '', option.label));
+        btn.append(dot, El(DomTag.Span, '', option.label));
         btn.addEventListener(DomEvent.Click, () =>
         {
             onApplyCommit(option.value);
@@ -608,8 +613,8 @@ function openColorPopover({
 
     for (const swatch of swatches)
     {
-        const btn = El(tags.button, Cls.swatchItem);
-        btn.type = inputTypes.button;
+        const btn = El(DomTag.Button, Cls.swatchItem);
+        btn.type = InputType.button;
         btn.title = `${swatch.label}${cfg.tipOpenParen}${swatch.value.toUpperCase()}${cfg.tipCloseParen}`;
         btn.setAttribute(kit.menu.ariaLabelAttribute, swatch.label);
         btn.style.background = swatch.value;
@@ -664,7 +669,7 @@ function openColorPopover({
         }
         positionPopover(popover, anchor);
     };
-    document.addEventListener(kit.events.pointerDown, onOutside, true);
+    document.addEventListener(DomEvent.PointerDown, onOutside, true);
     document.addEventListener(DomEvent.KeyDown, onKey, true);
     window.addEventListener(kit.events.resize, onScroll);
 
@@ -674,7 +679,7 @@ function openColorPopover({
         cleanup: () =>
         {
             onHover?.(null);
-            document.removeEventListener(kit.events.pointerDown, onOutside, true);
+            document.removeEventListener(DomEvent.PointerDown, onOutside, true);
             document.removeEventListener(DomEvent.KeyDown, onKey, true);
             window.removeEventListener(kit.events.resize, onScroll);
         },
@@ -708,19 +713,19 @@ export function BuildArtColorControl({
     ];
     let currentValue = value;
 
-    const rowEl = El(tags.div, Cls.row);
-    const labelEl = El(tags.span, art.tuneSliderLabelClass, label);
-    const controls = El(tags.div, Cls.controls);
-    const trigger = El(tags.button, Cls.trigger);
-    trigger.type = inputTypes.button;
+    const rowEl = El(DomTag.Div, Cls.row);
+    const labelEl = El(DomTag.Span, art.tuneSliderLabelClass, label);
+    const controls = El(DomTag.Div, Cls.controls);
+    const trigger = El(DomTag.Button, Cls.trigger);
+    trigger.type = InputType.button;
     trigger.title = StudioText(Keys.colorTip);
-    const swatchDot = El(tags.span, Cls.swatch);
-    const textSpan = El(tags.span, Cls.label);
-    const caret = El(tags.span, inspector.classes.caret, glyphs.dropdown);
+    const swatchDot = El(DomTag.Span, Cls.swatch);
+    const textSpan = El(DomTag.Span, Cls.label);
+    const caret = El(DomTag.Span, inspector.classes.caret, glyphs.dropdown);
     trigger.append(swatchDot, textSpan, caret);
 
-    const clearBtn = El(tags.button, Cls.clearBtn, glyphs.delete);
-    clearBtn.type = inputTypes.button;
+    const clearBtn = El(DomTag.Button, Cls.clearBtn, glyphs.delete);
+    clearBtn.type = InputType.button;
     clearBtn.title = StudioText(Keys.colorResetTip);
 
     function syncButton(next)
@@ -734,7 +739,7 @@ export function BuildArtColorControl({
 
     syncButton(currentValue);
 
-    trigger.addEventListener(kit.events.pointerDown, (event) => event.stopPropagation());
+    trigger.addEventListener(DomEvent.PointerDown, (event) => event.stopPropagation());
     trigger.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -762,7 +767,7 @@ export function BuildArtColorControl({
         });
     });
 
-    clearBtn.addEventListener(kit.events.pointerDown, (event) => event.stopPropagation());
+    clearBtn.addEventListener(DomEvent.PointerDown, (event) => event.stopPropagation());
     clearBtn.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
