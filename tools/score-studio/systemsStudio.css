@@ -1061,16 +1061,20 @@ body.studio-body .sys-formula-tail {
 
 body.studio-body .sys-formula-range {
     position: absolute;
-    left: 100%;
-    margin-left: 6px;
+    right: 100%;
+    z-index: 2;
+    display: none;
+    margin-right: 6px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--bg, #101319);
     white-space: nowrap;
     color: var(--muted, #9aa4b2);
     font-size: 0.7rem;
-    visibility: hidden;
 }
 
 body.studio-body .sys-formula-row:hover .sys-formula-range {
-    visibility: visible;
+    display: inline-block;
 }
 
 body.studio-body .sys-formula-picker .pane-deck-picker {
