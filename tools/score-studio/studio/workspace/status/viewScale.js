@@ -265,7 +265,7 @@ export function InstallViewScale()
     }
     ConfigureKit({ zoomFactor: () => scale.zoom });
     document.addEventListener(DomEvent.KeyDown, onViewKey);
-    frame.addEventListener(view.events.wheel, onViewWheel, { passive: false });
+    frame.addEventListener(DomEvent.Wheel, onViewWheel, { passive: false });
     BuildTextScaleCss();
     ApplyView();
     return true;
