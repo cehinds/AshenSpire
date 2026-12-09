@@ -520,8 +520,11 @@ function openColorPopover({
         valueBar.addEventListener(artEvents.pointerCancel, onUp);
     });
 
+    // The field shows a fallback hex for default colours; commit it only once the user typed.
+    let hexEdited = false;
     hexInput.addEventListener(DomEvent.Input, () =>
     {
+        hexEdited = true;
         const parsed = NormalizeHex(hexInput.value);
         if (!parsed)
         {
@@ -544,6 +547,7 @@ function openColorPopover({
                 syncVisuals(parsed);
                 onApplyCommit(parsed);
             }
+            hexEdited = false;
             hexInput.blur();
         }
         else if (event.key === KeyName.Escape)
@@ -556,7 +560,9 @@ function openColorPopover({
     hexInput.addEventListener(DomEvent.Blur, () =>
     {
         const parsed = NormalizeHex(hexInput.value);
-        if (parsed)
+        const wasEdited = hexEdited;
+        hexEdited = false;
+        if (parsed && wasEdited)
         {
             Object.assign(hsv, HexToHsv(parsed));
             syncVisuals(parsed);
