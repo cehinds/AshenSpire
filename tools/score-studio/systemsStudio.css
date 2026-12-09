@@ -785,3 +785,8 @@ body.studio-body #attr-migration-modal .sys-diff-entry {
     line-height: 1.4;
     margin-left: 6px;
 }
+
+body.studio-body #attr-migration-modal .sys-diff-file > summary {
+    cursor: pointer;
+    padding: 2px 0;
+}

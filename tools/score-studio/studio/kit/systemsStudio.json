@@ -165,7 +165,6 @@
     "defaultSwatchColor": "#d9b25f",
     "derivedRulesetVersion": 9,
     "defaultRuleMode": "lean",
-    "diffEntryPreviewLimit": 6,
     "ruleMaxCount": 99,
     "ruleMinFlat": -99,
     "ruleMaxScale": 20,

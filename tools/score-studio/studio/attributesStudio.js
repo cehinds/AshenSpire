@@ -39,6 +39,7 @@ import {
     BadgeHtml,
     ButtonHtml,
     CodeInlineHtml,
+    DetailsHtml,
     DivHtml,
     FieldHtml,
     FormGridHtml,
@@ -1219,23 +1220,21 @@ function renderMigrationModal(modal)
     const renderChangeHtml = change =>
     {
         const plural = change.changeCount > SYS_NUMS.one ? 's' : SYS_TOKENS.empty;
-        const diffEntries = change.entries
-            .slice(SYS_NUMS.zero, ATTR_DEFAULTS.diffEntryPreviewLimit)
-            .map(entry => DivHtml({
-                className: COMP_CLS.diffEntry,
-                content: EscapeHtml(`${entry.label}: ${entry.before} -> ${entry.after}`),
-            }));
-        return DivHtml({
+        const diffEntries = change.entries.map(entry => DivHtml({
+            className: COMP_CLS.diffEntry,
+            content: EscapeHtml(`${entry.label}: ${entry.before} -> ${entry.after}`),
+        }));
+        return DetailsHtml({
             className: COMP_CLS.diffFile,
-            content: [
+            summary: [
                 StrongHtml({ text: change.path }),
                 ' ',
                 MutedTextHtml({
                     text: `(${change.changeCount} change${plural})`,
                     inline: SYS_FLAGS.yes,
                 }),
-                ...diffEntries,
             ],
+            content: diffEntries,
         });
     };
     const danglingCls = preview?.summary?.danglingCount === SYS_NUMS.zero
