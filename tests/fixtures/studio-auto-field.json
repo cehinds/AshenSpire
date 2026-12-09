@@ -1,0 +1,29 @@
+{
+  "$note": "Data for score-studio-auto-field.test.mjs: history steps, template settings and a tag draft.",
+  "history": {
+    "initial": "first",
+    "values": ["second", "third", "fourth"],
+    "typedAfterBack": "typed",
+    "backSteps": 2
+  },
+  "candidates": {
+    "settings": {
+      "listSeparator": ", ",
+      "pool": ["Ember", "Veil", "Anchor", "Surge", "Ward", "Thorn"]
+    },
+    "templates": ["{member1} {effect}", "{word} {member1}", "{category} {word}", "{word} {word2}"],
+    "draft": {
+      "relatedTags": ["maneuver:defendNow"],
+      "effects": ["block"],
+      "triggers": []
+    },
+    "category": "custom",
+    "seedId": "custom:test",
+    "maxTries": 40,
+    "presses": 6,
+    "humanized": {
+      "id": "maneuver:defendNow",
+      "expected": "Defend Now"
+    }
+  }
+}
