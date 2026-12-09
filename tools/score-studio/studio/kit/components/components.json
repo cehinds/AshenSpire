@@ -37,7 +37,10 @@
     "color": "color",
     "checkbox": "checkbox",
     "button": "button",
-    "file": "file"
+    "file": "file",
+    "search": "search",
+    "radio": "radio",
+    "submit": "submit"
   },
   "attrs": {
     "id": "id",
@@ -75,7 +78,15 @@
     "hidden": "hidden",
     "href": "href",
     "htmlFor": "for",
-    "tabIndex": "tabindex"
+    "tabIndex": "tabindex",
+    "ariaLevel": "aria-level",
+    "ariaSelected": "aria-selected",
+    "autocomplete": "autocomplete",
+    "autofocus": "autofocus",
+    "label": "label",
+    "list": "list",
+    "rel": "rel",
+    "spellcheck": "spellcheck"
   },
   "classes": {
     "buttonBase": "s-btn",
