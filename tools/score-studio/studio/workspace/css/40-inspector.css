@@ -61,5 +61,57 @@
     outline: none;
     border-color: var(--accent, #5b8cff);
   }
+  .card-text-links { line-height: 1.5; }
+  .card-text-links-lead { margin-right: 6px; opacity: .8; }
+  .card-text-link {
+    cursor: pointer;
+    color: var(--fg);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  .card-text-link:hover,
+  .card-text-link:focus-visible {
+    color: #9db9ff;
+    outline: none;
+  }
+  .wording-popover {
+    position: fixed;
+    z-index: 70;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    border: 1px solid #353b4b;
+    background: #20242f;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+    font-size: 12px;
+  }
+  .wording-popover-head { font-family: var(--mono); color: var(--muted); font-size: 11px; }
+  .wording-popover-field { display: grid; grid-template-columns: 44px 1fr; align-items: start; gap: 6px; }
+  .wording-popover-label { color: var(--muted); padding-top: 4px; }
+  .wording-popover-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 3px 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    resize: vertical;
+  }
+  .wording-popover-input:focus { outline: none; border-color: var(--accent, #5b8cff); }
+  .wording-popover-foot { display: flex; justify-content: flex-end; }
+  .wording-popover-link {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #9db9ff;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+  }
 
 
