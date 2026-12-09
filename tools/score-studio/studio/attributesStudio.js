@@ -22,6 +22,10 @@ import {
     registries,
 } from './studioCore.js';
 import { Toast } from './toast.js';
+import { attributeRules } from '../../../src/content/generated/attributeRules.js';
+import { MigrationSourceItems } from './attributeMigrationSources.js';
+import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
+import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import { SystemsText } from './kit/systemsText.js';
@@ -94,7 +98,7 @@ const MIG_ID_SANITIZE_REGEX = new RegExp(
     attributeMigrationConfig.idSanitizePattern,
     attributeMigrationConfig.patterns.globalFlag,
 );
-const SOURCE_SPLIT_REGEX = new RegExp(attributeMigrationConfig.sourceSplitPattern);
+const MIGRATION_UI = systemsConfig.migrationWizard;
 
 const DERIVED_ROW_LABELS = Object.freeze(
     ATTR_DEFAULTS.derivedRowIds.map(id => ({
@@ -1150,17 +1154,11 @@ function migrationRowHtml(
         .slice(SYS_NUMS.zero, shortLen)
         .toUpperCase();
     const shortLabel = row.shortLabel || targetMeta.shortLabel || fallbackShort;
-    const fromText = (row.from || []).join(attributeMigrationConfig.sourceJoinSeparator);
     const toText = row.to || SYS_TOKENS.empty;
     return TableRowHtml({
         cells: [
             TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.text,
-                    value: fromText,
-                    placeholder: SystemsText('migrationWizard.placeholders.sources'),
-                    data: { 'mig-from': index },
-                }),
+                html: DivHtml({ data: { [MIGRATION_UI.sourceHostAttr]: index } }),
             }),
             TableCellHtml({ text: '->' }),
             TableCellHtml({
@@ -1202,6 +1200,79 @@ function migrationRowHtml(
             }),
         ],
     });
+}
+
+// Pickers of the open wizard; the one modal listener closes whichever the pointer left.
+let migrationPickers = [];
+
+function closeMigrationPickersOutside(event)
+{
+    migrationPickers.forEach(picker => picker.closeIfOutside(event.target));
+}
+
+function releaseMigrationPickers(modal)
+{
+    modal.removeEventListener(DomEvent.PointerDown, closeMigrationPickersOutside);
+    modal.removeEventListener(DomEvent.Close, handleMigrationModalClose);
+    migrationPickers = [];
+}
+
+function handleMigrationModalClose(event)
+{
+    releaseMigrationPickers(event.target);
+}
+
+// A picked source changes the mapping, so any earlier preview no longer matches it.
+function resetMigrationPreview(modal)
+{
+    attrState.migrationPreview = null;
+    const previewArea = modal.querySelector(`#${MIGRATION_UI.previewAreaId}`);
+    previewArea.innerHTML = MutedTextHtml({ text: SystemsText('migrationWizard.emptyPreview') });
+    modal.querySelector(MIGRATION_UI.applyButtonSelector).disabled = SYS_FLAGS.yes;
+}
+
+function createMigrationSourcePicker(
+    modal,
+    draft,
+    index,
+)
+{
+    return CreateSearchableDropdown({
+        doc: document,
+        items: MigrationSourceItems(
+            attrState.attributes,
+            attributeRules.migrations,
+            draft.mappings,
+        ),
+        texts: {
+            searchPlaceholder: SystemsText('migrationWizard.sourcePicker.searchPlaceholder'),
+            emptyText: SystemsText('migrationWizard.sourcePicker.emptyText'),
+        },
+        config: MIGRATION_UI.dropdown,
+        initialIds: draft.mappings[index].from || [],
+        onSelectionChange: selectedIds =>
+        {
+            draft.mappings[index].from = selectedIds;
+            resetMigrationPreview(modal);
+        },
+    });
+}
+
+function mountMigrationSourcePickers(modal, draft)
+{
+    releaseMigrationPickers(modal);
+    modal.querySelectorAll(MIGRATION_UI.sourceHostSelector).forEach(host =>
+    {
+        const picker = createMigrationSourcePicker(
+            modal,
+            draft,
+            Number(host.dataset[MIGRATION_UI.sourceHostKey]),
+        );
+        host.append(picker.node, picker.chips);
+        migrationPickers.push(picker);
+    });
+    modal.addEventListener(DomEvent.PointerDown, closeMigrationPickersOutside);
+    modal.addEventListener(DomEvent.Close, handleMigrationModalClose);
 }
 
 function renderMigrationModal(modal)
@@ -1313,7 +1384,11 @@ function renderMigrationModal(modal)
             ],
             rows: mappingRows,
         }),
-        DivHtml({ style: 'margin-top:10px', content: previewHtml }),
+        DivHtml({
+            id: MIGRATION_UI.previewAreaId,
+            style: 'margin-top:10px',
+            content: previewHtml,
+        }),
         ToolbarGroupHtml({
             style: 'margin-top:12px;justify-content:flex-end',
             items: [
@@ -1365,19 +1440,7 @@ function renderMigrationModal(modal)
         attrState.migrationPreview = null;
         renderMigrationModal(modal);
     });
-    modal.querySelectorAll('[data-mig-from]').forEach(input =>
-    {
-        input.addEventListener('change', () =>
-        {
-            const idx = Number(input.dataset.migFrom);
-            draft.mappings[idx].from = input.value
-                .split(SOURCE_SPLIT_REGEX)
-                .map(entry => entry.trim())
-                .filter(Boolean);
-            attrState.migrationPreview = null;
-            renderMigrationModal(modal);
-        });
-    });
+    mountMigrationSourcePickers(modal, draft);
     modal.querySelectorAll('[data-mig-to]').forEach(input =>
     {
         input.addEventListener('change', () =>
