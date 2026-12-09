@@ -88,7 +88,7 @@ function buildRow(layout, context)
         : classes.row);
     row.setAttribute(DomAttr.type, InputType.button);
     row.setAttribute(DomAttr.role, attributes.rowRole);
-    row.setAttribute(attributes.selected, String(selected));
+    row.setAttribute(DomAttr.ariaSelected, String(selected));
     row.dataset[attributes.dataKey] = LayoutKey(layout);
     row.title = rowTip(layout, context);
     row.append(...rowParts(layout, context));

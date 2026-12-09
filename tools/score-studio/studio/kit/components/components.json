@@ -86,7 +86,8 @@
     "label": "label",
     "list": "list",
     "rel": "rel",
-    "spellcheck": "spellcheck"
+    "spellcheck": "spellcheck",
+    "ariaDisabled": "aria-disabled"
   },
   "classes": {
     "buttonBase": "s-btn",

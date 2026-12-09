@@ -50,7 +50,6 @@ import { OverlayAssetChoices, OverlayAssetThumbUrl } from './designOverlayModel.
 export { DesignIconRailController, SharedIconRailController } from './designIconRailController.js';
 
 const { studioSections } = inspector;
-const { inputTypes } = studioSections.art;
 const {
     classes,
     cssValues,
@@ -390,7 +389,7 @@ function buildIconsTab(controller, uiState)
 {
     const wrap = El(DomTag.Div, '');
     const search = El(DomTag.Input, classes.iconSearchInput);
-    search.type = inputTypes.search;
+    search.type = InputType.search;
     search.placeholder = StudioText(Keys.iconRailSearchIcons);
     search.value = uiState.iconQuery || '';
     const listHost = El(DomTag.Div, '');

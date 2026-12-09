@@ -18,7 +18,6 @@ const { art } = studioSections;
 const {
     canvas: cfg,
     classes,
-    events,
     textKeys: Keys,
 } = artStudio;
 
@@ -235,7 +234,7 @@ export function BuildArtSourceBar({
             commitInput();
         }
     });
-    input.addEventListener(events.paste, (event) =>
+    input.addEventListener(DomEvent.Paste, (event) =>
     {
         const imgFile = ClipboardImageFile(event.clipboardData);
         if (imgFile)

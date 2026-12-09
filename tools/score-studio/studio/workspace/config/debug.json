@@ -214,13 +214,6 @@
       "box": "dbg-pick",
       "tip": "dbg-pick-tip"
     },
-    "tags": {
-      "box": "div",
-      "tip": "div"
-    },
-    "events": {
-      "move": "mousemove"
-    },
     "endKey": "Escape",
     "tipOffsetPx": 14
   }

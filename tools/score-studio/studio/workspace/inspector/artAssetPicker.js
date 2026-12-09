@@ -15,7 +15,7 @@ import { BuildArtSourceBar } from './artSourceBar.js';
 
 const { studioSections } = inspector;
 const { art } = studioSections;
-const { inputTypes, modal: artModal } = art;
+const { modal: artModal } = art;
 const {
     classes,
     canvas: canvasCfg,
@@ -148,7 +148,7 @@ export function BuildVisualAssetPicker({
     const missingNotice = buildMissingNotice(onReloadArt, onFetchArt);
     const catRow = El(DomTag.Div, classes.assetCatRow);
     const search = El(DomTag.Input, artModal.artSearchClass);
-    search.type = inputTypes.search;
+    search.type = InputType.search;
     search.placeholder = StudioText(Keys.assetSearch);
     search.value = state.query;
     const grid = El(DomTag.Div, artModal.artGridClass);

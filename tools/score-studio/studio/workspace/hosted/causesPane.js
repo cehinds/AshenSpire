@@ -25,7 +25,7 @@ import { CauseRows, Phase } from '../../playDebug/playDebugCausesModel.js';
 import { El, Pixels } from '../kit/el.js';
 
 const { causes } = hosted;
-const { classes, attributes, roles, glyphs } = causes;
+const { classes, roles, glyphs } = causes;
 const TEXT_ROOT = 'workspaceHosted.causes';
 const FIRST = 0;
 const NEXT = 1;
@@ -84,8 +84,8 @@ function summaryNode(node)
 function rowAttributes(element, row)
 {
     element.setAttribute(DomAttr.role, roles.item);
-    element.setAttribute(attributes.level, String(row.depth + LEVEL_OFFSET));
-    element.setAttribute(attributes.selected, String(row.selected));
+    element.setAttribute(DomAttr.ariaLevel, String(row.depth + LEVEL_OFFSET));
+    element.setAttribute(DomAttr.ariaSelected, String(row.selected));
     if (row.expandable)
     {
         element.setAttribute(DomAttr.ariaExpanded, String(row.open));

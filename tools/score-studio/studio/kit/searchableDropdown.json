@@ -17,7 +17,6 @@
     "autocompleteOff": "off"
   },
   "aria": {
-    "disabled": "aria-disabled",
     "listboxRole": "listbox",
     "optionRole": "option",
     "flagOn": "true",

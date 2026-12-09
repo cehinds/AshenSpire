@@ -293,9 +293,6 @@
       "card-rank-text": "rank"
     }
   },
-  "events": {
-    "paste": "paste"
-  },
   "splitter": {
     "minPreviewPx": 260,
     "maxPreviewRatio": 0.52,

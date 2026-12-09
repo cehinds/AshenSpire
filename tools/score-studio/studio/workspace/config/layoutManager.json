@@ -147,7 +147,6 @@
       "role": "role",
       "listRole": "listbox",
       "rowRole": "option",
-      "selected": "aria-selected",
       "buttonType": "type",
       "button": "button",
       "dataKey": "key"

@@ -98,7 +98,7 @@ function markDisabled(option, config)
         option.disabled = true;
         return;
     }
-    option.setAttribute(aria.disabled, aria.flagOn);
+    option.setAttribute(DomAttr.ariaDisabled, aria.flagOn);
 }
 
 function buildOptionName(

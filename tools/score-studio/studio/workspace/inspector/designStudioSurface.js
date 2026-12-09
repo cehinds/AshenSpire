@@ -88,7 +88,6 @@ const {
     canvas: canvasCfg,
     classes: artClasses,
     defaults: artDefaults,
-    events: artEvents,
     glyphs: artGlyphs,
     splitter: splitterCfg,
     tabs,
@@ -1850,7 +1849,7 @@ export function MountDesignStudio(host, options = {})
         }),
     ];
     document.addEventListener(DomEvent.KeyDown, onKey, true);
-    document.addEventListener(artEvents.paste, onPaste);
+    document.addEventListener(DomEvent.Paste, onPaste);
 
     compact = shell.clientWidth > defaults.zero && shell.clientWidth <= splitterCfg.compactBreakpointPx;
     narrow = shell.clientWidth > defaults.zero && shell.clientWidth <= defaults.narrowBreakpointPx;
@@ -1910,7 +1909,7 @@ export function MountDesignStudio(host, options = {})
             shellObserver?.disconnect();
             canvas.destroy();
             document.removeEventListener(DomEvent.KeyDown, onKey, true);
-            document.removeEventListener(artEvents.paste, onPaste);
+            document.removeEventListener(DomEvent.Paste, onPaste);
         },
     };
 }
