@@ -16661,6 +16661,26 @@
         "the stage gates paint() before it clears and never resizes its canvas": true
       }
     },
+    "tests/pair-grid.test.mjs": {
+      "category": "general",
+      "$note": "Pair grid and its stance matchup adapter. Cases come from tests/fixtures/pair-grid-cases.json",
+      "on": true,
+      "tests": {
+        "GridStances lists only enabled stance entries (no tags, no disabled)": true,
+        "a new cell takes the triangle winner multiplier, never a literal": true,
+        "every pair, bonus type and penalty type reads back what was applied": true,
+        "a partly filled outcome row reads with the same defaults the engine uses": true,
+        "turning a side off keeps it off after a deep-merge, whatever it inherited": true,
+        "unchecking a base pair is neutral after a deep-merge, for every side and type": true,
+        "a cleared inherited status passes the stances schema and the engine reads none": true,
+        "the grid writes the stances list the stance rules picker reads": true,
+        "checking a cell clears neutral on both stances": true,
+        "stances/fields.json declares one pair grid field and no flat outcomes map": true,
+        "the grid draws one cell per pair and a disabled diagonal from the rows": true,
+        "a ticked cell shows exactly the parts its schema allows": true,
+        "toggling and editing the controls writes what the adapter reads back": true
+      }
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "category": "general",
       "$note": "",
@@ -23941,21 +23961,6 @@
         "the list problems name what stops a save": true,
         "reads and predictions must name listed stances and tags": true,
         "a duplicated tag stays off until it has a maneuver, and writes no undefined key": true
-      }
-    },
-    "tests/stance-matchup-grid.test.mjs": {
-      "category": "combat",
-      "$note": "Stance matchup grid: grid <-> flat keys round-trip and deep-merge neutralisation on uncheck.",
-      "on": true,
-      "tests": {
-        "GridStances lists only enabled stance entries (no tags, no disabled)": true,
-        "a new cell takes the triangle winner multiplier, never a literal": true,
-        "grid cell writes flat winner>loser keys and round-trips through TriangleOutcome": true,
-        "the grid writes the same stances list the stance rules picker edits": true,
-        "checking a cell clears neutral on both stances": true,
-        "unchecking a base-bundle pair yields a neutral outcome even after deep-merge": true,
-        "stances/fields.json declares one matchupGrid field and no flat outcomes map": true,
-        "MatchupGridRenderer renders disabled diagonal cells and edits beats, bonus and loser": true
       }
     },
     "tests/stance-paced-hud.test.mjs": {

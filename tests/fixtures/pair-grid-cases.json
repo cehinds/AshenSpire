@@ -1,0 +1,54 @@
+{
+  "$note": "Cases for tests/pair-grid.test.mjs. Amounts are per effect type; partialRows are outcome map entries a saved bundle may carry alone; clearedStatus is the value the grid writes to blank an inherited status; the rest are file paths, names and selector templates the test reads.",
+  "amounts": {
+    "multiplier": 2,
+    "flat": 4,
+    "stacks": 3
+  },
+  "editedAmount": 6,
+  "clearedStatus": "",
+  "partialRows": [
+    {
+      "side": "penalty",
+      "part": "amount",
+      "value": 6
+    },
+    {
+      "side": "penalty",
+      "part": "type",
+      "value": "multiplier"
+    },
+    {
+      "side": "bonus",
+      "part": "type",
+      "value": "flat"
+    },
+    {
+      "side": "bonus",
+      "part": "amount",
+      "value": 6
+    }
+  ],
+  "files": {
+    "fields": "../engine/modules/stances/fields.json",
+    "editorUi": "../tools/score-studio/contentEditor/contentEditorUi.json",
+    "defaults": "../engine/modules/stances/defaults.json",
+    "schema": "../engine/modules/stances/settings.schema.json",
+    "statuses": "../content/source/statuses.json"
+  },
+  "names": {
+    "tagKind": "tag",
+    "fieldType": "pairGrid",
+    "flatOutcomesSuffix": ".outcomes.",
+    "space": " "
+  },
+  "parts": {
+    "type": "type",
+    "amount": "amount",
+    "status": "status"
+  },
+  "selectors": {
+    "class": ".{name}",
+    "attribute": "[{attribute}=\"{value}\"]"
+  }
+}
