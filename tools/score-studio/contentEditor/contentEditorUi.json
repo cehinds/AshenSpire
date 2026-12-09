@@ -183,6 +183,36 @@
       "text": {
         "tagLabel": "tagArtTagLabel"
       }
+    },
+    "matchupGrid": {
+      "$note": "The matchupGrid field: classes and UI words for the stance-by-stance matchup table.",
+      "classes": {
+        "wrap": "ce-matchup-wrap",
+        "table": "ce-matchup-table",
+        "corner": "ce-matchup-corner",
+        "colHead": "ce-matchup-col-head",
+        "rowHead": "ce-matchup-row-head",
+        "cell": "ce-matchup-cell",
+        "active": "is-active",
+        "diagonal": "ce-matchup-diagonal",
+        "beatsLabel": "ce-matchup-beats",
+        "check": "studio-toggle",
+        "controls": "ce-matchup-controls",
+        "select": "ce-matchup-select",
+        "amount": "ce-matchup-amount",
+        "loserBlock": "ce-matchup-loser",
+        "loserToggle": "s-btn s-btn-sm ce-matchup-loser-toggle"
+      },
+      "text": {
+        "corner": "Winner \\ Loser",
+        "diagonal": "—",
+        "beats": "Beats",
+        "typeLabel": "Effect type",
+        "amountLabel": "Amount",
+        "statusLabel": "Status",
+        "emptyChoice": "(none)",
+        "loserToggle": "Loser"
+      }
     }
   },
   "classes": {

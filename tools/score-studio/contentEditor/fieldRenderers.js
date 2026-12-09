@@ -3,6 +3,7 @@ import { El } from './dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
+import { MatchupGridRenderer } from './formKit/matchupGrid.js';
 import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
@@ -32,6 +33,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
+    matchupGrid: MatchupGridRenderer,
     tagArt: TagArtRenderer,
 };
 const keepControl = (control) => control;

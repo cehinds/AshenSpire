@@ -44,162 +44,23 @@
       "hint": "Triangle only. The winner's damage or Block is multiplied by this; the loser is unchanged."
     },
     {
-      "path": "triangle.outcomes.bonusType",
-      "label": "Winner bonus type",
-      "type": "map",
-      "valueType": "select",
-      "from": {
-        "options": [
-          "multiplier",
-          "flat",
-          "stacks"
-        ]
-      },
-      "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
-      },
-      "hint": "Triangle only. Per pair \"winner>loser\": what the winner gets. multiplier or flat changes its damage or Block; stacks gives it a status. No row: multiplier by Winner multiplier."
-    },
-    {
-      "path": "triangle.outcomes.bonusAmount",
-      "label": "Winner bonus amount",
-      "type": "map",
-      "valueType": "number",
-      "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
-      },
-      "hint": "Triangle only. The multiplier, the flat amount (negative takes away) or the stacks, per pair."
-    },
-    {
-      "path": "triangle.outcomes.bonusStatus",
-      "label": "Winner bonus status",
-      "type": "map",
-      "valueType": "select",
+      "path": "triangle",
+      "label": "Matchups",
+      "type": "matchupGrid",
+      "control": "matchupGrid",
+      "bonusTypes": [
+        "multiplier",
+        "flat",
+        "stacks"
+      ],
       "from": {
         "file": "content/source/statuses.json"
       },
-      "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle"
       },
-      "hint": "Triangle only. The status a stacks bonus gives, per pair."
-    },
-    {
-      "path": "triangle.outcomes.penaltyType",
-      "label": "Loser penalty type",
-      "type": "map",
-      "valueType": "select",
-      "from": {
-        "options": [
-          "multiplier",
-          "flat",
-          "stacks"
-        ]
-      },
-      "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
-      },
-      "hint": "Triangle only. Per pair \"winner>loser\": what the loser gets. multiplier or flat changes its damage or Block; stacks gives it a status. No row: nothing."
-    },
-    {
-      "path": "triangle.outcomes.penaltyAmount",
-      "label": "Loser penalty amount",
-      "type": "map",
-      "valueType": "number",
-      "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
-      },
-      "hint": "Triangle only. The multiplier, the flat amount (negative takes away) or the stacks, per pair."
-    },
-    {
-      "path": "triangle.outcomes.penaltyStatus",
-      "label": "Loser penalty status",
-      "type": "map",
-      "valueType": "select",
-      "from": {
-        "file": "content/source/statuses.json"
-      },
-      "keySuggest": {
-        "options": [
-          "attack>defend",
-          "attack>smash",
-          "attack>skill",
-          "defend>attack",
-          "defend>smash",
-          "defend>skill",
-          "smash>attack",
-          "smash>defend",
-          "smash>skill",
-          "skill>attack",
-          "skill>defend",
-          "skill>smash"
-        ]
-      },
-      "hint": "Triangle only. The status a stacks penalty gives, per pair."
+      "hint": "Triangle only. Row beats column: check a cell to set the winner's bonus (multiplier, flat, or stacks) and an optional loser penalty."
     },
     {
       "path": "triangle.map",
