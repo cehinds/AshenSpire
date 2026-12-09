@@ -226,7 +226,9 @@ function buildLookupTables(sourceAttributes, plan)
         }
     }
 
-    const retiredIds = sourceIds.filter(id => !targetIds.includes(id));
+    const mappedFromIds = (plan.mappings || []).flatMap(mapping => mapping.from);
+    const retiredIds = [...new Set([...sourceIds, ...mappedFromIds])]
+        .filter(id => !targetIds.includes(id));
 
     const oldStatModField = new Map();
     for (const attr of sourceAttributes || [])
