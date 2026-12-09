@@ -330,7 +330,8 @@
         "editing": "is-editing",
         "formulaInput": "sys-formula-text",
         "error": "sys-formula-error",
-        "copy": "sys-formula-copy"
+        "copy": "sys-formula-copy",
+        "invalid": "is-invalid"
       },
       "dataKeys": {
         "stat": "stat",
@@ -381,7 +382,10 @@
         "formulaTip": "formulaTip",
         "copyGlyph": "copyGlyph",
         "copyTip": "copyTip",
-        "errors": "errors"
+        "errors": "errors",
+        "suggestAttributeTip": "suggestAttributeTip",
+        "suggestLevelTip": "suggestLevelTip",
+        "suggestRoundTip": "suggestRoundTip"
       },
       "errorCodes": {
         "empty": "empty",
@@ -409,6 +413,12 @@
       "pickerKinds": {
         "add": "add",
         "copy": "copy"
+      },
+      "liveCheckMs": 350,
+      "suggestKinds": {
+        "attribute": "attribute",
+        "level": "level",
+        "round": "round"
       }
     }
   },

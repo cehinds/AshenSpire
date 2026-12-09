@@ -587,6 +587,9 @@
     "tools/score-studio/studio/kit/components/field.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/components/formulaSuggest.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/components/index.js": {
       "max": 0
     },

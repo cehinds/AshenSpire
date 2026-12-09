@@ -1043,3 +1043,42 @@ body.studio-body .sys-formula-row:hover .sys-formula-copy,
 body.studio-body .sys-formula-copy:focus-visible {
     visibility: visible;
 }
+
+/* Caret suggestions under the formula text input */
+body.studio-body .sys-formula-pill.is-editing {
+    position: relative;
+}
+
+body.studio-body .sys-formula-text.is-invalid {
+    text-decoration: underline wavy var(--danger, #e07a7a);
+}
+
+body.studio-body .sys-suggest-list {
+    position: absolute;
+    top: 100%;
+    z-index: 20;
+    min-width: 160px;
+    max-width: 320px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+body.studio-body .sys-suggest-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+body.studio-body .sys-suggest-item.is-active,
+body.studio-body .sys-suggest-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+body.studio-body .sys-suggest-detail {
+    color: var(--muted, #9aa4b2);
+}

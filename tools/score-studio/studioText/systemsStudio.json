@@ -159,7 +159,10 @@
         "copyTarget": {
           "searchPlaceholder": "Copy formula to…",
           "emptyText": "No other stats"
-        }
+        },
+        "suggestAttributeTip": "{name}: current weight {weight}",
+        "suggestLevelTip": "Per level: current weight {weight}",
+        "suggestRoundTip": "Round the result with {word}"
       }
     },
     "triggerEvents": {

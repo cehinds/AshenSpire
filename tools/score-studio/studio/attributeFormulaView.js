@@ -11,8 +11,10 @@ import {
     RangeEntries,
     ReplaceFormula,
     SetFormulaTerm,
+    SuggestFormulaTokens,
     UnusedTermKeys,
 } from './attributeFormulaRows.js';
+import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     DomEvent,
@@ -500,15 +502,66 @@ function createFormulaInput(text)
     return input;
 }
 
+function suggestionTip(item, statId, context)
+{
+    const { kinds } = context.vocab.suggest;
+    const weights = FormulaOf(currentRow(statId, context), context.vocab).terms;
+    const weight = weights[item.key] ?? 0;
+    if (item.kind === kinds.round)
+    {
+        return viewText(TEXT_NAMES.suggestRoundTip, { word: item.key });
+    }
+    return item.kind === kinds.level
+        ? viewText(TEXT_NAMES.suggestLevelTip, { weight })
+        : viewText(TEXT_NAMES.suggestAttributeTip, {
+            name: item.name,
+            weight,
+        });
+}
+
+function suggestionsFor(statId, context)
+{
+    return (text, caret, force) =>
+    {
+        const found = SuggestFormulaTokens(text, caret, context.vocab, force);
+        return {
+            ...found,
+            items: found.items.map(item => (
+                {
+                    insert: item.insert,
+                    label: item.label,
+                    detail: item.name ?? context.vocab.syntax.empty,
+                    title: suggestionTip(item, statId, context),
+                }
+            )),
+        };
+    };
+}
+
 function startFormulaEdit(slot, statId, context)
 {
     const input = createFormulaInput(slot.textContent);
     const error = document.createElement(DomTag.Span);
     error.className = CLS.error;
     let finished = false;
+    let checkTimer = null;
+    const liveCheck = () =>
+    {
+        const parsed = ParseStatFormula(input.value, context.vocab);
+        input.classList.toggle(CLS.invalid, !parsed.ok);
+        error.textContent = parsed.ok
+            ? context.vocab.syntax.empty
+            : errorText(parsed);
+    };
+    const scheduleCheck = () =>
+    {
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(liveCheck, VIEW.liveCheckMs);
+    };
     const restore = () =>
     {
         finished = true;
+        clearTimeout(checkTimer);
         slot.classList.remove(CLS.editing);
         slot.textContent = FormatStatFormula(currentRow(statId, context), context.vocab);
     };
@@ -532,6 +585,15 @@ function startFormulaEdit(slot, statId, context)
         }
         restore();
     };
+    slot.classList.add(CLS.editing);
+    slot.replaceChildren(input, error);
+    AttachCaretSuggest({
+        input,
+        host: slot,
+        suggest: suggestionsFor(statId, context),
+        onAccept: scheduleCheck,
+    });
+    input.addEventListener(DomEvent.Input, scheduleCheck);
     input.addEventListener(DomEvent.KeyDown, event =>
     {
         if (event.key === KeyName.Enter && !finished)
@@ -551,8 +613,6 @@ function startFormulaEdit(slot, statId, context)
             commit(false);
         }
     });
-    slot.classList.add(CLS.editing);
-    slot.replaceChildren(input, error);
     input.focus();
     input.select();
 }
@@ -620,8 +680,10 @@ function formulaVocab(attributes, termKeys)
             {
                 id: attribute.id,
                 label: attribute.shortLabel,
+                name: attribute.label,
             }
         )),
+        suggest: { kinds: VIEW.suggestKinds },
         perLevelKey: KEYS.perLevel,
         baseKey: KEYS.base,
         roundingKey: KEYS.rounding,
