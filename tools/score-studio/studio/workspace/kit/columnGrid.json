@@ -1,0 +1,53 @@
+{
+  "$note": "Words, classes, glyphs and sizes of the column grid (columnGrid.js). A grid's own columns come from its section's JSON.",
+  "storageKeyName": "columnGrids",
+  "stylesheet": "columnGrid.css",
+  "maxWidth": 640,
+  "fitPadding": 14,
+  "defaultMin": 40,
+  "totalVar": "--cg-total",
+  "templateVar": "--cg-template",
+  "widthVarPrefix": "--cg-w-",
+  "colAttribute": "data-cg-col",
+  "pinnedKey": "pinned",
+  "glyphs": {
+    "funnel": "⧩",
+    "asc": "▲",
+    "desc": "▼",
+    "check": "✓"
+  },
+  "words": {
+    "sortAsc": "Sort A → Z",
+    "sortDesc": "Sort Z → A",
+    "clearFilter": "Clear filter",
+    "valueSearch": "Search values…",
+    "containsPlaceholder": "Contains…",
+    "allLabel": "(All)",
+    "blankLabel": "(blank)",
+    "columnsHead": "Columns",
+    "filterTip": "Filter {column}",
+    "filterTipOn": "Filter {column} (on)",
+    "sortTip": "Sort by {column}",
+    "resizeTip": "Drag to resize, double-click to fit",
+    "valueRow": "{value} ({count})"
+  },
+  "classes": {
+    "scroll": "cg-scroll",
+    "grid": "cg-grid",
+    "header": "cg-header",
+    "headerCell": "cg-hcell",
+    "label": "cg-hlabel",
+    "sortMark": "cg-sort-mark",
+    "funnel": "cg-funnel",
+    "funnelOn": "is-active",
+    "handle": "cg-handle",
+    "dragging": "is-dragging",
+    "body": "cg-body",
+    "row": "cg-row",
+    "cell": "cg-cell",
+    "spacer": "cg-spacer",
+    "popover": "cg-popover",
+    "popoverSearch": "ctl cg-popover-search",
+    "valueList": "cg-values"
+  }
+}
