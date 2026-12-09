@@ -323,6 +323,7 @@ export class EntryList
             this.headerHost.Detach();
             return;
         }
+        parts.chevron.hidden = true;
         parts.name.classList.add(this.classes.titleHost);
         this.StopToggleEvents(parts.name);
         this.headerHost.Attach({

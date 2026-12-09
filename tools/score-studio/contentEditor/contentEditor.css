@@ -115,7 +115,7 @@ body.studio-body .ce-entry-value {
 body.studio-body .ce-accordion-body {
   container-type: inline-size;
   border-top: 1px solid var(--st-border, var(--line));
-  padding: 6px 14px 10px;
+  padding: var(--ce-entry-pad);
   background: var(--st-bg, var(--bg));
 }
 body.studio-body .ce-accordion-body[hidden] {
@@ -856,24 +856,26 @@ body.studio-body .ce-entry-title-host .ce-search-combo {
   min-width: 0;
   max-width: 100%;
   height: auto;
-  border-color: transparent;
+  padding: 0;
+  border: 0;
   background: transparent;
 }
 body.studio-body .ce-entry-title-host .ce-search-combo:hover,
 body.studio-body .ce-entry-title-host .ce-search-combo:focus-within,
 body.studio-body .ce-entry-title-host .ce-search-combo.is-open {
-  border-color: var(--st-border, var(--line));
   background: var(--st-surface-2, var(--raised));
 }
+body.studio-body .ce-accordion-chevron[hidden] { display: none; }
 body.studio-body .ce-entry-title-host .ce-combo-icon { display: none; }
 body.studio-body .ce-entry-title-host .ce-search-combo .ce-search {
   flex: 0 1 auto;
   field-sizing: content;
   min-width: 4em;
   width: auto;
-  padding: 0 0 0 6px;
+  padding: 0;
   font: inherit;
   text-overflow: ellipsis;
 }
 body.studio-body .ce-entry-title-host .ce-combo-caret { width: 20px; }
 body.studio-body .ce-entry-title-host ~ .ce-entry-key { display: none; }
+body.studio-body .ce-entry-host-actions .s-btn { height: 20px; min-height: 0; padding: 0 8px; line-height: 18px; }
