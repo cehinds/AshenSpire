@@ -651,7 +651,7 @@
         {
           "name": "sense",
           "text": "tooltipSense",
-          "type": "text",
+          "type": "textarea",
           "wide": true
         }
       ],
@@ -665,7 +665,37 @@
       "titleTokens": {
         "label": "label",
         "short": "short"
-      }
+      },
+      "textareaType": "textarea"
+    },
+    "sense": {
+      "$note": "The Tooltip / Sense field: Auto writes one entry per governed stat (the text at templateKey, its tokens) joined by separator; positivePrefix goes before a weight that is not negative. maxHeightPx caps the auto-growing box. An attribute that governs nothing gets the migration config's senseTemplate.",
+      "tokens": {
+        "weight": "weight",
+        "stat": "stat"
+      },
+      "separator": ", ",
+      "positivePrefix": "+",
+      "maxHeightPx": 160,
+      "classes": {
+        "control": "sys-attr-sense",
+        "actions": "sys-attr-sense-actions"
+      },
+      "actions": {
+        "auto": "sense-auto",
+        "undo": "sense-undo"
+      },
+      "selectors": {
+        "auto": "[data-action=sense-auto]",
+        "undo": "[data-action=sense-undo]"
+      },
+      "textNames": {
+        "autoGlyph": "senseAutoGlyph",
+        "autoTip": "senseAutoTip",
+        "undoGlyph": "senseUndoGlyph",
+        "undoTip": "senseUndoTip"
+      },
+      "templateKey": "attributes.editor.senseEntry"
     }
   },
   "rewardsUi": {

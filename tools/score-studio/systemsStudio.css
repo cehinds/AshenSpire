@@ -1472,3 +1472,27 @@ body.studio-body .sys-attr-fields .is-wide {
     grid-column: 1 / -1;
     align-items: flex-start;
 }
+
+body.studio-body .sys-attr-sense {
+    display: flex;
+    flex: 1 1 0;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-fields .sys-field textarea {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: var(--sys-attr-control-height);
+    padding: 3px 6px;
+    resize: vertical;
+    overflow-y: auto;
+}
+
+body.studio-body .sys-attr-sense-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+}

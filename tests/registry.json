@@ -2508,6 +2508,14 @@
         "a legacy run still counts Draw and Opening hand through the hand rows: capacity caps them": true
       }
     },
+    "tests/attribute-sense.test.mjs": {
+      "category": "general",
+      "$note": "The Auto sense text lists the governed stats with their weights; Undo restores the saved one.",
+      "on": true,
+      "tests": {
+        "with no baseline there is nothing to restore": true
+      }
+    },
     "tests/authored-map.test.mjs": {
       "category": "general",
       "$note": "",

@@ -131,6 +131,9 @@
     "tools/score-studio/studio/attributeMigrationSources.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeSense.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributesStudio.js": {
       "max": 214
     },
@@ -583,6 +586,9 @@
     },
     "tools/score-studio/studio/itemsGallery.js": {
       "max": 43
+    },
+    "tools/score-studio/studio/kit/autoGrowTextarea.js": {
+      "max": 0
     },
     "tools/score-studio/studio/kit/coalescedRender.js": {
       "max": 0

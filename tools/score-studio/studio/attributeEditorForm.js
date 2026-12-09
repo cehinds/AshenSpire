@@ -4,23 +4,34 @@ import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     attributeMigrationConfig,
 } from '../../../src/content/generated/attributeMigrationConfig.js';
-import { SystemsText } from './kit/systemsText.js';
+import {
+    SystemsText,
+    SystemsTextGroup,
+} from './kit/systemsText.js';
 import {
     CodeInlineHtml,
     DivHtml,
     FieldHtml,
     InputHtml,
     JoinHtml,
+    ButtonHtml,
     SpanHtml,
     StrongHtml,
+    TextareaHtml,
 } from './kit/components/index.js';
 import { DomEvent } from './kit/dom.js';
+import { BindAutoGrowTextarea } from './kit/autoGrowTextarea.js';
 import { SanitizedId } from './attributeListModel.js';
+import {
+    AutoSenseText,
+    SavedSense,
+} from './attributeSense.js';
 
 const DEFAULTS = systemsConfig.attributeDefaults;
 const FORM = DEFAULTS.editorForm;
 const NAMES = FORM.names;
 const GOVERNS = DEFAULTS.governs;
+const SENSE = DEFAULTS.sense;
 const BOUNDS = DEFAULTS.inputBounds;
 const NO_TEXT = '';
 
@@ -49,8 +60,47 @@ function fieldValue(attribute, name)
     return values[name];
 }
 
+function senseButtonHtml(action, glyph, tip)
+{
+    return ButtonHtml({
+        variant: DEFAULTS.listView.iconVariant,
+        label: SystemsText([FORM.textPath, glyph].join(FORM.pathJoin)),
+        title: SystemsText([FORM.textPath, tip].join(FORM.pathJoin)),
+        data: { [DEFAULTS.listView.dataKeys.action]: action },
+    });
+}
+
+function senseControlHtml(attribute, field)
+{
+    const names = SENSE.textNames;
+    return DivHtml({
+        className: SENSE.classes.control,
+        content: [
+            TextareaHtml({
+                id: inputId(field.name),
+                value: fieldValue(attribute, field.name),
+            }),
+            DivHtml({
+                className: SENSE.classes.actions,
+                content: [
+                    senseButtonHtml(SENSE.actions.auto, names.autoGlyph, names.autoTip),
+                    senseButtonHtml(SENSE.actions.undo, names.undoGlyph, names.undoTip),
+                ],
+            }),
+        ],
+    });
+}
+
 function fieldHtml(attribute, field)
 {
+    if (field.type === FORM.textareaType)
+    {
+        return FieldHtml({
+            label: formText(field.text),
+            wide: Boolean(field.wide),
+            control: senseControlHtml(attribute, field),
+        });
+    }
     const isNumber = field.type === FORM.numberType;
     return FieldHtml({
         label: formText(field.text),
@@ -174,6 +224,32 @@ function fieldSetters(state)
     };
 }
 
+function writeSense(attribute, context, text)
+{
+    context.pushUndo();
+    attribute.sense = text;
+    context.render();
+}
+
+function bindSense(container, attribute, context)
+{
+    const { state } = context;
+    const textarea = container.querySelector(FORM.selectorPrefix + inputId(NAMES.sense));
+    BindAutoGrowTextarea(textarea, SENSE.maxHeightPx);
+    container.querySelector(SENSE.selectors.auto).addEventListener(DomEvent.Click, () =>
+    {
+        writeSense(attribute, context, AutoSenseText({
+            attributeId: attribute.id,
+            rules: state.derivedStatRules?.rules,
+            statLabels: SystemsTextGroup(GOVERNS.statLabelKey),
+        }));
+    });
+    const undoButton = container.querySelector(SENSE.selectors.undo);
+    const saved = SavedSense(state.baseline, attribute.id);
+    undoButton.disabled = saved === null || saved === attribute.sense;
+    undoButton.addEventListener(DomEvent.Click, () => writeSense(attribute, context, saved));
+}
+
 /** Each field writes its change into the attribute, one undo step per change, then redraws. */
 export function BindEditorForm(container, attribute, context)
 {
@@ -188,5 +264,6 @@ export function BindEditorForm(container, attribute, context)
             context.render();
         });
     });
+    bindSense(container, attribute, context);
     context.mountGoverns(container, attribute);
 }
