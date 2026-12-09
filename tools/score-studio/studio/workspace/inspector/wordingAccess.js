@@ -4,20 +4,15 @@ import cardTextLinks from '../config/cardTextLinks.json' with { type: 'json' };
 import {
     ContentEditorStore,
     RedrawContentSection,
-    ShowContentEntry,
 } from '../../../contentEditor/contentEditor.js';
-import { OpenGameRules } from '../../gameRulesHost.js';
-import menuActions from '../menus/contentMenuActions.json' with { type: 'json' };
-import { RevealPane } from '../hosted/revealPane.js';
-import { NodeFoldKey } from '../panels/panelsContext.js';
-import { SetFolded } from '../panels/panelsStore.js';
+import { OpenGameRules, ShowGameRulesSection } from '../../gameRulesHost.js';
+import { RevealRulesPane } from '../menus/rulesPaneReveal.js';
 import { EditWordingCell, WordingTableFor } from './wordingEdit.js';
 
 const {
     wordingFile: WORDING_FILE,
     wordingSectionId: WORDING_SECTION,
 } = cardTextLinks;
-const RULES_PANE = menuActions.panes.rules;
 let opened = null;
 
 async function openStore()
@@ -81,8 +76,6 @@ export function EditWording(edit)
 /** Reveals the Game rules pane with the Wording section open at this row. */
 export async function OpenWordingRow(rowId)
 {
-    SetFolded(NodeFoldKey(RULES_PANE), false);
-    RevealPane(RULES_PANE);
-    await OpenGameRules();
-    await ShowContentEntry(WORDING_SECTION, rowId);
+    RevealRulesPane();
+    await ShowGameRulesSection(WORDING_SECTION, rowId);
 }
