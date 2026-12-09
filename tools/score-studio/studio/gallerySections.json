@@ -12,14 +12,6 @@
     "cardsMounted": "is-in-sections",
     "empty": "gal-empty"
   },
-  "tags": {
-    "host": "div",
-    "section": "section",
-    "head": "div",
-    "label": "span",
-    "tiles": "div",
-    "placeholder": "span"
-  },
   "sections": [
     {
       "id": "loadouts",

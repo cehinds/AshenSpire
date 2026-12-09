@@ -1,11 +1,5 @@
 {
   "$note": "The mockup's gallery tile read by galleryTile.js: its tags, classes, kind chip words and the preview lines of a deck or loadout. Words are in studioText/gallery.json under galleryTile.",
-  "tags": {
-    "tile": "div",
-    "part": "span",
-    "block": "div",
-    "button": "button"
-  },
   "classes": {
     "tile": "gal-tile",
     "art": "gal-art",
@@ -40,8 +34,6 @@
   "previewLimit": 4,
   "tabIndex": 0,
   "dom": {
-    "buttonType": "button",
-    "classSeparator": " ",
-    "titleAttribute": "title"
+    "classSeparator": " "
   }
 }
