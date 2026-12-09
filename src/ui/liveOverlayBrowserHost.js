@@ -2,7 +2,6 @@
 // playtest, and the refresh event the stages redraw on. Importing it installs it.
 import { InstallLiveOverlayHost } from '../model/liveOverlayHost.js';
 
-const FUNCTION_TYPE = 'function';
 const NO_SEARCH = '';
 
 function debugSessionStorage(debugQueryFlag)
@@ -38,8 +37,7 @@ function readOverlay(storageKey, debugQueryFlag)
 function notifyRefresh(eventName)
 {
     const host = globalThis.window;
-    const canDispatch = typeof host?.dispatchEvent === FUNCTION_TYPE
-        && typeof globalThis.CustomEvent === FUNCTION_TYPE;
+    const canDispatch = Boolean(host?.dispatchEvent && globalThis.CustomEvent);
     if (!canDispatch)
     {
         return;
