@@ -37,6 +37,7 @@ import { CreateWebUpdateAdapter, LoadPageVersion } from '../studioVersion.js';
 import { WatchDocumentTitle } from '../documentTitle.js';
 import { SharedIconRailController } from './workspace/inspector/designIconRailController.js';
 import { SaveDirtyOverlayRules } from './workspace/inspector/designOverlayActions.js';
+import { SaveDirtyContentEditor } from '../contentEditor/contentEditor.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -498,11 +499,13 @@ export function SaveGameFiles()
 }
 
 /** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
-export function SaveStudioFiles()
+export async function SaveStudioFiles()
 {
     StudioUi.cardIconsUi?.SaveIfDirty();
     SharedIconRailController().SaveIfDirty();
     SaveDirtyOverlayRules().catch(() => {});
+    // The project snapshot reads the saved rules files, so they are written first.
+    await SaveDirtyContentEditor().catch(() => {});
     const session = StudioUi.projectSession;
     if (!session)
     {

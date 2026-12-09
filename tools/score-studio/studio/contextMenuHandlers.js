@@ -15,6 +15,8 @@ import {
     SelectedCardDef,
 } from './cardEdit.js';
 import { CardFieldFacts } from './cardFieldFacts.js';
+import { ResolveRuleLink } from './ruleLinks.js';
+import { FieldValue } from './workspace/inspector/cardViewModel.js';
 import { ResetField } from './fieldReset.js';
 import { FieldWeightPopover } from './fieldWeightPopover.js';
 import { OpenFieldList } from './fieldListDialog.js';
@@ -95,8 +97,12 @@ function resetField(context)
 
 function openGameRules(context)
 {
-    const section = menuData.lists[context.list]?.section;
-    OpenGameRules(section);
+    const listSpec = menuData.lists[context.list];
+    const def = SelectedCardDef();
+    const value = listSpec.valueField && def
+        ? FieldValue(listSpec.valueField, def).value
+        : null;
+    OpenGameRules(listSpec.section, ResolveRuleLink(context.list, value)?.entry);
 }
 
 function resolvePress({ target })

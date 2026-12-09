@@ -15,6 +15,7 @@ import { MakeActivatable } from '../kit/activatable.js';
 import { MakeComponent } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { RuleActionOptions } from './ruleLinkAction.js';
 
 const { classes, attributes, glyphs } = inspector;
 const UNDO_TEXT = 'workspaceInspector.section.undo';
@@ -104,6 +105,7 @@ export function PickField(anchor, row, onPick)
             placeholder: StudioText(SEARCH_TEXT, { field: row.label.toLowerCase() }),
             allowNumber: row.allowNumber,
             range: row.range,
+            ...RuleActionOptions(row.id, row.value),
         },
     );
 }

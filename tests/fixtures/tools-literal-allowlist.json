@@ -694,6 +694,9 @@
     "tests/card-target-preview-cost.test.mjs": {
       "max": 76
     },
+    "tests/card-text-links.test.mjs": {
+      "max": 5
+    },
     "tests/card-tooltip-every-card.test.mjs": {
       "max": 3
     },

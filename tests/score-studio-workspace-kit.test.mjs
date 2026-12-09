@@ -34,6 +34,7 @@ import { StudioText } from '../tools/score-studio/studioText.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
 
+import pickerAction from './fixtures/score-studio-value-picker-action.json' with { type: 'json' };
 import kitConfig from '../tools/score-studio/studio/workspace/config/kit.json' with { type: 'json' };
 
 const FOLD_KEY = 'test:fold';
@@ -425,6 +426,46 @@ test('a value picker makes a typed number active and refuses one out of range', 
         delete proto.value;
         delete proto.offsetWidth;
         delete proto.offsetHeight;
+        restore();
+    }
+});
+
+test(pickerAction.name, () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement(pickerAction.tags.box));
+    proto[pickerAction.props.value] = pickerAction.emptyValue;
+    Object.defineProperty(proto, pickerAction.props.width, { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, pickerAction.props.height, { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement(pickerAction.tags.box);
+        frame.id = pickerAction.frameId;
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement(pickerAction.tags.anchor);
+        anchor.box = ANCHOR;
+        frame.append(anchor);
+        const ran = [];
+        const action = { label: pickerAction.label, run: () => ran.push(pickerAction.ran) };
+        ValuePicker(anchor, pickerAction.choices, 1, () => ran.push(pickerAction.picked), { action });
+        const actionLabel = () => frame.querySelector(pickerAction.selectors.action)
+            .querySelector(pickerAction.selectors.label).textContent;
+        assert.equal(actionLabel(), pickerAction.label);
+        const search = frame.querySelector(pickerAction.selectors.search);
+        search.value = pickerAction.noMatchQuery;
+        search.dispatchEvent(new dom.Event(pickerAction.inputEvent));
+        assert.equal(frame.querySelectorAll(pickerAction.selectors.choices).length, 0);
+        assert.equal(actionLabel(), pickerAction.label);
+        click(frame.querySelector(pickerAction.selectors.action), dom);
+        assert.deepEqual(ran, [pickerAction.ran]);
+        assert.equal(frame.querySelector(pickerAction.selectors.menu), null);
+    }
+    finally
+    {
+        delete proto[pickerAction.props.value];
+        delete proto[pickerAction.props.width];
+        delete proto[pickerAction.props.height];
         restore();
     }
 });

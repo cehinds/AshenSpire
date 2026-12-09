@@ -28,10 +28,10 @@ try
     await Pause(600);
 
     // Confirm there is ONE unified combobox input and NO separate <select> in .ce-toolbar.
-    assert.equal(await page.locator('.ce-toolbar select').count(), 0, 'no separate section <select>');
-    assert.equal(await page.locator('.ce-toolbar input.ce-search').count(), 1, 'one unified search input');
+    assert.equal(await page.locator('.content-editor select').count(), 0, 'no separate section <select>');
+    assert.equal(await page.locator('.content-editor input.ce-search').count(), 1, 'one unified search input');
 
-    const input = page.locator('.ce-toolbar input.ce-search');
+    const input = page.locator('.content-editor input.ce-search');
     const menu = page.locator('.ce-combo-menu');
 
     // Click into the input -> dropdown opens immediately with all sections.
