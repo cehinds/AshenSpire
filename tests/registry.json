@@ -2447,9 +2447,7 @@
       "category": "general",
       "$note": "The Governs field reads and writes which stat rows carry an attribute's weight.",
       "on": true,
-      "tests": {
-        "governed stats of ${readCase.attributeId}": true
-      }
+      "tests": {}
     },
     "tests/attribute-heir.test.mjs": {
       "category": "general",
@@ -2473,12 +2471,7 @@
       "category": "general",
       "$note": "A migration mapping may name several targets: a record copies its value to each, an id list",
       "on": true,
-      "tests": {
-        "a split copies a record value to every target": true,
-        "a split maps an id list to every target once": true,
-        "a split gives a single-id field the first target": true,
-        "normalizing a split plan lists every target, naming only the first from the row": true
-      }
+      "tests": {}
     },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",

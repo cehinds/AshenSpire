@@ -9,7 +9,7 @@ import {
 
 for (const readCase of fixture.readCases)
 {
-    test(`governed stats of ${readCase.attributeId}`, () =>
+    test(readCase.name, () =>
     {
         assert.deepEqual(GovernedStats(fixture.rules, readCase.attributeId), readCase.expected);
     });

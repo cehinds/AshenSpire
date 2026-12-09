@@ -8,9 +8,9 @@
     "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
   },
   "readCases": [
-    { "attributeId": "might", "expected": ["energy", "hp"] },
-    { "attributeId": "agility", "expected": ["energy"] },
-    { "attributeId": "luck", "expected": [] }
+    { "name": "might drives energy and hp", "attributeId": "might", "expected": ["energy", "hp"] },
+    { "name": "agility drives energy only", "attributeId": "agility", "expected": ["energy"] },
+    { "name": "an attribute no stat uses drives nothing", "attributeId": "luck", "expected": [] }
   ],
   "setCases": [
     {

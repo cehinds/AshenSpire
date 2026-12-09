@@ -1,5 +1,11 @@
 {
   "$note": "A split plan: one old attribute maps to two new ones. Paths are keys of the path registry.",
+  "names": {
+    "record": "a split copies a record value to every target",
+    "idList": "a split maps an id list to every target once",
+    "singleId": "a split gives a single-id field the first target",
+    "normalize": "normalizing a split plan lists every target, naming only the first from the row"
+  },
   "pathKeys": {
     "derived": "derivedStatRules",
     "fix": "fixCoreMechanics"
