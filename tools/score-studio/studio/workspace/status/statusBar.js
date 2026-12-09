@@ -5,7 +5,7 @@ import kit from '../config/kit.json' with { type: 'json' };
 import status from '../config/status.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { OnStudioEvent } from '../../studioEvents.js';
 import { Create as CreateBranch } from '../../status/branchStatus.js';
 import { Create as CreateDraft } from '../../status/draftStatus.js';
@@ -23,7 +23,7 @@ import {
 import { BindMenu } from '../kit/menu.js';
 import { CurrentBranch } from '../../git/branchState.js';
 
-const { classes, ids, items, tags, zoom: zoomConfig } = status;
+const { classes, ids, items, zoom: zoomConfig } = status;
 const TEXT = 'workspaceStatus';
 const NO_VALUE = '';
 const actions = {
@@ -139,13 +139,13 @@ function bindZoomInput(input)
 
 function buildZoomBox()
 {
-    const wrap = El(tags.span, classes.zoomBox);
-    const input = El(tags.input, classes.zoomInput);
+    const wrap = El(DomTag.Span, classes.zoomBox);
+    const input = El(DomTag.Input, classes.zoomInput);
     input.id = ids.zoomInput;
     input.title = StudioText(`${TEXT}.zoom.tip`);
     input.setAttribute(kit.menu.ariaLabelAttribute, StudioText(`${TEXT}.zoom.label`));
     bindZoomInput(input);
-    const caret = El(tags.button, classes.zoomCaret, zoomConfig.caretGlyph);
+    const caret = El(DomTag.Button, classes.zoomCaret, zoomConfig.caretGlyph);
     caret.title = StudioText(`${TEXT}.zoom.caretTip`);
     BindMenu(caret, zoomStepEntries);
     wrap.append(input, caret);
@@ -155,20 +155,22 @@ function buildZoomBox()
 function buildIssuesButton(problemCount)
 {
     const view = IssueView(problemCount);
-    const button = El(tags.button, `${classes.item} ${classes.issues}`);
+    const button = El(DomTag.Button, `${classes.item} ${classes.issues}`);
     button.title = StudioText(`${TEXT}.issues.tip`);
     if (view.hasIssues)
     {
+        const errorGlyph = StudioText(`${TEXT}.issues.errorGlyph`);
+        const warningGlyph = StudioText(`${TEXT}.issues.warningGlyph`);
         button.append(
-            El(tags.span, classes.bad, `${StudioText(`${TEXT}.issues.errorGlyph`)} ${view.errors}`),
-            El(tags.span, classes.warn, `${StudioText(`${TEXT}.issues.warningGlyph`)} ${view.warnings}`),
+            El(DomTag.Span, classes.bad, `${errorGlyph} ${view.errors}`),
+            El(DomTag.Span, classes.warn, `${warningGlyph} ${view.warnings}`),
         );
     }
     else
     {
         button.append(
-            El(tags.span, classes.ok, StudioText(`${TEXT}.issues.okGlyph`)),
-            El(tags.span, NO_VALUE, StudioText(`${TEXT}.issues.none`)),
+            El(DomTag.Span, classes.ok, StudioText(`${TEXT}.issues.okGlyph`)),
+            El(DomTag.Span, NO_VALUE, StudioText(`${TEXT}.issues.none`)),
         );
     }
     bindAction(button, actions.openErrors);
@@ -178,7 +180,7 @@ function buildIssuesButton(problemCount)
 function buildBranchItem(shortName)
 {
     const view = BranchView(CurrentBranch(), shortName);
-    const item = El(tags.button, classes.item, view.label);
+    const item = El(DomTag.Button, classes.item, view.label);
     item.title = view.tip;
     item.hidden = !view.visible;
     bindAction(item, actions.openGit);
@@ -187,7 +189,7 @@ function buildBranchItem(shortName)
 
 function buildTextItem(value, tipKey)
 {
-    const item = El(tags.span, classes.item, value);
+    const item = El(DomTag.Span, classes.item, value);
     item.title = StudioText(tipKey);
     item.hidden = value === NO_VALUE;
     return item;
@@ -198,7 +200,7 @@ function buildItem(name, values, zoomBox)
     const builders = {
         zoom: () => zoomBox,
         issues: () => buildIssuesButton(values.problems),
-        grow: () => El(tags.span, classes.grow),
+        grow: () => El(DomTag.Span, classes.grow),
         draft: () => buildTextItem(values.draft, `${TEXT}.draft.tip`),
         layout: () => buildTextItem(values.layout, `${TEXT}.layout.tip`),
         branch: () => buildBranchItem(values.branch),
@@ -242,7 +244,7 @@ function paintStatusBar(read)
         return;
     }
     const zoomBox = bar.querySelector(`.${classes.zoomBox}`) ?? buildZoomBox();
-    const input = zoomBox.querySelector(tags.input);
+    const input = zoomBox.querySelector(DomTag.Input);
     if (document.activeElement !== input)
     {
         input.value = PercentText(currentPercent());

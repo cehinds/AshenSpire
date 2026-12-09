@@ -30,11 +30,11 @@ import {
     OverlayNode,
     RefreshOverlay,
 } from './labelLayer.js';
+import { DomEvent } from '../../kit/dom.js';
 
 const {
     labelUsers,
-    overlay,
-} = debug;
+    overlay } = debug;
 const PICK_TOGGLE = 'pickLabel';
 let queued = false;
 
@@ -91,7 +91,7 @@ function watchLayout(frame)
         attributeFilter: overlay.watchedAttributes,
     });
     window.addEventListener(overlay.events.resize, queueRefresh);
-    frame.addEventListener(overlay.events.scroll, queueRefresh, true);
+    frame.addEventListener(DomEvent.Scroll, queueRefresh, true);
 }
 
 /** Installs the Debug tools; call once the frame exists. */

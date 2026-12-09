@@ -256,42 +256,9 @@
     "moveEffect": "move"
   },
   "events": {
-    "pointerDown": "pointerdown",
-    "pointerMove": "pointermove",
-    "pointerUp": "pointerup",
-    "keyDown": "keydown",
-    "dragStart": "dragstart",
-    "dragEnd": "dragend",
-    "dragOver": "dragover",
-    "dragLeave": "dragleave",
-    "drop": "drop",
-    "load": "load",
-    "error": "error"
-  },
-  "tags": {
-    "div": "div",
-    "span": "span",
-    "button": "button",
-    "input": "input",
-    "select": "select",
-    "option": "option",
-    "label": "label",
-    "img": "img",
-    "canvas": "canvas",
-    "pre": "pre",
-    "dialog": "dialog"
-  },
-  "inputTypes": {
-    "text": "text",
-    "number": "number",
-    "range": "range",
-    "checkbox": "checkbox",
-    "button": "button"
+    "load": "load"
   },
   "attributes": {
-    "ariaLabel": "aria-label",
-    "ariaPressed": "aria-pressed",
-    "tabIndex": "tabindex",
     "galleryMode": "ssMode",
     "frameIndex": "ssFrame",
     "groupId": "ssGroup",

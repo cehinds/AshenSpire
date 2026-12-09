@@ -19,8 +19,9 @@ import {
     SelectWellTab,
     ToggleWellPin,
 } from './panelsWellActions.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { classes, tags, dataKeys, ids, components } = render;
+const { classes, dataKeys, ids, components } = render;
 const DEFAULT_SHARE = ONE;
 
 function pinnedFirst(tabs)
@@ -55,7 +56,7 @@ function wellTabSpec(panels, groupId, id)
 
 function wellStrip(panels, group)
 {
-    const strip = El(tags.div, classes.wellStrip);
+    const strip = El(DomTag.Div, classes.wellStrip);
     strip.dataset[dataKeys.group] = group.id;
     pinnedFirst(group.tabs).forEach((id) =>
     {
@@ -74,7 +75,7 @@ function wellStrip(panels, group)
 
 function wellPane(group, grid)
 {
-    const pane = El(tags.div, classes.wellPane);
+    const pane = El(DomTag.Div, classes.wellPane);
     if (group.active === Ids.galleryTab)
     {
         pane.append(grid);
@@ -91,7 +92,7 @@ function wellPane(group, grid)
 
 function renderWellGroup(panels, group, grid)
 {
-    const box = El(tags.div, classes.wellGroup);
+    const box = El(DomTag.Div, classes.wellGroup);
     box.dataset[dataKeys.group] = group.id;
     box.append(wellStrip(panels, group), wellPane(group, grid));
     return box;
@@ -103,7 +104,7 @@ function renderWellNode(panels, node, grid)
     {
         return renderWellGroup(panels, node, grid);
     }
-    const box = El(tags.div, `${classes.wellSplit} ${classes.wellDirPrefix}${node.dir}`);
+    const box = El(DomTag.Div, `${classes.wellSplit} ${classes.wellDirPrefix}${node.dir}`);
     const sizes = node.sizes ?? [];
     (node.children ?? []).forEach((child, index) =>
     {

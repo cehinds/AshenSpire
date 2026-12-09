@@ -5,8 +5,9 @@ import { El } from '../kit/el.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { RenderNode } from './panelsNode.js';
 import { GetFloatMax, GetPanels } from './panelsStore.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { classes, tags, dataKeys, ids } = render;
+const { classes, dataKeys, ids } = render;
 
 function pixels(value)
 {
@@ -20,7 +21,7 @@ function floatWindow(id, rect)
     {
         return null;
     }
-    const win = El(tags.div, classes.floatWindow);
+    const win = El(DomTag.Div, classes.floatWindow);
     win.dataset[dataKeys.float] = id;
     Object.assign(win.style, {
         left: pixels(rect.x),

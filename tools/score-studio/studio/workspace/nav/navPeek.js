@@ -4,7 +4,11 @@ import nav from '../config/nav.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { Toast } from '../../toast.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { ApplyEdit, RevertEdit } from '../code/codeApply.js';
 import { MayApplyEdits } from '../code/codeConflict.js';
 import { DocumentOf } from '../code/codeDocuments.js';
@@ -36,8 +40,8 @@ function words(key, tokens)
 
 function button(className, key, run)
 {
-    const control = El(kit.tags.button, `${classes.button} ${className}`, words(key));
-    control.type = kit.tags.button;
+    const control = El(DomTag.Button, `${classes.button} ${className}`, words(key));
+    control.type = DomTag.Button;
     control.title = words(`${key}Tip`);
     control.addEventListener(DomEvent.Click, run);
     return control;
@@ -80,8 +84,8 @@ class PeekSession
     constructor(file, name)
     {
         this.file = file;
-        this.notice = El(kit.tags.span, classes.notice);
-        this.area = El(kit.tags.textarea, classes.editor);
+        this.notice = El(DomTag.Span, classes.notice);
+        this.area = El(DomTag.TextArea, classes.editor);
         this.area.spellcheck = false;
         this.area.rows = nav.popup.editorRows;
         this.area.readOnly = !this.recordDocument.writable;
@@ -203,8 +207,8 @@ class PeekSession
 
     Foot()
     {
-        const foot = El(kit.tags.div);
-        foot.append(this.notice, El(kit.tags.span, classes.grow));
+        const foot = El(DomTag.Div);
+        foot.append(this.notice, El(DomTag.Span, classes.grow));
         if (this.recordDocument.writable)
         {
             foot.append(

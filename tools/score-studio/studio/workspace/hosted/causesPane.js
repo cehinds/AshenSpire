@@ -3,7 +3,12 @@
 // presses back; the game is asked for children only as a node is opened.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { InspectEntries } from '../../playDebug/playDebugInspectMenu.js';
 import { ShowMenuAt } from '../../playDebug/playDebugPointMenu.js';
 import {
@@ -20,7 +25,7 @@ import { CauseRows, Phase } from '../../playDebug/playDebugCausesModel.js';
 import { El, Pixels } from '../kit/el.js';
 
 const { causes } = hosted;
-const { classes, tags, attributes, roles, glyphs } = causes;
+const { classes, attributes, roles, glyphs } = causes;
 const TEXT_ROOT = 'workspaceHosted.causes';
 const FIRST = 0;
 const NEXT = 1;
@@ -35,7 +40,7 @@ function words(name, tokens)
 
 function button(className, glyph, tip, press)
 {
-    const node = El(tags.button, className, glyph);
+    const node = El(DomTag.Button, className, glyph);
     node.title = tip;
     node.addEventListener(DomEvent.Click, (event) =>
     {
@@ -49,7 +54,7 @@ function toggleNode(row)
 {
     if (!row.expandable)
     {
-        return El(tags.text, classes.toggle);
+        return El(DomTag.Span, classes.toggle);
     }
     const tip = row.open
         ? words('foldTip', { summary: row.node.summary })
@@ -63,7 +68,7 @@ function toggleNode(row)
 function kindNode(node)
 {
     return El(
-        tags.text,
+        DomTag.Span,
         `${classes.kind} ${classes.kindPrefix}${node.kind}`,
         words(`kinds.${node.kind}`),
     );
@@ -71,19 +76,19 @@ function kindNode(node)
 
 function summaryNode(node)
 {
-    const summary = El(tags.text, classes.summary, node.summary);
+    const summary = El(DomTag.Span, classes.summary, node.summary);
     summary.title = words('rowTip', { summary: node.summary });
     return summary;
 }
 
 function rowAttributes(element, row)
 {
-    element.setAttribute(attributes.role, roles.item);
+    element.setAttribute(DomAttr.role, roles.item);
     element.setAttribute(attributes.level, String(row.depth + LEVEL_OFFSET));
     element.setAttribute(attributes.selected, String(row.selected));
     if (row.expandable)
     {
-        element.setAttribute(attributes.expanded, String(row.open));
+        element.setAttribute(DomAttr.ariaExpanded, String(row.open));
     }
     element.tabIndex = row.selected
         ? FOCUSABLE
@@ -94,7 +99,7 @@ function rowAttributes(element, row)
 function nodeRow(row)
 {
     const { node } = row;
-    const element = El(tags.box, classes.row);
+    const element = El(DomTag.Div, classes.row);
     element.dataset[causes.rowDataKey] = node.id;
     element.classList.toggle(classes.selected, row.selected);
     element.classList.toggle(classes.focus, row.focus);
@@ -129,7 +134,7 @@ function openNodeMenu(event, node)
 
 function moreRow(row)
 {
-    const element = El(tags.box, classes.row);
+    const element = El(DomTag.Div, classes.row);
     element.style.paddingLeft = Pixels(row.depth * causes.indentPx);
     const more = button(
         classes.more,
@@ -143,7 +148,7 @@ function moreRow(row)
 
 function noteNode(key)
 {
-    return El(tags.box, classes.empty, words(key));
+    return El(DomTag.Div, classes.empty, words(key));
 }
 
 function phaseNote(model)
@@ -201,9 +206,9 @@ function onKey(event, tree)
     const keys = {
         [KeyName.ArrowDown]: () => moveFocus(tree, row, NEXT),
         [KeyName.ArrowUp]: () => moveFocus(tree, row, -NEXT),
-        [KeyName.ArrowRight]: () => row.getAttribute(attributes.expanded) === String(false)
+        [KeyName.ArrowRight]: () => row.getAttribute(DomAttr.ariaExpanded) === String(false)
             && ToggleCauseNode(id),
-        [KeyName.ArrowLeft]: () => row.getAttribute(attributes.expanded) === String(true)
+        [KeyName.ArrowLeft]: () => row.getAttribute(DomAttr.ariaExpanded) === String(true)
             && ToggleCauseNode(id),
         [KeyName.Enter]: () => SelectCauseNode(id),
         [KeyName.Space]: () => SelectCauseNode(id),
@@ -218,10 +223,10 @@ function onKey(event, tree)
 /** Fills CAU's body with the cause tree, kept up to date as the game's replies come in. */
 export function DrawCausesBody(body)
 {
-    const root = El(tags.box, classes.root);
-    const head = El(tags.box, classes.head);
-    const tree = El(tags.box, classes.tree);
-    tree.setAttribute(attributes.role, roles.tree);
+    const root = El(DomTag.Div, classes.root);
+    const head = El(DomTag.Div, classes.head);
+    const tree = El(DomTag.Div, classes.tree);
+    tree.setAttribute(DomAttr.role, roles.tree);
     tree.addEventListener(DomEvent.KeyDown, (event) => onKey(event, tree));
     root.append(head, tree);
     body.replaceChildren(root);

@@ -1,12 +1,16 @@
 // One dropdown for values: a plain list, or searchable when it is long or typed into.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { El } from './el.js';
 import { LabelTip } from './kitHost.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from './menu.js';
 
-const { events, menu, picker, tags, textKeys } = kit;
+const { events, menu, picker, textKeys } = kit;
 const { classes } = picker;
 const DEFAULT_OPTIONS = { searchable: true };
 const FIRST_ROW = 0;
@@ -31,12 +35,12 @@ function choiceMatches(choice, query)
 
 function buildThumbNode(choice)
 {
-    const wrap = El(tags.span, classes.thumbWrap);
+    const wrap = El(DomTag.Span, classes.thumbWrap);
     if (choice.thumbUrl)
     {
-        const image = El(tags.image, classes.thumb);
+        const image = El(DomTag.Image, classes.thumb);
         image.alt = '';
-        image.addEventListener(events.error, () =>
+        image.addEventListener(DomEvent.Error, () =>
         {
             image.hidden = true;
         });
@@ -50,7 +54,7 @@ function buildSwatchNode(swatch)
 {
     const isNone = swatch === picker.swatchNoneValue;
     const node = El(
-        tags.span,
+        DomTag.Span,
         isNone
             ? [classes.swatch, classes.swatchNone].join(kit.classSeparator)
             : classes.swatch,
@@ -64,16 +68,16 @@ function buildSwatchNode(swatch)
 
 function buildPreviewStage()
 {
-    const stage = El(tags.div, classes.preview);
-    const image = El(tags.image, classes.previewImage);
+    const stage = El(DomTag.Div, classes.preview);
+    const image = El(DomTag.Image, classes.previewImage);
     image.alt = '';
-    image.addEventListener(events.error, () =>
+    image.addEventListener(DomEvent.Error, () =>
     {
         image.hidden = true;
     });
-    const meta = El(tags.div, classes.previewMeta);
-    const label = El(tags.div, classes.previewLabel);
-    const id = El(tags.div, classes.previewId);
+    const meta = El(DomTag.Div, classes.previewMeta);
+    const label = El(DomTag.Div, classes.previewLabel);
+    const id = El(DomTag.Div, classes.previewId);
     meta.append(label, id);
     stage.append(image, meta);
     return {
@@ -107,7 +111,7 @@ function buildChoiceRow(choice, index, current, view)
     const rowClass = choice.value === current
         ? [classes.item, classes.current].join(kit.classSeparator)
         : classes.item;
-    const row = El(tags.div, rowClass);
+    const row = El(DomTag.Div, rowClass);
     const tip = choice.tip || LabelTip(choice.label);
     if (tip)
     {
@@ -132,8 +136,8 @@ function buildChoiceRow(choice, index, current, view)
         ? picker.checkGlyph
         : choice.hint || '';
     row.append(
-        El(tags.span, classes.label, String(choice.label)),
-        El(tags.span, classes.hint, hint),
+        El(DomTag.Span, classes.label, String(choice.label)),
+        El(DomTag.Span, classes.hint, hint),
     );
     if (view.preview || view.options.onHover)
     {
@@ -153,11 +157,11 @@ function buildChoiceRow(choice, index, current, view)
 
 function buildTypedRow(typed, pick)
 {
-    const row = El(tags.div, classes.item);
+    const row = El(DomTag.Div, classes.item);
     row.dataset[picker.typedDataKey] = String(typed);
     row.append(
-        El(tags.span, '', StudioText(textKeys.pickerUse, { value: typed })),
-        El(tags.span, classes.hint, ''),
+        El(DomTag.Span, '', StudioText(textKeys.pickerUse, { value: typed })),
+        El(DomTag.Span, classes.hint, ''),
     );
     row.addEventListener(DomEvent.Click, event =>
     {
@@ -169,7 +173,7 @@ function buildTypedRow(typed, pick)
 
 function buildSearch(options)
 {
-    const search = El(tags.input, classes.input);
+    const search = El(DomTag.Input, classes.input);
     search.placeholder = options.placeholder || StudioText(textKeys.pickerSearch);
     search.setAttribute(
         picker.ariaLabelAttribute,
@@ -203,7 +207,7 @@ function isAllowed(range, typed)
 
 function buildRangeRow(range)
 {
-    return El(tags.div, classes.empty, StudioText(textKeys.pickerRange, range));
+    return El(DomTag.Div, classes.empty, StudioText(textKeys.pickerRange, range));
 }
 
 // Adds the typed number as a row (or says what is allowed) and returns the row to make active.
@@ -258,7 +262,7 @@ function appendChoiceRows(list, shown, choices, current, view, grouped)
         const group = choice.group || '';
         if (group && group !== lastGroup)
         {
-            list.append(El(tags.div, menu.classes.head, group));
+            list.append(El(DomTag.Div, menu.classes.head, group));
             lastGroup = group;
         }
         list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view));
@@ -292,7 +296,7 @@ function drawList(view)
     view.shown = shown;
     if (list.children.length === 0)
     {
-        list.append(El(tags.div, classes.empty, StudioText(textKeys.pickerEmpty)));
+        list.append(El(DomTag.Div, classes.empty, StudioText(textKeys.pickerEmpty)));
     }
     highlightRow(view);
 }
@@ -347,7 +351,7 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
         return;
     }
     CloseMenu();
-    const menuNode = El(tags.div, classes.menu);
+    const menuNode = El(DomTag.Div, classes.menu);
     if (settings.showThumbs)
     {
         menuNode.classList.add(classes.hasThumbs);
@@ -356,7 +360,7 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
         ? buildPreviewStage()
         : null;
     const view = {
-        list: El(tags.div, classes.list),
+        list: El(DomTag.Div, classes.list),
         search: settings.searchable
             ? buildSearch(settings)
             : null,

@@ -4,7 +4,10 @@ import kit from '../config/kit.json' with { type: 'json' };
 import layoutManager from '../config/layoutManager.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import {
+    DomAttr,
     DomEvent,
+    DomTag,
+    InputType,
     KeyName,
 } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -30,7 +33,7 @@ import {
     ManagerWords,
 } from './layoutManagerText.js';
 
-const { classSeparator, tags } = kit;
+const { classSeparator } = kit;
 const { manager } = layoutManager;
 const { classes, attributes } = manager;
 const { glyphs } = topbar;
@@ -50,7 +53,7 @@ function rowTip(layout, context)
 function currentMark(layout)
 {
     const isCurrent = GetLayoutName() === layout.name;
-    const mark = El(tags.span, classes.current, isCurrent
+    const mark = El(DomTag.Span, classes.current, isCurrent
         ? glyphs.selected
         : '');
     if (isCurrent)
@@ -67,24 +70,24 @@ function rowParts(layout, context)
         : ManagerWords.builtIn;
     const parts = [
         currentMark(layout),
-        El(tags.span, classes.name, layout.name),
+        El(DomTag.Span, classes.name, layout.name),
     ];
     if (IsDefaultLayout(context.saved, GetDefaultLayoutKey(), layout))
     {
-        parts.push(El(tags.span, classes.mark, ManagerText(ManagerWords.defaultMark)));
+        parts.push(El(DomTag.Span, classes.mark, ManagerText(ManagerWords.defaultMark)));
     }
-    parts.push(El(tags.span, classes.kind, ManagerText(kind)));
+    parts.push(El(DomTag.Span, classes.kind, ManagerText(kind)));
     return parts;
 }
 
 function buildRow(layout, context)
 {
     const selected = layout === context.layout;
-    const row = El(tags.button, selected
+    const row = El(DomTag.Button, selected
         ? `${classes.row} ${classes.selected}`
         : classes.row);
-    row.setAttribute(attributes.buttonType, attributes.button);
-    row.setAttribute(attributes.role, attributes.rowRole);
+    row.setAttribute(DomAttr.type, InputType.button);
+    row.setAttribute(DomAttr.role, attributes.rowRole);
     row.setAttribute(attributes.selected, String(selected));
     row.dataset[attributes.dataKey] = LayoutKey(layout);
     row.title = rowTip(layout, context);
@@ -95,8 +98,8 @@ function buildRow(layout, context)
 function buildActionButton(entry, context, run)
 {
     const action = ManagerActions[entry.id];
-    const button = El(tags.button, classes.action, ManagerText(entry.label));
-    button.setAttribute(attributes.buttonType, attributes.button);
+    const button = El(DomTag.Button, classes.action, ManagerText(entry.label));
+    button.setAttribute(DomAttr.type, InputType.button);
     button.title = ManagerText(entry.tip);
     button.disabled = !action.enabled(context);
     button.addEventListener(DomEvent.Click, () => run(action));
@@ -121,9 +124,9 @@ function stepSelection(state, step)
 
 function createParts()
 {
-    const list = El(tags.div, classes.list);
-    list.setAttribute(attributes.role, attributes.listRole);
-    return { list, actions: El(tags.div, classes.actions) };
+    const list = El(DomTag.Div, classes.list);
+    list.setAttribute(DomAttr.role, attributes.listRole);
+    return { list, actions: El(DomTag.Div, classes.actions) };
 }
 
 function render(parts, state, focusRow)

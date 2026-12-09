@@ -5,10 +5,11 @@ import componentData from '../config/components.json' with { type: 'json' };
 import layerData from '../config/layers.json' with { type: 'json' };
 import { El } from './el.js';
 import { KitFrame } from './kitHost.js';
+import { DomTag } from '../../kit/dom.js';
 
 const { components, icons } = componentData;
 const { layers } = layerData;
-const { css, tags, activeClass, classSeparator } = kit;
+const { css, activeClass, classSeparator } = kit;
 const names = kit.componentNames;
 const TEMPLATE_PARTS = [
     'css',
@@ -17,7 +18,7 @@ const TEMPLATE_PARTS = [
     'behaviour',
 ];
 const UPPER_CASE = /[A-Z]/g;
-const DEFAULT_TAG = tags.div;
+const DEFAULT_TAG = DomTag.Div;
 
 function isNote(key)
 {
@@ -150,7 +151,7 @@ export function ApplyComponents(frame = KitFrame())
     let style = document.getElementById(css.styleId);
     if (!style)
     {
-        style = document.createElement(tags.style);
+        style = document.createElement(DomTag.Style);
         style.id = css.styleId;
         document.head.append(style);
     }

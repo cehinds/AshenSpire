@@ -3,6 +3,7 @@
 import { UiFormTemplate } from '../../src/model/strings.js';
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
+import { DomAttr } from './studio/kit/dom.js';
 import contextMenuText from './studioText/contextMenu.json' with { type: 'json' };
 import editorDockText from './studioText/editorDock.json' with { type: 'json' };
 import galleryText from './studioText/gallery.json' with { type: 'json' };
@@ -131,10 +132,10 @@ const TEXT_KEY_DATASET = 'text';
 const TEXT_END_DATASET = 'textEnd';
 const ATTRIBUTE_DATASETS = Object.freeze(
     {
-        textTitle: 'title',
-        textAriaLabel: 'aria-label',
-        textPlaceholder: 'placeholder',
-        textValue: 'value',
+        textTitle: DomAttr.title,
+        textAriaLabel: DomAttr.ariaLabel,
+        textPlaceholder: DomAttr.placeholder,
+        textValue: DomAttr.value,
     },
 );
 const DATASET_ATTRIBUTE_PREFIX = 'data-';

@@ -3,7 +3,7 @@
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import {
     AnchorMenu,
@@ -24,12 +24,11 @@ import {
 
 const { customize } = rowB;
 const { classes, glyphs, textKeys } = customize;
-const { tags } = kit;
 const KEY_DATA = 'key';
 
 function buildMoveButton(glyph, tipKey, disabled, onClick)
 {
-    const button = El(tags.button, '', glyph);
+    const button = El(DomTag.Button, '', glyph);
     button.title = StudioText(tipKey);
     button.disabled = disabled;
     button.addEventListener(DomEvent.Click, event =>
@@ -42,7 +41,7 @@ function buildMoveButton(glyph, tipKey, disabled, onClick)
 
 function buildMoveButtons(context, index, count)
 {
-    const buttons = El(tags.span, classes.order);
+    const buttons = El(DomTag.Span, classes.order);
     const move = by => () => context.move(index, index + by);
     buttons.append(
         buildMoveButton(glyphs.up, textKeys.moveUp, index === 0, move(-customize.step)),
@@ -59,7 +58,7 @@ function buildPartRow(context, key, index, count)
     {
         context.apply(WithPartShown(context.host.getPrefs(), key, shown));
     }, buildMoveButtons(context, index, count), StudioText(textKeys.dragTip));
-    const grip = El(tags.span, classes.grip, glyphs.grip);
+    const grip = El(DomTag.Span, classes.grip, glyphs.grip);
     grip.title = StudioText(textKeys.dragTip);
     grip.addEventListener(DomEvent.Click, event => event.preventDefault());
     row.prepend(grip);
@@ -69,21 +68,21 @@ function buildPartRow(context, key, index, count)
 
 function buildResetRow(context)
 {
-    const reset = El(tags.div, classes.reset, StudioText(textKeys.reset));
+    const reset = El(DomTag.Div, classes.reset, StudioText(textKeys.reset));
     reset.title = StudioText(textKeys.resetTip);
     reset.addEventListener(DomEvent.Click, () =>
     {
         context.apply(DefaultToolbarPrefs());
         WorkspaceToast(StudioText(textKeys.resetDone), null);
     });
-    return [El(tags.hr), reset];
+    return [El(DomTag.HorizontalRule), reset];
 }
 
 function rebuild(context)
 {
     const keys = CustomizableKeys(context.host.getPrefs());
     context.menuNode.replaceChildren(
-        El(tags.div, kit.menu.classes.head, StudioText(textKeys.head)),
+        El(DomTag.Div, kit.menu.classes.head, StudioText(textKeys.head)),
         ...keys.map((key, index) => buildPartRow(context, key, index, keys.length)),
         ...buildResetRow(context),
     );
@@ -93,7 +92,7 @@ function buildContext(host)
 {
     const context = {
         host,
-        menuNode: El(tags.div, classes.menu),
+        menuNode: El(DomTag.Div, classes.menu),
     };
     context.apply = prefs =>
     {

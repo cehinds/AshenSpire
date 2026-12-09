@@ -3,7 +3,11 @@
 import deployConfig from '../config/deploy.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { CurrentDeploy } from '../../deployManifestStore.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindFilter, FilterChanges } from '../kit/filterPopover.js';
 import { BindMenu } from '../kit/menu.js';
@@ -23,7 +27,7 @@ import {
 } from './deployStudioSource.js';
 import { DeployPaneState, RequestDeployRedraw } from './deployState.js';
 
-const { classes, tags, ids, attributes, textKeys, glyphs } = deployConfig;
+const { classes, ids, textKeys, glyphs } = deployConfig;
 const NONE = 0;
 
 function text(key)
@@ -40,10 +44,10 @@ function filterVocabulary()
 
 function buildSearch()
 {
-    const search = El(tags.input, classes.control);
+    const search = El(DomTag.Input, classes.control);
     search.placeholder = text('searchPlaceholder');
     search.value = DeployPaneState().query;
-    search.setAttribute(attributes.ariaLabel, text('searchLabel'));
+    search.setAttribute(DomAttr.ariaLabel, text('searchLabel'));
     search.style.flex = deployConfig.searchFlex;
     search.addEventListener(DomEvent.Input, () =>
     {
@@ -55,15 +59,15 @@ function buildSearch()
 
 function buildFilterButton()
 {
-    const button = El(tags.button, classes.control);
+    const button = El(DomTag.Button, classes.control);
     button.id = ids.filterButton;
-    const count = El(tags.span, classes.count);
+    const count = El(DomTag.Span, classes.count);
     count.id = ids.filterCount;
     count.hidden = true;
     button.append(
         `${text('filterLabel')} `,
         count,
-        El(tags.span, classes.caret, text('filterCaret')),
+        El(DomTag.Span, classes.caret, text('filterCaret')),
     );
     BindFilter(
         button,
@@ -128,13 +132,13 @@ function deployMenuEntries()
 
 function buildSplitButton()
 {
-    const split = El(tags.span, classes.split);
-    const play = El(tags.button, classes.primary);
+    const split = El(DomTag.Span, classes.split);
+    const play = El(DomTag.Button, classes.primary);
     play.id = ids.deployPlay;
     play.addEventListener(DomEvent.Click, () => DeployActions.deployAndPlay());
-    const caret = El(tags.button, classes.primary, text('caret'));
+    const caret = El(DomTag.Button, classes.primary, text('caret'));
     caret.id = ids.deployCaret;
-    caret.setAttribute(attributes.ariaLabel, text('caretLabel'));
+    caret.setAttribute(DomAttr.ariaLabel, text('caretLabel'));
     BindMenu(caret, deployMenuEntries);
     split.append(play, caret);
     syncHeadButtons(play, caret);
@@ -159,7 +163,7 @@ function syncHeadButtons(play, caret)
 /** The pane header's tools: a spacer and the deploy split button. */
 export function RenderDeployHead(host)
 {
-    host.append(El(tags.span, classes.grow), buildSplitButton());
+    host.append(El(DomTag.Span, classes.grow), buildSplitButton());
 }
 
 /** Brings the drawn header button up to date with the deploy and the server. */

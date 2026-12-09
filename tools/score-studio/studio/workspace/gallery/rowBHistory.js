@@ -3,7 +3,7 @@
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { BuildTimeline } from '../../history/historyTimeline.js';
 import { EntryLabel } from '../../history/historyList.js';
 import { HistorySnapshots, StepHistory } from '../../history.js';
@@ -16,14 +16,14 @@ import { HistoryAvailable, RedoChange, UndoChange } from './rowBStudio.js';
 const { history, ids } = rowB;
 const { classes, glyphs, keys, directions } = history;
 const FIRST_STEP_NUMBER = 1;
-const { tags, menu } = kit;
+const { menu } = kit;
 const buttons = {};
 
 function buildButton(className, glyph, tipKey)
 {
-    const button = El(tags.button, className, glyph);
+    const button = El(DomTag.Button, className, glyph);
     button.title = StudioText(tipKey);
-    button.addEventListener(rowB.events.mouseDown, event => event.preventDefault());
+    button.addEventListener(DomEvent.MouseDown, event => event.preventDefault());
     return button;
 }
 
@@ -59,7 +59,7 @@ export function HistoryDropdownItems(direction)
 
 function buildPair(direction, glyph, tipKey, menuTipKey, onStep)
 {
-    const split = El(tags.span, classes.split);
+    const split = El(DomTag.Span, classes.split);
     const button = buildButton(classes.button, glyph, tipKey);
     button.addEventListener(DomEvent.Click, onStep);
     const caret = buildButton(classes.caret, rowB.glyphs.caret, menuTipKey);

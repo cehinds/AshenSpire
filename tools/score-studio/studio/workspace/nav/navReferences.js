@@ -2,7 +2,7 @@
 import nav from '../config/nav.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { OpenEntry } from '../gallery/galleryActions.js';
 import { Kinds } from '../kinds/kindRegistry.js';
 import { RecordName, RecordsOf } from '../kinds/kindRecords.js';
@@ -23,13 +23,13 @@ function words(key, tokens)
 
 function referenceRow(reference)
 {
-    const row = El(kit.tags.button, classes.row);
-    row.type = kit.tags.button;
+    const row = El(DomTag.Button, classes.row);
+    row.type = DomTag.Button;
     row.title = words('open', { name: reference.name });
     row.append(
-        El(kit.tags.span, classes.rowKind, StudioText(`${BADGE_TEXT}.${reference.kind}`)),
-        El(kit.tags.span, classes.rowName, reference.name),
-        El(kit.tags.span, classes.rowPath, words('where', { path: reference.path })),
+        El(DomTag.Span, classes.rowKind, StudioText(`${BADGE_TEXT}.${reference.kind}`)),
+        El(DomTag.Span, classes.rowName, reference.name),
+        El(DomTag.Span, classes.rowPath, words('where', { path: reference.path })),
     );
     row.addEventListener(DomEvent.Click, () =>
     {
@@ -44,10 +44,10 @@ function referenceRow(reference)
 
 function referencesBody(references, name)
 {
-    const body = El(kit.tags.div);
+    const body = El(DomTag.Div);
     if (references.length === NO_REFERENCES)
     {
-        body.append(El(kit.tags.div, classes.notice, words('none', { name })));
+        body.append(El(DomTag.Div, classes.notice, words('none', { name })));
         return body;
     }
     body.append(...references.map(referenceRow));
@@ -59,7 +59,7 @@ export function FindRecordReferences(kindId, id, tile)
 {
     const name = RecordName(kindId, id);
     const references = ReferencesTo(kindId, id, Kinds(), RecordsOf);
-    const foot = El(kit.tags.div, classes.notice, words('count', { count: references.length }));
+    const foot = El(DomTag.Div, classes.notice, words('count', { count: references.length }));
     OpenNavPopup({
         title: words('title', { name }),
         anchor: NavAnchor(tile),

@@ -3,7 +3,10 @@
   "selectors": {
     "$note": "A section is a label plus every sibling after it up to the next label.",
     "label": ".section-label, .library-head",
-    "labelList": [".section-label", ".library-head"],
+    "labelList": [
+      ".section-label",
+      ".library-head"
+    ],
     "skip": ".menu, .modal, .section-tools, .float-controls",
     "dragIgnore": "button, input, select, a, .no-fold",
     "paneBody": ".node-body",
@@ -23,7 +26,6 @@
     "partHandle": "partHandle",
     "nameData": "sectionName",
     "node": "node",
-    "role": "role",
     "roleButton": "button"
   },
   "classes": {
@@ -37,17 +39,6 @@
     "sized": "sized",
     "nodeBody": "node-body",
     "dragActive": "drag-active"
-  },
-  "tags": {
-    "div": "div"
-  },
-  "events": {
-    "pointerDown": "pointerdown",
-    "pointerMove": "pointermove",
-    "pointerUp": "pointerup",
-    "contextMenu": "contextmenu",
-    "click": "click",
-    "doubleClick": "dblclick"
   },
   "foldKeys": {
     "$note": "Fold keys: a section inside a pane, and a whole card section pane.",
@@ -67,17 +58,45 @@
   },
   "tearOff": {
     "$note": "A section drags out of its pane into a pane of its own. skipHosts are panes that never give one up (Playtest and Code).",
-    "skipHosts": ["J", "K"],
-    "floatOrigin": { "x": 260, "y": 120 },
-    "floatSize": { "w": 360, "h": 320 },
+    "skipHosts": [
+      "J",
+      "K"
+    ],
+    "floatOrigin": {
+      "x": 260,
+      "y": 120
+    },
+    "floatSize": {
+      "w": 360,
+      "h": 320
+    },
     "besideSide": "right",
     "floatBesideGapPx": 8,
     "mouseButton": 0,
-    "choices": { "beside": "beside", "well": "well", "float": "float" },
+    "choices": {
+      "beside": "beside",
+      "well": "well",
+      "float": "float"
+    },
     "targets": [
-      { "id": "beside", "icon": "◫", "labelKey": "openBeside", "tipKey": "openBesideTip" },
-      { "id": "well", "icon": "▭", "labelKey": "openWell", "tipKey": "openWellTip" },
-      { "id": "float", "icon": "⧉", "labelKey": "openFloat", "tipKey": "openFloatTip" }
+      {
+        "id": "beside",
+        "icon": "◫",
+        "labelKey": "openBeside",
+        "tipKey": "openBesideTip"
+      },
+      {
+        "id": "well",
+        "icon": "▭",
+        "labelKey": "openWell",
+        "tipKey": "openWellTip"
+      },
+      {
+        "id": "float",
+        "icon": "⧉",
+        "labelKey": "openFloat",
+        "tipKey": "openFloatTip"
+      }
     ]
   },
   "size": {

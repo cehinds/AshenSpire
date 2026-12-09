@@ -30,8 +30,9 @@ import { EnhancePartitions } from './panelsPartitions.js';
 import { IsSectionPane } from './panelsQueries.js';
 import { ZERO } from './panelsShared.js';
 import { GetPanels, IsFolded, SetFolded } from './panelsStore.js';
+import { DomAttr, DomEvent } from '../../kit/dom.js';
 
-const { selectors, attributes, classes, events, flag, foldKeys, textPrefix, textKeys } = sections;
+const { selectors, attributes, classes, flag, foldKeys, textPrefix, textKeys } = sections;
 const UNBOUND_IN_CONTAINER = selectors.labelList
     .map((selector) => selector + attributes.unbound)
     .join(', ');
@@ -69,7 +70,7 @@ function labelTitle(paneId)
 
 function bindSectionMenu(label, paneId)
 {
-    label.addEventListener(events.contextMenu, (event) =>
+    label.addEventListener(DomEvent.ContextMenu, (event) =>
     {
         event.preventDefault();
         event.stopPropagation();
@@ -102,7 +103,7 @@ function enhanceSection(label, paneId)
 function isSkipped(label)
 {
     const skipped = label.closest(selectors.skip);
-    return Boolean(skipped) || label.getAttribute(attributes.role) === attributes.roleButton;
+    return Boolean(skipped) || label.getAttribute(DomAttr.role) === attributes.roleButton;
 }
 
 function bindLabels(labels, paneId)

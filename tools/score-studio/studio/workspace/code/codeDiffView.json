@@ -2,10 +2,6 @@
   "$note": "DOM tags, classes and text keys for the Code view's diff highlights and unified diff view (codeDiffView.js).",
   "zero": 0,
   "one": 1,
-  "tags": {
-    "div": "div",
-    "span": "span"
-  },
   "classes": {
     "bands": "code-diff-bands",
     "band": "code-diff-band",

@@ -2,12 +2,12 @@
 // hides itself; resting the pointer on a toast holds it.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { KitFrame, ToastsEnabled } from './kitHost.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
 
-const { toast, tags, events, textKeys } = kit;
+const { toast, events, textKeys } = kit;
 const { classes } = toast;
 const NO_DURATION = 0;
 const NO_HEIGHT = 0;
@@ -19,7 +19,7 @@ function ensureStack(frame)
     {
         return existing;
     }
-    const stack = El(tags.div, classes.stack);
+    const stack = El(DomTag.Div, classes.stack);
     frame.append(stack);
     return stack;
 }
@@ -35,7 +35,7 @@ function placeStack(stack, frame)
 
 function buildActionButton(item, action)
 {
-    const button = El(tags.button, classes.action, action.label);
+    const button = El(DomTag.Button, classes.action, action.label);
     button.addEventListener(DomEvent.Click, () =>
     {
         item.remove();
@@ -48,7 +48,7 @@ function buildCopyButton(message)
 {
     const label = StudioText(textKeys.toastCopy);
     const copiedLabel = StudioText(textKeys.toastCopied);
-    const button = El(tags.button, classes.copy, label);
+    const button = El(DomTag.Button, classes.copy, label);
     button.addEventListener(DomEvent.Click, async () =>
     {
         if (await CopyToClipboard(String(message)))
@@ -65,7 +65,7 @@ function buildCopyButton(message)
 
 function buildCloseButton(item)
 {
-    const close = El(tags.button, classes.close, toast.closeGlyph);
+    const close = El(DomTag.Button, classes.close, toast.closeGlyph);
     close.setAttribute(toast.ariaLabelAttribute, StudioText(textKeys.toastDismiss));
     close.addEventListener(DomEvent.Click, () => item.remove());
     return close;
@@ -119,14 +119,14 @@ export function WorkspaceToast(message, action, settings = {})
     const frame = KitFrame();
     const stack = ensureStack(frame);
     placeStack(stack, frame);
-    const item = El(tags.div, classes.item);
+    const item = El(DomTag.Div, classes.item);
     const isError = settings.tone === toast.errorTone;
     if (isError)
     {
         item.classList.add(classes.error);
         item.setAttribute(toast.roleAttribute, toast.alertRole);
     }
-    item.append(El(tags.span, '', message));
+    item.append(El(DomTag.Span, '', message));
     if (isError)
     {
         item.append(buildCopyButton(message));

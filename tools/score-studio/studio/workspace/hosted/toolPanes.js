@@ -16,8 +16,9 @@ import {
     HostElement,
     HostKeyOf,
 } from './hostElement.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { tags, classes, toolPanes, play, start: StartName } = hosted;
+const { classes, toolPanes, play, start: StartName } = hosted;
 const MISSING_TEXT = 'workspaceHosted.tools.missing';
 const TOOL_BY_PANE = new Map(toolPanes.list.map((tool) => [tool.id, tool]));
 const StartActions = Object.freeze({
@@ -83,7 +84,7 @@ export function DrawToolPane(body, id)
     const element = HostedElementOf(id) ?? document.querySelector(tool.selector);
     if (!element)
     {
-        body.append(El(tags.div, classes.empty, StudioText(MISSING_TEXT)));
+        body.append(El(DomTag.Div, classes.empty, StudioText(MISSING_TEXT)));
         return;
     }
     HostElement(id, element, body, {

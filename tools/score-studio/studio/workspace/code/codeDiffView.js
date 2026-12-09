@@ -4,8 +4,9 @@ import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { DiffChangeKind, DiffHunkKind, DiffPrefixes } from './codeDiff.js';
 import { LineHeightAt, LineTopOffset } from './codeWrap.js';
+import { DomTag } from '../../kit/dom.js';
 
-const { tags, classes, textKeys, zero, one, unitPx } = config;
+const { classes, textKeys, zero, one, unitPx } = config;
 
 function lineKindClass(kind)
 {
@@ -22,21 +23,21 @@ function lineKindClass(kind)
 
 function buildDiffRow(entry)
 {
-    const row = El(tags.div, classes.diffRow);
+    const row = El(DomTag.Div, classes.diffRow);
     row.classList.add(lineKindClass(entry.kind));
     row.append(
-        El(tags.span, classes.diffNum, entry.oldLine === null ? '' : String(entry.oldLine)),
-        El(tags.span, classes.diffNum, entry.newLine === null ? '' : String(entry.newLine)),
-        El(tags.span, classes.diffSign, DiffPrefixes[entry.kind] ?? ''),
-        El(tags.span, classes.diffText, entry.text),
+        El(DomTag.Span, classes.diffNum, entry.oldLine === null ? '' : String(entry.oldLine)),
+        El(DomTag.Span, classes.diffNum, entry.newLine === null ? '' : String(entry.newLine)),
+        El(DomTag.Span, classes.diffSign, DiffPrefixes[entry.kind] ?? ''),
+        El(DomTag.Span, classes.diffText, entry.text),
     );
     return row;
 }
 
 function buildHunkElement(hunk)
 {
-    const box = El(tags.div, classes.diffHunk);
-    box.append(El(tags.div, classes.diffHeader, hunk.header));
+    const box = El(DomTag.Div, classes.diffHunk);
+    box.append(El(DomTag.Div, classes.diffHeader, hunk.header));
     hunk.lines.forEach((entry) => box.append(buildDiffRow(entry)));
     return box;
 }
@@ -44,10 +45,10 @@ function buildHunkElement(hunk)
 /** Builds the unified diff panel for `diff` (output of ComputeLineDiff). */
 export function BuildUnifiedDiffView(diff)
 {
-    const panel = El(tags.div, classes.diffView);
+    const panel = El(DomTag.Div, classes.diffView);
     if (!diff?.hasChanges)
     {
-        panel.append(El(tags.div, classes.diffEmpty, StudioText(textKeys.empty)));
+        panel.append(El(DomTag.Div, classes.diffEmpty, StudioText(textKeys.empty)));
         return panel;
     }
     diff.hunks.forEach((hunk) => panel.append(buildHunkElement(hunk)));
@@ -57,7 +58,7 @@ export function BuildUnifiedDiffView(diff)
 /** Creates the empty overlay container that holds changed-line highlight bands in edit mode. */
 export function BuildDiffBandsLayer()
 {
-    return El(tags.div, classes.bands);
+    return El(DomTag.Div, classes.bands);
 }
 
 /** Positions changed-line background tints aligned to the textarea's line metrics and scroll. */
@@ -83,7 +84,7 @@ export function PaintDiffBands(layer, diff, metrics)
             continue;
         }
         const tone = kind === DiffChangeKind.added ? classes.bandAdded : classes.bandModified;
-        const band = El(tags.div, classes.band);
+        const band = El(DomTag.Div, classes.band);
         band.classList.add(tone);
         band.style.top = `${top}${unitPx}`;
         band.style.height = `${lineHeight}${unitPx}`;
