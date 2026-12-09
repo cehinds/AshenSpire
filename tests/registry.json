@@ -23941,6 +23941,19 @@
         "a duplicated tag stays off until it has a maneuver, and writes no undefined key": true
       }
     },
+    "tests/stance-matchup-grid.test.mjs": {
+      "category": "combat",
+      "$note": "Stance matchup grid: grid <-> flat keys round-trip and deep-merge neutralisation on uncheck.",
+      "on": true,
+      "tests": {
+        "GridStances lists only enabled stance entries (no tags, no disabled)": true,
+        "a new cell takes the triangle winner multiplier, never a literal": true,
+        "grid cell writes flat winner>loser keys and round-trips through TriangleOutcome": true,
+        "the grid writes the same stances list the stance rules picker edits": true,
+        "checking a cell clears neutral on both stances": true,
+        "unchecking a base-bundle pair yields a neutral outcome even after deep-merge": true
+      }
+    },
     "tests/stance-paced-hud.test.mjs": {
       "category": "combat",
       "$note": "",

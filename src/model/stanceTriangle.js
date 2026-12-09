@@ -193,6 +193,19 @@ function pairKey(winner, loser)
   return `${winner}${PAIR_SEPARATOR}${loser}`;
 }
 
+/** The outcomes key of a directed matchup ("winner>loser"). */
+export const TrianglePairKey = pairKey;
+
+/** The three outcomes map names of one side ("bonus" or "penalty"): type, amount, status. */
+export function OutcomeSideKeys(side)
+{
+  return {
+    type: `${side}${TYPE_SUFFIX}`,
+    amount: `${side}${AMOUNT_SUFFIX}`,
+    status: `${side}${STATUS_SUFFIX}`,
+  };
+}
+
 // Every edge in `beats` gives the winner winnerMultiplier unless outcomes names its own bonus.
 function defaultBonus(rules)
 {
@@ -210,6 +223,15 @@ const NEUTRAL_AMOUNT = Object.freeze({
   [EFFECT_FLAT]: 0,
   [EFFECT_STACKS]: 0,
 });
+
+export {
+  BONUS_SIDE,
+  EFFECT_FLAT,
+  EFFECT_MULTIPLIER,
+  EFFECT_STACKS,
+  NEUTRAL_AMOUNT,
+  PENALTY_SIDE,
+};
 
 function outcomeSide(outcomes, side, key, fallbackMultiplier = NEUTRAL_AMOUNT[EFFECT_MULTIPLIER])
 {
