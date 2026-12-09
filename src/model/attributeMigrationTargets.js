@@ -21,3 +21,10 @@ export function TargetsValue(targetIds)
         ? targetIds[0]
         : [...targetIds];
 }
+
+/** The one live attribute a save's retired seats move to: a split mapping's first target. */
+export function MigrationHeir(spec)
+{
+    const heir = ToTargetIds(spec?.to)[0];
+    return heir ?? null;
+}

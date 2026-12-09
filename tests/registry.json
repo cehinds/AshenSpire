@@ -2509,6 +2509,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-split-heir.test.mjs": {
+      "category": "general",
+      "$note": "A split migration moves a save's retired seats to its first target, so no points appear.",
+      "on": true,
+      "tests": {}
+    },
     "tests/authored-map.test.mjs": {
       "category": "general",
       "$note": "",
@@ -16048,6 +16054,12 @@
         "failed scene and portrait art hide their figure": true,
         "merchant and shrine panels size to content and keep the status on the title line": true
       }
+    },
+    "tests/mg-anonymize-save.test.mjs": {
+      "category": "general",
+      "$note": "the anonymizer strips personal text; saves still load.",
+      "on": true,
+      "tests": {}
     },
     "tests/mg-parity.test.mjs": {
       "category": "general",

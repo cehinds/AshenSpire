@@ -2,6 +2,7 @@
 import { attributes as generatedAttributes } from '../content/generated/attributes.js';
 import { derivedStatRules as generatedDerivedStatRules } from '../content/generated/derivedStatRules.js';
 import { attributeRules as generatedAttributeRules } from '../content/generated/attributeRules.js';
+import { MigrationHeir } from './attributeMigrationTargets.js';
 
 /** Combat channel ids and the retired attribute ids callers still name, so no caller types them. */
 export const PHYSICAL_CHANNEL = 'ar';
@@ -79,7 +80,9 @@ export function AttributeHeir(id, source = null)
     }
     const migration = attributeMigrations(source)
         .find(entry => Array.isArray(entry?.from) && entry.from.includes(id));
-    return migration?.to ?? null;
+    return migration
+        ? MigrationHeir(migration)
+        : null;
 }
 
 /** Look up one attribute definition by id. */
