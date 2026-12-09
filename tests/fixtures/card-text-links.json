@@ -1,0 +1,98 @@
+{
+  "$note": "Cases for tests/card-text-links.test.mjs: the table rows, the link config and what each text cuts into.",
+  "rowIds": [
+    "combat.protection.block",
+    "combat.protection.ward",
+    "combat.status.applied.weak",
+    "combat.exhaust",
+    "combat.reaction.play",
+    "custom.shield"
+  ],
+  "config": {
+    "rowTemplates": [
+      "combat.protection.{term}",
+      "combat.status.applied.{term}",
+      "combat.{term}"
+    ],
+    "aliases": {
+      "shield": "custom.shield",
+      "ward": "custom.shield"
+    },
+    "ignore": [
+      "exhaust"
+    ],
+    "patterns": {
+      "token": "\\{(?<token>[\\w.-]+)\\}",
+      "word": "(?<word>[A-Za-z]+)",
+      "flags": "g",
+      "groups": {
+        "token": "token",
+        "word": "word"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "words and tokens link; plain words stay plain",
+      "text": "Gain {block} Block. Apply {weak} Weak.",
+      "segments": [
+        { "text": "Gain ", "rowId": null },
+        { "text": "{block}", "rowId": "combat.protection.block" },
+        { "text": " ", "rowId": null },
+        { "text": "Block", "rowId": "combat.protection.block" },
+        { "text": ". Apply ", "rowId": null },
+        { "text": "{weak}", "rowId": "combat.status.applied.weak" },
+        { "text": " ", "rowId": null },
+        { "text": "Weak", "rowId": "combat.status.applied.weak" },
+        { "text": ".", "rowId": null }
+      ]
+    },
+    {
+      "name": "an alias wins over the templates",
+      "text": "Gain Shield and Ward.",
+      "segments": [
+        { "text": "Gain ", "rowId": null },
+        { "text": "Shield", "rowId": "custom.shield" },
+        { "text": " and ", "rowId": null },
+        { "text": "Ward", "rowId": "custom.shield" },
+        { "text": ".", "rowId": null }
+      ]
+    },
+    {
+      "name": "an ignored term and a word with no row stay plain",
+      "text": "Exhaust. Burn {burn}.",
+      "segments": [
+        { "text": "Exhaust. Burn {burn}.", "rowId": null }
+      ]
+    },
+    {
+      "name": "a template not listed in the config does not link",
+      "text": "Play it.",
+      "segments": [
+        { "text": "Play it.", "rowId": null }
+      ]
+    },
+    {
+      "name": "empty text has no segments",
+      "text": "",
+      "segments": []
+    }
+  ],
+  "csv": {
+    "$note": "A small CSV for the save-helper test: the row edited, the form and its new text.",
+    "lines": [
+      "# a comment line",
+      "id,extends,short,full,tip",
+      "combat.protection.block,,Block,Absorbs damage.,Block",
+      "combat.status.applied.weak,,WEAKENED,,",
+      "combat.exhaust,,Exhaust,\"Removed, not discarded.\",Exhaust"
+    ],
+    "lineEnding": "\r\n",
+    "edit": {
+      "id": "combat.protection.block",
+      "form": "short",
+      "text": "Guard"
+    },
+    "changedLine": 2
+  }
+}
