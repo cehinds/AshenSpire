@@ -1400,11 +1400,10 @@ body.studio-body .sys-attr-row .sys-icon-btn.is-open {
     visibility: visible;
 }
 
-/* The editor unfolds under its row */
+/* The editor unfolds under its row: small inline labels, three fields a line, two when narrow */
 body.studio-body .sys-attr-editor {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 10px;
+    --sys-attr-control-height: 24px;
+    container-type: inline-size;
     margin-top: var(--sys-attr-inset);
     padding: 6px 8px;
     border: 1px solid var(--line, #2a3140);
@@ -1412,6 +1411,64 @@ body.studio-body .sys-attr-editor {
     background: var(--panel, #161a22);
 }
 
-body.studio-body .sys-attr-editor .is-wide {
+body.studio-body .sys-attr-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 0.86rem;
+}
+
+body.studio-body .sys-attr-idchip code {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted, #9aa4b2);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+}
+
+body.studio-body .sys-attr-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 10px;
+}
+
+@container (max-width: 420px) {
+    body.studio-body .sys-attr-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+body.studio-body .sys-attr-fields .sys-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-fields .sys-field label {
+    flex: 0 0 auto;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+body.studio-body .sys-attr-fields .sys-field input {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--sys-attr-control-height);
+    padding: 0 6px;
+}
+
+body.studio-body .sys-attr-fields .sys-field input[type="color"] {
+    flex: 0 0 var(--sys-attr-control-height);
+    width: var(--sys-attr-control-height);
+    padding: 0;
+    cursor: pointer;
+}
+
+body.studio-body .sys-attr-fields .is-wide {
     grid-column: 1 / -1;
+    align-items: flex-start;
 }

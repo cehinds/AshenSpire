@@ -660,6 +660,11 @@
       "selectorPrefix": "#",
       "selectors": {
         "editor": ".sys-attr-editor"
+      },
+      "titleText": "title",
+      "titleTokens": {
+        "label": "label",
+        "short": "short"
       }
     }
   },

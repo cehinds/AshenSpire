@@ -6,10 +6,13 @@ import {
 } from '../../../src/content/generated/attributeMigrationConfig.js';
 import { SystemsText } from './kit/systemsText.js';
 import {
+    CodeInlineHtml,
     DivHtml,
     FieldHtml,
     InputHtml,
     JoinHtml,
+    SpanHtml,
+    StrongHtml,
 } from './kit/components/index.js';
 import { DomEvent } from './kit/dom.js';
 import { SanitizedId } from './attributeListModel.js';
@@ -69,19 +72,48 @@ function fieldHtml(attribute, field)
     });
 }
 
-/** The editor's html for one attribute: its fields, then the Governs host. */
+function titleHtml(attribute)
+{
+    const tokens = FORM.titleTokens;
+    return DivHtml({
+        className: FORM.classes.title,
+        content: [
+            StrongHtml({
+                text: SystemsText(
+                    [FORM.textPath, FORM.titleText].join(FORM.pathJoin),
+                    {
+                        [tokens.label]: attribute.label,
+                        [tokens.short]: attribute.shortLabel,
+                    },
+                ),
+            }),
+            SpanHtml({
+                className: FORM.classes.idChip,
+                content: CodeInlineHtml(attribute.id),
+            }),
+        ],
+    });
+}
+
+/** The editor's html for one attribute: its title and id chip, its fields, the Governs host. */
 export function EditorFormHtml(attribute)
 {
     return DivHtml({
         className: FORM.classes.editor,
-        content: JoinHtml([
-            ...FORM.fields.map(field => fieldHtml(attribute, field)),
-            FieldHtml({
-                label: formText(FORM.governsText),
-                wide: true,
-                control: DivHtml({ id: GOVERNS.hostId }),
+        content: [
+            titleHtml(attribute),
+            DivHtml({
+                className: FORM.classes.fields,
+                content: JoinHtml([
+                    ...FORM.fields.map(field => fieldHtml(attribute, field)),
+                    FieldHtml({
+                        label: formText(FORM.governsText),
+                        wide: true,
+                        control: DivHtml({ id: GOVERNS.hostId }),
+                    }),
+                ]),
             }),
-        ]),
+        ],
     });
 }
 

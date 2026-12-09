@@ -76,7 +76,8 @@
       "tooltipSense": "Tooltip / Sense",
       "governs": "Governs",
       "formulasHeading": "Passive Stat & Formula Bindings (derivedStatRules.json)",
-      "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)"
+      "triggersHeading": "Triggered / Conditional Rules (WHEN -> IF -> LIMIT -> DO)",
+      "title": "{label} ({short})"
     },
     "governs": {
       "searchPlaceholder": "Search stats",
