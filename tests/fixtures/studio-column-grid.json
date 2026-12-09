@@ -1,0 +1,36 @@
+{
+  "$note": "Data for score-studio-column-grid.test.mjs: columns, rows, filters and saved-grid keys.",
+  "columns": [
+    { "key": "name", "label": "Name", "width": 200, "min": 80, "filter": "text" },
+    { "key": "type", "label": "Type", "width": 80, "min": 50, "filter": "values" },
+    { "key": "status", "label": "Status", "width": 120, "min": 60, "filter": "values", "hidden": true }
+  ],
+  "rows": [
+    { "name": "Bravo", "type": "ability", "status": ["Active", "Custom"] },
+    { "name": "alpha", "type": "targeting", "status": ["Inactive"] },
+    { "name": "Charlie", "type": "ability", "status": ["Active"] }
+  ],
+  "view": {
+    "pickedType": ["ability"],
+    "containsName": "ar",
+    "pickedStatus": ["Custom"]
+  },
+  "sortKey": "name",
+  "expect": {
+    "ascending": ["alpha", "Bravo", "Charlie"],
+    "descending": ["Charlie", "Bravo", "alpha"],
+    "pickedType": ["Bravo", "Charlie"],
+    "containsName": ["Charlie"],
+    "pickedStatus": ["Bravo"],
+    "typeCounts": [
+      { "value": "ability", "count": 2 },
+      { "value": "targeting", "count": 1 }
+    ],
+    "statusCounts": 3,
+    "hiddenDefault": ["status"],
+    "clampLow": 50,
+    "clampHigh": 300
+  },
+  "clamp": { "low": 5, "high": 900, "largest": 300 },
+  "saved": { "key": "grids", "gridId": "tags", "value": { "widths": { "name": 250 }, "hidden": ["type"] } }
+}

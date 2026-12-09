@@ -1,0 +1,421 @@
+// A table of rows on one shared column grid: a header with resize handles, sort marks and
+// funnel filters, widths and hidden columns remembered per grid id. The rules are in
+// columnGridModel.js; a section gives the columns, how to read a row and how to draw a cell.
+import config from './columnGrid.json' with { type: 'json' };
+import { FillTemplate } from '../../../../../src/model/textTemplate.js';
+import { DomEvent, DomTag } from '../../kit/dom.js';
+import { StorageKey } from '../../kit/storage.js';
+import { OpenColumnFilter } from './columnFilterPopover.js';
+import {
+    ApplyGrid,
+    ClampWidth,
+    DefaultHidden,
+    DefaultWidths,
+    DistinctValues,
+    IsFiltered,
+    NewViewState,
+    NextSort,
+    ReadSavedGrid,
+    SortDirection,
+    VisibleColumns,
+    WriteSavedGrid,
+} from './columnGridModel.js';
+import { El } from './el.js';
+import { ShowMenu } from './menu.js';
+import { EnsureStyles } from './styleLink.js';
+
+const { classes, glyphs, words } = config;
+const PIXEL = 'px';
+const SPACER_TRACK = 'minmax(0, 1fr)';
+
+function asPixels(value)
+{
+    return `${value}${PIXEL}`;
+}
+
+function withDefaults(column)
+{
+    return {
+        min: config.defaultMin,
+        ...column,
+    };
+}
+
+export class ColumnGrid
+{
+    constructor({
+        id,
+        columns,
+        valueOf,
+        narrow = null,
+        onLayoutChange = () => undefined,
+        storage = globalThis.localStorage,
+    })
+    {
+        EnsureStyles(import.meta.url, config.stylesheet);
+        this.id = id;
+        this.columns = columns.map(withDefaults);
+        this.valueOf = valueOf;
+        this.narrow = narrow;
+        this.onLayoutChange = onLayoutChange;
+        this.storage = storage;
+        this.view = NewViewState();
+        this.loadSaved();
+        const media = narrow && globalThis.matchMedia?.(narrow.query);
+        media?.addEventListener(DomEvent.Change, () => this.onLayoutChange());
+        this.media = media;
+    }
+
+    loadSaved()
+    {
+        const saved = ReadSavedGrid(this.storage, StorageKey(config.storageKeyName), this.id);
+        this.widths = {
+            ...DefaultWidths(this.columns),
+            ...saved?.widths,
+        };
+        this.hidden = saved?.hidden ?? DefaultHidden(this.columns);
+    }
+
+    save()
+    {
+        WriteSavedGrid(this.storage, StorageKey(config.storageKeyName), this.id, {
+            widths: this.widths,
+            hidden: this.hidden,
+        });
+    }
+
+    Shown()
+    {
+        const narrowHidden = this.media?.matches
+            ? this.narrow.hide
+            : [];
+        return VisibleColumns(this.columns, this.hidden, narrowHidden);
+    }
+
+    Rows(rows)
+    {
+        return ApplyGrid({
+            rows,
+            columns: this.columns,
+            state: this.view,
+            valueOf: this.valueOf,
+        });
+    }
+
+    Distinct(column)
+    {
+        return DistinctValues(this.allRows, column, this.valueOf);
+    }
+
+    /** Drops every column filter and the sort, as when a saved tag must be shown. */
+    ClearAllFilters()
+    {
+        this.view = NewViewState();
+    }
+
+    template(shown)
+    {
+        const widthOf = (column) => `var(${config.widthVarPrefix}${column.key})`;
+        const free = shown.filter((column) => !column.pinned).map(widthOf);
+        const pinned = shown.filter((column) => column.pinned).map(widthOf);
+        return [...free, SPACER_TRACK, ...pinned].join(' ');
+    }
+
+    applyVars(gridNode, shown)
+    {
+        let total = 0;
+        for (const column of shown)
+        {
+            const width = this.widths[column.key];
+            total += width;
+            gridNode.style.setProperty(`${config.widthVarPrefix}${column.key}`, asPixels(width));
+        }
+        gridNode.style.setProperty(config.templateVar, this.template(shown));
+        gridNode.style.setProperty(config.totalVar, asPixels(total));
+    }
+
+    /** The scrolling table. `rows` are the rows before filtering; see the options below. */
+    Table({
+        rows,
+        renderCell,
+        headerCell,
+        rowClass,
+        rowData,
+        empty,
+    })
+    {
+        this.allRows = rows;
+        this.draw = {
+            renderCell,
+            rowClass,
+            rowData,
+            empty,
+        };
+        this.shown = this.Shown();
+        this.headerNode = El(DomTag.Div, classes.header);
+        this.headerNode.append(...this.headerCells(headerCell));
+        this.headerNode.addEventListener(DomEvent.ContextMenu, (event) =>
+        {
+            event.preventDefault();
+            ShowMenu(this.headerNode, this.ColumnMenuEntries());
+        });
+        this.body = El(DomTag.Div, classes.body);
+        this.gridNode = El(DomTag.Div, classes.grid);
+        this.gridNode.append(this.headerNode, this.body);
+        this.applyVars(this.gridNode, this.shown);
+        this.Refresh();
+        const scroll = El(DomTag.Div, classes.scroll);
+        scroll.append(this.gridNode);
+        return scroll;
+    }
+
+    headerCells(customCell)
+    {
+        const cells = this.shown.map((column) => this.headerCellOf(column, customCell));
+        const pinnedAt = this.shown.findIndex((column) => column.pinned);
+        const spacer = El(DomTag.Span, classes.spacer);
+        const at = pinnedAt < 0
+            ? cells.length
+            : pinnedAt;
+        cells.splice(at, 0, spacer);
+        return cells;
+    }
+
+    headerCellOf(column, customCell)
+    {
+        const cell = El(DomTag.Div, classes.headerCell);
+        cell.setAttribute(config.colAttribute, column.key);
+        const custom = customCell?.(column.key);
+        const label = custom ?? this.labelOf(column);
+        cell.append(label);
+        if (column.sortable !== false && !custom)
+        {
+            cell.append(El(DomTag.Span, classes.sortMark));
+        }
+        if (column.filter)
+        {
+            cell.append(this.funnelOf(column));
+        }
+        if (!column.fixed)
+        {
+            cell.append(this.handleOf(column));
+        }
+        return cell;
+    }
+
+    labelOf(column)
+    {
+        const label = El(DomTag.Span, classes.label, column.label);
+        label.title = column.tip ?? FillTemplate(words.sortTip, { column: column.label });
+        if (column.sortable !== false)
+        {
+            label.addEventListener(DomEvent.Click, () =>
+            {
+                this.view.sort = NextSort(this.view.sort, column.key);
+                this.Refresh();
+            });
+        }
+        return label;
+    }
+
+    funnelOf(column)
+    {
+        const funnel = El(DomTag.Button, classes.funnel, glyphs.funnel);
+        funnel.type = 'button';
+        funnel.addEventListener(DomEvent.Click, (event) =>
+        {
+            event.stopPropagation();
+            OpenColumnFilter(this, column, funnel);
+        });
+        return funnel;
+    }
+
+    handleOf(column)
+    {
+        const handle = El(DomTag.Span, classes.handle);
+        handle.title = words.resizeTip;
+        handle.addEventListener(DomEvent.PointerDown, (event) => this.startDrag(event, column, handle));
+        handle.addEventListener(DomEvent.DoubleClick, () => this.Fit(column));
+        return handle;
+    }
+
+    startDrag(event, column, handle)
+    {
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        handle.classList.add(classes.dragging);
+        const startX = event.clientX;
+        const startWidth = this.widths[column.key];
+        const move = (moveEvent) =>
+        {
+            this.SetWidth(column, startWidth + moveEvent.clientX - startX);
+        };
+        const stop = () =>
+        {
+            handle.classList.remove(classes.dragging);
+            handle.removeEventListener(DomEvent.PointerMove, move);
+            handle.removeEventListener(DomEvent.PointerUp, stop);
+            this.save();
+        };
+        handle.addEventListener(DomEvent.PointerMove, move);
+        handle.addEventListener(DomEvent.PointerUp, stop);
+    }
+
+    /** Sets a column's width now, for every row (they read one CSS variable). */
+    SetWidth(column, width)
+    {
+        this.widths[column.key] = ClampWidth(width, column, config.maxWidth);
+        this.applyVars(this.gridNode, this.shown);
+    }
+
+    /** Widens or narrows a column to its widest cell. */
+    Fit(column)
+    {
+        const selector = `[${config.colAttribute}="${column.key}"]`;
+        let widest = 0;
+        for (const cell of this.gridNode.querySelectorAll(selector))
+        {
+            const inner = cell.firstElementChild ?? cell;
+            widest = Math.max(widest, inner.scrollWidth, cell.scrollWidth);
+        }
+        this.SetWidth(column, widest + config.fitPadding);
+        this.save();
+    }
+
+    rowNode(row)
+    {
+        const node = El(DomTag.Div, `${classes.row} ${this.draw.rowClass?.(row) ?? ''}`.trim());
+        for (const [name, value] of Object.entries(this.draw.rowData?.(row) ?? {}))
+        {
+            node.setAttribute(name, value);
+        }
+        const cells = this.shown.map((column) =>
+        {
+            const cell = El(DomTag.Span, classes.cell);
+            cell.setAttribute(config.colAttribute, column.key);
+            const content = this.draw.renderCell(row, column.key);
+            if (content)
+            {
+                cell.append(content);
+            }
+            return cell;
+        });
+        const pinnedAt = this.shown.findIndex((column) => column.pinned);
+        cells.splice(pinnedAt < 0
+            ? cells.length
+            : pinnedAt, 0, El(DomTag.Span, classes.spacer));
+        node.append(...cells);
+        return node;
+    }
+
+    /** Draws the rows that pass the filters in the sort order, and updates the header marks. */
+    Refresh()
+    {
+        const shownRows = this.Rows(this.allRows);
+        this.visibleRows = shownRows;
+        const nodes = shownRows.map((row) => this.rowNode(row));
+        this.body.replaceChildren(...(nodes.length
+            ? nodes
+            : [this.draw.empty].filter(Boolean)));
+        this.syncHeader();
+        this.onRows?.(shownRows);
+    }
+
+    syncHeader()
+    {
+        for (const cell of this.headerNode.querySelectorAll(`[${config.colAttribute}]`))
+        {
+            const key = cell.getAttribute(config.colAttribute);
+            const column = this.columns.find((candidate) => candidate.key === key);
+            const mark = cell.querySelector(`.${classes.sortMark}`);
+            if (mark)
+            {
+                mark.textContent = this.markOf(key);
+            }
+            cell.querySelector(`.${classes.funnel}`)?.classList.toggle(
+                classes.funnelOn,
+                IsFiltered(this.view, column.key),
+            );
+        }
+    }
+
+    markOf(key)
+    {
+        if (this.view.sort?.key !== key)
+        {
+            return '';
+        }
+        return this.view.sort.direction === SortDirection.ascending
+            ? glyphs.asc
+            : glyphs.desc;
+    }
+
+    SetSort(key, direction)
+    {
+        this.view.sort = {
+            key,
+            direction,
+        };
+        this.Refresh();
+    }
+
+    SetPicked(key, list)
+    {
+        this.view.picked[key] = list;
+        this.Refresh();
+    }
+
+    TogglePicked(key, value, checked, all)
+    {
+        const current = new Set(this.view.picked[key] ?? all);
+        if (checked)
+        {
+            current.add(value);
+        }
+        else
+        {
+            current.delete(value);
+        }
+        this.SetPicked(key, current.size === all.length
+            ? null
+            : [...current]);
+    }
+
+    SetContains(key, text)
+    {
+        this.view.contains[key] = text;
+        this.Refresh();
+    }
+
+    ClearFilter(key)
+    {
+        this.view.picked[key] = null;
+        this.view.contains[key] = '';
+        this.Refresh();
+    }
+
+    /** Entries listing the columns with a check for each shown one, for a menu. */
+    ColumnMenuEntries()
+    {
+        const entries = this.columns.filter((column) => column.label && !column.fixed).map((column) =>
+        {
+            return {
+                icon: this.hidden.includes(column.key)
+                    ? ''
+                    : glyphs.check,
+                label: column.label,
+                run: () => this.ToggleColumn(column.key),
+            };
+        });
+        return [{ head: words.columnsHead }, ...entries];
+    }
+
+    ToggleColumn(key)
+    {
+        this.hidden = this.hidden.includes(key)
+            ? this.hidden.filter((other) => other !== key)
+            : [...this.hidden, key];
+        this.save();
+        this.onLayoutChange();
+    }
+}

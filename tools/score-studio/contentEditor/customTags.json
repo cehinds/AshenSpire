@@ -4,13 +4,34 @@
   "eventName": "studio-custom-tags-changed",
   "idPrefix": "custom:",
   "idPrefixes": [
-    { "value": "custom:", "label": "Custom (custom:)" },
-    { "value": "school:", "label": "Magic school (school:)" },
-    { "value": "camp:", "label": "Combat camp (camp:)" },
-    { "value": "maneuver:", "label": "Maneuver (maneuver:)" },
-    { "value": "range:", "label": "Range (range:)" },
-    { "value": "trait:", "label": "Trait (trait:)" },
-    { "value": "", "label": "Bare card tag (no prefix)" }
+    {
+      "value": "custom:",
+      "label": "Custom (custom:)"
+    },
+    {
+      "value": "school:",
+      "label": "Magic school (school:)"
+    },
+    {
+      "value": "camp:",
+      "label": "Combat camp (camp:)"
+    },
+    {
+      "value": "maneuver:",
+      "label": "Maneuver (maneuver:)"
+    },
+    {
+      "value": "range:",
+      "label": "Range (range:)"
+    },
+    {
+      "value": "trait:",
+      "label": "Trait (trait:)"
+    },
+    {
+      "value": "",
+      "label": "Bare card tag (no prefix)"
+    }
   ],
   "statusFilters": [
     "all",
@@ -20,7 +41,7 @@
     "triggers"
   ],
   "editor": {
-    "removeMark": "×",
+    "removeMark": "Ã—",
     "effectPrefix": "effect:",
     "statusPrefix": "status:",
     "applyStatusOp": "applyStatus",
@@ -59,14 +80,14 @@
     "selected": "{count} selected",
     "activateSelected": "Activate",
     "deactivateSelected": "Deactivate",
-    "searchPlaceholder": "Search tags by name, id, domain, or blurb…",
+    "searchPlaceholder": "Search tags by name, id, domain, or blurbâ€¦",
     "allDomains": "All domains ({count})",
     "statusAll": "All ({count})",
     "statusActive": "Active ({count})",
     "statusInactive": "Inactive ({count})",
     "statusCustomized": "Custom / edited ({count})",
     "statusTriggers": "With triggers ({count})",
-    "summary": "{active} active · {inactive} inactive · {custom} custom/edited",
+    "summary": "{active} active Â· {inactive} inactive Â· {custom} custom/edited",
     "empty": "No tags match the current filter.",
     "badgeActive": "Active",
     "badgeInactive": "Inactive",
@@ -78,12 +99,12 @@
     "rowMembers": "{count} member(s)",
     "rowEffects": "{count} fx",
     "rowTriggers": "{count} trig",
-    "rowMetaSeparator": " · ",
+    "rowMetaSeparator": " Â· ",
     "editTip": "Edit {name} (members, effects, WHEN/IF/THEN triggers)",
-    "editGlyph": "✎",
+    "editGlyph": "âœŽ",
     "remove": "Delete custom tag",
     "reset": "Reset overrides to default",
-    "resetGlyph": "↺",
+    "resetGlyph": "â†º",
     "newTitle": "New tag",
     "editTitle": "Edit {name}",
     "activeLabel": "Active in game",
@@ -94,7 +115,7 @@
     "idLabel": "Tag id",
     "idPlaceholder": "custom:sweepSmash",
     "blurbLabel": "Description",
-    "blurbPlaceholder": "What this tag means on a card or in combat…",
+    "blurbPlaceholder": "What this tag means on a card or in combatâ€¦",
     "iconLabel": "Icon",
     "iconNone": "(auto from member tags)",
     "membersTitle": "Member tags",
@@ -104,27 +125,27 @@
     "autoBlurbTip": "Suggest a description from this tag's content. Press again for another.",
     "historyBack": "Previous value, {position} of {count} (Alt+Left)",
     "historyForward": "Next value, {position} of {count} (Alt+Right)",
-    "saving": "Saving…",
-    "saved": "Saved ✓",
+    "saving": "Savingâ€¦",
+    "saved": "Saved âœ“",
     "saveFailed": "Could not save: {reason}",
-    "savedToast": "Tag ‘{name}’ saved",
+    "savedToast": "Tag â€˜{name}â€™ saved",
     "addShort": "+ Add",
     "addTypedGlyph": "+",
     "addTypedTip": "Add the typed tag id",
     "addTagLabel": "+ Add member tag",
     "addMemberTip": "Add a member tag: type its id and press Enter, or pick a suggestion",
     "addTagTip": "Search and add a member tag",
-    "searchTag": "Search tags…",
+    "searchTag": "Search tagsâ€¦",
     "customTagPlaceholder": "Type a tag id + Enter",
     "effectsTitle": "Direct effects",
     "effectsTip": "Appended when a card carries this tag.",
     "addEffectLabel": "+ Add effect",
     "addEffectTip": "Search combat effects and statuses",
-    "searchEffect": "Search effects or statuses…",
+    "searchEffect": "Search effects or statusesâ€¦",
     "effectTargetTip": "Pick effect target",
-    "searchTarget": "Search targets…",
+    "searchTarget": "Search targetsâ€¦",
     "effectStatusTip": "Pick status",
-    "searchStatus": "Search statuses…",
+    "searchStatus": "Search statusesâ€¦",
     "effectAmountTip": "Amount",
     "legacyNoteLabel": "Note",
     "triggersTitle": "Triggers",
@@ -138,13 +159,35 @@
     "resetBody": "Reset custom name, members, effects, and triggers on \"{name}\" ({id}) back to built-in defaults?",
     "resetConfirm": "Reset",
     "errorEmptyId": "Enter a tag id.",
-    "errorDuplicateId": "Another custom tag already uses \"{id}\"."
+    "errorDuplicateId": "Another custom tag already uses \"{id}\".",
+    "noType": "-",
+    "statusValues": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "custom": "Custom",
+      "edited": "Edited",
+      "stance": "Stance",
+      "triggers": "Has triggers"
+    }
   },
   "auto": {
     "$note": "Auto name and description for the tag dialog: templates over the tag's own words, the pool of extra words, glyphs, classes and the description box's rows.",
     "listSeparator": ", ",
     "maxTries": 40,
-    "pool": ["Ember", "Veil", "Anchor", "Surge", "Ward", "Thorn", "Echo", "Tide", "Cinder", "Gale", "Rune", "Shade"],
+    "pool": [
+      "Ember",
+      "Veil",
+      "Anchor",
+      "Surge",
+      "Ward",
+      "Thorn",
+      "Echo",
+      "Tide",
+      "Cinder",
+      "Gale",
+      "Rune",
+      "Shade"
+    ],
     "nameTemplates": [
       "{member1} {member2}",
       "{effect} {category}",
@@ -170,9 +213,9 @@
       "max": 6
     },
     "glyphs": {
-      "auto": "✨",
-      "back": "‹",
-      "forward": "›"
+      "auto": "âœ¨",
+      "back": "â€¹",
+      "forward": "â€º"
     },
     "classes": {
       "autoButtons": "ct-auto-buttons",
@@ -183,16 +226,19 @@
   "save": {
     "$note": "How long the Saved state shows before the dialog closes, and the classes of the Save button states.",
     "successMs": 900,
-    "dropWhenEmpty": ["triggers", "blurb"],
+    "dropWhenEmpty": [
+      "triggers",
+      "blurb"
+    ],
     "busyClass": "is-busy",
     "successClass": "is-success"
   },
   "block": {
     "$note": "The foldable sections of the tag dialog: title template, caret glyphs and classes.",
-    "titleTemplate": "{title} · {count}",
+    "titleTemplate": "{title} Â· {count}",
     "glyphs": {
-      "open": "▾",
-      "closed": "▸"
+      "open": "â–¾",
+      "closed": "â–¸"
     },
     "classes": {
       "block": "ct-block",
@@ -208,7 +254,9 @@
     "flashClass": "is-revealed",
     "flashMs": 1600,
     "rowSelector": "[data-ct-tag-id=\"{id}\"]",
-    "scroll": { "block": "center" }
+    "scroll": {
+      "block": "center"
+    }
   },
   "classes": {
     "root": "sr-root ct-root",
@@ -261,6 +309,92 @@
     "effectRow": "ct-effect-row sr-effect-row",
     "effectOp": "ct-effect-op",
     "effectAmount": "ce-control ct-effect-amount",
-    "problem": "sr-problem"
+    "problem": "sr-problem",
+    "badges": "ct-badges",
+    "actions": "ct-actions",
+    "typeText": "ct-type-text"
+  },
+  "grid": {
+    "$note": "The Master tags table: its id for remembered widths, where an id splits into type and rest, which columns drop away on a narrow pane, and every column (width and minimum in px; filter is values or text; pinned columns sit at the far right).",
+    "id": "masterTags",
+    "idSeparators": ":.",
+    "selectKey": "select",
+    "narrow": {
+      "query": "(max-width: 600px)",
+      "hide": [
+        "type",
+        "id",
+        "meta"
+      ]
+    },
+    "columns": [
+      {
+        "key": "select",
+        "label": "",
+        "fixed": true,
+        "width": 28,
+        "min": 28,
+        "sortable": false
+      },
+      {
+        "key": "active",
+        "label": "On",
+        "tip": "Active in the game",
+        "fixed": true,
+        "width": 40,
+        "min": 40
+      },
+      {
+        "key": "name",
+        "label": "Name",
+        "width": 210,
+        "min": 80,
+        "filter": "text"
+      },
+      {
+        "key": "type",
+        "label": "Type",
+        "width": 88,
+        "min": 50,
+        "filter": "values"
+      },
+      {
+        "key": "id",
+        "label": "Id",
+        "width": 170,
+        "min": 60,
+        "filter": "text"
+      },
+      {
+        "key": "domain",
+        "label": "Domain",
+        "width": 110,
+        "min": 60,
+        "filter": "values"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "width": 170,
+        "min": 70,
+        "filter": "values"
+      },
+      {
+        "key": "meta",
+        "label": "Content",
+        "width": 130,
+        "min": 60,
+        "hidden": true
+      },
+      {
+        "key": "actions",
+        "label": "",
+        "fixed": true,
+        "pinned": true,
+        "width": 56,
+        "min": 56,
+        "sortable": false
+      }
+    ]
   }
 }

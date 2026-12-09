@@ -1,0 +1,95 @@
+// The column grid's rules: filters, sort, distinct values, widths and the saved layout.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ReadTestFixture } from './helpers/test-fixture.mjs';
+import {
+    ApplyGrid,
+    ClampWidth,
+    DefaultHidden,
+    DistinctValues,
+    IsFiltered,
+    NewViewState,
+    NextSort,
+    ReadSavedGrid,
+    SortDirection,
+    WriteSavedGrid,
+} from '../tools/score-studio/studio/workspace/kit/columnGridModel.js';
+
+const fixture = ReadTestFixture('studio-column-grid.json');
+const { columns, rows, expect } = fixture;
+const valueOf = (row, key) => row[key];
+
+function names(view)
+{
+    return ApplyGrid({
+        rows,
+        columns,
+        state: view,
+        valueOf,
+    }).map((row) => row.name);
+}
+
+function columnOf(key)
+{
+    return columns.find((column) => column.key === key);
+}
+
+test('with no sort or filter the rows keep their order', () =>
+{
+    assert.deepEqual(names(NewViewState()), rows.map((row) => row.name));
+});
+
+test('sorting runs both ways from a click', () =>
+{
+    const view = NewViewState();
+    view.sort = NextSort(null, fixture.sortKey);
+    assert.equal(view.sort.direction, SortDirection.ascending);
+    assert.deepEqual(names(view), expect.ascending);
+    view.sort = NextSort(view.sort, fixture.sortKey);
+    assert.deepEqual(names(view), expect.descending);
+});
+
+test('a picked value list, a contains box and a multi-value status each filter', () =>
+{
+    const view = NewViewState();
+    view.picked.type = fixture.view.pickedType;
+    assert.deepEqual(names(view), expect.pickedType);
+    assert.equal(IsFiltered(view, 'type'), true);
+    const contains = NewViewState();
+    contains.contains.name = fixture.view.containsName;
+    assert.deepEqual(names(contains), expect.containsName);
+    const status = NewViewState();
+    status.picked.status = fixture.view.pickedStatus;
+    assert.deepEqual(names(status), expect.pickedStatus);
+});
+
+test('distinct values count each row and each status value', () =>
+{
+    assert.deepEqual(DistinctValues(rows, columnOf('type'), valueOf), expect.typeCounts);
+    assert.equal(DistinctValues(rows, columnOf('status'), valueOf).length, expect.statusCounts);
+});
+
+test('widths stay between the column minimum and the largest allowed', () =>
+{
+    const { low, high, largest } = fixture.clamp;
+    assert.equal(ClampWidth(low, columnOf('type'), largest), expect.clampLow);
+    assert.equal(ClampWidth(high, columnOf('type'), largest), expect.clampHigh);
+});
+
+test('columns marked hidden start hidden', () =>
+{
+    assert.deepEqual(DefaultHidden(columns), expect.hiddenDefault);
+});
+
+test('a saved layout reads back by grid id', () =>
+{
+    const store = new Map();
+    const storage = {
+        getItem: (key) => store.get(key) ?? null,
+        setItem: (key, value) => store.set(key, value),
+    };
+    const { key, gridId, value } = fixture.saved;
+    assert.equal(ReadSavedGrid(storage, key, gridId), null);
+    WriteSavedGrid(storage, key, gridId, value);
+    assert.deepEqual(ReadSavedGrid(storage, key, gridId), value);
+});
