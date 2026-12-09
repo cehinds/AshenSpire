@@ -24,6 +24,80 @@
         "unblocks": "done slices are kept and their dependents become ready",
         "pure": "seeding never mutates its inputs",
         "roundTrip": "WriteQueue then ReadQueue returns the same queue in 4-space JSON",
-        "missing": "ReadQueue returns null when the queue file is missing"
+        "missing": "ReadQueue returns null when the queue file is missing",
+        "maintenance": "every Nth session is a maintenance session",
+        "doingWins": "a doing slice wins over the critical path",
+        "criticalFirst": "a fresh epic starts at the first critical-path slice",
+        "startedFirst": "a story that has a done slice is finished first",
+        "smallest": "among non-critical slices the smaller story size wins",
+        "oldCleanup": "an old cleanup slice ranks before a smaller plain task",
+        "youngCleanup": "a young cleanup slice does not jump the queue",
+        "describe": "DescribeSlice stays within the line cap and names the prompt and test commands",
+        "pickPure": "picking never mutates its inputs",
+        "extraKept": "reseeding keeps a cleanup slice no epic task makes, and it still ranks as debt"
+    },
+    "maintenanceSessions": [
+        4,
+        9
+    ],
+    "plainSession": 0,
+    "doingSlice": "MG-F0.6.1",
+    "firstCriticalSlice": "MG-F0.4.1",
+    "startedSlice": "MG-F0.7.1",
+    "afterStartedSlice": "MG-F0.7.2",
+    "describedSlice": "MG-F0.7.2",
+    "describedCommand": "node --test tests/mg-tools.test.mjs",
+    "describedPath": "docs/ai/mg-prompts/stories/MG-F0.7.md",
+    "describedNewFile": "mg-next.mjs (new)",
+    "syntheticSession": 10,
+    "oldCleanupCreated": 2,
+    "youngCleanupCreated": 9,
+    "syntheticEpic": {
+        "stories": [
+            {
+                "id": "X-L",
+                "size": "L",
+                "depends_on": [],
+                "tasks": [
+                    {
+                        "id": "X-L.1",
+                        "text": "Large."
+                    }
+                ]
+            },
+            {
+                "id": "X-S",
+                "size": "S",
+                "depends_on": [],
+                "tasks": [
+                    {
+                        "id": "X-S.1",
+                        "text": "Small."
+                    }
+                ]
+            },
+            {
+                "id": "X-M",
+                "size": "M",
+                "depends_on": [],
+                "tasks": [
+                    {
+                        "id": "X-M.1",
+                        "text": "Medium cleanup."
+                    }
+                ]
+            }
+        ]
+    },
+    "smallestSlice": "X-S.1",
+    "cleanupSlice": "X-M.1",
+    "extraCleanupSlice": {
+        "id": "CLEANUP-1",
+        "story": null,
+        "status": "ready",
+        "commit": null,
+        "evidence": null,
+        "kind": "cleanup",
+        "createdSession": 1
     }
 }

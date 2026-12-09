@@ -56,7 +56,9 @@
         "seeded": "Seeded {path}: {summary}",
         "statusCount": "{status} {count}",
         "statusSeparator": ", ",
-        "pickingLater": "Picking arrives with MG-F0.7.2; run with --seed to seed the queue."
+        "noQueue": "No queue yet; run node tools/mg-next.mjs --seed first.",
+        "nothingReady": "Nothing is ready; every open slice is blocked or done.",
+        "moreLines": "... more in the story prompt"
     },
     "$note": {
         "handoffMaxLines": "NOW.md may hold at most this many lines.",
@@ -64,12 +66,76 @@
         "jsonIndent": "Spaces per level in the written queue file.",
         "defaultSession": "Session count of a queue seeded for the first time.",
         "exitCode": "Exit code of a command that did nothing useful.",
-        "scratch": "maxAgeDays: files younger than this many days are kept (0 = any age)."
+        "scratch": "maxAgeDays: files younger than this many days are kept (0 = any age).",
+        "cleanupDebtAgeSessions": "A cleanup slice created more sessions ago than this ranks before plain tasks.",
+        "nextMaxLines": "mg-next prints at most this many lines.",
+        "unknownSizeRank": "Rank of a story size not in sizeRank; it sorts last.",
+        "sizeRank": "Smaller rank is picked first; a size like XL then text ranks by its leading word."
     },
     "token": {
         "path": "{path}",
         "summary": "{summary}",
         "status": "{status}",
-        "count": "{count}"
-    }
+        "count": "{count}",
+        "id": "{id}",
+        "kind": "{kind}",
+        "text": "{text}",
+        "title": "{title}",
+        "story": "{story}",
+        "lines": "{lines}",
+        "switch": "{switch}",
+        "command": "{command}",
+        "session": "{session}"
+    },
+    "cleanupDebtAgeSessions": 5,
+    "nextMaxLines": 60,
+    "unknownSizeRank": 99,
+    "sizeRank": {
+        "S": 1,
+        "M": 2,
+        "L": 3,
+        "XL": 4
+    },
+    "maintenanceIdTemplate": "MG-MAINT-{session}",
+    "promptPathTemplate": "docs/ai/mg-prompts/stories/{story}.md",
+    "gitCommand": "git",
+    "gitFileCheckArgs": [
+        "ls-files",
+        "--error-unmatch",
+        "--"
+    ],
+    "pattern": {
+        "flagsGlobal": "g",
+        "sizeWord": "^[A-Za-z]+",
+        "backticked": "`([^`]+)`",
+        "pathLike": "^(?=\\S+$)(?=.*(/|\\.[A-Za-z]))",
+        "lineBreaks": "\\r?\\n",
+        "acceptanceHeading": "^### Acceptance",
+        "fence": "^```"
+    },
+    "line": {
+        "slice": "Slice: {id} ({kind})",
+        "task": "Task: {text}",
+        "story": "Story: {story} {title}",
+        "prompt": "Prompt: {path}",
+        "acceptanceHeader": "Acceptance:",
+        "acceptance": "  {text}",
+        "switch": "Switch: {switch}",
+        "filesHeader": "Files:",
+        "fileExisting": "  {path}:1-{lines}",
+        "fileNew": "  {path} (new)",
+        "testsHeader": "Tests:",
+        "test": "  {command}",
+        "noTests": "  none listed"
+    },
+    "maintenanceLines": [
+        "Maintenance session: no feature slice.",
+        "Delete legacy paths whose switch has held for one release.",
+        "Collapse cleanup debt.",
+        "Re-baseline the ratchets.",
+        "Run the full suite.",
+        "Hand off in NOW.md."
+    ],
+    "emptyText": "",
+    "gitStdio": "ignore"
 }

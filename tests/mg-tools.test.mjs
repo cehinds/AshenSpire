@@ -5,11 +5,64 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import config from '../tools/mg/mgConfig.json' with { type: 'json' };
 import epic from '../docs/architecture/epic-mg.json' with { type: 'json' };
 import fixture from './fixtures/mg-tools.json' with { type: 'json' };
 import { ReadQueue, SeedQueue, WriteQueue } from '../tools/mg/mgQueue.js';
+import { DescribeSlice, PickNextSlice } from '../tools/mg/mgNext.js';
+
+const ROOT = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    ...config.repoRootFromTools,
+);
+
+function queueAtSession(queue, session)
+{
+    return {
+        ...queue,
+        session,
+    };
+}
+
+function withSliceStatus(
+    queue,
+    sliceId,
+    status,
+)
+{
+    return {
+        ...queue,
+        slices: queue.slices.map((slice) =>
+        {
+            return slice.id === sliceId
+                ? {
+                    ...slice,
+                    status,
+                }
+                : slice;
+        }),
+    };
+}
+
+function syntheticQueue(createdSession)
+{
+    const queue = SeedQueue(fixture.syntheticEpic, null);
+    return {
+        session: fixture.syntheticSession,
+        slices: queue.slices.map((slice) =>
+        {
+            return slice.id === fixture.cleanupSlice
+                ? {
+                    ...slice,
+                    kind: config.kind.cleanup,
+                    createdSession,
+                }
+                : slice;
+        }),
+    };
+}
 
 function slicesOfStory(queue, storyId)
 {
@@ -156,4 +209,131 @@ test(fixture.name.missing, () =>
     {
         assert.equal(ReadQueue(root), null);
     });
+});
+
+test(fixture.name.maintenance, () =>
+{
+    const seeded = SeedQueue(epic, null);
+
+    fixture.maintenanceSessions.forEach((session) =>
+    {
+        const slice = PickNextSlice(queueAtSession(seeded, session), epic);
+
+        assert.equal(slice.kind, config.kind.maintenance);
+        assert.equal(slice.story, null);
+    });
+    assert.notEqual(
+        PickNextSlice(queueAtSession(seeded, fixture.plainSession), epic).kind,
+        config.kind.maintenance,
+    );
+});
+
+test(fixture.name.doingWins, () =>
+{
+    const queue = withSliceStatus(
+        SeedQueue(epic, null),
+        fixture.doingSlice,
+        config.status.doing,
+    );
+
+    assert.equal(PickNextSlice(queue, epic).id, fixture.doingSlice);
+});
+
+test(fixture.name.criticalFirst, () =>
+{
+    const slice = PickNextSlice(SeedQueue(epic, null), epic);
+
+    assert.equal(slice.id, fixture.firstCriticalSlice);
+});
+
+test(fixture.name.startedFirst, () =>
+{
+    const queue = withSliceStatus(
+        SeedQueue(epic, null),
+        fixture.startedSlice,
+        config.status.done,
+    );
+
+    assert.equal(PickNextSlice(queue, epic).id, fixture.afterStartedSlice);
+});
+
+test(fixture.name.smallest, () =>
+{
+    const queue = SeedQueue(fixture.syntheticEpic, null);
+
+    assert.equal(PickNextSlice(queue, fixture.syntheticEpic).id, fixture.smallestSlice);
+});
+
+test(fixture.name.oldCleanup, () =>
+{
+    const queue = syntheticQueue(fixture.oldCleanupCreated);
+
+    assert.equal(PickNextSlice(queue, fixture.syntheticEpic).id, fixture.cleanupSlice);
+});
+
+test(fixture.name.youngCleanup, () =>
+{
+    const queue = syntheticQueue(fixture.youngCleanupCreated);
+
+    assert.equal(PickNextSlice(queue, fixture.syntheticEpic).id, fixture.smallestSlice);
+});
+
+test(fixture.name.describe, () =>
+{
+    const slice = SeedQueue(epic, null).slices.find((candidate) =>
+    {
+        return candidate.id === fixture.describedSlice;
+    });
+    const lines = DescribeSlice(
+        slice,
+        epic,
+        ROOT,
+    );
+
+    assert.ok(lines.length <= config.nextMaxLines);
+    assert.ok(lines.some((line) =>
+    {
+        return line.includes(fixture.describedPath);
+    }));
+    assert.ok(lines.some((line) =>
+    {
+        return line.includes(fixture.describedCommand);
+    }));
+    assert.ok(lines.some((line) =>
+    {
+        return line.includes(fixture.describedNewFile);
+    }));
+});
+
+test(fixture.name.pickPure, () =>
+{
+    const queue = withSliceStatus(
+        SeedQueue(epic, null),
+        fixture.startedSlice,
+        config.status.done,
+    );
+    const queueBefore = structuredClone(queue);
+    const epicBefore = structuredClone(epic);
+
+    PickNextSlice(queue, epic);
+
+    assert.deepEqual(queue, queueBefore);
+    assert.deepEqual(epic, epicBefore);
+});
+
+test(fixture.name.extraKept, () =>
+{
+    const seeded = SeedQueue(fixture.syntheticEpic, null);
+    const queue = {
+        session: fixture.syntheticSession,
+        slices: [
+            ...seeded.slices,
+            fixture.extraCleanupSlice,
+        ],
+    };
+
+    const reseeded = SeedQueue(fixture.syntheticEpic, queue);
+
+    assert.deepEqual(reseeded.slices.at(-1), fixture.extraCleanupSlice);
+    assert.equal(PickNextSlice(queue, fixture.syntheticEpic).id, fixture.extraCleanupSlice.id);
 });
