@@ -139,7 +139,7 @@
   "migrationWizard": {
     "title": "Retroactive Attribute Migration Wizard (N -> M)",
     "intro": "Maps any combination of source attributes into target attributes with explicit merge policies and an automatic backup for one-click Undo.",
-    "emptyPreview": "Configure any N -> M mapping (rename, merge via comma-separated sources, or split into multiple rows), then click <strong>Preview Diff</strong> before applying.",
+    "emptyPreview": "Configure any N -> M mapping (rename, merge via comma-separated sources, or split into multiple rows), then click Preview Diff before applying.",
     "presetFiveToFour": "Preset: 5 -> 4",
     "presetFromCurrent": "From Current",
     "addMapping": "+ Mapping",
