@@ -3,12 +3,27 @@
 
 import { FindOverMax, MeasureFiles } from '../../tools/score-studio-literal-baseline.mjs';
 
+const NO_LITERALS = 0;
+
+// A file with no entry may hold no literals, even in an allowlist that lists every file.
+function cappedAllowlist(allowlist)
+{
+    return {
+        ...allowlist,
+        scan: {
+            ...allowlist.scan,
+            unlistedMax: allowlist.scan.unlistedMax ?? NO_LITERALS,
+        },
+    };
+}
+
 function overLines(allowlist, root)
 {
-    const measured = MeasureFiles(allowlist.scan, root);
+    const capped = cappedAllowlist(allowlist);
+    const measured = MeasureFiles(capped.scan, root);
     return Object.entries(measured).map(([path, counts]) =>
     {
-        const [line] = FindOverMax({ [path]: counts }, allowlist);
+        const [line] = FindOverMax({ [path]: counts }, capped);
         return {
             name: line ?? path,
             ok: line === undefined,

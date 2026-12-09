@@ -47,5 +47,25 @@
     "failing": [
       "tests/fixtures/checkers/literals/new/added.mjs: 2 > 0"
     ]
+  },
+  {
+    "name": "literalRatchet reports a new file with no entry when the allowlist has no unlistedMax",
+    "check": "literalRatchet",
+    "configs": {
+      "allowlist": "tests/fixtures/checkers/literals/allowlist-every-file.json"
+    },
+    "patches": {
+      "allowlist": {
+        "scan": {
+          "extraFiles": [
+            "tests/fixtures/checkers/literals/new/added.mjs"
+          ]
+        }
+      }
+    },
+    "criteria": {},
+    "failing": [
+      "tests/fixtures/checkers/literals/new/added.mjs: 2 > 0"
+    ]
   }
 ]
