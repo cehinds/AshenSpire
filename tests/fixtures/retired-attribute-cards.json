@@ -3,6 +3,7 @@
   "profile": { "formatVersion": 1, "core": "ashen.core@2.0.0", "modules": {} },
   "channels": { "physical": "ar", "finesse": "dr" },
   "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "roles": { "physical": "physical", "block": "block" },
   "cardOps": { "physical": "damage", "block": "block" },
   "cardTypes": { "physical": "attack", "block": "skill" },
   "raised": 6,

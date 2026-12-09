@@ -27,7 +27,7 @@ import { UpgradeEffectWords } from '../src/ui/models/CardUpgradeModel.js';
 import { cardsHandAttribute } from '../src/model/creationBrief.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
 
-const { names, channels, cardOps, cardTypes, boost, sides, categories } = fixture;
+const { names, roles, channels, cardOps, cardTypes, boost, sides, categories } = fixture;
 const core = resolveGameProfile(fixture.profile);
 const registries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, core)),
@@ -81,16 +81,16 @@ function changeCard(attribute)
 test(names.physicalFace, () =>
 {
     const attributeId = PrimaryChannelAttribute(channels.physical, registries);
-    const raised = tokensWith(plainCardId('physical'), attributeId, fixture.raised);
-    const base = tokensWith(plainCardId('physical'), attributeId, 0);
+    const raised = tokensWith(plainCardId(roles.physical), attributeId, fixture.raised);
+    const base = tokensWith(plainCardId(roles.physical), attributeId, 0);
     assert.ok(raised.damage > base.damage);
 });
 
 test(names.blockFace, () =>
 {
     const attributeId = PrimaryChannelAttribute(channels.finesse, registries);
-    const raised = tokensWith(plainCardId('block'), attributeId, fixture.raised);
-    const base = tokensWith(plainCardId('block'), attributeId, 0);
+    const raised = tokensWith(plainCardId(roles.block), attributeId, fixture.raised);
+    const base = tokensWith(plainCardId(roles.block), attributeId, 0);
     assert.ok(raised.block > base.block);
 });
 
@@ -123,7 +123,7 @@ test(names.retiredBoostWords, () =>
 
 test(names.rolledBoost, () =>
 {
-    const boosts = rolledBoosts(plainCardId('physical'));
+    const boosts = rolledBoosts(plainCardId(roles.physical));
     const active = ActiveAttributeIds(registries);
     assert.ok(boosts.length > 0);
     assert.ok(boosts.every(step => active.includes(step.stat)));
