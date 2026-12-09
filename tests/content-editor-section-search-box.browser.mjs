@@ -7,6 +7,9 @@ const STUDIO_PAGE = '/tools/score-studio/index.html';
 const VIEWPORT = { width: 1280, height: 800 };
 const MENU_BUTTON = '.topbar [data-menu]';
 const MENU_ITEM = '.menu .mi';
+const WORDING_TEXT_QUERY = 'lose';
+const EVERYWHERE_HEAD = 'Everywhere';
+const WORDING_SECTION_LABEL = 'Wording';
 
 const { server, browser } = await LaunchStudio();
 try
@@ -84,6 +87,16 @@ try
     await Pause(200);
     assert.equal(await menu.isVisible(), true, 'caret opens full section list');
     assert.ok(await menu.locator('.ce-combo-item').count() >= 15, 'caret shows all sections');
+
+    // A word that lives only in rule text is found from any section and jumps there on pick.
+    await input.click();
+    await input.fill(WORDING_TEXT_QUERY);
+    await menu.locator('.ce-combo-group-head', { hasText: EVERYWHERE_HEAD }).waitFor();
+    const everywhere = menu.locator('.ce-combo-item-meta', { hasText: WORDING_SECTION_LABEL });
+    assert.ok(await everywhere.count() > 0, 'Everywhere lists a Wording hit');
+    await everywhere.first().click();
+    await Pause(500);
+    assert.equal(await input.inputValue(), WORDING_SECTION_LABEL, 'picking jumps to Wording');
 
     assert.deepEqual(pageErrors, [], `unexpected page errors: ${pageErrors.join('; ')}`);
     console.log(`PASS Game Rules searchable dropdown: ${allCount} sections, live filter & keyboard pick verified.`);
