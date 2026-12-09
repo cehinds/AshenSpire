@@ -1,5 +1,5 @@
 {
-    "session": 5,
+    "session": 6,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -77,10 +77,11 @@
         {
             "id": "MG-F0.6.2",
             "story": "MG-F0.6",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3c24e87b01c",
+            "evidence": "selftest 9/9 incl. 3 jsdoc + 2 module bad cases; code:check exit 0; PR #3421",
+            "kind": "task",
+            "doneSession": 6
         },
         {
             "id": "MG-F0.6.3",

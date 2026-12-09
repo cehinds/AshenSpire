@@ -40,5 +40,89 @@
   "nestedObject": {
     "$note": "An object literal inside another object or array spreads over its own lines.",
     "enabled": true
+  },
+  "jsdocOnFunctions": {
+    "$note": "A top-level function needs a JSDoc block above it: a summary line, one @param per parameter, and @returns when it returns a value. checkHelpers false checks exported functions only (owner, 2026-12-09). exemptFiles lists files enrolled before this rule; it only shrinks: remove a file once its exports are documented.",
+    "enabled": true,
+    "checkHelpers": false,
+    "exemptFiles": [
+      "src/engine/counterReturn.js",
+      "src/engine/enemyReactions.js",
+      "src/engine/handRules.js",
+      "src/model/features/featureMigrationOps.js",
+      "src/model/features/featureMigrations.js",
+      "src/model/features/featureRunner.js",
+      "src/model/features/featureTokens.js",
+      "src/ui/screens/draft.js",
+      "src/ui/screens/event.js",
+      "src/ui/screens/gameover.js",
+      "src/ui/screens/history.js",
+      "src/ui/screens/profileNotice.js",
+      "src/ui/screens/smithServices.js",
+      "tests/checkers/probes/derive.mjs",
+      "tests/checkers/probes/index.mjs",
+      "tests/checkers/probes/probeIds.mjs",
+      "tests/checkers/shadows.mjs",
+      "tests/checkers/suiteRules.mjs",
+      "tests/checkers/suites.mjs",
+      "tests/checkers/templateRules.mjs",
+      "tests/checkers/templates/commandSucceeds.mjs",
+      "tests/checkers/templates/everyHas.mjs",
+      "tests/checkers/templates/itemsObeyRule.mjs",
+      "tests/checkers/templates/runEndsWithin.mjs",
+      "tests/checkers/templates/templateKit.mjs",
+      "tests/checkers/templates/valuesMatch.mjs",
+      "tests/helpers/saveFixtures.mjs",
+      "tests/helpers/testFixture.mjs",
+      "tests/tools-reachability.test.mjs",
+      "tools/content-editor-source-scan.mjs",
+      "tools/content-editor-string-usage.mjs",
+      "tools/score-studio/contentEditor/cardLimitsBadge.js",
+      "tools/score-studio/contentEditor/copyLint.js",
+      "tools/score-studio/contentEditor/csvText.js",
+      "tools/score-studio/contentEditor/fieldPaths.js",
+      "tools/score-studio/contentEditor/fileCodecs.js",
+      "tools/score-studio/contentEditor/jsonText.js",
+      "tools/score-studio/contentEditor/textHash.js",
+      "tools/score-studio/contentEditor/tokenPreview.js",
+      "tools/score-studio/contentEditor/unusedKey.js",
+      "tools/score-studio/workingContext.js"
+    ],
+    "messages": {
+      "missing": "add a JSDoc block above ",
+      "summary": "add a summary line to the JSDoc of ",
+      "parameters": "add one @param per parameter to the JSDoc of ",
+      "returns": "add @returns to the JSDoc of "
+    }
+  },
+  "moduleInterface": {
+    "$note": "A module's entry file <folder>/<folder>.js under a root exports one const <PascalFolder>Module object holding requiredKeys.",
+    "enabled": true,
+    "roots": [
+      "engine/modules/",
+      "tools/score-studio/plugins/"
+    ],
+    "entryExtensions": [
+      ".js",
+      ".mjs"
+    ],
+    "pathSeparator": "/",
+    "wordStart": {
+      "pattern": "(?:^|-)([a-z0-9])",
+      "flags": "g"
+    },
+    "exportSuffix": "Module",
+    "requiredKeys": [
+      "Id",
+      "Requires",
+      "Install",
+      "Commands",
+      "Queries"
+    ],
+    "listSeparator": ", ",
+    "messages": {
+      "missing": "export const ",
+      "keys": "add the module keys "
+    }
   }
 }
