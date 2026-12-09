@@ -159,12 +159,12 @@
           "minimum": 0,
           "maximum": 100
         },
-        "strength": {
+        "might": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
-        "dexterity": {
+        "agility": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -174,12 +174,7 @@
           "minimum": 0,
           "maximum": 100
         },
-        "wisdom": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "intelligence": {
+        "mind": {
           "type": "number",
           "minimum": 0,
           "maximum": 100

@@ -4,6 +4,11 @@
 // Chance checks take a d20 roll (owner, 2026-11-01) and pass on roll >= 21 - round(chance% / 5).
 import { chanceToD20Target } from './d20Chance.js';
 import { GearHitRiders } from './gearEffects.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE, RETIRED_WISDOM } from './attributeCatalog.js';
+const PERCEPTION_SOURCE_ATTRIBUTES = [
+  RETIRED_WISDOM,
+  RETIRED_INTELLIGENCE,
+];
 const stacksOf = instance => Math.max(0, Number(typeof instance === 'number' ? instance : instance?.stacks) || 0);
 const idOf = actor => actor?.id ?? actor?.actorId ?? 'player';
 const tagsOf = card => card?.cardTags ?? card?.tags ?? [];
@@ -90,8 +95,20 @@ export function proposalCardRules({ actor, card, rules = {}, capabilities, react
   return out;
 }
 
+// Retired attributes that share one heir are read once, not twice.
+function attributePerception(actor)
+{
+  const heirs = new Set(PERCEPTION_SOURCE_ATTRIBUTES.map(id => AttributeHeir(id)));
+  let total = 0;
+  for (const heir of heirs)
+  {
+    total += Number(actor?.attributes?.[heir]) || 0;
+  }
+  return total;
+}
+
 function perception(actor, rules, capabilities) {
-  let value = Number(actor?.perception ?? ((actor?.attributes?.wisdom || 0) + (actor?.attributes?.intelligence || 0))) || 0;
+  let value = Number(actor?.perception ?? attributePerception(actor)) || 0;
   for (const { stacks, behavior: b } of active(actor, rules, capabilities)) if (b.kind === 'perception') value += stacks * b.amountPerStack;
   return value;
 }
