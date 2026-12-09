@@ -12,6 +12,7 @@ import {
 } from '../src/model/gameProfile.js';
 import { ActiveAttributeIds, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
+import { cardsHandAttribute } from '../src/model/creationBrief.js';
 
 const PROFILE_SPEC = { formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} };
 const PHYSICAL_CHANNEL = 'ar';
@@ -52,4 +53,16 @@ test('a block face adds the finesse role attribute', () =>
     const raised = tokensWith(BLOCK_CARD, attributeId, RAISED);
     const base = tokensWith(BLOCK_CARD, attributeId, 0);
     assert.ok(raised.block > base.block);
+});
+
+test('the default hand attribute is a live attribute', () =>
+{
+    const handAttribute = cardsHandAttribute({}, registries);
+    assert.ok(ActiveAttributeIds(registries).includes(handAttribute));
+});
+
+test('an authored hand attribute is kept', () =>
+{
+    const authored = ActiveAttributeIds(registries)[0];
+    assert.equal(cardsHandAttribute({ handAttribute: authored }, registries), authored);
 });
