@@ -1,0 +1,86 @@
+{
+    "$note": "Seeded headless runs whose final state hash the parity suite replays; edit seeds here.",
+    "repoRootFromTools": [
+        "..",
+        ".."
+    ],
+    "repoRootFromTests": [
+        ".."
+    ],
+    "acts": 1,
+    "policy": "greedy",
+    "seeds": {
+        "reaver": [
+            4101,
+            4102
+        ],
+        "starseer": [
+            4201,
+            4202
+        ],
+        "rogue": [
+            4301,
+            4302
+        ],
+        "herald": [
+            4401,
+            4402
+        ]
+    },
+    "classesPath": "content/source/classes.json",
+    "fixtureDir": "tests/fixtures/parity",
+    "fileSuffix": ".json",
+    "canonicalFixture": "canonical.json",
+    "jsonIndent": 2,
+    "trailingNewline": "\n",
+    "fileEncoding": "utf8",
+    "mkdirOptions": {
+        "recursive": true
+    },
+    "hashAlgorithm": "sha256",
+    "digestEncoding": "hex",
+    "typeName": {
+        "object": "object"
+    },
+    "minRunsPerClass": 1,
+    "minTotalRuns": 5,
+    "argvOffset": 2,
+    "exitCode": {
+        "failure": 1
+    },
+    "flag": {
+        "write": "--write",
+        "check": "--check"
+    },
+    "token": {
+        "classId": "{classId}",
+        "seed": "{seed}",
+        "hash": "{hash}",
+        "expected": "{expected}",
+        "path": "{path}",
+        "count": "{count}",
+        "min": "{min}",
+        "command": "{command}"
+    },
+    "fixtureNote": "Recorded by tools/mg/recordParity.mjs; do not edit by hand.",
+    "recordCommand": "node tools/mg/recordParity.mjs --write",
+    "message": {
+        "noSeeds": "Class {classId} has no parity seeds; add them to tools/mg/parityConfig.json.",
+        "runLine": "{classId} seed {seed} {hash}",
+        "written": "Wrote {path}",
+        "mismatch": "Parity mismatch: {classId} seed {seed} recorded {expected} but got {hash}",
+        "allMatch": "All parity runs match.",
+        "missingFixture": "No parity fixture for class {classId} at {path}.",
+        "tooFewRuns": "Class {classId} has {count} recorded runs; at least {min} needed.",
+        "tooFewTotal": "Parity fixtures hold {count} runs; at least {min} needed.",
+        "replayDrift": "Replay of {classId} seed {seed} gave {hash}, recorded {expected}. Re-record with {command} only when a change is meant to alter gameplay."
+    },
+    "testName": {
+        "everyClass": "every class has a parity fixture with at least one run",
+        "enoughRuns": "the fixtures hold enough runs in all",
+        "replay": "replay {classId} seed {seed} to its recorded final state hash",
+        "sortedKeys": "CanonicalJson hashes key order away",
+        "canonicalText": "CanonicalJson writes sorted keys without whitespace",
+        "arrayOrder": "CanonicalJson keeps array order"
+    }
+}
