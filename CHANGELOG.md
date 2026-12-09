@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **The multi-game plan tool now tidies up after a session** ([#3414](https://github.com/cehinds/AshenSpire/pull/3414), `0.7.5.674`). It lists leftover scratch files and finished work folders and removes only those, never unknown files. Nothing in the game changes.
 - **The multi-game plan tool now records finished steps** ([#3412](https://github.com/cehinds/AshenSpire/pull/3412), `0.7.5.674`). It refuses until the hand-off note is rewritten, then unlocks the steps that were waiting. Nothing in the game changes.
 - **Might, Agility and Mind count everywhere again** ([#3410](https://github.com/cehinds/AshenSpire/pull/3410), `0.7.5.672`). Card faces, rolls, previews, contests and Ashen Blight still read the old five stats as 0, and now read the new four. Boosts saved on an old stat raise its new one, and the Smith names the new stats.
 - **The multi-game plan tool now picks the next step** ([#3409](https://github.com/cehinds/AshenSpire/pull/3409), `0.7.5.670`). It prints that step's goal, checks and test commands in a few lines. Nothing in the game changes.
