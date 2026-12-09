@@ -104,6 +104,12 @@
     "tools/score-studio/studio/attributeCalcControls.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeCodeChecks.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeCodeSections.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeEditorForm.js": {
       "max": 0
     },
@@ -684,6 +690,9 @@
       "max": 2
     },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/sectionCode.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/storage.js": {

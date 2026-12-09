@@ -21,6 +21,8 @@ import {
 } from './kit/components/index.js';
 import { DomEvent } from './kit/dom.js';
 import { BindAutoGrowTextarea } from './kit/autoGrowTextarea.js';
+import { CodeToggleHtml } from './kit/sectionCode.js';
+import { EscapeHtml } from './studioCore.js';
 import { SanitizedId } from './attributeListModel.js';
 import {
     AutoSenseText,
@@ -141,6 +143,10 @@ function titleHtml(attribute)
                 className: FORM.classes.idChip,
                 content: CodeInlineHtml(attribute.id),
             }),
+            SpanHtml({
+                className: FORM.classes.titleActions,
+                content: CodeToggleHtml(DEFAULTS.codeSectionIds.editor),
+            }),
         ],
     });
 }
@@ -157,7 +163,10 @@ export function EditorFormHtml(attribute)
                 content: JoinHtml([
                     ...FORM.fields.map(field => fieldHtml(attribute, field)),
                     FieldHtml({
-                        label: formText(FORM.governsText),
+                        labelHtml: [
+                            EscapeHtml(formText(FORM.governsText)),
+                            CodeToggleHtml(DEFAULTS.codeSectionIds.governs),
+                        ].join(NO_TEXT),
                         wide: true,
                         control: DivHtml({ id: GOVERNS.hostId }),
                     }),

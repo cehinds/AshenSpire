@@ -631,7 +631,8 @@
         "editor": "sys-attr-editor",
         "title": "sys-attr-title",
         "idChip": "sys-attr-idchip",
-        "fields": "sys-attr-fields"
+        "fields": "sys-attr-fields",
+        "titleActions": "sys-attr-title-actions"
       },
       "inputIdPrefix": "attr-edit-",
       "textPath": "attributes.editor",
@@ -725,6 +726,93 @@
         "undoTip": "senseUndoTip"
       },
       "templateKey": "attributes.editor.senseEntry"
+    },
+    "codeSections": {
+      "$note": "The sections of the Attributes tab that opt into the </> code view (kit/sectionCode.js), by id: each names the element its code box replaces.",
+      "list": {
+        "content": "#attr-list-items"
+      },
+      "editor": {
+        "content": ".sys-attr-fields"
+      },
+      "formulas": {
+        "content": "#attr-formulas-wrap"
+      },
+      "triggers": {
+        "content": "#attr-triggers-wrap"
+      },
+      "calculator": {
+        "content": ".sys-calc-grid"
+      },
+      "governs": {
+        "content": "#attr-edit-governs"
+      }
+    },
+    "codeChecks": {
+      "$note": "What Apply checks before it writes a section's JSON (attributeCodeChecks.js); the words are attributes.codeView.errors.<code>. Rule and calculator keys are the data's own field names.",
+      "textPath": "attributes.codeView.errors",
+      "pathJoin": ".",
+      "tokens": {
+        "path": "path",
+        "count": "count",
+        "options": "options",
+        "min": "min",
+        "max": "max",
+        "detail": "detail"
+      },
+      "optionJoin": ", ",
+      "idKey": "id",
+      "textFields": [
+        "label",
+        "shortLabel"
+      ],
+      "numberFields": [
+        {
+          "key": "startingValue",
+          "minKey": "startingMin",
+          "maxKey": "startingMax"
+        }
+      ],
+      "ruleKeys": {
+        "id": "id",
+        "when": "when",
+        "do": "do",
+        "op": "op"
+      },
+      "numericRuleKeys": [
+        "base",
+        "perLevel",
+        "min",
+        "max"
+      ],
+      "roundingKey": "rounding",
+      "calcKeys": {
+        "class": "class",
+        "level": "level",
+        "attributes": "attributes"
+      },
+      "codes": {
+        "notArray": "notArray",
+        "notObject": "notObject",
+        "tooFew": "tooFew",
+        "badId": "badId",
+        "dupId": "dupId",
+        "idChanged": "idChanged",
+        "badText": "badText",
+        "badNumber": "badNumber",
+        "badChoice": "badChoice",
+        "emptyList": "emptyList",
+        "notNumber": "notNumber"
+      }
+    },
+    "codeSectionIds": {
+      "$note": "The ids of the code-view sections, as the headers' toggles name them.",
+      "list": "list",
+      "editor": "editor",
+      "formulas": "formulas",
+      "triggers": "triggers",
+      "calculator": "calculator",
+      "governs": "governs"
     }
   },
   "rewardsUi": {

@@ -18,7 +18,16 @@
     "remove": "Remove",
     "deleteGlyph": "×",
     "up": "Up",
-    "down": "Down"
+    "down": "Down",
+    "codeView": {
+      "toggleGlyph": "</>",
+      "toggleTip": "Edit this section as JSON",
+      "applyGlyph": "✓",
+      "applyTip": "Apply the JSON",
+      "cancelGlyph": "✕",
+      "cancelTip": "Back to the form",
+      "badJson": "Not valid JSON: {detail}"
+    }
   },
   "panels": {
     "attributes": {
@@ -238,6 +247,21 @@
     "toasts": {
       "saved": "Saved attributes & derived rules ({count} files rebuilt).",
       "saveFailed": "Attribute save failed: {message}"
+    },
+    "codeView": {
+      "errors": {
+        "notArray": "{path} must be a list.",
+        "notObject": "{path} must be an object.",
+        "tooFew": "Keep at least {count} entry.",
+        "badId": "{path} \"{detail}\" can only use letters, digits and _.",
+        "dupId": "{path} \"{detail}\" is already used.",
+        "idChanged": "{path} cannot change here; use the id field.",
+        "badText": "{path} needs text.",
+        "badNumber": "{path} must be a number from {min} to {max}.",
+        "badChoice": "{path} must be one of: {options}.",
+        "emptyList": "{path} needs at least one entry.",
+        "notNumber": "{path} must be a number."
+      }
     }
   },
   "migrationWizard": {

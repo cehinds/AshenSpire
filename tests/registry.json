@@ -2443,6 +2443,14 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-code-checks.test.mjs": {
+      "category": "general",
+      "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
+      "on": true,
+      "tests": {
+        "JSON text parses back to the same value": true
+      }
+    },
     "tests/attribute-formula-order.test.mjs": {
       "category": "general",
       "$note": "The saved order of formula groups and stats applies to the configured groups and survives moves.",

@@ -1,0 +1,380 @@
+{
+  "$note": "Cases for the code-view checks: each gives the check, the value and the text the error must contain (null means the value passes).",
+  "context": {
+    "listPath": [
+      "list"
+    ],
+    "editorPath": [
+      "editor"
+    ],
+    "attributeIds": [
+      "might",
+      "focus"
+    ],
+    "roundingModes": [
+      "floor",
+      "round",
+      "ceil"
+    ],
+    "events": [
+      "cardPlayed",
+      "turnStart"
+    ],
+    "ops": [
+      "block",
+      "damage"
+    ],
+    "classIds": [
+      "reaver",
+      "rogue"
+    ],
+    "statIds": [
+      "hp",
+      "mana"
+    ],
+    "rulesPath": [
+      "rules"
+    ],
+    "triggersPath": [
+      "triggers"
+    ],
+    "calcPath": [
+      "calc"
+    ],
+    "governsPath": [
+      "governs"
+    ]
+  },
+  "listCases": [
+    {
+      "name": "a good list passes",
+      "value": [
+        {
+          "id": "might",
+          "label": "Might",
+          "shortLabel": "MGT",
+          "startingValue": 2
+        },
+        {
+          "id": "focus",
+          "label": "Focus",
+          "shortLabel": "FOC"
+        }
+      ],
+      "minCount": 1,
+      "expected": null
+    },
+    {
+      "name": "an object is not a list",
+      "value": {
+        "id": "might"
+      },
+      "minCount": 1,
+      "expected": "list must be a list"
+    },
+    {
+      "name": "too few entries",
+      "value": [],
+      "minCount": 1,
+      "expected": "at least 1"
+    },
+    {
+      "name": "an id with a forbidden character",
+      "value": [
+        {
+          "id": "ma gic",
+          "label": "A",
+          "shortLabel": "A"
+        }
+      ],
+      "minCount": 1,
+      "expected": "list.0.id"
+    },
+    {
+      "name": "a repeated id",
+      "value": [
+        {
+          "id": "a",
+          "label": "A",
+          "shortLabel": "A"
+        },
+        {
+          "id": "a",
+          "label": "B",
+          "shortLabel": "B"
+        }
+      ],
+      "minCount": 1,
+      "expected": "list.1.id"
+    },
+    {
+      "name": "a label without text",
+      "value": [
+        {
+          "id": "a",
+          "label": " ",
+          "shortLabel": "A"
+        }
+      ],
+      "minCount": 1,
+      "expected": "list.0.label"
+    },
+    {
+      "name": "a starting value out of range",
+      "value": [
+        {
+          "id": "a",
+          "label": "A",
+          "shortLabel": "A",
+          "startingValue": 500
+        }
+      ],
+      "minCount": 1,
+      "expected": "list.0.startingValue"
+    },
+    {
+      "name": "an entry that is not an object",
+      "value": [
+        7
+      ],
+      "minCount": 1,
+      "expected": "list.0 must be an object"
+    }
+  ],
+  "attributeCases": [
+    {
+      "name": "the same attribute passes",
+      "value": {
+        "id": "might",
+        "label": "Might",
+        "shortLabel": "MGT"
+      },
+      "currentId": "might",
+      "expected": null
+    },
+    {
+      "name": "a changed id is refused",
+      "value": {
+        "id": "other",
+        "label": "Might",
+        "shortLabel": "MGT"
+      },
+      "currentId": "might",
+      "expected": "editor.id cannot change"
+    }
+  ],
+  "ruleCases": [
+    {
+      "name": "good rules pass",
+      "value": {
+        "hp": {
+          "base": 10,
+          "might": 2,
+          "rounding": "floor"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "a weight that is text",
+      "value": {
+        "hp": {
+          "might": "2"
+        }
+      },
+      "expected": "hp.might must be a number"
+    },
+    {
+      "name": "an unknown rounding",
+      "value": {
+        "hp": {
+          "rounding": "sideways"
+        }
+      },
+      "expected": "hp.rounding must be one of"
+    },
+    {
+      "name": "a row that is not an object",
+      "value": {
+        "hp": 5
+      },
+      "expected": "hp must be an object"
+    },
+    {
+      "name": "a list is not the rules",
+      "value": [],
+      "expected": "rules must be an object"
+    }
+  ],
+  "triggerCases": [
+    {
+      "name": "good rules pass",
+      "value": [
+        {
+          "id": "r1",
+          "when": "cardPlayed",
+          "do": [
+            {
+              "op": "block"
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "a repeated rule id",
+      "value": [
+        {
+          "id": "r1",
+          "when": "cardPlayed",
+          "do": [
+            {
+              "op": "block"
+            }
+          ]
+        },
+        {
+          "id": "r1",
+          "when": "cardPlayed",
+          "do": [
+            {
+              "op": "block"
+            }
+          ]
+        }
+      ],
+      "expected": "triggers.1.id"
+    },
+    {
+      "name": "an unknown event",
+      "value": [
+        {
+          "id": "r1",
+          "when": "never",
+          "do": [
+            {
+              "op": "block"
+            }
+          ]
+        }
+      ],
+      "expected": "triggers.0.when must be one of"
+    },
+    {
+      "name": "no actions",
+      "value": [
+        {
+          "id": "r1",
+          "when": "cardPlayed",
+          "do": []
+        }
+      ],
+      "expected": "triggers.0.do needs at least one"
+    },
+    {
+      "name": "an unknown op",
+      "value": [
+        {
+          "id": "r1",
+          "when": "cardPlayed",
+          "do": [
+            {
+              "op": "nope"
+            }
+          ]
+        }
+      ],
+      "expected": "triggers.0.do.0.op must be one of"
+    }
+  ],
+  "calculatorCases": [
+    {
+      "name": "a good calculator passes",
+      "value": {
+        "class": "reaver",
+        "level": 3,
+        "attributes": {
+          "might": 4
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "an unknown class",
+      "value": {
+        "class": "bard",
+        "level": 3,
+        "attributes": {}
+      },
+      "expected": "calc.class must be one of"
+    },
+    {
+      "name": "a level out of range",
+      "value": {
+        "class": "reaver",
+        "level": 99,
+        "attributes": {}
+      },
+      "expected": "calc.level"
+    },
+    {
+      "name": "an unknown attribute",
+      "value": {
+        "class": "reaver",
+        "level": 3,
+        "attributes": {
+          "zeal": 1
+        }
+      },
+      "expected": "calc.attributes.zeal"
+    },
+    {
+      "name": "an amount out of range",
+      "value": {
+        "class": "reaver",
+        "level": 3,
+        "attributes": {
+          "might": 99
+        }
+      },
+      "expected": "calc.attributes.might"
+    }
+  ],
+  "governedCases": [
+    {
+      "name": "known stats with numbers pass",
+      "value": {
+        "hp": 10,
+        "mana": 2
+      },
+      "expected": null
+    },
+    {
+      "name": "an unknown stat",
+      "value": {
+        "luck": 1
+      },
+      "expected": "governs.luck must be one of"
+    },
+    {
+      "name": "a weight that is text",
+      "value": {
+        "hp": "x"
+      },
+      "expected": "governs.hp must be a number"
+    }
+  ],
+  "parseCases": [
+    {
+      "name": "good JSON parses",
+      "text": "{\"a\":1}",
+      "ok": true
+    },
+    {
+      "name": "bad JSON reports an error",
+      "text": "{\"a\":",
+      "ok": false
+    }
+  ]
+}

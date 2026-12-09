@@ -1508,3 +1508,58 @@ body.studio-body .sys-mig-grip {
     cursor: grab;
     user-select: none;
 }
+
+/* The </> code view of a section: an icon in its header, and an editable JSON box in its place */
+body.studio-body .sys-code-toggle {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+}
+
+body.studio-body .sys-code-toggle.is-open {
+    border-color: var(--accent, #5b8cff);
+    color: var(--accent, #5b8cff);
+}
+
+body.studio-body .is-code-hidden {
+    display: none !important;
+}
+
+body.studio-body .sys-code-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+body.studio-body .sys-code-panel .sys-code-text {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 4px 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 5px;
+    background: var(--bg, #101319);
+    color: inherit;
+    font: 0.74rem ui-monospace, Consolas, monospace;
+    resize: vertical;
+    white-space: pre;
+    overflow: auto;
+}
+
+body.studio-body .sys-code-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+body.studio-body .sys-code-error {
+    color: var(--err, #ff7b72);
+    font-size: 0.76rem;
+}
+
+body.studio-body .sys-code-error:empty {
+    display: none;
+}
+
+body.studio-body .sys-attr-title-actions {
+    margin-left: auto;
+}

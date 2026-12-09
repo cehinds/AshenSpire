@@ -167,6 +167,7 @@ export function SectionHtml({
     scope,
     heading,
     content,
+    actionsHtml = '',
 })
 {
     const group = {
@@ -180,7 +181,10 @@ export function SectionHtml({
             [DATA.group]: scope,
         },
         open: isGroupOpen(scope, group),
-        summary: SpanHtml({ content: EscapeHtml(heading) }),
+        summary: [
+            SpanHtml({ content: EscapeHtml(heading) }),
+            actionsHtml,
+        ],
         content,
     });
 }

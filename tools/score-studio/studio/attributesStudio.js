@@ -44,6 +44,8 @@ import {
     BindEditorForm,
     EditorFormHtml,
 } from './attributeEditorForm.js';
+import { MountAttributeCode } from './attributeCodeSections.js';
+import { CodeToggleHtml } from './kit/sectionCode.js';
 import { CreateListHandlers } from './attributeListActions.js';
 import {
     BindMappingReorder,
@@ -135,6 +137,7 @@ const GOVERNS_UI = ATTR_DEFAULTS.governs;
 const FORMULA_VIEW = ATTR_DEFAULTS.formulaView;
 const LIST_VIEW = ATTR_DEFAULTS.listView;
 const EDITOR_FORM = ATTR_DEFAULTS.editorForm;
+const CODE_IDS = ATTR_DEFAULTS.codeSectionIds;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
 
@@ -401,6 +404,13 @@ const listHandlers = CreateListHandlers({
     afterChange: ensureCalcAttrs,
 });
 
+const codeContext = {
+    state: attrState,
+    pushUndo,
+    render: () => RenderAttributesStudio(),
+    afterChange: ensureCalcAttrs,
+};
+
 const editorContext = {
     state: attrState,
     pushUndo,
@@ -447,12 +457,15 @@ function renderListPane(host)
                 'attributes.list.heading',
                 { count: attrState.attributes.length },
             ),
-            actions: ButtonHtml({
-                id: 'attr-btn-add',
-                variant: LIST_VIEW.iconVariant,
-                label: SystemsText('attributes.list.newGlyph'),
-                title: SystemsText('attributes.list.newTip'),
-            }),
+            actions: [
+                CodeToggleHtml(CODE_IDS.list),
+                ButtonHtml({
+                    id: 'attr-btn-add',
+                    variant: LIST_VIEW.iconVariant,
+                    label: SystemsText('attributes.list.newGlyph'),
+                    title: SystemsText('attributes.list.newTip'),
+                }),
+            ],
         }),
         DivHtml({
             id: 'attr-list-items',
@@ -535,6 +548,7 @@ function refreshGovernedViews()
     const root = document.getElementById(ATTR_PANEL.panelId);
     renderFormulaTable(root.querySelector('#attr-formulas-wrap'));
     renderCalculatorPane(root.querySelector('#attr-pane-calc'));
+    MountAttributeCode(root, codeContext);
     governsPicker?.refreshChips();
     refreshAttrChrome(root);
 }
@@ -577,11 +591,15 @@ function renderEditorPane(host)
         return;
     }
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({ heading: SystemsText('attributes.editor.formulasHeading') }),
+        PaneHeadHtml({
+            heading: SystemsText('attributes.editor.formulasHeading'),
+            actions: CodeToggleHtml(CODE_IDS.formulas),
+        }),
         DivHtml({ id: 'attr-formulas-wrap' }),
         SectionHtml({
             scope: FORMULA_VIEW.scopes.triggers,
             heading: SystemsText('attributes.editor.triggersHeading'),
+            actionsHtml: CodeToggleHtml(CODE_IDS.triggers),
             content: DivHtml({ id: 'attr-triggers-wrap' }),
         }),
     ]);
@@ -876,7 +894,10 @@ function renderCalculatorPane(host)
         });
 
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({ heading: SystemsText('attributes.calculator.heading') }),
+        PaneHeadHtml({
+            heading: SystemsText('attributes.calculator.heading'),
+            actions: CodeToggleHtml(CODE_IDS.calculator),
+        }),
         CalcControlsHtml({
             classIds: CLASS_IDS,
             calcClass: attrState.calcClass,
@@ -1550,6 +1571,7 @@ export async function RenderAttributesStudio()
     renderListPane(root.querySelector('#attr-pane-list'));
     renderEditorPane(root.querySelector('#attr-pane-editor'));
     renderCalculatorPane(root.querySelector('#attr-pane-calc'));
+    MountAttributeCode(root, codeContext);
 }
 
 export function Wire()
