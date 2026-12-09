@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { attributeRules } from '../src/content/generated/attributeRules.js';
-import { ActiveAttributeIds, AttributeHeir } from '../src/model/attributeCatalog.js';
+import { ActiveAttributeIds, AttributeHeir, AttributeShortLabel } from '../src/model/attributeCatalog.js';
 import { ashenBlightBonuses } from '../src/model/ashenBlight.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -13,6 +13,7 @@ import { identificationChance } from '../src/model/enemyIntentKnowledge.js';
 import { snapshotEnemyKnowledgeRules } from '../src/model/enemyKnowledgeRules.js';
 import { fixCoreRules } from '../src/model/fixCoreMechanics.js';
 import { attributePointGains } from '../src/model/attributePointPreview.js';
+import { perceptionRollReceipt } from '../src/model/rollReceipts.js';
 import { readFileSync } from 'node:fs';
 import { proposalTargetRules } from '../src/model/proposalStatusRules.js';
 import { hiddenIntentChance } from '../src/model/combatIntentVisibility.js';
@@ -113,4 +114,11 @@ test('the attribute point preview prices Perception on the heir of wisdom', () =
   run.fixCoreRules = { ...rules, perception: { ...rules.perception, roll: true } };
   const gains = attributePointGains(registries, run, AttributeHeir(WISDOM));
   assert.ok(gains.some(gain => gain.statId === PERCEPTION_STAT));
+});
+
+test('the perception roll receipt labels its part with the live attribute', () =>
+{
+  const receipt = perceptionRollReceipt({ roll: 7, dc: 10, wisdom: 2, dcParts: [] });
+  const label = AttributeShortLabel(AttributeHeir(WISDOM));
+  assert.equal(receipt.parts[0].label, label);
 });
