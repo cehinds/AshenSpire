@@ -21673,6 +21673,23 @@
         "outside the Code view Ctrl+S is only Save": true
       }
     },
+    "tests/score-studio-rule-links.test.mjs": {
+      "category": "tooling",
+      "$note": "A rules-driven picker finds the Game rules section and entry that define its option.",
+      "on": true,
+      "tests": {
+        "rule link: a card type opens its own entry": true,
+        "rule link: a rarity opens its own entry": true,
+        "rule link: the default target opens its targeting tag": true,
+        "rule link: an area target opens the dotted targeting tag": true,
+        "rule link: the legacy targets list resolves the same way": true,
+        "rule link: an unknown target opens the section only": true,
+        "rule link: schools have no entry of their own": true,
+        "rule link: a status opens its own entry": true,
+        "rule link: an empty value opens the section only": true,
+        "rule link: a picker with no rule has no link": true
+      }
+    },
     "tests/score-studio-workspace-kit.test.mjs": {
       "category": "tooling",
       "$note": "The workspace kit: the mockup's menus, pickers, toasts, dialogs, reorder and components,",
