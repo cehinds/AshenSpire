@@ -1462,11 +1462,60 @@ body.studio-body .sys-attr-fields .sys-field input {
     line-height: var(--sys-attr-line);
 }
 
-body.studio-body .sys-attr-fields .sys-field input[type="color"] {
+body.studio-body .sys-attr-color-host {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+body.studio-body .sys-color-field {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--sys-attr-gap);
+    min-width: 0;
+}
+
+body.studio-body .sys-color-field .pane-deck-picker {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+body.studio-body .sys-color-swatch {
+    box-sizing: border-box;
     flex: 0 0 var(--sys-attr-control-height);
     width: var(--sys-attr-control-height);
+    height: var(--sys-attr-control-height);
     padding: 0;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
     cursor: pointer;
+}
+
+body.studio-body .sys-attr-fields .sys-color-field .sys-color-native {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    flex: none;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.studio-body .sys-color-field .pane-deck-search.is-invalid {
+    border-color: var(--danger, #d9534f);
+}
+
+body.studio-body .pane-deck-swatch {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 2px;
 }
 
 body.studio-body .sys-attr-fields .is-wide {

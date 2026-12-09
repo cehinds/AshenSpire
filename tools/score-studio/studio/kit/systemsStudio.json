@@ -646,7 +646,8 @@
       "classes": {
         "editor": "sys-attr-editor",
         "fields": "sys-attr-fields",
-        "titleActions": "sys-attr-title-actions"
+        "titleActions": "sys-attr-title-actions",
+        "colorHost": "sys-attr-color-host"
       },
       "inputIdPrefix": "attr-edit-",
       "textPath": "attributes.editor",
@@ -700,6 +701,15 @@
         }
       ],
       "governsText": "governs",
+      "colorType": "color",
+      "colorHostKey": "attr-color",
+      "colorHostSelector": "[data-attr-color]",
+      "colorText": {
+        "placeholder": "colorPlaceholder",
+        "swatchTip": "colorSwatchTip",
+        "emptyText": "colorEmpty",
+        "create": "colorCreate"
+      },
       "numberType": "number",
       "selectorPrefix": "#",
       "selectors": {
