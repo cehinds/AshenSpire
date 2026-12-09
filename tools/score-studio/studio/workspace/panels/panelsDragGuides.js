@@ -3,14 +3,14 @@
 import dragConfig from '../config/panelsDrag.json' with { type: 'json' };
 import { El, Pixels } from '../kit/el.js';
 import { PointInBox } from './panelsDragTargets.js';
+import { DomTag } from '../../kit/dom.js';
 
 const { classes, guides } = dragConfig;
-const TAG_DIV = 'div';
 
 /** A guide button at its place; data becomes its data-* attributes. Not yet on the page. */
 export function MakeGuide(guide)
 {
-    const node = El(TAG_DIV, classes.guide, guide.glyph);
+    const node = El(DomTag.Div, classes.guide, guide.glyph);
     node.style.left = Pixels(guide.left);
     node.style.top = Pixels(guide.top);
     Object.assign(node.dataset, guide.data);
@@ -28,7 +28,7 @@ export function AddGuides(guideList)
 /** The compass over a hovered pane: a wrapper holding its guide buttons, on the page. */
 export function AddCompass(guideList)
 {
-    const wrapper = El(TAG_DIV);
+    const wrapper = El(DomTag.Div);
     wrapper.append(...guideList.map(MakeGuide));
     document.body.append(wrapper);
     return wrapper;
@@ -37,8 +37,8 @@ export function AddCompass(guideList)
 /** The chip that carries the dragged pane's title; the ghost that previews the drop. */
 export function AddChipAndGhost(title)
 {
-    const chip = El(TAG_DIV, classes.chip, title);
-    const ghost = El(TAG_DIV, classes.ghost);
+    const chip = El(DomTag.Div, classes.chip, title);
+    const ghost = El(DomTag.Div, classes.ghost);
     document.body.append(chip, ghost);
     return { chip, ghost };
 }

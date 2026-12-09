@@ -2,7 +2,7 @@
 // changes that need a restart. It shows only while there are changes.
 import config from './liveEditUi.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
-import { DomEvent } from '../kit/dom.js';
+import { DomAttr, DomEvent } from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import { KeepLiveChanges, RestartWithChanges, RevertLiveChanges } from './liveEditActions.js';
 import { IsLiveBusy, LiveChanges, SubscribeLiveChanges } from './liveEditState.js';
@@ -11,8 +11,6 @@ const { classes, tags } = config;
 const TEXT_ROOT = 'workspaceHosted.live.bar';
 const ONE = 1;
 const NONE = 0;
-const ARIA_LABEL = 'aria-label';
-const ROLE = 'role';
 
 function words(key, tokens)
 {
@@ -88,8 +86,8 @@ function paint(bar)
 export function CreateLiveBar()
 {
     const bar = El(tags.box, classes.bar);
-    bar.setAttribute(ROLE, config.regionRole);
-    bar.setAttribute(ARIA_LABEL, words('region'));
+    bar.setAttribute(DomAttr.role, config.regionRole);
+    bar.setAttribute(DomAttr.ariaLabel, words('region'));
     const forget = SubscribeLiveChanges(() =>
     {
         if (!bar.isConnected)

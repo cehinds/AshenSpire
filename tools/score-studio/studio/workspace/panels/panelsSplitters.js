@@ -40,6 +40,7 @@ import {
     IsFolded,
     MutatePanels,
 } from './panelsStore.js';
+import { DomTag } from '../../kit/dom.js';
 
 const {
     classes,
@@ -51,8 +52,6 @@ const {
 const TEXT_PREFIX = 'workspacePanels.interaction.';
 const SIDE_ZONES = Zones.sides;
 const SPLIT_TYPE = 'split';
-const TAG_DIV = 'div';
-const TAG_SPAN = 'span';
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
 const CARD_SECTIONS = new Set(PaneConfig.cardSections);
 
@@ -133,9 +132,9 @@ export function ZoneSizeFromPointer(zone, pointer, bodyBox, zoom)
 
 function newHandle(className, title)
 {
-    const handle = El(TAG_DIV, className);
+    const handle = El(DomTag.Div, className);
     handle.title = title;
-    handle.append(El(TAG_SPAN, classes.snapBadge));
+    handle.append(El(DomTag.Span, classes.snapBadge));
     return handle;
 }
 

@@ -11,6 +11,7 @@ import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
 import { ReorderEdgeTab } from './panelsModelDocks.js';
 import { Zones } from './panelsShared.js';
 import { MutatePanels } from './panelsStore.js';
+import { DomTag } from '../../kit/dom.js';
 
 const {
     classes,
@@ -20,7 +21,6 @@ const {
     primaryButton,
 } = dragConfig;
 const HALF = 0.5;
-const TAG_DIV = 'div';
 const REFUSED_TEXT_KEY = 'workspacePanels.interaction.edgeReorderRefused';
 
 /** True when the pointer is further than the slack outside the strip's box. */
@@ -111,7 +111,7 @@ function endDrag(drag, tab, onMove)
 
 function beginLine(tab)
 {
-    const line = El(TAG_DIV, classes.edgeDropLine);
+    const line = El(DomTag.Div, classes.edgeDropLine);
     document.body.append(line);
     tab.classList.add(classes.dragging);
     SetTabDragging(true);
