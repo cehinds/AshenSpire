@@ -60,7 +60,7 @@ test(catalogTest, () =>
     {
         const bytes = readFileSync(artPath(asset.path, { root }));
         assert.equal(bytes.subarray(cases.pngStart, cases.pngEnd).toString(), cases.pngName);
-        assert.equal(createHash(cases.digest).update(bytes).digest(cases.hex), asset.sha256);
+        assert.equal(createHash(cases.digest).update(bytes).digest(cases.digestEncoding), asset.sha256);
         assert.equal(bytes.length, asset.bytes);
         assert.equal(catalog.get(asset.id)?.name, asset.name);
         assert.ok(effects.has(asset.id));

@@ -12,7 +12,7 @@
   "pngName": "PNG",
   "encoding": "utf8",
   "digest": "sha256",
-  "hex": "hex",
+  "digestEncoding": "\u0068ex",
   "customPrefix": "custom-",
   "position": 12,
   "scale": 1.2,
