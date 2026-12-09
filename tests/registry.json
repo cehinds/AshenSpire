@@ -2455,6 +2455,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-migration-sources.test.mjs": {
+      "category": "general",
+      "$note": "The migration wizard's source dropdown lists current, retired and draft ids once each.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
       "$note": "",
