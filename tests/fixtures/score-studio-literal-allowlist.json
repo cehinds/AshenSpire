@@ -1962,13 +1962,13 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/columnFilterPopover.js": {
-      "max": 4
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/columnGrid.js": {
-      "max": 14
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/columnGridModel.js": {
-      "max": 3
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
@@ -1977,7 +1977,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/expandAddButton.js": {
-      "max": 7
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/filterPopover.js": {
       "max": 0
@@ -2007,7 +2007,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/kit/styleLink.js": {
-      "max": 4
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/toast.js": {
       "max": 0

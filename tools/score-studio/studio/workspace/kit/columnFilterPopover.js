@@ -8,9 +8,8 @@ import { SortDirection } from './columnGridModel.js';
 import { El } from './el.js';
 import { AnchorMenu, CheckRow, CloseMenu, PlaceMenu } from './menu.js';
 
-const { classes, words } = config;
+const { classes, words, syntax } = config;
 const menuClasses = kit.menu.classes;
-const INPUT_TYPE = 'search';
 
 function menuRow(label, onPick)
 {
@@ -26,7 +25,7 @@ function menuRow(label, onPick)
 function searchBox(placeholder, onInput)
 {
     const box = El(DomTag.Input, classes.popoverSearch);
-    box.type = INPUT_TYPE;
+    box.type = syntax.searchType;
     box.placeholder = placeholder;
     box.addEventListener(DomEvent.Input, () => onInput(box.value.trim().toLowerCase()));
     return box;
@@ -86,12 +85,12 @@ function containsSection(grid, column, menuNode)
 export function OpenColumnFilter(grid, column, anchor)
 {
     CloseMenu();
-    const menuNode = El(DomTag.Div, `${menuClasses.menu} ${classes.popover}`);
+    const menuNode = El(DomTag.Div, [menuClasses.menu, classes.popover].join(syntax.classSeparator));
     menuNode.append(
         menuRow(words.sortAsc, () => grid.SetSort(column.key, SortDirection.ascending)),
         menuRow(words.sortDesc, () => grid.SetSort(column.key, SortDirection.descending)),
     );
-    if (column.filter === 'values')
+    if (column.filter === syntax.valuesFilter)
     {
         valueSection(grid, column, menuNode);
     }
@@ -106,5 +105,5 @@ export function OpenColumnFilter(grid, column, anchor)
     }));
     PlaceMenu(menuNode, anchor);
     AnchorMenu(anchor);
-    menuNode.querySelector('input')?.focus();
+    menuNode.querySelector(syntax.inputSelector)?.focus();
 }

@@ -1,10 +1,13 @@
 // The rules of a column grid with no page in them: which rows show, in which order, how wide
 // each column is and what the grid remembers. The page part is columnGrid.js.
+import config from './columnGrid.json' with { type: 'json' };
+
+const { syntax } = config;
 const NONE = 0;
 const ONE = 1;
-const ASCENDING = 'asc';
-const DESCENDING = 'desc';
 const EMPTY = '';
+const ASCENDING = syntax.ascending;
+const DESCENDING = syntax.descending;
 
 export const SortDirection = Object.freeze({
     ascending: ASCENDING,
@@ -151,7 +154,7 @@ export function ParseSaved(text)
     try
     {
         const saved = JSON.parse(text);
-        return saved && typeof saved === 'object'
+        return saved instanceof Object
             ? saved
             : {};
     }
