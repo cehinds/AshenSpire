@@ -2,13 +2,17 @@
 // text, long text, dropdown and checkbox rows. Each resolves with the answer, or the cancel value.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent, KeyName } from '../../kit/dom.js';
+import {
+    DomEvent,
+    DomTag,
+    KeyName,
+} from '../../kit/dom.js';
 import { BehaviourOf, MakeComponent } from './components.js';
 import { El } from './el.js';
 import { KitFrame } from './kitHost.js';
 import { CloseMenu, ReturnFocusTo } from './menu.js';
 
-const { modal, tags, textKeys } = kit;
+const { modal, textKeys } = kit;
 const { classes, rowTypes } = modal;
 const NONE = 0;
 const FIRST = 0;
@@ -22,13 +26,13 @@ const NONE_OPEN = 0;
 
 function createShell(title, text)
 {
-    const backdrop = El(tags.div, classes.backdrop);
+    const backdrop = El(DomTag.Div, classes.backdrop);
     const box = MakeComponent(kit.componentNames.modal);
     box.setAttribute(modal.roleAttribute, modal.role);
-    box.append(El(tags.heading, '', title));
+    box.append(El(DomTag.Heading3, '', title));
     if (text)
     {
-        box.append(El(tags.paragraph, classes.paragraph, text));
+        box.append(El(DomTag.Paragraph, classes.paragraph, text));
     }
     return { backdrop, box };
 }
@@ -38,18 +42,18 @@ function buildButtons(spec, finish, content)
     const dangerClass = spec.danger
         ? ` ${classes.danger}`
         : '';
-    const confirm = El(tags.button, classes.primary + dangerClass, spec.confirm);
+    const confirm = El(DomTag.Button, classes.primary + dangerClass, spec.confirm);
     confirm.addEventListener(DomEvent.Click, () => finish(content.read()));
-    const buttons = El(tags.div, classes.buttons);
+    const buttons = El(DomTag.Div, classes.buttons);
     if (spec.cancelLabel)
     {
-        const cancel = El(tags.button, classes.button, spec.cancelLabel);
+        const cancel = El(DomTag.Button, classes.button, spec.cancelLabel);
         cancel.addEventListener(DomEvent.Click, () => finish(spec.cancelValue));
         buttons.append(cancel);
     }
     if (spec.alternateLabel)
     {
-        const alternate = El(tags.button, classes.button, spec.alternateLabel);
+        const alternate = El(DomTag.Button, classes.button, spec.alternateLabel);
         alternate.addEventListener(DomEvent.Click, () => finish(spec.alternateValue));
         buttons.append(alternate);
     }
@@ -175,7 +179,7 @@ function dialogDefaults(options)
 
 function buildInput(box, value)
 {
-    const field = El(tags.input, classes.control);
+    const field = El(DomTag.Input, classes.control);
     field.value = value;
     box.append(field);
     return field;
@@ -186,11 +190,11 @@ function buildFieldRows(box, fields)
     const rows = [];
     for (const [name, value] of fields || [])
     {
-        const row = El(tags.label, classes.row);
-        const field = El(tags.input, classes.control);
+        const row = El(DomTag.Label, classes.row);
+        const field = El(DomTag.Input, classes.control);
         field.value = value;
         rows.push([name, field]);
-        row.append(El(tags.span, classes.key, name), field);
+        row.append(El(DomTag.Span, classes.key, name), field);
         box.append(row);
     }
     return rows;
@@ -201,12 +205,12 @@ function buildPicks(box, choices)
     const picks = [];
     for (const choice of choices || [])
     {
-        const row = El(tags.label, classes.item);
-        const check = El(tags.input);
+        const row = El(DomTag.Label, classes.item);
+        const check = El(DomTag.Input);
         check.type = modal.checkboxType;
         check.checked = true;
         picks.push([choice, check]);
-        row.append(check, El(tags.span, '', choice));
+        row.append(check, El(DomTag.Span, '', choice));
         box.append(row);
     }
     return picks;
@@ -234,7 +238,7 @@ function fillModal(options)
         if (options.pre)
         {
             box.classList.add(classes.wide);
-            box.append(El(tags.pre, classes.pre, options.pre));
+            box.append(El(DomTag.Pre, classes.pre, options.pre));
         }
         const field = options.input === undefined
             ? null
@@ -272,19 +276,19 @@ function buildFormInput(row)
 {
     if (row.type === rowTypes.select)
     {
-        const select = El(tags.select, classes.control);
-        row.options.forEach(option => select.append(El(tags.option, '', option)));
+        const select = El(DomTag.Select, classes.control);
+        row.options.forEach(option => select.append(El(DomTag.Option, '', option)));
         select.value = row.value;
         return select;
     }
     if (row.type === rowTypes.textarea)
     {
-        const area = El(tags.textarea, classes.control);
+        const area = El(DomTag.TextArea, classes.control);
         area.value = row.value;
         return area;
     }
     const isCheck = row.type === rowTypes.check;
-    const input = El(tags.input, isCheck ? '' : classes.control);
+    const input = El(DomTag.Input, isCheck ? '' : classes.control);
     if (isCheck)
     {
         input.type = modal.checkboxType;
@@ -303,13 +307,13 @@ export function FormRow(row)
     const checkClass = isCheck
         ? ` ${classes.checkRow}`
         : '';
-    const line = El(tags.label, classes.row + checkClass);
+    const line = El(DomTag.Label, classes.row + checkClass);
     if (row.tip)
     {
         line.title = row.tip;
     }
     const input = buildFormInput(row);
-    line.append(El(tags.span, classes.key, row.label), input);
+    line.append(El(DomTag.Span, classes.key, row.label), input);
     return {
         line,
         read: () => isCheck
@@ -328,7 +332,7 @@ function fillForm(rows)
         {
             if (row.type === rowTypes.head)
             {
-                box.append(El(tags.div, classes.sectionLabel, row.label));
+                box.append(El(DomTag.Div, classes.sectionLabel, row.label));
                 continue;
             }
             const built = FormRow(row);
