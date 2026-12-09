@@ -867,8 +867,13 @@ body.studio-body #attr-edit-governs .pane-deck-chip {
 /* Passive stat formulas and the stat readout: collapsible groups, one dense line per stat */
 body.studio-body .sys-formula-group {
     --sys-formula-row-height: 24px;
-    --sys-formula-number-width: 4ch;
+    --sys-formula-number-min: 3ch;
+    --sys-formula-number-max: 8ch;
+    --sys-formula-pill-width: 190px;
+    --sys-formula-terms-min: 140px;
+    --sys-formula-narrow: 560px;
     margin: 0 0 4px;
+    container-type: inline-size;
 }
 
 body.studio-body .sys-formula-group > summary {
@@ -925,12 +930,22 @@ body.studio-body .sys-formula-row select {
 
 body.studio-body .sys-formula-row input[type="number"] {
     box-sizing: content-box;
-    width: var(--sys-formula-number-width);
+    min-width: var(--sys-formula-number-min);
+    max-width: var(--sys-formula-number-max);
+    field-sizing: content;
+    text-align: right;
+    appearance: textfield;
+}
+
+body.studio-body .sys-formula-row input[type="number"]::-webkit-inner-spin-button,
+body.studio-body .sys-formula-row input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
 }
 
 body.studio-body .sys-formula-terms {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 var(--sys-formula-terms-min);
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 6px;
@@ -969,6 +984,7 @@ body.studio-body .sys-formula-remove:focus-visible {
 }
 
 body.studio-body .sys-formula-tail {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -976,6 +992,10 @@ body.studio-body .sys-formula-tail {
 }
 
 body.studio-body .sys-formula-range {
+    position: absolute;
+    right: 100%;
+    margin-right: 6px;
+    white-space: nowrap;
     color: var(--muted, #9aa4b2);
     font-size: 0.7rem;
     visibility: hidden;
@@ -995,7 +1015,8 @@ body.studio-body .sys-formula-group .sys-stat-cards {
 
 /* Formula text pill and its inline editor; the copy button shows on row hover only */
 body.studio-body .sys-formula-pill {
-    flex: 0 1 auto;
+    flex: 0 0 var(--sys-formula-pill-width);
+    box-sizing: border-box;
     max-width: 100%;
     overflow: hidden;
     padding: 0 8px;
@@ -1047,6 +1068,7 @@ body.studio-body .sys-formula-copy:focus-visible {
 /* Caret suggestions under the formula text input */
 body.studio-body .sys-formula-pill.is-editing {
     position: relative;
+    overflow: visible;
 }
 
 body.studio-body .sys-formula-text.is-invalid {
@@ -1081,4 +1103,19 @@ body.studio-body .sys-suggest-item:hover {
 
 body.studio-body .sys-suggest-detail {
     color: var(--muted, #9aa4b2);
+}
+
+/* Narrow panes: the chips already show the formula, so its text folds into an fx button */
+@container (max-width: 560px) {
+    body.studio-body .sys-formula-pill:not(.is-editing) {
+        flex: 0 0 auto;
+        padding: 0 6px;
+        font-size: 0;
+    }
+
+    body.studio-body .sys-formula-pill:not(.is-editing)::before {
+        content: "92x";
+        font-size: 0.72rem;
+        font-style: italic;
+    }
 }
