@@ -105,18 +105,17 @@ export class EntryList
         });
     }
 
+    Span(className, text)
+    {
+        return El(DomTag.Span, { className, text });
+    }
+
     Header(entry, isOpen)
     {
         const detail = this.Fill(this.section.listDetail, entry);
         const chevron = this.Chevron(isOpen);
-        const name = El(DomTag.Span, { className: this.classes.entryName, text: entry.Label() });
-        const value = El(
-            DomTag.Span,
-            {
-                className: this.classes.entryValue,
-                text: this.Value(entry),
-            },
-        );
+        const name = this.Span(this.classes.entryName, entry.Label());
+        const value = this.Span(this.classes.entryValue, this.Value(entry));
         const header = El(
             DomTag.Div,
             {

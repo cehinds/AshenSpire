@@ -2,11 +2,7 @@
 // the rows that need a look. Search opens every group and keeps only matching rows.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
-import {
-    DomTag,
-    DomEvent,
-    DomAttr,
-} from '../studio/kit/dom.js';
+import { DomTag, DomEvent, DomAttr } from '../studio/kit/dom.js';
 
 const OPTION_ROLE = 'option';
 const FOCUSABLE = '0';
