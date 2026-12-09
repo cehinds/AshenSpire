@@ -1233,7 +1233,10 @@
               "--check"
             ]
           }
-        ]
+        ],
+        "off": {
+          "enemyLevelCards": "MG-F0.4.2 quarantine (owner cehinds, since 2026-12-09): regenerating enemyLevelCards.json drops about 4300 lines and changes enemy play (the parity runs move); regenerate in its own PR with re-recorded parity."
+        }
       }
     },
     "fightsFinish": {

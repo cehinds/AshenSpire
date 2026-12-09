@@ -21,6 +21,27 @@
       }
     },
     {
+      "id": "wanderingSoldier.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "wanderingSoldier.level.guardGuard",
       "name": "Soldier's Stout Guard",
       "source": "unique",
@@ -30,6 +51,27 @@
         "block": 6,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wanderingSoldier.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -51,6 +93,27 @@
         ],
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wanderingSoldier.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -78,6 +141,27 @@
       }
     },
     {
+      "id": "blightHound.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "blightHound.level.heavyLunge",
       "name": "Hound's Crushing Lunge",
       "source": "unique",
@@ -88,6 +172,40 @@
         "hits": 2,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "blightHound.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "blightHound.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -101,6 +219,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "huskBrute.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -128,6 +267,27 @@
       }
     },
     {
+      "id": "huskBrute.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "huskBrute.level.debuffBellow",
       "name": "Brute's Bitter Bellow",
       "source": "unique",
@@ -146,6 +306,27 @@
             "target": "player",
             "card": "slimed",
             "pile": "discard"
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "huskBrute.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
           }
         ],
         "sp": 2,
@@ -182,6 +363,32 @@
       }
     },
     {
+      "id": "graveWisp.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "graveWisp.level.heavyDrain",
       "name": "Wisp's Crushing Drain",
       "source": "unique",
@@ -198,6 +405,53 @@
         ],
         "sp": 2,
         "weight": 50,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "graveWisp.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "graveWisp.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -224,6 +478,27 @@
       }
     },
     {
+      "id": "wyrmAspirant.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "wyrmAspirant.level.guardGoldenGuard",
       "name": "Aspirant's Stout Golden Guard",
       "source": "unique",
@@ -240,6 +515,27 @@
         ],
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wyrmAspirant.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -261,6 +557,27 @@
         ],
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wyrmAspirant.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -289,6 +606,27 @@
       }
     },
     {
+      "id": "fellWarden.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "fellWarden.level.heavyCaneStrike",
       "name": "Warden's Crushing Cane Strike",
       "source": "unique",
@@ -298,6 +636,48 @@
         "damage": 3,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "fellWarden.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "fellWarden.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -324,6 +704,32 @@
       }
     },
     {
+      "id": "lanternMoth.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "lanternMoth.level.riderWingSparks",
       "name": "Moth's Cruel Wing Sparks",
       "source": "unique",
@@ -346,6 +752,32 @@
       }
     },
     {
+      "id": "lanternMoth.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "lanternMoth.level.heavyWingSparks",
       "name": "Moth's Crushing Wing Sparks",
       "source": "unique",
@@ -356,6 +788,27 @@
         "hits": 2,
         "sp": 2,
         "weight": 65,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "lanternMoth.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -383,6 +836,27 @@
       }
     },
     {
+      "id": "briarHermit.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "briarHermit.level.heavyBriarCast",
       "name": "Hermit's Crushing Briar Cast",
       "source": "unique",
@@ -404,6 +878,27 @@
       }
     },
     {
+      "id": "briarHermit.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "briarHermit.level.guardRootShelter",
       "name": "Hermit's Stout Root Shelter",
       "source": "unique",
@@ -413,6 +908,27 @@
         "block": 5,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "briarHermit.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -428,6 +944,27 @@
         "damage": 8,
         "sp": 2,
         "weight": 60,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "chainScavenger.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -451,6 +988,48 @@
         "weight": 60,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "chainScavenger.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "chainScavenger.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "bellKeeper": [
@@ -464,6 +1043,27 @@
         "block": 6,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "bellKeeper.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -489,6 +1089,27 @@
       }
     },
     {
+      "id": "bellKeeper.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "bellKeeper.level.heavyClapperSwing",
       "name": "Keeper's Crushing Clapper Swing",
       "source": "unique",
@@ -498,6 +1119,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "bellKeeper.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -526,6 +1168,27 @@
       }
     },
     {
+      "id": "thornMatriarch.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "thornMatriarch.level.guardRootCrown",
       "name": "Matriarch's Stout Root Crown",
       "source": "unique",
@@ -533,6 +1196,27 @@
       "move": {
         "intent": "block",
         "block": 5,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "thornMatriarch.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -549,6 +1233,27 @@
         "hits": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "thornMatriarch.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -575,6 +1280,27 @@
       }
     },
     {
+      "id": "gildedKnight.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "gildedKnight.level.riderThrust",
       "name": "Knight's Cruel Thrust",
       "source": "unique",
@@ -596,6 +1322,27 @@
       }
     },
     {
+      "id": "gildedKnight.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "gildedKnight.level.heavyThrust",
       "name": "Knight's Crushing Thrust",
       "source": "unique",
@@ -605,6 +1352,27 @@
         "damage": 4,
         "sp": 2,
         "weight": 50,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "gildedKnight.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -637,6 +1405,32 @@
       }
     },
     {
+      "id": "courtSurgeon.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "courtSurgeon.level.riderScalpel",
       "name": "Surgeon's Cruel Scalpel",
       "source": "unique",
@@ -664,6 +1458,32 @@
       }
     },
     {
+      "id": "courtSurgeon.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "courtSurgeon.level.heavyScalpel",
       "name": "Surgeon's Crushing Scalpel",
       "source": "unique",
@@ -681,6 +1501,27 @@
         ],
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "courtSurgeon.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -708,6 +1549,27 @@
       }
     },
     {
+      "id": "stitchedHound.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "stitchedHound.level.heavyMaul",
       "name": "Hound's Crushing Maul",
       "source": "unique",
@@ -718,6 +1580,48 @@
         "hits": 2,
         "sp": 2,
         "weight": 60,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "stitchedHound.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "stitchedHound.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -745,6 +1649,27 @@
       }
     },
     {
+      "id": "courtMarionette.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "courtMarionette.level.heavyDart",
       "name": "Marionette's Crushing Dart",
       "source": "unique",
@@ -755,6 +1680,48 @@
         "hits": 2,
         "sp": 2,
         "weight": 50,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "courtMarionette.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "courtMarionette.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -768,6 +1735,27 @@
       "move": {
         "intent": "block",
         "block": 11,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "livingArmor.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -795,6 +1783,27 @@
       }
     },
     {
+      "id": "livingArmor.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "livingArmor.level.heavyCrush",
       "name": "Armour's Heavy Crush",
       "source": "unique",
@@ -804,6 +1813,27 @@
         "damage": 4,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "livingArmor.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -830,6 +1860,27 @@
       }
     },
     {
+      "id": "courtDuelist.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "courtDuelist.level.riderLunge",
       "name": "Duelist's Cruel Lunge",
       "source": "unique",
@@ -851,6 +1902,27 @@
       }
     },
     {
+      "id": "courtDuelist.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "courtDuelist.level.heavyFlurry",
       "name": "Duelist's Crushing Flurry",
       "source": "unique",
@@ -861,6 +1933,27 @@
         "hits": 3,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "courtDuelist.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -888,6 +1981,27 @@
       }
     },
     {
+      "id": "stitchedKing.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "stitchedKing.level.riderScepterBlow",
       "name": "King's Cruel Scepter Blow",
       "source": "unique",
@@ -909,6 +2023,27 @@
       }
     },
     {
+      "id": "stitchedKing.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "stitchedKing.level.heavyGraspingHands",
       "name": "King's Crushing Grasping Hands",
       "source": "unique",
@@ -919,6 +2054,27 @@
         "hits": 3,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "stitchedKing.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -947,6 +2103,32 @@
       }
     },
     {
+      "id": "mirrorScribe.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "mirrorScribe.level.heavyShardVolley",
       "name": "Scribe's Crushing Shard Volley",
       "source": "unique",
@@ -957,6 +2139,53 @@
         "hits": 2,
         "sp": 2,
         "weight": 50,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "mirrorScribe.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "mirrorScribe.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -972,6 +2201,27 @@
         "block": 12,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "stitchCrab.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -998,6 +2248,27 @@
       }
     },
     {
+      "id": "stitchCrab.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "stitchCrab.level.heavyScuttleRush",
       "name": "Crab's Crushing Scuttle Rush",
       "source": "unique",
@@ -1005,6 +2276,27 @@
       "move": {
         "intent": "attack",
         "damage": 4,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "stitchCrab.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -1026,6 +2318,27 @@
       }
     },
     {
+      "id": "glassRegent.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "glassRegent.level.heavyCrystalRapier",
       "name": "Regent's Crushing Crystal Rapier",
       "source": "unique",
@@ -1035,6 +2348,27 @@
         "damage": 6,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "glassRegent.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1059,6 +2393,27 @@
         "weight": 30,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "glassRegent.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "marrowOrganist": [
@@ -1073,6 +2428,33 @@
         "hits": 3,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "marrowOrganist.level.judgment",
+      "name": "Judgment",
+      "source": "shared",
+      "from": "core.judgment",
+      "move": {
+        "intent": "attack",
+        "damage": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1099,6 +2481,32 @@
       }
     },
     {
+      "id": "marrowOrganist.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "marrowOrganist.level.debuffBonePrelude",
       "name": "Organist's Bitter Bone Prelude",
       "source": "unique",
@@ -1115,6 +2523,32 @@
         ],
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "marrowOrganist.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1142,6 +2576,27 @@
       }
     },
     {
+      "id": "ashRevenant.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "ashRevenant.level.heavyCinderSlash",
       "name": "Revenant's Crushing Cinder Slash",
       "source": "unique",
@@ -1151,6 +2606,48 @@
         "damage": 4,
         "sp": 2,
         "weight": 55,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "ashRevenant.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "ashRevenant.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1189,6 +2686,27 @@
       }
     },
     {
+      "id": "emberStarvedPilgrim.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "emberStarvedPilgrim.level.riderDesperateClaw",
       "name": "Pilgrim's Cruel Desperate Claw",
       "source": "unique",
@@ -1210,6 +2728,27 @@
       }
     },
     {
+      "id": "emberStarvedPilgrim.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "emberStarvedPilgrim.level.heavyDesperateClaw",
       "name": "Pilgrim's Crushing Desperate Claw",
       "source": "unique",
@@ -1219,6 +2758,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 60,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "emberStarvedPilgrim.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1246,6 +2806,27 @@
       }
     },
     {
+      "id": "valkyrieShade.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "valkyrieShade.level.heavySpiralLance",
       "name": "Shade's Crushing Spiral Lance",
       "source": "unique",
@@ -1256,6 +2837,48 @@
         "hits": 2,
         "sp": 2,
         "weight": 50,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "valkyrieShade.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "valkyrieShade.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1269,6 +2892,27 @@
       "move": {
         "intent": "block",
         "block": 11,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "charredColossus.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -1296,6 +2940,27 @@
       }
     },
     {
+      "id": "charredColossus.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "charredColossus.level.debuffAshCloud",
       "name": "Colossus's Bitter Ash Cloud",
       "source": "unique",
@@ -1307,6 +2972,27 @@
             "op": "applyStatus",
             "target": "player",
             "status": "weak",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "charredColossus.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
             "stacks": 3
           }
         ],
@@ -1338,6 +3024,27 @@
       }
     },
     {
+      "id": "wyrmLord.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "wyrmLord.level.guardGoldenBulwark",
       "name": "Lord's Stout Golden Bulwark",
       "source": "unique",
@@ -1350,6 +3057,27 @@
             "op": "heal",
             "target": "self",
             "amount": 6
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wyrmLord.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
           }
         ],
         "sp": 2,
@@ -1377,6 +3105,27 @@
         "weight": 30,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "wyrmLord.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "blightedValkyrie": [
@@ -1398,6 +3147,27 @@
         ],
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "blightedValkyrie.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1424,6 +3194,27 @@
       }
     },
     {
+      "id": "blightedValkyrie.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "blightedValkyrie.level.riderSpiralThrust",
       "name": "Valkyrie's Cruel Spiral Thrust",
       "source": "unique",
@@ -1441,6 +3232,27 @@
         ],
         "sp": 2,
         "weight": 35,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "blightedValkyrie.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1469,6 +3281,27 @@
       }
     },
     {
+      "id": "cinderMantis.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "cinderMantis.level.heavyScythePair",
       "name": "Mantis's Crushing Scythe Pair",
       "source": "unique",
@@ -1479,6 +3312,48 @@
         "hits": 2,
         "sp": 2,
         "weight": 55,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "cinderMantis.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "cinderMantis.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1501,6 +3376,32 @@
         ],
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "eclipseCantor.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1531,6 +3432,32 @@
       }
     },
     {
+      "id": "eclipseCantor.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "eclipseCantor.level.heavyLunarRay",
       "name": "Cantor's Crushing Lunar Ray",
       "source": "unique",
@@ -1540,6 +3467,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 50,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "eclipseCantor.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1555,6 +3503,27 @@
         "damage": 8,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "furnaceSaint.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1580,6 +3549,27 @@
       }
     },
     {
+      "id": "furnaceSaint.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "furnaceSaint.level.guardCoolingAsh",
       "name": "Saint's Stout Cooling Ash",
       "source": "unique",
@@ -1587,6 +3577,27 @@
       "move": {
         "intent": "block",
         "block": 6,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "furnaceSaint.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -1617,6 +3628,27 @@
       }
     },
     {
+      "id": "hollowAstronomer.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "hollowAstronomer.level.heavyOrbitalShards",
       "name": "Astronomer's Crushing Orbital Shards",
       "source": "unique",
@@ -1627,6 +3659,48 @@
         "hits": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "hollowAstronomer.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "hollowAstronomer.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1646,6 +3720,27 @@
       }
     },
     {
+      "id": "ashheartDragon.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "ashheartDragon.level.heavyObsidianClaws",
       "name": "Dragon's Crushing Obsidian Claws",
       "source": "unique",
@@ -1656,6 +3751,27 @@
         "hits": 2,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "ashheartDragon.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1680,6 +3796,27 @@
         "weight": 45,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "ashheartDragon.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "brackenTusker": [
@@ -1691,6 +3828,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "brackenTusker.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -1718,6 +3876,27 @@
       }
     },
     {
+      "id": "brackenTusker.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "brackenTusker.level.heavyGore",
       "name": "Tusker's Crushing Gore",
       "source": "unique",
@@ -1727,6 +3906,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "brackenTusker.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1754,6 +3954,27 @@
       }
     },
     {
+      "id": "fenwickToad.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "fenwickToad.level.guardPuffUp",
       "name": "Toad's Stout Puff Up",
       "source": "unique",
@@ -1761,6 +3982,27 @@
       "move": {
         "intent": "block",
         "block": 6,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "fenwickToad.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -1776,6 +4018,27 @@
         "damage": 1,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "fenwickToad.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1794,6 +4057,27 @@
             "target": "player",
             "status": "frost",
             "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "reedpipePoacher.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
           }
         ],
         "sp": 2,
@@ -1823,6 +4107,27 @@
       }
     },
     {
+      "id": "reedpipePoacher.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "reedpipePoacher.level.heavyDart",
       "name": "Poacher's Crushing Dart",
       "source": "unique",
@@ -1832,6 +4137,19 @@
         "damage": 1,
         "sp": 2,
         "weight": 55,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "reedpipePoacher.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1845,6 +4163,32 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wickerTitheman.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -1871,6 +4215,32 @@
       }
     },
     {
+      "id": "wickerTitheman.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "wickerTitheman.level.riderTithe",
       "name": "Titheman's Cruel Tithe",
       "source": "unique",
@@ -1890,6 +4260,27 @@
         "weight": 45,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "wickerTitheman.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "siltCrownNewt": [
@@ -1903,6 +4294,27 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "siltCrownNewt.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -1928,6 +4340,27 @@
       }
     },
     {
+      "id": "siltCrownNewt.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "siltCrownNewt.level.heavyMireSpit",
       "name": "Newt's Crushing Mire Spit",
       "source": "unique",
@@ -1937,6 +4370,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "siltCrownNewt.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1964,6 +4418,32 @@
       }
     },
     {
+      "id": "wickerHind.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "wickerHind.level.heavyAntlerRake",
       "name": "Hind's Crushing Antler Rake",
       "source": "unique",
@@ -1973,6 +4453,53 @@
         "damage": 3,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wickerHind.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "wickerHind.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -1988,6 +4515,27 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "blackrushStork.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2013,6 +4561,27 @@
       }
     },
     {
+      "id": "blackrushStork.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "blackrushStork.level.heavyBeakJab",
       "name": "Stork's Crushing Beak Jab",
       "source": "unique",
@@ -2022,6 +4591,19 @@
         "damage": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "blackrushStork.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2035,6 +4617,27 @@
       "move": {
         "intent": "block",
         "block": 11,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "pearlbackSnail.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2062,6 +4665,27 @@
       }
     },
     {
+      "id": "pearlbackSnail.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "pearlbackSnail.level.heavyShellSlam",
       "name": "Snail's Crushing Shell Slam",
       "source": "unique",
@@ -2069,6 +4693,27 @@
       "move": {
         "intent": "attack",
         "damage": 3,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "pearlbackSnail.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2090,6 +4735,27 @@
       }
     },
     {
+      "id": "alderMaskHarvester.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "alderMaskHarvester.level.heavyHarvestArc",
       "name": "Harvester's Crushing Harvest Arc",
       "source": "unique",
@@ -2097,6 +4763,27 @@
       "move": {
         "intent": "attack",
         "damage": 5,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "alderMaskHarvester.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2120,6 +4807,27 @@
         ],
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "alderMaskHarvester.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2152,6 +4860,27 @@
       }
     },
     {
+      "id": "woundwoodTusker.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "woundwoodTusker.level.guardBarkHide",
       "name": "Tusker's Stout Bark Hide",
       "source": "unique",
@@ -2159,6 +4888,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "woundwoodTusker.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2182,6 +4932,27 @@
         ],
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "woundwoodTusker.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2214,6 +4985,27 @@
       }
     },
     {
+      "id": "mireProcessional.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "mireProcessional.level.guardWakeVeil",
       "name": "Processional's Stout Wake Veil",
       "source": "unique",
@@ -2223,6 +5015,27 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "mireProcessional.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2238,6 +5051,27 @@
         "weight": 25,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "mireProcessional.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "quarryRam": [
@@ -2249,6 +5083,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "quarryRam.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2276,6 +5131,27 @@
       }
     },
     {
+      "id": "quarryRam.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "quarryRam.level.heavyHeadbutt",
       "name": "Ram's Crushing Headbutt",
       "source": "unique",
@@ -2285,6 +5161,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "quarryRam.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2298,6 +5195,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "tollgateHookman.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2325,6 +5243,27 @@
       }
     },
     {
+      "id": "tollgateHookman.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "tollgateHookman.level.heavyTollJab",
       "name": "Hookman's Crushing Toll Jab",
       "source": "unique",
@@ -2334,6 +5273,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "tollgateHookman.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2366,6 +5326,32 @@
       }
     },
     {
+      "id": "waxsealBailiff.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "waxsealBailiff.level.guardLedgerGuard",
       "name": "Bailiff's Stout Ledger Guard",
       "source": "unique",
@@ -2379,6 +5365,32 @@
       }
     },
     {
+      "id": "waxsealBailiff.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "waxsealBailiff.level.riderSealPress",
       "name": "Bailiff's Cruel Seal Press",
       "source": "unique",
@@ -2386,6 +5398,27 @@
       "move": {
         "intent": "attack",
         "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "waxsealBailiff.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
         "effects": [
           {
             "op": "applyStatus",
@@ -2423,6 +5456,27 @@
       }
     },
     {
+      "id": "carrionHeadsman.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "carrionHeadsman.level.guardHoodGuard",
       "name": "Headsman's Stout Hood Guard",
       "source": "unique",
@@ -2432,6 +5486,27 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "carrionHeadsman.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2447,6 +5522,27 @@
         "weight": 40,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "carrionHeadsman.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "knellcapSentinel": [
@@ -2460,6 +5556,27 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "knellcapSentinel.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2485,6 +5602,27 @@
       }
     },
     {
+      "id": "knellcapSentinel.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "knellcapSentinel.level.heavyKnellStrike",
       "name": "Sentinel's Crushing Knell Strike",
       "source": "unique",
@@ -2494,6 +5632,27 @@
         "damage": 1,
         "sp": 2,
         "weight": 35,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "knellcapSentinel.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2509,6 +5668,27 @@
         "block": 11,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "pallidOathCamel.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2534,6 +5714,27 @@
       }
     },
     {
+      "id": "pallidOathCamel.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "pallidOathCamel.level.heavyOathKick",
       "name": "Camel's Crushing Oath Kick",
       "source": "unique",
@@ -2543,6 +5744,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 40,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "pallidOathCamel.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2575,6 +5797,33 @@
       }
     },
     {
+      "id": "inkveilNautilus.level.judgment",
+      "name": "Judgment",
+      "source": "shared",
+      "from": "core.judgment",
+      "move": {
+        "intent": "attack",
+        "damage": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "inkveilNautilus.level.guardShellGuard",
       "name": "Nautilus's Stout Shell Guard",
       "source": "unique",
@@ -2584,6 +5833,32 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "inkveilNautilus.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2607,6 +5882,32 @@
         "weight": 40,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "inkveilNautilus.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "mirrorFanAbbess": [
@@ -2624,6 +5925,27 @@
       }
     },
     {
+      "id": "mirrorFanAbbess.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "mirrorFanAbbess.level.guardWardingFan",
       "name": "Abbess's Stout Warding Fan",
       "source": "unique",
@@ -2633,6 +5955,27 @@
         "block": 8,
         "sp": 2,
         "weight": 15,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "mirrorFanAbbess.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2654,6 +5997,19 @@
         ],
         "sp": 2,
         "weight": 35,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "mirrorFanAbbess.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2686,6 +6042,27 @@
       }
     },
     {
+      "id": "saltChoirWalrus.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "saltChoirWalrus.level.guardFrozenBulwark",
       "name": "Walrus's Stout Frozen Bulwark",
       "source": "unique",
@@ -2695,6 +6072,27 @@
         "block": 11,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "saltChoirWalrus.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2718,6 +6116,27 @@
         "weight": 25,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "saltChoirWalrus.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "rimewheelPenitent": [
@@ -2729,6 +6148,27 @@
       "move": {
         "intent": "attack",
         "damage": 9,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "rimewheelPenitent.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2755,6 +6195,27 @@
       }
     },
     {
+      "id": "rimewheelPenitent.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "rimewheelPenitent.level.guardFrostGuard",
       "name": "Penitent's Stout Frost Guard",
       "source": "unique",
@@ -2764,6 +6225,19 @@
         "block": 8,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "rimewheelPenitent.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2796,6 +6270,27 @@
       }
     },
     {
+      "id": "veiledJusticiar.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "veiledJusticiar.level.heavyRighteousLight",
       "name": "Justiciar's Crushing Righteous Light",
       "source": "unique",
@@ -2809,6 +6304,27 @@
       }
     },
     {
+      "id": "veiledJusticiar.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "veiledJusticiar.level.guardVeilGuard",
       "name": "Justiciar's Stout Veil Guard",
       "source": "unique",
@@ -2816,6 +6332,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "veiledJusticiar.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2850,6 +6387,27 @@
       }
     },
     {
+      "id": "sixleggedHearse.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "sixleggedHearse.level.guardCoffinShield",
       "name": "Hearse's Stout Coffin Shield",
       "source": "unique",
@@ -2857,6 +6415,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "sixleggedHearse.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -2882,6 +6461,27 @@
         "weight": 20,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "sixleggedHearse.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "kilnshellTortoise": [
@@ -2895,6 +6495,27 @@
         "block": 11,
         "sp": 2,
         "weight": 20,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "kilnshellTortoise.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -2920,6 +6541,27 @@
       }
     },
     {
+      "id": "kilnshellTortoise.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "kilnshellTortoise.level.heavyKilnBreath",
       "name": "Tortoise's Crushing Kiln Breath",
       "source": "unique",
@@ -2929,6 +6571,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "kilnshellTortoise.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -2955,6 +6618,32 @@
       }
     },
     {
+      "id": "slagtongImp.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "slagtongImp.level.riderTongueBrand",
       "name": "Imp's Cruel Tongue Brand",
       "source": "unique",
@@ -2976,6 +6665,32 @@
       }
     },
     {
+      "id": "slagtongImp.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "slagtongImp.level.heavySlagSpit",
       "name": "Imp's Crushing Slag Spit",
       "source": "unique",
@@ -2985,6 +6700,27 @@
         "damage": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "slagtongImp.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -3012,6 +6748,27 @@
       }
     },
     {
+      "id": "sootwingBat.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "sootwingBat.level.heavySootFlurry",
       "name": "Bat's Crushing Soot Flurry",
       "source": "unique",
@@ -3022,6 +6779,40 @@
         "hits": 3,
         "sp": 2,
         "weight": 45,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "sootwingBat.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "sootwingBat.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -3035,6 +6826,33 @@
       "move": {
         "intent": "attack",
         "damage": 5,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "brassThroatIbex.level.judgment",
+      "name": "Judgment",
+      "source": "shared",
+      "from": "core.judgment",
+      "move": {
+        "intent": "attack",
+        "damage": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -3060,6 +6878,58 @@
         "weight": 30,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "brassThroatIbex.level.censure",
+      "name": "Censure",
+      "source": "shared",
+      "from": "core.censure",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "brassThroatIbex.level.wearyingTouch",
+      "name": "Wearying Touch",
+      "source": "shared",
+      "from": "core.wearyingTouch",
+      "move": {
+        "intent": "debuff",
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "frail",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "kilnbackTerrapin": [
@@ -3077,6 +6947,27 @@
       }
     },
     {
+      "id": "kilnbackTerrapin.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "kilnbackTerrapin.level.heavySiegeLob",
       "name": "Terrapin's Crushing Siege Lob",
       "source": "unique",
@@ -3084,6 +6975,27 @@
       "move": {
         "intent": "attack",
         "damage": 9,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "kilnbackTerrapin.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -3109,6 +7021,27 @@
         "weight": 30,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "kilnbackTerrapin.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "slagwingHeron": [
@@ -3126,6 +7059,27 @@
       }
     },
     {
+      "id": "slagwingHeron.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "slagwingHeron.level.heavyEmberDive",
       "name": "Heron's Crushing Ember Dive",
       "source": "unique",
@@ -3135,6 +7089,27 @@
         "damage": 5,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "slagwingHeron.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     },
@@ -3158,6 +7133,19 @@
         "weight": 40,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "slagwingHeron.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "ashSilkWeaver": [
@@ -3175,6 +7163,27 @@
             "status": "frost",
             "stacks": 3
           },
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "ashSilkWeaver.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
           {
             "op": "applyStatus",
             "target": "player",
@@ -3209,6 +7218,27 @@
       }
     },
     {
+      "id": "ashSilkWeaver.level.rimeVeil",
+      "name": "Rime Veil",
+      "source": "shared",
+      "from": "core.rimeVeil",
+      "move": {
+        "intent": "block",
+        "block": 4,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 1
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "ashSilkWeaver.level.heavyVenomFang",
       "name": "Weaver's Crushing Venom Fang",
       "source": "unique",
@@ -3218,6 +7248,19 @@
         "damage": 3,
         "sp": 2,
         "weight": 35,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "ashSilkWeaver.level.custom.card_mx3sm2uc",
+      "name": "Guard",
+      "source": "shared",
+      "from": "custom.card_mx3sm2uc",
+      "move": {
+        "intent": "block",
+        "block": 6,
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
@@ -3231,6 +7274,27 @@
       "move": {
         "intent": "block",
         "block": 11,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "ferrumVotary.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -3257,6 +7321,27 @@
       }
     },
     {
+      "id": "ferrumVotary.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "ferrumVotary.level.riderVoltaicPrayer",
       "name": "Votary's Cruel Voltaic Prayer",
       "source": "unique",
@@ -3276,6 +7361,27 @@
         "weight": 30,
         "maxConsecutive": 1
       }
+    },
+    {
+      "id": "ferrumVotary.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
     }
   ],
   "crucibleNewt": [
@@ -3287,6 +7393,27 @@
       "move": {
         "intent": "block",
         "block": 8,
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "crucibleNewt.level.venomedEdge",
+      "name": "Venomed Edge",
+      "source": "shared",
+      "from": "core.venomedEdge",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 4
+          }
+        ],
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -3314,6 +7441,27 @@
       }
     },
     {
+      "id": "crucibleNewt.level.smokeVeil",
+      "name": "Smoke Veil",
+      "source": "shared",
+      "from": "core.smokeVeil",
+      "move": {
+        "intent": "block",
+        "block": 5,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "weak",
+            "stacks": 2
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
+        "maxConsecutive": 1
+      }
+    },
+    {
       "id": "crucibleNewt.level.heavyCrucibleTail",
       "name": "Newt's Crushing Crucible Tail",
       "source": "unique",
@@ -3323,6 +7471,27 @@
         "damage": 5,
         "sp": 2,
         "weight": 30,
+        "maxConsecutive": 1
+      }
+    },
+    {
+      "id": "crucibleNewt.level.gash",
+      "name": "Gash",
+      "source": "shared",
+      "from": "core.gash",
+      "move": {
+        "intent": "attack",
+        "damage": 1,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "player",
+            "status": "bleed",
+            "stacks": 3
+          }
+        ],
+        "sp": 2,
+        "weight": 25,
         "maxConsecutive": 1
       }
     }
