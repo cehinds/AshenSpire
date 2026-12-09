@@ -14,6 +14,11 @@ import { StudioText } from '../studioText.js';
 import { FillSelect } from './kit/optionList.js';
 import { UpgradeOf } from './upgradeBlock.js';
 import { BindControls } from './kit/controlBinder.js';
+import {
+    DomAttr,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 // Upgrade section swaps these in so Auto text stays in sync.
 let writeUpgradeNumber = (
@@ -64,9 +69,9 @@ function createElementOf(tagName, className)
 
 function setAttributes(element, values)
 {
-    for (const [attributeKey, value] of Object.entries(values))
+    for (const [attributeName, value] of Object.entries(values))
     {
-        element.setAttribute(upgradeTable.attributes[attributeKey], String(value));
+        element.setAttribute(attributeName, String(value));
     }
 }
 
@@ -79,7 +84,7 @@ function effectName(effect)
 
 function upgradeLabel(effect)
 {
-    const label = createElementOf(upgradeTable.tags.label, upgradeTable.classes.label);
+    const label = createElementOf(DomTag.Span, upgradeTable.classes.label);
     const name = createElementOf(upgradeTable.tags.name);
     name.textContent = effectName(effect);
     label.append(StudioText(upgradeTable.text.label), name);
@@ -92,13 +97,13 @@ function upgradeInput(
     field,
 )
 {
-    const input = createElementOf(upgradeTable.tags.input);
+    const input = createElementOf(DomTag.Input);
     setAttributes(input, {
-        type: upgradeTable.inputType,
-        min: upgradeTable.valueMin,
-        max: upgradeTable.valueMax,
-        value: effect[field],
-        title: StudioText(upgradeTable.text.valueTip),
+        [DomAttr.type]: InputType.number,
+        [DomAttr.min]: upgradeTable.valueMin,
+        [DomAttr.max]: upgradeTable.valueMax,
+        [DomAttr.value]: effect[field],
+        [DomAttr.title]: StudioText(upgradeTable.text.valueTip),
     });
     input.dataset[upgradeTable.dataset.index] = String(index);
     input.dataset[upgradeTable.dataset.field] = field;
@@ -107,23 +112,23 @@ function upgradeInput(
 
 function removeButton(index)
 {
-    const button = createElementOf(upgradeTable.tags.remove, upgradeTable.classes.remove);
-    button.setAttribute(upgradeTable.attributes.buttonType, upgradeTable.buttonType);
+    const button = createElementOf(DomTag.Button, upgradeTable.classes.remove);
+    button.setAttribute(DomAttr.type, InputType.button);
     button.dataset[upgradeTable.dataset.remove] = String(index);
     button.textContent = upgradeTable.removeGlyph;
     button.title = StudioText(upgradeTable.text.remove);
-    button.setAttribute(upgradeTable.attributes.label, StudioText(upgradeTable.text.remove));
+    button.setAttribute(DomAttr.ariaLabel, StudioText(upgradeTable.text.remove));
     return button;
 }
 
 function upgradeTargetSelect(effect, index)
 {
     const select = createElementOf(
-        upgradeTable.tags.select,
+        DomTag.Select,
         upgradeTable.classes.targetSelect,
     );
     select.title = StudioText(upgradeTable.text.targetTip);
-    select.setAttribute(upgradeTable.attributes.label, select.title);
+    select.setAttribute(DomAttr.ariaLabel, select.title);
     select.dataset[upgradeTable.dataset.target] = String(index);
     const current = effect.target || TARGET_OPTIONS[0];
     const choices = TARGET_OPTIONS.includes(current)
@@ -149,9 +154,9 @@ function upgradeValueRow(
     field,
 )
 {
-    const row = createElementOf(upgradeTable.tags.row, upgradeTable.classes.row);
+    const row = createElementOf(DomTag.Div, upgradeTable.classes.row);
     const controls = createElementOf(
-        upgradeTable.tags.controls,
+        DomTag.Div,
         upgradeTable.classes.controls,
     );
     if (!IsTargetlessOp(effect.op))

@@ -1023,12 +1023,9 @@
     "projectLabelId": "studio-project-name"
   },
   "nestedMenu": {
-    "$note": "The markup of a menu entry of kind menu: its heading button's popup, expanded and controls attributes, and the panel's class and role.",
-    "popupAttribute": "aria-haspopup",
+    "$note": "The markup of a menu entry of kind menu: its heading button's popup and expanded values, and the panel's class and role.",
     "popupValue": "menu",
-    "expandedAttribute": "aria-expanded",
     "expandedValue": "false",
-    "controlsAttribute": "aria-controls",
     "panelClass": "studio-menu-panel",
     "panelRole": "menu"
   },

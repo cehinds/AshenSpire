@@ -29,11 +29,6 @@
   "customLayerOverlayClass": "studio-custom-layer-overlay",
   "mutedClass": "studio-muted",
   "faceErrorStyle": "padding:10px;text-align:center;",
-  "tags": {
-    "inline": "span",
-    "block": "div",
-    "image": "img"
-  },
   "layerStyle": {
     "$note": "The fixed parts of an art layer image's style; position, size and blend come from the layer.",
     "position": "absolute",

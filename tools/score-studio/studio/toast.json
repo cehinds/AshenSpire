@@ -53,12 +53,6 @@
   "pixelUnit": "px",
   "containerRole": "status",
   "liveRegion": "polite",
-  "tags": {
-    "container": "div",
-    "item": "div",
-    "message": "span",
-    "button": "button"
-  },
   "classes": {
     "item": "studio-toast-item",
     "message": "studio-toast-message",
@@ -66,7 +60,6 @@
     "copy": "s-btn s-btn-sm studio-toast-copy",
     "close": "studio-toast-close"
   },
-  "buttonType": "button",
   "closeGlyph": "×",
   "closeLabelKey": "dialogs.toast.dismiss",
   "copyLabelKey": "dialogs.toast.copy",
@@ -75,12 +68,10 @@
     "pointerEnter": "pointerenter",
     "pointerLeave": "pointerleave",
     "focusIn": "focusin",
-    "focusOut": "focusout",
-    "resize": "resize"
+    "focusOut": "focusout"
   },
   "attributes": {
     "role": "role",
-    "ariaLive": "aria-live",
-    "ariaLabel": "aria-label"
+    "ariaLive": "aria-live"
   }
 }

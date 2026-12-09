@@ -15,13 +15,15 @@ import {
     OpenDeployPopover,
 } from './deployPopover.js';
 import { Render } from '../dialogKit.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 
 const {
-    attributes: Attribute,
     classes: Classes,
-    events: Events,
-    tags: Tags,
-    types: Types,
     values: Values,
 } = paneConfig;
 const HeadWords = Words.pane.head;
@@ -49,30 +51,30 @@ export class DeployHead
     {
         this.#handlers = handlers;
         this.main = Render({
-            tag: Tags.button,
-            type: Types.button,
+            tag: DomTag.Button,
+            type: InputType.button,
             className: Classes.primary,
             title: DeployText(HeadWords.deployTip),
         });
-        this.main.addEventListener(Events.click, () => handlers.onDeploy());
+        this.main.addEventListener(DomEvent.Click, () => handlers.onDeploy());
         this.caret = Render({
-            tag: Tags.button,
-            type: Types.button,
+            tag: DomTag.Button,
+            type: InputType.button,
             className: Classes.primary,
             textContent: DeployText(HeadWords.caret),
         });
-        this.caret.setAttribute(Attribute.ariaLabel, DeployText(HeadWords.caretLabel));
-        this.caret.setAttribute(Attribute.ariaHasPopup, Values.popupMenu);
-        this.caret.addEventListener(Events.click, () => this.#openMenu());
+        this.caret.setAttribute(DomAttr.ariaLabel, DeployText(HeadWords.caretLabel));
+        this.caret.setAttribute(DomAttr.ariaHasPopup, Values.popupMenu);
+        this.caret.addEventListener(DomEvent.Click, () => this.#openMenu());
         this.root = Render(
             {
-                tag: Tags.block,
+                tag: DomTag.Div,
                 className: Classes.head,
             },
             [
                 Render(
                     {
-                        tag: Tags.block,
+                        tag: DomTag.Div,
                         className: Classes.split,
                     },
                     [
