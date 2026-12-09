@@ -4549,8 +4549,8 @@
       }
     },
     "tests/card-text-links.test.mjs": {
-      "category": "content",
-      "$note": "Card text links: terms link to Wording rows, and an edit through the link changes one cell.",
+      "category": "cards",
+      "$note": "Card text links: which terms of a card's text link to a Wording row, and that editing a linked",
       "on": true,
       "tests": {
         "terms cut a text into linked and plain segments as the fixture says": true,
@@ -19513,6 +19513,12 @@
         "ComputeDeckStats counts copies, unique cards, avg CP, cost curve, types, and rarities": true
       }
     },
+    "tests/score-studio-auto-field.test.mjs": {
+      "category": "tooling",
+      "$note": "Auto name history and candidate builder for the Master tags dialog.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-backdrop-studio.test.mjs": {
       "category": "tooling",
       "$note": "Unit tests for Phase 2: combatBackdropOverrides runtime model (Unity viewport crop/zoom,",
@@ -19693,6 +19699,12 @@
         "a request made while drawing is ignored, so a render cannot loop": true,
         "a request after a draw draws again": true
       }
+    },
+    "tests/score-studio-column-grid.test.mjs": {
+      "category": "tooling",
+      "$note": "The column grid's rules: filters, sort, distinct values, widths and the saved layout.",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-content-ids.test.mjs": {
       "category": "tooling",
@@ -20979,6 +20991,12 @@
         "async tuner receives a cancellation predicate and stale aborts stop quietly without adding history": true
       }
     },
+    "tests/score-studio-rule-links.test.mjs": {
+      "category": "tooling",
+      "$note": "A rules-driven picker finds the Game rules section and entry that define its option.",
+      "on": true,
+      "tests": {}
+    },
     "tests/score-studio-save-controller.test.mjs": {
       "category": "tooling",
       "$note": "the register hook, load on start, Draft and Saved after Save, Undo and Redo,",
@@ -21771,25 +21789,6 @@
         "outside the Code view Ctrl+S is only Save": true
       }
     },
-    "tests/score-studio-rule-links.test.mjs": {
-      "category": "tooling",
-      "$note": "A rules-driven picker finds the Game rules section and entry that define its option.",
-      "on": true,
-      "tests": {
-        "a card type opens its own entry": true,
-        "a rarity opens its own entry": true,
-        "the default target opens its targeting tag": true,
-        "an area target opens the dotted targeting tag": true,
-        "the legacy targets list resolves the same way": true,
-        "an unknown target opens the section only": true,
-        "schools have no entry of their own": true,
-        "a status opens its own entry": true,
-        "an empty value opens the section only": true,
-        "a picker with no rule has no link": true,
-        "a target picker offers the Edit this rule row": true,
-        "a picker with no rule offers no row": true
-      }
-    },
     "tests/score-studio-workspace-kit.test.mjs": {
       "category": "tooling",
       "$note": "The workspace kit: the mockup's menus, pickers, toasts, dialogs, reorder and components,",
@@ -21805,7 +21804,6 @@
         "a popover can set its own edge margin": true,
         "a value picker marks the current value, filters as you type and offers a typed number": true,
         "a value picker makes a typed number active and refuses one out of range": true,
-        "a value picker pins an action row that survives filtering and runs once": true,
         "the filter popover narrows, counts its changes and clears back to the defaults": true,
         "toasts stack newest first under the topbar, keep four, and hide on a timer": true,
         "the Studio toast draws in the workspace stack while the workspace frame is on the page": true,
