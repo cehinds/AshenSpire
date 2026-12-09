@@ -36,7 +36,5 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Rule for new files: tools/ and tests/ files may hold 0 literals; values go in `tools/mg/mgConfig.json`
 - Comments: JSDoc on exported functions only, one short line per tag (owner, 2026-12-09)
 
-## MG-F0.4 baseline (parallel session, 2026-12-09)
-- Done: MG-F0.4.1 — `docs/architecture/BASELINE.md` (PR #3425)
-- Next: MG-F0.4.2 — fix or switch off (tests/registry.json, with reason) the 45 failing
-  discovered files and 2 selftests listed in BASELINE.md; keep `npm test` green
+## MG-F0.4 (parallel session)
+- Done: F0.4.1 BASELINE.md (#3425), F0.4.3 parity (#3428). Doing: F0.4.2. Next: F0.4.4 saves
