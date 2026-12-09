@@ -7,6 +7,7 @@ import { DomTag, DomEvent, DomAttr } from '../studio/kit/dom.js';
 const OPTION_ROLE = 'option';
 const FOCUSABLE = '0';
 const FLAGGED_GROUP = Symbol('flagged');
+const REVEAL_SCROLL = Object.freeze({ block: 'nearest' });
 const SELECT_KEYS = [
     'Enter',
     ' ',
@@ -60,6 +61,8 @@ export class WordingList
         this.onSelect = onSelect;
         this.openGroups = new Set();
         this.query = '';
+        this.revealId = null;
+        this.revealRow = null;
     }
 
     get filterText()
@@ -93,6 +96,16 @@ export class WordingList
         );
         this.host.replaceChildren(list);
         this.host.scrollTop = scrollTop;
+        this.ScrollToRevealed();
+    }
+
+    // A row opened by Reveal is scrolled into sight once, after the render that draws it.
+    ScrollToRevealed()
+    {
+        const row = this.revealRow;
+        this.revealId = null;
+        this.revealRow = null;
+        row?.scrollIntoView?.(REVEAL_SCROLL);
     }
 
     Filter(text)
@@ -105,6 +118,7 @@ export class WordingList
     Reveal(table, id)
     {
         this.openGroups.add(table.Group(id));
+        this.revealId = id;
     }
 
     IsOpen(group)
@@ -207,6 +221,10 @@ export class WordingList
         row.classList.toggle(this.entryClasses.selected, id === selectedId);
         row.classList.toggle(this.classes.flagged, flagged.has(id));
         row.classList.toggle(this.classes.edited, edited.has(id));
+        if (id === this.revealId && group !== FLAGGED_GROUP)
+        {
+            this.revealRow = row;
+        }
         return selectable(row, () => this.onSelect(id));
     }
 }
