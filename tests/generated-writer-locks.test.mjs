@@ -22,6 +22,7 @@ const SANDBOX_PATHS = [
   'tools/catalog-json.mjs',
   'tools/lib',
   'tools/dirorder.mjs',
+  'tools/rule-vocab.config.json',
 ];
 for (const name of SANDBOX_PATHS) {
   const out = join(fixture, name); mkdirSync(dirname(out), { recursive: true });
