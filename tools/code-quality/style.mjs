@@ -2,6 +2,8 @@
 // style-rules.json; the caller decides which files are read.
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { API_CHECKS } from './style-api.mjs';
+import { IsExported, WithoutParentheses } from './style-ast.mjs';
 
 const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 const SINGLE_LETTER_LENGTH = 1;
@@ -76,16 +78,6 @@ function report(
 function addBreakBefore(context, position)
 {
     context.breaks.add(position);
-}
-
-function withoutParentheses(node)
-{
-    let current = node;
-    while (ts.isParenthesizedExpression(current))
-    {
-        current = current.expression;
-    }
-    return current;
 }
 
 function outerParent(node)
@@ -199,7 +191,7 @@ function checkNestedTernary(context, node)
     {
         return;
     }
-    const inCondition = withoutParentheses(parent.condition) === node;
+    const inCondition = WithoutParentheses(parent.condition) === node;
     const onOneLine = startLine(context, node) === endLine(context, node);
     const indented =
         columnOf(context, node.questionToken) > columnOf(context, parent.questionToken);
@@ -250,17 +242,9 @@ function checkSingleLetterName(context, node)
     }
 }
 
-function isExported(node)
-{
-    const modifiers = ts.canHaveModifiers(node)
-        ? ts.getModifiers(node)
-        : undefined;
-    return (modifiers ?? []).some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword);
-}
-
 function exportedCallableNames(node)
 {
-    if (!isExported(node))
+    if (!IsExported(node))
     {
         return [];
     }
@@ -274,7 +258,7 @@ function exportedCallableNames(node)
     }
     return node.declarationList.declarations
         .filter(declaration => ts.isIdentifier(declaration.name) && declaration.initializer)
-        .filter(declaration => ts.isFunctionLike(withoutParentheses(declaration.initializer)))
+        .filter(declaration => ts.isFunctionLike(WithoutParentheses(declaration.initializer)))
         .map(declaration => declaration.name);
 }
 
@@ -373,14 +357,21 @@ const NODE_CHECKS = [
     ['exportCase', checkExportCase],
     ['verticalList', checkVerticalList],
     ['nestedObject', checkNestedObject],
+    ...Object.entries(API_CHECKS),
 ];
 
+// Maps each enabled check to the first rule name it serves, so a shared check runs once.
 function enabledChecks(rules)
 {
-    const checks = NODE_CHECKS
-        .filter(([ruleName]) => rules[ruleName].enabled)
-        .map(([, check]) => check);
-    return [...new Set(checks)];
+    const checks = new Map();
+    for (const [ruleName, check] of NODE_CHECKS)
+    {
+        if (rules[ruleName].enabled && !checks.has(check))
+        {
+            checks.set(check, ruleName);
+        }
+    }
+    return checks;
 }
 
 function visit(
@@ -389,9 +380,13 @@ function visit(
     depth,
 )
 {
-    for (const check of context.checks)
+    for (const [check, ruleName] of context.checks)
     {
-        check(context, node);
+        check(
+            context,
+            node,
+            ruleName,
+        );
     }
     const childDepth = nextDepth(
         context,
@@ -404,6 +399,41 @@ function visit(
             child,
             childDepth,
         ));
+}
+
+function reportAt(
+    context,
+    node,
+    ruleName,
+    message,
+)
+{
+    report(
+        context,
+        startLine(context, node),
+        ruleName,
+        message,
+    );
+}
+
+function createContext(
+    path,
+    rules,
+    source,
+    exemptExports,
+)
+{
+    const context = {
+        path,
+        rules,
+        source,
+        problems: [],
+        checks: enabledChecks(rules),
+        exemptExports: new Set(exemptExports),
+        breaks: new Set(),
+    };
+    context.reportAt = reportAt.bind(undefined, context);
+    return context;
 }
 
 function auditSource(
@@ -420,15 +450,12 @@ function auditSource(
         true,
         scriptKind(path),
     );
-    const context = {
+    const context = createContext(
         path,
         rules,
         source,
-        problems: [],
-        checks: enabledChecks(rules),
-        exemptExports: new Set(exemptExports),
-        breaks: new Set(),
-    };
+        exemptExports,
+    );
     if (rules.lineLength.enabled)
     {
         checkLineLength(context, text);
@@ -441,6 +468,14 @@ function auditSource(
     return context;
 }
 
+/**
+ * Lists the style problems in one source file.
+ * @param {string} path The file's repo-relative path.
+ * @param {string} text The file's source text.
+ * @param {object} rules The rule limits, style-rules.json by default.
+ * @param {string[]} exemptExports Export names exempt from the export case rule.
+ * @returns {string[]} One line per problem, sorted by line.
+ */
 export function AuditStyle(
     path,
     text,
@@ -459,7 +494,13 @@ export function AuditStyle(
         .map(problem => problem.text);
 }
 
-// Positions where one inserted line break lets the formatter finish a vertical split.
+/**
+ * Lists where one inserted line break lets the formatter finish a vertical split.
+ * @param {string} path The file's repo-relative path.
+ * @param {string} text The file's source text.
+ * @param {object} rules The rule limits, style-rules.json by default.
+ * @returns {number[]} Break positions, last first.
+ */
 export function StyleBreakPositions(
     path,
     text,
