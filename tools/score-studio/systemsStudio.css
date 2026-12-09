@@ -894,15 +894,80 @@ body.studio-body .sys-formula-count {
     font-weight: 400;
 }
 
+body.studio-body .sys-formula-host {
+    container-type: inline-size;
+}
+
 body.studio-body .sys-formula-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: var(--sys-formula-cols);
     align-items: center;
     gap: 2px 6px;
     min-height: var(--sys-formula-row-height);
     padding: 1px 2px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     font-size: 0.78rem;
+}
+
+body.studio-body .sys-formula-row > * {
+    grid-row: 1;
+    min-width: 0;
+}
+
+body.studio-body .sys-formula-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* One sticky header row labels the shared columns; each divider drags to size its column */
+body.studio-body .sys-formula-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--panel, var(--bg, #101319));
+    color: var(--muted, #9aa4b2);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+body.studio-body .sys-col-head {
+    position: relative;
+    display: block;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+body.studio-body .sys-col-resizer {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    z-index: 4;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+}
+
+body.studio-body .sys-col-resizer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 3px;
+    width: 1px;
+    height: 100%;
+    background: var(--line, #2a3140);
+    opacity: 0;
+}
+
+body.studio-body .sys-col-resizer:hover::after,
+body.studio-body .sys-col-resizer.is-dragging::after {
+    background: var(--accent, #6aa7ff);
+    opacity: 1;
+}
+
+body.studio-body .sys-col-resizer.is-dragging::after {
+    height: var(--sys-col-guide-height, 100%);
 }
 
 body.studio-body .sys-formula-label {
@@ -916,6 +981,10 @@ body.studio-body .sys-formula-label {
 body.studio-body .sys-formula-op,
 body.studio-body .sys-formula-unit {
     color: var(--muted, #9aa4b2);
+}
+
+body.studio-body .sys-formula-row select {
+    width: 100%;
 }
 
 body.studio-body .sys-formula-row input[type="number"],
@@ -988,13 +1057,12 @@ body.studio-body .sys-formula-tail {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-left: auto;
 }
 
 body.studio-body .sys-formula-range {
     position: absolute;
-    right: 100%;
-    margin-right: 6px;
+    left: 100%;
+    margin-left: 6px;
     white-space: nowrap;
     color: var(--muted, #9aa4b2);
     font-size: 0.7rem;
@@ -1015,7 +1083,6 @@ body.studio-body .sys-formula-group .sys-stat-cards {
 
 /* Formula text pill and its inline editor; the copy button shows on row hover only */
 body.studio-body .sys-formula-pill {
-    flex: 0 0 var(--sys-formula-pill-width);
     box-sizing: border-box;
     max-width: 100%;
     overflow: hidden;
@@ -1032,7 +1099,8 @@ body.studio-body .sys-formula-pill {
 
 body.studio-body .sys-formula-pill.is-editing {
     display: flex;
-    flex: 1 0 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
     align-items: center;
     gap: 8px;
     padding: 2px 0;
@@ -1107,8 +1175,11 @@ body.studio-body .sys-suggest-detail {
 
 /* Narrow panes: the chips already show the formula, so its text folds into an fx button */
 @container (max-width: 560px) {
+    body.studio-body .sys-formula-row {
+        grid-template-columns: var(--sys-formula-cols-narrow);
+    }
+
     body.studio-body .sys-formula-pill:not(.is-editing) {
-        flex: 0 0 auto;
         padding: 0 6px;
         font-size: 0;
     }

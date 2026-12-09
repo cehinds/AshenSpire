@@ -14,6 +14,20 @@ import {
     SuggestFormulaTokens,
     UnusedTermKeys,
 } from './attributeFormulaRows.js';
+import {
+    BindColumnResizers,
+    ColumnTemplate,
+    EmptyColumnPrefs,
+    VisibleColumns,
+    WithColumnToggled,
+    WithColumnWidth,
+} from './kit/components/columnResizer.js';
+import resizerConfig from './kit/components/columnResizer.json' with { type: 'json' };
+import {
+    ReadStoredJson,
+    WriteStoredJson,
+} from './studioEnv.js';
+import { StorageKey } from './kit/storage.js';
 import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
@@ -49,6 +63,7 @@ const {
     pickerKinds: PICKER_KINDS,
     textNames: TEXT_NAMES,
 } = VIEW;
+const RESIZER = resizerConfig;
 const BOUNDS = ATTRIBUTE_DEFAULTS.inputBounds;
 const KEYS = ATTRIBUTE_DEFAULTS.derivedFieldKeys;
 const GOVERNS = ATTRIBUTE_DEFAULTS.governs;
@@ -57,6 +72,7 @@ const openState = new Map();
 let pendingFocus = null;
 let activePicker = null;
 let outsideBound = false;
+let columnPrefs = null;
 
 function viewText(name, tokens)
 {
@@ -248,13 +264,12 @@ function roundSelectHtml(statId, row)
     });
 }
 
-function tailHtml(statId, row, context)
+function actionsHtml(statId, row)
 {
     return SpanHtml({
         className: CLS.tail,
         content: [
             rangeNoteHtml(row),
-            roundSelectHtml(statId, row),
             ButtonHtml({
                 className: CLS.add,
                 variant: VIEW.buttonVariant,
@@ -293,22 +308,20 @@ function pillHtml(statId, row, context)
     });
 }
 
-function rowHtml(statId, context)
+function statCellHtml(statId, context)
 {
-    const row = context.rules[statId] || VIEW.newRow;
-    const terms = FormulaTerms({
-        row,
-        termKeys: context.termKeys,
+    return SpanHtml({
+        className: CLS.label,
+        title: context.labels[statId] || statId,
+        content: EscapeHtml(context.shortLabels[statId] || statId),
     });
-    return DivHtml({
-        className: CLS.row,
-        data: { [DATA.stat]: statId },
+}
+
+function baseCellHtml(statId, row)
+{
+    return SpanHtml({
+        className: CLS.cell,
         content: [
-            SpanHtml({
-                className: CLS.label,
-                title: context.labels[statId] || statId,
-                content: EscapeHtml(context.shortLabels[statId] || statId),
-            }),
             SpanHtml({
                 className: CLS.op,
                 content: EscapeHtml(viewText(TEXT_NAMES.equals)),
@@ -325,13 +338,63 @@ function rowHtml(statId, context)
                     [DATA.key]: KEYS.base,
                 },
             }),
-            SpanHtml({
-                className: CLS.terms,
-                content: terms.map(term => chipHtml(statId, term, context)),
-            }),
-            tailHtml(statId, row, context),
-            pillHtml(statId, row, context),
         ],
+    });
+}
+
+function termsCellHtml(statId, row, context)
+{
+    const terms = FormulaTerms({
+        row,
+        termKeys: context.termKeys,
+    });
+    return SpanHtml({
+        className: CLS.terms,
+        content: terms.map(term => chipHtml(statId, term, context)),
+    });
+}
+
+function rowHtml(statId, context)
+{
+    const row = context.rules[statId] || VIEW.newRow;
+    const cells = {
+        stat: () => statCellHtml(statId, context),
+        base: () => baseCellHtml(statId, row),
+        terms: () => termsCellHtml(statId, row, context),
+        round: () => roundSelectHtml(statId, row),
+        formula: () => pillHtml(statId, row, context),
+        actions: () => actionsHtml(statId, row),
+    };
+    return DivHtml({
+        className: CLS.row,
+        data: { [DATA.stat]: statId },
+        content: VisibleColumns({
+            columns: VIEW.columns,
+            prefs: columnPrefs,
+        }).map(column => cells[column.id]()),
+    });
+}
+
+function headHtml()
+{
+    const visible = VisibleColumns({
+        columns: VIEW.columns,
+        prefs: columnPrefs,
+    });
+    const cells = visible.map(column => SpanHtml({
+        className: [CLS.cell, RESIZER.classes.cell].join(VIEW.classJoin),
+        data: { [RESIZER.dataKeys.column]: column.id },
+        content: [
+            EscapeHtml(viewText(column.textName)),
+            SpanHtml({
+                className: RESIZER.classes.divider,
+                data: { [RESIZER.dataKeys.divider]: column.id },
+            }),
+        ],
+    }));
+    return DivHtml({
+        className: [CLS.row, CLS.head].join(VIEW.classJoin),
+        content: [...cells, SpanHtml({ className: CLS.spacer })],
     });
 }
 
@@ -707,6 +770,47 @@ function copiedRows(sourceId, targetIds, context)
     ]));
 }
 
+function loadColumnPrefs()
+{
+    const stored = ReadStoredJson(StorageKey(VIEW.storageKey), EmptyColumnPrefs());
+    columnPrefs = {
+        ...EmptyColumnPrefs(),
+        ...stored,
+    };
+}
+
+function saveColumnPrefs()
+{
+    WriteStoredJson(StorageKey(VIEW.storageKey), columnPrefs);
+}
+
+function applyColumnTemplate(host)
+{
+    [false, true].forEach(narrow =>
+    {
+        const cssVar = narrow
+            ? VIEW.cssVars.columnsNarrow
+            : VIEW.cssVars.columns;
+        host.style.setProperty(cssVar, ColumnTemplate({
+            columns: VIEW.columns,
+            prefs: columnPrefs,
+            narrow,
+            spacerTrack: VIEW.spacerTrack,
+        }));
+    });
+}
+
+function setColumnWidth(host, column, width)
+{
+    columnPrefs = WithColumnWidth({
+        prefs: columnPrefs,
+        column,
+        width,
+    });
+    saveColumnPrefs();
+    applyColumnTemplate(host);
+}
+
 function applyPendingFocus(host)
 {
     const wanted = pendingFocus;
@@ -761,13 +865,25 @@ export function RenderFormulaGroups({
         },
         copyFormula: (sourceId, targetIds) => onEdit(copiedRows(sourceId, targetIds, context)),
     };
-    host.innerHTML = GroupedHtml({
-        scope: VIEW.scopes.formula,
-        ruleIds,
-        bodyHtml: ids => DivHtml({
-            className: CLS.list,
-            content: ids.map(statId => rowHtml(statId, context)),
+    loadColumnPrefs();
+    host.classList.add(CLS.host);
+    applyColumnTemplate(host);
+    host.innerHTML = JoinHtml([
+        headHtml(),
+        GroupedHtml({
+            scope: VIEW.scopes.formula,
+            ruleIds,
+            bodyHtml: ids => DivHtml({
+                className: CLS.list,
+                content: ids.map(statId => rowHtml(statId, context)),
+            }),
         }),
+    ]);
+    BindColumnResizers({
+        header: host.querySelector(`.${CLS.head}`),
+        columns: VIEW.columns,
+        apply: (column, width) => setColumnWidth(host, column, width),
+        guideHeight: () => host.getBoundingClientRect().height,
     });
     BindGroupToggles(host);
     bindRowEvents(host, context);

@@ -162,7 +162,13 @@
         },
         "suggestAttributeTip": "{name}: current weight {weight}",
         "suggestLevelTip": "Per level: current weight {weight}",
-        "suggestRoundTip": "Round the result with {word}"
+        "suggestRoundTip": "Round the result with {word}",
+        "colStat": "Stat",
+        "colBase": "Base",
+        "colTerms": "Terms",
+        "colRound": "Round",
+        "colFormula": "Formula",
+        "colActions": ""
       }
     },
     "triggerEvents": {

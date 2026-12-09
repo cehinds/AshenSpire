@@ -332,7 +332,12 @@
         "formulaInput": "sys-formula-text",
         "error": "sys-formula-error",
         "copy": "sys-formula-copy",
-        "invalid": "is-invalid"
+        "invalid": "is-invalid",
+        "host": "sys-formula-host",
+        "head": "sys-formula-head",
+        "cell": "sys-formula-cell",
+        "spacer": "sys-formula-spacer",
+        "menuButton": "sys-formula-menu"
       },
       "dataKeys": {
         "stat": "stat",
@@ -386,7 +391,13 @@
         "errors": "errors",
         "suggestAttributeTip": "suggestAttributeTip",
         "suggestLevelTip": "suggestLevelTip",
-        "suggestRoundTip": "suggestRoundTip"
+        "suggestRoundTip": "suggestRoundTip",
+        "colStat": "colStat",
+        "colBase": "colBase",
+        "colTerms": "colTerms",
+        "colRound": "colRound",
+        "colFormula": "colFormula",
+        "colActions": "colActions"
       },
       "errorCodes": {
         "empty": "empty",
@@ -420,7 +431,68 @@
         "attribute": "attribute",
         "level": "level",
         "round": "round"
-      }
+      },
+      "columns": [
+        {
+          "id": "stat",
+          "textName": "colStat",
+          "defaultPx": 84,
+          "minPx": 48,
+          "maxPx": 180,
+          "hideable": false
+        },
+        {
+          "id": "base",
+          "textName": "colBase",
+          "defaultPx": 64,
+          "minPx": 40,
+          "maxPx": 120,
+          "hideable": true
+        },
+        {
+          "id": "terms",
+          "textName": "colTerms",
+          "defaultPx": 300,
+          "minPx": 100,
+          "maxPx": 900,
+          "hideable": true,
+          "track": "minmax(150px, 420px)",
+          "narrowTrack": "minmax(120px, 1fr)"
+        },
+        {
+          "id": "round",
+          "textName": "colRound",
+          "defaultPx": 72,
+          "minPx": 56,
+          "maxPx": 140,
+          "hideable": true
+        },
+        {
+          "id": "formula",
+          "textName": "colFormula",
+          "defaultPx": 190,
+          "minPx": 60,
+          "maxPx": 480,
+          "hideable": true,
+          "narrowTrack": "max-content"
+        },
+        {
+          "id": "actions",
+          "textName": "colActions",
+          "defaultPx": 64,
+          "minPx": 40,
+          "maxPx": 160,
+          "hideable": false
+        }
+      ],
+      "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both.",
+      "spacerTrack": "minmax(0, 1fr)",
+      "storageKey": "attributeFormulaColumns",
+      "cssVars": {
+        "columns": "--sys-formula-cols",
+        "columnsNarrow": "--sys-formula-cols-narrow"
+      },
+      "classJoin": " "
     },
     "calcControls": {
       "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row.",
