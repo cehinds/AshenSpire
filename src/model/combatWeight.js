@@ -1,4 +1,7 @@
 import { playerLoadReceipt } from './statProjection.js';
+import { AttributeHeir, RETIRED_STRENGTH } from './attributeCatalog.js';
+
+const DEFAULT_CAPACITY_SCORE = 10;
 
 // Shared by cost previews and action resolution. Keep this dependency below
 // the combat orchestrator so standalone module loading cannot capture an
@@ -16,7 +19,11 @@ export function playerWeightClass(combat) {
     });
   }
   return registries.framework.weightClass({
-    attributes: { constitution: 10, strength: 10, ...(combat.attributes || {}) },
+    attributes: {
+      constitution: DEFAULT_CAPACITY_SCORE,
+      [AttributeHeir(RETIRED_STRENGTH)]: DEFAULT_CAPACITY_SCORE,
+      ...(combat.attributes || {}),
+    },
     weights: { mainHandWeight: 0, offHandWeight: 0, armorWeight: 0, otherCountedWeight: 0 },
   });
 }

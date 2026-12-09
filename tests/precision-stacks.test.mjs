@@ -18,6 +18,7 @@ import { statusInstancePresentation } from '../src/ui/uiContent.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
 import { FeatureValue, TurnStartStackLosses } from '../src/model/features/featureValues.js';
+import { AttributeHeir, AttributeShortLabel, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { legacyRolls } from './legacyHitRules.mjs';
 import { legacyGearRegistries } from './helpers/legacy-gear.mjs';
@@ -31,6 +32,12 @@ archivedSettings.content.gear = savedGear.content.gear;
 delete archivedSettings.hash;
 archivedSettings.hash = gameDigest(archivedSettings);
 const preGearRegistries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, archivedSettings)), archivedSettings);
+const DEX = PrimaryChannelAttribute('dr', reg);
+const STR = PrimaryChannelAttribute('ar', reg);
+const MIND = AttributeHeir('wisdom', reg);
+const DEX_LABEL = AttributeShortLabel(DEX, reg);
+const STR_LABEL = AttributeShortLabel(STR, reg);
+const MIND_LABEL = AttributeShortLabel(MIND, reg);
 const carrier = { combatProfile: { camp: 'physical', maneuver: 'attack', range: 'melee' } };
 const unlocks = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 // Precision and Evasion only price the d20, so these fights carry the rules of one saved before the 2026-11-14 ruling (no hitRoll key).
@@ -69,8 +76,8 @@ test('accuracy constants live in mechanics.json; the loss lives in precision.jso
 
 test('Precision = 1 + statMix + stacks and Evasion = 8 + DEX + 2 per Evade stack', () => {
   const { combat, player, enemy } = live();
-  Object.assign(player, { attributes: { dexterity: 2, strength: 0, wisdom: 0, intelligence: 0 }, level: 1, statuses: {} });
-  Object.assign(enemy, { attributes: { dexterity: 3 }, statuses: {} });
+  Object.assign(player, { attributes: { [DEX]: 2 }, level: 1, statuses: {} });
+  Object.assign(enemy, { attributes: { [DEX]: 3 }, statuses: {} });
   assert.equal(precisionStatMix(combat, player), 2);
   for (const stacks of [0, 1, 4]) {
     player.statuses = stacks ? { precision: { stacks } } : {};
@@ -276,15 +283,15 @@ test('legacy (default contentBundle, no Core 2 profile) is unchanged: linear Pre
 
 test('the receipt itemises the stat mix one stat per line and the lines sum to the total', () => {
   const { combat, player, enemy } = live();
-  // STR 5 x0.1 = 0.5, INT 3 x0.2 = 0.6, WIS 2 x0.2 = 0.4, DEX 0 skipped, level 14: 15.5 floors to 15, so rounding is -0.5.
-  Object.assign(player, { attributes: { dexterity: 0, strength: 5, wisdom: 2, intelligence: 3 }, level: 14, statuses: {} });
-  Object.assign(enemy, { attributes: { dexterity: 3 }, statuses: {} });
+  // STR 5 x0.1 = 0.5, MIND 3 x(0.2 + 0.2) = 1.2, DEX 0 skipped, level 14: 15.7 floors to 15, so rounding is -0.7.
+  Object.assign(player, { attributes: { [DEX]: 0, [STR]: 5, [MIND]: 3 }, level: 14, statuses: {} });
+  Object.assign(enemy, { attributes: { [DEX]: 3 }, statuses: {} });
   const hit = attackHitPreview(combat, player, enemy, carrier);
   const by = Object.fromEntries(hit.precisionParts.map(p => [p.label, p]));
-  assert.equal(by.STR.value, 0.5); assert.equal(by.STR.note, '5 ×0.1');
-  assert.equal(by.INT.value, 0.6); assert.equal(by.WIS.value, 0.4); assert.equal(by.level.value, 14);
-  assert.ok(!('DEX' in by), 'a zero stat is skipped');
-  assert.equal(by.rounding.value, -0.5);
+  assert.equal(by[STR_LABEL].value, 0.5); assert.equal(by[STR_LABEL].note, '5 ×0.1');
+  assert.equal(by[MIND_LABEL].value, 1.2); assert.equal(by.level.value, 14);
+  assert.ok(!(DEX_LABEL in by), 'a zero stat is skipped');
+  assert.equal(by.rounding.value, -0.7);
   assert.ok(!('stat mix' in by));
   const sum = Math.round(hit.precisionParts.reduce((n, p) => n + p.value, 0) * 100) / 100;
   assert.equal(sum, hit.accuracy);

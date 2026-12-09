@@ -2447,10 +2447,7 @@
       "category": "general",
       "$note": "A retired attribute id resolves to the heir its authored migration names; a live id to itself.",
       "on": true,
-      "tests": {
-        "every retired attribute id resolves to its authored heir": true,
-        "a live attribute id resolves to itself": true
-      }
+      "tests": {}
     },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
@@ -15877,9 +15874,7 @@
       "category": "engine",
       "$note": "Contest and Shocked rolls sum the attributes these lists name; a retired id would always add 0.",
       "on": true,
-      "tests": {
-        "every attribute a contest or the Shocked roll sums is a live attribute": true
-      }
+      "tests": {}
     },
     "tests/mechanics-reader-delegates.test.mjs": {
       "category": "engine",
@@ -18279,6 +18274,27 @@
       "$note": "Card sites that read an attribute by a retired id must resolve it by channel role or heir.",
       "on": true,
       "tests": {}
+    },
+    "tests/retired-attribute-combat.test.mjs": {
+      "category": "legacy",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "retired attribute ids stay retired in the active list": true,
+        "precision stat mix ignores stale retired keys": true,
+        "precision stat mix rises with the role attributes": true,
+        "effective evasion ignores a stale retired finesse key": true,
+        "evade roll bonus follows the finesse and mind heirs, not retired or magic-channel keys": true,
+        "frost chill grows with the mind heir of Intelligence": true,
+        "hand size without a configured attribute follows the heir of Intelligence": true,
+        "the dodge roll adds the finesse role attribute": true,
+        "an authored retired attribute id reads its heir through ElementAttribute": true,
+        "weight capacity grows with the heir of Strength and ignores the retired key": true,
+        "a fight with no loadout carries the default capacity score on the heir": true,
+        "an enemy rates its physical and block channels from the role attributes": true,
+        "a one-hand grip scales the requirement on the heir of Strength": true,
+        "the enemy inspector lists the active attributes with their own points": true
+      }
     },
     "tests/retired-attribute-progression.test.mjs": {
       "category": "legacy",

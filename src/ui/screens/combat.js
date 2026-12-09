@@ -112,6 +112,7 @@ import { openDiscardChoiceModal } from '../components/discardChoiceModal.js';
 import { openReactionChoiceModal, committedReactionStack, reactionStackEntryName, stackedCardIds } from '../components/reactionChoiceModal.js';
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
 import { resolveCard } from '../../model/registries.js';
+import { ActiveAttributeIds, AttributeShortLabel } from '../../model/attributeCatalog.js';
 import { runHandRules } from '../../model/handRules.js';
 import { runClassIdentity } from '../../model/classCard.js';
 import { CharacterDisplayName } from '../../model/characterName.js';
@@ -277,6 +278,38 @@ export function cardHotkeyAction(key, { targeting = false, handSize = 0, livingE
 // runs before that function's later declarations on the first paint).
 const expansionControlsHtml = new WeakMap();
 const topbarWrites = new WeakMap();
+
+export const ROW_SEPARATOR = ' · ';
+const MINUS_SIGN = '−';
+
+function bonusText(bonus)
+{
+  if (!bonus)
+  {
+    return '';
+  }
+  const sign = bonus > 0
+    ? '+'
+    : MINUS_SIGN;
+  return `${sign}${Math.abs(bonus)}`;
+}
+
+function attributeRow(entity, registries, id)
+{
+  const own = entity.ownAttributes?.[id] ?? entity.attributes[id] ?? 0;
+  const bonus = entity.ownAttributes
+    ? entity.attributeBonuses?.[id] || 0
+    : 0;
+  return `${AttributeShortLabel(id, registries)} ${own}${bonusText(bonus)}`;
+}
+
+/** One line of an enemy's own attribute points, then its signed gear and relic bonus. */
+export function enemyAttributeSummary(entity, registries)
+{
+  return ActiveAttributeIds(registries)
+    .map((id) => attributeRow(entity, registries, id))
+    .join(ROW_SEPARATOR);
+}
 
 export function mountCombat(app, { registries, run, combat, meta, onEnd, showTutorial, onTutorialDone, onSettings, onSettingsChange, onMenu, onSave, onQuit, onLoad, onQuitWithoutSave, onArmoury, onEditDeck = null, enemyAppearance = {}, quickControls = {}, readSettings = () => meta.settings || {}, opening = false }) {
   // One preview per (card, target, ranks) until the fight next changes: see
@@ -1292,10 +1325,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         ),
         // Own points (the level budget, SPEC §17) first, then the signed gear and relic bonus when it is not zero.
         ...(entity.attributes && typeof entity.attributes === 'object' ? [{ id: 'attributes', label: t('combat.inspector.attributes'), always: true,
-          value: ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'].map((id) => {
-            const own = entity.ownAttributes?.[id] ?? entity.attributes[id] ?? 0, bonus = entity.ownAttributes ? entity.attributeBonuses?.[id] || 0 : 0;
-            return `${t(`combat.attr.short.${id}`)} ${own}${bonus ? `${bonus > 0 ? '+' : '\u2212'}${Math.abs(bonus)}` : ''}`;
-          }).join(' · ') }] : []),
+          value: enemyAttributeSummary(entity, registries) }] : []),
         ...(entity.wardMeter ? [{ label: 'Ward', value: v.wardMeter?.value || 0, max: v.wardMeter?.max || entity.wardMeter.max }] : []),
         ...(combat.breakMeterVersion === 1 && entity.ratings ? [{ label: t('combat.rating.ward'), value: ratingValue(combat, entity, 'ward') }] : []),
         ...combatStatRows(v, entity, 'enemy'),
