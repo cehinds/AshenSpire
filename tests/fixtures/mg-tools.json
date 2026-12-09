@@ -34,7 +34,21 @@
         "youngCleanup": "a young cleanup slice does not jump the queue",
         "describe": "DescribeSlice stays within the line cap and names the prompt and test commands",
         "pickPure": "picking never mutates its inputs",
-        "extraKept": "reseeding keeps a cleanup slice no epic task makes, and it still ranks as debt"
+        "extraKept": "reseeding keeps a cleanup slice no epic task makes, and it still ranks as debt",
+        "doneMarks": "MarkDone sets status, commit, evidence and the done session",
+        "doneSessionOnce": "MarkDone moves the session on once for several slices",
+        "doneSessionGiven": "MarkDone uses the session it is given",
+        "doneUnblocks": "marking a whole story done unblocks the stories that wait on it",
+        "doneUnknown": "MarkDone throws on an id that is neither a slice nor the next maintenance id",
+        "doneMaintenance": "the next maintenance id is appended as a done maintenance slice",
+        "donePure": "MarkDone never mutates its inputs",
+        "handoffUnchanged": "CheckHandoff refuses a hand-off that is unchanged since HEAD",
+        "handoffRewritten": "CheckHandoff accepts a hand-off rewritten and not yet committed",
+        "handoffLong": "CheckHandoff refuses a hand-off over the line limit",
+        "handoffMissing": "CheckHandoff refuses a missing hand-off",
+        "ratchetForbidden": "CheckRatchetCommands refuses a command that raises a baseline",
+        "ratchetConfigured": "the configured ratchet commands carry no raise flag",
+        "parseArgs": "ParseDoneArgs splits slice ids, details and the ratchet switch"
     },
     "maintenanceSessions": [
         4,
@@ -99,5 +113,61 @@
         "evidence": null,
         "kind": "cleanup",
         "createdSession": 1
-    }
+    },
+    "doneDetails": {
+        "evidence": "slice finished",
+        "commit": "def5678"
+    },
+    "sessionGiven": 9,
+    "unknownSlice": "MG-NOPE.1",
+    "git": {
+        "init": [
+            "init",
+            "--quiet"
+        ],
+        "identity": [
+            "-c",
+            "user.name=mg-test",
+            "-c",
+            "user.email=mg-test@example.invalid"
+        ],
+        "add": [
+            "add",
+            "--all"
+        ],
+        "commit": [
+            "commit",
+            "--quiet",
+            "-m",
+            "hand-off"
+        ]
+    },
+    "handoffOriginal": "Original hand-off.\n",
+    "handoffRewritten": "Rewritten hand-off.\n",
+    "handoffLine": "A line.",
+    "parse": {
+        "argv": [
+            "MG-F0.4.1",
+            "MG-F0.4.2",
+            "--evidence",
+            "finished it",
+            "--session",
+            "7",
+            "--no-ratchets"
+        ],
+        "sliceIds": [
+            "MG-F0.4.1",
+            "MG-F0.4.2"
+        ],
+        "details": {
+            "evidence": "finished it",
+            "session": 7
+        },
+        "skipRatchets": true
+    },
+    "raiseBase": [
+        "tools/example.mjs",
+        "--write"
+    ],
+    "severalCount": 2
 }

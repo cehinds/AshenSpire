@@ -15960,7 +15960,7 @@
     },
     "tests/mg-tools.test.mjs": {
       "category": "general",
-      "$note": "the MG slice queue: seeding from the epic, reading and writing.",
+      "$note": "the MG slice queue and its next and done tools.",
       "on": true,
       "tests": {}
     },
