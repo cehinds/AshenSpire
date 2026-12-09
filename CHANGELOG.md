@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-09
 
+- **A written plan for running more games on the same engine** ([#3403](https://github.com/cehinds/AshenSpire/pull/3403), `0.7.5.662`). The multi-game epic, its review and the step-by-step session prompts are now in the docs. Nothing in the game changes.
 - **Saved climbs load again, and combat redraws after Retry** ([#3401](https://github.com/cehinds/AshenSpire/pull/3401), `0.7.5.662`). A climb started since the four-stat change was refused by Load Game, and now loads. Retry from Settings redraws the fight again, and the live Studio overlays reach the browser through a UI adapter.
 - **Usable Score Studio Game Rules Enemies editor, inline card text, and active catalog** ([#3395](https://github.com/cehinds/AshenSpire/pull/3395), `0.7.5.660`). Game Rules shows full-width cards with an Enemies editor for art, role, level, CR, act and map node, drop rates, deck and AI weights. Card text is typed inline, and `activeCatalog.json` lists the live attributes, tags and mechanics that tests read.
 - **Score Studio reads every DOM name from one kit** ([#3399](https://github.com/cehinds/AshenSpire/pull/3399), `0.7.5.658`). Tag, event, input-type and attribute names come from the Studio kit, and 34 per-module tag tables are gone. Nothing looks different.
