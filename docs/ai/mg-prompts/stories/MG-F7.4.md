@@ -14,7 +14,8 @@ Model: Sonnet. Sessions: 2. Switch: `security.writeAllowlist` (`warn` | `enforce
 
 1. List every route that writes in `tools/serve.mjs`, `tools/studio-deploy-routes.mjs`, `tools/score-studio-save.mjs`,
    `tools/score-studio-projects.mjs` and `tools/score-studio-pack-cards.mjs`. Put the list in the PR description.
-2. Write `tools/lib/writeGuard.mjs`:
+2. Write `tools/lib/writeGuard.mjs`. Start from `guardedRepoPath` in `tools/score-studio-save.mjs`,
+   which already refuses a symlinked final path; move it here and reuse it rather than rewriting it.
 
    ```js
    /**
@@ -48,11 +49,14 @@ Model: Sonnet. Sessions: 2. Switch: `security.writeAllowlist` (`warn` | `enforce
    ```
 
    Allowed roots come from `games/<id>/game.json` → `studio.writableRoots` plus Studio's appsettings.
+   The destination itself must be checked too: if it exists, or is a dangling link (`lstat`), and is a
+   symlink, refuse it. Checking only the parent lets `writeFile` follow a link out of the repo.
 3. Every write route calls `AssertWritable`. In `warn` mode it logs instead of throwing.
 4. `serve.mjs` already checks the loopback address and the `Host` header on its write routes. Audit
    every write route in the five files for the same checks and add them where missing.
 5. Bus: commands with `agentSafe: false` need `--confirm <id>` in headless runs, or a confirm dialog in Studio.
-6. Tests: `../` traversal, absolute path, symlink out of the repo, Windows drive letter, non-local Host header.
+6. Tests: `../` traversal, absolute path, symlink out of the repo, a symlinked or dangling-link
+   destination file inside an allowed root, Windows drive letter, non-local Host header.
 
 ### Acceptance
 
