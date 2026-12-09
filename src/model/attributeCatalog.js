@@ -1,13 +1,22 @@
 // src/model/attributeCatalog.js — single dynamic reader for authored attribute definitions and channel bindings.
 import { attributes as generatedAttributes } from '../content/generated/attributes.js';
 import { derivedStatRules as generatedDerivedStatRules } from '../content/generated/derivedStatRules.js';
+import { attributeRules as generatedAttributeRules } from '../content/generated/attributeRules.js';
+
+/** Combat channel ids and the retired attribute ids callers still name, so no caller types them. */
+export const PHYSICAL_CHANNEL = 'ar';
+export const FINESSE_CHANNEL = 'dr';
+export const MAGIC_CHANNEL = 'pr';
+export const RETIRED_STRENGTH = 'strength';
+export const RETIRED_WISDOM = 'wisdom';
+export const RETIRED_INTELLIGENCE = 'intelligence';
 
 const LEGACY_ATTRIBUTE_IDS = Object.freeze([
-    'strength',
+    RETIRED_STRENGTH,
     'dexterity',
     'constitution',
-    'wisdom',
-    'intelligence',
+    RETIRED_WISDOM,
+    RETIRED_INTELLIGENCE,
 ]);
 
 function extractAttributeList(source)
@@ -51,6 +60,26 @@ export function KnownAttributeIds(source = null)
         ...ActiveAttributeIds(source),
         ...LEGACY_ATTRIBUTE_IDS,
     ])];
+}
+
+function attributeMigrations(source)
+{
+    const rules = source?.attributeRules || generatedAttributeRules;
+    return Array.isArray(rules?.migrations)
+        ? rules.migrations
+        : [];
+}
+
+/** The live attribute an id stands for: itself when active, else the heir its authored migration names. */
+export function AttributeHeir(id, source = null)
+{
+    if (ActiveAttributeIds(source).includes(id))
+    {
+        return id;
+    }
+    const migration = attributeMigrations(source)
+        .find(entry => Array.isArray(entry?.from) && entry.from.includes(id));
+    return migration?.to ?? null;
 }
 
 /** Look up one attribute definition by id. */
@@ -144,7 +173,7 @@ export function PrimaryChannelAttribute(channelId, source = null)
         return weights[0][0];
     }
     const active = ActiveAttributeIds(source);
-    if (channelId === 'ar')
+    if (channelId === PHYSICAL_CHANNEL)
     {
         return active.includes('might')
             ? 'might'
@@ -152,7 +181,7 @@ export function PrimaryChannelAttribute(channelId, source = null)
                 ? 'strength'
                 : active[0] || 'might';
     }
-    if (channelId === 'dr')
+    if (channelId === FINESSE_CHANNEL)
     {
         return active.includes('agility')
             ? 'agility'
@@ -160,7 +189,7 @@ export function PrimaryChannelAttribute(channelId, source = null)
                 ? 'dexterity'
                 : active[1] || active[0] || 'agility';
     }
-    if (channelId === 'pr')
+    if (channelId === MAGIC_CHANNEL)
     {
         return active.includes('mind')
             ? 'mind'

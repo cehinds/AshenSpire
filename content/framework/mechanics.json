@@ -123,16 +123,15 @@
     "comment": "Insight contests (owner, 2026-10-31): d20 + caster attributes + card rank vs DC = target's CURRENT Poise + target attributes + target level; a tie succeeds. Read Intent and kindred status spells use it instead of a hit chance and range.",
     "mental": {
       "attacker": [
-        "intelligence",
-        "wisdom"
+        "mind"
       ],
       "defender": [
-        "wisdom"
+        "mind"
       ]
     },
     "physical": {
       "attacker": [
-        "dexterity",
+        "agility",
         "constitution"
       ],
       "defender": [
@@ -147,18 +146,17 @@
     "rankBonus": true
   },
   "elements": {
-    "comment": "Lightning, Shocked, Damp, Bedrock and the own-element bonus (owner, 2026-10-31; SPEC 4.7). The Shocked contest is d20 + target Shocked stacks x (caster INT + WIS + card rank) vs DC = target current Poise + STR + DEX + CON + level; a tie succeeds.",
+    "comment": "Lightning, Shocked, Damp, Bedrock and the own-element bonus (owner, 2026-10-31; SPEC 4.7). The Shocked contest is d20 + target Shocked stacks x (caster MND + card rank) vs DC = target current Poise + MGT + AGI + CON + level; a tie succeeds.",
     "ownElementMult": 1.25,
     "lightning": {
       "metalPrecision": 1,
       "shockStacks": 1,
       "shockAttacker": [
-        "intelligence",
-        "wisdom"
+        "mind"
       ],
       "shockDefender": [
-        "strength",
-        "dexterity",
+        "might",
+        "agility",
         "constitution"
       ],
       "advantageStatus": "damp",

@@ -1,6 +1,7 @@
 import { characterSettings,resolveEnemyAttributes,enemyItemBonuses,enemyPools,enemyLevel,enemyAttributeTotal,enemyEffectiveLevel,enemyScalingHpFactor } from '../../engine/kernel/gameConfig.js';
 import { fixCoreEnabled } from './fixCoreMechanics.js';
 import { EnemyHpOverride } from './enemyHpOverride.js';
+import { FINESSE_CHANNEL, PHYSICAL_CHANNEL, PrimaryChannelAttribute } from './attributeCatalog.js';
 import { LevelCardsFor, LevelCardMoves, LevelMoveId } from './enemyLevelCards.js';
 // Project only the configured enemy's actual held gear. The source catalog is
 // the pinned profile, and the kernel resolves the same points as player gear.
@@ -32,7 +33,8 @@ export function gameProfileEnemyRatings(ctx,enemy,{actLevelled=false,levelStep=n
     // Owner, 2026-11-18: AR and DR are not stats. An enemy's physical damage channel is its STR and its Block channel its DEX (the
     // attribute totals above, gear points included): the numbers the retired `statRules.ar` (STR x 1) and `statRules.dr` (DEX x 1)
     // rows gave, so no enemy's damage or Block moves. Its PR stays 0 in data: enemies keep the STR channel for their spells.
-    ratings:{ar:(attributes.strength || 0)+gearStep.ar,dr:(attributes.dexterity || 0)+gearStep.dr,pr:0,
+    ratings:{ar:(attributes[PrimaryChannelAttribute(PHYSICAL_CHANNEL,ctx.registries)] || 0)+gearStep.ar,
+      dr:(attributes[PrimaryChannelAttribute(FINESSE_CHANNEL,ctx.registries)] || 0)+gearStep.dr,pr:0,
       poise:(enemy.ratings?.poise || 0)+(bonus.poise || 0),ward:(enemy.ratings?.ward || 0)+(bonus.ward || 0)},
     // Its HP is the characters module's HP row at that level instead of the authored range (effectiveLevelHp).
     ...(levelHp ? {effectiveMaxHp:levelMaxHp} : {}),

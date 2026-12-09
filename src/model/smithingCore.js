@@ -11,7 +11,7 @@ import { resolveGearItem, upgradeTierBonus } from '../../engine/kernel/gameConfi
 import { itemRefIdentity, coreGearActive } from './itemUpgrades.js';
 import { ItemFamily } from './itemPicks.js';
 import { stampCombatPlaysEver } from './playsEver.js';
-import { ActiveAttributeIds, AttributeShortLabel } from './attributeCatalog.js';
+import { ActiveAttributeIds, AttributeShortLabel, DynamicChannelLabel } from './attributeCatalog.js';
 // The combat engine is bound, not imported: this module is reached from the Smith screens and from actions.js, and a
 // static import of runCombat/combat here would reorder the engine's import cycle, which the production bundler does
 // not keep live (named imports inside a cycle read undefined). runCombat.js binds it once it has loaded.
@@ -23,10 +23,14 @@ const previewCard = (...args) => need().previewCard(...args);
 const createRng = (...args) => need().createRng(...args);
 const resolveCombatCard = (...args) => need().resolveCombatCard(...args);
 
-const RATING_STAT_ORDER = [
+// The attribute channels take their label from the attributes config weights on them.
+const CHANNEL_RATINGS = [
   'ar',
   'dr',
   'pr',
+];
+const RATING_STAT_ORDER = [
+  ...CHANNEL_RATINGS,
   'poise',
   'ward',
   'hp',
@@ -36,11 +40,17 @@ const RATING_STAT_ORDER = [
   'precision',
 ];
 const RATING_STAT_LABELS = {
-  ar: 'STR', dr: 'DEX', pr: 'INT', poise: 'Poise', ward: 'Ward', hp: 'HP', mp: 'Mana', sp: 'Stamina', evasion: 'Evasion', precision: 'Precision',
+  poise: 'Poise',
+  ward: 'Ward',
+  hp: 'HP',
+  mp: 'Mana',
+  sp: 'Stamina',
+  evasion: 'Evasion',
+  precision: 'Precision',
 };
 const CARD_VALUES = [
-  { op: 'damage', label: 'Damage', rating: 'STR' },
-  { op: 'block', label: 'Block', rating: 'DEX' },
+  { op: 'damage', label: 'Damage', rating: 'ar' },
+  { op: 'block', label: 'Block', rating: 'dr' },
 ];
 
 // The ratings first, then every live attribute in its authored order.
@@ -54,6 +64,10 @@ function smithStatOrder()
 
 function smithStatLabel(id)
 {
+  if (CHANNEL_RATINGS.includes(id))
+  {
+    return DynamicChannelLabel(id);
+  }
   return Object.hasOwn(RATING_STAT_LABELS, id)
     ? RATING_STAT_LABELS[id]
     : AttributeShortLabel(id);
@@ -224,7 +238,7 @@ export function coreSmithingPreviewRows(itemName, stats, cards = []) {
     changes: stats.map((row) => ({ kind: row.kind, tag: row.tag, op: row.tag, label: row.label, before: row.before, after: row.after })),
   });
   for (const card of cards) rows.push({
-    instanceId: null, cardId: card.cardId, role: 'card', name: card.name, rating: { id: card.rating.toLowerCase(), label: card.rating },
+    instanceId: null, cardId: card.cardId, role: 'card', name: card.name, rating: { id: card.rating, label: DynamicChannelLabel(card.rating) },
     reference: null, cardReference: card.cardReference, used: true, activeCopies: card.copies,
     changes: [{ kind: 'card', tag: card.tag, op: card.op, label: card.opLabel, before: card.before, after: card.after }],
   });
