@@ -1,21 +1,21 @@
 {
   "schema": 2,
   "repo": "cehinds/AI-Art",
-  "tag": "ashenspire-hd-assets-v30",
-  "zip": "hd-assets-v30.zip",
+  "tag": "ashenspire-hd-assets-v31",
+  "zip": "hd-assets-v31.zip",
   "sha256": "b120b14e54238f48f59e8abab946214b967e60def9385730bda9a7ff16f9b047",
   "packs": {
     "high": {
-      "zip": "hd-assets-v30.zip",
+      "zip": "hd-assets-v31.zip",
       "sha256": "b120b14e54238f48f59e8abab946214b967e60def9385730bda9a7ff16f9b047"
     },
     "light": {
-      "zip": "light-assets-v30.zip",
+      "zip": "light-assets-v31.zip",
       "sha256": "13b25b378b0987cc2588ad2072ff3633e75246610ef845a825ac1a3c6ab851bd"
     },
     "common": {
-      "zip": "common-assets-v30.zip",
-      "sha256": "eea7d2b81a6a9da4e25e1523fde5cc8c667c422243f2f3ce40c713b22d1c06dd"
+      "zip": "common-assets-v31.zip",
+      "sha256": "2affed807f0fc51982217115205753fdc8c8515fb411918191b1e951a3b6c7c1"
     }
   }
 }

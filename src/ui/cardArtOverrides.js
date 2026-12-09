@@ -2,6 +2,7 @@
 // the maneuver default. Art only; no card text or rule is ever read from here.
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
 import { reviewedCardArtCatalog } from '../content/reviewedCardArt.generated.js';
+import { cardEffectComponents as effectComponents } from '../content/cardEffectComponents.generated.js';
 import { balance } from '../content/balance.js';
 
 const NO_PREFIXES = Object.freeze({
@@ -59,6 +60,10 @@ function lookupAsset(assetId)
     if (Object.hasOwn(reviewedCardArtCatalog.assets, assetId))
     {
         return reviewedCardArtCatalog.assets[assetId];
+    }
+    if (Object.hasOwn(effectComponents.assets, assetId))
+    {
+        return effectComponents.assets[assetId];
     }
     if (isCustomImageSource(assetId))
     {

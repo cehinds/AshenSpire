@@ -2,6 +2,7 @@
 // Global Overlay Rules (cards & items with searchable dropdowns), and Global Card Icons
 // into one direct-manipulation workspace view (center-well pane X:design or expanded modal).
 import artStudio from '../config/artStudio.json' with { type: 'json' };
+import effectComponents from '../../../../../src/content/cardEffectComponents.json' with { type: 'json' };
 import designCfg from '../config/designStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
 import kit from '../config/kit.json' with { type: 'json' };
@@ -942,6 +943,36 @@ export function MountDesignStudio(host, options = {})
                 StudioText(ArtKeys.pasteLayer),
                 StudioText(ArtKeys.pasteLayerTip),
             );
+            const presetPicker = El(DomTag.Select, inspector.classes.toolButton);
+            presetPicker.ariaLabel = effectComponents.pickerLabel;
+            const placeholder = El(DomTag.Option, '', effectComponents.pickerPlaceholder);
+            placeholder.value = '';
+            presetPicker.append(placeholder);
+            for (const preset of effectComponents.presets)
+            {
+                const option = El(DomTag.Option, '', preset.label);
+                option.value = preset.id;
+                presetPicker.append(option);
+            }
+            presetPicker.addEventListener(DomEvent.Change, () =>
+            {
+                const preset = effectComponents.presets.find((entry) =>
+                    entry.id === presetPicker.value);
+                if (!preset)
+                {
+                    return;
+                }
+                for (const layer of preset.layers)
+                {
+                    session.selectedLayerId = StudioEdits.artAddLayer(
+                        entity.id,
+                        layer.assetId,
+                        layer.transform,
+                    );
+                }
+                session.selectedIds = [session.selectedLayerId];
+                refreshAll();
+            });
             pasteArtBtn.disabled = !StudioEdits.artHasCopiedLayer();
             pasteArtBtn.addEventListener(DomEvent.Click, () =>
             {
@@ -1050,6 +1081,7 @@ export function MountDesignStudio(host, options = {})
 
             nodes.push(
                 BuildSectionHeader(StudioText(Keys.sectionCardArt), scopes.card, [addArtBtn, pasteArtBtn]),
+                presetPicker,
                 ...artRows.map((row) => BuildLayerItem(row, session, rowActions)),
             );
 
