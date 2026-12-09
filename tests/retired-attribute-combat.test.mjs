@@ -4,13 +4,19 @@ import { contentBundle } from '../src/content/index.js';
 import { attributeRules } from '../src/content/generated/attributeRules.js';
 import { createRegistries } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
-import { ActiveAttributeIds, AttributeHeir, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
+import {
+  ActiveAttributeIds,
+  AttributeHeir,
+  AttributeShortLabel,
+  PrimaryChannelAttribute,
+} from '../src/model/attributeCatalog.js';
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
 import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIdentity.js';
 import { playerWeightClass } from '../src/model/combatWeight.js';
 import { gameProfileEnemyRatings } from '../src/model/gameProfileEnemy.js';
 import { deriveEquipmentCombatProfile } from '../src/model/equipmentCombatProfile.js';
+import { ROW_SEPARATOR, enemyAttributeSummary } from '../src/ui/models/EnemyAttributeSummary.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
@@ -260,4 +266,17 @@ test('a one-hand grip scales the requirement on the heir of Strength', () =>
   const might = AttributeHeir('strength', registries);
   assert.throws(gripFixture({ [might]: ENOUGH_FOR_BASE }), /requires/);
   assert.doesNotThrow(gripFixture({ [might]: BASE_REQUIREMENT * 2 }));
+});
+
+test('the enemy inspector lists the active attributes with their own points', () =>
+{
+  const entity = { attributes: {}, ownAttributes: {}, attributeBonuses: {} };
+  for (const id of ActiveAttributeIds(registries))
+  {
+    entity.attributes[id] = RAISED_VALUE;
+    entity.ownAttributes[id] = RAISED_VALUE;
+  }
+  const summary = enemyAttributeSummary(entity, registries);
+  assert.equal(summary.split(ROW_SEPARATOR).length, ActiveAttributeIds(registries).length);
+  assert.ok(summary.includes(`${AttributeShortLabel(roleAttribute(PHYSICAL_CHANNEL), registries)} ${RAISED_VALUE}`));
 });
