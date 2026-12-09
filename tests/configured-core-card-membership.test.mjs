@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { StudioFunction } from './helpers/score-studio-source.mjs';
 import { buildTable, measureCards } from '../tools/combat-power-report.mjs';
 import { configuredCustomCardIds, holdable, registries, shipped } from '../tools/lib/cardBudgetMeasure.mjs';
+import coreConfig from '../tools/score-studio/studio/studioCore.json' with { type: 'json' };
 import { filterMembership } from '../tools/score-studio/deckCatalog.js';
 
 const smash = 'custom.copy_mwx6xoww';
@@ -38,7 +39,7 @@ test('the fresh Studio list includes configured custom cards once and restores a
   const legacy = { id: 'legacy.unrelated', name: 'Unrelated legacy card', class: 'starseer' };
   const authoring = { id: placeholder, name: 'Authoring-only placeholder', class: 'starseer' };
   const studioRegistries = { cards: { all: () => [...registries.cards.all(), legacy, authoring] } };
-  const cards = new Function('registries', 'configuredCustomCardIds', 'Clone', buildCardListSource + '\nreturn BuildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone);
+  const cards = new Function('registries', 'configuredCustomCardIds', 'Clone', 'coreConfig', buildCardListSource + '\nreturn BuildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone, coreConfig);
   assert.equal(cards.filter(card => card.id === smash).length, 1);
   assert.equal(cards.some(card => card.id === placeholder || card.id === legacy.id || card.id === excludedLegacy), false);
   const state = { cards };
