@@ -48,14 +48,13 @@
   .card-text-area {
     box-sizing: border-box;
     width: 100%;
-    min-height: 64px;
-    padding: 7px 9px;
+    padding: 5px 9px;
     border-radius: var(--radius);
     border: 1px solid var(--line);
     background: var(--raised);
     color: var(--fg);
     font: 12.5px/1.45 var(--font, inherit);
-    resize: vertical;
+    resize: none;
   }
   .card-text-area:focus {
     outline: none;

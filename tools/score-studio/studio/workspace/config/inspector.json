@@ -1420,7 +1420,8 @@
     },
     "inlineEditor": {
       "textareaTag": "textarea",
-      "rows": 3,
+      "minRows": 1,
+      "maxRows": 8,
       "buttonType": "button",
       "ariaLabelAttr": "aria-label",
       "empty": "",

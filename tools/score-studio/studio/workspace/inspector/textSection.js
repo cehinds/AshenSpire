@@ -7,6 +7,7 @@ import { TextWarningLines } from '../../cardText.js';
 import { CreateEditBurst } from '../../cardEdit.js';
 import { UndoLast } from '../../history.js';
 import { DomEvent, DomTag } from '../../kit/dom.js';
+import { AutosizeTextarea } from '../kit/autosize.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
@@ -104,12 +105,16 @@ function shownText(card, auto, printed)
 function buildTextArea(card, auto, printed)
 {
     const area = El(EDITOR_CFG.textareaTag, TEXT_CLASSES.area);
-    area.rows = EDITOR_CFG.rows;
+    area.rows = EDITOR_CFG.minRows;
     area.spellcheck = FLAGS.yes;
     area.value = shownText(card, auto, printed);
     area.placeholder = textWords(TEXT_KEYS.empty);
     area.title = textWords(TEXT_KEYS.editTip);
     area.setAttribute(EDITOR_CFG.ariaLabelAttr, textWords(TEXT_KEYS.editLabel));
+    AutosizeTextarea(area, {
+        minRows: EDITOR_CFG.minRows,
+        maxRows: EDITOR_CFG.maxRows,
+    });
     area.addEventListener(DomEvent.Input, () =>
     {
         textBurst.begin();

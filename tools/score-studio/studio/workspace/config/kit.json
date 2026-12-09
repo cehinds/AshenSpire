@@ -1,6 +1,18 @@
 {
   "$note": "The workspace kit's sizes, timings, classes and glyphs (studio/workspace/kit/*.js). Words are in studioText/workspaceKit.json.",
   "pixelUnit": "px",
+  "autosize": {
+    "heightAuto": "auto",
+    "paddingKeys": [
+      "paddingTop",
+      "paddingBottom"
+    ],
+    "borderKeys": [
+      "borderTopWidth",
+      "borderBottomWidth"
+    ],
+    "noObserver": "undefined"
+  },
   "textKeys": {
     "notWired": "workspace.notWired",
     "deleteTip": "workspaceKit.menu.deleteTip",
