@@ -23,7 +23,14 @@ import {
 } from './studioCore.js';
 import { Toast } from './toast.js';
 import { attributeRules } from '../../../src/content/generated/attributeRules.js';
-import { MigrationSourceItems } from './attributeMigrationSources.js';
+import {
+    MigrationSourceItems,
+    MigrationTargetItems,
+} from './attributeMigrationSources.js';
+import {
+    TargetsValue,
+    ToTargetIds,
+} from '../../../src/model/attributeMigrationTargets.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
@@ -1140,6 +1147,25 @@ function migrationPolicyOptionsHtml(selectedPolicy)
     );
 }
 
+function pickerHostHtml(spec, index)
+{
+    return DivHtml({ data: { [spec.hostAttr]: index } });
+}
+
+// The target picker plus a small input that adds an id not yet in its list.
+function targetCellHtml(index)
+{
+    return JoinHtml([
+        pickerHostHtml(MIGRATION_UI.pickers.targets, index),
+        InputHtml({
+            type: INPUT_TYPES.text,
+            value: SYS_TOKENS.empty,
+            placeholder: SystemsText('migrationWizard.placeholders.newTarget'),
+            data: { [MIGRATION_UI.newTargetAttr]: index },
+        }),
+    ]);
+}
+
 function migrationRowHtml(
     row,
     index,
@@ -1147,28 +1173,19 @@ function migrationRowHtml(
     disableDelete,
 )
 {
-    const targetMeta = attrById.get(row.to) || {};
-    const label = row.label || targetMeta.label || row.to;
+    const firstTarget = ToTargetIds(row.to)[SYS_NUMS.zero] || SYS_TOKENS.empty;
+    const targetMeta = attrById.get(firstTarget) || {};
+    const label = row.label || targetMeta.label || firstTarget;
     const shortLen = attributeMigrationConfig.shortLabelLength;
-    const fallbackShort = String(row.to || SYS_TOKENS.empty)
+    const fallbackShort = firstTarget
         .slice(SYS_NUMS.zero, shortLen)
         .toUpperCase();
     const shortLabel = row.shortLabel || targetMeta.shortLabel || fallbackShort;
-    const toText = row.to || SYS_TOKENS.empty;
     return TableRowHtml({
         cells: [
-            TableCellHtml({
-                html: DivHtml({ data: { [MIGRATION_UI.sourceHostAttr]: index } }),
-            }),
+            TableCellHtml({ html: pickerHostHtml(MIGRATION_UI.pickers.sources, index) }),
             TableCellHtml({ text: '->' }),
-            TableCellHtml({
-                html: InputHtml({
-                    type: INPUT_TYPES.text,
-                    value: toText,
-                    placeholder: SystemsText('migrationWizard.placeholders.targetId'),
-                    data: { 'mig-to': index },
-                }),
-            }),
+            TableCellHtml({ html: targetCellHtml(index) }),
             TableCellHtml({
                 html: InputHtml({
                     type: INPUT_TYPES.text,
@@ -1231,45 +1248,90 @@ function resetMigrationPreview(modal)
     modal.querySelector(MIGRATION_UI.applyButtonSelector).disabled = SYS_FLAGS.yes;
 }
 
-function createMigrationSourcePicker(
-    modal,
-    draft,
-    index,
-)
-{
-    return CreateSearchableDropdown({
-        doc: document,
-        items: MigrationSourceItems(
+// What each picker lists and how a pick is stored on its mapping row. A new first target
+// drops the row's typed Name and Short, which described the old one.
+const MIGRATION_PICKERS = Object.freeze({
+    sources: {
+        items: draft => MigrationSourceItems(
             attrState.attributes,
             attributeRules.migrations,
             draft.mappings,
         ),
+        store: (row, selectedIds) =>
+        {
+            row.from = selectedIds;
+        },
+    },
+    targets: {
+        items: draft => MigrationTargetItems(attrState.attributes, draft.mappings),
+        store: (row, selectedIds) =>
+        {
+            const previousFirst = ToTargetIds(row.to)[SYS_NUMS.zero];
+            row.to = TargetsValue(selectedIds);
+            if (selectedIds[SYS_NUMS.zero] !== previousFirst)
+            {
+                delete row.label;
+                delete row.shortLabel;
+            }
+        },
+    },
+});
+
+// Name and Short follow the row's first target after its list changes.
+function refreshRowNames(modal, draft, index)
+{
+    const firstTarget = ToTargetIds(draft.mappings[index].to)[SYS_NUMS.zero];
+    const attribute = (draft.newAttributes || []).find(entry => entry.id === firstTarget);
+    const labelInput = modal.querySelector(`[data-mig-label="${index}"]`);
+    const shortInput = modal.querySelector(`[data-mig-short="${index}"]`);
+    labelInput.value = attribute?.label || SYS_TOKENS.empty;
+    shortInput.value = attribute?.shortLabel || SYS_TOKENS.empty;
+}
+
+function createMigrationPicker(
+    modal,
+    draft,
+    index,
+    pickerName,
+)
+{
+    const spec = MIGRATION_UI.pickers[pickerName];
+    const behaviour = MIGRATION_PICKERS[pickerName];
+    return CreateSearchableDropdown({
+        doc: document,
+        items: behaviour.items(draft),
         texts: {
-            searchPlaceholder: SystemsText('migrationWizard.sourcePicker.searchPlaceholder'),
-            emptyText: SystemsText('migrationWizard.sourcePicker.emptyText'),
+            searchPlaceholder: SystemsText(`${spec.textKey}.searchPlaceholder`),
+            emptyText: SystemsText(`${spec.textKey}.emptyText`),
         },
         config: MIGRATION_UI.dropdown,
-        initialIds: draft.mappings[index].from || [],
+        initialIds: ToTargetIds(draft.mappings[index][spec.field]),
         onSelectionChange: selectedIds =>
         {
-            draft.mappings[index].from = selectedIds;
+            behaviour.store(draft.mappings[index], selectedIds);
+            syncDraftNewAttributes(draft);
+            refreshRowNames(modal, draft, index);
             resetMigrationPreview(modal);
         },
     });
 }
 
-function mountMigrationSourcePickers(modal, draft)
+function mountMigrationPickers(modal, draft)
 {
     releaseMigrationPickers(modal);
-    modal.querySelectorAll(MIGRATION_UI.sourceHostSelector).forEach(host =>
+    Object.entries(MIGRATION_UI.pickers).forEach(([pickerName, spec]) =>
     {
-        const picker = createMigrationSourcePicker(
-            modal,
-            draft,
-            Number(host.dataset[MIGRATION_UI.sourceHostKey]),
-        );
-        host.append(picker.node, picker.chips);
-        migrationPickers.push(picker);
+        modal.querySelectorAll(spec.hostSelector).forEach(host =>
+        {
+            const picker = createMigrationPicker(
+                modal,
+                draft,
+                Number(host.dataset[spec.hostKey]),
+                pickerName,
+            );
+            host.append(picker.node, picker.chips);
+            migrationPickers.push(picker);
+        });
     });
     modal.addEventListener(DomEvent.PointerDown, closeMigrationPickersOutside);
     modal.addEventListener(DomEvent.Close, handleMigrationModalClose);
@@ -1440,16 +1502,21 @@ function renderMigrationModal(modal)
         attrState.migrationPreview = null;
         renderMigrationModal(modal);
     });
-    mountMigrationSourcePickers(modal, draft);
-    modal.querySelectorAll('[data-mig-to]').forEach(input =>
+    mountMigrationPickers(modal, draft);
+    modal.querySelectorAll(MIGRATION_UI.newTargetSelector).forEach(input =>
     {
         input.addEventListener('change', () =>
         {
-            const idx = Number(input.dataset.migTo);
+            const idx = Number(input.dataset[MIGRATION_UI.newTargetKey]);
             const sanitized = input.value
                 .trim()
                 .replace(MIG_ID_SANITIZE_REGEX, '');
-            draft.mappings[idx].to = sanitized || draft.mappings[idx].to;
+            if (!sanitized)
+            {
+                return;
+            }
+            const row = draft.mappings[idx];
+            row.to = TargetsValue([...ToTargetIds(row.to), sanitized]);
             syncDraftNewAttributes(draft);
             attrState.migrationPreview = null;
             renderMigrationModal(modal);

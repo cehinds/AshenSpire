@@ -116,10 +116,27 @@
     }
   },
   "migrationWizard": {
-    "$note": "The attribute migration wizard: the source picker mount, preview area id and dropdown settings.",
-    "sourceHostAttr": "mig-from-host",
-    "sourceHostKey": "migFromHost",
-    "sourceHostSelector": "[data-mig-from-host]",
+    "$note": "The attribute migration wizard: the source and target picker mounts, preview area id and dropdown settings.",
+    "pickers": {
+      "$note": "Each searchable picker in a mapping row: the mapping field it edits and where it mounts.",
+      "sources": {
+        "field": "from",
+        "hostAttr": "mig-from-host",
+        "hostKey": "migFromHost",
+        "hostSelector": "[data-mig-from-host]",
+        "textKey": "migrationWizard.sourcePicker"
+      },
+      "targets": {
+        "field": "to",
+        "hostAttr": "mig-to-host",
+        "hostKey": "migToHost",
+        "hostSelector": "[data-mig-to-host]",
+        "textKey": "migrationWizard.targetPicker"
+      }
+    },
+    "newTargetAttr": "mig-new-to",
+    "newTargetKey": "migNewTo",
+    "newTargetSelector": "[data-mig-new-to]",
     "previewAreaId": "mig-preview-area",
     "applyButtonSelector": "#mig-apply",
     "dropdown": {

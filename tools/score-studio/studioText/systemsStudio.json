@@ -153,15 +153,20 @@
       "searchPlaceholder": "Search attributes",
       "emptyText": "No matching attribute"
     },
+    "targetPicker": {
+      "searchPlaceholder": "Search targets",
+      "emptyText": "No matching target"
+    },
     "columns": {
       "sources": "Sources",
-      "targetId": "Target ID",
+      "targetId": "Targets",
       "name": "Name",
       "short": "Short",
       "policy": "Merge Policy"
     },
     "placeholders": {
       "targetId": "targetId",
+      "newTarget": "+ new target id",
       "name": "Display Name",
       "short": "SHORT"
     },
