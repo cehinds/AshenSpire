@@ -1,10 +1,9 @@
 // Chance calculations are pure; only resolveAvoidance owns a committed draw.
 import { combatExpansionMatchups } from '../content/combatMatchups.js';
-import { AttributeHeir, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
+import { AttributeHeir, PrimaryChannelAttribute, RETIRED_WISDOM } from '../model/attributeCatalog.js';
 import * as Statuses from './statuses.js';
 import { rollD20Check } from './d20Chance.js';
 
-const RETIRED_MIND_ATTRIBUTE = 'wisdom';
 const finite = value => Number.isFinite(value) ? value : 0;
 export function chanceMode({ advantage = false, disadvantage = false } = {}) {
   return Boolean(advantage) === Boolean(disadvantage) ? 'normal' : advantage ? 'advantage' : 'disadvantage';
@@ -47,7 +46,7 @@ export function evadeRollPreview(ctx, entity, profile, incomingDamage, { evadeBo
   const armorClass = entity?.armorClass || entity?.combatArmorClass || ctx?.armorClassForEntity?.(entity) || 'light';
   const penalty = cfg.armorPenalty[armorClass] ?? cfg.armorPenalty.light;
   const drAttr = PrimaryChannelAttribute('dr', ctx?.registries);
-  const mindAttr = AttributeHeir(RETIRED_MIND_ATTRIBUTE, ctx?.registries);
+  const mindAttr = AttributeHeir(RETIRED_WISDOM, ctx?.registries);
   const agilityVal = finite(attrs[drAttr]);
   const mindVal = finite(attrs[mindAttr]);
   const bonus = agilityVal + Math.floor(mindVal / 5)

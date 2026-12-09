@@ -1,7 +1,6 @@
 import { playerLoadReceipt } from './statProjection.js';
-import { AttributeHeir } from './attributeCatalog.js';
+import { AttributeHeir, RETIRED_STRENGTH } from './attributeCatalog.js';
 
-const RETIRED_CAPACITY_ATTRIBUTE = 'strength';
 const DEFAULT_CAPACITY_SCORE = 10;
 
 // Shared by cost previews and action resolution. Keep this dependency below
@@ -22,7 +21,7 @@ export function playerWeightClass(combat) {
   return registries.framework.weightClass({
     attributes: {
       constitution: DEFAULT_CAPACITY_SCORE,
-      [AttributeHeir(RETIRED_CAPACITY_ATTRIBUTE)]: DEFAULT_CAPACITY_SCORE,
+      [AttributeHeir(RETIRED_STRENGTH)]: DEFAULT_CAPACITY_SCORE,
       ...(combat.attributes || {}),
     },
     weights: { mainHandWeight: 0, offHandWeight: 0, armorWeight: 0, otherCountedWeight: 0 },

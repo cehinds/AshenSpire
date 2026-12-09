@@ -8,7 +8,11 @@ import {
   ActiveAttributeIds,
   AttributeHeir,
   AttributeShortLabel,
+  FINESSE_CHANNEL,
+  MAGIC_CHANNEL,
+  PHYSICAL_CHANNEL,
   PrimaryChannelAttribute,
+  RETIRED_STRENGTH,
 } from '../src/model/attributeCatalog.js';
 import { precisionStatMix, effectiveEvasion } from '../src/engine/stanceHit.js';
 import { evadeRollPreview } from '../src/engine/combatAvoidance.js';
@@ -16,7 +20,8 @@ import { ApplyElementReceipt, ElementAttribute } from '../src/engine/elementIden
 import { playerWeightClass } from '../src/model/combatWeight.js';
 import { gameProfileEnemyRatings } from '../src/model/gameProfileEnemy.js';
 import { deriveEquipmentCombatProfile } from '../src/model/equipmentCombatProfile.js';
-import { ROW_SEPARATOR, enemyAttributeSummary } from '../src/ui/models/EnemyAttributeSummary.js';
+import { ROW_SEPARATOR, enemyAttributeSummary } from '../src/ui/screens/combat.js';
+import { ruleVocab } from '../src/content/generated/ruleVocab.js';
 import { executeAction } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
 import { createRunState } from '../src/model/state.js';
@@ -34,9 +39,6 @@ const ENEMY_ID = 'wanderingSoldier';
 const SEED = 511;
 const UNLOCKS = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 const RETIRED_IDS = attributeRules.migrations.flatMap((migration) => migration.from);
-const PHYSICAL_CHANNEL = 'ar';
-const FINESSE_CHANNEL = 'dr';
-const MAGIC_CHANNEL = 'pr';
 const RETIRED_MIND_ID = attributeRules.migrations.find((migration) => migration.from.length > 1).from[0];
 const STALE_VALUE = 50;
 const RAISED_VALUE = 60;
@@ -154,6 +156,7 @@ test('hand size without a configured attribute follows the heir of Intelligence'
 });
 
 const DODGE_ROLL = 1;
+const DODGE_ACTION_ID = ruleVocab.actions.find((action) => /dodge/i.test(action.id)).id;
 
 function dodgeCheck(attributes)
 {
@@ -167,7 +170,7 @@ function dodgeCheck(attributes)
     emit: (type, event) => events.push({ type, ...event }),
     enqueue() {},
   };
-  executeAction(ctx, { source: player, effect: { op: 'dodgeRoll' }, meta: {} });
+  executeAction(ctx, { source: player, effect: { op: DODGE_ACTION_ID }, meta: {} });
   return events.find((event) => event.type === 'dodgeRolled')?.check;
 }
 
@@ -192,7 +195,7 @@ const capacityOf = (attributes) => registries.framework.weightClass({
 
 test('weight capacity grows with the heir of Strength and ignores the retired key', () =>
 {
-  const heir = AttributeHeir('strength', registries);
+  const heir = AttributeHeir(RETIRED_STRENGTH, registries);
   assert.equal(capacityOf({ ...staleSheet(), [heir]: 0 }), capacityOf({ [heir]: 0 }));
   assert.ok(capacityOf({ [heir]: RAISED_VALUE }) > capacityOf({ [heir]: 0 }));
 });
@@ -203,7 +206,7 @@ test('a fight with no loadout carries the default capacity score on the heir', (
   combat.attributes = {};
   combat.loadout = null;
   const empty = playerWeightClass(combat).capacity;
-  combat.attributes = { [AttributeHeir('strength', registries)]: 0 };
+  combat.attributes = { [AttributeHeir(RETIRED_STRENGTH, registries)]: 0 };
   assert.ok(empty > playerWeightClass(combat).capacity);
 });
 
@@ -237,7 +240,7 @@ const ENOUGH_FOR_BASE = 5;
 
 function gripFixture(attributes)
 {
-  const might = AttributeHeir('strength', registries);
+  const might = AttributeHeir(RETIRED_STRENGTH, registries);
   const sword = {
     instanceId: 'sword-1',
     kind: 'armament',
@@ -263,7 +266,7 @@ function gripFixture(attributes)
 
 test('a one-hand grip scales the requirement on the heir of Strength', () =>
 {
-  const might = AttributeHeir('strength', registries);
+  const might = AttributeHeir(RETIRED_STRENGTH, registries);
   assert.throws(gripFixture({ [might]: ENOUGH_FOR_BASE }), /requires/);
   assert.doesNotThrow(gripFixture({ [might]: BASE_REQUIREMENT * 2 }));
 });

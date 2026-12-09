@@ -1,6 +1,11 @@
 import * as Engagement from './combatEngagement.js';
 import { fixCoreEnabled, FixCoreHitRollOff } from '../model/fixCoreMechanics.js';
-import { AttributeHeir, AttributeShortLabel, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
+import {
+  AttributeHeir,
+  AttributeShortLabel,
+  PrimaryChannelAttribute,
+  RETIRED_WISDOM,
+} from '../model/attributeCatalog.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { stanceMitigation } from './stanceMitigation.js';
 import { proposalTargetPlan } from './proposalStatusRuntime.js';
@@ -47,8 +52,7 @@ function attrValueForChannel(ctx, attrs, channelId) {
   return 0;
 }
 
-const RETIRED_MIND_ATTRIBUTE = 'wisdom';
-const mindAttributeId = ctx => AttributeHeir(RETIRED_MIND_ATTRIBUTE, ctx?.registries);
+const mindAttributeId = ctx => AttributeHeir(RETIRED_WISDOM, ctx?.registries);
 const mindAttributeValue = (ctx, attrs) => Number(attrs?.[mindAttributeId(ctx)]) || 0;
 
 /** FixCore stat mix: weighted sum of offense/defense/mind attributes + level, weights from `accuracy.precisionWeights`. */

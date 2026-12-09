@@ -3,12 +3,20 @@ import { attributes as generatedAttributes } from '../content/generated/attribut
 import { derivedStatRules as generatedDerivedStatRules } from '../content/generated/derivedStatRules.js';
 import { attributeRules as generatedAttributeRules } from '../content/generated/attributeRules.js';
 
+/** Combat channel ids and the retired attribute ids callers still name, so no caller types them. */
+export const PHYSICAL_CHANNEL = 'ar';
+export const FINESSE_CHANNEL = 'dr';
+export const MAGIC_CHANNEL = 'pr';
+export const RETIRED_STRENGTH = 'strength';
+export const RETIRED_WISDOM = 'wisdom';
+export const RETIRED_INTELLIGENCE = 'intelligence';
+
 const LEGACY_ATTRIBUTE_IDS = Object.freeze([
-    'strength',
+    RETIRED_STRENGTH,
     'dexterity',
     'constitution',
-    'wisdom',
-    'intelligence',
+    RETIRED_WISDOM,
+    RETIRED_INTELLIGENCE,
 ]);
 
 function extractAttributeList(source)
@@ -165,7 +173,7 @@ export function PrimaryChannelAttribute(channelId, source = null)
         return weights[0][0];
     }
     const active = ActiveAttributeIds(source);
-    if (channelId === 'ar')
+    if (channelId === PHYSICAL_CHANNEL)
     {
         return active.includes('might')
             ? 'might'
@@ -173,7 +181,7 @@ export function PrimaryChannelAttribute(channelId, source = null)
                 ? 'strength'
                 : active[0] || 'might';
     }
-    if (channelId === 'dr')
+    if (channelId === FINESSE_CHANNEL)
     {
         return active.includes('agility')
             ? 'agility'
@@ -181,7 +189,7 @@ export function PrimaryChannelAttribute(channelId, source = null)
                 ? 'dexterity'
                 : active[1] || active[0] || 'agility';
     }
-    if (channelId === 'pr')
+    if (channelId === MAGIC_CHANNEL)
     {
         return active.includes('mind')
             ? 'mind'

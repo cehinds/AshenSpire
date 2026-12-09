@@ -95,9 +95,8 @@ import {
     ElementReceiptFinish,
     ForcePoiseShare,
 } from './elementIdentity.js';
-import { AttributeHeir } from '../model/attributeCatalog.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE } from '../model/attributeCatalog.js';
 
-const RETIRED_HAND_ATTRIBUTE = 'intelligence';
 const BLOCK_STAGE_ID = 'block';
 const BLOCK_STAGE_LABEL = 'Block';
 const MITIGATION_STAGE_KIND = 'mitigation';
@@ -1691,7 +1690,7 @@ export function profileHandSize(ctx)
     }
     const perIncrease = Math.max(1, cards.handPointsPerIncrease || 1);
     const configuredAttribute = cards.handAttribute === undefined
-        ? RETIRED_HAND_ATTRIBUTE
+        ? RETIRED_INTELLIGENCE
         : cards.handAttribute;
     const handAttribute = configuredAttribute
         ? AttributeHeir(configuredAttribute, ctx.registries)

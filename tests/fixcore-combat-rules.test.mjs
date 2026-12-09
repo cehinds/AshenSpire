@@ -11,11 +11,11 @@ import { sourceRatingValue } from '../src/model/combatRatings.js';
 import { stanceStaminaCost, stanceManaCost, stanceEffectiveness } from '../src/model/stanceRules.js';
 import { attackHitPreview, resolveAttackHit, effectiveEvasion, evadeStackGain, precisionStatMix, precisionEntryGrant } from '../src/engine/stanceHit.js';
 import { rollKnowledgeRead } from '../src/model/enemyIntentKnowledge.js';
-import { PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
+import { FINESSE_CHANNEL, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
 import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
 import { legacyRules } from './legacyHitRules.mjs';
 import { FixCoreFactorRules } from './helpers/mech-a.mjs';
-const DEX = PrimaryChannelAttribute('dr');
+const DEX = PrimaryChannelAttribute(FINESSE_CHANNEL);
 
 function setup() {
  const ctx=createCombat({registries:createRegistries(contentBundle),rng:createRng(123),combatExpansionVersion:2,enemyIds:['wanderingSoldier'],

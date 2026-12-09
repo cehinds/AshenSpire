@@ -18,9 +18,8 @@ import { BandsActive, SetEnemyRow } from './bandRows.js';
 import * as Statuses from './statuses.js';
 import * as Actions from './actions.js';
 import { AttributeIdsOf } from '../model/attributeIds.js';
-import { AttributeHeir } from '../model/attributeCatalog.js';
+import { AttributeHeir, RETIRED_INTELLIGENCE } from '../model/attributeCatalog.js';
 
-const RETIRED_CHILL_ATTRIBUTE = 'intelligence';
 
 export { ElementRulesOf, ElementOfHit, HitsAllTargets };
 
@@ -154,7 +153,7 @@ export function ApplyElementReceipt(ctx, source, target, receipt, carrier) {
     for (const id of ['necroticBuildup', 'shock']) if (cleanse > 0 && stacksOf(source, id) > 0) Statuses.removeStatus(ctx, source, id, { amount: cleanse, reason: 'consumed' });
   }
   if (element === 'frost' && target.alive) {
-    const stacks = rules.frost.chillBase + Math.floor(castingValue(ctx, source, 'frost', () => ElementAttribute(ctx, source, AttributeHeir(RETIRED_CHILL_ATTRIBUTE, ctx?.registries))) / rules.frost.chillIntPerExtra);
+    const stacks = rules.frost.chillBase + Math.floor(castingValue(ctx, source, 'frost', () => ElementAttribute(ctx, source, AttributeHeir(RETIRED_INTELLIGENCE, ctx?.registries))) / rules.frost.chillIntPerExtra);
     Statuses.applyStatus(ctx, target, 'chill', stacks, source);
   }
   // Force has no built-in push or pull (owner, 2026-11-18): Retreat is its own tag, a moveEngagement effect. A fight saved with the old Force keeps the push and the pull.
