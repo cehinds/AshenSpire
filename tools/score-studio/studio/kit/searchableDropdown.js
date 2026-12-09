@@ -110,7 +110,7 @@ function buildOptionName(
 {
     const { behavior, classes } = config;
     const nameWrap = makeNode(doc, DomTag.Span, classes.optionName);
-    if (behavior.multiSelect)
+    if (behavior.multiSelect && !item.createdItem)
     {
         const checkbox = doc.createElement(DomTag.Input);
         checkbox.type = InputType.checkbox;
@@ -309,10 +309,12 @@ class SearchableDropdown
         initialIds,
         onSelectionChange,
         chipContent,
+        createItem,
     })
     {
         this.doc = doc;
         this.chipContent = chipContent;
+        this.createItem = createItem;
         this.items = items;
         this.texts = texts;
         this.config = mergeConfig(config);
@@ -382,7 +384,37 @@ class SearchableDropdown
         );
     }
 
+    // The create row leads the list when the typed text names an id the list lacks.
+    createRow()
+    {
+        const text = this.searchInput.value.trim();
+        const canCreate = this.config.behavior.allowCreate
+            && this.createItem
+            && this.filtering
+            && text;
+        const created = canCreate
+            ? this.createItem(text)
+            : null;
+        if (!created)
+        {
+            return [];
+        }
+        const formatCreate = this.texts.formatCreate || (name => name);
+        return [
+            {
+                id: created.id,
+                label: formatCreate(created.label),
+                createdItem: created,
+            },
+        ];
+    }
+
     filteredItems()
+    {
+        return [...this.createRow(), ...this.matchingItems()];
+    }
+
+    matchingItems()
     {
         const query = this.filtering
             ? this.searchInput.value.trim().toLowerCase()
@@ -474,6 +506,11 @@ class SearchableDropdown
             return;
         }
         const { behavior } = this.config;
+        if (item.createdItem)
+        {
+            this.addCreated(item.createdItem);
+            return;
+        }
         if (behavior.multiSelect)
         {
             this.toggleItem(item.id);
@@ -489,6 +526,16 @@ class SearchableDropdown
         {
             this.setOpen(false);
         }
+        this.notify();
+    }
+
+    addCreated(created)
+    {
+        this.items.push(created);
+        this.selectedIds.add(created.id);
+        this.searchInput.value = '';
+        this.filtering = false;
+        this.activeIndex = NO_ACTIVE_INDEX;
         this.notify();
     }
 
@@ -585,7 +632,7 @@ class SearchableDropdown
     renderList()
     {
         const matches = this.filteredItems();
-        const enabledMatches = matches.filter(item => !item.disabled);
+        const enabledMatches = matches.filter(item => !item.disabled && !item.createdItem);
         this.list.classList.toggle(this.config.classes.hasSelection, this.selectedIds.size > 0);
         this.list.replaceChildren();
         if (!matches.length)
@@ -613,7 +660,7 @@ class SearchableDropdown
         {
             return;
         }
-        const enabledMatches = matches.filter(item => !item.disabled);
+        const enabledMatches = matches.filter(item => !item.disabled && !item.createdItem);
         this.activeIndex = nextActiveIndex(enabledIndices, this.activeIndex, step);
         this.renderList();
         const targetNode = this.list.children[
@@ -637,7 +684,8 @@ class SearchableDropdown
         const matches = this.filteredItems();
         const candidate = this.activeIndex >= 0
             ? matches[this.activeIndex]
-            : matches.find(item => !item.disabled);
+            : matches.find(item => !item.disabled && !item.createdItem)
+                ?? matches.find(item => !item.disabled);
         if (candidate && !candidate.disabled)
         {
             event.preventDefault();
@@ -731,7 +779,8 @@ class SearchableDropdown
 /**
  * Creates a configurable searchable dropdown (single or multi-select) with chips and tooltip.
  * `chipContent(item)` may return `{ label, detail, title }` to restyle a chip; `refreshChips()`
- * redraws the chips after the data behind them changed.
+ * redraws the chips after the data behind them changed. With behavior.allowCreate, the
+ * `createItem(text)` callback returns a new `{ id, label }` item (or null) to offer as the first row.
  */
 export function CreateSearchableDropdown({
     doc,
@@ -741,6 +790,7 @@ export function CreateSearchableDropdown({
     initialIds = [],
     onSelectionChange = () => undefined,
     chipContent = null,
+    createItem = null,
 })
 {
     const dropdown = new SearchableDropdown({
@@ -751,6 +801,7 @@ export function CreateSearchableDropdown({
         initialIds,
         onSelectionChange,
         chipContent,
+        createItem,
     });
     return {
         node: dropdown.picker,

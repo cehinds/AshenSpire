@@ -6,7 +6,8 @@
     "showChips": false,
     "maxVisibleChips": 5,
     "allowDisabledHover": true,
-    "closeOnSelect": true
+    "closeOnSelect": true,
+    "allowCreate": false
   },
   "tooltip": {
     "$note": "Overrides passed to studio/kit/hoverTooltip.js (see hoverTooltip.json for all defaults).",
