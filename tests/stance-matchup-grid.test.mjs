@@ -10,6 +10,8 @@ import {
     MatchupPairKey,
     ReadMatchupCell,
 } from '../src/model/stanceMatchupGrid.js';
+import { MatchupGridRenderer } from '../tools/score-studio/contentEditor/formKit/matchupGrid.js';
+import { withKitDom } from './helpers/dom.mjs';
 import {
     EFFECT_FLAT,
     EFFECT_MULTIPLIER,
@@ -26,6 +28,8 @@ const FLAT_BONUS_AMOUNT = 4;
 const STACK_PENALTY_AMOUNT = 2;
 const BASE_FLAT_BONUS = 5;
 const BASE_FLAT_PENALTY = -2;
+const EDITED_AMOUNT = 6;
+const MATCHUP_FIELD_CONTROL = 'matchupGrid';
 
 function readJson(path)
 {
@@ -35,6 +39,8 @@ function readJson(path)
     ));
 }
 
+const FIELDS = readJson('../engine/modules/stances/fields.json');
+const EDITOR_UI = readJson('../tools/score-studio/contentEditor/contentEditorUi.json');
 const DEFAULTS = readJson('../engine/modules/stances/defaults.json');
 const STATUSES = readJson('../content/source/statuses.json');
 const STATUS_ID = Object.keys(STATUSES.statuses || STATUSES)[0];
@@ -210,4 +216,74 @@ test('unchecking a base-bundle pair yields a neutral outcome even after deep-mer
     assert.equal(IsNoEffect(TriangleActionEffect(merged, cast.guard, cast.breaker)), true);
     assert.equal(merged.outcomes.bonusAmount[key], NEUTRAL_AMOUNT[EFFECT_MULTIPLIER]);
     assert.equal(merged.outcomes.penaltyAmount[key], NEUTRAL_AMOUNT[EFFECT_FLAT]);
+});
+
+function matchupField()
+{
+    return FIELDS.fields.find((item) => item.control === MATCHUP_FIELD_CONTROL);
+}
+
+test('stances/fields.json declares one matchupGrid field and no flat outcomes map', () =>
+{
+    const field = matchupField();
+    assert.ok(field, 'matchupGrid field declared');
+    assert.equal(field.type, MATCHUP_FIELD_CONTROL);
+    assert.equal(field.path, 'triangle');
+    assert.deepEqual(field.bonusTypes, [
+        EFFECT_MULTIPLIER,
+        EFFECT_FLAT,
+        EFFECT_STACKS,
+    ]);
+    const flatMaps = FIELDS.fields.filter((item) => item.path.startsWith('triangle.outcomes.'));
+    assert.deepEqual(flatMaps, []);
+});
+
+test('MatchupGridRenderer renders disabled diagonal cells and edits beats, bonus and loser', () =>
+{
+    withKitDom((dom) =>
+    {
+        const field = matchupField();
+        const cast = castFromDefaults();
+        const pairKey = MatchupPairKey(cast.breaker, cast.guard);
+        const renderer = new MatchupGridRenderer(EDITOR_UI, {});
+        let current = structuredClone(DEFAULTS.triangle);
+        const context = {
+            kit: EDITOR_UI.formKit,
+            options: () => [STATUS_ID],
+            root: () => DEFAULTS,
+            onChange: (next) =>
+            {
+                current = next;
+            },
+            refresh: () => {},
+        };
+        const host = dom.document.createElement('div');
+        const render = () =>
+        {
+            host.replaceChildren(renderer.Control(field, current, context));
+        };
+        const change = (selector, value) =>
+        {
+            const control = host.querySelector(selector);
+            assert.ok(control, selector);
+            control.value = value;
+            control.dispatchEvent(new Event('change'));
+            render();
+        };
+        render();
+        const stances = GridStances(current, DEFAULTS.triangle);
+        const { diagonal } = EDITOR_UI.formKit.matchupGrid.classes;
+        assert.equal(host.querySelectorAll(`.${diagonal}`).length, stances.length);
+        change(`[data-matchup-bonus-type="${pairKey}"]`, EFFECT_FLAT);
+        change(`[data-matchup-bonus-amount="${pairKey}"]`, String(EDITED_AMOUNT));
+        host.querySelector(`[data-matchup-loser-toggle="${pairKey}"]`).click();
+        render();
+        assert.ok(host.querySelector(`[data-matchup-penalty-type="${pairKey}"]`));
+        assert.equal(current.outcomes.bonusType[pairKey], EFFECT_FLAT);
+        assert.equal(current.outcomes.bonusAmount[pairKey], EDITED_AMOUNT);
+        const beatsBox = host.querySelector(`[data-matchup-beats="${pairKey}"]`);
+        beatsBox.checked = false;
+        beatsBox.dispatchEvent(new Event('change'));
+        assert.equal(TriangleOutcome(current, cast.breaker, cast.guard), null);
+    });
 });

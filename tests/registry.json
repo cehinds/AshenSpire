@@ -23951,7 +23951,9 @@
         "grid cell writes flat winner>loser keys and round-trips through TriangleOutcome": true,
         "the grid writes the same stances list the stance rules picker edits": true,
         "checking a cell clears neutral on both stances": true,
-        "unchecking a base-bundle pair yields a neutral outcome even after deep-merge": true
+        "unchecking a base-bundle pair yields a neutral outcome even after deep-merge": true,
+        "stances/fields.json declares one matchupGrid field and no flat outcomes map": true,
+        "MatchupGridRenderer renders disabled diagonal cells and edits beats, bonus and loser": true
       }
     },
     "tests/stance-paced-hud.test.mjs": {
