@@ -10,7 +10,8 @@
     "divider": "col-resizer"
   },
   "selectors": {
-    "divider": "[data-col-resizer]"
+    "divider": "[data-col-resizer]",
+    "cell": "[data-col]"
   },
   "guideHeightVar": "--sys-col-guide-height",
   "thresholdPx": 2,

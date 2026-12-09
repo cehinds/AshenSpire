@@ -27,10 +27,10 @@ function pickAndClose(run)
     };
 }
 
-function menuItem(name, run)
+function menuItem(wordName, run)
 {
     return RenderMenuItem({
-        label: menuText(WORDS[name]),
+        label: menuText(wordName),
         onPick: pickAndClose(run),
     });
 }
@@ -56,10 +56,10 @@ export function BuildHeaderMenu({
         RenderMenuHead(menuText(WORDS.columnsHead)),
         ...checks,
         RenderMenuSeparator(),
-        menuItem('expandAll', onExpandAll),
-        menuItem('collapseAll', onCollapseAll),
+        menuItem(WORDS.expandAll, onExpandAll),
+        menuItem(WORDS.collapseAll, onCollapseAll),
         RenderMenuSeparator(),
-        menuItem('resetColumns', onReset),
+        menuItem(WORDS.resetColumns, onReset),
     ];
 }
 
@@ -70,7 +70,7 @@ export function BuildGroupMenu({
 })
 {
     return [
-        menuItem('collapseOthers', onCollapseOthers),
-        menuItem('expandGroups', onExpandAll),
+        menuItem(WORDS.collapseOthers, onCollapseOthers),
+        menuItem(WORDS.expandGroups, onExpandAll),
     ];
 }

@@ -963,7 +963,7 @@ export function RenderFormulaGroups({
         }),
     ]);
     BindColumnResizers({
-        header: host.querySelector(`.${CLS.head}`),
+        header: host.querySelector(SELECTORS.head),
         columns: VIEW.columns,
         apply: (column, width) => setColumnWidth(host, column, width),
         guideHeight: () => host.getBoundingClientRect().height,

@@ -1,6 +1,7 @@
 // The calculator's dense controls: one line each, label then [-][value][+] then a slider. The
 // class select shares the first line with Level; the rest flow in a grid that folds by width.
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
+import compConfig from './kit/components/components.json' with { type: 'json' };
 import stepperConfig from './kit/components/numberStepper.json' with { type: 'json' };
 import { SystemsText } from './kit/systemsText.js';
 import {
@@ -15,8 +16,7 @@ import { EscapeHtml } from './studioCore.js';
 const CONTROLS = systemsConfig.attributeDefaults.calcControls;
 const BOUNDS = systemsConfig.attributeDefaults.inputBounds;
 const STEPPER = stepperConfig;
-const NUMBER = 'number';
-const RANGE = 'range';
+const INPUT_TYPES = compConfig.inputTypes;
 
 function flagData(name)
 {
@@ -66,7 +66,7 @@ export function CalcControlHtml({
                 SystemsText(CONTROLS.textKeys.decreaseTip),
             ),
             InputHtml({
-                type: NUMBER,
+                type: INPUT_TYPES.number,
                 className: STEPPER.classes.input,
                 data: flagData(STEPPER.dataKeys.input),
                 ...bounds,
@@ -77,7 +77,7 @@ export function CalcControlHtml({
                 SystemsText(CONTROLS.textKeys.increaseTip),
             ),
             InputHtml({
-                type: RANGE,
+                type: INPUT_TYPES.range,
                 className: STEPPER.classes.range,
                 data: flagData(STEPPER.dataKeys.range),
                 ...bounds,

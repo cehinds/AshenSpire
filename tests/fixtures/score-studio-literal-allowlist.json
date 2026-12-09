@@ -101,6 +101,12 @@
     "tools/score-studio/studio/artTab.js": {
       "max": 110
     },
+    "tools/score-studio/studio/attributeCalcControls.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeFormulaMenus.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeFormulaRows.js": {
       "max": 0
     },
@@ -584,6 +590,9 @@
     "tools/score-studio/studio/kit/components/chart.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/components/columnResizer.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/components/field.js": {
       "max": 0
     },
@@ -594,6 +603,9 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/components/modal.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/numberStepper.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/components/pane.js": {
@@ -1863,7 +1875,7 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 18
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
@@ -2227,6 +2239,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsTabs.js": {
       "max": 6
+    },
+    "tools/score-studio/studio/workspace/panels/panelsTitleRule.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsTitles.js": {
       "max": 2

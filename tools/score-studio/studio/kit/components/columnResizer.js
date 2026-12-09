@@ -45,14 +45,14 @@ function trackOf(column, prefs, narrow)
     const stored = prefs.widths[column.id];
     if (stored !== undefined)
     {
-        return `${stored}${UNIT}`;
+        return stored + UNIT;
     }
     if (narrow && column.narrowTrack)
     {
         return column.narrowTrack;
     }
     return column.track
-        ?? `${column.defaultPx}${UNIT}`;
+        ?? column.defaultPx + UNIT;
 }
 
 /** The grid-template-columns value: one track per visible column, then the trailing spacer. */
@@ -116,7 +116,8 @@ export function WithColumnToggled({
 
 function currentWidth(header, columnId)
 {
-    const cell = header.querySelector(`[data-${DATA_KEYS.column}="${columnId}"]`);
+    const cells = [...header.querySelectorAll(SELECTORS.cell)];
+    const cell = cells.find(item => item.dataset[DATA_KEYS.column] === columnId);
     return cell.getBoundingClientRect().width;
 }
 
@@ -134,7 +135,7 @@ function dragDivider(event, divider, context)
             divider.classList.add(CLASSES.dragging);
             context.header.style.setProperty(
                 config.guideHeightVar,
-                `${context.guideHeight()}${UNIT}`,
+                context.guideHeight() + UNIT,
             );
         },
         onMove: point => context.apply(column, startWidth + point.x - startX),
