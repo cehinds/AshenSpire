@@ -699,7 +699,7 @@
       "max": 76
     },
     "src/model/attributes.js": {
-      "max": 177
+      "max": 172
     },
     "src/model/autoBalance.js": {
       "max": 248
@@ -1614,7 +1614,7 @@
       "max": 165
     },
     "src/model/smithingCore.js": {
-      "max": 73
+      "max": 63
     },
     "src/model/smithingRules.js": {
       "max": 50
@@ -1680,7 +1680,7 @@
       "max": 28
     },
     "src/model/state.js": {
-      "max": 968
+      "max": 967
     },
     "src/model/statusPresentation.js": {
       "max": 44
