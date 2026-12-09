@@ -16759,6 +16759,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/panel-title-rule.test.mjs": {
+      "category": "general",
+      "$note": "The pane head's title rule: hidden only when the tab label says the same thing.",
+      "on": true,
+      "tests": {}
+    },
     "tests/pending-entry-checkpoint.test.mjs": {
       "category": "general",
       "$note": "",

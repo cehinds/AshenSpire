@@ -19,6 +19,7 @@ import {
     AncestorsOf,
     DockZoneOf,
     FlexOf,
+    GroupOf,
     HiddenEntryOf,
     IsSplit,
     IsTabGroup,
@@ -28,6 +29,7 @@ import {
 import { CardSections, KindOfSection, PaneConfig } from './panelsShared.js';
 import { GetPanels } from './panelsStore.js';
 import { DocTabs } from './panelsTabs.js';
+import { ShowsPaneTitle } from './panelsTitleRule.js';
 
 const {
     classes,
@@ -92,12 +94,24 @@ export function BindPaneTitle(title, id)
     });
 }
 
+// A pane in a tab group has a tab labelled with its title (panelsTabs.js groupTabSpec).
+function showsTitle(panels, id)
+{
+    const inTabGroup = GroupOf(panels, id) !== undefined;
+    return ShowsPaneTitle({
+        title: TitleOf(panels, id),
+        tabLabel: inTabGroup
+            ? TitleOf(panels, id)
+            : null,
+    });
+}
+
 function nodeHeadParts(panels, id)
 {
     const lead = El(DomTag.Span, classes.group);
     const title = El(DomTag.Span, classes.nodeTitle, TitleOf(panels, id));
     lead.append(El(DomTag.Span, classes.grip, glyphs.grip), title);
-    if (id === render.propsId)
+    if (id === render.propsId || !showsTitle(panels, id))
     {
         title.hidden = true;
     }
