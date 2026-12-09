@@ -434,7 +434,7 @@ export function renderCard(registries, ref, opts = {}) {
   let drawn = levelNow();
   // Every printed surface uses the same compact benefits. A visible tag keeps
   // the exact amount and condition available without repeating it in the body.
-  let faceRules, wardPoise, allFaceLines, faceLines, generatedSummary;
+  let faceRules, wardPoise, allFaceLines, faceLines, generatedSummary, useCustomFaceText;
   const deriveFace = () => {
     faceRules = gameModule(registries, 'cards');
     wardPoise = wardReadsAsPoise(registries) ? { preview: opts.preview || null } : null;
@@ -442,7 +442,7 @@ export function renderCard(registries, ref, opts = {}) {
     // authored rule never leaves a stub such as "Choose a hand card." (owner, 2026-11-17). Only for effects the
     // face model phrases whole: a base card's other rows carry authored meaning (X targets, scaling) it would drop.
     const authoredFace = Array.isArray(def.faceTemplate) && def.faceTemplate.length;
-    const useCustomFaceText = Boolean(def.customFaceText);
+    useCustomFaceText = Boolean(def.customFaceText);
     generatedSummary = baseCardPresentation[def.id] && !authoredFace && !useCustomFaceText && def.effects?.length && def.effects.every(effect => GENERATED_BASE_FACE_OPS.includes(effect.op))
       ? (cardFaceLines(def, opts.preview || null, registries, opts.rules || null, { stanceEntry: false }) || [])
         .filter(line => !['detail', 'tag'].includes(line.kind)).map(line => ('faceHtml' in line ? line.faceHtml : line.html).replace(/[.,]\s*$/, '')).filter(Boolean)
@@ -492,10 +492,12 @@ export function renderCard(registries, ref, opts = {}) {
       : authoredRules.replace(/\s*In expanded combat,[^.]*\./g, '');
     const appliedRules = baseRules + weaponPoiseNote + riderRules;
     // An authored short summary (`faceTemplate`) stands in for the Inspect cue; same live tokens, no shared rider clauses.
-    const summaryHtml = Array.isArray(def.faceTemplate) && def.faceTemplate.length
-      ? def.faceTemplate.map(line => fillTemplate({ id: def.id, type: def.type, tags: def.tags, cardTags: def.cardTags, combatProfile: def.combatProfile, evade: def.evade, textTemplate: line.replace(/\[v2:([^\]]*)\]/g, expanded ? '$1' : '').replace(/,? ?(\{[\w.]+\})×/, ', $1 times'), defenseRulesVersion: def.defenseRulesVersion, minCombatExpansionVersion: def.minCombatExpansionVersion },
-        model.tokens, model.baseTokens, model.damageSequences, null, null).replace(/(<span class="val[^"]*">1<\/span>) cards\b/gi, '$1 card').replace(/[.,]\s*$/, ''))
-      : generatedSummary.length ? generatedSummary : null;
+    const summaryHtml = useCustomFaceText
+      ? null
+      : Array.isArray(def.faceTemplate) && def.faceTemplate.length
+        ? def.faceTemplate.map(line => fillTemplate({ id: def.id, type: def.type, tags: def.tags, cardTags: def.cardTags, combatProfile: def.combatProfile, evade: def.evade, textTemplate: line.replace(/\[v2:([^\]]*)\]/g, expanded ? '$1' : '').replace(/,? ?(\{[\w.]+\})×/, ', $1 times'), defenseRulesVersion: def.defenseRulesVersion, minCombatExpansionVersion: def.minCombatExpansionVersion },
+          model.tokens, model.baseTokens, model.damageSequences, null, null).replace(/(<span class="val[^"]*">1<\/span>) cards\b/gi, '$1 card').replace(/[.,]\s*$/, ''))
+        : generatedSummary.length ? generatedSummary : null;
     // `roomy` asks for the second, fuller reading (cardFaceBudget.js); the fitter shows it only where it fits at its floor font.
     const projection = cardFaceProjection(def, { lines: faceLines, authoredHtml: appliedRules, faceHtml: summaryHtml, summaryComplete: generatedSummary.length > 0, registries,
       effects: opts.preview?.chargedEffects || def.effects || [], roomy: registries.gameProfile?.foundation?.mode === 'configured' && opts.level !== 'inspect' ? roomyBudgetFor(faceRules) : roomyBudgetFor(null), roomyLines: allFaceLines });

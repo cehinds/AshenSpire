@@ -330,3 +330,26 @@ test(TITLES.customFace, () =>
             assert.ok(!html.includes(STR.damageToken), MSG.expectedTokenFilled);
         }
     })));
+
+test(TITLES.customFaceBeatsSummary, () =>
+    withKitDom((dom) => WithRecordedMarkup(dom, () =>
+    {
+        const reg = createRegistries(contentBundle);
+        const { card } = findActiveCardForTextTest(reg);
+        assert.ok(card, MSG.expectedActiveCard);
+        const edited = {
+            ...card,
+            faceTemplate: [STR.staleSummaryPhrase],
+            textTemplate: STR.customCardTextPlain,
+            customFaceText: FLAGS.yes,
+        };
+        const face = renderCard(reg, { cardId: edited.id }, {
+            inspection: FLAGS.no,
+            level: STR.inspectLevel,
+            definition: edited,
+            showArt: FLAGS.no,
+        });
+        const html = face.innerHTML;
+        assert.ok(html.includes(STR.expectedCustomPhrase), MSG.expectedCustomText);
+        assert.ok(!html.includes(STR.staleSummaryPhrase), MSG.expectedNoStaleSummary);
+    })));

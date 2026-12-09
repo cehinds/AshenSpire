@@ -30,6 +30,7 @@
     "customCardTextWithDamage": "Custom authored wording for {damage} force.",
     "customCardTextPlain": "Custom authored wording for this card.",
     "expectedCustomPhrase": "Custom authored wording for",
+    "staleSummaryPhrase": "Stale authored summary sentinel",
     "damageToken": "{damage}",
     "inspectLevel": "inspect",
     "tempDirPrefix": "ashen-active-catalog-",
@@ -45,10 +46,12 @@
     "encounters": "Act and map node encounters can be created, moved across active acts, and removed",
     "drops": "EnsureEnemyDrops initializes per-enemy drop rates from live balanceRewards defaults",
     "deckSync": "Deck, reserve, phase unlocks, and AI hints stay synchronized",
-    "customFace": "customFaceText causes renderCard to print authored custom text on an active card"
+    "customFace": "customFaceText causes renderCard to print authored custom text on an active card",
+    "customFaceBeatsSummary": "customFaceText wins over an authored faceTemplate summary"
   },
   "messages": {
     "expectedCustomText": "expected custom text in card face markup",
+    "expectedNoStaleSummary": "expected the old faceTemplate summary to stay off a custom face",
     "expectedTokenFilled": "expected damage token filled in card face markup",
     "expectedActiveAttributes": "expected active attributes in catalog",
     "expectedActiveTags": "expected active tags in catalog",
