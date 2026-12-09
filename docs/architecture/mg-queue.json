@@ -1,13 +1,14 @@
 {
-    "session": 6,
+    "session": 8,
     "slices": [
         {
             "id": "MG-F0.4.1",
             "story": "MG-F0.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "4d30defdcf7",
+            "evidence": "docs/architecture/BASELINE.md at ffb7574c3b1; npm test PASS 45",
+            "kind": "task",
+            "doneSession": 5
         },
         {
             "id": "MG-F0.4.2",
@@ -20,10 +21,11 @@
         {
             "id": "MG-F0.4.3",
             "story": "MG-F0.4",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "32a0b16027f",
+            "evidence": "node --test tests/mg-parity.test.mjs 13/13; recordParity --check 8/8",
+            "kind": "task",
+            "doneSession": 8
         },
         {
             "id": "MG-F0.4.4",
@@ -86,10 +88,11 @@
         {
             "id": "MG-F0.6.3",
             "story": "MG-F0.6",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "706a7baaf92",
+            "evidence": "selftest 10/10 incl. auto-enroll fixture; code:check exit 0; PR #3424",
+            "kind": "task",
+            "doneSession": 7
         },
         {
             "id": "MG-F0.7.1",
