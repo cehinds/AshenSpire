@@ -6,7 +6,6 @@ import { DomEvent, DomTag } from '../../kit/dom.js';
 
 const {
     classes,
-    events,
     canvasStage,
     strings,
 } = config;
@@ -32,7 +31,7 @@ function loadImage(src, onReady)
         failed: false,
     };
     imageCache.set(src, record);
-    img.addEventListener(events.load, () =>
+    img.addEventListener(DomEvent.Load, () =>
     {
         record.loaded = true;
         onReady();

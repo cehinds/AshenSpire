@@ -255,9 +255,6 @@
     "copyEffect": "copy",
     "moveEffect": "move"
   },
-  "events": {
-    "load": "load"
-  },
   "attributes": {
     "galleryMode": "ssMode",
     "frameIndex": "ssFrame",

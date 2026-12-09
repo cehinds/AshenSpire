@@ -95,9 +95,6 @@
     "tileIdData": "tileId",
     "jumpData": "ciJump"
   },
-  "events": {
-    "load": "load"
-  },
   "dragKindMimes": {
     "item": "application/x-studio-item",
     "card": "application/x-studio-card",

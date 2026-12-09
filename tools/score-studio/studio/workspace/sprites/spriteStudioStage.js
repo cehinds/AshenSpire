@@ -21,7 +21,6 @@ import textKeys from './spriteStudioTextKeys.json' with { type: 'json' };
 
 const {
     classes,
-    events,
     stage: cfg,
     analysis,
     limits,
@@ -57,7 +56,7 @@ function loadImage(src, onReady)
         loaded: false,
         failed: false,
     };
-    entry.img.addEventListener(events.load, () =>
+    entry.img.addEventListener(DomEvent.Load, () =>
     {
         entry.loaded = true;
         boundsCache.set(src, MeasureImageAlphaBounds(entry.img));
