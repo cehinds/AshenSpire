@@ -1,0 +1,85 @@
+{
+    "$note": "Key names whose values the save anonymizer replaces; add a key here when a save field holds personal or free text.",
+    "textKeys": [
+        "playerName",
+        "displayName",
+        "userName",
+        "userId",
+        "accountId",
+        "email",
+        "author",
+        "note",
+        "notes",
+        "comment",
+        "slotLabel",
+        "profileName"
+    ],
+    "timestampKeys": [
+        "savedAt",
+        "exportedAt",
+        "createdAt",
+        "updatedAt",
+        "lastPlayedAt"
+    ],
+    "textPlaceholder": "redacted",
+    "timestampPlaceholder": "1970-01-01T00:00:00.000Z",
+    "repoRootFromTools": [
+        "..",
+        ".."
+    ],
+    "repoRootFromTests": [
+        ".."
+    ],
+    "outputDir": [
+        "tests",
+        "fixtures",
+        "saves",
+        "real"
+    ],
+    "fileSuffix": ".json",
+    "readmeName": "README.md",
+    "namePattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+    "pathSeparator": ".",
+    "fileEncoding": "utf8",
+    "jsonIndent": 2,
+    "trailingNewline": "\n",
+    "argvOffset": 2,
+    "exitCode": {
+        "failure": 1
+    },
+    "flag": {
+        "out": "--out",
+        "force": "--force"
+    },
+    "typeName": {
+        "object": "object",
+        "string": "string"
+    },
+    "token": {
+        "path": "{path}",
+        "count": "{count}",
+        "usage": "{usage}",
+        "name": "{name}",
+        "entryKey": "{entryKey}",
+        "where": "{where}"
+    },
+    "usage": "node tools/mg/anonymizeSave.mjs <export.json> --out <name> [--force]",
+    "message": {
+        "noEntries": "This is not a save export: it has no entries object.",
+        "usage": "Usage: {usage}",
+        "badName": "Name {name} must match the pattern of letters, digits, dot, dash or underscore.",
+        "exists": "{path} exists; pass --force to overwrite it.",
+        "notJson": "{path} is not readable JSON.",
+        "stillPersonal": "Personal text remains at {entryKey} {where}; the save was not written.",
+        "written": "Wrote {path} with {count} redactions."
+    },
+    "testName": {
+        "noPersonalText": "an anonymized envelope holds no personal text",
+        "plantedFound": "the planted envelope reports each planted field before anonymizing",
+        "inputUntouched": "anonymizing leaves the input envelope unchanged",
+        "gameplayIdentical": "gameplay fields stay byte-identical",
+        "keepsNullAndText": "null entries and non-JSON entries are kept as they are",
+        "stillImports": "the anonymized envelope passes the save import inspection",
+        "corpusClean": "real corpus file {name} holds no personal text and imports"
+    }
+}
