@@ -3320,7 +3320,7 @@
       "max": 56
     },
     "tests/layered-card-art.test.mjs": {
-      "max": 113
+      "max": 112
     },
     "tests/layered-environment-build.test.mjs": {
       "max": 71
@@ -6062,7 +6062,7 @@
       "max": 102
     },
     "tools/card-cutout-assets.mjs": {
-      "max": 9
+      "max": 8
     },
     "tools/card-drag-targeting.mjs": {
       "max": 570

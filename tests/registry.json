@@ -8488,6 +8488,12 @@
         "pack deck and reward saves trigger game-pack rebuild steps": true
       }
     },
+    "tests/content-editor-rules-search-index.test.mjs": {
+      "category": "content",
+      "$note": "Unit tests for the all-rules text search: ranking, snippets, exclusion, limits and caching.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-save-policy.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Saves section draws one line per old-run rule group from the policy file.",
@@ -15998,6 +16004,12 @@
         "merchant and shrine panels size to content and keep the status on the title line": true
       }
     },
+    "tests/mg-parity.test.mjs": {
+      "category": "general",
+      "$note": "the AshenSpire parity suite: seeded headless runs replay to a hash.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mg-tools.test.mjs": {
       "category": "general",
       "$note": "the MG slice queue and its next and done tools.",
@@ -20106,6 +20118,18 @@
         "a view only the registry describes gets its element, toolbar, scope and label from data": true,
         "a view the registry says hosts the entity keeps it, and gives it back on leaving": true
       }
+    },
+    "tests/score-studio-effect-components.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/score-studio-effect-names.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {}
     },
     "tests/score-studio-effect-text.test.mjs": {
       "category": "tooling",
