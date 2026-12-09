@@ -1,0 +1,55 @@
+// Card sites that read an attribute by a retired id (strength, dexterity, intelligence, wisdom)
+// must resolve it by channel role instead.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import {
+    applyGameProfileToContent,
+    bindGameProfileRegistries,
+    projectGameCard,
+    resolveGameProfile,
+} from '../src/model/gameProfile.js';
+import { ActiveAttributeIds, PrimaryChannelAttribute } from '../src/model/attributeCatalog.js';
+import { staticCardTokens } from '../src/model/playingCard.js';
+
+const PROFILE_SPEC = { formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} };
+const PHYSICAL_CHANNEL = 'ar';
+const FINESSE_CHANNEL = 'dr';
+const PHYSICAL_CARD = 'core.strike';
+const BLOCK_CARD = 'core.defend';
+const RAISED = 6;
+
+const core = resolveGameProfile(PROFILE_SPEC);
+const registries = bindGameProfileRegistries(
+    createRegistries(applyGameProfileToContent(contentBundle, core)),
+    core,
+);
+
+function zeroAttributes()
+{
+    return Object.fromEntries(ActiveAttributeIds(registries).map(id => [id, 0]));
+}
+
+function tokensWith(cardId, attributeId, value)
+{
+    const face = projectGameCard({ gameProfile: core }, { instanceId: 'i', cardId });
+    const faceAttributes = { ...zeroAttributes(), [attributeId]: value };
+    return staticCardTokens(face, registries, { gameProfile: core, faceAttributes });
+}
+
+test('a physical face adds the physical role attribute', () =>
+{
+    const attributeId = PrimaryChannelAttribute(PHYSICAL_CHANNEL, registries);
+    const raised = tokensWith(PHYSICAL_CARD, attributeId, RAISED);
+    const base = tokensWith(PHYSICAL_CARD, attributeId, 0);
+    assert.ok(raised.damage > base.damage);
+});
+
+test('a block face adds the finesse role attribute', () =>
+{
+    const attributeId = PrimaryChannelAttribute(FINESSE_CHANNEL, registries);
+    const raised = tokensWith(BLOCK_CARD, attributeId, RAISED);
+    const base = tokensWith(BLOCK_CARD, attributeId, 0);
+    assert.ok(raised.block > base.block);
+});
