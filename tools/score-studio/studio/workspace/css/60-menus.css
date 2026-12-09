@@ -27,5 +27,6 @@
   .menu .sortline { display: flex; gap: 6px; padding: 4px 8px; }
   .menu .sortline select { flex: 1; }
   .menu .link { color: #9db9ff; }
+  .menu .mi.picker-action { margin-top: 2px; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; color: var(--muted); }
 
 

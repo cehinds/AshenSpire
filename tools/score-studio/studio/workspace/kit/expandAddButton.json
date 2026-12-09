@@ -1,0 +1,12 @@
+{
+  "$note": "Stylesheet, classes and attributes of the expanding add control (expandAddButton.js).",
+  "stylesheet": "expandAddButton.css",
+  "classSeparator": " ",
+  "buttonType": "button",
+  "ariaLabel": "aria-label",
+  "classes": {
+    "root": "eab",
+    "glyph": "eab-glyph",
+    "word": "eab-word"
+  }
+}

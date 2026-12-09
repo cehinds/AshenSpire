@@ -1227,6 +1227,16 @@
       "label": "Statuses",
       "file": "content/source/statuses.json",
       "listValue": "{part}",
+      "code": [
+        {
+          "file": "src/engine/statuses.js",
+          "find": "applyStatus"
+        },
+        {
+          "file": "src/engine/statuses.js",
+          "find": "removeStatus"
+        }
+      ],
       "listDetail": "{tooltip}",
       "fields": [
         {
@@ -1793,6 +1803,16 @@
       "kind": "wording",
       "label": "Wording",
       "file": "content/source/uiStrings.csv",
+      "code": [
+        {
+          "file": "src/model/cardFaceText.js",
+          "find": "uiStrings"
+        },
+        {
+          "file": "src/model/blacksmithConfig.js",
+          "find": "uiStrings"
+        }
+      ],
       "config": "wording.json"
     },
     {

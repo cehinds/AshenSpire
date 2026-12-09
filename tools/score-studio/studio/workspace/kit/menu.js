@@ -293,6 +293,12 @@ function bindItem(item, entry)
             WorkspaceToast(`${entry.label}: ${reason}`, null);
             return;
         }
+        if (entry.keepOpen)
+        {
+            const icon = entry.run();
+            item.firstElementChild.textContent = icon ?? entry.icon;
+            return;
+        }
         CloseMenu();
         entry.run();
     });

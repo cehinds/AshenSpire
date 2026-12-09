@@ -303,7 +303,26 @@ function drawList(view)
 
 function rowsOf(view)
 {
-    return [...view.list.querySelectorAll(picker.rowSelector)];
+    const rows = [...view.list.querySelectorAll(picker.rowSelector)];
+    if (view.actionRow)
+    {
+        rows.push(view.actionRow);
+    }
+    return rows;
+}
+
+// One pinned row under the list; it ignores the search and closes the picker before it runs.
+function buildActionRow(action)
+{
+    const row = El(DomTag.Div, [classes.item, classes.action].join(kit.classSeparator));
+    row.append(El(DomTag.Span, classes.label, action.label));
+    row.addEventListener(DomEvent.Click, event =>
+    {
+        event.stopPropagation();
+        CloseMenu();
+        action.run();
+    });
+    return row;
 }
 
 function highlightRow(view)
@@ -341,7 +360,10 @@ function onPickerKey(view, event)
     }
 }
 
-/** Opens a dropdown at the anchor; a second click closes it. Choices: value, label, tip, hint. */
+/**
+ * Opens a dropdown at the anchor; a second click closes it. Choices: value, label, tip, hint.
+ * options.action = { label, run } adds one pinned row under the list.
+ */
 export function ValuePicker(anchor, choices, current, onPick, options = {})
 {
     const settings = { ...DEFAULT_OPTIONS, ...options };
@@ -391,6 +413,11 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
         menuNode.append(preview.node);
     }
     menuNode.append(view.list);
+    if (settings.action)
+    {
+        view.actionRow = buildActionRow(settings.action);
+        menuNode.append(view.actionRow);
+    }
     const keyTarget = view.search || menuNode;
     keyTarget.addEventListener(DomEvent.KeyDown, event => onPickerKey(view, event));
     menuNode.tabIndex = picker.menuTabIndex;

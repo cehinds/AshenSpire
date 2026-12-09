@@ -4534,6 +4534,16 @@
         "real run fights retain every valid bot decision, save and RNG versus forced detached targeting": true
       }
     },
+    "tests/card-text-links.test.mjs": {
+      "category": "content",
+      "$note": "Card text links: terms link to Wording rows, and an edit through the link changes one cell.",
+      "on": true,
+      "tests": {
+        "terms cut a text into linked and plain segments as the fixture says": true,
+        "HasLinks is true only when a segment links to a row": true,
+        "editing a linked row through the helper changes only that cell and marks the file": true
+      }
+    },
     "tests/card-tooltip-every-card.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -21700,6 +21710,25 @@
         "outside the Code view Ctrl+S is only Save": true
       }
     },
+    "tests/score-studio-rule-links.test.mjs": {
+      "category": "tooling",
+      "$note": "A rules-driven picker finds the Game rules section and entry that define its option.",
+      "on": true,
+      "tests": {
+        "a card type opens its own entry": true,
+        "a rarity opens its own entry": true,
+        "the default target opens its targeting tag": true,
+        "an area target opens the dotted targeting tag": true,
+        "the legacy targets list resolves the same way": true,
+        "an unknown target opens the section only": true,
+        "schools have no entry of their own": true,
+        "a status opens its own entry": true,
+        "an empty value opens the section only": true,
+        "a picker with no rule has no link": true,
+        "a target picker offers the Edit this rule row": true,
+        "a picker with no rule offers no row": true
+      }
+    },
     "tests/score-studio-workspace-kit.test.mjs": {
       "category": "tooling",
       "$note": "The workspace kit: the mockup's menus, pickers, toasts, dialogs, reorder and components,",
@@ -21715,6 +21744,7 @@
         "a popover can set its own edge margin": true,
         "a value picker marks the current value, filters as you type and offers a typed number": true,
         "a value picker makes a typed number active and refuses one out of range": true,
+        "a value picker pins an action row that survives filtering and runs once": true,
         "the filter popover narrows, counts its changes and clears back to the defaults": true,
         "toasts stack newest first under the topbar, keep four, and hide on a timer": true,
         "the Studio toast draws in the workspace stack while the workspace frame is on the page": true,
