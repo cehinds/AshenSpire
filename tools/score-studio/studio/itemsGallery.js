@@ -25,6 +25,7 @@ import {
     SortRows,
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
+import { DomEvent, DomTag } from './kit/dom.js';
 
 const FILTER_ALL = 'all';
 const ITEMS_DECK_KIND = 'items';
@@ -55,14 +56,12 @@ const ItemClass = Object.freeze({
 const COLORLESS_CLASS = 'colorless';
 const ITEMS_GRID_ID = 'items-grid';
 const ITEMS_COUNT_ID = 'items-count';
-const ELEMENT_TAG = 'div';
 const ITEM_TILE_KIND = toolbarConfig.tileKinds.item;
 const ITEM_SORT_ACCESSORS = Object.freeze({
     idOf: row => row.entry.key,
     nameOf: row => row.entry.name,
     classOf: row => row.entry.class || row.entry.classId || row.entry.assignedClassId,
 });
-const CLICK_EVENT = 'click';
 // Rank filter values from this one up match every rank at least as high.
 const TOP_RANK_FILTER = 5;
 const ENTRY_COPY_KEYS = Object.freeze([
@@ -321,7 +320,7 @@ function itemMetaText(entry, score)
 
 function itemArt(entry)
 {
-    const art = document.createElement(ELEMENT_TAG);
+    const art = document.createElement(DomTag.Div);
     art.className = ItemClass.art;
     RenderItemCardPreview(
         entry,
@@ -344,7 +343,7 @@ function itemTile(entry, score)
             : ItemClass.tile,
     });
     tile.dataset.itemKey = entry.key;
-    tile.addEventListener(CLICK_EVENT, () => SelectStudioItem(entry.key));
+    tile.addEventListener(DomEvent.Click, () => SelectStudioItem(entry.key));
     StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
     return tile;
 }
