@@ -30,6 +30,7 @@ const NO_TEXT = '';
 const CLASS_SEPARATOR = ' ';
 const DATA_PREFIX = 'data-matchup-';
 const DATA_BEATS = `${DATA_PREFIX}beats`;
+const TITLE_ATTRIBUTE = 'title';
 const DATA_PAIR = `${DATA_PREFIX}pair`;
 const DATA_LOSER_TOGGLE = `${DATA_PREFIX}loser-toggle`;
 const PART_TYPE = 'type';
@@ -248,10 +249,15 @@ export class MatchupGridRenderer extends FieldRenderer
             on: { [CHANGE_EVENT]: () => commit({ beats: box.checked }) },
         });
         box.checked = Boolean(cell.beats);
-        return El('label', { className: setup.classes.beatsLabel }, [
-            box,
-            El('span', { text: this.Word(setup, 'beats') }),
-        ]);
+        // Checkbox only, full sentence on hover: keeps every stance column inside the inspector.
+        return El(
+            'label',
+            {
+                className: setup.classes.beatsLabel,
+                attributes: { [TITLE_ATTRIBUTE]: label },
+            },
+            [box],
+        );
     }
 
     // The type, amount and (for stacks) status controls of one side of a matchup.
