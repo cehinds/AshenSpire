@@ -123,9 +123,10 @@ body.studio-body .ce-accordion-body .ce-form-title {
 }
 body.studio-body .ce-accordion-body .ce-form-head {
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-  padding-bottom: 4px;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 2px;
+  padding-bottom: 2px;
   border-bottom: 1px solid var(--st-border, var(--line));
 }
 body.studio-body .ce-accordion-body .ce-form-head button {
@@ -161,13 +162,21 @@ body.studio-body .ce-form-head {
 }
 body.studio-body .ce-form-title { font-size: 15px; font-weight: 700; }
 body.studio-body .ce-form-key { color: var(--st-muted); }
-body.studio-body .ce-json-toggle {
+body.studio-body .ce-icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--studio-gap-1);
-  margin-left: auto;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 20px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
   color: var(--st-muted);
 }
+body.studio-body .ce-icon-btn:hover,
+body.studio-body .ce-icon-btn.is-open { color: var(--st-text, inherit); }
+body.studio-body .ce-code-btn { font-family: var(--mono, monospace); font-size: 11px; }
 body.studio-body .ce-limits-host { flex-basis: 100%; order: 3; }
 body.studio-body .ce-limits {
   display: inline-block;

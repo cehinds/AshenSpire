@@ -5,6 +5,16 @@ const FOLDER_SEPARATOR = '/';
 const NO_PREFIX = '';
 const WHOLE_FILE = '';
 const NO_GROUP = {};
+const PATH_SEPARATOR = '.';
+
+// The top-level key of the file a dotted path starts in, as the Code view selects it.
+function topKeys(path)
+{
+    const top = String(path ?? '').split(PATH_SEPARATOR)[0];
+    return top
+        ? [top]
+        : [];
+}
 
 function fieldsFor(section, group, fieldSets)
 {
@@ -90,6 +100,7 @@ function makeEntry({
     lockedKeys,
     remove,
     idOf,
+    jsonKeys = [],
 })
 {
     const entry = {
@@ -98,6 +109,7 @@ function makeEntry({
         Remove: remove,
         key,
         file,
+        jsonKeys,
         fields,
         lockedKeys: lockedKeys || [],
         Read: access.read,
@@ -178,6 +190,7 @@ function eachEntries(section, group, base)
             labelOf,
             remove,
             idOf: () => itemKey,
+            jsonKeys: topKeys(group.each),
         });
         return section.fixedEntries
             ? fixedEntry(entry)
@@ -213,6 +226,7 @@ async function fileEntries(section, fieldSets, store)
                 group.path,
             ),
             labelOf,
+            jsonKeys: topKeys(group.path),
         }));
     }
     return entries;

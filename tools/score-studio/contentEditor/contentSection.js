@@ -6,6 +6,7 @@ import { ValueOrDefault } from './defaultFrom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
+import { CodeMenuButton, IconButton } from './entryHead.js';
 import {
     CloneJson,
     FieldShown,
@@ -398,31 +399,10 @@ export class ContentSection
         this.panels?.Update();
     }
 
-    JsonToggle()
+    ToggleJson()
     {
-        const checkbox = CreateElement(DomTag.Input, {
-            attributes: { type: InputType.checkbox },
-            on: {
-                change: () =>
-                {
-                    this.showJson = checkbox.checked;
-                    this.RenderForm();
-                },
-            },
-        });
-        checkbox.checked = this.showJson;
-        const { jsonToggle, jsonToggleTitle } = this.ui.text;
-        return CreateElement(
-            DomTag.Label,
-            {
-                className: this.classes.jsonToggle,
-                title: jsonToggleTitle,
-            },
-            [
-                checkbox,
-                jsonToggle,
-            ],
-        );
+        this.showJson = !this.showJson;
+        this.RenderForm();
     }
 
     LoadJsonButton(entry)
@@ -468,9 +448,10 @@ export class ContentSection
                 },
             },
         });
-        const loadButton = Button(
+        const loadButton = IconButton(
+            this.classes.iconButton,
+            this.ui.glyphs.load,
             loadJson,
-            this.classes.loadJson,
             () => fileInput.click(),
             loadJsonTitle,
         );
@@ -533,9 +514,10 @@ export class ContentSection
             exportJson,
             exportJsonTitle,
         } = this.ui.text;
-        return Button(
+        return IconButton(
+            this.classes.iconButton,
+            this.ui.glyphs.export,
             exportJson,
-            this.classes.loadJson,
             () => this.ExportJson(entry),
             exportJsonTitle,
         );
@@ -553,6 +535,31 @@ export class ContentSection
         };
     }
 
+    // A key that only repeats the entry's name is left out; the accordion title already shows it.
+    FormKey(entry)
+    {
+        if (entry.key === entry.Label())
+        {
+            return null;
+        }
+        return CreateElement(DomTag.Span, {
+            className: this.classes.formKey,
+            text: entry.key,
+        });
+    }
+
+    CodeButton(entry)
+    {
+        return CodeMenuButton({
+            ui: this.ui,
+            config: this.config,
+            entry,
+            isJsonShown: () => this.showJson,
+            onToggleJson: () => this.ToggleJson(),
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
+        });
+    }
+
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
@@ -566,10 +573,7 @@ export class ContentSection
                     className: this.classes.formTitle,
                     text: entry.Label(),
                 }),
-                CreateElement(DomTag.Span, {
-                    className: this.classes.formKey,
-                    text: entry.key,
-                }),
+                this.FormKey(entry),
                 ...this.templates.HeadLines(entry),
                 this.limitsHost,
                 ...SectionActionButtons(
@@ -579,7 +583,7 @@ export class ContentSection
                 ),
                 this.LoadJsonButton(entry),
                 this.ExportJsonButton(entry),
-                this.JsonToggle(),
+                this.CodeButton(entry),
                 this.DeleteButton(entry),
             ],
         );
