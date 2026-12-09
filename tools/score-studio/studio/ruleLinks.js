@@ -33,7 +33,8 @@ function entryOf(link, value)
 /** The { section, entry } that defines this picker's option, or null when it has no rule. */
 export function ResolveRuleLink(pickerId, value)
 {
-    const link = ruleLinks.pickers[pickerId];
+    const ownId = ruleLinks.aliases[pickerId] ?? pickerId;
+    const link = ruleLinks.pickers[ownId];
     if (!link)
     {
         return null;

@@ -12,17 +12,42 @@
     "attribute": "attribute"
   },
   "pickers": {
-    "type": { "section": "cardTypes", "entry": "{value}" },
-    "rarity": { "section": "rarities", "entry": "{value}" },
-    "target": { "section": "customTags", "entryFrom": "targetTag" },
-    "school": { "section": "combatRules" },
-    "tag": { "section": "customTags", "entry": "{value}" },
-    "status": { "section": "statuses", "entry": "{value}" },
-    "attribute": { "section": "attributes", "entry": "{value}" },
-    "stance": { "section": "stances" },
-    "cardTypes": { "section": "cardTypes", "entry": "{value}" },
-    "rarities": { "section": "rarities", "entry": "{value}" },
-    "targets": { "section": "customTags", "entryFrom": "targetTag" },
-    "schools": { "section": "combatRules" }
+    "type": {
+      "section": "cardTypes",
+      "entry": "{value}"
+    },
+    "rarity": {
+      "section": "rarities",
+      "entry": "{value}"
+    },
+    "target": {
+      "section": "customTags",
+      "entryFrom": "targetTag"
+    },
+    "school": {
+      "section": "combatRules"
+    },
+    "tag": {
+      "section": "customTags",
+      "entry": "{value}"
+    },
+    "status": {
+      "section": "statuses",
+      "entry": "{value}"
+    },
+    "attribute": {
+      "section": "attributes",
+      "entry": "{value}"
+    },
+    "stance": {
+      "section": "stances"
+    }
+  },
+  "aliases": {
+    "$note": "Field-menu list ids that share a picker's rule.",
+    "cardTypes": "type",
+    "rarities": "rarity",
+    "targets": "target",
+    "schools": "school"
   }
 }
