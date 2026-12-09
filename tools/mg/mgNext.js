@@ -29,11 +29,11 @@ function sizeRankOfStory(story)
     return config.sizeRank[sizeWord] ?? config.unknownSizeRank;
 }
 
-function criticalRank(slice)
+function storyRankIn(storyIds, slice)
 {
-    const index = config.criticalPath.indexOf(slice.story);
+    const index = storyIds.indexOf(slice.story);
     return index === -1
-        ? config.criticalPath.length
+        ? storyIds.length
         : index;
 }
 
@@ -54,7 +54,12 @@ function compareKeys(left, right)
         : left[differing] - right[differing];
 }
 
-function buildMaintenanceSlice(sessionNumber)
+/**
+ * Build the maintenance slice of a session.
+ * @param {number} sessionNumber The session the slice belongs to.
+ * @returns {object} The maintenance slice.
+ */
+export function BuildMaintenanceSlice(sessionNumber)
 {
     return {
         id: FillMessage(config.maintenanceIdTemplate, {
@@ -78,7 +83,8 @@ function rankKeyFor(slice, context)
         : 1;
     return [
         startedRank,
-        criticalRank(slice),
+        storyRankIn(config.startHere, slice),
+        storyRankIn(config.criticalPath, slice),
         debtRank,
         sizeRankOfStory(findStory(context.epic, slice.story)),
     ];
@@ -143,7 +149,7 @@ export function PickNextSlice(queue, epic)
     const sessionNumber = queue.session + 1;
     if (sessionNumber % config.maintenanceEvery === 0)
     {
-        return buildMaintenanceSlice(sessionNumber);
+        return BuildMaintenanceSlice(sessionNumber);
     }
     const refreshed = SeedQueue(epic, queue).slices;
     const doing = refreshed.find((slice) =>
@@ -161,7 +167,13 @@ export function PickNextSlice(queue, epic)
     )[0];
 }
 
-function isTracked(filePath, root)
+/**
+ * Whether git tracks the file.
+ * @param {string} filePath Path relative to root.
+ * @param {string} root Repo root folder.
+ * @returns {boolean} True when tracked.
+ */
+export function IsTracked(filePath, root)
 {
     try
     {
@@ -184,7 +196,13 @@ function isTracked(filePath, root)
     }
 }
 
-function lineCountOf(filePath, root)
+/**
+ * Count the lines of a file, ignoring trailing blank space.
+ * @param {string} filePath Path relative to root.
+ * @param {string} root Repo root folder.
+ * @returns {number} The line count.
+ */
+export function LineCountOf(filePath, root)
 {
     const text = readFileSync(resolve(root, filePath), config.encoding);
     return splitLines(text.trimEnd()).length;
@@ -192,13 +210,13 @@ function lineCountOf(filePath, root)
 
 function fileLine(filePath, root)
 {
-    if (!isTracked(filePath, root))
+    if (!IsTracked(filePath, root))
     {
         return FillMessage(config.line.fileNew, { [config.token.path]: filePath });
     }
     return FillMessage(config.line.fileExisting, {
         [config.token.path]: filePath,
-        [config.token.lines]: String(lineCountOf(filePath, root)),
+        [config.token.lines]: String(LineCountOf(filePath, root)),
     });
 }
 

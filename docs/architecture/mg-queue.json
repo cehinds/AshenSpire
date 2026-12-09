@@ -1,5 +1,5 @@
 {
-    "session": 0,
+    "session": 5,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -68,10 +68,11 @@
         {
             "id": "MG-F0.6.1",
             "story": "MG-F0.6",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "88c893c4e47",
+            "evidence": "CODE-STYLE.md holds the epic rules, 4-space example; PR #3417",
+            "kind": "task",
+            "doneSession": 5
         },
         {
             "id": "MG-F0.6.2",
@@ -92,42 +93,47 @@
         {
             "id": "MG-F0.7.1",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b71f10ed504",
+            "evidence": "node --test tests/mg-tools.test.mjs 30/30; PRs #3407 #3409 + this",
+            "kind": "task",
+            "doneSession": 3
         },
         {
             "id": "MG-F0.7.2",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b71f10ed504",
+            "evidence": "node --test tests/mg-tools.test.mjs 30/30; PRs #3407 #3409 + this",
+            "kind": "task",
+            "doneSession": 3
         },
         {
             "id": "MG-F0.7.3",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b71f10ed504",
+            "evidence": "node --test tests/mg-tools.test.mjs 30/30; PRs #3407 #3409 + this",
+            "kind": "task",
+            "doneSession": 3
         },
         {
             "id": "MG-F0.7.4",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b2dbb76006c",
+            "evidence": "node --test tests/mg-tools.test.mjs 42/42; F0.7.5 landed in #3403",
+            "kind": "task",
+            "doneSession": 4
         },
         {
             "id": "MG-F0.7.5",
             "story": "MG-F0.7",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "b2dbb76006c",
+            "evidence": "node --test tests/mg-tools.test.mjs 42/42; F0.7.5 landed in #3403",
+            "kind": "task",
+            "doneSession": 4
         },
         {
             "id": "MG-F0.1.1",

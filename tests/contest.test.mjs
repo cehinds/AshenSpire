@@ -1,7 +1,8 @@
 // Insight contests (owner, 2026-10-31; SPEC §17 Contests).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rollContest, contestPreview } from '../src/engine/contest.js';
+import { rollContest, contestPreview, contestRules } from '../src/engine/contest.js';
+import { AttributeShortLabel } from '../src/model/attributeCatalog.js';
 import { attributesOf, levelOf } from '../src/engine/counterReturn.js';
 const read = { attributesOf, levelOf };
 import { createRng } from '../src/engine/rng.js';
@@ -13,16 +14,19 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { actorRangeKey, rangePairKey } from '../src/model/combatEngagement.js';
 
-const caster = { kind: 'player', attributes: { intelligence: 1, wisdom: 2, dexterity: 3, constitution: 4 }, level: { level: 1 } };
-const enemy = { kind: 'enemy', attributes: { wisdom: 1, constitution: 2 }, level: 1, persistentPoise: { max: 7, value: 7 } };
+// The live ids each contest sums, read from mechanics config.
+const [MENTAL] = contestRules().mental.attacker;
+const [FINESSE, BODY] = contestRules().physical.attacker;
+const caster = { kind: 'player', attributes: { [MENTAL]: 3, [FINESSE]: 3, [BODY]: 4 }, level: { level: 1 } };
+const enemy = { kind: 'enemy', attributes: { [MENTAL]: 1, [BODY]: 2 }, level: 1, persistentPoise: { max: 7, value: 7 } };
 const stub = roll => ({ int: (stream, lo, hi) => { assert.equal(stream, 'combatContest'); assert.deepEqual([lo, hi], [1, 20]); return roll; } });
 const ctx = { attributesForEntity: entity => entity.attributes };
 
-test("owner's example: roll 5 + INT 1 + WIS 2 + rank 1 = 9 vs Poise 7 + WIS 1 + level 1 = 9 passes on the tie", () => {
+test("owner's example: roll 5 + MND 3 + rank 1 = 9 vs Poise 7 + MND 1 + level 1 = 9 passes on the tie", () => {
   const result = rollContest({ rng: stub(5), caster, target: enemy, kind: 'mental', rank: 1, ctx, read });
   assert.equal(result.total, 9); assert.equal(result.dc, 9); assert.equal(result.passed, true);
-  assert.deepEqual(result.parts, [{ id: 'intelligence', value: 1 }, { id: 'wisdom', value: 2 }]);
-  assert.deepEqual(result.dcParts.map(part => part.id), ['poise', 'wisdom', 'level']);
+  assert.deepEqual(result.parts, [{ id: MENTAL, value: 3 }]);
+  assert.deepEqual(result.dcParts.map(part => part.id), ['poise', MENTAL, 'level']);
 });
 test('a roll of 4 fails the same contest', () => {
   assert.equal(rollContest({ rng: stub(4), caster, target: enemy, kind: 'mental', rank: 1, ctx, read }).passed, false);
@@ -32,7 +36,7 @@ test('the DC reads CURRENT Poise, not the maximum', () => {
   assert.equal(contestPreview({ caster, target: broken, kind: 'mental', rank: 1, ctx, read }).dc, 2);
   assert.equal(rollContest({ rng: stub(1), caster, target: broken, kind: 'mental', rank: 1, ctx, read }).passed, true);
 });
-test('physical contests use DEX + CON against CON', () => {
+test('physical contests use AGI + CON against CON', () => {
   const preview = contestPreview({ caster, target: enemy, kind: 'physical', rank: 2, ctx, read });
   assert.equal(preview.bonus, 3 + 4 + 2); assert.equal(preview.dc, 7 + 2 + 1);
 });
@@ -97,9 +101,9 @@ test("the combat log shows the owner's example contest line", () => {
   const event = { type: 'contestPassed', sourceId: 'player', targetId: 'e1', contest: result, ...result };
   const [entry] = combatLogEntries([event], { registries: reg, players: [], enemies: [] });
   // Re-pinned (owner, 2026-10-31): the compact line is "contest: 9 vs 9 · success"; the itemised
-  // d20 [5] + INT 1 + WIS 2 + rank 1 vs Poise 7 + WIS 1 + level 1 is the row's rollReceipt.
+  // d20 [5] + MND 3 + rank 1 vs Poise 7 + MND 1 + level 1 is the row's rollReceipt.
   assert.match(entry.text, /contest: 9 vs 9 · success$/);
-  assert.deepEqual(entry.rollReceipt.dcParts.map(part => `${part.label} ${part.value}`), ['Poise 7', 'WIS 1', 'level 1']);
+  assert.deepEqual(entry.rollReceipt.dcParts.map(part => `${part.label} ${part.value}`), ['Poise 7', `${AttributeShortLabel(MENTAL)} 1`, 'level 1']);
   const failed = rollContest({ rng: stub(4), caster, target: enemy, kind: 'mental', rank: 1, ctx, read });
   const [no] = combatLogEntries([{ type: 'contestFailed', sourceId: 'player', targetId: 'e1', contest: failed, ...failed }], { registries: reg, players: [], enemies: [] });
   assert.match(no.text, /contest: 8 vs 9 · fail$/);
@@ -119,7 +123,7 @@ test('the hit preview of a contest card carries the DC and no out-of-range state
     combat.piles.hand.push({ instanceId: 'ri', cardId: 'base.reveal-opponent-hand', upgraded: false });
     const preview = previewCardHit(combat, 'ri', target.id, undefined, { observerId: 'player' });
     assert.equal(preview.inRange, true);
-    assert.equal(preview.contest.dc, target.persistentPoise.value + (target.attributes?.wisdom || 0) + 1);
+    assert.equal(preview.contest.dc, target.persistentPoise.value + (target.attributes?.[MENTAL] || 0) + 1);
     assert.equal(preview.missReason, undefined);
   }
 });

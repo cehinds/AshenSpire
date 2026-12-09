@@ -6730,7 +6730,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "dexterity": 3
+            "agility": 3
           }
         },
         "kind": "armor"
@@ -6777,7 +6777,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "dexterity": 3
+            "agility": 3
           }
         },
         "kind": "armor"
@@ -6824,7 +6824,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "dexterity": 3
+            "agility": 3
           }
         },
         "kind": "armor"
@@ -6871,7 +6871,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "dexterity": 3
+            "agility": 3
           }
         },
         "kind": "armor"
@@ -6891,7 +6891,7 @@
       "poiseDamage": 0,
       "poise": 2,
       "mods": [
-        "self.statDex=+1"
+        "self.statAgi=+1"
       ],
       "props": [],
       "tags": [
@@ -6909,7 +6909,7 @@
         "leather": "211F25",
         "under": 151719,
         "mods": [
-          "self.statDex=+1"
+          "self.statAgi=+1"
         ],
         "unlock": "rogueBeatWarden",
         "blurb": "Cured on the road, worn for the next one.",
@@ -7051,7 +7051,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "intelligence": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7098,7 +7098,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "intelligence": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7145,7 +7145,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "intelligence": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7192,7 +7192,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "intelligence": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7468,7 +7468,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "wisdom": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7515,7 +7515,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "wisdom": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7562,7 +7562,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "wisdom": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7609,7 +7609,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "wisdom": 3
+            "mind": 3
           }
         },
         "kind": "armor"
@@ -7721,7 +7721,7 @@
       "poiseDamage": 0,
       "poise": 0,
       "mods": [
-        "self.statInt=+1",
+        "self.statMnd=+1",
         "start.turnWard=+1"
       ],
       "props": [],
@@ -7740,7 +7740,7 @@
         "leather": "3A3226",
         "under": "242A40",
         "mods": [
-          "self.statInt=+1",
+          "self.statMnd=+1",
           "start.turnWard=+1"
         ],
         "unlock": "beatFellWarden",
@@ -7883,7 +7883,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "strength": 3
+            "might": 3
           }
         },
         "kind": "armor"
@@ -7930,7 +7930,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "strength": 3
+            "might": 3
           }
         },
         "kind": "armor"
@@ -7977,7 +7977,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "strength": 3
+            "might": 3
           }
         },
         "kind": "armor"
@@ -8024,7 +8024,7 @@
         "gearId": "",
         "requirements": {
           "attributes": {
-            "strength": 3
+            "might": 3
           }
         },
         "kind": "armor"
@@ -10707,7 +10707,7 @@
         "material": "",
         "requirements": {
           "attributes": {
-            "intelligence": 3
+            "mind": 3
           }
         },
         "weaponCardPackage": {
@@ -11976,7 +11976,7 @@
         "material": "metal",
         "requirements": {
           "attributes": {
-            "dexterity": 2
+            "agility": 2
           }
         },
         "weaponCardPackage": {
@@ -12820,7 +12820,7 @@
       "dmgType": "blunt",
       "mods": [
         "start.turnHeal=+1",
-        "self.statWis=+1"
+        "self.statMnd=+1"
       ],
       "props": [
         "resonance"
@@ -12890,7 +12890,7 @@
         "techniqueProfile": "staffTechnique",
         "mods": [
           "start.turnHeal=+1",
-          "self.statWis=+1"
+          "self.statMnd=+1"
         ],
         "unlock": "",
         "blurb": "Cut, and still growing.",
@@ -13065,7 +13065,7 @@
       "weight": 8,
       "dmgType": "slashing",
       "mods": [
-        "self.statStr=+1"
+        "self.statMgt=+1"
       ],
       "props": [],
       "tags": [
@@ -13130,7 +13130,7 @@
         "guardProfile": "weaponGuard",
         "techniqueProfile": "weaponTechnique",
         "mods": [
-          "self.statStr=+1"
+          "self.statMgt=+1"
         ],
         "unlock": "",
         "blurb": "Slow, and it does not care.",
@@ -13146,7 +13146,7 @@
         "material": "metal",
         "requirements": {
           "attributes": {
-            "strength": 3
+            "might": 3
           }
         },
         "weaponCardPackage": {
@@ -16479,7 +16479,7 @@
         "material": "metal",
         "requirements": {
           "attributes": {
-            "strength": 2
+            "might": 2
           }
         },
         "weaponCardPackage": {

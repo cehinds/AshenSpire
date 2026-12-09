@@ -2443,6 +2443,24 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-heir.test.mjs": {
+      "category": "general",
+      "$note": "A retired attribute id resolves to the heir its authored migration names; a live id to itself.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-migration-leftovers.test.mjs": {
+      "category": "general",
+      "$note": "The default 5->4 plan rewrites the retired attribute ids left in enemy weights, deck",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-migration-sources.test.mjs": {
+      "category": "general",
+      "$note": "The migration wizard's source dropdown lists current, retired and draft ids once each.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-point-preview.test.mjs": {
       "category": "general",
       "$note": "",
@@ -6868,7 +6886,7 @@
       "$note": "",
       "on": true,
       "tests": {
-        "intent concealment starts at 70% and Wisdom reduces it twice as much as Intelligence": true,
+        "intent concealment starts at 70% and the Mind heir carries both old reductions": true,
         "hidden intent exposes stance and omits every exact move field": true,
         "all physical techniques have distinct readable stances": true
       }
@@ -8840,10 +8858,10 @@
       "$note": "Insight contests (owner, 2026-10-31; SPEC §17 Contests).",
       "on": true,
       "tests": {
-        "owner's example: roll 5 + INT 1 + WIS 2 + rank 1 = 9 vs Poise 7 + WIS 1 + level 1 = 9 passes on the tie": true,
+        "owner's example: roll 5 + MND 3 + rank 1 = 9 vs Poise 7 + MND 1 + level 1 = 9 passes on the tie": true,
         "a roll of 4 fails the same contest": true,
         "the DC reads CURRENT Poise, not the maximum": true,
-        "physical contests use DEX + CON against CON": true,
+        "physical contests use AGI + CON against CON": true,
         "the roll is deterministic per seed": true,
         "Read Intent reveals the intent of ${enemyId} at any range and never rolls Accuracy": true,
         "a failed contest still applies the self status, resists the reveal and emits contestFailed": true,
@@ -11218,9 +11236,9 @@
         "metal material: weapons, shields and plate or mail carry it; wood, cloth and leather do not": true,
         "lightning tag: +1 Precision against a target using metal, none against one that is not": true,
         "wearsMetal reads the worn equipment: the Reaver in plate wears metal, the Starseer in robes does not": true,
-        "Shocked contest: d20 + stacks x (INT + WIS + rank) against Poise + STR + DEX + CON + level; success adds 1 Shocked after HP loss": true,
+        "Shocked contest: d20 + stacks x (MND + rank) against Poise + MGT + AGI + CON + level; success adds 1 Shocked after HP loss": true,
         "Shocked contest failure: a low die leaves the target unshocked": true,
-        "Shocked stacks multiply the caster mix: 2 stacks x (INT + WIS + rank) lifts a low die over the DC": true,
+        "Shocked stacks multiply the caster mix: 2 stacks x (MND + rank) lifts a low die over the DC": true,
         "Damp target: the caster rolls with advantage and keeps the higher die": true,
         "Caster in metal rolls with disadvantage (lower die); advantage and disadvantage cancel": true,
         "A natural 1 on the kept die while wearing metal is a backlash: the damage goes to the caster and nothing is shocked": true,
@@ -12899,7 +12917,7 @@
         "Precision entry grants exactly 1 stack; DEX 2, level 1 gives mix 2 and Precision 1 + 2 + 1 = 4 (owner, 2026-10-31)": true,
         "a card-scoped precisionWeights override changes the stat mix, grant and Precision": true,
         "an enemy without a level profile counts as level 0 in the Precision mix; one with a profile uses its level": true,
-        "Perception DC is 5 + target INT + target WIS + bonuses; level is ignored; observer rolls d20 + own WIS (D8)": true
+        "Perception DC is 5 + target Mind + bonuses; level is ignored; observer rolls d20 + own Mind (D8)": true
       }
     },
     "tests/fixcore-compact-evade-text.test.mjs": {
@@ -15864,6 +15882,12 @@
         "build refuses ${name} with source diagnostics": true
       }
     },
+    "tests/mechanics-live-attributes.test.mjs": {
+      "category": "engine",
+      "$note": "Contest and Shocked rolls sum the attributes these lists name; a retired id would always add 0.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mechanics-reader-delegates.test.mjs": {
       "category": "engine",
       "$note": "",
@@ -15960,7 +15984,7 @@
     },
     "tests/mg-tools.test.mjs": {
       "category": "general",
-      "$note": "the MG slice queue: seeding from the epic, reading and writing.",
+      "$note": "the MG slice queue and its next and done tools.",
       "on": true,
       "tests": {}
     },
@@ -18262,6 +18286,24 @@
         "an existing output is preserved, never overwritten by a restore": true,
         "Pages uses verified reuse before rebuilding and only exit 3 continues to the strict schema-2 fetch": true
       }
+    },
+    "tests/retired-attribute-cards.test.mjs": {
+      "category": "legacy",
+      "$note": "Card sites that read an attribute by a retired id must resolve it by channel role or heir.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/retired-attribute-combat.test.mjs": {
+      "category": "legacy",
+      "$note": "",
+      "on": true,
+      "tests": {}
+    },
+    "tests/retired-attribute-progression.test.mjs": {
+      "category": "legacy",
+      "$note": "Progression code reads a character's attributes by role from config, never by a retired id.",
+      "on": true,
+      "tests": {}
     },
     "tests/retired-feat-save-heal.test.mjs": {
       "category": "legacy",

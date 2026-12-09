@@ -6,7 +6,7 @@ import { runHandRules } from '../../model/handRules.js';
 import { AttributeHandReceipts } from '../../model/attributePointPreview.js';
 import { SpellTraditionsActive } from '../../model/spellTraditions.js';
 import { configuredModule } from '../../model/profileModule.js';
-import { attributeCardModels } from '../../model/creationBrief.js';
+import { attributeCardModels, CardsHandAttribute } from '../../model/creationBrief.js';
 import { skillSchools } from '../../model/skills.js';
 import { abilityKindForSkill, abilityRankAt, isAbilitySkill, SPELLCRAFT_SKILL, MANEUVERS_SKILL } from '../../model/abilityGrades.js';
 import { abilityOfferPool } from '../../model/abilityOffers.js';
@@ -41,7 +41,7 @@ export function progressionStats(registries, run, settings = {}) {
       const rule = statRow(registries, run, row.id, { settings });
       const handRow = handReceipts.configured && ['draw', 'handSize'].includes(row.id);
       const cardsModule = configuredModule(run, 'cards');
-      const handAttribute = cardsModule?.handAttribute === undefined ? 'intelligence' : cardsModule.handAttribute;
+      const handAttribute = CardsHandAttribute(cardsModule, registries);
       if (handRow ? (!handAttribute || attr.id !== handAttribute) : !rule || !rule[attr.id]) continue;
       const value = attributes => statRowValue(rule, { attributes, classDef: registries.classes.get(run.class), level: run.level?.level, statId: row.id }).value;
       const contribution = row.id === 'draw' ? handReceipts.turn.value - lesserHand.turn.value

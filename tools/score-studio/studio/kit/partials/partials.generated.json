@@ -8,6 +8,7 @@
   "clauseRow": "<div{{{attrs}}}>{{{pill}}}{{{content}}}</div>",
   "codeBlock": "<pre{{{attrs}}}>{{content}}</pre>",
   "codeInline": "<code>{{text}}</code>",
+  "details": "<details{{{attrs}}}{{{open}}}><summary>{{{summary}}}</summary>{{{content}}}</details>",
   "div": "<div{{{attrs}}}>{{{content}}}</div>",
   "field": "<div{{{attrs}}}><label>{{{label}}}</label>{{{control}}}</div>",
   "formGrid": "<div{{{attrs}}}>{{{fields}}}</div>",

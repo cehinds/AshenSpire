@@ -1,30 +1,35 @@
 # MG now
 
-Session: 2 · Date: 2026-12-09 · Type: slice
+Session: 4 · Date: 2026-12-09 · Type: slice
 
 ## Done this session
-- Slice: MG-F0.7.2 — `node tools/mg-next.mjs` picks the next slice and prints it in ≤ 60 lines
-- Commit: 4b555989a32, 81bb8de772b on feature/mg-f0-7-2-pick-next (PR into dev)
-- Evidence: `node --test tests/mg-tools.test.mjs` 16/16; reseed byte-identical
-- Ratchet: none lowered; every mg file holds 0 literals (separation FAIL 52 → 52)
+- Slice: MG-F0.7.4 — `node tools/mg-clean.mjs` lists cleanup; `--apply` acts on scratch and worktrees only
+- Also: MG-F0.7.5 marked done (MG-SESSION-PROMPT.md and the NOW.md template landed in #3403)
+- Story MG-F0.7 is complete
+- Commit: b2dbb76006c (+ fixes) on feature/mg-f0-7-4-clean (PR into dev)
+- Evidence: `node --test tests/mg-tools.test.mjs` 42/42, incl. the never-delete-untracked test
+- Ratchet: mg-done ran the shrink-only ratchet writes (see the PR)
 
 ## Next
-- Slice: MG-F0.7.3 — `tools/mg/mgDone.js` + `tools/mg-done.mjs` (story step 3)
-- First step: tests for stale NOW.md, > 40 lines, unblocking dependents, `session` + 1
-- Switch: none (F0.7 is tooling)
-- Then run `node tools/mg-done.mjs MG-F0.7.1`, `MG-F0.7.2` and `MG-F0.7.3` so the queue catches up
-- Until then `mg-next` shows MG-F0.4.1: F0.7 has no done slice yet, so it is not "started"
+- Slice: MG-MAINT-5 — session 5 is a maintenance session (no feature slice)
+- First step: `node tools/mg-next.mjs`; then collapse cleanup debt, re-baseline, run the full suite
+- Hand off with `node tools/mg-done.mjs MG-MAINT-5 --evidence "<...>"`
+- After that: MG-F0.6.1 (merge the proposed `CODE-STYLE.md`), then the epic's start-here order
+  F0.4, F0.1, F0.3, F0.5, F0.2, F1.1
 
-## Picking rules (built)
-- Every 5th session: maintenance slice; else a `doing` slice; else ready slices ranked by
-  started story, critical path, cleanup debt older than 5 sessions, smallest size, epic order
-- Reseeding keeps slices no epic task makes (cleanup, maintenance) and their extra fields
+## MG-F0.6 (parallel session, 2026-12-09)
+- MG-F0.6.1 done: CODE-STYLE.md holds the epic's rules (#3417)
+- Next: MG-F0.6.2 (JSDoc and module-interface checks), then MG-F0.6.3 (enrollment rule)
+
+## Session loop (tools built)
+- Start: `node tools/mg-next.mjs`; clean: `node tools/mg-clean.mjs` (dry run), then `--apply`
+- Hand off: rewrite this file, then `node tools/mg-done.mjs <slice>... --evidence "<text>"`
+- mg-clean keeps worktrees touched in the last 24 h and never lists dev/review/test/release/main
 
 ## Open
 - Questions for owner: none
 - Untracked files not mine: none
-- Cleanup debt queued: clean worktrees merged into origin/dev, kept because they may be live sessions:
-  ashenspire-pr-3395-452d9b, ashenspire-worktrees-f14951, focused-diffie-273e39,
-  mg-prompts-review-2b3ba0, peaceful-aryabhata-ad9c56
+- Cleanup debt: mg-clean lists one clean merged worktree, Codex's own
+  (`.codex/worktrees/environment-art-prompt`); not applied, Codex manages it
 - Rule for new files: tools/ and tests/ files may hold 0 literals; values go in `tools/mg/mgConfig.json`
-- Files list matches backticked paths in task text; a bare name like `mg-next.mjs` shows as (new)
+- Comments: JSDoc on exported functions only, one short line per tag (owner, 2026-12-09)

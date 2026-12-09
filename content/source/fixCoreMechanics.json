@@ -261,10 +261,9 @@
       "spreadNeedsOtherEnemies": true,
       "poiseIgnorePerPoint": 1,
       "poiseIgnoreAttributes": [
-        "wisdom",
-        "intelligence"
+        "mind"
       ],
-      "burnAttribute": "intelligence",
+      "burnAttribute": "mind",
       "burnMin": 1
     },
     "burn": {
@@ -274,8 +273,7 @@
     "lightning": {
       "chainMultiplier": 0.5,
       "shockAttributes": [
-        "intelligence",
-        "wisdom"
+        "mind"
       ]
     },
     "shock": {
@@ -283,14 +281,14 @@
       "part": "coreElement"
     },
     "divine": {
-      "healAttribute": "wisdom",
-      "cleanseAttribute": "wisdom",
+      "healAttribute": "mind",
+      "cleanseAttribute": "mind",
       "undeadMultiplier": 1,
       "smiteFraction": 0.5
     },
     "necrotic": {
       "damageMultiplier": 1,
-      "buildupAttribute": "intelligence",
+      "buildupAttribute": "mind",
       "buildupMin": 1,
       "undeadTag": "undead"
     },

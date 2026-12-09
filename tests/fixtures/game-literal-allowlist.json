@@ -39,7 +39,7 @@
   },
   "files": {
     "engine/kernel/gameConfig.js": {
-      "max": 654
+      "max": 649
     },
     "engine/kernel/rewardPolicy.js": {
       "max": 11
@@ -351,10 +351,10 @@
       "max": 5
     },
     "src/engine/combat.js": {
-      "max": 515
+      "max": 514
     },
     "src/engine/combatAvoidance.js": {
-      "max": 44
+      "max": 43
     },
     "src/engine/combatCardTactics.js": {
       "max": 160
@@ -447,7 +447,7 @@
       "max": 5
     },
     "src/engine/elementIdentity.js": {
-      "max": 87
+      "max": 86
     },
     "src/engine/elementLightning.js": {
       "max": 27
@@ -486,7 +486,7 @@
       "max": 11
     },
     "src/engine/gameProfileCombat.js": {
-      "max": 176
+      "max": 175
     },
     "src/engine/gearHooks.js": {
       "max": 28
@@ -561,7 +561,7 @@
       "max": 4
     },
     "src/engine/stanceHit.js": {
-      "max": 120
+      "max": 112
     },
     "src/engine/stanceMitigation.js": {
       "max": 3
@@ -699,7 +699,7 @@
       "max": 76
     },
     "src/model/attributes.js": {
-      "max": 177
+      "max": 172
     },
     "src/model/autoBalance.js": {
       "max": 248
@@ -843,7 +843,7 @@
       "max": 11
     },
     "src/model/cardUpgradeSteps.js": {
-      "max": 711
+      "max": 703
     },
     "src/model/carrierDamageType.js": {
       "max": 14
@@ -978,7 +978,7 @@
       "max": 10
     },
     "src/model/combatWeight.js": {
-      "max": 2
+      "max": 1
     },
     "src/model/compareOperators.js": {
       "max": 1
@@ -999,7 +999,7 @@
       "max": 4
     },
     "src/model/creationBrief.js": {
-      "max": 148
+      "max": 142
     },
     "src/model/customRun.js": {
       "max": 1
@@ -1401,7 +1401,7 @@
       "max": 50
     },
     "src/model/playingCard.js": {
-      "max": 487
+      "max": 486
     },
     "src/model/playsEver.js": {
       "max": 1
@@ -1614,7 +1614,7 @@
       "max": 165
     },
     "src/model/smithingCore.js": {
-      "max": 73
+      "max": 60
     },
     "src/model/smithingRules.js": {
       "max": 50
@@ -1680,7 +1680,7 @@
       "max": 28
     },
     "src/model/state.js": {
-      "max": 968
+      "max": 967
     },
     "src/model/statusPresentation.js": {
       "max": 44
@@ -2640,7 +2640,7 @@
       "max": 84
     },
     "src/ui/models/CardUpgradeModel.js": {
-      "max": 215
+      "max": 209
     },
     "src/ui/models/CategoryNavModel.js": {
       "max": 24
@@ -2880,7 +2880,7 @@
       "max": 7
     },
     "src/ui/models/ProgressionInspectionModel.js": {
-      "max": 36
+      "max": 35
     },
     "src/ui/models/QuickAccessPanelModel.js": {
       "max": 8
@@ -3075,7 +3075,7 @@
       "max": 223
     },
     "src/ui/screens/combat.js": {
-      "max": 1417
+      "max": 1411
     },
     "src/ui/screens/compendium.js": {
       "max": 57
