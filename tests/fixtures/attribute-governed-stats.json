@@ -7,6 +7,31 @@
     "draw": { "base": 5, "mind": 0.5 },
     "ward": { "base": 0, "byClass": { "reaver": { "agility": 1 } } }
   },
+  "chipTokens": { "label": "{label}", "weight": "{weight}" },
+  "chipTipTemplate": "{label}: {weight} per point",
+  "chipCases": [
+    {
+      "name": "a governed stat shows its short label, weight and long hover title",
+      "attributeId": "might",
+      "item": { "id": "energy", "label": "Energy Long" },
+      "shortLabels": { "energy": "En" },
+      "expected": { "label": "En", "detail": "0.1", "title": "Energy Long: 0.1 per point" }
+    },
+    {
+      "name": "a stat without a short label falls back to its long label",
+      "attributeId": "might",
+      "item": { "id": "hp", "label": "Max HP" },
+      "shortLabels": {},
+      "expected": { "label": "Max HP", "detail": "2", "title": "Max HP: 2 per point" }
+    },
+    {
+      "name": "a stat with no weight shows no detail",
+      "attributeId": "luck",
+      "item": { "id": "hp", "label": "Max HP" },
+      "shortLabels": { "hp": "HP" },
+      "expected": { "label": "HP", "detail": "", "title": "Max HP" }
+    }
+  ],
   "readCases": [
     { "name": "might drives energy and hp", "attributeId": "might", "expected": ["energy", "hp"] },
     { "name": "agility drives energy only", "attributeId": "agility", "expected": ["energy"] },

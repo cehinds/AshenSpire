@@ -60,7 +60,8 @@
     },
     "governs": {
       "searchPlaceholder": "Search stats",
-      "emptyText": "No matching stat"
+      "emptyText": "No matching stat",
+      "weightTip": "{label}: {weight} per point"
     },
     "ruleBuilder": {
       "doLabel": "DO",
@@ -107,6 +108,20 @@
         "draw": "Draw / Turn",
         "openingHand": "Opening Hand",
         "handSize": "Max Hand Size"
+      },
+      "shortRowLabels": {
+        "energy": "Energy",
+        "ar": "Phys Dmg",
+        "pr": "Spell Dmg",
+        "dr": "Block",
+        "hp": "HP",
+        "mana": "MP",
+        "stamina": "SP",
+        "poise": "Poise",
+        "ward": "Ward",
+        "draw": "Draw",
+        "openingHand": "Hand",
+        "handSize": "Hand Size"
       }
     },
     "triggerEvents": {

@@ -33,6 +33,7 @@ import {
 } from '../../../src/model/attributeMigrationTargets.js';
 import {
     GovernedStats,
+    GovernsChipContent,
     SetGovernedStats,
 } from './attributeGovernedStats.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
@@ -478,9 +479,7 @@ function renderListPane(host)
     });
 }
 
-// A pick rebuilds the pane, so the list reopens on the new pane to keep picking.
 let governsPicker = null;
-let reopenGovernsPicker = SYS_FLAGS.no;
 
 function closeGovernsPickerOutside(event)
 {
@@ -499,6 +498,46 @@ function governsStatItems()
     ));
 }
 
+function governsChipContent(attributeId)
+{
+    const shortLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    return item => GovernsChipContent({
+        item,
+        rules: attrState.derivedStatRules?.rules,
+        attributeId,
+        shortLabels,
+        formatTip: (label, weight) => SystemsText(
+            GOVERNS_UI.weightTipKey,
+            {
+                label,
+                weight,
+            },
+        ),
+    });
+}
+
+// The toolbar's sync badge and history buttons follow the undo stacks without a rebuild.
+function refreshAttrChrome(root)
+{
+    root.querySelector(`#${ATTR_PANEL.syncBadgeId}`).outerHTML = SystemsSyncBadgeHtml(
+        attrState.dirty,
+        ATTR_PANEL.syncBadgeId,
+    );
+    root.querySelector('#attr-undo').disabled = !attrState.undoStack.length;
+    root.querySelector('#attr-redo').disabled = !attrState.redoStack.length;
+    root.querySelector('#attr-revert').disabled = !attrState.dirty;
+}
+
+// A pick redraws only what shows weights, so the open list keeps its scroll and focus.
+function refreshGovernedViews()
+{
+    const root = document.getElementById(ATTR_PANEL.panelId);
+    renderFormulaTable(root.querySelector('#attr-formulas-wrap'));
+    renderCalculatorPane(root.querySelector('#attr-pane-calc'));
+    governsPicker.refreshChips();
+    refreshAttrChrome(root);
+}
+
 function applyGovernedStats(attributeId, statIds)
 {
     pushUndo();
@@ -509,8 +548,7 @@ function applyGovernedStats(attributeId, statIds)
         statIds,
         attributeMigrationConfig.defaultWeight,
     );
-    reopenGovernsPicker = SYS_FLAGS.yes;
-    RenderAttributesStudio();
+    refreshGovernedViews();
 }
 
 function mountGovernsPicker(host, attribute)
@@ -523,14 +561,10 @@ function mountGovernsPicker(host, attribute)
         config: systemsConfig.multiSelectDropdown,
         initialIds: GovernedStats(attrState.derivedStatRules?.rules, attribute.id),
         onSelectionChange: statIds => applyGovernedStats(attribute.id, statIds),
+        chipContent: governsChipContent(attribute.id),
     });
     mount.append(governsPicker.node, governsPicker.chips);
     host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
-    if (reopenGovernsPicker)
-    {
-        reopenGovernsPicker = SYS_FLAGS.no;
-        governsPicker.input.focus();
-    }
 }
 
 function renderEditorPane(host)
@@ -1757,7 +1791,7 @@ export async function RenderAttributesStudio()
         toolbar: [
             ToolbarGroupHtml({
                 items: [
-                    SystemsSyncBadgeHtml(attrState.dirty),
+                    SystemsSyncBadgeHtml(attrState.dirty, ATTR_PANEL.syncBadgeId),
                     SystemsFocusButtonHtml('attr-focus'),
                 ],
             }),

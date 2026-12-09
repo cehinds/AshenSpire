@@ -14,7 +14,7 @@ import {
 const { chrome } = systemsConfig;
 
 /** Renders an Unsaved / Synced status badge via the standalone `_Badge.html` partial. */
-export function SystemsSyncBadgeHtml(dirty)
+export function SystemsSyncBadgeHtml(dirty, id = null)
 {
     const tone = dirty
         ? chrome.badgeWarnClass
@@ -25,6 +25,7 @@ export function SystemsSyncBadgeHtml(dirty)
     return BadgeHtml({
         label: SystemsText(labelKey),
         tone,
+        id,
     });
 }
 

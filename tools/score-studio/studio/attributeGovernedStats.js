@@ -64,3 +64,28 @@ export function SetGovernedStats(
         ]),
     );
 }
+
+/**
+ * The chip a governed stat shows: its short label, the attribute's weight on it, and a hover
+ * title built by formatTip(longLabel, weight).
+ */
+export function GovernsChipContent({
+    item,
+    rules,
+    attributeId,
+    shortLabels,
+    formatTip,
+})
+{
+    const weight = rules?.[item.id]?.[attributeId];
+    const hasNumber = Number.isFinite(weight);
+    return {
+        label: shortLabels?.[item.id] || item.label,
+        detail: hasNumber
+            ? String(weight)
+            : '',
+        title: hasNumber
+            ? formatTip(item.label, weight)
+            : item.label,
+    };
+}

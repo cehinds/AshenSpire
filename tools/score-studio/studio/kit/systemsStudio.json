@@ -91,6 +91,7 @@
       "panelId": "tab-attributes",
       "quickButtonId": "quick-attributes",
       "tabSelector": ".studio-tab[data-tab=\"attributes\"]",
+      "syncBadgeId": "attr-sync-badge",
       "restoredToastKey": "panels.attributes.restoredToast"
     },
     "rewards": {
@@ -162,11 +163,13 @@
     "icon": "spark",
     "startingValue": 1,
     "governs": {
-      "$note": "The Governs field: the attribute editor's stat picker. Stats are the keys of derivedStatRules.rules; the weight a newly governed stat gets is attributeMigrationConfig.defaultWeight. byClass sub-rows are never touched.",
+      "$note": "The Governs field: the attribute editor's stat picker. Stats are the keys of derivedStatRules.rules; the weight a newly governed stat gets is attributeMigrationConfig.defaultWeight. byClass sub-rows are never touched. Chips show the short stat label and the weight; the long label and weight tip are the hover title.",
       "hostId": "attr-edit-governs",
       "hostSelector": "#attr-edit-governs",
       "textKey": "attributes.governs",
-      "statLabelKey": "attributes.formulas.rowLabels"
+      "statLabelKey": "attributes.formulas.rowLabels",
+      "shortLabelKey": "attributes.formulas.shortRowLabels",
+      "weightTipKey": "attributes.governs.weightTip"
     },
     "defaultCalcClass": "reaver",
     "defaultCalcLevel": 1,

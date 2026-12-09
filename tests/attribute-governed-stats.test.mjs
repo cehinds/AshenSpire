@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fixture from './fixtures/attribute-governed-stats.json' with { type: 'json' };
 import {
     GovernedStats,
+    GovernsChipContent,
     SetGovernedStats,
 } from '../tools/score-studio/studio/attributeGovernedStats.js';
 
@@ -30,5 +31,22 @@ for (const setCase of fixture.setCases)
         assert.notEqual(next, fixture.rules);
         assert.deepEqual(fixture.rules, before);
         assert.equal(JSON.stringify(next), JSON.stringify(setCase.expected));
+    });
+}
+
+for (const chipCase of fixture.chipCases)
+{
+    test(chipCase.name, () =>
+    {
+        const content = GovernsChipContent({
+            item: chipCase.item,
+            rules: fixture.rules,
+            attributeId: chipCase.attributeId,
+            shortLabels: chipCase.shortLabels,
+            formatTip: (label, weight) => fixture.chipTipTemplate
+                .replace(fixture.chipTokens.label, label)
+                .replace(fixture.chipTokens.weight, weight),
+        });
+        assert.deepEqual(content, chipCase.expected);
     });
 }
