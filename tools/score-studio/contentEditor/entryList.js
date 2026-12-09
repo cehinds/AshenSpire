@@ -183,6 +183,25 @@ export class EntryList
         return this.cards.get(entry)?.actions ?? null;
     }
 
+    /** Keeps the open entry's icon buttons in its header, also after the headers are rebuilt. */
+    SetActions(entry, nodes)
+    {
+        this.actionNodes = {
+            entry,
+            nodes,
+        };
+        this.ActionsSlot(entry)?.replaceChildren(...nodes);
+    }
+
+    RestoreActions()
+    {
+        const { entry, nodes } = this.actionNodes ?? {};
+        if (entry === this.selected)
+        {
+            this.ActionsSlot(entry)?.replaceChildren(...(nodes ?? []));
+        }
+    }
+
     OnHeaderKey(event, entry)
     {
         if (TOGGLE_KEYS.includes(event.key))
@@ -239,6 +258,7 @@ export class EntryList
             return parts.card;
         });
         this.host.replaceChildren(...elements);
+        this.RestoreActions();
     }
 
     Filter(

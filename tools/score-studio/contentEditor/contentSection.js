@@ -587,7 +587,7 @@ export class ContentSection
             : null;
         const icons = this.HeaderIcons(entry);
         const slot = this.list.ActionsSlot(entry);
-        slot?.replaceChildren(...icons);
+        this.list.SetActions(entry, icons);
         const rest = [
             ...this.templates.HeadLines(entry),
             this.limitsHost,
