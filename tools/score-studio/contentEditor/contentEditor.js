@@ -736,6 +736,17 @@ export function ImportCurrentContentJson()
     openEditor?.current?.ImportJson?.();
 }
 
+/** Saves Game rules edits made while its panel was hidden (as from the card text popover). */
+export function SaveDirtyContentEditor()
+{
+    const dirty = openEditor?.store.DirtyPaths() ?? [];
+    if (dirty.length === 0)
+    {
+        return Promise.resolve();
+    }
+    return openEditor.Save();
+}
+
 /** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
 export function SaveShownContentEditor(panel)
 {
