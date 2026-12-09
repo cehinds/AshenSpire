@@ -21,6 +21,9 @@ import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { ItemPropertySummary } from './itemProperties.js';
 import { runHandRules, handSizeReceipts } from './handRules.js';
 import { t } from './strings.js';
+import { AttributeHeir } from './attributeCatalog.js';
+
+const PERCEPTION_SOURCE_ATTRIBUTE = 'wisdom';
 
 /** Pool stats are compared by delta / POOL_SCALE against rating stats by delta, so +5 HP (one Core CON point since 2026-11-17) ties +1 Poise and HP leads. */
 export const POOL_SCALE = 5;
@@ -122,9 +125,13 @@ export function attributePointGains(registries, run, attributeId, { settings = {
   if (!traditions || !FixCoreHitRollOff(rules)) push('evasion', effectiveEvasion(ctx, entity), effectiveEvasion(after.ctx, after.entity));
   if (fixCore) {
     if (!traditions || !FixCoreHitRollOff(rules)) push('precision', precisionStatMix(ctx, entity), precisionStatMix(after.ctx, after.entity));
-    // rollKnowledgeRead: the observer rolls d20 + own Wisdom, so a point of Wisdom is a point of Perception.
-    // (push skips a zero delta, so only the +1 that raises Wisdom shows.)
-    if (!traditions || !FixCorePerceptionRollOff(rules)) push('perception', Number(current.wisdom) || 0, Number(raised.wisdom) || 0);
+    // rollKnowledgeRead: the observer rolls d20 + own Mind (heir of Wisdom), so a point of it is a point of Perception.
+    // (push skips a zero delta, so only the +1 that raises it shows.)
+    const perceptionAttribute = AttributeHeir(PERCEPTION_SOURCE_ATTRIBUTE, registries);
+    if (!traditions || !FixCorePerceptionRollOff(rules))
+    {
+      push('perception', Number(current[perceptionAttribute]) || 0, Number(raised[perceptionAttribute]) || 0);
+    }
   }
   return gains;
 }

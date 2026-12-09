@@ -2,6 +2,9 @@ import {abilityDraftId,pendingAbilityDraftLevels} from './abilityDraftReceipts.j
 import { abilityKindForSkill, abilityRankAt, applyAbilityGrade } from './abilityGrades.js';
 import { CardChargeRules } from './chargedCost.js';
 import { activeIn, HAND_SLOT_IDS } from './zones.js';
+import { AttributeHeir } from './attributeCatalog.js';
+
+const BONUS_RANK_SOURCE_ATTRIBUTE = 'intelligence';
 
 export function abilityOfferPool(registries, run, skillId, rank, { classLevel = null } = {}) {
   const rules = registries.balance.progression;
@@ -45,7 +48,8 @@ export function rollAbilityOffer(registries, rng, run, { skillId, level, gradeLe
   const fresh = familyPool.filter(id => !owned.has(`${id}:${rank}`));
   const ordered = [...rng.shuffle('cardRewards', fresh), ...rng.shuffle('cardRewards', familyPool.filter(id => !fresh.includes(id)))];
   const cardIds = ordered.slice(0, rules.draftSize), abilityRanks = cardIds.map(() => rank);
-  const intelligenceSnapshot = Math.max(0, run.attributes?.intelligence || 0);
+  const bonusRankAttribute = AttributeHeir(BONUS_RANK_SOURCE_ATTRIBUTE, registries);
+  const intelligenceSnapshot = Math.max(0, run.attributes?.[bonusRankAttribute] || 0);
   let bonusRank = null;
   if (rank < 5 && rng.float('cardRewards') < Math.min(1, intelligenceSnapshot * rules.intelligenceChance)) {
     const legal = Array.from({ length: Math.min(rules.bonusRankDepth, 5 - rank) }, (_, i) => rank + i + 1)
