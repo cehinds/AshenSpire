@@ -294,17 +294,7 @@
     }
   },
   "events": {
-    "wheel": "wheel",
-    "dragStart": "dragstart",
-    "dragOver": "dragover",
-    "dragLeave": "dragleave",
-    "drop": "drop",
-    "error": "error",
-    "dblClick": "dblclick",
-    "paste": "paste",
-    "change": "change",
-    "load": "load",
-    "pointerCancel": "pointercancel"
+    "paste": "paste"
   },
   "splitter": {
     "minPreviewPx": 260,

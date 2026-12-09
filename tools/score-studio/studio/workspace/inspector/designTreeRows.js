@@ -23,7 +23,7 @@ const {
     scopes,
     textKeys: Keys,
 } = designCfg;
-const { canvas: canvasCfg, classes: artClasses, events: artEvents, glyphs: artGlyphs } = artStudio;
+const { canvas: canvasCfg, classes: artClasses, glyphs: artGlyphs } = artStudio;
 
 function joinClasses(...parts)
 {
@@ -155,7 +155,7 @@ export function BuildOverlayRuleItem(row, isSelected, actions)
     item.append(thumbWrap, meta);
 
     item.addEventListener(DomEvent.Click, () => actions.select(row.layerId));
-    item.addEventListener(artEvents.dragOver, (event) =>
+    item.addEventListener(DomEvent.DragOver, (event) =>
     {
         if (event.dataTransfer?.types?.includes(canvasCfg.dragAssetMime))
         {
@@ -163,8 +163,8 @@ export function BuildOverlayRuleItem(row, isSelected, actions)
             item.classList.add(artClasses.layerRowDrop);
         }
     });
-    item.addEventListener(artEvents.dragLeave, () => item.classList.remove(artClasses.layerRowDrop));
-    item.addEventListener(artEvents.drop, (event) =>
+    item.addEventListener(DomEvent.DragLeave, () => item.classList.remove(artClasses.layerRowDrop));
+    item.addEventListener(DomEvent.Drop, (event) =>
     {
         item.classList.remove(artClasses.layerRowDrop);
         const assetId = event.dataTransfer?.getData(canvasCfg.dragAssetMime);

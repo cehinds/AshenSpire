@@ -67,8 +67,8 @@ function readFileAsDataUrl(file)
     return new Promise((resolveRead, rejectRead) =>
     {
         const reader = new FileReader();
-        reader.addEventListener(events.load, () => resolveRead(reader.result));
-        reader.addEventListener(events.error, () => rejectRead(reader.error));
+        reader.addEventListener(DomEvent.Load, () => resolveRead(reader.result));
+        reader.addEventListener(DomEvent.Error, () => rejectRead(reader.error));
         reader.readAsDataURL(file);
     });
 }
@@ -198,7 +198,7 @@ export function BuildArtSourceBar({
     }
 
     browseBtn.addEventListener(DomEvent.Click, () => fileInput.click());
-    fileInput.addEventListener(events.change, () =>
+    fileInput.addEventListener(DomEvent.Change, () =>
     {
         const file = fileInput.files?.[cfg.zero];
         fileInput.value = '';
@@ -256,13 +256,13 @@ export function BuildArtSourceBar({
     inputRow.append(input, applyBtn, fileInput);
     bar.append(headRow, inputRow);
 
-    bar.addEventListener(events.dragOver, (event) =>
+    bar.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         bar.classList.add(classes.sourceDropZone);
     });
-    bar.addEventListener(events.dragLeave, () => bar.classList.remove(classes.sourceDropZone));
-    bar.addEventListener(events.drop, (event) =>
+    bar.addEventListener(DomEvent.DragLeave, () => bar.classList.remove(classes.sourceDropZone));
+    bar.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         bar.classList.remove(classes.sourceDropZone);

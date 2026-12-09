@@ -19,7 +19,6 @@ const { art } = studioSections;
 
 const {
     colorPicker: cfg,
-    events: artEvents,
     glyphs,
     textKeys: Keys,
     units,
@@ -463,7 +462,7 @@ function openColorPopover({
         {
             wheelWrap.removeEventListener(DomEvent.PointerMove, onMove);
             wheelWrap.removeEventListener(DomEvent.PointerUp, onUp);
-            wheelWrap.removeEventListener(artEvents.pointerCancel, onUp);
+            wheelWrap.removeEventListener(DomEvent.PointerCancel, onUp);
             if (latest)
             {
                 onApplyCommit(latest);
@@ -471,7 +470,7 @@ function openColorPopover({
         };
         wheelWrap.addEventListener(DomEvent.PointerMove, onMove);
         wheelWrap.addEventListener(DomEvent.PointerUp, onUp);
-        wheelWrap.addEventListener(artEvents.pointerCancel, onUp);
+        wheelWrap.addEventListener(DomEvent.PointerCancel, onUp);
     });
 
     function applyValuePointer(event)
@@ -514,7 +513,7 @@ function openColorPopover({
         {
             valueBar.removeEventListener(DomEvent.PointerMove, onMove);
             valueBar.removeEventListener(DomEvent.PointerUp, onUp);
-            valueBar.removeEventListener(artEvents.pointerCancel, onUp);
+            valueBar.removeEventListener(DomEvent.PointerCancel, onUp);
             if (latest)
             {
                 onApplyCommit(latest);
@@ -522,7 +521,7 @@ function openColorPopover({
         };
         valueBar.addEventListener(DomEvent.PointerMove, onMove);
         valueBar.addEventListener(DomEvent.PointerUp, onUp);
-        valueBar.addEventListener(artEvents.pointerCancel, onUp);
+        valueBar.addEventListener(DomEvent.PointerCancel, onUp);
     });
 
     // The field shows a fallback hex for default colours; commit it only once the user typed.
@@ -600,8 +599,8 @@ function openColorPopover({
         });
         if (onHover)
         {
-            btn.addEventListener(kit.events.pointerEnter, () => onHover(option.value));
-            btn.addEventListener(kit.events.pointerLeave, () => onHover(null));
+            btn.addEventListener(DomEvent.PointerEnter, () => onHover(option.value));
+            btn.addEventListener(DomEvent.PointerLeave, () => onHover(null));
         }
         swatchGrid.append(btn);
         swatchNodes.push({
@@ -627,8 +626,8 @@ function openColorPopover({
         });
         if (onHover)
         {
-            btn.addEventListener(kit.events.pointerEnter, () => onHover(swatch.value));
-            btn.addEventListener(kit.events.pointerLeave, () => onHover(null));
+            btn.addEventListener(DomEvent.PointerEnter, () => onHover(swatch.value));
+            btn.addEventListener(DomEvent.PointerLeave, () => onHover(null));
         }
         swatchGrid.append(btn);
         swatchNodes.push({
@@ -671,7 +670,7 @@ function openColorPopover({
     };
     document.addEventListener(DomEvent.PointerDown, onOutside, true);
     document.addEventListener(DomEvent.KeyDown, onKey, true);
-    window.addEventListener(kit.events.resize, onScroll);
+    window.addEventListener(DomEvent.Resize, onScroll);
 
     activePopover = {
         anchor,
@@ -681,7 +680,7 @@ function openColorPopover({
             onHover?.(null);
             document.removeEventListener(DomEvent.PointerDown, onOutside, true);
             document.removeEventListener(DomEvent.KeyDown, onKey, true);
-            window.removeEventListener(kit.events.resize, onScroll);
+            window.removeEventListener(DomEvent.Resize, onScroll);
         },
     };
 }

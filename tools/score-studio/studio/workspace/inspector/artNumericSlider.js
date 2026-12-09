@@ -19,7 +19,6 @@ const { art } = studioSections;
 const {
     canvas: canvasCfg,
     classes,
-    events,
     glyphs,
     limits,
     textKeys: Keys,
@@ -163,7 +162,7 @@ export function BuildArtNumericSlider({
             dragging = false;
             input.removeEventListener(DomEvent.PointerMove, onMove);
             input.removeEventListener(DomEvent.PointerUp, onUp);
-            input.removeEventListener(events.pointerCancel, onUp);
+            input.removeEventListener(DomEvent.PointerCancel, onUp);
             if (changed || committedValue !== startValue)
             {
                 onCommit?.(committedValue);
@@ -171,7 +170,7 @@ export function BuildArtNumericSlider({
         };
         input.addEventListener(DomEvent.PointerMove, onMove);
         input.addEventListener(DomEvent.PointerUp, onUp);
-        input.addEventListener(events.pointerCancel, onUp);
+        input.addEventListener(DomEvent.PointerCancel, onUp);
     });
 
     input.addEventListener(DomEvent.Input, () =>
@@ -202,8 +201,8 @@ export function BuildArtNumericSlider({
             onLive?.(resetValue);
             onCommit?.(resetValue);
         };
-        input.addEventListener(events.dblClick, resetToDefault);
-        labelEl.addEventListener(events.dblClick, resetToDefault);
+        input.addEventListener(DomEvent.DoubleClick, resetToDefault);
+        labelEl.addEventListener(DomEvent.DoubleClick, resetToDefault);
     }
 
     numInput.addEventListener(DomEvent.Focus, () =>
