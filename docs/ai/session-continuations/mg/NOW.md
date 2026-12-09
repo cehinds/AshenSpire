@@ -16,14 +16,12 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Slice: MG-MAINT-5 — session 5 is a maintenance session (no feature slice)
 - First step: `node tools/mg-next.mjs`; then collapse cleanup debt, re-baseline, run the full suite
 - Hand off with `node tools/mg-done.mjs MG-MAINT-5 --evidence "<...>"`
-- After that: MG-F0.6.1 (merge the proposed `CODE-STYLE.md`), then the epic's start-here order
-  F0.4, F0.1, F0.3, F0.5, F0.2, F1.1
+- After that: the epic's start-here order F0.4, F0.1, F0.3, F0.5, F0.2, F1.1
 
 ## MG-F0.6 (parallel session, 2026-12-09)
-- MG-F0.6.1 done: CODE-STYLE.md holds the epic's rules (#3417)
-- MG-F0.6.2 done: style rules jsdocOnFunctions and moduleInterface (#3421);
-  41 older files sit in its shrink-only exemptFiles
-- Next: MG-F0.6.3 (auto-enrollment rule)
+- Story complete: CODE-STYLE.md rules (#3417); jsdocOnFunctions + moduleInterface checks (#3421);
+  autoEnroll of new engine/, games/*/modules/, plugins/, tools/mg/ files (#3424)
+- Shrink-only lists: style-rules.json exemptFiles (41), policy.json autoEnroll.exceptFiles (10)
 
 ## Session loop (tools built)
 - Start: `node tools/mg-next.mjs`; clean: `node tools/mg-clean.mjs` (dry run), then `--apply`
