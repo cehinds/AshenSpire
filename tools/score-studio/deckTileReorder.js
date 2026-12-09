@@ -1,16 +1,9 @@
 // Drag a custom deck tile to reorder it, or press Alt+Up or Alt+Down on it.
 // The order is the customDecks order, so it is saved with the decks.
 import reorderTable from './deckTileReorder.json' with { type: 'json' };
+import { DomEvent } from './studio/kit/dom.js';
 
 const { classes } = reorderTable;
-const DomEvent = Object.freeze({
-    dragstart: 'dragstart',
-    dragend: 'dragend',
-    dragover: 'dragover',
-    dragleave: 'dragleave',
-    drop: 'drop',
-    keydown: 'keydown',
-});
 const HALF = 2;
 const DropEffect = Object.freeze({ move: 'move' });
 
@@ -101,20 +94,20 @@ export function CreateDeckReorder(ctx)
         wire(row, deckId)
         {
             row.draggable = true;
-            row.addEventListener(DomEvent.dragstart, (event) =>
+            row.addEventListener(DomEvent.DragStart, (event) =>
             {
                 draggedId = deckId;
                 event.dataTransfer.effectAllowed = DropEffect.move;
                 event.dataTransfer.setData(reorderTable.dragType, deckId);
             });
-            row.addEventListener(DomEvent.dragend, () =>
+            row.addEventListener(DomEvent.DragEnd, () =>
             {
                 draggedId = null;
                 clearMarks(ctx.document);
             });
-            row.addEventListener(DomEvent.dragover, event => overTarget(row, deckId, event));
-            row.addEventListener(DomEvent.drop, event => dropOn(row, deckId, event));
-            row.addEventListener(DomEvent.keydown, (event) =>
+            row.addEventListener(DomEvent.DragOver, event => overTarget(row, deckId, event));
+            row.addEventListener(DomEvent.Drop, event => dropOn(row, deckId, event));
+            row.addEventListener(DomEvent.KeyDown, (event) =>
             {
                 const known = Object.hasOwn(reorderTable.keySteps, event.key);
                 if (!event.altKey || !known)
