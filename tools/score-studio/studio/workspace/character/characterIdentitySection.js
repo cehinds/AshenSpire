@@ -30,7 +30,6 @@ import {
 const {
     numbers: ciNums,
     flags: ciFlags,
-    events,
     classes,
     glyphs,
     characterKinds,
@@ -69,7 +68,7 @@ function buildPortraitColumn(character)
         const img = El(DomTag.Image, classes.portraitImg);
         img.src = portrait.src;
         img.alt = character.name;
-        img.addEventListener(events.load, () =>
+        img.addEventListener(DomEvent.Load, () =>
         {
             emblem.hidden = ciFlags.yes;
             missingBadge.hidden = ciFlags.yes;

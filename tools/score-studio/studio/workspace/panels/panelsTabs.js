@@ -25,8 +25,7 @@ const {
     classes,
     components,
     attributes,
-    dataKeys,
-    events } = render;
+    dataKeys } = render;
 
 function tip(key, params)
 {
@@ -92,7 +91,7 @@ function bindTabEvents(tab, spec)
         }
         spec.onSelect();
     });
-    tab.addEventListener(events.auxClick, (event) =>
+    tab.addEventListener(DomEvent.AuxClick, (event) =>
     {
         if (event.button !== render.mouseMiddle || !spec.onClose)
         {

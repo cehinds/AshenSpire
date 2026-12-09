@@ -18,7 +18,6 @@ const {
     numbers: ciNums,
     flags: ciFlags,
     attributes,
-    events,
     dragMime,
     dragActiveBodyClasses,
     fallbackAvatar,
@@ -205,7 +204,10 @@ export function ReadImageFileAsDataUrl(file)
     return new Promise((resolve, reject) =>
     {
         const reader = new FileReader();
-        reader.addEventListener(events.load, () => resolve(String(reader.result || strings.empty)));
+        reader.addEventListener(
+            DomEvent.Load,
+            () => resolve(String(reader.result || strings.empty)),
+        );
         reader.addEventListener(DomEvent.Error, () => reject(reader.error));
         reader.readAsDataURL(file);
     });
@@ -314,7 +316,7 @@ export function OpenSpriteViewerModal({
         const img = El(DomTag.Image, classes.viewerImg);
         img.src = src;
         img.alt = label;
-        img.addEventListener(events.load, () =>
+        img.addEventListener(DomEvent.Load, () =>
         {
             dims.textContent = TextOf(textKeys.sprites.spriteDimensions, {
                 width: img.naturalWidth,
@@ -447,7 +449,7 @@ export function AttachCharacterTileFallback(container, entry)
         return;
     }
     const probe = new globalThis.Image();
-    probe.addEventListener(events.load, () =>
+    probe.addEventListener(DomEvent.Load, () =>
     {
         emblem.hidden = ciFlags.yes;
     });

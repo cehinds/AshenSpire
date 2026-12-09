@@ -21,7 +21,6 @@ const {
     canvas: canvasCfg,
     classes,
     defaults,
-    events,
     glyphs,
     textKeys: Keys,
     units,
@@ -137,7 +136,7 @@ function buildNameNode(row, actions)
     if (row.isCustom)
     {
         nameEl.title = StudioText(Keys.renameTip);
-        nameEl.addEventListener(events.dblClick, (event) =>
+        nameEl.addEventListener(DomEvent.DoubleClick, (event) =>
         {
             event.stopPropagation();
             startInlineRename(nameEl, row, actions.rename);
@@ -166,18 +165,21 @@ export function BuildLayerItem(row, modalState, actions)
     }
     item.addEventListener(DomEvent.Click, (event) =>
         actions.select(row.layerId, { shiftKey: Boolean(event.shiftKey || event.ctrlKey) }));
-    item.addEventListener(kit.events.pointerEnter, () => actions.hover(row.layerId));
-    item.addEventListener(kit.events.pointerLeave, () => actions.hover(null));
+    item.addEventListener(DomEvent.PointerEnter, () => actions.hover(row.layerId));
+    item.addEventListener(DomEvent.PointerLeave, () => actions.hover(null));
 
     if (!row.isComponent)
     {
-        item.addEventListener(events.dragOver, (event) =>
+        item.addEventListener(DomEvent.DragOver, (event) =>
         {
             event.preventDefault();
             item.classList.add(classes.layerRowDrop);
         });
-        item.addEventListener(events.dragLeave, () => item.classList.remove(classes.layerRowDrop));
-        item.addEventListener(events.drop, (event) =>
+        item.addEventListener(
+            DomEvent.DragLeave,
+            () => item.classList.remove(classes.layerRowDrop),
+        );
+        item.addEventListener(DomEvent.Drop, (event) =>
         {
             event.preventDefault();
             item.classList.remove(classes.layerRowDrop);
@@ -199,7 +201,7 @@ export function BuildLayerItem(row, modalState, actions)
 
     const thumb = El(DomTag.Image, art.thumbClass);
     thumb.alt = art.thumbAlt;
-    thumb.addEventListener(events.error, () =>
+    thumb.addEventListener(DomEvent.Error, () =>
     {
         thumb.style.visibility = canvasCfg.visibilityHidden;
     });

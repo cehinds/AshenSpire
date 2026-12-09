@@ -101,10 +101,6 @@
     "paneSelector": "[data-node]",
     "paneAttribute": "node",
     "titleSelector": "[title]",
-    "events": {
-      "resize": "resize",
-      "scroll": "scroll"
-    },
     "watchedAttributes": [
       "class",
       "style",
@@ -223,10 +219,7 @@
       "tip": "div"
     },
     "events": {
-      "move": "mousemove",
-      "click": "click",
-      "key": "keydown",
-      "scroll": "scroll"
+      "move": "mousemove"
     },
     "endKey": "Escape",
     "tipOffsetPx": 14

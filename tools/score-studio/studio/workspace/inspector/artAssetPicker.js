@@ -3,7 +3,6 @@
 // paginates smoothly, previews on hover, supports drag-and-drop, and offers Reload / Fetch art.
 import artStudio from '../config/artStudio.json' with { type: 'json' };
 import inspector from '../config/inspector.json' with { type: 'json' };
-import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ArtAssetCatalog } from '../../cardArtRows.js';
 import {
@@ -21,7 +20,6 @@ const {
     classes,
     canvas: canvasCfg,
     cssParts,
-    events,
     glyphs,
     textKeys: Keys,
     units,
@@ -215,7 +213,7 @@ export function BuildVisualAssetPicker({
         if (choice.value)
         {
             tile.draggable = true;
-            tile.addEventListener(events.dragStart, (event) =>
+            tile.addEventListener(DomEvent.DragStart, (event) =>
             {
                 event.dataTransfer?.setData(canvasCfg.dragAssetMime, choice.value);
                 event.dataTransfer?.setData(canvasCfg.dragTextMime, choice.value);
@@ -227,7 +225,7 @@ export function BuildVisualAssetPicker({
         fallback.hidden = true;
         const thumb = El(DomTag.Image, artModal.artTileThumbClass);
         thumb.alt = art.thumbAlt;
-        thumb.addEventListener(events.error, () =>
+        thumb.addEventListener(DomEvent.Error, () =>
         {
             thumb.hidden = true;
             fallback.hidden = false;
@@ -251,9 +249,9 @@ export function BuildVisualAssetPicker({
         }
         const name = El(DomTag.Span, artModal.artTileNameClass, choice.label);
         tile.append(thumbWrap, name);
-        tile.addEventListener(kit.events.pointerEnter, () =>
+        tile.addEventListener(DomEvent.PointerEnter, () =>
             onHoverPreview({ layerId: row.layerId, assetId: choice.value }));
-        tile.addEventListener(kit.events.pointerLeave, () => onHoverPreview(null));
+        tile.addEventListener(DomEvent.PointerLeave, () => onHoverPreview(null));
         tile.addEventListener(DomEvent.Click, () =>
         {
             onHoverPreview(null);

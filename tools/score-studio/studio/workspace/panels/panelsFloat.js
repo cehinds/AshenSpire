@@ -12,12 +12,11 @@ import {
     MutatePanels,
     SetFloatMax,
 } from './panelsStore.js';
-import { DomTag } from '../../kit/dom.js';
+import { DomTag, DomEvent } from '../../kit/dom.js';
 
 const {
     classes,
     selectors,
-    events,
     glyphs,
     floatChrome,
 } = dragConfig;
@@ -61,7 +60,7 @@ function fullScreenButton(id)
     button.title = text(maximized
         ? 'floatRestore'
         : 'floatFullScreen');
-    button.addEventListener(events.click, (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         SetFloatMax(maximized
@@ -75,7 +74,7 @@ function dockBackButton(id)
 {
     const button = MakeComponent(PIN_COMPONENT);
     button.title = text('floatDock');
-    button.addEventListener(events.click, (event) =>
+    button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
         if (GetFloatMax() === id)
@@ -123,7 +122,7 @@ function stackingOf(floatElement)
 // Raised by z-index, not by moving the node: moving it mid-press would cancel the click.
 function raiseOnPress(floatElement)
 {
-    floatElement.addEventListener(events.pointerDown, () =>
+    floatElement.addEventListener(DomEvent.PointerDown, () =>
     {
         const layer = floatElement.parentNode;
         if (!layer)

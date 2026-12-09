@@ -7,7 +7,7 @@ import { El, Pixels } from './el.js';
 import { KitFrame, ToastsEnabled } from './kitHost.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
 
-const { toast, events, textKeys } = kit;
+const { toast, textKeys } = kit;
 const { classes } = toast;
 const NO_DURATION = 0;
 const NO_HEIGHT = 0;
@@ -99,8 +99,8 @@ function scheduleHide(item, durationMs)
         return;
     }
     let timer = setTimeout(() => item.remove(), durationMs);
-    item.addEventListener(events.pointerEnter, () => clearTimeout(timer));
-    item.addEventListener(events.pointerLeave, () =>
+    item.addEventListener(DomEvent.PointerEnter, () => clearTimeout(timer));
+    item.addEventListener(DomEvent.PointerLeave, () =>
     {
         timer = setTimeout(() => item.remove(), toast.leaveGraceMs);
     });

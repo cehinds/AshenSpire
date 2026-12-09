@@ -8,7 +8,7 @@ import {
 } from './focusedRebalance.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { StudioText } from './studioText.js';
-import { DomTag } from './studio/kit/dom.js';
+import { DomTag, DomEvent } from './studio/kit/dom.js';
 
 const ElementId = Object.freeze(
     {
@@ -252,16 +252,6 @@ const Attribute = Object.freeze(
     {
         ariaLabel: 'aria-label',
         ariaBusy: 'aria-busy',
-    },
-);
-const DomEvent = Object.freeze(
-    {
-        input: 'input',
-        change: 'change',
-        click: 'click',
-        keydown: 'keydown',
-        cancel: 'cancel',
-        close: 'close',
     },
 );
 const BUTTON_IDS = Object.freeze(
@@ -1687,28 +1677,28 @@ class RebalanceWorkspace
         const changed = () => this.changed();
         for (const id of SETTING_INPUT_IDS)
         {
-            elementById(id)?.addEventListener(DomEvent.input, changed);
-            elementById(id)?.addEventListener(DomEvent.change, changed);
+            elementById(id)?.addEventListener(DomEvent.Input, changed);
+            elementById(id)?.addEventListener(DomEvent.Change, changed);
         }
         for (const id of PREFERENCE_GROUP_IDS)
         {
-            elementById(id)?.addEventListener(DomEvent.change, changed);
+            elementById(id)?.addEventListener(DomEvent.Change, changed);
         }
-        elementById(ElementId.scope)?.addEventListener(DomEvent.change, () => this.reset());
-        elementById(ElementId.poolMode)?.addEventListener(DomEvent.change, () =>
+        elementById(ElementId.scope)?.addEventListener(DomEvent.Change, () => this.reset());
+        elementById(ElementId.poolMode)?.addEventListener(DomEvent.Change, () =>
         {
             this.clearMessageAndRender(() => this.session?.cancel());
         });
         elementById(ElementId.compareOriginal)?.addEventListener(
-            DomEvent.change,
+            DomEvent.Change,
             () => this.render(),
         );
     }
     wireButtons()
     {
-        elementById(ElementId.preview)?.addEventListener(DomEvent.click, () => this.run(false));
-        elementById(ElementId.reroll)?.addEventListener(DomEvent.click, () => this.run(true));
-        elementById(ElementId.revert)?.addEventListener(DomEvent.click, () =>
+        elementById(ElementId.preview)?.addEventListener(DomEvent.Click, () => this.run(false));
+        elementById(ElementId.reroll)?.addEventListener(DomEvent.Click, () => this.run(true));
+        elementById(ElementId.revert)?.addEventListener(DomEvent.Click, () =>
         {
             this.clearMessageAndRender(() => this.session?.revertCurrent());
         });
@@ -1720,7 +1710,7 @@ class RebalanceWorkspace
             } of NAVIGATION_BUTTONS
         )
         {
-            elementById(id)?.addEventListener(DomEvent.click, () =>
+            elementById(id)?.addEventListener(DomEvent.Click, () =>
             {
                 this.clearMessageAndRender(() => this.session?.[method](delta));
             });
@@ -1753,15 +1743,15 @@ class RebalanceWorkspace
     wireDialog()
     {
         elementById(ElementId.form)?.addEventListener(
-            DomEvent.keydown,
+            DomEvent.KeyDown,
             event => this.submitOnEnter(event),
         );
-        this.dialog?.addEventListener(DomEvent.cancel, () =>
+        this.dialog?.addEventListener(DomEvent.Cancel, () =>
         {
             this.opening++;
             this.session?.close();
         });
-        this.dialog?.addEventListener(DomEvent.close, () => this.closed());
+        this.dialog?.addEventListener(DomEvent.Close, () => this.closed());
     }
 }
 

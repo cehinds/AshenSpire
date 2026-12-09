@@ -25,12 +25,7 @@
   "events": {
     "pointerOver": "pointerover",
     "pointerOut": "pointerout",
-    "pointerDown": "pointerdown",
-    "focusIn": "focusin",
-    "focusOut": "focusout",
-    "scroll": "scroll",
-    "wheel": "wheel",
-    "keyDown": "keydown"
+    "focusOut": "focusout"
   },
   "sides": {
     "below": "below",

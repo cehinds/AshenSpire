@@ -10,7 +10,7 @@ import { El } from './el.js';
 import { LabelTip } from './kitHost.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from './menu.js';
 
-const { events, menu, picker, textKeys } = kit;
+const { menu, picker, textKeys } = kit;
 const { classes } = picker;
 const DEFAULT_OPTIONS = { searchable: true };
 const FIRST_ROW = 0;
@@ -141,7 +141,7 @@ function buildChoiceRow(choice, index, current, view)
     );
     if (view.preview || view.options.onHover)
     {
-        row.addEventListener(events.pointerEnter, () =>
+        row.addEventListener(DomEvent.PointerEnter, () =>
         {
             view.preview?.update(choice);
             view.options.onHover?.(choice);
@@ -379,7 +379,7 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
     };
     if (settings.onHover)
     {
-        menuNode.addEventListener(events.pointerLeave, () => settings.onHover(null));
+        menuNode.addEventListener(DomEvent.PointerLeave, () => settings.onHover(null));
     }
     if (view.search)
     {

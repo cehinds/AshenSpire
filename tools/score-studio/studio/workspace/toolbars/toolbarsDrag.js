@@ -45,8 +45,8 @@ function applyDrop(id, target)
 }
 
 const CANCEL_EVENTS = [
-    drag.events.pointerCancel,
-    drag.events.lostCapture,
+    DomEvent.PointerCancel,
+    DomEvent.LostPointerCapture,
 ];
 
 // Ends the session whichever way it ended, so a new drag can start.
@@ -58,7 +58,7 @@ function stop()
     document.removeEventListener(DomEvent.KeyDown, onKey);
     CANCEL_EVENTS.forEach(name => document.removeEventListener(name, cancel, true));
     window.removeEventListener(DomEvent.Scroll, measure, true);
-    window.removeEventListener(drag.events.resize, measure);
+    window.removeEventListener(DomEvent.Resize, measure);
     if (session.view)
     {
         HideDragView(session.view);
@@ -79,7 +79,7 @@ function begin(event)
     session.view = ShowDragView(session.name);
     measure();
     window.addEventListener(DomEvent.Scroll, measure, true);
-    window.addEventListener(drag.events.resize, measure);
+    window.addEventListener(DomEvent.Resize, measure);
     onMove(event);
 }
 

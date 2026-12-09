@@ -11,7 +11,6 @@ import { DomEvent, DomTag } from '../../kit/dom.js';
 
 const {
     classes,
-    events,
     tools,
     defaults,
     safeZones,
@@ -42,7 +41,7 @@ function loadImage(src, onReady)
         loaded: false,
         failed: false,
     };
-    entry.img.addEventListener(events.load, () =>
+    entry.img.addEventListener(DomEvent.Load, () =>
     {
         entry.loaded = true;
         onReady?.();

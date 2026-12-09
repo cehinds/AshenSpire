@@ -11,12 +11,11 @@ import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
 import { ReorderEdgeTab } from './panelsModelDocks.js';
 import { Zones } from './panelsShared.js';
 import { MutatePanels } from './panelsStore.js';
-import { DomTag } from '../../kit/dom.js';
+import { DomTag, DomEvent } from '../../kit/dom.js';
 
 const {
     classes,
     selectors,
-    events,
     edgeDrag,
     primaryButton,
 } = dragConfig;
@@ -103,7 +102,7 @@ function startEvent(target, x, y)
 
 function endDrag(drag, tab, onMove)
 {
-    document.removeEventListener(events.pointerMove, onMove);
+    document.removeEventListener(DomEvent.PointerMove, onMove);
     drag.line?.remove();
     drag.line = null;
     tab.classList.remove(classes.dragging);
@@ -198,13 +197,13 @@ function startEdgeTabDrag(zone, id, event)
             dropOnSlot(id, drag.slot);
         }
     };
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp, { once: true });
+    document.addEventListener(DomEvent.PointerMove, onMove);
+    document.addEventListener(DomEvent.PointerUp, onUp, { once: true });
 }
 
 function drawEdgeTab(tabElement, paneId, zone)
 {
-    tabElement.addEventListener(events.pointerDown, (event) =>
+    tabElement.addEventListener(DomEvent.PointerDown, (event) =>
     {
         startEdgeTabDrag(zone, paneId, event);
     });

@@ -286,9 +286,6 @@
     "layerIndex": "application/x-studio-backdrop-layer",
     "text": "text/plain"
   },
-  "events": {
-    "load": "load"
-  },
   "attributes": {
     "presetId": "bsPreset",
     "layerId": "bsLayerId",

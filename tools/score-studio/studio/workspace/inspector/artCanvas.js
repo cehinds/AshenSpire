@@ -26,7 +26,6 @@ const {
     classes,
     cssParts,
     defaults,
-    events,
     glyphs,
     textKeys: Keys,
     units,
@@ -1074,7 +1073,7 @@ export function CreateArtCanvas(callbacks)
     resizeObserver?.observe(viewport);
 
     // Wheel over the preview viewport zooms smoothly in or out.
-    viewport.addEventListener(events.wheel, (event) =>
+    viewport.addEventListener(DomEvent.Wheel, (event) =>
     {
         event.preventDefault();
         viewState.userZoomed = true;
@@ -1205,7 +1204,7 @@ export function CreateArtCanvas(callbacks)
             redrawOverlay();
         }
     });
-    scaler.addEventListener(kit.events.pointerLeave, () =>
+    scaler.addEventListener(DomEvent.PointerLeave, () =>
     {
         if (viewState.hoveredLayerId !== null)
         {
@@ -1215,16 +1214,16 @@ export function CreateArtCanvas(callbacks)
     });
 
     // Drag-and-drop an asset thumbnail directly onto the card canvas to add a custom layer at drop point.
-    overlay.addEventListener(events.dragOver, (event) =>
+    overlay.addEventListener(DomEvent.DragOver, (event) =>
     {
         event.preventDefault();
         overlay.classList.add(classes.canvasDropActive);
     });
-    overlay.addEventListener(events.dragLeave, () =>
+    overlay.addEventListener(DomEvent.DragLeave, () =>
     {
         overlay.classList.remove(classes.canvasDropActive);
     });
-    overlay.addEventListener(events.drop, (event) =>
+    overlay.addEventListener(DomEvent.Drop, (event) =>
     {
         event.preventDefault();
         overlay.classList.remove(classes.canvasDropActive);

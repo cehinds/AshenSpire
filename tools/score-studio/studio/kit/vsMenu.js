@@ -1,11 +1,10 @@
 // The Visual-Studio-style dropdown behind the topbar's branch and run controls and the dock
 // kit's "Dock to" menu: open and close, one open at a time, Escape, outside press and arrows.
 import menuConfig from './vsMenu.json' with { type: 'json' };
-import { On } from './dom.js';
+import { On, DomEvent } from './dom.js';
 
 const {
     attributes: Attribute,
-    events: MenuEvents,
     keys: Keys,
     values: Values,
 } = menuConfig;
@@ -43,11 +42,11 @@ export class VsMenu
         this.menu.hidden = true;
         triggers.forEach(trigger => On(
             trigger,
-            MenuEvents.click,
+            DomEvent.Click,
             event => this.#toggleFrom(event),
         ));
-        On(document, MenuEvents.pointerDown, event => this.#closeOnOutside(event));
-        On(this.root, MenuEvents.keyDown, event => this.#handleKey(event));
+        On(document, DomEvent.PointerDown, event => this.#closeOnOutside(event));
+        On(this.root, DomEvent.KeyDown, event => this.#handleKey(event));
     }
 
     get IsOpen()

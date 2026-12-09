@@ -14,7 +14,7 @@ import { MenuPosition } from './menuPlace.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
-const { events, menu, textKeys } = kit;
+const { menu, textKeys } = kit;
 const { classes } = menu;
 const state = {
     openMenu: null,
@@ -180,7 +180,7 @@ function installDismiss()
         }
     });
     document.addEventListener(DomEvent.Scroll, onAncestorScroll, true);
-    globalThis.addEventListener?.(events.resize, onWindowResize);
+    globalThis.addEventListener?.(DomEvent.Resize, onWindowResize);
 }
 
 // The part of the frame on screen: a frame taller than the window is cut at the window's edge.
