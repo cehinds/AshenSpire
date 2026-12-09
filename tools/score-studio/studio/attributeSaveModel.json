@@ -1,0 +1,21 @@
+{
+  "$note": "Config for the per-attribute save (attributeSaveModel.js, attributeSaveUi.js): the document kind an export carries, file name parts, the mime type, how long the green Saved shows, and the keys an imported file may use.",
+  "document": {
+    "kind": "ashenspire.attribute",
+    "kindKey": "kind",
+    "attributeKey": "attribute",
+    "governsKey": "governs"
+  },
+  "file": {
+    "attributeSuffix": ".attribute.json",
+    "exportSuffix": ".attribute.export.json",
+    "mime": "application/json",
+    "indent": 2,
+    "accept": ".json,application/json"
+  },
+  "savedFlashMs": 3000,
+  "problems": {
+    "notJson": "notJson",
+    "notObject": "notObject"
+  }
+}

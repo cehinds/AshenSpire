@@ -2503,6 +2503,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-save-model.test.mjs": {
+      "category": "general",
+      "$note": "The per-attribute save helpers: dirty compare, the single-attribute payload, export, import.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-sense.test.mjs": {
       "category": "general",
       "$note": "The Auto sense text lists the governed stats with their weights; Undo restores the saved one.",

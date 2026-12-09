@@ -1,0 +1,82 @@
+{
+  "$note": "Cases for the per-attribute save helpers. baseline is the saved list; the check rejects an attribute with no label.",
+  "baseline": [
+    { "id": "might", "label": "Might", "order": 1 },
+    { "id": "agility", "label": "Agility", "order": 2 }
+  ],
+  "dirtyCases": [
+    { "name": "the same attribute is clean", "attribute": { "id": "might", "label": "Might", "order": 1 }, "expected": false },
+    { "name": "a changed field is dirty", "attribute": { "id": "might", "label": "Force", "order": 1 }, "expected": true },
+    { "name": "an attribute not yet saved is dirty", "attribute": { "id": "mind", "label": "Mind", "order": 3 }, "expected": true }
+  ],
+  "dirtyIdsCase": {
+    "name": "dirty ids name only the changed ones",
+    "attributes": [
+      { "id": "might", "label": "Might", "order": 1 },
+      { "id": "agility", "label": "Nimble", "order": 2 }
+    ],
+    "expected": ["agility"]
+  },
+  "saveCases": [
+    {
+      "name": "the draft replaces its saved entry in place",
+      "attribute": { "id": "agility", "label": "Nimble", "order": 2 },
+      "expected": [
+        { "id": "might", "label": "Might", "order": 1 },
+        { "id": "agility", "label": "Nimble", "order": 2 }
+      ]
+    },
+    {
+      "name": "a new attribute goes on the end",
+      "attribute": { "id": "mind", "label": "Mind", "order": 3 },
+      "expected": [
+        { "id": "might", "label": "Might", "order": 1 },
+        { "id": "agility", "label": "Agility", "order": 2 },
+        { "id": "mind", "label": "Mind", "order": 3 }
+      ]
+    }
+  ],
+  "exportCase": {
+    "name": "an export holds the attribute and its weights",
+    "attribute": { "id": "might", "label": "Might", "order": 1 },
+    "rules": { "ar": { "might": 1 }, "hp": { "constitution": 10 }, "pr": { "might": 2 } },
+    "expected": {
+      "kind": "ashenspire.attribute",
+      "attribute": { "id": "might", "label": "Might", "order": 1 },
+      "governs": { "ar": 1, "pr": 2 }
+    }
+  },
+  "importCases": [
+    {
+      "name": "a bare attribute takes the row's id",
+      "text": "{\"id\":\"other\",\"label\":\"Force\"}",
+      "currentId": "might",
+      "expected": { "attribute": { "id": "might", "label": "Force" }, "governs": {} }
+    },
+    {
+      "name": "an export document brings its weights",
+      "text": "{\"kind\":\"ashenspire.attribute\",\"attribute\":{\"id\":\"x\",\"label\":\"Force\"},\"governs\":{\"ar\":2}}",
+      "currentId": "might",
+      "expected": { "attribute": { "id": "might", "label": "Force" }, "governs": { "ar": 2 } }
+    },
+    {
+      "name": "text that is not JSON is a problem",
+      "text": "{nope",
+      "currentId": "might",
+      "expected": { "problem": "notJson" }
+    },
+    {
+      "name": "a list is not an attribute",
+      "text": "[1]",
+      "currentId": "might",
+      "expected": { "problem": "notObject" }
+    },
+    {
+      "name": "the check's message comes back",
+      "text": "{\"id\":\"x\"}",
+      "currentId": "might",
+      "expected": { "problem": "label missing" }
+    }
+  ],
+  "checkMessage": "label missing"
+}
