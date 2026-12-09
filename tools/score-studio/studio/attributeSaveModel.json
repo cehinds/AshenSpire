@@ -2,9 +2,9 @@
   "$note": "Config for the per-attribute save (attributeSaveModel.js, attributeSaveUi.js): the document kind an export carries, file name parts, the mime type, how long the green Saved shows, and the keys an imported file may use.",
   "document": {
     "kind": "ashenspire.attribute",
-    "kindKey": "kind",
-    "attributeKey": "attribute",
-    "governsKey": "governs"
+    "kindField": "kind",
+    "attributeField": "attribute",
+    "governsField": "governs"
   },
   "file": {
     "attributeSuffix": ".attribute.json",

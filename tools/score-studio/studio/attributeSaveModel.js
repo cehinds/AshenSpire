@@ -47,9 +47,9 @@ export function AttributeExportDocument(attribute, rules)
         GovernedStats(rules, attribute.id).map(statId => [statId, rules[statId][attribute.id]]),
     );
     return {
-        [DOCUMENT.kindKey]: DOCUMENT.kind,
-        [DOCUMENT.attributeKey]: attribute,
-        [DOCUMENT.governsKey]: governs,
+        [DOCUMENT.kindField]: DOCUMENT.kind,
+        [DOCUMENT.attributeField]: attribute,
+        [DOCUMENT.governsField]: governs,
     };
 }
 
@@ -82,9 +82,9 @@ export function ReadAttributeImport(text, currentId, check)
     {
         return { problem: config.problems.notJson };
     }
-    const isDocument = isRecord(parsed) && parsed[DOCUMENT.kindKey] === DOCUMENT.kind;
+    const isDocument = isRecord(parsed) && parsed[DOCUMENT.kindField] === DOCUMENT.kind;
     const body = isDocument
-        ? parsed[DOCUMENT.attributeKey]
+        ? parsed[DOCUMENT.attributeField]
         : parsed;
     if (!isRecord(body))
     {
@@ -102,7 +102,7 @@ export function ReadAttributeImport(text, currentId, check)
     return {
         attribute,
         governs: isDocument
-            ? parsed[DOCUMENT.governsKey] ?? {}
+            ? parsed[DOCUMENT.governsField] ?? {}
             : {},
     };
 }
