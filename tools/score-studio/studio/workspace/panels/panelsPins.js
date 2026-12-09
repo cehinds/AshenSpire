@@ -2,7 +2,11 @@
 // (hides every pane in the dock), and the dock bar itself.
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { MakeComponent } from '../kit/components.js';
 import {
@@ -15,7 +19,7 @@ import { DockZoneOf, HiddenEntryOf, IsTabGroup } from './panelsQueries.js';
 import { GetPanels } from './panelsStore.js';
 
 const TIP_PREFIX = 'workspacePanels.tips.';
-const { classes, tags, components, glyphs } = render;
+const { classes, components, glyphs } = render;
 
 function tip(key, params)
 {
@@ -68,7 +72,7 @@ export function PanePin(id)
     pin.title = docked
         ? dockedTip
         : tip('paneDock');
-    pin.setAttribute(render.attributes.pressed, String(docked));
+    pin.setAttribute(DomAttr.ariaPressed, String(docked));
     bindPinClick(pin, action);
     return pin;
 }
@@ -81,7 +85,7 @@ export function ZonePin(zone)
     pin.title = hidden
         ? tip('zonePinOpen')
         : tip('zonePinFold');
-    pin.setAttribute(render.attributes.pressed, String(!hidden));
+    pin.setAttribute(DomAttr.ariaPressed, String(!hidden));
     bindPinClick(pin, () => SetZoneAutoHide(zone, !hidden));
     return pin;
 }
@@ -89,15 +93,15 @@ export function ZonePin(zone)
 /** The bar of a dock that holds several panes: its name and the pin that folds them all. */
 export function DockBar(zone)
 {
-    const bar = El(tags.div, classes.dockBar);
+    const bar = El(DomTag.Div, classes.dockBar);
     const dockName = DockName(zone);
     const pin = ZonePin(zone);
     pin.title = tip('dockBarPin', { dock: dockName.toLowerCase() });
     bar.title = tip('dockBarDrag', { dock: dockName.toLowerCase() });
     bar.append(
-        El(tags.span, classes.grip, glyphs.grip),
-        El(tags.span, classes.dockTitle, dockName),
-        El(tags.span, classes.grow),
+        El(DomTag.Span, classes.grip, glyphs.grip),
+        El(DomTag.Span, classes.dockTitle, dockName),
+        El(DomTag.Span, classes.grow),
         pin,
     );
     return bar;

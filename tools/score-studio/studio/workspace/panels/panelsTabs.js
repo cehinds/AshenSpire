@@ -2,7 +2,11 @@
 // close) and the tab bar of a tab group. Drags and double-clicks are added by the drag hooks.
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+} from '../../kit/dom.js';
 import { MakeComponent, ResolveComponent } from '../kit/components.js';
 import { El } from '../kit/el.js';
 import { IsClickSuppressed } from '../kit/kitHost.js';
@@ -19,12 +23,10 @@ import { MembersOf } from './panelsQueries.js';
 const TIP_PREFIX = 'workspacePanels.tips.';
 const {
     classes,
-    tags,
     components,
     attributes,
     dataKeys,
-    events,
-} = render;
+    events } = render;
 
 function tip(key, params)
 {
@@ -70,7 +72,7 @@ function appendPin(tab, spec)
 
 function appendClose(tab, spec)
 {
-    const close = El(tags.button, classes.tabClose, render.glyphs.close);
+    const close = El(DomTag.Button, classes.tabClose, render.glyphs.close);
     close.title = tip('closeTab');
     close.addEventListener(DomEvent.Click, (event) =>
     {
@@ -99,7 +101,7 @@ function bindTabEvents(tab, spec)
         event.preventDefault();
         spec.onClose();
     });
-    tab.addEventListener(events.contextMenu, (event) =>
+    tab.addEventListener(DomEvent.ContextMenu, (event) =>
     {
         if (!spec.menu)
         {
@@ -118,14 +120,14 @@ function bindTabEvents(tab, spec)
 export function MakeTab(name, spec)
 {
     const flags = ResolveComponent(name).html;
-    const tab = El(flags.tag || tags.div, tabClasses(flags, spec));
-    tab.setAttribute(attributes.role, attributes.tabRole);
+    const tab = El(flags.tag || DomTag.Div, tabClasses(flags, spec));
+    tab.setAttribute(DomAttr.role, attributes.tabRole);
     Object.entries(spec.data || {}).forEach(([key, value]) =>
     {
         tab.dataset[key] = value;
     });
     tab.title = spec.title || spec.label;
-    tab.append(El(tags.span, classes.tabLabel, spec.label));
+    tab.append(El(DomTag.Span, classes.tabLabel, spec.label));
     if (flags.pin && spec.onPin)
     {
         appendPin(tab, spec);
@@ -179,7 +181,7 @@ function groupTabSpec(group, id, pinned)
 /** The tab bar of a tab group: one tab per member, pinned ones first. */
 export function DocTabs(group)
 {
-    const bar = El(tags.div, classes.docTabs);
+    const bar = El(DomTag.Div, classes.docTabs);
     const pinned = GetGroupPinned();
     const members = pinnedFirst(MembersOf(GetPanels(), group), pinned)
         .filter((id) => !IsNeverRendered(id));
