@@ -15,7 +15,7 @@
     "increase": "[data-stepper-inc]"
   },
   "glyphs": {
-    "decrease": "\u2212",
+    "decrease": "−",
     "increase": "+"
   },
   "classes": {
@@ -23,7 +23,8 @@
     "label": "sys-stepper-label",
     "button": "sys-stepper-btn",
     "input": "sys-stepper-input",
-    "range": "sys-stepper-range"
+    "range": "sys-stepper-range",
+    "bracketed": "is-bracketed"
   },
   "hold": {
     "delayMs": 400,
@@ -34,5 +35,23 @@
     "increase": 1
   },
   "decimalSeparator": ".",
-  "unitStep": 1
+  "unitStep": 1,
+  "layouts": {
+    "$note": "The order of the parts on a control's line, by layout name. inline: [-][value][+] then the slider (the default). bracketed: the slider sits between the buttons and the value comes last.",
+    "default": "inline",
+    "inline": [
+      "label",
+      "decrease",
+      "input",
+      "increase",
+      "range"
+    ],
+    "bracketed": [
+      "label",
+      "decrease",
+      "range",
+      "increase",
+      "input"
+    ]
+  }
 }

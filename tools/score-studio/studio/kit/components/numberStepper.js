@@ -16,6 +16,12 @@ const {
     unitStep: UNIT_STEP,
 } = config;
 
+/** The part names of a control's line in the layout's order (the default layout if unknown). */
+export function StepperPartOrder(layout)
+{
+    return config.layouts[layout] ?? config.layouts[config.layouts.default];
+}
+
 function decimalsOf(step)
 {
     const [, fraction = ''] = String(step).split(DECIMAL_SEPARATOR);

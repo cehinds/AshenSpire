@@ -1195,7 +1195,7 @@ body.studio-body .sys-suggest-detail {
     }
 }
 
-/* Calculator controls: one dense line each, [-][value][+] then a slider that fills the rest */
+/* Calculator controls: one dense line each, label [-] slider [+] value */
 body.studio-body .sys-calc-grid {
     --sys-stepper-height: 24px;
     --sys-stepper-item-min: 260px;
@@ -1288,7 +1288,7 @@ body.studio-body .sys-stepper-input::-webkit-outer-spin-button {
 body.studio-body .sys-stepper-range {
     flex: 1 1 var(--sys-stepper-slider-min);
     min-width: 0;
-    margin: 0 0 0 4px;
+    margin: 0 4px;
 }
 
 @container (max-width: 320px) {

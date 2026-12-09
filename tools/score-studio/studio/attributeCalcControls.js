@@ -1,8 +1,9 @@
-// The calculator's dense controls: one line each, label then [-][value][+] then a slider. The
+// The calculator's dense controls: one line each, label [-] slider [+] value. The
 // class select shares the first line with Level; the rest flow in a grid that folds by width.
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import compConfig from './kit/components/components.json' with { type: 'json' };
 import stepperConfig from './kit/components/numberStepper.json' with { type: 'json' };
+import { StepperPartOrder } from './kit/components/numberStepper.js';
 import { SystemsText } from './kit/systemsText.js';
 import {
     ButtonHtml,
@@ -48,41 +49,42 @@ export function CalcControlHtml({
         step: limits.step,
         value,
     };
+    const parts = {
+        label: SpanHtml({
+            className: STEPPER.classes.label,
+            title: tip,
+            content: EscapeHtml(label),
+        }),
+        decrease: stepButtonHtml(
+            STEPPER.dataKeys.decrease,
+            STEPPER.glyphs.decrease,
+            SystemsText(CONTROLS.textKeys.decreaseTip),
+        ),
+        input: InputHtml({
+            type: INPUT_TYPES.number,
+            className: STEPPER.classes.input,
+            data: flagData(STEPPER.dataKeys.input),
+            ...bounds,
+        }),
+        increase: stepButtonHtml(
+            STEPPER.dataKeys.increase,
+            STEPPER.glyphs.increase,
+            SystemsText(CONTROLS.textKeys.increaseTip),
+        ),
+        range: InputHtml({
+            type: INPUT_TYPES.range,
+            className: STEPPER.classes.range,
+            data: flagData(STEPPER.dataKeys.range),
+            ...bounds,
+        }),
+    };
     return DivHtml({
         className: [STEPPER.classes.control, CONTROLS.classes.item].join(CONTROLS.classJoin),
         data: {
             [STEPPER.dataKeys.control]: '',
             [CONTROLS.dataKeys.calcKey]: calcKey,
         },
-        content: [
-            SpanHtml({
-                className: STEPPER.classes.label,
-                title: tip,
-                content: EscapeHtml(label),
-            }),
-            stepButtonHtml(
-                STEPPER.dataKeys.decrease,
-                STEPPER.glyphs.decrease,
-                SystemsText(CONTROLS.textKeys.decreaseTip),
-            ),
-            InputHtml({
-                type: INPUT_TYPES.number,
-                className: STEPPER.classes.input,
-                data: flagData(STEPPER.dataKeys.input),
-                ...bounds,
-            }),
-            stepButtonHtml(
-                STEPPER.dataKeys.increase,
-                STEPPER.glyphs.increase,
-                SystemsText(CONTROLS.textKeys.increaseTip),
-            ),
-            InputHtml({
-                type: INPUT_TYPES.range,
-                className: STEPPER.classes.range,
-                data: flagData(STEPPER.dataKeys.range),
-                ...bounds,
-            }),
-        ],
+        content: StepperPartOrder(CONTROLS.layout).map(name => parts[name]),
     });
 }
 

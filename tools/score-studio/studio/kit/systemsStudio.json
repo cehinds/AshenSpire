@@ -575,7 +575,8 @@
         "decreaseTip": "attributes.calculator.decreaseTip",
         "increaseTip": "attributes.calculator.increaseTip"
       },
-      "classJoin": " "
+      "classJoin": " ",
+      "layout": "bracketed"
     },
     "listView": {
       "$note": "The Attributes list rows (attributeListView.js): classes, data keys, the row buttons and the ⋮ menu entries; their words are attributes.list.<name>. A duplicate's id is the id plus copySuffix, then a number from copyFirstNumber if that is taken; its label gets copyLabelSuffix.",

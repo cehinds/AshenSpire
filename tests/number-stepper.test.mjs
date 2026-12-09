@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fixture from './fixtures/number-stepper.json' with { type: 'json' };
 import {
     ClampToRange,
+    StepperPartOrder,
     StepValue,
 } from '../tools/score-studio/studio/kit/components/numberStepper.js';
 
@@ -22,5 +23,13 @@ for (const stepCase of fixture.stepCases)
     {
         const { name, expected, ...input } = stepCase;
         assert.equal(StepValue(input), expected);
+    });
+}
+
+for (const layoutCase of fixture.layoutCases)
+{
+    test(layoutCase.name, () =>
+    {
+        assert.deepEqual(StepperPartOrder(layoutCase.layout), layoutCase.expected);
     });
 }
