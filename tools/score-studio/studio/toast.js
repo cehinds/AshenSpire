@@ -3,14 +3,18 @@
 // adds a tone, an inline action and a custom time (0 keeps it until it is closed).
 import toastConfig from './toast.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import {
+    DomAttr,
+    DomEvent,
+    DomTag,
+    InputType,
+} from './kit/dom.js';
 import { StudioSettings } from './kit/studioConfig.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { ClearWorkspaceToasts, WorkspaceToast } from './workspace/kit/toast.js';
 import { CopyToClipboard } from './workspace/hosted/outputClipboard.js';
 
 const {
-    tags,
     classes,
     events: ToastEvent,
     attributes: Attribute,
@@ -55,7 +59,7 @@ function placeContainer(container)
     placeSides(container);
     container.style.gap = pixels(toastConfig.gapPx);
     container.className = toastConfig.containerClass;
-    container.setAttribute(Attribute.role, toastConfig.containerRole);
+    container.setAttribute(DomAttr.role, toastConfig.containerRole);
     container.setAttribute(Attribute.ariaLive, toastConfig.liveRegion);
 }
 
@@ -65,7 +69,7 @@ function ensureContainer()
     let container = document.getElementById(toastConfig.elementId);
     if (!container)
     {
-        container = document.createElement(tags.container);
+        container = document.createElement(DomTag.Div);
         container.id = toastConfig.elementId;
         document.body.append(container);
     }
@@ -73,7 +77,7 @@ function ensureContainer()
     {
         placeContainer(container);
         placedContainers.add(container);
-        window.addEventListener(ToastEvent.resize, () => placeSides(container));
+        window.addEventListener(DomEvent.Resize, () => placeSides(container));
     }
     placeSides(container);
     return container;
@@ -86,8 +90,8 @@ function toneOf(toneName)
 
 function buildButton(className, text)
 {
-    const button = document.createElement(tags.button);
-    button.type = toastConfig.buttonType;
+    const button = document.createElement(DomTag.Button);
+    button.type = InputType.button;
     button.className = className;
     button.textContent = text;
     return button;
@@ -160,23 +164,23 @@ function release(record, source)
 function bindPause(record)
 {
     const { node } = record;
-    node.addEventListener(ToastEvent.pointerEnter, () => hold(record, HoverHold));
-    node.addEventListener(ToastEvent.pointerLeave, () => release(record, HoverHold));
-    node.addEventListener(ToastEvent.focusIn, () => hold(record, FocusHold));
+    node.addEventListener(DomEvent.PointerEnter, () => hold(record, HoverHold));
+    node.addEventListener(DomEvent.PointerLeave, () => release(record, HoverHold));
+    node.addEventListener(DomEvent.FocusIn, () => hold(record, FocusHold));
     node.addEventListener(ToastEvent.focusOut, () => release(record, FocusHold));
 }
 
 function buildItem(message, options, record)
 {
     const tone = toneOf(options.tone);
-    const item = document.createElement(tags.item);
+    const item = document.createElement(DomTag.Div);
     item.className = classes.item;
     item.classList.add(tone.class);
     if (tone.role)
     {
-        item.setAttribute(Attribute.role, tone.role);
+        item.setAttribute(DomAttr.role, tone.role);
     }
-    const text = document.createElement(tags.message);
+    const text = document.createElement(DomTag.Span);
     text.className = classes.message;
     text.textContent = message;
     item.append(text);
@@ -210,7 +214,7 @@ function buildItem(message, options, record)
     }
     const closeLabel = StudioText(toastConfig.closeLabelKey);
     const close = buildButton(classes.close, toastConfig.closeGlyph);
-    close.setAttribute(Attribute.ariaLabel, closeLabel);
+    close.setAttribute(DomAttr.ariaLabel, closeLabel);
     close.addEventListener(DomEvent.Click, () => dismiss(record));
     item.append(close);
     return item;
