@@ -1408,6 +1408,9 @@ body.studio-body .sys-attr-row .sys-icon-btn.is-open {
 /* The editor unfolds under its row: small inline labels, three fields a line, two when narrow */
 body.studio-body .sys-attr-editor {
     --sys-attr-control-height: 24px;
+    --sys-attr-label-width: 64px;
+    --sys-attr-gap: 4px;
+    --sys-attr-governs-search: 220px;
     container-type: inline-size;
     position: relative;
     margin-top: var(--sys-attr-inset);
@@ -1420,7 +1423,7 @@ body.studio-body .sys-attr-editor {
 body.studio-body .sys-attr-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px 10px;
+    gap: var(--sys-attr-gap) 10px;
 }
 
 @container (max-width: 420px) {
@@ -1437,9 +1440,15 @@ body.studio-body .sys-attr-fields .sys-field {
 }
 
 body.studio-body .sys-attr-fields .sys-field label {
-    flex: 0 0 auto;
+    display: flex;
+    flex: 0 0 var(--sys-attr-label-width);
+    align-items: center;
+    gap: var(--sys-attr-gap);
+    min-height: var(--sys-attr-control-height);
+    overflow: hidden;
     font-size: 0.7rem;
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 body.studio-body .sys-attr-fields .sys-field input {
@@ -1605,4 +1614,53 @@ body.studio-body .systems-panel button:not(.s-btn-primary):focus-visible
 {
     border-color: var(--line, #2c3445);
     background: var(--panel-2, rgba(255, 255, 255, 0.06));
+}
+
+/* Governs: the search box and its chips share one line of 24px controls, wrapping as one flow. */
+body.studio-body .sys-attr-editor div:has(> .pane-deck-chips) {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sys-attr-gap);
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-picker {
+    flex: 0 1 var(--sys-attr-governs-search);
+    min-width: 0;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-combo {
+    height: var(--sys-attr-control-height);
+}
+
+body.studio-body .sys-attr-editor .pane-deck-caret {
+    height: var(--sys-attr-control-height);
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chips {
+    display: contents;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chip > * {
+    flex: none;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chip {
+    box-sizing: border-box;
+    height: var(--sys-attr-control-height);
+    min-width: 0;
+    gap: var(--sys-attr-gap);
+    padding: 0 4px 0 8px;
+    align-items: center;
+    font-size: 0.72rem;
+}
+
+body.studio-body .sys-attr-editor .pane-deck-chip-detail {
+    font-size: 0.68rem;
+}
+
+body.studio-body .sys-attr-sense {
+    align-items: center;
 }
