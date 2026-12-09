@@ -51,5 +51,6 @@
   "contrastTemplate": "contrast({value}%)",
   "glowTemplate": "drop-shadow(0 0 {radius}px {color})",
   "blendCssPrefix": "mix-blend-mode:",
-  "layerAttrPrefix": "data-art-layer=\""
+  "layerAttrPrefix": "data-art-layer=\"",
+  "tintAttrTemplate": "data-art-tint=\"{value}\""
 }

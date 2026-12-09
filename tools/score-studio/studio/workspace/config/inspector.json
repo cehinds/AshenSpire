@@ -1258,6 +1258,10 @@
         "tintAuto": "workspaceInspector.studio.art.tintAuto",
         "tintAutoFull": "workspaceInspector.studio.art.tintAutoFull",
         "tintNone": "workspaceInspector.studio.art.tintNone",
+        "color": "workspaceInspector.studio.art.color",
+        "colorDefault": "workspaceInspector.studio.art.colorDefault",
+        "colorTip": "workspaceInspector.studio.art.colorTip",
+        "colorChanged": "workspaceInspector.studio.art.colorChanged",
         "tintNoneFull": "workspaceInspector.studio.art.tintNoneFull",
         "tintTip": "workspaceInspector.studio.art.tintTip",
         "transformChanged": "workspaceInspector.studio.art.transformChanged",
@@ -1414,11 +1418,48 @@
     "hiddenMenuActions": ["edit"]
   },
   "text": {
-    "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
+    "$note": "Card text: the id of Studio's own Auto text switch, inline textarea classes/tags/flags, and modal settings.",
     "autoToggleId": "toggle-auto-text",
     "warningClasses": "mt text-warning",
     "warningColor": "var(--amber)",
     "buttonRole": "button",
+    "textKeyPrefix": "workspaceInspector.text",
+    "noCardKey": "workspaceInspector.basics.noCard",
+    "parts": {
+      "mode": "mode",
+      "warnings": "warnings"
+    },
+    "inlineClasses": {
+      "box": "card-text-box",
+      "head": "card-text-head",
+      "modeBtn": "ctl mini card-text-mode",
+      "modeActive": "is-active",
+      "area": "card-text-area"
+    },
+    "inlineEditor": {
+      "textareaTag": "textarea",
+      "rows": 3,
+      "buttonType": "button",
+      "ariaLabelAttr": "aria-label",
+      "empty": "",
+      "dot": "."
+    },
+    "keys": {
+      "auto": "auto",
+      "custom": "custom",
+      "autoTip": "autoTip",
+      "customTip": "customTip",
+      "autoOn": "autoOn",
+      "autoOff": "autoOff",
+      "empty": "empty",
+      "editTip": "editTip",
+      "editLabel": "editLabel",
+      "facePrint": "facePrint"
+    },
+    "flags": {
+      "yes": true,
+      "no": false
+    },
     "modalBox": {
       "$note": "The words dialog's text box: its selector, row type and rows, and an inline style that wraps long text.",
       "selector": ".form-modal textarea",

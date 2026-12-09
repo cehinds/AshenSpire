@@ -343,6 +343,10 @@ function cleanTransformEntry(entry, defaultOpacity)
     {
         cleaned.glowColor = entry.glowColor;
     }
+    if (typeof entry.tintColor === Types.string && entry.tintColor.trim())
+    {
+        cleaned.tintColor = entry.tintColor.trim();
+    }
     return cleaned;
 }
 
@@ -494,19 +498,32 @@ function setLocked(layerId, locked)
     });
 }
 
-function setBackgroundColor(color)
+function applyBackgroundColor(layers, color)
 {
-    editLayers((layers) =>
+    if (color === undefined || color === null || color === rowConfig.noText)
     {
-        if (color === undefined || color === null || color === rowConfig.noText)
+        delete layers.backgroundColor;
+    }
+    else
+    {
+        layers.backgroundColor = color;
+    }
+}
+
+function setBackgroundColor(color, { live = false } = {})
+{
+    if (live)
+    {
+        ApplyLiveCardEdit(liveTransformBurst(), (def) =>
         {
-            delete layers.backgroundColor;
-        }
-        else
-        {
-            layers.backgroundColor = color;
-        }
-    });
+            def.art ||= {};
+            def.art.layers ||= {};
+            applyBackgroundColor(def.art.layers, color);
+            tidyArt(def);
+        });
+        return;
+    }
+    editLayers((layers) => applyBackgroundColor(layers, color));
 }
 
 function resetSingleLayer(layerId)
@@ -872,6 +889,7 @@ function layerTransformFacts(own, sprite, layerId)
             contrast: ownTransform.contrast ?? TransformCfg.defaultPercent,
             glowColor: ownTransform.glowColor ?? TransformCfg.defaultGlowColor,
             glowRadius: ownTransform.glowRadius ?? TransformCfg.defaultGlowRadius,
+            tintColor: ownTransform.tintColor ?? null,
         },
     };
 }
@@ -993,6 +1011,33 @@ export function ArtBackgroundTintPresets()
     const seen = new Set();
     return presets.filter((entry) =>
     {
+        const key = entry.color.toLowerCase();
+        if (seen.has(key))
+        {
+            return false;
+        }
+        seen.add(key);
+        return true;
+    });
+}
+
+/** Vibrant color swatches for per-layer tinting, derived from ethereal element and background palettes. */
+export function ArtLayerColorPresets()
+{
+    const ethereal = Object.entries(balance.cardArt.etherealElementColors || {}).map(([id, color]) => (
+        {
+            id,
+            color,
+        }
+    ));
+    const combined = [...ethereal, ...ArtBackgroundTintPresets()];
+    const seen = new Set();
+    return combined.filter((entry) =>
+    {
+        if (!entry?.color)
+        {
+            return false;
+        }
         const key = entry.color.toLowerCase();
         if (seen.has(key))
         {
@@ -1167,9 +1212,9 @@ export function HasCopiedArtStyle()
 }
 
 /** Sets or clears the background tint color ('none', '#rrggbb', or undefined for default). */
-export function SetArtBackgroundColor(color)
+export function SetArtBackgroundColor(color, options = {})
 {
-    setBackgroundColor(color);
+    setBackgroundColor(color, options);
 }
 
 /** Resets one art layer's asset, visibility, transform and (if background) tint back to default. */
