@@ -100,7 +100,10 @@
     "tools/mg/mgDone.js",
     "tools/mg/mgNext.js",
     "tools/mg/mgQueue.js",
-    "tests/mg-tools.test.mjs"
+    "tests/mg-tools.test.mjs",
+    "tools/mechanics-readme-counts.mjs",
+    "tools/mechanics/readmeCounts.js",
+    "tests/mechanics-readme-counts.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",

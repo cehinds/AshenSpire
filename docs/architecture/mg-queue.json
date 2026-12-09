@@ -291,10 +291,11 @@
         {
             "id": "MG-F1.3.1",
             "story": "MG-F1.3",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "6720f58ede7",
+            "evidence": "node tools/mechanics-readme-counts.mjs --check exit 0; node --test tests/mechanics-readme-counts.test.mjs 6/6; PR #3419",
+            "kind": "task",
+            "doneSession": 5
         },
         {
             "id": "MG-F2.1.1",
