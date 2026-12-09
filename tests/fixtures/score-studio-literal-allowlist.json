@@ -6,6 +6,8 @@
       "tools/score-studio/studio"
     ],
     "extraFiles": [
+      "tools/score-studio/contentEditor/formKit/pairGrid.js",
+      "tools/score-studio/contentEditor/formKit/pairGridAdapters.js",
       "tools/score-studio/studio.js"
     ],
     "extension": ".js",
@@ -69,6 +71,12 @@
     }
   ],
   "files": {
+    "tools/score-studio/contentEditor/formKit/pairGrid.js": {
+      "max": 0
+    },
+    "tools/score-studio/contentEditor/formKit/pairGridAdapters.js": {
+      "max": 0
+    },
     "tools/score-studio/studio.js": {
       "max": 0
     },
@@ -222,11 +230,14 @@
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 0
     },
+    "tools/score-studio/studio/contentGenerator.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/contentGeneratorForm.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/contentGeneratorModel.js": {
-      "max": 58
+      "max": 0
     },
     "tools/score-studio/studio/contentIds.js": {
       "max": 0
@@ -508,7 +519,7 @@
       "max": 0
     },
     "tools/score-studio/studio/history.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/history/historyList.js": {
       "max": 0
@@ -1020,6 +1031,12 @@
     "tools/score-studio/studio/studioUis.js": {
       "max": 18
     },
+    "tools/score-studio/studio/tagStanceBoard.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/tagStanceBoardModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/tagWeightEdit.js": {
       "max": 0
     },
@@ -1459,7 +1476,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryFilterState.js": {
-      "max": 7
+      "max": 1
     },
     "tools/score-studio/studio/workspace/gallery/galleryGrid.js": {
       "max": 0
@@ -1531,7 +1548,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/rowBStudioFilters.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/rowBToolbarMenus.js": {
       "max": 1

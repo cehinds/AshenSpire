@@ -1,0 +1,64 @@
+{
+  "$note": "Cases for tests/pair-grid.test.mjs. Amounts are per effect type; partialRows are outcome map entries a saved bundle may carry alone; clearedStatus is the value the grid writes to blank an inherited status; the rest are names, selector templates and test titles the test reads.",
+  "amounts": {
+    "multiplier": 2,
+    "flat": 4,
+    "stacks": 3
+  },
+  "editedAmount": 6,
+  "clearedStatus": "",
+  "partialRows": [
+    {
+      "side": "penalty",
+      "part": "amount",
+      "value": 6
+    },
+    {
+      "side": "penalty",
+      "part": "type",
+      "value": "multiplier"
+    },
+    {
+      "side": "bonus",
+      "part": "type",
+      "value": "flat"
+    },
+    {
+      "side": "bonus",
+      "part": "amount",
+      "value": 6
+    }
+  ],
+  "names": {
+    "tagKind": "tag",
+    "fieldType": "pairGrid",
+    "flatOutcomesSuffix": ".outcomes.",
+    "space": " "
+  },
+  "parts": {
+    "type": "type",
+    "amount": "amount",
+    "status": "status"
+  },
+  "selectors": {
+    "class": ".{name}",
+    "attribute": "[{attribute}=\"{value}\"]"
+  },
+  "titles": {
+    "gridStances": "GridStances lists only enabled stance entries (no tags, no disabled)",
+    "defaultCell": "a new cell takes the triangle winner multiplier, never a literal",
+    "roundTrip": "every pair, bonus type and penalty type reads back what was applied",
+    "partialRows": "a partly filled outcome row reads with the same defaults the engine uses",
+    "sideOff": "turning a side off keeps it off after a deep-merge, whatever it inherited",
+    "uncheckNeutral": "unchecking a base pair is neutral after a deep-merge, for every side and type",
+    "clearedStatus": "a cleared inherited status passes the stances schema and the engine reads none",
+    "picker": "the grid writes the stances list the stance rules picker reads",
+    "neutralClear": "checking a cell clears neutral on both stances",
+    "fieldDeclared": "stances/fields.json declares one pair grid field and no flat outcomes map",
+    "ownFlatRules": "own flat beats with no stances list read the same as the engine, for every pair",
+    "editKeepsOthers": "editing one cell leaves every other pair's beats as the engine reads them",
+    "structure": "the grid draws one cell per pair and a disabled diagonal from the rows",
+    "shownParts": "a ticked cell shows exactly the parts its schema allows",
+    "editing": "toggling and editing the controls writes what the adapter reads back"
+  }
+}
