@@ -16,6 +16,7 @@ import {
   ValidateCombatScaling,
 } from './combatScaling.js';
 import { KnownAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.js';
+import { derivedStatCatalog } from '../content/generated/derivedStatCatalog.js';
 
 // ---- ONE FORMAT FOR EVERY STAT AND RESOURCE (owner, 2026-09-21) ------------
 //
@@ -52,8 +53,7 @@ import { KnownAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.j
 // their own validator) and normalized ONCE, here, so no consumer downstream
 // carries a second vocabulary — which is the whole of "they are way too
 // separated" said in code.
-export const DERIVED_STAT_IDS = Object.freeze(['energy', 'draw', 'hp', 'stamina', 'mana', 'poise',
-  'openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
+export const DERIVED_STAT_IDS = Object.freeze(Object.keys(derivedStatCatalog.wired));
 // ---- RULESET 7: EVERY STAT IS A ROW OF THIS TABLE (owner, 2026-09-24) -------
 //
 // "I'd like all features, handsize, draw amount, actions, ar, dr, pr, ward,
@@ -81,15 +81,19 @@ export const ATTRIBUTE_CHANNEL_RULESET_VERSION = 8;
 export const DYNAMIC_ATTRIBUTE_RULESET_VERSION = 9;
 export const ATTRIBUTE_CHANNEL_IDS = Object.freeze(['ar', 'dr', 'pr']);
 const CHANNEL_FALLBACK_WEIGHT = 1;
-const RULESET_7_ONLY = new Set(['openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
 // POISE BECAME A DERIVED ROW IN RULESET 5 (plan phase 9). Every ruleset before
 // it snapshotted five rows, and those snapshots are restored through this same
 // door, so the required set is a function of the version rather than a
 // constant: asking a version-4 save for a Poise row would archive it.
 export function derivedStatIdsFor(rulesetVersion) {
   const version = Number(rulesetVersion) || 0;
-  return DERIVED_STAT_IDS.filter((id) => (id !== 'poise' || version >= 5) && (!RULESET_7_ONLY.has(id) || version >= 7)
-    && !(ATTRIBUTE_CHANNEL_IDS.includes(id) && version === ATTRIBUTE_CHANNEL_RULESET_VERSION));
+  return DERIVED_STAT_IDS.filter((id) => wiredInVersion(derivedStatCatalog.wired[id], version));
+}
+
+function wiredInVersion(entry, version)
+{
+  const omitted = entry.notIn || [];
+  return version >= entry.since && !omitted.includes(version);
 }
 export const DERIVED_STAT_ROUNDING = Object.freeze(['floor', 'ceil', 'round']);
 // v1 is readable only so an unreleased class-base Mana snapshot can migrate to

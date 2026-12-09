@@ -10818,6 +10818,12 @@
         "a stock build deploys no starting deck for any class": true
       }
     },
+    "tests/derived-stat-catalog.test.mjs": {
+      "category": "general",
+      "$note": "The derived-stat id lists come from the catalog and match what the code listed before it.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-tables.test.mjs": {
       "category": "general",
       "$note": "Derived tables (owner 2026-10-17) must match the resolved Core profile.",
