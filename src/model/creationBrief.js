@@ -59,6 +59,8 @@ import { statRow } from './statRows.js';
 import { handRow } from './handRules.js';
 import { FixCorePrAttributes, fixCoreWardDisabled } from './fixCoreMechanics.js';
 import { SpellTraditionsActive } from './spellTraditions.js';
+import { spellTraditions } from '../content/generated/spellTraditions.js';
+import { AttributeHeir } from './attributeCatalog.js';
 import { ConfiguredCombat as configuredCombat, configuredModule } from './profileModule.js';
 
 /** `mods` → player-readable effect lines, through the modFields vocabulary.
@@ -197,12 +199,30 @@ const MAIN_BENEFITS = [
   ['poise', 'Poise'], ['pr', 'Magic damage'], ['handSize', 'Hand size'],
 ];
 
+// The retired attribute a hand is dealt from when the cards module names none.
+const DEFAULT_HAND_SOURCE_ATTRIBUTE = 'intelligence';
+const TRADITION_LABEL_JOINER = ' and ';
+
+/** The live attribute the cards module deals the hand from (null or '' means none). */
+export function cardsHandAttribute(cardsModule, registries) {
+  if (cardsModule?.handAttribute !== undefined) return cardsModule.handAttribute;
+  return AttributeHeir(DEFAULT_HAND_SOURCE_ATTRIBUTE, registries);
+}
+
+function traditionLabelFor(attributeId, registries) {
+  const labels = Object.values(spellTraditions.traditions)
+    .filter(tradition => AttributeHeir(tradition.attribute, registries) === attributeId)
+    .map(tradition => tradition.label);
+  return labels.length ? `${labels.join(TRADITION_LABEL_JOINER)} magic` : null;
+}
+
 function spellBenefitFacts(registries, attributeId, context) {
-  if (!SpellTraditionsActive(context) || !['intelligence', 'wisdom'].includes(attributeId)) return null;
+  if (!SpellTraditionsActive(context)) return null;
+  const label = traditionLabelFor(attributeId, registries);
+  if (!label) return null;
   const row = statRow(registries, context, 'pr');
   if (!row) return null;
-  const label = attributeId === 'intelligence' ? 'Arcane magic' : 'Divine magic';
-  const sourceAttribute = id => id === 'intelligence' ? attributeId : id;
+  const sourceAttribute = id => AttributeHeir(id, registries) ?? id;
   const weights = ruleWeights(row);
   const selected = weights.filter(([id]) => sourceAttribute(id) === attributeId);
   const attributes = Object.fromEntries(weights.map(([id]) => [id, sourceAttribute(id) === attributeId ? 1 : 0]));
@@ -234,15 +254,16 @@ function mainBenefitSummary(registries, attributeId, feeds, ratings, context, ra
   if (!traditions && FixCorePrAttributes(context)?.includes(attributeId)) {
     // Spell power reads the greater of INT and WIS through Intelligence's
     // rule, rather than a Ward contribution on Wisdom's old stat row.
+    const spellAttribute = AttributeHeir(DEFAULT_HAND_SOURCE_ATTRIBUTE, registries);
     summaryRatings = [...ratings.filter(fact => fact.id !== 'pr'),
-      ...ratingWeightFacts(registries, 'intelligence', ratingRows, ['pr'])];
+      ...ratingWeightFacts(registries, spellAttribute, ratingRows, ['pr'])];
   }
   let summaryFeeds = feeds;
   if (configuredCombat(context)) {
     // Configured combat deals its hand from the cards module, bypassing the
     // legacy hand-size row and its multi-point thresholds.
     const cards = configuredModule(context, 'cards');
-    const handAttribute = cards?.handAttribute === undefined ? 'intelligence' : cards.handAttribute;
+    const handAttribute = cardsHandAttribute(cards, registries);
     summaryFeeds = feeds.filter(fact => fact.id !== 'handSize');
     if (cards && handAttribute && handAttribute === attributeId) {
       summaryFeeds.push({ id: 'handSize', points: Math.max(1, cards.handPointsPerIncrease || 1), perTier: 1 });
@@ -294,7 +315,7 @@ export function attributeCardModels(registries, attributes, { projection = null,
   }
   const cardsModule = configuredModule(context, 'cards');
   if (cardsModule) {
-    const handAttribute = cardsModule.handAttribute === undefined ? 'intelligence' : cardsModule.handAttribute;
+    const handAttribute = cardsHandAttribute(cardsModule, registries);
     for (const id of HAND_STAT_IDS) projected.set(id, {
       weights: handAttribute ? { [handAttribute]: 1 } : {},
       pointsPerIncrease: Math.max(1, cardsModule.handPointsPerIncrease || 1), gain: 1,

@@ -18274,6 +18274,12 @@
         "Pages uses verified reuse before rebuilding and only exit 3 continues to the strict schema-2 fetch": true
       }
     },
+    "tests/retired-attribute-cards.test.mjs": {
+      "category": "legacy",
+      "$note": "Card sites that read an attribute by a retired id must resolve it by channel role or heir.",
+      "on": true,
+      "tests": {}
+    },
     "tests/retired-attribute-progression.test.mjs": {
       "category": "legacy",
       "$note": "Progression code reads a character's attributes by role from config, never by a retired id.",

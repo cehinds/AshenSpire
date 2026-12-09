@@ -1,0 +1,29 @@
+{
+  "$note": "Names, ids and numbers for tests/retired-attribute-cards.test.mjs, so the test file holds no literals.",
+  "profile": { "formatVersion": 1, "core": "ashen.core@2.0.0", "modules": {} },
+  "channels": { "physical": "ar", "finesse": "dr" },
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "roles": { "physical": "physical", "block": "block" },
+  "cardOps": { "physical": "damage", "block": "block" },
+  "cardTypes": { "physical": "attack", "block": "skill" },
+  "raised": 6,
+  "bonusAmount": 2,
+  "rollCount": 400,
+  "rollSeedLabel": "retired-attribute-cards",
+  "boost": { "kind": "fx:boost", "fx": "boost", "stepKind": "fx" },
+  "effectOps": { "change": "changeAttribute" },
+  "sides": { "damage": "damage", "defense": "defense" },
+  "categories": { "magic": "magic", "physical": "physical" },
+  "sharedHeirMigrationMinimum": 1,
+  "names": {
+    "physicalFace": "a physical face adds the physical role attribute",
+    "blockFace": "a block face adds the finesse role attribute",
+    "defaultHand": "the default hand attribute is a live attribute",
+    "authoredHand": "an authored hand attribute is kept",
+    "boostWords": "an upgrade boost names the live attribute by its short label",
+    "retiredBoostWords": "an upgrade boost saved on a retired id names its heir",
+    "rolledBoost": "a rolled attribute boost names a live attribute",
+    "magicCategory": "a boost of the shared heir attribute is a magic upgrade",
+    "defenseFamily": "a boost step with a defense side keeps its own family"
+  }
+}

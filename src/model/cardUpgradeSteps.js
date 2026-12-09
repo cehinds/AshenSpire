@@ -4,6 +4,7 @@
 // Upgrade candidates share the neutral mechanical projection and CP scorer; stored steps remain authored deltas.
 // Retain is offered as an `fx` step (W25): Core keeps a Retain card in hand at the end of a turn.
 import { mulberry32 } from './rng.js';
+import { AttributeHeir } from './attributeCatalog.js';
 import {
   CardChargeRules,
   HasNumericStaminaCost,
@@ -113,6 +114,19 @@ export const UPGRADE_VENDORS = Object.freeze({
   arcane: Object.freeze({ own: 'magic', physical: 0.25, magic: 3, neutral: 1 }),
 });
 const WARD_STATUSES = Object.freeze(['ward', 'barrier']);
+// The retired attributes a boost step was authored on; each now resolves to its live heir.
+const BOOST_SOURCE = Object.freeze({
+  damage: 'strength',
+  block: 'dexterity',
+  spellDamage: 'intelligence',
+  spellDefense: 'wisdom',
+});
+const MAGIC_BOOST_SOURCES = Object.freeze([BOOST_SOURCE.spellDamage, BOOST_SOURCE.spellDefense]);
+const DEFENSE_BOOST_SOURCES = Object.freeze([BOOST_SOURCE.block, BOOST_SOURCE.spellDefense]);
+const SIDE_DEFENSE = 'defense';
+const SIDE_DAMAGE = 'damage';
+const boostHeir = (id) => AttributeHeir(id) ?? id;
+const boostIsOf = (stat, sources) => sources.some((source) => boostHeir(source) === boostHeir(stat));
 /**
  * UpgradeCategoryOf(kind, option, card) -> 'physical' | 'magic' | 'neutral' (proposal section 11). A kind can be either by card: a boost is
  * physical for STR / DEX and magic for INT / WIS, a Block is magic on a spell, a status is the card's school's, a cost cut is SP or Mana.
@@ -123,7 +137,7 @@ export function UpgradeCategoryOf(kind, option, card) {
     case 'dmg': case 'hits': case 'poise': case 'dmgType': case 'maneuver': case 'range': case 'fx:target': case 'fx:counter': return 'physical';
     case 'blk': case 'fx:block': return spell ? 'magic' : 'physical';
     case 'element': case 'school': case 'attr': case 'rankDown': case 'fx:heal': case 'fx:cleanse': return 'magic';
-    case 'fx:boost': return ['intelligence', 'wisdom'].includes(option?.stat) ? 'magic' : 'physical';
+    case 'fx:boost': return boostIsOf(option?.stat, MAGIC_BOOST_SOURCES) ? 'magic' : 'physical';
     case 'addStatus': return (option?.statuses || []).some((status) => ['burn', 'vulnerable'].includes(status)) ? 'magic' : 'physical';
     case 'stk': return WARD_STATUSES.includes(option?.status) ? 'magic' : 'neutral';
     case 'cost': {
@@ -180,10 +194,12 @@ export const UPGRADE_FAMILIES = Object.freeze({
 // `upgradeMenu` may still name one.
 export const DUD_KINDS = Object.freeze(['attr', 'rankDown']);
 const FAMILY_OF = Object.freeze(Object.fromEntries(Object.entries(UPGRADE_FAMILIES).flatMap(([family, kinds]) => kinds.map((kind) => [kind, family]))));
-const DEFENSE_STATS = Object.freeze(['dexterity', 'wisdom']);
 /** The family of an option kind (a boost goes with what it raises: STR / INT damage, DEX / WIS defense). */
 export function UpgradeKindFamily(kind, option = null) {
-  if (kind === 'fx:boost') return DEFENSE_STATS.includes(option?.stat) ? 'defense' : 'damage';
+  if (kind === 'fx:boost') {
+    const side = option?.side ?? (DEFENSE_BOOST_SOURCES.includes(option?.stat) ? SIDE_DEFENSE : SIDE_DAMAGE);
+    return side === SIDE_DEFENSE ? 'defense' : 'damage';
+  }
   return FAMILY_OF[kind] || kind;
 }
 /** The families a stored step belongs to: one, or both of a combo's. An authored step has none here (its caller reads the face). */
@@ -646,14 +662,15 @@ function addMenuOptions(
   if (!keywords.includes('innate')) set('innate');
   if (keywords.includes('exhaust')) set('unexhaust');
   if (!hasOp(effects, 'retain')) set('holdOne');
-  const boosted = (stat) => effects.some((e) => (e.op === 'applyStatus' && e.thisTurn === true && e.status === stat) || (e.op === 'changeAttribute' && e.attribute === stat));
+  const boosted = (source) => effects.some((e) => (e.op === 'applyStatus' && e.thisTurn === true && e.status === source) || (e.op === 'changeAttribute' && boostHeir(e.attribute) === boostHeir(source)));
   // A boost is a live attribute change (engine/liveStats.js): STR for an attack, DEX for a block, INT for a spell's damage, WIS for a
   // spell's defence. stepOf picks the duration: this turn (+2) or the rest of the fight (+1, stacks per play).
   const hasWard = hasOp(effects, 'gainWard') || hasOp(effects, 'gainBarrier');
-  if (!spell && dmgIndex >= 0 && !boosted('strength')) set('boost', { stat: 'strength' });
-  else if (!spell && hasBlock && !boosted('dexterity')) set('boost', { stat: 'dexterity' });
-  else if (spell && dmgIndex >= 0 && !boosted('intelligence')) set('boost', { stat: 'intelligence' });
-  else if (spell && (hasBlock || hasWard) && !boosted('wisdom')) set('boost', { stat: 'wisdom' });
+  const boostOption = (source, side) => ({ stat: boostHeir(source), side });
+  if (!spell && dmgIndex >= 0 && !boosted(BOOST_SOURCE.damage)) set('boost', boostOption(BOOST_SOURCE.damage, SIDE_DAMAGE));
+  else if (!spell && hasBlock && !boosted(BOOST_SOURCE.block)) set('boost', boostOption(BOOST_SOURCE.block, SIDE_DEFENSE));
+  else if (spell && dmgIndex >= 0 && !boosted(BOOST_SOURCE.spellDamage)) set('boost', boostOption(BOOST_SOURCE.spellDamage, SIDE_DAMAGE));
+  else if (spell && (hasBlock || hasWard) && !boosted(BOOST_SOURCE.spellDefense)) set('boost', boostOption(BOOST_SOURCE.spellDefense, SIDE_DEFENSE));
   if (!counterReturn && dmgIndex >= 0 && effects[dmgIndex].target === 'enemy' && attack
     && rarity > 0 && !effects.some((e) => e.op === 'damage' && (e.target === 'randomEnemy' || e.target === 'otherEnemy'))) set('target', { other: true, share: rarity === 2 ? 0.75 : 0.5 });
   // Owner, 2026-11-14: Reaction is open to every stance (attack, smash, sweep, spells, skills). A card that already reacts (Defense, Counter,
@@ -929,7 +946,10 @@ const stepOf = (kind, option, choice, rarity = 0) => {
     return rated({ k: 'combo', steps: [stepOf(kind, ease, choice, 0), partner] });
   }
   // The boost's duration and size follow the rarity: +2 this turn, +1 for the rest of the fight, +2 for the rest of the fight.
-  if (kind === 'fx:boost') return rated(rarity === 0 ? { k: 'fx', fx: 'boost', stat: option.stat, n: 2, until: 'turn' } : { k: 'fx', fx: 'boost', stat: option.stat, n: rarity, until: 'fight' });
+  if (kind === 'fx:boost') {
+    const boost = { k: 'fx', fx: 'boost', stat: option.stat, side: option.side };
+    return rated(rarity === 0 ? { ...boost, n: 2, until: 'turn' } : { ...boost, n: rarity, until: 'fight' });
+  }
   if (kind.startsWith('fx:')) { const { remove, ...fx } = option; return rated({ k: 'fx', ...fx }); }
   if (kind === 'stkEase') {
     const target = pickOf(option.targets);
