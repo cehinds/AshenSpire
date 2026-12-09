@@ -923,6 +923,9 @@
     "tools/score-studio/studio/rewardsStudio.js": {
       "max": 318
     },
+    "tools/score-studio/studio/ruleLinks.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/runTargetMenu.js": {
       "max": 0
     },
@@ -1784,6 +1787,9 @@
     "tools/score-studio/studio/workspace/inspector/recordSections.js": {
       "max": 16
     },
+    "tools/score-studio/studio/workspace/inspector/ruleLinkAction.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
       "max": 18
     },
@@ -2011,6 +2017,9 @@
     },
     "tools/score-studio/studio/workspace/menus/menubar.js": {
       "max": 5
+    },
+    "tools/score-studio/studio/workspace/menus/rulesPaneReveal.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/menus/windowLayouts.js": {
       "max": 0

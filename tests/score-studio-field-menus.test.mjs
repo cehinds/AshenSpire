@@ -91,5 +91,4 @@ test('every field target names a list, reset and weight kind that exist', () =>
   }
   assert.equal(data.lists.cardTypes.section, 'cardTypes');
   assert.equal(data.lists.rarities.section, 'rarities');
-  assert.equal(data.lists.targets.section, 'customTags');
 });

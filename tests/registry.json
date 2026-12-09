@@ -21678,17 +21678,18 @@
       "$note": "A rules-driven picker finds the Game rules section and entry that define its option.",
       "on": true,
       "tests": {
-        "rule link: a card type opens its own entry": true,
-        "rule link: a rarity opens its own entry": true,
-        "rule link: the default target opens its targeting tag": true,
-        "rule link: an area target opens the dotted targeting tag": true,
-        "rule link: the legacy targets list resolves the same way": true,
-        "rule link: an unknown target opens the section only": true,
-        "rule link: schools have no entry of their own": true,
-        "rule link: a status opens its own entry": true,
-        "rule link: an empty value opens the section only": true,
-        "rule link: a picker with no rule has no link": true,
-        "the picker action says Edit this rule and exists only for a picker with a rule": true
+        "a card type opens its own entry": true,
+        "a rarity opens its own entry": true,
+        "the default target opens its targeting tag": true,
+        "an area target opens the dotted targeting tag": true,
+        "the legacy targets list resolves the same way": true,
+        "an unknown target opens the section only": true,
+        "schools have no entry of their own": true,
+        "a status opens its own entry": true,
+        "an empty value opens the section only": true,
+        "a picker with no rule has no link": true,
+        "a target picker offers the Edit this rule row": true,
+        "a picker with no rule offers no row": true
       }
     },
     "tests/score-studio-workspace-kit.test.mjs": {

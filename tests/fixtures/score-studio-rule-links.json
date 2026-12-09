@@ -1,15 +1,105 @@
 {
   "$note": "Cases for ResolveRuleLink: a picker id and its value, and the Game rules link expected.",
   "cases": [
-    { "name": "a card type opens its own entry", "picker": "type", "value": "attack", "expected": { "section": "cardTypes", "entry": "attack" } },
-    { "name": "a rarity opens its own entry", "picker": "rarity", "value": "rare", "expected": { "section": "rarities", "entry": "rare" } },
-    { "name": "the default target opens its targeting tag", "picker": "target", "value": "enemy", "expected": { "section": "customTags", "entry": "targeting.enemy" } },
-    { "name": "an area target opens the dotted targeting tag", "picker": "target", "value": "allEnemies", "expected": { "section": "customTags", "entry": "targeting.allEnemies" } },
-    { "name": "the legacy targets list resolves the same way", "picker": "targets", "value": "self", "expected": { "section": "customTags", "entry": "targeting.self" } },
-    { "name": "an unknown target opens the section only", "picker": "target", "value": "nobody", "expected": { "section": "customTags", "entry": null } },
-    { "name": "schools have no entry of their own", "picker": "school", "value": "martial", "expected": { "section": "combatRules", "entry": null } },
-    { "name": "a status opens its own entry", "picker": "status", "value": "bleed", "expected": { "section": "statuses", "entry": "bleed" } },
-    { "name": "an empty value opens the section only", "picker": "status", "value": null, "expected": { "section": "statuses", "entry": null } },
-    { "name": "a picker with no rule has no link", "picker": "spCost", "value": 1, "expected": null }
+    {
+      "name": "a card type opens its own entry",
+      "picker": "type",
+      "value": "attack",
+      "expected": {
+        "section": "cardTypes",
+        "entry": "attack"
+      }
+    },
+    {
+      "name": "a rarity opens its own entry",
+      "picker": "rarity",
+      "value": "rare",
+      "expected": {
+        "section": "rarities",
+        "entry": "rare"
+      }
+    },
+    {
+      "name": "the default target opens its targeting tag",
+      "picker": "target",
+      "value": "enemy",
+      "expected": {
+        "section": "customTags",
+        "entry": "targeting.enemy"
+      }
+    },
+    {
+      "name": "an area target opens the dotted targeting tag",
+      "picker": "target",
+      "value": "allEnemies",
+      "expected": {
+        "section": "customTags",
+        "entry": "targeting.allEnemies"
+      }
+    },
+    {
+      "name": "the legacy targets list resolves the same way",
+      "picker": "targets",
+      "value": "self",
+      "expected": {
+        "section": "customTags",
+        "entry": "targeting.self"
+      }
+    },
+    {
+      "name": "an unknown target opens the section only",
+      "picker": "target",
+      "value": "nobody",
+      "expected": {
+        "section": "customTags",
+        "entry": null
+      }
+    },
+    {
+      "name": "schools have no entry of their own",
+      "picker": "school",
+      "value": "martial",
+      "expected": {
+        "section": "combatRules",
+        "entry": null
+      }
+    },
+    {
+      "name": "a status opens its own entry",
+      "picker": "status",
+      "value": "bleed",
+      "expected": {
+        "section": "statuses",
+        "entry": "bleed"
+      }
+    },
+    {
+      "name": "an empty value opens the section only",
+      "picker": "status",
+      "value": null,
+      "expected": {
+        "section": "statuses",
+        "entry": null
+      }
+    },
+    {
+      "name": "a picker with no rule has no link",
+      "picker": "spCost",
+      "value": 1,
+      "expected": null
+    }
+  ],
+  "actions": [
+    {
+      "name": "a target picker offers the Edit this rule row",
+      "picker": "target",
+      "value": "enemy",
+      "label": "Edit this rule"
+    },
+    {
+      "name": "a picker with no rule offers no row",
+      "picker": "spCost",
+      "value": 1
+    }
   ]
 }

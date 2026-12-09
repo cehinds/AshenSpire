@@ -34,6 +34,7 @@ import { StudioText } from '../tools/score-studio/studioText.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
 
+import pickerAction from './fixtures/score-studio-value-picker-action.json' with { type: 'json' };
 import kitConfig from '../tools/score-studio/studio/workspace/config/kit.json' with { type: 'json' };
 
 const FOLD_KEY = 'test:fold';
@@ -429,42 +430,42 @@ test('a value picker makes a typed number active and refuses one out of range', 
     }
 });
 
-test('a value picker pins an action row that survives filtering and runs once', () =>
+test(pickerAction.name, () =>
 {
     const { dom, restore } = installKitDom();
-    const proto = Object.getPrototypeOf(document.createElement('div'));
-    proto.value = '';
-    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
-    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    const proto = Object.getPrototypeOf(document.createElement(pickerAction.tags.box));
+    proto[pickerAction.props.value] = pickerAction.emptyValue;
+    Object.defineProperty(proto, pickerAction.props.width, { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, pickerAction.props.height, { value: MENU_SIZE.height, configurable: true });
     try
     {
-        const frame = document.createElement('div');
-        frame.id = 'frame';
+        const frame = document.createElement(pickerAction.tags.box);
+        frame.id = pickerAction.frameId;
         frame.box = HOST_BOX;
         document.body.append(frame);
-        const anchor = document.createElement('button');
-        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        const anchor = document.createElement(pickerAction.tags.anchor);
+        anchor.box = ANCHOR;
         frame.append(anchor);
         const ran = [];
-        const action = { label: 'Edit this rule', run: () => ran.push('run') };
-        const choices = [{ value: 1, label: 'One' }, { value: 2, label: 'Two' }];
-        ValuePicker(anchor, choices, 1, () => ran.push('pick'), { action });
-        const actionRow = () => frame.querySelector('.picker-action');
-        assert.equal(actionRow().querySelector('.picker-label').textContent, 'Edit this rule');
-        const search = frame.querySelector('input');
-        search.value = 'zzz';
-        search.dispatchEvent(new dom.Event('input'));
-        assert.equal(frame.querySelectorAll('.tag-list .mi').length, 0);
-        assert.equal(actionRow().querySelector('.picker-label').textContent, 'Edit this rule');
-        click(actionRow(), dom);
-        assert.deepEqual(ran, ['run']);
-        assert.equal(frame.querySelector('.value-picker'), null);
+        const action = { label: pickerAction.label, run: () => ran.push(pickerAction.ran) };
+        ValuePicker(anchor, pickerAction.choices, 1, () => ran.push(pickerAction.picked), { action });
+        const actionLabel = () => frame.querySelector(pickerAction.selectors.action)
+            .querySelector(pickerAction.selectors.label).textContent;
+        assert.equal(actionLabel(), pickerAction.label);
+        const search = frame.querySelector(pickerAction.selectors.search);
+        search.value = pickerAction.noMatchQuery;
+        search.dispatchEvent(new dom.Event(pickerAction.inputEvent));
+        assert.equal(frame.querySelectorAll(pickerAction.selectors.choices).length, 0);
+        assert.equal(actionLabel(), pickerAction.label);
+        click(frame.querySelector(pickerAction.selectors.action), dom);
+        assert.deepEqual(ran, [pickerAction.ran]);
+        assert.equal(frame.querySelector(pickerAction.selectors.menu), null);
     }
     finally
     {
-        delete proto.value;
-        delete proto.offsetWidth;
-        delete proto.offsetHeight;
+        delete proto[pickerAction.props.value];
+        delete proto[pickerAction.props.width];
+        delete proto[pickerAction.props.height];
         restore();
     }
 });
