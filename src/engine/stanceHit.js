@@ -1,23 +1,32 @@
 import * as Engagement from './combatEngagement.js';
 import { fixCoreEnabled, FixCoreHitRollOff } from '../model/fixCoreMechanics.js';
-import {
-  AttributeHeir,
-  AttributeShortLabel,
-  PrimaryChannelAttribute,
-  RETIRED_WISDOM,
-} from '../model/attributeCatalog.js';
+import { AttributeShortLabel, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { stanceMitigation } from './stanceMitigation.js';
 import { proposalTargetPlan } from './proposalStatusRuntime.js';
 // One seeded Accuracy decision gates an entire committed hostile action.
-import { attackAccuracy, counterBaseEvasion, attributesOf, levelOf } from './counterReturn.js';
+import { attackAccuracy } from './counterReturn.js';
+import { AttributesOf as attributesOf, LevelOf as levelOf } from '../model/combatAttributes.js';
 import * as Statuses from './statuses.js';
 import * as Contest from './contest.js';
 import { shockedPenalty, lightningPrecisionBonus } from './elementRules.js';
 import { RANGES } from '../model/combatRanges.js';
 import { proposalIntentRevealUntil } from '../model/proposalIntentReveal.js';
-import { mechanics } from '../framework/data/mechanics.js';
 import { stanceRulesFor, stanceOf, effectiveManeuver, sameStance, stanceEntryBonuses } from '../model/stanceRules.js';
+import {
+    Stacks as stacks,
+    EligiblePreparedEvade as eligiblePreparedEvade,
+    MixLevel as mixLevel,
+    AttrValueForChannel as attrValueForChannel,
+    MindAttributeId as mindAttributeId,
+    MindAttributeValue as mindAttributeValue,
+    PrecisionStatMix as precisionStatMix,
+    AccuracyRules as accuracyRules,
+    EffectiveEvasion as effectiveEvasion,
+} from '../model/hitStatSums.js';
+export { precisionStatMix };
+export { accuracyRules };
+export { effectiveEvasion };
 
 function hitMode(source, target, { evadeDisabled = false } = {}) {
   const pending = eligibleEvadeMode(target), prepared = eligiblePreparedEvade(target);
@@ -31,40 +40,10 @@ function diceHit(dice, need, mode, strictNatural = false) {
   const die = mode === 'disadvantage' ? Math.min(...dice) : Math.max(...dice);
   return die === 20 || die !== 1 && die >= need;
 }
-const stacks = (entity, id) => Math.max(0, Number(entity?.statuses?.[id]?.stacks) || 0);
-function eligiblePreparedEvade(entity) {
-  const prepared = entity?.combatEvade;
-  return prepared?.charges > 0 && (prepared.expiresOnOwnerCycle == null || (entity.combatOwnerCycle || 0) < prepared.expiresOnOwnerCycle) && (!prepared.whileStatus || stacks(entity, prepared.whileStatus) > 0) ? prepared : null;
-}
 function eligibleEvadeMode(entity) {
   const mode = entity?.nextEvadeMode;
   const eligible = stacks(entity, 'evade') > 0 || eligiblePreparedEvade(entity);
   return eligible && mode && (!mode.whileStatus || stacks(entity, mode.whileStatus) > 0) ? mode : null;
-}
-/** An enemy whose definition supplies no level profile is synthesized at level 1 for scaling elsewhere; the Precision mix counts it as level 0. */
-function mixLevel(ctx, entity) {
-  const definition = entity?.kind === 'enemy' && entity.enemyId && ctx.registries?.enemies?.has?.(entity.enemyId) ? ctx.registries.enemies.get(entity.enemyId) : null;
-  return entity?.kind === 'enemy' && !definition?.levelProfile ? 0 : levelOf(ctx, entity);
-}
-function attrValueForChannel(ctx, attrs, channelId)
-{
-  const dynamicId = PrimaryChannelAttribute(channelId, ctx?.registries);
-  if (dynamicId && Number.isFinite(Number(attrs?.[dynamicId]))) return Number(attrs[dynamicId]);
-  return 0;
-}
-
-const mindAttributeId = ctx => AttributeHeir(RETIRED_WISDOM, ctx?.registries);
-const mindAttributeValue = (ctx, attrs) => Number(attrs?.[mindAttributeId(ctx)]) || 0;
-
-/** FixCore stat mix: weighted sum of offense/defense/mind attributes + level, weights from `accuracy.precisionWeights`. */
-export function precisionStatMix(ctx, entity, carrier = null) {
-  const wt = fixCoreRules(ctx, entity, carrier).accuracy.precisionWeights, attrs = attributesOf(ctx, entity) || {};
-  const dex = attrValueForChannel(ctx, attrs, 'dr');
-  const str = attrValueForChannel(ctx, attrs, 'ar');
-  // Wisdom and Intelligence share one heir, so it is read once with both weights.
-  const mind = mindAttributeValue(ctx, attrs);
-  const mindWeight = (wt.wis || 0) + (wt.int || 0);
-  return Math.floor(wt.dex * dex + wt.str * str + mindWeight * mind + wt.level * mixLevel(ctx, entity));
 }
 /** The stat mix itemised for the roll receipt: one part per non-zero contributor, plus a rounding part so the parts add up to the floored mix exactly. Display only; weights come from `accuracy.precisionWeights`. */
 export function precisionStatParts(ctx, entity, carrier = null) {
@@ -83,8 +62,6 @@ export function precisionStatParts(ctx, entity, carrier = null) {
   const rounding = cents(total - parts.reduce((sum, part) => sum + part.value, 0));
   return rounding ? [...parts, { label: 'rounding', value: rounding }] : parts;
 }
-/** Core 2 Accuracy constants (owner, 2026-10-31): editable data in content/framework/mechanics.json, not the locked FixCore rules. */
-export const accuracyRules = () => mechanics.accuracy;
 /** Precision stacks an offensive stance entry grants under FixCore: the base grant only (owner, 2026-10-31; the stat mix is Precision, not stacks). */
 export const precisionEntryGrant = (ctx, entity, base, carrier = null) => base > 0 ? base : 0;
 /** Evade stacks one Evade play adds under FixCore: evadeStackBase + evadeStackDex × DR-attribute (config); 0 elsewhere. */
@@ -94,18 +71,6 @@ export function evadeStackGain(ctx, entity, carrier = null) {
   // Owner, 2026-11-14: without the hit roll one Evade card is one stack that cancels the next attack.
   if (FixCoreHitRollOff({ accuracy: cfg })) return Math.floor(cfg.evadeStacksPerCard ?? 1);
   return Math.floor(cfg.evadeStackBase + cfg.evadeStackDex * attrValueForChannel(ctx, attributesOf(ctx, entity), 'dr'));
-}
-export function effectiveEvasion(ctx, entity, { evadeDisabled = false, baseEntity = entity } = {}) {
-  const prepared = !evadeDisabled && eligiblePreparedEvade(entity);
-  if (fixCoreEnabled(ctx)) {
-    const dex = attrValueForChannel(ctx, attributesOf(ctx, baseEntity), 'dr');
-    // Fixed defense: base + defense-attribute + flat gear + 2 per Evade stack + prepared bonus.
-    const acc = accuracyRules(), perStack = acc.evadePerStack;
-    return acc.evasionBase + dex + (Number(baseEntity?.baseEvasionBonus) || 0)
-      + (evadeDisabled ? 0 : perStack * stacks(entity, 'evade') + (prepared ? Number(prepared.bonus) || 0 : 0));
-  }
-  const preparedBonus = prepared ? stanceRulesFor(ctx).evasionPerStack + (Number.isFinite(prepared.bonus) ? prepared.bonus : 0) : 0;
-  return counterBaseEvasion(ctx, baseEntity) + (evadeDisabled ? 0 : stanceRulesFor(ctx).evasionPerStack * stacks(entity, 'evade') + preparedBonus);
 }
 
 /** Perception gate for the hit-% preview: only an exact read of the enemy shows odds that depend on its telegraphed stance. */

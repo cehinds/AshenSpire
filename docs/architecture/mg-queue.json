@@ -1,5 +1,5 @@
 {
-    "session": 15,
+    "session": 16,
     "slices": [
         {
             "id": "MG-F0.4.1",
@@ -931,10 +931,11 @@
         {
             "id": "MG-F13.2.2",
             "story": "MG-F13.2",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
-            "kind": "task"
+            "status": "done",
+            "commit": "3368f0e8861",
+            "evidence": "PR #3485 merged (3368f0e8): combat.js 4,003 -> 1,026 lines, 10 phase files in src/engine/combat/; npm test 168/0, mg-parity 14/14, literal 514=514 and separation unchanged via splitFrom",
+            "kind": "task",
+            "doneSession": 16
         },
         {
             "id": "MG-F13.2.3",
