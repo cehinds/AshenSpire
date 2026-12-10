@@ -282,6 +282,10 @@ function detailMessage(name, detail, key = PATH_TOKENS.empty)
 // A table that fails its own rules is refused whole, before any file is touched.
 function checkSaveProblems(rootDir, payload)
 {
+    if (payload.derivedStatRules === undefined)
+    {
+        return;
+    }
     const problems = AttributeSaveProblems({
         derivedStatRules: payload.derivedStatRules,
         attributes: payload.attributes ?? readJsonAt(rootDir, BUNDLE_PATHS.attributes),
