@@ -33,7 +33,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "addArcaneExposure",
           "anchor": {
             "mode": "call",
@@ -77,7 +77,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "addArcaneExposure",
           "anchor": {
             "mode": "call",
@@ -134,7 +134,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "addArcaneExposure",
           "anchor": {
             "mode": "call",
@@ -455,7 +455,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDefenses.js",
           "symbol": "gainBarrierAmount",
           "anchor": {
             "mode": "call",
@@ -513,7 +513,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyBaseAttackDamage",
           "anchor": {
             "mode": "call",
@@ -527,7 +527,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyProfileDamage",
           "anchor": {
             "mode": "call",
@@ -571,7 +571,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyProfileDamage",
           "anchor": {
             "mode": "call",
@@ -585,7 +585,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDefenses.js",
           "symbol": "gainBlock",
           "anchor": {
             "mode": "call",
@@ -599,7 +599,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDefenses.js",
           "symbol": "gainBlockAmount",
           "anchor": {
             "mode": "call",
@@ -813,7 +813,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionCards.js",
           "symbol": "discardFromHand",
           "anchor": {
             "mode": "call",
@@ -827,7 +827,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionCards.js",
           "symbol": "drawCards",
           "anchor": {
             "mode": "call",
@@ -897,7 +897,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionCards.js",
           "symbol": "drawCards",
           "anchor": {
             "mode": "call",
@@ -1018,6 +1018,48 @@
           "anchor": {
             "mode": "call",
             "name": "applyMove",
+            "key": "cardModified",
+            "via": [
+              "emit",
+              "emitEvent"
+            ]
+          }
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "symbol": "DuplicateInstance",
+          "anchor": {
+            "mode": "call",
+            "name": "DuplicateInstance",
+            "key": "cardModified",
+            "via": [
+              "emit",
+              "emitEvent"
+            ]
+          }
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "symbol": "RestoreInstance",
+          "anchor": {
+            "mode": "call",
+            "name": "RestoreInstance",
+            "key": "cardModified",
+            "via": [
+              "emit",
+              "emitEvent"
+            ]
+          }
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "symbol": "UpgradeInstance",
+          "anchor": {
+            "mode": "call",
+            "name": "UpgradeInstance",
             "key": "cardModified",
             "via": [
               "emit",
@@ -2273,7 +2315,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyBaseAttackDamage",
           "anchor": {
             "mode": "call",
@@ -2287,7 +2329,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyExpandedDamage",
           "anchor": {
             "mode": "call",
@@ -2361,7 +2403,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyBaseAttackDamage",
           "anchor": {
             "mode": "call",
@@ -2375,7 +2417,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyExpandedDamage",
           "anchor": {
             "mode": "call",
@@ -2389,7 +2431,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyProfileDamage",
           "anchor": {
             "mode": "call",
@@ -2416,7 +2458,7 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyAttackDamage",
           "anchor": {
             "mode": "compare",
@@ -2498,7 +2540,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionCards.js",
           "symbol": "reshuffleDiscardIntoDraw",
           "anchor": {
             "mode": "call",
@@ -2512,7 +2554,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionCards.js",
           "symbol": "returnDiscardInOrder",
           "anchor": {
             "mode": "call",
@@ -2820,7 +2862,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionHp.js",
           "symbol": "afterHpChange",
           "anchor": {
             "mode": "call",
@@ -3092,7 +3134,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "staggerEnemy",
           "anchor": {
             "mode": "call",
@@ -3309,10 +3351,10 @@
         {
           "role": "emitter",
           "file": "src/engine/combat.js",
-          "symbol": "dispatch",
+          "symbol": "dispatchIntent",
           "anchor": {
             "mode": "call",
-            "name": "dispatch",
+            "name": "dispatchIntent",
             "key": "energySpent",
             "via": [
               "emit",
@@ -3440,7 +3482,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionHp.js",
           "symbol": "applyHeal",
           "anchor": {
             "mode": "call",
@@ -3541,7 +3583,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyBaseAttackDamage",
           "anchor": {
             "mode": "call",
@@ -3555,7 +3597,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyExpandedDamage",
           "anchor": {
             "mode": "call",
@@ -3569,11 +3611,11 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
-          "symbol": "applyLoseHp",
+          "file": "src/engine/actions/actionDamage.js",
+          "symbol": "applyProfileDamage",
           "anchor": {
             "mode": "call",
-            "name": "applyLoseHp",
+            "name": "applyProfileDamage",
             "key": "hpLost",
             "via": [
               "emit",
@@ -3583,11 +3625,11 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
-          "symbol": "applyProfileDamage",
+          "file": "src/engine/actions/actionHp.js",
+          "symbol": "applyLoseHp",
           "anchor": {
             "mode": "call",
-            "name": "applyProfileDamage",
+            "name": "applyLoseHp",
             "key": "hpLost",
             "via": [
               "emit",
@@ -3785,7 +3827,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "applyWeaknessEffects",
           "anchor": {
             "mode": "call",
@@ -3960,7 +4002,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "dealPoiseDamage",
           "anchor": {
             "mode": "call",
@@ -4108,7 +4150,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "drainFixCorePoise",
           "anchor": {
             "mode": "call",
@@ -4266,7 +4308,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "fixCoreStagger",
           "anchor": {
             "mode": "call",
@@ -4280,7 +4322,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "staggerPlayer",
           "anchor": {
             "mode": "call",
@@ -4426,7 +4468,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "fixCorePoiseBreak",
           "anchor": {
             "mode": "call",
@@ -4440,7 +4482,7 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyExpandedDamage",
           "anchor": {
             "mode": "compare",
@@ -4571,7 +4613,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyAttackDamage",
           "anchor": {
             "mode": "call",
@@ -4689,7 +4731,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "reflectBack",
           "anchor": {
             "mode": "call",
@@ -4807,7 +4849,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionHp.js",
           "symbol": "afterHpChange",
           "anchor": {
             "mode": "call",
@@ -5460,7 +5502,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyProfileDamage",
           "anchor": {
             "mode": "call",
@@ -5474,7 +5516,7 @@
         },
         {
           "role": "listener",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionDamage.js",
           "symbol": "applyExpandedDamage",
           "anchor": {
             "mode": "compare",
@@ -5561,7 +5603,7 @@
         },
         {
           "role": "emitter",
-          "file": "src/engine/actions.js",
+          "file": "src/engine/actions/actionStagger.js",
           "symbol": "applyWeaknessEffects",
           "anchor": {
             "mode": "call",
@@ -5589,6 +5631,12 @@
         {
           "role": "definition",
           "file": "games/ashenspire/studio/kinds/card.json"
+        }
+      ],
+      "character": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/character.json"
         }
       ],
       "class": [
