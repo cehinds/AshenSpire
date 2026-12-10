@@ -1,0 +1,75 @@
+{
+    "$note": "The command bus settings (engine/commands): registry formats, the v1 upgrade, undo kinds, who may call what, and the messages a refused call returns.",
+    "formats": {
+        "$note": "Registry format ids; each names its schema in engine/contracts.",
+        "v1": "ashen.commands@1",
+        "v2": "ashen.commands@2"
+    },
+    "upgrade": {
+        "$note": "How a v1 entry becomes v2: kind picks the scope; the fields v1 lacks take these defaults.",
+        "scopeByKind": {
+            "app": "studio",
+            "mechanic": "game"
+        },
+        "defaults": {
+            "params": {
+                "type": "object"
+            },
+            "result": {},
+            "undo": "none",
+            "agentSafe": false,
+            "examples": []
+        }
+    },
+    "undo": {
+        "$note": "inverse: the handler returns the command that undoes it. snapshot: the bus keeps the state from before. none: not undoable.",
+        "inverse": "inverse",
+        "snapshot": "snapshot",
+        "none": "none"
+    },
+    "callers": {
+        "$note": "An agent caller may run only agentSafe commands unless the call is confirmed.",
+        "agent": "agent",
+        "default": "host"
+    },
+    "resultCheckModes": [
+        "dev",
+        "test"
+    ],
+    "$note_resultCheckModes": "Bus modes that check each result against the command's result schema.",
+    "defaultMode": "production",
+    "refPrefix": "#/defs/",
+    "$note_refPrefix": "A params or result schema names a shared schema as {\"$ref\": \"#/defs/<name>\"}.",
+    "refKey": "$ref",
+    "firstSequence": 1,
+    "$note_firstSequence": "The event log's at value for the first call; each call adds one.",
+    "messageSeparator": "; ",
+    "outcomeStateKey": "state",
+    "$note_outcomeStateKey": "A handler returns { result, state, inverse }; the bus keeps state only when the outcome holds this key.",
+    "events": {
+        "$note": "Event log ids for a snapshot undo or redo, which run no command.",
+        "undo": "bus.undo",
+        "redo": "bus.redo"
+    },
+    "tokens": {
+        "id": "{id}",
+        "name": "{name}",
+        "format": "{format}",
+        "handler": "{handler}"
+    },
+    "messages": {
+        "unknownCommand": "Unknown command {id}",
+        "duplicateCommand": "Command {id} is already registered",
+        "unknownHandler": "Command {id} names handler {handler}, which the bus was not given",
+        "unknownFormat": "Unknown command registry format {format}",
+        "unknownRef": "Unknown schema reference {name}",
+        "refCycle": "Schema reference {name} refers back to itself",
+        "needsConfirmation": "Command {id} is not agentSafe; an agent call needs confirmation",
+        "badResult": "Command {id} returned a result its schema refuses",
+        "noInverse": "Command {id} is undo inverse but returned no inverse command",
+        "nothingToUndo": "Nothing to undo",
+        "nothingToRedo": "Nothing to redo",
+        "undoFailed": "Undo of {id} failed; its inverse command was refused",
+        "redoFailed": "Redo of {id} failed; the command was refused"
+    }
+}
