@@ -185,5 +185,114 @@
         "red_beta"
       ]
     }
+  },
+  "kind": {
+    "keyField": "id",
+    "templates": {
+      "base": {
+        "$note": "Every sample piece starts here.",
+        "piece": {
+          "id": "{id}",
+          "classId": "{classId}",
+          "name": "{name}",
+          "range": "melee",
+          "weight": "3"
+        },
+        "gear": {
+          "tags": [
+            "new"
+          ],
+          "range": "melee"
+        },
+        "typed": {
+          "armorClass": "light"
+        },
+        "group": {
+          "value": "light"
+        },
+        "sheet": {
+          "id": "{classId}_{id}",
+          "hp": 7
+        },
+        "starter": {
+          "member": true
+        }
+      },
+      "heavy": {
+        "extends": "base",
+        "typed": {
+          "armorClass": "heavy"
+        },
+        "group": {
+          "value": "heavy"
+        }
+      }
+    }
+  },
+  "create": {
+    "templateId": "heavy",
+    "id": "gamma",
+    "values": {
+      "classId": "red"
+    },
+    "key": "red:gamma",
+    "csvRow": "gamma,red,gamma,melee,3",
+    "gear": {
+      "id": "red:gamma",
+      "tags": [
+        "new"
+      ],
+      "range": "melee"
+    },
+    "typed": {
+      "armorClass": "heavy"
+    },
+    "group": "heavy",
+    "sheetFile": "sheets/red_gamma.json",
+    "sheet": {
+      "id": "red_gamma",
+      "hp": 7
+    },
+    "starter": [
+      "red_alpha",
+      "red_gamma"
+    ],
+    "dirty": [
+      "gear.json",
+      "groups.json",
+      "pieces.csv",
+      "sheets/red_gamma.json",
+      "typed.json",
+      "unlocks.json"
+    ]
+  },
+  "clashes": [
+    {
+      "why": "a case-only match in the record list",
+      "id": "ALPHA",
+      "values": {
+        "classId": "red"
+      },
+      "code": "idClash"
+    },
+    {
+      "why": "a key only a secondary home holds",
+      "id": "ALPHA",
+      "values": {
+        "classId": "green"
+      },
+      "code": "idClash"
+    },
+    {
+      "why": "an empty id",
+      "id": "  ",
+      "values": {
+        "classId": "red"
+      },
+      "code": "emptyId"
+    }
+  ],
+  "created": {
+    "sheetFolder": "sheets"
   }
 }

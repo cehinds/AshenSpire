@@ -135,7 +135,8 @@ function composedView(slots)
     );
 }
 
-function slotsFor(
+/** One slot per home of a record { id, fields, matches, path }, each carrying its filled Key. */
+export function SlotsFor(
     join,
     store,
     record,
@@ -154,20 +155,25 @@ function slotsFor(
             context,
         );
         const isPrimary = homeId === join.primary;
-        slots[homeId] = OpenSlot({
-            store,
-            key,
-            home: {
-                ...home,
-                match,
-            },
-            matches: isPrimary
-                ? (row) => record.matches(row)
-                : (row) => row?.[match] === key,
-            path: isPrimary
-                ? record.path
-                : undefined,
-        });
+        const opened = {
+            ...home,
+            match,
+        };
+        slots[homeId] = {
+            ...OpenSlot({
+                store,
+                key,
+                home: opened,
+                matches: isPrimary
+                    ? (row) => record.matches(row)
+                    : (row) => row?.[match] === key,
+                path: isPrimary
+                    ? record.path
+                    : undefined,
+            }),
+            Key: key,
+            Home: opened,
+        };
     }
     return slots;
 }
@@ -179,7 +185,7 @@ function joinedEntry(
     fields,
 )
 {
-    const slots = slotsFor(
+    const slots = SlotsFor(
         section.join,
         store,
         record,

@@ -33,10 +33,21 @@ function objectSlot({
     find,
     ensure,
     remove,
+    rowFor = (block) => block,
 })
 {
     return {
         file,
+        // Makes the record holding `block`; `rowFor` is what a new row needs to be found again.
+        Create: (block) =>
+        {
+            const target = ensure(rowFor(block));
+            Object.assign(
+                target,
+                block,
+            );
+            return target;
+        },
         Exists: () => find() !== undefined,
         Get: (key) => find()?.[key],
         Set: (key, value) =>
@@ -103,6 +114,12 @@ function arrayRowSlot({
         find: valueOf,
         ensure,
         remove,
+        rowFor: (block) => home.valueAt
+            ? { [home.match]: key }
+            : {
+                [home.match]: key,
+                ...block,
+            },
     });
 }
 
@@ -145,6 +162,12 @@ function csvRowSlot({
         find,
         ensure,
         remove,
+        rowFor: (block) => (
+            {
+                [home.match]: key,
+                ...block,
+            }
+        ),
     });
 }
 
@@ -214,6 +237,11 @@ function scalarSlot({
             ? [scalarKey]
             : [],
         Ensure: () => undefined,
+        Create: (block) =>
+        {
+            write(block?.[scalarKey]);
+            changed();
+        },
         Replace: (value) =>
         {
             write(value?.[scalarKey]);
@@ -313,6 +341,12 @@ function folderFileSlot({
             find,
             ensure,
             remove: undefined,
+            rowFor: (block) => (
+                {
+                    [home.match]: key,
+                    ...block,
+                }
+            ),
         }),
         Path: path,
     };
@@ -340,6 +374,38 @@ export function IsKnownShape(shape)
 export function OpenSlot(args)
 {
     return SLOT_MAKERS[args.home.shape](args);
+}
+
+function fileStem(path, extension)
+{
+    const name = path.slice(path.lastIndexOf(config.folderSeparator) + 1);
+    return name.endsWith(extension)
+        ? name.slice(0, -extension.length)
+        : name;
+}
+
+/** The keys a home holds now, for a new id to be checked against; a folder home is listed. */
+export async function HomeKeys(store, home)
+{
+    if (home.shape === SHAPES.folderFile)
+    {
+        const extension = home.extension ?? config.fileExtension;
+        const paths = await store.FolderFiles(home.folder);
+        return paths.map((path) => fileStem(path, extension));
+    }
+    const container = containerOf(store, home);
+    if (home.shape === SHAPES.csvRow)
+    {
+        const table = store.Root(home.file);
+        return table.rows.map((cells) => CsvRecord(table, cells)[home.match]);
+    }
+    if (home.shape === SHAPES.arrayRow)
+    {
+        return (container ?? NO_ROWS).map((row) => row?.[home.match]);
+    }
+    return home.shape === SHAPES.listMember
+        ? [...(container ?? NO_ROWS)]
+        : Object.keys(container ?? {});
 }
 
 /** The records a primary home holds, each { id, fields, matches }; `idOf(fields)` names one. */

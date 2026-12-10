@@ -17,6 +17,10 @@
     "mapValue": "value",
     "listMember": "member"
   },
+  "tokens": {
+    "id": "id",
+    "name": "name"
+  },
   "folderSeparator": "/",
   "fileExtension": ".json",
   "problems": {

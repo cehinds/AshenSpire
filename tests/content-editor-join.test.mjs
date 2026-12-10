@@ -6,9 +6,15 @@ import fixture from './fixtures/content-editor-join.json' with { type: 'json' };
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { LoadEntries } from '../tools/score-studio/contentEditor/contentEntries.js';
 import { GetFieldValue, SetFieldWithMirrors } from '../tools/score-studio/contentEditor/fieldPaths.js';
-import { UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { EntryTemplates } from '../tools/score-studio/contentEditor/entryTemplates.js';
+import { CreateJoined } from '../tools/score-studio/contentEditor/joinedCreate.js';
+import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
+import { readFileSync as readText } from 'node:fs';
+import { join } from 'node:path';
 
 const INDENT = UI_CONFIG.sizes.jsonIndent;
+const TEMPLATES_FILE = JSON.parse(readText(join(REPO_ROOT, EDITOR_CONFIG.templates.file)));
 const NO_FIELD_SETS = {};
 
 function memoryApi(files)
@@ -180,6 +186,61 @@ test('a list home reads as a flag; the flag adds or removes the key', async () =
         true,
     );
     assert.deepEqual(JSON.parse(opened.files['unlocks.json']).initial, on.after);
+});
+
+function createWith(opened, templateId, id, values)
+{
+    return CreateJoined({
+        section: fixture.section,
+        store: opened.store,
+        templates: new EntryTemplates(
+            fixture.kind,
+            TEMPLATES_FILE.messages,
+            TEMPLATES_FILE.idPattern,
+        ),
+        entries: opened.entries,
+        templateId,
+        id,
+        values,
+    });
+}
+
+test('a new record writes the template\'s block into every home', async () =>
+{
+    const opened = await open();
+    const made = fixture.create;
+    const result = await createWith(
+        opened,
+        made.templateId,
+        made.id,
+        made.values,
+    );
+    assert.equal(result.key, made.key);
+    assert.deepEqual(opened.store.DirtyPaths().sort(), made.dirty);
+    await opened.store.SaveAll();
+    const { files } = opened;
+    assert.equal(files['pieces.csv'].split('\n').includes(made.csvRow), true);
+    assert.deepEqual(JSON.parse(files['gear.json']).at(-1), made.gear);
+    assert.deepEqual(JSON.parse(files['typed.json']).armour[made.key], made.typed);
+    assert.equal(JSON.parse(files['groups.json']).items[made.id], made.group);
+    assert.deepEqual(JSON.parse(files[made.sheetFile]), made.sheet);
+    assert.deepEqual(JSON.parse(files['unlocks.json']).initial, made.starter);
+});
+
+test('a new id is refused when any home holds it, in any letter case', async () =>
+{
+    for (const clash of fixture.clashes)
+    {
+        const opened = await open();
+        const result = await createWith(
+            opened,
+            fixture.create.templateId,
+            clash.id,
+            clash.values,
+        );
+        assert.equal(Boolean(result.problem), true, clash.why);
+        assert.deepEqual(opened.store.DirtyPaths(), [], clash.why);
+    }
 });
 
 test('removing a record takes its row and keys out of every home', async () =>

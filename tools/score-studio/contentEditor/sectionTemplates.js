@@ -6,6 +6,7 @@ import { RenderInheritedField } from './inheritedField.js';
 import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
 import { CreateFromTemplate } from './newEntry.js';
+import { CreateJoined } from './joinedCreate.js';
 import { TemplateHeadLines } from './templateHead.js';
 import { TemplatePicker } from './templatePicker.js';
 
@@ -110,9 +111,13 @@ export class SectionTemplates
         this.hooks.onOverridden();
     }
 
+    // A joined section writes the template's block into every home; others add one entry.
     async Create(templateId, id)
     {
-        const result = CreateFromTemplate({
+        const create = this.config.join
+            ? CreateJoined
+            : CreateFromTemplate;
+        const result = await create({
             section: this.config,
             store: this.store,
             templates: this.templates,
