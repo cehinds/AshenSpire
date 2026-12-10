@@ -23,6 +23,7 @@ const {
     sourceKinds: SOURCE_KINDS,
     specialEvents: SPECIAL_EVENTS,
     triggerKind: TRIGGER_KIND,
+    combinators: COMBINATORS,
 } = attributeTriggersConfig;
 
 const { zero: ZERO, one: ONE, unsetTurn: UNSET_TURN } = TRIG_NUMS;
@@ -42,7 +43,7 @@ export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
     ...attributeTriggersConfig.ops,
 ]);
 
-function eventMatchesWhen(when, eventType)
+function eventMatchesName(when, eventType)
 {
     if (!when || !eventType)
     {
@@ -54,6 +55,17 @@ function eventMatchesWhen(when, eventType)
     }
     const aliases = EVENT_ALIASES[when];
     return Array.isArray(aliases) && aliases.includes(eventType);
+}
+
+// A `when` is one event name or { any: [names] }; events are instants, so there is no all.
+function eventMatchesWhen(when, eventType)
+{
+    if (when && typeof when === 'object')
+    {
+        const names = when[COMBINATORS.any];
+        return Array.isArray(names) && names.some(name => eventMatchesName(name, eventType));
+    }
+    return eventMatchesName(when, eventType);
 }
 
 function normalizeCardType(card, event)

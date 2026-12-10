@@ -1,0 +1,365 @@
+{
+  "$note": "Scenarios for the attribute trigger evaluator (src/engine/attributeTriggers.js). Each scenario is one rule and a run of steps; a step is one event with the effect ops it must enqueue and the rolls it consumes.",
+  "attributeId": "might",
+  "defaultDo": [
+    {
+      "op": "draw",
+      "flat": 1,
+      "scaleByAttribute": false
+    }
+  ],
+  "owner": {
+    "id": "hero",
+    "kind": "player",
+    "alive": true,
+    "hp": 100,
+    "maxHp": 100,
+    "attributes": {
+      "might": 4
+    },
+    "statuses": {}
+  },
+  "cards": {
+    "fireSpell": {
+      "id": "fireSpell",
+      "type": "spell",
+      "tags": [
+        "fire"
+      ]
+    },
+    "slash": {
+      "id": "slash",
+      "type": "attack",
+      "tags": []
+    }
+  },
+  "scenarios": [
+    {
+      "group": "when",
+      "name": "any-of whens fire on either event and ignore others",
+      "rule": {
+        "id": "r1",
+        "when": {
+          "any": [
+            "cardPlayed",
+            "turnStart"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "playerTurnStart"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "playerTurnEnd"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "when",
+      "name": "an empty any-of never fires",
+      "rule": {
+        "id": "r1",
+        "when": {
+          "any": []
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 string when, flat if and no limit or odds fires every time",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 flat if keeps every key as an AND",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell",
+          "cardTag": "fire",
+          "minAttribute": 5
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "attributes": {
+            "might": 5
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 perTurn limit resets each turn",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "perTurn": 1
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 once and perCombat limits count the whole fight",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "perCombat": 2
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 1,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 2,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "turn": 3,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 once limit fires a single time",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "limit": {
+          "once": true
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 odds roll once and pass or fail by chancePct",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": {
+          "chancePct": 50
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.25
+          ],
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 1
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "rolls": [
+            0.75
+          ],
+          "effects": [],
+          "rollsUsed": 1
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 odds of 100 and 0 never roll",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "odds": {
+          "chancePct": 100
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ],
+          "rollsUsed": 0
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "v1 do accepts one object as well as a list",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "do": {
+          "op": "block",
+          "flat": 3,
+          "scaleByAttribute": false
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "parity",
+      "name": "a disabled rule never fires",
+      "rule": {
+        "id": "r1",
+        "enabled": false,
+        "when": "cardPlayed"
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

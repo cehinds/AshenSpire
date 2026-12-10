@@ -12,6 +12,12 @@
   },
   "emptyString": "",
   "rngStream": "misc",
+  "combinators": {
+    "$note": "Key names of the nesting words in a rule's `when` and `if`: all (every part holds), any (at least one holds), not (the part does not hold). A flat condition object is one leaf.",
+    "all": "all",
+    "any": "any",
+    "not": "not"
+  },
   "events": [
     "cardPlayed",
     "playerTurnStart",
