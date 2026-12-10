@@ -466,8 +466,8 @@
     {
       "name": "a second if",
       "text": "When {Card Played}, if {Spell}, if {Power}",
-      "at": 31,
-      "end": 33,
+      "at": 32,
+      "end": 34,
       "contains": "already has an if"
     },
     {
@@ -501,22 +501,22 @@
     {
       "name": "an action that does not exist",
       "text": "When {Card Played}: {Explode} {1}",
-      "at": 21,
-      "end": 30,
+      "at": 20,
+      "end": 29,
       "contains": "not an action"
     },
     {
       "name": "a status op with no status",
       "text": "When {Card Played}: {Apply Status} {1}",
-      "at": 21,
-      "end": 35,
+      "at": 20,
+      "end": 34,
       "contains": "needs a name"
     },
     {
       "name": "a target that does not exist",
       "text": "When {Card Played}: {Heal} {1} to {Moon}",
-      "at": 35,
-      "end": 41,
+      "at": 34,
+      "end": 40,
       "contains": "not a target"
     },
     {
