@@ -36,6 +36,12 @@ function isNumber(value)
     return typeof value === config.types.number && Number.isFinite(value);
 }
 
+// Combat rounds a linear total once; a stat row rounds each term. Whole numbers agree either way.
+function isWhole(value)
+{
+    return isNumber(value) && Number.isInteger(value);
+}
+
 function keyOfVariable(variable, context)
 {
     const keyByVariable = {
@@ -66,7 +72,7 @@ function isPlainTerm(term)
 {
     return hasOnlyKeys(term, NODE_TERM_KEYS)
         && isVariable(term)
-        && isNumber(termWeight(term));
+        && isWhole(termWeight(term));
 }
 
 function rowFromNode(formula, context)
@@ -75,7 +81,7 @@ function rowFromNode(formula, context)
     const base = formula[NODE.base] ?? NONE;
     const readable = formula[NODE.op] === NODE.linear
         && hasOnlyKeys(formula, NODE_KEYS)
-        && isNumber(base)
+        && isWhole(base)
         && terms.every(isPlainTerm);
     if (!readable)
     {

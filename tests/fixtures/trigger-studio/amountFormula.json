@@ -100,7 +100,7 @@
     "shown": "1.5"
   },
   "unreadableNodeCase": {
-    "title": "a linear node with a cap or a conditional term stays read-only",
+    "title": "a linear node with a cap, a conditional term or a fraction stays read-only",
     "actions": [
       {
         "op": "block",
@@ -121,6 +121,19 @@
               "var": "attrValue",
               "coeff": 1,
               "when": "x"
+            }
+          ]
+        }
+      },
+      {
+        "op": "block",
+        "formula": {
+          "op": "linear",
+          "base": 0.5,
+          "terms": [
+            {
+              "var": "attrValue",
+              "coeff": 0.5
             }
           ]
         }
