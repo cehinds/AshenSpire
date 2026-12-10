@@ -25945,6 +25945,12 @@
       "on": true,
       "tests": {}
     },
+    "tests/trigger-rule-node-text.test.mjs": {
+      "category": "general",
+      "$note": "One part of a rule written and read on its own (FormatRuleNode, ParseRuleNode), for Studio's",
+      "on": true,
+      "tests": {}
+    },
     "tests/trigger-rule-shape.test.mjs": {
       "category": "general",
       "$note": "The triggered-rule shape: v1 and v2 rules pass, anything outside the vocabulary is refused",

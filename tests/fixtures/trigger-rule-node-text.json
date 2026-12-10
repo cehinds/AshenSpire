@@ -1,0 +1,351 @@
+{
+  "$note": "Cases for one part of a rule written and read on its own (FormatRuleNode, ParseRuleNode). `roundTrip` cases: the node writes as `text`, and reads back as the same node. `parse` cases: `text` reads as `node`. The vocabulary is the attribute in trigger-rule-text.json.",
+  "roundTrip": [
+    {
+      "name": "an if leaf",
+      "kind": "if",
+      "node": {
+        "cardType": "spell"
+      },
+      "text": "{Spell}"
+    },
+    {
+      "name": "an if group with a nested group",
+      "kind": "if",
+      "node": {
+        "all": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "any": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "cardTag": "ember"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "{Spell} and ({Spell} or {Tag ember})"
+    },
+    {
+      "name": "an if group two deep",
+      "kind": "if",
+      "node": {
+        "any": [
+          {
+            "cardTag": "ember"
+          },
+          {
+            "all": [
+              {
+                "cardType": "spell"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "cardTag": "frost"
+                    },
+                    {
+                      "minAttribute": 3
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "text": "{Tag ember} or {Spell} and not ({Tag frost} or {MGT ≥ 3})"
+    },
+    {
+      "name": "an if with a shared predicate leaf",
+      "kind": "if",
+      "node": {
+        "all": [
+          {
+            "p": "inStance",
+            "stance": "attack"
+          },
+          {
+            "minAttribute": 3
+          }
+        ]
+      },
+      "text": "{Check In Stance attack} and {MGT ≥ 3}"
+    },
+    {
+      "name": "a when event",
+      "kind": "when",
+      "node": "cardPlayed",
+      "text": "{Card Played}"
+    },
+    {
+      "name": "a when any-of list",
+      "kind": "when",
+      "node": {
+        "any": [
+          "cardPlayed",
+          "turnStart"
+        ]
+      },
+      "text": "{Card Played} or {Turn Start}"
+    },
+    {
+      "name": "a do of the attribute form",
+      "kind": "do",
+      "node": {
+        "op": "block",
+        "target": "self",
+        "scaleByAttribute": true,
+        "scale": 1,
+        "flat": 0
+      },
+      "text": "{Gain Block} {1×MGT} to {Self}"
+    },
+    {
+      "name": "a do of a raw effect",
+      "kind": "do",
+      "node": {
+        "op": "applyStatus",
+        "status": "bleed",
+        "stacks": 2,
+        "target": "enemy"
+      },
+      "text": "{Effect Apply Status status=bleed stacks=2 target=enemy}"
+    },
+    {
+      "name": "a limit",
+      "kind": "limit",
+      "node": {
+        "per": "turn",
+        "max": 2
+      },
+      "text": "{2 per turn}"
+    },
+    {
+      "name": "odds",
+      "kind": "odds",
+      "node": {
+        "pct": 50
+      },
+      "text": "{50%}"
+    }
+  ],
+  "parse": [
+    {
+      "name": "a leaf typed as a group of one reads as the leaf",
+      "kind": "if",
+      "text": "({Spell})",
+      "node": {
+        "cardType": "spell"
+      }
+    },
+    {
+      "name": "a group of one inside an or collapses",
+      "kind": "if",
+      "text": "{Spell} or ({Tag ember})",
+      "node": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "ember"
+          }
+        ]
+      }
+    },
+    {
+      "name": "and binds tighter than or, and a group overrides it",
+      "kind": "if",
+      "text": "{Spell} or ({Tag ember} and {Tag frost})",
+      "node": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "all": [
+              {
+                "cardTag": "ember"
+              },
+              {
+                "cardTag": "frost"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a leaf typed as a group reads as a group",
+      "kind": "if",
+      "text": "({Spell} or {Tag ember})",
+      "node": {
+        "any": [
+          {
+            "cardType": "spell"
+          },
+          {
+            "cardTag": "ember"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a group typed as one leaf reads as the leaf",
+      "kind": "if",
+      "text": "{Tag ember} and ({Tag ember} or {Tag ember}) and not ({Spell})",
+      "node": {
+        "all": [
+          {
+            "cardTag": "ember"
+          },
+          {
+            "any": [
+              {
+                "cardTag": "ember"
+              },
+              {
+                "cardTag": "ember"
+              }
+            ]
+          },
+          {
+            "not": {
+              "cardType": "spell"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "lowercase keywords",
+      "kind": "when",
+      "text": "{card played}",
+      "node": "cardPlayed"
+    }
+  ],
+  "bad": [
+    {
+      "name": "an if that stops early",
+      "kind": "if",
+      "text": "{Spell} and",
+      "at": 11,
+      "end": 11,
+      "contains": "stops too soon"
+    },
+    {
+      "name": "an unknown condition",
+      "kind": "if",
+      "text": "{Spell} and {Nonsense}",
+      "at": 12,
+      "end": 22,
+      "contains": "is not a condition"
+    },
+    {
+      "name": "a missing closing paren",
+      "kind": "if",
+      "text": "({Spell} or {Tag ember}",
+      "at": 23,
+      "end": 23,
+      "contains": "closing )"
+    },
+    {
+      "name": "text after a when",
+      "kind": "when",
+      "text": "{Card Played} {Hp Lost}",
+      "at": 14,
+      "end": 23,
+      "contains": "Nothing may follow"
+    },
+    {
+      "name": "an unknown event",
+      "kind": "when",
+      "text": "{Card Playd}",
+      "at": 0,
+      "end": 12,
+      "contains": "is not an event"
+    },
+    {
+      "name": "an odds over a hundred",
+      "kind": "odds",
+      "text": "{150%}",
+      "at": 0,
+      "end": 6,
+      "contains": "percent from 0 to 100"
+    },
+    {
+      "name": "a do with a bad amount",
+      "kind": "do",
+      "text": "{Gain Block} {lots}",
+      "at": 13,
+      "end": 19,
+      "contains": "is not an amount"
+    },
+    {
+      "name": "a part of a rule that does not exist",
+      "kind": "nothing",
+      "text": "{Spell}",
+      "at": 0,
+      "end": 7,
+      "contains": "is not a part of a rule"
+    }
+  ],
+  "suggest": [
+    {
+      "name": "an if node offers conditions with no lead word",
+      "kind": "if",
+      "text": "{Spel",
+      "start": 0,
+      "end": 5,
+      "insertsInclude": [
+        "{Spell}"
+      ]
+    },
+    {
+      "name": "a when node offers events",
+      "kind": "when",
+      "text": "{Card Played} or {Hp",
+      "start": 17,
+      "end": 20,
+      "insertsInclude": [
+        "{HP Lost}"
+      ]
+    },
+    {
+      "name": "a do node after to offers targets",
+      "kind": "do",
+      "text": "{Gain Block} {1} to {S",
+      "start": 20,
+      "end": 22,
+      "insertsInclude": [
+        "{Self}"
+      ]
+    },
+    {
+      "name": "a limit node offers limit starters",
+      "kind": "limit",
+      "text": "{1 pe",
+      "start": 0,
+      "end": 5,
+      "insertsInclude": [
+        "{1 per turn}"
+      ]
+    }
+  ],
+  "labels": {
+    "roundTrips": "writes and reads back: ",
+    "writes": "writes ",
+    "parses": "reads ",
+    "refuses": "refuses ",
+    "suggests": "suggests ",
+    "found": "expected a message containing ",
+    "space": " "
+  }
+}

@@ -106,6 +106,14 @@
     "when": "when",
     "if": "if"
   },
+  "nodeKinds": {
+    "$note": "The parts of a rule a single node can be written and read on its own: a when entry, an if node, a do entry, a limit, an odds.",
+    "when": "when",
+    "if": "if",
+    "do": "do",
+    "limit": "limit",
+    "odds": "odds"
+  },
   "comparisonFields": {
     "$note": "The condition field a comparison sets: this attribute at least, at most, and HP at most.",
     "atLeast": "minAttribute",
@@ -271,7 +279,8 @@
     "unknownEffect": "'{text}' is not an effect; write it like {Effect Apply Status status=bleed}",
     "unknownArgument": "'{text}' is not an argument here",
     "neededArgument": "'{text}' is needed here",
-    "badArgumentValue": "'{text}' is not a value this argument takes"
+    "badArgumentValue": "'{text}' is not a value this argument takes",
+    "unknownNodeKind": "'{text}' is not a part of a rule"
   },
   "partNames": {
     "$note": "What a repeated part is called in the repeatedPart message.",
