@@ -890,9 +890,9 @@
         {
             "id": "MG-F13.1.2",
             "story": "MG-F13.1",
-            "status": "ready",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "740288dd7b1",
+            "evidence": "balance-merge-equivalence 50/50 digests; npm test 168 pass/0 fail before and after; mg-parity 14/14; content-build --check clean (marked by hand: mg-done refuses NOW.md over 40 lines)",
             "kind": "task"
         },
         {
