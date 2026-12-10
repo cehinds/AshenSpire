@@ -196,3 +196,25 @@ test(fixture.names.lists, withTempRoot(async (tempRoot) =>
     const loadouts = JSON.parse(read(pathIn(sourceDir, fixture.listFiles.loadouts)));
     assert.deepEqual(loadouts.loadouts, fixture.lists.loadouts);
 }));
+
+function toolsRun(tempRoot, payload)
+{
+    const tools = [];
+    const record = async (root, step, folders) =>
+    {
+        tools.push(step.tool);
+        return stepWithOut(root, step, folders);
+    };
+    return build(tempRoot, payload, record).then(() => tools);
+}
+
+test(fixture.names.sheets, withTempRoot(async (tempRoot) =>
+{
+    const without = await toolsRun(tempRoot, { gameContent: {} });
+    assert.equal(without.includes(fixture.sheetsTool), false);
+    const classText = read(pathIn(ROOT, fixture.classDraft));
+    const withClass = await toolsRun(tempRoot, {
+        gameContent: { [expanded(fixture.classDraft)]: classText },
+    });
+    assert.equal(withClass[0], fixture.sheetsTool);
+}));

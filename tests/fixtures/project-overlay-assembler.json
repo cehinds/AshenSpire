@@ -5,7 +5,8 @@
     "failed": "a failed build leaves the old overlay in place",
     "refused": "bad drafts, bad ids and bad payloads are refused",
     "swapped": "a second build replaces the first overlay",
-    "lists": "decks, loadouts and classes replace their keys in the copy"
+    "lists": "decks, loadouts and classes replace their keys in the copy",
+    "sheets": "the character-sheets step runs only when a class file is drafted"
   },
   "tempPrefix": "overlay-assembler-",
   "encoding": "utf8",
@@ -51,6 +52,8 @@
     "text",
     []
   ],
+  "sheetsTool": "tools/character-sheets.mjs",
+  "classDraft": "{gameRoot}/content/classes.json",
   "stepFailure": "step failed on purpose",
   "marker": "marker.txt",
   "emptyJson": "{}",

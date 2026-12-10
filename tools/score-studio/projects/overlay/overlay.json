@@ -346,8 +346,20 @@
     }
   },
   "buildSteps": {
-    "$note": "The build tools the overlay runs, in order. {sourceRoot} and {outRoot} become the overlay's source and out folders. Each tool takes the same two flags.",
+    "$note": "The build tools the overlay runs, in order. {sourceRoot} and {outRoot} become the overlay's source and out folders inside an argument; {gameRoot} the game folder. A step with whenDrafted runs only when the project drafts one of those files.",
     "value": [
+      {
+        "$note": "Rebuilds the character sheets' rows in the copy when the project drafts a class file, so a drafted class reaches characters.json. whenDrafted lists the drafted files that switch the step on.",
+        "tool": "tools/character-sheets.mjs",
+        "args": [
+          "--write",
+          "--pack",
+          "{sourceRoot}/{gameRoot}/packs/core"
+        ],
+        "whenDrafted": [
+          "{gameRoot}/content/classes.json"
+        ]
+      },
       {
         "tool": "tools/active-catalog.mjs",
         "args": [

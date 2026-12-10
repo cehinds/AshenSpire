@@ -20,6 +20,7 @@ import {
 import { OverlayAppliers } from './project-overlay-appliers.mjs';
 import { OverlayRootsFromArgs } from './lib/overlayRoots.mjs';
 import { CopyShadowSource } from './lib/overlaySource.mjs';
+import { ParseKeyedPath } from './score-studio/contentEditor/keyedPath.js';
 import {
     DefaultProjectId,
     IsProjectId,
@@ -95,7 +96,25 @@ function stepArguments(step, folders)
         [sourceRootToken]: folders.source,
         [outRootToken]: folders.out,
     };
-    return step.args.map((argument) => tokens[argument] ?? argument);
+    return step.args.map((argument) => Object.entries(tokens).reduce(
+        (text, [token, folder]) => text.replaceAll(token, folder),
+        argument,
+    ));
+}
+
+function draftedFiles(payload)
+{
+    return Object.keys(payload.gameContent ?? {}).map((path) => ParseKeyedPath(path).file);
+}
+
+function stepIsDue(step, payload)
+{
+    if (!step.whenDrafted?.length)
+    {
+        return true;
+    }
+    const drafted = draftedFiles(payload);
+    return step.whenDrafted.some((file) => drafted.includes(file));
 }
 
 function tailOf(text)
@@ -137,7 +156,7 @@ function runStep(root, step, folders, config)
 
 async function runBuildSteps(context, folders)
 {
-    for (const step of context.config.buildSteps)
+    for (const step of context.config.buildSteps.filter((due) => stepIsDue(due, context.payload)))
     {
         const failure = await context.runStep(context.root, step, folders, context.config);
         if (failure)

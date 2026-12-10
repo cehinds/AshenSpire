@@ -138,6 +138,15 @@ function expandPayloadRow(row, gameId)
     };
 }
 
+function expandStep(step, gameId)
+{
+    return {
+        ...step,
+        args: expandList(step.args, gameId),
+        whenDrafted: expandList(step.whenDrafted ?? [], gameId),
+    };
+}
+
 /**
  * The registry with its tokens expanded for a game.
  * @param {string} [gameId] The game's id; the default game when omitted.
@@ -157,7 +166,7 @@ export function OverlayConfig(gameId = GameIdFromArgs([]))
         })),
         payload: registry.payload.value.map((row) => expandPayloadRow(row, gameId)),
         removals: expandRemovals(registry.removals, gameId),
-        buildSteps: registry.buildSteps.value,
+        buildSteps: registry.buildSteps.value.map((step) => expandStep(step, gameId)),
     };
 }
 
