@@ -13,6 +13,8 @@
       { "command": "menu-project-load", "icon": "📂" },
       { "command": "menu-studio-save", "icon": "⤓" },
       { "command": "menu-project-save-as" },
+      { "command": "menu-start-option-save" },
+      { "command": "menu-start-option-load" },
       { "command": "menu-project-rename", "icon": "✎" },
       { "command": "menu-project-revert", "icon": "↺" },
       { "command": "menu-project-changes" },
