@@ -2072,6 +2072,7 @@ body.studio-body .rb-card {
     --rb-tool-bleed: -9px;
     --rb-indent: 16px;
     --rb-bar-inset: 6px;
+    --rb-first-ratio: 0.43;
     --rb-band-pad-y: 4px;
     container-type: inline-size;
 }
@@ -2116,6 +2117,12 @@ body.studio-body .rb-row {
 body.studio-body .rb-row > .pane-deck-picker {
     flex: 1 1 auto;
 }
+
+/* IF rows: the first field's right edge stays put as a sub-group shifts its rows right */
+body.studio-body .rb-band-if .rb-row > .pane-deck-picker:first-child {
+    flex: 0 0 calc(var(--rb-first-ratio) * 100% - (1 - var(--rb-first-ratio)) * var(--rb-shift, 0px));
+}
+
 
 body.studio-body .rb-card .rb-band-add,
 body.studio-body .rb-card .rb-row-remove,
@@ -2174,25 +2181,26 @@ body.studio-body .rb-card .rb-toggle:focus-visible {
     border-color: var(--accent, #6b8afd);
 }
 
-body.studio-body .rb-subgroup {
-    position: relative;
+/* A nested row is the whole row shifted right by its depth; its guide lines sit in the tag column */
+body.studio-body .rb-band-if .rb-row {
+    --rb-shift: calc(var(--rb-depth, 0) * var(--rb-indent));
+    margin-left: var(--rb-shift);
 }
 
-body.studio-body .rb-subgroup > .rb-rows {
-    position: relative;
-    margin-left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)));
-    padding-left: calc(var(--rb-tag-width) + var(--rb-gap) + var(--rb-indent));
-}
-
-/* The guide line of a sub-group runs its full height, left of the group's joiners */
-body.studio-body .rb-subgroup > .rb-rows::before {
+body.studio-body .rb-band-if .rb-row.rb-nested::before {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--rb-indent) - var(--rb-bar-inset));
-    width: 2px;
-    background: var(--line, #2a3140);
+    top: calc(-0.5 * var(--rb-row-gap, 4px));
+    bottom: calc(-0.5 * var(--rb-row-gap, 4px));
+    left: calc(-1 * (var(--rb-tag-width) + var(--rb-gap)) + var(--rb-indent)
+        - var(--rb-bar-inset) - var(--rb-shift));
+    width: var(--rb-shift);
+    background: repeating-linear-gradient(
+        90deg,
+        #8a6a2f 0 2px,
+        transparent 2px var(--rb-indent)
+    );
+    pointer-events: none;
 }
 
 body.studio-body .rb-pair {

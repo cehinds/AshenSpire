@@ -16,7 +16,10 @@ import {
     LimitPers,
     ReadClauses,
     TreeAdd,
+    TreeAddSub,
     TreeGroup,
+    TreeIndent,
+    TreeOutdent,
     TreeRemove,
     TreeReplace,
     TreeToggle,
@@ -67,13 +70,18 @@ function rowElement(doc, parts, onRemove, extraClass = '')
 function bandElement({
     doc,
     pillClass,
+    extraClass = '',
     label,
     rows,
     addTip,
     onAdd,
 })
 {
-    const band = MakeElement(doc, DomTag.Div, joinClasses(classes.clauseRow, classes.band));
+    const band = MakeElement(
+        doc,
+        DomTag.Div,
+        joinClasses(classes.clauseRow, classes.band, extraClass).trim(),
+    );
     const list = MakeElement(doc, DomTag.Div, classes.rows);
     list.append(...rows);
     const add = iconButton(doc, labels.addGlyph, addTip, classes.bandAdd);
@@ -415,78 +423,118 @@ function leafParts(ctx, leaf, path)
     return [picker, value];
 }
 
-function groupMenuButton(ctx, path)
+function menuEntries(ctx, path, leaf)
+{
+    const index = path[path.length - defaults.one];
+    const parent = path.slice(FIRST, -defaults.one).reduce(
+        (group, step) => group.children[step],
+        ctx.clauses.tree,
+    );
+    const hasNext = index < parent.children.length - defaults.one;
+    const fields = ctx.schema.ifFields || [];
+    const entries = [
+        {
+            applies: leaf && hasNext,
+            label: labels.group,
+            change: tree => TreeGroup(tree, path),
+        },
+        {
+            applies: index > FIRST,
+            label: labels.indent,
+            change: tree => TreeIndent(tree, path),
+        },
+        {
+            applies: path.length > defaults.one,
+            label: labels.outdent,
+            change: tree => TreeOutdent(tree, path),
+        },
+        {
+            applies: leaf,
+            label: labels.addSub,
+            change: tree => TreeAddSub(tree, path, defaultLeaf(fields, fields[FIRST]?.key)),
+        },
+    ];
+    return entries
+        .filter(entry => entry.applies)
+        .map(entry => (
+            {
+                label: entry.label,
+                onPick: () => editTree(ctx, entry.change),
+            }
+        ));
+}
+
+function groupMenuButton(ctx, path, leaf)
 {
     const button = iconButton(ctx.doc, labels.moreGlyph, labels.moreTip, classes.rowMenu);
-    button.addEventListener(DomEvent.Click, () => OpenSaveSplitMenu(button, () => [
-        {
-            label: labels.group,
-            onPick: () => editTree(ctx, tree => TreeGroup(tree, path)),
-        },
-    ]));
+    button.addEventListener(DomEvent.Click, () => OpenSaveSplitMenu(
+        button,
+        () => menuEntries(ctx, path, leaf),
+    ));
     return button;
 }
 
-function prefixOf(ctx, group, groupPath, index)
+function groupAt(tree, groupPath)
 {
-    if (index === FIRST)
+    return groupPath.reduce((group, step) => group.children[step], tree);
+}
+
+function prefixOf(ctx, link)
+{
+    if (!link)
     {
         return null;
     }
+    const group = groupAt(ctx.clauses.tree, link.groupPath);
     const toggle = MakeElement(
         ctx.doc,
         DomTag.Button,
         joinClasses(classes.iconButton, classes.toggle),
-        labels[group.joiners[index - defaults.one]],
+        labels[group.joiners[link.index]],
     );
     toggle.type = InputType.button;
     toggle.title = labels.toggleTip;
     toggle.addEventListener(
         DomEvent.Click,
-        () => editTree(ctx, tree => TreeToggle(tree, groupPath, index - defaults.one)),
+        () => editTree(ctx, tree => TreeToggle(tree, link.groupPath, link.index)),
     );
     return toggle;
 }
 
-function leafRow(ctx, child, path, prefix)
+function leafRow(ctx, child, path, link)
 {
-    const isFirstRoot = path.length === defaults.one && path[FIRST] === FIRST;
-    const canGroup = child.kind === LEAF_KIND && !isFirstRoot;
     const row = rowElement(
         ctx.doc,
         [...leafParts(ctx, child, path)],
         () => editTree(ctx, tree => TreeRemove(tree, path)),
     );
+    const depth = path.length - defaults.one;
+    row.style.setProperty(rbConfig.cssVars.depth, String(depth));
+    row.classList.toggle(classes.nested, depth > FIRST);
+    const prefix = prefixOf(ctx, link);
     if (prefix)
     {
         row.append(prefix);
-    }
-    if (canGroup)
-    {
-        row.append(groupMenuButton(ctx, path));
+        row.append(groupMenuButton(ctx, path, child.kind === LEAF_KIND));
     }
     return row;
 }
 
-function ifRows(ctx, group, path)
+// Every condition is one flat row; a group's first row carries the joiner that links the group.
+function ifRows(ctx, group, path, inherited)
 {
-    return group.children.map((child, index) =>
+    return group.children.flatMap((child, index) =>
     {
         const childPath = [...path, index];
-        const prefix = prefixOf(ctx, group, path, index);
-        if (child.kind !== GROUP_KIND)
-        {
-            return leafRow(ctx, child, childPath, prefix);
-        }
-        const box = MakeElement(ctx.doc, DomTag.Div, classes.subgroup);
-        const nested = MakeElement(ctx.doc, DomTag.Div, classes.rows);
-        nested.append(...ifRows(ctx, child, childPath));
-        box.append(nested);
-        if (prefix)
-        {
-            box.append(prefix);
-        }
-        return box;
+        const link = index > FIRST
+            ? {
+                groupPath: path,
+                index: index - defaults.one,
+            }
+            : inherited;
+        return child.kind === GROUP_KIND
+            ? ifRows(ctx, child, childPath, link)
+            : [leafRow(ctx, child, childPath, link)];
     });
 }
 
@@ -497,8 +545,9 @@ function ifBand(ctx)
     return bandElement({
         doc,
         pillClass: classes.pillIf,
+        extraClass: classes.bandIf,
         label: labels.if,
-        rows: ifRows(ctx, clauses.tree, []),
+        rows: ifRows(ctx, clauses.tree, [], null),
         addTip: labels.addIf,
         onAdd: () => editTree(ctx, tree => TreeAdd(
             tree,

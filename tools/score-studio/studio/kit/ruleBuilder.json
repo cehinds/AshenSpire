@@ -23,6 +23,7 @@
     "footer": "sys-toolbar-group",
     "tools": "rb-tools",
     "pillOdds": "rb-pill is-odds",
+    "bandIf": "rb-band-if",
     "band": "rb-band",
     "rows": "rb-rows",
     "row": "rb-row",
@@ -30,10 +31,10 @@
     "rowMenu": "rb-row-menu",
     "bandAdd": "rb-band-add",
     "toggle": "rb-toggle",
-    "subgroup": "rb-subgroup",
     "iconButton": "s-btn s-btn-sm sys-icon-btn",
     "pair": "rb-pair",
-    "rowDo": "rb-row-do"
+    "rowDo": "rb-row-do",
+    "nested": "rb-nested"
   },
   "sizes": {
     "numberWidth": "68px",
@@ -85,7 +86,10 @@
     "removeGlyph": "×",
     "moreGlyph": "⋮",
     "all": "AND",
-    "group": "Group",
+    "group": "Group with next",
+    "indent": "Indent",
+    "outdent": "Outdent",
+    "addSub": "Add sub-condition",
     "percent": "%",
     "limitMax": "Most uses",
     "ifField": "Condition",
@@ -112,5 +116,8 @@
     "op": "op"
   },
   "classJoin": " ",
-  "firstRow": 0
+  "firstRow": 0,
+  "cssVars": {
+    "depth": "--rb-depth"
+  }
 }

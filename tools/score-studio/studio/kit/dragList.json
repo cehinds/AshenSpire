@@ -1,0 +1,32 @@
+{
+  "$note": "Config for the shared drag-to-reorder helper (dragList.js): the grip, the marks that show where a drop lands, the drag type, and the keys that do the same by keyboard. Alt+Up and Alt+Down move a row; Tab and Shift+Tab are handed to the caller as indent and outdent.",
+  "classes": {
+    "grip": "drag-grip",
+    "dragging": "is-dragging",
+    "before": "drop-before",
+    "after": "drop-after",
+    "onto": "drop-onto"
+  },
+  "grip": {
+    "tag": "span",
+    "glyph": "⠿",
+    "tabIndex": 0,
+    "role": "button"
+  },
+  "dragType": "application/x-studio-drag-row",
+  "dragEffect": "move",
+  "moveKeys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "indent": "Tab"
+  },
+  "ontoZone": {
+    "$note": "A drop in the middle of a row, on its right half, nests under it; this is the share of the row's height that counts as the middle.",
+    "from": 0.25,
+    "to": 0.75,
+    "half": 0.5
+  },
+  "marks": {
+    "ruleData": "data-drag-mark"
+  }
+}
