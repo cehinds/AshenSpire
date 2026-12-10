@@ -1,6 +1,6 @@
 # ADR-001: Engine authority
 
-Status: proposed (owner to accept or change) · Date: 2026-12-10 · Story: MG-F0.2
+Status: accepted (owner, 2026-12-10) · Date: 2026-12-10 · Story: MG-F0.2
 
 ## Context
 
@@ -50,4 +50,4 @@ It is **folded in**, then deleted:
 ## Deadline
 
 - Freeze: 2026-12-10 (now).
-- Fold and delete: MG-M5 exit gate (story MG-F12.3), where the epic schedules it.
+- Fold and delete: MG-M5 exit gate (story MG-F12.3); the owner chose M5 over M1 on 2026-12-10.

@@ -1,6 +1,6 @@
 # ADR-002: UI authority
 
-Status: proposed (owner to accept or change) · Date: 2026-12-10 · Story: MG-F0.2
+Status: accepted (owner, 2026-12-10) · Date: 2026-12-10 · Story: MG-F0.2
 
 ## Context
 
@@ -32,7 +32,6 @@ lets another host (canvas, native) draw the same UI.
 - Port order (MG-F14.1): title, gameOver, rest, shop, reward, map, combat.
 - Each ported screen deletes its hand-coded file in a later PR, after its switch holds one release.
 - `src/framework/presentation` folds into this renderer, not into a third UI layer (ADR-001).
-- If the owner picks option 2 instead, the 14 screens and 31 components are deleted in one PR.
 
 ## Deadline
 

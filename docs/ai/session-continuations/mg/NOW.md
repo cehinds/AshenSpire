@@ -15,7 +15,6 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 
 ## Open
 - Owner: export ≥10 saves (desktop, mobile, app); tests/fixtures/saves/real/README.md
-- Owner: accept ADR-001, ADR-002, ADR-003? Fold the framework at M5 (F12.3), not M1?
 - Debt: tool self-tests 45 (link check: 348 broken imports) and 52 (closed-set recall 6/7) red
 - Rules: tools/, tests/ hold 0 literals (mgConfig.json); JSDoc on exports only; untracked not mine: none
 
@@ -26,7 +25,7 @@ Session: 10 · Date: 2026-12-10 · Type: maintenance (covers MAINT-5, skipped wh
 - Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed
 
 ## MG-F0.2 (2026-12-10)
-- ADR-001/002/003 + comparison in `docs/architecture/` (proposed); `src/framework` frozen, fixes only
+- ADR-001/002/003 accepted (owner, 2026-12-10); `src/framework` frozen, fixes only; fold at M5 (F12.3)
 
 ## MG-F0.1 (parallel session, 2026-12-10)
 - F0.1.2-.5 done: guard scans `src/engine` + `src/model`; PR step; baseline 502 files
