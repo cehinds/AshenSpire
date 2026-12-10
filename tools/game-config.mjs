@@ -27,6 +27,7 @@ import {
   RuntimeHistoryProblems,
 } from './lib/runtimeHistory.mjs';
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
+import { ModuleFolders } from './lib/gamePaths.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
@@ -216,8 +217,8 @@ export function loadGameProfileCatalog() {
   const contracts = json('engine/contracts/game-profile.json'), foundation = json('engine/foundation/foundation.json');
   const catalog = {contracts,foundation,modules:{},bundles:{},packs:{},runtimeArtifacts:[]};
   for(const path of ['engine/kernel/kernel.json','engine/kernel/gameConfig.js','engine/contracts/game-profile.json','engine/foundation/foundation.json']) catalog.runtimeArtifacts.push(artifact(path,'ashen.runtime','1.0.0'));
-  for(const id of readdirSync(resolve(ROOT,'engine/modules')).sort()) {
-    const path=`engine/modules/${id}/module.json`; if(!existsSync(resolve(ROOT,path))) continue;
+  for(const { id, path: folder } of ModuleFolders(ROOT)) {
+    const path=`${folder}/module.json`;
     const manifest=json(path); if(manifest.id!==id || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error(`${path}: invalid module identity/version`);
     const defaultsPath=referenced(path,manifest.defaults), schemaPath=referenced(path,manifest.settingsSchema);
     catalog.modules[id]={manifest,defaults:json(defaultsPath),schema:json(schemaPath),artifacts:[path,defaultsPath,schemaPath].map(file=>artifact(file,id,manifest.version))};

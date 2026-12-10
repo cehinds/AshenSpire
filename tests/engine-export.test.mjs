@@ -10,6 +10,7 @@ import { join, relative, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { ModuleFolder, ModuleFolders } from '../tools/lib/gamePaths.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tool = join(root, 'tools', 'engine-export.mjs');
@@ -380,7 +381,7 @@ test('sameResolvedHash compares resolved hashes, not JSON text', async () => {
 
 test('module.modules lists every engine module; module.settings.<id> carries the module settings schema', () => {
   const rows = readJson(first.out, 'tables/module.modules.json');
-  const dirs = readdirSync(join(root, 'engine', 'modules'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const dirs = ModuleFolders(root).map((folder) => folder.id);
   assert.deepEqual(rows.map((r) => r.Name), dirs);
   const profiles = readJson(first.out, 'tables/profile.profiles.json');
   for (const row of rows) {
@@ -391,7 +392,7 @@ test('module.modules lists every engine module; module.settings.<id> carries the
     const entry = manifest.tables.find((t) => t.id === row.settingsTable);
     assert.equal(Boolean(entry), expected.length > 0, `${row.settingsTable} exists iff some profile enables ${row.Name}`);
     if (!entry) continue;
-    const authored = JSON.parse(readFileSync(join(root, 'engine', 'modules', row.Name, 'settings.schema.json'), 'utf8'));
+    const authored = JSON.parse(readFileSync(join(root, ModuleFolder(root, row.Name), 'settings.schema.json'), 'utf8'));
     const schema = readJson(first.out, entry.schema);
     assert.deepEqual(Object.keys(schema.items.properties).filter((k) => k !== 'Name' && k !== 'id').sort(), Object.keys(authored.properties).sort(), `${row.Name} schema keeps the authored settings`);
     assert.deepEqual(readJson(first.out, entry.file).map((r) => r.Name), expected);

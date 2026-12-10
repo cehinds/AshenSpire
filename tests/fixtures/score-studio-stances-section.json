@@ -3,7 +3,7 @@
   "sectionId": "stances",
   "bundleFile": "games/ashenspire/bundles/core/bundle.json",
   "bundleSource": "tests/fixtures/score-studio-stances-bundle.json",
-  "defaultsFile": "engine/modules/stances/defaults.json",
+  "defaultsFile": "games/ashenspire/modules/stances/defaults.json",
   "modulePath": "modules.stances.settings",
   "cases": [
     {

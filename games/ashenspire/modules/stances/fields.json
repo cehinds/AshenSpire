@@ -8,7 +8,7 @@
           "entry": "triangle.include"
         },
         {
-          "file": "engine/modules/stances/defaults.json",
+          "file": "games/ashenspire/modules/stances/defaults.json",
           "path": "triangle.include"
         }
       ]
@@ -48,7 +48,7 @@
         "triangle": "Custom stances & matchups"
       },
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "ruleset"
       },
       "hint": "Which stance ruleset the game plays: custom configurable stances & matchups, or the 6 legacy maneuvers."
@@ -72,7 +72,7 @@
       "label": "Winner multiplier",
       "type": "number",
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle.winnerMultiplier"
       },
       "hint": "Custom stances only. Default multiplier on the winner's damage or Block; the loser is unchanged."
@@ -141,7 +141,7 @@
         "file": "games/ashenspire/content/statuses.json"
       },
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle"
       },
       "hint": "Custom stances only. Row beats column: check a cell to set the winner bonus (multiplier, flat, or stacks) and an optional loser penalty."
@@ -155,11 +155,11 @@
         "sourceRef": "activeStancesOrByEffect"
       },
       "keySuggest": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle.map"
       },
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle.map"
       },
       "hint": "Custom stances only. Maps each legacy maneuver to an active stance, or byEffect to inspect card effects."
@@ -176,7 +176,7 @@
         "section": "cards"
       },
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle.overrides"
       },
       "hint": "Custom stances only. Pins a specific card id to a stance regardless of its maneuver or effects."
@@ -189,7 +189,7 @@
         "sourceRef": "activeStancesOrByEffect"
       },
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle.noManeuver"
       },
       "hint": "Custom stances only. Stance played by a card with no maneuver; byEffect inspects its effects."
@@ -202,7 +202,7 @@
         "sourceRef": "activeStances"
       },
       "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
+        "file": "games/ashenspire/modules/stances/defaults.json",
         "path": "triangle.byEffect.fallback"
       },
       "hint": "Custom stances only. Fallback stance when a byEffect card matches no effect rule."
@@ -216,7 +216,7 @@
       "suggest": {
         "any": [
           {
-            "file": "engine/modules/stances/defaults.json",
+            "file": "games/ashenspire/modules/stances/defaults.json",
             "path": "triangle.map"
           },
           {

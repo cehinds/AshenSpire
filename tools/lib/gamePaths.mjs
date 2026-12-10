@@ -1,4 +1,5 @@
-// Resolves a game's content folder and the old paths that still point at it.
+// Resolves a game's content folder, its module roots and the old paths that still point at them.
+import { existsSync, readdirSync } from 'node:fs';
 import { join, posix, win32 } from 'node:path';
 
 import CONFIG from './pathAliases.json' with { type: 'json' };
@@ -61,4 +62,64 @@ export function ResolvePathAlias(relativePath)
         return relativePath;
     }
     return `${alias.to}${normalized.slice(alias.from.length)}`;
+}
+
+/**
+ * The module roots for a game, engine first, as repo-relative paths with forward slashes.
+ * @param {string} [gameId]
+ * @returns {string[]}
+ */
+export function ModuleRoots(gameId = CONFIG.defaultGame)
+{
+    return [
+        CONFIG.moduleRoots.engine,
+        CONFIG.moduleRoots.game.replace(CONFIG.gamePlaceholder, gameId),
+    ];
+}
+
+function modulesIn(root, moduleRoot)
+{
+    const folder = join(root, ...moduleRoot.split(posix.sep));
+    if (!existsSync(folder))
+    {
+        return [];
+    }
+    return readdirSync(folder)
+        .filter((id) => existsSync(join(folder, id, CONFIG.moduleManifest)))
+        .map((id) => ({
+            id,
+            path: posix.join(moduleRoot, id),
+        }));
+}
+
+/**
+ * Every module a game runs with, from the engine and game roots, sorted by id.
+ * @param {string} root
+ * @param {string} [gameId]
+ * @returns {{ id: string, path: string }[]}
+ */
+export function ModuleFolders(root, gameId = CONFIG.defaultGame)
+{
+    const folders = ModuleRoots(gameId).flatMap((moduleRoot) => modulesIn(root, moduleRoot));
+    const ids = folders.map((folder) => folder.id);
+    const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
+    if (repeated)
+    {
+        throw new Error(CONFIG.duplicateModuleText.replace(CONFIG.modulePlaceholder, repeated));
+    }
+    return folders.sort((first, second) => (first.id < second.id
+        ? -1
+        : 1));
+}
+
+/**
+ * The repo-relative folder of one module, or undefined when no root has it.
+ * @param {string} root
+ * @param {string} moduleId
+ * @param {string} [gameId]
+ * @returns {string | undefined}
+ */
+export function ModuleFolder(root, moduleId, gameId = CONFIG.defaultGame)
+{
+    return ModuleFolders(root, gameId).find((folder) => folder.id === moduleId)?.path;
 }

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { statuses } from '../src/content/statuses.js';
 import { readSourceTextSync } from './helpers/read-source.mjs';
+import { ModuleFolder } from '../tools/lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MECHANICS = `${ROOT}engine/mechanics/`;
@@ -85,7 +86,7 @@ test('index.json matches the folders', () => {
   for (const entry of index.mechanics) {
     const m = manifests[entry.id];
     assert.deepEqual({ tag: entry.tag, family: entry.family, portability: entry.portability }, { tag: m.tag, family: m.family, portability: m.portability }, entry.id);
-    assert.ok(Array.isArray(entry.modules) && entry.modules.every(id => existsSync(`${ROOT}engine/modules/${id}/module.json`)), `${entry.id}: modules`);
+    assert.ok(Array.isArray(entry.modules) && entry.modules.every(id => ModuleFolder(ROOT, id) !== undefined), `${entry.id}: modules`);
     assert.deepEqual(entry.modules, [...entry.modules].sort(), `${entry.id}: modules sorted`);
   }
 });
