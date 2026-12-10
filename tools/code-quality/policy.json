@@ -127,7 +127,8 @@
     "tests/rules-purity.test.mjs",
     "tools/lib/gamePaths.mjs",
     "tests/game-content-home.test.mjs",
-    "tests/runtime-v1-adapter.test.mjs"
+    "tests/runtime-v1-adapter.test.mjs",
+    "tests/runtime-tick.test.mjs"
   ],
   "autoEnroll": {
     "$note": "Every .js or .mjs file under these folders that matches a pattern is style-enrolled (formatter and style rules) without a hand edit. exceptFiles lists files that predate the rule; it only shrinks.",
