@@ -1,5 +1,5 @@
 {
-  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use. tables: the entity tables a stat key is looked up in, in order.",
+  "$note": "Every number source a rule can use. scope: formula (a formula op in an amount) or condition (a value a compare reads). handler: the engine handler that reads it. fields: the parameters it accepts besides f. of: the entity refs it accepts. required: the fields a rule must give, checked for every use. tables: the entity tables a stat key is looked up in, in order (tablesOf: take them from the named entry). describe: the words a formula face uses.",
   "entries": [
     {
       "id": "add",
@@ -72,6 +72,27 @@
       "words": "a card trait bonus on a base amount",
       "handler": "traitBonus",
       "scope": "formula"
+    },
+    {
+      "id": "statOf",
+      "words": "someone's stat, attribute or rating",
+      "handler": "statOf",
+      "scope": "formula",
+      "tablesOf": "stat",
+      "describe": {
+        "locations": {
+          "self": "on you",
+          "owner": "on the owner",
+          "target": "on the target",
+          "enemy": "on the enemy",
+          "player": "on the player"
+        },
+        "plain": "{name} {location}",
+        "scaled": "{per} per {name} {location}",
+        "minimum": " (minimum {limit})",
+        "maximum": " (maximum {limit})",
+        "roundedDown": " (rounded down)"
+      }
     },
     {
       "id": "count",

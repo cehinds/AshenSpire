@@ -8,6 +8,7 @@
 // Headless: no document/window/localStorage/timers.
 
 import { counterstrikeAmount } from '../engine/combatCardTraitMath.js';
+import { StatOfAmount } from './formulaStatOf.js';
 
 const PERCENT = 100;
 const DEFAULT_PER = 1;
@@ -213,6 +214,12 @@ function traitBonus(node, ctx, evaluator)
     return counterstrikeAmount(evaluator.evaluate(node.base, ctx), numField(node, 'pct'));
 }
 
+// A stat the entity does not carry reads 0 (an old run, an enemy, a stat since removed).
+function statOf(node, ctx)
+{
+    return StatOfAmount(node, resolveOne(ctx, node.of, node.f));
+}
+
 // A function, not a constant: the module cycle through the engine can reach a caller before this
 // module has run, and a hoisted function declaration is already callable then.
 /** Handler id to handler: the one code list of the value vocabulary. */
@@ -231,5 +238,6 @@ export function ValueHandlers()
         hpOf,
         cardsPlayedThisTurn,
         traitBonus,
+        statOf,
     });
 }

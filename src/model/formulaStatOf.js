@@ -1,0 +1,99 @@
+// The `statOf` formula op: a stat, attribute or rating of an entity, read from the same tables the
+// `stat` condition reads (the vocabulary's `tablesOf`). A key the entity lacks reads 0.
+import { VOCAB_KINDS, VocabEntry } from './ruleVocab.js';
+
+const OP = 'statOf';
+const MISSING = 0;
+const DEFAULT_PER = 1;
+const NAME_SPLIT = /([a-z])([A-Z])/g;
+const NAME_JOIN = '$1 $2';
+const NAME_START = /^./;
+const ALLOWED_FIELDS = ['f', 'key', 'of', 'per', 'min', 'max'];
+const BOUNDS = [['min', 'minimum'], ['max', 'maximum']];
+const PLACEHOLDER = /\{(\w+)\}/g;
+
+function entry()
+{
+    return VocabEntry(VOCAB_KINDS.values, OP);
+}
+
+function tablesOf()
+{
+    const own = entry();
+    return VocabEntry(VOCAB_KINDS.values, own.tablesOf ?? own.id).tables;
+}
+
+function say(template, values)
+{
+    return template.replace(PLACEHOLDER, (placeholder, name) => String(values[name]));
+}
+
+/**
+ * The value of the entity's `key` in the first stat table that holds it.
+ * @param {object} entity The entity read.
+ * @param {string} key An attribute, rating or derived-stat id.
+ * @returns {number} The value, or 0 when no table holds the key.
+ */
+export function StatOfValue(entity, key)
+{
+    const found = tablesOf()
+        .map(name => entity?.[name]?.[key])
+        .find(Number.isFinite);
+    return found ?? MISSING;
+}
+
+/**
+ * Scaled stat of an entity, for the formula evaluator.
+ * @param {object} node The formula node.
+ * @param {object} entity The resolved entity.
+ * @returns {number} The stat times per.
+ */
+export function StatOfAmount(node, entity)
+{
+    return StatOfValue(entity, node.key) * (node.per ?? DEFAULT_PER);
+}
+
+function isDescribable(formula, words)
+{
+    const perIsValid = formula.per === undefined || (Number.isFinite(formula.per) && formula.per > 0);
+    return Object.keys(formula).every(key => ALLOWED_FIELDS.includes(key))
+        && typeof formula.key === 'string'
+        && formula.key.length > 0
+        && Object.hasOwn(words.locations, formula.of)
+        && perIsValid
+        && ['min', 'max'].every(key => formula[key] === undefined || Number.isFinite(formula[key]));
+}
+
+function humanName(key)
+{
+    return key
+        .replace(NAME_SPLIT, NAME_JOIN)
+        .replace(NAME_START, first => first.toUpperCase());
+}
+
+/**
+ * The words a `statOf` node reads as on a card face.
+ * @param {object} formula A formula node.
+ * @returns {string|undefined} The text, or undefined when this is not a describable statOf.
+ */
+export function DescribeStatOf(formula)
+{
+    const words = entry().describe;
+    if (formula?.f !== OP || !isDescribable(formula, words))
+    {
+        return undefined;
+    }
+    const values = {
+        name: humanName(formula.key),
+        location: words.locations[formula.of],
+        per: formula.per,
+    };
+    let text = say(formula.per === undefined ? words.plain : words.scaled, values);
+    for (const [field, wording] of BOUNDS)
+    {
+        const limit = formula[field];
+        text += limit === undefined ? '' : say(words[wording], { limit });
+    }
+    const isWhole = Number.isInteger(formula.per ?? DEFAULT_PER);
+    return isWhole ? text : text + words.roundedDown;
+}

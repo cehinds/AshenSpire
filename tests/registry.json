@@ -13899,6 +13899,12 @@
         "a stored formationGroups value is ignored": true
       }
     },
+    "tests/formula-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The statOf formula op: evaluation, card-face words, and the content door's reference check.",
+      "on": true,
+      "tests": {}
+    },
     "tests/formula-trait-bonus.test.mjs": {
       "category": "general",
       "$note": "traitBonus is the Counterstrike wrapper: a + max(floor(a × pct), 1) for a > 0.",
