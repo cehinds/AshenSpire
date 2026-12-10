@@ -70,7 +70,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import { versionTuple, compareVersions } from './buildversion.mjs';
 import {
-    FRAGMENT_DIR,
+    FillText,
+    FragmentConfig,
     FragmentCorpus,
     FragmentReceipts,
     ListFragments,
@@ -91,7 +92,9 @@ const RECEIPT_REF = /\/pull\/(\d+)\)/g;
 const MERGE_SUBJECT = /^Merge pull request #(\d+)\s/;
 const MERGE_PR_SUBJECT = /^Merge PR #(\d+):/;
 const SQUASH_SUBJECT = /\(#(\d+)\)\s*$/;
-const PULL_URL = 'https://github.com/cehinds/AshenSpire/pull/';
+const SAY = FragmentConfig.receipts;
+const FRAGMENT_FILES = FragmentConfig.files;
+const FRAGMENT_EXIT = FragmentConfig.exit;
 
 // Which pull request, if any, a commit landed. An entry is a subject string (a
 // merge commit, the original shape) or { subject, firstParent } where
@@ -190,7 +193,16 @@ export function stampVerdict(pull, changelogText, box) {
 // CHANGELOG.md and every unfolded fragment, as one text for the reference scan.
 export function ReceiptCorpus(root = ROOT)
 {
-    return `${readFileSync(join(root, 'CHANGELOG.md'), 'utf8')}\n${FragmentCorpus(root)}`;
+    const changelog = readFileSync(join(root, FRAGMENT_FILES.changelog), FRAGMENT_FILES.encoding);
+    return [
+        changelog,
+        FragmentCorpus(root),
+    ].join(FragmentConfig.format.newline);
+}
+
+function sayLines(lines, values)
+{
+    [lines].flat().forEach((line) => console.log(FillText(line, values)));
 }
 
 // The pull request's own fragment, judged: null when no fragment names it, else the exit.
@@ -213,39 +225,19 @@ function checkOwnFragment(pull)
     const problems = own.flatMap(({ receipt }) => receipt.problems);
     if (problems.length)
     {
-        problems.forEach((problem) => console.log(`  FAIL  ${problem}`));
-        console.log('');
-        console.log(`receipts: FAIL — pull request #${pull}'s receipt fragment is malformed`);
-        return 1;
+        problems.forEach((problem) => sayLines(FragmentConfig.text.fail, { problem }));
+        sayLines(['', SAY.malformed], { pull });
+        return FRAGMENT_EXIT.finding;
     }
-    const refused = ParserVerdict(ROOT);
-    if (refused !== null)
+    const reason = ParserVerdict(ROOT);
+    if (reason !== null)
     {
-        console.log(`  FAIL  about-changelog refuses the folded receipt: ${refused}`);
-        console.log('');
-        console.log(`receipts: FAIL — pull request #${pull}'s receipt fragment would stop build-stamp`);
-        return 1;
+        sayLines([SAY.refused, '', SAY.refusedVerdict], { pull, reason });
+        return FRAGMENT_EXIT.finding;
     }
-    own.forEach(({ fragment }) =>
-    {
-        console.log(`  PASS  #${pull} has a receipt in ${fragment.name}`);
-    });
-    console.log('        build-stamp folds it into CHANGELOG.md and stamps it after merge');
-    console.log('');
-    console.log('receipts: OK — 1 check passed');
-    return 0;
-}
-
-// A receipt written straight into CHANGELOG.md conflicts with every other open pull request.
-function printMoveToFragment(pull)
-{
-    console.log(`  FAIL  #${pull}'s receipt is in CHANGELOG.md, not in ${FRAGMENT_DIR}/${pull}.md`);
-    console.log('');
-    console.log(`  Move the receipt line into ${FRAGMENT_DIR}/${pull}.md, restore`);
-    console.log('  CHANGELOG.md and src/content/changelog.generated.js to dev\'s copies, and');
-    console.log('  commit. A pull request edits no shared changelog line, so it cannot conflict.');
-    console.log('');
-    console.log(`receipts: FAIL — pull request #${pull}'s receipt is not a fragment`);
+    own.forEach(({ fragment }) => sayLines(SAY.pass, { pull, file: fragment.name }));
+    sayLines([SAY.foldNote, '', SAY.ok], { pull });
+    return FRAGMENT_EXIT.green;
 }
 
 function checkPull(prArg) {
@@ -260,23 +252,18 @@ function checkPull(prArg) {
     console.error('receipts: HARNESS COULD NOT RUN — CHANGELOG.md yielded no pull-request references at all.');
     return 2;
   }
-  console.log('receipts — this pull request is named by a receipt fragment in changelog.d/');
-  console.log(`  pull request  #${pull}`);
-  console.log('');
+  sayLines([SAY.header, SAY.pullLine, ''], { pull });
   const fragmentVerdict = checkOwnFragment(pull);
   if (fragmentVerdict !== null) return fragmentVerdict;
-  if (ownReceipt(pull, changelog)) {
-    printMoveToFragment(pull);
-    return 1;
-  }
-  console.log(`  FAIL  #${pull} carries no receipt fragment`);
-  console.log('');
-  console.log(`  Add ${FRAGMENT_DIR}/${pull}.md holding one receipt line, for example:`);
-  console.log(`  - **What changed** ([#${pull}](${PULL_URL}${pull})). What a player sees.`);
-  console.log('  build-stamp writes it into CHANGELOG.md with the real build after merge.');
-  console.log('');
-  console.log(`receipts: FAIL — pull request #${pull} carries no receipt`);
-  return 1;
+  const values = {
+    pull,
+    dir: FRAGMENT_FILES.fragmentDir,
+    url: SAY.pullUrl,
+  };
+  sayLines(ownReceipt(pull, changelog)
+    ? SAY.inChangelog
+    : SAY.missing, values);
+  return FRAGMENT_EXIT.finding;
 }
 
 function git(args, cwd = ROOT) {

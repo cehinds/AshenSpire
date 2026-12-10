@@ -1,6 +1,5 @@
 // `tools/receipts.mjs --root <dir>` reads CHANGELOG.md and changelog.d/ from <dir>, not
-// from the tool's own checkout. pr-restamp runs dev's copy of this tool against a pull
-// request's worktree, so the root override is what keeps the check on that tree.
+// from the tool's own checkout, so a caller can check a pull request tree with dev's copy.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,38 +13,52 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FillText } from '../tools/changelog-fragments.mjs';
+import fixture from './fixtures/receipts-root.json' with { type: 'json' };
 
-const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools');
-const TOOL = join(TOOLS, 'receipts.mjs');
-const VERDICT = join(TOOLS, 'verdict.mjs');
-const PULL = 'https://github.com/cehinds/AshenSpire/pull/';
-const OWN_PULL = '987654';
-const OTHER_RECEIPT = `- **Other** ([#1](${PULL}1), \`0.7.1.5\`).`;
+const FILES = fixture.files;
+const EXIT = fixture.exit;
+const TESTS_DIR = dirname(fileURLToPath(import.meta.url));
+const TOOLS = join(TESTS_DIR, ...fixture.tools.fromTests);
+const TOOL = join(TOOLS, fixture.tools.receipts);
+const VERDICT = join(TOOLS, fixture.tools.verdict);
+const OWN_PULL = fixture.ownPull;
+const LINK = FillText(fixture.link, {
+    pull: OWN_PULL,
+    url: fixture.url,
+});
 
-function tree({ changelogReceipt = OTHER_RECEIPT, fragment = null } = {})
+function tree({ changelogReceipt = null, fragment = null } = {})
 {
-    const dir = mkdtempSync(join(tmpdir(), 'receipts-root-'));
-    const changelog = `# Changelog\n\n## 2026-10-13\n\n${changelogReceipt}\n`;
-    writeFileSync(join(dir, 'CHANGELOG.md'), changelog);
-    writeFileSync(join(dir, 'buildordinal.json'), JSON.stringify({ release: '0.7.1', ordinal: 5 }));
+    const dir = mkdtempSync(join(tmpdir(), FILES.scratchPrefix));
+    const receipt = changelogReceipt ?? FillText(fixture.otherReceipt, { url: fixture.url });
+    writeFileSync(join(dir, FILES.changelog), FillText(fixture.changelog, { receipt }));
+    writeFileSync(join(dir, FILES.box), JSON.stringify(fixture.box));
     if (fragment !== null)
     {
-        mkdirSync(join(dir, 'changelog.d'));
-        writeFileSync(join(dir, 'changelog.d', `${OWN_PULL}.md`), fragment);
+        mkdirSync(join(dir, FILES.fragmentDir));
+        const file = FillText(FILES.fragmentFile, { pull: OWN_PULL });
+        writeFileSync(join(dir, FILES.fragmentDir, file), fragment);
     }
     return dir;
 }
 
+function checkArgs(dir, pull)
+{
+    return fixture.args.check.map((arg) => FillText(arg, { dir, pull }));
+}
+
+function run(args)
+{
+    return spawnSync(process.execPath, args, { encoding: FILES.encoding });
+}
+
 function checkPull(dir, pull = OWN_PULL)
 {
-    return spawnSync(process.execPath, [
+    return run([
         TOOL,
-        '--check',
-        '--pr',
-        pull,
-        '--root',
-        dir,
-    ], { encoding: 'utf8' });
+        ...checkArgs(dir, pull),
+    ]);
 }
 
 function withTree(options, body)
@@ -61,70 +74,72 @@ function withTree(options, body)
     }
 }
 
-test('--root reads the fragment from the given tree: an unstamped fragment passes', () =>
+function fragmentText(template)
 {
-    const fragment = `- **Fixture** ([#${OWN_PULL}](${PULL}${OWN_PULL})). Prose.\n`;
-    withTree({ fragment }, (dir) =>
+    return FillText(template, { link: LINK });
+}
+
+function expectText(template, pull = OWN_PULL)
+{
+    return FillText(template, { pull });
+}
+
+function assertFails(result, expected = null)
+{
+    assert.equal(result.status, EXIT.fail, result.stdout + result.stderr);
+    if (expected !== null)
+    {
+        assert.ok(result.stdout.includes(expected), result.stdout);
+    }
+}
+
+test(fixture.names.passes, () =>
+{
+    withTree({ fragment: fragmentText(fixture.fragments.good) }, (dir) =>
     {
         const result = checkPull(dir);
-        assert.equal(result.status, 0, result.stdout + result.stderr);
-        assert.match(result.stdout, /PASS\s+#987654 has a receipt in changelog\.d\/987654\.md/);
-        const door = spawnSync(process.execPath, [
+        assert.equal(result.status, EXIT.pass, result.stdout + result.stderr);
+        assert.ok(result.stdout.includes(expectText(fixture.expect.pass)), result.stdout);
+        const door = run([
             VERDICT,
-            '--',
+            fixture.args.verdictSeparator,
             process.execPath,
             TOOL,
-            '--check',
-            '--pr',
-            OWN_PULL,
-            '--root',
-            dir,
-        ], { encoding: 'utf8' });
-        assert.equal(door.status, 0, door.stdout + door.stderr);
+            ...checkArgs(dir, OWN_PULL),
+        ]);
+        assert.equal(door.status, EXIT.pass, door.stdout + door.stderr);
     });
 });
 
-test('--root: a malformed fragment fails', () =>
+test(fixture.names.malformed, () =>
 {
-    const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
-    const fragment = `Fixture prose that links ${link} but is no bullet\n`;
-    withTree({ fragment }, (dir) =>
+    withTree({ fragment: fragmentText(fixture.fragments.noBullet) }, (dir) =>
     {
-        const result = checkPull(dir);
-        assert.equal(result.status, 1, result.stdout + result.stderr);
+        assertFails(checkPull(dir));
     });
 });
 
-test('--root: a fragment the changelog parser refuses fails before merge', () =>
+test(fixture.names.parserRefuses, () =>
 {
-    const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
-    const fragment = `- Fixture with no bold summary (${link}). Prose.\n`;
-    withTree({ fragment }, (dir) =>
+    withTree({ fragment: fragmentText(fixture.fragments.noBold) }, (dir) =>
     {
-        const result = checkPull(dir);
-        assert.equal(result.status, 1, result.stdout + result.stderr);
-        assert.match(result.stdout, /about-changelog refuses the folded receipt/);
+        assertFails(checkPull(dir), fixture.expect.refused);
     });
 });
 
-test('--root: a receipt written into CHANGELOG.md fails as not a fragment', () =>
+test(fixture.names.inChangelog, () =>
 {
-    const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
-    const changelogReceipt = `- **Fixture** (${link}, \`0.7.1.5\`). Prose.`;
-    withTree({ changelogReceipt }, (dir) =>
+    withTree({ changelogReceipt: fragmentText(fixture.changelogReceipt) }, (dir) =>
     {
-        const result = checkPull(dir);
-        assert.equal(result.status, 1, result.stdout + result.stderr);
-        assert.match(result.stdout, /receipt is in CHANGELOG\.md, not in changelog\.d\/987654\.md/);
+        assertFails(checkPull(dir), expectText(fixture.expect.inChangelog));
     });
 });
 
-test('--root does not look at the tool checkout: a number only it names is not found', () =>
+test(fixture.names.ownTree, () =>
 {
     withTree({}, (dir) =>
     {
-        const result = checkPull(dir, '1930');
-        assert.equal(result.status, 1, result.stdout + result.stderr);
-        assert.match(result.stdout, /#1930 carries no receipt fragment/);
+        const pull = fixture.checkoutOnlyPull;
+        assertFails(checkPull(dir, pull), expectText(fixture.expect.missing, pull));
     });
 });

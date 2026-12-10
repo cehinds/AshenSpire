@@ -16,263 +16,249 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+    FillText,
     FoldFragments,
     FoldInto,
     FragmentReceipts,
     StampLine,
 } from '../tools/changelog-fragments.mjs';
+import fixture from './fixtures/changelog-fragments.json' with { type: 'json' };
 
-const PULL = 'https://github.com/cehinds/AshenSpire/pull/';
-const STAMP = '0.7.5.770';
-const TODAY = '2026-12-10';
-const OLDER_DAY = '2026-12-09';
-const HEADER = '# Changelog\n\nIntro.\n\n';
-const OLD_RECEIPT = `- **Old** ([#10](${PULL}10), \`0.7.5.700\`). Prose.`;
-const FIRST_PULL = '101';
-const SECOND_PULL = '102';
+const FILES = fixture.files;
+const GIT = fixture.git;
+const MESSAGES = fixture.messages;
+const FIRST = fixture.firstPull;
+const SECOND = fixture.secondPull;
+const FOLD_OPTIONS = {
+    stamp: fixture.stamp,
+    today: fixture.today,
+};
+const OLD_RECEIPT = FillText(fixture.oldReceipt, { url: fixture.url });
 
 function receipt(pull, stamp = null)
 {
     const stampText = stamp === null
         ? ''
-        : `, \`${stamp}\``;
-    return `- **Change ${pull}** ([#${pull}](${PULL}${pull})${stampText}). Prose.`;
+        : FillText(fixture.stampSuffix, { stamp });
+    return FillText(fixture.receipt, {
+        pull,
+        url: fixture.url,
+        stamp: stampText,
+    });
+}
+
+function asLine(text)
+{
+    return FillText(fixture.line, { text });
 }
 
 function fragment(pull, text = receipt(pull))
 {
     return {
-        name: `changelog.d/${pull}.md`,
-        text: `${text}\n`,
+        name: FillText(fixture.fragmentName, { pull }),
+        text: asLine(text),
     };
 }
 
 function changelog(day)
 {
-    return `${HEADER}## ${day}\n\n${OLD_RECEIPT}\n`;
+    return FillText(fixture.changelog, {
+        day,
+        old: OLD_RECEIPT,
+    });
 }
 
-function git(cwd, args)
+function fragmentPath(dir, pull)
 {
-    return execFileSync('git', args, { cwd, encoding: 'utf8' });
+    return join(dir, FILES.fragmentDir, FillText(fixture.fragmentFile, { pull }));
 }
 
-function gitStatus(cwd, args)
+function stampedLink(pull)
 {
-    return spawnSync('git', args, { cwd, encoding: 'utf8' }).status;
+    return FillText(fixture.stampedLink, {
+        pull,
+        stamp: fixture.stamp,
+    });
+}
+
+function git(cwd, args, values = {})
+{
+    const filled = args.map((arg) => FillText(arg, values));
+    return execFileSync(GIT.program, filled, { cwd, encoding: FILES.encoding });
 }
 
 function commitAll(cwd, message)
 {
-    git(cwd, [
-        'add',
-        '-A',
-    ]);
-    git(cwd, [
-        'commit',
-        '-q',
-        '-m',
-        message,
-    ]);
+    git(cwd, GIT.add);
+    git(cwd, GIT.commit, { message });
 }
 
 function scratchRepo()
 {
-    const dir = mkdtempSync(join(tmpdir(), 'changelog-fragments-'));
-    git(dir, [
-        'init',
-        '-q',
-        '-b',
-        'dev',
-    ]);
-    git(dir, [
-        'config',
-        'user.email',
-        'fixture@example.invalid',
-    ]);
-    git(dir, [
-        'config',
-        'user.name',
-        'Fixture',
-    ]);
-    git(dir, [
-        'config',
-        'core.autocrlf',
-        'false',
-    ]);
-    writeFileSync(join(dir, 'CHANGELOG.md'), changelog(OLDER_DAY));
-    mkdirSync(join(dir, 'changelog.d'));
-    writeFileSync(join(dir, 'changelog.d', 'README.md'), '# Receipt fragments\n');
-    commitAll(dir, 'base');
+    const dir = mkdtempSync(join(tmpdir(), FILES.scratchPrefix));
+    GIT.setup.forEach((args) => git(dir, args));
+    writeFileSync(join(dir, FILES.changelog), changelog(fixture.olderDay));
+    mkdirSync(join(dir, FILES.fragmentDir));
+    writeFileSync(join(dir, FILES.fragmentDir, FILES.readme), FILES.readmeText);
+    commitAll(dir, MESSAGES.base);
     return dir;
+}
+
+function withRepo(body)
+{
+    const dir = scratchRepo();
+    try
+    {
+        body(dir);
+    }
+    finally
+    {
+        rmSync(dir, { recursive: true, force: true });
+    }
 }
 
 function openPull(dir, pull, write)
 {
-    git(dir, [
-        'checkout',
-        '-q',
-        '-b',
-        `feature/${pull}`,
-        'dev',
-    ]);
+    git(dir, GIT.branchOff, { pull });
     write(pull);
-    commitAll(dir, `receipt for #${pull}`);
-    git(dir, [
-        'checkout',
-        '-q',
-        'dev',
-    ]);
+    commitAll(dir, FillText(MESSAGES.receipt, { pull }));
+    git(dir, GIT.backToDev);
 }
 
 function mergePull(dir, pull)
 {
-    return gitStatus(dir, [
-        'merge',
-        '--no-ff',
-        '-q',
-        '-m',
-        `Merge pull request #${pull} from feature/${pull}`,
-        `feature/${pull}`,
-    ]);
+    const args = GIT.merge.map((arg) => FillText(arg, { pull }));
+    return spawnSync(GIT.program, args, { cwd: dir, encoding: FILES.encoding }).status;
 }
 
 // What build-stamp does after each merge: fold the fragments and commit the result.
 function stampDev(dir)
 {
-    const result = FoldInto(dir, STAMP, TODAY);
+    const result = FoldInto(dir, fixture.stamp, fixture.today);
     assert.deepEqual(result.problems, []);
-    commitAll(dir, `build: stamp ${STAMP} [build-stamp]`);
+    commitAll(dir, FillText(MESSAGES.stamp, { stamp: fixture.stamp }));
     return result;
 }
 
-test('a fragment folds to the top of today\'s group with the box stamp', () =>
+function readChangelog(dir)
 {
-    const folded = FoldFragments(changelog(TODAY), [
-        fragment(FIRST_PULL),
-        fragment(SECOND_PULL),
-    ], { stamp: STAMP, today: TODAY });
+    return readFileSync(join(dir, FILES.changelog), FILES.encoding);
+}
+
+test(fixture.names.foldToday, () =>
+{
+    const folded = FoldFragments(changelog(fixture.today), [
+        fragment(FIRST),
+        fragment(SECOND),
+    ], FOLD_OPTIONS);
     assert.deepEqual(folded.problems, []);
     assert.deepEqual(folded.pulls, [
-        FIRST_PULL,
-        SECOND_PULL,
+        FIRST,
+        SECOND,
     ]);
-    const expected = `${HEADER}## ${TODAY}\n\n${receipt(SECOND_PULL, STAMP)}\n`
-        + `${receipt(FIRST_PULL, STAMP)}\n${OLD_RECEIPT}\n`;
+    const expected = FillText(fixture.foldedToday, {
+        today: fixture.today,
+        first: receipt(FIRST, fixture.stamp),
+        second: receipt(SECOND, fixture.stamp),
+        old: OLD_RECEIPT,
+    });
     assert.equal(folded.text, expected);
 });
 
-test('a fragment lands below the heading\'s blank line in a CRLF checkout', () =>
+test(fixture.names.crlf, () =>
 {
-    const crlf = changelog(TODAY).replaceAll('\n', '\r\n');
-    const folded = FoldFragments(crlf, [fragment(FIRST_PULL)], {
-        stamp: STAMP,
-        today: TODAY,
-    });
-    const lines = folded.text.split('\n');
-    const heading = lines.findIndex((line) => line.startsWith(`## ${TODAY}`));
-    assert.equal(lines[heading + 1].trim(), '');
-    assert.equal(lines[heading + 2], receipt(FIRST_PULL, STAMP));
+    const crlf = changelog(fixture.today).replaceAll(fixture.newline, fixture.crlf);
+    const folded = FoldFragments(crlf, [fragment(FIRST)], FOLD_OPTIONS);
+    const lines = folded.text.split(fixture.newline);
+    const heading = FillText(fixture.heading, { day: fixture.today });
+    const afterHeading = lines.findIndex((line) => line.startsWith(heading)) + 1;
+    assert.equal(lines[afterHeading].trim(), '');
+    assert.equal(lines[afterHeading + 1], receipt(FIRST, fixture.stamp));
 });
 
-test('a fragment opens today\'s group when the newest group is older', () =>
+test(fixture.names.newGroup, () =>
 {
-    const folded = FoldFragments(changelog(OLDER_DAY), [fragment(FIRST_PULL)], {
-        stamp: STAMP,
-        today: TODAY,
+    const folded = FoldFragments(changelog(fixture.olderDay), [fragment(FIRST)], FOLD_OPTIONS);
+    const expected = FillText(fixture.foldedNewGroup, {
+        today: fixture.today,
+        older: fixture.olderDay,
+        first: receipt(FIRST, fixture.stamp),
+        old: OLD_RECEIPT,
     });
-    const expected = `${HEADER}## ${TODAY}\n\n${receipt(FIRST_PULL, STAMP)}\n\n`
-        + `## ${OLDER_DAY}\n\n${OLD_RECEIPT}\n`;
     assert.equal(folded.text, expected);
 });
 
-test('a stamp the author wrote is replaced by the box', () =>
+test(fixture.names.restamp, () =>
 {
-    assert.equal(StampLine(receipt(FIRST_PULL, '0.7.5.1'), STAMP), receipt(FIRST_PULL, STAMP));
-    assert.equal(StampLine(receipt(FIRST_PULL), STAMP), receipt(FIRST_PULL, STAMP));
+    const stamped = receipt(FIRST, fixture.stamp);
+    assert.equal(StampLine(receipt(FIRST, fixture.authorStamp), fixture.stamp), stamped);
+    assert.equal(StampLine(receipt(FIRST), fixture.stamp), stamped);
 });
 
-test('a malformed fragment folds nothing', () =>
+test(fixture.names.malformed, () =>
 {
-    const text = changelog(TODAY);
+    const text = changelog(fixture.today);
     const folded = FoldFragments(text, [
-        fragment(FIRST_PULL),
-        fragment(SECOND_PULL, 'Prose with no bullet and no link'),
-    ], { stamp: STAMP, today: TODAY });
+        fragment(FIRST),
+        fragment(SECOND, fixture.malformedText),
+    ], FOLD_OPTIONS);
     assert.equal(folded.text, text);
     assert.equal(folded.problems.length, 1);
-    const empty = FragmentReceipts(fragment(FIRST_PULL, ''));
-    assert.deepEqual(empty.problems, ['changelog.d/101.md is empty']);
+    const empty = FragmentReceipts(fragment(FIRST, ''));
+    assert.deepEqual(empty.problems, [FillText(fixture.emptyProblem, { pull: FIRST })]);
 });
 
-test('FoldInto writes CHANGELOG.md, deletes the fragments and keeps the README', () =>
+test(fixture.names.foldInto, () =>
 {
-    const dir = scratchRepo();
-    try
+    withRepo((dir) =>
     {
-        writeFileSync(join(dir, 'changelog.d', `${FIRST_PULL}.md`), `${receipt(FIRST_PULL)}\n`);
-        const result = FoldInto(dir, STAMP, TODAY);
-        assert.deepEqual(result.files, [`changelog.d/${FIRST_PULL}.md`]);
-        assert.equal(existsSync(join(dir, 'changelog.d', `${FIRST_PULL}.md`)), false);
-        assert.equal(existsSync(join(dir, 'changelog.d', 'README.md')), true);
-        const text = readFileSync(join(dir, 'CHANGELOG.md'), 'utf8');
-        assert.match(text, /\/pull\/101\), `0\.7\.5\.770`/);
-    }
-    finally
-    {
-        rmSync(dir, { recursive: true, force: true });
-    }
+        writeFileSync(fragmentPath(dir, FIRST), asLine(receipt(FIRST)));
+        const result = FoldInto(dir, fixture.stamp, fixture.today);
+        assert.deepEqual(result.files, [FillText(fixture.fragmentName, { pull: FIRST })]);
+        assert.equal(existsSync(fragmentPath(dir, FIRST)), false);
+        assert.equal(existsSync(join(dir, FILES.fragmentDir, FILES.readme)), true);
+        assert.ok(readChangelog(dir).includes(stampedLink(FIRST)));
+    });
 });
 
 // THE PROOF the scheme exists for: two pull requests each add a receipt, the first merges
 // and is stamped on dev, and the second still merges without a conflict.
-test('two pull requests with fragments merge one after the other without a conflict', () =>
+test(fixture.names.noConflict, () =>
 {
-    const dir = scratchRepo();
-    try
+    withRepo((dir) =>
     {
         const writeFragment = (pull) =>
         {
-            writeFileSync(join(dir, 'changelog.d', `${pull}.md`), `${receipt(pull)}\n`);
+            writeFileSync(fragmentPath(dir, pull), asLine(receipt(pull)));
         };
-        openPull(dir, FIRST_PULL, writeFragment);
-        openPull(dir, SECOND_PULL, writeFragment);
-        assert.equal(mergePull(dir, FIRST_PULL), 0);
+        openPull(dir, FIRST, writeFragment);
+        openPull(dir, SECOND, writeFragment);
+        assert.equal(mergePull(dir, FIRST), 0);
         stampDev(dir);
-        assert.equal(mergePull(dir, SECOND_PULL), 0, 'the second pull request conflicted');
+        assert.equal(mergePull(dir, SECOND), 0, MESSAGES.secondConflicted);
         stampDev(dir);
-        const text = readFileSync(join(dir, 'CHANGELOG.md'), 'utf8');
-        assert.match(text, /\/pull\/101\), `0\.7\.5\.770`/);
-        assert.match(text, /\/pull\/102\), `0\.7\.5\.770`/);
-        assert.equal(existsSync(join(dir, 'changelog.d', `${SECOND_PULL}.md`)), false);
-    }
-    finally
-    {
-        rmSync(dir, { recursive: true, force: true });
-    }
+        const text = readChangelog(dir);
+        assert.ok(text.includes(stampedLink(FIRST)));
+        assert.ok(text.includes(stampedLink(SECOND)));
+        assert.equal(existsSync(fragmentPath(dir, SECOND)), false);
+    });
 });
 
 // The control: the same two pull requests writing into CHANGELOG.md do conflict, so the
 // test above can tell a conflict from a clean merge.
-test('two pull requests writing into CHANGELOG.md conflict, which is why fragments exist', () =>
+test(fixture.names.control, () =>
 {
-    const dir = scratchRepo();
-    try
+    withRepo((dir) =>
     {
         const writeChangelog = (pull) =>
         {
-            const text = readFileSync(join(dir, 'CHANGELOG.md'), 'utf8');
-            const heading = `## ${OLDER_DAY}\n\n`;
-            const added = text.replace(heading, `${heading}${receipt(pull, STAMP)}\n`);
-            writeFileSync(join(dir, 'CHANGELOG.md'), added);
+            const heading = FillText(fixture.headingBlock, { day: fixture.olderDay });
+            const added = heading + asLine(receipt(pull, fixture.stamp));
+            writeFileSync(join(dir, FILES.changelog), readChangelog(dir).replace(heading, added));
         };
-        openPull(dir, FIRST_PULL, writeChangelog);
-        openPull(dir, SECOND_PULL, writeChangelog);
-        assert.equal(mergePull(dir, FIRST_PULL), 0);
-        assert.notEqual(mergePull(dir, SECOND_PULL), 0, 'the control merged cleanly');
-    }
-    finally
-    {
-        rmSync(dir, { recursive: true, force: true });
-    }
+        openPull(dir, FIRST, writeChangelog);
+        openPull(dir, SECOND, writeChangelog);
+        assert.equal(mergePull(dir, FIRST), 0);
+        assert.notEqual(mergePull(dir, SECOND), 0, MESSAGES.controlMerged);
+    });
 });

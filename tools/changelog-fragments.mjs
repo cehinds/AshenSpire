@@ -5,9 +5,11 @@
 // edits CHANGELOG.md. Two open pull requests then touch no common line, so a merge into
 // dev cannot make the other conflict. After the merge, build-stamp folds every fragment
 // into CHANGELOG.md, stamps it with the box, and deletes the fragment (build-stamp.mjs).
+// Paths, shapes and words live in tools/changelog-fragments.json.
 //
 // Usage
 //   node tools/changelog-fragments.mjs --check   every fragment is one-line receipt bullets
+//                                                the changelog parser accepts
 //   node tools/changelog-fragments.mjs --fold    write the fragments into CHANGELOG.md and
 //                                                delete them (build-stamp does this itself)
 //
@@ -32,31 +34,44 @@ import {
     resolve as pathResolve,
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import CONFIG from './changelog-fragments.json' with { type: 'json' };
 
-export const FRAGMENT_DIR = 'changelog.d';
+export const FragmentConfig = CONFIG;
 
-const FRAGMENT_EXTENSION = '.md';
-const FRAGMENT_README = 'README.md';
-const BULLET_PREFIX = '- ';
+const FILES = CONFIG.files;
+const FORMAT = CONFIG.format;
+const FLAGS = CONFIG.flags;
+const EXIT = CONFIG.exit;
+const TEXT = CONFIG.text;
 const RECEIPT_LINK = /\/pull\/(\d+)\)/;
 const LINK_AND_STAMP = /(\/pull\/\d+\))(?:,\s*`[^`\n]*`)?/;
 const GROUP_HEADING = /^## (?:\d{4}-\d{2}-\d{2}\b|\d+\.\d+\.\d+ — \d{4}-\d{2}-\d{2}$)/;
 const HEADING_DATE = /(\d{4}-\d{2}-\d{2})/;
-const ISO_DATE_LENGTH = 10;
-const EXIT_GREEN = 0;
-const EXIT_FINDING = 1;
-const EXIT_HARNESS = 2;
-const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CHANGELOG_FILE = 'CHANGELOG.md';
-const BOX_FILE = 'buildordinal.json';
-const PARSER = join(DEFAULT_ROOT, 'tools', 'about-changelog.mjs');
-const PARSER_TAIL_LINES = 4;
-const GENERATED_DIR = join('src', 'content');
-const SCRATCH_PREFIX = 'changelog-fragments-';
+const PLACEHOLDER = /\{(\w+)\}/g;
+const ERROR_LINE = /^\w*Error:/;
+const TOOLS_DIR = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ROOT = join(TOOLS_DIR, FILES.repoFromTools);
+const PARSER = join(DEFAULT_ROOT, ...FILES.parser);
+
+// A config text with each {name} replaced by values[name]; unknown names stay as written.
+export function FillText(template, values)
+{
+    return template.replace(PLACEHOLDER, (placeholder, key) =>
+    {
+        return key in values
+            ? String(values[key])
+            : placeholder;
+    });
+}
+
+function say(template, values = {})
+{
+    console.log(FillText(template, values));
+}
 
 function rootFromArgs(argv)
 {
-    const at = argv.indexOf('--root');
+    const at = argv.indexOf(FLAGS.root);
     const given = at >= 0
         ? argv[at + 1]
         : null;
@@ -67,13 +82,18 @@ function rootFromArgs(argv)
 
 function isFragmentName(name)
 {
-    return name.endsWith(FRAGMENT_EXTENSION) && name !== FRAGMENT_README;
+    return name.endsWith(FILES.fragmentExtension) && name !== FILES.fragmentReadme;
+}
+
+function readText(path)
+{
+    return readFileSync(path, FILES.encoding);
 }
 
 // Every fragment under root, sorted by file name: [{ name, path, text }].
 export function ListFragments(root)
 {
-    const dir = join(root, FRAGMENT_DIR);
+    const dir = join(root, FILES.fragmentDir);
     if (!existsSync(dir))
     {
         return [];
@@ -81,13 +101,13 @@ export function ListFragments(root)
     return readdirSync(dir)
         .filter(isFragmentName)
         .sort()
-        .map((name) =>
+        .map((file) =>
         {
-            const path = join(dir, name);
+            const path = join(dir, file);
             return {
-                name: `${FRAGMENT_DIR}/${name}`,
+                name: FillText(FORMAT.fragmentName, { dir: FILES.fragmentDir, file }),
                 path,
-                text: readFileSync(path, 'utf8'),
+                text: readText(path),
             };
         });
 }
@@ -97,7 +117,7 @@ export function ListFragments(root)
 export function FragmentReceipts(fragment)
 {
     const lines = fragment.text
-        .split('\n')
+        .split(FORMAT.newline)
         .map((line) => line.trimEnd())
         .filter((line) => line !== '');
     const problems = [];
@@ -105,17 +125,16 @@ export function FragmentReceipts(fragment)
     for (const line of lines)
     {
         const link = RECEIPT_LINK.exec(line);
-        if (!line.startsWith(BULLET_PREFIX) || !link)
+        if (!line.startsWith(FORMAT.bulletPrefix) || !link)
         {
-            const reason = 'is not a receipt bullet linking its pull request';
-            problems.push(`${fragment.name}: \`${line}\` ${reason}`);
+            problems.push(FillText(TEXT.notBullet, { name: fragment.name, line }));
             continue;
         }
         pulls.push(link[1]);
     }
     if (!lines.length)
     {
-        problems.push(`${fragment.name} is empty`);
+        problems.push(FillText(TEXT.empty, { name: fragment.name }));
     }
     return {
         lines,
@@ -129,13 +148,16 @@ export function FragmentCorpus(root)
 {
     return ListFragments(root)
         .map((fragment) => fragment.text)
-        .join('\n');
+        .join(FORMAT.newline);
 }
 
 // The receipt with its stamp set to `stamp`, whether it carried one or not.
 export function StampLine(line, stamp)
 {
-    return line.replace(LINK_AND_STAMP, (_, link) => `${link}, \`${stamp}\``);
+    return line.replace(LINK_AND_STAMP, (match, link) =>
+    {
+        return FillText(FORMAT.stampedLink, { link, stamp });
+    });
 }
 
 function pullOf(line)
@@ -163,17 +185,19 @@ function insertAtTop(lines, receipts, today)
     const newest = newestGroupIndex(lines);
     if (newest < 0)
     {
-        throw new Error('CHANGELOG.md has no date group to fold receipts into');
+        throw new Error(TEXT.noGroup);
     }
     if (headingDate(lines[newest]) >= today)
     {
-        const first = lines[newest + 1].trim() === ''
-            ? newest + 2
-            : newest + 1;
+        const afterHeading = newest + 1;
+        const first = lines[afterHeading].trim() === ''
+            ? afterHeading + 1
+            : afterHeading;
         lines.splice(first, 0, ...receipts);
         return lines;
     }
-    lines.splice(newest, 0, `## ${today}`, '', ...receipts, '');
+    const heading = FillText(FORMAT.heading, { today });
+    lines.splice(newest, 0, heading, '', ...receipts, '');
     return lines;
 }
 
@@ -199,9 +223,9 @@ export function FoldFragments(changelogText, fragments, { stamp, today })
         .flatMap((receipt) => receipt.lines)
         .map((line) => StampLine(line, stamp))
         .sort((left, right) => pullOf(right) - pullOf(left));
-    const lines = insertAtTop(changelogText.split('\n'), receipts, today);
+    const lines = insertAtTop(changelogText.split(FORMAT.newline), receipts, today);
     return {
-        text: lines.join('\n'),
+        text: lines.join(FORMAT.newline),
         pulls,
         problems,
     };
@@ -209,17 +233,16 @@ export function FoldFragments(changelogText, fragments, { stamp, today })
 
 export function UtcToday(now = new Date())
 {
-    return now.toISOString().slice(0, ISO_DATE_LENGTH);
+    return now.toISOString().slice(0, FORMAT.isoDateLength);
 }
 
 // Folds every fragment under root into its CHANGELOG.md and deletes the fragments.
 // Returns { pulls, problems, files }; on a problem nothing is written or deleted.
 export function FoldInto(root, stamp, today = UtcToday())
 {
-    const changelogPath = join(root, 'CHANGELOG.md');
+    const changelogPath = join(root, FILES.changelog);
     const fragments = ListFragments(root);
-    const text = readFileSync(changelogPath, 'utf8');
-    const folded = FoldFragments(text, fragments, { stamp, today });
+    const folded = FoldFragments(readText(changelogPath), fragments, { stamp, today });
     if (folded.problems.length || !fragments.length)
     {
         return {
@@ -237,29 +260,39 @@ export function FoldInto(root, stamp, today = UtcToday())
     };
 }
 
-// THE REAL PARSER JUDGES THE FOLD. A fragment can be a bullet with a link and still be a
-// receipt about-changelog refuses (a summary that is not bold), which would stop build-stamp
-// after the merge. The fold is written to a scratch tree and about-changelog --write, the
-// parse build-stamp runs, projects it there. Returns null when the parser accepts it, else the reason.
-export function ParserVerdict(root, stamp = readStamp(root), today = UtcToday())
+// The stamp buildordinal.json under root names.
+export function BoxStamp(root)
 {
-    const fragments = ListFragments(root);
-    if (!fragments.length)
+    return FillText(FORMAT.stamp, JSON.parse(readText(join(root, FILES.box))));
+}
+
+function runParser(scratch)
+{
+    const result = spawnSync(process.execPath, [
+        PARSER,
+        FLAGS.root,
+        scratch,
+        FLAGS.write,
+    ], { encoding: FILES.encoding });
+    if (result.status === EXIT.green)
     {
         return null;
     }
-    const text = readFileSync(join(root, CHANGELOG_FILE), 'utf8');
-    const folded = FoldFragments(text, fragments, { stamp, today });
-    if (folded.problems.length)
-    {
-        return folded.problems.join('; ');
-    }
-    const scratch = mkdtempSync(join(tmpdir(), SCRATCH_PREFIX));
+    const output = (result.stdout + result.stderr).trim().split(FORMAT.newline);
+    const errorLine = output.find((line) => ERROR_LINE.test(line));
+    return errorLine
+        ? errorLine.trim()
+        : output.slice(-FORMAT.parserTailLines).join(FORMAT.parserTailJoiner);
+}
+
+function parseFold(root, foldedText)
+{
+    const scratch = mkdtempSync(join(tmpdir(), FILES.scratchPrefix));
     try
     {
-        writeFileSync(join(scratch, CHANGELOG_FILE), folded.text);
-        mkdirSync(join(scratch, GENERATED_DIR), { recursive: true });
-        copyFileSync(join(root, BOX_FILE), join(scratch, BOX_FILE));
+        writeFileSync(join(scratch, FILES.changelog), foldedText);
+        mkdirSync(join(scratch, ...FILES.generatedDir), { recursive: true });
+        copyFileSync(join(root, FILES.box), join(scratch, FILES.box));
         return runParser(scratch);
     }
     finally
@@ -268,65 +301,59 @@ export function ParserVerdict(root, stamp = readStamp(root), today = UtcToday())
     }
 }
 
-function runParser(scratch)
+// THE REAL PARSER JUDGES THE FOLD. A bullet with a link can still be a receipt
+// about-changelog refuses (a summary that is not bold), which would stop build-stamp after
+// the merge. about-changelog --write, the parse build-stamp runs, reads the fold in a scratch
+// tree. Returns null when it accepts the fold, else the reason.
+export function ParserVerdict(root, stamp = BoxStamp(root), today = UtcToday())
 {
-    const result = spawnSync(process.execPath, [
-        PARSER,
-        '--root',
-        scratch,
-        '--write',
-    ], { encoding: 'utf8' });
-    if (result.status === 0)
+    const fragments = ListFragments(root);
+    if (!fragments.length)
     {
         return null;
     }
-    const output = `${result.stdout}${result.stderr}`.trim().split('\n');
-    const errorLine = output.find((line) => /^\w*Error:/.test(line));
-    return errorLine
-        ? errorLine.trim()
-        : output.slice(-PARSER_TAIL_LINES).join(' | ');
-}
-
-function readStamp(root)
-{
-    const box = JSON.parse(readFileSync(join(root, 'buildordinal.json'), 'utf8'));
-    return `${box.release}.${box.ordinal}`;
+    const text = readText(join(root, FILES.changelog));
+    const folded = FoldFragments(text, fragments, { stamp, today });
+    if (folded.problems.length)
+    {
+        return folded.problems.join(FORMAT.problemJoiner);
+    }
+    return parseFold(root, folded.text);
 }
 
 function checkMode(root)
 {
     const fragments = ListFragments(root);
     const problems = fragments.flatMap((fragment) => FragmentReceipts(fragment).problems);
-    problems.forEach((problem) => console.log(`  FAIL  ${problem}`));
+    problems.forEach((problem) => say(TEXT.fail, { problem }));
     if (problems.length)
     {
-        console.log(`changelog-fragments: FAIL — ${problems.length} malformed fragment line(s)`);
-        return EXIT_FINDING;
+        say(TEXT.malformed, { count: problems.length });
+        return EXIT.finding;
     }
-    const refused = ParserVerdict(root);
-    if (refused !== null)
+    const reason = ParserVerdict(root);
+    if (reason !== null)
     {
-        console.log(`  FAIL  about-changelog refuses the folded receipts: ${refused}`);
-        console.log('changelog-fragments: FAIL — a fragment would stop build-stamp after merge');
-        return EXIT_FINDING;
+        say(TEXT.refused, { reason });
+        say(TEXT.refusedVerdict);
+        return EXIT.finding;
     }
-    console.log(`changelog-fragments: OK — ${fragments.length} fragment(s) well formed`);
-    return EXIT_GREEN;
+    say(TEXT.ok, { count: fragments.length });
+    return EXIT.green;
 }
 
 function foldMode(root)
 {
-    const result = FoldInto(root, readStamp(root));
-    result.problems.forEach((problem) => console.log(`  FAIL  ${problem}`));
+    const result = FoldInto(root, BoxStamp(root));
+    result.problems.forEach((problem) => say(TEXT.fail, { problem }));
     if (result.problems.length)
     {
-        console.log('changelog-fragments --fold: FAIL — nothing folded');
-        return EXIT_FINDING;
+        say(TEXT.foldNothing);
+        return EXIT.finding;
     }
-    result.files.forEach((file) => console.log(`  FOLDED  ${file}`));
-    const count = result.files.length;
-    console.log(`changelog-fragments --fold: ${count} fragment(s) folded into CHANGELOG.md`);
-    return EXIT_GREEN;
+    result.files.forEach((file) => say(TEXT.folded, { file }));
+    say(TEXT.foldDone, { count: result.files.length });
+    return EXIT.green;
 }
 
 function main(argv)
@@ -334,26 +361,26 @@ function main(argv)
     const root = rootFromArgs(argv);
     try
     {
-        if (argv.includes('--fold'))
+        if (argv.includes(FLAGS.fold))
         {
             return foldMode(root);
         }
-        if (argv.includes('--check'))
+        if (argv.includes(FLAGS.check))
         {
             return checkMode(root);
         }
     }
     catch (error)
     {
-        console.error(`changelog-fragments: HARNESS COULD NOT RUN — ${error.message}`);
-        return EXIT_HARNESS;
+        console.error(FillText(TEXT.harness, { error: error.message }));
+        return EXIT.harness;
     }
-    console.error('usage: node tools/changelog-fragments.mjs --check | --fold [--root <dir>]');
-    return EXIT_HARNESS;
+    console.error(TEXT.usage);
+    return EXIT.harness;
 }
 
 const invoked = process.argv[1] && fileURLToPath(import.meta.url) === pathResolve(process.argv[1]);
 if (invoked)
 {
-    process.exit(main(process.argv.slice(2)));
+    process.exit(main(process.argv.slice(FLAGS.firstArgument)));
 }

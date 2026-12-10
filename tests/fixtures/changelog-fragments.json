@@ -1,0 +1,107 @@
+{
+  "$note": "Fixture for tests/changelog-fragments.test.mjs: receipt fragments fold into CHANGELOG.md, and two pull requests that each add one merge without a conflict. {name} is filled by the test.",
+  "names": {
+    "foldToday": "a fragment folds to the top of today's group with the box stamp",
+    "crlf": "a fragment lands below the heading's blank line in a CRLF checkout",
+    "newGroup": "a fragment opens today's group when the newest group is older",
+    "restamp": "a stamp the author wrote is replaced by the box",
+    "malformed": "a malformed fragment folds nothing",
+    "foldInto": "FoldInto writes CHANGELOG.md, deletes the fragments and keeps the README",
+    "noConflict": "two pull requests with fragments merge one after the other without a conflict",
+    "control": "two pull requests writing into CHANGELOG.md conflict, which is why fragments exist"
+  },
+  "stamp": "0.7.5.770",
+  "authorStamp": "0.7.5.1",
+  "today": "2026-12-10",
+  "olderDay": "2026-12-09",
+  "firstPull": "101",
+  "secondPull": "102",
+  "url": "https://github.com/cehinds/AshenSpire/pull/",
+  "receipt": "- **Change {pull}** ([#{pull}]({url}{pull}){stamp}). Prose.",
+  "stampSuffix": ", `{stamp}`",
+  "oldReceipt": "- **Old** ([#10]({url}10), `0.7.5.700`). Prose.",
+  "changelog": "# Changelog\n\nIntro.\n\n## {day}\n\n{old}\n",
+  "foldedToday": "# Changelog\n\nIntro.\n\n## {today}\n\n{second}\n{first}\n{old}\n",
+  "foldedNewGroup": "# Changelog\n\nIntro.\n\n## {today}\n\n{first}\n\n## {older}\n\n{old}\n",
+  "heading": "## {day}",
+  "headingBlock": "## {day}\n\n",
+  "line": "{text}\n",
+  "newline": "\n",
+  "crlf": "\r\n",
+  "malformedText": "Prose with no bullet and no link",
+  "emptyProblem": "changelog.d/{pull}.md is empty",
+  "stampedLink": "/pull/{pull}), `{stamp}`",
+  "fragmentName": "changelog.d/{pull}.md",
+  "fragmentFile": "{pull}.md",
+  "files": {
+    "fragmentDir": "changelog.d",
+    "changelog": "CHANGELOG.md",
+    "readme": "README.md",
+    "readmeText": "# Receipt fragments\n",
+    "scratchPrefix": "changelog-fragments-",
+    "encoding": "utf8"
+  },
+  "git": {
+    "program": "git",
+    "setup": [
+      [
+        "init",
+        "-q",
+        "-b",
+        "dev"
+      ],
+      [
+        "config",
+        "user.email",
+        "fixture@example.invalid"
+      ],
+      [
+        "config",
+        "user.name",
+        "Fixture"
+      ],
+      [
+        "config",
+        "core.autocrlf",
+        "false"
+      ]
+    ],
+    "add": [
+      "add",
+      "-A"
+    ],
+    "commit": [
+      "commit",
+      "-q",
+      "-m",
+      "{message}"
+    ],
+    "branchOff": [
+      "checkout",
+      "-q",
+      "-b",
+      "feature/{pull}",
+      "dev"
+    ],
+    "backToDev": [
+      "checkout",
+      "-q",
+      "dev"
+    ],
+    "merge": [
+      "merge",
+      "--no-ff",
+      "-q",
+      "-m",
+      "Merge pull request #{pull} from feature/{pull}",
+      "feature/{pull}"
+    ]
+  },
+  "messages": {
+    "base": "base",
+    "receipt": "receipt for #{pull}",
+    "stamp": "build: stamp {stamp} [build-stamp]",
+    "secondConflicted": "the second pull request conflicted",
+    "controlMerged": "the control merged cleanly"
+  }
+}

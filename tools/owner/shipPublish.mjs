@@ -81,7 +81,11 @@ function pullNotOpened(branch, error)
 
 function fragmentPath(pullNumber)
 {
-    return `${CHANGELOG.fragmentDir}/${pullNumber}${CHANGELOG.fragmentExtension}`;
+    return FormatText(CHANGELOG.fragmentPath, {
+        dir: CHANGELOG.fragmentDir,
+        pull: pullNumber,
+        extension: CHANGELOG.fragmentExtension,
+    });
 }
 
 function addReceiptFragment(worktree, receipt)
@@ -92,7 +96,7 @@ function addReceiptFragment(worktree, receipt)
     });
     const path = fragmentPath(receipt.pullNumber);
     mkdirSync(join(worktree, CHANGELOG.fragmentDir), { recursive: true });
-    writeFileSync(join(worktree, path), `${line}\n`);
+    writeFileSync(join(worktree, path), line + CHANGELOG.newline);
     return path;
 }
 

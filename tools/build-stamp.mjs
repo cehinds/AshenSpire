@@ -71,7 +71,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import { landedPull, rangeSubjects } from './receipts.mjs';
-import { FoldInto } from './changelog-fragments.mjs';
+import {
+    FillText,
+    FoldInto,
+    FragmentConfig,
+} from './changelog-fragments.mjs';
 import { compareVersions, versionTuple } from './buildversion.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -523,21 +527,24 @@ function prsFromArgs(argv) {
 // THE FRAGMENTS FIRST. Each landed pull request's changelog.d/ receipt is written into
 // CHANGELOG.md with the committed box and deleted; converge then re-points it like any
 // landed receipt. Returns the folded pull requests, or null when a fragment is malformed.
+const STAMP_TEXT = FragmentConfig.buildStamp;
+const STAMP_EXIT = FragmentConfig.exit;
+
 function foldFragments()
 {
     const box = readBox();
     if (!box)
     {
-        throw new Error('buildordinal.json is missing or has no release and integer ordinal');
+        throw new Error(STAMP_TEXT.noBox);
     }
     const result = FoldInto(ROOT, fmtBox(box));
-    result.problems.forEach((problem) => console.error(`  FAIL  ${problem}`));
+    result.problems.forEach((problem) => console.error(FillText(STAMP_TEXT.fail, { problem })));
     if (result.problems.length)
     {
-        console.error('build-stamp --stamp: FAILED — a malformed receipt fragment; nothing folded');
+        console.error(STAMP_TEXT.malformed);
         return null;
     }
-    result.files.forEach((file) => console.log(`  folded ${file} into CHANGELOG.md`));
+    result.files.forEach((file) => console.log(FillText(STAMP_TEXT.folded, { file })));
     return result.pulls;
 }
 
@@ -557,12 +564,12 @@ function stampMode(argv) {
   }
   catch (error)
   {
-    console.error(`build-stamp --stamp: HARNESS COULD NOT RUN — ${error.message}`);
-    return 2;
+    console.error(FillText(STAMP_TEXT.harness, { error: error.message }));
+    return STAMP_EXIT.harness;
   }
   if (folded === null)
   {
-    return 1;
+    return STAMP_EXIT.finding;
   }
   prs = [...new Set([...prs, ...folded])];
   console.log(`build-stamp --stamp — landed pull requests ${prs.length ? prs.map((n) => `#${n}`).join(' ') : 'none'} (${bound})`);
