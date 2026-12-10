@@ -7,6 +7,7 @@
         "setCopies": "a set step writes the model by path copy and never mutates the input",
         "checksInput": "dev and test check the given state; release and main skip the check",
         "checksOutput": "dev and test check the returned state; release and main skip the check",
+        "queryDetached": "a v2 query result shares no object with the given state",
         "refusesUnknown": "an unknown runtime.state value or environment is refused at createRuntime",
         "legacyDefault": "with no stateVersion the runtime keeps the v1 path"
     },
@@ -61,6 +62,9 @@
                 },
                 "ghost": {
                     "value": "$entity.ghost.combat.hp"
+                },
+                "combat": {
+                    "value": "$entity.player.combat"
                 }
             }
         },
@@ -113,6 +117,7 @@
         "ghost": "probe.ghost",
         "remember": "probe.remember",
         "count": "probe.count",
+        "combat": "probe.combat",
         "armour": "probe.armour"
     },
     "holderParams": {

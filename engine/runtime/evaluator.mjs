@@ -360,7 +360,9 @@ export function createRuntime(options = {}) {
       if (!def) throw new Error(`Unknown query '${full}'`);
       const selected = activeBindings?.filter(b => b.mechanicId === slug && (params.bindingId ? b.id === params.bindingId : (params.ownerId === undefined || b.ownerId === params.ownerId) && (params.sourceInstanceId === undefined || b.sourceInstanceId === params.sourceInstanceId)));
       if (selected && selected.length !== 1) throw new Error(`query ${full} requires one active owner/source binding; found ${selected.length}`);
-      return value(rt, { slug, binding: selected?.[0], vars: structuredClone(params) }, def.value);
+      const result = value(rt, { slug, binding: selected?.[0], vars: structuredClone(params) }, def.value);
+      // v2 starts from shallow copies, so a query result must not share objects with the caller's state.
+      return stateShape ? stateShape.DetachValue(result) : result;
     },
   };
 }

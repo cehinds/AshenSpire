@@ -43,7 +43,9 @@ The contract is `engine/contracts/runtime-state.schema.json`; `engine/runtime/st
 
 **Checking.** With `v2`, every `command`, `emit` and `query` checks the state it is given, and `command` and `emit` check the
 state they return, against the schema. The host passes its switch environment: `createRuntime({ environment })`.
-`local`, `dev`, `test`, or no environment, check; `release` and `main` skip the check. Any other environment is an error.
+`local`, `dev`, `test`, or no environment (`null` or absent), check; `release` and `main` skip the check. Any other environment is
+an error. A skipped check trusts the host: a state the check would refuse (v1 fields such as `piles` or entity `statuses`
+in a v2 state) is unsupported, and ops may then write into the caller's objects.
 A failed check is an error `Runtime state v2 is invalid: <path>: <reason>`.
 
 **Paths.** `engine/runtime/statePaths.js` reads (`ReadPath`) and writes (`WritePath`) a dotted path such as
@@ -52,7 +54,8 @@ same object, and an array on the path stays an array.
 
 **Hash.** `engine/runtime/stateHash.js` `HashState(state)` is the hex digest of the state's canonical JSON (sorted keys, no
 whitespace, `$comment` keys dropped), with the encoding and algorithm named by `engine/contracts/game-profile.json`
-(`ashen.canonical-json@1`, `sha256`). Replays and the parity suite compare states by this hash. Key order never changes it.
+(`ashen.canonical-json@1`, `sha256`). Replays and the parity suite compare states by this hash. Key order never changes it. Only JSON data hashes: `undefined`,
+`NaN`, `Infinity` and the keys `__proto__`, `constructor` and `prototype` are refused.
 
 Portable ops (section 8) and formulas (section 7) still read the v1 fields. MG-F1.2 maps v1 fields to module components;
 until then a v2 state runs mechanics that use values, conditions on tags, `set`, `emit` and `call`.
@@ -94,7 +97,8 @@ A mechanic's slug is its `id`. Public names are `slug.name`. A slug may contain 
   No such handler: error `Unknown command`.
 - `emit(state, "slug.event", payload)` raises the event (see 6).
 - `query(state, "slug.query", params)` evaluates `interface.queries.<query>.value` as a value (section 4)
-  with `params` as the variables. It does not change state. No query: error `Unknown query`.
+  with `params` as the variables. It does not change state. No query: error `Unknown query`. The result never shares
+  objects with the given state.
 
 Each of `command` and `emit` returns `{ state, events }`. `events` is the ordered list of
 `{ name, payload }` raised during the call.

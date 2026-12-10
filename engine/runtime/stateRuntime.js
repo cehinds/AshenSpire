@@ -232,6 +232,7 @@ function createV2(options)
             return check(startState(state, componentDefaults));
         },
         FinishState: check,
+        DetachValue: structuredClone,
         ReadsPath: readsPath,
         ReadPath: readPathHandler(options.stateAliases ?? {}),
         SetModel: setModel,

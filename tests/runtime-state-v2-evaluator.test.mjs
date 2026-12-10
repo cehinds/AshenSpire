@@ -169,6 +169,23 @@ test(NAME.checksOutput, () =>
     });
 });
 
+test(NAME.queryDetached, () =>
+{
+    const combat = runtime().query(
+        cases.state,
+        QUERY.combat,
+    );
+
+    assert.deepEqual(
+        combat,
+        cases.state.entities.player.components.combat,
+    );
+    assert.notEqual(
+        combat,
+        cases.state.entities.player.components.combat,
+    );
+});
+
 test(NAME.refusesUnknown, () =>
 {
     assert.throws(
