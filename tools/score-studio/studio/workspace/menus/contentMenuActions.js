@@ -3,7 +3,10 @@
 import config from './contentMenuActions.json' with { type: 'json' };
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { ShowGameRulesSection } from '../../gameRulesHost.js';
+import {
+    NewFromSection,
+    ShowGameRulesSection,
+} from '../../gameRulesHost.js';
 import { RevealDeployPaneWindow } from '../deploy/deployReveal.js';
 import { DeployPaneState, RedrawDeployNow } from '../deploy/deployState.js';
 import { NewActions } from '../gallery/galleryActions.js';
@@ -104,6 +107,10 @@ export const ContentMenuActions = Object.freeze({
     newLoadout: (entry) => ({
         label: StudioText(entry.labelKey),
         run: createLoadoutAndReveal,
+    }),
+    newFromSection: (entry) => ({
+        label: StudioText(entry.labelKey),
+        run: () => NewFromSection(entry.arg),
     }),
     openPane: (entry) => ({
         label: StudioText(entry.labelKey),
