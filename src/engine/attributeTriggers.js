@@ -112,7 +112,7 @@ function cardIsSpell(card, event)
     });
 }
 
-function matchesCondition(
+function matchesLeaf(
     condition,
     ctx,
     owner,
@@ -191,6 +191,48 @@ function matchesCondition(
         return NO;
     }
     return YES;
+}
+
+// An `if` node is a flat leaf object, or all / any / not around nodes; keys beside a nesting
+// word are a leaf too, and every part must hold.
+function matchesCondition(
+    condition,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
+{
+    if (!condition || typeof condition !== OBJECT_TYPE)
+    {
+        return YES;
+    }
+    const {
+        [COMBINATORS.all]: allParts,
+        [COMBINATORS.any]: anyParts,
+        [COMBINATORS.not]: notPart,
+        ...leaf
+    } = condition;
+    const holds = part => matchesCondition(part, ctx, owner, attrValue, event, card);
+    const checks = [];
+    if (Array.isArray(allParts))
+    {
+        checks.push(allParts.every(holds));
+    }
+    if (Array.isArray(anyParts))
+    {
+        checks.push(anyParts.some(holds));
+    }
+    if (notPart !== undefined)
+    {
+        checks.push(!holds(notPart));
+    }
+    if (Object.keys(leaf).length > ZERO)
+    {
+        checks.push(matchesLeaf(leaf, ctx, owner, attrValue, event, card));
+    }
+    return checks.every(Boolean);
 }
 
 function readTriggerGate(ctx, gateKey)

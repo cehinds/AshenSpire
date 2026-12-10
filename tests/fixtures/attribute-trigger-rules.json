@@ -31,6 +31,13 @@
       "id": "slash",
       "type": "attack",
       "tags": []
+    },
+    "frostSpell": {
+      "id": "frostSpell",
+      "type": "spell",
+      "tags": [
+        "frost"
+      ]
     }
   },
   "scenarios": [
@@ -357,6 +364,265 @@
           "event": {
             "type": "cardPlayed"
           },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "nested all and any combine as AND of an OR",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "any": [
+                {
+                  "minAttribute": 6
+                },
+                {
+                  "cardTag": "fire"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "attributes": {
+            "might": 6
+          },
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "attributes": {
+            "might": 6
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "not flips a leaf",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "not": {
+            "cardType": "spell"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "not around an any-of is a none-of",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "not": {
+            "any": [
+              {
+                "cardTag": "fire"
+              },
+              {
+                "cardTag": "frost"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an any-of mixes different leaf keys",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": [
+            {
+              "minAttribute": 6
+            },
+            {
+              "maxHpPct": 50
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "hp": 40,
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "attributes": {
+            "might": 6
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an empty all holds and an empty any does not",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "all": []
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "an empty any never holds",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "any": []
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "group": "if",
+      "name": "leaf keys beside a nesting word must hold too",
+      "rule": {
+        "id": "r1",
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell",
+          "not": {
+            "cardTag": "fire"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "fireSpell",
+          "effects": []
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "frostSpell",
+          "effects": [
+            "draw"
+          ]
+        },
+        {
+          "event": {
+            "type": "cardPlayed"
+          },
+          "card": "slash",
           "effects": []
         }
       ]
