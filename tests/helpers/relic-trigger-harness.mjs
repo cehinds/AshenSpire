@@ -31,14 +31,23 @@ function relicFires(combat, fixture)
         .length;
 }
 
+// The first card of the type in the fight's own deck, so no test names a card that Studio edits.
+function cardIdOfType(combat, fixture, type)
+{
+    const deck = fixture.deckPiles.flatMap((pile) => combat.piles[pile]);
+    const match = deck.find((entry) => combat.registries.cards.get(entry.cardId).type === type);
+    return match.cardId;
+}
+
 function playOne(combat, fixture, cardKey)
 {
     const card = fixture.cards[cardKey];
+    const cardId = cardIdOfType(combat, fixture, card.type);
     const hand = combat.piles.hand[0];
     const targetId = card.targetsEnemy
         ? combat.enemies[0].id
         : null;
-    hand.cardId = card.id;
+    hand.cardId = cardId;
     hand.upgraded = false;
     combat.player.energy = fixture.playResources;
     combat.player.mana = fixture.playResources;

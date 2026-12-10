@@ -1,5 +1,5 @@
 {
-  "$note": "Scenarios for relic triggers gated on card-play ordinals (src/engine/conditionHandlers.js). Each scenario mounts one relic rule in a live fight, plays cards in order, and lists how many times the relic fired after each play.",
+  "$note": "Scenarios for relic triggers gated on card-play ordinals (src/engine/conditionHandlers.js). Each scenario mounts one relic rule in a live fight, plays the first deck card of each named type in order, and lists how many times the relic fired after each play.",
   "relic": {
     "sourceKey": "relic:ordinalProbe",
     "kind": "relic",
@@ -16,14 +16,18 @@
   "firedEvent": "relicTriggered",
   "playerKey": "player",
   "playAction": "playCard",
+  "deckPiles": [
+    "hand",
+    "draw"
+  ],
   "playResources": 99,
   "cards": {
     "attack": {
-      "id": "core.astralBolt",
+      "type": "attack",
       "targetsEnemy": true
     },
     "skill": {
-      "id": "core.arcaneSiphon",
+      "type": "skill",
       "targetsEnemy": false
     }
   },
