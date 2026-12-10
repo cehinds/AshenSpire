@@ -203,7 +203,8 @@
       "maxPx": 400,
       "hideable": true,
       "fit": true,
-      "fitVar": "--names-fit"
+      "fitVar": "--names-fit",
+      "fitMinVar": "--names-min"
     }
   ],
   "fluidCases": [
@@ -213,7 +214,7 @@
         "widths": {},
         "hidden": []
       },
-      "expected": "minmax(40px, 80px) minmax(100px, 300fr) minmax(60px, var(--names-fit, 120px))"
+      "expected": "minmax(40px, 80px) minmax(100px, 300fr) minmax(var(--names-min, 60px), var(--names-fit, 120px))"
     },
     {
       "name": "a stored width sets a fluid column's share",
@@ -223,7 +224,7 @@
         },
         "hidden": []
       },
-      "expected": "minmax(40px, 80px) minmax(100px, 120fr) minmax(60px, var(--names-fit, 120px))"
+      "expected": "minmax(40px, 80px) minmax(100px, 120fr) minmax(var(--names-min, 60px), var(--names-fit, 120px))"
     },
     {
       "name": "with the fluid column hidden the spacer returns",
@@ -233,10 +234,10 @@
           "terms"
         ]
       },
-      "expected": "minmax(40px, 80px) minmax(60px, var(--names-fit, 120px)) minmax(0, 1fr)"
+      "expected": "minmax(40px, 80px) minmax(var(--names-min, 60px), var(--names-fit, 120px)) minmax(0, 1fr)"
     },
     {
-      "name": "a fit column ignores a stored width",
+      "name": "a stored width caps a fit column",
       "prefs": {
         "widths": {
           "names": 90
@@ -245,7 +246,7 @@
           "terms"
         ]
       },
-      "expected": "minmax(40px, 80px) minmax(60px, var(--names-fit, 120px)) minmax(0, 1fr)"
+      "expected": "minmax(40px, 80px) minmax(var(--names-min, 60px), 90px) minmax(0, 1fr)"
     }
   ]
 }

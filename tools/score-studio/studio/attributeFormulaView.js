@@ -834,22 +834,31 @@ function equalizeTermChips(host)
     });
 }
 
-// The Terms column is as wide as the longest row of chips, so no row wraps and none has a gutter.
+function rowWidth(parts, gap)
+{
+    const widths = parts.map(part => part.getBoundingClientRect().width);
+    return widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, parts.length - 1);
+}
+
+// The Terms column fits its longest row, and drags down to one chip and "+", where chips stack.
 function fitTermsColumn(host)
 {
     const column = VIEW.columns.find(entry => entry.fitVar);
-    const needed = [...host.querySelectorAll(SELECTORS.terms)].map(cell =>
+    const cells = [...host.querySelectorAll(SELECTORS.terms)];
+    const gapOf = cell => parseFloat(getComputedStyle(cell).columnGap) || 0;
+    const widest = Math.ceil(Math.max(0, ...cells.map(cell => rowWidth(
+        [...cell.querySelectorAll(SELECTORS.termParts)],
+        gapOf(cell),
+    ))));
+    const chip = host.querySelector(SELECTORS.chip);
+    const add = host.querySelector(SELECTORS.addTerm);
+    if (!column || widest <= 0 || !chip || !add)
     {
-        const parts = [...cell.querySelectorAll(SELECTORS.termParts)];
-        const gap = parseFloat(getComputedStyle(cell).columnGap) || 0;
-        const widths = parts.map(part => part.getBoundingClientRect().width);
-        return widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, parts.length - 1);
-    });
-    const widest = Math.ceil(Math.max(0, ...needed));
-    if (column && widest > 0)
-    {
-        host.style.setProperty(column.fitVar, widest + RESIZER.pixelUnit);
+        return;
     }
+    const narrowest = Math.ceil(rowWidth([chip, add], gapOf(chip.parentElement)));
+    host.style.setProperty(column.fitVar, widest + RESIZER.pixelUnit);
+    host.style.setProperty(column.fitMinVar, narrowest + RESIZER.pixelUnit);
 }
 
 function bindRowEvents(host, context)
