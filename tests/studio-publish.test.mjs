@@ -34,7 +34,7 @@ test('ClassifyPublishFiles allows only Studio save prefixes and rejects traversa
         'games/ashenspire/content/scoring.json',
         'games/ashenspire/packs/core/cards.json',
         'games/ashenspire/bundles/core/bundle.json',
-        'engine/modules/stances/defaults.json',
+        'games/ashenspire/modules/stances/defaults.json',
         'src/content/generated/scoring.js',
         'src/engine/combat.js',
         'games/ashenspire/content/../../secrets.txt',
@@ -45,7 +45,7 @@ test('ClassifyPublishFiles allows only Studio save prefixes and rejects traversa
         'games/ashenspire/content/scoring.json',
         'games/ashenspire/packs/core/cards.json',
         'games/ashenspire/bundles/core/bundle.json',
-        'engine/modules/stances/defaults.json',
+        'games/ashenspire/modules/stances/defaults.json',
         'src/content/generated/scoring.js',
     ]);
     assert.deepEqual(result.unrelated, [

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:65d23859ca34f0fb5f8d575dabe82d387091198a7cf49ecc10a86318d42addda",
+      "hash": "sha256:9953e5dd7494e35c383ec1bfd8d811f1e73cab545347bf265235a9e905690521",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -34,7 +34,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + games/ashenspire/content/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + games/ashenspire/content/features/**/*.json",
-          "hash": "sha256:3ca2335cb25095533b2ac92fc151e381115c67308a70316c5c9955dfeaa46c66"
+          "hash": "sha256:604be7343999b3ff5ceee60cf78fbadc89a4438b8d39dd5e933d3ad6376997f6"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -71,42 +71,6 @@
           "id": "art",
           "version": "1.0.0",
           "hash": "sha256:f2a7df5a1fb14210092f0c3a7dbe588d38ac917de87b613dc822445fb61e232d"
-        },
-        {
-          "path": "engine/modules/attribute-variance/defaults.json",
-          "id": "attribute-variance",
-          "version": "1.0.0",
-          "hash": "sha256:7e692dc6d0b91e006b50c7b5ab6ba479bbe65c55c0b43e83631b1c1e84240f6e"
-        },
-        {
-          "path": "engine/modules/attribute-variance/module.json",
-          "id": "attribute-variance",
-          "version": "1.0.0",
-          "hash": "sha256:799c43f76e4039402dd5a7c5731d3479a5a6a9688dd27f7c98c57cb523ea038f"
-        },
-        {
-          "path": "engine/modules/attribute-variance/settings.schema.json",
-          "id": "attribute-variance",
-          "version": "1.0.0",
-          "hash": "sha256:a5dc40287aedb074dfd9acbbd04f799af48c96696536131282af3df98f3a2845"
-        },
-        {
-          "path": "engine/modules/card-pools/defaults.json",
-          "id": "card-pools",
-          "version": "1.0.0",
-          "hash": "sha256:e85550e29fecbe721560bbd83f94161c47a881202373447b33da6916929a018f"
-        },
-        {
-          "path": "engine/modules/card-pools/module.json",
-          "id": "card-pools",
-          "version": "1.0.0",
-          "hash": "sha256:0f3e1c83e40cd1519700c55d148f70ed9c30892fb1e91e90f6aba114b15fca7a"
-        },
-        {
-          "path": "engine/modules/card-pools/settings.schema.json",
-          "id": "card-pools",
-          "version": "1.0.0",
-          "hash": "sha256:d4e8df90fc7057568ad90a92b550ed06ecf15e07c7156f1b62782d5dd87f9ab2"
         },
         {
           "path": "engine/modules/cards/defaults.json",
@@ -163,24 +127,6 @@
           "hash": "sha256:45a0504df5d4eb6bf348964e36945309b127f85d56cf78d62e54f1e6edce92b0"
         },
         {
-          "path": "engine/modules/deck-training/defaults.json",
-          "id": "deck-training",
-          "version": "1.0.0",
-          "hash": "sha256:f495e1829b140ccd2233dec84102928a473ceeb3d458208e4412bd3a9496629f"
-        },
-        {
-          "path": "engine/modules/deck-training/module.json",
-          "id": "deck-training",
-          "version": "1.0.0",
-          "hash": "sha256:4688931f5dee21a793a5b4c3321168039775cfcad75f89be0d6619f76a0f0922"
-        },
-        {
-          "path": "engine/modules/deck-training/settings.schema.json",
-          "id": "deck-training",
-          "version": "1.0.0",
-          "hash": "sha256:386752fc0d7599ab612d2de4d6c2bf62d7f1f7ebf17109eebe8bf4fc9743ec09"
-        },
-        {
           "path": "engine/modules/defenses/defaults.json",
           "id": "defenses",
           "version": "1.0.0",
@@ -235,42 +181,6 @@
           "hash": "sha256:96d1cb2eccf7c4cfba77e4c647a0a07f45e25741d93906b7d0ee070c321c7e22"
         },
         {
-          "path": "engine/modules/enemy-relics/defaults.json",
-          "id": "enemy-relics",
-          "version": "1.0.0",
-          "hash": "sha256:df4439e71646c5b7468b333476edb60af4b556d68eba075b16c82dbcd504c397"
-        },
-        {
-          "path": "engine/modules/enemy-relics/module.json",
-          "id": "enemy-relics",
-          "version": "1.0.0",
-          "hash": "sha256:54a4774c4f94d56ecc7906ff7c17475ba92687000ad773442f2a34981802f019"
-        },
-        {
-          "path": "engine/modules/enemy-relics/settings.schema.json",
-          "id": "enemy-relics",
-          "version": "1.0.0",
-          "hash": "sha256:5887810e29a1c4b750053b7e1063ae08f8c584659ff7e37ecc8cf8104d7918a0"
-        },
-        {
-          "path": "engine/modules/enemy-visibility/defaults.json",
-          "id": "enemy-visibility",
-          "version": "1.0.0",
-          "hash": "sha256:081a77c34dd65f338ee5e59573692de6f4342ea44d2031ed1c6b58a6616c1692"
-        },
-        {
-          "path": "engine/modules/enemy-visibility/module.json",
-          "id": "enemy-visibility",
-          "version": "1.0.0",
-          "hash": "sha256:d7c01eaebb117b5b228e7c4b80028028e7c48cba81153ecd326177ec23828960"
-        },
-        {
-          "path": "engine/modules/enemy-visibility/settings.schema.json",
-          "id": "enemy-visibility",
-          "version": "1.0.0",
-          "hash": "sha256:ac6ec1272f3d6300626c2c2bc614bd12bfc23f399ea57bc1bc073abbc35d7b6a"
-        },
-        {
           "path": "engine/modules/equipment/defaults.json",
           "id": "equipment",
           "version": "1.0.0",
@@ -323,24 +233,6 @@
           "id": "gear",
           "version": "1.0.0",
           "hash": "sha256:78b1bf33576b110494a17ea0213a16fd9d526cfc83f409681005d0c461007ad1"
-        },
-        {
-          "path": "engine/modules/heal-rules/defaults.json",
-          "id": "heal-rules",
-          "version": "1.0.0",
-          "hash": "sha256:b0e67562237082c8dac12cc401140877fe94747b5d30bc056a4d29b80f5b5056"
-        },
-        {
-          "path": "engine/modules/heal-rules/module.json",
-          "id": "heal-rules",
-          "version": "1.0.0",
-          "hash": "sha256:96ba05ad114ba32c86103d5080318e8438a9575fd2b5bd7f3263c0eec0e834b5"
-        },
-        {
-          "path": "engine/modules/heal-rules/settings.schema.json",
-          "id": "heal-rules",
-          "version": "1.0.0",
-          "hash": "sha256:857be96cfa609d570d1593cf478d64955b74467592a0a02737a39d444f3f97fb"
         },
         {
           "path": "engine/modules/intent/defaults.json",
@@ -433,24 +325,6 @@
           "hash": "sha256:9eecf6270f859d9014563ef90038f8eb97d59deb7498d81cf7fb35f7931341b8"
         },
         {
-          "path": "engine/modules/reward-ranks/defaults.json",
-          "id": "reward-ranks",
-          "version": "1.0.0",
-          "hash": "sha256:0c47c365b82d002f43880b6150527a6b6d3df42d2bd2f94149f8a7442afb4e6c"
-        },
-        {
-          "path": "engine/modules/reward-ranks/module.json",
-          "id": "reward-ranks",
-          "version": "1.0.0",
-          "hash": "sha256:60a7c6539a0f192ef1b3271bb4061d722f9825ed4331d71f6b23bf371bab5468"
-        },
-        {
-          "path": "engine/modules/reward-ranks/settings.schema.json",
-          "id": "reward-ranks",
-          "version": "1.0.0",
-          "hash": "sha256:09e109db3e460614bbb64bf3da574bd567e33bb14724704ec36da7d165e11b5a"
-        },
-        {
           "path": "engine/modules/rewards/defaults.json",
           "id": "rewards",
           "version": "1.0.0",
@@ -505,42 +379,6 @@
           "hash": "sha256:a8d05926f9a5d84dd81f150767330d6e8aa17c11c9f56675713fd25ea274d1f3"
         },
         {
-          "path": "engine/modules/stagger/defaults.json",
-          "id": "stagger",
-          "version": "1.0.0",
-          "hash": "sha256:6477d2c3053199adc6043f4227fb86cea632a3bcb0e2c3954029297211887056"
-        },
-        {
-          "path": "engine/modules/stagger/module.json",
-          "id": "stagger",
-          "version": "1.0.0",
-          "hash": "sha256:bf2311362adc54a6e6902e834b00c2fa39db71ca819228e3585b6d447522a552"
-        },
-        {
-          "path": "engine/modules/stagger/settings.schema.json",
-          "id": "stagger",
-          "version": "1.0.0",
-          "hash": "sha256:9cc1a4841c7c35807a2f9c6af79ea881d75d8b14b29d3424f22f657a435eb67e"
-        },
-        {
-          "path": "engine/modules/stances/defaults.json",
-          "id": "stances",
-          "version": "1.0.0",
-          "hash": "sha256:1bc96e17c74fc2f6b33ec0dd0b3b1769be8acb3de9499ea34da49d6e89104a5f"
-        },
-        {
-          "path": "engine/modules/stances/module.json",
-          "id": "stances",
-          "version": "1.0.0",
-          "hash": "sha256:eea0a4d481df77215ec62a7a41d9de8550781a4b34d63a46639483a41dd05abe"
-        },
-        {
-          "path": "engine/modules/stances/settings.schema.json",
-          "id": "stances",
-          "version": "1.0.0",
-          "hash": "sha256:deabccf88d3ebe0c7f7c445fad3e420d39880ad882cadc81f1a723de08f380a4"
-        },
-        {
           "path": "engine/modules/stats/defaults.json",
           "id": "stats",
           "version": "1.0.0",
@@ -587,6 +425,168 @@
           "id": "ashen.core",
           "version": "2.0.0",
           "hash": "sha256:88cea56fc2db69b8b46a5e5b81c24a98c3b6ba13ac76dfc60623ff12a2a1c208"
+        },
+        {
+          "path": "games/ashenspire/modules/attribute-variance/defaults.json",
+          "id": "attribute-variance",
+          "version": "1.0.0",
+          "hash": "sha256:7e692dc6d0b91e006b50c7b5ab6ba479bbe65c55c0b43e83631b1c1e84240f6e"
+        },
+        {
+          "path": "games/ashenspire/modules/attribute-variance/module.json",
+          "id": "attribute-variance",
+          "version": "1.0.0",
+          "hash": "sha256:799c43f76e4039402dd5a7c5731d3479a5a6a9688dd27f7c98c57cb523ea038f"
+        },
+        {
+          "path": "games/ashenspire/modules/attribute-variance/settings.schema.json",
+          "id": "attribute-variance",
+          "version": "1.0.0",
+          "hash": "sha256:a5dc40287aedb074dfd9acbbd04f799af48c96696536131282af3df98f3a2845"
+        },
+        {
+          "path": "games/ashenspire/modules/card-pools/defaults.json",
+          "id": "card-pools",
+          "version": "1.0.0",
+          "hash": "sha256:e85550e29fecbe721560bbd83f94161c47a881202373447b33da6916929a018f"
+        },
+        {
+          "path": "games/ashenspire/modules/card-pools/module.json",
+          "id": "card-pools",
+          "version": "1.0.0",
+          "hash": "sha256:0f3e1c83e40cd1519700c55d148f70ed9c30892fb1e91e90f6aba114b15fca7a"
+        },
+        {
+          "path": "games/ashenspire/modules/card-pools/settings.schema.json",
+          "id": "card-pools",
+          "version": "1.0.0",
+          "hash": "sha256:d4e8df90fc7057568ad90a92b550ed06ecf15e07c7156f1b62782d5dd87f9ab2"
+        },
+        {
+          "path": "games/ashenspire/modules/deck-training/defaults.json",
+          "id": "deck-training",
+          "version": "1.0.0",
+          "hash": "sha256:f495e1829b140ccd2233dec84102928a473ceeb3d458208e4412bd3a9496629f"
+        },
+        {
+          "path": "games/ashenspire/modules/deck-training/module.json",
+          "id": "deck-training",
+          "version": "1.0.0",
+          "hash": "sha256:4688931f5dee21a793a5b4c3321168039775cfcad75f89be0d6619f76a0f0922"
+        },
+        {
+          "path": "games/ashenspire/modules/deck-training/settings.schema.json",
+          "id": "deck-training",
+          "version": "1.0.0",
+          "hash": "sha256:386752fc0d7599ab612d2de4d6c2bf62d7f1f7ebf17109eebe8bf4fc9743ec09"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-relics/defaults.json",
+          "id": "enemy-relics",
+          "version": "1.0.0",
+          "hash": "sha256:df4439e71646c5b7468b333476edb60af4b556d68eba075b16c82dbcd504c397"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-relics/module.json",
+          "id": "enemy-relics",
+          "version": "1.0.0",
+          "hash": "sha256:54a4774c4f94d56ecc7906ff7c17475ba92687000ad773442f2a34981802f019"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-relics/settings.schema.json",
+          "id": "enemy-relics",
+          "version": "1.0.0",
+          "hash": "sha256:5887810e29a1c4b750053b7e1063ae08f8c584659ff7e37ecc8cf8104d7918a0"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-visibility/defaults.json",
+          "id": "enemy-visibility",
+          "version": "1.0.0",
+          "hash": "sha256:081a77c34dd65f338ee5e59573692de6f4342ea44d2031ed1c6b58a6616c1692"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-visibility/module.json",
+          "id": "enemy-visibility",
+          "version": "1.0.0",
+          "hash": "sha256:d7c01eaebb117b5b228e7c4b80028028e7c48cba81153ecd326177ec23828960"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-visibility/settings.schema.json",
+          "id": "enemy-visibility",
+          "version": "1.0.0",
+          "hash": "sha256:ac6ec1272f3d6300626c2c2bc614bd12bfc23f399ea57bc1bc073abbc35d7b6a"
+        },
+        {
+          "path": "games/ashenspire/modules/heal-rules/defaults.json",
+          "id": "heal-rules",
+          "version": "1.0.0",
+          "hash": "sha256:b0e67562237082c8dac12cc401140877fe94747b5d30bc056a4d29b80f5b5056"
+        },
+        {
+          "path": "games/ashenspire/modules/heal-rules/module.json",
+          "id": "heal-rules",
+          "version": "1.0.0",
+          "hash": "sha256:96ba05ad114ba32c86103d5080318e8438a9575fd2b5bd7f3263c0eec0e834b5"
+        },
+        {
+          "path": "games/ashenspire/modules/heal-rules/settings.schema.json",
+          "id": "heal-rules",
+          "version": "1.0.0",
+          "hash": "sha256:857be96cfa609d570d1593cf478d64955b74467592a0a02737a39d444f3f97fb"
+        },
+        {
+          "path": "games/ashenspire/modules/reward-ranks/defaults.json",
+          "id": "reward-ranks",
+          "version": "1.0.0",
+          "hash": "sha256:0c47c365b82d002f43880b6150527a6b6d3df42d2bd2f94149f8a7442afb4e6c"
+        },
+        {
+          "path": "games/ashenspire/modules/reward-ranks/module.json",
+          "id": "reward-ranks",
+          "version": "1.0.0",
+          "hash": "sha256:60a7c6539a0f192ef1b3271bb4061d722f9825ed4331d71f6b23bf371bab5468"
+        },
+        {
+          "path": "games/ashenspire/modules/reward-ranks/settings.schema.json",
+          "id": "reward-ranks",
+          "version": "1.0.0",
+          "hash": "sha256:09e109db3e460614bbb64bf3da574bd567e33bb14724704ec36da7d165e11b5a"
+        },
+        {
+          "path": "games/ashenspire/modules/stagger/defaults.json",
+          "id": "stagger",
+          "version": "1.0.0",
+          "hash": "sha256:6477d2c3053199adc6043f4227fb86cea632a3bcb0e2c3954029297211887056"
+        },
+        {
+          "path": "games/ashenspire/modules/stagger/module.json",
+          "id": "stagger",
+          "version": "1.0.0",
+          "hash": "sha256:bf2311362adc54a6e6902e834b00c2fa39db71ca819228e3585b6d447522a552"
+        },
+        {
+          "path": "games/ashenspire/modules/stagger/settings.schema.json",
+          "id": "stagger",
+          "version": "1.0.0",
+          "hash": "sha256:9cc1a4841c7c35807a2f9c6af79ea881d75d8b14b29d3424f22f657a435eb67e"
+        },
+        {
+          "path": "games/ashenspire/modules/stances/defaults.json",
+          "id": "stances",
+          "version": "1.0.0",
+          "hash": "sha256:2b40c3fdd7686638ca84030a45e3e523ffaa44cd455660cdecf5ada31c12050a"
+        },
+        {
+          "path": "games/ashenspire/modules/stances/module.json",
+          "id": "stances",
+          "version": "1.0.0",
+          "hash": "sha256:eea0a4d481df77215ec62a7a41d9de8550781a4b34d63a46639483a41dd05abe"
+        },
+        {
+          "path": "games/ashenspire/modules/stances/settings.schema.json",
+          "id": "stances",
+          "version": "1.0.0",
+          "hash": "sha256:deabccf88d3ebe0c7f7c445fad3e420d39880ad882cadc81f1a723de08f380a4"
         },
         {
           "path": "games/ashenspire/packs/base-cards/cards.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:937f50510e9dd470748e0c925996950bfe985702af2b772608540c45e9f8ecc3"
+      "runtimeHash": "sha256:41145e627d7ba914fcdd22f17a7bc956197dc1b735924eba6ded80a63a01a59c"
     },
     "core": {
-      "hash": "sha256:65d23859ca34f0fb5f8d575dabe82d387091198a7cf49ecc10a86318d42addda",
+      "hash": "sha256:9953e5dd7494e35c383ec1bfd8d811f1e73cab545347bf265235a9e905690521",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -764,7 +764,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + games/ashenspire/content/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + games/ashenspire/content/features/**/*.json",
-          "hash": "sha256:3ca2335cb25095533b2ac92fc151e381115c67308a70316c5c9955dfeaa46c66"
+          "hash": "sha256:604be7343999b3ff5ceee60cf78fbadc89a4438b8d39dd5e933d3ad6376997f6"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -801,42 +801,6 @@
           "id": "art",
           "version": "1.0.0",
           "hash": "sha256:f2a7df5a1fb14210092f0c3a7dbe588d38ac917de87b613dc822445fb61e232d"
-        },
-        {
-          "path": "engine/modules/attribute-variance/defaults.json",
-          "id": "attribute-variance",
-          "version": "1.0.0",
-          "hash": "sha256:7e692dc6d0b91e006b50c7b5ab6ba479bbe65c55c0b43e83631b1c1e84240f6e"
-        },
-        {
-          "path": "engine/modules/attribute-variance/module.json",
-          "id": "attribute-variance",
-          "version": "1.0.0",
-          "hash": "sha256:799c43f76e4039402dd5a7c5731d3479a5a6a9688dd27f7c98c57cb523ea038f"
-        },
-        {
-          "path": "engine/modules/attribute-variance/settings.schema.json",
-          "id": "attribute-variance",
-          "version": "1.0.0",
-          "hash": "sha256:a5dc40287aedb074dfd9acbbd04f799af48c96696536131282af3df98f3a2845"
-        },
-        {
-          "path": "engine/modules/card-pools/defaults.json",
-          "id": "card-pools",
-          "version": "1.0.0",
-          "hash": "sha256:e85550e29fecbe721560bbd83f94161c47a881202373447b33da6916929a018f"
-        },
-        {
-          "path": "engine/modules/card-pools/module.json",
-          "id": "card-pools",
-          "version": "1.0.0",
-          "hash": "sha256:0f3e1c83e40cd1519700c55d148f70ed9c30892fb1e91e90f6aba114b15fca7a"
-        },
-        {
-          "path": "engine/modules/card-pools/settings.schema.json",
-          "id": "card-pools",
-          "version": "1.0.0",
-          "hash": "sha256:d4e8df90fc7057568ad90a92b550ed06ecf15e07c7156f1b62782d5dd87f9ab2"
         },
         {
           "path": "engine/modules/cards/defaults.json",
@@ -893,24 +857,6 @@
           "hash": "sha256:45a0504df5d4eb6bf348964e36945309b127f85d56cf78d62e54f1e6edce92b0"
         },
         {
-          "path": "engine/modules/deck-training/defaults.json",
-          "id": "deck-training",
-          "version": "1.0.0",
-          "hash": "sha256:f495e1829b140ccd2233dec84102928a473ceeb3d458208e4412bd3a9496629f"
-        },
-        {
-          "path": "engine/modules/deck-training/module.json",
-          "id": "deck-training",
-          "version": "1.0.0",
-          "hash": "sha256:4688931f5dee21a793a5b4c3321168039775cfcad75f89be0d6619f76a0f0922"
-        },
-        {
-          "path": "engine/modules/deck-training/settings.schema.json",
-          "id": "deck-training",
-          "version": "1.0.0",
-          "hash": "sha256:386752fc0d7599ab612d2de4d6c2bf62d7f1f7ebf17109eebe8bf4fc9743ec09"
-        },
-        {
           "path": "engine/modules/defenses/defaults.json",
           "id": "defenses",
           "version": "1.0.0",
@@ -965,42 +911,6 @@
           "hash": "sha256:96d1cb2eccf7c4cfba77e4c647a0a07f45e25741d93906b7d0ee070c321c7e22"
         },
         {
-          "path": "engine/modules/enemy-relics/defaults.json",
-          "id": "enemy-relics",
-          "version": "1.0.0",
-          "hash": "sha256:df4439e71646c5b7468b333476edb60af4b556d68eba075b16c82dbcd504c397"
-        },
-        {
-          "path": "engine/modules/enemy-relics/module.json",
-          "id": "enemy-relics",
-          "version": "1.0.0",
-          "hash": "sha256:54a4774c4f94d56ecc7906ff7c17475ba92687000ad773442f2a34981802f019"
-        },
-        {
-          "path": "engine/modules/enemy-relics/settings.schema.json",
-          "id": "enemy-relics",
-          "version": "1.0.0",
-          "hash": "sha256:5887810e29a1c4b750053b7e1063ae08f8c584659ff7e37ecc8cf8104d7918a0"
-        },
-        {
-          "path": "engine/modules/enemy-visibility/defaults.json",
-          "id": "enemy-visibility",
-          "version": "1.0.0",
-          "hash": "sha256:081a77c34dd65f338ee5e59573692de6f4342ea44d2031ed1c6b58a6616c1692"
-        },
-        {
-          "path": "engine/modules/enemy-visibility/module.json",
-          "id": "enemy-visibility",
-          "version": "1.0.0",
-          "hash": "sha256:d7c01eaebb117b5b228e7c4b80028028e7c48cba81153ecd326177ec23828960"
-        },
-        {
-          "path": "engine/modules/enemy-visibility/settings.schema.json",
-          "id": "enemy-visibility",
-          "version": "1.0.0",
-          "hash": "sha256:ac6ec1272f3d6300626c2c2bc614bd12bfc23f399ea57bc1bc073abbc35d7b6a"
-        },
-        {
           "path": "engine/modules/equipment/defaults.json",
           "id": "equipment",
           "version": "1.0.0",
@@ -1053,24 +963,6 @@
           "id": "gear",
           "version": "1.0.0",
           "hash": "sha256:78b1bf33576b110494a17ea0213a16fd9d526cfc83f409681005d0c461007ad1"
-        },
-        {
-          "path": "engine/modules/heal-rules/defaults.json",
-          "id": "heal-rules",
-          "version": "1.0.0",
-          "hash": "sha256:b0e67562237082c8dac12cc401140877fe94747b5d30bc056a4d29b80f5b5056"
-        },
-        {
-          "path": "engine/modules/heal-rules/module.json",
-          "id": "heal-rules",
-          "version": "1.0.0",
-          "hash": "sha256:96ba05ad114ba32c86103d5080318e8438a9575fd2b5bd7f3263c0eec0e834b5"
-        },
-        {
-          "path": "engine/modules/heal-rules/settings.schema.json",
-          "id": "heal-rules",
-          "version": "1.0.0",
-          "hash": "sha256:857be96cfa609d570d1593cf478d64955b74467592a0a02737a39d444f3f97fb"
         },
         {
           "path": "engine/modules/intent/defaults.json",
@@ -1163,24 +1055,6 @@
           "hash": "sha256:9eecf6270f859d9014563ef90038f8eb97d59deb7498d81cf7fb35f7931341b8"
         },
         {
-          "path": "engine/modules/reward-ranks/defaults.json",
-          "id": "reward-ranks",
-          "version": "1.0.0",
-          "hash": "sha256:0c47c365b82d002f43880b6150527a6b6d3df42d2bd2f94149f8a7442afb4e6c"
-        },
-        {
-          "path": "engine/modules/reward-ranks/module.json",
-          "id": "reward-ranks",
-          "version": "1.0.0",
-          "hash": "sha256:60a7c6539a0f192ef1b3271bb4061d722f9825ed4331d71f6b23bf371bab5468"
-        },
-        {
-          "path": "engine/modules/reward-ranks/settings.schema.json",
-          "id": "reward-ranks",
-          "version": "1.0.0",
-          "hash": "sha256:09e109db3e460614bbb64bf3da574bd567e33bb14724704ec36da7d165e11b5a"
-        },
-        {
           "path": "engine/modules/rewards/defaults.json",
           "id": "rewards",
           "version": "1.0.0",
@@ -1235,42 +1109,6 @@
           "hash": "sha256:a8d05926f9a5d84dd81f150767330d6e8aa17c11c9f56675713fd25ea274d1f3"
         },
         {
-          "path": "engine/modules/stagger/defaults.json",
-          "id": "stagger",
-          "version": "1.0.0",
-          "hash": "sha256:6477d2c3053199adc6043f4227fb86cea632a3bcb0e2c3954029297211887056"
-        },
-        {
-          "path": "engine/modules/stagger/module.json",
-          "id": "stagger",
-          "version": "1.0.0",
-          "hash": "sha256:bf2311362adc54a6e6902e834b00c2fa39db71ca819228e3585b6d447522a552"
-        },
-        {
-          "path": "engine/modules/stagger/settings.schema.json",
-          "id": "stagger",
-          "version": "1.0.0",
-          "hash": "sha256:9cc1a4841c7c35807a2f9c6af79ea881d75d8b14b29d3424f22f657a435eb67e"
-        },
-        {
-          "path": "engine/modules/stances/defaults.json",
-          "id": "stances",
-          "version": "1.0.0",
-          "hash": "sha256:1bc96e17c74fc2f6b33ec0dd0b3b1769be8acb3de9499ea34da49d6e89104a5f"
-        },
-        {
-          "path": "engine/modules/stances/module.json",
-          "id": "stances",
-          "version": "1.0.0",
-          "hash": "sha256:eea0a4d481df77215ec62a7a41d9de8550781a4b34d63a46639483a41dd05abe"
-        },
-        {
-          "path": "engine/modules/stances/settings.schema.json",
-          "id": "stances",
-          "version": "1.0.0",
-          "hash": "sha256:deabccf88d3ebe0c7f7c445fad3e420d39880ad882cadc81f1a723de08f380a4"
-        },
-        {
           "path": "engine/modules/stats/defaults.json",
           "id": "stats",
           "version": "1.0.0",
@@ -1317,6 +1155,168 @@
           "id": "ashen.core",
           "version": "2.0.0",
           "hash": "sha256:88cea56fc2db69b8b46a5e5b81c24a98c3b6ba13ac76dfc60623ff12a2a1c208"
+        },
+        {
+          "path": "games/ashenspire/modules/attribute-variance/defaults.json",
+          "id": "attribute-variance",
+          "version": "1.0.0",
+          "hash": "sha256:7e692dc6d0b91e006b50c7b5ab6ba479bbe65c55c0b43e83631b1c1e84240f6e"
+        },
+        {
+          "path": "games/ashenspire/modules/attribute-variance/module.json",
+          "id": "attribute-variance",
+          "version": "1.0.0",
+          "hash": "sha256:799c43f76e4039402dd5a7c5731d3479a5a6a9688dd27f7c98c57cb523ea038f"
+        },
+        {
+          "path": "games/ashenspire/modules/attribute-variance/settings.schema.json",
+          "id": "attribute-variance",
+          "version": "1.0.0",
+          "hash": "sha256:a5dc40287aedb074dfd9acbbd04f799af48c96696536131282af3df98f3a2845"
+        },
+        {
+          "path": "games/ashenspire/modules/card-pools/defaults.json",
+          "id": "card-pools",
+          "version": "1.0.0",
+          "hash": "sha256:e85550e29fecbe721560bbd83f94161c47a881202373447b33da6916929a018f"
+        },
+        {
+          "path": "games/ashenspire/modules/card-pools/module.json",
+          "id": "card-pools",
+          "version": "1.0.0",
+          "hash": "sha256:0f3e1c83e40cd1519700c55d148f70ed9c30892fb1e91e90f6aba114b15fca7a"
+        },
+        {
+          "path": "games/ashenspire/modules/card-pools/settings.schema.json",
+          "id": "card-pools",
+          "version": "1.0.0",
+          "hash": "sha256:d4e8df90fc7057568ad90a92b550ed06ecf15e07c7156f1b62782d5dd87f9ab2"
+        },
+        {
+          "path": "games/ashenspire/modules/deck-training/defaults.json",
+          "id": "deck-training",
+          "version": "1.0.0",
+          "hash": "sha256:f495e1829b140ccd2233dec84102928a473ceeb3d458208e4412bd3a9496629f"
+        },
+        {
+          "path": "games/ashenspire/modules/deck-training/module.json",
+          "id": "deck-training",
+          "version": "1.0.0",
+          "hash": "sha256:4688931f5dee21a793a5b4c3321168039775cfcad75f89be0d6619f76a0f0922"
+        },
+        {
+          "path": "games/ashenspire/modules/deck-training/settings.schema.json",
+          "id": "deck-training",
+          "version": "1.0.0",
+          "hash": "sha256:386752fc0d7599ab612d2de4d6c2bf62d7f1f7ebf17109eebe8bf4fc9743ec09"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-relics/defaults.json",
+          "id": "enemy-relics",
+          "version": "1.0.0",
+          "hash": "sha256:df4439e71646c5b7468b333476edb60af4b556d68eba075b16c82dbcd504c397"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-relics/module.json",
+          "id": "enemy-relics",
+          "version": "1.0.0",
+          "hash": "sha256:54a4774c4f94d56ecc7906ff7c17475ba92687000ad773442f2a34981802f019"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-relics/settings.schema.json",
+          "id": "enemy-relics",
+          "version": "1.0.0",
+          "hash": "sha256:5887810e29a1c4b750053b7e1063ae08f8c584659ff7e37ecc8cf8104d7918a0"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-visibility/defaults.json",
+          "id": "enemy-visibility",
+          "version": "1.0.0",
+          "hash": "sha256:081a77c34dd65f338ee5e59573692de6f4342ea44d2031ed1c6b58a6616c1692"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-visibility/module.json",
+          "id": "enemy-visibility",
+          "version": "1.0.0",
+          "hash": "sha256:d7c01eaebb117b5b228e7c4b80028028e7c48cba81153ecd326177ec23828960"
+        },
+        {
+          "path": "games/ashenspire/modules/enemy-visibility/settings.schema.json",
+          "id": "enemy-visibility",
+          "version": "1.0.0",
+          "hash": "sha256:ac6ec1272f3d6300626c2c2bc614bd12bfc23f399ea57bc1bc073abbc35d7b6a"
+        },
+        {
+          "path": "games/ashenspire/modules/heal-rules/defaults.json",
+          "id": "heal-rules",
+          "version": "1.0.0",
+          "hash": "sha256:b0e67562237082c8dac12cc401140877fe94747b5d30bc056a4d29b80f5b5056"
+        },
+        {
+          "path": "games/ashenspire/modules/heal-rules/module.json",
+          "id": "heal-rules",
+          "version": "1.0.0",
+          "hash": "sha256:96ba05ad114ba32c86103d5080318e8438a9575fd2b5bd7f3263c0eec0e834b5"
+        },
+        {
+          "path": "games/ashenspire/modules/heal-rules/settings.schema.json",
+          "id": "heal-rules",
+          "version": "1.0.0",
+          "hash": "sha256:857be96cfa609d570d1593cf478d64955b74467592a0a02737a39d444f3f97fb"
+        },
+        {
+          "path": "games/ashenspire/modules/reward-ranks/defaults.json",
+          "id": "reward-ranks",
+          "version": "1.0.0",
+          "hash": "sha256:0c47c365b82d002f43880b6150527a6b6d3df42d2bd2f94149f8a7442afb4e6c"
+        },
+        {
+          "path": "games/ashenspire/modules/reward-ranks/module.json",
+          "id": "reward-ranks",
+          "version": "1.0.0",
+          "hash": "sha256:60a7c6539a0f192ef1b3271bb4061d722f9825ed4331d71f6b23bf371bab5468"
+        },
+        {
+          "path": "games/ashenspire/modules/reward-ranks/settings.schema.json",
+          "id": "reward-ranks",
+          "version": "1.0.0",
+          "hash": "sha256:09e109db3e460614bbb64bf3da574bd567e33bb14724704ec36da7d165e11b5a"
+        },
+        {
+          "path": "games/ashenspire/modules/stagger/defaults.json",
+          "id": "stagger",
+          "version": "1.0.0",
+          "hash": "sha256:6477d2c3053199adc6043f4227fb86cea632a3bcb0e2c3954029297211887056"
+        },
+        {
+          "path": "games/ashenspire/modules/stagger/module.json",
+          "id": "stagger",
+          "version": "1.0.0",
+          "hash": "sha256:bf2311362adc54a6e6902e834b00c2fa39db71ca819228e3585b6d447522a552"
+        },
+        {
+          "path": "games/ashenspire/modules/stagger/settings.schema.json",
+          "id": "stagger",
+          "version": "1.0.0",
+          "hash": "sha256:9cc1a4841c7c35807a2f9c6af79ea881d75d8b14b29d3424f22f657a435eb67e"
+        },
+        {
+          "path": "games/ashenspire/modules/stances/defaults.json",
+          "id": "stances",
+          "version": "1.0.0",
+          "hash": "sha256:2b40c3fdd7686638ca84030a45e3e523ffaa44cd455660cdecf5ada31c12050a"
+        },
+        {
+          "path": "games/ashenspire/modules/stances/module.json",
+          "id": "stances",
+          "version": "1.0.0",
+          "hash": "sha256:eea0a4d481df77215ec62a7a41d9de8550781a4b34d63a46639483a41dd05abe"
+        },
+        {
+          "path": "games/ashenspire/modules/stances/settings.schema.json",
+          "id": "stances",
+          "version": "1.0.0",
+          "hash": "sha256:deabccf88d3ebe0c7f7c445fad3e420d39880ad882cadc81f1a723de08f380a4"
         },
         {
           "path": "games/ashenspire/packs/base-cards/cards.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:937f50510e9dd470748e0c925996950bfe985702af2b772608540c45e9f8ecc3"
+      "runtimeHash": "sha256:41145e627d7ba914fcdd22f17a7bc956197dc1b735924eba6ded80a63a01a59c"
     }
   }
 }

@@ -67,7 +67,7 @@
       "byEffect": "In order: a card that deals damage, else one that gives Block, else the fallback stance.",
       "overrides": "cardId to stance, for hand fixes; wins over map and byEffect.",
       "blockBonus": "Which cards' Block takes winnerMultiplier (stances) and when (mode). anyEnemyIntent: the player's Block when any living enemy telegraphs a stance it beats; an enemy's Block against the player's current stance.",
-      "stances": "The approved stance list, in order: one entry per stance or stance tag. The engine keys include, beats, neutral, labels, icons, tags, tagIcons and tagLabels are derived from it (src/model/stanceList.js), so edit the list and let Save write them. Fields are described in engine/modules/stances/fields.json."
+      "stances": "The approved stance list, in order: one entry per stance or stance tag. The engine keys include, beats, neutral, labels, icons, tags, tagIcons and tagLabels are derived from it (src/model/stanceList.js), so edit the list and let Save write them. Fields are described in games/ashenspire/modules/stances/fields.json."
     },
     "stances": [
       {

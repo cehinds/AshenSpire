@@ -50,7 +50,7 @@ function sample(weights, offers = 600) {
 test('authored card ownership and tag weights reach the runtime rule', () => {
   const settings = profile.modules['reward-ranks'];
   const configured = profile.content.rewards.eligibility.combatCards;
-  const authored=JSON.parse(readFileSync(new URL('../engine/modules/reward-ranks/defaults.json',import.meta.url)));
+  const authored=JSON.parse(readFileSync(new URL('../games/ashenspire/modules/reward-ranks/defaults.json',import.meta.url)));
   assert.equal(configured.ownedCopyWeight, authored.ownedCopyWeight);
   assert.deepEqual(configured.tagWeights, authored.tagWeights);
   assert.equal(configured.ownedCopyWeight, settings.ownedCopyWeight);

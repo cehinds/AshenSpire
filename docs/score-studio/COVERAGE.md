@@ -98,7 +98,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `games/ashenspire/game.json`, `games/ashenspire/presets/core.json` | None: no section | Which modules the game runs, and in which mode, has no form. | Modules pane: one line per module with on/off and mode. | M |
 | `games/ashenspire/bundles/core/bundle.json` | Partial: Game content > Stance rules (modules.stances only) | Settings of the other 29 modules (turn actions, HP scale by tier, formation, intent, rewards, routes...) have no form. | Modules pane: each module's settings drawn from its settings.schema.json, module default shown beside it (defaultFrom). | L |
 | `engine/modules/characters/defaults.json` | Partial: Game content > Enemy levels (enemyLevelScaling only) | Other character module defaults have no form. | Modules pane (G2). | M |
-| `engine/modules/stances/defaults.json` | Partial: Game content > Stance rules shows these as defaults | Edits land in the bundle, not here; that is the intended design. | Modules pane (G2). | S |
+| `games/ashenspire/modules/stances/defaults.json` | Partial: Game content > Stance rules shows these as defaults | Edits land in the bundle, not here; that is the intended design. | Modules pane (G2). | S |
 | `engine/modules/advanced-ui/defaults.json`, `engine/modules/animation/defaults.json`, `engine/modules/art/defaults.json` (+34 more) | None: no section | Module defaults are the base every game overrides; no form shows them. engine/modules/enemies/defaults.json ai.lowHp* and smashIntoBlockBias are declared but no runtime code reads them. | Modules pane (G2) shows each default beside the game's value; edits go to the bundle. | M |
 
 ### UI look

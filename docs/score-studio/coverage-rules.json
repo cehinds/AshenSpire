@@ -508,7 +508,7 @@
     },
     {
       "id": "stancesModule",
-      "match": "engine/modules/stances/defaults.json",
+      "match": "games/ashenspire/modules/stances/defaults.json",
       "area": "Game modules",
       "studio": "Partial",
       "where": "Game content > Stance rules shows these as defaults",
@@ -556,7 +556,7 @@
       "match": [
         "engine/modules/*/module.json",
         "engine/modules/*/settings.schema.json",
-        "engine/modules/stances/fields.json"
+        "games/ashenspire/modules/stances/fields.json"
       ],
       "area": "Engine contracts and catalogues",
       "studio": "Internal",

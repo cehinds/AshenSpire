@@ -893,9 +893,9 @@
         {
             "id": "MG-F13.1.3",
             "story": "MG-F13.1",
-            "status": "blocked",
-            "commit": null,
-            "evidence": null,
+            "status": "done",
+            "commit": "c235e7802e8",
+            "evidence": "npm test 47 pass/121 skip/0 fail before and after; mg-parity 14/14; separation guard PASS with no baseline raise (marked by hand: mg-done refuses NOW.md over 40 lines)",
             "kind": "task"
         },
         {
