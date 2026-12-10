@@ -166,7 +166,11 @@
       ],
       "references": [
         {
-          "file": ["{gameRoot}/packs/core/enemy", "LevelCards", ".json"],
+          "file": [
+            "{gameRoot}/packs/core/enemy",
+            "LevelCards",
+            ".json"
+          ],
           "at": "",
           "action": "dropKeys"
         },
@@ -204,7 +208,11 @@
           "field": "enemies"
         },
         {
-          "file": ["{gameRoot}/packs/core/enemy", "Cards", ".json"],
+          "file": [
+            "{gameRoot}/packs/core/enemy",
+            "Cards",
+            ".json"
+          ],
           "at": "",
           "action": "dropRowsByPrefix",
           "field": "id",
@@ -393,8 +401,32 @@
         ".mjs": "text/javascript; charset=utf-8",
         ".json": "application/json; charset=utf-8",
         ".css": "text/css; charset=utf-8"
-      }
-    }
+      },
+      "headers": {
+        "$note": "Header names and values the route writes.",
+        "contentType": "Content-Type",
+        "cache": "Cache-Control",
+        "sniff": "X-Content-Type-Options",
+        "sniffValue": "nosniff"
+      },
+      "originScheme": "http://",
+      "jsonTypePattern": "^application\\/json(?:\\s*;|$)",
+      "jsonTypeFlags": "i",
+      "originHeader": "origin",
+      "contentTypeKey": "content-type",
+      "urlBase": "http://localhost",
+      "emptyBody": "{}"
+    },
+    "reply": {
+      "$note": "Keys of the route's json answers.",
+      "ok": "ok",
+      "error": "error",
+      "warnings": "warnings",
+      "projectId": "projectId",
+      "active": "active",
+      "message": "message"
+    },
+    "extensionDot": "."
   },
   "messages": {
     "$note": "Plain sentences the overlay reports. {path}, {kind}, {id}, {applier} and {count} are filled in.",

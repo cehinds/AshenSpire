@@ -1,0 +1,46 @@
+{
+  "$note": "Names and values for tests/project-overlay-routes.test.mjs.",
+  "names": {
+    "serves": "the active overlay's module is served in place of the repository's",
+    "off": "after the overlay is switched off the request falls through",
+    "remote": "a request that is not from this computer is refused and not served",
+    "origin": "a post from another origin is refused",
+    "traversal": "a path that climbs out of the overlay is not served",
+    "failed": "a failed build leaves the active project as it was"
+  },
+  "tempPrefix": "overlay-routes-",
+  "encoding": "utf8",
+  "rootStep": "..",
+  "loopback": "127.0.0.1",
+  "remoteAddress": "10.0.0.7",
+  "queryMarker": "?",
+  "scheme": "http://",
+  "portJoiner": ":",
+  "empty": "",
+  "projectId": "route-test",
+  "otherOrigin": "http://example.test",
+  "modulePath": "/src/content/generated/overlayProbe.js",
+  "moduleRelative": "src/content/generated/overlayProbe.js",
+  "moduleText": "export default 1;\n",
+  "traversalPath": "/src/content/generated/..%2f..%2f..%2fpackage.json",
+  "fallthroughStatus": 404,
+  "okStatus": 200,
+  "forbiddenStatus": 403,
+  "badStatus": 400,
+  "methods": {
+    "post": "POST",
+    "delete": "DELETE",
+    "get": "GET"
+  },
+  "headers": {
+    "origin": "origin",
+    "contentType": "content-type",
+    "json": "application/json",
+    "cache": "cache-control",
+    "noStore": "no-store"
+  },
+  "buildError": "stub build failed",
+  "body": {
+    "payload": {}
+  }
+}

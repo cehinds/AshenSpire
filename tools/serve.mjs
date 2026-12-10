@@ -118,6 +118,11 @@ import {
   HandleDeployRequest,
   ServeLocalGenerated,
 } from './studio-deploy-routes.mjs';
+import {
+  HandleProjectOverlayRequest,
+  ProjectOverlayEndpoint,
+  ServeProjectOverlay,
+} from './studio-project-overlay-routes.mjs';
 import { ResolvePathAlias } from './lib/gamePaths.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -676,6 +681,15 @@ export function serve({
       if (DeployEndpointPaths.includes(urlPath))
       {
         await HandleDeployRequest(req, res, urlPath, { root: rootResolved, editorWrite, runBuild });
+        return;
+      }
+      if (urlPath === ProjectOverlayEndpoint)
+      {
+        await HandleProjectOverlayRequest(req, res, { root: rootResolved, editorWrite });
+        return;
+      }
+      if (ServeProjectOverlay(req, res, urlPath, { root: rootResolved, editorWrite }))
+      {
         return;
       }
       if (ServeLocalGenerated(req, res, urlPath, { root: rootResolved, editorWrite }))
