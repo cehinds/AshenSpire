@@ -71,6 +71,13 @@ function childOf(node)
     {
         return groupOf(sequenceOf(node));
     }
+    if (isPlain(node) && typeof node[config.predicateKey] === TYPES.string)
+    {
+        return {
+            kind: KINDS.pred,
+            value: node,
+        };
+    }
     const entries = Object.entries(isPlain(node) ? node : {});
     if (!isPlain(node) || entries.length === NONE)
     {

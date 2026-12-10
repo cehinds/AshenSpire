@@ -822,6 +822,48 @@
       "expectedWritten": {
         "cardType": "spell"
       }
+    },
+    {
+      "name": "a predicate with arguments is one row",
+      "stored": {
+        "p": "inStance",
+        "stance": "attack"
+      },
+      "joiners": [],
+      "groups": 0,
+      "expectedWritten": {
+        "p": "inStance",
+        "stance": "attack"
+      }
+    },
+    {
+      "name": "a predicate joins other conditions as one row",
+      "stored": {
+        "all": [
+          {
+            "p": "inStance",
+            "stance": "attack"
+          },
+          {
+            "minAttribute": 3
+          }
+        ]
+      },
+      "joiners": [
+        "all"
+      ],
+      "groups": 0,
+      "expectedWritten": {
+        "all": [
+          {
+            "p": "inStance",
+            "stance": "attack"
+          },
+          {
+            "minAttribute": 3
+          }
+        ]
+      }
     }
   ],
   "treeEdits": [
