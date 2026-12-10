@@ -1,5 +1,5 @@
 {
-  "$note": "Config for the one-line text of a triggered rule under its name (attributeRuleTextLine.js): style classes, the live check delay, and where its words live in studioText.",
+  "$note": "Config for the one-line text of a triggered rule under its name (attributeRuleTextLine.js): style classes, the live check delay, and where its words live in studioText. The read-only tip lists the reasons the engine gives for what the sentence cannot say.",
   "classes": {
     "line": "rb-text",
     "mirror": "rb-text-mirror",
@@ -15,16 +15,10 @@
   "words": {
     "readOnlyTip": "readOnlyTip",
     "ariaLabel": "ariaLabel",
-    "suggestTip": "suggestTip"
+    "suggestTip": "suggestTip",
+    "gaps": "gaps"
   },
   "rows": 1,
-  "dropped": {
-    "$note": "Parts of a rule the sentence cannot write: an action holding any of these keys, or odds at or above this percent.",
-    "actionKeys": [
-      "formula"
-    ],
-    "oddsAtLeast": 100
-  },
   "ruleKeys": {
     "when": "when",
     "do": "do",
@@ -38,5 +32,6 @@
       "do"
     ]
   },
-  "minBadWidth": 1
+  "minBadWidth": 1,
+  "listJoin": ", "
 }

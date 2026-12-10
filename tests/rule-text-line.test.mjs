@@ -27,6 +27,18 @@ for (const readOnly of fixture.readOnlyCases)
     });
 }
 
+for (const harmless of fixture.harmlessCases)
+{
+    test(`still editable: ${harmless.name}`, () =>
+    {
+        const rule = {
+            ...fixture.editable,
+            ...harmless.patch,
+        };
+        assert.equal(IsTextEditable(rule, vocab), true);
+    });
+}
+
 test('a parsed sentence keeps id, name, enabled and text and replaces every clause', () =>
 {
     const merged = MergeParsedRule(fixture.merge.rule, fixture.merge.parsed);

@@ -19005,6 +19005,7 @@
       "tests": {
         "a plain rule is editable as text": true,
         "read-only: ${readOnly.name}": true,
+        "still editable: ${harmless.name}": true,
         "a parsed sentence keeps id, name, enabled and text and replaces every clause": true
       }
     },

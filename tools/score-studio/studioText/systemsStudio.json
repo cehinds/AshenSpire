@@ -127,7 +127,20 @@
       "ruleText": {
         "$note": "The rule sentence under a rule's name.",
         "ariaLabel": "The rule as a sentence",
-        "readOnlyTip": "This rule has parts the sentence cannot write (a formula, odds of 100 or more, or extra fields), so it is edited in the bands.",
+        "readOnlyTip": "The sentence cannot say everything in this rule ({reasons}), so it is edited in the bands.",
+        "gaps": {
+          "$note": "Why a part of a rule is missing from its sentence, by the engine's reason word.",
+          "formula": "a formula on an action",
+          "unknownField": "an extra field",
+          "unknownEvent": "an unknown event",
+          "unknownOp": "an unknown action",
+          "unknownTarget": "an unknown target",
+          "unknownRounding": "an unknown rounding",
+          "unusableCondition": "a condition it cannot write",
+          "unusableLimit": "a limit it cannot write",
+          "sureOdds": "odds of 100 or more",
+          "missingArgument": "an action missing its name"
+        },
         "suggestTip": "Type { to pick a keyword"
       },
       "ruleToasts": {

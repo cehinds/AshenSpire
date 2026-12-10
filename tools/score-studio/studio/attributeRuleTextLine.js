@@ -6,10 +6,10 @@ import {
     FormatRuleText,
     NormalizeTriggerRule,
     ParseRuleText,
+    RuleTextGaps,
     SuggestRuleTokens,
     TriggerRuleVocab,
 } from '../../../src/model/triggerRuleText.js';
-import { triggerRuleShapeConfig } from '../../../src/content/generated/triggerRuleShapeConfig.js';
 import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import {
     DomAttr,
@@ -20,7 +20,6 @@ import {
 import { SystemsText } from './kit/systemsText.js';
 
 const CLS = config.classes;
-const DROPPED = config.dropped;
 const RULE_KEYS = config.ruleKeys;
 const EMPTY = '';
 const FIRST = 0;
@@ -33,39 +32,6 @@ function lineText(word)
 function sameJson(left, right)
 {
     return JSON.stringify(left) === JSON.stringify(right);
-}
-
-function hasUnknownKeys(value, allowed)
-{
-    return Object.keys(value || {}).some(key => !(key in allowed));
-}
-
-function actionsOf(rule)
-{
-    const actions = rule[RULE_KEYS.do];
-    return Array.isArray(actions)
-        ? actions
-        : [];
-}
-
-function oddsOf(rule)
-{
-    const odds = rule[RULE_KEYS.odds];
-    const list = Array.isArray(odds)
-        ? odds
-        : [odds];
-    return list.map(entry => entry?.pct ?? entry?.chancePct ?? entry);
-}
-
-function holdsDroppedParts(rule)
-{
-    const fields = triggerRuleShapeConfig;
-    const droppedAction = actionsOf(rule).some(action => (
-        DROPPED.actionKeys.some(key => key in action)
-        || hasUnknownKeys(action, fields.actionFields)
-    ));
-    const bigOdds = oddsOf(rule).some(pct => Number.isFinite(pct) && pct >= DROPPED.oddsAtLeast);
-    return droppedAction || bigOdds || hasUnknownKeys(rule, fields.ruleFields);
 }
 
 function clausesOnly(rule)
@@ -86,16 +52,26 @@ export function MergeParsedRule(rule, parsedRule)
     };
 }
 
-/** True when the sentence reads back as the same rule, so editing it cannot drop anything. */
+/** The parts of the rule the sentence cannot say and would lose; harmless gaps are left out. */
+export function BlockingGaps(rule, vocab)
+{
+    return RuleTextGaps(rule, vocab).filter(gap => !gap.harmless);
+}
+
+/** True when editing the sentence cannot drop anything the rule holds. */
 export function IsTextEditable(rule, vocab)
 {
-    if (holdsDroppedParts(rule))
-    {
-        return false;
-    }
-    const parsed = ParseRuleText(FormatRuleText(rule, vocab), vocab);
-    return parsed.ok
-        && sameJson(NormalizeTriggerRule(parsed.rule), NormalizeTriggerRule(clausesOnly(rule)));
+    return BlockingGaps(rule, vocab).length === FIRST;
+}
+
+function gapTip(gaps)
+{
+    const reasons = [...new Set(gaps.map(gap => gap.reason))]
+        .map(reason => lineText([config.words.gaps, reason].join(config.pathJoin)));
+    return SystemsText(
+        [config.textPath, config.words.readOnlyTip].join(config.pathJoin),
+        { reasons: reasons.join(config.listJoin) },
+    );
 }
 
 function paintMirror(doc, mirror, text, failure)
@@ -151,7 +127,8 @@ function buildLine({
     error.className = CLS.error;
     const original = FormatRuleText(rule, vocab);
     field.value = original;
-    const editable = IsTextEditable(rule, vocab);
+    const gaps = BlockingGaps(rule, vocab);
+    const editable = gaps.length === FIRST;
     const paint = failure =>
     {
         paintMirror(doc, mirror, field.value, failure);
@@ -166,7 +143,7 @@ function buildLine({
     {
         field.readOnly = true;
         line.classList.add(CLS.readOnly);
-        line.title = lineText(config.words.readOnlyTip);
+        line.title = gapTip(gaps);
         return line;
     }
     bindLine({
