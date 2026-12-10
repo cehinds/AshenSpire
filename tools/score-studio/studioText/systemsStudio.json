@@ -518,7 +518,8 @@
       "applied": "Migration applied ({files} files). Backup: {backupId}",
       "applyFailed": "Migration apply failed: {message}",
       "restored": "Restored {count} files from backup {backupId}.",
-      "restoreFailed": "Restore failed: {message}"
+      "restoreFailed": "Restore failed: {message}",
+      "rebuildFailed": "Files were written, but the rebuild failed: {message}"
     },
     "gripGlyph": "⠿",
     "gripTip": "Drag to reorder"

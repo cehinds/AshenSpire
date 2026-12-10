@@ -174,6 +174,10 @@ import {
 } from './kit/systemsChrome.js';
 import { CreateSystemsStore } from './kit/systemsStore.js';
 import {
+    RebuildErrorMessage,
+    SavedButNotRebuilt,
+} from './attributeSaveReply.js';
+import {
     AttributeSaveProblems,
     ProblemSummary,
 } from './attributeSaveProblems.js';
@@ -481,8 +485,7 @@ async function postAttributeConfig(body)
         body: JSON.stringify(body),
     });
     const data = await response.json();
-    const savedButNotRebuilt = response.ok && data.errors?.length > ZERO_COUNT;
-    if (!savedButNotRebuilt && (!response.ok || !data.ok))
+    if (!SavedButNotRebuilt(response.ok, data) && (!response.ok || !data.ok))
     {
         throw new Error(data.error || `Save failed (${response.status})`);
     }
@@ -949,6 +952,20 @@ function saveProblemsToast(problems)
     Toast(
         SystemsText(ATTR_DEFAULTS.saveToastTexts.invalid, { detail: ProblemSummary(problems) }),
         { tone: TOAST_LEVELS.error },
+    );
+}
+
+// A migration or restore wrote its files; a failed rebuild afterwards is a warning, not a failure.
+function warnIfNotRebuilt(data)
+{
+    const message = RebuildErrorMessage(data);
+    if (message === null)
+    {
+        return;
+    }
+    Toast(
+        SystemsText(ATTR_DEFAULTS.saveToastTexts.migrationRebuildFailed, { message }),
+        { tone: TOAST_LEVELS.warning },
     );
 }
 
@@ -2363,10 +2380,11 @@ function renderMigrationModal(modal)
                 body: JSON.stringify({ plan: draft }),
             });
             const data = await response.json();
-            if (!response.ok || !data.ok)
+            if (!SavedButNotRebuilt(response.ok, data) && (!response.ok || !data.ok))
             {
                 throw new Error(data.error || `Apply failed (${response.status})`);
             }
+            warnIfNotRebuilt(data);
             attrState.lastBackupId = data.backupId;
             attrStore.clearDraft();
             Toast(
@@ -2400,10 +2418,11 @@ function renderMigrationModal(modal)
                 body: JSON.stringify({ backupId: attrState.lastBackupId }),
             });
             const data = await response.json();
-            if (!response.ok || !data.ok)
+            if (!SavedButNotRebuilt(response.ok, data) && (!response.ok || !data.ok))
             {
                 throw new Error(data.error || `Restore failed (${response.status})`);
             }
+            warnIfNotRebuilt(data);
             Toast(
                 SystemsText(
                     'migrationWizard.toasts.restored',

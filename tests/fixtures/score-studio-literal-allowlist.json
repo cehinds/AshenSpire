@@ -167,6 +167,9 @@
     "tools/score-studio/studio/attributeSaveProblems.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeSaveReply.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSaveUi.js": {
       "max": 0
     },

@@ -865,7 +865,8 @@
     "saveToastTexts": {
       "saved": "attributes.toasts.saved",
       "invalid": "attributes.toasts.saveInvalid",
-      "rebuildFailed": "attributes.toasts.saveRebuildFailed"
+      "rebuildFailed": "attributes.toasts.saveRebuildFailed",
+      "migrationRebuildFailed": "migrationWizard.toasts.rebuildFailed"
     }
   },
   "rewardsUi": {
