@@ -80,7 +80,7 @@ function ruleBadgeHtml(attribute)
         : NAMES.ruleSingular;
     return BadgeHtml({
         label: listText(nameKey, { count }),
-        tone: DEFAULTS.chrome.badgeOkClass,
+        tone: systemsConfig.chrome.badgeOkClass,
     });
 }
 

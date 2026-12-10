@@ -560,6 +560,14 @@ export function RenderRuleBuilder({
         onMove: (from, to) => onChange(structuredClone(MoveItem(safeRules, from, to))),
     });
 
+    if (schema.hideFooter)
+    {
+        const empty = safeRules.length
+            ? null
+            : makeElement(doc, DomTag.Div, classes.muted, schema.emptyText);
+        container.append(...[list, empty].filter(Boolean));
+        return;
+    }
     const footer = makeElement(doc, DomTag.Div, classes.footer);
     const addBtn = makeElement(
         doc,

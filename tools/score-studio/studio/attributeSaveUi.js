@@ -38,7 +38,8 @@ function transferText(name, tokens)
     return listText([LIST.transferTextName, name].join(LIST.pathJoin), tokens);
 }
 
-function downloadJson(fileName, value)
+/** Downloads the value as a JSON file of that name. */
+export function DownloadJson(fileName, value)
 {
     const text = JSON.stringify(value, null, saveConfig.file.indent);
     const link = document.createElement(DomTag.Anchor);
@@ -48,7 +49,8 @@ function downloadJson(fileName, value)
     URL.revokeObjectURL(link.href);
 }
 
-function pickFile(onText)
+/** Opens a file picker and hands the chosen file's text to onText. */
+export function PickTextFile(onText)
 {
     const input = document.createElement(DomTag.Input);
     input.type = InputType.file;
@@ -130,18 +132,18 @@ export function CreateSaveHandlers(context)
     const entries = attribute => () => [
         {
             label: saveText(TEXTS.saveAsJson),
-            onPick: () => downloadJson(attribute.id + saveConfig.file.attributeSuffix, attribute),
+            onPick: () => DownloadJson(attribute.id + saveConfig.file.attributeSuffix, attribute),
         },
         {
             label: saveText(TEXTS.exportAll),
-            onPick: () => downloadJson(
+            onPick: () => DownloadJson(
                 attribute.id + saveConfig.file.exportSuffix,
                 AttributeExportDocument(attribute, state.derivedStatRules?.rules),
             ),
         },
         {
             label: saveText(TEXTS.importFile),
-            onPick: () => pickFile(text => applyImport(attribute, text)),
+            onPick: () => PickTextFile(text => applyImport(attribute, text)),
         },
         {
             label: saveText(TEXTS.load),

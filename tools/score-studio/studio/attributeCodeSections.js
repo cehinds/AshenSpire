@@ -245,3 +245,15 @@ export function MountAttributeCode(root, context)
         specs: specsFor(context),
     });
 }
+
+/** Checks a section's JSON and writes it as one undo step; returns the problem, or null. */
+export function ApplySectionJson(context, sectionId, value)
+{
+    return specsFor(context)[sectionId]?.apply(value) ?? null;
+}
+
+/** The data a section edits, as its code view reads it; undefined for a section not on screen. */
+export function ReadSectionJson(context, sectionId)
+{
+    return specsFor(context)[sectionId]?.read();
+}

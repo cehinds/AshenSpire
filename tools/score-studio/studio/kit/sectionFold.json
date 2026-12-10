@@ -15,6 +15,7 @@
   "sections": {
     "list": "list",
     "formulas": "formulas",
-    "calculator": "calculator"
+    "calculator": "calculator",
+    "triggers": "triggers"
   }
 }

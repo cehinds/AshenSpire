@@ -67,6 +67,7 @@
       "saveMenuGlyph": "▾",
       "saveMenuTip": "More ways to save",
       "saveMenu": {
+        "$note": "The entries of a row's Save split menu.",
         "saveAsJson": "Save as JSON…",
         "exportAll": "Export",
         "importFile": "Import…",
@@ -74,6 +75,7 @@
         "loadNone": "No saved presets yet"
       },
       "transfer": {
+        "$note": "Toasts and problems of a row's save, import and export.",
         "imported": "Imported {id}.",
         "importFailed": "Import failed: {message}",
         "notJson": "The file is not JSON.",
@@ -97,6 +99,58 @@
       },
       "copiedId": "Copied {id}",
       "shortLabel": "({short})"
+    },
+    "section": {
+      "$note": "The section heads of the Attributes tab: their words, their menus and their toasts.",
+      "dirtyMark": "*",
+      "savedFlash": "Saved",
+      "saveLabel": "Save",
+      "saveTip": "Save only this section",
+      "saveMenuGlyph": "▾",
+      "saveMenuTip": "More ways to save",
+      "addGlyph": "+",
+      "menuGlyph": "⋮",
+      "menuTip": "More actions",
+      "addAttributeTip": "Add attribute",
+      "addRuleTip": "Add triggered rule",
+      "emptyRules": "No triggered rules yet",
+      "names": {
+        "$note": "What each section is called in toasts.",
+        "list": "Attributes",
+        "formulas": "Formula bindings",
+        "triggers": "Triggered rules",
+        "calculator": "Calculator"
+      },
+      "menu": {
+        "$note": "The entries of each section's ⋮ menu.",
+        "addAttribute": "Add attribute",
+        "migrate": "Migrate attributes…",
+        "collapseRows": "Collapse all rows",
+        "expandAll": "Expand all",
+        "collapseAll": "Collapse all",
+        "addRule": "Add rule",
+        "addPreset": "Add from preset",
+        "reset": "Reset section to saved",
+        "copyJson": "Copy JSON",
+        "resetInputs": "Reset inputs",
+        "copyReadout": "Copy readout"
+      },
+      "saveMenu": {
+        "$note": "The entries of a section's Save split menu.",
+        "saveAsJson": "Save as JSON…",
+        "exportSection": "Export",
+        "importFile": "Import…",
+        "load": "Load…",
+        "loadNone": "No saved presets yet"
+      },
+      "toasts": {
+        "$note": "Section toasts: {name} is the section's name.",
+        "copied": "Copied {name} JSON.",
+        "imported": "Imported {name}.",
+        "importFailed": "Import failed: {message}",
+        "reset": "Restored {name} to saved.",
+        "saved": "Saved {name} ({count} files rebuilt)."
+      }
     },
     "editor": {
       "emptyState": "Select or create an attribute to edit.",

@@ -143,11 +143,20 @@
     "tools/score-studio/studio/attributeMigrationSources.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeSaveModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSaveUi.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSectionUi.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSense.js": {
       "max": 0
     },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 208
+      "max": 204
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -620,27 +629,6 @@
     "tools/score-studio/studio/kit/components/chart.js": {
       "max": 0
     },
-    "tools/score-studio/studio/attributeSaveUi.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/sectionSaveModel.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/attributeSaveModel.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/sectionFold.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/sectionFoldModel.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/components/sectionHead.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/components/saveSplitButton.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/kit/components/colorField.js": {
       "max": 0
     },
@@ -663,6 +651,12 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/components/pane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/saveSplitButton.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/sectionHead.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/components/table.js": {
@@ -717,6 +711,12 @@
       "max": 0
     },
     "tools/score-studio/studio/kit/sectionCode.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/sectionFold.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/sectionFoldModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/storage.js": {
@@ -1057,6 +1057,9 @@
     },
     "tools/score-studio/studio/sectionResizer.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/sectionSaveModel.js": {
+      "max": 0
     },
     "tools/score-studio/studio/sections.js": {
       "max": 0

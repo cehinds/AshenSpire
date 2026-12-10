@@ -44,10 +44,28 @@ import {
     BindEditorForm,
     EditorFormHtml,
 } from './attributeEditorForm.js';
-import { MountAttributeCode } from './attributeCodeSections.js';
+import {
+    ApplySectionJson,
+    MountAttributeCode,
+    ReadSectionJson,
+} from './attributeCodeSections.js';
 import { CodeToggleHtml } from './kit/sectionCode.js';
 import { CreateListHandlers } from './attributeListActions.js';
 import { CreateSaveHandlers } from './attributeSaveUi.js';
+import {
+    CreateSectionHandlers,
+    SectionBlockHtml,
+    SectionBlockOf,
+    SectionHead,
+    ToastSectionSaved,
+} from './attributeSectionUi.js';
+import sectionUiConfig from './attributeSectionUi.json' with { type: 'json' };
+import {
+    IsSectionDirty,
+    SectionResetData,
+    SectionSaveData,
+} from './sectionSaveModel.js';
+import { BindSectionHead } from './kit/components/sectionHead.js';
 import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
 import {
     DirtyAttributeIds,
@@ -65,12 +83,10 @@ import {
     BindGroupToggles,
     GroupedHtml,
     RenderFormulaGroups,
-    SectionHtml,
 } from './attributeFormulaView.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     BindSectionFold,
-    SectionFoldIds,
 } from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
@@ -472,6 +488,187 @@ async function postOneAttribute(id)
     }
 }
 
+const SECTION_IDS = sectionUiConfig.sections;
+let savedSectionId = null;
+let savedSectionTimer = null;
+
+function sectionFlags(id)
+{
+    const draft = {
+        attributes: attrState.attributes,
+        derivedStatRules: attrState.derivedStatRules,
+    };
+    return {
+        isDirty: id !== SECTION_IDS.calculator && IsSectionDirty({
+            saved: attrState.baseline,
+            draft,
+            section: id,
+            attributeId: attrState.selectedId,
+        }),
+        isSaved: savedSectionId === id,
+        isSaving: pendingSaves > ZERO_COUNT,
+    };
+}
+
+function flashSection(id)
+{
+    savedSectionId = id;
+    clearTimeout(savedSectionTimer);
+    savedSectionTimer = setTimeout(() =>
+    {
+        savedSectionId = null;
+        RenderAttributesStudio();
+    }, saveModelConfig.savedFlashMs);
+}
+
+// Only this section's part of the saved copy changes; every other part stays as saved.
+async function postSection(id)
+{
+    const saved = attrState.baseline;
+    if (!saved)
+    {
+        return;
+    }
+    const data = SectionSaveData({
+        saved,
+        draft: Clone({
+            attributes: attrState.attributes,
+            derivedStatRules: attrState.derivedStatRules,
+        }),
+        section: id,
+        attributeId: attrState.selectedId,
+    });
+    try
+    {
+        const result = await postAttributeConfig({
+            ...data,
+            derivedStatRules: {
+                ...data.derivedStatRules,
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+            },
+        });
+        attrState.baseline = data;
+        flashSection(id);
+        ToastSectionSaved(id, result.written?.length || ZERO_COUNT);
+        RenderAttributesStudio();
+    }
+    catch (error)
+    {
+        toastSaveFailed(error);
+    }
+}
+
+function saveSection(id)
+{
+    return queueSave(() => postSection(id));
+}
+
+function resetSection(id)
+{
+    if (!attrState.baseline)
+    {
+        return;
+    }
+    pushUndo();
+    const next = SectionResetData({
+        saved: Clone(attrState.baseline),
+        draft: {
+            attributes: attrState.attributes,
+            derivedStatRules: attrState.derivedStatRules,
+        },
+        section: id,
+        attributeId: attrState.selectedId,
+    });
+    attrState.attributes = next.attributes;
+    attrState.derivedStatRules = next.derivedStatRules;
+    ensureCalcAttrs();
+    RenderAttributesStudio();
+}
+
+let triggerSchema = null;
+
+function addTriggerRule(rule)
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    if (!selected)
+    {
+        return;
+    }
+    pushUndo();
+    selected.triggeredRules = [...(selected.triggeredRules || []), structuredClone(rule)];
+    RenderAttributesStudio();
+}
+
+function resetCalcInputs()
+{
+    attrState.calcClass = ATTR_DEFAULTS.defaultCalcClass;
+    attrState.calcLevel = ATTR_DEFAULTS.defaultCalcLevel;
+    attrState.calcAttrs = {};
+    ensureCalcAttrs();
+    RenderAttributesStudio();
+}
+
+function setFormulaGroups(isOpen)
+{
+    const pane = document.getElementById(ATTR_PANEL.panelId);
+    pane.querySelectorAll(FORMULA_VIEW.selectors.group).forEach((group) =>
+    {
+        group.open = isOpen;
+    });
+}
+
+function sectionHandlers(id)
+{
+    return CreateSectionHandlers({
+        state: attrState,
+        pushUndo,
+        render: () => RenderAttributesStudio(),
+        afterChange: ensureCalcAttrs,
+        saveSection,
+        resetSection,
+        readSection: sectionId => ReadSectionJson(codeContext, sectionId),
+        applyJson: (sectionId, value) => ApplySectionJson(codeContext, sectionId, value),
+        addAttribute,
+        migrate: openMigrationWizard,
+        collapseRows: () =>
+        {
+            attrState.openId = null;
+            RenderAttributesStudio();
+        },
+        setFormulaGroups,
+        addRule: () => addTriggerRule(triggerSchema.defaultRule()),
+        presets: () => (triggerSchema?.presets || []).map(preset => (
+            {
+                label: preset.label,
+                add: () => addTriggerRule(preset.rule()),
+            }
+        )),
+        resetInputs: resetCalcInputs,
+    }, id);
+}
+
+function sectionBlock(id, headingName, { bodyHtml, withAdd = SYS_FLAGS.no, withSave = SYS_FLAGS.yes })
+{
+    return SectionBlockHtml({
+        id,
+        headHtml: SectionHead({
+            id,
+            title: SystemsText(headingName),
+            codeHtml: CodeToggleHtml(CODE_IDS[id]),
+            flags: sectionFlags(id),
+            withSave,
+            withAdd,
+        }),
+        bodyHtml,
+    });
+}
+
+function bindHead(host, id)
+{
+    BindSectionHead(host, id, sectionHandlers(id));
+    BindSectionFold(host, id);
+}
+
 function restoreOneAttribute(id)
 {
     const saved = attrState.baseline?.attributes?.find(entry => entry.id === id);
@@ -584,20 +781,15 @@ function renderListPane(host)
 {
     const dirtyIds = new Set(DirtyAttributeIds(attrState.baseline?.attributes, attrState.attributes));
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: SystemsText(
+        SectionHead({
+            id: SECTION_IDS.list,
+            title: SystemsText(
                 'attributes.list.heading',
                 { count: attrState.attributes.length },
             ),
-            actions: [
-                CodeToggleHtml(CODE_IDS.list),
-                ButtonHtml({
-                    id: 'attr-btn-add',
-                    variant: LIST_VIEW.iconVariant,
-                    label: SystemsText('attributes.list.newGlyph'),
-                    title: SystemsText('attributes.list.newTip'),
-                }),
-            ],
+            codeHtml: CodeToggleHtml(CODE_IDS.list),
+            flags: sectionFlags(SECTION_IDS.list),
+            withAdd: SYS_FLAGS.yes,
         }),
         DivHtml({
             id: 'attr-list-items',
@@ -619,8 +811,7 @@ function renderListPane(host)
         attributes: attrState.attributes,
         handlers: listHandlers,
     });
-    host.querySelector('#attr-btn-add').addEventListener('click', addAttribute);
-    BindSectionFold(host, SectionFoldIds.list);
+    bindHead(host, SECTION_IDS.list);
     focusRow(host);
     const openAttribute = attrState.attributes.find(item => item.id === attrState.openId);
     if (openAttribute)
@@ -717,6 +908,148 @@ function mountGovernsPicker(host, attribute)
     host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
 }
 
+function triggerSchemaFor(selected)
+{
+    return {
+        whenOptions: TRIGGER_EVENT_OPTIONS,
+        doOptions: TRIGGER_OP_OPTIONS,
+        doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
+        addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
+        ifFields: [
+            {
+                key: 'cardType',
+                label: SystemsText('attributes.ruleBuilder.cardType'),
+                type: 'select',
+                options: [
+                    { id: 'spell', label: SystemsText('attributes.ruleBuilder.cardTypeSpell') },
+                    {
+                        id: 'attack',
+                        label: SystemsText('attributes.ruleBuilder.cardTypeAttack'),
+                    },
+                    { id: 'skill', label: SystemsText('attributes.ruleBuilder.cardTypeSkill') },
+                    { id: 'power', label: SystemsText('attributes.ruleBuilder.cardTypePower') },
+                ],
+            },
+            {
+                key: 'minAttribute',
+                label: SystemsText(
+                    'attributes.ruleBuilder.minStat',
+                    { short: selected.shortLabel },
+                ),
+                type: 'number',
+                min: SYS_NUMS.zero,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+            },
+            {
+                key: 'cardTag',
+                label: SystemsText('attributes.ruleBuilder.cardTag'),
+                type: 'text',
+                placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
+            },
+        ],
+        limitFields: [
+            {
+                key: 'perTurn',
+                label: SystemsText('attributes.ruleBuilder.perTurn'),
+                min: SYS_NUMS.one,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+            },
+            {
+                key: 'perCombat',
+                label: SystemsText('attributes.ruleBuilder.perCombat'),
+                min: SYS_NUMS.one,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+            },
+        ],
+        doFields: [
+            {
+                key: 'target',
+                label: SystemsText('attributes.ruleBuilder.target'),
+                type: 'select',
+                defaultValue: 'self',
+                options: [
+                    { id: 'self', label: SystemsText('attributes.ruleBuilder.targetSelf') },
+                    { id: 'enemy', label: SystemsText('attributes.ruleBuilder.targetEnemy') },
+                    {
+                        id: 'allEnemies',
+                        label: SystemsText('attributes.ruleBuilder.targetAllEnemies'),
+                    },
+                    {
+                        id: 'randomEnemy',
+                        label: SystemsText('attributes.ruleBuilder.targetRandomEnemy'),
+                    },
+                ],
+            },
+            {
+                key: 'scaleByAttribute',
+                label: SystemsText(
+                    'attributes.ruleBuilder.scaleByStat',
+                    { short: selected.shortLabel },
+                ),
+                type: 'boolean',
+                defaultValue: SYS_FLAGS.yes,
+            },
+            {
+                key: 'scale',
+                label: SystemsText('attributes.ruleBuilder.scale'),
+                type: 'number',
+                min: SYS_NUMS.zero,
+                max: ATTR_DEFAULTS.ruleMaxScale,
+                step: ATTR_DEFAULTS.ruleScaleStep,
+                defaultValue: SYS_NUMS.one,
+            },
+            {
+                key: 'flat',
+                label: SystemsText('attributes.ruleBuilder.flat'),
+                type: 'number',
+                min: ATTR_DEFAULTS.ruleMinFlat,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+                step: SYS_NUMS.one,
+                defaultValue: SYS_NUMS.zero,
+            },
+        ],
+        defaultRule: () => ({
+            id: `${selected.id}_rule_${Date.now()}`,
+            name: SystemsText(
+                'attributes.ruleBuilder.defaultRuleName',
+                { label: selected.label },
+            ),
+            enabled: SYS_FLAGS.yes,
+            when: 'cardPlayed',
+            if: { cardType: 'spell' },
+            limit: {},
+            odds: { chancePct: SYS_NUMS.percentScale },
+            do: [{ ...ATTR_DEFAULTS.defaultTriggerAction }],
+        }),
+        presets: [
+            {
+                label: SystemsText('attributes.ruleBuilder.presetSpellBlockLabel'),
+                rule: () => ({
+                    id: `${selected.id}_spell_block`,
+                    name: SystemsText(
+                        'attributes.ruleBuilder.presetSpellBlockName',
+                        { label: selected.label },
+                    ),
+                    enabled: SYS_FLAGS.yes,
+                    when: 'cardPlayed',
+                    if: { cardType: 'spell' },
+                    limit: {},
+                    odds: { chancePct: SYS_NUMS.percentScale },
+                    do: [
+                        {
+                            op: 'block',
+                            target: 'self',
+                            scaleByAttribute: SYS_FLAGS.yes,
+                            scale: SYS_NUMS.one,
+                            flat: SYS_NUMS.zero,
+                        },
+                    ],
+                }),
+            },
+        ],
+    };
+}
+
 function renderEditorPane(host)
 {
     const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
@@ -726,164 +1059,29 @@ function renderEditorPane(host)
         return;
     }
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: SystemsText('attributes.editor.formulasHeading'),
-            actions: CodeToggleHtml(CODE_IDS.formulas),
+        sectionBlock(SECTION_IDS.formulas, 'attributes.editor.formulasHeading', {
+            bodyHtml: DivHtml({ id: 'attr-formulas-wrap' }),
         }),
-        DivHtml({ id: 'attr-formulas-wrap' }),
-        SectionHtml({
-            scope: FORMULA_VIEW.scopes.triggers,
-            heading: SystemsText('attributes.editor.triggersHeading'),
-            actionsHtml: CodeToggleHtml(CODE_IDS.triggers),
-            content: DivHtml({ id: 'attr-triggers-wrap' }),
+        sectionBlock(SECTION_IDS.triggers, 'attributes.editor.triggersHeading', {
+            bodyHtml: DivHtml({ id: 'attr-triggers-wrap' }),
+            withAdd: SYS_FLAGS.yes,
         }),
     ]);
 
     BindGroupToggles(host);
-    BindSectionFold(host, SectionFoldIds.formulas);
+    bindHead(SectionBlockOf(host, SECTION_IDS.formulas), SECTION_IDS.formulas);
+    bindHead(SectionBlockOf(host, SECTION_IDS.triggers), SECTION_IDS.triggers);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
+    triggerSchema = {
+        ...triggerSchemaFor(selected),
+        hideFooter: SYS_FLAGS.yes,
+        emptyText: SystemsText('attributes.section.emptyRules'),
+    };
     RenderRuleBuilder({
         doc: document,
         container: host.querySelector('#attr-triggers-wrap'),
         rules: selected.triggeredRules || [],
-        schema: {
-            whenOptions: TRIGGER_EVENT_OPTIONS,
-            doOptions: TRIGGER_OP_OPTIONS,
-            doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
-            addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
-            ifFields: [
-                {
-                    key: 'cardType',
-                    label: SystemsText('attributes.ruleBuilder.cardType'),
-                    type: 'select',
-                    options: [
-                        { id: 'spell', label: SystemsText('attributes.ruleBuilder.cardTypeSpell') },
-                        {
-                            id: 'attack',
-                            label: SystemsText('attributes.ruleBuilder.cardTypeAttack'),
-                        },
-                        { id: 'skill', label: SystemsText('attributes.ruleBuilder.cardTypeSkill') },
-                        { id: 'power', label: SystemsText('attributes.ruleBuilder.cardTypePower') },
-                    ],
-                },
-                {
-                    key: 'minAttribute',
-                    label: SystemsText(
-                        'attributes.ruleBuilder.minStat',
-                        { short: selected.shortLabel },
-                    ),
-                    type: 'number',
-                    min: SYS_NUMS.zero,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                },
-                {
-                    key: 'cardTag',
-                    label: SystemsText('attributes.ruleBuilder.cardTag'),
-                    type: 'text',
-                    placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
-                },
-            ],
-            limitFields: [
-                {
-                    key: 'perTurn',
-                    label: SystemsText('attributes.ruleBuilder.perTurn'),
-                    min: SYS_NUMS.one,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                },
-                {
-                    key: 'perCombat',
-                    label: SystemsText('attributes.ruleBuilder.perCombat'),
-                    min: SYS_NUMS.one,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                },
-            ],
-            doFields: [
-                {
-                    key: 'target',
-                    label: SystemsText('attributes.ruleBuilder.target'),
-                    type: 'select',
-                    defaultValue: 'self',
-                    options: [
-                        { id: 'self', label: SystemsText('attributes.ruleBuilder.targetSelf') },
-                        { id: 'enemy', label: SystemsText('attributes.ruleBuilder.targetEnemy') },
-                        {
-                            id: 'allEnemies',
-                            label: SystemsText('attributes.ruleBuilder.targetAllEnemies'),
-                        },
-                        {
-                            id: 'randomEnemy',
-                            label: SystemsText('attributes.ruleBuilder.targetRandomEnemy'),
-                        },
-                    ],
-                },
-                {
-                    key: 'scaleByAttribute',
-                    label: SystemsText(
-                        'attributes.ruleBuilder.scaleByStat',
-                        { short: selected.shortLabel },
-                    ),
-                    type: 'boolean',
-                    defaultValue: SYS_FLAGS.yes,
-                },
-                {
-                    key: 'scale',
-                    label: SystemsText('attributes.ruleBuilder.scale'),
-                    type: 'number',
-                    min: SYS_NUMS.zero,
-                    max: ATTR_DEFAULTS.ruleMaxScale,
-                    step: ATTR_DEFAULTS.ruleScaleStep,
-                    defaultValue: SYS_NUMS.one,
-                },
-                {
-                    key: 'flat',
-                    label: SystemsText('attributes.ruleBuilder.flat'),
-                    type: 'number',
-                    min: ATTR_DEFAULTS.ruleMinFlat,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                    step: SYS_NUMS.one,
-                    defaultValue: SYS_NUMS.zero,
-                },
-            ],
-            defaultRule: () => ({
-                id: `${selected.id}_rule_${Date.now()}`,
-                name: SystemsText(
-                    'attributes.ruleBuilder.defaultRuleName',
-                    { label: selected.label },
-                ),
-                enabled: SYS_FLAGS.yes,
-                when: 'cardPlayed',
-                if: { cardType: 'spell' },
-                limit: {},
-                odds: { chancePct: SYS_NUMS.percentScale },
-                do: [{ ...ATTR_DEFAULTS.defaultTriggerAction }],
-            }),
-            presets: [
-                {
-                    label: SystemsText('attributes.ruleBuilder.presetSpellBlockLabel'),
-                    rule: () => ({
-                        id: `${selected.id}_spell_block`,
-                        name: SystemsText(
-                            'attributes.ruleBuilder.presetSpellBlockName',
-                            { label: selected.label },
-                        ),
-                        enabled: SYS_FLAGS.yes,
-                        when: 'cardPlayed',
-                        if: { cardType: 'spell' },
-                        limit: {},
-                        odds: { chancePct: SYS_NUMS.percentScale },
-                        do: [
-                            {
-                                op: 'block',
-                                target: 'self',
-                                scaleByAttribute: SYS_FLAGS.yes,
-                                scale: SYS_NUMS.one,
-                                flat: SYS_NUMS.zero,
-                            },
-                        ],
-                    }),
-                },
-            ],
-        },
+        schema: triggerSchema,
         onChange: nextRules =>
         {
             pushUndo();
@@ -1037,9 +1235,12 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         });
 
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: SystemsText('attributes.calculator.heading'),
-            actions: CodeToggleHtml(CODE_IDS.calculator),
+        SectionHead({
+            id: SECTION_IDS.calculator,
+            title: SystemsText('attributes.calculator.heading'),
+            codeHtml: CodeToggleHtml(CODE_IDS.calculator),
+            flags: sectionFlags(SECTION_IDS.calculator),
+            withSave: SYS_FLAGS.no,
         }),
         CalcControlsHtml({
             classIds: CLASS_IDS,
@@ -1061,7 +1262,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         rulesListHtml,
     ]);
 
-    BindSectionFold(host, SectionFoldIds.calculator);
+    bindHead(host, SECTION_IDS.calculator);
     if (keptControls)
     {
         host.querySelector(CALC_CONTROLS.gridSelector).replaceWith(keptControls);
