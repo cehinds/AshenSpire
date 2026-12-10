@@ -2402,7 +2402,7 @@
       "max": 18
     },
     "tests/engine-export.test.mjs": {
-      "max": 358
+      "max": 354
     },
     "tests/engine-transaction-determinism.test.mjs": {
       "max": 303
@@ -2426,7 +2426,7 @@
       "max": 55
     },
     "tests/equipment-rework-studio.test.mjs": {
-      "max": 149
+      "max": 145
     },
     "tests/equipmentCard.test.mjs": {
       "max": 85
@@ -2498,7 +2498,7 @@
       "max": 36
     },
     "tests/feature-mechanic-folders.test.mjs": {
-      "max": 14
+      "max": 12
     },
     "tests/feature-modifiers.test.mjs": {
       "max": 45
@@ -3458,7 +3458,7 @@
       "max": 20
     },
     "tests/mechanics.test.mjs": {
-      "max": 117
+      "max": 115
     },
     "tests/menu-context.browser.mjs": {
       "max": 146
@@ -4592,7 +4592,7 @@
       "max": 8
     },
     "tests/score-studio-studio-save.test.mjs": {
-      "max": 105
+      "max": 104
     },
     "tests/score-studio-tab-strip-overflow.test.mjs": {
       "max": 57
@@ -4898,7 +4898,7 @@
       "max": 18
     },
     "tests/serve-watch.test.mjs": {
-      "max": 534
+      "max": 519
     },
     "tests/service-portrait-placement.browser.mjs": {
       "max": 40
@@ -6005,7 +6005,7 @@
       "max": 1
     },
     "tools/axisfit.mjs": {
-      "max": 494
+      "max": 490
     },
     "tools/balance-intent.mjs": {
       "max": 2
@@ -6101,7 +6101,7 @@
       "max": 280
     },
     "tools/characters-convert.mjs": {
-      "max": 79
+      "max": 77
     },
     "tools/check-feature-pages.mjs": {
       "max": 169
@@ -6254,7 +6254,7 @@
       "max": 261
     },
     "tools/content-build.mjs": {
-      "max": 1005
+      "max": 1004
     },
     "tools/content-editor-build.mjs": {
       "max": 6
@@ -6362,7 +6362,7 @@
       "max": 103
     },
     "tools/enemy-decks-convert.mjs": {
-      "max": 231
+      "max": 229
     },
     "tools/enemy-level-cards.mjs": {
       "max": 133
@@ -6380,7 +6380,7 @@
       "max": 152
     },
     "tools/engine-export.mjs": {
-      "max": 262
+      "max": 258
     },
     "tools/escape-back.mjs": {
       "max": 289
@@ -6440,7 +6440,7 @@
       "max": 42
     },
     "tools/game-config.mjs": {
-      "max": 138
+      "max": 136
     },
     "tools/gate-scenario.mjs": {
       "max": 18
@@ -6671,7 +6671,7 @@
       "max": 15
     },
     "tools/mechanics-generate.mjs": {
-      "max": 199
+      "max": 194
     },
     "tools/menufit.mjs": {
       "max": 209
