@@ -81,7 +81,7 @@ export function runMods(registries, loadout, classId, run = null) {
   for (const piece of worn) {
     const pieceRef = piece.kind === 'armor' ? `armor/${classId}/${piece.id}` : `armament/${piece.id}`;
     const resolvedPiece = resolvedRefs.has(pieceRef), resolvedSource = gear.sources.find(source => source.sourceId === pieceRef);
-    // The piece's type or armour group base reads like its own mods (owner, 2026-11-18; content/source/equipmentTypes.json).
+    // The piece's type or armour group base reads like its own mods (owner, 2026-11-18; games/ashenspire/content/equipmentTypes.json).
     const typeModCount = GearTypeEffectsEnabled(subject) ? (GearTypeRow(piece)?.mods?.length || 0) : 0;
     for (const [modIndex, raw] of GearPieceMods(piece, GearTypeEffectsEnabled(subject)).entries()) {
       const fromType = modIndex < typeModCount;
@@ -92,7 +92,7 @@ export function runMods(registries, loadout, classId, run = null) {
       if (!GearVocabularyEnabled(subject, spec)) continue;
       // Resolved gear replaces pool stats; independent swap/status effects remain.
       // Owner, 2026-11-20 (amends 2026-11-18, docs/balance/owner-ruling-2026-11-18.md): an item's own max HP/MP/SP line is dropped only when its resolved
-      // points already feed that pool, through content/source/derivedStatRules.json (hp: constitution, mana: wisdom, stamina: dexterity), so it is not counted twice.
+      // points already feed that pool, through games/ashenspire/content/derivedStatRules.json (hp: constitution, mana: wisdom, stamina: dexterity), so it is not counted twice.
       // An item whose points feed no such pool, and every type or group base (Robes +1 max MP), keeps its line, uncapped.
       // Only the item's BASE resolved points decide it: a Blacksmith pick or item property is the player's spend and must not remove the item's own line.
       const baseValues = resolvedSource?.resolved?.values || {};

@@ -53,7 +53,7 @@ turn. **Mana does not:** after one cast it stayed at 1 on turn 2.
   Lone Soldier has 14 HP, and Pack Hunt has 7, 7 and 5.
 - **Controls:**
   - `games/ashenspire/packs/core/cards.json`: `custom.copy_mwx6hh79` (Arcane Bolt)
-    `effects[0].amount` = 37, mirrored in `content/source/studioDecks.json`.
+    `effects[0].amount` = 37, mirrored in `games/ashenspire/content/studioDecks.json`.
   - `games/ashenspire/packs/core/starterDeck.json`: `classDecks.starseer`.
 - **Options:**
   - A. Arcane Bolt 37 to 20 (face about 9 to 11, the same as Arcane Strike). It still wins
@@ -110,8 +110,8 @@ XP for a won fight in Act 1 (12 floors), by floor:
 - At the end of each act (level-pace-sim, typical route), the mean level is 2.7 after Act 1,
   5.1 after Act 2 and 7.1 after Act 3. That is inside the owner's bands of 2 to 3, 4 to 6 and 6 to 8.
 - **Controls:**
-  - `content/source/balanceXp.json`: `fightCurve.scale` 2.7 and `fightCurve.floorExponent` 1.8.
-  - `content/source/balanceCore.json`: `level.xp.base` 200 and `level.xp.growth` 1.5.
+  - `games/ashenspire/content/balanceXp.json`: `fightCurve.scale` 2.7 and `fightCurve.floorExponent` 1.8.
+  - `games/ashenspire/content/balanceCore.json`: `level.xp.base` 200 and `level.xp.growth` 1.5.
 - **Options:**
   - A. `floorExponent` 1.8 to 1.0 and `scale` 2.7 to 2.0. The act pays the same total (sum of the
     curve 12.95 against 13.0), but floor 1 pays about 5 times more and floor 2 about 3 times

@@ -654,7 +654,7 @@ function buildWorkflows(
 
 const server = await StartIsolatedStudioServer(REPO_ROOT, [
     'games/ashenspire/packs/core',
-    'content/source',
+    'games/ashenspire/content',
 ]);
 const browser = await LaunchBrowser();
 try

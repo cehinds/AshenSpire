@@ -13,7 +13,7 @@ import { expandedProgression } from './classMilestones.js';
 // climbs the same curve shape, so one simulator probe measures them all.
 //
 // THE TRACKS ARE DERIVED, NEVER LISTED: the weapon and focus tracks are the
-// itemType nodes of the tree (content/source/nodes.csv), the armour tracks
+// itemType nodes of the tree (games/ashenspire/content/nodes.csv), the armour tracks
 // are the framework's weight classes (content/framework/mechanics.json), the
 // class tracks are the class registry. Author a new item type or a class and
 // its track exists; there is no second list to keep in step.

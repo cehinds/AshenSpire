@@ -712,7 +712,7 @@
     "nonemptyChargeKey": "must be a nonempty charge key",
     "mustNameNegativeStatuses": "must name negative statuses",
     "unknownPredicateCardType": "Unknown card type '{type}'",
-    "unknownNodeTag": "Unknown tag '{tag}' — not a node in content/source/nodes.csv",
+    "unknownNodeTag": "Unknown tag '{tag}' — not a node in games/ashenspire/content/nodes.csv",
     "nPositiveInt": "n must be a positive integer",
     "pctNumber": "pct must be a number",
     "skillTrackGot": "skillLevelAtLeast names a skill track id, got {got}",

@@ -1,5 +1,5 @@
 // The content-authority flip (owner, 2026-10-17): relics, stances, flasks and the
-// authored statuses, events and the six class/armament card pools are authored as JSON under content/source;
+// authored statuses, events and the six class/armament card pools are authored as JSON under games/ashenspire/content;
 // src/content/generated/<kind>.js is the compiled mirror; src/content/<kind>.js is
 // a re-export shim for importers.
 import { test } from 'node:test';
@@ -42,15 +42,15 @@ const KINDS = { relics, stances, flasks };
 
 for (const [kind, exported] of Object.entries(KINDS)) {
   test(`${kind}: the export deep-equals the authored JSON`, () => {
-    const authored = JSON.parse(readFileSync(resolve(ROOT, `content/source/${kind}.json`), 'utf8'));
+    const authored = JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${kind}.json`), 'utf8'));
     assert.ok(Array.isArray(authored) && authored.length > 0, `${kind}.json is a non-empty array`);
     assert.deepStrictEqual(exported, authored);
   });
 
   test(`${kind}: src/content/${kind}.js is a shim with no object literal`, () => {
     const text = readFileSync(resolve(ROOT, `src/content/${kind}.js`), 'utf8');
-    assert.ok(!/\{\s*id\s*:/.test(text), `${kind}.js authors a row (\`{ id:\`) — edit content/source/${kind}.json instead`);
-    assert.ok(!/^\s*name\s*:/m.test(text), `${kind}.js authors a \`name:\` line — edit content/source/${kind}.json instead`);
+    assert.ok(!/\{\s*id\s*:/.test(text), `${kind}.js authors a row (\`{ id:\`) — edit games/ashenspire/content/${kind}.json instead`);
+    assert.ok(!/^\s*name\s*:/m.test(text), `${kind}.js authors a \`name:\` line — edit games/ashenspire/content/${kind}.json instead`);
     assert.match(text, new RegExp(`from './generated/${kind}\\.js'`));
   });
 }
@@ -59,7 +59,7 @@ for (const [kind, exported] of Object.entries(KINDS)) {
 // expansion rows are derived in combatStatusRules.js (they stay JS), and the
 // shim joins them, authored first.
 test('statuses: the export is the authored JSON rows followed by expansionStatuses', () => {
-  const authored = ReadComposedSource(resolve(ROOT, 'content/source'), 'statuses.json');
+  const authored = ReadComposedSource(resolve(ROOT, 'games/ashenspire/content'), 'statuses.json');
   assert.ok(Array.isArray(authored) && authored.length > 0, 'statuses.json is a non-empty array');
   assert.ok(expansionStatuses.length > 0, 'the derived expansion rows exist');
   assert.equal(statuses.length, authored.length + expansionStatuses.length);
@@ -69,8 +69,8 @@ test('statuses: the export is the authored JSON rows followed by expansionStatus
 
 test('statuses: src/content/statuses.js is a shim with no row literal', () => {
   const text = readFileSync(resolve(ROOT, 'src/content/statuses.js'), 'utf8');
-  assert.ok(!/\{\s*id\s*:/.test(text), 'statuses.js authors a row (`{ id:`) — edit content/source/statuses.json instead');
-  assert.ok(!/^\s*name\s*:/m.test(text), 'statuses.js authors a `name:` line — edit content/source/statuses.json instead');
+  assert.ok(!/\{\s*id\s*:/.test(text), 'statuses.js authors a row (`{ id:`) — edit games/ashenspire/content/statuses.json instead');
+  assert.ok(!/^\s*name\s*:/m.test(text), 'statuses.js authors a `name:` line — edit games/ashenspire/content/statuses.json instead');
   assert.match(text, /from '\.\/generated\/statuses\.js'/);
   assert.match(text, /from '\.\/combatStatusRules\.js'/);
 });
@@ -78,19 +78,19 @@ test('statuses: src/content/statuses.js is a shim with no row literal', () => {
 // Events: one array and five tables, each its own JSON file. The shim keeps the
 // freeze depths the hand-written module had: `events` unfrozen, the three
 // `event*` tables frozen at the top, `questChains` and `eventSpeakers` deeply.
-const readJson = (name) => JSON.parse(readFileSync(resolve(ROOT, `content/source/${name}.json`), 'utf8'));
+const readJson = (name) => JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${name}.json`), 'utf8'));
 const isDeepFrozen = (value) => !value || typeof value !== 'object'
   || (Object.isFrozen(value) && Object.values(value).every(isDeepFrozen));
 const EVENT_TABLES = ['eventChoiceIds', 'eventChoiceHistoryRequirements', 'eventHistoryRequirements', 'questChains', 'eventSpeakers'];
 
-test('events: the export deep-equals content/source/events.json', () => {
+test('events: the export deep-equals games/ashenspire/content/events.json', () => {
   const authored = readJson('events');
   assert.ok(Array.isArray(authored) && authored.length > 0, 'events.json is a non-empty array');
   assert.deepStrictEqual(eventModule.events, authored);
 });
 
 for (const table of EVENT_TABLES) {
-  test(`events: ${table} deep-equals content/source/${table}.json`, () => {
+  test(`events: ${table} deep-equals games/ashenspire/content/${table}.json`, () => {
     const authored = readJson(table);
     assert.ok(authored && typeof authored === 'object' && !Array.isArray(authored), `${table}.json is an object`);
     if (table === 'eventChoiceHistoryRequirements') {
@@ -122,14 +122,14 @@ test('events: every event has one history id per choice', () => {
 
 test('events: src/content/events.js is a shim with no event literal', () => {
   const text = readFileSync(resolve(ROOT, 'src/content/events.js'), 'utf8');
-  assert.ok(!/\{\s*id\s*:/.test(text), 'events.js authors a row (`{ id:`) — edit content/source/events.json instead');
-  assert.ok(!/^\s*(name|label|resultText)\s*:/m.test(text), 'events.js authors event text — edit content/source/events.json instead');
+  assert.ok(!/\{\s*id\s*:/.test(text), 'events.js authors a row (`{ id:`) — edit games/ashenspire/content/events.json instead');
+  assert.ok(!/^\s*(name|label|resultText)\s*:/m.test(text), 'events.js authors event text — edit games/ashenspire/content/events.json instead');
   for (const name of ['events', ...EVENT_TABLES]) {
     assert.match(text, new RegExp(`from './generated/${name}\\.js'`));
   }
 });
 
-// Cards: seven class/armament pools are JSON under content/source/cards, named for the
+// Cards: seven class/armament pools are JSON under games/ashenspire/content/cards, named for the
 // export they compile to. coop.js holds builder functions and stays JS.
 // None of the old pools was frozen, and none is now.
 const CARD_POOLS = {
@@ -143,8 +143,8 @@ const CARD_POOLS = {
 };
 
 for (const [file, [exportName, exported]] of Object.entries(CARD_POOLS)) {
-  test(`cards: ${exportName} deep-equals content/source/cards/${exportName}.json`, () => {
-    const authored = JSON.parse(readFileSync(resolve(ROOT, `content/source/cards/${exportName}.json`), 'utf8'));
+  test(`cards: ${exportName} deep-equals games/ashenspire/content/cards/${exportName}.json`, () => {
+    const authored = JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/cards/${exportName}.json`), 'utf8'));
     assert.ok(Array.isArray(authored) && authored.length > 0, `${exportName}.json is a non-empty array`);
     assert.deepStrictEqual(exported, authored);
     assert.equal(new Set(authored.map((card) => card.id)).size, authored.length, `${exportName}: card ids are unique`);
@@ -152,8 +152,8 @@ for (const [file, [exportName, exported]] of Object.entries(CARD_POOLS)) {
 
   test(`cards: src/content/cards/${file}.js is a shim with no card literal`, () => {
     const text = readFileSync(resolve(ROOT, `src/content/cards/${file}.js`), 'utf8');
-    assert.ok(!/\{\s*id\s*:/.test(text), `${file}.js authors a card (\`{ id:\`) — edit content/source/cards/${exportName}.json instead`);
-    assert.ok(!/^\s*(name|id|flavor|textTemplate)\s*:/m.test(text), `${file}.js authors a card field — edit content/source/cards/${exportName}.json instead`);
+    assert.ok(!/\{\s*id\s*:/.test(text), `${file}.js authors a card (\`{ id:\`) — edit games/ashenspire/content/cards/${exportName}.json instead`);
+    assert.ok(!/^\s*(name|id|flavor|textTemplate)\s*:/m.test(text), `${file}.js authors a card field — edit games/ashenspire/content/cards/${exportName}.json instead`);
     assert.match(text, new RegExp(`from '\\.\\./generated/cards/${exportName}\\.js'`));
     assert.ok(text.split('\n').filter((line) => line && !line.startsWith('//')).length <= 4, `${file}.js is more than an import and an export`);
   });
@@ -174,21 +174,21 @@ test('cards: the shim for a builder pool (coop) still authors its cards in JS', 
 });
 
 // Enemies and classes: act1-3Enemies.json and classes.json sit at the top of
-// content/source (the file name is the export name). The old files are shims.
+// games/ashenspire/content (the file name is the export name). The old files are shims.
 const ENEMY_ACTS = { act1: act1Enemies, act2: act2Enemies, act3: act3Enemies };
 
 for (const [act, exported] of Object.entries(ENEMY_ACTS)) {
   const exportName = `${act}Enemies`;
-  test(`enemies: ${exportName} deep-equals content/source/${exportName}.json`, () => {
-    const authored = JSON.parse(readFileSync(resolve(ROOT, `content/source/${exportName}.json`), 'utf8'));
+  test(`enemies: ${exportName} deep-equals games/ashenspire/content/${exportName}.json`, () => {
+    const authored = JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${exportName}.json`), 'utf8'));
     assert.ok(Array.isArray(authored) && authored.length > 0, `${exportName}.json is a non-empty array`);
     assert.deepStrictEqual(exported, authored);
   });
 
   test(`enemies: src/content/enemies/${act}.js is a shim with no enemy literal`, () => {
     const text = readFileSync(resolve(ROOT, `src/content/enemies/${act}.js`), 'utf8');
-    assert.ok(!/\{\s*id\s*:/.test(text), `${act}.js authors a row (\`{ id:\`) — edit content/source/${exportName}.json instead`);
-    assert.ok(!/^\s*name\s*:/m.test(text), `${act}.js authors a \`name:\` line — edit content/source/${exportName}.json instead`);
+    assert.ok(!/\{\s*id\s*:/.test(text), `${act}.js authors a row (\`{ id:\`) — edit games/ashenspire/content/${exportName}.json instead`);
+    assert.ok(!/^\s*name\s*:/m.test(text), `${act}.js authors a \`name:\` line — edit games/ashenspire/content/${exportName}.json instead`);
     assert.match(text, new RegExp(`from '\\.\\./generated/${exportName}\\.js'`));
   });
 }
@@ -197,16 +197,16 @@ test('enemies: the three acts still compose the 65-enemy roster', () => {
   assert.equal(contentBundle.enemies.length, 65);
 });
 
-test('classes: the export deep-equals content/source/classes.json', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/classes.json'), 'utf8'));
+test('classes: the export deep-equals games/ashenspire/content/classes.json', () => {
+  const authored = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/classes.json'), 'utf8'));
   assert.ok(Array.isArray(authored) && authored.length > 0, 'classes.json is a non-empty array');
   assert.deepStrictEqual(classes, authored);
 });
 
 test('classes: src/content/classes.js is a shim; LOCKED_CLASSES stays an empty JS export', () => {
   const text = readFileSync(resolve(ROOT, 'src/content/classes.js'), 'utf8');
-  assert.ok(!/\{\s*id\s*:/.test(text), 'classes.js authors a row (`{ id:`) — edit content/source/classes.json instead');
-  assert.ok(!/^\s*name\s*:/m.test(text), 'classes.js authors a `name:` line — edit content/source/classes.json instead');
+  assert.ok(!/\{\s*id\s*:/.test(text), 'classes.js authors a row (`{ id:`) — edit games/ashenspire/content/classes.json instead');
+  assert.ok(!/^\s*name\s*:/m.test(text), 'classes.js authors a `name:` line — edit games/ashenspire/content/classes.json instead');
   assert.match(text, /from '\.\/generated\/classes\.js'/);
   assert.deepStrictEqual(LOCKED_CLASSES, []);
 });
@@ -224,8 +224,8 @@ const EXPANSION_TABLES = {
 };
 
 for (const [name, [exported, moduleName]] of Object.entries(EXPANSION_TABLES)) {
-  test(`expansion tables: ${name} deep-equals content/source/${name}.json`, () => {
-    const authored = JSON.parse(readFileSync(resolve(ROOT, `content/source/${name}.json`), 'utf8'));
+  test(`expansion tables: ${name} deep-equals games/ashenspire/content/${name}.json`, () => {
+    const authored = JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${name}.json`), 'utf8'));
     assert.ok(authored && typeof authored === 'object' && Object.keys(authored).length > 0, `${name}.json is non-empty`);
     assert.deepStrictEqual(exported, authored);
   });
@@ -237,9 +237,9 @@ for (const [name, [exported, moduleName]] of Object.entries(EXPANSION_TABLES)) {
 }
 
 // The expansion's colorless counters and cantrips are a card pool: JSON under
-// content/source/cards, re-exported by combatExpansionCards.js (which keeps the projection).
-test('expansion cards: combatExpansionNewCards deep-equals content/source/cards/combatExpansionNewCards.json', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/cards/combatExpansionNewCards.json'), 'utf8'));
+// games/ashenspire/content/cards, re-exported by combatExpansionCards.js (which keeps the projection).
+test('expansion cards: combatExpansionNewCards deep-equals games/ashenspire/content/cards/combatExpansionNewCards.json', () => {
+  const authored = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/cards/combatExpansionNewCards.json'), 'utf8'));
   assert.ok(Array.isArray(authored) && authored.length > 0, 'combatExpansionNewCards.json is a non-empty array');
   assert.deepStrictEqual(combatExpansionNewCards, authored);
   assert.equal(new Set(authored.map((card) => card.id)).size, authored.length, 'card ids are unique');
@@ -250,7 +250,7 @@ test('expansion cards: combatExpansionNewCards deep-equals content/source/cards/
   assert.ok(!/^const (counter|cantrip) = \(/m.test(text), 'the counter and cantrip row builders are gone: edit the JSON rows');
 });
 
-// Progression: the constant tables are authored in content/source/progression*.json.
+// Progression: the constant tables are authored in games/ashenspire/content/progression*.json.
 // Each module still derives from other content in JS (lessons, cards, feat
 // descriptions, item-gate unlock rows), so only the data-only modules must be shims.
 const PROGRESSION_SOURCES = {
@@ -264,11 +264,11 @@ for (const [file, sources] of Object.entries(PROGRESSION_SOURCES)) {
     const mod = await import(`../src/content/progression/${file}.js`);
     const text = readFileSync(resolve(ROOT, `src/content/progression/${file}.js`), 'utf8');
     for (const [source, exportName] of sources) {
-      const authored = JSON.parse(readFileSync(resolve(ROOT, `content/source/${source}.json`), 'utf8'));
+      const authored = JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${source}.json`), 'utf8'));
       assert.deepStrictEqual(JSON.parse(JSON.stringify(mod[exportName])), authored, `${exportName} deep-equals ${source}.json`);
       assert.match(text, new RegExp(`from '\\.\\./generated/${source}\\.js'`));
     }
-    assert.ok(!/\{\s*(id|classId)\s*:/.test(text) && !/^\s*["']?(name|id|classId|ref)["']?\s*:/m.test(text), `${file}.js authors a row — edit content/source/ instead`);
+    assert.ok(!/\{\s*(id|classId)\s*:/.test(text) && !/^\s*["']?(name|id|classId|ref)["']?\s*:/m.test(text), `${file}.js authors a row — edit games/ashenspire/content/ instead`);
   });
 }
 
@@ -291,11 +291,11 @@ test('the generated modules are current (content-build --check exits 0)', () => 
 });
 
 // Stats tables (cleanup plan step 5): attributes, creation modes, attribute presets, derived-stat rules and the
-// action-cost tunables are JSON under content/source; the old modules are shims. equipment.js is the exception: it holds
+// action-cost tunables are JSON under games/ashenspire/content; the old modules are shims. equipment.js is the exception: it holds
 // normalisers and lookups over generated CSV tables (no data of its own), so it stays JS.
 const STATS_TABLES = { attributes, creationModes, attributeRules, derivedStatRules };
 for (const [name, exported] of Object.entries(STATS_TABLES)) {
-  test(`stats tables: ${name} deep-equals content/source/${name}.json`, () => {
+  test(`stats tables: ${name} deep-equals games/ashenspire/content/${name}.json`, () => {
     assert.deepStrictEqual(exported, readJson(name));
   });
 }
@@ -312,14 +312,14 @@ test('stats tables: the shims import the generated modules and author no data', 
   for (const [file, generated] of [['attributes', ['attributes', 'creationModes', 'attributeRules']], ['derivedStats', ['derivedStatRules']], ['actionCosts', ['actionCosts']]]) {
     const text = readFileSync(resolve(ROOT, `src/content/${file}.js`), 'utf8');
     for (const name of generated) assert.match(text, new RegExp(`from './generated/${name}\\.js'`), `${file}.js imports generated/${name}.js`);
-    assert.ok(!/^\s*(id|label|base|weight)\s*:/m.test(text), `${file}.js authors a data row — edit content/source instead`);
+    assert.ok(!/^\s*(id|label|base|weight)\s*:/m.test(text), `${file}.js authors a data row — edit games/ashenspire/content instead`);
   }
 });
 
 test('stats tables: equipment.js still stays JS (normalisers over generated tables, no rows of its own)', () => {
   const text = readFileSync(resolve(ROOT, 'src/content/equipment.js'), 'utf8');
   assert.match(text, /from '\.\/generated\/weapons\.js'/);
-  assert.ok(!/^\s*\{\s*id\s*:/m.test(text), 'equipment.js authors a row — edit the CSV under content/source instead');
+  assert.ok(!/^\s*\{\s*id\s*:/m.test(text), 'equipment.js authors a row — edit the CSV under games/ashenspire/content instead');
 });
 
 test('stats tables: the action-cost constants keep the freeze depth they had', () => {
@@ -329,24 +329,24 @@ test('stats tables: the action-cost constants keep the freeze depth they had', (
   assert.equal(Object.isFrozen(actionCostsModule.COST_TAGS['camp:spell']), false, 'COST_TAGS rows were never frozen');
 });
 
-// Plan row 9b, batch A: data-only modules moved from JS to content/source JSON.
+// Plan row 9b, batch A: data-only modules moved from JS to games/ashenspire/content JSON.
 import { sigils } from '../src/content/sigils.js';
 test('sigils: the export deep-equals the authored JSON array', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/sigils.json'), 'utf8'));
+  const authored = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/sigils.json'), 'utf8'));
   assert.ok(Array.isArray(authored) && authored.length > 0);
   assert.deepStrictEqual(sigils, authored);
 });
 
 import { classSkillFeats } from '../src/content/classSkillFeats.js';
 test('classSkillFeats: the export deep-equals the authored JSON array', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/classSkillFeats.json'), 'utf8'));
+  const authored = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/classSkillFeats.json'), 'utf8'));
   assert.ok(Array.isArray(authored) && authored.length > 0);
   assert.deepStrictEqual(classSkillFeats, authored);
 });
 
 import { skillFeats } from '../src/content/skillFeats.js';
 test('skillFeats: the export deep-equals the authored JSON array', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/skillFeats.json'), 'utf8'));
+  const authored = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/skillFeats.json'), 'utf8'));
   assert.ok(Array.isArray(authored) && authored.length > 0);
   assert.deepStrictEqual(skillFeats, authored);
 });
@@ -355,14 +355,14 @@ import { withNotes } from '../src/content/noteKeys.js';
 import { combatIntent, combatMatchups, combatExpansionMatchups } from '../src/content/combatMatchups.js';
 for (const [name, exported] of Object.entries({ combatIntent, combatMatchups, combatExpansionMatchups })) {
   test(`${name}: the export deep-equals the authored JSON (with its NOTE blocks)`, () => {
-    const authored = JSON.parse(readFileSync(resolve(ROOT, `content/source/${name}.json`), 'utf8'));
+    const authored = JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${name}.json`), 'utf8'));
     assert.deepStrictEqual(exported, withNotes(authored));
   });
 }
 
 import { mapConfigs, MAP_SHAPE_LIMITS, LEGACY_ACT_BOSSES } from '../src/content/mapconfig.js';
 test('mapconfig: the three tables deep-equal their authored JSON and keep their frozen state', () => {
-  const read = (name) => JSON.parse(readFileSync(resolve(ROOT, `content/source/${name}.json`), 'utf8'));
+  const read = (name) => JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${name}.json`), 'utf8'));
   assert.deepStrictEqual(MAP_SHAPE_LIMITS, read('mapShapeLimits'));
   assert.deepStrictEqual(LEGACY_ACT_BOSSES, read('legacyActBosses'));
   assert.deepStrictEqual(mapConfigs, { 1: read('mapActShape'), 2: read('mapActShape'), 3: read('mapActShape') });
@@ -373,7 +373,7 @@ test('mapconfig: the three tables deep-equal their authored JSON and keep their 
 // Plan row 9b, batch B: the next five modules.
 import { SEATS, CAUSEWAY_REGION_ID } from '../src/content/seats.js';
 test('seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the array is frozen, its rows are not', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/seats.json'), 'utf8'));
+  const authored = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/seats.json'), 'utf8'));
   assert.deepStrictEqual(SEATS, authored.seats);
   assert.equal(CAUSEWAY_REGION_ID, authored.causewayRegionId);
   assert.ok(Object.isFrozen(SEATS) && SEATS.every((row) => !Object.isFrozen(row)));
@@ -381,7 +381,7 @@ test('seats: SEATS and CAUSEWAY_REGION_ID deep-equal the authored JSON; the arra
 
 import * as combatFeelModule from '../src/content/combatFeel.js';
 test('combatFeel: the tables deep-equal their authored JSON, stay frozen to the row, and keep the numbers that must agree', () => {
-  const a = JSON.parse(readFileSync(resolve(ROOT, 'content/source/combatFeel.json'), 'utf8'));
+  const a = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/combatFeel.json'), 'utf8'));
   const m = combatFeelModule;
   assert.deepStrictEqual(m.SHAKE_STEPS, a.shakeSteps);
   assert.deepStrictEqual(m.SHAKE_STEPS_HP, a.shakeStepsHp);
@@ -398,7 +398,7 @@ test('combatFeel: the tables deep-equal their authored JSON, stay frozen to the 
 import * as musicModule from '../src/content/music.js';
 import { MUSIC_SILENCE_WORD } from '../src/model/schemas.js';
 test('music: the tables deep-equal their authored JSON; quiet leads BEDS and the region beds share the map bed', () => {
-  const a = JSON.parse(readFileSync(resolve(ROOT, 'content/source/music.json'), 'utf8'));
+  const a = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/content/music.json'), 'utf8'));
   const m = musicModule;
   assert.equal(m.SHIPPED_MUSIC_FOLDER, a.shippedMusicFolder);
   assert.deepStrictEqual(m.SCALES, a.scales);
@@ -416,7 +416,7 @@ test('music: the tables deep-equal their authored JSON; quiet leads BEDS and the
 
 import * as sfxModule from '../src/content/sfx.js';
 test('sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row', () => {
-  const read = (name) => JSON.parse(readFileSync(resolve(ROOT, `content/source/${name}.json`), 'utf8'));
+  const read = (name) => JSON.parse(readFileSync(resolve(ROOT, `games/ashenspire/content/${name}.json`), 'utf8'));
   const rows = read('sfxRecipes');
   const m = sfxModule;
   assert.deepStrictEqual(Object.keys(m.SFX_RECIPES), Object.keys(rows), 'recipe ids keep their written order');

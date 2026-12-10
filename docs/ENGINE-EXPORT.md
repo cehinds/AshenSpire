@@ -54,7 +54,7 @@ build/engine-export/
 | Group | Read from |
 | --- | --- |
 | `content.*` | `contentBundle` from `src/content/index.js`: cards, enemies, relics, encounters, equipment, the tag tree, and the rest |
-| `source.*` | the authored files in `content/source/` (CSV parsed with the dialect of `tools/content-build.mjs`) |
+| `source.*` | the authored files in `games/ashenspire/content/` (CSV parsed with the dialect of `tools/content-build.mjs`) |
 | `framework.*` | `content/framework/*.json` |
 | `ui.*` | the compiled UI config `uiConfig` (`src/config/generated/ui.js`, built from `content/config/ui/`) |
 | `profile.*` | the Core game profiles (`games/ashenspire/`), resolved as `tools/game-config.mjs export` resolves them |

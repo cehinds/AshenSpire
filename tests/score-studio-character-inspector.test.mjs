@@ -460,7 +460,7 @@ test('SerializeDefeatedArtEntry and BuildCharacterDiffSummary track defeated art
     assert.ok(diff.entries.some((row) => row.key === 'header.diffAttributes'));
     assert.ok(diff.entries.some((row) => row.key === 'header.diffDefeated'));
     assert.ok(diff.targetFiles.includes('games/ashenspire/packs/core/characters.json'));
-    assert.ok(diff.targetFiles.includes('content/source/defeatedArt.json'));
+    assert.ok(diff.targetFiles.includes('games/ashenspire/content/defeatedArt.json'));
 });
 
 test('LoadNaturalSize and PlaceBoxArt keep path-based CharacterBoxArt valid after image load', async () =>

@@ -28,7 +28,7 @@ import {
     statusText,
 } from '../kit/index.js';
 import { SPENT_PILES, spentPileView } from '../models/PileViewerModel.js';
-// This door's words live in content/source/uiStrings.csv, like every other
+// This door's words live in games/ashenspire/content/uiStrings.csv, like every other
 // migrated surface: the ratchet (tools/uistrings.mjs) caught this file GROWING
 // past its baseline when the spent-pile pair landed, which is exactly the
 // regression it exists to stop.

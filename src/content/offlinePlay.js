@@ -48,7 +48,7 @@ export const offlinePlay = {
   // and their objects (src/model/offlineDownload.js assembleZip). Offered only
   // when the selected branch's build is pack-shaped; an older build's
   // Download is already one whole file. The words are uiStrings rows
-  // (content/source/uiStrings.csv, `offline.zip.*`); `instructions` names the
+  // (games/ashenspire/content/uiStrings.csv, `offline.zip.*`); `instructions` names the
   // rows shown, in order, under the zip's heading.
   zip: {
     packs: ['light', 'common'],

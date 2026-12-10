@@ -326,12 +326,12 @@ const CONTRACT_COLUMN_SITES = Object.freeze([
   {
     file: 'src/content/generated/balanceProgression.js',
     key: 'version',
-    why: 'the "$note" sentence for balanceProgression.version (the saved progression contract number, content/source/balanceProgression.json); the Settings note is prose, not a build version',
+    why: 'the "$note" sentence for balanceProgression.version (the saved progression contract number, games/ashenspire/content/balanceProgression.json); the Settings note is prose, not a build version',
   },
   {
     file: 'src/content/generated/balanceStanceReading.js',
     key: 'benefitsVersion',
-    why: 'the "$note" sentence for balanceStanceReading.benefitsVersion (the stanceBenefits block contract number, content/source/balanceStanceReading.json); the note is prose, not a build version',
+    why: 'the "$note" sentence for balanceStanceReading.benefitsVersion (the stanceBenefits block contract number, games/ashenspire/content/balanceStanceReading.json); the note is prose, not a build version',
   },
 ]);
 

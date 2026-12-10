@@ -265,7 +265,7 @@
       "#e07a5f"
     ],
     "formulaView": {
-      "$note": "The Passive Stat formula list and the stat readout share these groups. A group has an id and starts open or closed; each stat's group and order come from the table's presentation block, and a stat with no group goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). The formula text grammar (syntax, errorCodes) lives in content/source/actionFormula.json. The popped-out editor window is not built.",
+      "$note": "The Passive Stat formula list and the stat readout share these groups. A group has an id and starts open or closed; each stat's group and order come from the table's presentation block, and a stat with no group goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). The formula text grammar (syntax, errorCodes) lives in games/ashenspire/content/actionFormula.json. The popped-out editor window is not built.",
       "groups": [
         {
           "id": "combat",

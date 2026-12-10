@@ -290,7 +290,7 @@ test('Smith and card upgrade prices follow the current authored table, upgrade c
   const { SmithUpgradeCost } = await import('../src/model/smithUpgrade.js');
   const { CardUpgradePrice } = await import('../src/model/blacksmithConfig.js');
   const run = newRun('reaver');
-  const { smith } = readJson('content/source/itemProperties.json');
+  const { smith } = readJson('games/ashenspire/content/itemProperties.json');
   const prices = readJson('games/ashenspire/packs/core/shops.json').blacksmith.prices;
   for (const n of [1, 2, smith.cinders.length, smith.cinders.length + 1, smith.cinders.length + 4]) {
     for (const rank of [0, 1, 3]) {
@@ -317,7 +317,7 @@ test('item 7: resuming a run without stat-point gear preserves its Blacksmith it
   const item = 'armament/greatsword';
   const options = run => SmithOptionPool(run, item).filter(row => row.pick.k === 'stat').map(row => row.pick.id);
   const { ItemCategory } = await import('../src/model/itemPicks.js');
-  const source = readJson('content/source/itemProperties.json');
+  const source = readJson('games/ashenspire/content/itemProperties.json');
   const expected = (run, table) => table.martial.flatMap(row => row.stat ? [row.id] : row.effect ? []
     : (row.attrs || row.byCategory?.[ItemCategory(run, item)] || row.fallback || []).map(attr => `attr:${attr}`));
   assert.equal(PlanSmithUpgrade(resumed, item).cinders, source.smithBeforeStatPoints.cinders[0]);

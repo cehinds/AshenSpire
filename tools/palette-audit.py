@@ -538,7 +538,7 @@ def selfcheck():
 
 
 def source_audit(csv_path):
-    """Per-material palette distances straight from content/source/outfits.csv.
+    """Per-material palette distances straight from games/ashenspire/content/outfits.csv.
 
         python3 tools/palette-audit.py --source-audit
 
@@ -640,7 +640,7 @@ if __name__ == "__main__":
         sys.exit(selfcheck())
     if "--source-audit" in sys.argv:
         _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        sys.exit(source_audit(os.path.join(_root, "content", "source", "outfits.csv")))
+        sys.exit(source_audit(os.path.join(_root, "games", "ashenspire", "content", "outfits.csv")))
     if bpy is None:
         print("This needs Blender. For the Blender-free checks: --selfcheck")
         sys.exit(2)

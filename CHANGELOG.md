@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-10
 
-- **The engine gains a generic game-state shape** ([#3465](https://github.com/cehinds/AshenSpire/pull/3465), `0.7.5.744`). A new state of entities, components and scenes has a schema and a replay hash, and the parity runs now hash with it. Nothing in the game changes.
+- **The engine gains a generic game-state shape** ([#3465](https://github.com/cehinds/AshenSpire/pull/3465), `0.7.5.746`). A new state of entities, components and scenes has a schema and a replay hash, and the parity runs now hash with it. Nothing in the game changes.
+- **The game's data lives in one folder** ([#3456](https://github.com/cehinds/AshenSpire/pull/3456), `0.7.5.746`). The content files moved to games/ashenspire/content, and the old path still works for one release. Nothing in the game changes.
 - **Score Studio reads the game it edits through one doorway** ([#3457](https://github.com/cehinds/AshenSpire/pull/3457), `0.7.5.744`). Sprite Studio now asks for classes, enemies and art data by kind instead of importing game files. Nothing you see changes.
 - **The engine decision pages name who accepted them** ([#3463](https://github.com/cehinds/AshenSpire/pull/3463), `0.7.5.742`). The three pages now say the main session accepted them, not the owner. Nothing in the game changes.
 - **Multi-game maintenance pass** ([#3460](https://github.com/cehinds/AshenSpire/pull/3460), `0.7.5.740`). Cleared merged worktrees, refreshed the build summary and fixed a test that read a table as JSON. Nothing in the game changes.

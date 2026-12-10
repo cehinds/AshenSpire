@@ -147,7 +147,7 @@ test('current authored scoring reaches prepared/runtime scorers and the generate
   const { registries } = await import('../tools/lib/cardBudgetMeasure.mjs');
   const { CardDefinitionToScoreFace } = await import('../src/model/cardUpgradeCp.js');
   const { ScoreItem } = await import('../src/model/combatPower.js');
-  const source = JSON.parse(readFileSync(new URL('../content/source/scoring.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(readFileSync(new URL('../games/ashenspire/content/scoring.json', import.meta.url), 'utf8'));
   const sourceSnapshot = structuredClone(source);
   assert.deepEqual(scoring, source, 'authored flags and weights reach runtime unchanged');
   const table = buildTable();

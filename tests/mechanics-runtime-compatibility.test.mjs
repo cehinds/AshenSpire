@@ -12,7 +12,7 @@ const mechanic='defense.wardProtection';
 function fixture() {
   const root=mkdtempSync(join(tmpdir(),'ashen mechanic compatibility '));
   const copy=file=>{mkdirSync(dirname(join(root,file)),{recursive:true});cpSync(join(repo,file),join(root,file),{recursive:true});};
-  for(const file of ['content/source/fixCoreMechanics.json','content/source/spellTraditions.json','engine/runtime/bindings.mjs','src/model/formulas.js','src/model/fixCoreMechanics.js','src/model/spellTraditions.js','src/model/spellPoolPolicy.js','src/model/retreatRuleFaces.js',`engine/mechanics/${mechanic}`])copy(file);
+  for(const file of ['games/ashenspire/content/fixCoreMechanics.json','games/ashenspire/content/spellTraditions.json','engine/runtime/bindings.mjs','src/model/formulas.js','src/model/fixCoreMechanics.js','src/model/spellTraditions.js','src/model/spellPoolPolicy.js','src/model/retreatRuleFaces.js',`engine/mechanics/${mechanic}`])copy(file);
   const index='engine/mechanics/index.json';
   writeFileSync(join(root,index),JSON.stringify({format:'ashen.mechanics-index@1',mechanics:[{id:mechanic,tag:'defense:wardProtection',family:'defense',portability:'portable',modules:['effects']}]}));
   return root;
@@ -27,8 +27,8 @@ function pin(root) {
   return {runtimeArtifacts,runtimeHash:gameDigest(runtimeArtifacts)};
 }
 const changes=[
-  ['canonical JSON-only multiplier',root=>editJSON(root,'content/source/fixCoreMechanics.json',rules=>{rules.stance.discount+=1;})],
-  ['spell school tradition membership',root=>editJSON(root,'content/source/spellTraditions.json',rules=>{rules.schools.fire=['arcane'];})],
+  ['canonical JSON-only multiplier',root=>editJSON(root,'games/ashenspire/content/fixCoreMechanics.json',rules=>{rules.stance.discount+=1;})],
+  ['spell school tradition membership',root=>editJSON(root,'games/ashenspire/content/spellTraditions.json',rules=>{rules.schools.fire=['arcane'];})],
   ['Retreat version face evaluator',root=>{
     const file=join(root,'src/model/retreatRuleFaces.js'),source=readFileSync(file,'utf8');
     assert.match(source,/faces\[RetreatRulesActive\(context\) \? 'current' : 'legacy'\]/);
@@ -63,7 +63,7 @@ test('guides, mechanic cases, unrelated source and JSON whitespace do not invali
     writeFileSync(join(root,`engine/mechanics/${mechanic}/cases.json`),'[]\n');
     writeFileSync(join(root,'src/model/authorNotes.md'),'# Authoring notes\n');
     writeFileSync(join(root,'src/model/unrelatedPresentation.js'),'export const label = "UI only";\n');
-    const file=join(root,'content/source/fixCoreMechanics.json');writeFileSync(file,JSON.stringify(JSON.parse(readFileSync(file,'utf8'))));
+    const file=join(root,'games/ashenspire/content/fixCoreMechanics.json');writeFileSync(file,JSON.stringify(JSON.parse(readFileSync(file,'utf8'))));
     assert.equal(pin(root).runtimeHash,before);
     const actual=baseline.runtimeArtifacts.find(row=>row.id==='ashen.mechanics-runtime');
     assert.equal(actual.path,MECHANIC_RUNTIME_PATH);

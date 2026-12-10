@@ -1,6 +1,6 @@
 // src/ui/itemArtComposition.js — declarative layered art composition for weapons, armours, and relics.
 //
-// Mirrors src/ui/cardArtComposition.js: reads authored rules from content/source/itemArtLayers.json
+// Mirrors src/ui/cardArtComposition.js: reads authored rules from games/ashenspire/content/itemArtLayers.json
 // (compiled to src/content/generated/itemArtLayers.js) and produces a pure, serializable layer
 // stack for equipmentCard.js, collectibleCard.js, and Score Studio's Art & Layers tab.
 

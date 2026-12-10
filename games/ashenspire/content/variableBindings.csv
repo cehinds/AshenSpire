@@ -1,4 +1,4 @@
-# content/source/variableBindings.csv — what each variable reads, per scope
+# games/ashenspire/content/variableBindings.csv — what each variable reads, per scope
 #
 # One row per (scope, scopeId, node, variable): the balance.js row that
 # variable is worth in that scope. Resolution is a ladder, highest scope wins:

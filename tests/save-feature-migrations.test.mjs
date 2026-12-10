@@ -32,7 +32,7 @@ import { runKey } from '../src/engine/saveArchive.js';
 import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../src/model/fixCoreMechanics.js';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const CASES = JSON.parse(readFileSync(
     new URL('./fixtures/feature-migration-cases.json', import.meta.url),
     'utf8',

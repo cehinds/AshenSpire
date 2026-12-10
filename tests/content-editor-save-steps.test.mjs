@@ -32,7 +32,7 @@ import { FieldProblems } from '../tools/score-studio/contentEditor/formKit/field
 import { RunFieldChecks } from '../tools/score-studio/contentEditor/formKit/fieldChecks.js';
 import { SAVE_STEP_CHECK } from '../tools/score-studio/contentEditor/mechanics/saveStepCheck.js';
 
-const FEATURES_FOLDER = 'content/source/features';
+const FEATURES_FOLDER = 'games/ashenspire/content/features';
 const WARD_FILE = `${FEATURES_FOLDER}/defense/ward.json`;
 const JSON_INDENT = 2;
 const SAVES_TEXT = UI_CONFIG.mechanics.saves.text;

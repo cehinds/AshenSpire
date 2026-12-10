@@ -3,7 +3,7 @@
   "extends": "arrayFile",
   "label": "Attributes",
   "labelField": "label",
-  "file": "content/source/attributes.json",
+  "file": "games/ashenspire/content/attributes.json",
   "listValue": "{shortLabel}",
   "listDetail": "{sense}",
   "fields": [

@@ -12,7 +12,7 @@ import {
     SwitchedOffStatusIds,
 } from '../src/model/features/featureValues.js';
 
-const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL('../games/ashenspire/content/', import.meta.url));
 const ENGINE_DIR = fileURLToPath(new URL('../src/engine/', import.meta.url));
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 

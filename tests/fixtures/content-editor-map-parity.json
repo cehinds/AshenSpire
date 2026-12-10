@@ -15,7 +15,7 @@
     },
     "json": {
       "setting": {
-        "config": "content/source/balanceCore.json",
+        "config": "games/ashenspire/content/balanceCore.json",
         "path": "rewards.gold",
         "asText": false
       }
@@ -377,7 +377,7 @@
               "attributes": {
                 "class": "ce-control ce-json"
               },
-              "value": "{\n  \"config\": \"content/source/balanceCore.json\",\n  \"path\": \"rewards.gold\",\n  \"asText\": false\n}",
+              "value": "{\n  \"config\": \"games/ashenspire/content/balanceCore.json\",\n  \"path\": \"rewards.gold\",\n  \"asText\": false\n}",
               "children": []
             },
             {
@@ -1140,7 +1140,7 @@
               "attributes": {
                 "class": "ce-control ce-json"
               },
-              "value": "{\n  \"config\": \"content/source/balanceCore.json\",\n  \"path\": \"rewards.gold\",\n  \"asText\": false\n}",
+              "value": "{\n  \"config\": \"games/ashenspire/content/balanceCore.json\",\n  \"path\": \"rewards.gold\",\n  \"asText\": false\n}",
               "children": []
             },
             {

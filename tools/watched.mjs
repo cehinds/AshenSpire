@@ -212,7 +212,7 @@ function readPopulation(ledgerPath) {
 // `:N`, extensionless `path:N`, and bare continuations left after the first C1
 // citation loses its line all pass this floor. That is a false-green boundary,
 // stated in every run below; it is not rewritten as coverage by calling C1 C2.
-const READ_PATH_RE = /(?:^|[\s·,(])((?:src|styles|tools|tests|docs|content|dist)\/[A-Za-z0-9_\-/.]+\.[A-Za-z0-9]+)/g;
+const READ_PATH_RE = /(?:^|[\s·,(])((?:src|styles|tools|tests|docs|content|games|dist)\/[A-Za-z0-9_\-/.]+\.[A-Za-z0-9]+)/g;
 
 function resolveReads(probeRows) {
   const findings = [];
@@ -533,7 +533,7 @@ async function walkRow({ row, probe, shape, cdp, S, ev, BASE }) {
   }
 
   // A CONTENT ROW HAS NO PIXEL OF ITS OWN. `frost` and `insanity` are full
-  // threshold-proc rows in `content/source/statuses.json` and NOTHING IN THE SHIPPED
+  // threshold-proc rows in `games/ashenspire/content/statuses.json` and NOTHING IN THE SHIPPED
   // CONTENT APPLIES EITHER — so no drive of the game, however long, can put one
   // on a screen, and "I played and did not see it" is a weak sentence. This
   // expectation is DERIVED from the source the bundle is built from, counted, and

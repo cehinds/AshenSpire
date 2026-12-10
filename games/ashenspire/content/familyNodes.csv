@@ -1,4 +1,4 @@
-# content/source/familyNodes.csv — which SUBTREE a family may draw from
+# games/ashenspire/content/familyNodes.csv — which SUBTREE a family may draw from
 #
 # Replaces tagFamilyDomains.csv. A row (family, nodeId) says objects of that
 # family may carry any node under nodeId. Pointing at a root is the old

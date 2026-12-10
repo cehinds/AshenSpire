@@ -5,7 +5,7 @@
 The feats are still not in game data. Adding them is part of the Evade PR.
 
 Earlier status: proposal, owner to pick. Nothing here is in game data. No row is added
-to `content/source/nodes.csv`, `nodeTerms.csv`, `nodeVariables.csv`, `nodeEffects.json`,
+to `games/ashenspire/content/nodes.csv`, `nodeTerms.csv`, `nodeVariables.csv`, `nodeEffects.json`,
 `src/content/classSkillFeats.js` or `src/content/skillFeats.js`. Picking a feat means
 the Evade PR adds it.
 

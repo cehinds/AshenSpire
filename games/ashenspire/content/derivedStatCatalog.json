@@ -3,7 +3,7 @@
     "wired": "The derived stats the engine reads by name. since: first ruleset that requires the row; notIn: rulesets that omit it. disable says how a stat is switched off: locked (never), hidden (row stays, not shown), base (held at its base) or feature (the named feature's enabled switch).",
     "idPattern": "A custom derived-stat id must match this pattern (src/model/derivedStats.js).",
     "firstCustomRuleset": "First ruleset whose table may carry custom rows, enabled flags and feeds.",
-    "feedTargets": "Modifier targets a custom row's feeds.target may name (content/source/entityModifiers.json).",
+    "feedTargets": "Modifier targets a custom row's feeds.target may name (games/ashenspire/content/entityModifiers.json).",
     "disableModes": "The words a wired row uses for how it is switched off.",
     "rowSwitchFields": "Row fields added at the custom ruleset: enabled (base and custom rows) and feeds (custom rows).",
     "feedsFields": "The fields of feeds: target is a feed target, per scales the stat into the modifier.",

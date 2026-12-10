@@ -1,4 +1,4 @@
-# content/source/nodeRelations.csv — edges between nodes (Ashen Spire)
+# games/ashenspire/content/nodeRelations.csv — edges between nodes (Ashen Spire)
 #
 # One row per edge. The verbs are the framework's, closed (src/model/schemas.js
 # NODE_RELATIONS): INHERITS · PERMITS · REQUIRES · CONFLICTS_WITH · SUPPRESSES ·

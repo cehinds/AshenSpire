@@ -1,4 +1,4 @@
-# content/source/uiStrings.csv — THE UI copy table (Ashen Spire)
+# games/ashenspire/content/uiStrings.csv — THE UI copy table (Ashen Spire)
 #
 # Every sentence the interface says to a player is a row here, not a literal in
 # a screen. A screen asks for an id; this table owns the words. Rewording the

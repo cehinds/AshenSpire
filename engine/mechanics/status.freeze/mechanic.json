@@ -24,5 +24,5 @@
     "symbol": "ElementTurnStart"
   },
   "feature": "freeze",
-  "source": "content/source/features/control/freeze.json"
+  "source": "games/ashenspire/content/features/control/freeze.json"
 }

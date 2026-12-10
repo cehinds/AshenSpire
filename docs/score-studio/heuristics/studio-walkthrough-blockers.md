@@ -9,7 +9,7 @@ Rated against Nielsen's 10 usability heuristics. Severity: 3 blocks or misleads,
 | --- | --- | --- | --- | --- | --- |
 | 1 | Output header | Consistency, minimal design | 2 | "Copy all" and "Clear" overlap ("Copy aClear") at 1280 wide. | Let the header wrap or fold its actions into a menu below a width set in config. |
 | 2 | Output on start | Visibility of status, minimal design | 2 | About 150 rows of card-art 404s bury real messages; the Errors badge shows 2 with no hint what they are. | Group repeated resource failures into one expandable row per kind; the badge opens the Errors tab. |
-| 3 | Start toast | Match the real world | 1 | "Loaded content/source/scoring.json" pops up on every start. | Drop routine load toasts; keep them in the Log filter. |
+| 3 | Start toast | Match the real world | 1 | "Loaded games/ashenspire/content/scoring.json" pops up on every start. | Drop routine load toasts; keep them in the Log filter. |
 | 4 | Playtest toolbar | Consistency | 2 | Two reloads ("Reload build" and "Reload") and two starts ("Run" and "Start in a fight") with no clear difference. | One Reload with a dropdown (game only, rebuild first); Run becomes Resume next to Pause/Step; Start in a fight stays the main action. |
 | 5 | Playtest toolbar | Minimal design | 1 | "Tab in C" is cut off. | Short label from config ("New tab") with the full text as tooltip. |
 | 6 | Playtest pane | Visibility of status | 1 | The game first draws tiny in the top-left, then jumps to fit about 3 s later. | Hide the stage until the first fit, or fit before first paint. |

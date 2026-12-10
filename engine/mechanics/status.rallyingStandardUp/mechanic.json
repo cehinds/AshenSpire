@@ -24,5 +24,5 @@
     "symbol": "fireOwnerHooks"
   },
   "feature": "rallyingStandardUp",
-  "source": "content/source/features/classBuffs/rallyingStandardUp.json"
+  "source": "games/ashenspire/content/features/classBuffs/rallyingStandardUp.json"
 }

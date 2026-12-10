@@ -263,8 +263,8 @@ test('BuildProjectGameChanges reports card, deck, scoring, and Game rules diffs'
             version: 1,
             costs: { sp: { weight: -5 } },
         },
-        gameContent: { 'content/source/balanceRarities.json': '{"rarities":[]}' },
-        gameContentBases: { 'content/source/balanceRarities.json': '{"rarities":[1]}' },
+        gameContent: { 'games/ashenspire/content/balanceRarities.json': '{"rarities":[]}' },
+        gameContentBases: { 'games/ashenspire/content/balanceRarities.json': '{"rarities":[1]}' },
     });
     assert.equal(result.files.length, 4);
     assert.equal(result.files[0].state, 'changed');
@@ -273,7 +273,7 @@ test('BuildProjectGameChanges reports card, deck, scoring, and Game rules diffs'
     assert.ok(result.files[0].rows.some((row) => row.after === '(removed)'));
     assert.equal(result.files[1].rows.length, 2);
     assert.equal(result.files[2].rows.length, 2);
-    assert.equal(result.files[3].path, 'content/source/balanceRarities.json');
+    assert.equal(result.files[3].path, 'games/ashenspire/content/balanceRarities.json');
 });
 
 test('ImportDeckBundle imports exported bundles, standalone decks, and bundled cards', () =>

@@ -1,5 +1,5 @@
 // tools/config-build.mjs — compile content/config/**.json into
-// src/config/generated/ui.js, the THIRD authored tree (after content/source/
+// src/config/generated/ui.js, the THIRD authored tree (after games/ashenspire/content/
 // and content/framework/). Same reason as the other two: the game runs from
 // file:// and ships as one HTML, so authored JSON becomes a plain ES data
 // module at build time and the runtime sees only resolved numbers.

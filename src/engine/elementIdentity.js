@@ -1,6 +1,6 @@
 import * as ElementStages from '../model/elementReceiptStages.js';
 // Element identity (W25, owner 2026-11-14): every element has a mechanical identity. The numbers live in
-// content/source/fixCoreMechanics.json `elements`. These runtime hooks delegate their pure damage-stage reads to
+// games/ashenspire/content/fixCoreMechanics.json `elements`. These runtime hooks delegate their pure damage-stage reads to
 // model/elementReceiptStages.js; the engine reaches them through the named hooks listed at each call site:
 //   gameProfileCombat.profileDamageReceipt  ElementReceiptStages / ElementProtectionView / ElementReceiptFinish
 //   actions.applyProfileDamage              ApplyElementReceipt (a landed hit)

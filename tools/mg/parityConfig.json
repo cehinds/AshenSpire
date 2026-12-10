@@ -112,7 +112,7 @@
             4402
         ]
     },
-    "classesPath": "content/source/classes.json",
+    "classesPath": "games/ashenspire/content/classes.json",
     "fixtureDir": "tests/fixtures/parity",
     "fileSuffix": ".json",
     "canonicalFixture": "canonical.json",

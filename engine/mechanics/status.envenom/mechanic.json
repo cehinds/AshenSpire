@@ -24,5 +24,5 @@
     "symbol": "scanTriggers"
   },
   "feature": "envenom",
-  "source": "content/source/features/classBuffs/envenom.json"
+  "source": "games/ashenspire/content/features/classBuffs/envenom.json"
 }

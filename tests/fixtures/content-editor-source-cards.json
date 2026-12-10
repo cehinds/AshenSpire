@@ -1,6 +1,6 @@
 {
   "$note": "Every card pool file in cardFolder has a Content tab section, and one card edit saves round trip.",
-  "cardFolder": "content/source/cards",
+  "cardFolder": "games/ashenspire/content/cards",
   "fileExtension": ".json",
   "rebuildTool": "content-build.mjs",
   "usedCards": [

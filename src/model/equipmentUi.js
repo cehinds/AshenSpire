@@ -1,6 +1,6 @@
 // src/model/equipmentUi.js — validation and resolution for Armoury UI data.
 //
-// The authored source is content/source/armouryUi.json. The UI asks this module
+// The authored source is games/ashenspire/content/armouryUi.json. The UI asks this module
 // whether the equipped badge uses its custom colour; it never reads a raw JSON
 // field and invents its own fallback. `null` means "use the current motif".
 

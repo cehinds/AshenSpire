@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 // A new package's default art contributes to a registry-wide identity set:
 // lending an ordinary old card must not silently reprice it for every weapon.
 const baseline = JSON.parse(readFileSync(new URL('./fixtures/codex-equipment-legacy-mana.json', import.meta.url)));
-const packages = JSON.parse(readFileSync(new URL('../content/source/weaponCardPackages.json', import.meta.url)));
+const packages = JSON.parse(readFileSync(new URL('../games/ashenspire/content/weaponCardPackages.json', import.meta.url)));
 
 test('all 28 pre-Codex weapon packages retain their complete authored identity', () => {
   assert.equal(baseline.packages.length, 28);

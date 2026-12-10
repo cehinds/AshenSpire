@@ -1,7 +1,7 @@
 // scoringRules reads scoring-rule numbers from live state.scoring, falling back to scoring.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import scoringSource from '../content/source/scoring.json' with { type: 'json' };
+import scoringSource from '../games/ashenspire/content/scoring.json' with { type: 'json' };
 
 globalThis.localStorage ??= {
     getItem: () => null,

@@ -1,4 +1,4 @@
-# content/source/tagging.csv — who carries which tag (Ashen Spire)
+# games/ashenspire/content/tagging.csv — who carries which tag (Ashen Spire)
 #
 # THE association table, and the ONLY home for a tag on anything. One row per
 # (family, scope, objectId, tagId) — third normal form, so there is no cell

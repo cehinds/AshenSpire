@@ -32,7 +32,7 @@
       "emptyText": "None (equipment only)",
       "emptyValue": null,
       "from": {
-        "file": "content/source/attributes.json",
+        "file": "games/ashenspire/content/attributes.json",
         "path": ""
       },
       "hint": "Attribute that increases hand size, or None so hand size comes only from base + equipment."

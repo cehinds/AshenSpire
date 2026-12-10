@@ -24,5 +24,5 @@
     "symbol": "computeAttackDamage"
   },
   "feature": "strength",
-  "source": "content/source/features/modifiers/strength.json"
+  "source": "games/ashenspire/content/features/modifiers/strength.json"
 }

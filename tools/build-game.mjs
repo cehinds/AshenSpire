@@ -365,13 +365,13 @@ export function buildGame({ game = 'ashenspire', patch = null } = {}) {
   // Atlas documents the maps and components reference travel with the artifact (like ui.layout), so a consumer
   // that loads only the artifact can resolve atlas.ref / atlas.path and placement.atlas.
   const atlas = {};
-  const sourceRoot = realpathSync(path.join(ROOT, 'content/source'));
+  const sourceRoot = realpathSync(path.join(ROOT, 'games/ashenspire/content'));
   const addAtlas = (ref, where) => {
-    if (typeof ref !== 'string' || !ref.startsWith('content/source/') || path.extname(ref) !== '.json') return fail(`${where}: atlas ref '${ref}' must live under content/source/ as JSON`);
+    if (typeof ref !== 'string' || !ref.startsWith('games/ashenspire/content/') || path.extname(ref) !== '.json') return fail(`${where}: atlas ref '${ref}' must live under games/ashenspire/content/ as JSON`);
     const file = path.join(ROOT, ref);
     if (!existsSync(file)) return fail(`${where}: atlas ref '${ref}' does not exist`);
     const relative = path.relative(sourceRoot, realpathSync(file));
-    if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return fail(`${where}: atlas ref '${ref}' must live under content/source/`);
+    if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return fail(`${where}: atlas ref '${ref}' must live under games/ashenspire/content/`);
     atlas[ref] ||= readJson(ref);
   };
   // Same rules as tools/maps-validate.mjs: every node has a component, every weighted type is a listed node component.

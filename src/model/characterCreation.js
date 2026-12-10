@@ -173,7 +173,7 @@ export function characterCreationProblems(source) {
 // THE QUICK START (docs/FINISH.md §6): the Title's one-press route into a
 // climb with authored defaults, so a new player reaches the first card play
 // without walking the whole character workspace. Every default is data here
-// (content/source/characterCreation.json `quickStart`); armour, hands and relic
+// (games/ashenspire/content/characterCreation.json `quickStart`); armour, hands and relic
 // are the class's own baseline (model/state.js), as a climb with none chosen.
 const QUICK_START_FIELDS = Object.freeze(['classId', 'attributeMode', 'skipOpening']);
 

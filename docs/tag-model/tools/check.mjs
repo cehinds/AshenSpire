@@ -54,8 +54,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const TM = join(HERE, '..');
 const TABLES = join(TM, 'tables');
 const PRES = join(TABLES, 'presentation');
-const NODES = join(TM, '..', '..', 'content', 'source', 'nodes.csv');
-const UI_TABLE = join(TM, '..', '..', 'content', 'source', 'uiStrings.csv');
+const NODES = join(TM, '..', '..', 'games', 'ashenspire', 'content', 'nodes.csv');
+const UI_TABLE = join(TM, '..', '..', 'games', 'ashenspire', 'content', 'uiStrings.csv');
 
 const errors = [];
 const fail = msg => errors.push(msg);

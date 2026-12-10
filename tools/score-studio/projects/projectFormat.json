@@ -1,5 +1,5 @@
 {
-  "$note": "A Studio project, kept in the git-ignored directory below (never under content/source, which the content build checks): a named workspace (the draft plus the working context). Read by projects/projectFormat.js for the browser Studio and tools/score-studio-projects.mjs, so both agree on kind, ids and the folder.",
+  "$note": "A Studio project, kept in the git-ignored directory below (never under games/ashenspire/content, which the content build checks): a named workspace (the draft plus the working context). Read by projects/projectFormat.js for the browser Studio and tools/score-studio-projects.mjs, so both agree on kind, ids and the folder.",
   "kind": "ashenspire.studioProject",
   "formatVersion": 1,
   "defaultProjectId": "default",

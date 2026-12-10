@@ -27,7 +27,7 @@ const { cardTemplateMeta } = JSON.parse(
   readFileSync(new URL('./fixtures/studio-test-cases.json', import.meta.url), 'utf8'),
 );
 
-const EXPECTED_TEMPLATES_PATH = 'content/source/studio/templates.json';
+const EXPECTED_TEMPLATES_PATH = 'games/ashenspire/content/studio/templates.json';
 const NAME_MISSING_TEXT = 'Give the template a name.';
 const SAVED_AT = '2026-11-26T00:00:00.000Z';
 const FORMAT_VERSION = 1;

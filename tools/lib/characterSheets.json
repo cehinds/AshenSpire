@@ -4,7 +4,7 @@
     "relics": { "file": "{pack}/enemyRelics.json", "shape": "list" }
   },
   "player": {
-    "relics": { "file": "content/source/relics.json", "shape": "list" },
+    "relics": { "file": "games/ashenspire/content/relics.json", "shape": "list" },
     "cards": [
       { "file": "{pack}/cards.json", "shape": "list" },
       { "file": "games/ashenspire/packs/base-cards/cards.json", "shape": "cards" }

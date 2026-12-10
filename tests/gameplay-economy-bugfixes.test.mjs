@@ -251,7 +251,7 @@ test('13c. Temporary Core attributes raise maximum HP, SP and MP without refilli
 });
 
 test('14. Recurring buff tag costs +10 CP and pairs with Exhaust', () => {
-  assert.equal(scoring.tags['trait:recurring'].weight, JSON.parse(readFileSync(new URL('../content/source/scoring.json',import.meta.url))).tags['trait:recurring'].weight);
+  assert.equal(scoring.tags['trait:recurring'].weight, JSON.parse(readFileSync(new URL('../games/ashenspire/content/scoring.json',import.meta.url))).tags['trait:recurring'].weight);
   const base = { id: 'test.buff', name: 'War Stance', rarity: 'common', type: 'skill', cost: 1, staminaCost: 1, manaCost: 0, effects: [{ op: 'applyStatus', target: 'self', status: 'strength', stacks: 1 }] };
   const upgraded = applyUpgradeSteps(base, [{ k: 'fx', fx: 'recurring' }]);
   assert.ok(upgraded.tags.includes('trait:recurring'));

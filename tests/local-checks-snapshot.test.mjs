@@ -121,14 +121,14 @@ for (const present of [true, false]) {
     const globalConfig = path.join(fixture, 'global.gitconfig');
     await writeFile(globalConfig, '[core]\n\tautocrlf = true\n');
     const env = { ...process.env, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' };
-    for (const folder of ['src', 'tests', 'tools', 'content/source']) await mkdir(path.join(author, folder), { recursive: true });
+    for (const folder of ['src', 'tests', 'tools', 'games/ashenspire/content']) await mkdir(path.join(author, folder), { recursive: true });
     const git = async (...argv) => (await exec('git', argv, { cwd: author, env, windowsHide: true })).stdout.trim();
     const commit = async message => { await git('add', '.'); await git('commit', '-m', message); return git('rev-parse', 'HEAD'); };
     await git('init', '-b', 'dev');
     await git('config', 'user.name', 'Origin snapshot regression');
     await git('config', 'user.email', 'snapshot@example.invalid');
     await git('config', 'core.autocrlf', 'false');
-    const csvPath = path.join(author, 'content/source/uiStrings.csv');
+    const csvPath = path.join(author, 'games/ashenspire/content/uiStrings.csv');
     await writeFile(csvPath, 'id,short\nold,Old\n');
     await copyFile(new URL('../tools/local-checks.mjs', import.meta.url), path.join(author, 'tools/local-checks.mjs'));
     const stale = await commit('Old local dev base');
@@ -156,7 +156,7 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const expected=JSON.parse(readFileSync('tests/reference-context.json','utf8'));
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-assert.equal(readFileSync('content/source/uiStrings.csv','utf8'),expected.csv);
+assert.equal(readFileSync('games/ashenspire/content/uiStrings.csv','utf8'),expected.csv);
 assert.equal(git('for-each-ref','--format=%(refname)','refs/remotes/origin/'),expected.refs.map(r=>r.ref).join('\\n'));
 for(const record of expected.refs){
   assert.equal(git('rev-parse',record.ref),record.sha);
@@ -166,7 +166,7 @@ if(expected.present){
   // Same branch-delta semantics as the string gate: an already-promoted row
   // must not become a new row merely because the author's local dev is old.
   const ids=text=>text.split('\\n').slice(1).filter(Boolean).map(row=>row.split(',')[0]);
-  const base=new Set(ids(git('show','origin/dev:content/source/uiStrings.csv')));
+  const base=new Set(ids(git('show','origin/dev:games/ashenspire/content/uiStrings.csv')));
   assert.deepEqual(ids(expected.csv).filter(id=>!base.has(id)),[]);
 }else{
   for(const branch of ['origin/dev','origin/test'])assert.throws(()=>git('rev-parse','--verify',branch));
@@ -186,7 +186,7 @@ if(expected.present){
     assert.equal(report.status, 'passed');
     assert.equal(report.head, head);
     assert.deepEqual(report.originRefs, expectedRefs);
-    assert.equal(await readFile(path.join(report.snapshot, 'content/source/uiStrings.csv'), 'utf8'), csv);
+    assert.equal(await readFile(path.join(report.snapshot, 'games/ashenspire/content/uiStrings.csv'), 'utf8'), csv);
     const snapshotGit = async (...argv) => (await exec('git', argv, { cwd: report.snapshot, env, windowsHide: true })).stdout.trim();
     assert.equal(await snapshotGit('status', '--porcelain'), '');
     assert.equal(await snapshotGit('rev-parse', 'HEAD'), head);

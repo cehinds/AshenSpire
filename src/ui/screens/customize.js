@@ -65,7 +65,7 @@ import {
 import {
   creationCategories, creationFlowCategories, creationHasSpells, creationAbilitySelection, creationStep, creationFooterPlan, creationRailItems, creationAttributeColumns, creationCssProperties, creationFitsChoices, creationClassPreview,
 } from '../models/CreationWorkspaceModel.js';
-// The fold's own sentence is a row in content/source/uiStrings.csv, which is
+// The fold's own sentence is a row in games/ashenspire/content/uiStrings.csv, which is
 // where #991 put the words this game says. This screen still carries plenty of
 // copy in code — the baseline counts it — but a NEW sentence does not join it.
 import { t, UiTooltipTitle } from '../strings.js';

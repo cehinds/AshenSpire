@@ -47,8 +47,8 @@ function readJson(path)
     : data;
 }
 const json = path => { try { return readJson(path); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
-// A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
-const COMPOSED_SOURCE_PREFIX = 'content/source/';
+// A games/ashenspire/content JSON file is hashed as the engine reads it, its feature placeholders filled.
+const COMPOSED_SOURCE_PREFIX = 'games/ashenspire/content/';
 const NUMBER_TYPE = 'number';
 const FIXED_COST_RULE = 'fixed';
 function artifactJson(path, text, root)
@@ -89,8 +89,8 @@ function ruleVocabRuntimePaths(root)
   return [RULE_VOCAB_CONFIG_PATH, config.generatedModule, ...vocabularyFiles];
 }
 const MECHANIC_RUNTIME_SOURCES = Object.freeze([
-  'content/source/fixCoreMechanics.json',
-  'content/source/spellTraditions.json',
+  'games/ashenspire/content/fixCoreMechanics.json',
+  'games/ashenspire/content/spellTraditions.json',
   'engine/runtime/bindings.mjs',
   'src/model/formulas.js',
   'src/model/formulaHandlers.js',
@@ -100,9 +100,9 @@ const MECHANIC_RUNTIME_SOURCES = Object.freeze([
   'src/model/retreatRuleFaces.js',
   'src/model/spellTraditions.js',
   'src/model/spellPoolPolicy.js',
-  'content/source/spellTraditions.json',
+  'games/ashenspire/content/spellTraditions.json',
 ]);
-export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json';
+export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + games/ashenspire/content/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + games/ashenspire/content/features/**/*.json';
 
 // Cases and guides are authoring/test evidence, not executable rules. Hash the
 // registered definitions explicitly so a JSON-only tuning or attachment-policy

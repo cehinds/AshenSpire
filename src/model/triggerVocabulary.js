@@ -2,7 +2,7 @@
 // data a Studio editor can render with no hand list: the events, the predicates and the effects,
 // each with its words, its arguments (name, type, required) and where the options come from.
 // Words and argument names come from the rule vocabulary; argument types from the effect grammar's
-// own rules and content/source/triggerArguments.json.
+// own rules and games/ashenspire/content/triggerArguments.json.
 import { effectGrammarConfig } from '../content/generated/effectGrammarConfig.js';
 import { triggerArguments } from '../content/generated/triggerArguments.js';
 import { RANGES } from './combatRanges.js';

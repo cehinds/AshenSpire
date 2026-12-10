@@ -11,7 +11,7 @@
       "of": 0.64
     },
     "noSameTypeAdjacent": true,
-    "source": "content/source/mapActShape.json:11"
+    "source": "games/ashenspire/content/mapActShape.json:11"
   },
   "rewards": {
     "relic": true

@@ -14,9 +14,9 @@
     "refusedIds": "a new id that is taken or badly formed is refused"
   },
   "files": [
-    "content/source/nodes.csv",
-    "content/source/flasks.json",
-    "content/source/uiStrings.csv",
+    "games/ashenspire/content/nodes.csv",
+    "games/ashenspire/content/flasks.json",
+    "games/ashenspire/content/uiStrings.csv",
     "games/ashenspire/templates.json"
   ],
   "unchanged": [
@@ -37,7 +37,7 @@
       },
       "listedBy": [
         {
-          "file": "content/source/nodes.csv"
+          "file": "games/ashenspire/content/nodes.csv"
         },
         {
           "section": "schools"
@@ -56,7 +56,7 @@
       },
       "listedBy": [
         {
-          "file": "content/source/nodes.csv"
+          "file": "games/ashenspire/content/nodes.csv"
         }
       ],
       "notListedBy": [
@@ -76,7 +76,7 @@
       },
       "listedBy": [
         {
-          "file": "content/source/flasks.json"
+          "file": "games/ashenspire/content/flasks.json"
         },
         {
           "section": "flasks"

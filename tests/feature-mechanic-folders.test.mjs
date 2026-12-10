@@ -7,12 +7,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 import { IsFeatureManifest, PlanFeatureFolders } from '../tools/lib/featureMechanicFolders.mjs';
+import { GameContentDir } from '../tools/lib/gamePaths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MECHANICS_DIR = join(ROOT, 'engine', 'mechanics');
 const MANIFEST_FILE = 'mechanic.json';
 const LINE_ENDINGS = /\r\n/g;
-const loaded = LoadFeatureCatalog(join(ROOT, 'content', 'source'));
+const loaded = LoadFeatureCatalog(GameContentDir(ROOT));
 const plan = PlanFeatureFolders(loaded);
 
 function diskText(slug, name)

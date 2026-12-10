@@ -1,6 +1,6 @@
 # Tag weights proposal v3, 2026-11-21
 
-Builds on v2 (same date): every v2 weight and its justification carries over unchanged. New in v3: fixed rarity discounts, a full upgrade menu, upgrade-tier roll odds and the budget charge. Data: `content/source/tagWeights.json` (proposed, v3).
+Builds on v2 (same date): every v2 weight and its justification carries over unchanged. New in v3: fixed rarity discounts, a full upgrade menu, upgrade-tier roll odds and the budget charge. Data: `games/ashenspire/content/tagWeights.json` (proposed, v3).
 
 ## 1. Rarity discount (fixed)
 

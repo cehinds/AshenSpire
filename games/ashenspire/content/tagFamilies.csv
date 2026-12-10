@@ -1,4 +1,4 @@
-# content/source/tagFamilies.csv — what can be tagged (Ashen Spire)
+# games/ashenspire/content/tagFamilies.csv — what can be tagged (Ashen Spire)
 #
 # One row per content family. Adding a family to the tag system is a row here,
 # not a code change. Every family is tagged the same way — a row in tagging.csv
