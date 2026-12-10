@@ -100,6 +100,10 @@
                         "items": {
                             "type": "object"
                         }
+                    },
+                    "stepDefaults": {
+                        "type": "object",
+                        "description": "Values for params a step leaves out, used only by steps."
                     }
                 }
             }
