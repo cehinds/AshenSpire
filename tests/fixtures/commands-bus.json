@@ -20,7 +20,8 @@
     },
     "shippedRegistries": [
         "engine/ui/commands.json",
-        "tools/score-studio/engineCommands.json"
+        "tools/score-studio/engineCommands.json",
+        "tools/score-studio/studio/studioCommands.json"
     ],
     "repoRootFromTests": "..",
     "fileEncoding": "utf8",

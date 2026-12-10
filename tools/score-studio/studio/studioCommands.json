@@ -1,0 +1,2851 @@
+{
+  "$note": "The commands Score Studio lets the user run from its menus, tiles, panes and toolbars (ashen.commands@2), one per action id in the UI wiring files; tests/studio-commands-registry.test.mjs keeps them in sync.",
+  "format": "ashen.commands@2",
+  "defs": {
+    "fighter": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "card": {
+      "type": "string"
+    },
+    "move": {
+      "type": "string"
+    },
+    "pile": {
+      "type": "string",
+      "enum": [
+        "hand",
+        "draw",
+        "discard"
+      ]
+    }
+  },
+  "commands": {
+    "studio.card.openPicker": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/cardCommands.js#openPicker",
+      "description": "Opens the New card picker to start a card from a template.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.card.duplicate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/cardCommands.js#duplicate",
+      "description": "Makes a copy of the active card as a new custom card.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.card.reset": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/cardCommands.js#reset",
+      "description": "Puts the active card back to its game values.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.card.delete": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/cardCommands.js#delete",
+      "description": "Deletes the active custom card.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.deck.export": {
+      "scope": "studio",
+      "handler": "tools/score-studio/deckActions.js#export",
+      "description": "Downloads a deck as a .deck.json file.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.edit": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#edit",
+      "description": "Opens the tile's record for editing.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.duplicate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#duplicate",
+      "description": "Makes a copy of the tile's record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.setActive": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#setActive",
+      "description": "Makes the tile's record the active one, or clears it when it already is.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.addToDeck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#addToDeck",
+      "description": "Adds the tile's card to a deck.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.addToLoadout": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#addToLoadout",
+      "description": "Adds the tile's record to a loadout.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.useArtFor": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#useArtFor",
+      "description": "Uses the tile's box art for another record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.adjustArt": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#adjustArt",
+      "description": "Opens the box art adjuster for the tile.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.clearArt": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#clearArt",
+      "description": "Removes the tile's box art.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.goToJson": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#goToJson",
+      "description": "Jumps to the tile's JSON in the code view.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.peekJson": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#peekJson",
+      "description": "Shows the tile's JSON in a peek window.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.goToCode": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#goToCode",
+      "description": "Jumps to the code that reads the tile's record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.findReferences": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#findReferences",
+      "description": "Lists where the tile's record is used.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.toggleLocalDeploy": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#toggleLocalDeploy",
+      "description": "Turns local deploy on or off for the tile's record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.copyJson": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#copyJson",
+      "description": "Copies the tile's JSON to the clipboard.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.exportJson": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#exportJson",
+      "description": "Saves the tile's JSON as a file.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.tile.delete": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/kit/tileActions.js#delete",
+      "description": "Deletes the tile's record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-new": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-new",
+      "description": "Runs New project from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-load": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-load",
+      "description": "Runs Open project from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-studio-save": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-studio-save",
+      "description": "Runs Save project from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-save-as": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-save-as",
+      "description": "Runs Save project as from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-rename": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-rename",
+      "description": "Runs Rename project from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-delete": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-delete",
+      "description": "Runs Delete project from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-revert": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-revert",
+      "description": "Runs Revert project from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-changes": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-changes",
+      "description": "Runs Changes vs game from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-project-export-game": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-project-export-game",
+      "description": "Runs Export to game from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-studio-publish": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-studio-publish",
+      "description": "Runs Publish from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-import-export": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-import-export",
+      "description": "Runs Import / export from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-advanced-settings": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-advanced-settings",
+      "description": "Runs Advanced settings from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.desktop-check-update": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#desktop-check-update",
+      "description": "Runs Check for updates from the file menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-select-visible": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-select-visible",
+      "description": "Runs Select visible cards from the edit menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-clear-selection": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-clear-selection",
+      "description": "Runs Clear card selection from the edit menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-rename-selected": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-rename-selected",
+      "description": "Runs Rename selected cards from the edit menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-remove-added": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-remove-added",
+      "description": "Runs Remove selected added cards from the edit menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-rename-current": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-rename-current",
+      "description": "Runs Rename card from the edit menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-restore-names-dialog": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-restore-names-dialog",
+      "description": "Runs Restore names from the edit menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-view-dock": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-view-dock",
+      "description": "Runs Dock customization pane from the view menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-view-undock": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-view-undock",
+      "description": "Runs Undock customization pane from the view menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-view-filters": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-view-filters",
+      "description": "Runs Show or hide card filters from the view menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-view-scale": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-view-scale",
+      "description": "Runs Card size from the view menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-new": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-new",
+      "description": "Runs New deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-class-new": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-class-new",
+      "description": "Runs New class from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-open": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-open",
+      "description": "Runs Open deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-save": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-save",
+      "description": "Runs Save deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-save-as": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-save-as",
+      "description": "Runs Save deck as from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-rename": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-rename",
+      "description": "Runs Rename deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-delete": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-delete",
+      "description": "Runs Delete deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-import": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-import",
+      "description": "Runs Import deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-export": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-export",
+      "description": "Runs Export deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-stats": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-stats",
+      "description": "Runs Deck stats from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-deck-test": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-deck-test",
+      "description": "Runs Test deck from the deck menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-balance-selected": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-balance-selected",
+      "description": "Runs Rebalance power for selected cards from the cards menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-card-templates": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-card-templates",
+      "description": "Runs Card templates from the cards menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-set-card-type-by-tag": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-set-card-type-by-tag",
+      "description": "Runs Set Card Type by tag from the cards menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-weapons": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-weapons",
+      "description": "Runs Generate weapons from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-armors": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-armors",
+      "description": "Runs Generate armors from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-relics": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-relics",
+      "description": "Runs Generate relics from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-content": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-content",
+      "description": "Runs Generate content from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-decks": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-decks",
+      "description": "Runs Generate decks from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-loadouts": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-loadouts",
+      "description": "Runs Generate loadouts from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-classes": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-classes",
+      "description": "Runs Generate classes from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-enemies": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-enemies",
+      "description": "Runs Generate enemies from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-generate-tags": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-generate-tags",
+      "description": "Runs Generate tags from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-refactor-content": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-refactor-content",
+      "description": "Runs Refactor content from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-feature-audit": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-feature-audit",
+      "description": "Runs Feature & rules audit from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-add-selected-deck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-add-selected-deck",
+      "description": "Runs Add selected cards to a deck from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-remove-selected-deck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-remove-selected-deck",
+      "description": "Runs Remove selected cards from a deck from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-default-deck-rules": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-default-deck-rules",
+      "description": "Runs Default deck rules from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-git-new-branch": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-git-new-branch",
+      "description": "Runs New branch from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-test-play-local": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-test-play-local",
+      "description": "Runs Play local build from the tools menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-cards": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-cards",
+      "description": "Runs Cards from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-items": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-items",
+      "description": "Runs Items from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-weights": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-weights",
+      "description": "Runs Weights from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-art": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-art",
+      "description": "Runs Art & Layers from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-effects": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-effects",
+      "description": "Runs Effects Timing from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-sandbox": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-sandbox",
+      "description": "Runs Combat Sandbox from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-play": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-play",
+      "description": "Runs Play Local Build from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-content": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-content",
+      "description": "Runs Game rules from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-properties": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-properties",
+      "description": "Runs Properties from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-design": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-design",
+      "description": "Runs Design and art layers from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-weights-view": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-weights-view",
+      "description": "Runs Weights from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-decks-view": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-decks-view",
+      "description": "Runs Deck lists from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-icons-view": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-icons-view",
+      "description": "Runs Card icons from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-play-view": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-play-view",
+      "description": "Runs Play from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-import-export": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-import-export",
+      "description": "Runs Import / export from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-advanced": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-advanced",
+      "description": "Runs Advanced settings from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-check-update": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-check-update",
+      "description": "Runs Check for updates from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-deck-lists": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-deck-lists",
+      "description": "Runs Deck lists from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-generate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-generate",
+      "description": "Runs Generate card pool from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-rebalance": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-rebalance",
+      "description": "Runs Rebalance power for cards from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-templates": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-templates",
+      "description": "Runs Card templates from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-subclass": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-subclass",
+      "description": "Runs Generate subclass lists from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.menu.menu-window-filters": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/menus.js#menu-window-filters",
+      "description": "Runs Show or hide card filters from the window menu.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.save": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#save",
+      "description": "Saves the active card to the pack.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.duplicate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#duplicate",
+      "description": "Makes a copy of the active card.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.delete": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#delete",
+      "description": "Deletes the active card after asking.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.addToDeck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#addToDeck",
+      "description": "Adds the active card to a deck.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "id": "warrior_starter"
+          }
+        }
+      ]
+    },
+    "studio.pane.removeFromDeck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#removeFromDeck",
+      "description": "Removes the active card from a deck.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "id": "warrior_starter"
+          }
+        }
+      ]
+    },
+    "studio.pane.saveTemplate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#saveTemplate",
+      "description": "Saves the active card as a template.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.newFromTemplate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#newFromTemplate",
+      "description": "Opens the picker to start a new card from a template.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.applyTemplate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#applyTemplate",
+      "description": "Applies a saved template to the active card.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "id": "blank"
+          }
+        }
+      ]
+    },
+    "studio.pane.reset": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#reset",
+      "description": "Puts the active card back to its game values.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.rebalance": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#rebalance",
+      "description": "Opens the balance tool for the active card.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.pane.viewJson": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/paneActionHandlers.js#viewJson",
+      "description": "Shows the active card's JSON.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.setHp": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#setHp",
+      "description": "Sets a fighter's hit points.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/fighter"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          }
+        },
+        "required": [
+          "targetId",
+          "value"
+        ]
+      },
+      "result": {},
+      "undo": "inverse",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "targetId": "enemy_1",
+            "value": 1
+          }
+        }
+      ]
+    },
+    "studio.play.addStatus": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#addStatus",
+      "description": "Gives a fighter stacks of a status.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/fighter"
+          },
+          "status": {
+            "$ref": "#/defs/status"
+          },
+          "stacks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          }
+        },
+        "required": [
+          "targetId",
+          "status",
+          "stacks"
+        ]
+      },
+      "result": {},
+      "undo": "inverse",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "targetId": "enemy_1",
+            "status": "weak",
+            "stacks": 1
+          }
+        }
+      ]
+    },
+    "studio.play.removeStatus": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#removeStatus",
+      "description": "Removes a status from a fighter.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/fighter"
+          },
+          "status": {
+            "$ref": "#/defs/status"
+          }
+        },
+        "required": [
+          "targetId",
+          "status"
+        ]
+      },
+      "result": {},
+      "undo": "inverse",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "targetId": "enemy_1",
+            "status": "weak"
+          }
+        }
+      ]
+    },
+    "studio.play.forceMove": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#forceMove",
+      "description": "Makes an enemy use a chosen move next.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/fighter"
+          },
+          "moveId": {
+            "$ref": "#/defs/move"
+          }
+        },
+        "required": [
+          "targetId",
+          "moveId"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "targetId": "enemy_1",
+            "moveId": "slash"
+          }
+        }
+      ]
+    },
+    "studio.play.swapDeck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#swapDeck",
+      "description": "Swaps the enemy deck during the fight (not built yet).",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.kill": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#kill",
+      "description": "Kills a fighter at once.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "$ref": "#/defs/fighter"
+          }
+        },
+        "required": [
+          "targetId"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {
+            "targetId": "enemy_1"
+          }
+        }
+      ]
+    },
+    "studio.play.upgradeCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#upgradeCard",
+      "description": "Upgrades a card in the fight.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cardInstanceId": {
+            "$ref": "#/defs/instance"
+          }
+        },
+        "required": [
+          "cardInstanceId"
+        ]
+      },
+      "result": {},
+      "undo": "inverse",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "cardInstanceId": "card_1"
+          }
+        }
+      ]
+    },
+    "studio.play.duplicateCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#duplicateCard",
+      "description": "Adds a copy of a card in the fight.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cardInstanceId": {
+            "$ref": "#/defs/instance"
+          }
+        },
+        "required": [
+          "cardInstanceId"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "cardInstanceId": "card_1"
+          }
+        }
+      ]
+    },
+    "studio.play.discardCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#discardCard",
+      "description": "Moves a card to the discard pile.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cardInstanceId": {
+            "$ref": "#/defs/instance"
+          }
+        },
+        "required": [
+          "cardInstanceId"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "cardInstanceId": "card_1"
+          }
+        }
+      ]
+    },
+    "studio.play.exhaustCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#exhaustCard",
+      "description": "Moves a card to the exhaust pile.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cardInstanceId": {
+            "$ref": "#/defs/instance"
+          }
+        },
+        "required": [
+          "cardInstanceId"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "cardInstanceId": "card_1"
+          }
+        }
+      ]
+    },
+    "studio.play.topOfDraw": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#topOfDraw",
+      "description": "Moves a card to the top of the draw pile.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cardInstanceId": {
+            "$ref": "#/defs/instance"
+          }
+        },
+        "required": [
+          "cardInstanceId"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "cardInstanceId": "card_1"
+          }
+        }
+      ]
+    },
+    "studio.play.addCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#addCard",
+      "description": "Adds a card to a pile in the fight.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "cardId": {
+            "$ref": "#/defs/card"
+          },
+          "pile": {
+            "$ref": "#/defs/pile"
+          }
+        },
+        "required": [
+          "cardId",
+          "pile"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "cardId": "strike",
+            "pile": "hand"
+          }
+        }
+      ]
+    },
+    "studio.play.draw": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#draw",
+      "description": "Draws cards for the player.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {
+            "amount": 1
+          }
+        }
+      ]
+    },
+    "studio.play.refill": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#refill",
+      "description": "Refills the player's energy, mana and stamina.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.healPlayer": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#healPlayer",
+      "description": "Heals the player to full.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.skipTurn": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#skipTurn",
+      "description": "Ends the player's turn at once.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.winFight": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#winFight",
+      "description": "Ends the fight as a win.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.loseFight": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playActionsModel.js#loseFight",
+      "description": "Ends the fight as a loss.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.restartHere": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playSandboxBar.js#restartHere",
+      "description": "Restarts the fight from the current point.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.play.saveSetup": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/playDebug/playSandboxBar.js#saveSetup",
+      "description": "Saves the current fight as a setup.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.quick.undo": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/quickActions.js#undo",
+      "description": "Undoes the last Studio change.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.quick.redo": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/quickActions.js#redo",
+      "description": "Redoes the change that was undone.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.quick.newCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/quickActions.js#newCard",
+      "description": "Starts a new card from the top bar.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.quick.save": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/quickActions.js#save",
+      "description": "Saves the Studio project.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.quick.play": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/quickActions.js#play",
+      "description": "Shows the Play view.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.quick.content": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/quickActions.js#content",
+      "description": "Opens the Content window.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.build": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#build",
+      "description": "Checks the open file, or runs the rules build for rules files.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.findFiles": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#findFiles",
+      "description": "Moves focus to the Solution Explorer search box.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.wrap": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#wrap",
+      "description": "Turns line wrapping on or off in the code view.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.find": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#find",
+      "description": "Opens find in the code view.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.goToLine": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#goToLine",
+      "description": "Asks for a line number and jumps to it.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.format": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#format",
+      "description": "Formats the open JSON file.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.bookmark": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#bookmark",
+      "description": "Adds or removes a bookmark on the current line.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.prevBookmark": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#prevBookmark",
+      "description": "Jumps to the previous bookmark.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.nextBookmark": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#nextBookmark",
+      "description": "Jumps to the next bookmark.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.code.compare": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/code/codeToolsActions.js#compare",
+      "description": "Shows the open file's changes against the saved copy.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.newCard": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newCard",
+      "description": "Creates a new card from a folder row.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.newDeck": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newDeck",
+      "description": "Creates a new deck from a folder row.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.newLoadout": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newLoadout",
+      "description": "Creates a new loadout from a folder row.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.newClass": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newClass",
+      "description": "Creates a new class from a folder row.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.newItem": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#newItem",
+      "description": "Creates a new item from a folder row.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.toggleFold": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#toggleFold",
+      "description": "Folds or unfolds a folder row.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.openInCode": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#openInCode",
+      "description": "Opens a row's file in the code view.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.showInGallery": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#showInGallery",
+      "description": "Shows a record's tile in the gallery.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.peekJson": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#peekJson",
+      "description": "Shows a record's JSON in a peek window.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.goToCode": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#goToCode",
+      "description": "Jumps to the code that reads a record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.findReferences": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#findReferences",
+      "description": "Lists where a record is used.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.rename": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#rename",
+      "description": "Renames a record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.duplicate": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#duplicate",
+      "description": "Makes a copy of a record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.delete": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#delete",
+      "description": "Deletes a record.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": false,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.copyPath": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#copyPath",
+      "description": "Copies a row's path to the clipboard.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.copyName": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#copyName",
+      "description": "Copies a record's name to the clipboard.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.explorer.showInGit": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/explorer/explorerCommands.js#showInGit",
+      "description": "Shows a saved file in the Git view.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.content.browseKind": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#browseKind",
+      "description": "Opens the gallery on a kind of content.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.content.newLoadout": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#newLoadout",
+      "description": "Creates a new loadout and shows it.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "snapshot",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.content.openPane": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#openPane",
+      "description": "Opens a pane by name.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    },
+    "studio.content.rulesSection": {
+      "scope": "studio",
+      "handler": "tools/score-studio/studio/workspace/menus/contentMenuActions.js#rulesSection",
+      "description": "Jumps to a section of the Game rules.",
+      "params": {
+        "type": "object"
+      },
+      "result": {},
+      "undo": "none",
+      "agentSafe": true,
+      "examples": [
+        {
+          "params": {}
+        }
+      ]
+    }
+  }
+}
