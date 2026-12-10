@@ -745,9 +745,13 @@ function holdDisabledRowsAtBase(table)
             continue;
         }
 
-        const { byClass, perLevel, perLevelEvery, maxOf, ...rest } = row;
+        const { byClass, perLevelEvery, maxOf, ...rest } = row;
         const heldEntries = Object.entries(rest).filter(([key]) => NON_WEIGHT_FIELDS.includes(key));
-        table.rules[id] = Object.fromEntries(heldEntries);
+        // Stated as 0, not deleted: table defaults are layered under a row and would restore growth.
+        table.rules[id] = {
+            ...Object.fromEntries(heldEntries),
+            perLevel: 0,
+        };
     }
 }
 

@@ -13,6 +13,7 @@ import {
     createDerivedStatRuleSnapshot,
     deriveStat,
     resolveDerivedStatRules,
+    restoreDerivedStatRuleSnapshot,
 } from '../src/model/derivedStats.js';
 import { DefaultAttributeIds } from '../src/model/attributeIds.js';
 
@@ -125,5 +126,37 @@ test(fixture.names.legacyKeeps, () =>
     for (const row of Object.values(rules.rules))
     {
         assert.equal(row.enabled, undefined);
+    }
+});
+
+test(fixture.names.defaultsGrowth, () =>
+{
+    const table = customTable([fixture.heldRowId, fixture.disabledId]);
+    const registries = registriesFor(table);
+    const classDef = registries.classes.get(fixture.classId);
+    const options = {
+        attributeIds,
+        modeModifiers: { defaults: { perLevel: fixture.defaultsPerLevel } },
+    };
+    const resolved = resolveDerivedStatRules(table, options);
+    const snapshot = createDerivedStatRuleSnapshot(table, {
+        ...options,
+        authority: fixture.authority,
+        classDef,
+        relicModifierReceipt: null,
+    });
+    const restored = restoreDerivedStatRuleSnapshot(snapshot, { attributeIds, damageSchools: [] });
+    const level = fixture.levels.at(-1);
+    for (const rules of [resolved, snapshot.rules, restored.rules])
+    {
+        for (const statId of [fixture.heldRowId, fixture.disabledId])
+        {
+            const held = deriveStat(rules, statId, {
+                attributes: boostedAttributes(),
+                classDef,
+                level,
+            });
+            assert.equal(held.value, held.base, statId);
+        }
     }
 });

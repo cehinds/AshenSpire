@@ -6,14 +6,19 @@
     "heldRowShape": "a disabled row keeps only its base, bounds and marker",
     "enabledStillGrows": "the same row grows when it is not disabled",
     "relicFold": "a relic fold skips a disabled row and flat bonuses still add",
-    "legacyKeeps": "a ruleset-9 table resolves with no custom rows and no markers"
+    "legacyKeeps": "a ruleset-9 table resolves with no custom rows and no markers",
+    "defaultsGrowth": "a non-zero table default perLevel does not grow a disabled row, resolved or restored"
   },
   "classId": "reaver",
   "authority": "host",
   "seed": 4,
   "tableVersion": 10,
   "legacyVersion": 9,
-  "levels": [1, 5, 10],
+  "levels": [
+    1,
+    5,
+    10
+  ],
   "attributeBoost": 12,
   "customId": "addedDamage",
   "customRow": {
@@ -29,7 +34,13 @@
   },
   "disabledId": "stamina",
   "heldRowId": "openingHand",
-  "heldRowKeys": ["base", "enabled", "max", "min"],
+  "heldRowKeys": [
+    "base",
+    "enabled",
+    "max",
+    "min",
+    "perLevel"
+  ],
   "relic": {
     "flat": 2,
     "sourceStat": "agility",
@@ -38,5 +49,6 @@
     "tier": 3,
     "value": 3
   },
-  "schools": []
+  "schools": [],
+  "defaultsPerLevel": 1
 }
