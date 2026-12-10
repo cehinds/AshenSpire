@@ -1,55 +1,56 @@
 import { GrantRelicCardCopies } from '../model/cardCopyService.js';
 import { effectLifecycleConfig } from '../content/generated/effectLifecycleConfig.js';
-import { ChannelWeight } from '../model/damageChannels.js';
 import { FINESSE_CHANNEL, PrimaryChannelAttribute } from '../model/attributeCatalog.js';
-import { GearGainBonus, GearProps, GearState } from './gearReceipt.js';
-import { GearHitRiders } from '../model/gearEffects.js';
 import * as RangeLineage from './combatRangeLineage.js';
 import { recordCollectedCards } from '../model/collectedCards.js';
 import * as Engagement from './combatEngagement.js';
 import { SwapEnemyRows, PullEnemy } from './bandRows.js';
 import { resolveAttackHit } from './stanceHit.js';
 import { stanceEffectiveness, stanceOf } from '../model/stanceRules.js';
-import { FightMagicShare, ForceRules } from '../model/elementIdentityRules.js';
+import { ForceRules } from '../model/elementIdentityRules.js';
 import {
-  fixCoreEnabled,
-  protectionReceipt,
-  fixCoreWardDisabled,
-  damageReceipt,
-  fixCoreStaggeredRules,
-  fixCoreStaggeredStance,
-  FixCoreBrokenRules,
-  FixCoreStackPoolPoints,
-  FixCoreStackPoolStacks,
-  WARD_STATUS_ID,
-  fixCorePierceRules,
-  FixCoreWeaponPoiseRules,
-  ReceiptPoiseLoss,
+    fixCoreEnabled,
+    protectionReceipt,
+    fixCoreWardDisabled,
+    damageReceipt,
+    FixCoreStackPoolPoints,
+    FixCoreStackPoolStacks,
+    WARD_STATUS_ID,
+    fixCorePierceRules,
+    ReceiptPoiseLoss,
 } from '../model/fixCoreMechanics.js';
-import { BreakCombatant } from './brokenRule.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { MANEUVERS, trimCombatStances } from './concurrentStances.js';
-import { HoldsManeuver, COUNTER_MANEUVER } from '../model/stanceTriangle.js';
 import { proposalHitPlan, proposalAfterHit, proposalTargetPlan, applyProposalPlan, proposalThreshold, proposalHealingPlan } from './proposalStatusRuntime.js';
 import { addEnemyBurden } from './enemyBurdens.js';
 import { moveCards, hasCardChoice } from './cardZones.js';
-import { SpellPoiseMultiplier, configuredCombat, configuredModule, profileDamageReceipt } from './gameProfileCombat.js';
-import { BlockGainMultiplier, CounterReturnAmount, SweepSplashTargets, SplashCarrier, DefendPoiseFloor, HeldStance } from './stanceBenefits.js';
-import { FluxMultiplier, FluxScale } from './elementFlux.js';
 import {
-  TriangleBlockMultiplier,
-  TriangleBlockFlat,
-  TriangleBlockEffect,
-} from './triangleBlock.js';
+    configuredCombat,
+    configuredModule,
+    profileDamageReceipt,
+} from './gameProfileCombat.js';
+import {
+    CounterReturnAmount,
+    SweepSplashTargets,
+    SplashCarrier,
+} from './stanceBenefits.js';
+import { FluxMultiplier } from './elementFlux.js';
 import { ApplyMatchupStacks } from './matchupStacks.js';
-import { ApplyElementReceipt, OnPoiseBreak, ElementTargets, ElementChain } from './elementIdentity.js';
-import { gainCounterStacks, CounterStackGrant, gainReflectStacks, spendReflectStacks, reflectReturned } from './guardStacks.js';
-import { weaknessTickMultiplier, weaknessesActive } from './weaknesses.js';
-import { WEAKNESS_MANA, WEAKNESS_STAMINA } from '../model/enemyWeaknessRules.js';
-import { counterBlockBonus, CounterStackRule, counterReturnSpent, paidCounterContact } from './counterRule.js';
+import {
+    ApplyElementReceipt,
+    ElementTargets,
+    ElementChain,
+} from './elementIdentity.js';
+import { spendReflectStacks, reflectReturned } from './guardStacks.js';
+import { weaknessTickMultiplier } from './weaknesses.js';
+import {
+    counterBlockBonus,
+    counterReturnSpent,
+    paidCounterContact,
+} from './counterRule.js';
 import { rollD20Check } from './d20Chance.js';
 import { ChangeAttribute } from './liveStats.js';
-import { CombatRatingsEnabled, PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { CombatRatingsEnabled } from '../model/simpleCombatFlags.js';
 import { CombatScalingValue } from '../model/derivedStats.js';
 import { COMBAT_SCALING_CHANNEL, EntityScalingInputs } from '../model/combatScaling.js';
 import {
@@ -85,7 +86,6 @@ import {
 //
 // Headless: no document/window/localStorage/timers.
 
-import { stanceRulesFor } from '../model/stanceRules.js';
 import { allocateInteger, taggedBonusFloor } from '../model/combatRules.js';
 import { COMBAT_OPCODES, RUN_OPCODES, relicInRewardPool } from '../model/schemas.js';
 import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
@@ -105,13 +105,24 @@ import { coreAffectedCards } from '../model/smithingCore.js';
 import { gameProfileServiceActive, withGameProfileService } from '../model/gameProfileRun.js';
 import * as Properties from './properties.js';
 import * as Ratings from './combatRatings.js';
-import { ratingValue, isMagicalAttack, ratingDamageMultiplier, schoolResistanceMultiplier, persistentWardMaximum, persistentPoiseMaximum,
-  canonicalDamageType, magicShareOf, magicDamageTypeOf, splitDamageTypesOf, splitContactParts, componentPartsOf, isForceHit, schoolOf } from '../model/combatRatings.js';
+import {
+    isMagicalAttack,
+    ratingDamageMultiplier,
+    schoolResistanceMultiplier,
+    persistentWardMaximum,
+    persistentPoiseMaximum,
+    canonicalDamageType,
+    magicShareOf,
+    magicDamageTypeOf,
+    splitDamageTypesOf,
+    splitContactParts,
+    componentPartsOf,
+    isForceHit,
+    schoolOf,
+} from '../model/combatRatings.js';
 import { swapRunClass } from '../model/classSwap.js';
 import { applyGraceRefill } from './encounters.js';
-import { orderedReturn } from '../model/deckRules.js';
 import { reconcileWardBlock, wardBlockReceipt } from '../model/blockPresentation.js';
-import { spellDefenseSplit } from '../model/spellDefense.js';
 import { allowAbilityOnce, grantAbilityCharge, recordAbilityOffering, requestAbilityDiscard } from './abilityRiders.js';
 import * as Matchups from './combatMatchups.js';
 import { typedDefenseAmount } from './combatExpansionEquipment.js';
@@ -138,6 +149,73 @@ import {
     ApplyHeal as applyHeal,
     AfterHpChange as afterHpChange,
 } from './actions/actionHp.js';
+import {
+    ClaimStagger as claimStagger,
+    FixCorePoiseBreak as fixCorePoiseBreak,
+    DrainFixCorePoise as drainFixCorePoise,
+    ApplyWeaknessEffects as applyWeaknessEffects,
+    BreakPoise as breakPoise,
+    FixCoreStagger as fixCoreStagger,
+    StaggerEnemy as staggerEnemy,
+    GrowPoiseMeter as growPoiseMeter,
+    BreakEnemy as breakEnemy,
+    StaggerPlayer as staggerPlayer,
+    LandedPoise as landedPoise,
+    DealPoiseDamage as dealPoiseDamage,
+    SplitSmashPressure as splitSmashPressure,
+    TrackOwnPressure as trackOwnPressure,
+} from './actions/actionStagger.js';
+import {
+    GainBarrier as gainBarrier,
+    GainBarrierAmount as gainBarrierAmount,
+    RestoreExpandedWard as restoreExpandedWard,
+    ContactMagicShare as contactMagicShare,
+    ComputeBlockGain as computeBlockGain,
+    ComputeSpellDefenseGain as computeSpellDefenseGain,
+    ComputeMeterGuardGain as computeMeterGuardGain,
+    GainMeterGuard as gainMeterGuard,
+    ApplyBlockMatchupStacks,
+    GainBlock as gainBlock,
+    GainBlockAmount as gainBlockAmount,
+    RunGuardStackOpcode as runGuardStackOpcode,
+    GainPoiseOrWard as gainPoiseOrWard,
+} from './actions/actionDefenses.js';
+import {
+    DrawCards as drawCards,
+    DiscardFromHand as discardFromHand,
+    ReturnDiscardInOrder as returnDiscardInOrder,
+    ReshuffleDiscardIntoDraw as reshuffleDiscardIntoDraw,
+    ModifyOrMoveCards as modifyOrMoveCards,
+    InOwnerSeat as inOwnerSeat,
+} from './actions/actionCards.js';
+import {
+    SpellAuthoredStatusBonus as spellAuthoredStatusBonus,
+    PlannedStatusTargets as plannedStatusTargets,
+    ComputeStatusGrant,
+    CounterStacksGranted,
+} from './actions/actionStatuses.js';
+export { ComputeStatusGrant };
+export { CounterStacksGranted };
+export { drawCards };
+export { discardFromHand };
+export { returnDiscardInOrder };
+export { reshuffleDiscardIntoDraw };
+export { gainBarrier };
+export { restoreExpandedWard };
+export { contactMagicShare };
+export { computeBlockGain };
+export { computeSpellDefenseGain };
+export { computeMeterGuardGain };
+export { gainMeterGuard };
+export { ApplyBlockMatchupStacks };
+export { gainBlock };
+export { drainFixCorePoise };
+export { fixCoreStagger };
+export { staggerEnemy };
+export { growPoiseMeter };
+export { breakEnemy };
+export { staggerPlayer };
+export { dealPoiseDamage };
 export { applyLoseHp };
 export { applyHeal };
 export { resolveTargets };
@@ -390,83 +468,6 @@ function applyBaseAttackDamage(ctx, source, target, base, attackTags, carrier = 
     ctx.enqueue({ effect, source, owner: source, target, card: { ...carrier, combatReaction: true }, meta: { combatDamageRider: true } });
   }
   return dmg;
-}
-
-// One stagger per target per round (stances.staggerLimitPerTargetPerRound), whether a Poise break or an
-// advantage interrupt earns it. Records the stagger and returns true while the round's limit is not used up.
-// A Poise break (owner D13: repeat breaks stack Vulnerable) always staggers but still counts against the round.
-function claimStagger(ctx, target) {
-  const limit = configuredModule(ctx, 'stances')?.staggerLimitPerTargetPerRound ?? 1;
-  const ledger = ctx.gameProfileInterrupts ||= {};
-  const key = `${ctx.turn}:${target.id}`;
-  if ((ledger[key] || 0) >= limit) return false;
-  ledger[key] = (ledger[key] || 0) + 1;
-  return true;
-}
-
-// A Poise break (owner D13): the owner is Staggered. An enemy's break counts against the round's stagger limit.
-function fixCorePoiseBreak(ctx, source, target, carrier = null) {
-  // `poiseBreak` marks a Core break that staggers, for the break haptic (fx.enemyPoiseBroken) and the log; Core breaks interrupt
-  // nothing. A break the target's Impact protection refuses carries `poiseBreak: false`: the pool broke, nobody was staggered.
-  const staggers = !(target.kind === 'enemy' && staggerRefused(ctx, target));
-  ctx.emit('poiseBroken', { targetId: target.id, targetKind: target.kind, sourceId: source?.id, poiseBreak: staggers, ...seatOf(ctx, target) });
-  if (target.kind === 'enemy') { claimStagger(ctx, target); staggerEnemy(ctx, target, { cause: 'poiseBreak' }); }
-  else fixCoreStagger(ctx, target, { cause: 'poiseBreak' });
-  OnPoiseBreak(ctx, source, target, ctx.elementHit); // element identity (W25): Burn, Shock, Freeze, Smite
-  GearBreakRiders(ctx, source, target, carrier);
-}
-
-// Owner, 2026-11-19: gear riders that read the break (a Hammer Smash sends the target back with a Retreat stack only when the hit breaks its Poise).
-// Run once per break, through the same plan queue the other hit riders use; the unconditional riders ran with the hit.
-function GearBreakRiders(ctx, source, target, carrier) {
-  const rules = GearProps(source)?.hitRules;
-  if (!rules || !carrier || target.kind !== 'enemy' || !target.alive) return;
-  const riders = GearHitRiders(rules, carrier, target, { ...GearState(ctx, source), poiseBreak: true });
-  const ids = { sourceId: ctx.playerIdForEntity?.(source) || source.id, targetId: ctx.playerIdForEntity?.(target) || target.id };
-  const effects = [
-    ...riders.applies.map(b => ({ ...ids, op: 'applyStatus', status: b.status, stacks: b.stacks })),
-    ...riders.pushes.map(b => ({ ...ids, op: 'moveEngagement', target: 'enemy', bands: b.bands })),
-    ...riders.removes.map(b => ({ ...ids, op: 'removeStatus', target: 'enemy', status: b.status, amount: b.stacks })) ];
-  if (effects.length) applyProposalPlan(ctx, { effects }, source, target, carrier);
-}
-
-/**
- * Extra Poise damage a card or trigger carries (Smash pressure, a Poise rider) under FixCore: whole numbers,
- * never more than the pool holds; emptying it breaks Poise. Poise absorbed by a hit is spent in the hit itself.
- */
-export function drainFixCorePoise(ctx, source, target, amount, carrier = null, blockAtHit = 0) {
-  const poise = target?.persistentPoise;
-  // Owner, 2026-11-18: a player's spell takes `effects.spellPoiseDamageMultiplier` times the Poise damage it deals an enemy (combatDamagePreview.js reads the same factor).
-  const mult = FixCoreWeaponPoiseRules(ctx) ? 1 : SpellPoiseMultiplier(configuredModule(ctx, 'effects'), source, target, carrier);
-  const n = Math.max(0, Math.floor(amount * mult));
-  if (!target?.alive || !(n > 0) || !(poise?.value > 0)) return 0;
-  // Owner, 2026-11-17 (theme B): the Poise rider of a physical hit cannot take a Defend-stance target holding Block below the floor either.
-  // Poise damage with no card of its own (a relic's or a trigger's, the Forsaken Medallion) is physical and keeps the floor too (owner decision, 2026-11-17).
-  // The floor reads the Block held when the hit arrived (the rider follows the hit that may have spent it): SPEC, Owner decisions of 2026-11-17.
-  const keep = Math.min(poise.value, DefendPoiseFloor(ctx, target, carrier, HeldStance(target), Math.max(target.block || 0, blockAtHit || 0)));
-  const spent = Math.min(poise.value - keep, n);
-  if (!(spent > 0)) return 0;
-  poise.value -= spent;
-  ctx.emit('persistentPoiseChanged', { targetId: target.id, spent, value: poise.value, max: poise.max, source: 'poiseDamage', ...seatOf(ctx, target) });
-  if (poise.value === 0 && target.hp > 0) fixCorePoiseBreak(ctx, source, target, carrier);
-  return spent;
-}
-
-// Owner, 2026-10-31 (SPEC 5.3): the non-damage weakness effects of a landed hit. `damage` was in the receipt; here the hit also
-// costs the weak enemy Mana or Stamina, or may stagger it (one stagger per target per round, as every other source).
-function applyWeaknessEffects(ctx, source, target, receipt) {
-  if (!weaknessesActive(ctx) || receipt.evaded || target.kind !== 'enemy' || !receipt.weaknesses?.length) return;
-  const tell = row => ctx.emit('weaknessTriggered', { sourceId: source?.id || null, targetId: target.id, to: row.to, effect: row.effect, amount: row.amount, ...seatOf(ctx, target) });
-  for (const row of receipt.weaknesses) {
-    if (!target.alive) break;
-    if (row.effect === 'damage') { if (receipt.amount > 0) tell(row); }
-    else if (row.effect === WEAKNESS_MANA) {
-      const lost = Math.min(Math.max(0, target.mana || 0), row.amount);
-      if (lost > 0) { target.mana -= lost; ctx.emit('manaLost', { targetId: target.id, amount: lost, source: 'weakness' }); tell(row); }
-    } else if (row.effect === WEAKNESS_STAMINA) {
-      target.pendingStaminaLoss = (target.pendingStaminaLoss || 0) + row.amount; tell(row);
-    } else if (row.effect === 'stagger' && row.amount > 0 && rollD20Check(ctx.rng, 'combatProcs', row.amount).success && claimStagger(ctx, target) && staggerEnemy(ctx, target, { cause: 'weakness' })) tell(row);
-  }
 }
 
 function attachOptionalFields(targetObject, fieldEntries)
@@ -769,54 +770,6 @@ function reflectBack(ctx, source, target, carrier, reflect) {
     ...(carrier?.attack ? { attack: carrier.attack } : {}) });
 }
 
-/**
- * Barrier (SPEC 4.1a) is a stacked status: each stack is +5 maximum and current Poise, and one stack is lost per
- * turn. The `gainBarrier` opcode, a stance's entry protection and an enemy move's `barrier` all add `base`
- * stacks, one per point (owner, 2026-11-01); a stack count is not scaled by ratings.
- */
-export function gainBarrier(ctx, entity, base, card = null) {
-  if (!entity?.alive) return 0;
-  return gainBarrierAmount(ctx, entity, Math.max(0, Math.floor(base)), card);
-}
-
-function gainBarrierAmount(ctx, entity, amount, card = null) {
-  if (!(amount > 0)) return 0;
-  statuses.applyStatus(ctx, entity, 'barrier', amount, null);
-  ctx.emit('barrierGained', { targetId: entity.id, amount, total: entity.statuses.barrier?.stacks || 0, ...(card?.logSource ? { source: card.logSource } : {}), ...seatOf(ctx, entity) });
-  return amount;
-}
-
-// A spell's Ward share (the `block` opcode's split) refills the Ward pool; what is past a full pool becomes Barrier stacks, one per point.
-function refillWardShare(ctx, entity, amount, card = null) {
-  if (entity.persistentWard && ctx.combatExpansionVersion === 2) {
-    syncWardMaximum(ctx, entity);
-    const granted = Control.restorePersistentWard(ctx, entity, amount, { source: 'card', modifierPercent: 0 });
-    return (granted.restored || 0) + (granted.missingRecovered || 0) + (granted.barrier || 0);
-  }
-  return gainBarrierAmount(ctx, entity, amount, card);
-}
-
-/**
- * The Ward maximum follows the live Ward rating (a power or status that raises
- * Ward raises it). A rise adds the same amount to current Ward; a fall clamps.
- */
-export function restoreExpandedWard(ctx, entity, nominal, options = {}) {
-  syncWardMaximum(ctx, entity);
-  return Control.restorePersistentWard(ctx, entity, nominal, { source: 'card', ...options });
-}
-
-// Damage routing. A hit is split into a MAGIC part, which Barrier and Ward take,
-// and a PHYSICAL part, which Block and then Poise take. A contact's magic share
-// comes from its own override, else its damage type (0 for slashing, piercing and
-// blunt; 1 for fire, frost, lightning, sacred and decay; arcane's 0.5 or a tuned row),
-// and only a hit with no damage type falls back to its camp. So a spell-camp card that
-// deals physical damage routes that damage like any physical hit. Card camp still decides
-// non-damage things (Ward-first Barrier gains, mana, tags).
-// The routing rule lives in model/combatRatings.js (magicShareOf) so the card face reads the same split.
-export function contactMagicShare(ctx, profile) {
-  return FightMagicShare(ctx, profile);
-}
-
 // The part a contact's rating bonus lands in: a spell's Power ('pr') is magic, a weapon's Attack ('ar') physical.
 // Another rating, or none, is untyped and joins the card's primary part.
 export function ratingBonusPart(ctx, carrier) {
@@ -1047,27 +1000,6 @@ export function prepareExpandedDefense(ctx, target, receipt, carrier) {
   receipt.guardBypassAmounts = bypassSpent;
 }
 
-/**
- * A Poise break staggers an enemy (staggerEnemy, called by the caller after the
- * log has the hit) and costs a player Stamina next turn (breaks.poiseActionLoss,
- * 1 by default). A player is never staggered by Poise: staggerPlayer can apply
- * more than the one Stamina a Poise break costs.
- */
-function breakPoise(ctx, source, target) {
-  // FixCore (owner D13): the break is the Staggered stance (-SP, +Vulnerable), applied once the break is emitted.
-  if (fixCoreEnabled(ctx)) {
-    const loss = target.kind === 'player' ? fixCoreStaggeredRules(ctx.fixCoreRules || ctx.gameProfile?.fixCoreRules).staminaLoss : 0;
-    if (target.kind === 'player') fixCoreStagger(ctx, target, { cause: 'poiseBreak' });
-    // `interrupted` only asks emitBreak to run the stagger; under Core it reports no interrupt (see prepareBreakInterrupt).
-    return ['poiseBroken', { targetId: target.id, sourceId: source?.id, staminaLoss: loss, poiseBreak: true, ...(target.kind === 'enemy' ? { interrupted: true } : {}), ...seatOf(ctx, target) }];
-  }
-  const cost = 1;
-  // An enemy is interrupted by interruptForBreak, after the hit's log, and has no Stamina to lose; a player pays here.
-  const loss = target.kind === 'player' ? cost : 0;
-  if (loss) target.pendingActionLoss = (target.pendingActionLoss || 0) + loss;
-  return ['poiseBroken', { targetId: target.id, sourceId: source?.id, staminaLoss: loss, ...(target.kind === 'enemy' ? { interrupted: true } : {}), ...seatOf(ctx, target) }];
-}
-
 function applyExpandedDamage(ctx, source, target, base, tags, carrier = {}) {
   const planned = carrier.expansionContact;
   const profile = { ...carrier.combatProfile, range: carrier.combatProfile?.range || 'melee', targeting: carrier.combatProfile?.targeting || 'single' };
@@ -1263,505 +1195,6 @@ export function addArcaneExposure(ctx, source, target, { school, attempted = nul
   return amount;
 }
 
-// Owner, 2026-11-18: `effects.blockGainMultiplier` scales every configured Block gain, both sides (the live Block preview calls computeBlockGain).
-const BlockGainScale = ctx => { const m = configuredModule(ctx, 'effects')?.blockGainMultiplier; return Number.isFinite(m) && m >= 0 ? m : 1; };
-// Owner, 2026-11-20: each Dexterity stack (a `blockAdd` status) adds `effects.statusBlockWeight` Block to every Block CARD played after it
-// (a player card or an enemy move card), after the scale, so +1 Dexterity is +1 Block on the next card. Protection that is not a played
-// card gets none: Defend-stance turn protection, the Dodge Roll guard, a power's or status's `block`, a Counter's Ward share, a synthetic
-// stance-entry guard (#2912 review). Absent (profiles saved before) = 0: the status added nothing.
-const PlayedBlockCard = card => !!card && !card.syntheticDefense && !card.combatReaction && !card.skipRatingBonus && !!(card.cardId || card.moveId);
-const StatusBlockAdd = (ctx, entity, card) => {
-  if (!PlayedBlockCard(card)) return 0;
-  const w = configuredModule(ctx, 'effects')?.statusBlockWeight;
-  return Number.isFinite(w) && w > 0 ? Math.floor(statuses.getAdd(ctx, entity, 'blockAdd') * w) : 0;
-};
-
-// Stance Block bonuses (stanceBenefits.js) and the triangle's defend winner multiply here.
-function configuredBlockGain(ctx, entity, base, card)
-{
-  if (!configuredModule(ctx, 'defenses')?.include?.includes('block'))
-  {
-    return 0;
-  }
-  const dr = !CombatRatingsEnabled(ctx)
-    ? 0
-    : fixCoreEnabled(ctx)
-      ? ratingValue(ctx, entity, 'dr')
-      : entity?.ratings?.dr || 0;
-  const cardTags = [...(card?.authoredTags || []), ...(card?.tags || [])];
-  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, ...(card?.cardId || cardTags.length ? { card } : {}), event: { cardTags } });
-  const scalingInputs = EntityScalingInputs(ctx, entity);
-  const effectiveAttrs = EffectiveEntityAttributes(ctx, entity, scalingInputs.attributes, blockCheck);
-  const scalingBlock = card?.syntheticDefense
-    ? 0
-    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, effectiveAttrs, scalingInputs.level);
-  const preMod = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr') + scalingBlock;
-  const rated = card?.syntheticDefense
-    ? preMod
-    : ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.blockGained, preMod, blockCheck);
-  const scaled = rated
-    * stanceEffectiveness(ctx, entity, card)
-    * BlockGainMultiplier(ctx, entity, card)
-    * FluxMultiplier(ctx, entity, card)
-    * BlockGainScale(ctx)
-    * TriangleBlockMultiplier(ctx, entity, card);
-  const added = StatusBlockAdd(ctx, entity, card) + TriangleBlockFlat(ctx, entity, card);
-  return Math.max(0, Math.floor(scaled) + added);
-}
-/**
- * computeBlockGain(ctx, entity, base) → final integer block gain:
- * base + the eligible rating bonus + per-stack 'blockAdd' modifiers,
- * × 'blockGainedMult' modifiers (DR scales spell Block, PR scales spell Ward),
- * floored, min 0 (SPEC §4.2). Pure. Cap NOT applied here.
- */
-export function computeBlockGain(ctx, entity, base, card = null) {
-  if (configuredCombat(ctx)) return configuredBlockGain(ctx, entity, base, card);
-  const split = computeSpellDefenseGain(ctx, entity, base, card);
-  if (split) return split.block + split.ward;
-  const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
-  const cardTags = [...(card?.authoredTags || []), ...(card?.tags || [])];
-  const blockCheck = (pred) => Triggers.evalPredicate(ctx, pred, { owner: entity, ...(card?.cardId || cardTags.length ? { card } : {}), event: { cardTags } });
-  const scalingInputs = EntityScalingInputs(ctx, entity);
-  const effectiveAttrs = EffectiveEntityAttributes(ctx, entity, scalingInputs.attributes, blockCheck);
-  const scalingBlock = card?.syntheticDefense
-    ? 0
-    : CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, effectiveAttrs, scalingInputs.level);
-  const preMod = base + ratingAdd + scalingBlock;
-  const modified = card?.syntheticDefense
-    ? preMod
-    : ApplyEntityModifiers(ctx, entity, MODIFIER_TARGET.blockGained, preMod, blockCheck);
-  let amt = modified + statuses.getAdd(ctx, entity, 'blockAdd');
-  amt *= statuses.getMult(ctx, entity, 'blockGainedMult') * stanceEffectiveness(ctx, entity, card);
-  amt = Math.floor(amt);
-  return amt < 0 ? 0 : amt;
-}
-
-/**
- * The exact parts both execution and live card previews consume. Split the
- * base protection once, add DR only to Block and PR only to Ward, then apply
- * guard modifiers while retaining the old once-floored total.
- */
-export function computeSpellDefenseGain(ctx, entity, base, card = null) {
-  if (ctx.combatExpansionVersion !== 2 || !spellDefenseSplit(card, base)) return null;
-  const add = statuses.getAdd(ctx, entity, 'blockAdd');
-  const parts = spellDefenseSplit(card, base + add);
-  const bonus = CombatRatingsEnabled(ctx)
-    ? Ratings.spellDefenseRatingBonuses(ctx, entity, card, base)
-    : { block: 0, ward: 0 };
-  const nominalBlock = parts.block + bonus.block;
-  const nominalWard = parts.ward + bonus.ward;
-  // Owner, 2026-11-18: a spell's Block and Ward split takes `effects.blockGainMultiplier` on its total, as every other configured Block gain does.
-  const total = Math.max(0, Math.floor((base + add + bonus.block + bonus.ward)
-    * statuses.getMult(ctx, entity, 'blockGainedMult') * (configuredCombat(ctx) ? BlockGainScale(ctx) : 1)));
-  if (!(total > 0)) return { block: 0, ward: 0 };
-  // A negative Block add may exceed the base, but must still reduce ratings.
-  // Allocate the final total over the remaining nominal portions in that case.
-  if (!(nominalBlock + nominalWard > 0)) return spellDefenseSplit(card, total);
-  const [block, ward] = allocateInteger(total, [nominalBlock, nominalWard]);
-  return { block, ward };
-}
-
-/**
- * computeMeterGuardGain(ctx, entity, base, card) → the Poise or Ward guard a
- * gainPoise / gainWard effect grants: its base plus the same rating bonus the
- * card's Block reads (cardRatingBonus 'block' — DR on a physical skill, PR on
- * a magical card), floored, min 0. No Dexterity, Frail or block modifiers: a
- * guard is not Block. Pure; the preview reads it too.
- */
-export function computeMeterGuardGain(ctx, entity, base, card = null) {
-  const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
-  const amt = Math.floor(base + ratingAdd);
-  return amt < 0 ? 0 : amt;
-}
-
-/**
- * gainMeterGuard — adds to entity.poiseGuard or entity.wardGuard. The guard
- * absorbs physical (Poise) or magical (Ward) impact before the matching meter
- * fills (combatRatings.js absorbMeterGuard) and clears at the start of its
- * owner's turn, with Block.
- */
-export function gainMeterGuard(ctx, entity, meter, base, card = null) {
-  if (!entity.alive) return 0;
-  if (usesSingleBreakMeter(ctx) && meter === 'ward') meter = 'poise';
-  const amt = computeMeterGuardGain(ctx, entity, base, card);
-  const key = meter + 'Guard';
-  if (amt > 0) entity[key] = (entity[key] || 0) + amt;
-  ctx.emit('meterGuardGained', {
-    targetId: entity.id, meter, amount: amt, total: entity[key] || 0,
-    // The weight-priced Dodge Roll's guard is the dodge visual's cue
-    // (model/combatEffectEvents.js); any other gainPoise card is not a dodge.
-    ...(card?.cardId && ctx.registries.cards.has(card.cardId) && ctx.registries.cards.get(card.cardId).weightClassPriced ? { dodge: true } : {}),
-    ...(ctx.playerIdForEntity ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {}),
-  });
-  return amt;
-}
-
-// Both protection opcodes share the spell-defense allocation. Rating and
-// status modifiers were computed on the total; neither portion reapplies them.
-function gainSpellDefenseAmount(ctx, entity, split, card) {
-  const block = split.block > 0 ? gainBlockAmount(ctx, entity, split.block, card, false) : 0;
-  const ward = split.ward > 0 ? refillWardShare(ctx, entity, split.ward, card) : 0;
-  return block + ward;
-}
-
-// A Block win's stacks go to the card's player once per play, and only when Block was gained.
-export function ApplyBlockMatchupStacks(ctx, action, gained)
-{
-  // Every effect of one expanded play shares its group, so the guard lives there.
-  const play = action.meta?.expansionGroup || action;
-  if (!(gained > 0) || play.matchupStacksApplied)
-  {
-    return;
-  }
-  const effect = TriangleBlockEffect(ctx, action.source, action.card);
-  if (ApplyMatchupStacks(ctx, action.source, effect?.stacks) > 0)
-  {
-    play.matchupStacksApplied = true;
-  }
-}
-
-/** gainBlock — mutating block gain with 'blockCap' modifier honored. */
-export function gainBlock(ctx, entity, base, card = null) {
-  if (configuredCombat(ctx) && !fixCoreEnabled(ctx)) {
-    const amount = computeBlockGain(ctx, entity, base, card);
-    entity.block = (entity.block || 0) + amount;
-    ctx.emit('blockGained', { targetId: entity.id, amount, total: entity.block });
-    return amount;
-  }
-  if (!entity.alive) return 0;
-  if (fixCoreEnabled(ctx) && !card?.syntheticDefense && (card?.cardId || card?.moveId)) return gainBlockAmount(ctx, entity, computeBlockGain(ctx, entity, base, card), card);
-  if (ctx.combatExpansionVersion === 2) {
-    const split = computeSpellDefenseGain(ctx, entity, base, card);
-    if (split) return gainSpellDefenseAmount(ctx, entity, split, card);
-  }
-  if (ctx.combatExpansionVersion === 2 && card?.combatProfile) {
-    const share = contactMagicShare(ctx, { ...card.combatProfile, ...(Number.isFinite(card.magicShare) ? { magicShare: card.magicShare } : {}) });
-    // A whole magic guard is Barrier (refilling Ward first). A split guard gives its magic share that way and the rest as Block.
-    if (share >= 1) return gainBarrier(ctx, entity, base, card);
-    if (share > 0) {
-      const amount = computeBlockGain(ctx, entity, base, card);
-      const magic = Math.floor(amount * share + 1e-9);
-      if (magic > 0) refillWardShare(ctx, entity, magic, card);
-      if (amount - magic > 0) gainBlockAmount(ctx, entity, amount - magic, card, false);
-      return amount;
-    }
-  }
-  return gainBlockAmount(ctx, entity, computeBlockGain(ctx, entity, base, card), card, isMagicalAttack(ctx, card));
-}
-
-// The Block a guard lays down. A magical guard's Block is also Ward-provenance (wardBlock) unless it is a split guard's physical part.
-function gainBlockAmount(ctx, entity, amount, card = null, wardProvenance = false) {
-  let amt = amount;
-  const cap = statuses.getCap(ctx, entity, 'blockCap');
-  if (cap != null && entity.block + amt > cap) {
-    amt = Math.max(0, cap - entity.block);
-  }
-  reconcileWardBlock(entity);
-  entity.block += amt;
-  if (fixCoreEnabled(ctx) && amt > 0 && !card?.syntheticDefense && (card?.cardId || card?.moveId)) {
-    syncWardMaximum(ctx, entity); syncPoiseMaximum(ctx, entity);
-    if (!fixCoreWardDisabled(ctx)) Control.restorePersistentWard(ctx, entity, amt, { source: 'block-card', overflow: false, modifierPercent: 0 });
-    Control.restorePersistentPoise(ctx, entity, amt, { source: 'block-card', overflow: false });
-  }
-  if (amt > 0 && card && wardProvenance) entity.wardBlock = (entity.wardBlock || 0) + amt;
-  // Block laid by an Earth card is not bypassed by a built-in Pierce (owner, 2026-11-18); it is read as min(earthBlock, block).
-  const earth = fixCoreEnabled(ctx) ? fixCorePierceRules(fixCoreRules(ctx, entity)).earthSource : null;
-  if (amt > 0 && earth && (card?.tags || card?.authoredTags || []).includes(`school:${earth}`)) entity.earthBlock = Math.min((entity.earthBlock || 0) + amt, entity.block);
-  ctx.emit('blockGained', {
-    targetId: entity.id, amount: amt,
-    // A guard no card raised names what did (a Defend stance's turn-start protection), for the log.
-    ...(card?.logSource ? { source: card.logSource } : {}),
-    ...wardBlockReceipt(entity),
-    ...(ctx.playerIdForEntity ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {}),
-    // The card that raised it, when one did (engine/skillXp.js pays its piece's
-    // group), and in co-op the seat that played it — a guard cast on an ally
-    // is the caster's shield work, not the ally's.
-    ...(card && card.instanceId ? { cardInstanceId: card.instanceId, sourceHand: card.sourceHand, grantedBy: card.grantedBy,
-      ...(Object.hasOwn(card, 'usedArmamentId') ? { usedArmamentId: card.usedArmamentId } : {}),
-      ...(ctx.playerIdForEntity && ctx.playerKey ? { sourcePlayerId: ctx.playerKey } : {}) } : {}),
-  });
-  return amt;
-}
-
-/**
- * dealPoiseDamage(ctx, enemy, amount) — feed the engine-level poise meter
- * (SPEC §3.7, §4.4). On fill: the enemy's next turn is skipped, any committed
- * delayed move is cancelled (satisfying counterplay), meterFilled +
- * enemyStaggered are emitted, balance.poise.onFill content effects are
- * enqueued (owner = the enemy), and poiseMax grows by balance.poise.growthMult
- * (default 1.25, rounded up) unless growth is disabled.
- */
-/**
- * staggerEnemy(ctx, enemy) — break the enemy's next move: cancel what it was
- * winding up, mark the skip, and emit enemyStaggered. One home for the break
- * itself; callers decide HOW it was earned — the poise bar filling
- * (dealPoiseDamage) or a direct proc (the 'stagger' opcode, insanity's row).
- * The direct path deliberately bypasses the bar: a guaranteed break that
- * neither consumes nor grows the poise meter. Returns true when it staggered,
- * false when it refused (dead, or impact-protected). Callers that mean a full
- * Stagger go through breakEnemy below.
- */
-/**
- * The FixCore Staggered stance (owner D13), for a player or an enemy: the owner stands in a `staggered` combat
- * stance until its next turn begins, loses staminaLoss SP next turn, and takes vulnerableStacks Vulnerable.
- * Vulnerable's x1.25 is one flat multiplier per owner, so repeat breaks only lengthen it.
- */
-export function fixCoreStagger(ctx, entity, options = {}) {
-  const rules = fixCoreStaggeredRules(ctx.fixCoreRules || ctx.gameProfile?.fixCoreRules);
-  // The hit that broke Poise still earns its Counter return: remember the spent Counter for the action's completion (SPEC §17).
-  // (Card-stack rule: the charge stays armed while stacks remain, so an armed Counter is remembered too.)
-  if (entity?.combatCounter?.charges === 0 || (entity?.combatCounter && CounterStackRule(ctx, entity))) entity.combatCounterStaggered = entity.combatCounter.serial;
-  Matchups.clearCombatCounter(entity, ctx);
-  // Owner, 2026-11-14: under `poise.breakRule: "broken"` a Poise break (only that cause) makes the owner Broken (brokenRule.js)
-  // instead of Staggered; weakness and Smash-advantage staggers keep the stance below.
-  const broken = options.cause === 'poiseBreak' ? FixCoreBrokenRules(ctx) : null;
-  if (broken) return { cancelledMove: BreakCombatant(ctx, entity, broken) };
-  if (rules.stance) {
-    entity.combatStance = fixCoreStaggeredStance(entity, rules);
-    ctx.emit('combatStanceChanged', { targetId: entity.id, maneuver: 'staggered' });
-  }
-  if (rules.staminaLoss > 0) {
-    if (entity.kind === 'player') entity.pendingActionLoss = (entity.pendingActionLoss || 0) + rules.staminaLoss;
-    else entity.pendingStaminaLoss = (entity.pendingStaminaLoss || 0) + rules.staminaLoss;
-  }
-  if (rules.vulnerableStacks > 0) statuses.applyStatus(ctx, entity, 'vulnerable', rules.vulnerableStacks, entity);
-  if (entity.kind === 'player') ctx.emit('playerStaggered', { targetId: entity.id, actionLoss: rules.staminaLoss, statuses: rules.vulnerableStacks > 0 ? { vulnerable: rules.vulnerableStacks } : {},
-    ...(ctx.playerIdForEntity ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {}), ...(options.cause ? { cause: options.cause } : {}) });
-  return { cancelledMove: null };
-}
-
-function staggerRefused(ctx, enemy) {
-  return !enemy || enemy.kind !== 'enemy' || !enemy.alive;
-}
-
-export function staggerEnemy(ctx, enemy, options = {}) {
-  if (staggerRefused(ctx, enemy)) return false;
-  if (fixCoreEnabled(ctx)) {
-    // Owner D13: Staggered is a stance (-1 SP, +1 Vulnerable), not a skipped turn or a stacking status.
-    const { cancelledMove } = fixCoreStagger(ctx, enemy, options);
-    ctx.emit('enemyStaggered', { targetId: enemy.id, enemyId: enemy.enemyId, cancelledMove, ...(options.cause ? { cause: options.cause } : {}) });
-    return true;
-  }
-  Matchups.clearCombatCounter(enemy, ctx);
-  const cancelled = enemy.pendingMove ? enemy.pendingMove.moveId : null;
-  enemy.pendingMove = null;
-  enemy.skipNextTurn = true;
-  enemy.intent = { kind: 'staggered', moveId: null };
-  ctx.emit('enemyStaggered', { targetId: enemy.id, enemyId: enemy.enemyId, cancelledMove: cancelled, ...(options.cause ? { cause: options.cause } : {}) });
-  return true;
-}
-
-/**
- * breakEnemy(ctx, enemy) — the ONE path to a full enemy Stagger (owner
- * decision 2026-10-12, #1): staggerEnemy, then balance.poise.onFill's
- * content effects (the `staggered` status: +50% damage taken, and every
- * card rider gated on it). Both the poise bar filling (dealPoiseDamage) and a
- * direct proc stagger (the 'stagger' opcode, insanity's row) land here, so an
- * Insanity break is the same Stagger a full meter is. Meter growth stays with
- * the bar: the direct path neither consumes nor grows it (SPEC §4.4). Combat
- * ratings change nothing here (owner, 2026-10-12): every enemy break is a full
- * Stagger with onFill.
- */
-/**
- * growPoiseMeter(ctx, entity) — after a full Poise fill, the meter's max grows
- * by balance.poise.growthMult (unless a combatant disables growth). Shared by
- * dealPoiseDamage and the status-pressure fill in combatStatusControl, so every
- * full-meter Stagger grows the meter the same way.
- */
-export function growPoiseMeter(ctx, entity) {
-  const cfg = (ctx.registries.balance && ctx.registries.balance.poise) || {};
-  const growth = cfg.growthMult != null ? cfg.growthMult : 1.25;
-  if (growth === 1 || statuses.anyCombatantFlag(ctx, 'meterMaxGrowthDisabled')) return;
-  entity.poiseMeter.max = Math.ceil(entity.poiseMeter.max * growth);
-  // COUNTED, not multiplied. A later restamp from the receipt (an armament
-  // swap, a restored fight) replays the same rounded steps; one compound
-  // multiply would land a point low, because each live fill rounds up
-  // before the next (Codex, #1203).
-  entity.poiseMeter.growths = (entity.poiseMeter.growths || 0) + 1;
-  entity.poiseMeter.growthMult = growth;
-}
-
-export function breakEnemy(ctx, enemy, origin = { kind: 'meter', id: 'poise', ownerId: enemy?.id }) {
-  if (!staggerEnemy(ctx, enemy)) return false;
-  // Outside Core 2 (FixCore owns the versioned riders there) the break still
-  // runs balance.poise.onFill; the sim's unconfigured fights depend on it.
-  if (!fixCoreEnabled(ctx)) {
-    const cfg = (ctx.registries.balance && ctx.registries.balance.poise) || {};
-    for (const eff of cfg.onFill || []) ctx.enqueue({ effect: eff, source: enemy, owner: enemy, target: enemy,
-      meta: origin ? { triggeredBy: origin } : {} });
-  }
-  return true;
-}
-
-/**
- * staggerPlayer(ctx, player) — the player's poise meter filled (plan phase 8,
- * SPEC §13.4k): the NEXT turn opens with balance.stagger.player.actionLoss
- * fewer actions, and each status the row names is applied at its stacks
- * (ordinary decay). The engine names no status; the row does. Emits
- * `playerStaggered` with what it took.
- */
-export function staggerPlayer(ctx, player) {
-  Matchups.clearCombatCounter(player, ctx);
-  const cfg = (((ctx.registries.balance || {}).stagger || {}).player) || {};
-  const actionLoss = Number.isInteger(cfg.actionLoss) ? cfg.actionLoss : 0;
-  const applied = {};
-  for (const [status, stacks] of Object.entries(cfg.statuses || {})) {
-    if (!(stacks > 0)) continue;
-    statuses.applyStatus(ctx, player, status, stacks, null);
-    applied[status] = stacks;
-  }
-  player.pendingActionLoss = (player.pendingActionLoss || 0) + actionLoss;
-  // The seat, in co-op: every player entity is `player`, so the receipt
-  // names the member as the other player-side events do.
-  ctx.emit('playerStaggered', { targetId: player.id, actionLoss, statuses: applied, ...(ctx.playerIdForEntity ? { targetPlayerId: ctx.playerIdForEntity(player) } : {}) });
-}
-
-// The Poise a card's own pressure dealt: none while stagger.poise is off, so it never counts as a hit.
-function landedPoise(ctx, offered)
-{
-  return PoiseEnabled(ctx)
-    ? Math.max(0, offered)
-    : 0;
-}
-
-/**
- * dealPoiseDamage(ctx, entity, amount) — an enemy's meter or the PLAYER's
- * (plan phase 8: the player's vessel is real once its max is stamped; an
- * entity with no meter, or a 0 max, takes nothing). A fill Staggers an enemy
- * (staggerEnemy + balance.poise.onFill) or the player (staggerPlayer), and the
- * meter grows by balance.poise.growthMult either way.
- */
-export function dealPoiseDamage(ctx, entity, amount, { knowledgeMatchup = false, cause = null, source = null, cardId = null, carrier = null, blockAtHit = 0 } = {}) {
-  // `source` and `cardId` only name who dealt it in the receipt (an explicit amount never reads the source); `carrier` is the hit it rides on,
-  // `blockAtHit` the Block the target held when that hit arrived (the hit may have spent it since).
-  if (!PoiseEnabled(ctx))
-  {
-    return;
-  }
-  if (configuredCombat(ctx)) { // Core Poise never fills a legacy break meter; extra Poise damage drains the pool.
-    if (fixCoreEnabled(ctx)) drainFixCorePoise(ctx, source, entity, amount, carrier, blockAtHit);
-    return;
-  }
-  if (!entity || !entity.alive || (entity.kind !== 'enemy' && entity.kind !== 'player')) return;
-  if (!entity.poiseMeter || !(entity.poiseMeter.max > 0)) return;
-  const isEnemy = entity.kind === 'enemy';
-  // A Poise guard (gainPoise) takes the impact before the meter does.
-  const n = Math.max(0, Math.floor(amount)) - Ratings.absorbMeterGuard(entity, 'poise', amount);
-  if (n <= 0) return;
-  creditKnowledgeImpact(ctx, entity, n, knowledgeMatchup);
-  entity.poiseMeter.value += n;
-  let guard = 0;
-  while (entity.poiseMeter.value >= entity.poiseMeter.max) {
-    if (++guard > 100) throw new Error('Poise meter fill loop did not terminate');
-    entity.poiseMeter.value -= entity.poiseMeter.max;
-    ctx.emit('meterFilled', { targetId: entity.id, meter: 'poise', threshold: entity.poiseMeter.max, ...(!isEnemy && ctx.playerIdForEntity ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {}) });
-    if (isEnemy) {
-      breakEnemy(ctx, entity);
-    } else {
-      staggerPlayer(ctx, entity);
-    }
-    growPoiseMeter(ctx, entity);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Card pile operations
-// ---------------------------------------------------------------------------
-
-/**
- * drawCards(ctx, n) — draw with reshuffle (stream 'shuffle') when the draw
- * pile empties; cards past the hand limit overflow to discard (SPEC §4.1(3)).
- */
-export function drawCards(ctx, n) {
-  for (let i = 0; i < n; i++) {
-    if (ctx.handRules && ctx.piles.hand.length >= ctx.handMax) return;
-    if (ctx.piles.draw.length === 0) {
-      if (ctx.handRules?.reshuffle === false) return;
-      if (ctx.piles.discard.length === 0) return;
-      // Play in deck order (SPEC §14.1) returns the discard in deck order and
-      // rolls nothing; the `shuffleDiscardIntoDraw` effect still shuffles.
-      if (ctx.orderedDraw) returnDiscardInOrder(ctx);
-      else reshuffleDiscardIntoDraw(ctx);
-    }
-    const card = ctx.piles.draw.shift();
-    if (ctx.piles.hand.length >= ctx.handMax) {
-      ctx.piles.discard.push(card);
-      ctx.emit('cardDiscarded', { cardInstanceId: card.instanceId, cardId: card.cardId, reason: 'handFull' });
-    } else {
-      ctx.piles.hand.push(card);
-      ctx.emit('cardDrawn', { cardInstanceId: card.instanceId, cardId: card.cardId });
-    }
-  }
-}
-
-/**
- * discardFromHand(ctx, n) — the discard op's body, one home for both callers:
- * the 'discard' effect below and the ?shotHand pose (main.js), which needs to
- * reach a small hand through the same door a played-down hand goes through —
- * same splice, same pile, same event. Non-random takes from the right end,
- * exactly as the op always has.
- */
-export function discardFromHand(ctx, n, { random = false } = {}) {
-  for (let i = 0; i < n && ctx.piles.hand.length > 0; i++) {
-    const idx = random ? Math.floor(ctx.rng.float('misc') * ctx.piles.hand.length) : ctx.piles.hand.length - 1;
-    const card = ctx.piles.hand.splice(idx, 1)[0];
-    ctx.piles.discard.push(card);
-    ctx.emit('cardDiscarded', { cardInstanceId: card.instanceId, cardId: card.cardId, reason: random ? 'random' : 'effect', explicit: true, sourceId: ctx.player?.id, ...(ctx.playerKey ? { sourcePlayerId: ctx.playerKey, playerId: ctx.playerKey } : {}) });
-  }
-}
-
-export function returnDiscardInOrder(ctx) {
-  ctx.piles.draw.push(...orderedReturn(ctx.piles.discard, ctx.orderedDraw.order));
-  ctx.piles.discard.length = 0;
-  ctx.emit('deckShuffled', { size: ctx.piles.draw.length, ordered: true });
-}
-
-export function reshuffleDiscardIntoDraw(ctx) {
-  ctx.piles.draw.push(...ctx.piles.discard);
-  ctx.piles.discard.length = 0;
-  ctx.piles.draw = ctx.rng.shuffle('shuffle', ctx.piles.draw);
-  ctx.emit('deckShuffled', { size: ctx.piles.draw.length });
-}
-
-// ---------------------------------------------------------------------------
-// executeAction — the queue interpreter body
-// ---------------------------------------------------------------------------
-
-/**
- * Reaction rules version 2: the Poise or Ward a completed card's own effect
- * dealt to a target, kept on its expansion group for Impact and Flux
- * (docs/combat-card-traits-contract.md, "Impact and Flux").
- */
-function splitSmashPressure(ctx, action, target, row) {
-  if (ctx.combatExpansionVersion !== 2 || action.card?.combatProfile?.maneuver !== 'smash'
-    || !['casting', 'spell'].includes(target.combatStance?.maneuver) || !row) return false;
-  const group = action.meta.expansionGroup;
-  const key = ctx.playerIdForEntity?.(target) || target.id;
-  const done = group.smashPressureApplied ||= [];
-  if (done.includes(key)) return true;
-  done.push(key);
-  const total = row.contacts.filter(contact => contact.effect === 'impact').reduce((n, contact) => n + Math.max(0, contact.pressure || 0), 0);
-  const amount = Math.ceil(total * Matchups.stancePressureMultiplier(ctx, action.source, target, action.card, row?.receipt?.counterAttack));
-  const wardShare = stanceRulesFor(ctx).spellSmashWardShare;
-  const [poise, ward] = allocateInteger(amount, [1 - wardShare, wardShare]);
-  if (poise > 0) {
-    const before = Math.max(0, target.poiseGuard || 0);
-    dealPoiseDamage(ctx, target, poise, { carrier: action.card, source: action.source }); // a Smash: it may break a Defend target's last Poise
-    trackOwnPressure(ctx, action, target, 'poiseDealt', landedPoise(ctx, poise - (before - Math.max(0, target.poiseGuard || 0))));
-  }
-  if (ward > 0) { const spent = Control.spendPersistentWard(ctx, target, ward, { sourceId: action.source?.id }); trackOwnPressure(ctx, action, target, 'wardDealt', spent.spent); }
-  return true;
-}
-
-function trackOwnPressure(ctx, action, target, meter, amount) {
-  const group = action.meta?.expansionGroup;
-  if (ctx.reactionRulesVersion !== 2 || !group || !target || !(amount > 0)) return;
-  const key = ctx.playerIdForEntity?.(target) || target.id;
-  const pressure = group.ownPressure ||= {};
-  const row = pressure[key] ||= { id: target.id, playerId: ctx.playerIdForEntity?.(target), poiseDealt: 0, wardDealt: 0 };
-  row[meter] += amount;
-}
-
 export function executeAction(ctx, action) {
   if (ctx.rangeState && ctx._abilityAction !== action) {
     const previous=ctx._abilityAction;ctx._abilityAction=action;
@@ -1813,97 +1246,6 @@ export function executeAction(ctx, action) {
       if (ctx.result || hasCardChoice(ctx)) return;
     }
   } finally { if (previous) ctx._abilityAction = previous; else delete ctx._abilityAction; }
-}
-
-function spellAuthoredStatusBonus(ctx, action, authored) {
-  if (ctx.combatExpansionVersion !== 2 || !action.card || (!action.meta?.expansionGroup && !action.meta?.expansionAuthoredAction) || action.meta?.stanceEntry || !(authored > 0)) return 0;
-  const stance = action.source?.combatStance;
-  const eligible = ['casting', 'spell'].includes(stance?.maneuver)
-    || HoldsManeuver(ctx, stance, COUNTER_MANEUVER) && stance?.camp === 'spell';
-  return eligible ? stanceRulesFor(ctx).spellStatusStacks : 0;
-}
-
-function plannedStatusTargets(ctx, action, eff) {
-  const refs = action.meta?.expansionTargets?.[action.meta.statusTargetCursor || 0];
-  if (!refs) return resolveTargets(ctx, action, eff.target);
-  action.meta.statusTargetCursor = (action.meta.statusTargetCursor || 0) + 1;
-  return refs.map(ref => Expanded.expansionEntity(ctx, ref)).filter(entity => Expanded.expansionTargetPresent(ctx, entity)
-    && !action.meta?.expansionGroup?.targets[ctx.playerIdForEntity?.(entity) || entity.id]?.receipt?.avoided);
-}
-
-// Counter and Reflect stacks (owner 2026-10-31, SPEC §17) are host ops outside the portable opcode catalogue
-// (engine/runtime/ops.json), so they dispatch here, not through runOpcode's switch. Returns true when it handled eff.op.
-/** The authored status grant before target resistance: shared by a card preview and the landed opcode. */
-export function ComputeStatusGrant(ctx, action, eff, target, base) {
-  const authored = base + (base > 0 && eff.status === 'evade' && !eff.noGainBonus ? GearGainBonus(target, 'evade') : 0);
-  return FluxScale(ctx, action.source, action.card, authored + spellAuthoredStatusBonus(ctx, action, authored) + (action.meta?.abilityChargeBuildup || 0));
-}
-
-/**
- * The Counter stacks one Counter play grants a holder, summed the way live play grants them: the card's own base grant (the synthetic
- * `gainCounterStacks` the armed Counter adds; 0 under the Block-as-stacks rule) plus every authored `gainCounterStacks` with an explicit
- * amount (the fx:counter upgrade), each given Mail's gain bonus unless it opts out. `effects` are the card's prepared effects and
- * `amountOf(effect)` reads an authored amount; the quote and the landed opcode below must agree.
- */
-export function CounterStacksGranted(ctx, card, holder, effects = [], amountOf = effect => Number(effect.amount) || 0) {
-  if (!fixCoreEnabled(ctx)) return 0;
-  const bonus = GearGainBonus(holder, 'counter');
-  const base = CounterStackGrant(ctx, card);
-  let total = base > 0 ? base + bonus : 0;
-  for (const effect of effects) {
-    if (effect.op !== 'gainCounterStacks' || effect.amount === undefined || !['self', 'owner'].includes(effect.target)) continue;
-    const gained = amountOf(effect);
-    total += gained > 0 && !effect.noGainBonus ? gained + bonus : Math.max(0, gained);
-  }
-  return total;
-}
-
-function runGuardStackOpcode(ctx, action, eff) {
-  if (eff.op === 'gainCounterStacks') {
-    if (!fixCoreEnabled(ctx)) return true; // Core 2 only (SPEC §17)
-    // A Counter card adds the Block it stands behind, after its own Block grant.
-    // Owner 2026-11-15: under the card-stack rule the grant is the card's own 1..3 (CounterStackGrant), never the Block held.
-    const grant = eff.amount === undefined ? CounterStackGrant(ctx, action.card) : 0;
-    for (const t of resolveTargets(ctx, action, eff.target)) { const gained = eff.amount !== undefined ? evalNum(ctx, action, eff.amount, 0, t) : grant || t.block; gainCounterStacks(ctx, t, gained > 0 && !eff.noGainBonus ? gained + GearGainBonus(t, 'counter') : gained); }
-    return true;
-  }
-  if (eff.op === 'applyReflect') {
-    if (!fixCoreEnabled(ctx)) return true;
-    for (const t of resolveTargets(ctx, action, eff.target)) gainReflectStacks(ctx, t, evalNum(ctx, action, eff.amount, 1, t));
-    return true;
-  }
-  return false;
-}
-
-function gainPoiseOrWard(ctx, action, eff) {
-      if (configuredCombat(ctx)) {
-        if (eff.op === 'gainPoise' && configuredModule(ctx, 'defenses')?.include?.includes('poise')) {
-          for (const t of resolveTargets(ctx, action, eff.target)) {
-            t.gameProfilePoise = (t.gameProfilePoise || 0) + Math.max(0, evalNum(ctx, action, eff.amount, 0, t));
-            ctx.emit('meterGuardGained', { targetId: t.id, meter: 'poise', amount: t.gameProfilePoise, total: t.gameProfilePoise });
-          }
-        }
-        return;
-      }
-      const meter = eff.op === 'gainPoise' ? 'poise' : 'ward';
-      for (const t of resolveTargets(ctx, action, eff.target)) {
-        // The same amount the preview shows: the base plus the card's rating bonus (computeMeterGuardGain).
-        if (ctx.combatExpansionVersion === 2 && meter === 'ward') restoreExpandedWard(ctx, t, computeMeterGuardGain(ctx, t, evalNum(ctx, action, eff.amount, 0, t), action.card), { onceKey: eff.oncePerCombat });
-        else gainMeterGuard(ctx, t, meter, evalNum(ctx, action, eff.amount, 0, t), action.card);
-      }
-      return;
-}
-
-function modifyOrMoveCards(ctx, action, eff) {
-      const resolved=eff.changes?.hideTurns && typeof eff.changes.hideTurns==='object' ? {...action,effect:{...eff,changes:{...eff.changes,hideTurns:Math.min(10,Math.max(1,evalNum(ctx,action,eff.changes.hideTurns,1)))}}} : action;
-      inOwnerSeat(ctx, action, (seated) => moveCards(seated, resolved, evalNum(seated, action, eff.amount, 1)));
-      return;
-}
-
-// Runs a pile-touching handler in the seat that owns the action: a trigger a seat's card queued
-// acts on that seat's piles even while another seat is the active one.
-function inOwnerSeat(ctx, action, run) {
-  return ctx.runForSeat ? ctx.runForSeat(action.owner || action.source, run) : run(ctx);
 }
 
 export const OPCODE_HANDLERS = Object.freeze({
