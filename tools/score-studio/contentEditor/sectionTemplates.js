@@ -35,6 +35,7 @@ export class SectionTemplates
         this.picker = new TemplatePicker({
             host,
             ui,
+            idPrefix: config.idPrefix,
             onCreate: (templateId, id) => this.Create(templateId, id),
         });
     }

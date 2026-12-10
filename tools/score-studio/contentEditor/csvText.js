@@ -242,7 +242,11 @@ function matchRows(groups, rows)
 }
 
 // A removed row's comments and blank lines move down to the next row that stays.
-function carryRemovedLeads(groups, kept, tail)
+function carryRemovedLeads(
+    groups,
+    kept,
+    tail,
+)
 {
     let carried = [];
     for (const group of groups)
@@ -281,7 +285,11 @@ function firstEnding(lines)
     return lines.find((line) => line.ending)?.ending ?? NEWLINE;
 }
 
-function rowLines(group, cells, ending)
+function rowLines(
+    group,
+    cells,
+    ending,
+)
 {
     if (!group)
     {
@@ -318,8 +326,18 @@ export function FormatCsvLike(originalText, table)
         tail,
     );
     const output = [
-        ...rowLines(header, table.columns, ending),
-        ...table.rows.flatMap((cells, index) => rowLines(matched[index], cells, ending)),
+        ...rowLines(
+            header,
+            table.columns,
+            ending,
+        ),
+        ...table.rows.flatMap((cells, index) =>
+            rowLines(
+                matched[index],
+                cells,
+                ending,
+            )
+        ),
         ...keptTail,
     ];
     return joinLines(output, ending);

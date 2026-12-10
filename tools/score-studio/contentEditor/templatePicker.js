@@ -1,5 +1,6 @@
 // The New button above the entry list and its inline row: template, new id, Create and Cancel.
 import { Button, El, TextInput } from './dom.js';
+import { FillTemplate } from '../../../src/model/textTemplate.js';
 import {
     DomTag,
     DomEvent,
@@ -12,9 +13,16 @@ const CANCEL_KEY = 'Escape';
 export class TemplatePicker
 {
     // `onCreate(templateId, id)` resolves to true when the entry was made and the row may close.
-    constructor({ host, ui, onCreate })
+    // `idPrefix` is what the section puts before every new id, named in the placeholder.
+    constructor({
+        host,
+        ui,
+        idPrefix,
+        onCreate,
+    })
     {
         this.host = host;
+        this.idPrefix = idPrefix;
         this.classes = ui.classes;
         this.text = ui.text.templates;
         this.onCreate = onCreate;
@@ -53,8 +61,11 @@ export class TemplatePicker
     IdInput(onKey)
     {
         const input = TextInput('', () => {}, { className: this.classes.newId });
-        input.placeholder = this.text.idPlaceholder;
-        input.setAttribute(DomAttr.ariaLabel, this.text.idPlaceholder);
+        const placeholder = this.idPrefix
+            ? FillTemplate(this.text.prefixedIdPlaceholder, { prefix: this.idPrefix })
+            : this.text.idPlaceholder;
+        input.placeholder = placeholder;
+        input.setAttribute(DomAttr.ariaLabel, placeholder);
         input.addEventListener(DomEvent.KeyDown, onKey);
         return input;
     }
