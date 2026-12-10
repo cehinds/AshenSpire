@@ -10,6 +10,9 @@
   ],
   "messages": {
     "scale": "{entry}.scale must be a positive finite number when provided; omit a frame scale to inherit its family.",
-    "root": "{entry}.root must contain exactly two finite logical coordinates; negative and outside-image coordinates are allowed."
+    "root": "{entry}.root must contain exactly two finite logical coordinates; negative and outside-image coordinates are allowed.",
+    "headPoint": "{entry}.head.point must contain exactly two finite reference-native coordinates; outside-image coordinates are allowed.",
+    "headNativeSize": "{entry}.head.nativeSize must contain exactly two positive finite reference dimensions.",
+    "headLogicalY": "{entry}.headYLogical must be a finite frame-local logical coordinate when provided."
   }
 }

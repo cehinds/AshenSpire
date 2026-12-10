@@ -25,6 +25,7 @@ import {
 import availabilityConfig from '../tools/lib/player-source-availability.json' with { type: 'json' };
 import { PlayerSourceRulesProblems } from '../src/model/PlayerSourceSelection.js';
 import { NeedsRebuild, RebuildAfterSave } from '../tools/content-editor-build.mjs';
+import { FieldShown } from '../tools/score-studio/contentEditor/fieldPaths.js';
 
 function tempCopy(file)
 {
@@ -232,4 +233,57 @@ test(fixture.titles.rebuild, () =>
         assert.deepEqual(called, [[fixture.editor.rebuildLabel]]);
     }
     assert.equal(NeedsRebuild(fixture.editor.unrelatedFile), false);
+});
+
+test(fixture.titles.headControl, async () =>
+{
+    const spec = fixture.calibrationEditor;
+    const head = fixture.headEditor;
+    const editor = await openSection(spec.file, spec.frameSection);
+    const entry = editor.entries.find(candidate => candidate.key === head.framePath);
+    for (const edit of head.edits)
+    {
+        const field = editor.section.fields.find(candidate => candidate.path === edit.path);
+        assert.ok(FieldShown(field, entry.Read()));
+        assert.equal(FieldShown(field, {}), false);
+        applyField(editor, entry, edit.path, edit.value);
+    }
+    const reference = editor.section.fields.find(field => field.path === head.referenceField);
+    assert.ok(reference.readOnly);
+    assert.equal(FieldShown(reference, {}), false);
+    assert.ok(Array.isArray(entry.Read().head.point));
+    await editor.store.SaveAll();
+    const expected = JSON.parse(editor.original);
+    expected.frames[head.framePath].head.point = head.expectedPoint;
+    expected.frames[head.framePath].headYLogical = head.expectedLogicalY;
+    assert.deepEqual(JSON.parse(readFileSync(editor.target)), expected);
+});
+
+test(fixture.titles.invalidHead, async () =>
+{
+    const spec = fixture.calibrationEditor;
+    const head = fixture.headEditor;
+    const { root, target } = tempCopy(spec.file);
+    const original = readFileSync(target, fixture.editor.encoding);
+    const trials = [
+        ...spec.invalidRoots.map(point => ({ head: { point } })),
+        ...head.invalidNativeSizes.map(nativeSize => ({ head: { nativeSize } })),
+        ...head.invalidLogicalY.map(headYLogical => ({ headYLogical })),
+        { headYLogical: Number.POSITIVE_INFINITY },
+        { headYLogical: Number.NaN },
+    ];
+    for (const trial of trials)
+    {
+        const value = JSON.parse(original);
+        Object.assign(value.frames[head.framePath], trial);
+        assert.ok(PlayerCalibrationProblems(value).length);
+        assert.throws(() => CheckPlayerCalibrationTable(validation.tableName, value));
+        const response = await saveResponse(root, spec.file, JSON.stringify(value), original);
+        assert.equal(response.status, CONTENT_STATUS.badRequest);
+        assert.equal(readFileSync(target, fixture.editor.encoding), original);
+    }
+    const outside = JSON.parse(original);
+    outside.frames[head.framePath].head.point = spec.outsideRoot;
+    outside.frames[head.framePath].headYLogical = head.outsideLogicalY;
+    assert.deepEqual(PlayerCalibrationProblems(outside), []);
 });

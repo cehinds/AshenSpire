@@ -83,34 +83,79 @@ export function targetHudMatchup(action, intent, rules = {}) {
   return 'neutral';
 }
 
-// Body landmarks exclude raised weapons and transparent stage canvas. Both
-// readouts retain a fixed physical gap when a true pose changes its head.
-// `drop` lowers the rack that fraction of the way from its place above the head toward the head itself (0 keeps it
-// wholly above; the player's 0.5 sets it halfway, playtest 2026-11-17).
-// The player's HUD beside the figure (owner, 2026-11-17): it stands `gap` right of the drawn art, its top `topFraction` of
-// the body's height below the head, and takes the room to the field's right edge (less `margin`) up to `maxWidth`. Where
-// that room is under `minWidth` (the rightmost lane) it stands left of the art instead, taking the room to the field's
-// left edge; where neither side has `minWidth`, it returns null and the caller keeps the HUD above the head. Inputs are
-// screen px (the authored ones scaled by the caller); the result is the frame's local px.
-export function PlayerHudBeside({ body, frame, fieldLeft = -Infinity, fieldRight, gap = 10, topFraction = 0.15, maxWidth = 320, minWidth = 140, margin = 8, zoom = 1 })
+function playerHudSlotClear(slot, keepout)
 {
-  const head = Number.isFinite(body.headY) ? body.headY : body.top;
-  const height = Math.max(0, body.bottom - head);
-  const top = (head + height * topFraction - frame.top) / zoom;
-  const rightRoom = fieldRight - margin - (body.right + gap);
-  if (rightRoom >= minWidth)
-  {
-    return { side: 'right', left: (body.right + gap - frame.left) / zoom, top, width: Math.min(maxWidth, rightRoom) / zoom };
-  }
-  const leftRoom = body.left - gap - (fieldLeft + margin);
-  if (leftRoom >= minWidth)
-  {
-    const width = Math.min(maxWidth, leftRoom);
-    return { side: 'left', left: (body.left - gap - width - frame.left) / zoom, top, width: width / zoom };
-  }
-  return null;
+    return !keepout || slot.left + slot.width <= keepout.left || slot.left >= keepout.right
+        || slot.top + slot.height <= keepout.top || slot.top >= keepout.bottom;
 }
 
+/**
+ * Anchors a readable HUD beside neutral art where the whole action keepout permits it.
+ * @param {object} options Screen-space body, field, keepout and conservative rack size.
+ * @returns {object|null} Local side placement, or null for above-head fallback.
+ */
+export function PlayerHudBeside({
+    body,
+    frame,
+    keepout,
+    height = Infinity,
+    fieldLeft = -Infinity,
+    fieldRight,
+    gap = 10,
+    topFraction = 0.15,
+    maxWidth = 320,
+    minWidth = 140,
+    margin = 8,
+    zoom = 1,
+})
+{
+    const head = Number.isFinite(body.headY) ? body.headY : body.top;
+    const top = head + Math.max(0, body.bottom - head) * topFraction;
+    const rightRoom = fieldRight - margin - (body.right + gap);
+    if (rightRoom >= minWidth)
+    {
+        const width = Math.min(maxWidth, rightRoom);
+        const left = body.right + gap;
+        if (playerHudSlotClear({
+            left,
+            top,
+            width,
+            height,
+        }, keepout))
+        {
+            return {
+                side: 'right',
+                left: (left - frame.left) / zoom,
+                top: (top - frame.top) / zoom,
+                width: width / zoom,
+            };
+        }
+    }
+    const leftRoom = body.left - gap - (fieldLeft + margin);
+    if (leftRoom >= minWidth)
+    {
+        const width = Math.min(maxWidth, leftRoom);
+        const left = body.left - gap - width;
+        if (playerHudSlotClear({
+            left,
+            top,
+            width,
+            height,
+        }, keepout))
+        {
+            return {
+                side: 'left',
+                left: (left - frame.left) / zoom,
+                top: (top - frame.top) / zoom,
+                width: width / zoom,
+            };
+        }
+    }
+    return null;
+}
+
+// Body landmarks exclude raised weapons and transparent stage canvas. Above-head readouts retain
+// their fixed physical gap; drop is an explicit authored fraction toward the head itself.
 export function targetBodyHudPlacement({ body, frame, groupHeight = 61, intentHeight = 37, gap = 5, zoom = 1, drop = 0 }) {
   const head = Number.isFinite(body.headY) ? body.headY : body.top;
   const lowered = (gap + groupHeight) * Math.min(1, Math.max(0, drop));

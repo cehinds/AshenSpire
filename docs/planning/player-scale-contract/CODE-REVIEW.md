@@ -1,10 +1,18 @@
 # Independent placement and combat geometry review
 
+## Latest observed HUD and current Rogue-family resolution
+
+Current eight HUD-fixed actual default captures close the observed rack-detachment P1 for tested Sweep/Guard normal/slow desktop/phone: neutral whole-HUD center error<=0.00694screenpx, required head gap met (8.89112desktop/10.00878phone), rack/header visibility8/8. Body geometry is independently unchanged versus all seven prior complete takes: exact Ready/held pixels, source-relative geometry, screen density[1,1] and position delta[0,0]. Fresh phone-slow Guard includes all finite phases and return. Current anatomy/bookend scope qualifies with retained P2 flags; final core/build/sandbox and wider class/action scope remain separate.
+
+Actual friendly Guard targeting has root inside native selected cue420/420 and body hits9959/9959. Of411 Sweep Ready-animation misses,407 have an actual enemy-only cue;4 first-arming transitions precede the first visible cue45.8-50ms. `allEnemies` excludes player (`cards.json:124`, `cardTargets.js:17-25`); armed illegal actors are inert (`combat.js:1043-1053`). This policy supports the407 visible-cue classifications, not an independently logged armed state for four transitions. Markers precede Playwright dispatch:7.5-9.6ms after marker is not native click latency. No blanket all-target PASS. See authoritative `TARGETING-AND-CONTOUR-QUALIFICATIONS.json`.
+
+Recorded48 paths/actualPTS all match, but unchanged strict mask gate passes46/48. Two normal final-held blue-contour masks0.9701 remainFAIL, independently viewed as1nativepixel boundary addition (1163/1164 opaque pixels, zero source-only) with unchanged body/source/root. Strict selected-snapshot/event-interval passes34/48; no all259decoded-frame claim. The qualified source-delivery decision retains these exceptions. Exact evidence: `ROGUE-HUD-FIXED8-INDEPENDENT-CRITERIA.json` and `FINAL-ROGUE8-RECORDED-DELIVERY-RESULT.json`.
+
 Review baseline: `7f7b0f3155c85d5534b567a51fb4f466357f3319`; local uncommitted candidate source at the source-freeze used by `candidate-normal-v2`. This is read-only review of the placement implementation, override integration, battlefield geometry and new regression tests. The reviewer authored the separate calibration inventory/data and deliberately did **not** review those numeric choices in this pass. No implementation, asset, test, pin, Git or external-service changes were made.
 
 Post-freeze status: the three findings below describe the v2 source and captures. The current source addresses their owning paths; the independent same-bitmap probe passes. Final rendered HUD recapture remains required before closing the visual no-overlap/centering gate. See the follow-up review at the end.
 
-Subsequent product verdict: the user rejected the current anatomical calibration because the player still visibly grows. The source implementation review below does not overrule that visual failure. Current anatomy/scale acceptance is stopped; fresh annotated actual-screen comparisons are recorded in `CALIBRATION.md` and the external `critical-pass` artifacts. Implementation tests and constant outer transforms do not establish anatomical consistency.
+Historical rejected checkpoint: the user rejected that anatomical calibration because the player still visibly grows. The source implementation review below does not overrule that visual failure. At that checkpoint anatomy/scale acceptance stopped; subsequent scoped decisions and fresh annotated actual-screen comparisons are recorded in `CALIBRATION.md` and the external `critical-pass` artifacts. Implementation tests and constant outer transforms do not establish anatomical consistency.
 
 ## Findings
 
@@ -215,3 +223,23 @@ The reviewed plan rejects disabled, incomplete, unknown and conflicting whole se
 Save retains existing locality/origin, stale-hash and file-lock behavior. The existing character validation policy is unchanged. Root/source landmark fields remain readonly in these controls. General calibration table/container schema expansion was explicitly deferred: the added calibration guard validates supplied scale/root values, not every possible malformed JSON shape. This limitation is not claimed as a full-schema PASS or a new blocker for current valid data. No source or authored values were changed by this reviewer.
 
 Detailed evidence: external `PHASE1-INDEPENDENT-SOURCE-REVIEW.json`. Current actual UI Save/rebuild, fullcore and future production selection/availability checks remain separate gates.
+
+## Existing terminal video lifecycle qualification
+
+Independent offline decoding of eight preserved normal desktop/phone recordings confirms24/24 corpse source/mask/actualPTS samples inside the registered stage lifetime, using unchanged0.985 opaque alpha128 IoU threshold (minimum0.999635). All271 source postdraw PNG hashes and original/indexed/decoded hashes verify. This closes bounded terminal encoded delivery for the four per-class replacement sources, separate from anatomical criteria and future production mapping.
+
+The prepared initial plan incorrectly assumed the final corpse persisted until recorder stop. Existing `sourceEvents` explicitly record stage absence about0.42s after corpse paint. Preserve initial40 comparisons: Ready8pass; eight preterminal seeks show corpse before the legacy readback boundary and remain expectation/window failures;24 later tail samples are blank after stage removal and fail masks. The subsequent24 samples use the unshifted corpse readback start and recorded stage-absent end. Historical receipts lack event-entry `paintObservedAt`; no exact latency/cadence claim or retention after scene unmount follows. No product source, pose, threshold, original video or failed output was changed. All offline processes closed.
+
+Evidence: external `TERMINAL8-RECORDED-DELIVERY-ADJUDICATION.json`, `terminal8-recorded-phase-verification-summary.json`, `terminal8-lifecycle-recorded-phase-verification-summary.json` and `terminal8-actual-encoded-live-window.png`.
+
+## Generic Counter recorded delivery consumed
+
+Runtime's sole bounded decoder confirms48/48 Rogue/Starseer source-path, opaque alpha128 mask>=0.985 and actualPTS-inside-legacy-window checks over the existing eight takes. Strict selected-snapshot plus legacy interval passes44/48. Four normal final-held samples match earlier clean same-source held pixels rather than final blue-feedback snapshots; expected mask~0.967Rogue/~0.973Starseer remains below threshold and failed. All original/indexed/decoded/source hashes verify. This reviewer consumed the result without duplicate decoding.
+
+These old receipts do not preserve event-entry `paintObservedAt`; no strict event-entry or native cadence claim is made. Repeated prepare aliases2/3 are outside the six-sample-per-take scope. This is generic Counter coverage, separate from Reaver GuardCounter13. Evidence: `GENERIC-COUNTER8-RECORDED-DELIVERY-RESULT.json` and updated `ROGUE-STARSEER-GENERIC-COUNTER8-NATIVE-CRITERIA.json`.
+
+## Current default Rogue wave: reopened actual HUD blocker
+
+The current default source captures have a separate real HUD detachment, documented by runtime in `rogue-sweep103-default-canary-v1/HUD-DETACHMENT-FINDING.json`. First desktop Ready rootX264.625 versus outer HUD centerX578 gives313.375screenpx separation; this is actual DOM/viewport evidence, not an anatomical scale metric. Source-owner diagnosis/fix is in progress. Native body-only qualification does not close this P1 or confer whole UI/family acceptance.
+
+Authoritative closure is7complete+1partial: all4Sweep and3Guard native bodies were reviewed with P2 limits;247postdraw hashes and exact held returns verify. Phone-slow Guard has only Ready/held-0 screenshots, no flushed receipt/video and no finite-action proof. Keep it uncounted. No competing decode or new capture was run by this reviewer. See `ROGUE-SWEEP103-GUARD-NATIVE7-CRITERIA.json`.

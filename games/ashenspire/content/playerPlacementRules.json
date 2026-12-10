@@ -32,6 +32,9 @@
   "heldPoseSelections": {
     "reaver": {
       "casting": "spell-release"
+    },
+    "rogue": {
+      "defensive": "guard-brace"
     }
   },
   "hitReactionPolicies": {

@@ -13,7 +13,9 @@
     "typedIntent": "only boolean enable and verification flags can activate source plans",
     "invalidRules": "malformed source sets reject Save before file writes and compilation",
     "pathAliases": "filesystem-equivalent calibration paths cannot bypass the save guard",
-    "rebuild": "both player control files call the real content-table build step after Save"
+    "rebuild": "both player control files call the real content-table build step after Save",
+    "headControl": "native and logical head controls preserve existing point arrays and every other authored value",
+    "invalidHead": "invalid provided head coordinates reject Save and compilation without writing"
   },
   "classId": "reviewed-class",
   "otherClass": "other-class",
@@ -557,5 +559,57 @@
       480,
       250
     ]
+  },
+  "headEditor": {
+    "framePath": "assets/animations/player-counter-sweep/rogue/sweep/recovery.webp",
+    "edits": [
+      {
+        "path": "head.point.0",
+        "value": 139
+      },
+      {
+        "path": "head.point.1",
+        "value": 68
+      },
+      {
+        "path": "headYLogical",
+        "value": 136
+      }
+    ],
+    "expectedPoint": [
+      139,
+      68
+    ],
+    "expectedLogicalY": 136,
+    "referenceField": "head.nativeSize",
+    "invalidNativeSizes": [
+      null,
+      {},
+      [
+        256
+      ],
+      [
+        256,
+        0
+      ],
+      [
+        256,
+        -1
+      ],
+      [
+        "256",
+        256
+      ],
+      [
+        256,
+        256,
+        256
+      ]
+    ],
+    "invalidLogicalY": [
+      null,
+      "136"
+    ],
+    "outsideLogicalY": -20
   }
 }

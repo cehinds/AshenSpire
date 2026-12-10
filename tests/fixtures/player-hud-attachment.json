@@ -1,0 +1,225 @@
+{
+  "epsilon": 1e-06,
+  "cases": [
+    {
+      "title": "recorded desktop neutral slots cannot use another action reach as their anchor",
+      "options": {
+        "body": {
+          "top": 267.55400923723806,
+          "bottom": 462.7605682044312,
+          "headY": 267.55400923723806,
+          "feetY": 462.7605682044312,
+          "bodyHeight": 195.20655896719313,
+          "left": 177.2034898598989,
+          "right": 336.47830295562744,
+          "source": "calibrated",
+          "settled": true
+        },
+        "frame": {
+          "x": 184.61111450195312,
+          "y": 39.8194465637207,
+          "width": 160,
+          "height": 481.20831298828125,
+          "top": 39.8194465637207,
+          "right": 344.6111145019531,
+          "bottom": 521.027759552002,
+          "left": 184.61111450195312
+        },
+        "fieldLeft": 0,
+        "fieldRight": 1280,
+        "gap": 8.88888888888889,
+        "topFraction": 0.15,
+        "maxWidth": 284.44444444444446,
+        "minWidth": 133.33333333333331,
+        "margin": 7.111111111111111,
+        "zoom": 0.9777777777777779,
+        "keepout": {
+          "left": 151.14469337145488,
+          "right": 426.8937043746312,
+          "top": 167.77557095372137,
+          "bottom": 465.84762050124095
+        },
+        "height": 85.33333333333333
+      },
+      "expected": null
+    },
+    {
+      "title": "safe right beside slot preserves neutral anchor and configured gap",
+      "options": {
+        "body": {
+          "headY": 300,
+          "bottom": 500,
+          "left": 80,
+          "right": 170
+        },
+        "frame": {
+          "top": 100,
+          "left": 40
+        },
+        "fieldLeft": 0,
+        "fieldRight": 1280,
+        "gap": 10,
+        "topFraction": 0.15,
+        "maxWidth": 320,
+        "minWidth": 150,
+        "margin": 8,
+        "zoom": 1,
+        "height": 96,
+        "keepout": {
+          "left": 80,
+          "right": 170,
+          "top": 300,
+          "bottom": 500
+        }
+      },
+      "expected": {
+        "side": "right",
+        "left": 140,
+        "top": 230,
+        "width": 320
+      }
+    },
+    {
+      "title": "blocked right slot tries a clear readable left beside slot",
+      "options": {
+        "body": {
+          "headY": 300,
+          "bottom": 500,
+          "left": 220,
+          "right": 380
+        },
+        "frame": {
+          "top": 100,
+          "left": 260
+        },
+        "fieldLeft": 0,
+        "fieldRight": 700,
+        "gap": 10,
+        "topFraction": 0.15,
+        "maxWidth": 320,
+        "minWidth": 150,
+        "margin": 8,
+        "zoom": 1,
+        "height": 96,
+        "keepout": {
+          "left": 220,
+          "right": 700,
+          "top": 250,
+          "bottom": 550
+        }
+      },
+      "expected": {
+        "side": "left",
+        "left": -252,
+        "top": 230,
+        "width": 202
+      }
+    }
+  ],
+  "integration": {
+    "title": "real overhead pass stays root-centered and above the head across rack mode dimensions",
+    "sourcePath": "../src/ui/components/battlefieldStage.js",
+    "encoding": "utf8",
+    "start": "  function centerTargetOverheads()",
+    "end": "\n  function placePlayerHud(",
+    "returnExpression": "\ncenterTargetOverheads",
+    "frame": {
+      "x": 184.61111450195312,
+      "y": 39.8194465637207,
+      "width": 160,
+      "height": 481.20831298828125,
+      "top": 39.8194465637207,
+      "right": 344.6111145019531,
+      "bottom": 521.027759552002,
+      "left": 184.61111450195312
+    },
+    "field": {
+      "x": 0,
+      "y": 39.8194465637207,
+      "width": 1280,
+      "height": 481.20831298828125,
+      "top": 39.8194465637207,
+      "right": 1280,
+      "bottom": 521.027759552002,
+      "left": 0
+    },
+    "clientWidth": 1309,
+    "clientHeight": 492,
+    "neutralBody": {
+      "top": 267.55400923723806,
+      "bottom": 462.7605682044312,
+      "headY": 267.55400923723806,
+      "feetY": 462.7605682044312,
+      "bodyHeight": 195.20655896719313,
+      "left": 34.6944465637207,
+      "right": 494.5555610656738,
+      "source": "calibrated",
+      "settled": true
+    },
+    "neutralArt": {
+      "top": 267.55400923723806,
+      "bottom": 461.5629819530987,
+      "left": 177.2034898598989,
+      "right": 336.47830295562744,
+      "settled": true
+    },
+    "canvas": {
+      "x": 34.6944465637207,
+      "y": 167.55555725097656,
+      "width": 459.8611145019531,
+      "height": 333.52777099609375,
+      "top": 167.55555725097656,
+      "right": 494.5555610656738,
+      "bottom": 501.0833282470703,
+      "left": 34.6944465637207
+    },
+    "canvasNative": [
+      768,
+      557
+    ],
+    "headY": 77.12645714285718,
+    "keepout": {
+      "left": 194.48,
+      "right": 655,
+      "top": 0.36742857142859364,
+      "bottom": 498.1554571428572
+    },
+    "root": [
+      384,
+      493
+    ],
+    "expectedRootX": 264.62500381469727,
+    "stableHeadY": 213.73834959511106,
+    "fit": 0.8888888888888888,
+    "zoom": 0.9777777777777779,
+    "groupHeight": 96,
+    "intentHeight": 37,
+    "spriteSelector": ".sprite",
+    "leadingSelector": ".combatant-leading",
+    "topProperty": "--combat-mini-hud-top",
+    "aboveValue": "false",
+    "rackSizes": [
+      {
+        "width": 284.4444580078125,
+        "height": 85.33332824707031
+      },
+      {
+        "width": 200,
+        "height": 70
+      },
+      {
+        "width": 220,
+        "height": 78
+      },
+      {
+        "width": 200,
+        "height": 70
+      },
+      {
+        "width": 200,
+        "height": 96
+      }
+    ],
+    "conservativeHeight": 85.33333333333333
+  }
+}

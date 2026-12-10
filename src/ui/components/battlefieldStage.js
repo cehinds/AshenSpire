@@ -410,17 +410,44 @@ export function wireBattlefieldStage(field, model, layoutState = {}) {
           drop: frame.classList?.contains('player') ? config.playerMiniHudDropFraction ?? 0 : 0 }) });
         // Owner, 2026-11-17: the player's HUD stands beside the figure, at a readable size, not over its head.
         const beside = frame.classList?.contains('player') && config.playerHud?.placement === 'beside';
-        // An authored body box is exact vertically but spans its whole canvas horizontally: the drawn art gives the right edge.
-        const keepout=stage?.hudKeepout;
-        const keepoutCanvas=keepout?.canvas.getBoundingClientRect();
-        const art=beside&&keepout&&keepoutCanvas?{
-          left:keepoutCanvas.left+keepout.left*keepoutCanvas.width/keepout.canvas.width,
-          right:keepoutCanvas.left+keepout.right*keepoutCanvas.width/keepout.canvas.width}
-          :beside?currentSpriteArtBounds(sprite,scheduleArt):null;
-        if (beside) racked.at(-1).beside = PlayerHudBeside({ body: { ...body, left: art.left, right: art.right }, frame: frameBox,
-          fieldLeft: (fieldBox ||= field.getBoundingClientRect()).left, fieldRight: fieldBox.right,
-          gap: config.playerHud.gapPx * fit, topFraction: config.playerHud.topFraction, maxWidth: config.playerHud.maxWidthPx * fit,
-          minWidth: config.playerHud.minWidthPx * fit, margin: config.playerHud.edgeMarginPx * fit, zoom });
+        // Neutral art anchors a nearby HUD. Other actions' reach rejects unsafe slots;
+        // it never pushes this anchor away from the neutral body.
+        const keepout = stage?.hudKeepout;
+        const keepoutCanvas = keepout?.canvas.getBoundingClientRect();
+        const keepoutBounds = keepout && keepoutCanvas
+            ? {
+                left: keepoutCanvas.left
+                    + keepout.left * keepoutCanvas.width / keepout.canvas.width,
+                right: keepoutCanvas.left
+                    + keepout.right * keepoutCanvas.width / keepout.canvas.width,
+                top: keepoutCanvas.top
+                    + keepout.top * keepoutCanvas.height / keepout.canvas.height,
+                bottom: keepoutCanvas.top
+                    + keepout.bottom * keepoutCanvas.height / keepout.canvas.height,
+            }
+            : null;
+        const art = beside ? currentSpriteArtBounds(sprite, scheduleArt) : null;
+        if (beside)
+        {
+            racked.at(-1).beside = PlayerHudBeside({
+                body: {
+                    ...neutralBody,
+                    left: art.left,
+                    right: art.right,
+                },
+                frame: frameBox,
+                keepout: keepoutBounds,
+                height: Math.max(miniHudGroupHeight(config) * fit, rackHeight),
+                fieldLeft: (fieldBox ||= field.getBoundingClientRect()).left,
+                fieldRight: fieldBox.right,
+                gap: config.playerHud.gapPx * fit,
+                topFraction: config.playerHud.topFraction,
+                maxWidth: config.playerHud.maxWidthPx * fit,
+                minWidth: config.playerHud.minWidthPx * fit,
+                margin: config.playerHud.edgeMarginPx * fit,
+                zoom,
+            });
+        }
         const entry=racked.at(-1);
         if(frame.classList.contains(placementRules.playerSide)&&soloPlayer&&!entry.beside){
           const neutral=stage?.restArt;

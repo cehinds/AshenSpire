@@ -21,6 +21,36 @@
       "readOnly": true,
       "hint": "Authored virtual registration root in local logical pixels, independent of native resolution. Preserve lift/contact from source evidence; this is not a posed-height or sole fit."
     },
+    {
+      "path": "head.point.0",
+      "label": "Head crown X (reference native px)",
+      "type": "number",
+      "shownWhen": "head.point",
+      "hint": "Existing source annotation in the reference raster shown below. Coordinates may lie outside its bounds. This does not change scale or root."
+    },
+    {
+      "path": "head.point.1",
+      "label": "Head crown Y (reference native px)",
+      "type": "number",
+      "shownWhen": "head.point",
+      "hint": "Existing source annotation in the reference raster shown below. Enter logical head Y separately; this value is not silently converted."
+    },
+    {
+      "path": "headYLogical",
+      "label": "Head crown Y (logical px)",
+      "type": "number",
+      "shownWhen": "head.point",
+      "hint": "Explicit frame-local logical head Y used for head keepout. Account for authored crop/padding using source evidence; no native conversion or anatomy rescale is inferred."
+    },
+    {
+      "path": "head.nativeSize",
+      "label": "Head reference raster [width, height]",
+      "type": "list",
+      "itemType": "number",
+      "shownWhen": "head.point",
+      "readOnly": true,
+      "hint": "Reference dimensions for the annotation, independent of the currently loaded full/mobile bitmap."
+    },
     { "path": "rootMeaning", "label": "Root meaning", "type": "text", "readOnly": true },
     { "path": "authoredLiftProvenance", "label": "Lift provenance", "type": "text", "readOnly": true },
     { "path": "reviewReason", "label": "Source review", "type": "text", "readOnly": true }

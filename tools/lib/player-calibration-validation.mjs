@@ -1,6 +1,12 @@
 import config from './player-calibration-validation.json' with { type: 'json' };
 import { FillTemplate } from '../../src/model/textTemplate.js';
 
+function finitePoint(values)
+{
+    return Array.isArray(values) && values.length === config.coordinateCount
+        && values.every(Number.isFinite);
+}
+
 function entryProblems(entry, value)
 {
     const problems = [];
@@ -8,10 +14,22 @@ function entryProblems(entry, value)
     {
         problems.push(FillTemplate(config.messages.scale, { entry }));
     }
-    if (value?.root !== undefined && (!Array.isArray(value.root)
-        || value.root.length !== config.coordinateCount || !value.root.every(Number.isFinite)))
+    if (value?.root !== undefined && !finitePoint(value.root))
     {
         problems.push(FillTemplate(config.messages.root, { entry }));
+    }
+    if (value?.head?.point !== undefined && !finitePoint(value.head.point))
+    {
+        problems.push(FillTemplate(config.messages.headPoint, { entry }));
+    }
+    if (value?.head?.nativeSize !== undefined && (!finitePoint(value.head.nativeSize)
+        || !value.head.nativeSize.every(dimension => dimension > 0)))
+    {
+        problems.push(FillTemplate(config.messages.headNativeSize, { entry }));
+    }
+    if (value?.headYLogical !== undefined && !Number.isFinite(value.headYLogical))
+    {
+        problems.push(FillTemplate(config.messages.headLogicalY, { entry }));
     }
     return problems;
 }

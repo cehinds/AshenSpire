@@ -74,7 +74,7 @@
       ]
     },
     "rogue.sweep": {
-      "scale": 0.91,
+      "scale": 1.03,
       "confidence": "moderate-head-low-limbs",
       "features": [
         "rear-crown-or-hood-depth",
@@ -1528,8 +1528,8 @@
       ],
       "head": {
         "point": [
-          138,
-          88
+          139,
+          68
         ],
         "nativeSize": [
           256,
@@ -1540,7 +1540,7 @@
         "uncertaintyXNativePx": 12,
         "notes": "Visible hood/helmet crown/apex; weapon, cape, raised hands and effects excluded. Y budget is for vertical keepout; X is approximate orientation only, not an anatomical targeting point. Spatial annotation does not calibrate scale."
       },
-      "headYLogical": 176.0,
+      "headYLogical": 136,
       "headSourceSha256": "b4be2378f8eead955f8a373882495bc73cddac2fba5e36b693debf195afd89c1"
     },
     "assets-display/alternative/stances/rogue/offensive.webp": {
