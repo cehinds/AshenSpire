@@ -722,8 +722,14 @@
     "tools/score-studio/studio/kit/pointerDrag.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/ruleBands.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/ruleBuilder.js": {
-      "max": 2
+      "max": 1
+    },
+    "tools/score-studio/studio/kit/ruleFields.js": {
+      "max": 0
     },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
       "max": 0
@@ -1082,9 +1088,6 @@
     "tools/score-studio/studio/sectionResizer.js": {
       "max": 3
     },
-    "tools/score-studio/studio/triggerRuleModel.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/sectionSaveModel.js": {
       "max": 0
     },
@@ -1182,6 +1185,9 @@
       "max": 0
     },
     "tools/score-studio/studio/toast.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/triggerWords.js": {

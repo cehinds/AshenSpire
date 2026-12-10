@@ -7,6 +7,9 @@ const FIELDS = config.fields;
 const COMBINATORS = config.combinators;
 const KINDS = config.kinds;
 const TYPES = config.types;
+/** The per values a LIMIT row can use, each with the old field it came from. */
+export const LimitPers = Object.freeze([...config.pers]);
+
 const FIRST = 0;
 const ONE = 1;
 const NONE = 0;

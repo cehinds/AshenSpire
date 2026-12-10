@@ -2063,3 +2063,79 @@ body.studio-body .rb-mark:empty,
 body.studio-body .rb-saved:empty {
     display: none;
 }
+
+/* Clause bands: a tag, a column of 22px rows and a + at the band's right edge */
+body.studio-body .rb-pill.is-odds { background: #3d2f5e; color: #dccbff; }
+
+body.studio-body .rb-band {
+    display: grid;
+    grid-template-columns: var(--rb-tag-width) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px var(--rb-gap);
+}
+
+body.studio-body .rb-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+body.studio-body .rb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--rb-gap);
+    min-height: var(--rb-control-height);
+}
+
+body.studio-body .rb-row-remove {
+    margin-left: auto;
+    opacity: 0;
+}
+
+body.studio-body .rb-row:hover .rb-row-remove,
+body.studio-body .rb-row:focus-within .rb-row-remove {
+    opacity: 1;
+}
+
+body.studio-body .rb-prefix,
+body.studio-body .rb-toggle {
+    box-sizing: border-box;
+    flex: none;
+    width: 3.6em;
+}
+
+body.studio-body .rb-toggle {
+    padding: 0;
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+body.studio-body .rb-subgroup {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--rb-gap);
+}
+
+body.studio-body .rb-subgroup > .rb-rows {
+    flex: 1 1 auto;
+    padding-left: 6px;
+    border-left: 2px solid var(--line, #2a3140);
+}
+
+body.studio-body .rb-card .rb-band-add,
+body.studio-body .rb-card .rb-row-remove,
+body.studio-body .rb-card .rb-row-menu {
+    min-width: 24px;
+    height: var(--rb-control-height);
+    padding: 0 4px;
+}
+
+body.studio-body .rb-card .rb-toggle
+{
+    height: var(--rb-control-height);
+    min-width: 0;
+    width: 3.6em;
+}

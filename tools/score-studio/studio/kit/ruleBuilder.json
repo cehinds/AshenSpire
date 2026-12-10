@@ -1,5 +1,5 @@
 {
-  "$note": "Configuration for the shared composable WHEN -> IF -> LIMIT/ODDS -> DO rule builder (ruleBuilder.js).",
+  "$note": "Configuration for the shared composable WHEN -> IF -> LIMIT -> ODDS -> DO rule builder (ruleBuilder.js, ruleBands.js, ruleFields.js): each clause is a band of rows with a + to add one.",
   "fieldTypes": {
     "select": "select",
     "number": "number",
@@ -20,7 +20,18 @@
     "btn": "s-btn s-btn-sm",
     "btnPrimary": "s-btn s-btn-sm s-btn-primary",
     "footer": "sys-toolbar-group",
-    "tools": "rb-tools"
+    "tools": "rb-tools",
+    "pillOdds": "rb-pill is-odds",
+    "band": "rb-band",
+    "rows": "rb-rows",
+    "row": "rb-row",
+    "rowRemove": "rb-row-remove",
+    "rowMenu": "rb-row-menu",
+    "bandAdd": "rb-band-add",
+    "toggle": "rb-toggle",
+    "subgroup": "rb-subgroup",
+    "prefixSpacer": "rb-prefix",
+    "iconButton": "s-btn s-btn-sm sys-icon-btn"
   },
   "sizes": {
     "numberWidth": "68px",
@@ -53,18 +64,44 @@
     "remove": "Remove",
     "when": "WHEN",
     "if": "IF",
-    "limit": "LIMIT / ODDS",
+    "limit": "LIMIT",
     "do": "DO",
-    "any": "Any",
+    "any": "OR",
     "inf": "Inf",
     "chance": "Chance %",
     "chanceAria": "Chance percent",
     "triggerPlaceholder": "Trigger event...",
     "actionPlaceholder": "Action...",
-    "addRule": "+ Add Rule"
+    "addRule": "+ Add Rule",
+    "odds": "ODDS",
+    "addGlyph": "+",
+    "removeGlyph": "×",
+    "moreGlyph": "⋮",
+    "all": "AND",
+    "group": "Group",
+    "percent": "%",
+    "limitMax": "Most uses",
+    "ifField": "Condition",
+    "removeRow": "Remove this row",
+    "moreTip": "More",
+    "toggleTip": "Switch between AND and OR",
+    "addWhen": "Add an event",
+    "addIf": "Add a condition",
+    "addLimit": "Add a limit",
+    "addOdds": "Add a chance",
+    "addDo": "Add an action"
   },
   "ruleIdAttribute": "data-rule-id",
   "selectors": {
     "card": ".rb-card"
-  }
+  },
+  "kinds": {
+    "leaf": "leaf",
+    "group": "group",
+    "raw": "raw"
+  },
+  "actionKeys": {
+    "op": "op"
+  },
+  "classJoin": " "
 }
