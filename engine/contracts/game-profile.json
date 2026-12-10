@@ -5,5 +5,10 @@
   "runtimeABI": "ashen.runtime@1",
   "canonicalEncoding": "ashen.canonical-json@1",
   "hashAlgorithm": "sha256",
-  "numericPolicy": "ashen.adapter-numbers@1"
+  "numericPolicy": "ashen.adapter-numbers@1",
+  "$note_flowKeys": "game.json keys that hold the flow (engine/core/scenes). resolveGameAuthor leaves them out of the rules profile and its hash.",
+  "flowKeys": [
+    "entry",
+    "scenes"
+  ]
 }

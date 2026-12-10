@@ -16326,6 +16326,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/mg-scene-parity.test.mjs": {
+      "category": "general",
+      "$note": "the scene graph in game.json against main.js's screen flow.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/mg-scenes.test.mjs": {
+      "category": "general",
+      "$note": "scene.go, scene.push and scene.pop over the core scene ops, and the graph checks.",
+      "on": true,
+      "tests": {}
+    },
     "tests/mg-studio-switches.test.mjs": {
       "category": "general",
       "$note": "Studio's switches and engineAdapter.js, the one place Studio calls the engine.",
