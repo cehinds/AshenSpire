@@ -2457,9 +2457,21 @@
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
+    "tests/attribute-bulk-edit.test.mjs": {
+      "category": "general",
+      "$note": "Enable all and Disable all: what they change and what they leave alone.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-code-checks.test.mjs": {
       "category": "general",
       "$note": "What Apply checks in the code views of the Attributes tab, and the JSON text round trip.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-feature-switch-save.test.mjs": {
+      "category": "general",
+      "$note": "The attribute Studio may write an allow-listed feature switch, and nothing else of that file.",
       "on": true,
       "tests": {}
     },
@@ -2523,9 +2535,33 @@
       "on": true,
       "tests": {}
     },
+    "tests/attribute-save-feedback.test.mjs": {
+      "category": "general",
+      "$note": "The Studio's save feedback: every toast text exists, and every tone it uses is a toast tone.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-save-hardening.test.mjs": {
+      "category": "general",
+      "$note": "A derived-stat save is checked before it is written, and a failed rebuild is not reported ok.",
+      "on": true,
+      "tests": {}
+    },
     "tests/attribute-save-model.test.mjs": {
       "category": "general",
       "$note": "The per-attribute save helpers: dirty compare, the single-attribute payload, export, import.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-save-reply.test.mjs": {
+      "category": "general",
+      "$note": "How the Studio reads the save server's answer when the rebuild after a write fails.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-section-menus.test.mjs": {
+      "category": "general",
+      "$note": "The Attributes section menus: items, order, words, the Show disabled tick and what each calls.",
       "on": true,
       "tests": {}
     },
@@ -2538,6 +2574,48 @@
     "tests/attribute-split-heir.test.mjs": {
       "category": "general",
       "$note": "A split migration moves a save's retired seats to its first target, so no points appear.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-dialog-config.test.mjs": {
+      "category": "general",
+      "$note": "Every word the Add stat and Remove stat dialogs and their menu entries read has a text.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-edit.test.mjs": {
+      "category": "general",
+      "$note": "Adding and removing a custom stat: ids, checks, the table that results and what points at it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-presentation.test.mjs": {
+      "category": "general",
+      "$note": "The Studio reads stat labels, order and groups from the table's presentation block.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-references.test.mjs": {
+      "category": "general",
+      "$note": "What names a stat across the game's content, and the save check built on it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-stat-switches.test.mjs": {
+      "category": "general",
+      "$note": "The On column's model: which stats switch, whether each is on, and what a toggle changes.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-transfer-ui-config.test.mjs": {
+      "category": "general",
+      "$note": "Every word the attribute Save As, Load, Import and Export UI reads has a text, and the",
+      "on": true,
+      "tests": {}
+    },
+    "tests/attribute-transfer.test.mjs": {
+      "category": "general",
+      "$note": "The attribute document: how it is named, built, read back and kept in the preset folder.",
       "on": true,
       "tests": {}
     },
@@ -2917,6 +2995,12 @@
       "reasons": {
         "current rewards can draw the expanded authored pool and preserve old balanced definitions": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
+    },
+    "tests/base-card-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The base-card validator knows the stat keys a statOf formula may name.",
+      "on": true,
+      "tests": {}
     },
     "tests/base-status-integration.test.mjs": {
       "category": "general",
@@ -10883,6 +10967,42 @@
         "a stock build deploys no starting deck for any class": true
       }
     },
+    "tests/derived-stat-calculator-disabled.test.mjs": {
+      "category": "general",
+      "$note": "The Studio calculator reads authored rows; a switched-off row must read at its base there too.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-catalog.test.mjs": {
+      "category": "general",
+      "$note": "The derived-stat catalog drives the id lists and the ruleset-10 custom-row vocabulary.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-custom-run.test.mjs": {
+      "category": "general",
+      "$note": "Custom rows survive the resolver and the run door; a disabled row is held at its base.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-feeds.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat feeds a modifier target; only the player's fight takes it.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-live.test.mjs": {
+      "category": "general",
+      "$note": "A custom derived stat on the fight's entity: read by conditions, live, and saved mid-fight.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/derived-stat-table-v10.test.mjs": {
+      "category": "general",
+      "$note": "The shipped derived-stat table is at ruleset 10 and prices every class exactly as before.",
+      "on": true,
+      "tests": {}
+    },
     "tests/derived-tables.test.mjs": {
       "category": "general",
       "$note": "Derived tables (owner 2026-10-17) must match the resolved Core profile.",
@@ -13868,6 +13988,12 @@
         "unprovided layouts remain independent and returned drafts cannot mutate the presets": true,
         "a stored formationGroups value is ignored": true
       }
+    },
+    "tests/formula-stat-of.test.mjs": {
+      "category": "general",
+      "$note": "The statOf formula op: evaluation, card-face words, and the content door's reference check.",
+      "on": true,
+      "tests": {}
     },
     "tests/formula-trait-bonus.test.mjs": {
       "category": "general",
@@ -21759,7 +21885,7 @@
       "on": true,
       "tests": {
         "a status effect is a row with its name, stacks, target and points": true,
-        "the HP cost is Card basics, so it has no row and the others keep their index": true,
+        "the HP cost is a row too, and the others keep their index and score": true,
         "another op counts its amount, as the face prints it": true,
         "a formula count has no number to edit; an effect without a count has none": true,
         "an effect with no target keeps none; a row sharing its score says so": true,
@@ -25031,6 +25157,12 @@
         "a cancelled conflict keeps the open file changed instead of rereading it clean": true,
         "Keep mine asks again when the file changes once more, and Cancel then keeps the draft": true
       }
+    },
+    "tests/studio-effects-hp-cost-row.test.mjs": {
+      "category": "general",
+      "$note": "The Effects list shows every effect, the HP cost included, and its rows price the HP cost",
+      "on": true,
+      "tests": {}
     },
     "tests/studio-engine-agreement.test.mjs": {
       "category": "general",

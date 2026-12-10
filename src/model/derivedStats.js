@@ -16,6 +16,16 @@ import {
   ValidateCombatScaling,
 } from './combatScaling.js';
 import { KnownAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.js';
+import { derivedStatCatalog } from '../content/generated/derivedStatCatalog.js';
+import {
+  CustomRowProblems,
+  CustomRuleIdsOf,
+  CustomRulesEnabled,
+  PresentationExtraFields,
+  PresentationTextFields,
+  ROW_SWITCH_FIELDS,
+  RowSwitchFields,
+} from './derivedStatCustomRows.js';
 
 // ---- ONE FORMAT FOR EVERY STAT AND RESOURCE (owner, 2026-09-21) ------------
 //
@@ -52,8 +62,7 @@ import { KnownAttributeIds, PrimaryChannelAttribute } from './attributeCatalog.j
 // their own validator) and normalized ONCE, here, so no consumer downstream
 // carries a second vocabulary — which is the whole of "they are way too
 // separated" said in code.
-export const DERIVED_STAT_IDS = Object.freeze(['energy', 'draw', 'hp', 'stamina', 'mana', 'poise',
-  'openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
+export const DERIVED_STAT_IDS = Object.freeze(Object.keys(derivedStatCatalog.wired));
 // ---- RULESET 7: EVERY STAT IS A ROW OF THIS TABLE (owner, 2026-09-24) -------
 //
 // "I'd like all features, handsize, draw amount, actions, ar, dr, pr, ward,
@@ -81,20 +90,44 @@ export const ATTRIBUTE_CHANNEL_RULESET_VERSION = 8;
 export const DYNAMIC_ATTRIBUTE_RULESET_VERSION = 9;
 export const ATTRIBUTE_CHANNEL_IDS = Object.freeze(['ar', 'dr', 'pr']);
 const CHANNEL_FALLBACK_WEIGHT = 1;
-const RULESET_7_ONLY = new Set(['openingHand', 'handSize', 'ar', 'dr', 'pr', 'ward']);
 // POISE BECAME A DERIVED ROW IN RULESET 5 (plan phase 9). Every ruleset before
 // it snapshotted five rows, and those snapshots are restored through this same
 // door, so the required set is a function of the version rather than a
 // constant: asking a version-4 save for a Poise row would archive it.
 export function derivedStatIdsFor(rulesetVersion) {
   const version = Number(rulesetVersion) || 0;
-  return DERIVED_STAT_IDS.filter((id) => (id !== 'poise' || version >= 5) && (!RULESET_7_ONLY.has(id) || version >= 7)
-    && !(ATTRIBUTE_CHANNEL_IDS.includes(id) && version === ATTRIBUTE_CHANNEL_RULESET_VERSION));
+  return DERIVED_STAT_IDS.filter((id) => wiredInVersion(derivedStatCatalog.wired[id], version));
+}
+
+/**
+ * Every row id a table carries or requires: the wired ids of its version plus its custom rows.
+ * @param {object} table A derived-stat rules table or snapshot.
+ * @returns {string[]} Row ids.
+ */
+export function DerivedStatIdsOf(table)
+{
+  return [...derivedStatIdsFor(table?.rulesetVersion), ...CustomRuleIdsOf(table)];
+}
+
+/**
+ * Every row id a table may carry: all wired ids (a version may carry one it does not require) and its custom rows.
+ * @param {object} table A derived-stat rules table or snapshot.
+ * @returns {string[]} Row ids.
+ */
+export function CarriedRuleIdsOf(table)
+{
+  return [...DERIVED_STAT_IDS, ...CustomRuleIdsOf(table)];
+}
+
+function wiredInVersion(entry, version)
+{
+  const omitted = entry.notIn || [];
+  return version >= entry.since && !omitted.includes(version);
 }
 export const DERIVED_STAT_ROUNDING = Object.freeze(['floor', 'ceil', 'round']);
 // v1 is readable only so an unreleased class-base Mana snapshot can migrate to
 // v2. New snapshots always use the authored v2 table.
-export const DERIVED_STAT_RULESET_VERSIONS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+export const DERIVED_STAT_RULESET_VERSIONS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 /** The first ruleset written in the one format above. */
 export const UNIFIED_RULESET_VERSION = 6;
 export const DERIVED_STAT_SNAPSHOT_VERSION = 3;
@@ -132,7 +165,7 @@ const CLASS_ROW_FIELDS = ['base', 'perLevel', 'min', 'max', 'attributeBaseline',
 const CARRIER_FIELDS = ['pointsPerIncrease', 'gain', 'rounding', 'perLevelEvery', 'cap', 'pointsBaseline', 'multiplier', 'maxOf'];
 // Every key a row may carry that is NOT an attribute weight — the legacy
 // spellings included, because a normalized row is built by stripping these.
-const NON_WEIGHT_FIELDS = Object.freeze([...new Set([...RULE_FIELDS, ...UNIFIED_RULE_FIELDS, ...DYNAMIC_STAT_ROW_FIELDS, ...CARRIER_FIELDS])]);
+const NON_WEIGHT_FIELDS = Object.freeze([...new Set([...RULE_FIELDS, ...UNIFIED_RULE_FIELDS, ...DYNAMIC_STAT_ROW_FIELDS, ...CARRIER_FIELDS, ...ROW_SWITCH_FIELDS])]);
 const PER_LEVEL_FIELDS = ['every', 'gain'];
 const OVERRIDE_FIELDS = ['defaults', 'rules'];
 const BASE_FIELDS = ['strategy', 'field'];
@@ -269,7 +302,7 @@ function validateUnifiedRule(out, value, path, options, partial) {
   unknownFields(out, value, [...allowedRowFields, ...options.attributeIds,
     // Only a snapshot row or a layer may carry these; an authored ruleset-6
     // table that spells one is refused by name (see the header).
-    ...(options.carriers ? CARRIER_FIELDS : [])], path);
+    ...(options.carriers ? CARRIER_FIELDS : []), ...(options.rowSwitchFields || [])], path);
   if (value.perLevelEvery !== undefined
     && (!Number.isInteger(value.perLevelEvery) || value.perLevelEvery <= 0)) {
     problem(out, `${path}.perLevelEvery`, 'must be a positive integer number of levels');
@@ -458,7 +491,9 @@ function normalizeRulePatch(patch, attributeIds) {
 export function resolvedRuleRow(table, statId, classId = null) {
   const row = table && table.rules && table.rules[statId];
   if (plainObject(row)) {
-    return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...row }), classId);
+    // A switched-off row reads at its base here too, as resolveDerivedStatRules holds it.
+    const read = row.enabled === false ? rowHeldAtBase(row) : row;
+    return rowForClass(normalizeRule({ ...normalizeDefaultsPatch((table && table.defaults) || {}), ...read }), classId);
   }
   // Legacy ruleset-8 snapshots omit authored ar/dr/pr rows and fall back to the built-in channel mapping.
   if (ATTRIBUTE_CHANNEL_IDS.includes(statId))
@@ -524,19 +559,21 @@ export function derivedStatRuleProblems(source, options = {}) {
     problem(out, 'rules', 'must be a plain object');
     return out;
   }
-  for (const id of derivedStatIdsFor(source.rulesetVersion)) {
+  const ruleOptions = { ...opts, rowSwitchFields: RowSwitchFields(source.rulesetVersion) };
+  for (const id of DerivedStatIdsOf(source)) {
     if (!own(source.rules, id)) problem(out, `rules.${id}`, 'missing required derived-stat row');
-    else validateRule(out, source.rules[id], `rules.${id}`, opts, false);
+    else validateRule(out, source.rules[id], `rules.${id}`, ruleOptions, false);
   }
   // A row the version does not require is still validated when it is there.
   for (const id of DERIVED_STAT_IDS) {
     if (!derivedStatIdsFor(source.rulesetVersion).includes(id) && own(source.rules, id)) {
-      validateRule(out, source.rules[id], `rules.${id}`, opts, false);
+      validateRule(out, source.rules[id], `rules.${id}`, ruleOptions, false);
     }
   }
   for (const id of Object.keys(source.rules)) {
-    if (!DERIVED_STAT_IDS.includes(id)) problem(out, `rules.${id}`, `unknown derived-stat row '${id}'`);
+    if (!DERIVED_STAT_IDS.includes(id) && !CustomRulesEnabled(source.rulesetVersion)) problem(out, `rules.${id}`, `unknown derived-stat row '${id}'`);
   }
+  out.push(...CustomRowProblems(source, opts.attributeIds));
   ValidateCombatScaling(source, out, opts, validateRule, problem);
   // A HAND HOLDS AT LEAST ONE CARD. The retired capacity group refused a floor
   // or ceiling under 1; the row that replaced it keeps that refusal, or a
@@ -568,15 +605,17 @@ export function derivedStatPresentationProblems(source) {
   const table = source.presentation;
   if (!plainObject(table)) return [{ path: 'derivedStatRules.presentation', msg: 'must be a plain object with one row per derived stat' }];
   const orders = new Map();
-  for (const id of derivedStatIdsFor(source.rulesetVersion)) {
+  for (const id of DerivedStatIdsOf(source)) {
     const path = `presentation.${id}`;
     if (!own(table, id)) { problem(out, path, 'missing presentation row for a shipped derived stat'); continue; }
     const row = table[id];
     if (!plainObject(row)) { problem(out, path, 'must be a plain object'); continue; }
-    unknownFields(out, row, PRESENTATION_FIELDS, path);
+    unknownFields(out, row, [...PRESENTATION_FIELDS, ...PresentationExtraFields(source.rulesetVersion)], path);
     if (typeof row.label !== 'string' || !row.label.trim()) problem(out, `${path}.label`, 'must be a non-empty string');
-    if (row.faceLabel !== undefined && (typeof row.faceLabel !== 'string' || !row.faceLabel.trim())) {
-      problem(out, `${path}.faceLabel`, 'must be a non-empty string when present');
+    for (const field of ['faceLabel', ...PresentationTextFields(source.rulesetVersion)]) {
+      if (row[field] !== undefined && (typeof row[field] !== 'string' || !row[field].trim())) {
+        problem(out, `${path}.${field}`, 'must be a non-empty string when present');
+      }
     }
     if (typeof row.sense !== 'string' || !row.sense.trim()) problem(out, `${path}.sense`, 'must be a non-empty player sentence');
     if (!Number.isInteger(row.order) || row.order <= 0) problem(out, `${path}.order`, 'must be an integer > 0');
@@ -586,7 +625,9 @@ export function derivedStatPresentationProblems(source) {
     if (tier) out.push(tier);
   }
   for (const id of Object.keys(table)) {
-    if (!DERIVED_STAT_IDS.includes(id)) problem(out, `presentation.${id}`, `unknown derived-stat row '${id}'`);
+    if (!DerivedStatIdsOf(source).includes(id) && !DERIVED_STAT_IDS.includes(id)) {
+      problem(out, `presentation.${id}`, `unknown derived-stat row '${id}'`);
+    }
   }
   return out;
 }
@@ -609,7 +650,7 @@ function overrideProblems(value, path, options) {
   if (value.rules !== undefined) {
     if (!plainObject(value.rules)) problem(out, `${path}.rules`, 'must be a plain object');
     else for (const [id, row] of Object.entries(value.rules)) {
-      if (!DERIVED_STAT_IDS.includes(id)) problem(out, `${path}.rules.${id}`, `unknown derived-stat row '${id}'`);
+      if (!DERIVED_STAT_IDS.includes(id) && !(options.customRuleIds || []).includes(id)) problem(out, `${path}.rules.${id}`, `unknown derived-stat row '${id}'`);
       else validateRule(out, normalizeRulePatch(row, options.attributeIds), `${path}.rules.${id}`, unifiedOptions, true);
     }
   }
@@ -635,7 +676,7 @@ export function resolveDerivedStatRules(source, options = {}) {
   ];
   for (const [path, layer] of layers) {
     if (layer === undefined || layer === null) continue;
-    throwProblems(path, overrideProblems(layer, path, opts));
+    throwProblems(path, overrideProblems(layer, path, { ...opts, customRuleIds: CustomRuleIdsOf(source) }));
   }
   // A defaults override affects every row that was not explicitly patched by
   // the same or a later layer. Resolve layer-by-layer to keep that fact true.
@@ -652,7 +693,7 @@ export function resolveDerivedStatRules(source, options = {}) {
     defaults: { perLevel: 0, ...normalizeDefaultsPatch({ ...source.defaults }) },
     // ONLY THE ROWS THE TABLE ACTUALLY CARRIES. Mapping the whole id list
     // would invent a baseless row for a version that never had one.
-    rules: Object.fromEntries(DERIVED_STAT_IDS
+    rules: Object.fromEntries(CarriedRuleIdsOf(source)
       .filter((id) => own(source.rules, id))
       .map((id) => [id, normalizeRule({ ...source.defaults, ...structuredClone(source.rules[id]) })])),
     ...(plainObject(source[COMBAT_SCALING_ROOT])
@@ -671,7 +712,7 @@ export function resolveDerivedStatRules(source, options = {}) {
     if (layer.defaults) {
       const patch = normalizeDefaultsPatch(layer.defaults);
       Object.assign(replayed.defaults, patch);
-      for (const id of DERIVED_STAT_IDS) if (replayed.rules[id]) Object.assign(replayed.rules[id], patch);
+      for (const id of CarriedRuleIdsOf(replayed)) if (replayed.rules[id]) Object.assign(replayed.rules[id], patch);
     }
     if (layer.rules) {
       for (const [id, patch] of Object.entries(layer.rules)) {
@@ -690,7 +731,35 @@ export function resolveDerivedStatRules(source, options = {}) {
       }
     }
   }
+  holdDisabledRowsAtBase(replayed);
   return replayed;
+}
+
+// A disabled row keeps its base, bounds and marker; nothing that grows it survives every layer.
+function holdDisabledRowsAtBase(table)
+{
+    for (const id of CarriedRuleIdsOf(table))
+    {
+        const row = table.rules[id];
+
+        if (row?.enabled !== false)
+        {
+            continue;
+        }
+
+        table.rules[id] = rowHeldAtBase(row);
+    }
+}
+
+// Stated as 0, not deleted: table defaults are layered under a row and would restore growth.
+function rowHeldAtBase(row)
+{
+    const { byClass, perLevelEvery, maxOf, ...rest } = row;
+    const heldEntries = Object.entries(rest).filter(([key]) => NON_WEIGHT_FIELDS.includes(key));
+    return {
+        ...Object.fromEntries(heldEntries),
+        perLevel: 0,
+    };
 }
 
 function baseValue(base, classDef, statId) {
@@ -983,7 +1052,7 @@ export function resolveSnapshotNumbers(rules, classDef, relicModifierReceipt, ex
     if (!row) throw new Error(`Relic modifier targets unknown derived resource '${statId}'`);
     const explicitRow = explicitOverride && explicitOverride.rules && explicitOverride.rules[statId] || {};
     if (explicitRow.base === undefined) row.base += bonus.flat || 0;
-    if (explicitRow.gain === undefined && explicitRow.gainPerTier === undefined
+    if (row.enabled !== false && explicitRow.gain === undefined && explicitRow.gainPerTier === undefined
       && ruleWeights(row).every(([id]) => explicitRow[id] === undefined)) {
       for (const term of bonus.attributeTiers || []) {
         if (relicAttributeTierFoldProblems(term, row).length) {
@@ -1115,7 +1184,7 @@ export function storedStatRowProblems(row, path, options = {}) {
   if (!plainObject(row)) return [`${path} is missing`];
   const explicitIds = Array.isArray(options) ? options : AttributeIdsOf(options);
   const attributeIds = [...new Set([...DefaultAttributeIds(), ...KnownAttributeIds(), ...explicitIds, ...LEGACY_STORED_ATTRIBUTES])];
-  const known = new Set([...attributeIds, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', 'channels', 'schools', ...CARRIER_FIELDS]);
+  const known = new Set([...attributeIds, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', 'channels', 'schools', ...CARRIER_FIELDS, ...ROW_SWITCH_FIELDS]);
   const unknown = Object.keys(row).filter((key) => !known.has(key));
   if (unknown.length) return [`${path} has unknown field(s): ${unknown.join(', ')}`];
   try {

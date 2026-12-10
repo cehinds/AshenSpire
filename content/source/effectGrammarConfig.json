@@ -541,6 +541,13 @@
       "pct",
       "min",
       "max"
+    ],
+    "statOf": [
+      "key",
+      "of",
+      "per",
+      "min",
+      "max"
     ]
   },
   "formulaMetrics": [
@@ -561,7 +568,8 @@
     "missingMana",
     "blockOf",
     "hpOf",
-    "stacks"
+    "stacks",
+    "statOf"
   ],
   "formulaArgsOps": [
     "add",
@@ -579,6 +587,23 @@
       "messageKey": "percentMaxHpPct"
     }
   ],
+  "statOf": {
+    "pathSeparator": ".",
+    "$note": "The checks a statOf formula gets (src/model/validate/statOfFormula.js). registry: the field must name an id in the content door's id set; optionalNumber: the field is absent or a number.",
+    "rules": [
+      {
+        "field": "key",
+        "kind": "registry",
+        "registry": "statKeys",
+        "messageKey": "danglingStatKey"
+      },
+      {
+        "field": "per",
+        "kind": "optionalNumber",
+        "messageKey": "statOfPer"
+      }
+    ]
+  },
   "types": {
     "boolean": "boolean",
     "string": "string",
@@ -603,7 +628,8 @@
   "formulaOps": {
     "metric": "metric",
     "stacks": "stacks",
-    "traitBonus": "traitBonus"
+    "traitBonus": "traitBonus",
+    "statOf": "statOf"
   },
   "predicates": {
     "hasStatus": "hasStatus",
@@ -704,6 +730,8 @@
     "formulaRequiresOf": "'{op}' requires 'of'",
     "traitBonusBase": "'traitBonus' requires a base",
     "traitBonusPct": "'traitBonus' requires a numeric pct",
-    "percentMaxHpPct": "'percentMaxHp' requires a numeric pct"
+    "percentMaxHpPct": "'percentMaxHp' requires a numeric pct",
+    "danglingStatKey": "Dangling reference: unknown stat id '{key}' (not an attribute or a row of the derived-stat table)",
+    "statOfPer": "'statOf' per must be a number"
   }
 }

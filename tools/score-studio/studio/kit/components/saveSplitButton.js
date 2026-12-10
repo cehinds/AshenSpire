@@ -51,6 +51,7 @@ function menuNodes(entries)
     return entries.map(entry => RenderMenuItem({
         label: entry.label,
         title: entry.title ?? '',
+        hint: entry.hint ?? '',
         disabled: Boolean(entry.disabled),
         onPick: () =>
         {

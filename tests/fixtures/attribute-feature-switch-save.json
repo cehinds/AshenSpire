@@ -1,0 +1,19 @@
+{
+  "$note": "Cases for the attribute Studio's feature-switch save: the switch file written, the lines that may change, and the payloads refused.",
+  "tempPrefix": "attr-switch-",
+  "encoding": "utf8",
+  "featureId": "poise",
+  "payloadKey": "featureSwitches",
+  "decoyKey": "attributes",
+  "decoyValue": [],
+  "unknownFeatureId": "stamina",
+  "titles": {
+    "flip": "saving a feature switch changes only that file's enabled line",
+    "same": "a switch already at the saved value writes nothing",
+    "unknown": "a feature id outside the allow-list is refused and nothing is written",
+    "notBoolean": "a switch that is not true or false is refused and nothing is written",
+    "read": "the config read reports each allowed switch"
+  },
+  "notBooleanValue": "yes",
+  "lineBreak": "\n"
+}

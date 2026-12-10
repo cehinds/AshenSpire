@@ -11,6 +11,14 @@ function sameValue(first, second)
     return JSON.stringify(first) === JSON.stringify(second);
 }
 
+function formulasOf(data)
+{
+    return {
+        [FIELDS.derivedStatRules]: data?.[FIELDS.derivedStatRules],
+        [FIELDS.featureSwitches]: data?.[FIELDS.featureSwitches],
+    };
+}
+
 function triggersOf(data, attributeId)
 {
     const attribute = data?.[FIELDS.attributes]?.find(entry => entry.id === attributeId);
@@ -31,7 +39,7 @@ export function IsSectionDirty({
     }
     if (section === SECTIONS.formulas)
     {
-        return !sameValue(saved[FIELDS.derivedStatRules], draft[FIELDS.derivedStatRules]);
+        return !sameValue(formulasOf(saved), formulasOf(draft));
     }
     if (section === SECTIONS.triggers)
     {
@@ -64,7 +72,7 @@ export function SectionSaveData({
     {
         return {
             ...saved,
-            [FIELDS.derivedStatRules]: draft[FIELDS.derivedStatRules],
+            ...formulasOf(draft),
         };
     }
     if (section === SECTIONS.triggers)
@@ -92,7 +100,7 @@ export function SectionResetData({
     {
         return {
             ...draft,
-            [FIELDS.derivedStatRules]: saved[FIELDS.derivedStatRules],
+            ...formulasOf(saved),
         };
     }
     if (section === SECTIONS.triggers)

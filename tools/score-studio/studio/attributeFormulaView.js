@@ -38,6 +38,20 @@ import {
     WithGroupMoved,
     WithStatMoved,
 } from './attributeFormulaOrder.js';
+import {
+    GroupsWithRuleIds,
+    StatLabels,
+    StatShortLabels,
+} from './attributeStatPresentation.js';
+import {
+    IsCustomStat,
+    IsStatOn,
+    IsSwitchable,
+    SwitchModeOf,
+} from './attributeStatSwitches.js';
+import {
+    derivedStatCatalog as CATALOG,
+} from '../../../src/content/generated/derivedStatCatalog.js';
 import { OpenDeployPopover } from './deployPopover.js';
 import kitConfig from './workspace/config/kit.json' with { type: 'json' };
 import { MakeReorderable } from './workspace/kit/reorder.js';
@@ -81,7 +95,6 @@ const RESIZER = resizerConfig;
 const BOUNDS = ATTRIBUTE_DEFAULTS.inputBounds;
 const KEYS = ATTRIBUTE_DEFAULTS.derivedFieldKeys;
 const ORDER = VIEW.order;
-const GOVERNS = ATTRIBUTE_DEFAULTS.governs;
 
 const openState = new Map();
 let pendingFocus = null;
@@ -139,6 +152,7 @@ function groupSummaryHtml(label, count)
 /** The configured groups as collapsible sections; bodyHtml(ids) draws one group's rows. */
 export function GroupedHtml({
     scope,
+    table,
     ruleIds,
     bodyHtml,
 })
@@ -146,7 +160,10 @@ export function GroupedHtml({
     const groups = OrderGroupEntries(
         GroupRuleIds({
             ruleIds,
-            groups: VIEW.groups,
+            groups: GroupsWithRuleIds({
+                table,
+                groups: VIEW.groups,
+            }),
             otherGroup: VIEW.otherGroup,
         }),
         currentOrder(),
@@ -197,7 +214,7 @@ function rememberToggle(event)
 }
 
 /** Remembers each section's open state for the session; call after the sections are drawn. */
-export function BindGroupToggles(host)
+export function BindGroupToggles(host, { onAddStat = null } = {})
 {
     host.querySelectorAll(SELECTORS.group).forEach(section =>
     {
@@ -205,7 +222,10 @@ export function BindGroupToggles(host)
     });
     host.querySelectorAll(SELECTORS.groupMenu).forEach(button =>
     {
-        button.addEventListener(DomEvent.Click, event => openGroupMenu(event, button, host));
+        button.addEventListener(
+            DomEvent.Click,
+            event => openGroupMenu(event, button, host, onAddStat),
+        );
     });
 }
 
@@ -219,7 +239,7 @@ function setGroupsOpen(host, isOpen, keep = null)
     });
 }
 
-function openGroupMenu(event, button, host)
+function openGroupMenu(event, button, host, onAddStat)
 {
     event.preventDefault();
     event.stopPropagation();
@@ -227,6 +247,9 @@ function openGroupMenu(event, button, host)
     OpenDeployPopover(button, () => BuildGroupMenu({
         onCollapseOthers: () => setGroupsOpen(host, false, section),
         onExpandAll: () => setGroupsOpen(host, true),
+        onAddStat: onAddStat
+            ? () => onAddStat(section.dataset[DATA.group])
+            : null,
     }), { alignRight: true });
 }
 
@@ -346,12 +369,31 @@ function addTermHtml(statId)
     });
 }
 
+function removeStatHtml(statId)
+{
+    if (!IsCustomStat(statId, CATALOG))
+    {
+        return [];
+    }
+    return ButtonHtml({
+        className: CLS.trash,
+        variant: VIEW.buttonVariant,
+        label: viewText(TEXT_NAMES.trashGlyph),
+        title: viewText(TEXT_NAMES.trashTip),
+        data: {
+            [DATA.stat]: statId,
+            [DATA.action]: ACTIONS.removeStat,
+        },
+    });
+}
+
 function actionsHtml(statId, row)
 {
     return SpanHtml({
         className: CLS.tail,
         content: [
             rangeNoteHtml(row),
+            removeStatHtml(statId),
             ButtonHtml({
                 className: CLS.copy,
                 variant: VIEW.buttonVariant,
@@ -367,12 +409,14 @@ function actionsHtml(statId, row)
     });
 }
 
-// The formula is always an editable box; it wraps, grows with its text, and its corner drags it.
+// The formula is always an editable box: one clipped line at rest, the whole text on hover, and
+// wrapped while it is being edited.
 function pillHtml(statId, row, context)
 {
+    const formula = FormatStatFormula(row, context.vocab);
     return SpanHtml({
         className: CLS.pill,
-        title: viewText(TEXT_NAMES.formulaTip),
+        title: [formula, viewText(TEXT_NAMES.formulaTip)].join(VIEW.tipJoin),
         data: {
             [DATA.stat]: statId,
             [DATA.action]: ACTIONS.edit,
@@ -381,19 +425,86 @@ function pillHtml(statId, row, context)
             TextareaHtml({
                 className: CLS.formulaInput,
                 rows: VIEW.formulaRows,
-                value: FormatStatFormula(row, context.vocab),
+                value: formula,
             }),
             SpanHtml({ className: CLS.error }),
         ],
     });
 }
 
+function isCoreNoted(statId, context)
+{
+    return VIEW.coreNoteGroups.includes(context.table?.presentation?.[statId]?.group);
+}
+
 function statCellHtml(statId, context)
 {
+    const note = isCoreNoted(statId, context)
+        ? SpanHtml({
+            className: CLS.coreNote,
+            title: viewText(TEXT_NAMES.coreNoteTip),
+            content: EscapeHtml(viewText(TEXT_NAMES.coreNoteGlyph)),
+        })
+        : '';
     return SpanHtml({
         className: CLS.label,
         title: context.labels[statId] || statId,
-        content: EscapeHtml(context.shortLabels[statId] || statId),
+        content: [
+            EscapeHtml(context.shortLabels[statId] || statId),
+            note,
+        ],
+    });
+}
+
+function isRowOn(statId, context)
+{
+    return IsStatOn({
+        statId,
+        table: context.table,
+        featureSwitches: context.featureSwitches,
+        catalog: CATALOG,
+    });
+}
+
+function onControlHtml(statId, context)
+{
+    const mode = SwitchModeOf(statId, CATALOG);
+    if (mode === CATALOG.disableModes.locked)
+    {
+        return SpanHtml({
+            className: CLS.lock,
+            title: viewText(TEXT_NAMES.lockTip),
+            content: EscapeHtml(viewText(TEXT_NAMES.lockGlyph)),
+        });
+    }
+    if (!IsSwitchable(mode))
+    {
+        return SpanHtml({
+            className: CLS.lock,
+            title: viewText(TEXT_NAMES.hiddenTip),
+        });
+    }
+    const isOn = isRowOn(statId, context);
+    const tipName = isOn
+        ? TEXT_NAMES.onTip
+        : TEXT_NAMES.offTip;
+    return InputHtml({
+        type: InputType.checkbox,
+        className: CLS.onBox,
+        checked: isOn,
+        title: viewText(tipName, { label: context.shortLabels[statId] || statId }),
+        data: {
+            [DATA.stat]: statId,
+            [DATA.action]: ACTIONS.toggle,
+        },
+    });
+}
+
+function onCellHtml(statId, context)
+{
+    return SpanHtml({
+        className: CLS.on,
+        content: onControlHtml(statId, context),
     });
 }
 
@@ -443,6 +554,7 @@ function rowHtml(statId, context)
     const row = context.rules[statId] || VIEW.newRow;
     const cells = {
         stat: () => statCellHtml(statId, context),
+        on: () => onCellHtml(statId, context),
         base: () => baseCellHtml(statId, row),
         terms: () => termsCellHtml(statId, row, context),
         round: () => roundSelectHtml(statId, row),
@@ -450,7 +562,9 @@ function rowHtml(statId, context)
         actions: () => actionsHtml(statId, row),
     };
     return DivHtml({
-        className: CLS.row,
+        className: isRowOn(statId, context)
+            ? CLS.row
+            : [CLS.row, CLS.off].join(VIEW.classJoin),
         data: { [DATA.stat]: statId },
         content: VisibleColumns({
             columns: VIEW.columns,
@@ -860,6 +974,20 @@ function bindRowEvents(host, context)
             context.onEdit({ [statId]: nextControlRow(control, context) });
         });
     });
+    host.querySelectorAll(SELECTORS.removeStat).forEach(button =>
+    {
+        button.addEventListener(DomEvent.Click, () =>
+        {
+            context.onRemoveStat(button.dataset[DATA.stat]);
+        });
+    });
+    host.querySelectorAll(SELECTORS.toggle).forEach(box =>
+    {
+        box.addEventListener(DomEvent.Change, () =>
+        {
+            context.onToggle(box.dataset[DATA.stat], box.checked);
+        });
+    });
     host.querySelectorAll(SELECTORS.remove).forEach(button =>
     {
         button.addEventListener(DomEvent.Click, () =>
@@ -937,7 +1065,7 @@ function copiedRows(sourceId, targetIds, context)
     ]));
 }
 
-function bindHeadMenu(host)
+function bindHeadMenu(host, onAddStat)
 {
     const button = host.querySelector(SELECTORS.headMenu);
     button.addEventListener(DomEvent.Click, () => OpenDeployPopover(button, () => BuildHeaderMenu({
@@ -954,6 +1082,7 @@ function bindHeadMenu(host)
         },
         onExpandAll: () => setGroupsOpen(host, true),
         onCollapseAll: () => setGroupsOpen(host, false),
+        onAddStat: () => onAddStat(VIEW.otherGroup.id),
         onReset: () =>
         {
             columnPrefs = EmptyColumnPrefs();
@@ -1056,6 +1185,27 @@ function setColumnWidth(host, column, width)
     applyColumnTemplate(host);
 }
 
+/** The groups a stat can sit in: the configured groups, then the other group. */
+export function FormulaGroupChoices()
+{
+    return [...VIEW.groups, VIEW.otherGroup];
+}
+
+/** Opens the group holding the stat and focuses its formula box, so a new stat is typed at once. */
+export function FocusStatFormula(statId)
+{
+    const row = lastRender?.host.querySelector(
+        SELECTORS.formulaRow.replace(SELECTORS.statToken, statId),
+    );
+    if (!row)
+    {
+        return;
+    }
+    row.closest(SELECTORS.group).open = true;
+    row.querySelector(SELECTORS.formulaField)?.focus();
+    row.scrollIntoView(VIEW.scrollOptions);
+}
+
 function applyPendingFocus(host)
 {
     const wanted = pendingFocus;
@@ -1067,40 +1217,57 @@ function applyPendingFocus(host)
 }
 
 /**
- * Draws the grouped formula rows into host. rules is the rules map; onEdit({ statId: nextRow })
+ * Draws the grouped formula rows into host. table is the derived-stat table (rules and
+ * presentation); rules is its rules map; featureSwitches are the feature switches the On
+ * column reads, and onToggle(statId, isOn) receives a flip of one; onEdit({ statId: nextRow })
  * receives every change, one or several rows at a time. Adding a term from the "+" picks the default weight and focuses it.
  */
 export function RenderFormulaGroups({
     host,
+    table,
     rules,
     attributes,
     ruleIds,
+    shownRuleIds = ruleIds,
     defaultWeight,
+    featureSwitches,
     onEdit,
+    onToggle,
+    onAddStat,
+    onRemoveStat,
 })
 {
     dismissPicker(false);
     lastRender = {
         host,
+        table,
         rules,
         attributes,
         ruleIds,
         defaultWeight,
+        featureSwitches,
         onEdit,
+        onToggle,
+        onAddStat,
+        onRemoveStat,
     };
     const termKeys = FormulaTermKeys({
         attributeIds: attributes.map(attribute => attribute.id),
         perLevelKey: KEYS.perLevel,
     });
     const context = {
+        table,
+        featureSwitches,
+        onToggle,
+        onRemoveStat,
         rules,
         onEdit,
         ruleIds,
         termKeys,
         vocab: formulaVocab(attributes, termKeys),
         attributeById: new Map(attributes.map(attribute => [attribute.id, attribute])),
-        labels: SystemsTextGroup(GOVERNS.statLabelKey),
-        shortLabels: SystemsTextGroup(GOVERNS.shortLabelKey),
+        labels: StatLabels(table),
+        shortLabels: StatShortLabels(table),
         addTerm: (statId, key) =>
         {
             pendingFocus = {
@@ -1125,7 +1292,8 @@ export function RenderFormulaGroups({
         headHtml(),
         GroupedHtml({
             scope: VIEW.scopes.formula,
-            ruleIds,
+            table,
+            ruleIds: shownRuleIds,
             bodyHtml: ids => DivHtml({
                 className: CLS.list,
                 content: ids.map(statId => rowHtml(statId, context)),
@@ -1138,9 +1306,9 @@ export function RenderFormulaGroups({
         apply: (column, width) => setColumnWidth(host, column, width),
         guideHeight: () => host.getBoundingClientRect().height,
     });
-    BindGroupToggles(host);
+    BindGroupToggles(host, { onAddStat });
     bindOrderDrag(host);
-    bindHeadMenu(host);
+    bindHeadMenu(host, onAddStat);
     bindRowEvents(host, context);
     equalizeTermChips(host);
     fitTermsColumn(host);

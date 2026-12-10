@@ -1,0 +1,139 @@
+{
+  "$note": "Score Studio dynamic derived stats: each stat row has an On switch, the Formulas section has a ⋮ menu with Add stat…, and Add stat opens a dialog that builds the id from the label.",
+  "request": "Enable and disable passive stats and formula bindings, add and remove custom stats, Save As, Load, Export and Import, and a ⋮ menu at the right of each section header",
+  "success": "Every listed stat row shows an On switch (HP shows a lock), each section header has a ⋮ menu, and Add stat… opens its dialog",
+  "failure": "No On column, no section menu, or the Add stat dialog does not open or leaves Id empty",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Formulas rows show On switches and section menus",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, button[data-menu]:has-text(\"View\"):visible"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".mi:visible:has-text(\"Attributes\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Stat rows carry On switches",
+          "selector": ".sys-formula-on input[type=checkbox]",
+          "min": 8
+        },
+        {
+          "kind": "count",
+          "label": "Section headers carry a ⋮ menu",
+          "selector": "button[data-head-action=\"menu\"]",
+          "min": 4
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "ResizeObserver loop"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Add stat dialog fills the id from the label",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger:visible, button[data-menu]:has-text(\"View\"):visible"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".mi:visible:has-text(\"Attributes\")"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": "button[data-head-action=\"menu\"]:visible >> nth=1"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ":is(.mi,[role=menuitem]):visible:has-text(\"Add stat\")"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[placeholder=\"Label\"]:visible",
+            "text": "Added Damage"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Add stat dialog is open",
+          "selector": "form input[placeholder=\"Id\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Feeds and Per point fields",
+          "selector": "form:has(input[placeholder=\"Id\"]) input[type=number]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "ResizeObserver loop"
+          ]
+        }
+      ]
+    }
+  ]
+}
