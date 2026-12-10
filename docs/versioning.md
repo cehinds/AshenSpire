@@ -269,7 +269,7 @@ update of those refs whether or not a workflow ran for it. `tools/version-advanc
   Capture the latest historical Test event while Test is frozen for activation, and recheck
   that history just before merging the enabling change so the cutoff cannot drift. A re-delivered `test` push is
   the same event id (or a copy under the lowest id), so it records once and never bumps twice.
-- **Open PRs after a test bump.** Each `test` bump moves `buildordinal.json` on `dev` without a build-stamp run, so `pr-restamp.yml` does not refresh open PRs; `node tools/jev.mjs devmerge` brings a PR current.
+- **Open PRs after a test bump.** Each `test` bump moves `buildordinal.json` on `dev` without a build-stamp run, and open PRs carry only `changelog.d/` fragments, so they do not conflict; `node tools/jev.mjs devmerge` brings an older PR current.
 - **Bot-only events** (every commit in the event's own before..after is a
   github-actions[bot] commit) write no record; they are re-checked on each run from that
   event's own range, so nothing ages out. The range is read with `git log`, else after

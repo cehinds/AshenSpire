@@ -115,17 +115,10 @@ current, and that rerun dispatches nothing. The Pages site's dev channel
 is not republished by the bot; see the comment in `build-stamp.yml`.
 
 A pull request with a fragment shares no line with the stamp, so it does not
-conflict when a neighbour lands. For an older pull request whose receipt is still in
-`CHANGELOG.md`, `pr-restamp.yml` runs `tools/pr-restamp.mjs` after each successful
-stamp on every open pull request into `dev` that now conflicts. It merges `dev` into the pull
-request's branch, takes `dev`'s box and generated module, re-stamps that pull
-request's receipt to the box, and pushes one merge commit when the receipt checks
-pass, then dispatches the pull request's checks by hand (a `GITHUB_TOKEN` push starts
-none). It resolves conflicts only in the three derived files, and it refuses (exit 3)
-a merge that adds to or drops from the set of non-derived files the pull request changes
-against `dev` (the set is compared, not each file's content). It asks a person,
-with one comment on the pull request, for that refusal or a failed check; the owner's
-review gate is unchanged (CONTRIBUTING rule 6).
+conflict when a neighbour lands. The `pr-restamp.yml` bot that used to merge `dev`
+into conflicting pull requests is retired: its `GITHUB_TOKEN` pushes started no
+pull request checks. `tools/pr-restamp.mjs` stays for its tested receipt-merge core,
+and `node tools/jev.mjs devmerge` brings an older pull request current by hand.
 
 **Which checks gate a pull request** (owner, 2026-10-11, the stage rules). Every
 check runs in one of four stages, and this table is the only list of them. Each
@@ -149,7 +142,6 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `receipts.yml` → receipts: selftest; a PR runs `--check --pr auto`, a push to `dev` the range to `origin/test` | — | yes | — | — |
 | `dev-preview.yml` → preview: build, standalone artifact, fast gates | — | yes | yes (the build runs again) | yes (the build runs again) |
 | `build-stamp.yml` → stamp: fold the `changelog.d/` fragments, rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md`, the generated module and the deleted fragments as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
-| `pr-restamp.yml` → re-stamp: after a successful `build-stamp` on `dev`, merge `dev` into each conflicting open PR into `dev` with `tools/pr-restamp.mjs`, push that merge, dispatch its checks; or comment once when a person must merge | — | yes (after a stamp on `dev`; also dispatch) | — | — |
 | `tests.yml` → core: engine suite, each tool's verdict, CHANGELOG order (no browser) | — | yes | — | — |
 | `tests.yml` → discovered tests, eight shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`); runs on push to `review` only (owner, 2026-11-27), no column here | — | — | — | — |
 | `quick-start.yml` → Quick start input budget; ordered Core2 stages retain four 500 ms waits and half-rate sprites. `tools/click-impact-probe.mjs` reports raw latency and gates median contact/first-number overhead at 400/750 ms after declared waits, the active authored clip and receipt-derived hit-stop. Requires a real hostile contact and at least three numeric readouts; optional reactions use the real Back control. | — | yes | yes | only when release differs from test |

@@ -180,14 +180,10 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    `dev-standalone-<commit>` workflow artifact. The owner never resolves a
    conflict.
 
-   A PR with a fragment does not conflict when the stamp moves `dev`. For an older
-   PR whose receipt is still in CHANGELOG.md, after each build stamp on `dev`,
-   `pr-restamp.yml` does this when it conflicts: it merges `dev`, moves the receipt to the newest date group and
-   re-stamps it to the box (`tools/pr-restamp.mjs`, owner, 2026-10-13). It resolves
-   conflicts only in the three derived files, and it pushes only when the set of
-   non-derived files the pull request changes against `dev` is the same set before and
-   after the merge. Anything else, or a failed check,
-   is left to you; the bot posts one comment on the pull request.
+   A PR with a fragment does not conflict when the stamp moves `dev`, so no
+   bot re-stamps it. The `pr-restamp.yml` bot is retired: its `GITHUB_TOKEN`
+   pushes started no checks on the PR. An older PR whose receipt is still in
+   CHANGELOG.md moves it into `changelog.d/<N>.md` when it next merges `dev`.
 4. **Keep it green.** A failing test or gate is yours to root-cause and fix;
    "flake" is not a diagnosis. Never skip or quarantine a test to get green.
    The one way to switch a test off is `tests/registry.json`, with its reason;
@@ -228,11 +224,6 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
      review happens on `review`, owner, 2026-12-06). Send the owner the PR
      link, the preview link and fresh screenshots of anything visible, but do
      not stop and wait. `main` stays owner-only.
-     `pr-restamp.yml` may keep an open PR current after a build stamp when
-     conflicts are limited to the three derived files. It refuses (exit 3)
-     any update that adds to or drops from the set of non-derived files the PR
-     changes against `dev`; later `dev` commits enter the head as `dev`'s
-     content.
    - Once rules 1–4 hold, merge the PR into `dev` yourself. Use a merge
      commit.
    - Wait for `architecture-sync` to settle: every push to `dev` starts a
