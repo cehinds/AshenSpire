@@ -1,0 +1,62 @@
+// Runs one rule through the attribute trigger evaluator, one event per step, with a fixed
+// owner, fixed cards and a scripted random stream (scenarios in attribute-trigger-rules.json).
+import { ScanAttributeTriggers } from '../../src/engine/attributeTriggers.js';
+
+const DEFAULT_TURN = 1;
+
+function buildOwner(fixture, step)
+{
+    const owner = structuredClone(fixture.owner);
+    Object.assign(owner.attributes, step.attributes);
+    if (step.hp !== undefined)
+    {
+        owner.hp = step.hp;
+    }
+    if (step.statuses)
+    {
+        owner.statuses = step.statuses;
+    }
+    return owner;
+}
+
+/** For each step, the ops the rule enqueued and how many rolls it drew. */
+export function RunTriggerScenario(fixture, scenario, ruleOverride = null)
+{
+    const triggerState = new Map();
+    const rule = {
+        do: fixture.defaultDo,
+        ...structuredClone(ruleOverride ?? scenario.rule),
+    };
+    const registries = {
+        attributes: [
+            {
+                id: fixture.attributeId,
+                order: 1,
+                triggeredRules: [rule],
+            },
+        ],
+    };
+    return scenario.steps.map(step =>
+    {
+        const queued = [];
+        const rolls = [...(step.rolls ?? [])];
+        const ctx = {
+            registries,
+            triggerState,
+            turn: step.turn ?? DEFAULT_TURN,
+            enemies: [],
+            enqueue: entry => queued.push(entry),
+            rng: {
+                float: () => rolls.shift(),
+            },
+        };
+        const card = step.card
+            ? fixture.cards[step.card]
+            : null;
+        ScanAttributeTriggers(ctx, step.event, [buildOwner(fixture, step)], card);
+        return {
+            effects: queued.map(entry => entry.effect.op),
+            rollsUsed: (step.rolls ?? []).length - rolls.length,
+        };
+    });
+}

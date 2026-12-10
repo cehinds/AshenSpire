@@ -2,12 +2,20 @@
 // (`WHEN` -> `IF` -> `LIMIT / ODDS` -> `DO`). Headless, deterministic, enqueues standard opcodes.
 import { ActiveAttributes } from '../model/attributeCatalog.js';
 import { ApplyRounding, EvaluateFormula } from '../model/formulaEngine.js';
+import {
+    ActionAmountParts,
+    RuleLimitEntries,
+    RuleOddsChances,
+    RuleWhenNames,
+    SplitCondition,
+} from '../model/triggerRuleForms.js';
 import { attributeTriggersConfig } from '../content/generated/attributeTriggersConfig.js';
 
 const {
     numbers: TRIG_NUMS,
     flags: TRIG_FLAGS,
     emptyString: EMPTY_STR,
+    objectType: OBJECT_TYPE,
     formulas: TRIG_FORMULAS,
     percentScale: PERCENT_SCALE,
     rngStream: TRIGGER_RNG_STREAM,
@@ -23,6 +31,7 @@ const {
     sourceKinds: SOURCE_KINDS,
     specialEvents: SPECIAL_EVENTS,
     triggerKind: TRIGGER_KIND,
+    limits: LIMITS,
 } = attributeTriggersConfig;
 
 const { zero: ZERO, one: ONE, unsetTurn: UNSET_TURN } = TRIG_NUMS;
@@ -42,7 +51,7 @@ export const ATTRIBUTE_TRIGGER_OPS = Object.freeze([
     ...attributeTriggersConfig.ops,
 ]);
 
-function eventMatchesWhen(when, eventType)
+function eventMatchesName(when, eventType)
 {
     if (!when || !eventType)
     {
@@ -54,6 +63,12 @@ function eventMatchesWhen(when, eventType)
     }
     const aliases = EVENT_ALIASES[when];
     return Array.isArray(aliases) && aliases.includes(eventType);
+}
+
+// A `when` is one event name or { any: [names] }; events are instants, so there is no all.
+function eventMatchesWhen(when, eventType)
+{
+    return RuleWhenNames(when).some(name => eventMatchesName(name, eventType));
 }
 
 function normalizeCardType(card, event)
@@ -99,7 +114,7 @@ function cardIsSpell(card, event)
     });
 }
 
-function matchesCondition(
+function matchesLeaf(
     condition,
     ctx,
     owner,
@@ -108,7 +123,7 @@ function matchesCondition(
     card,
 )
 {
-    if (!condition || typeof condition !== 'object')
+    if (!condition || typeof condition !== OBJECT_TYPE)
     {
         return YES;
     }
@@ -180,6 +195,48 @@ function matchesCondition(
     return YES;
 }
 
+// An `if` node is a flat leaf object, or all / any / not around nodes; keys beside a nesting
+// word are a leaf too, and every part must hold.
+function matchesCondition(
+    condition,
+    ctx,
+    owner,
+    attrValue,
+    event,
+    card,
+)
+{
+    if (!condition || typeof condition !== OBJECT_TYPE)
+    {
+        return YES;
+    }
+    const {
+        allParts,
+        anyParts,
+        notPart,
+        leaf,
+    } = SplitCondition(condition);
+    const holds = part => matchesCondition(part, ctx, owner, attrValue, event, card);
+    const checks = [];
+    if (Array.isArray(allParts))
+    {
+        checks.push(allParts.every(holds));
+    }
+    if (Array.isArray(anyParts))
+    {
+        checks.push(anyParts.some(holds));
+    }
+    if (notPart !== undefined)
+    {
+        checks.push(!holds(notPart));
+    }
+    if (Object.keys(leaf).length > ZERO)
+    {
+        checks.push(matchesLeaf(leaf, ctx, owner, attrValue, event, card));
+    }
+    return checks.every(Boolean);
+}
+
 function readTriggerGate(ctx, gateKey)
 {
     if (ctx.triggerState instanceof Map)
@@ -205,9 +262,10 @@ function readTriggerGate(ctx, gateKey)
     return ctx.triggerState[gateKey];
 }
 
-function checkAndConsumeGate(ctx, gateKey, limit)
+// Every entry must have room; the counters move only when all of them do.
+function checkAndConsumeGate(ctx, gateKey, entries)
 {
-    if (!limit || typeof limit !== 'object')
+    if (entries.length === ZERO)
     {
         return YES;
     }
@@ -220,21 +278,8 @@ function checkAndConsumeGate(ctx, gateKey, limit)
         state.turn = currentTurn;
         state.turnFires = ZERO;
     }
-    if (limit.once && state.fires >= ONE)
-    {
-        return NO;
-    }
-    const perCombatReached = Number.isInteger(limit.perCombat)
-        && limit.perCombat > ZERO
-        && state.fires >= limit.perCombat;
-    if (perCombatReached)
-    {
-        return NO;
-    }
-    const perTurnReached = Number.isInteger(limit.perTurn)
-        && limit.perTurn > ZERO
-        && state.turnFires >= limit.perTurn;
-    if (perTurnReached)
+    const hasRoom = entries.every(entry => state[LIMITS.counters[entry.per]] < entry.max);
+    if (!hasRoom)
     {
         return NO;
     }
@@ -243,10 +288,9 @@ function checkAndConsumeGate(ctx, gateKey, limit)
     return YES;
 }
 
-function passesOdds(ctx, odds)
+function rollPasses(ctx, chance)
 {
-    const chance = odds?.chancePct;
-    if (!Number.isFinite(chance) || chance >= PERCENT_SCALE)
+    if (chance >= PERCENT_SCALE)
     {
         return YES;
     }
@@ -260,15 +304,19 @@ function passesOdds(ctx, odds)
     return sample * PERCENT_SCALE < chance;
 }
 
+// Every roll must pass, in order; the first miss stops the rolling.
+function passesOdds(ctx, odds)
+{
+    return RuleOddsChances(odds).every(chance => rollPasses(ctx, chance));
+}
+
 function resolveAmount(action, attrValue)
 {
-    const scaleByAttribute = action.scaleByAttribute !== NO;
-    const scale = Number.isFinite(action.scale)
-        ? action.scale
-        : (scaleByAttribute ? ONE : ZERO);
-    const flat = Number.isFinite(action.flat)
-        ? action.flat
-        : ZERO;
+    const {
+        scaleByAttribute,
+        scale,
+        flat,
+    } = ActionAmountParts(action);
     const formulaSpec = action.formula || TRIG_FORMULAS.defaultAmount;
     const raw = EvaluateFormula(formulaSpec, {
         attrValue,
@@ -418,7 +466,7 @@ export function ScanAttributeTriggers(
                 }
                 const ownerKey = owner.id || SOURCE_KINDS.player;
                 const gateKey = `attr:${ownerKey}:${attrDef.id}:${rule.id || index}`;
-                if (!checkAndConsumeGate(ctx, gateKey, rule.limit))
+                if (!checkAndConsumeGate(ctx, gateKey, RuleLimitEntries(rule)))
                 {
                     return;
                 }
@@ -427,7 +475,7 @@ export function ScanAttributeTriggers(
                     : (rule.do ? [rule.do] : []);
                 for (const action of actionList)
                 {
-                    if (!action || typeof action !== 'object')
+                    if (!action || typeof action !== OBJECT_TYPE)
                     {
                         continue;
                     }

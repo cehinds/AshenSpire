@@ -1,0 +1,759 @@
+{
+  "$note": "Cases for the trigger rule text form (src/model/triggerRuleText.js): rules and the sentence each is written as, other spellings and the rule they read as, text that must be refused with the range of the bad part, and suggestion lists.",
+  "attribute": {
+    "id": "might",
+    "label": "Might",
+    "shortLabel": "MGT"
+  },
+  "formatCases": [
+    {
+      "name": "every clause at once, with two whens and a nested if",
+      "rule": {
+        "when": {
+          "any": [
+            "cardPlayed",
+            "turnStart"
+          ]
+        },
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "minAttribute": 3
+            }
+          ]
+        },
+        "limits": [
+          {
+            "per": "turn",
+            "max": 1
+          }
+        ],
+        "odds": [
+          {
+            "pct": 50
+          }
+        ],
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "scaleByAttribute": true,
+            "scale": 1,
+            "flat": 0
+          },
+          {
+            "op": "draw",
+            "scaleByAttribute": false,
+            "flat": 1
+          }
+        ]
+      },
+      "text": "When {Card Played} or {Turn Start}, if {Spell} and {MGT ≥ 3}, {1 per turn}, {50%}: {Gain Block} {1×MGT} to {Self}; {Draw Cards} {1}."
+    },
+    {
+      "name": "the rule Studio writes by default",
+      "rule": {
+        "id": "r1",
+        "name": "Arcane Ward",
+        "enabled": true,
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        },
+        "limit": {},
+        "odds": {
+          "chancePct": 100
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "scaleByAttribute": true,
+            "scale": 1,
+            "flat": 0
+          }
+        ]
+      },
+      "text": "When {Card Played}, if {Spell}: {Gain Block} {1×MGT} to {Self}."
+    },
+    {
+      "name": "a flat if with several keys reads as an and, and older limits as entries",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell",
+          "cardTag": "fire",
+          "minAttribute": 5
+        },
+        "limit": {
+          "perTurn": 2,
+          "perCombat": 3
+        },
+        "odds": 50,
+        "do": {
+          "op": "gainBlock",
+          "flat": 2
+        }
+      },
+      "text": "When {Card Played}, if {Spell} and {Tag fire} and {MGT ≥ 5}, {3 per fight}, {2 per turn}, {50%}: {Gain Block} {2 + 1×MGT} to {Self}."
+    },
+    {
+      "name": "or inside and takes brackets, and inside or does not",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "any": [
+            {
+              "all": [
+                {
+                  "cardType": "attack"
+                },
+                {
+                  "school": "fire"
+                }
+              ]
+            },
+            {
+              "hasStatus": "burn"
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "text": "When {Card Played}, if {Attack} and {School fire} or {Has Status burn}: {Draw Cards} {1}."
+    },
+    {
+      "name": "not around a group, an or under an and",
+      "rule": {
+        "when": "hpLost",
+        "if": {
+          "all": [
+            {
+              "not": {
+                "any": [
+                  {
+                    "cardTag": "fire"
+                  },
+                  {
+                    "maxHpPct": 50
+                  }
+                ]
+              }
+            },
+            {
+              "any": [
+                {
+                  "maxAttribute": 2
+                },
+                {
+                  "cardType": "power"
+                }
+              ]
+            }
+          ]
+        },
+        "do": [
+          {
+            "op": "heal",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "text": "When {HP Lost}, if not ({Tag fire} or {HP ≤ 50%}) and ({MGT ≤ 2} or {Power}): {Heal} {1} to {Self}."
+    },
+    {
+      "name": "an if that never holds is the Never keyword",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "any": []
+        },
+        "do": [
+          {
+            "op": "draw",
+            "flat": 1,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "text": "When {Card Played}, if {Never}: {Draw Cards} {1}."
+    },
+    {
+      "name": "amounts: flat, flat plus scaled, scaled minus, negative flat",
+      "rule": {
+        "when": "cardPlayed",
+        "do": [
+          {
+            "op": "damage",
+            "target": "enemy",
+            "scaleByAttribute": false,
+            "flat": 4
+          },
+          {
+            "op": "damage",
+            "target": "allEnemies",
+            "scaleByAttribute": true,
+            "scale": 2,
+            "flat": 1
+          },
+          {
+            "op": "heal",
+            "scaleByAttribute": true,
+            "scale": -1,
+            "flat": 3
+          },
+          {
+            "op": "changeAttribute",
+            "attribute": "agility",
+            "scaleByAttribute": false,
+            "flat": -2,
+            "thisTurn": true
+          }
+        ]
+      },
+      "text": "When {Card Played}: {Deal Damage} {4} to {Enemy}; {Deal Damage} {1 + 2×MGT} to {All Enemies}; {Heal} {3 - 1×MGT} to {Self}; {Change Attribute agility} {-2} {This Turn} to {Self}."
+    },
+    {
+      "name": "a named status and a rounding",
+      "rule": {
+        "when": "enemyDied",
+        "do": [
+          {
+            "op": "applyStatus",
+            "status": "burn",
+            "target": "randomEnemy",
+            "scaleByAttribute": true,
+            "scale": 0.5,
+            "flat": 0,
+            "rounding": "ceil"
+          }
+        ]
+      },
+      "text": "When {Enemy Died}: {Apply Status burn} {0.5×MGT} {Round Up} to {Random Enemy}."
+    },
+    {
+      "name": "a rule with only actions starts at the colon",
+      "rule": {
+        "do": [
+          {
+            "op": "draw",
+            "flat": 2,
+            "scaleByAttribute": false
+          }
+        ]
+      },
+      "text": ": {Draw Cards} {2}."
+    },
+    {
+      "name": "a rule with no actions ends after its clauses",
+      "rule": {
+        "when": "combatStart"
+      },
+      "text": "When {Combat Start}."
+    },
+    {
+      "name": "a rule with nothing is the empty string",
+      "rule": {},
+      "text": ""
+    }
+  ],
+  "parseCases": [
+    {
+      "name": "ascii signs, lowercase keywords, the combat word and no final period",
+      "text": "when {card played}, if {mgt >= 3}, {2 per combat}: {gain block} {2x MGT}",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "minAttribute": 3
+        },
+        "limits": [
+          {
+            "per": "fight",
+            "max": 2
+          }
+        ],
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "scaleByAttribute": true,
+            "scale": 2,
+            "flat": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "the attribute by its full name or id, and a bare name is one of it",
+      "text": "When {Card Played}, if {Might ≥ 2}: {Heal} {might}",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "minAttribute": 2
+        },
+        "do": [
+          {
+            "op": "heal",
+            "target": "self",
+            "scaleByAttribute": true,
+            "scale": 1,
+            "flat": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra spaces and line breaks do not matter",
+      "text": "When  {Card   Played}\n ,  if {Spell}\n:  {Draw Cards}  {1}  .",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        },
+        "do": [
+          {
+            "op": "draw",
+            "scaleByAttribute": false,
+            "flat": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a sure chance asks nothing, and a limit and odds may come in either order",
+      "text": "When {Card Played}, {100%}, {25%}, {1 per fight}: {Draw Cards} {1}",
+      "rule": {
+        "when": "cardPlayed",
+        "limits": [
+          {
+            "per": "fight",
+            "max": 1
+          }
+        ],
+        "odds": [
+          {
+            "pct": 25
+          }
+        ],
+        "do": [
+          {
+            "op": "draw",
+            "scaleByAttribute": false,
+            "flat": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a card type by the generic keyword reads as the bare one",
+      "text": "When {Card Played}, if {Card Type spell}",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "cardType": "spell"
+        }
+      }
+    },
+    {
+      "name": "nested not",
+      "text": "When {Card Played}, if not not {Spell}",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "not": {
+            "not": {
+              "cardType": "spell"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a group of one and repeated words flatten",
+      "text": "When {Card Played}, if ({Spell} and {Tag fire}) and ({Power})",
+      "rule": {
+        "when": "cardPlayed",
+        "if": {
+          "all": [
+            {
+              "cardType": "spell"
+            },
+            {
+              "cardTag": "fire"
+            },
+            {
+              "cardType": "power"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "badCases": [
+    {
+      "name": "an event that does not exist",
+      "text": "When {Card Playd}, if {Spell}",
+      "at": 5,
+      "end": 17,
+      "contains": "'Card Playd' is not an event"
+    },
+    {
+      "name": "a sentence that stops after and",
+      "text": "When {Card Played}, if {Spell} and",
+      "at": 34,
+      "end": 34,
+      "contains": "stops too soon"
+    },
+    {
+      "name": "a brace that never closes",
+      "text": "When {Card Played} {",
+      "at": 19,
+      "end": 20,
+      "contains": "no closing"
+    },
+    {
+      "name": "an amount that is not one",
+      "text": "When {Card Played}: {Gain Block} {2xFOO}",
+      "at": 33,
+      "end": 40,
+      "contains": "not an amount"
+    },
+    {
+      "name": "a stray word",
+      "text": "x",
+      "at": 0,
+      "end": 1,
+      "contains": "Expected a limit"
+    },
+    {
+      "name": "a limit of zero",
+      "text": "When {Card Played}, {0 per turn}",
+      "at": 20,
+      "end": 32,
+      "contains": "whole number of 1 or more"
+    },
+    {
+      "name": "a chance over one hundred",
+      "text": "When {Card Played}, {150%}",
+      "at": 20,
+      "end": 26,
+      "contains": "0 to 100"
+    },
+    {
+      "name": "a limit that is not per turn or fight",
+      "text": "When {Card Played}, {1 per era}",
+      "at": 20,
+      "end": 31,
+      "contains": "not a limit"
+    },
+    {
+      "name": "a second When",
+      "text": "When {Card Played}, When {Enemy Died}",
+      "at": 20,
+      "end": 24,
+      "contains": "already has a When"
+    },
+    {
+      "name": "a second if",
+      "text": "When {Card Played}, if {Spell}, if {Power}",
+      "at": 32,
+      "end": 34,
+      "contains": "already has an if"
+    },
+    {
+      "name": "a condition that does not exist",
+      "text": "When {Card Played}, if {Sparkly}",
+      "at": 23,
+      "end": 32,
+      "contains": "not a condition"
+    },
+    {
+      "name": "a tag with no name",
+      "text": "When {Card Played}, if {Tag}",
+      "at": 23,
+      "end": 28,
+      "contains": "needs a name"
+    },
+    {
+      "name": "another attribute in a comparison",
+      "text": "When {Card Played}, if {AGI ≥ 3}",
+      "at": 23,
+      "end": 32,
+      "contains": "not this attribute"
+    },
+    {
+      "name": "an unclosed group",
+      "text": "When {Card Played}, if ({Spell}",
+      "at": 31,
+      "end": 31,
+      "contains": "stops too soon"
+    },
+    {
+      "name": "an action that does not exist",
+      "text": "When {Card Played}: {Explode} {1}",
+      "at": 20,
+      "end": 29,
+      "contains": "not an action"
+    },
+    {
+      "name": "a status op with no status",
+      "text": "When {Card Played}: {Apply Status} {1}",
+      "at": 20,
+      "end": 34,
+      "contains": "needs a name"
+    },
+    {
+      "name": "a target that does not exist",
+      "text": "When {Card Played}: {Heal} {1} to {Moon}",
+      "at": 34,
+      "end": 40,
+      "contains": "not a target"
+    },
+    {
+      "name": "an option that does not exist",
+      "text": "When {Card Played}: {Heal} {1} {Loudly}",
+      "at": 31,
+      "end": 39,
+      "contains": "not an action option"
+    },
+    {
+      "name": "text after the final period",
+      "text": "When {Card Played}. more",
+      "at": 20,
+      "end": 24,
+      "contains": "Nothing may follow"
+    },
+    {
+      "name": "a character the sentence has no use for",
+      "text": "When {Card Played} #",
+      "at": 19,
+      "end": 20,
+      "contains": "Unexpected '#'"
+    }
+  ],
+  "suggestCases": [
+    {
+      "name": "after a When brace, every event ranked by prefix",
+      "text": "When {C",
+      "caret": 7,
+      "start": 5,
+      "end": 7,
+      "insertsStartWith": [
+        "{Card Played}",
+        "{Combat Start}"
+      ],
+      "insertsInclude": [
+        "{Block Gained}"
+      ]
+    },
+    {
+      "name": "an empty brace after When lists all the events",
+      "text": "When {",
+      "caret": 6,
+      "start": 5,
+      "end": 6,
+      "insertsInclude": [
+        "{Card Played}",
+        "{Enemy Died}"
+      ],
+      "insertsExclude": [
+        "{Spell}",
+        "{Gain Block}"
+      ]
+    },
+    {
+      "name": "after or in the When part it is still events",
+      "text": "When {Card Played} or {",
+      "caret": 23,
+      "start": 22,
+      "end": 23,
+      "insertsInclude": [
+        "{Turn End}"
+      ]
+    },
+    {
+      "name": "after if, conditions and comparisons of this attribute",
+      "text": "When {Card Played}, if {",
+      "caret": 24,
+      "start": 23,
+      "end": 24,
+      "insertsInclude": [
+        "{Spell}",
+        "{Tag ",
+        "{MGT ≥ 1}",
+        "{HP ≤ 50%}",
+        "{Never}"
+      ],
+      "insertsExclude": [
+        "{Card Played}"
+      ]
+    },
+    {
+      "name": "after and, the same conditions",
+      "text": "When {Card Played}, if {Spell} and {",
+      "caret": 36,
+      "start": 35,
+      "end": 36,
+      "insertsInclude": [
+        "{Power}"
+      ]
+    },
+    {
+      "name": "after a comma that is not the if, limits and odds",
+      "text": "When {Card Played}, {",
+      "caret": 21,
+      "start": 20,
+      "end": 21,
+      "insertsInclude": [
+        "{1 per turn}",
+        "{50%}"
+      ],
+      "insertsExclude": [
+        "{Spell}"
+      ]
+    },
+    {
+      "name": "after the colon, actions; a named op leaves its brace open",
+      "text": "When {Card Played}: {",
+      "caret": 21,
+      "start": 20,
+      "end": 21,
+      "insertsInclude": [
+        "{Gain Block}",
+        "{Apply Status "
+      ],
+      "insertsExclude": [
+        "{Self}"
+      ]
+    },
+    {
+      "name": "after an action word, amounts using this attribute",
+      "text": "When {Card Played}: {Gain Block} {",
+      "caret": 34,
+      "start": 33,
+      "end": 34,
+      "insertsInclude": [
+        "{1×MGT}",
+        "{MGT}",
+        "{1}"
+      ]
+    },
+    {
+      "name": "after to, targets",
+      "text": "When {Card Played}: {Gain Block} {1} to {",
+      "caret": 41,
+      "start": 40,
+      "end": 41,
+      "insertsInclude": [
+        "{Self}",
+        "{All Enemies}"
+      ]
+    },
+    {
+      "name": "after an amount, the options",
+      "text": "When {Card Played}: {Gain Block} {1} {",
+      "caret": 38,
+      "start": 37,
+      "end": 38,
+      "insertsInclude": [
+        "{Round Up}",
+        "{This Turn}"
+      ]
+    },
+    {
+      "name": "after a semicolon, actions again",
+      "text": "When {Card Played}: {Heal} {1}; {",
+      "caret": 33,
+      "start": 32,
+      "end": 33,
+      "insertsInclude": [
+        "{Draw Cards}"
+      ]
+    },
+    {
+      "name": "inside a finished brace the whole token is replaced",
+      "text": "When {Card Played}",
+      "caret": 10,
+      "start": 5,
+      "end": 18,
+      "insertsStartWith": [
+        "{Card Played}"
+      ]
+    },
+    {
+      "name": "outside a brace nothing opens by itself",
+      "text": "When ",
+      "caret": 5,
+      "start": 5,
+      "end": 5,
+      "insertsInclude": [],
+      "expectEmpty": true
+    },
+    {
+      "name": "outside a brace Ctrl+Space lists what fits",
+      "text": "When ",
+      "caret": 5,
+      "start": 5,
+      "end": 5,
+      "force": true,
+      "insertsInclude": [
+        "{Card Played}"
+      ]
+    }
+  ],
+  "labels": {
+    "writes": "writes ",
+    "reads": "reads ",
+    "refuses": "refuses ",
+    "suggests": "suggests ",
+    "leavesRule": "writing a rule leaves the rule as it was",
+    "foldsOlder": "the canonical form folds the older spellings into the newer",
+    "roundTrip": "writing a rule and reading it back gives its canonical form",
+    "fixedPoint": "the sentence is a fixed point: writing what was read gives the same text",
+    "sameBehaviour": "every rule the evaluator scenarios use writes and reads back to the same behaviour",
+    "shipped": "every rule the shipped attributes carry writes and reads back",
+    "coverage": "every event, alias and op the evaluator knows has a keyword",
+    "itemShape": "each suggestion carries what the caret list shows",
+    "joinColon": ": ",
+    "joinDot": ".",
+    "readAs": "read as ",
+    "noKeywordForEvent": "no keyword for event ",
+    "noKeywordForOp": "no keyword for op ",
+    "notAnOp": " is not an op the evaluator runs",
+    "missingFrom": " missing from ",
+    "shouldNotBeOffered": " should not be offered",
+    "space": " "
+  },
+  "foldsOlderCase": {
+    "ruleIndex": 1,
+    "expected": {
+      "when": "cardPlayed",
+      "if": {
+        "cardType": "spell"
+      },
+      "do": [
+        {
+          "op": "block",
+          "target": "self",
+          "scaleByAttribute": true,
+          "scale": 1,
+          "flat": 0
+        }
+      ]
+    }
+  },
+  "itemProbe": {
+    "text": "When {",
+    "caret": 6
+  }
+}
