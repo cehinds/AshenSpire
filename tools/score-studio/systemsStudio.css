@@ -318,55 +318,108 @@ body.studio-body .rb-list {
     gap: 8px;
 }
 
+/* A rule card: one control height, one font size and one tag width on every row, so the
+   WHEN, IF, LIMIT and DO rows line up as a single table */
 body.studio-body .rb-card {
-    border: 1px solid var(--line, #2a3140);
-    border-radius: 6px;
-    padding: 10px;
-    background: var(--bg, #101319);
+    --rb-control-height: 22px;
+    --rb-font-size: 1.1rem;
+    --rb-tag-width: 7.2em;
+    --rb-gap: 6px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 6px;
+    background: var(--bg, #101319);
+    font-size: var(--rb-font-size);
 }
 
-body.studio-body .rb-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
+body.studio-body .rb-card-head,
 body.studio-body .rb-clause-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding: 6px 8px;
-    border-radius: 6px;
+    gap: 4px var(--rb-gap);
+    min-height: var(--rb-control-height);
+}
+
+body.studio-body .rb-clause-row {
+    padding: 4px var(--rb-gap);
+    border-radius: 4px;
     background: rgba(0, 0, 0, 0.22);
 }
 
+body.studio-body .rb-card-head > .rb-inline-input {
+    flex: 1 1 auto;
+}
+
+body.studio-body .rb-card :is(.rb-inline-input, select, .s-btn, .pane-deck-combo, .studio-muted,
+    .studio-check) {
+    box-sizing: border-box;
+    height: var(--rb-control-height);
+    min-height: var(--rb-control-height);
+    font-size: var(--rb-font-size);
+    line-height: calc(var(--rb-control-height) - 2px);
+}
+
+body.studio-body .rb-card :is(.rb-inline-input, select) {
+    padding: 0 6px;
+    border: 1px solid var(--line, #2a3140);
+    border-radius: 4px;
+    background: var(--bg, #101319);
+    color: inherit;
+}
+
+body.studio-body .rb-clause-row > .rb-inline-input {
+    flex: none;
+}
+
+body.studio-body .rb-card .s-btn {
+    padding: 0 8px;
+}
+
+body.studio-body .rb-card .pane-deck-picker {
+    flex: 1 1 160px;
+    min-width: 140px;
+}
+
+body.studio-body .rb-card :is(.pane-deck-search, .pane-deck-caret) {
+    height: calc(var(--rb-control-height) - 2px);
+    font-size: var(--rb-font-size);
+}
+
+body.studio-body .rb-card .pane-deck-search {
+    padding: 0 6px;
+}
+
+body.studio-body .rb-card .studio-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 body.studio-body .rb-pill {
-    font-size: 0.7rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--rb-tag-width);
+    height: var(--rb-control-height);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 0.85em;
     font-weight: 700;
     letter-spacing: 0.04em;
-    padding: 2px 7px;
-    border-radius: 4px;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 body.studio-body .rb-pill.is-when { background: #2c4a6e; color: #c7e2ff; }
 body.studio-body .rb-pill.is-if { background: #5a4521; color: #f6d99c; }
 body.studio-body .rb-pill.is-limit { background: #4a2e5c; color: #e2c5f7; }
 body.studio-body .rb-pill.is-do { background: #275338; color: #b5f0c8; }
-
-body.studio-body .rb-inline-input {
-    padding: 3px 6px;
-    border-radius: 4px;
-    border: 1px solid var(--line, #2a3140);
-    background: var(--bg, #101319);
-    color: inherit;
-    font-size: 0.78rem;
-}
 
 /* Live calculator / simulator readout: one dense row per stat, label | formula | value */
 body.studio-body .sys-stat-cards {
