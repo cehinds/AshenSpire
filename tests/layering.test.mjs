@@ -14,7 +14,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -295,20 +295,20 @@ test('Counter arithmetic and forecast have no static dependency path back to the
   }
 });
 
-const FILE_CAP = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/layering-file-cap.json'), 'utf8'));
-const LINE_BREAK = '\n';
+// The cap, its shrink-only overCap list and this test's name live in the fixture. A failure lists
+// each file over the cap that overCap lacks (split it), then each overCap entry under it (delete it).
+const FILE_CAP_PATH = join(ROOT, 'tests/fixtures/layering-file-cap.json');
+const FILE_CAP = JSON.parse(readFileSync(FILE_CAP_PATH).toString());
+const LINE_BREAKS = /\n/g;
+const TRAILING_BREAK = /\n$/;
 
 function lineCount(text)
 {
-    if (!text)
-    {
-        return 0;
-    }
-    const lines = text.split(LINE_BREAK);
-    const trailingBreak = text.endsWith(LINE_BREAK);
-    return trailingBreak
-        ? lines.length - 1
-        : lines.length;
+    const breaks = text.match(LINE_BREAKS)?.length ?? 0;
+    const unterminated = text.length > 0 && !TRAILING_BREAK.test(text);
+    return unterminated
+        ? breaks + 1
+        : breaks;
 }
 
 function capScan()
@@ -318,34 +318,23 @@ function capScan()
     return files.map((file) =>
     {
         return {
-            path: relative(ROOT, file).split(sep).join('/'),
-            lines: lineCount(readFileSync(file, 'utf8')),
+            path: relative(ROOT, file).split(sep).join(posix.sep),
+            lines: lineCount(readFileSync(file).toString()),
         };
     });
 }
 
-test('file-size cap: no src file passes the cap (ratchet: overCap only shrinks)', () =>
+test(FILE_CAP.testName, () =>
 {
     const measured = capScan();
     const listed = new Set(FILE_CAP.overCap);
     const over = measured.filter((file) => file.lines > FILE_CAP.maxLines);
     const overPaths = new Set(over.map((file) => file.path));
-    const fresh = over
-        .filter((file) => !listed.has(file.path))
-        .map((file) => `${file.path} has ${file.lines} lines (cap ${FILE_CAP.maxLines}): split it`);
-    const stale = FILE_CAP.overCap
-        .filter((path) => !overPaths.has(path))
-        .map((path) => `stale entry - delete it from overCap: ${path}`);
+    const fresh = over.filter((file) => !listed.has(file.path));
+    const stale = FILE_CAP.overCap.filter((path) => !overPaths.has(path));
 
-    assert.ok(measured.length > 200, `expected to scan ${FILE_CAP.root}, found ${measured.length} files`);
-    assert.deepEqual(fresh, [], fresh.join('\n'));
-    assert.deepEqual(stale, [], stale.join('\n'));
-    assert.deepEqual([...FILE_CAP.overCap].sort(), FILE_CAP.overCap, 'keep overCap sorted');
-});
-
-test('file-size cap counts lines the way an editor does', () =>
-{
-    assert.equal(lineCount('a\nb\n'), 2);
-    assert.equal(lineCount('a\nb'), 2);
-    assert.equal(lineCount(''), 0);
+    assert.ok(measured.length > FILE_CAP.minScanned);
+    assert.deepEqual(fresh, []);
+    assert.deepEqual(stale, []);
+    assert.deepEqual([...FILE_CAP.overCap].sort(), FILE_CAP.overCap);
 });

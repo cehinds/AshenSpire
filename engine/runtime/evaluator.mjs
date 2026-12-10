@@ -4,6 +4,7 @@ import { evaluate, evaluateRaw } from '../../src/model/formulas.js';
 import { StateRuntime } from './stateRuntime.js';
 import stateConfig from './stateConfig.json' with { type: 'json' };
 import { CoreOpRunner } from './coreOpRunner.js';
+import opConfig from './opCatalog.json' with { type: 'json' };
 export const MAX_DEPTH = 32;
 const PILES = ['draw', 'hand', 'discard', 'exhaust'];
 const COMPARATORS = ['<', '<=', '==', '!=', '>=', '>'];
@@ -53,6 +54,7 @@ function schemaDefaults(schema) {
 }
 
 const isPlain = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isFormulaNode = v => isPlain(v) && typeof v.f === 'string';
 
 // Deep merge: members of `over` win; plain objects merge key by key, anything else replaces.
 function mergeDeep(base, over) {
@@ -81,7 +83,7 @@ export function createRuntime(options = {}) {
   if (!(mechanics instanceof Map)) throw new Error('createRuntime needs mechanics as a Map of slug to mechanic');
   if (!ops?.ops) throw new Error('createRuntime needs the compiled op catalog');
   for (const [name, def] of Object.entries(ops.ops)) {
-    if (def.reference === 'portable' && !OPS[name]) throw new Error(`ops.json marks '${name}' portable but the interpreter has no implementation`);
+    if (def.reference === opConfig.reference.portable && !OPS[name]) throw new Error(`ops.json marks '${name}' portable but the interpreter has no implementation`);
   }
 
   // ----- name resolution -----
@@ -175,7 +177,7 @@ export function createRuntime(options = {}) {
     if (typeof node === 'string') return node.startsWith('$') ? lookup(rt, scope, node) : node;
     if (Array.isArray(node)) return node.map(n => value(rt, scope, n));
     if (typeof node === 'object') {
-      if (typeof node.f === 'string') return (node.numeric === 'scalar' ? evaluateRaw : evaluate)(substitute(rt, scope, node), formulaContext(rt, scope));
+      if (isFormulaNode(node)) return (node.numeric === 'scalar' ? evaluateRaw : evaluate)(substitute(rt, scope, node), formulaContext(rt, scope));
       if (isCondition(node)) return condition(rt, scope, node);
       const out = {};
       for (const [k, v] of Object.entries(node)) out[k] = value(rt, scope, v);
@@ -306,7 +308,8 @@ export function createRuntime(options = {}) {
         step,
       );
     }
-    if (def.reference !== 'portable') throw new Error(`legacy op ${step.op} is not portable`);
+    const bySteps = stateShape !== null && Object.hasOwn(def, opConfig.steps.key);
+    if (def.reference !== opConfig.reference.portable && !bySteps) throw new Error(`legacy op ${step.op} is not portable`);
     for (const key of Object.keys(step)) if (key !== 'op' && !Object.hasOwn(def.params || {}, key)) throw new Error(`op ${step.op} unknown parameter '${key}'`);
     for (const [name, param] of Object.entries(def.params || {})) {
       if (param.required && step[name] === undefined) throw new Error(`op ${step.op} needs '${name}'`);
@@ -321,16 +324,60 @@ export function createRuntime(options = {}) {
         if (!good) throw new Error(`op ${step.op} parameter '${name}' must be ${param.type}`);
       }
     }
+    if (bySteps)
+    {
+      return runOpSteps(
+        rt,
+        scope,
+        step,
+        def,
+      );
+    }
     const api = {
       value: (node, vars) => (vars ? value(rt, { ...scope, vars: { ...scope.vars, ...vars } }, node) : value(rt, scope, node)),
       number: (node, fallback, vars, what = step.op) => (node === undefined ? fallback
         : numberValue(rt, vars ? { ...scope, vars: { ...scope.vars, ...vars } } : scope, node, `${step.op} ${what}`)),
-      targets: () => entityKeys(rt, scope, step.target !== undefined ? step.target
-        : (Object.hasOwn(scope.vars, 'target') ? '$target' : 'self')),
+      targets: () => opTargets(rt, scope, step),
       emit: (name, payload) => dispatchEvent(rt, name, payload),
       random: () => (stateShape ? stateShape.Random(rt) : nextRandom(rt.state)),
     };
     OPS[step.op](stateShape ? stateShape.OpState(rt) : rt.state, step, api);
+  }
+
+  // An op's targets: its target param, else the variable target when defined, else self.
+  function opTargets(rt, scope, step) {
+    return entityKeys(rt, scope, step.target !== undefined ? step.target
+      : (Object.hasOwn(scope.vars, 'target') ? '$target' : 'self'));
+  }
+
+  // A module op written in core-op steps (SPEC 8.2). Formulas bind unevaluated, so each
+  // target re-evaluates them as the engine code does; other params bind resolved.
+  function runOpSteps(rt, scope, step, def)
+  {
+    const given = {
+      ...def[opConfig.steps.defaultsKey],
+      ...Object.fromEntries(Object.entries(step).filter(([key]) =>
+      {
+        return Object.hasOwn(def.params, key);
+      })),
+    };
+    const vars = { ...scope.vars };
+    for (const [name, node] of Object.entries(given))
+    {
+      vars[name] = isFormulaNode(node)
+        ? node
+        : value(rt, scope, node);
+    }
+    vars[opConfig.steps.targetsVar] = opTargets(rt, scope, step);
+
+    return runSteps(
+      rt,
+      {
+        ...scope,
+        vars,
+      },
+      def[opConfig.steps.key],
+    );
   }
 
   function invokeCommand(rt, full, params) {

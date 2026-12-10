@@ -1,6 +1,8 @@
 {
     "$note": "File-size cap for tests/layering.test.mjs (MG-F13.2 AC2). No .js or .mjs file under root may pass maxLines, except those in overCap, which predate the cap. overCap only shrinks: delete a file once it is split under the cap.",
+    "testName": "file-size cap: no src file passes maxLines (ratchet: overCap only shrinks)",
     "root": "src",
+    "minScanned": 200,
     "maxLines": 1500,
     "skipSuffix": ".generated.js",
     "overCap": [

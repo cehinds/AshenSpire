@@ -5,14 +5,70 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { compileBindings, evaluateModifiers, queryBinding } from './bindings.mjs';
 import { createRuntime as createPureRuntime, createState } from './evaluator.mjs';
+import { BuildOpCatalog, OpFiles } from './opCatalog.js';
 export { createState, MAX_DEPTH, PORTABLE_OPS } from './evaluator.mjs';
 export function createRuntime(options = {}) { return createPureRuntime({ ...options, ops: options.ops ?? loadOps() }); }
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
-export function loadOps() {
-  return readJson(join(here, 'ops.json'));
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+// Each module folder's ops file, keyed by module id; folders whose module.json names none are left out.
+function readModuleOps(moduleFolders, root)
+{
+    const entries = moduleFolders.flatMap((folder) =>
+    {
+        const dir = join(
+            root,
+            folder.path,
+        );
+        const manifest = readJson(join(
+            dir,
+            OpFiles.manifest,
+        ));
+        const file = manifest[OpFiles.key];
+        if (file === undefined)
+        {
+            return [];
+        }
+
+        return [[folder.id, readJson(join(dir, file))]];
+    });
+
+    return Object.fromEntries(entries);
+}
+
+/**
+ * Loads the op catalog: ops.json, or with switches the catalog the runtime.ops switches pick.
+ * @param {object} [options] switches (game switch values), modules (the profile's modules),
+ *     moduleFolders ({ id, path } relative to root) and root (defaults to the repository).
+ * @returns {object} The catalog in the ops.json shape.
+ */
+export function loadOps(options = {})
+{
+    const legacy = readJson(join(
+        here,
+        OpFiles.legacy,
+    ));
+    if (options.switches === undefined)
+    {
+        return legacy;
+    }
+
+    return BuildOpCatalog({
+        legacy,
+        owners: readJson(join(
+            here,
+            OpFiles.owners,
+        )).owners,
+        moduleOps: readModuleOps(
+            options.moduleFolders ?? [],
+            options.root ?? repoRoot,
+        ),
+        switches: options.switches,
+        modules: options.modules,
+    });
 }
 
 // ---------------------------------------------------------------------------
