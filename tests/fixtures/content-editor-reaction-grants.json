@@ -1,0 +1,47 @@
+{
+  "$note": "Cases for tests/content-editor-reaction-grants.test.mjs: the reactionGrants Studio field drawn with the inspector's dense rows. Ids here are neutral stand-ins, not game content.",
+  "titles": {
+    "sections": "Relics, Equipment and Player classes each offer the reactionGrants field",
+    "keys": "the field writes the same keys the engine reads",
+    "dense": "a grant is dense rows: its cards, its state and its note, with no selects",
+    "editNote": "editing the note keeps every other part",
+    "removeState": "removing the state row drops only the state condition",
+    "removeCard": "removing a card child keeps the group and the rest of the grant",
+    "addAndRemove": "adding a grant starts with a blank card condition and removing the last one clears the key"
+  },
+  "location": { "search": "" },
+  "dot": ".",
+  "sectionsWithField": ["relics", "equipment", "playerClasses"],
+  "fieldType": "reactionGrants",
+  "fieldPath": "reactionGrants",
+  "classes": {
+    "row": "condition-row",
+    "children": "condition-children",
+    "param": "condition-param",
+    "note": "condition-note",
+    "remove": "x",
+    "addLink": "add-link"
+  },
+  "legacyControls": "select",
+  "inputEvent": "input",
+  "rowCount": 5,
+  "stateIndex": 1,
+  "paramLabels": ["tagA", "typeA", "stanceA"],
+  "editedNote": "edited",
+  "blankGrants": [
+    { "cards": { "p": "cardTagIs", "tag": "" } }
+  ],
+  "grants": [
+    {
+      "cards": {
+        "p": "all",
+        "preds": [
+          { "p": "cardTagIs", "tag": "tagA" },
+          { "p": "cardTypeIs", "type": "typeA" }
+        ]
+      },
+      "if": { "p": "inStance", "stance": "stanceA" },
+      "$note": "note A"
+    }
+  ]
+}

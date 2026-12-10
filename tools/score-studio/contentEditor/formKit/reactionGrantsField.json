@@ -1,0 +1,14 @@
+{
+  "$note": "Words and condition contexts of the reactionGrants field (formKit/reactionGrantsField.js), drawn with the card inspector's rows. The data keys a grant is written under come from the field's own config (fieldSets/reactionGrants.json); the conditions are the shared condition tree (studio/workspace/inspector/conditionRegistry.json).",
+  "cardsContext": "grantCards",
+  "stateContext": "grantState",
+  "text": {
+    "add": "+ ADD",
+    "addTip": "Add a reaction grant",
+    "whileLink": "+ while",
+    "whileTip": "Only grant it while a condition holds",
+    "noteLink": "+ note",
+    "noteTip": "Say why this grant exists",
+    "notePlaceholder": "Why this grant exists"
+  }
+}

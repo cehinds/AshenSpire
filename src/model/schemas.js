@@ -742,6 +742,7 @@ export const SCHEMAS = Object.freeze({
     // (model/itemUpgrades.js), which a global rule row cannot express.
     triggers: opt(triggersNode),
     modifiers: opt(arr(any)),
+    reactionGrants: opt(arr(any)),
     eventTriggers: opt(triggersNode),
     disabled: opt(bool),
     // Item property ids (games/ashenspire/content/itemProperties.json) the relic always

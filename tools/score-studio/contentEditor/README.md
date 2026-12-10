@@ -69,6 +69,21 @@ A source names a list in config. Fields use one as `from` (dropdown options),
     store) and `triangle.outcomes`; `defaultFrom` is the base triangle, so unticking a base pair
     sets it neutral and a merge keeps it off.
   - Classes, data attribute names and renderer words live in `formKit.pairGrid`.
+- `modifiers` (`formKit/modifiersField.js`): Target, Op and Delta, then an optional condition.
+- `reactionGrants` (`formKit/reactionGrantsField.js`): hand cards a carrier lets its holder play as a reaction.
+  - Each row is a card condition, an optional state condition and a note.
+  - `cardsKey`, `conditionKey`, `noteKey`: the keys a grant is written under (`fieldSets/reactionGrants.json`).
+  - Add it to any section with `{ "$include": "fieldSets/reactionGrants.json" }`.
+  - Relics, Equipment and Player classes use it; the engine collects it like `modifiers`
+    (`games/ashenspire/content/entityModifiers.json`, `reactionGrants`).
+- Conditions (modifiers and grants) are drawn by the card inspector's own parts, never one-off controls.
+  - `studio/workspace/inspector/conditionTree.js` draws them: one dense row per condition, an ALL/ANY
+    chip per group with its children indented, × on hover, "+ ADD" at the top. Chips are `choiceChip.js`.
+  - `studio/workspace/inspector/conditionRegistry.json` is its single registry: `predicates` (id, label,
+    `params`), `groups` (all, any) and the `contexts` that say which of them each field offers.
+  - A new predicate is a row in `predicates` plus its id in a context's `kinds`; no code changes.
+  - A new context (a field that offers a different set) is a row in `contexts`.
+  - `formKit/inspectorParts.json` lists the inspector modules the fields load; add a path to reuse another.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
