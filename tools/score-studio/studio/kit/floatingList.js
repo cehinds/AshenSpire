@@ -1,6 +1,10 @@
 // Floats a dropdown list over every panel: section overflow cannot clip it, and it follows its
 // anchor while the page scrolls.
 import config from './floatingList.json' with { type: 'json' };
+import {
+    LowerFromTopLayer,
+    RaiseToTopLayer,
+} from './topLayer.js';
 
 const LISTENER_OPTIONS = {
     capture: true,
@@ -45,6 +49,7 @@ export function FloatList(list, anchor)
     const release = () =>
     {
         resizeWatch.disconnect();
+        LowerFromTopLayer(list);
         window.removeEventListener(config.events.scroll, follow, LISTENER_OPTIONS);
         window.removeEventListener(config.events.resize, follow, LISTENER_OPTIONS);
     };
@@ -57,6 +62,7 @@ export function FloatList(list, anchor)
         }
         place(list, anchor);
     }
+    RaiseToTopLayer(list);
     follow();
     resizeWatch.observe(list);
     window.addEventListener(config.events.scroll, follow, LISTENER_OPTIONS);

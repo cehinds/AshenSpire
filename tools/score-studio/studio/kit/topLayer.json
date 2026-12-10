@@ -1,0 +1,12 @@
+{
+  "$note": "Floating parts (open dropdown lists and their tooltips) show in the browser's top layer, above every docked panel and stacking context; the last one raised draws on top.",
+  "popoverAttribute": "popover",
+  "manualMode": "manual",
+  "openSelector": ":popover-open",
+  "functionType": "function",
+  "resetStyle": {
+    "margin": "0",
+    "inset": "auto",
+    "overflow": "auto"
+  }
+}
