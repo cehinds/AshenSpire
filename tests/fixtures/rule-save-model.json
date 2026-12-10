@@ -1,5 +1,10 @@
 {
   "$note": "Cases for the per-rule save helpers: the saved copy, which rules differ from it, what saving one rule writes, and what an imported text reads as.",
+  "noSavedCopyCase": {
+    "name": "with no saved copy nothing is dirty",
+    "rule": { "id": "a" },
+    "attributeId": "might"
+  },
   "saved": {
     "attributes": [
       { "id": "might", "triggeredRules": [{ "id": "a", "name": "A" }, { "id": "b", "name": "B" }] },

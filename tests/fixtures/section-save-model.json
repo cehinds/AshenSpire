@@ -39,6 +39,7 @@
     }
   ],
   "triggerSaveCase": {
+    "section": "triggers",
     "name": "the triggers save swaps in only that attribute's rules",
     "attributeId": "agility",
     "expectedAttributes": [
@@ -47,6 +48,7 @@
     ]
   },
   "triggerResetCase": {
+    "section": "triggers",
     "name": "the triggers reset puts back only that attribute's rules",
     "attributeId": "agility",
     "expectedAttributes": [
