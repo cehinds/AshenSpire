@@ -7,6 +7,7 @@ import { ashenBlightRestorationPercent } from './ashenBlight.js';
 import * as Actions from './actions.js';
 import * as Causes from './causeTracking.js';
 import { effectiveAshenBlightAttributes } from '../model/ashenBlight.js';
+import { evalPredicate } from './triggers.js';
 
 // The action pipeline's shared helpers: the card-action list, play refusals,
 // and the candidate-state / transaction pair every committed play runs inside.
@@ -72,6 +73,7 @@ export function candidateState(ctx, { detached = false } = {}) {
   if (candidate.player) bindTurnStamina(candidate.player);
   if (candidate.players) for (const seat of candidate.players.values()) bindTurnStamina(seat.entity);
   candidate.emit = (type, payload) => candidate._emitEvent(candidate, type, payload);
+  candidate.evalPredicate = (pred, pctx) => evalPredicate(candidate, pred, pctx);
   // Detached plays must pay the same receipt as the live event bus. Failed
   // plays and previews keep those payments confined to this candidate.
   attachSkillXp(candidate);

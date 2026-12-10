@@ -1,5 +1,6 @@
 import { fixCoreEnabled, fixCoreReactionRules, FixCoreHitRollOff } from './fixCoreMechanics.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
+import { CardIsReaction } from './reactionGrants.js';
 import { stanceRules } from '../content/stanceRules.js';
 import { cardPreparationCategory } from './cardClassification.js';
 import { combatProfileFor, isSpellCard } from './combatCardProfile.js';
@@ -124,16 +125,14 @@ function hasAdept(ctx, entity, tag) {
   const character = gameContent(ctx, 'characters')?.find(row => row.id === entity?.classId);
   return !!character && characterTags(character).includes(tag);
 }
-function adeptMinimum(ctx, carrier, ownTurnMinimum) {
-  const tags = carrier?.cardTags || carrier?.tags || [];
-  return ctx.phase === 'enemy' && tags.some(tag => (typeof tag === 'string' ? tag : tag?.id) === 'trait:reaction')
-    ? 0 : ownTurnMinimum;
+function adeptMinimum(ctx, entity, carrier, ownTurnMinimum) {
+  return ctx.phase === 'enemy' && CardIsReaction(ctx, entity, carrier) ? 0 : ownTurnMinimum;
 }
 function isCounterReaction(ctx, entity, carrier) {
   if (ctx.phase !== 'enemy' || entity?.kind === 'enemy') return false;
   if (!HoldsManeuver(ctx, entity?.combatStance, COUNTER_MANEUVER)) return false;
   const tags = (carrier?.cardTags || carrier?.tags || []).map(tag => typeof tag === 'string' ? tag : tag?.id);
-  return tags.includes('trait:reaction') && (tags.includes('maneuver:counter') || carrier?.combatProfile?.maneuver === 'counter');
+  return CardIsReaction(ctx, entity, carrier) && (tags.includes('maneuver:counter') || carrier?.combatProfile?.maneuver === 'counter');
 }
 // New fights use class-entitled resource lanes; existing active fights retain their accepted pricing.
 export function stanceStaminaCost(base, entity, carrier, ctx = null, mpBase = 0) {
@@ -173,12 +172,11 @@ export function stanceStaminaCost(base, entity, carrier, ctx = null, mpBase = 0)
       const cfg = fixCoreRules(ctx, entity, carrier).stance;
       // Owner 2026-11-23: the Martial Adept SP cut is max(SP - 1, 1) on the player's turn and max(SP - 1, 0) only for a
       // reaction played on the enemy's turn. stance.playerMinimumCost (0) is the Mana lane's floor, not this one.
-      return Math.max(adeptMinimum(ctx, carrier, cfg.minimumCost), base - cfg.discount);
+      return Math.max(adeptMinimum(ctx, entity, carrier, cfg.minimumCost), base - cfg.discount);
     }
     if (!same) return base;
-    const tags = carrier?.cardTags || carrier?.tags || [];
     if (!(base > 0) || variablePrice(ctx, carrier) || ctx.phase !== 'enemy'
-      || !tags.some(tag => (typeof tag === 'string' ? tag : tag?.id) === 'trait:reaction')) return base;
+      || !CardIsReaction(ctx, entity, carrier)) return base;
     return Math.max(0, base - fixCoreReactionRules(fixCoreRules(ctx, entity, carrier)).handCostDiscount);
   }
   if (!same) return base;
@@ -254,7 +252,7 @@ export function stanceManaCost(base, entity, carrier, ctx) {
     const cfg = fixCoreRules(ctx, entity, carrier).stance;
     // Owner rulings 2026-11-22: no card has a minimum, so every player-turn stance cut (Adept, successive Spell) may reach 0 (stance.playerMinimumCost);
     // stance.minimumCost keeps pricing enemy plans and fights saved without the key.
-    return Math.max(adeptMinimum(ctx, carrier, cfg.playerMinimumCost ?? cfg.minimumCost), base - cfg.discount);
+    return Math.max(adeptMinimum(ctx, entity, carrier, cfg.playerMinimumCost ?? cfg.minimumCost), base - cfg.discount);
   }
   if (!(sameStance(entity, carrier, ctx) || spellChain(entity, carrier, ctx))) return base;
   const cfg = fixCoreRules(ctx, entity, carrier).stance;

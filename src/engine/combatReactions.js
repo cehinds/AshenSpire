@@ -16,6 +16,7 @@ import { fightReacts, incomingAgainst, openEnemyWindow, playerRootSeat, runEnemy
 import { reactionPaused } from './reactionState.js';
 import { activateCombatContact, expansionEntity, expansionTargetPresent } from './combatExpansionActions.js';
 import { CounterAnswersAttack } from './counterRule.js';
+import { CardIsReaction } from '../model/reactionGrants.js';
 
 // Reaction rules: 1 = one reaction per root; 2 = card traits plus the reaction stack.
 export const usesReactions = ctx => ctx.reactionRulesVersion >= 1;
@@ -46,10 +47,10 @@ const counterCovered = (ctx, def, row) => row.contacts.some(contact =>
 // Version 2: a `trait:reaction` card is eligible by tag (a Counter still needs coverage,
 // anything else a positive contact). Legacy Counter/Sweep fallback is version 1 only;
 // version 2 requires the projected Reaction trait.
-function eligible(ctx, def, row) {
+function eligible(ctx, entity, def, row) {
   const tags = def.cardTags || def.tags || [];
   if (cardTraitsActive(ctx)) {
-    if (!tags.includes('trait:reaction')) return false;
+    if (!CardIsReaction(ctx, entity, def)) return false;
     return tags.includes('maneuver:counter') ? counterCovered(ctx, def, row) : row.contacts.some(positive);
   }
   if (tags.includes('maneuver:counter')) return counterCovered(ctx, def, row);
@@ -57,9 +58,9 @@ function eligible(ctx, def, row) {
 }
 
 // A hand card that could answer some incoming root by its maneuver (SPEC §4.10).
-const candidateByManeuver = (ctx, def) => {
+const candidateByManeuver = (ctx, entity, def) => {
   const tags = def.cardTags || def.tags || [];
-  if (cardTraitsActive(ctx)) return tags.includes('trait:reaction');
+  if (cardTraitsActive(ctx)) return CardIsReaction(ctx, entity, def);
   return tags.includes('maneuver:counter') || (tags.includes('maneuver:sweep') && def.defensiveReaction === true);
 };
 // The committed reaction stack of this incoming root (version 2 only).
@@ -79,10 +80,13 @@ function attackKind(row) {
   return 'attack';
 }
 
+const seatEntity = (ctx, seatId) => (ctx.players ? ctx.players.get(seatId)?.entity : ctx.player);
+
 function candidateCardIds(ctx, row) {
   const ids = [];
+  const entity = seatEntity(ctx, row.playerId);
   for (const inst of handOf(ctx, row)) {
-    if (candidateByManeuver(ctx, resolveCombatCard(ctx, inst)) && !ids.includes(inst.cardId)) ids.push(inst.cardId);
+    if (candidateByManeuver(ctx, entity, resolveCombatCard(ctx, inst)) && !ids.includes(inst.cardId)) ids.push(inst.cardId);
   }
   return ids;
 }
@@ -142,8 +146,8 @@ function optionsFor(ctx, row, group, hooks, refusal = null, seatId = null, incom
     if (entries.some(entry => entry.side === 'player' && entry.ownerId === seat && entry.play?.cardInstanceId === inst.instanceId)) continue;
     const base = resolveCombatCard(ctx, inst);
     if (counterStacked && (base.cardTags || base.tags || []).includes('maneuver:counter')) continue;
-    const answered = threats.filter(threat => eligible(ctx, base, threat.row));
-    if (!answered.length) { if (candidateByManeuver(ctx, base)) note('notCovered'); continue; }
+    const answered = threats.filter(threat => eligible(ctx, seatEntity(ctx, seat), base, threat.row));
+    if (!answered.length) { if (candidateByManeuver(ctx, seatEntity(ctx, seat), base)) note('notCovered'); continue; }
     const choices = cardChoice(ctx.registries, base, ctx.player.classId)?.options || [null];
     const aimed = cardTargetPlan(base, seat, ctx.enemies, players, { solo: !ctx.players }).mode === 'enemy';
     const aims = aimed ? [...new Set(answered.map(threat => threat.enemyId))] : [answered[0].enemyId];

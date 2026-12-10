@@ -1,0 +1,38 @@
+{
+  "$note": "Cases for tests/reaction-grants.test.mjs: a fixture relic grants reaction eligibility to a hand card.",
+  "relicId": "fixtureAdeptRelic",
+  "reactionTag": "trait:reaction",
+  "stance": "defend",
+  "combatStance": { "maneuver": "defend", "camp": "physical" },
+  "physicalTag": "camp:physical",
+  "missingTag": "fixture:absent",
+  "strikeId": "strike",
+  "grantedType": "attack",
+  "otherType": "skill",
+  "enemyId": "wanderingSoldier",
+  "seed": 701,
+  "enemyPatch": {
+    "firstMove": "slash",
+    "spPool": 1,
+    "moves": {
+      "slash": {
+        "intent": "attack",
+        "damage": 1,
+        "hits": 2,
+        "weight": 1,
+        "tags": ["camp:physical", "maneuver:attack", "range:melee", "targeting:single"]
+      }
+    }
+  },
+  "enemyRatings": { "ar": 0, "dr": 0, "pr": 0, "poise": 0, "ward": 0 },
+  "player": {
+    "classId": "reaver",
+    "maxHp": 100,
+    "hp": 100,
+    "maxMana": 20,
+    "mana": 20,
+    "maxStamina": 20,
+    "stamina": 20,
+    "energyMax": 20
+  }
+}
