@@ -26,6 +26,7 @@
     "param": "condition-param",
     "remove": "x",
     "addLink": "add-link",
+    "addChild": "condition-add",
     "legacyBar": "ce-add",
     "incomplete": "is-incomplete",
     "placeholder": "is-placeholder",

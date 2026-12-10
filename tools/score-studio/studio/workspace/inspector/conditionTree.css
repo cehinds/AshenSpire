@@ -11,3 +11,4 @@
 .condition-row .is-placeholder { color: var(--muted); font-style: italic; }
 .condition-row.is-incomplete { outline: 1px dashed var(--muted); outline-offset: -1px; }
 .condition-row:hover > .add-link { opacity: 1; }
+.condition-row .condition-add { flex: none; border: 0; background: none; color: var(--accent, #9db9ff); cursor: pointer; padding: 0 4px; min-width: 20px; align-self: stretch; }

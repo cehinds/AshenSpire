@@ -75,6 +75,7 @@
     "searchKind": "Search conditions",
     "searchValue": "Search values",
     "wrapTip": "Add another condition: wraps this one in a group",
+    "addChildLabel": "Add a condition",
     "incompleteTip": "Incomplete: pick a value for every chip"
   },
   "classes": {
@@ -84,6 +85,7 @@
     "param": "condition-param",
     "note": "ctl condition-note",
     "group": "is-group",
+    "addButton": "condition-add",
     "incomplete": "is-incomplete",
     "placeholder": "is-placeholder"
   }

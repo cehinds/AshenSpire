@@ -5,7 +5,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { CombatStanceChoices } from '../../dynamicChoices.js';
-import { DomEvent, DomTag } from '../../kit/dom.js';
+import { DomAttr, DomEvent, DomTag } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ChoiceChip } from './choiceChip.js';
 import {
@@ -19,7 +19,6 @@ import {
     SetParam,
 } from './conditionModel.js';
 import registry from './conditionRegistry.json' with { type: 'json' };
-import { AddLink } from './inspectorUi.js';
 import { TagChoices } from './triggerTagChoices.js';
 
 const { classes: inspectorClasses, triggersSection } = inspector;
@@ -50,6 +49,21 @@ function removeButton(onRemove)
         onRemove();
     });
     return remove;
+}
+
+// A real button, so it takes keyboard focus and has the same hit size as the × beside it.
+function addButton(label, title, onClick)
+{
+    const button = El(DomTag.Button, classes.addButton, label);
+    button.type = DomTag.Button;
+    button.title = title;
+    button.setAttribute(DomAttr.ariaLabel, text.addChildLabel);
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onClick();
+    });
+    return button;
 }
 
 function kindChip(node, nodeProps)
@@ -111,7 +125,7 @@ function flagIncomplete(line, node)
 // A root leaf offers "+": it wraps the leaf in the default group with one more child.
 function wrapLink(node, nodeProps)
 {
-    return AddLink(
+    return addButton(
         text.addChild,
         text.wrapTip,
         () => nodeProps.onChange(AddChild(
@@ -147,7 +161,7 @@ function childProps(group, index, nodeProps)
 
 function groupNodes(group, nodeProps)
 {
-    const addChild = AddLink(
+    const addChild = addButton(
         text.addChild,
         text.addChildTip,
         () => nodeProps.onChange(AddChild(group, nodeProps.contextId)),

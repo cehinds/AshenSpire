@@ -86,7 +86,7 @@ test(titles.addChild, async () =>
     await withControl(FIXTURE.allOfTwo, ({ control, changes }) =>
     {
         const conditionRows = byClass(control, classes.children)[0];
-        byClass(conditionRows, classes.addLink)[0].click();
+        byClass(conditionRows, classes.addChild)[0].click();
         const added = lastIf(changes).preds.at(-1);
         assert.deepEqual(added, BlankLeaf(FIXTURE.allOfTwo[0].if.preds.at(-1).p));
         assert.deepEqual(lastIf(changes).preds.slice(0, -1), FIXTURE.allOfTwo[0].if.preds);
@@ -128,7 +128,7 @@ test(titles.wrapLeaf, async () =>
 {
     await withControl(FIXTURE.single, ({ control, changes }) =>
     {
-        byClass(byClass(control, classes.children)[0], classes.addLink)[0].click();
+        byClass(byClass(control, classes.children)[0], classes.addChild)[0].click();
         const only = FIXTURE.single[0].if;
         assert.deepEqual(lastIf(changes), { p: FIXTURE.groupKind, preds: [only, BlankLeaf(only.p)] });
     });
