@@ -74,6 +74,7 @@ import {
     FragmentCorpus,
     FragmentReceipts,
     ListFragments,
+    ParserVerdict,
 } from './changelog-fragments.mjs';
 
 // `--root <dir>` reads CHANGELOG.md and changelog.d/ from <dir> instead, so a
@@ -215,6 +216,14 @@ function checkOwnFragment(pull)
         problems.forEach((problem) => console.log(`  FAIL  ${problem}`));
         console.log('');
         console.log(`receipts: FAIL — pull request #${pull}'s receipt fragment is malformed`);
+        return 1;
+    }
+    const refused = ParserVerdict(ROOT);
+    if (refused !== null)
+    {
+        console.log(`  FAIL  about-changelog refuses the folded receipt: ${refused}`);
+        console.log('');
+        console.log(`receipts: FAIL — pull request #${pull}'s receipt fragment would stop build-stamp`);
         return 1;
     }
     own.forEach(({ fragment }) =>

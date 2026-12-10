@@ -13,13 +13,19 @@
 //
 // Exit 0 green, 1 a malformed fragment, 2 the harness could not run.
 
+import { spawnSync } from 'node:child_process';
 import {
+    copyFileSync,
     existsSync,
+    mkdirSync,
+    mkdtempSync,
     readdirSync,
     readFileSync,
+    rmSync,
     unlinkSync,
     writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import {
     dirname,
     join,
@@ -41,6 +47,12 @@ const EXIT_GREEN = 0;
 const EXIT_FINDING = 1;
 const EXIT_HARNESS = 2;
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CHANGELOG_FILE = 'CHANGELOG.md';
+const BOX_FILE = 'buildordinal.json';
+const PARSER = join(DEFAULT_ROOT, 'tools', 'about-changelog.mjs');
+const PARSER_TAIL_LINES = 4;
+const GENERATED_DIR = join('src', 'content');
+const SCRATCH_PREFIX = 'changelog-fragments-';
 
 function rootFromArgs(argv)
 {
@@ -225,6 +237,56 @@ export function FoldInto(root, stamp, today = UtcToday())
     };
 }
 
+// THE REAL PARSER JUDGES THE FOLD. A fragment can be a bullet with a link and still be a
+// receipt about-changelog refuses (a summary that is not bold), which would stop build-stamp
+// after the merge. The fold is written to a scratch tree and about-changelog --write, the
+// parse build-stamp runs, projects it there. Returns null when the parser accepts it, else the reason.
+export function ParserVerdict(root, stamp = readStamp(root), today = UtcToday())
+{
+    const fragments = ListFragments(root);
+    if (!fragments.length)
+    {
+        return null;
+    }
+    const text = readFileSync(join(root, CHANGELOG_FILE), 'utf8');
+    const folded = FoldFragments(text, fragments, { stamp, today });
+    if (folded.problems.length)
+    {
+        return folded.problems.join('; ');
+    }
+    const scratch = mkdtempSync(join(tmpdir(), SCRATCH_PREFIX));
+    try
+    {
+        writeFileSync(join(scratch, CHANGELOG_FILE), folded.text);
+        mkdirSync(join(scratch, GENERATED_DIR), { recursive: true });
+        copyFileSync(join(root, BOX_FILE), join(scratch, BOX_FILE));
+        return runParser(scratch);
+    }
+    finally
+    {
+        rmSync(scratch, { recursive: true, force: true });
+    }
+}
+
+function runParser(scratch)
+{
+    const result = spawnSync(process.execPath, [
+        PARSER,
+        '--root',
+        scratch,
+        '--write',
+    ], { encoding: 'utf8' });
+    if (result.status === 0)
+    {
+        return null;
+    }
+    const output = `${result.stdout}${result.stderr}`.trim().split('\n');
+    const errorLine = output.find((line) => /^\w*Error:/.test(line));
+    return errorLine
+        ? errorLine.trim()
+        : output.slice(-PARSER_TAIL_LINES).join(' | ');
+}
+
 function readStamp(root)
 {
     const box = JSON.parse(readFileSync(join(root, 'buildordinal.json'), 'utf8'));
@@ -239,6 +301,13 @@ function checkMode(root)
     if (problems.length)
     {
         console.log(`changelog-fragments: FAIL — ${problems.length} malformed fragment line(s)`);
+        return EXIT_FINDING;
+    }
+    const refused = ParserVerdict(root);
+    if (refused !== null)
+    {
+        console.log(`  FAIL  about-changelog refuses the folded receipts: ${refused}`);
+        console.log('changelog-fragments: FAIL — a fragment would stop build-stamp after merge');
         return EXIT_FINDING;
     }
     console.log(`changelog-fragments: OK — ${fragments.length} fragment(s) well formed`);

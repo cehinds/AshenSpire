@@ -95,6 +95,18 @@ test('--root: a malformed fragment fails', () =>
     });
 });
 
+test('--root: a fragment the changelog parser refuses fails before merge', () =>
+{
+    const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
+    const fragment = `- Fixture with no bold summary (${link}). Prose.\n`;
+    withTree({ fragment }, (dir) =>
+    {
+        const result = checkPull(dir);
+        assert.equal(result.status, 1, result.stdout + result.stderr);
+        assert.match(result.stdout, /about-changelog refuses the folded receipt/);
+    });
+});
+
 test('--root: a receipt written into CHANGELOG.md fails as not a fragment', () =>
 {
     const link = `[#${OWN_PULL}](${PULL}${OWN_PULL})`;
