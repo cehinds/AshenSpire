@@ -25357,6 +25357,12 @@
         "the start wait is replaced once the fight shows": true
       }
     },
+    "tests/studio-rule-roundtrip.test.mjs": {
+      "category": "general",
+      "$note": "A rule the Studio reads and writes back fires exactly as before. Cases live in",
+      "on": true,
+      "tests": {}
+    },
     "tests/studio-score-parts-split.test.mjs": {
       "category": "general",
       "$note": "The Score Breakdown lists every contribution once: an all-enemies card's multiplier is its own",

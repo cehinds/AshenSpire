@@ -2,6 +2,7 @@
 // each (WHEN, IF as a tree of AND/OR groups, LIMIT, ODDS, DO), and the rule written back in the
 // new shape. A rule in the old shape reads as one row per clause and is written new on any edit.
 import config from './triggerRuleModel.json' with { type: 'json' };
+import { RuleLimitEntries, RuleOddsChances } from '../../../src/model/triggerRuleForms.js';
 import { attributeTriggersConfig } from '../../../src/content/generated/attributeTriggersConfig.js';
 
 const LIMITS = attributeTriggersConfig.limits;
@@ -98,33 +99,16 @@ function legacyLimits(limit)
         .filter(entry => entry !== null);
 }
 
-/** The LIMIT rows: { per, max }, from the new list or from the old perTurn and perCombat. */
+/** The LIMIT rows: { per, max }, read the way the engine reads them (old limit, then limits). */
 export function ReadLimits(rule)
 {
-    const list = rule[FIELDS.limits];
-    return Array.isArray(list)
-        ? list.filter(isPlain)
-        : legacyLimits(rule[FIELDS.legacyLimit]);
+    return RuleLimitEntries(rule);
 }
 
-/** The ODDS rows as percent numbers, from the new list, an old { chancePct } or a bare number. */
+/** The ODDS rows as percent numbers, in every spelling the engine reads. */
 export function ReadOdds(rule)
 {
-    const odds = rule[FIELDS.odds];
-    if (Array.isArray(odds))
-    {
-        return odds.map(entry => (
-            isNumber(entry)
-                ? entry
-                : entry?.[config.oddsKeys.pct]
-        )).filter(isNumber);
-    }
-    const old = isNumber(odds)
-        ? odds
-        : odds?.[config.oddsKeys.legacyPct];
-    return isNumber(old)
-        ? [old]
-        : [];
+    return RuleOddsChances(rule[FIELDS.odds]);
 }
 
 /** The DO rows: the list as stored, or the one action of an old rule. */
