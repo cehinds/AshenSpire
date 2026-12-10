@@ -2442,3 +2442,45 @@ body.studio-body .rb-template-panel .pane-deck-option-meta {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* Edit as text: one box in place of a row (and the group it opens) */
+body.studio-body .rb-row-text {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+}
+
+body.studio-body .rb-row-text-field {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--rb-control-height);
+    max-height: 8lh;
+    padding: 0 8px;
+    border: 1px solid var(--accent, #6ea8fe);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--fg, #e6ebf5);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.8em;
+    line-height: calc(var(--rb-control-height) - 2px);
+    field-sizing: content;
+    resize: vertical;
+}
+
+body.studio-body .rb-row-text-field.is-invalid {
+    border-color: var(--danger, #e07a7a);
+}
+
+body.studio-body .rb-row-text-error {
+    color: var(--danger, #e07a7a);
+    font-size: 0.9em;
+}
+
+body.studio-body .rb-row-text-error:empty {
+    display: none;
+}
+
+body.studio-body .rb-text-field.is-previewing {
+    border-color: var(--accent, #6ea8fe);
+    font-style: italic;
+}

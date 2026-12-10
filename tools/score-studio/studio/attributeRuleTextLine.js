@@ -156,6 +156,12 @@ function buildLine({
         line.title = gapTip(gaps);
         return line;
     }
+    line.setPreview = text =>
+    {
+        field.value = text ?? original;
+        field.classList.toggle(CLS.previewing, text !== null);
+        paint(null);
+    };
     const button = templates?.build({
         doc,
         rule,

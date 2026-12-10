@@ -37,7 +37,11 @@
     "nested": "rb-nested",
     "bandHead": "rb-band-head",
     "rowGrip": "rb-grip",
-    "ruleGrip": "rb-rule-grip"
+    "ruleGrip": "rb-rule-grip",
+    "rowText": "rb-row-text",
+    "textField": "rb-row-text-field",
+    "textError": "rb-row-text-error",
+    "invalid": "is-invalid"
   },
   "sizes": {
     "numberWidth": "68px",
@@ -106,7 +110,9 @@
     "addDo": "Add an action",
     "newMark": "(new)",
     "dragRow": "Drag to move. Alt+Up and Alt+Down move it; Tab and Shift+Tab indent a condition.",
-    "dragRule": "Drag to reorder this rule"
+    "dragRule": "Drag to reorder this rule",
+    "editAsText": "Edit as text",
+    "editAsTextAria": "This part of the rule as text. Enter applies, Esc puts it back."
   },
   "ruleIdAttribute": "data-rule-id",
   "attributes": {
@@ -114,6 +120,10 @@
     "path": "data-path"
   },
   "pathJoin": ",",
+  "events": {
+    "preview": "rb-preview"
+  },
+  "textRows": 1,
   "bandKeys": {
     "when": "whens",
     "if": "tree",

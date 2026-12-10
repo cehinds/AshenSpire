@@ -2542,6 +2542,12 @@
     },
     "tools/score-studio/studio/triggerRuleNodeEdit.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/attributeRuleNodeEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/ruleNodeText.js": {
+      "max": 0
     }
   }
 }

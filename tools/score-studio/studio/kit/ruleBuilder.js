@@ -157,6 +157,10 @@ function buildRuleCard({
             draft[index] = next;
         }),
     });
+    card.addEventListener(
+        rbConfig.events.preview,
+        event => textLine?.setPreview?.(event.detail.text),
+    );
     WireBandDrag({
         card,
         rule,

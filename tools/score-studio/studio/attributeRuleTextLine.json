@@ -9,6 +9,7 @@
     "bad": "rb-text-bad",
     "error": "rb-text-error",
     "invalid": "is-invalid",
+    "previewing": "is-previewing",
     "readOnly": "is-readonly"
   },
   "liveCheckMs": 300,

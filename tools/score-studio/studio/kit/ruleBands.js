@@ -7,6 +7,8 @@ import vocabConfig from '../triggerVocabSchema.json' with { type: 'json' };
 import { RequiredDefaults } from '../triggerVocabSchema.js';
 import { OpenSaveSplitMenu } from './components/saveSplitButton.js';
 import { MakeDragGrip } from './dragList.js';
+import { StartNodeText } from './ruleNodeText.js';
+import { IfScopePath } from '../triggerRuleNodeEdit.js';
 import {
     MakeElement,
     MakeFieldEditor,
@@ -564,7 +566,7 @@ function leafParts(ctx, leaf, path)
     return [picker, value];
 }
 
-function menuEntries(ctx, path, leaf)
+function menuEntries(ctx, path, leaf, button)
 {
     const index = path[path.length - defaults.one];
     const parent = path.slice(FIRST, -defaults.one).reduce(
@@ -595,7 +597,7 @@ function menuEntries(ctx, path, leaf)
             change: tree => TreeAddSub(tree, path, defaultLeaf(fields, fields[FIRST]?.key)),
         },
     ];
-    return entries
+    const treeEntries = entries
         .filter(entry => entry.applies)
         .map(entry => (
             {
@@ -603,16 +605,96 @@ function menuEntries(ctx, path, leaf)
                 onPick: () => editTree(ctx, entry.change),
             }
         ));
+    return [
+        ...textEntries(ctx, button, {
+            band: rbConfig.bandKeys.if,
+            where: path,
+        }),
+        ...treeEntries,
+    ];
 }
 
-function groupMenuButton(ctx, path, leaf)
+function rowsUnder(list, scope)
+{
+    return [...list.children].filter(row =>
+    {
+        const path = row.getAttribute(rbConfig.attributes.path)?.split(rbConfig.pathJoin);
+        return path && scope.every((step, position) => Number(path[position]) === step);
+    });
+}
+
+function beginTextEdit(ctx, button, target)
+{
+    const { nodeEdit } = ctx.schema;
+    const row = button.closest(rbConfig.selectors.row);
+    const hiddenRows = target.band === rbConfig.bandKeys.if
+        ? rowsUnder(row.parentElement, IfScopePath(target.where))
+        : [row];
+    StartNodeText({
+        doc: ctx.doc,
+        hiddenRows,
+        text: nodeEdit.text(ctx.clauses, target),
+        suggest: nodeEdit.suggest(target.band),
+        evaluate: text =>
+        {
+            const result = nodeEdit.apply(ctx.clauses, target, text);
+            return result.ok
+                ? {
+                    ok: true,
+                    sentence: nodeEdit.sentence(ctx.rule, result.clauses),
+                }
+                : result;
+        },
+        onApply: text =>
+        {
+            const result = nodeEdit.apply(ctx.clauses, target, text);
+            ctx.edit(() => result.clauses);
+        },
+    });
+}
+
+function textEntries(ctx, button, target)
+{
+    const { nodeEdit } = ctx.schema;
+    if (!nodeEdit?.canEdit(ctx.clauses, target))
+    {
+        return [];
+    }
+    return [
+        {
+            label: labels.editAsText,
+            onPick: () => beginTextEdit(ctx, button, target),
+        },
+    ];
+}
+
+function menuButton(ctx, entriesFor)
 {
     const button = iconButton(ctx.doc, labels.moreGlyph, labels.moreTip, classes.rowMenu);
     button.addEventListener(DomEvent.Click, () => OpenSaveSplitMenu(
         button,
-        () => menuEntries(ctx, path, leaf),
+        () => entriesFor(button),
     ));
     return button;
+}
+
+function groupMenuButton(ctx, path, leaf)
+{
+    return menuButton(ctx, button => menuEntries(ctx, path, leaf, button));
+}
+
+// Rows of WHEN, LIMIT, ODDS and DO have one menu entry: Edit as text.
+function addTextMenus(ctx, band, bandKey)
+{
+    const list = band.querySelector(rbConfig.selectors.rows);
+    [...list.children].forEach((row, index) =>
+    {
+        row.append(menuButton(ctx, button => textEntries(ctx, button, {
+            band: bandKey,
+            where: index,
+        })));
+    });
+    return band;
 }
 
 function groupAt(tree, groupPath)
@@ -712,15 +794,17 @@ export function BuildRuleBands({
 {
     const ctx = {
         doc,
+        rule,
         schema,
         edit,
         clauses: ReadClauses(rule),
     };
+    const { bandKeys } = rbConfig;
     return [
-        whenBand(ctx),
+        addTextMenus(ctx, whenBand(ctx), bandKeys.when),
         ifBand(ctx),
-        limitBand(ctx),
-        oddsBand(ctx),
-        doBand(ctx),
+        addTextMenus(ctx, limitBand(ctx), bandKeys.limit),
+        addTextMenus(ctx, oddsBand(ctx), bandKeys.odds),
+        addTextMenus(ctx, doBand(ctx), bandKeys.do),
     ];
 }
