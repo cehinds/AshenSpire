@@ -123,6 +123,11 @@ import {
     GroupedHtml,
     RenderFormulaGroups,
 } from './attributeFormulaView.js';
+import {
+    PresentedRuleIds,
+    StatLabels,
+    StatShortLabels,
+} from './attributeStatPresentation.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     BindSectionFold,
@@ -1039,7 +1044,7 @@ function closeGovernsPickerOutside(event)
 function governsStatItems()
 {
     const statIds = Object.keys(attrState.derivedStatRules?.rules || {});
-    const labels = SystemsTextGroup(GOVERNS_UI.statLabelKey);
+    const labels = StatLabels(attrState.derivedStatRules);
     return statIds.map(statId => (
         {
             id: statId,
@@ -1050,7 +1055,7 @@ function governsStatItems()
 
 function governsChipContent(attributeId)
 {
-    const shortLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const shortLabels = StatShortLabels(attrState.derivedStatRules);
     return item => GovernsChipContent({
         item,
         rules: attrState.derivedStatRules?.rules,
@@ -1360,8 +1365,7 @@ function renderTriggersBody(container, selected)
 
 function statRuleIds()
 {
-    const ruleIds = Object.keys(attrState.derivedStatRules?.rules || {});
-    return [...new Set([...ATTR_DEFAULTS.derivedRowIds, ...ruleIds])];
+    return PresentedRuleIds(attrState.derivedStatRules);
 }
 
 function editFormulaRows(nextRows)
@@ -1379,6 +1383,7 @@ function renderFormulaTable(host)
 {
     RenderFormulaGroups({
         host,
+        table: attrState.derivedStatRules,
         rules: attrState.derivedStatRules?.rules || {},
         attributes: attrState.attributes,
         ruleIds: statRuleIds(),
@@ -1486,7 +1491,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
     const keptControls = keepControls
         ? host.querySelector(CALC_CONTROLS.gridSelector)
         : null;
-    const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const rowLabels = StatShortLabels(attrState.derivedStatRules);
     const cardById = new Map(statRuleIds().map(statId => [statId, statCardHtml(statId, rowLabels)]));
 
     const triggerLines = attrState.attributes.flatMap(attr =>
@@ -1551,6 +1556,7 @@ function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
         }),
         GroupedHtml({
             scope: FORMULA_VIEW.scopes.readout,
+            table: attrState.derivedStatRules,
             ruleIds: statRuleIds(),
             bodyHtml: ids => StatCardsGridHtml({ cards: ids.map(id => cardById.get(id)) }),
         }),

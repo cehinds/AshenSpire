@@ -38,6 +38,11 @@ import {
     WithGroupMoved,
     WithStatMoved,
 } from './attributeFormulaOrder.js';
+import {
+    GroupsWithRuleIds,
+    StatLabels,
+    StatShortLabels,
+} from './attributeStatPresentation.js';
 import { OpenDeployPopover } from './deployPopover.js';
 import kitConfig from './workspace/config/kit.json' with { type: 'json' };
 import { MakeReorderable } from './workspace/kit/reorder.js';
@@ -81,7 +86,6 @@ const RESIZER = resizerConfig;
 const BOUNDS = ATTRIBUTE_DEFAULTS.inputBounds;
 const KEYS = ATTRIBUTE_DEFAULTS.derivedFieldKeys;
 const ORDER = VIEW.order;
-const GOVERNS = ATTRIBUTE_DEFAULTS.governs;
 
 const openState = new Map();
 let pendingFocus = null;
@@ -139,6 +143,7 @@ function groupSummaryHtml(label, count)
 /** The configured groups as collapsible sections; bodyHtml(ids) draws one group's rows. */
 export function GroupedHtml({
     scope,
+    table,
     ruleIds,
     bodyHtml,
 })
@@ -146,7 +151,10 @@ export function GroupedHtml({
     const groups = OrderGroupEntries(
         GroupRuleIds({
             ruleIds,
-            groups: VIEW.groups,
+            groups: GroupsWithRuleIds({
+                table,
+                groups: VIEW.groups,
+            }),
             otherGroup: VIEW.otherGroup,
         }),
         currentOrder(),
@@ -1067,11 +1075,13 @@ function applyPendingFocus(host)
 }
 
 /**
- * Draws the grouped formula rows into host. rules is the rules map; onEdit({ statId: nextRow })
+ * Draws the grouped formula rows into host. table is the derived-stat table (rules and
+ * presentation); rules is its rules map; onEdit({ statId: nextRow })
  * receives every change, one or several rows at a time. Adding a term from the "+" picks the default weight and focuses it.
  */
 export function RenderFormulaGroups({
     host,
+    table,
     rules,
     attributes,
     ruleIds,
@@ -1082,6 +1092,7 @@ export function RenderFormulaGroups({
     dismissPicker(false);
     lastRender = {
         host,
+        table,
         rules,
         attributes,
         ruleIds,
@@ -1099,8 +1110,8 @@ export function RenderFormulaGroups({
         termKeys,
         vocab: formulaVocab(attributes, termKeys),
         attributeById: new Map(attributes.map(attribute => [attribute.id, attribute])),
-        labels: SystemsTextGroup(GOVERNS.statLabelKey),
-        shortLabels: SystemsTextGroup(GOVERNS.shortLabelKey),
+        labels: StatLabels(table),
+        shortLabels: StatShortLabels(table),
         addTerm: (statId, key) =>
         {
             pendingFocus = {
@@ -1125,6 +1136,7 @@ export function RenderFormulaGroups({
         headHtml(),
         GroupedHtml({
             scope: VIEW.scopes.formula,
+            table,
             ruleIds,
             bodyHtml: ids => DivHtml({
                 className: CLS.list,

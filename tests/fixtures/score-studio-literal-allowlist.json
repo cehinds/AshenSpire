@@ -170,6 +170,9 @@
     "tools/score-studio/studio/attributeSense.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeStatPresentation.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeTriggerFields.js": {
       "max": 0
     },
@@ -385,6 +388,9 @@
     },
     "tools/score-studio/studio/deployPopover.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/derivedRulesetStamp.js": {
+      "max": 0
     },
     "tools/score-studio/studio/deployPromoteDialog.js": {
       "max": 0
