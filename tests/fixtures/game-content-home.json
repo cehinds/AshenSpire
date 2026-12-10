@@ -32,7 +32,10 @@
     "docs/ai/mg-prompts/",
     "games/ashenspire/runtime-history.json",
     "tools/lib/pathAliases.json",
-    "tests/fixtures/game-content-home.json"
+    "tests/fixtures/game-content-home.json",
+    "tests/fixtures/saves/real/",
+    "tests/fixtures/game-settings-cases.json",
+    "tools/score-studio/contentEditor/settingsAlias.json"
   ],
   "testNames": {
     "gameFlag": "a tool runs for the default game unless the game flag names another",
