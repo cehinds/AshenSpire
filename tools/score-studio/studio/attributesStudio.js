@@ -910,7 +910,10 @@ function applyCalcChange(control, value)
     {
         attrState.calcAttrs[calcKey] = value || SYS_NUMS.zero;
     }
-    RenderAttributesStudio();
+    renderCalculatorPane(
+        document.querySelector(CALC_CONTROLS.paneSelector),
+        { keepControls: SYS_FLAGS.yes },
+    );
 }
 
 function restoreCalcFocus(host)
@@ -922,9 +925,13 @@ function restoreCalcFocus(host)
     control?.querySelector(STEPPER_CONFIG.selectors.input).focus();
 }
 
-function renderCalculatorPane(host)
+// With keepControls the control lines stay in place, so a slider being dragged is not replaced.
+function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
 {
     ensureCalcAttrs();
+    const keptControls = keepControls
+        ? host.querySelector(CALC_CONTROLS.gridSelector)
+        : null;
     const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
     const cardById = new Map(statRuleIds().map(statId =>
     {
@@ -1026,13 +1033,18 @@ function renderCalculatorPane(host)
         rulesListHtml,
     ]);
 
+    BindSectionFold(host, SectionFoldIds.calculator);
+    if (keptControls)
+    {
+        host.querySelector(CALC_CONTROLS.gridSelector).replaceWith(keptControls);
+        return;
+    }
     host.querySelector('#attr-calc-class')?.addEventListener('change', event =>
     {
         attrState.calcClass = event.target.value;
         RenderAttributesStudio();
     });
     BindNumberSteppers(host, applyCalcChange);
-    BindSectionFold(host, SectionFoldIds.calculator);
     restoreCalcFocus(host);
 }
 
