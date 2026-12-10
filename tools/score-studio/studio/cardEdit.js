@@ -6,6 +6,7 @@ import { state } from './studioState.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
+import { RefreshDerivedTags } from './cardModel.js';
 import { ComputeShiftCount, UpdateCardTileInPlace } from './cardGallery.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { RenderInspector } from './inspector.js';
@@ -171,6 +172,7 @@ export class CardEditor extends EntityEditor
         {
             SyncAutoNames({ render: false });
         }
+        RefreshDerivedTags(def);
         RefreshSubclassEdit(def);
     }
 
@@ -187,6 +189,7 @@ export class CardEditor extends EntityEditor
         ClearNewDraft(def);
         def._edited = true;
         applyAutoText(def);
+        RefreshDerivedTags(def);
         RefreshSubclassEdit(def);
         RefreshInspectorScoreInPlace(def);
     }

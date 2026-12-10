@@ -35,7 +35,7 @@
   },
   "selectors": {
     "$note": "What the drag looks for under the pointer and around the dragged pane.",
-    "control": "button, input, select, label, a",
+    "control": "button, input, select, textarea, label, a, [contenteditable]",
     "button": "button",
     "edgeTab": ".edge-tab",
     "nodeOrEdgeTab": ".node, .edge-tab",

@@ -210,8 +210,7 @@
           "id": "menu-rename-current",
           "labelKey": "menus.editMenu.renameCard",
           "action": "renameCurrent",
-          "cardInputId": "edit-name",
-          "itemInputId": "item-edit-name"
+          "nameInputSelector": ".node-head .name-edit"
         },
         {
           "kind": "move",
@@ -873,6 +872,12 @@
           "labelKey": "editorDock.views.icons",
           "action": "customizationView",
           "view": "icons"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-rules-pane",
+          "labelKey": "menus.windowMenu.gameRules",
+          "action": "revealRules"
         },
         {
           "kind": "command",

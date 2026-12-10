@@ -4,7 +4,7 @@
 import { state } from '../studioState.js';
 import { StudioText } from '../../studioText.js';
 import { SaveDraft } from '../draft.js';
-import { ExportGameContent } from '../gameContentExport.js';
+import { ExportGameContentForPlay } from '../gameContentExport.js';
 import { SaveStudioFiles } from '../menuBuilder.js';
 import { SaveKeptEdits } from '../git/saveKeptEdits.js';
 import { StartPlayFight } from '../playView.js';
@@ -182,7 +182,7 @@ export async function KeepLiveChanges()
         }
         if (records.some((change) => change.kind === KIND_RULES))
         {
-            await ExportGameContent();
+            await ExportGameContentForPlay();
         }
         ForgetActed();
         CaptureLiveBaseline({ keepJournal: true });
@@ -205,7 +205,7 @@ function reportKeepRefused(problems)
 /** Writes the Game rules drafts and plays a new fight; the card changes are sent to it again. */
 export async function RestartWithChanges()
 {
-    await ExportGameContent();
+    await ExportGameContentForPlay();
     RecomputeLiveChanges();
     await StartPlayFight({ skipGuard: true });
 }

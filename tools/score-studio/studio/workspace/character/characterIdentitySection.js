@@ -10,6 +10,7 @@ import {
     KeyName,
 } from '../../kit/dom.js';
 import { registries } from '../../studioCore.js';
+import { uiIconGlyph, uiIconText } from '../../../engineAdapter.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { PatchCharacter } from './characterModel.js';
@@ -173,6 +174,12 @@ function buildKindToggle(character)
     return group;
 }
 
+// The class's icon id never shows as text: its glyph, else its short label, else nothing.
+function classBadgeText(iconId)
+{
+    return uiIconGlyph(iconId) ?? uiIconText(iconId);
+}
+
 function buildClassPicker(character)
 {
     const classItems = [
@@ -183,7 +190,7 @@ function buildClassPicker(character)
         ...(registries.classes?.all?.() ?? []).map((cls) => ({
             id: cls.id,
             label: cls.name || cls.id,
-            badge: cls.glyph || strings.empty,
+            badge: classBadgeText(cls.glyph),
         })),
     ];
     return SearchablePicker({

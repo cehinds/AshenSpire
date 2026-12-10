@@ -6,6 +6,8 @@ import { ContentApi } from '../contentEditor/contentApi.js';
 import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
 import { Notify } from './kit/text.js';
+import { Toast } from './toast.js';
+import { GameWriters, RunGameWrite } from './projectWriteGuard.js';
 
 const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 const {
@@ -73,6 +75,20 @@ function download(paths)
     link.download = downloadName;
     link.click();
     URL.revokeObjectURL(link.href);
+}
+
+/** Playtest and Keep: writes the drafts to the game only when the open project may. */
+export async function ExportGameContentForPlay()
+{
+    return RunGameWrite(
+        GameWriters.playtestRebuild,
+        ExportGameContent,
+        (text) =>
+        {
+            Toast(text);
+            return 0;
+        },
+    );
 }
 
 /** Writes or downloads every drafted Game rules file; resolves to how many were handled. */

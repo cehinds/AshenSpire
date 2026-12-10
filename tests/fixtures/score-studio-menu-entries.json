@@ -1,0 +1,11 @@
+{
+  "$note": "Menu entries that must stay reachable in the docked workspace, and the rename entry's input.",
+  "testNames": {
+    "rules": "the Window menu has a Game rules entry that shows in the docked workspace",
+    "rename": "Rename card names a selector for the inspector name field"
+  },
+  "windowMenuId": "window",
+  "gameRulesLabelKey": "menus.windowMenu.gameRules",
+  "renameAction": "renameCurrent",
+  "hideKey": "hideWhenDock"
+}

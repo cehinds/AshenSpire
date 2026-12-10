@@ -26,6 +26,7 @@ import {
 } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { Toast } from './toast.js';
+import { GameWriters, RunGameWrite } from './projectWriteGuard.js';
 import {
     CreateDesktopAdapter,
     FindDesktopBridge,
@@ -36,6 +37,7 @@ import { ConnectNativeMenu } from '../nativeMenuLink.js';
 import { CreateWebUpdateAdapter, LoadPageVersion } from '../studioVersion.js';
 import { WatchDocumentTitle } from '../documentTitle.js';
 import { SharedIconRailController } from './workspace/inspector/designIconRailController.js';
+import { RevealRulesPane } from './workspace/menus/rulesPaneReveal.js';
 import { SaveDirtyOverlayRules } from './workspace/inspector/designOverlayActions.js';
 import { SaveDirtyContentEditor } from '../contentEditor/contentEditor.js';
 
@@ -82,12 +84,13 @@ function renameCurrent(entry)
     {
         StudioUi.cardEditorDockUi.edit(state.selectedCardId);
     }
-    const inputId = isItemsGallery()
-        ? entry.itemInputId
-        : entry.cardInputId;
-    const input = document.getElementById(inputId);
-    input.focus();
-    input.select();
+    // The inspector header holds the name field of whatever is selected; it draws just after.
+    requestAnimationFrame(() =>
+    {
+        const input = document.querySelector(entry.nameInputSelector);
+        input?.focus();
+        input?.select();
+    });
 }
 
 function markTemplatesSaved(outcome, sentTemplates)
@@ -160,6 +163,7 @@ const MenuActions = Object.freeze({
         }
         tabButton(entry.tab).click();
     },
+    revealRules: RevealRulesPane,
     dock: () => StudioUi.cardEditorDockUi?.setDocked(true),
     undock: () =>
     {
@@ -485,8 +489,23 @@ function lazyWebAdapter(pageVersion)
     };
 }
 
-/** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
-export function SaveGameFiles()
+/**
+ * Writes the game's Studio files (decks, loadouts, art layers, templates, weights, cards). A
+ * project other than the default one writes them only for an explicit export to the game.
+ */
+export function SaveGameFiles(options = {})
+{
+    if (options.explicit)
+    {
+        return writeGameFiles();
+    }
+    return RunGameWrite(
+        GameWriters.studioFiles,
+        writeGameFiles,
+    );
+}
+
+function writeGameFiles()
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
     const saving = StudioUi.studioSaveUi?.save();
@@ -498,12 +517,24 @@ export function SaveGameFiles()
     });
 }
 
+// These write the game's own files, so only the default project saves them.
+function saveGameSideFiles()
+{
+    RunGameWrite(
+        GameWriters.fileSaveSideFiles,
+        () =>
+        {
+            StudioUi.cardIconsUi?.SaveIfDirty();
+            SharedIconRailController().SaveIfDirty();
+            SaveDirtyOverlayRules().catch(() => {});
+        },
+    );
+}
+
 /** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
 export async function SaveStudioFiles()
 {
-    StudioUi.cardIconsUi?.SaveIfDirty();
-    SharedIconRailController().SaveIfDirty();
-    SaveDirtyOverlayRules().catch(() => {});
+    saveGameSideFiles();
     // The project snapshot reads the saved rules files, so they are written first.
     await SaveDirtyContentEditor().catch(() => {});
     const session = StudioUi.projectSession;

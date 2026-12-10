@@ -10,6 +10,7 @@ import stancesSectionConfig
 import { ApplyStudioStanceOverrides } from './studioCore.js';
 import { ResetRefContexts } from './cardModel.js';
 import { state } from './studioState.js';
+import { GameWriters, KeepsEditsInProject } from './projectWriteGuard.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RegisterFightSetupActions } from './fightSetupActions.js';
@@ -178,6 +179,7 @@ export function OpenGameRules()
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,
         layout,
+        () => KeepsEditsInProject(GameWriters.contentEditor),
     );
 }
 
