@@ -17,6 +17,8 @@ import {
     MeasureFiles,
     RegisterMaxes,
 } from '../tools/score-studio-literal-baseline.mjs';
+import split from './fixtures/split-from-plants.json' with { type: 'json' };
+import { WithPlantedFiles } from './helpers/planted-files.mjs';
 
 const ALLOWLIST_PATH = 'tests/fixtures/game-literal-allowlist.json';
 const TEMP_PREFIX = 'game-literals-';
@@ -169,3 +171,36 @@ test('the real exclude list covers the generated content mirrors', () =>
     const counted = Object.keys(measured).filter(path => path.startsWith('src/content/generated/'));
     assert.deepEqual(counted, []);
 });
+
+function splitAllowlist(files)
+{
+    return {
+        scan: {
+            ...allowlist.scan,
+            roots: split.literalRoots,
+            splitFrom: split.splitFrom,
+        },
+        files,
+    };
+}
+
+function measureSplitTree(sources)
+{
+    const { scan } = splitAllowlist({});
+    return WithPlantedFiles(split.tempPrefix, sources, (root) => MeasureFiles(scan, root));
+}
+
+// Each case changes the planted file and says how many files then pass their max.
+const splitBefore = Object.entries(measureSplitTree(split.literals.before));
+const splitMaxes = Object.fromEntries(splitBefore.map(([path, counts]) =>
+{
+    return [path, { max: counts.total }];
+}));
+for (const plantCase of split.literals.cases)
+{
+    test(plantCase.name, () =>
+    {
+        const over = FindOverMax(measureSplitTree(plantCase.files), splitAllowlist(splitMaxes));
+        assert.equal(over.length, plantCase.over);
+    });
+}

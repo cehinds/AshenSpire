@@ -307,8 +307,16 @@ per op its params, description, `reference` and `legacy` binding (the file and s
 - With `module`, only modules the game's profile declares and does not switch off (`false`) load their
   ops; an off module's ops are not in the catalog. A module may add ops `ops.json` does not list.
 - An op with no owner, an op a module declares that another module owns, or an owned op missing from a
-  module switched to `module` is an error. With every switch at `module` the catalog equals `ops.json`
+  module switched to `module` is an error. With every switch at `module` the catalog equals `ops.json`, `steps` aside
   (`tests/runtime-module-ops.test.mjs`); the count of `legacy` ops there only goes down.
+- An op may carry `steps`: the op written as handler steps (section 6) and core ops (8.1). On `v2` the
+  evaluator runs them in place of the engine code; on `v1` the engine code runs. Each param binds as a
+  variable of its name (a missing one from `stepDefaults`); a formula binds unevaluated, so each target
+  re-evaluates it as in section 8; `targets` holds the op's target entities (section 8, `target`).
+  A `legacy` op with `steps` runs on `v2` too. Steps must give the engine code's state and events:
+  `block`, `gainPoise`, `applyStatus`, `draw`, `heal` and `stagger` have steps, each checked against
+  its engine code (`tests/runtime-module-ops.test.mjs`). The other portable ops need a cap that may be
+  absent, a loop count or a random choice; the legacy ops read fields no v2 component holds yet.
 
 ## 9. Determinism
 
