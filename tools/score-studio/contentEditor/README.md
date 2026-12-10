@@ -180,4 +180,4 @@ Feature files under `games/ashenspire/content/features/<family>/`, one per entry
 - `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
   - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
   - Every other cost field gets the same value, so the fields never disagree.
-  - The Card costs section edits those rules (`games/ashenspire/content/balanceCardCharge.json`).
+  - The Card costs section edits those rules (`games/ashenspire/content/settings/cards.json#balanceCardCharge`).

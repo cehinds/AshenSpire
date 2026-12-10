@@ -1019,7 +1019,7 @@ function withGates(rows, bundle) {
 }
 
 // Balance paths that get no generated Advanced row: Studio-only tables and retired rows.
-// The lists live in balanceUi.json advancedRows; a bundle without them uses the authored ones.
+// The lists live in balanceUi advancedRows; a bundle without them uses the authored ones.
 function advancedRowRules(bundle)
 {
   const bundleRules = bundle.balance?.ui?.advancedRows;

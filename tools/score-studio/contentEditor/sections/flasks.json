@@ -24,7 +24,7 @@
       "label": "Rarity",
       "type": "select",
       "from": {
-        "file": "games/ashenspire/content/balanceRarities.json",
+        "file": "games/ashenspire/content/settings/cards.json#balanceRarities",
         "path": "rarities"
       },
       "hint": "How rare the flask is in rewards and shops."

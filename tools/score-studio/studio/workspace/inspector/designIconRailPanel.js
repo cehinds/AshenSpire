@@ -1,4 +1,4 @@
-// Unified Design Studio controller and panel for the Card Icon Rail (balanceCardIconRail.json):
+// Unified Design Studio controller and panel for the Card Icon Rail (balanceCardIconRail):
 // shares live preview with the Design canvas, adds Undo/Redo, and uses searchable dropdowns
 // for tag patterns, tag assignments, and PNG icon assets.
 import designCfg from '../config/designStudio.json' with { type: 'json' };

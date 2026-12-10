@@ -1,6 +1,6 @@
 // src/model/recoveryRules.js — after-combat and at-rest recovery, without a screen.
 //
-// Pure model. The authored defaults are games/ashenspire/content/balanceRecovery.json; nothing in the
+// Pure model. The authored defaults are games/ashenspire/content/settings/rest.json#balanceRecovery; nothing in the
 // profile changes them (cleanup 3i-A, owner-approved): a stored legacy
 // `recovery.<pool>.<field>` key has no effect on Core 2 healing. The in-combat
 // recovery rules (per turn, idle turns, every N rounds) were removed with the

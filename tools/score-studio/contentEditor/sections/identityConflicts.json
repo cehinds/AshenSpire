@@ -1,7 +1,7 @@
 {
   "id": "identityConflicts",
   "label": "Tag conflicts",
-  "file": "games/ashenspire/content/balanceTagMechanics.json",
+  "file": "games/ashenspire/content/settings/cards.json#balanceTagMechanics",
   "entries": [
     {
       "path": "identityConflicts",

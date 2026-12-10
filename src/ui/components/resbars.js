@@ -3,7 +3,7 @@
 // It knows nothing about health, poise, stamina or mana. It is handed a plan
 // (model/resources.js resourceBarPlan) and draws it with the kit's Meter atom
 // (styles/kit.css `.as-meter`, src/ui/kit/index.js meter()). That is the whole
-// point: the day a resource exists, its bar is a row in games/ashenspire/content/balanceHudBars.json
+// point: the day a resource exists, its bar is a row in games/ashenspire/content/settings/advanced-ui.json#balanceHudBars
 // and this file does not change.
 //
 // TWO GEOMETRIES, and the atom draws both:

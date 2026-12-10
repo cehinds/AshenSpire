@@ -1,7 +1,7 @@
 {
   "id": "cardTypes",
   "label": "Card types",
-  "file": "games/ashenspire/content/balanceCardTypes.json",
+  "file": "games/ashenspire/content/settings/cards.json#balanceCardTypes",
   "code": [
     {
       "file": "src/model/playingCard.js",

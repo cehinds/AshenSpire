@@ -133,12 +133,12 @@
     {
       "label": "Rules",
       "name": "Progression",
-      "file": "games/ashenspire/content/balanceProgression.json"
+      "file": "games/ashenspire/content/settings/progression.json#balanceProgression"
     },
     {
       "label": "Rules",
       "name": "Class tree",
-      "file": "games/ashenspire/content/balanceClassTree.json"
+      "file": "games/ashenspire/content/settings/progression.json#balanceClassTree"
     },
     {
       "label": "Rules",

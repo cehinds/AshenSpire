@@ -7,9 +7,9 @@
     "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
     "gear": "games/ashenspire/packs/core/gear.json",
     "relics": "games/ashenspire/packs/core/enemyRelics.json",
-    "balanceLevels": "games/ashenspire/content/balanceLevels.json",
-    "balanceRewards": "games/ashenspire/content/balanceRewards.json",
-    "combatRules": "games/ashenspire/content/balanceCombatRules.json"
+    "balanceLevels": "games/ashenspire/content/settings/progression.json#balanceLevels",
+    "balanceRewards": "games/ashenspire/content/settings/rewards.json#balanceRewards",
+    "combatRules": "games/ashenspire/content/settings/effects.json#balanceCombatRules"
   },
   "acts": [
     {

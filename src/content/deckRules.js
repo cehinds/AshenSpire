@@ -9,7 +9,7 @@ import { balance } from './balance.js';
 
 export const deckRules = Object.freeze({
   defaults: Object.freeze({
-    // Whether the editor exists at all: balanceDeck.json `editing`.
+    // Whether the editor exists at all: balanceDeck `editing`.
     deckEditing: balance.deck.editing,
     // 'free' — from the Armoury at any moment out of combat; 'restOnly' — only
     // at a place whose tags carry `deckEdit`.

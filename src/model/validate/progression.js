@@ -6,7 +6,7 @@ import { CARD_RARITIES } from '../schemas.js';
 import { normalizeCardMountRules } from '../cardMounts.js';
 import { ValidLevelRewardRules } from '../classLevelBonus.js';
 
-// The keys balanceDeck.json may hold.
+// The keys balanceDeck may hold.
 const DECK_BALANCE_KEYS = Object.freeze([
   'minimum',
   'minimumStepLevels',

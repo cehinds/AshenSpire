@@ -1,8 +1,8 @@
 // Reads and writes one key of a JSON file named by a keyed path (file.json#key).
 // Browser-safe: the editor server and the offline Studio share it.
-import { FillTemplate } from '../../../src/model/textTemplate.js';
 import config from './keyedPath.json' with { type: 'json' };
 
+const TOKEN = new RegExp(config.tokenPattern, config.tokenFlags);
 const NO_KEY = undefined;
 const NOT_FOUND = -1;
 const AFTER_SEPARATOR = 1;
@@ -54,6 +54,12 @@ export function ValueText(value)
             config.jsonIndent,
         )
     }${config.lineEnd}`;
+}
+
+// Fills each {name} in a message from `values`; an unknown name stays as written.
+function FillTemplate(template, values)
+{
+    return template.replace(TOKEN, (token, name) => String(values[name] ?? token));
 }
 
 function parseModule(fileText, file)

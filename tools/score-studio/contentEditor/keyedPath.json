@@ -7,5 +7,7 @@
     "$note": "Plain texts for a keyed path that cannot be read.",
     "notJson": "{file} is not JSON: {error}",
     "noKey": "{file} has no setting named {key}"
-  }
+  },
+  "tokenPattern": "\\{(\\w+)\\}",
+  "tokenFlags": "g"
 }

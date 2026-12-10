@@ -86,7 +86,7 @@ const ADVANCED_CONFIG_ROWS = authoredAdvancedRows.filter((row) => !row.retired)
 // (models/AdvancedSettingsGroups.js): the group's stable id, which is also what
 // `settingsAdvancedSubgroup.Wireframes` stores. `wireframeTopicLabel` is the
 // rewordable uiStrings label the topic tab wears, and only that (Codex, #1489).
-// Each armaments choice row reads its default and choices from balanceUi.json `armaments`.
+// Each armaments choice row reads its default and choices from balanceUi `armaments`.
 function armamentsChoiceRows()
 {
   return Object.entries(UI_DEFAULTS.armaments).map(([key, setting]) =>

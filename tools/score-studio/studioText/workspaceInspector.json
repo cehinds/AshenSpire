@@ -501,7 +501,7 @@
       },
       "sourceTips": {
         "default": "Inherited from the card's maneuver default.",
-        "tag": "Applied by a Tag Art rule in balanceCardArt.json.",
+        "tag": "Applied by a Tag Art rule in balanceCardArt.",
         "status": "Generated from a status or stat-modifier treatment.",
         "custom": "Custom layer added directly to this card.",
         "override": "Customized locally on this card."
