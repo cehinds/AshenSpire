@@ -1,3 +1,5 @@
+// A carrier's reactionGrants make matching hand cards reaction-eligible. Cases are data in
+// tests/fixtures/reaction-grants.json; the card is picked by type, never named.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
@@ -6,48 +8,56 @@ import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import cases from './fixtures/reaction-grants.json' with { type: 'json' };
 
-const TAGGING_FAMILY = 'card';
+const { titles, grants } = cases;
+const matchesPick = (card) => Object.entries(cases.pick)
+    .every(([key, value]) => card[key] === value);
+const cardId = contentBundle.cards.find(matchesPick).id;
 
-function relicWith(grants)
+function relicWith(carried)
 {
     return {
-        id: cases.relicId,
-        name: 'Fixture Adept Relic',
-        rarity: 'common',
-        textTemplate: 'Fixture.',
-        reactionGrants: grants,
+        ...cases.relic,
+        reactionGrants: carried,
     };
 }
 
-function fixture({ grants = null, stance = null, cardIds, taggedReaction = false })
+function reactionTags()
 {
-    const reactionTagging = taggedReaction
-        ? cardIds.map((objectId) => ({
-            family: TAGGING_FAMILY,
+    return [
+        {
+            family: cases.taggingFamily,
             scope: '',
-            objectId,
+            objectId: cardId,
             tagId: cases.reactionTag,
-        }))
-        : [];
+        },
+    ];
+}
+
+function patchedEnemy(enemy)
+{
+    return enemy.id === cases.enemyId
+        ? { ...enemy, ...cases.enemyPatch }
+        : enemy;
+}
+
+function fixture({ carried = null, stance = false, taggedReaction = false })
+{
     const registries = createRegistries({
         ...contentBundle,
-        relics: grants ? [...contentBundle.relics, relicWith(grants)] : contentBundle.relics,
-        tagging: [...contentBundle.tagging, ...reactionTagging],
-        enemies: contentBundle.enemies.map((enemy) => (enemy.id === cases.enemyId
-            ? { ...enemy, ...cases.enemyPatch }
-            : enemy)),
+        relics: carried ? [...contentBundle.relics, relicWith(carried)] : contentBundle.relics,
+        tagging: [...contentBundle.tagging, ...(taggedReaction ? reactionTags() : [])],
+        enemies: contentBundle.enemies.map(patchedEnemy),
     });
     const combat = createCombat({
         registries,
         rng: createRng(cases.seed),
-        combatExpansionVersion: 2,
-        reactionRulesVersion: 2,
+        ...cases.versions,
         enemyIds: [cases.enemyId],
         player: {
             ...cases.player,
-            drawPerTurn: cardIds.length,
-            relicIds: grants ? [cases.relicId] : [],
-            deck: cardIds.map((cardId, index) => ({ cardId, instanceId: `r${index}`, upgraded: false })),
+            drawPerTurn: 1,
+            relicIds: carried ? [cases.relic.id] : [],
+            deck: [{ cardId, instanceId: cases.instancePrefix + 0, upgraded: false }],
         },
     });
     combat.player.block = cases.player.hp;
@@ -62,60 +72,44 @@ function fixture({ grants = null, stance = null, cardIds, taggedReaction = false
 
 function offeredCardIds(combat)
 {
-    dispatch(combat, { type: 'endTurn' });
+    dispatch(combat, cases.endTurn);
     return (combat.pendingReaction?.options || []).map((option) => option.cardId);
 }
 
-const inDefend = { p: 'inStance', stance: cases.stance };
-const attackCards = { p: 'cardTypeIs', type: cases.grantedType };
-const physicalCards = { p: 'cardTagIs', tag: cases.physicalTag };
-
-test('a grant makes a matching hand card reaction-eligible only while its condition holds', () =>
+function costsOf(combat)
 {
-    const grants = [{ cards: attackCards, if: inDefend }];
-    const granted = fixture({ grants, stance: cases.stance, cardIds: [cases.strikeId] });
-    assert.deepEqual(offeredCardIds(granted), [cases.strikeId]);
+    return combat.pendingReaction.options.map((option) => [option.staminaCost, option.manaCost]);
+}
 
-    const outOfStance = fixture({ grants, stance: null, cardIds: [cases.strikeId] });
+test(titles.gated, () =>
+{
+    const granted = fixture({ carried: grants.gated, stance: true });
+    assert.deepEqual(offeredCardIds(granted), [cardId]);
+    const outOfStance = fixture({ carried: grants.gated, stance: false });
     assert.deepEqual(offeredCardIds(outOfStance), []);
 });
 
-test('without the carrier the same card in the same stance is not a reaction', () =>
+test(titles.bare, () =>
 {
-    const bare = fixture({ stance: cases.stance, cardIds: [cases.strikeId] });
-    assert.deepEqual(offeredCardIds(bare), []);
+    assert.deepEqual(offeredCardIds(fixture({ stance: true })), []);
 });
 
-test('a card the grant does not match is not offered', () =>
+test(titles.mismatch, () =>
 {
-    const skillCards = { p: 'cardTypeIs', type: cases.otherType };
-    const grants = [{ cards: skillCards, if: inDefend }];
-    const other = fixture({ grants, stance: cases.stance, cardIds: [cases.strikeId] });
-    assert.deepEqual(offeredCardIds(other), []);
+    assert.deepEqual(offeredCardIds(fixture({ carried: grants.mismatch, stance: true })), []);
 });
 
-test('a grant without a state condition is always active, and all/any compose', () =>
+test(titles.compose, () =>
 {
-    const both = { p: 'all', preds: [attackCards, physicalCards] };
-    const neither = { p: 'any', preds: [{ p: 'cardTagIs', tag: cases.missingTag }, both] };
-    const open = fixture({ grants: [{ cards: neither }], cardIds: [cases.strikeId] });
-    assert.deepEqual(offeredCardIds(open), [cases.strikeId]);
-
-    const wrong = { p: 'all', preds: [attackCards, { p: 'cardTagIs', tag: cases.missingTag }] };
-    const closed = fixture({ grants: [{ cards: wrong }], cardIds: [cases.strikeId] });
-    assert.deepEqual(offeredCardIds(closed), []);
+    assert.deepEqual(offeredCardIds(fixture({ carried: grants.open })), [cardId]);
+    assert.deepEqual(offeredCardIds(fixture({ carried: grants.closed })), []);
 });
 
-test('a granted reaction costs what the same trait:reaction card costs', () =>
+test(titles.costs, () =>
 {
-    const grants = [{ cards: attackCards, if: inDefend }];
-    const granted = fixture({ grants, stance: cases.stance, cardIds: [cases.strikeId] });
-    const tagged = fixture({ stance: cases.stance, cardIds: [cases.strikeId], taggedReaction: true });
-    dispatch(granted, { type: 'endTurn' });
-    dispatch(tagged, { type: 'endTurn' });
-    const costsOf = (combat) => combat.pendingReaction.options.map((option) => [
-        option.staminaCost,
-        option.manaCost,
-    ]);
+    const granted = fixture({ carried: grants.gated, stance: true });
+    const tagged = fixture({ stance: true, taggedReaction: true });
+    dispatch(granted, cases.endTurn);
+    dispatch(tagged, cases.endTurn);
     assert.deepEqual(costsOf(granted), costsOf(tagged));
 });

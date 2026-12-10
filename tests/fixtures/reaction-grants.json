@@ -1,16 +1,72 @@
 {
-  "$note": "Cases for tests/reaction-grants.test.mjs: a fixture relic grants reaction eligibility to a hand card.",
-  "relicId": "fixtureAdeptRelic",
+  "$note": "Cases for tests/reaction-grants.test.mjs: a fixture relic grants reaction eligibility to a hand card. The card is picked by its type at run time, never named.",
+  "titles": {
+    "gated": "a grant makes a matching hand card reaction-eligible only while its condition holds",
+    "bare": "without the carrier the same card in the same stance is not a reaction",
+    "mismatch": "a card the grant does not match is not offered",
+    "compose": "a grant without a state condition is always active, and all/any compose",
+    "costs": "a granted reaction costs what the same reaction-tagged card costs"
+  },
+  "relic": {
+    "id": "fixtureCarrierRelic",
+    "name": "Fixture Carrier Relic",
+    "rarity": "common",
+    "textTemplate": "Fixture."
+  },
+  "taggingFamily": "card",
+  "instancePrefix": "fx",
   "reactionTag": "trait:reaction",
-  "stance": "defend",
-  "combatStance": { "maneuver": "defend", "camp": "physical" },
-  "physicalTag": "camp:physical",
-  "missingTag": "fixture:absent",
-  "strikeId": "strike",
-  "grantedType": "attack",
-  "otherType": "skill",
+  "pick": { "type": "attack", "rarity": "starter", "class": "colorless" },
+  "versions": {
+    "combatExpansionVersion": 2,
+    "reactionRulesVersion": 2
+  },
+  "endTurn": { "type": "endTurn" },
+  "combatStance": { "maneuver": "smash", "camp": "physical" },
   "enemyId": "wanderingSoldier",
   "seed": 701,
+  "grants": {
+    "gated": [
+      {
+        "cards": { "p": "cardTypeIs", "type": "attack" },
+        "if": { "p": "inStance", "stance": "smash" }
+      }
+    ],
+    "mismatch": [
+      {
+        "cards": { "p": "cardTypeIs", "type": "power" },
+        "if": { "p": "inStance", "stance": "smash" }
+      }
+    ],
+    "open": [
+      {
+        "cards": {
+          "p": "any",
+          "preds": [
+            { "p": "cardTagIs", "tag": "fixture:absent" },
+            {
+              "p": "all",
+              "preds": [
+                { "p": "cardTypeIs", "type": "attack" },
+                { "p": "cardTagIs", "tag": "camp:physical" }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "closed": [
+      {
+        "cards": {
+          "p": "all",
+          "preds": [
+            { "p": "cardTypeIs", "type": "attack" },
+            { "p": "cardTagIs", "tag": "fixture:absent" }
+          ]
+        }
+      }
+    ]
+  },
   "enemyPatch": {
     "firstMove": "slash",
     "spPool": 1,
