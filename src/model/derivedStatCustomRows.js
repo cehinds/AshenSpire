@@ -38,7 +38,7 @@ function addProblem(out, spec, values)
  */
 export function CustomRulesEnabled(rulesetVersion)
 {
-    return (Number(rulesetVersion) || 0) >= catalog.customRulesetVersion;
+    return (Number(rulesetVersion) || 0) >= catalog.firstCustomRuleset;
 }
 
 /**
