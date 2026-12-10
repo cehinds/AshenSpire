@@ -12,7 +12,6 @@ import {
     NormalizeMigrationPlan,
 } from '../../../src/model/attributeMigration.js';
 import {
-    ATTRIBUTE_TRIGGER_EVENTS,
     ATTRIBUTE_TRIGGER_OPS,
 } from '../../../src/engine/attributeTriggers.js';
 import {
@@ -44,9 +43,73 @@ import {
     BindEditorForm,
     EditorFormHtml,
 } from './attributeEditorForm.js';
-import { MountAttributeCode } from './attributeCodeSections.js';
+import {
+    ApplySectionJson,
+    MountAttributeCode,
+    ReadSectionJson,
+} from './attributeCodeSections.js';
 import { CodeToggleHtml } from './kit/sectionCode.js';
 import { CreateListHandlers } from './attributeListActions.js';
+import { CreateSaveHandlers } from './attributeSaveUi.js';
+import {
+    CreateSectionHandlers,
+    SectionBlockHtml,
+    SectionBlockOf,
+    SectionHead,
+    ToastSectionSaved,
+    UpdateHead,
+} from './attributeSectionUi.js';
+import {
+    CalcFormulaParts,
+    CalcFormulaText,
+} from './calcEditModel.js';
+import {
+    BindCalcEdit,
+    CalcFormulaHtml,
+} from './calcInlineEdit.js';
+import { CreateCalcEditHandlers } from './calcEditHandlers.js';
+import refreshConfig from './attributeRefresh.json' with { type: 'json' };
+import { ScopesToRun } from './attributeRefreshModel.js';
+import { PreserveViewState } from './kit/viewState.js';
+
+const PANES = refreshConfig.selectors;
+import sectionUiConfig from './attributeSectionUi.json' with { type: 'json' };
+import {
+    IsSectionDirty,
+    SectionResetData,
+    SectionSaveData,
+} from './sectionSaveModel.js';
+import {
+    IsRuleDirty,
+    ReadRuleImport,
+    RuleSaveData,
+} from './ruleSaveModel.js';
+import {
+    CreateRuleTools,
+    RuleImportError,
+    ToastRule,
+} from './attributeRuleTools.js';
+import {
+    ExtraDoFields,
+    ExtraIfFields,
+} from './attributeTriggerFields.js';
+import { CreateAmountField } from './attributeAmountField.js';
+import {
+    PreviewAmount,
+    WhenText,
+} from './triggerAmountPreview.js';
+import { CreateNodeEdit } from './attributeRuleNodeEdit.js';
+import { ActionFormulaVocab } from '../../../src/model/actionFormula.js';
+import ruleTemplateConfig from './triggerRuleTemplates.json' with { type: 'json' };
+import { CreateRuleTemplates } from './attributeRuleTemplates.js';
+import { CreateRuleTextLine } from './attributeRuleTextLine.js';
+import ruleToolsConfig from './attributeRuleTools.json' with { type: 'json' };
+import { BindSectionHead } from './kit/components/sectionHead.js';
+import saveModelConfig from './attributeSaveModel.json' with { type: 'json' };
+import {
+    DirtyAttributeIds,
+    SingleAttributeSave,
+} from './attributeSaveModel.js';
 import {
     BindMappingReorder,
     MappingGripCellHtml,
@@ -59,11 +122,14 @@ import {
     BindGroupToggles,
     GroupedHtml,
     RenderFormulaGroups,
-    SectionHtml,
 } from './attributeFormulaView.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
+import {
+    BindSectionFold,
+} from './kit/sectionFold.js';
 import { DomEvent } from './kit/dom.js';
 import { RenderRuleBuilder } from './kit/ruleBuilder.js';
+import { VocabSchema } from './triggerVocabSchema.js';
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
 import {
     SystemsText,
@@ -144,11 +210,6 @@ const CODE_IDS = ATTR_DEFAULTS.codeSectionIds;
 const CALC_CONTROLS = ATTR_DEFAULTS.calcControls;
 const STEPPER_CONFIG = stepperConfig;
 
-const TRIGGER_EVENT_OPTIONS = ATTRIBUTE_TRIGGER_EVENTS.map(id => ({
-    id,
-    label: SystemsText(`attributes.triggerEvents.${id}`),
-}));
-
 const TRIGGER_OP_OPTIONS = ATTRIBUTE_TRIGGER_OPS.map(id => ({
     id,
     label: SystemsText(`attributes.triggerOps.${id}`),
@@ -209,7 +270,7 @@ const attrStore = CreateSystemsStore({
     onSync: syncLiveOverrides,
     onAfterHistory: () =>
     {
-        RenderAttributesStudio();
+        RefreshAttributes();
     },
     onDraftRestored: () =>
     {
@@ -364,30 +425,491 @@ function syncCoreStatsAndDefaults()
     }
 }
 
+async function postAttributeConfig(body)
+{
+    const response = await fetch(SYS_ENDPOINTS.attributesConfig, {
+        method: SYS_HTTP.methodPost,
+        headers: JSON_HEADERS,
+        body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok)
+    {
+        throw new Error(data.error || `Save failed (${response.status})`);
+    }
+    return data;
+}
+
+const SAVE_ONE_TEXT = [
+    ATTR_DEFAULTS.listView.textPath,
+    ATTR_DEFAULTS.listView.transferTextName,
+    saveModelConfig.texts.savedOne,
+].join(ATTR_DEFAULTS.listView.pathJoin);
+
+function toastSaveFailed(error)
+{
+    Toast(
+        SystemsText('attributes.toasts.saveFailed', { message: error.message }),
+        TOAST_LEVELS.error,
+    );
+}
+
+let savedFlashId = null;
+let savedFlashTimer = null;
+
+function flashSaved(id)
+{
+    savedFlashId = id;
+    clearTimeout(savedFlashTimer);
+    savedFlashTimer = setTimeout(() =>
+    {
+        savedFlashId = null;
+        RefreshAttributes(refreshConfig.bundles.saved);
+    }, saveModelConfig.savedFlashMs);
+}
+
+let saveChain = Promise.resolve();
+let pendingSaves = ZERO_COUNT;
+
+// Saves run one after another, each from the saved copy the one before left.
+function queueSave(task)
+{
+    pendingSaves += SYS_NUMS.one;
+    saveChain = saveChain
+        .then(task)
+        .finally(() =>
+        {
+            pendingSaves -= SYS_NUMS.one;
+            RefreshAttributes(refreshConfig.bundles.saved);
+        });
+    RefreshAttributes(refreshConfig.bundles.saved);
+    return saveChain;
+}
+
+function saveOneAttribute(id)
+{
+    return queueSave(() => postOneAttribute(id));
+}
+
+// Only this attribute's entry changes in the saved copy; every other draft stays a draft.
+async function postOneAttribute(id)
+{
+    const attribute = attrState.attributes.find(entry => entry.id === id);
+    const saved = attrState.baseline;
+    if (!attribute || !saved)
+    {
+        return;
+    }
+    const attributes = SingleAttributeSave(
+        saved.attributes,
+        Clone(attribute),
+        attrState.attributes,
+    );
+    try
+    {
+        const data = await postAttributeConfig({
+            ...saved,
+            attributes,
+            derivedStatRules: {
+                ...saved.derivedStatRules,
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+            },
+        });
+        attrState.baseline = {
+            ...saved,
+            attributes,
+        };
+        flashSaved(id);
+        Toast(SystemsText(SAVE_ONE_TEXT, {
+            id,
+            count: data.written?.length || ZERO_COUNT,
+        }));
+        RefreshAttributes(refreshConfig.bundles.saved);
+    }
+    catch (error)
+    {
+        toastSaveFailed(error);
+    }
+}
+
+const SECTION_IDS = sectionUiConfig.sections;
+let savedSectionId = null;
+let savedSectionTimer = null;
+
+function sectionFlags(id)
+{
+    const draft = {
+        attributes: attrState.attributes,
+        derivedStatRules: attrState.derivedStatRules,
+    };
+    return {
+        isDirty: id !== SECTION_IDS.calculator && IsSectionDirty({
+            saved: attrState.baseline,
+            draft,
+            section: id,
+            attributeId: attrState.selectedId,
+        }),
+        isSaved: savedSectionId === id,
+        isSaving: pendingSaves > ZERO_COUNT,
+    };
+}
+
+function flashSection(id)
+{
+    savedSectionId = id;
+    clearTimeout(savedSectionTimer);
+    savedSectionTimer = setTimeout(() =>
+    {
+        savedSectionId = null;
+        RefreshAttributes(refreshConfig.bundles.saved);
+    }, saveModelConfig.savedFlashMs);
+}
+
+// Only this section's part of the saved copy changes; every other part stays as saved.
+async function postSection(id)
+{
+    const saved = attrState.baseline;
+    if (!saved)
+    {
+        return;
+    }
+    const data = SectionSaveData({
+        saved,
+        draft: Clone({
+            attributes: attrState.attributes,
+            derivedStatRules: attrState.derivedStatRules,
+        }),
+        section: id,
+        attributeId: attrState.selectedId,
+    });
+    await postSavedData(data, (count) =>
+    {
+        flashSection(id);
+        ToastSectionSaved(id, count);
+    });
+}
+
+// What was sent becomes the saved copy; `after` runs the feedback for the part that was saved.
+async function postSavedData(data, after)
+{
+    try
+    {
+        const result = await postAttributeConfig({
+            ...data,
+            derivedStatRules: {
+                ...data.derivedStatRules,
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+            },
+        });
+        attrState.baseline = data;
+        after(result.written?.length || ZERO_COUNT);
+        RefreshAttributes(refreshConfig.bundles.saved);
+    }
+    catch (error)
+    {
+        toastSaveFailed(error);
+    }
+}
+
+let savedRuleId = null;
+let savedRuleTimer = null;
+
+function selectedRules()
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    return selected?.triggeredRules ?? [];
+}
+
+function ruleFlags(ruleId)
+{
+    const rule = selectedRules().find(entry => entry.id === ruleId);
+    return {
+        isDirty: Boolean(rule) && IsRuleDirty({
+            saved: attrState.baseline,
+            rule,
+            attributeId: attrState.selectedId,
+        }),
+        isSaved: savedRuleId === ruleId,
+        isSaving: pendingSaves > ZERO_COUNT,
+    };
+}
+
+async function postRule(rule)
+{
+    const saved = attrState.baseline;
+    if (!saved)
+    {
+        return;
+    }
+    const data = RuleSaveData({
+        saved,
+        rule: Clone(rule),
+        attributeId: attrState.selectedId,
+    });
+    await postSavedData(data, () =>
+    {
+        savedRuleId = rule.id;
+        clearTimeout(savedRuleTimer);
+        savedRuleTimer = setTimeout(() =>
+        {
+            savedRuleId = null;
+            RefreshAttributes(refreshConfig.bundles.ruleMarks);
+        }, saveModelConfig.savedFlashMs);
+        ToastRule(ruleToolsConfig.toastNames.saved, { [ruleToolsConfig.tokens.name]: rule.name });
+    });
+}
+
+function importRule(rule, fileText)
+{
+    const read = ReadRuleImport(fileText);
+    const problem = read.code
+        ? RuleImportError(read.code)
+        : ApplySectionJson(
+            codeContext,
+            SECTION_IDS.triggers,
+            selectedRules().map(entry => (
+                entry.id === rule.id
+                    ? read.rule
+                    : entry
+            )),
+        );
+    const names = ruleToolsConfig.toastNames;
+    const tokens = ruleToolsConfig.tokens;
+    if (problem)
+    {
+        ToastRule(names.importFailed, { [tokens.message]: problem });
+        return;
+    }
+    ToastRule(names.imported, { [tokens.name]: read.rule.name });
+}
+
+async function copyRuleJson(rule)
+{
+    await navigator.clipboard.writeText(JSON.stringify(rule, null, saveModelConfig.file.indent));
+    ToastRule(ruleToolsConfig.toastNames.copied);
+}
+
+// Saves the template list through the attributes save queue; a failure reaches the caller.
+function saveTemplateList(list)
+{
+    let failure = null;
+    const task = async () =>
+    {
+        try
+        {
+            await postAttributeConfig({
+                [ruleTemplateConfig.payloadKey]: {
+                    ...ruleTemplateConfig,
+                    [ruleTemplateConfig.listKey]: list,
+                },
+            });
+        }
+        catch (error)
+        {
+            failure = error;
+        }
+    };
+    return queueSave(task).then(() =>
+    {
+        if (failure)
+        {
+            throw failure;
+        }
+    });
+}
+
+const ruleTemplates = CreateRuleTemplates(() => attrState.attributes, saveTemplateList);
+
+const ruleTools = CreateRuleTools({
+    flags: ruleFlags,
+    saveRule: rule => queueSave(() => postRule(rule)),
+    copyJson: copyRuleJson,
+    importRule,
+    saveTemplate: rule => ruleTemplates.SaveAsTemplate(
+        rule,
+        attrState.attributes.find(attr => attr.id === attrState.selectedId),
+    ),
+});
+
+function saveSection(id)
+{
+    return queueSave(() => postSection(id));
+}
+
+function resetSection(id)
+{
+    if (!attrState.baseline)
+    {
+        return;
+    }
+    pushUndo();
+    const next = SectionResetData({
+        saved: Clone(attrState.baseline),
+        draft: {
+            attributes: attrState.attributes,
+            derivedStatRules: attrState.derivedStatRules,
+        },
+        section: id,
+        attributeId: attrState.selectedId,
+    });
+    attrState.attributes = next.attributes;
+    attrState.derivedStatRules = next.derivedStatRules;
+    ensureCalcAttrs();
+    RefreshAttributes();
+}
+
+const triggerBounds = {
+    attributeMax: ATTR_DEFAULTS.ruleMaxCount,
+    percent: SYS_NUMS.percentScale,
+};
+let triggerSchema = null;
+let triggerBuilder = null;
+
+// The new rule's card is added to the body; the cards already there are left alone.
+function addTriggerRule(rule)
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    if (!selected || !triggerBuilder)
+    {
+        return;
+    }
+    pushUndo();
+    selected.triggeredRules = [...(selected.triggeredRules || []), structuredClone(rule)];
+    const card = triggerBuilder.Append(rule);
+    RefreshAttributes(refreshConfig.bundles.addTrigger);
+    card.querySelector(refreshConfig.focusSelector)?.focus();
+}
+
+function resetCalcInputs()
+{
+    attrState.calcClass = ATTR_DEFAULTS.defaultCalcClass;
+    attrState.calcLevel = ATTR_DEFAULTS.defaultCalcLevel;
+    attrState.calcAttrs = {};
+    ensureCalcAttrs();
+    RefreshAttributes(refreshConfig.bundles.calculator);
+}
+
+function setFormulaGroups(isOpen)
+{
+    const pane = document.getElementById(ATTR_PANEL.panelId);
+    pane.querySelectorAll(FORMULA_VIEW.selectors.group).forEach((group) =>
+    {
+        group.open = isOpen;
+    });
+}
+
+function sectionHandlers(id)
+{
+    return CreateSectionHandlers({
+        state: attrState,
+        pushUndo,
+        render: scopes => RefreshAttributes(scopes),
+        afterChange: ensureCalcAttrs,
+        saveSection,
+        resetSection,
+        readSection: sectionId => ReadSectionJson(codeContext, sectionId),
+        applyJson: (sectionId, value) => ApplySectionJson(codeContext, sectionId, value),
+        addAttribute,
+        migrate: openMigrationWizard,
+        collapseRows: () =>
+        {
+            attrState.openId = null;
+            RefreshAttributes(refreshConfig.bundles.closeEditor);
+        },
+        setFormulaGroups,
+        addRule: () => addTriggerRule(triggerSchema.defaultRule()),
+        presets: () => (triggerSchema?.presets || []).map(preset => (
+            {
+                label: preset.label,
+                add: () => addTriggerRule(preset.rule()),
+            }
+        )),
+        resetInputs: resetCalcInputs,
+    }, id);
+}
+
+function sectionTitle(id)
+{
+    const titles = {
+        [SECTION_IDS.list]: () => SystemsText(
+            'attributes.list.heading',
+            { count: attrState.attributes.length },
+        ),
+        [SECTION_IDS.formulas]: () => SystemsText('attributes.editor.formulasHeading'),
+        [SECTION_IDS.triggers]: () => SystemsText('attributes.editor.triggersHeading'),
+        [SECTION_IDS.calculator]: () => SystemsText('attributes.calculator.heading'),
+    };
+    return titles[id]();
+}
+
+function sectionBlock(id, { bodyHtml, withAdd = SYS_FLAGS.no })
+{
+    return SectionBlockHtml({
+        id,
+        headHtml: SectionHead({
+            id,
+            title: sectionTitle(id),
+            codeHtml: CodeToggleHtml(CODE_IDS[id]),
+            flags: sectionFlags(id),
+            withAdd,
+        }),
+        bodyHtml,
+    });
+}
+
+// Heads are updated where they stand, so their buttons and folds keep their bindings.
+function refreshHeads(root)
+{
+    Object.values(SECTION_IDS).forEach((id) =>
+    {
+        const head = root.querySelector(
+            refreshConfig.selectors.headTemplate.replace(refreshConfig.selectors.idToken, id),
+        );
+        if (head)
+        {
+            UpdateHead(head, {
+                title: sectionTitle(id),
+                flags: sectionFlags(id),
+            });
+        }
+    });
+}
+
+function bindHead(host, id)
+{
+    BindSectionHead(host, id, sectionHandlers(id));
+    BindSectionFold(host, id);
+}
+
+function restoreOneAttribute(id)
+{
+    const saved = attrState.baseline?.attributes?.find(entry => entry.id === id);
+    const index = attrState.attributes.findIndex(entry => entry.id === id);
+    if (!saved || index < ZERO_COUNT)
+    {
+        return;
+    }
+    pushUndo();
+    attrState.attributes[index] = Clone(saved);
+    ensureCalcAttrs();
+    RefreshAttributes();
+}
+
 async function saveToRepo()
 {
     syncCoreStatsAndDefaults();
     try
     {
-        const response = await fetch(SYS_ENDPOINTS.attributesConfig, {
-            method: SYS_HTTP.methodPost,
-            headers: JSON_HEADERS,
-            body: JSON.stringify({
-                attributes: attrState.attributes,
-                derivedStatRules: {
-                    ...attrState.derivedStatRules,
-                    rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
-                },
-                attributeRules: attrState.attributeRules,
-                coreStats: attrState.coreStats,
-                charactersDefaults: attrState.charactersDefaults,
-            }),
+        const data = await postAttributeConfig({
+            attributes: attrState.attributes,
+            derivedStatRules: {
+                ...attrState.derivedStatRules,
+                rulesetVersion: ATTR_DEFAULTS.derivedRulesetVersion,
+            },
+            attributeRules: attrState.attributeRules,
+            coreStats: attrState.coreStats,
+            charactersDefaults: attrState.charactersDefaults,
         });
-        const data = await response.json();
-        if (!response.ok || !data.ok)
-        {
-            throw new Error(data.error || `Save failed (${response.status})`);
-        }
         attrState.baseline = snapshotAttrData();
         attrState.dirty = SYS_FLAGS.no;
         syncLiveOverrides();
@@ -397,35 +919,42 @@ async function saveToRepo()
                 { count: data.written?.length || ZERO_COUNT },
             ),
         );
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.saved);
     }
     catch (error)
     {
-        Toast(
-            SystemsText('attributes.toasts.saveFailed', { message: error.message }),
-            TOAST_LEVELS.error,
-        );
+        toastSaveFailed(error);
     }
 }
 
-const listHandlers = CreateListHandlers({
-    state: attrState,
-    pushUndo,
-    render: () => RenderAttributesStudio(),
-    afterChange: ensureCalcAttrs,
-});
+const listHandlers = {
+    ...CreateListHandlers({
+        state: attrState,
+        pushUndo,
+        render: scopes => RefreshAttributes(scopes),
+        afterChange: ensureCalcAttrs,
+    }),
+    ...CreateSaveHandlers({
+        state: attrState,
+        pushUndo,
+        render: scopes => RefreshAttributes(scopes),
+        afterChange: ensureCalcAttrs,
+        saveOne: saveOneAttribute,
+        restoreOne: restoreOneAttribute,
+    }),
+};
 
 const codeContext = {
     state: attrState,
     pushUndo,
-    render: () => RenderAttributesStudio(),
+    render: scopes => RefreshAttributes(scopes),
     afterChange: ensureCalcAttrs,
 };
 
 const editorContext = {
     state: attrState,
     pushUndo,
-    render: () => RenderAttributesStudio(),
+    render: scopes => RefreshAttributes(scopes),
     mountGoverns: (container, attribute) => mountGovernsPicker(container, attribute),
 };
 
@@ -448,7 +977,7 @@ function addAttribute()
     });
     attrState.selectedId = id;
     ensureCalcAttrs();
-    RenderAttributesStudio();
+    RefreshAttributes();
 }
 
 function focusRow(host)
@@ -462,21 +991,14 @@ function focusRow(host)
 
 function renderListPane(host)
 {
+    const dirtyIds = new Set(DirtyAttributeIds(attrState.baseline?.attributes, attrState.attributes));
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: SystemsText(
-                'attributes.list.heading',
-                { count: attrState.attributes.length },
-            ),
-            actions: [
-                CodeToggleHtml(CODE_IDS.list),
-                ButtonHtml({
-                    id: 'attr-btn-add',
-                    variant: LIST_VIEW.iconVariant,
-                    label: SystemsText('attributes.list.newGlyph'),
-                    title: SystemsText('attributes.list.newTip'),
-                }),
-            ],
+        SectionHead({
+            id: SECTION_IDS.list,
+            title: sectionTitle(SECTION_IDS.list),
+            codeHtml: CodeToggleHtml(CODE_IDS.list),
+            flags: sectionFlags(SECTION_IDS.list),
+            withAdd: SYS_FLAGS.yes,
         }),
         DivHtml({
             id: 'attr-list-items',
@@ -485,6 +1007,9 @@ function renderListPane(host)
                 attribute,
                 isSelected: attribute.id === attrState.selectedId,
                 isOpen: attribute.id === attrState.openId,
+                isDirty: attrState.baseline !== null && dirtyIds.has(attribute.id),
+                isSaved: attribute.id === savedFlashId,
+                isSaving: pendingSaves > ZERO_COUNT,
                 editorHtml: attribute.id === attrState.openId
                     ? EditorFormHtml(attribute)
                     : '',
@@ -495,7 +1020,7 @@ function renderListPane(host)
         attributes: attrState.attributes,
         handlers: listHandlers,
     });
-    host.querySelector('#attr-btn-add').addEventListener('click', addAttribute);
+    bindHead(host, SECTION_IDS.list);
     focusRow(host);
     const openAttribute = attrState.attributes.find(item => item.id === attrState.openId);
     if (openAttribute)
@@ -548,6 +1073,7 @@ function refreshAttrChrome(root)
         attrState.dirty,
         ATTR_PANEL.syncBadgeId,
     );
+    root.querySelector('#attr-save').disabled = !attrState.writable;
     root.querySelector('#attr-undo').disabled = !attrState.undoStack.length;
     root.querySelector('#attr-redo').disabled = !attrState.redoStack.length;
 }
@@ -555,12 +1081,56 @@ function refreshAttrChrome(root)
 // A pick redraws only what shows weights, so the open list keeps its scroll and focus.
 function refreshGovernedViews()
 {
-    const root = document.getElementById(ATTR_PANEL.panelId);
-    renderFormulaTable(root.querySelector('#attr-formulas-wrap'));
-    renderCalculatorPane(root.querySelector('#attr-pane-calc'));
-    MountAttributeCode(root, codeContext);
+    RefreshAttributes(refreshConfig.bundles.formulaEdit);
     governsPicker?.refreshChips();
+}
+
+const sectionRefreshers = {
+    [refreshConfig.scopes.list]: root => renderListPane(root.querySelector(PANES.list)),
+    [refreshConfig.scopes.editor]: root => renderEditorPane(root.querySelector(PANES.editor)),
+    [refreshConfig.scopes.formulas]: root => refreshEditorBody(root, PANES.formulasBody),
+    [refreshConfig.scopes.triggers]: root => refreshEditorBody(root, PANES.triggersBody),
+    [refreshConfig.scopes.ruleMarks]: root => ruleTools.updateMarks(root),
+    [refreshConfig.scopes.calculator]: root => renderCalculatorPane(root.querySelector(PANES.calculator)),
+    [refreshConfig.scopes.code]: root => MountAttributeCode(root, codeContext),
+    [refreshConfig.scopes.heads]: refreshHeads,
+};
+
+// A section body that is not on screen (no attribute selected) needs the whole editor pane.
+function refreshEditorBody(root, selector)
+{
+    const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
+    const body = root.querySelector(selector);
+    if (!body || !selected)
+    {
+        renderEditorPane(root.querySelector(PANES.editor));
+        return;
+    }
+    if (selector === PANES.formulasBody)
+    {
+        renderFormulaTable(body);
+        return;
+    }
+    renderTriggersBody(body, selected);
+}
+
+/**
+ * Redraws only the named parts of the tab (attributeRefresh.json), keeping scroll, open details
+ * and focus. No scopes means every part; an empty list refreshes only the toolbar.
+ */
+export function RefreshAttributes(scopes)
+{
+    const root = document.getElementById(ATTR_PANEL.panelId);
+    if (!root?.querySelector(PANES.list))
+    {
+        return RenderAttributesStudio();
+    }
+    PreserveViewState(root, () =>
+    {
+        ScopesToRun(scopes).forEach(scope => sectionRefreshers[scope](root));
+    });
     refreshAttrChrome(root);
+    return undefined;
 }
 
 function applyGovernedStats(attributeId, statIds)
@@ -592,6 +1162,152 @@ function mountGovernsPicker(host, attribute)
     host.addEventListener(DomEvent.PointerDown, closeGovernsPickerOutside);
 }
 
+function triggerFieldContext(selected)
+{
+    return {
+        shortLabel: selected.shortLabel,
+        attributes: () => attrState.attributes,
+        bounds: triggerBounds,
+    };
+}
+
+function triggerSchemaFor(selected)
+{
+    return {
+        ...VocabSchema(() => attrState.attributes, TRIGGER_OP_OPTIONS),
+        doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
+        addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
+        ifFields: [
+            {
+                key: 'cardType',
+                label: SystemsText('attributes.ruleBuilder.cardType'),
+                type: 'select',
+                options: [
+                    { id: 'spell', label: SystemsText('attributes.ruleBuilder.cardTypeSpell') },
+                    {
+                        id: 'attack',
+                        label: SystemsText('attributes.ruleBuilder.cardTypeAttack'),
+                    },
+                    { id: 'skill', label: SystemsText('attributes.ruleBuilder.cardTypeSkill') },
+                    { id: 'power', label: SystemsText('attributes.ruleBuilder.cardTypePower') },
+                ],
+            },
+            {
+                key: 'minAttribute',
+                label: SystemsText(
+                    'attributes.ruleBuilder.minStat',
+                    { short: selected.shortLabel },
+                ),
+                type: 'number',
+                min: SYS_NUMS.zero,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+            },
+            ...ExtraIfFields(triggerFieldContext(selected)),
+        ],
+        limitFields: [
+            {
+                key: 'perTurn',
+                label: SystemsText('attributes.ruleBuilder.perTurn'),
+                min: SYS_NUMS.one,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+            },
+            {
+                key: 'perCombat',
+                label: SystemsText('attributes.ruleBuilder.perCombat'),
+                min: SYS_NUMS.one,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+            },
+        ],
+        doFields: [
+            ...ExtraDoFields(triggerFieldContext(selected)),
+            {
+                key: 'target',
+                label: SystemsText('attributes.ruleBuilder.target'),
+                type: 'select',
+                defaultValue: 'self',
+                options: [
+                    { id: 'self', label: SystemsText('attributes.ruleBuilder.targetSelf') },
+                    { id: 'enemy', label: SystemsText('attributes.ruleBuilder.targetEnemy') },
+                    {
+                        id: 'allEnemies',
+                        label: SystemsText('attributes.ruleBuilder.targetAllEnemies'),
+                    },
+                    {
+                        id: 'randomEnemy',
+                        label: SystemsText('attributes.ruleBuilder.targetRandomEnemy'),
+                    },
+                ],
+            },
+            {
+                key: 'scaleByAttribute',
+                label: SystemsText(
+                    'attributes.ruleBuilder.scaleByStat',
+                    { short: selected.shortLabel },
+                ),
+                type: 'boolean',
+                defaultValue: SYS_FLAGS.yes,
+            },
+            {
+                key: 'scale',
+                label: SystemsText('attributes.ruleBuilder.scale'),
+                type: 'number',
+                min: SYS_NUMS.zero,
+                max: ATTR_DEFAULTS.ruleMaxScale,
+                step: ATTR_DEFAULTS.ruleScaleStep,
+                defaultValue: SYS_NUMS.one,
+            },
+            {
+                key: 'flat',
+                label: SystemsText('attributes.ruleBuilder.flat'),
+                type: 'number',
+                min: ATTR_DEFAULTS.ruleMinFlat,
+                max: ATTR_DEFAULTS.ruleMaxCount,
+                step: SYS_NUMS.one,
+                defaultValue: SYS_NUMS.zero,
+            },
+        ],
+        defaultRule: () => ({
+            id: `${selected.id}_rule_${Date.now()}`,
+            name: SystemsText(
+                'attributes.ruleBuilder.defaultRuleName',
+                { label: selected.label },
+            ),
+            enabled: SYS_FLAGS.yes,
+            when: 'cardPlayed',
+            if: { cardType: 'spell' },
+            limit: {},
+            odds: { chancePct: SYS_NUMS.percentScale },
+            do: [{ ...ATTR_DEFAULTS.defaultTriggerAction }],
+        }),
+        presets: [
+            {
+                label: SystemsText('attributes.ruleBuilder.presetSpellBlockLabel'),
+                rule: () => ({
+                    id: `${selected.id}_spell_block`,
+                    name: SystemsText(
+                        'attributes.ruleBuilder.presetSpellBlockName',
+                        { label: selected.label },
+                    ),
+                    enabled: SYS_FLAGS.yes,
+                    when: 'cardPlayed',
+                    if: { cardType: 'spell' },
+                    limit: {},
+                    odds: { chancePct: SYS_NUMS.percentScale },
+                    do: [
+                        {
+                            op: 'block',
+                            target: 'self',
+                            scaleByAttribute: SYS_FLAGS.yes,
+                            scale: SYS_NUMS.one,
+                            flat: SYS_NUMS.zero,
+                        },
+                    ],
+                }),
+            },
+        ],
+    };
+}
+
 function renderEditorPane(host)
 {
     const selected = attrState.attributes.find(attr => attr.id === attrState.selectedId);
@@ -601,168 +1317,43 @@ function renderEditorPane(host)
         return;
     }
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: SystemsText('attributes.editor.formulasHeading'),
-            actions: CodeToggleHtml(CODE_IDS.formulas),
+        sectionBlock(SECTION_IDS.formulas, {
+            bodyHtml: DivHtml({ id: 'attr-formulas-wrap' }),
         }),
-        DivHtml({ id: 'attr-formulas-wrap' }),
-        SectionHtml({
-            scope: FORMULA_VIEW.scopes.triggers,
-            heading: SystemsText('attributes.editor.triggersHeading'),
-            actionsHtml: CodeToggleHtml(CODE_IDS.triggers),
-            content: DivHtml({ id: 'attr-triggers-wrap' }),
+        sectionBlock(SECTION_IDS.triggers, {
+            bodyHtml: DivHtml({ id: 'attr-triggers-wrap' }),
+            withAdd: SYS_FLAGS.yes,
         }),
     ]);
 
     BindGroupToggles(host);
+    bindHead(SectionBlockOf(host, SECTION_IDS.formulas), SECTION_IDS.formulas);
+    bindHead(SectionBlockOf(host, SECTION_IDS.triggers), SECTION_IDS.triggers);
     renderFormulaTable(host.querySelector('#attr-formulas-wrap'));
-    RenderRuleBuilder({
+    renderTriggersBody(host.querySelector('#attr-triggers-wrap'), selected);
+}
+
+function renderTriggersBody(container, selected)
+{
+    triggerSchema = {
+        ...triggerSchemaFor(selected),
+        hideFooter: SYS_FLAGS.yes,
+        amountField: CreateAmountField(selected, () => attrState.attributes),
+        nodeEdit: CreateNodeEdit(selected, attrState.attributes),
+        emptyText: SystemsText('attributes.section.emptyRules'),
+        ruleTools,
+        ruleText: CreateRuleTextLine(selected, attrState.attributes, ruleTemplates),
+    };
+    triggerBuilder = RenderRuleBuilder({
         doc: document,
-        container: host.querySelector('#attr-triggers-wrap'),
+        container,
         rules: selected.triggeredRules || [],
-        schema: {
-            whenOptions: TRIGGER_EVENT_OPTIONS,
-            doOptions: TRIGGER_OP_OPTIONS,
-            doLabel: SystemsText('attributes.ruleBuilder.doLabel'),
-            addLabel: SystemsText('attributes.ruleBuilder.addLabel'),
-            ifFields: [
-                {
-                    key: 'cardType',
-                    label: SystemsText('attributes.ruleBuilder.cardType'),
-                    type: 'select',
-                    options: [
-                        { id: 'spell', label: SystemsText('attributes.ruleBuilder.cardTypeSpell') },
-                        {
-                            id: 'attack',
-                            label: SystemsText('attributes.ruleBuilder.cardTypeAttack'),
-                        },
-                        { id: 'skill', label: SystemsText('attributes.ruleBuilder.cardTypeSkill') },
-                        { id: 'power', label: SystemsText('attributes.ruleBuilder.cardTypePower') },
-                    ],
-                },
-                {
-                    key: 'minAttribute',
-                    label: SystemsText(
-                        'attributes.ruleBuilder.minStat',
-                        { short: selected.shortLabel },
-                    ),
-                    type: 'number',
-                    min: SYS_NUMS.zero,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                },
-                {
-                    key: 'cardTag',
-                    label: SystemsText('attributes.ruleBuilder.cardTag'),
-                    type: 'text',
-                    placeholder: SystemsText('attributes.ruleBuilder.cardTagPlaceholder'),
-                },
-            ],
-            limitFields: [
-                {
-                    key: 'perTurn',
-                    label: SystemsText('attributes.ruleBuilder.perTurn'),
-                    min: SYS_NUMS.one,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                },
-                {
-                    key: 'perCombat',
-                    label: SystemsText('attributes.ruleBuilder.perCombat'),
-                    min: SYS_NUMS.one,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                },
-            ],
-            doFields: [
-                {
-                    key: 'target',
-                    label: SystemsText('attributes.ruleBuilder.target'),
-                    type: 'select',
-                    defaultValue: 'self',
-                    options: [
-                        { id: 'self', label: SystemsText('attributes.ruleBuilder.targetSelf') },
-                        { id: 'enemy', label: SystemsText('attributes.ruleBuilder.targetEnemy') },
-                        {
-                            id: 'allEnemies',
-                            label: SystemsText('attributes.ruleBuilder.targetAllEnemies'),
-                        },
-                        {
-                            id: 'randomEnemy',
-                            label: SystemsText('attributes.ruleBuilder.targetRandomEnemy'),
-                        },
-                    ],
-                },
-                {
-                    key: 'scaleByAttribute',
-                    label: SystemsText(
-                        'attributes.ruleBuilder.scaleByStat',
-                        { short: selected.shortLabel },
-                    ),
-                    type: 'boolean',
-                    defaultValue: SYS_FLAGS.yes,
-                },
-                {
-                    key: 'scale',
-                    label: SystemsText('attributes.ruleBuilder.scale'),
-                    type: 'number',
-                    min: SYS_NUMS.zero,
-                    max: ATTR_DEFAULTS.ruleMaxScale,
-                    step: ATTR_DEFAULTS.ruleScaleStep,
-                    defaultValue: SYS_NUMS.one,
-                },
-                {
-                    key: 'flat',
-                    label: SystemsText('attributes.ruleBuilder.flat'),
-                    type: 'number',
-                    min: ATTR_DEFAULTS.ruleMinFlat,
-                    max: ATTR_DEFAULTS.ruleMaxCount,
-                    step: SYS_NUMS.one,
-                    defaultValue: SYS_NUMS.zero,
-                },
-            ],
-            defaultRule: () => ({
-                id: `${selected.id}_rule_${Date.now()}`,
-                name: SystemsText(
-                    'attributes.ruleBuilder.defaultRuleName',
-                    { label: selected.label },
-                ),
-                enabled: SYS_FLAGS.yes,
-                when: 'cardPlayed',
-                if: { cardType: 'spell' },
-                limit: {},
-                odds: { chancePct: SYS_NUMS.percentScale },
-                do: [{ ...ATTR_DEFAULTS.defaultTriggerAction }],
-            }),
-            presets: [
-                {
-                    label: SystemsText('attributes.ruleBuilder.presetSpellBlockLabel'),
-                    rule: () => ({
-                        id: `${selected.id}_spell_block`,
-                        name: SystemsText(
-                            'attributes.ruleBuilder.presetSpellBlockName',
-                            { label: selected.label },
-                        ),
-                        enabled: SYS_FLAGS.yes,
-                        when: 'cardPlayed',
-                        if: { cardType: 'spell' },
-                        limit: {},
-                        odds: { chancePct: SYS_NUMS.percentScale },
-                        do: [
-                            {
-                                op: 'block',
-                                target: 'self',
-                                scaleByAttribute: SYS_FLAGS.yes,
-                                scale: SYS_NUMS.one,
-                                flat: SYS_NUMS.zero,
-                            },
-                        ],
-                    }),
-                },
-            ],
-        },
+        schema: triggerSchema,
         onChange: nextRules =>
         {
             pushUndo();
             selected.triggeredRules = nextRules;
-            RenderAttributesStudio();
+            RefreshAttributes(refreshConfig.bundles.triggerEdit);
         },
     });
 }
@@ -812,7 +1403,10 @@ function applyCalcChange(control, value)
     {
         attrState.calcAttrs[calcKey] = value || SYS_NUMS.zero;
     }
-    RenderAttributesStudio();
+    renderCalculatorPane(
+        document.querySelector(CALC_CONTROLS.paneSelector),
+        { keepControls: SYS_FLAGS.yes },
+    );
 }
 
 function restoreCalcFocus(host)
@@ -824,11 +1418,49 @@ function restoreCalcFocus(host)
     control?.querySelector(STEPPER_CONFIG.selectors.input).focus();
 }
 
-function renderCalculatorPane(host)
+function statCardHtml(statId, rowLabels)
 {
-    ensureCalcAttrs();
-    const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
-    const cardById = new Map(statRuleIds().map(statId =>
+    const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
+    const receipt = row
+        ? statRowValue(row, {
+            attributes: attrState.calcAttrs,
+            level: attrState.calcLevel,
+            statId,
+            lenientAttributes: SYS_FLAGS.yes,
+        })
+        : {
+            value: SYS_NUMS.zero,
+            base: SYS_NUMS.zero,
+            terms: {},
+            levelBonus: SYS_NUMS.zero,
+        };
+    const parts = CalcFormulaParts({
+        plainRow: attrState.derivedStatRules?.rules?.[statId],
+        resolvedRow: row,
+        receipt,
+    });
+    return StatCardHtml({
+        label: rowLabels[statId] || statId,
+        value: receipt.value,
+        formula: CalcFormulaText(parts),
+        formulaHtml: CalcFormulaHtml({
+            statId,
+            parts,
+        }),
+    });
+}
+
+const calcEditHandlers = CreateCalcEditHandlers({
+    state: attrState,
+    keepAtZero: FORMULA_VIEW.keepAtZero,
+    lenient: SYS_FLAGS.yes,
+    apply: editFormulaRows,
+});
+
+// Every attribute and derived stat at the calculator's values, by id, for a stored formula.
+function calcVariables()
+{
+    const derived = statRuleIds().map(statId =>
     {
         const row = resolvedRuleRow(attrState.derivedStatRules, statId, attrState.calcClass);
         const receipt = row
@@ -838,29 +1470,24 @@ function renderCalculatorPane(host)
                 statId,
                 lenientAttributes: SYS_FLAGS.yes,
             })
-            : {
-                value: SYS_NUMS.zero,
-                base: SYS_NUMS.zero,
-                terms: {},
-                levelBonus: SYS_NUMS.zero,
-            };
-        const termParts = Object.entries(receipt.terms || {})
-            .filter(([, value]) => value !== SYS_NUMS.zero)
-            .map(([id, value]) => `+${value} ${id}`);
-        if (receipt.levelBonus)
-        {
-            termParts.push(`+${receipt.levelBonus} lvl`);
-        }
-        const formulaText = `${receipt.base}${termParts.length ? ` ${termParts.join(' ')}` : ''}`;
-        return [
-            statId,
-            StatCardHtml({
-                label: rowLabels[statId] || statId,
-                value: receipt.value,
-                formula: formulaText,
-            }),
-        ];
-    }));
+            : null;
+        return [statId, receipt?.value ?? SYS_NUMS.zero];
+    });
+    return {
+        ...attrState.calcAttrs,
+        ...Object.fromEntries(derived),
+    };
+}
+
+// With keepControls the control lines stay in place, so a slider being dragged is not replaced.
+function renderCalculatorPane(host, { keepControls = SYS_FLAGS.no } = {})
+{
+    ensureCalcAttrs();
+    const keptControls = keepControls
+        ? host.querySelector(CALC_CONTROLS.gridSelector)
+        : null;
+    const rowLabels = SystemsTextGroup(GOVERNS_UI.shortLabelKey);
+    const cardById = new Map(statRuleIds().map(statId => [statId, statCardHtml(statId, rowLabels)]));
 
     const triggerLines = attrState.attributes.flatMap(attr =>
         (attr.triggeredRules || [])
@@ -870,11 +1497,14 @@ function renderCalculatorPane(host)
                 const action = Array.isArray(rule.do)
                     ? (rule.do[SYS_NUMS.zero] || {})
                     : (rule.do || {});
-                const statVal = attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero;
-                const statTerm = action.scaleByAttribute !== SYS_FLAGS.no
-                    ? statVal * (action.scale ?? SYS_NUMS.one)
-                    : SYS_NUMS.zero;
-                const scaled = Math.floor(statTerm + (action.flat ?? SYS_NUMS.zero));
+                const scaled = PreviewAmount(action, {
+                    ownerValue: attrState.calcAttrs[attr.id] ?? SYS_NUMS.zero,
+                    level: attrState.calcLevel,
+                    attributes: attrState.calcAttrs,
+                    values: calcVariables(),
+                    vocab: ActionFormulaVocab(attrState.attributes),
+                    defaultRounding: ATTR_DEFAULTS.defaultRounding,
+                });
                 const cardTypeHint = rule.if?.cardType
                     ? ` (${EscapeHtml(rule.if.cardType)})`
                     : SYS_TOKENS.empty;
@@ -882,7 +1512,7 @@ function renderCalculatorPane(host)
                     content: [
                         StrongHtml({ text: attr.label }),
                         ': When ',
-                        CodeInlineHtml(rule.when),
+                        CodeInlineHtml(WhenText(rule.when)),
                         cardTypeHint,
                         ' -> ',
                         CodeInlineHtml(action.op),
@@ -904,9 +1534,12 @@ function renderCalculatorPane(host)
         });
 
     host.innerHTML = JoinHtml([
-        PaneHeadHtml({
-            heading: SystemsText('attributes.calculator.heading'),
-            actions: CodeToggleHtml(CODE_IDS.calculator),
+        SectionHead({
+            id: SECTION_IDS.calculator,
+            title: sectionTitle(SECTION_IDS.calculator),
+            codeHtml: CodeToggleHtml(CODE_IDS.calculator),
+            flags: sectionFlags(SECTION_IDS.calculator),
+            withSave: SYS_FLAGS.no,
         }),
         CalcControlsHtml({
             classIds: CLASS_IDS,
@@ -928,12 +1561,19 @@ function renderCalculatorPane(host)
         rulesListHtml,
     ]);
 
+    bindHead(host, SECTION_IDS.calculator);
+    if (keptControls)
+    {
+        host.querySelector(CALC_CONTROLS.gridSelector).replaceWith(keptControls);
+        return;
+    }
     host.querySelector('#attr-calc-class')?.addEventListener('change', event =>
     {
         attrState.calcClass = event.target.value;
-        RenderAttributesStudio();
+        RefreshAttributes(refreshConfig.bundles.calculator);
     });
     BindNumberSteppers(host, applyCalcChange);
+    BindCalcEdit(host, calcEditHandlers);
     restoreCalcFocus(host);
 }
 
@@ -1456,7 +2096,7 @@ function renderMigrationModal(modal)
             );
             await loadFromServer();
             renderMigrationModal(modal);
-            RenderAttributesStudio();
+            RefreshAttributes();
         }
         catch (error)
         {
@@ -1491,7 +2131,7 @@ function renderMigrationModal(modal)
             );
             await loadFromServer();
             renderMigrationModal(modal);
-            RenderAttributesStudio();
+            RefreshAttributes();
         }
         catch (error)
         {
@@ -1514,6 +2154,11 @@ export async function RenderAttributesStudio()
     if (!attrState.loaded)
     {
         await loadFromServer();
+    }
+    if (root.querySelector(PANES.list))
+    {
+        RefreshAttributes();
+        return;
     }
     const historyHtml = SystemsHistoryButtonsHtml({
         prefix: 'attr',
@@ -1554,7 +2199,7 @@ export async function RenderAttributesStudio()
     root.querySelector('#attr-focus').addEventListener('click', () =>
     {
         ToggleSystemsFocus();
-        RenderAttributesStudio();
+        RefreshAttributes([]);
     });
     root.querySelector('#attr-undo').addEventListener('click', () => attrStore.undo());
     root.querySelector('#attr-redo').addEventListener('click', () => attrStore.redo());

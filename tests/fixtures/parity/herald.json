@@ -9,7 +9,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "dae02b9eb4e5d8a4d46b18ab58c7a584ddc040c610fdd8dc8a7088c3d3997c90"
+      "finalStateHash": "2e880e296cd7908fa6e8dbd5361787db398753912700ae23410caca1cf426e97"
     },
     {
       "classId": "herald",
@@ -18,7 +18,7 @@
         "policy": "greedy",
         "acts": 1
       },
-      "finalStateHash": "8577e6e7f6b51a56e8f9c8cb636dd7b8067013ed10e26593e781490ff0f9ee7c"
+      "finalStateHash": "2af556aabd091b66f050257e602685ca4d9a070fd1a36dc589161b4bb349c075"
     }
   ]
 }

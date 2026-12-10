@@ -101,6 +101,9 @@
     "tools/score-studio/studio/artTab.js": {
       "max": 110
     },
+    "tools/score-studio/studio/attributeAmountField.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeCalcControls.js": {
       "max": 0
     },
@@ -143,11 +146,35 @@
     "tools/score-studio/studio/attributeMigrationSources.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeRefreshModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeRuleTemplates.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeRuleTextLine.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeRuleTools.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSaveModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSaveUi.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeSectionUi.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributeSense.js": {
       "max": 0
     },
+    "tools/score-studio/studio/attributeTriggerFields.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/attributesStudio.js": {
-      "max": 208
+      "max": 192
     },
     "tools/score-studio/studio/boot.js": {
       "max": 0
@@ -175,6 +202,15 @@
     },
     "tools/score-studio/studio/boxArt/boxArtView.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/calcEditHandlers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/calcEditModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/calcInlineEdit.js": {
+      "max": 0
     },
     "tools/score-studio/studio/cardAppearances.js": {
       "max": 0
@@ -620,6 +656,9 @@
     "tools/score-studio/studio/kit/components/chart.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/components/colorField.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/components/columnResizer.js": {
       "max": 0
     },
@@ -641,6 +680,12 @@
     "tools/score-studio/studio/kit/components/pane.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/components/saveSplitButton.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/components/sectionHead.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/components/table.js": {
       "max": 1
     },
@@ -656,10 +701,16 @@
     "tools/score-studio/studio/kit/dom.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/dragList.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/kit/entityEditor.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/features.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/floatingList.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
@@ -686,13 +737,31 @@
     "tools/score-studio/studio/kit/pointerDrag.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/ruleBandDrag.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/ruleActionKind.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/ruleBands.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/ruleBuilder.js": {
-      "max": 2
+      "max": 1
+    },
+    "tools/score-studio/studio/kit/ruleFields.js": {
+      "max": 0
     },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/sectionCode.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/sectionFold.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/sectionFoldModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/storage.js": {
@@ -719,7 +788,13 @@
     "tools/score-studio/studio/kit/text.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/topLayer.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/tileActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/viewState.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/vsMenu.js": {
@@ -989,6 +1064,9 @@
     "tools/score-studio/studio/ruleLinks.js": {
       "max": 0
     },
+    "tools/score-studio/studio/ruleSaveModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/runTargetMenu.js": {
       "max": 0
     },
@@ -1033,6 +1111,9 @@
     },
     "tools/score-studio/studio/sectionResizer.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/sectionSaveModel.js": {
+      "max": 0
     },
     "tools/score-studio/studio/sections.js": {
       "max": 0
@@ -1097,6 +1178,9 @@
     "tools/score-studio/studio/studioUis.js": {
       "max": 18
     },
+    "tools/score-studio/studio/tagListModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/tagStanceBoard.js": {
       "max": 0
     },
@@ -1128,6 +1212,24 @@
       "max": 0
     },
     "tools/score-studio/studio/toast.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerAmountFormula.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerOptionLists.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleTemplateModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleTree.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerVocabSchema.js": {
       "max": 0
     },
     "tools/score-studio/studio/triggerWords.js": {
@@ -2439,6 +2541,21 @@
       "max": 2
     },
     "tools/score-studio/studio/workspaceTabs.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleNodeEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/attributeRuleNodeEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/ruleNodeText.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerAmountPreview.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerRuleTemplateFile.js": {
       "max": 0
     }
   }

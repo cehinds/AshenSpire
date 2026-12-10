@@ -1,0 +1,33 @@
+{
+  "$note": "A split migration (one retired id to several targets) moves a save's seats to its first target only. Data for tests/attribute-split-heir.test.mjs.",
+  "names": {
+    "heirIsFirstTarget": "a split mapping's heir is its first target",
+    "singleHeir": "a one-target mapping's heir is that target",
+    "allocationMovesToHeir": "a saved allocation's retired seat moves to the split's first target, keeping its total"
+  },
+  "split": {
+    "from": [
+      "dexterity"
+    ],
+    "to": [
+      "agility",
+      "might"
+    ],
+    "policy": "sum"
+  },
+  "single": {
+    "from": [
+      "wisdom"
+    ],
+    "to": "mind",
+    "policy": "sum"
+  },
+  "allocation": {
+    "dexterity": 3,
+    "mind": 1
+  },
+  "expected": {
+    "agility": 3,
+    "mind": 1
+  }
+}

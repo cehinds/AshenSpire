@@ -286,3 +286,52 @@ last 300 runs (count, mean, max); workflows absent here had no successful run in
 - #3419 `feature/mg-f1-3-counts`: MG-F1.3 README counts
 
 SS-001 to SS-004 are merged (SS-004 in #3078); none is open.
+
+## Quarantine (MG-F0.4.2)
+
+The 33 files that failed on CI were fixed (11) or switched off in `tests/registry.json` with owner
+`cehinds` and a reason (39 tests). Fixed: tools README rows, rule-vocab config in three temp
+trees, two boot stubs, a card-list scope, the literal baseline, two reachability scripts and one
+checker plant. The stale `enemyLevelCards.json` check is off: regenerating it changes enemy play,
+so it needs its own PR with re-recorded parity. Switched off:
+
+- `tests/advanced-config.test.mjs` › configured bundle overlays starting stats and progression wi…: balance note and attribute-config expectations drifted from the four-stat rename and attribute migration
+- `tests/advanced-config.test.mjs` › an incomplete class-stat edit is named and keeps the last va…: balance note and attribute-config expectations drifted from the four-stat rename and attribute migration
+- `tests/advanced-config.test.mjs` › every generated balance row carries its own description…: balance note and attribute-config expectations drifted from the four-stat rename and attribute migration
+- `tests/advanced-config.test.mjs` › a balance row nothing reads says so in its description…: balance note and attribute-config expectations drifted from the four-stat rename and attribute migration
+- `tests/advanced-config.test.mjs` › every note in balance.js sits beside a number it describes…: balance note and attribute-config expectations drifted from the four-stat rename and attribute migration
+- `tests/advanced-config.test.mjs` › a note is invisible to everything that reads balance as numb…: balance note and attribute-config expectations drifted from the four-stat rename and attribute migration
+- `tests/advanced-settings-groups.test.mjs` › every Advanced row reads like every other Advanced row…: Advanced row note no longer shows the engine spelling for the Levels CR budget rows
+- `tests/content-template-readers.test.mjs` › no tool or test reads a templated content file raw unless it…: tests read templated content files raw (core-starting-decks, enemy-level-cards, enemy-weaknesses, real-cards, starseer-authored-starter)
+- `tests/content-templates.test.mjs` › a templated enemy sheet builds a row and keeps its short for…: templated herald sheet reports unknown pool ids strike/defend/counter after the starter-deck content change
+- `tests/content-validators.test.mjs` › ${[script, ...args].join(' ')} passes every check…: rogue-parity expects the old STR/DEX/INT rogue preset; four-stat content changed it
+- `tests/feature-modules.test.mjs` › explicit enemy pool floors remain effective without equipmen…: engine/kernel/gameConfig.js enemyAttributesFor still reads the removed FALLBACK_ATTRIBUTES (ReferenceError); fix needs an engine edit and a lock rebuild
+- `tests/fetch-art.test.mjs` › the art-free simulation matrix is the reviewed slow lane in …: character-replay.test.mjs joined the slow lane without the dependency review this test requires
+- `tests/game-profile.test.mjs` › core class/hand/deck facts are source-owned and immutable pe…: core starter deck counts changed (herald 6, starseer 6); content change, not a test fix
+- `tests/layering.test.mjs` › layer rank…: imports point to the same or a lower rank (ratchet: KNOWN_: two new layer-rank inversions: model/formulaHandlers.js and model/rewardRules.js import src/engine (ratchet must only shrink)
+- `tests/precision-stacks.test.mjs` (whole file): loading fails: gear content points.strength is no longer a known key after the four-stat rename
+- `tests/run-node-lanes.test.mjs` › the closed timing-isolation list names real discovered files…: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
+- `tests/run-node-lanes.test.mjs` › both workflow matrices execute all discovery shards and both…: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
+- `tests/run-node-lanes.test.mjs` › the configured discovery shards and isolated jobs cover the …: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
+- `tests/run-node-lanes.test.mjs` › a registry shard list that drops a CI shard, or a slow file,…: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
+- `tests/run-node-lanes.test.mjs` › a registry shard list that drops or repeats a Dev shard fail…: lane census and shard coverage checks disagree with the registry (runner exclusions 4 vs 3, slow-lane list)
+- `tests/score-studio-coverage.test.mjs` › the real coverage check passes…: rules cover every source, above the fl: content/source configs added without matching rules in docs/score-studio/coverage-rules.json
+- `tests/score-studio-coverage.test.mjs` › a stale coverage.json fails only the local fresh check…: content/source configs added without matching rules in docs/score-studio/coverage-rules.json
+- `tests/score-studio-deck-catalog.test.mjs` (whole file): imports studioState.js, which reads localStorage at load; Node 24 has none and the test installs no stub
+- `tests/score-studio-focused-rebalance.test.mjs` › all twelve subclass signatures keep conditions/charges and r…: four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations
+- `tests/score-studio-focused-rebalance.test.mjs` › manual names remain stable and opt-in convention names refle…: four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations
+- `tests/score-studio-focused-rebalance.test.mjs` › effect and stance palettes choose seeded subsets while blank…: four-stat rename fallout: card names and subclass signatures no longer match the seeded expectations
+- `tests/score-studio-import-names.test.mjs` › every named import between Score Studio modules names an exp…: featureAuditModel.js imports names studioCore.js does not export
+- `tests/score-studio-legacy-hooks.test.mjs` › every id Studio code asks for by literal is defined by the p…: Studio code asks for attr-* element ids the page does not define
+- `tests/score-studio-source-contracts.test.mjs` › the Score Studio module manifest names distinct files that e…: studio modules activeTags, attributeMigrationSources, cardComponentRows, dynamicChoices are not in studioModules.json
+- `tests/score-studio-workspace-css.test.mjs` › each file equals its mockup range minus exclusions, with onl…: 10-frame-controls.css no longer equals its mockup range after a mockup edit
+- `tests/score-studio-workspace-css.test.mjs` › the joined files equal mockup lines first-last minus exclusi…: 10-frame-controls.css no longer equals its mockup range after a mockup edit
+- `tests/separation-guard.test.mjs` › today's tree has no hit beyond the baseline…: Studio contentEditor enemies files added game-package references beyond the baseline (ratchet)
+- `tests/setting-overrides.test.mjs` › every new switch is a known key, so a configuration file car…: four-stat rename fallout: unknown setting gameConfig.own.equipmentRequirements.greatsword.strength
+- `tests/setting-overrides.test.mjs` › an item switched on with nothing typed uses its authored req…: four-stat rename fallout: unknown setting gameConfig.own.equipmentRequirements.greatsword.strength
+- `tests/tree-equivalence.test.mjs` › registered tags retain identity, approved tactical metadata …: tag delivery:area label changed from Area to Area (AOE); content change
+- `tests/ui-icons.test.mjs` › authored icon fields stay readable and named…: content icon id spark in attributeMigrationConfig.json is unknown; content change goes through Studio
+- `tests/victory-one-screen.test.mjs` › points to spend…: the strip offers a compact control that opens the lev: the points-to-spend strip control the test clicks is missing from the victory screen
+- `tests/wireframe-possession-variants.test.mjs` › WC2a1 weapon…: hand / requirements, then the granted card package with : four-stat rename fallout: weapon requirement shows MGT where the test expects STR
+- `tests/wireframe-possession-variants.test.mjs` › WC2b1 / WC2b2…: relic modes come from passives and triggers, and may co: four-stat rename fallout: weapon requirement shows MGT where the test expects STR
+- `generatedFilesCurrent` › enemyLevelCards: regenerating changes enemy play (parity moves)

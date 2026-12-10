@@ -58,6 +58,30 @@
       "newTip": "New attribute",
       "editGlyph": "✎",
       "editTip": "Edit this attribute",
+      "dirtyMark": "*",
+      "savedFlash": "Saved",
+      "revertGlyph": "↶",
+      "revertTip": "Restore the saved version",
+      "saveLabel": "Save",
+      "saveTip": "Save only this attribute",
+      "saveMenuGlyph": "▾",
+      "saveMenuTip": "More ways to save",
+      "saveMenu": {
+        "$note": "The entries of a row's Save split menu.",
+        "saveAsJson": "Save as JSON…",
+        "exportAll": "Export",
+        "importFile": "Import…",
+        "load": "Load…",
+        "loadNone": "No saved presets yet"
+      },
+      "transfer": {
+        "$note": "Toasts and problems of a row's save, import and export.",
+        "imported": "Imported {id}.",
+        "importFailed": "Import failed: {message}",
+        "notJson": "The file is not JSON.",
+        "notObject": "The file does not hold an attribute.",
+        "savedOne": "Saved {id} ({count} files rebuilt)."
+      },
       "menuGlyph": "⋮",
       "menuTip": "More actions",
       "menu": {
@@ -76,6 +100,110 @@
       "copiedId": "Copied {id}",
       "shortLabel": "({short})"
     },
+    "section": {
+      "$note": "The section heads of the Attributes tab: their words, their menus and their toasts.",
+      "dirtyMark": "*",
+      "savedFlash": "Saved",
+      "saveLabel": "Save",
+      "saveTip": "Save only this section",
+      "saveMenuGlyph": "▾",
+      "saveMenuTip": "More ways to save",
+      "addGlyph": "+",
+      "menuGlyph": "⋮",
+      "menuTip": "More actions",
+      "addAttributeTip": "Add attribute",
+      "addRuleTip": "Add triggered rule",
+      "emptyRules": "No triggered rules yet",
+      "ruleSaveTip": "Save only this rule",
+      "ruleMenu": {
+        "$note": "The extra entry of a triggered rule's ⋮ menu; Copy and Remove come from the rule builder.",
+        "copyJson": "Copy JSON",
+        "saveTemplate": "Save as template"
+      },
+      "ruleSaveMenu": {
+        "$note": "The entries of a triggered rule's Save menu.",
+        "exportRule": "Export rule as JSON",
+        "importRule": "Import rule from JSON"
+      },
+      "ruleText": {
+        "$note": "The rule sentence under a rule's name.",
+        "ariaLabel": "The rule as a sentence",
+        "readOnlyTip": "The sentence cannot say everything in this rule ({reasons}), so it is edited in the bands.",
+        "gaps": {
+          "$note": "Why a part of a rule is missing from its sentence, by the engine's reason word.",
+          "formula": "a formula on an action",
+          "unknownField": "an extra field",
+          "unknownEvent": "an unknown event",
+          "unknownOp": "an unknown action",
+          "unknownTarget": "an unknown target",
+          "unknownRounding": "an unknown rounding",
+          "unusableCondition": "a condition it cannot write",
+          "unusableLimit": "a limit it cannot write",
+          "sureOdds": "odds of 100 or more",
+          "missingArgument": "an action missing its name"
+        },
+        "suggestTip": "Type { to pick a keyword"
+      },
+      "ruleTemplates": {
+        "$note": "The template button beside a rule's sentence; {count} is how often a template was used, {name} the rule saved as a template, {message} why saving the list failed.",
+        "button": "Start from a template",
+        "usedBadge": "used {count}×",
+        "saved": "Saved {name} as a template.",
+        "savedFailed": "This rule cannot be written as a sentence, so it cannot be a template.",
+        "writeFailed": "Could not save the template list: {message}",
+        "searchPlaceholder": "Search templates",
+        "emptyText": "No matching template"
+      },
+      "ruleToasts": {
+        "$note": "Toasts of a rule's save, copy and import; {name} is the rule's name.",
+        "saved": "Saved rule {name}.",
+        "copied": "Copied rule JSON.",
+        "imported": "Imported rule {name}.",
+        "importFailed": "Import failed: {message}"
+      },
+      "ruleErrors": {
+        "$note": "Why an imported rule file was refused.",
+        "badJson": "The file is not valid JSON.",
+        "notObject": "The file must hold one rule object."
+      },
+      "names": {
+        "$note": "What each section is called in toasts.",
+        "list": "Attributes",
+        "formulas": "Formula bindings",
+        "triggers": "Triggered rules",
+        "calculator": "Calculator"
+      },
+      "menu": {
+        "$note": "The entries of each section's ⋮ menu.",
+        "addAttribute": "Add attribute",
+        "migrate": "Migrate attributes…",
+        "collapseRows": "Collapse all rows",
+        "expandAll": "Expand all",
+        "collapseAll": "Collapse all",
+        "addRule": "Add rule",
+        "addPreset": "Add from preset",
+        "reset": "Reset section to saved",
+        "copyJson": "Copy JSON",
+        "resetInputs": "Reset inputs",
+        "copyReadout": "Copy readout"
+      },
+      "saveMenu": {
+        "$note": "The entries of a section's Save split menu.",
+        "saveAsJson": "Save as JSON…",
+        "exportSection": "Export",
+        "importFile": "Import…",
+        "load": "Load…",
+        "loadNone": "No saved presets yet"
+      },
+      "toasts": {
+        "$note": "Section toasts: {name} is the section's name.",
+        "copied": "Copied {name} JSON.",
+        "imported": "Imported {name}.",
+        "importFailed": "Import failed: {message}",
+        "reset": "Restored {name} to saved.",
+        "saved": "Saved {name} ({count} files rebuilt)."
+      }
+    },
     "editor": {
       "emptyState": "Select or create an attribute to edit.",
       "defaultCustomSense": "Custom dynamic attribute.",
@@ -86,6 +214,10 @@
       "iconKey": "Icon Key",
       "iconPlaceholder": "sword, shield, heart, spark",
       "color": "Color",
+      "colorPlaceholder": "color (#hex)",
+      "colorSwatchTip": "Pick a color",
+      "colorEmpty": "Type a color name or a hex like #c0442a.",
+      "colorCreate": "Use {id}",
       "tooltipSense": "Tooltip / Sense",
       "governs": "Governs",
       "formulasHeading": "Passive Stat & Formula Bindings (derivedStatRules.json)",
@@ -102,6 +234,9 @@
       "weightTip": "{label}: {weight} per point"
     },
     "ruleBuilder": {
+      "amountFormula": "The amount as a formula",
+      "amountFormulaTip": "The amount as a formula over attributes, such as 2×AGI + 1. Type { for terms.",
+      "amountFormulaReadOnly": "This amount is a formula the box cannot write.",
       "doLabel": "DO",
       "addLabel": "+ Add Triggered Rule",
       "cardType": "Card Type",
@@ -111,7 +246,13 @@
       "cardTypePower": "Power",
       "minStat": "Min {short}",
       "cardTag": "Card Tag",
-      "cardTagPlaceholder": "e.g. fire",
+      "tagCount": "{count} cards",
+      "school": "School",
+      "hasStatus": "Has status",
+      "maxStat": "Max {short}",
+      "maxHpPct": "Max HP %",
+      "status": "Status",
+      "attribute": "Attribute",
       "perTurn": "/Turn",
       "perCombat": "/Fight",
       "target": "Target",
@@ -174,7 +315,7 @@
         "addGlyph": "+",
         "addTip": "Add a term",
         "removeGlyph": "×",
-        "removeTip": "Remove this term",
+        "removeTip": "Remove {label}",
         "opAttribute": "×",
         "opPerLevel": "/",
         "perLevelUnit": "Lvl",
@@ -189,6 +330,7 @@
         "formulaTip": "Click to edit as text. Terms: 10×CON, 5×Lvl, or a plain number.",
         "copyGlyph": "⋮",
         "copyTip": "Copy formula to…",
+        "swapTip": "Change {label} to another stat",
         "errors": {
           "empty": "Type a formula, for example floor(35 + 10×CON).",
           "garbage": "Cannot read \"{detail}\".",
@@ -245,7 +387,9 @@
       "activeRulesHeading": "Active Triggered Rules Preview",
       "noTriggeredRules": "No triggered attribute rules attached yet.",
       "decreaseTip": "Step down",
-      "increaseTip": "Step up"
+      "increaseTip": "Step up",
+      "editBaseTip": "Click to edit base",
+      "editWeightTip": "Click to edit {label} weight"
     },
     "toasts": {
       "saved": "Saved attributes & derived rules ({count} files rebuilt).",

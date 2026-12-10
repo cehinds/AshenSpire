@@ -233,7 +233,7 @@
       "max": 58
     },
     "tests/attribute-point-preview.test.mjs": {
-      "max": 204
+      "max": 15
     },
     "tests/authored-map.test.mjs": {
       "max": 8
@@ -1547,7 +1547,7 @@
       "max": 73
     },
     "tests/configured-core-card-membership.test.mjs": {
-      "max": 31
+      "max": 28
     },
     "tests/configured-shop-transactions.test.mjs": {
       "max": 136
@@ -6940,11 +6940,8 @@
     "tools/score-studio/contentEditor/csvText.js": {
       "max": 9
     },
-    "tools/score-studio/contentEditor/customTagsDialogs.js": {
-      "max": 9
-    },
     "tools/score-studio/contentEditor/customTagsSection.js": {
-      "max": 33
+      "max": 20
     },
     "tools/score-studio/contentEditor/dom.js": {
       "max": 9

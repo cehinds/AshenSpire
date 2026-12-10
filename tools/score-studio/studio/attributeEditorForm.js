@@ -18,6 +18,7 @@ import {
     TextareaHtml,
 } from './kit/components/index.js';
 import { DomEvent } from './kit/dom.js';
+import { CreateColorField } from './kit/components/colorField.js';
 import { BindAutoGrowTextarea } from './kit/autoGrowTextarea.js';
 import { CodeToggleHtml } from './kit/sectionCode.js';
 import { EscapeHtml } from './studioCore.js';
@@ -79,6 +80,7 @@ function senseControlHtml(attribute, field)
             TextareaHtml({
                 id: inputId(field.name),
                 value: fieldValue(attribute, field.name),
+                rows: SENSE.rows,
             }),
             DivHtml({
                 className: SENSE.classes.actions,
@@ -99,6 +101,17 @@ function fieldHtml(attribute, field)
             label: formText(field.text),
             wide: Boolean(field.wide),
             control: senseControlHtml(attribute, field),
+        });
+    }
+    if (field.type === FORM.colorType)
+    {
+        return FieldHtml({
+            label: formText(field.text),
+            wide: Boolean(field.wide),
+            control: DivHtml({
+                className: FORM.classes.colorHost,
+                data: { [FORM.colorHostKey]: true },
+            }),
         });
     }
     const isNumber = field.type === FORM.numberType;
@@ -239,10 +252,41 @@ function bindSense(container, attribute, context)
     undoButton.addEventListener(DomEvent.Click, () => writeSense(attribute, context, saved));
 }
 
+function colorTexts()
+{
+    const names = FORM.colorText;
+    return {
+        placeholder: formText(names.placeholder),
+        swatchTip: formText(names.swatchTip),
+        emptyText: formText(names.emptyText),
+        formatCreate: id => SystemsText(
+            [FORM.textPath, names.create].join(FORM.pathJoin),
+            { id },
+        ),
+    };
+}
+
+function bindColor(container, attribute, context, setters)
+{
+    const host = container.querySelector(FORM.colorHostSelector);
+    host.append(CreateColorField({
+        doc: document,
+        value: fieldValue(attribute, NAMES.color),
+        texts: colorTexts(),
+        onChange: (hex) =>
+        {
+            context.pushUndo();
+            setters[NAMES.color](attribute, hex);
+            context.render();
+        },
+    }));
+}
+
 /** Each field writes its change into the attribute, one undo step per change, then redraws. */
 export function BindEditorForm(container, attribute, context)
 {
     const setters = fieldSetters(context.state);
+    bindColor(container, attribute, context, setters);
     Object.values(NAMES).forEach((name) =>
     {
         const input = container.querySelector(FORM.selectorPrefix + inputId(name));

@@ -15,6 +15,10 @@ import {
     SpanHtml,
     StrongHtml,
 } from './kit/components/index.js';
+import {
+    OpenSaveSplitMenu,
+    SaveSplitButtonHtml,
+} from './kit/components/saveSplitButton.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { RenderMenuItem, RenderMenuSeparator } from './kit/vsMenuParts.js';
 import { CloseDeployPopover, OpenDeployPopover } from './deployPopover.js';
@@ -29,8 +33,10 @@ const CLS = LIST.classes;
 const DATA = LIST.dataKeys;
 const ACTIONS = LIST.actions;
 const SELECTORS = LIST.selectors;
+const SAVE_CLASSES = LIST.saveClasses;
 const MENU_IDS = LIST.menuIds;
 const NAMES = LIST.textNames;
+const DOUBLE_CLICK_DETAIL = LIST.doubleClickDetail;
 const FIRST_INDEX = 0;
 const NO_RULES = 0;
 const ONE_STEP = 1;
@@ -74,28 +80,86 @@ function ruleBadgeHtml(attribute)
         : NAMES.ruleSingular;
     return BadgeHtml({
         label: listText(nameKey, { count }),
-        tone: DEFAULTS.chrome.badgeOkClass,
+        tone: systemsConfig.chrome.badgeOkClass,
     });
 }
 
-function nameHtml(attribute)
+function markHtml(isDirty)
+{
+    return isDirty
+        ? MutedTextHtml({
+            text: listText(NAMES.dirtyMark),
+            inline: true,
+            className: SAVE_CLASSES.mark,
+        })
+        : '';
+}
+
+function savedFlashHtml(isSaved)
+{
+    return isSaved
+        ? SpanHtml({
+            className: SAVE_CLASSES.saved,
+            content: EscapeHtml(listText(NAMES.savedFlash)),
+        })
+        : '';
+}
+
+function nameHtml(attribute, flags)
 {
     return SpanHtml({
         className: CLS.name,
         content: [
             StrongHtml({ text: attribute.label }),
+            markHtml(flags.isDirty),
             MutedTextHtml({
                 text: listText(NAMES.shortLabel, { short: attribute.shortLabel }),
                 inline: true,
             }),
+            savedFlashHtml(flags.isSaved),
         ],
     });
 }
 
-function rowHtml(attribute, isSelected, isOpen)
+function revertHtml(isDirty)
 {
+    return isDirty
+        ? ButtonHtml({
+            variant: DEFAULTS.listView.iconVariant,
+            className: SAVE_CLASSES.revert,
+            label: listText(NAMES.revertGlyph),
+            title: listText(NAMES.revertTip),
+            data: { [DATA.action]: ACTIONS.revert },
+        })
+        : '';
+}
+
+function saveSplitHtml(isDirty, isSaving)
+{
+    return SaveSplitButtonHtml({
+        label: listText(NAMES.saveLabel),
+        menuLabel: listText(NAMES.saveMenuGlyph),
+        saveTip: listText(NAMES.saveTip),
+        menuTip: listText(NAMES.saveMenuTip),
+        mainData: { [DATA.action]: ACTIONS.save },
+        menuData: { [DATA.action]: ACTIONS.saveMenu },
+        mainDisabled: !isDirty || isSaving,
+        className: isDirty
+            ? SAVE_CLASSES.dirty
+            : null,
+    });
+}
+
+function rowHtml(attribute, flags)
+{
+    const { isSelected, isOpen, isDirty } = flags;
     return DivHtml({
-        className: classes(CLS.row, isSelected && CLS.selected, isOpen && CLS.open),
+        className: classes(
+            CLS.row,
+            isSelected && CLS.selected,
+            isOpen && CLS.open,
+            isDirty && SAVE_CLASSES.dirty,
+        ),
         content: [
             SpanHtml({
                 className: CLS.order,
@@ -106,11 +170,13 @@ function rowHtml(attribute, isSelected, isOpen)
                 style: LIST.swatchStylePrefix
                     + EscapeHtml(attribute.color || DEFAULTS.defaultSwatchColor),
             }),
-            nameHtml(attribute),
+            nameHtml(attribute, flags),
             SpanHtml({
                 className: CLS.tail,
                 content: [
                     ruleBadgeHtml(attribute),
+                    revertHtml(isDirty),
+                    saveSplitHtml(isDirty, flags.isSaving),
                     iconButtonHtml(ACTIONS.edit, NAMES.editGlyph, NAMES.editTip),
                     iconButtonHtml(ACTIONS.menu, NAMES.menuGlyph, NAMES.menuTip),
                 ],
@@ -125,13 +191,22 @@ export function AttributeItemHtml({
     isSelected,
     isOpen,
     editorHtml,
+    isDirty = false,
+    isSaved = false,
+    isSaving = false,
 })
 {
     return DivHtml({
         className: CLS.item,
         data: { [DATA.key]: attribute.id },
         content: JoinHtml([
-            rowHtml(attribute, isSelected, isOpen),
+            rowHtml(attribute, {
+                isSelected,
+                isOpen,
+                isDirty,
+                isSaved,
+                isSaving,
+            }),
             isOpen
                 ? editorHtml
                 : '',
@@ -194,9 +269,20 @@ function menuEntries(attributes, attribute, handlers)
 function runAction(button, attribute, context)
 {
     const { attributes, handlers } = context;
-    if (button.dataset[DATA.action] === ACTIONS.edit)
+    const action = button.dataset[DATA.action];
+    const direct = {
+        [ACTIONS.edit]: handlers.onEdit,
+        [ACTIONS.save]: handlers.onSave,
+        [ACTIONS.revert]: handlers.onRevert,
+    }[action];
+    if (direct)
     {
-        handlers.onEdit(attribute.id);
+        direct(attribute.id);
+        return;
+    }
+    if (action === ACTIONS.saveMenu)
+    {
+        OpenSaveSplitMenu(button, handlers.saveEntries(attribute));
         return;
     }
     OpenDeployPopover(
@@ -238,8 +324,9 @@ function onKeyDown(event, handlers)
 }
 
 /**
- * A row selects on a click and is the drag handle that reorders the list; its ✎ and ⋮ buttons run
- * their action; Escape closes the editor; Alt with Up or Down moves the focused row.
+ * A row selects on a click, opens its editor on a double-click, and is the drag handle that
+ * reorders the list; its ✎ and ⋮ buttons run their action; Escape closes the editor; Alt with
+ * Up or Down moves the focused row.
  */
 export function BindAttributeList(host, context)
 {
@@ -266,6 +353,11 @@ export function BindAttributeList(host, context)
         if (button)
         {
             runAction(button, attribute, context);
+            return;
+        }
+        if (event.detail >= DOUBLE_CLICK_DETAIL)
+        {
+            context.handlers.onEdit(attribute.id);
             return;
         }
         context.handlers.onSelect(attribute.id);

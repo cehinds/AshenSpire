@@ -197,21 +197,148 @@ export function CsvShapeProblems(text)
         .filter((entry) => entry.cells !== undefined && entry.cells !== expected);
 }
 
-// `table` written in the layout of `originalText`: comments, order and line endings are kept,
-// and only cells whose value changed are re-encoded. Rows are matched by position.
-export function FormatCsvLike(originalText, table)
+// Each data line with the comment and blank lines above it, so they stay with their row.
+function lineGroups(lines)
 {
-    let dataIndex = -1;
-    return ParseCsvLines(originalText).map((line) =>
+    const groups = [];
+    let lead = [];
+    for (const line of lines)
     {
         if (!line.cells)
         {
-            return `${line.text}${line.ending}`;
+            lead.push(line);
+            continue;
         }
-        dataIndex += 1;
-        const values = dataIndex === 0
-            ? table.columns
-            : table.rows[dataIndex - 1];
-        return `${rowText(line.cells, values ?? [])}${line.ending}`;
+        groups.push({
+            lead,
+            line,
+            key: line.cells[0]?.value ?? '',
+        });
+        lead = [];
+    }
+    return {
+        groups,
+        tail: lead,
+    };
+}
+
+function keyQueues(groups)
+{
+    const queues = new Map();
+    for (const group of groups)
+    {
+        const queue = queues.get(group.key) ?? [];
+        queue.push(group);
+        queues.set(group.key, queue);
+    }
+    return queues;
+}
+
+// The original line group of each table row, found by its first cell; null for a new row.
+function matchRows(groups, rows)
+{
+    const queues = keyQueues(groups);
+    return rows.map((cells) => queues.get(cells[0] ?? '')?.shift() ?? null);
+}
+
+// A removed row's comments and blank lines move down to the next row that stays.
+function carryRemovedLeads(
+    groups,
+    kept,
+    tail,
+)
+{
+    let carried = [];
+    for (const group of groups)
+    {
+        if (!kept.has(group))
+        {
+            carried = carried.concat(group.lead);
+            continue;
+        }
+        group.lead = carried.concat(group.lead);
+        carried = [];
+    }
+    return carried.concat(tail);
+}
+
+function lineText(line)
+{
+    return `${line.text}${line.ending}`;
+}
+
+// Joins output lines; any line but the last gets an ending, so an appended row starts its own.
+function joinLines(lines, ending)
+{
+    return lines.map((line, index) =>
+    {
+        const isLast = index === lines.length - 1;
+        const needsEnding = !isLast && line.ending === '';
+        return needsEnding
+            ? `${line.text}${ending}`
+            : lineText(line);
     }).join('');
+}
+
+function firstEnding(lines)
+{
+    return lines.find((line) => line.ending)?.ending ?? NEWLINE;
+}
+
+function rowLines(
+    group,
+    cells,
+    ending,
+)
+{
+    if (!group)
+    {
+        return [{
+            text: cells.map(encodeCell).join(SEPARATOR),
+            ending,
+        }];
+    }
+    return [
+        ...group.lead,
+        {
+            text: rowText(group.line.cells, cells),
+            ending: group.line.ending,
+        },
+    ];
+}
+
+// `table` written in the layout of `originalText`: comments, line endings and unedited cells are
+// kept byte for byte. Rows are matched by their first cell, so rows can be added and removed.
+export function FormatCsvLike(originalText, table)
+{
+    const lines = ParseCsvLines(originalText);
+    const ending = firstEnding(lines);
+    const { groups, tail } = lineGroups(lines);
+    if (groups.length === 0)
+    {
+        return originalText;
+    }
+    const [header, ...dataGroups] = groups;
+    const matched = matchRows(dataGroups, table.rows);
+    const keptTail = carryRemovedLeads(
+        dataGroups,
+        new Set(matched.filter(Boolean)),
+        tail,
+    );
+    const output = [
+        ...rowLines(
+            header,
+            table.columns,
+            ending,
+        ),
+        ...table.rows.flatMap((cells, index) =>
+            rowLines(
+                matched[index],
+                cells,
+                ending,
+            )
+        ),
+        ...keptTail,
+    ];
+    return joinLines(output, ending);
 }

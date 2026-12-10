@@ -1,6 +1,7 @@
 // What the Attributes list's actions do to the Studio state: select, open the editor, duplicate,
 // move, copy the id and remove. Every change that edits data pushes one undo step first.
 import systemsConfig from './kit/systemsStudio.json' with { type: 'json' };
+import refreshConfig from './attributeRefresh.json' with { type: 'json' };
 import { SystemsText } from './kit/systemsText.js';
 import { Toast } from './toast.js';
 import {
@@ -33,7 +34,7 @@ export function CreateListHandlers(context)
     const select = (id) =>
     {
         state.selectedId = id;
-        render();
+        render(refreshConfig.bundles.select);
     };
     const toggleEditor = (id) =>
     {
@@ -41,7 +42,7 @@ export function CreateListHandlers(context)
         state.openId = state.openId === id
             ? null
             : id;
-        render();
+        render(refreshConfig.bundles.select);
     };
     const closeEditor = () =>
     {
@@ -50,7 +51,7 @@ export function CreateListHandlers(context)
             return;
         }
         state.openId = null;
-        render();
+        render(refreshConfig.bundles.closeEditor);
     };
     const duplicate = (id) =>
     {

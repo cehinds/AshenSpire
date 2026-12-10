@@ -277,7 +277,7 @@
       "#e07a5f"
     ],
     "formulaView": {
-      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). syntax is the formula text grammar: multiplySigns are read as one sign, levelWords name the per-level term, errorCodes name the inline error texts. The popped-out editor window is not built.",
+      "$note": "The Passive Stat formula list and the stat readout share these groups. A group lists stat ids (keys of derivedStatRules.rules) and starts open or closed; a stat no group lists goes to the other group, which shows only when it has rows. keepAtZero names terms that stay as a zero instead of being dropped. rangeKeys are shown as a hover-only note. Classes style the rows (systemsStudio.css). The formula text grammar (syntax, errorCodes) lives in content/source/actionFormula.json. The popped-out editor window is not built.",
       "groups": [
         {
           "id": "combat",
@@ -377,6 +377,7 @@
         "remove": "remove",
         "add": "add",
         "edit": "edit",
+        "swap": "swap",
         "copy": "copy",
         "groupMenu": "group-menu",
         "headMenu": "head-menu"
@@ -395,7 +396,19 @@
         "add": "[data-action=add]",
         "pickerHost": ".sys-formula-picker",
         "pill": "[data-action=edit]",
+        "formulaField": ".sys-formula-text",
+        "formulaError": ".sys-formula-error",
         "copy": "[data-action=copy]",
+        "swap": "[data-action=swap]",
+        "terms": ".sys-formula-terms",
+        "chip": ".sys-formula-chip",
+        "termParts": ".sys-formula-chip, .sys-formula-add",
+        "addTerm": ".sys-formula-add",
+        "chipParts": {
+          "--sys-term-input-width": ".sys-formula-chip input",
+          "--sys-term-op-width": ".sys-formula-chip .sys-formula-op",
+          "--sys-term-unit-width": ".sys-formula-chip .sys-formula-unit"
+        },
         "groupMenu": "[data-action=group-menu]",
         "headMenu": "[data-action=head-menu]",
         "head": ".sys-formula-head"
@@ -420,6 +433,7 @@
         "formulaTip": "formulaTip",
         "copyGlyph": "copyGlyph",
         "copyTip": "copyTip",
+        "swapTip": "swapTip",
         "errors": "errors",
         "suggestAttributeTip": "suggestAttributeTip",
         "suggestLevelTip": "suggestLevelTip",
@@ -431,34 +445,14 @@
         "colFormula": "colFormula",
         "colActions": "colActions"
       },
-      "errorCodes": {
-        "empty": "empty",
-        "garbage": "garbage",
-        "unknownVar": "unknownVar"
-      },
-      "syntax": {
-        "empty": "",
-        "plus": "+",
-        "minus": "-",
-        "joinPlus": " + ",
-        "joinMinus": " - ",
-        "multiplySigns": [
-          "×",
-          "*"
-        ],
-        "levelWords": [
-          "lvl",
-          "level"
-        ],
-        "wrapOpen": "(",
-        "wrapClose": ")"
-      },
       "copyTextKey": "attributes.formulas.view.copyTarget",
       "pickerKinds": {
         "add": "add",
+        "swap": "swap",
         "copy": "copy"
       },
       "liveCheckMs": 350,
+      "formulaRows": 1,
       "suggestKinds": {
         "attribute": "attribute",
         "level": "level",
@@ -485,11 +479,12 @@
           "id": "terms",
           "textName": "colTerms",
           "defaultPx": 300,
-          "minPx": 100,
+          "minPx": 48,
           "maxPx": 900,
           "hideable": true,
-          "track": "minmax(150px, 420px)",
-          "narrowTrack": "minmax(120px, 1fr)"
+          "fit": true,
+          "fitVar": "--sys-formula-terms-fit",
+          "fitMinVar": "--sys-formula-terms-fit-min"
         },
         {
           "id": "round",
@@ -506,19 +501,20 @@
           "minPx": 60,
           "maxPx": 480,
           "hideable": true,
-          "narrowTrack": "max-content"
+          "fluid": true
         },
         {
           "id": "actions",
           "textName": "colActions",
-          "defaultPx": 40,
-          "minPx": 32,
+          "defaultPx": 24,
+          "minPx": 24,
           "maxPx": 160,
           "hideable": false
         }
       ],
-      "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both.",
+      "columnsNote": "One entry per grid column of the formula list, in order: id, the word of its header (textNames), its default width, min and max in pixels, and whether the user may hide it. track and narrowTrack override the default width as a CSS track (wide pane, narrow pane); a width the user dragged wins over both. A fit column is as wide as its widest row; a fluid column shares the rest in proportion to its width, so the row has no empty gutter.",
       "spacerTrack": "minmax(0, 1fr)",
+      "menuColumn": "actions",
       "storageKey": "attributeFormulaColumns",
       "cssVars": {
         "columns": "--sys-formula-cols",
@@ -554,7 +550,9 @@
       }
     },
     "calcControls": {
-      "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row.",
+      "$note": "The Live Stat & Combat Calculator's controls: each is one dense line, label then [-][value][+] then a slider. calcKey is the data key that names the control (an attribute id, or levelKey for Level); the class select and Level share the first, full-width row. gridSelector finds the control lines inside the pane at paneSelector, which a slider drag keeps in place.",
+      "gridSelector": ".sys-calc-grid",
+      "paneSelector": "#attr-pane-calc",
       "classes": {
         "grid": "sys-calc-grid",
         "lead": "sys-calc-lead",
@@ -596,7 +594,17 @@
       },
       "actions": {
         "edit": "edit",
-        "menu": "menu"
+        "menu": "menu",
+        "save": "save",
+        "saveMenu": "saveMenu",
+        "revert": "revert"
+      },
+      "saveClasses": {
+        "dirty": "is-dirty",
+        "mark": "sys-attr-dirty-mark",
+        "saved": "sys-attr-saved-flash",
+        "revert": "sys-attr-revert",
+        "save": "sys-attr-save"
       },
       "selectors": {
         "action": "[data-action]",
@@ -605,6 +613,10 @@
         "list": ".sys-attr-list"
       },
       "iconVariant": "icon",
+      "doubleClickDetail": 2,
+      "checkPathName": "attribute",
+      "saveMenuTextName": "saveMenu",
+      "transferTextName": "transfer",
       "menuIds": {
         "edit": "edit",
         "duplicate": "duplicate",
@@ -636,6 +648,14 @@
         "shortLabel": "shortLabel",
         "editGlyph": "editGlyph",
         "editTip": "editTip",
+        "dirtyMark": "dirtyMark",
+        "savedFlash": "savedFlash",
+        "revertGlyph": "revertGlyph",
+        "revertTip": "revertTip",
+        "saveLabel": "saveLabel",
+        "saveTip": "saveTip",
+        "saveMenuGlyph": "saveMenuGlyph",
+        "saveMenuTip": "saveMenuTip",
         "menuGlyph": "menuGlyph",
         "menuTip": "menuTip",
         "copiedId": "copiedId"
@@ -646,7 +666,8 @@
       "classes": {
         "editor": "sys-attr-editor",
         "fields": "sys-attr-fields",
-        "titleActions": "sys-attr-title-actions"
+        "titleActions": "sys-attr-title-actions",
+        "colorHost": "sys-attr-color-host"
       },
       "inputIdPrefix": "attr-edit-",
       "textPath": "attributes.editor",
@@ -700,6 +721,15 @@
         }
       ],
       "governsText": "governs",
+      "colorType": "color",
+      "colorHostKey": "attr-color",
+      "colorHostSelector": "[data-attr-color]",
+      "colorText": {
+        "placeholder": "colorPlaceholder",
+        "swatchTip": "colorSwatchTip",
+        "emptyText": "colorEmpty",
+        "create": "colorCreate"
+      },
       "numberType": "number",
       "selectorPrefix": "#",
       "selectors": {
@@ -708,7 +738,7 @@
       "textareaType": "textarea"
     },
     "sense": {
-      "$note": "The Tooltip / Sense field: Auto writes one entry per governed stat (the text at templateKey, its tokens) joined by separator; positivePrefix goes before a weight that is not negative. maxHeightPx caps the auto-growing box. An attribute that governs nothing gets the migration config's senseTemplate.",
+      "$note": "The Tooltip / Sense field: Auto writes one entry per governed stat (the text at templateKey, its tokens) joined by separator; positivePrefix goes before a weight that is not negative. maxHeightPx caps the auto-growing box, which starts at rows lines. An attribute that governs nothing gets the migration config's senseTemplate.",
       "tokens": {
         "weight": "weight",
         "stat": "stat"
@@ -716,6 +746,7 @@
       "separator": ", ",
       "positivePrefix": "+",
       "maxHeightPx": 160,
+      "rows": 1,
       "classes": {
         "control": "sys-attr-sense",
         "actions": "sys-attr-sense-actions"

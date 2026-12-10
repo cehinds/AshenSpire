@@ -11,6 +11,7 @@ const {
     classes: CLASSES,
     trackJoin: TRACK_JOIN,
     pixelUnit: UNIT,
+    fractionUnit: FRACTION,
 } = config;
 
 /** The prefs of a user who changed nothing. */
@@ -41,16 +42,32 @@ export function VisibleColumns({
 }
 
 // A pixel width may shrink to the column's minimum, so the row never grows past its pane.
-function shrinkableTrack(column, width)
+function shrinkableTrack(column, width, unit = UNIT)
 {
     return config.shrinkTrack
         .replace(config.shrinkTokens.min, column.minPx + UNIT)
-        .replace(config.shrinkTokens.max, width + UNIT);
+        .replace(config.shrinkTokens.max, width + unit);
 }
 
 function trackOf(column, prefs, narrow)
 {
     const stored = prefs.widths[column.id];
+    if (column.fit)
+    {
+        const widest = config.fitMaxTrack
+            .replace(config.fitTokens.var, column.fitVar)
+            .replace(config.shrinkTokens.max, column.defaultPx + UNIT);
+        return config.fitTrack
+            .replace(config.fitTokens.minVar, column.fitMinVar)
+            .replace(config.shrinkTokens.min, column.minPx + UNIT)
+            .replace(config.shrinkTokens.max, stored === undefined
+                ? widest
+                : stored + UNIT);
+    }
+    if (column.fluid)
+    {
+        return shrinkableTrack(column, stored ?? column.defaultPx, FRACTION);
+    }
     if (stored !== undefined)
     {
         return shrinkableTrack(column, stored);
@@ -63,7 +80,7 @@ function trackOf(column, prefs, narrow)
         ?? shrinkableTrack(column, column.defaultPx);
 }
 
-/** The grid-template-columns value: one track per visible column, then the trailing spacer. */
+/** The grid-template-columns value: one track per visible column, then a spacer unless one is fluid. */
 export function ColumnTemplate({
     columns,
     prefs,
@@ -71,11 +88,15 @@ export function ColumnTemplate({
     spacerTrack,
 })
 {
-    const tracks = VisibleColumns({
+    const visible = VisibleColumns({
         columns,
         prefs,
-    }).map(column => trackOf(column, prefs, narrow));
-    return [...tracks, spacerTrack].join(TRACK_JOIN);
+    });
+    const tracks = visible.map(column => trackOf(column, prefs, narrow));
+    const fills = visible.some(column => column.fluid);
+    return fills
+        ? tracks.join(TRACK_JOIN)
+        : [...tracks, spacerTrack].join(TRACK_JOIN);
 }
 
 /** Prefs with one column's width set (clamped), or cleared when width is null. */

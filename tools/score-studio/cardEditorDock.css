@@ -629,7 +629,7 @@ body.studio-body .pane-deck-list
     top: calc(100% + 4px);
     left: 0;
     right: 0;
-    z-index: 40;
+    z-index: var(--z-dropdown, 2147483646);
     display: flex;
     flex-direction: column;
     max-height: 280px;
@@ -641,6 +641,13 @@ body.studio-body .pane-deck-list
     box-shadow: 0 8px 24px rgb(0 0 0 / .45);
 }
 body.studio-body .pane-deck-list[hidden] { display: none; }
+
+/* The browser's own clear button would sit beside the row's remove button; the field clears by typing */
+body.studio-body .pane-deck-search::-webkit-search-cancel-button
+{
+    display: none;
+    appearance: none;
+}
 body.studio-body .pane-deck-option
 {
     display: flex;
@@ -794,7 +801,7 @@ body.studio-body .pane-deck-overflow
 body.studio-body .pane-deck-detail
 {
     position: fixed;
-    z-index: 60;
+    z-index: var(--z-tooltip, 2147483647);
     width: 240px;
     padding: 8px;
     border: 1px solid var(--st-border);

@@ -1,0 +1,120 @@
+{
+  "$note": "Cases for tests/content-editor-list-editors.test.mjs: the Tags, Schools and Flasks sections of Game rules, run on temp copies of their files.",
+  "io": {
+    "$note": "How the test reads and splits the temp copies.",
+    "encoding": "utf8",
+    "tempPrefix": "content-editor-list-editors-",
+    "lineBreak": "\n"
+  },
+  "tests": {
+    "$note": "The test names.",
+    "unchanged": "each list section saves its file unchanged, byte for byte",
+    "edits": "an edited field saves only its line, reads back, and setting it back restores the file",
+    "creates": "a new entry lands after its group, joins every list at once, and removing it restores the file",
+    "refusedIds": "a new id that is taken or badly formed is refused"
+  },
+  "files": [
+    "content/source/nodes.csv",
+    "content/source/flasks.json",
+    "content/source/uiStrings.csv",
+    "games/ashenspire/templates.json"
+  ],
+  "unchanged": [
+    "tags",
+    "schools",
+    "flasks"
+  ],
+  "creates": [
+    {
+      "section": "schools",
+      "template": "schoolBase",
+      "typedId": "storm",
+      "id": "school:storm",
+      "after": "school:earth",
+      "set": {
+        "label": "Storm",
+        "blurb": "Wind and rain, with a comma."
+      },
+      "listedBy": [
+        {
+          "file": "content/source/nodes.csv"
+        },
+        {
+          "section": "schools"
+        }
+      ],
+      "notListedBy": []
+    },
+    {
+      "section": "tags",
+      "template": "tagBase",
+      "typedId": "trait:qaSteady",
+      "id": "trait:qaSteady",
+      "after": "tradition:divine",
+      "set": {
+        "label": "Steady"
+      },
+      "listedBy": [
+        {
+          "file": "content/source/nodes.csv"
+        }
+      ],
+      "notListedBy": [
+        {
+          "section": "schools"
+        }
+      ]
+    },
+    {
+      "section": "flasks",
+      "template": "flaskBase",
+      "typedId": "qaFlask",
+      "id": "qaFlask",
+      "after": "wondrousDraught",
+      "set": {
+        "name": "QA Flask"
+      },
+      "listedBy": [
+        {
+          "file": "content/source/flasks.json"
+        },
+        {
+          "section": "flasks"
+        }
+      ],
+      "notListedBy": []
+    }
+  ],
+  "edits": [
+    {
+      "section": "tags",
+      "entry": "trait:closing",
+      "path": "blurb",
+      "value": "Closes the gap, then strikes."
+    },
+    {
+      "section": "schools",
+      "entry": "school:frost",
+      "path": "color",
+      "value": "B0E0FF"
+    },
+    {
+      "section": "flasks",
+      "entry": "azureFlask",
+      "path": "name",
+      "value": "Azure Draught"
+    }
+  ],
+  "refusedIds": [
+    {
+      "section": "schools",
+      "template": "schoolBase",
+      "typedId": "frost"
+    },
+    {
+      "section": "flasks",
+      "template": "flaskBase",
+      "typedId": "bad:id"
+    }
+  ]
+}

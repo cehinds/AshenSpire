@@ -9,9 +9,11 @@ import {
     KeyName,
 } from './dom.js';
 import { CreateHoverTooltip } from './hoverTooltip.js';
+import { FloatList } from './floatingList.js';
 
 const { chipOverflowSeparator: CHIP_OVERFLOW_SEPARATOR } = defaultConfig.dom;
 const NO_ACTIVE_INDEX = -1;
+const OUTSIDE_PRESS_OPTIONS = { capture: true };
 const NEXT_STEP = 1;
 const PREVIOUS_STEP = -1;
 
@@ -118,6 +120,12 @@ function buildOptionName(
         checkbox.checked = selected;
         checkbox.tabIndex = NO_ACTIVE_INDEX;
         nameWrap.append(checkbox);
+    }
+    if (item.swatch)
+    {
+        const swatch = makeNode(doc, DomTag.Span, classes.swatch);
+        swatch.style.backgroundColor = item.swatch;
+        nameWrap.append(swatch);
     }
     nameWrap.append(makeNode(doc, DomTag.Span, '', item.label));
     if (item.badge)
@@ -531,7 +539,10 @@ class SearchableDropdown
 
     addCreated(created)
     {
-        this.items.push(created);
+        if (!this.items.some(item => item.id === created.id))
+        {
+            this.items.push(created);
+        }
         this.selectedIds.add(created.id);
         this.searchInput.value = '';
         this.filtering = false;
@@ -550,12 +561,31 @@ class SearchableDropdown
                 ? aria.flagOn
                 : aria.flagOff,
         );
+        this.releaseFloat?.();
+        this.releaseFloat = null;
+        this.releaseOutside?.();
+        this.releaseOutside = null;
         if (next)
         {
             this.renderList();
+            this.releaseFloat = FloatList(
+                this.list,
+                this.combo,
+                () => this.setOpen(false),
+            );
+            this.releaseOutside = this.watchOutsidePress();
             return;
         }
         this.tooltip.hide();
+    }
+
+    // An open list closes on any press outside its picker, whoever placed it on the page.
+    watchOutsidePress()
+    {
+        const doc = this.picker.ownerDocument;
+        const onPress = event => this.closeIfOutside(event.target);
+        doc.addEventListener(DomEvent.PointerDown, onPress, OUTSIDE_PRESS_OPTIONS);
+        return () => doc.removeEventListener(DomEvent.PointerDown, onPress, OUTSIDE_PRESS_OPTIONS);
     }
 
     toggleAll(enabledMatches, checked)

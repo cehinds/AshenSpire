@@ -20,6 +20,12 @@ export {
     ToolbarGroupHtml,
 } from './button.js';
 export {
+    ColorDisplayText,
+    ColorItems,
+    CreateColorField,
+    NormalizeColor,
+} from './colorField.js';
+export {
     ClauseRowHtml,
     RuleCardHtml,
     StatCardHtml,

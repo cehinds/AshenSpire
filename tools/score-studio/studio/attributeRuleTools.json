@@ -1,0 +1,62 @@
+{
+  "$note": "Config for the tools on each triggered rule's row (attributeRuleTools.js): where the words live, the data key that marks each control, and the file name of an exported rule.",
+  "textPath": "attributes.section",
+  "pathJoin": ".",
+  "words": {
+    "dirtyMark": "dirtyMark",
+    "savedFlash": "savedFlash",
+    "saveLabel": "saveLabel",
+    "saveTip": "ruleSaveTip",
+    "saveMenuGlyph": "saveMenuGlyph",
+    "saveMenuTip": "saveMenuTip",
+    "menuGlyph": "menuGlyph",
+    "menuTip": "menuTip"
+  },
+  "groups": {
+    "menu": "ruleMenu",
+    "saveMenu": "ruleSaveMenu"
+  },
+  "entries": {
+    "copyJson": "copyJson",
+    "saveTemplate": "saveTemplate",
+    "exportRule": "exportRule",
+    "importRule": "importRule"
+  },
+  "dataKeys": {
+    "action": "rule-action"
+  },
+  "datasetNames": {
+    "action": "ruleAction"
+  },
+  "selectors": {
+    "action": "[data-rule-action]",
+    "card": "[data-rule-id]",
+    "mark": ".rb-mark",
+    "saved": ".rb-saved",
+    "save": "[data-rule-action=\"save\"]"
+  },
+  "classes": {
+    "mark": "rb-mark",
+    "saved": "rb-saved"
+  },
+  "actions": {
+    "save": "save",
+    "saveMenu": "saveMenu",
+    "menu": "menu"
+  },
+  "toastGroup": "ruleToasts",
+  "toastNames": {
+    "saved": "saved",
+    "copied": "copied",
+    "imported": "imported",
+    "importFailed": "importFailed"
+  },
+  "tokens": {
+    "name": "name",
+    "message": "message"
+  },
+  "errorGroup": "ruleErrors",
+  "variant": "icon",
+  "idAttribute": "ruleId",
+  "fileSuffix": ".rule.json"
+}

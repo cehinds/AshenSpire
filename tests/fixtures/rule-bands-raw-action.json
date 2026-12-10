@@ -1,0 +1,63 @@
+{
+  "$note": "Which do rows the rule editor treats as the effect's own fields (IsVocabAction): a raw effect that carries its required arguments, not an old amount-form action.",
+  "schema": {
+    "effects": [
+      {
+        "id": "block",
+        "fields": []
+      },
+      {
+        "id": "applyStatus",
+        "fields": []
+      }
+    ],
+    "attributeOpIds": [
+      "block"
+    ]
+  },
+  "cases": [
+    {
+      "name": "a block with its amount is a raw effect",
+      "action": {
+        "op": "block",
+        "amount": 3
+      },
+      "vocab": true
+    },
+    {
+      "name": "a block in the old amount form is not",
+      "action": {
+        "op": "block",
+        "flat": 2,
+        "scaleByAttribute": true
+      },
+      "vocab": false
+    },
+    {
+      "name": "a block with a formula is not",
+      "action": {
+        "op": "block",
+        "formula": {
+          "base": 7
+        }
+      },
+      "vocab": false
+    },
+    {
+      "name": "an opcode that is not an attribute op always is",
+      "action": {
+        "op": "applyStatus",
+        "status": "bleed"
+      },
+      "vocab": true
+    },
+    {
+      "name": "an op the schema does not list is not",
+      "action": {
+        "op": "unknown",
+        "amount": 1
+      },
+      "vocab": false
+    }
+  ]
+}

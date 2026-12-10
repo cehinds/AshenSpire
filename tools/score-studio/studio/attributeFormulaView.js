@@ -45,7 +45,6 @@ import { AttachCaretSuggest } from './kit/components/formulaSuggest.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import {
     DomEvent,
-    DomTag,
     InputType,
     KeyName,
 } from './kit/dom.js';
@@ -63,8 +62,10 @@ import {
     MutedTextHtml,
     SelectHtml,
     SpanHtml,
+    TextareaHtml,
 } from './kit/components/index.js';
 import { EscapeHtml } from './studioCore.js';
+import { actionFormula as ACTION_FORMULA } from '../../../src/content/generated/actionFormula.js';
 
 const ATTRIBUTE_DEFAULTS = systemsConfig.attributeDefaults;
 const VIEW = ATTRIBUTE_DEFAULTS.formulaView;
@@ -271,15 +272,21 @@ function chipHtml(statId, term, context)
                 className: CLS.op,
                 content: EscapeHtml(viewText(opName)),
             }),
-            SpanHtml({
+            ButtonHtml({
                 className: CLS.unit,
-                content: EscapeHtml(termLabel(term.key, context)),
+                variant: VIEW.buttonVariant,
+                label: termLabel(term.key, context),
+                title: viewText(TEXT_NAMES.swapTip, { label: termLabel(term.key, context) }),
+                data: {
+                    ...target,
+                    [DATA.action]: ACTIONS.swap,
+                },
             }),
             ButtonHtml({
                 className: CLS.remove,
                 variant: VIEW.buttonVariant,
                 label: viewText(TEXT_NAMES.removeGlyph),
-                title: viewText(TEXT_NAMES.removeTip),
+                title: viewText(TEXT_NAMES.removeTip, { label: termLabel(term.key, context) }),
                 data: {
                     ...target,
                     [DATA.action]: ACTIONS.remove,
@@ -360,6 +367,7 @@ function actionsHtml(statId, row)
     });
 }
 
+// The formula is always an editable box; it wraps, grows with its text, and its corner drags it.
 function pillHtml(statId, row, context)
 {
     return SpanHtml({
@@ -369,7 +377,14 @@ function pillHtml(statId, row, context)
             [DATA.stat]: statId,
             [DATA.action]: ACTIONS.edit,
         },
-        content: EscapeHtml(FormatStatFormula(row, context.vocab)),
+        content: [
+            TextareaHtml({
+                className: CLS.formulaInput,
+                rows: VIEW.formulaRows,
+                value: FormatStatFormula(row, context.vocab),
+            }),
+            SpanHtml({ className: CLS.error }),
+        ],
     });
 }
 
@@ -450,26 +465,26 @@ function headHtml()
         columns: VIEW.columns,
         prefs: columnPrefs,
     });
+    // The head menu shares the row menus' column, so every ⋮ lines up.
     const cells = visible.map(column => SpanHtml({
         className: [CLS.cell, RESIZER.classes.cell].join(VIEW.classJoin),
         data: { [RESIZER.dataKeys.column]: column.id },
-        content: [
-            EscapeHtml(viewText(column.textName)),
-            SpanHtml({
-                className: RESIZER.classes.divider,
-                data: { [RESIZER.dataKeys.divider]: column.id },
-            }),
-        ],
+        content: column.id === VIEW.menuColumn
+            ? SpanHtml({
+                className: CLS.spacer,
+                content: menuButtonHtml(ACTIONS.headMenu),
+            })
+            : [
+                EscapeHtml(viewText(column.textName)),
+                SpanHtml({
+                    className: RESIZER.classes.divider,
+                    data: { [RESIZER.dataKeys.divider]: column.id },
+                }),
+            ],
     }));
     return DivHtml({
         className: [CLS.row, CLS.head].join(VIEW.classJoin),
-        content: [
-            ...cells,
-            SpanHtml({
-                className: CLS.spacer,
-                content: menuButtonHtml(ACTIONS.headMenu),
-            }),
-        ],
+        content: cells,
     });
 }
 
@@ -527,7 +542,8 @@ function openPicker({
         config,
         onSelectionChange,
     });
-    const host = button.parentElement.querySelector(SELECTORS.pickerHost);
+    const scope = button.closest(SELECTORS.terms) ?? button.parentElement;
+    const host = scope.querySelector(SELECTORS.pickerHost);
     host.append(picker.node, picker.chips);
     button.hidden = true;
     activePicker = {
@@ -562,6 +578,48 @@ function openAddPicker(button, statId, context)
         texts: SystemsTextGroup(VIEW.addTermTextKey),
         context,
         onSelectionChange: ([key]) => context.addTerm(statId, key),
+    });
+}
+
+// Moves the term's weight to the stat picked, so MGT becomes AGI without retyping the weight.
+function openSwapPicker(button, statId, context)
+{
+    const row = currentRow(statId, context);
+    const fromKey = button.dataset[DATA.key];
+    const items = UnusedTermKeys({
+        row,
+        termKeys: context.termKeys,
+    }).map(key => (
+        {
+            id: key,
+            label: termLabel(key, context),
+        }
+    ));
+    openPicker({
+        button,
+        statId,
+        kind: PICKER_KINDS.swap,
+        items,
+        texts: SystemsTextGroup(VIEW.addTermTextKey),
+        context,
+        onSelectionChange: ([toKey]) =>
+        {
+            const weight = FormulaOf(row, context.vocab).terms[fromKey] ?? 0;
+            const cleared = SetFormulaTerm({
+                row,
+                key: fromKey,
+                weight: 0,
+                keepAtZero: VIEW.keepAtZero,
+            });
+            context.onEdit({
+                [statId]: SetFormulaTerm({
+                    row: cleared,
+                    key: toKey,
+                    weight,
+                    keepAtZero: VIEW.keepAtZero,
+                }),
+            });
+        },
     });
 }
 
@@ -606,6 +664,12 @@ function nextControlRow(control, context)
     });
 }
 
+/** The inline error text of a failed formula parse. */
+export function FormulaErrorText(failure)
+{
+    return errorText(failure);
+}
+
 function errorText(failure)
 {
     const path = [
@@ -631,14 +695,6 @@ function formulaReplacement(statId, parsed, context)
     });
 }
 
-function createFormulaInput(text)
-{
-    const input = document.createElement(DomTag.Input);
-    input.type = InputType.text;
-    input.className = CLS.formulaInput;
-    input.value = text;
-    return input;
-}
 
 function suggestionTip(item, statId, context)
 {
@@ -676,12 +732,10 @@ function suggestionsFor(statId, context)
     };
 }
 
-function startFormulaEdit(slot, statId, context)
+function bindFormulaField(slot, statId, context)
 {
-    const input = createFormulaInput(slot.textContent);
-    const error = document.createElement(DomTag.Span);
-    error.className = CLS.error;
-    let finished = false;
+    const input = slot.querySelector(SELECTORS.formulaField);
+    const error = slot.querySelector(SELECTORS.formulaError);
     let checkTimer = null;
     const liveCheck = () =>
     {
@@ -698,10 +752,10 @@ function startFormulaEdit(slot, statId, context)
     };
     const restore = () =>
     {
-        finished = true;
         clearTimeout(checkTimer);
-        slot.classList.remove(CLS.editing);
-        slot.textContent = FormatStatFormula(currentRow(statId, context), context.vocab);
+        input.value = FormatStatFormula(currentRow(statId, context), context.vocab);
+        input.classList.remove(CLS.invalid);
+        error.textContent = context.vocab.syntax.empty;
     };
     const commit = keepOpenOnError =>
     {
@@ -715,7 +769,6 @@ function startFormulaEdit(slot, statId, context)
             ? formulaReplacement(statId, parsed, context)
             : null;
         const changed = next && JSON.stringify(next) !== JSON.stringify(currentRow(statId, context));
-        finished = true;
         if (changed)
         {
             context.onEdit({ [statId]: next });
@@ -723,8 +776,6 @@ function startFormulaEdit(slot, statId, context)
         }
         restore();
     };
-    slot.classList.add(CLS.editing);
-    slot.replaceChildren(input, error);
     AttachCaretSuggest({
         input,
         host: slot,
@@ -734,7 +785,7 @@ function startFormulaEdit(slot, statId, context)
     input.addEventListener(DomEvent.Input, scheduleCheck);
     input.addEventListener(DomEvent.KeyDown, event =>
     {
-        if (event.key === KeyName.Enter && !finished)
+        if (event.key === KeyName.Enter && !event.shiftKey)
         {
             event.preventDefault();
             commit(true);
@@ -742,31 +793,61 @@ function startFormulaEdit(slot, statId, context)
         if (event.key === KeyName.Escape)
         {
             restore();
+            input.blur();
         }
     });
-    input.addEventListener(DomEvent.Blur, () =>
-    {
-        if (!finished)
-        {
-            commit(false);
-        }
-    });
-    input.focus();
-    input.select();
+    input.addEventListener(DomEvent.Change, () => commit(false));
 }
 
 function bindPills(host, context)
 {
     host.querySelectorAll(SELECTORS.pill).forEach(slot =>
     {
-        slot.addEventListener(DomEvent.Click, () =>
-        {
-            if (!slot.classList.contains(CLS.editing))
-            {
-                startFormulaEdit(slot, slot.dataset[DATA.stat], context);
-            }
-        });
+        bindFormulaField(slot, slot.dataset[DATA.stat], context);
     });
+}
+
+// Every chip takes the widest weight and label, so chips share one width and their parts line up.
+function equalizeTermChips(host)
+{
+    Object.entries(SELECTORS.chipParts).forEach(([cssVar, selector]) =>
+    {
+        host.style.removeProperty(cssVar);
+        const widths = [...host.querySelectorAll(selector)]
+            .map(part => part.getBoundingClientRect().width);
+        const widest = Math.ceil(Math.max(0, ...widths));
+        if (widest > 0)
+        {
+            host.style.setProperty(cssVar, widest + RESIZER.pixelUnit);
+        }
+    });
+}
+
+function rowWidth(parts, gap)
+{
+    const widths = parts.map(part => part.getBoundingClientRect().width);
+    return widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, parts.length - 1);
+}
+
+// The Terms column fits its longest row, and drags down to one chip and "+", where chips stack.
+function fitTermsColumn(host)
+{
+    const column = VIEW.columns.find(entry => entry.fitVar);
+    const cells = [...host.querySelectorAll(SELECTORS.terms)];
+    const gapOf = cell => parseFloat(getComputedStyle(cell).columnGap) || 0;
+    const widest = Math.ceil(Math.max(0, ...cells.map(cell => rowWidth(
+        [...cell.querySelectorAll(SELECTORS.termParts)],
+        gapOf(cell),
+    ))));
+    const chip = host.querySelector(SELECTORS.chip);
+    const add = host.querySelector(SELECTORS.addTerm);
+    if (!column || widest <= 0 || !chip || !add)
+    {
+        return;
+    }
+    const narrowest = Math.ceil(rowWidth([chip, add], gapOf(chip.parentElement)));
+    host.style.setProperty(column.fitVar, widest + RESIZER.pixelUnit);
+    host.style.setProperty(column.fitMinVar, narrowest + RESIZER.pixelUnit);
 }
 
 function bindRowEvents(host, context)
@@ -796,6 +877,7 @@ function bindRowEvents(host, context)
     });
     const pickerOpeners = [
         [SELECTORS.add, openAddPicker],
+        [SELECTORS.swap, openSwapPicker],
         [SELECTORS.copy, openCopyPicker],
     ];
     pickerOpeners.forEach(([selector, open]) =>
@@ -828,12 +910,22 @@ function formulaVocab(attributes, termKeys)
         defaultRounding: ATTRIBUTE_DEFAULTS.defaultRounding,
         termKeys,
         roundWords: ATTRIBUTE_DEFAULTS.roundingModes,
-        errorCodes: VIEW.errorCodes,
+        errorCodes: ACTION_FORMULA.errorCodes,
         syntax: {
-            ...VIEW.syntax,
+            ...ACTION_FORMULA.syntax,
             levelLabel: viewText(TEXT_NAMES.perLevelUnit),
         },
     };
+}
+
+/** The formula vocabulary (attributes, syntax, error codes) the stat formula text reads. */
+export function FormulaVocabFor(attributes)
+{
+    const termKeys = FormulaTermKeys({
+        attributeIds: attributes.map(attribute => attribute.id),
+        perLevelKey: KEYS.perLevel,
+    });
+    return formulaVocab(attributes, termKeys);
 }
 
 function copiedRows(sourceId, targetIds, context)
@@ -1050,5 +1142,7 @@ export function RenderFormulaGroups({
     bindOrderDrag(host);
     bindHeadMenu(host);
     bindRowEvents(host, context);
+    equalizeTermChips(host);
+    fitTermsColumn(host);
     applyPendingFocus(host);
 }

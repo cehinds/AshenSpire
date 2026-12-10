@@ -1000,6 +1000,12 @@
       "$include": "sections/customTags.json"
     },
     {
+      "$include": "sections/tags.json"
+    },
+    {
+      "$include": "sections/schools.json"
+    },
+    {
       "id": "starterDecks",
       "label": "Starting decks",
       "file": "games/ashenspire/packs/core/starterDeck.json",
@@ -1220,6 +1226,9 @@
           "hint": "Combat event triggers using the same trigger & effect pickers as cards."
         }
       ]
+    },
+    {
+      "$include": "sections/flasks.json"
     },
     {
       "id": "statuses",

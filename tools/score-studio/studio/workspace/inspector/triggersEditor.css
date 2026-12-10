@@ -192,13 +192,98 @@
   color: var(--muted);
 }
 
+/* Fixed name and total columns keep every effect row aligned; only the settings column wraps */
 .effect-row.is-unified-effect {
-  flex-wrap: wrap;
+  --effect-name-width: 7.5em;
+  --effect-mult-width: 2.4em;
+  --effect-points-width: 3em;
+  --effect-remove-width: 16px;
+  display: grid;
+  grid-template-columns:
+    var(--effect-name-width)
+    minmax(0, 1fr)
+    var(--effect-mult-width)
+    var(--effect-points-width)
+    var(--effect-remove-width);
+  align-items: center;
   height: auto;
   min-height: var(--control-h);
   padding-top: 3px;
   padding-bottom: 3px;
   gap: 4px;
+}
+
+.effect-row.is-unified-effect > .ctl.val:first-child {
+  min-width: 0;
+  justify-content: space-between;
+}
+
+.effect-row.is-unified-effect > .ctl.val:first-child,
+.effect-row.is-unified-effect .effect-main > .ctl.val {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.effect-row .effect-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.effect-row .effect-mult {
+  grid-column: 3;
+}
+
+.effect-row.is-unified-effect > .pts {
+  grid-column: 4;
+}
+
+.effect-row.is-unified-effect > .effect-mult,
+.effect-row.is-unified-effect > .pts {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.effect-row.is-unified-effect > .x {
+  grid-column: 5;
+}
+
+/* In a narrow pane the settings take a full second line, so the stepper never overlaps the totals */
+@container (max-width: 340px) {
+  .effect-row.is-unified-effect {
+    grid-template-columns:
+      minmax(0, 1fr)
+      var(--effect-mult-width)
+      var(--effect-points-width)
+      var(--effect-remove-width);
+  }
+
+  .effect-row.is-unified-effect > .ctl.val:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .effect-row .effect-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .effect-row .effect-mult {
+    grid-column: 2;
+  }
+
+  .effect-row.is-unified-effect > .pts {
+    grid-column: 3;
+  }
+
+  .effect-row.is-unified-effect > .x {
+    grid-column: 4;
+  }
 }
 
 .effect-row .effect-attr-pick {

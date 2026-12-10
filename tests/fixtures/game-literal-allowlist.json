@@ -324,7 +324,7 @@
       "max": 92
     },
     "src/engine/attributeTriggers.js": {
-      "max": 10
+      "max": 7
     },
     "src/engine/bandRows.js": {
       "max": 67

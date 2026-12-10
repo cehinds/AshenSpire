@@ -29,7 +29,7 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - mg-clean keeps worktrees touched in the last 24 h and never lists dev/review/test/release/main
 
 ## Open
-- Questions for owner: none
+- Questions for owner: export ≥10 saves (desktop, mobile, app); tests/fixtures/saves/real/README.md
 - Untracked files not mine: none
 - Cleanup debt: mg-clean lists one clean merged worktree, Codex's own
   (`.codex/worktrees/environment-art-prompt`); not applied, Codex manages it
@@ -37,4 +37,4 @@ Session: 4 · Date: 2026-12-09 · Type: slice
 - Comments: JSDoc on exported functions only, one short line per tag (owner, 2026-12-09)
 
 ## MG-F0.4 (parallel session)
-- Done: F0.4.1 BASELINE.md (#3425), F0.4.3 parity (#3428). Doing: F0.4.2. Next: F0.4.4 saves
+- Done: F0.4.1 (#3425), F0.4.2 (#3434), F0.4.3 (#3428). F0.4.4 tool in #3430; saves needed

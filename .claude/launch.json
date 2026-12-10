@@ -35,6 +35,17 @@
         "4174"
       ],
       "port": 4174
+    },
+    {
+      "name": "score-studio-list-editors",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4191"
+      ],
+      "port": 4191
     }
   ]
 }

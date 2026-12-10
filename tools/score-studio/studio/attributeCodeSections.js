@@ -17,6 +17,7 @@ import {
     CheckGoverned,
     CheckTriggerRules,
 } from './attributeCodeChecks.js';
+import refreshConfig from './attributeRefresh.json' with { type: 'json' };
 import {
     GovernedStats,
     SetGovernedStats,
@@ -131,7 +132,7 @@ function triggersSpec(context, attribute)
             {
                 context.pushUndo();
                 attribute.triggeredRules = value;
-                context.render();
+                context.render(refreshConfig.bundles.triggerEdit);
             },
         ),
     };
@@ -244,4 +245,16 @@ export function MountAttributeCode(root, context)
         sections: DEFAULTS.codeSections,
         specs: specsFor(context),
     });
+}
+
+/** Checks a section's JSON and writes it as one undo step; returns the problem, or null. */
+export function ApplySectionJson(context, sectionId, value)
+{
+    return specsFor(context)[sectionId]?.apply(value) ?? null;
+}
+
+/** The data a section edits, as its code view reads it; undefined for a section not on screen. */
+export function ReadSectionJson(context, sectionId)
+{
+    return specsFor(context)[sectionId]?.read();
 }
