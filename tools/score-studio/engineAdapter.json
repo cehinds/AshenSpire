@@ -1,0 +1,16 @@
+{
+  "$note": "How Score Studio reaches the engine (engineAdapter.js): the switch that picks the engine and which engine each of its values calls.",
+  "switch": "runtime.state",
+  "routes": {
+    "$note": "Switch value to engine. v2 has no Studio path until MG-F1.1, so it calls the legacy engine too.",
+    "v1": "legacy",
+    "v2": "legacy"
+  },
+  "message": {
+    "noRoute": "Score Studio has no engine for {key} = {value}; add a route in engineAdapter.json."
+  },
+  "tokens": {
+    "key": "{key}",
+    "value": "{value}"
+  }
+}
