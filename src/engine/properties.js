@@ -90,15 +90,16 @@ const mechanicMetadata = def => ({
   mechanicBindings: structuredClone(def?.mechanicBindings || []),
   ...(Array.isArray(def?.modifiers) && def.modifiers.length ? { modifiers: structuredClone(def.modifiers) } : {}),
   ...(directTriggersOf(def).length ? { triggers: structuredClone(directTriggersOf(def)) } : {}),
+  ...(def?.reactionGrants?.length ? { reactionGrants: structuredClone(def.reactionGrants) } : {}),
 });
-const hasDirectRules = def => !!(def?.modifiers?.length || directTriggersOf(def).length);
+const hasDirectRules = def => !!(def?.modifiers?.length || directTriggersOf(def).length || def?.reactionGrants?.length);
 const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length || hasDirectRules(def));
 
 export function mountProperties(ctx, carrier) {
   assertCarrier(carrier);
   const baseRules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
   const directRules = hasDirectRules(carrier)
-    ? [{ modifiers: structuredClone(carrier.modifiers || []), triggers: structuredClone(directTriggersOf(carrier)) }]
+    ? [{ modifiers: structuredClone(carrier.modifiers || []), triggers: structuredClone(directTriggersOf(carrier)), reactionGrants: structuredClone(carrier.reactionGrants || []) }]
     : [];
   const rules = [...baseRules, ...directRules];
   if (!rules.length && !hasMechanics(carrier)) return null;
@@ -156,6 +157,7 @@ export function loadoutCarriers(registries, loadout, classId, ownerKey, itemUpgr
       ...(authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
       ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
       ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+      ...(authored?.reactionGrants ? { reactionGrants: authored.reactionGrants } : {}),
       equippedSlotId: slots[index]?.id,
     };
   });
@@ -217,6 +219,7 @@ export function classCarrier(registries, classId, ownerKey, coreTags = []) {
     ...(modern && authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
     ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
     ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+    ...(authored?.reactionGrants ? { reactionGrants: authored.reactionGrants } : {}),
   };
   const own = def && Array.isArray(def.propertyTags) ? def.propertyTags : [];
   // The run's picked tree nodes (plan phase 5b, run.coreTags) are the core

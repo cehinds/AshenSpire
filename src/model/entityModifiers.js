@@ -7,6 +7,7 @@ export const MODIFIER_TARGET = Object.freeze(config.targets);
 export const MODIFIER_OP = Object.freeze(config.ops);
 export const MODIFIER_TRANSITION = Object.freeze(config.transitions);
 export const DEFAULT_EQUIPMENT_BUDGET = Object.freeze(config.defaults.budget);
+export const REACTION_GRANTS = Object.freeze(config.reactionGrants);
 
 const STAT_PREFIX = config.statPrefix;
 const PLAYER_KIND = config.playerKind;
@@ -16,6 +17,7 @@ const ZERO = config.defaults.zero;
 const ONE = config.defaults.one;
 const MIN_HP = config.defaults.minHp;
 const TRIGGER_WEIGHT = config.defaults.triggerWeight;
+const MODIFIERS_FIELD = 'modifiers';
 const BENEFIT_SIGN = config.defaults.benefitSignByTarget;
 
 /** Builds the modifier target key for any attribute id (for example stat.might). */
@@ -37,31 +39,44 @@ function ownerKeyOf(ctx, entity)
     return entity?.id;
 }
 
-/** Collects active JSON modifiers[] from an entity and all of its mounted equipment/relics. */
-export function CollectEntityModifiers(ctx, entity)
+function ownField(entity, field)
+{
+    return Array.isArray(entity?.[field]) ? entity[field] : [];
+}
+
+function mountedField(ctx, entity, field)
 {
     const out = [];
-    if (Array.isArray(entity?.modifiers))
-    {
-        out.push(...entity.modifiers);
-    }
-    out.push(...FeedModifiersOf(ctx, entity));
     const key = ownerKeyOf(ctx, entity);
     const mounts = key && ctx?.propertyMounts?.[key];
-    if (mounts)
+    if (!mounts)
     {
-        for (const sourceKey of Object.keys(mounts).sort())
+        return out;
+    }
+    for (const sourceKey of Object.keys(mounts).sort())
+    {
+        for (const rule of mounts[sourceKey]?.rules || [])
         {
-            for (const rule of mounts[sourceKey]?.rules || [])
-            {
-                if (Array.isArray(rule?.modifiers))
-                {
-                    out.push(...rule.modifiers);
-                }
-            }
+            out.push(...ownField(rule, field));
         }
     }
     return out;
+}
+
+/** The `field` arrays an entity carries itself plus every mounted carrier's rules add. */
+export function CollectCarrierField(ctx, entity, field)
+{
+    return [...ownField(entity, field), ...mountedField(ctx, entity, field)];
+}
+
+/** Collects active JSON modifiers[] from an entity and all of its mounted equipment/relics. */
+export function CollectEntityModifiers(ctx, entity)
+{
+    return [
+        ...ownField(entity, MODIFIERS_FIELD),
+        ...FeedModifiersOf(ctx, entity),
+        ...mountedField(ctx, entity, MODIFIERS_FIELD),
+    ];
 }
 
 function applyOne(current, rule)

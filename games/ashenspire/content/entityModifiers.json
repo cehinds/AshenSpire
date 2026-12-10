@@ -41,6 +41,13 @@
       "requireDrawbackOrCondition": true
     }
   },
+  "reactionGrants": {
+    "$note": "A carrier's reactionGrants[] ({ cards, if, $note }) let a hand card be played as a reaction (src/model/reactionGrants.js). cards: a card predicate (cardTagIs, cardTypeIs, all, any, ...); if: an optional state predicate (inStance, hasStatus, ...). The card is then reaction-eligible exactly like a trait:reaction card. Carried by relics, gear and class sheets, mounted like modifiers.",
+    "field": "reactionGrants",
+    "cardsKey": "cards",
+    "conditionKey": "if",
+    "reactionTag": "trait:reaction"
+  },
   "transitions": {
     "outgoingDamage": {
       "id": "entity-modifiers-offense",
